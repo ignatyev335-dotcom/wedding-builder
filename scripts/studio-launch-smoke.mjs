@@ -43,6 +43,7 @@ const ready = (page) => page.locator('[data-vowly-studio="ready"]').waitFor({ ti
 const weddingDate = (new Date().getFullYear() + 2) + "-07-14";
 const initialNames = { partnerOneName: "Екатерина", partnerTwoName: "Александр", weddingDate };
 const changedName = "Алёна";
+const changedVenue = "Усадьба у реки";
 
 function checkThemes(actual, label) {
   assert.deepEqual([...actual].sort(), [...themes].sort(), label + ": every theme exactly once");
@@ -51,20 +52,71 @@ function checkThemes(actual, label) {
 async function thumbnails(items, label) {
   const values = await items.evaluateAll((elements) => elements.map((item) => {
     const cover = item.querySelector("[data-invitation-cover]");
+    const art = cover?.getBoundingClientRect();
+    const photo = cover?.querySelector("picture[data-cover-portrait] img")?.getBoundingClientRect();
     return {
       slug: item.dataset.style ?? item.querySelector("input[name=theme]")?.value ?? item.dataset.editorTheme,
       required: item.dataset.photoRequired ?? item.dataset.withPhoto,
       artwork: cover?.dataset.invitationCover,
+      full: photo && art.width > 0 && art.height > 0 &&
+        ["top", "right", "bottom", "left"].every((edge) => Math.abs(photo[edge] - art[edge]) <= 1),
       portraits: cover?.querySelectorAll('picture[data-cover-portrait="true"] img[src]').length,
       pictures: cover?.querySelectorAll("picture").length,
     };
   }));
   checkThemes(values.map((item) => item.slug), label);
-  for (const { slug, required, artwork, portraits, pictures } of values) {
+  for (const { slug, required, artwork, portraits, pictures, full } of values) {
     assert.equal(artwork, slug, label + ": wrong artwork " + slug);
     assert.equal(required, String(needsPhoto(slug)), label + ": wrong photo label " + slug);
     assert.equal(portraits, Number(needsPhoto(slug)), label + ": wrong portrait count " + slug);
-    if (!needsPhoto(slug)) assert.equal(pictures, 0, label + ": illustration has a photograph " + slug);
+    if (needsPhoto(slug)) assert.ok(full, label + ": inset photo " + slug);
+    else assert.equal(pictures, 0, label + ": illustration has a photograph " + slug);
+  }
+}
+
+async function photoMetrics(hero) {
+  return hero.evaluate(async (art) => {
+    await document.fonts.ready;
+    const image = art.querySelector('picture[data-cover-portrait="true"] img');
+    if (!image) return null;
+    await image.decode();
+    const rect = art.getBoundingClientRect();
+    const photo = image.getBoundingClientRect();
+    const edges = ["top", "left", "bottom", "right"];
+    const drift = Math.max(...edges.map((side) => Math.abs(rect[side] - photo[side])));
+    const outside = [];
+    const walker = document.createTreeWalker(art, NodeFilter.SHOW_TEXT);
+    const range = document.createRange();
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      if (!node.textContent.trim() || node.parentElement.closest('svg,[aria-hidden="true"]')) continue;
+      range.selectNodeContents(node);
+      for (const box of range.getClientRects()) {
+        if (box.width > 0 && (box.left < rect.left - 2 || box.right > rect.right + 2 ||
+          box.top < rect.top - 2 || box.bottom > rect.bottom + 2)) outside.push(node.parentElement.tagName);
+      }
+    }
+    const venue = art.querySelector("[data-photo-venue], [data-cover-venue]");
+    return {
+      drift, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+      vw: document.documentElement.clientWidth, vh: window.innerHeight,
+      visible: image.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
+      venue: venue?.textContent?.trim(), venueVisible: Boolean(venue?.getClientRects().length),
+      names: Boolean(art.querySelector("h1")?.textContent.trim()), outside,
+    };
+  });
+}
+
+async function assertBleed(hero, slug, { inEditor = false, venue } = {}) {
+  const shape = await photoMetrics(hero);
+  assert.ok(shape?.visible, slug + ": invisible full-bleed photograph");
+  assert.ok(shape.drift <= 1, slug + ": inset photo by " + shape.drift + "px");
+  assert.ok(shape.names && shape.venueVisible && shape.venue, slug + ": missing names or venue");
+  if (venue) assert.ok(shape.venue.includes(venue), slug + ": stale venue");
+  assert.deepEqual(shape.outside, [], slug + ": text extends past the photograph");
+  if (!inEditor) {
+    assert.ok(Math.abs(shape.x) <= 1 && Math.abs(shape.y) <= 1 && Math.abs(shape.vw - shape.width) <= 1 &&
+      Math.abs(shape.vh - shape.height) <= 1, slug + ": photograph must cover the entire first viewport " +
+      [shape.x, shape.y, shape.width, shape.height, shape.vw, shape.vh].join(", "));
   }
 }
 
@@ -87,6 +139,7 @@ async function checkPortrait(hero, slug, expectedImage) {
   });
   assert.ok(frame.loaded && frame.width > 40 && frame.height > 40, slug + ": portrait failed to render");
   assert.equal(frame.fit, "cover", slug + ": portrait may be stretched");
+  await assertBleed(hero, slug, { venue: expectedImage ? changedVenue : undefined });
   if (expectedImage) {
     // Comparing booleans avoids dumping a base64-encoded upload into CI output.
     assert.ok(frame.src === expectedImage, slug + ": guest sees the wrong crop or a stock image");
@@ -488,6 +541,11 @@ async function localRoundTrip(state, browser, screen, portrait) {
     await first.fill(changedName);
     await first.blur();
   });
+  if (portrait) await save(async () => {
+    const venue = field(page, "venueName").first();
+    await venue.fill(changedVenue);
+    await venue.blur();
+  });
   await activate(page, page.locator('[data-studio-tab="design"]'));
   const options = page.locator("[data-editor-theme]");
   await thumbnails(options, "editor");
@@ -554,6 +612,12 @@ async function localRoundTrip(state, browser, screen, portrait) {
       await restored.waitFor();
       assert.ok(await restored.getAttribute("src") === src, key + ": photo lost after reload");
     }
+    await activate(page, page.locator("[data-preview-toggle]"));
+    await page.locator('[data-vowly-studio="ready"][data-full="true"]').waitFor();
+    const live = page.locator('#studio-preview [data-invitation-cover="' + changedTheme + '"]');
+    await live.waitFor();
+    await assertBleed(live, changedTheme, { inEditor: true, venue: changedVenue });
+    await activate(page, page.locator("[data-preview-toggle]"));
     await activate(page, page.locator('[data-studio-tab="publish"]'));
   }
   const result = await writeOnce(state, "PATCH", api, 200, () => activate(page, publish));

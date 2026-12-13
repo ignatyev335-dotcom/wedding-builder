@@ -3,9 +3,8 @@ import Image from "next/image";
 
 import type { LanguageCode, ThemeCode } from "@/entities/wedding/model";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
-import { AtelierA } from "./atelier-a";
 import { AtelierB } from "./atelier-b";
-import { AtelierC } from "./atelier-c";
+import { PhotoHero } from "./photo-hero";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { Keepsake } from "./illustrations";
 import { invitationDay } from "./invitation-time";
@@ -33,6 +32,7 @@ type CoverProps = {
   partnerTwoName: string;
   weddingDate: string;
   ceremonyTime?: string;
+  venueName?: string;
   photo?: string | null;
   mobilePhoto?: string | null;
   language?: LanguageCode;
@@ -49,7 +49,7 @@ function nameSize(text: string) {
 
 /** Shared by the gallery, the live editor, the demo and the public link. */
 export function InvitationCover({
-  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime,
+  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
   photo, mobilePhoto, compact = false, postWedding = false,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
@@ -73,17 +73,16 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
-  if (selected && !["CLASSIC", "EDITORIAL", "BOTANICAL"].includes(selected.code)) {
-    const props = {
-      theme: selected.code, first, second, dateText, weekday, compact,
-      photo: portrait ? photo : null, mobilePhoto: portrait ? mobilePhoto : null, language, postWedding,
-    };
-    if (["SILK_RIBBON", "PEARL", "CITRUS", "VELVET", "BLOSSOM"].includes(selected.code)) {
-      return <AtelierC {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />;
-    }
-    return ["MINIMAL", "BOHO", "MODERN", "ROMANTIC"].includes(selected.code)
-      ? <AtelierA {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />
-      : <AtelierB {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />;
+  if (selected && portrait) {
+    return <PhotoHero code={selected.code} slug={selected.slug} first={first} second={second}
+      dateText={dateText} day={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
+      venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
+      language={language} postWedding={postWedding} compact={compact} />;
+  }
+  if (selected?.code === "PORCELAIN") {
+    return <AtelierB theme="PORCELAIN" first={first} second={second}
+      dateText={dateText} weekday={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
+      language={language} postWedding={postWedding} compact={compact} />;
   }
   const style = {
     "--name-fit": Math.min(nameSize(first), nameSize(second)),

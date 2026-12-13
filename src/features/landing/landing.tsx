@@ -45,7 +45,7 @@ function Print({ theme }: { theme: EditorialTheme }) {
   const demo = makeEditorialDemo(theme);
   return (
     <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName}
-      partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} photo={demo.coverPhoto}
+      partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} photo={demo.coverPhoto} venueName={demo.venueName}
       mobilePhoto={demo.heroImageMobile} />
   );
 }

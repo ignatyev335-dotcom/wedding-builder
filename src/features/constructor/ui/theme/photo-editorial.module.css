@@ -1,0 +1,199 @@
+/* The photograph is always edge to edge. Each treatment is made from type,
+   a translucent light falloff and a single small printer's mark. */
+.SILK_RIBBON, .PEARL, .CITRUS, .VELVET, .BLOSSOM {
+  --script: "Vowly Cormorant", Georgia, serif;
+  --display: "Vowly Projection", "Vowly Cormorant", Georgia, serif;
+  --grotesk: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  --photo-place: end;
+  --photo-width: 860px;
+  --photo-font: var(--script);
+  --photo-color: #fffaf0;
+  font-variant-numeric: lining-nums;
+}
+:is(.SILK_RIBBON, .PEARL, .CITRUS, .VELVET, .BLOSSOM) [data-photo-meta] {
+  align-items: baseline;
+  min-width: 0;
+  width: 100%;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+:is(.SILK_RIBBON, .PEARL, .CITRUS, .VELVET, .BLOSSOM) [data-photo-venue] {
+  min-width: 0;
+  max-width: 100%;
+  text-wrap: balance;
+  font-weight: 400;
+}
+:is(.SILK_RIBBON, .PEARL, .CITRUS, .VELVET, .BLOSSOM) [data-photo-names] > span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  hyphens: none;
+}
+
+/* Silver gelatin. One calligraphic gesture, matching the joined signatures. */
+.SILK_RIBBON {
+  --photo-align: center;
+  --photo-justify: center;
+  --photo-title-size: 13cqi;
+  --photo-compact-title: 12.6cqi;
+  --photo-tracking: -.044em;
+  --photo-leading: 1;
+  --photo-accent: #ffd9bf;
+  --photo-crop: 45% 32%;
+  --photo-scrim: linear-gradient(180deg, #17120f14, transparent 26%, #2119150d 42%, #21181280 70%, #160e0acc 100%);
+}
+.SILK_RIBBON [data-cover-portrait] img { filter: grayscale(.98) sepia(.085); }
+.SILK_RIBBON [data-photo-kicker] { letter-spacing: .16em; }
+.SILK_RIBBON [data-photo-content] [data-photo-accent] {
+  width: min(28cqi, 125px);
+  height: auto;
+  aspect-ratio: 5;
+  background: var(--photo-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 130 26'%3E%3Cpath d='M1 22C15 9 42 23 64 12C78 4 91 -4 91 5C91 13 73 15 65 12C45 4 39 -2 39 5C39 15 57 16 65 12C85 20 110 9 129 22M50 24Q62 19 65 12Q68 19 80 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+.SILK_RIBBON [data-photo-content] [data-photo-names] { font-style: italic; }
+.SILK_RIBBON [data-photo-names] i { font: italic 400 .65em/1 var(--script); margin-inline: .33em; }
+.SILK_RIBBON [data-photo-meta] { flex-direction: column; align-items: center; gap: .32em; }
+.SILK_RIBBON [data-photo-meta] time { font: 400 1.37em/1.1 var(--script); }
+.SILK_RIBBON [data-photo-venue] { letter-spacing: .045em; }
+
+/* Pearlescent blues and three graduated silver beads. */
+.PEARL {
+  --photo-align: center;
+  --photo-justify: center;
+  --photo-width: 895px;
+  --photo-title-size: 10.1cqi;
+  --photo-compact-title: 9.5cqi;
+  --photo-tracking: .042em;
+  --photo-color: #fffefd;
+  --photo-accent: #e5f4ff;
+  --photo-crop: 50% 20%;
+  --photo-scrim: linear-gradient(180deg, #18283613, transparent 36%, #1a2e3b52 55%, #122938cc 100%);
+}
+.PEARL [data-cover-portrait] img { filter: saturate(.72); }
+.PEARL [data-photo-content] [data-photo-accent] {
+  order: 1;
+  background:
+    radial-gradient(circle at 20% 50%, #fff 0 5.2%, transparent 6.5%),
+    radial-gradient(circle at 80% 50%, #fff 0 5.2%, transparent 6.5%),
+    radial-gradient(circle at 50% 50%, #fff 0 8.8%, #d2e0eb 12%, transparent 13%);
+  width: min(13cqi, 67px);
+  height: auto;
+  aspect-ratio: 4;
+}
+.PEARL [data-photo-meta] { order: 2; column-gap: .67em; }
+.PEARL [data-photo-kicker] { color: #e9f6ff; letter-spacing: .17em; }
+.PEARL [data-photo-content] [data-photo-names] { text-transform: uppercase; }
+.PEARL [data-photo-names] i { color: #dfedfb; font: italic 400 .71em/1 var(--script); }
+.PEARL [data-photo-venue] { font: italic 400 1.27em/1.2 var(--script); }
+
+/* Amalfi: a saffron lemon and a clean, blunt sans next to cursive lettering. */
+.CITRUS {
+  --photo-align: left;
+  --photo-justify: start;
+  --photo-anchor: start;
+  --photo-flow: start;
+  --photo-width: 895px;
+  --photo-font: var(--grotesk);
+  --photo-title-size: 10.8cqi;
+  --photo-compact-title: 10cqi;
+  --photo-name-weight: 570;
+  --photo-leading: 1;
+  --photo-tracking: -.065em;
+  --photo-color: #fffbe9;
+  --photo-accent: #ffe580;
+  --photo-crop: 62% 29%;
+  --photo-scrim: linear-gradient(26deg, #102b20db 0%, #162b1c8b 29%, transparent 62%),
+    linear-gradient(0deg,#0f1e1a44,transparent 58%);
+}
+.CITRUS [data-photo-kicker] { color: #ffeda6; letter-spacing: .08em; }
+.CITRUS [data-photo-content] [data-photo-accent] {
+  order: -1;
+  width: min(8.7cqi, 42px);
+  height: auto;
+  aspect-ratio: 1.13;
+  background: var(--photo-accent);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 52 46'%3E%3Cpath d='M3 42Q1 40 4 37C1 28 8 16 19 16Q25 16 28 12Q32 12 32 17C35 29 24 43 9 42Q5 45 3 42ZM32 12Q32 0 13 1Q20 11 32 12ZM34 14Q41 5 51 9Q47 15 34 14Z'/%3E%3C/svg%3E") left center / contain no-repeat;
+}
+.CITRUS [data-photo-names] i { font: italic 400 .88em/1 var(--script); margin-inline: .23em; }
+.CITRUS [data-photo-names] i + span { font: italic 400 1.16em/.94 var(--script); letter-spacing: -.038em; }
+.CITRUS [data-photo-meta] time { color: #ffea93; font-weight: 550; }
+
+/* A title in the light of a theatre, with a warm cut of gold. */
+.VELVET {
+  --photo-align: left;
+  --photo-justify: start;
+  --photo-anchor: start;
+  --photo-flow: start;
+  --photo-width: 920px;
+  --photo-font: var(--display);
+  --photo-title-size: 11cqi;
+  --photo-compact-title: 10.3cqi;
+  --photo-leading: 1.15;
+  --photo-tracking: -.048em;
+  --photo-color: #fff3da;
+  --photo-accent: #f5cd91;
+  --photo-crop: 61% 27%;
+  --photo-scrim: linear-gradient(15deg, #380613df, #4a0d2282 32%, transparent 65%),
+    linear-gradient(110deg, #2a050d61, transparent 55%);
+}
+.VELVET [data-photo-kicker] { color: #ffe1af; font-weight: 500; letter-spacing: .19em; }
+.VELVET [data-photo-content] [data-photo-accent] {
+  order: 1;
+  width: min(32cqi, 200px);
+  height: min(2.4cqi, 11px);
+  background: var(--photo-accent);
+  clip-path: polygon(0 50%, 4% 8%, 8% 44%, 90% 44%, 94% 8%, 100% 50%, 94% 92%, 90% 56%, 8% 56%, 4% 92%);
+}
+.VELVET [data-photo-content] [data-photo-names] {
+  display: grid;
+  grid-template-columns: max-content minmax(0,1fr);
+  align-items: baseline;
+  gap: 0 .11em;
+}
+.VELVET [data-photo-names] span:first-child { grid-column: 1 / -1; }
+.VELVET [data-photo-names] i { font: italic 400 .82em/.9 var(--script); margin-inline: 0 .18em; }
+.VELVET [data-photo-meta] { order: 2; flex-direction: column; gap: .3em; }
+.VELVET [data-photo-meta] time { font: 400 1.32em/1.12 var(--script); }
+.VELVET [data-photo-venue] { color: #ffe2af; letter-spacing: .03em; }
+
+/* A right-aligned dedication, one petal carved into the punctuation. */
+.BLOSSOM {
+  --photo-align: right;
+  --photo-justify: end;
+  --photo-anchor: end;
+  --photo-flow: end;
+  --photo-width: 850px;
+  --photo-title-size: 13.4cqi;
+  --photo-compact-title: 12.9cqi;
+  --photo-tracking: -.036em;
+  --photo-color: #fff4f5;
+  --photo-accent: #ffd0d8;
+  --photo-crop: 50% 19%;
+  --photo-scrim: linear-gradient(-30deg, #45192bdd, #40172784 33%, transparent 64%),
+    linear-gradient(0deg,#39182438,transparent 60%);
+}
+.BLOSSOM [data-photo-content] [data-photo-accent] {
+  order: -1;
+  width: min(9cqi, 45px);
+  height: auto;
+  aspect-ratio: 1;
+  background:
+    radial-gradient(ellipse at 50% 50%, #fff7da 0 8%, transparent 9%),
+    radial-gradient(ellipse 20% 28% at 50% 26%, #ffe1ea 0 78%, transparent 83%),
+    radial-gradient(ellipse 24% 20% at 25% 44%, #ffd1d8 0 78%, transparent 83%),
+    radial-gradient(ellipse 24% 20% at 75% 44%, #fff1f4 0 78%, transparent 83%),
+    radial-gradient(ellipse 20% 24% at 35% 72%, #ffe5eb 0 78%, transparent 83%),
+    radial-gradient(ellipse 20% 24% at 65% 72%, #ffcdd9 0 78%, transparent 83%);
+  transform: rotate(20deg);
+}
+.BLOSSOM [data-photo-kicker] { letter-spacing: .08em; }
+.BLOSSOM [data-photo-names] span:first-child:not(:only-child) { display: block; }
+.BLOSSOM [data-photo-names] i + span { font-style: italic; }
+.BLOSSOM [data-photo-names] i { color: var(--photo-accent); margin-inline: 0 .22em; font-size: .64em; }
+.BLOSSOM [data-photo-meta] { flex-direction: column; align-items: flex-end; gap: .27em; }
+.BLOSSOM [data-photo-venue] { font: italic 400 1.3em/1.15 var(--script); color: #ffe0e8; }
+.PEARL [data-photo-content] [data-photo-names] > span { display:inline-block; max-width:100%; overflow-wrap:anywhere; }
+@container photo-cover (min-width: 720px) {
+  .PEARL { --photo-width:1050px; }
+}

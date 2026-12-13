@@ -25,13 +25,13 @@ export default async function EditorialDemoPage({ params }: Props) {
   if (!theme) notFound();
 
   return (
-    <>
+    <div className={isPhotoTheme(theme.code) ? styles.photoDemo : undefined}>
       <header className={styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> К шаблонам</Link>
         <span className={styles.note}>Пример · {theme.name} · {isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Выбрать стиль <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </header>
       <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />
-    </>
+    </div>
   );
 }

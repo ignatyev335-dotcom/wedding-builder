@@ -1,0 +1,270 @@
+/* Four art directions on the same full-bleed photograph; no frame or inset. */
+.CLASSIC, .EDITORIAL, .BOHO, .ROMANTIC {
+  --type-garamond: "Vowly Cormorant", Georgia, "Times New Roman", serif;
+  --type-cut: "Vowly Projection", "Vowly Cormorant", Georgia, serif;
+  --type-grotesk: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  --calligraphic: var(--selected-font, var(--type-garamond));
+  --photo-accent: #ffd9bf;
+  color:#fff9ed;
+  font-variant-numeric:lining-nums;
+}
+.CLASSIC {
+  --photo-accent:#f6d2b6;
+  --plate-shade:linear-gradient(180deg,#270d1408 22%,#300d171f 41%,#250711a8 72%,#21040cea);
+}
+.EDITORIAL {
+  --photo-accent:#fff6e6;
+  --plate-shade:linear-gradient(12deg,#15120fee 1%,#211b15a8 28%,transparent 66%);
+}
+.BOHO {
+  --photo-accent:#ffcf8e;
+  --plate-shade:linear-gradient(180deg,#2c180a11 18%,#4624110c 41%,#3f210eb8 75%,#2f150beb);
+}
+.ROMANTIC {
+  --photo-accent:#ffc1cf;
+  --plate-shade:linear-gradient(172deg,transparent 28%,#36152642 55%,#300d20b0 74%,#210715ee);
+}
+
+.CLASSIC[data-photo-hero], .EDITORIAL[data-photo-hero],
+.BOHO[data-photo-hero], .ROMANTIC[data-photo-hero] {
+  --photo-place:end;
+  --photo-justify:center;
+  --photo-align:center;
+  --photo-width:740px;
+  --photo-color:#fffaf0;
+  --photo-font:var(--calligraphic);
+  --photo-title-size:min(14.6cqi, 100px);
+  --photo-compact-title:11.4cqi;
+  --photo-scrim:var(--plate-shade);
+}
+.CLASSIC [data-photo-content], .EDITORIAL [data-photo-content],
+.BOHO [data-photo-content], .ROMANTIC [data-photo-content] {
+  min-width:0;
+  text-shadow:0 2px 15px #14090673,0 1px 4px #14090663;
+}
+.CLASSIC [data-photo-meta], .BOHO [data-photo-meta], .ROMANTIC [data-photo-meta] {
+  display:flex;
+  align-items:center;
+  flex-direction:column;
+  justify-content:center;
+  min-width:0;
+  gap:.35em;
+}
+.CLASSIC [data-photo-venue], .EDITORIAL [data-photo-venue],
+.BOHO [data-photo-venue], .ROMANTIC [data-photo-venue] {
+  max-width:100%;
+  text-wrap:balance;
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+
+/* Letterpress. A symmetrical ampersand sits between the two signatures. */
+.CLASSIC[data-photo-hero] { --photo-color:#fff5e3; --photo-width:675px; }
+.CLASSIC [data-photo-kicker] { letter-spacing:.21em; font-weight:500; }
+.CLASSIC [data-photo-accent] { display:none; }
+.CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:0;
+  font-weight:400;
+  font-style:normal;
+  letter-spacing:-.043em;
+  line-height:.96;
+}
+.CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] > i {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  font:italic 400 .49em/1 var(--type-garamond);
+  color:var(--photo-accent);
+  letter-spacing:0;
+  gap:.47em;
+}
+.CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] > i::before, .CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] > i::after {
+  content:"";
+  display:inline-block;
+  width:1.55em;
+  height:1px;
+  background:currentColor;
+  opacity:.75;
+}
+.CLASSIC [data-photo-meta] time { font-family:var(--type-garamond); font-size:1.28em; line-height:1.1; }
+.CLASSIC [data-photo-venue] { font-family:var(--type-grotesk); font-weight:400; letter-spacing:.055em; }
+
+/* Film still. Flush-left masthead and a second line set as a running title. */
+.EDITORIAL[data-photo-hero] {
+  --photo-color:#fffaf2;
+  --photo-align:left;
+  --photo-anchor:start;
+  --photo-flow:space-between;
+  --photo-title-size:min(15.7cqi, 102px);
+  --photo-justify:start;
+  --photo-width:790px;
+}
+.EDITORIAL [data-photo-content] { justify-items:start; align-items:flex-start; text-align:left; }
+.EDITORIAL [data-photo-kicker] {
+  font-family:var(--type-grotesk);
+  font-weight:540;
+  letter-spacing:.09em;
+  text-align:left;
+}
+.EDITORIAL [data-photo-accent] { display:none; }
+.EDITORIAL[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display:grid;
+  grid-template-columns:max-content minmax(0,1fr);
+  justify-items:start;
+  align-items:baseline;
+  text-align:left;
+  gap:0 .09em;
+  font-weight:400;
+  letter-spacing:-.061em;
+  line-height:.96;
+}
+.EDITORIAL[data-photo-hero] [data-photo-content] [data-photo-names] > span:first-child { grid-column:1/-1; }
+.EDITORIAL[data-photo-hero] [data-photo-content] [data-photo-names] > i {
+  grid-column:1;
+  width:auto;
+  font:italic 400 .56em/1 var(--type-garamond);
+  color:var(--photo-accent);
+}
+.EDITORIAL[data-photo-hero] [data-photo-content] [data-photo-names] > i + span { font-style:italic; letter-spacing:-.05em; }
+.EDITORIAL [data-photo-meta] {
+  display:flex;
+  flex-direction:row;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:space-between;
+  width:100%;
+  border-top:1px solid #fff9;
+  padding-top:.84em;
+  gap:.55em 1em;
+  text-align:left;
+}
+.EDITORIAL [data-photo-meta] time {
+  font-family:var(--type-grotesk);
+  font-weight:550;
+  letter-spacing:-.018em;
+}
+.EDITORIAL [data-photo-venue] { font-family:var(--type-garamond); font-style:italic; font-size:1.25em; }
+
+/* A setting sun, warm light and open lettering for the outdoor ceremony. */
+.BOHO[data-photo-hero] {
+  --photo-font:var(--selected-font, var(--type-cut));
+  --photo-title-size:min(11.9cqi,88px);
+  --photo-compact-title:9.55cqi;
+  --photo-color:#fff1d2;
+  --photo-width:795px;
+}
+.BOHO [data-photo-content] { align-items:center; justify-items:center; }
+.BOHO [data-photo-kicker] { letter-spacing:.18em; color:var(--photo-color); font-weight:480; }
+.BOHO [data-photo-accent] {
+  display:block;
+  position:relative;
+  width:clamp(34px,14cqi,88px);
+  height:auto;
+  aspect-ratio:2/1;
+  margin-inline:auto;
+  border:none;
+  border-bottom:1px solid currentColor;
+  border-radius:0;
+  overflow:hidden;
+  color:var(--photo-accent);
+  background:radial-gradient(circle at 50% 100%,currentColor 0 32%,transparent 33%);
+}
+.BOHO [data-photo-accent]::before {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:repeating-conic-gradient(from 2deg at 50% 100%,currentColor 0 2deg,transparent 2.5deg 12deg);
+  mask-image:radial-gradient(circle at 50% 100%,transparent 0 39%,#000 40% 67%,transparent 69%);
+}
+.BOHO[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.06em;
+  font-weight:400;
+  font-style:normal;
+  line-height:1.08;
+  letter-spacing:-.035em;
+}
+.BOHO[data-photo-hero] [data-photo-content] [data-photo-names] > i { color:var(--photo-accent); font:italic 400 .54em/.95 var(--type-garamond); }
+.BOHO [data-photo-meta] { flex-direction:row; flex-wrap:wrap; gap:.3em .85em; }
+.BOHO [data-photo-meta] time { font-family:var(--type-grotesk); letter-spacing:.025em; font-weight:500; }
+.BOHO [data-photo-venue] { color:#ffe3b2; letter-spacing:.035em; }
+
+/* Perfume label. Offset handwriting with a little rose-gold glint. */
+.ROMANTIC[data-photo-hero] {
+  --photo-color:#fff3f4;
+  --photo-title-size:min(14.5cqi,99px);
+  --photo-width:675px;
+}
+.ROMANTIC [data-photo-kicker] { color:var(--photo-color); letter-spacing:.155em; }
+.ROMANTIC [data-photo-accent] { display:none; }
+.ROMANTIC[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  justify-items:center;
+  align-items:center;
+  gap:0;
+  font-style:italic;
+  font-weight:400;
+  letter-spacing:-.052em;
+  line-height:1;
+}
+.ROMANTIC[data-photo-hero] [data-photo-content] [data-photo-names] > span:first-child:not(:only-child) { padding-inline-end:11%; }
+.ROMANTIC[data-photo-hero] [data-photo-content] [data-photo-names] > i + span { padding-inline-start:11%; }
+.ROMANTIC[data-photo-hero] [data-photo-content] [data-photo-names] > i {
+  font:italic 400 .54em/.85 var(--type-garamond);
+  color:var(--photo-accent);
+  letter-spacing:0;
+}
+.ROMANTIC [data-photo-meta] time { font-family:var(--type-grotesk); letter-spacing:.045em; }
+.ROMANTIC [data-photo-venue] { font:italic 400 1.36em/1.1 var(--type-garamond); color:#ffdae2; }
+@media(prefers-reduced-motion:no-preference) {
+  .BOHO [data-photo-accent]::before {
+    transform-origin:50% 100%;
+    animation:morning 1.6s cubic-bezier(.16,.76,.22,1) both;
+  }
+  .CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] > i::before, .CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] > i::after {
+    animation:thread .96s .22s ease-out both;
+  }
+  .CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] > i::before { transform-origin:right; }
+  .CLASSIC[data-photo-hero] [data-photo-content] [data-photo-names] > i::after { transform-origin:left; }
+}
+@keyframes morning { from { transform:rotate(-26deg) scale(.65); } }
+@keyframes thread { from { transform:scaleX(0); } }
+
+:is(.CLASSIC,.EDITORIAL,.BOHO,.ROMANTIC) [data-photo-content] [data-photo-names] > span {
+  min-width:0;
+  max-width:100%;
+  overflow-wrap:anywhere;
+  hyphens:none;
+}
+:is(.CLASSIC,.EDITORIAL,.BOHO,.ROMANTIC) [data-photo-content] [data-photo-names] > i {
+  margin-inline:0;
+}
+:is(.CLASSIC,.EDITORIAL,.BOHO,.ROMANTIC)[data-photo-compact="true"] [data-photo-content] {
+  padding:6%;
+  gap:1.75cqi;
+}
+:is(.CLASSIC,.EDITORIAL,.BOHO,.ROMANTIC)[data-photo-compact="true"] [data-photo-kicker] { letter-spacing:.075em; }
+:is(.CLASSIC,.EDITORIAL,.BOHO,.ROMANTIC)[data-photo-compact="true"] [data-photo-meta] { gap:.1em; }
+:is(.CLASSIC,.EDITORIAL,.BOHO,.ROMANTIC)[data-photo-compact="true"] [data-photo-venue] {
+  font-size:1em;
+  letter-spacing:0;
+}
+.BOHO[data-photo-compact="true"] [data-photo-accent] { width:11cqi; }
+@container photo-cover (min-width:800px) {
+  .EDITORIAL[data-photo-hero] [data-photo-content] { gap:22px; }
+  .EDITORIAL[data-photo-hero] [data-photo-names] > i + span { padding-left:.08em; }
+}
+@media (max-height:700px) {
+  :is(.CLASSIC,.EDITORIAL,.BOHO,.ROMANTIC)[data-photo-compact="false"] [data-photo-content] {
+    --photo-title-size:min(13.5cqi,10svh);
+  }
+  .BOHO[data-photo-compact="false"] [data-photo-content] { --photo-title-size:min(11cqi,9svh); }
+}

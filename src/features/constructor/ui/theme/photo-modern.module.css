@@ -1,0 +1,207 @@
+/* Type and light only. The shared photograph always fills the whole hero. */
+.MINIMAL {
+  --photo-anchor: start;
+  --photo-flow: flex-start;
+  --photo-title-size: min(12cqi, 12svh);
+  --photo-compact-title: 10.5cqi;
+  --photo-name-weight: 530;
+  --photo-tracking: -.068em;
+  --photo-align: left;
+  --photo-place: end;
+  --photo-justify: start;
+  --photo-width: 46rem;
+  --photo-color: #fffdf7;
+  --photo-accent: #ff694e;
+  --photo-font: "Vowly UI", "Helvetica Neue", Arial, sans-serif;
+  --photo-scrim:
+    linear-gradient(0deg, rgba(14,14,13,.83), rgba(17,17,14,.54) 29%, transparent 70%),
+    linear-gradient(63deg, rgba(9,8,7,.49), transparent 68%);
+}
+.MINIMAL [data-photo-content] { justify-items: start; }
+.MINIMAL [data-photo-kicker] { font-weight: 500; letter-spacing: .12em; }
+.MINIMAL [data-photo-accent] {
+  display: block;
+  width: min(2.4em,12cqi);
+  height: min(.15em,.7cqi);
+  background: var(--photo-accent);
+}
+.MINIMAL[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: .04em .14em;
+  align-items: baseline;
+  justify-items: start;
+  font-weight: 530;
+  letter-spacing: -.068em;
+  line-height: .96;
+}
+.MINIMAL [data-photo-names] > span:first-child,
+.MINIMAL [data-photo-names] > span:only-child { grid-column: 1 / -1; }
+.MINIMAL [data-photo-names] > i {
+  color: #ff947b;
+  margin: 0;
+  font: 400 .64em/1 "Vowly UI", Arial, sans-serif;
+  letter-spacing: -.06em;
+}
+.MINIMAL [data-photo-meta] { justify-content: flex-start; justify-items: start; letter-spacing: .015em; }
+.MINIMAL [data-photo-meta] time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.MINIMAL [data-photo-venue] { font-weight: 400; }
+
+.MODERN {
+  --photo-anchor: stretch;
+  --photo-flow: space-between;
+  --photo-title-size: min(10.2cqi, 12svh);
+  --photo-compact-title: 9.3cqi;
+  --photo-name-weight: 680;
+  --photo-tracking: -.062em;
+  --photo-align: right;
+  --photo-place: end;
+  --photo-justify: end;
+  --photo-width: 47rem;
+  --photo-color: #fafded;
+  --photo-accent: #e6fc91;
+  --photo-font: "Vowly UI", "Helvetica Neue", Arial, sans-serif;
+  --photo-scrim:
+    linear-gradient(0deg, rgba(7,22,18,.90), rgba(7,22,18,.56) 36%, transparent 69%),
+    linear-gradient(300deg, rgba(14,28,23,.64), transparent 75%);
+}
+.MODERN [data-photo-content] { justify-items: stretch; }
+.MODERN [data-photo-kicker] {
+  color: var(--photo-accent);
+  letter-spacing: .225em;
+  font-weight: 560;
+}
+.MODERN [data-photo-accent] {
+  justify-self: end;
+  width: min(2.2em,9.5cqi);
+  height: min(.6em,2.6cqi);
+  background: repeating-linear-gradient(120deg, transparent 0 15%, var(--photo-accent) 15% 23%);
+}
+.MODERN[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  justify-items: stretch;
+  font-weight: 680;
+  letter-spacing: -.062em;
+  line-height: .97;
+  text-transform: uppercase;
+}
+.MODERN [data-photo-names] > span:first-child { text-align: left; }
+.MODERN [data-photo-names] > span:last-child { text-align: right; }
+.MODERN [data-photo-names] > i {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .48em;
+  margin: 0;
+  width: 100%;
+  color: var(--photo-accent);
+  font: 480 .45em/1.26 "Vowly UI", Arial, sans-serif;
+  letter-spacing: 0;
+}
+.MODERN [data-photo-names] > i::before, .MODERN [data-photo-names] > i::after {
+  content: "";
+  flex: 1 1 0;
+  height: max(.5px,.036em);
+  background: currentColor;
+  opacity: .73;
+}
+.MODERN [data-photo-meta] { justify-content: space-between; justify-items: end; }
+.MODERN [data-photo-meta] time { color: var(--photo-accent); font-weight: 600; }
+.MODERN [data-photo-venue] { letter-spacing: .045em; }
+
+.CINEMA {
+  --photo-anchor: center;
+  --photo-flow: center;
+  --photo-title-size: min(14cqi, 12svh);
+  --photo-compact-title: 11.7cqi;
+  --photo-name-weight: 400;
+  --photo-tracking: .015em;
+  --photo-align: center;
+  --photo-place: end;
+  --photo-justify: center;
+  --photo-width: 60rem;
+  --photo-color: #fff2d6;
+  --photo-accent: #efd399;
+  --photo-font: "Vowly Cormorant", Georgia, serif;
+  --photo-scrim:
+    linear-gradient(0deg, #090916eb, rgba(12,9,23,.68) 27%, rgba(12,9,23,.18) 57%, transparent 84%),
+    radial-gradient(ellipse at 50% 32%, transparent 28%, rgba(10,8,22,.55) 100%);
+}
+.CINEMA [data-photo-content] { justify-items: center; }
+.CINEMA [data-photo-kicker] { color: var(--photo-accent); letter-spacing: .26em; }
+.CINEMA [data-photo-accent] {
+  display: block;
+  width: min(1.6em,6.6cqi);
+  height: min(1.6em,6.6cqi);
+  background: var(--photo-accent);
+  clip-path: polygon(50% 0,56% 40%,80% 20%,60% 44%,100% 50%,60% 56%,80% 80%,56% 60%,50% 100%,44% 60%,20% 80%,40% 56%,0 50%,40% 44%,20% 20%,44% 40%);
+}
+.CINEMA[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  justify-items: center;
+  font-weight: 400;
+  font-variant-caps: small-caps;
+  line-height: .91;
+  letter-spacing: .015em;
+  text-shadow: 0 .025em .18em #0005;
+}
+.CINEMA [data-photo-names] > i {
+  color: var(--photo-accent);
+  font: italic 400 .54em/.96 "Vowly Cormorant", Georgia, serif;
+  margin-block: .07em;
+}
+.CINEMA [data-photo-meta] { justify-content: center; justify-items: center; }
+.CINEMA [data-photo-meta] time { letter-spacing: .13em; text-transform: uppercase; }
+.CINEMA [data-photo-venue] { color: var(--photo-accent); letter-spacing: .085em; }
+
+.ALPINE {
+  --photo-anchor: start;
+  --photo-flow: flex-start;
+  --photo-title-size: min(13cqi, 12svh);
+  --photo-compact-title: 12cqi;
+  --photo-name-weight: 400;
+  --photo-tracking: -.035em;
+  --photo-align: left;
+  --photo-place: end;
+  --photo-justify: start;
+  --photo-width: 48rem;
+  --photo-color: #f9fbed;
+  --photo-accent: #d3ebcc;
+  --photo-font: "Vowly Cormorant", Georgia, serif;
+  --photo-scrim:
+    linear-gradient(0deg, #0d2621e8, rgba(15,35,28,.58) 27%, transparent 68%),
+    linear-gradient(60deg, rgba(7,32,28,.50), transparent 67%);
+}
+.ALPINE [data-photo-content] { justify-items: start; }
+.ALPINE [data-photo-kicker] { color: var(--photo-accent); letter-spacing: .21em; }
+.ALPINE [data-photo-accent] {
+  display: block;
+  width: min(4.8em,19cqi);
+  height: min(1.1em,4.35cqi);
+  background: var(--photo-accent);
+  clip-path: polygon(0 95%,23% 28%,34% 55%,51% 0,67% 51%,76% 32%,100% 95%,76% 46%,66% 67%,51% 18%,34% 73%,23% 44%);
+}
+.ALPINE[data-photo-hero] [data-photo-content] [data-photo-names] {
+  display: flex;
+  flex-wrap: wrap;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: start;
+  gap: .01em .18em;
+  text-align: left;
+  font-weight: 400;
+  font-style: italic;
+  line-height: .97;
+  letter-spacing: -.035em;
+}
+.ALPINE [data-photo-names] > span { width: auto; max-width: 100%; }
+.ALPINE [data-photo-names] > i {
+  color: var(--photo-accent);
+  margin: 0;
+  font: 400 .58em/1 "Vowly Cormorant", Georgia, serif;
+}
+.ALPINE [data-photo-meta] { justify-content: flex-start; justify-items: start; }
+.ALPINE [data-photo-meta] time { font-weight: 500; letter-spacing: .07em; }
+.ALPINE [data-photo-venue] { color: #dfeeda; }

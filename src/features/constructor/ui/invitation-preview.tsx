@@ -202,6 +202,7 @@ export function InvitationPreview({
             partnerTwoName={partnerTwoName}
             weddingDate={weddingDate}
             ceremonyTime={ceremonyTime}
+            venueName={moduleVisibility.MAP && platformContent.mapEnabled && venueName !== "Место проведения" ? venueName : undefined}
             language={language}
             photo={preferredPhoto}
             mobilePhoto={previewMode ? null : activeHeroImageMobile}
@@ -700,7 +701,7 @@ function InvitationMusic({ source, title, language }: {
   }
 
   return (
-    <div className={themeStyle.player}>
+    <div className={themeStyle.player} data-cover-audio="">
       <audio ref={audioRef} src={source} loop preload="none"
         onPlaying={() => { setIsPlaying(true); setFailed(false); }}
         onPause={() => setIsPlaying(false)}

@@ -154,6 +154,7 @@ export function PublicInvitation({
           partnerTwoName={initialData.partnerTwoName}
           weddingDate={initialData.weddingDate}
           ceremonyTime={initialData.ceremonyTime}
+            venueName={initialData.moduleVisibility.MAP && initialData.platformContent.mapEnabled && initialData.venueName !== "Место проведения" ? initialData.venueName : undefined}
           postWedding={initialData.postWeddingMode}
           language={initialData.language}
           photo={initialData.heroImageDesktop || initialData.coverPhoto}
