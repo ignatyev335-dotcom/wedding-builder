@@ -10,6 +10,7 @@ import {
 import { parseSiteExtras } from "@/features/constructor/lib/site-extras";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
+import { preserveLegacyPublication } from "@/features/wedding/server/publication";
 
 const visualEditorSchema = z.object({
   partnerOneName: z.string().trim().min(1).max(80),
@@ -92,6 +93,7 @@ export async function PATCH(request: Request, { params }: VisualEditorRouteProps
     blockOrder: draft.blockOrder,
   };
 
+  await preserveLegacyPublication(siteId);
   await prisma.$transaction([
     prisma.weddingSite.update({
       where: { id: siteId },

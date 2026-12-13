@@ -74,6 +74,8 @@ export default async function BuilderPage({ params }: BuilderPageProps) {
   const fallbackPalette = ["#E9E1D4", "#CDBBA7", "#9D8F7D", "#62675C", "#F7F3EA"];
   const initialData: WeddingBuilderData = {
     siteId: site.id,
+    status: site.status,
+    draftVersion: site.data.updatedAt.toISOString(),
     slug: site.slug,
     isPremium: site.isPremium,
     removeBranding: site.removeBranding,

@@ -1,0 +1,135 @@
+import type {
+  CrewTimingItem,
+  LanguageCode,
+  WeddingBuilderData,
+} from "@/entities/wedding/model";
+
+export function publicationMode(status: string, preview: boolean, editor: boolean) {
+  if (preview) return editor ? "preview" : "deny";
+  return status === "PUBLISHED" ? "live" : "deny";
+}
+
+export function guestLanguage(value: string | null | undefined, fallback: LanguageCode) {
+  return value === "RU" || value === "EN" || value === "ZH" ? value : fallback;
+}
+
+type InvitationSource = Omit<WeddingBuilderData,
+  "siteId" | "guests" | "crewTimings" | "pinCode" | "telegramProfile" |
+  "selectedPackage" | "premiumFeatures" | "isPremium" | "isPrivate"
+>;
+
+// Do not spread an editor DTO into server-rendered guest props. Selecting the fields
+// here also prevents new private/editor-only fields from leaking into old snapshots.
+export function guestView(data: InvitationSource): WeddingBuilderData {
+  const hidden = new Set(data.hiddenBlocks ?? []);
+  const flags = data.moduleVisibility;
+  const platform = data.platformContent;
+  const map = flags.MAP && platform.mapEnabled;
+  const gifts = !hidden.has("WISHLIST");
+  const contact = !hidden.has("COORDINATOR");
+  const after = data.postWeddingAutoEnabled;
+  return {
+    slug: data.slug,
+    // These are inert values required by the shared renderer. No membership,
+    // credential, raw site identifier or team data is included in guest props.
+    siteId: undefined, guests: [], crewTimings: [], pinCode: "", telegramProfile: null,
+    isPremium: false, isPrivate: false, selectedPackage: "BASIC",
+    premiumFeatures: {
+      PREMIUM_STYLE: false, RSVP_AUTOMATION: false,
+      PERSONALIZATION: false, PREMIUM_MEDIA: false,
+    },
+    removeBranding: data.removeBranding,
+    partnerOneName: data.partnerOneName,
+    partnerTwoName: data.partnerTwoName,
+    weddingDate: data.weddingDate,
+    ceremonyTime: data.ceremonyTime,
+    venueName: map ? data.venueName : "",
+    venueAddress: map ? data.venueAddress : "",
+    mapLatitude: map ? data.mapLatitude : null,
+    mapLongitude: map ? data.mapLongitude : null,
+    currentTheme: data.currentTheme,
+    designTheme: data.designTheme,
+    decorativeAsset: data.decorativeAsset,
+    platformContent: platform,
+    fontCode: data.fontCode,
+    customFont: data.customFont,
+    blockOrder: data.blockOrder,
+    hiddenBlocks: data.hiddenBlocks ?? [],
+    moduleVisibility: flags,
+    musicTrack: data.musicTrack,
+    musicTrackUrl: data.musicTrackUrl,
+    musicTrackTitle: data.musicTrackTitle,
+    customMusicDataUrl: data.customMusicDataUrl,
+    customMusicName: data.customMusicName,
+    countdownTitle: flags.COUNTDOWN ? data.countdownTitle : "",
+    countdownStyle: data.countdownStyle,
+    timelineEvents: flags.TIMELINE && platform.timelineEnabled ? data.timelineEvents : [],
+    colorPalette: data.colorPalette,
+    heroImageDesktop: data.heroImageDesktop,
+    heroImageMobile: data.heroImageMobile,
+    coverPhoto: data.coverPhoto,
+    galleryPhotos: hidden.has("GALLERY") ? [] : data.galleryPhotos,
+    dressMoodboard: flags.DRESS_CODE && platform.dressCodeEnabled ? data.dressMoodboard : [],
+    faqItems: hidden.has("FAQ") ? [] : data.faqItems,
+    giftPaymentLink: gifts ? data.giftPaymentLink : "",
+    giftQrCode: gifts ? data.giftQrCode : null,
+    coordinatorName: contact ? data.coordinatorName : "",
+    coordinatorRole: contact ? data.coordinatorRole : "",
+    coordinatorPhoto: contact ? data.coordinatorPhoto : null,
+    coordinatorTelegram: contact ? data.coordinatorTelegram : "",
+    coordinatorWhatsapp: contact ? data.coordinatorWhatsapp : "",
+    coordinatorPhone: contact ? data.coordinatorPhone : "",
+    coordinatorMapLink: contact ? data.coordinatorMapLink : "",
+    photoMask: data.photoMask,
+    cardStyle: data.cardStyle,
+    language: data.language,
+    invitationText: platform.greetingEnabled && !hidden.has("WELCOME") ? data.invitationText : "",
+    wishlistText: gifts ? data.wishlistText : "",
+    wishlistItems: gifts ? data.wishlistItems : [],
+    noFlowersEnabled: gifts && data.noFlowersEnabled,
+    noFlowersText: gifts && data.noFlowersEnabled ? data.noFlowersText : "",
+    transferDescription: flags.TRANSFER ? data.transferDescription : "",
+    transferTime: flags.TRANSFER ? data.transferTime : "",
+    transferMeetingPoint: flags.TRANSFER ? data.transferMeetingPoint : "",
+    postWeddingMode: false,
+    postWeddingAutoEnabled: after,
+    postWeddingHeroImage: after ? data.postWeddingHeroImage : null,
+    postWeddingPhotoUrl: after ? data.postWeddingPhotoUrl : "",
+    postWeddingThankYouText: after ? data.postWeddingThankYouText : "",
+    rsvpQuestionSettings: data.rsvpQuestionSettings,
+    customQuestions: flags.RSVP && platform.rsvpEnabled ? data.customQuestions : [],
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+// A missing snapshot identifies legacy rows. A malformed or newer snapshot must
+// never silently fall through to the (potentially private) current draft.
+export function publishedView(value: unknown): WeddingBuilderData | null {
+  if (!isRecord(value) || value.version !== 1 || !isRecord(value.invitation)) return null;
+  const doc = value.invitation;
+  if (!isRecord(doc.moduleVisibility) || !isRecord(doc.platformContent) ||
+      typeof doc.slug !== "string" || typeof doc.partnerOneName !== "string" ||
+      typeof doc.partnerTwoName !== "string" || typeof doc.weddingDate !== "string" ||
+      typeof doc.currentTheme !== "string" || !Array.isArray(doc.timelineEvents) ||
+      !Array.isArray(doc.galleryPhotos) || !Array.isArray(doc.hiddenBlocks)) return null;
+  return guestView(doc as InvitationSource);
+}
+
+export function crewView(value: unknown): CrewTimingItem[] {
+  if (!isRecord(value) || value.version !== 1 || !Array.isArray(value.crew)) return [];
+  return value.crew.filter((item): item is CrewTimingItem =>
+    isRecord(item) && typeof item.id === "string" && typeof item.time === "string" &&
+    typeof item.description === "string" && typeof item.contactPerson === "string",
+  );
+}
+
+// Hiding the public map should not remove the team's logistical information.
+export function teamVenue(value: unknown) {
+  if (!isRecord(value) || value.version !== 1 || !isRecord(value.teamVenue)) return {};
+  const { name, address } = value.teamVenue;
+  return typeof name === "string" && typeof address === "string"
+    ? { venueName: name, venueAddress: address } : {};
+}

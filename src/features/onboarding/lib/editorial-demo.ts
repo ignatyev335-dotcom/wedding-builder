@@ -1,0 +1,112 @@
+import type { BuilderModule, WeddingBuilderData } from "@/entities/wedding/model";
+import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
+
+export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
+  const modules: BuilderModule[] = ["RSVP", "DRESS_CODE", "TIMELINE", "TRANSFER", "MAP", "COUNTDOWN"];
+  const selected = new Set<BuilderModule>(modules.filter((module) => module !== "TRANSFER"));
+  const editorialImage = theme.code === "EDITORIAL"
+    ? "/vowly/editorial-couple.webp" : null;
+
+  return {
+    isPremium: false,
+    removeBranding: false,
+    siteId: "quiz-draft",
+    slug: "preview",
+    partnerOneName: theme.code === "EDITORIAL" ? "Алиса" : theme.code === "BOTANICAL" ? "Мира" : "Анна",
+    partnerTwoName: theme.code === "EDITORIAL" ? "Даниил" : theme.code === "BOTANICAL" ? "Лев" : "Михаил",
+    weddingDate: "2027-08-14",
+    ceremonyTime: "17:00",
+    venueName: "Усадьба «Лесная»",
+    venueAddress: "Московская область",
+    mapLatitude: null,
+    mapLongitude: null,
+    currentTheme: theme.code,
+    designTheme: null,
+    decorativeAsset: null,
+    platformContent: defaultPlatformContent,
+    fontCode: "PLAYFAIR",
+    customFont: null,
+    blockOrder: [
+      "COUNTDOWN",
+      "TIMELINE",
+      "DRESS_CODE",
+      "MAP",
+      "TRANSFER",
+      "WISHLIST",
+      "COORDINATOR",
+      "FAQ",
+      "RSVP",
+    ],
+    moduleVisibility: Object.fromEntries(
+      modules.map((module) => [module, selected.has(module)]),
+    ) as Record<BuilderModule, boolean>,
+    musicTrack: null,
+    musicTrackUrl: theme.music.url,
+    musicTrackTitle: theme.music.title,
+    customMusicDataUrl: null,
+    customMusicName: null,
+    countdownTitle: "До свадьбы осталось",
+    countdownStyle: "MINIMAL",
+    timelineEvents: [
+      { id: "arrival", time: "17:00", title: "Сбор гостей" },
+      { id: "ceremony", time: "17:30", title: "Церемония" },
+      { id: "dinner", time: "18:00", title: "Ужин и танцы" },
+    ],
+    colorPalette: ["#E9E1D4", "#CDBBA7", "#9D8F7D", "#62675C", "#F7F3EA"],
+    premiumFeatures: {
+      PREMIUM_STYLE: false,
+      RSVP_AUTOMATION: false,
+      PERSONALIZATION: false,
+      PREMIUM_MEDIA: false,
+    },
+    selectedPackage: "BASIC",
+    telegramProfile: null,
+    guests: [],
+    heroImageDesktop: editorialImage,
+    heroImageMobile: editorialImage,
+    coverPhoto: editorialImage,
+    galleryPhotos: [],
+    dressMoodboard: [],
+    faqItems: [],
+    giftPaymentLink: "",
+    giftQrCode: null,
+    coordinatorName: "",
+    coordinatorRole: "Координатор свадьбы",
+    coordinatorPhoto: null,
+    coordinatorTelegram: "",
+    coordinatorWhatsapp: "",
+    coordinatorPhone: "",
+    coordinatorMapLink: "",
+    photoMask: "RECTANGLE",
+    cardStyle: "PLAIN",
+    pinCode: "",
+    isPrivate: false,
+    language: "RU",
+    crewTimings: [],
+    invitationText: "Скоро будет день, который мы хотим прожить рядом с самыми близкими. Будем счастливы увидеть вас на нашей свадьбе.",
+    wishlistText: "Лучший подарок для нас — вклад в нашу семейную мечту.",
+    wishlistItems: [],
+    noFlowersEnabled: false,
+    noFlowersText:
+      "Пожалуйста, не дарите нам цветы: мы улетаем в путешествие. Будем рады, если вы замените их бутылочкой любимого вина или книгой.",
+    transferDescription:
+      "Для вашего удобства мы организуем трансфер до площадки и обратно.",
+    transferTime: "14:30",
+    transferMeetingPoint: "Центр города",
+    postWeddingMode: false,
+    postWeddingAutoEnabled: false,
+    postWeddingHeroImage: null,
+    postWeddingPhotoUrl: "",
+    postWeddingThankYouText:
+      "Спасибо, что разделили с нами этот день. Мы собрали здесь фотографии, к которым хочется возвращаться снова и снова.",
+    rsvpQuestionSettings: {
+      plusOne: true,
+      food: true,
+      alcohol: true,
+      transport: true,
+      music: true,
+    },
+    customQuestions: [],
+  };
+}

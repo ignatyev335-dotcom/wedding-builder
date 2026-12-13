@@ -1,5 +1,7 @@
 import {
   contentBlockCodes,
+  extraBlockCodes,
+  type ExtraBlockCode,
   countdownStyleCodes,
   cardStyleCodes,
   fontCodes,
@@ -23,6 +25,7 @@ const defaultRsvpQuestionSettings: Record<RsvpQuestionKey, boolean> = {
 };
 
 export type SiteExtras = {
+  hiddenBlocks: ExtraBlockCode[];
   coverPhoto: string | null;
   galleryPhotos: string[];
   invitationText: string;
@@ -50,6 +53,7 @@ export type SiteExtras = {
 };
 
 export const defaultSiteExtras: SiteExtras = {
+  hiddenBlocks: [],
   coverPhoto: null,
   galleryPhotos: [],
   invitationText: "",
@@ -120,6 +124,9 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
     const parsed = JSON.parse(value) as Partial<SiteExtras>;
 
     return {
+      hiddenBlocks: Array.isArray(parsed.hiddenBlocks)
+        ? extraBlockCodes.filter((block) => parsed.hiddenBlocks?.includes(block))
+        : [],
       coverPhoto:
         typeof parsed.coverPhoto === "string" ? parsed.coverPhoto : null,
       galleryPhotos: Array.isArray(parsed.galleryPhotos)
@@ -195,10 +202,10 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
         : null,
       blockOrder: Array.isArray(parsed.blockOrder)
         ? [
-            ...parsed.blockOrder.filter(
+            ...new Set(parsed.blockOrder.filter(
               (block): block is ContentBlockCode =>
                 contentBlockCodes.includes(block as ContentBlockCode),
-            ),
+            )),
             ...contentBlockCodes.filter(
               (block) => !parsed.blockOrder?.includes(block),
             ),

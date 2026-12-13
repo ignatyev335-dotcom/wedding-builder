@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+import { preserveLegacyPublication } from "@/features/wedding/server/publication";
 
 const brandingSchema = z.object({
   removeBranding: z.boolean(),
@@ -37,6 +38,7 @@ export async function PATCH(
     );
   }
 
+  await preserveLegacyPublication(siteId);
   const updated = await prisma.weddingSite.update({
     where: { id: siteId },
     data: { removeBranding: parsed.data.removeBranding },

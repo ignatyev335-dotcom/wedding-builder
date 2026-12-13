@@ -1,0 +1,208 @@
+import { randomBytes } from "node:crypto";
+import { Prisma } from "@prisma/client";
+import { z } from "zod";
+
+import {
+  optionalModules,
+  photoMaskCodes,
+  type WeddingBuilderData,
+} from "@/entities/wedding/model";
+import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
+import {
+  parseCustomQuestions, parseFaqItems, parseImageList, parseSiteExtras,
+} from "@/features/constructor/lib/site-extras";
+import { guestLanguage, guestView, publishedView } from "@/features/wedding/server/publication-policy";
+import { prisma } from "@/lib/prisma";
+
+type Database = Prisma.TransactionClient;
+type PublicSite = {
+  id: string;
+  status: string;
+  publishedSnapshot: Prisma.JsonValue | null;
+};
+
+const timelineSchema = z.array(z.object({ id: z.string(), time: z.string(), title: z.string() }));
+const paletteSchema = z.array(z.string());
+function parseField<T>(raw: string | null, schema: z.ZodType<T>, fallback: T): T {
+  if (!raw) return fallback;
+  try {
+    const result = schema.safeParse(JSON.parse(raw));
+    return result.success ? result.data : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+// Never use getWeddingBuilderData here: the editor also loads the organizer,
+// list of guests, their answers and the PIN. This projection needs none of them.
+async function draftProjection(db: Database, id: string, publicOnly = false) {
+  const site = await db.weddingSite.findUnique({
+    where: {
+      id,
+      ...(publicOnly ? {
+        status: "PUBLISHED" as const, publishedSnapshot: { equals: Prisma.DbNull },
+      } : {}),
+    },
+    select: {
+      slug: true, theme: true, removeBranding: true, defaultLanguage: true,
+      heroImageDesktop: true, heroImageMobile: true, giftPaymentLink: true, giftQrCode: true,
+      modules: { select: { type: true, isEnabled: true } },
+      musicTrack: { select: { id: true, fileUrl: true, title: true } },
+      designTheme: {
+        select: {
+          id: true, name: true, backgroundColor: true, primaryColor: true, textColor: true,
+          gradientCss: true, fontFamily: true,
+          customFont: { select: { id: true, name: true, family: true, fileUrl: true, format: true } },
+        },
+      },
+      decorativeAsset: { select: { id: true, name: true, type: true, url: true } },
+      data: {
+        select: {
+          updatedAt: true, partnerOneName: true, partnerTwoName: true, weddingDate: true,
+          ceremonyTime: true, venueName: true, venueAddress: true, mapLatitude: true, mapLongitude: true,
+          customContent: true, timeline: true, colorPalette: true, dressMoodboard: true,
+          faqItems: true, customQuestions: true, coordinatorName: true, coordinatorRole: true,
+          coordinatorPhoto: true, coordinatorTelegram: true, coordinatorWhatsapp: true,
+          coordinatorPhone: true, coordinatorMapLink: true, photoMask: true,
+        },
+      },
+    },
+  });
+  if (!site?.data) return null;
+  const data = site.data;
+  const platformContent = (await db.platformContent.findUnique({
+    where: { id: "global" },
+    select: {
+      greetingEnabled: true, timelineEnabled: true, dressCodeEnabled: true,
+      mapEnabled: true, rsvpEnabled: true, primaryButtonText: true, footerText: true, errorText: true,
+    },
+  })) ?? defaultPlatformContent;
+  const enabled = new Set(site.modules.filter((m) => m.isEnabled).map((m) => m.type));
+  const extras = parseSiteExtras(data.customContent);
+  const invitation = guestView({
+    ...extras,
+    slug: site.slug,
+    removeBranding: site.removeBranding,
+    partnerOneName: data.partnerOneName,
+    partnerTwoName: data.partnerTwoName,
+    weddingDate: data.weddingDate.toISOString().slice(0, 10),
+    ceremonyTime: data.ceremonyTime ?? "17:00",
+    venueName: data.venueName ?? "Место проведения",
+    venueAddress: data.venueAddress ?? "",
+    mapLatitude: data.mapLatitude,
+    mapLongitude: data.mapLongitude,
+    currentTheme: site.theme,
+    designTheme: site.designTheme,
+    decorativeAsset: site.decorativeAsset,
+    platformContent,
+    moduleVisibility: Object.fromEntries(
+      optionalModules.map((key) => [key, enabled.has(key)]),
+    ) as WeddingBuilderData["moduleVisibility"],
+    musicTrack: site.musicTrack?.id ?? null,
+    musicTrackUrl: site.musicTrack?.fileUrl ?? null,
+    musicTrackTitle: site.musicTrack?.title ?? null,
+    timelineEvents: parseField(data.timeline, timelineSchema, [
+      { id: "arrival", time: "17:00", title: "Сбор гостей" },
+      { id: "ceremony", time: "17:30", title: "Церемония" },
+      { id: "dinner", time: "18:00", title: "Ужин и танцы" },
+    ]),
+    colorPalette: parseField(data.colorPalette, paletteSchema, [
+      "#E9E1D4", "#CDBBA7", "#9D8F7D", "#62675C", "#F7F3EA",
+    ]),
+    heroImageDesktop: site.heroImageDesktop ?? extras.coverPhoto,
+    heroImageMobile: site.heroImageMobile ?? extras.coverPhoto,
+    dressMoodboard: parseImageList(data.dressMoodboard, 4),
+    faqItems: parseFaqItems(data.faqItems),
+    customQuestions: parseCustomQuestions(data.customQuestions),
+    giftPaymentLink: site.giftPaymentLink ?? "",
+    giftQrCode: site.giftQrCode,
+    coordinatorName: data.coordinatorName ?? "",
+    coordinatorRole: data.coordinatorRole ?? "Координатор свадьбы",
+    coordinatorPhoto: data.coordinatorPhoto,
+    coordinatorTelegram: data.coordinatorTelegram ?? "",
+    coordinatorWhatsapp: data.coordinatorWhatsapp ?? "",
+    coordinatorPhone: data.coordinatorPhone ?? "",
+    coordinatorMapLink: data.coordinatorMapLink ?? "",
+    photoMask: z.enum(photoMaskCodes).safeParse(data.photoMask).data ?? "RECTANGLE",
+    language: guestLanguage(site.defaultLanguage, "RU"),
+  });
+  return {
+    invitation, draftVersion: data.updatedAt.toISOString(),
+    teamVenue: { name: data.venueName ?? "", address: data.venueAddress ?? "" },
+  };
+}
+
+export async function readPreviewInvitation(siteId: string) {
+  const projection = await draftProjection(prisma, siteId);
+  return projection ? { ...projection.invitation, siteId: "quiz-draft" } : null;
+}
+
+export async function readPublishedInvitation(site: PublicSite) {
+  if (site.status !== "PUBLISHED") return null;
+  if (site.publishedSnapshot !== null) return publishedView(site.publishedSnapshot);
+  // Only sites published before the migration can have no snapshot. Read-only
+  // fallback until the first draft save, which freezes this legacy publication.
+  return (await draftProjection(prisma, site.id, true))?.invitation ?? null;
+}
+
+async function makeSnapshot(db: Database, siteId: string) {
+  const data = await draftProjection(db, siteId);
+  if (!data) return null;
+  // Never send the containing document to the guest: the team view is a separate
+  // audience, and it has a separate revocable URL.
+  const crew = await db.crewTiming.findMany({
+    where: { weddingSiteId: siteId }, orderBy: { sortOrder: "asc" },
+    select: { id: true, time: true, description: true, contactPerson: true },
+  });
+  const doc = { version: 1, invitation: data.invitation, crew, teamVenue: data.teamVenue };
+  return {
+    draftVersion: data.draftVersion,
+    snapshot: JSON.parse(JSON.stringify(doc)) as Prisma.InputJsonValue,
+  };
+}
+
+export async function preserveLegacyPublication(siteId: string) {
+  const legacy = { id: siteId, status: "PUBLISHED" as const, publishedSnapshot: { equals: Prisma.DbNull } };
+  const existing = await prisma.weddingSite.findFirst({ where: legacy, select: { id: true } });
+  if (!existing) return;
+  await prisma.$transaction(async (tx) => {
+    const frozen = await makeSnapshot(tx, siteId);
+    if (!frozen) throw new Error("Не удалось сохранить опубликованную версию.");
+    // Explicit publication always wins over a concurrent legacy backfill.
+    await tx.weddingSite.updateMany({ where: legacy, data: { publishedSnapshot: frozen.snapshot } });
+  });
+}
+
+export async function changePublication(
+  siteId: string,
+  actor: { id: string; role: string },
+  status: "PUBLISHED" | "ARCHIVED" | "DRAFT",
+  expectedVersion?: string,
+) {
+  const where = { id: siteId, ...(actor.role === "ADMIN" ? {} : { userId: actor.id }) };
+  return prisma.$transaction(async (tx) => {
+    const current = await tx.weddingSite.findUnique({
+      where, select: { status: true, crewShareKey: true },
+    });
+    if (!current) return { error: "NOT_FOUND" } as const;
+
+    const publishing = status === "PUBLISHED";
+    const frozen = publishing ? await makeSnapshot(tx, siteId) : null;
+    if (publishing && !frozen) return { error: "NOT_FOUND" } as const;
+    if (frozen && expectedVersion && expectedVersion !== frozen.draftVersion) {
+      return { error: "CONFLICT" } as const;
+    }
+    const site = await tx.weddingSite.update({
+      where,
+      data: {
+        status, publishedAt: publishing ? new Date() : null,
+        publishedSnapshot: frozen?.snapshot ?? Prisma.DbNull,
+        crewShareKey: publishing
+          ? (current.status === "PUBLISHED" && current.crewShareKey) || randomBytes(32).toString("base64url")
+          : null,
+      },
+      select: { id: true, slug: true, status: true, publishedAt: true },
+    });
+    return { site } as const;
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
+}

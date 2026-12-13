@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type {
   PersonalizedGuest,
@@ -9,6 +9,7 @@ import type {
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getDesignThemeStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
+import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
 
 export function PublicInvitation({
   initialData,
@@ -21,36 +22,20 @@ export function PublicInvitation({
   const language = useWeddingStore((state) => state.language);
   const setLanguage = useWeddingStore((state) => state.setLanguage);
   const [previewData, setPreviewData] = useState(initialData);
-  const [isLoading, setIsLoading] = useState(true);
+  const [ready, setReady] = useState(false);
   const rootRef = useRef<HTMLElement>(null);
-  const initials = useMemo(
-    () =>
-      `${previewData.partnerOneName.trim().charAt(0).toUpperCase()} & ${previewData.partnerTwoName
-        .trim()
-        .charAt(0)
-        .toUpperCase()}`,
-    [previewData.partnerOneName, previewData.partnerTwoName],
-  );
-  const weddingDate = useMemo(
-    () =>
-      new Intl.DateTimeFormat("ru-RU", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-      }).format(new Date(`${previewData.weddingDate}T12:00:00`)),
-    [previewData.weddingDate],
-  );
-
   useEffect(() => {
     initialize(previewData);
+    const frame = window.requestAnimationFrame(() => setReady(true));
+    return () => window.cancelAnimationFrame(frame);
   }, [previewData, initialize]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
-    if (!params.has("editorPreview")) return;
+    if (initialData.siteId !== "quiz-draft" || !params.has("editorPreview") || window.parent === window) return;
 
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
+      if (event.origin !== window.location.origin || event.source !== window.parent) return;
       if (event.data?.type !== "VOWLY_EDITOR_DRAFT") return;
 
       setPreviewData((current) => ({
@@ -89,15 +74,10 @@ export function PublicInvitation({
       window.removeEventListener("message", handleMessage);
       document.removeEventListener("click", handleClick, true);
     };
-  }, []);
+  }, [initialData.siteId]);
 
   useEffect(() => {
-    const timeout = window.setTimeout(() => setIsLoading(false), 1800);
-    return () => window.clearTimeout(timeout);
-  }, []);
-
-  useEffect(() => {
-    if (isLoading || !rootRef.current) return;
+    if (!ready || !rootRef.current || !("IntersectionObserver" in window)) return;
 
     const elements = rootRef.current.querySelectorAll<HTMLElement>(
       ".wedding-hero, .wedding-welcome, .wedding-gallery, .wedding-sortable-blocks > .wedding-module",
@@ -130,7 +110,7 @@ export function PublicInvitation({
     });
 
     return () => observer.disconnect();
-  }, [isLoading]);
+  }, [previewData, ready]);
 
   return (
     <main
@@ -139,16 +119,9 @@ export function PublicInvitation({
       }`}
       style={getDesignThemeStyle(previewData.designTheme, previewData.customFont)}
       ref={rootRef}
+      data-invitation-ready={ready ? "true" : "false"}
     >
-      <div
-        className={`invitation-preloader ${isLoading ? "is-visible" : "is-hidden"}`}
-        aria-hidden={!isLoading}
-      >
-        <div className="preloader-ornament"><i /><span>◆</span><i /></div>
-        <strong>{initials}</strong>
-        <small>{weddingDate}</small>
-      </div>
-      <div className="public-language-switch" aria-label="Language">
+      {ready && <div className="public-language-switch" aria-label="Language">
         {(["RU", "EN", "ZH"] as const).map((code) => (
           <button
             className={language === code ? "is-active" : ""}
@@ -159,8 +132,26 @@ export function PublicInvitation({
             {code}
           </button>
         ))}
-      </div>
-      <InvitationPreview personalizedGuest={personalizedGuest} />
+      </div>}
+      {ready ? (
+        <InvitationPreview isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} />
+      ) : isCoverTheme(initialData.currentTheme) ? (
+        <InvitationCover
+          theme={initialData.currentTheme}
+          partnerOneName={initialData.partnerOneName}
+          partnerTwoName={initialData.partnerTwoName}
+          weddingDate={initialData.weddingDate}
+          language={initialData.language}
+          photo={initialData.heroImageDesktop || initialData.coverPhoto}
+          mobilePhoto={initialData.heroImageMobile}
+        />
+      ) : (
+        <section className="wedding-hero">
+          <h1>{initialData.partnerOneName} и {initialData.partnerTwoName}</h1>
+          <p>{initialData.weddingDate}{initialData.ceremonyTime ? ` · ${initialData.ceremonyTime}` : ""}</p>
+          {initialData.moduleVisibility.MAP && <p>{initialData.venueName}</p>}
+        </section>
+      )}
     </main>
   );
 }

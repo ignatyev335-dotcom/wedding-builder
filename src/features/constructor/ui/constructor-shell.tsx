@@ -18,10 +18,20 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import type { CSSProperties } from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { WeddingBuilderData } from "@/entities/wedding/model";
+import {
+  editorHasUnsavedChanges,
+  flushPendingEdits,
+  persistSiteExtras,
+  watchEditorSaves,
+  type EditorSaveStatus,
+} from "@/features/constructor/lib/persist-site-extras";
+import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import styles from "./editor-controls.module.css";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import {
   ConstructorSidebar,
@@ -38,6 +48,7 @@ type MobileStepTab =
   | "music"
   | "guests"
   | "after"
+  | "crew"
   | "publish";
 
 type MobileStep = {
@@ -99,6 +110,14 @@ const mobileSteps: MobileStep[] = [
     icon: Heart,
   },
   {
+    tab: "crew",
+    label: "Команда",
+    shortLabel: "Команда",
+    title: "Расписание команды",
+    description: "План и контакты для подрядчиков, отдельно от приглашения гостей.",
+    icon: UsersRound,
+  },
+  {
     tab: "publish",
     label: "Публикация",
     shortLabel: "Запуск",
@@ -134,7 +153,9 @@ export function ConstructorShell({
   const musicTrack = useWeddingStore((state) => state.musicTrack);
   const customMusicDataUrl = useWeddingStore((state) => state.customMusicDataUrl);
   const guests = useWeddingStore((state) => state.guests);
-  const selectedPackage = useWeddingStore((state) => state.selectedPackage);
+  const isPublished = useWeddingStore((state) => state.status === "PUBLISHED");
+  const crewCount = useWeddingStore((state) => state.crewTimings.length);
+  const currentTheme = useWeddingStore((state) => state.currentTheme);
   const postWeddingAutoEnabled = useWeddingStore(
     (state) => state.postWeddingAutoEnabled,
   );
@@ -143,8 +164,35 @@ export function ConstructorShell({
   const [mobileTab, setMobileTab] = useState<ConstructorTab>(initialTab);
   const previewScreenRef = useRef<HTMLDivElement>(null);
 
+  const router = useRouter();
+  const [sync, setSync] = useState<EditorSaveStatus>({ phase: "idle", message: "Открываем проект…" });
+  const [showMobilePreview, setShowMobilePreview] = useState(false);
+  const editorScrollTop = useRef(0);
+  const issue = sync.phase === "error" || sync.phase === "conflict";
+
   useEffect(() => {
     initialize(initialData);
+    const stop = watchEditorSaves(setSync);
+    const onVisibilityChange = () => {
+      if (document.visibilityState === "hidden") flushPendingEdits();
+    };
+    const beforeUnload = (event: BeforeUnloadEvent) => {
+      if (!editorHasUnsavedChanges()) return;
+      flushPendingEdits();
+      event.preventDefault();
+      event.returnValue = true;
+    };
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    window.addEventListener("pagehide", flushPendingEdits);
+    window.addEventListener("online", flushPendingEdits);
+    window.addEventListener("beforeunload", beforeUnload);
+    return () => {
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      window.removeEventListener("pagehide", flushPendingEdits);
+      window.removeEventListener("online", flushPendingEdits);
+      window.removeEventListener("beforeunload", beforeUnload);
+      stop();
+    };
   }, [initialData, initialize]);
 
   const visibleMobileSteps = useMemo(() => {
@@ -155,6 +203,12 @@ export function ConstructorShell({
     const nextSteps = configured
       .map((section) => mobileSteps.find((step) => step.tab === section.id))
       .filter((step): step is MobileStep => Boolean(step));
+    // Older visual presets predate the crew tab. Preserve explicit opt-outs.
+    if (!visualCopy.sections.some((section) => section.id === "crew")) {
+      const crew = mobileSteps.find((step) => step.tab === "crew");
+      const publishIndex = nextSteps.findIndex((step) => step.tab === "publish");
+      if (crew && nextSteps.length) nextSteps.splice(publishIndex < 0 ? nextSteps.length : publishIndex, 0, crew);
+    }
     return nextSteps.length > 0 ? nextSteps : mobileSteps;
   }, [visualCopy]);
 
@@ -171,14 +225,15 @@ export function ConstructorShell({
         Boolean(partnerTwoName.trim()) &&
         Boolean(weddingDate) &&
         Boolean(venueAddress.trim()),
-      styles: Boolean(designTheme),
+      styles: Boolean(designTheme) || editorialThemes.some((theme) => theme.code === currentTheme),
       media:
         Boolean(heroImageDesktop || heroImageMobile || coverPhoto) ||
         galleryPhotos.length > 0,
       music: Boolean(musicTrack || customMusicDataUrl),
       guests: guests.length > 0,
       after: postWeddingAutoEnabled || Boolean(postWeddingPhotoUrl.trim()),
-      publish: selectedPackage !== "BASIC",
+      crew: crewCount > 0,
+      publish: isPublished,
     }),
     [
       coverPhoto,
@@ -193,7 +248,9 @@ export function ConstructorShell({
       partnerTwoName,
       postWeddingAutoEnabled,
       postWeddingPhotoUrl,
-      selectedPackage,
+      crewCount,
+      currentTheme,
+      isPublished,
       venueAddress,
       weddingDate,
     ],
@@ -234,27 +291,49 @@ export function ConstructorShell({
       }
     >
       <ProductPreviewBridge screen="constructor" />
-      <header className="constructor-header">
+      <header className={"constructor-header " + styles.topbar}>
         <div className="constructor-header-start">
-          <Link href="/" className="icon-button" aria-label="На главную">
+          <Link
+            href="/"
+            className="icon-button"
+            aria-label="На главную"
+            onClick={(event) => {
+              if (!editorHasUnsavedChanges()) return;
+              event.preventDefault();
+              void persistSiteExtras().then(() => router.push("/")).catch(() => {
+                // Preserve the unsaved editor and its visible retry message.
+              });
+            }}
+          >
             <ArrowLeft size={18} />
           </Link>
-          <span className="brand">vowly</span>
-          <span className="save-status">Изменения сохраняются автоматически</span>
+          <div className={styles.brandGroup}>
+            <span className="brand">vowly</span>
+            <span className={styles.sync} role="status" data-save-state={sync.phase}>
+              {issue ? "Не сохранено" : sync.message}
+            </span>
+          </div>
         </div>
 
-        {initialData.slug ? (
-          <a
-            className="constructor-header-preview lg:hidden"
-            data-product-field="constructor.previewButtonText"
-            href={`/wedding/${initialData.slug}`}
-            target="_blank"
-            rel="noreferrer"
-          >
-            <Smartphone size={15} />
-            {visualCopy?.previewButtonText ?? "Предпросмотр"}
-          </a>
-        ) : null}
+        <button
+          type="button"
+          className={styles.mobilePreviewToggle}
+          data-product-field="constructor.previewButtonText"
+          aria-pressed={showMobilePreview}
+          onClick={() => {
+            if (!showMobilePreview) {
+              editorScrollTop.current = window.scrollY;
+              flushPendingEdits();
+            }
+            setShowMobilePreview(!showMobilePreview);
+            requestAnimationFrame(() => {
+              window.scrollTo({ top: showMobilePreview ? editorScrollTop.current : 0, behavior: "instant" });
+            });
+          }}
+        >
+          {showMobilePreview ? <ArrowLeft size={15} /> : <Smartphone size={15} />}
+          {showMobilePreview ? "К правкам" : (visualCopy?.previewButtonText ?? "Предпросмотр")}
+        </button>
 
         <div className="constructor-header-actions">
           <button
@@ -286,12 +365,26 @@ export function ConstructorShell({
         </div>
       </header>
 
+      {issue && (
+        <div className={styles.saveIssue} role="alert">
+          <span>{sync.message}</span>
+          {sync.phase === "error" && (
+            <button type="button" onClick={flushPendingEdits}>Повторить</button>
+          )}
+        </div>
+      )}
+
       <div className="constructor-layout">
         <div className="hidden min-h-0 w-full lg:block">
           <ConstructorSidebar initialTab={initialTab} />
         </div>
 
-        <div className="block min-h-0 w-full pb-8 lg:hidden">
+        {showMobilePreview && (
+          <div className="lg:hidden">
+            <InvitationPreview previewMode="mobile" />
+          </div>
+        )}
+        <div className={showMobilePreview ? "hidden" : "block min-h-0 w-full pb-8 lg:hidden"}>
           <MobileAssistant
             currentStep={currentMobileStep}
             completedSteps={completedSteps}
@@ -355,7 +448,7 @@ function MobileAssistant({
   const isLastStep = currentIndex === steps.length - 1;
 
   return (
-    <section className="mobile-assistant" aria-label="Свадебный ассистент" data-product-section={currentStep.tab}>
+    <section className={"mobile-assistant " + styles.mobileNav} aria-label="Разделы редактора" data-product-section={currentStep.tab}>
       <div className="mobile-assistant-sticky">
         <div className="mobile-assistant-top">
           <div>
@@ -378,7 +471,11 @@ function MobileAssistant({
                 className={`${step.tab === currentStep.tab ? "is-active" : ""} ${done ? "is-done" : ""}`}
                 type="button"
                 key={step.tab}
-                onClick={() => onSelectTab(step.tab)}
+                aria-current={step.tab === currentStep.tab ? "step" : undefined}
+                onClick={(event) => {
+                  onSelectTab(step.tab);
+                  event.currentTarget.scrollIntoView({ block: "nearest", inline: "nearest" });
+                }}
               >
                 {done ? <CheckCircle2 size={13} /> : index + 1}
                 <span>{step.label}</span>
@@ -398,10 +495,12 @@ function MobileAssistant({
         </div>
       </div>
 
-      <button className="mobile-assistant-next" type="button" onClick={onNext}>
-        {isLastStep ? "Остаться в публикации" : "Следующий шаг"}
-        <ChevronRight size={16} />
-      </button>
+      {!isLastStep && (
+        <button className="mobile-assistant-next" type="button" onClick={onNext}>
+          Далее: {steps[currentIndex + 1].label}
+          <ChevronRight size={16} />
+        </button>
+      )}
     </section>
   );
 }

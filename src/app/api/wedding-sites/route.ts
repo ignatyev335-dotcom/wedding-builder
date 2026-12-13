@@ -1,4 +1,6 @@
-﻿import { ModuleType, Prisma } from "@prisma/client";
+import { randomInt } from "node:crypto";
+
+import { ModuleType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
           musicTrackId: data.musicTrackId || null,
           designThemeId: data.designThemeId || null,
           audioUrl: data.audioUrl || null,
-          pinCode: data.privateWedding ? "2026" : null,
+          pinCode: data.privateWedding ? String(randomInt(100_000, 1_000_000)) : null,
           rsvpEnabled: true,
           personalLinks: data.personalLinks,
           defaultLanguage: "RU",
