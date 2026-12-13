@@ -11,8 +11,14 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "89810c501f9dde3416fe96f5032647082ce3fc566c6d5f3abab02dcacdd2c049";
-const approved = ["20261213150000_safe_publication", "20261213151000_original_vowly_soundtracks"];
+const reviewedDigest = "5539b6837729b4679328b25cf95468e54491545064d545fad3eb50133ba4f9c1";
+const approved = [
+  "20261213150000_safe_publication",
+  "20261213151000_original_vowly_soundtracks",
+  "20261213204000_premium_invitation_themes",
+];
+const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
+const releaseThemes = [...originalThemes, "CINEMA", "PORCELAIN", "ALPINE"];
 export const releaseColumns = [
   "Guest.inviteLanguage:text:YES",
   "WeddingSite.crewShareKey:text:YES",
@@ -52,25 +58,33 @@ function requireReviewedFiles(manifest) {
 
 export function releasePlan(manifest, state) {
   requireReviewedFiles(manifest);
-  const { rows, columns, baseline } = state;
+  const { rows, columns, baseline, themes, version } = state;
+  requireSafe(Number.isInteger(version) && version >= 120000,
+    "PostgreSQL 12 or later is required for transactional enum additions");
   requireSafe(baseline, "Required application tables or columns are missing");
   const history = new Map(rows.map(row => [row.name, row]));
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
-  requireSafe(pending === approved.length || pending === 0, "Unrecognized or incomplete migration history");
+  // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
+  // prefix (13/14/15/16) is resumable; never repair or resolve a failed migration.
+  requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);
     requireSafe(row && row.finished && !row.rolledBack &&
       (row.checksum === migration.checksum || row.checksum === migration.crlfChecksum),
     "Baseline is not the reviewed migration history");
   }
-  const expected = pending ? [] : releaseColumns;
+  const expected = history.has(approved[0]) ? releaseColumns : [];
   requireSafe(JSON.stringify([...columns].sort()) === JSON.stringify(expected),
     "Schema columns and migration history do not agree");
+  requireSafe(JSON.stringify(themes) === JSON.stringify(pending ? originalThemes : releaseThemes),
+    "ThemeCode labels and migration history do not agree");
   return pending ? "pending" : "current";
 }
 
 export function compareTargets(runtime, direct) {
+  requireSafe(runtime.schema && runtime.schema === direct.schema,
+    "Runtime and migration targets have different schemas");
   const fingerprint = state => state.rows.map(({ name, id }) => [name, id]).sort();
   requireSafe(JSON.stringify(fingerprint(runtime)) === JSON.stringify(fingerprint(direct)),
     "Runtime and migration targets have different histories");
@@ -78,6 +92,15 @@ export function compareTargets(runtime, direct) {
 
 async function inspect(db) {
   // Read only schema metadata and Prisma's own history. No guest or owner data.
+  const [{ schema, version }] = await db.$queryRaw`
+    SELECT current_schema()::text AS schema, current_setting('server_version_num')::integer AS version`;
+  const labels = await db.$queryRaw`
+    SELECT e.enumlabel::text AS label
+      FROM pg_catalog.pg_type t
+      JOIN pg_catalog.pg_namespace n ON n.oid = t.typnamespace
+      JOIN pg_catalog.pg_enum e ON e.enumtypid = t.oid
+     WHERE n.nspname = current_schema() AND t.typname = 'ThemeCode' AND t.typtype = 'e'
+     ORDER BY e.enumsortorder`;
   const rows = await db.$queryRaw`
     SELECT id, migration_name AS name, checksum,
            (finished_at IS NOT NULL) AS finished,
@@ -86,12 +109,13 @@ async function inspect(db) {
      ORDER BY migration_name`;
   const columns = await db.$queryRaw`
     SELECT table_name AS relation, column_name AS field, udt_name AS kind,
-           is_nullable AS nullable
+           is_nullable AS nullable, udt_schema::text AS "typeSchema"
       FROM information_schema.columns
      WHERE table_schema = current_schema()
        AND table_name IN ('WeddingSite','WeddingData','Guest','AudioTrack')`;
   const available = new Set(columns.map(c => c.relation + "." + c.field));
-  const baseline = [
+  const theme = columns.find(c => c.relation === "WeddingSite" && c.field === "theme");
+  const baseline = theme?.kind === "ThemeCode" && theme.typeSchema === schema && theme.nullable === "NO" && [
     "WeddingSite.id", "WeddingSite.status", "WeddingSite.publishedAt",
     "WeddingData.weddingSiteId", "Guest.weddingSiteId", "Guest.magicToken",
     "AudioTrack.id", "AudioTrack.title", "AudioTrack.artist", "AudioTrack.fileUrl",
@@ -101,7 +125,7 @@ async function inspect(db) {
   const modified = columns
     .filter(c => names.has(c.relation + "." + c.field))
     .map(c => [c.relation + "." + c.field, c.kind, c.nullable].join(":"));
-  return { rows, baseline, columns: modified };
+  return { rows, baseline, columns: modified, themes: labels.map(e => e.label), schema, version };
 }
 
 async function matchingEndpoints(runtime, direct) {
@@ -134,29 +158,29 @@ async function release() {
     compareTargets(left, right);
     const result = releasePlan(manifest, left);
     requireSafe(releasePlan(manifest, right) === result, "Runtime and migration schemas disagree");
-    return result;
+    return manifest.slice(left.rows.length).map(row => row.name);
   };
   try {
-    const state = await preflight();
-    if (state === "current") {
+    const pending = await preflight();
+    await matchingEndpoints(runtime, direct);
+    if (!pending.length) {
       console.log("[schema] Verified: release already applied.");
       return;
     }
-    await matchingEndpoints(runtime, direct);
     if (mode === "check") {
-      console.log("[schema] Verified: two approved migrations pending. No changes made.");
+      console.log("[schema] Verified pending: " + pending.join(", ") + ". No changes made.");
       return;
     }
     // Prisma owns the deployment lock and history; never bypass it via direct DDL.
     // Keep subprocess output private: database URLs can appear in diagnostics.
-    console.log("[schema] Applying only: " + approved.join(", "));
+    console.log("[schema] Applying only: " + pending.join(", "));
     const proc = spawnSync(process.execPath, [
       join(root, "node_modules", "prisma", "build", "index.js"),
       "migrate", "deploy", "--schema", join(root, "prisma", "schema.prisma"),
     ], { cwd: root, stdio: "pipe", timeout: 120000, env: { ...process.env, CHECKPOINT_DISABLE: "1" } });
     requireSafe(proc.status === 0, "Prisma release failed; inspect migration state before retrying");
-    requireSafe(await preflight() === "current", "Post-release schema verification failed");
-    console.log("[schema] Both approved migrations applied and verified.");
+    requireSafe(!(await preflight()).length, "Post-release schema verification failed");
+    console.log("[schema] Approved migrations applied and verified.");
   } finally {
     await Promise.allSettled([runtime.$disconnect(), direct.$disconnect()]);
   }

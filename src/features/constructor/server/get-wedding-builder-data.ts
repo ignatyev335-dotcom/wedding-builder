@@ -114,11 +114,11 @@ export async function getWeddingBuilderData(
           ? "INTERACTIVE"
           : "BASIC",
     telegramProfile:
-      site.user.telegramId && site.user.telegramChatId
+      site.telegramAlerts && site.user.telegramChatId
         ? {
-            telegramId: site.user.telegramId,
+            telegramId: site.user.telegramId ?? "",
             chatId: site.user.telegramChatId,
-            name: site.user.name ?? "Telegram-профиль",
+            name: "Уведомления Telegram",
           }
         : null,
     guests: site.guests.map((guest) => ({

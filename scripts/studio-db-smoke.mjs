@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-const origin = new URL(process.env.STUDIO_INTEGRATION_ORIGIN || process.env.AUTH_URL || "http://127.0.0.1:3063").origin;
+const origin = new URL(process.env.STUDIO_INTEGRATION_ORIGIN || process.env.VOWLY_SMOKE_ORIGIN || process.env.AUTH_URL || "http://127.0.0.1:3063").origin;
 if (!["127.0.0.1", "localhost"].includes(new URL(origin).hostname)) {
   throw new Error("Run this write suite only against a local disposable database.");
 }
+if (process.env.VOWLY_DISPOSABLE_DB !== "1") throw new Error("Point the app at a disposable database and set VOWLY_DISPOSABLE_DB=1.");
 let ownerCookie = "";
 function checkCookie(res) {
  const cookies=res.headers.getSetCookie().map(s=>s.split(";")[0]).filter(s=>!s.endsWith("="));
@@ -16,14 +17,13 @@ async function req(path, { method="GET", body, owner=false, headers={} }={}) {
  return {res,raw,json};
 }
 const suffix=randomUUID().slice(0,8);
-const draftSample={partnerOneName:"Ирина",partnerTwoName:"Лев",weddingDate:"2030-07-14",ceremonyTime:"15:00",theme:"CLASSIC",templateStyle:"CLASSIC",modules:["RSVP","MAP","TIMELINE","DRESS_CODE","COUNTDOWN"],personalLinks:true,acceptedTerms:true};
-const signedOutCreate=await req("/api/wedding-sites",{method:"POST",body:draftSample});
-assert.equal(signedOutCreate.res.status,401);
-const register=await req("/api/auth/password",{method:"POST",body:{identity:`vowly.qa.${suffix}@example.test`,password:"Only-for-QA-2027!",mode:"register"}});
-assert.ok(register.res.ok,register.raw);checkCookie(register.res);
-assert.ok(ownerCookie);
-const created=await req("/api/wedding-sites",{method:"POST",owner:true,body:draftSample});
+const draftSample={partnerOneName:"Ирина",partnerTwoName:"Лев",weddingDate:"2030-07-14",ceremonyTime:"15:00",theme:"CINEMA",templateStyle:"midnight",modules:["RSVP","MAP","TIMELINE","DRESS_CODE","COUNTDOWN"],personalLinks:true,acceptedTerms:true};
+const registration=await req("/api/auth/password",{method:"POST",body:{identity:`vowly.qa.${suffix}@example.test`,password:"Only-for-QA-2027!",mode:"register"}});
+assert.ok([400,403,404,410].includes(registration.res.status),registration.raw);
+const created=await req("/api/wedding-sites",{method:"POST",body:draftSample});
 assert.equal(created.res.status,201,created.raw);
+checkCookie(created.res);
+assert.ok(ownerCookie.startsWith("vowly-session="));
 const path="/api/wedding-sites/"+created.json.id;
 const guestPath="/wedding/"+created.json.slug;
 const unpublished=await req(guestPath);
@@ -33,7 +33,8 @@ assert.ok(owned.res.ok,owned.raw);
 assert.equal(owned.json.partnerOneName,"Ирина");
 const permission=await req(path);
 assert.equal(permission.res.status,403);
-console.log("PASS sign-up and authorized project creation, draft not open to guests");
+assert.equal(owned.json.currentTheme,"CINEMA");
+console.log("PASS registration closed; signed guest project and new design persist; draft stays private");
 const patch=await req(path+"/content",{method:"PATCH",owner:true,body:{...owned.json,designThemeId:null,decorativeAssetId:null,partnerOneName:"Мира",partnerTwoName:"Лев",weddingDate:"2030-08-03",moduleVisibility:{...owned.json.moduleVisibility,COUNTDOWN:false},hiddenBlocks:["FAQ"]}});
 assert.ok(patch.res.ok,patch.raw);
 const after=await req(path,{owner:true});

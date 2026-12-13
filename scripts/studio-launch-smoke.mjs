@@ -3,7 +3,7 @@
 // Public targets: anonymous GETs only; no real form submission or publication.
 // Optional write check is confined to a disposable database on loopback.
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -24,20 +24,46 @@ if (output) await mkdir(output, { recursive: true });
 
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
-const themes = ["letter", "in-frame", "garden-plan"];
+// Deliberately independent of the app registry: missing styles must fail the smoke.
+const themes = [
+  "letter", "in-frame", "garden-plan", "white-space", "sunwoven",
+  "afterform", "rose-noir", "midnight", "porcelain", "alpine",
+];
 const screens = [
   { label: "mobile", width: 390, height: 844, mobile: true },
   { label: "desktop", width: 1440, height: 900, mobile: false },
 ];
-const nextPath = "/create?resume=1";
 const originOf = (page) => new URL(page.url());
 const visible = (page, selector) => page.locator(selector).filter({ visible: true }).first();
 const field = (page, name) => page.locator('input[name="' + name + '"]');
+const cover = (page, slug) => page.locator('[data-invitation-cover="' + slug + '"]').first();
+const ready = (page) => page.locator('[data-vowly-studio="ready"]').waitFor({ timeout: 45000 });
+const weddingDate = (new Date().getFullYear() + 2) + "-07-14";
+const initialNames = { partnerOneName: "Екатерина", partnerTwoName: "Александр", weddingDate };
+const changedName = "Алёна";
 
-async function appState(page, label, screenshot) {
-  const shape = await page.evaluate(async () => {
-    await document.fonts.ready;
-    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+function checkThemes(actual, label) {
+  assert.deepEqual([...actual].sort(), [...themes].sort(), label + ": every theme exactly once");
+}
+
+async function catalog(page) {
+  const links = await page.locator('#templates article').evaluateAll((cards) => cards.map((card) => ({
+    demo: card.querySelector('a[href^="/demo/"]')?.getAttribute("href"),
+    create: card.querySelector('a[href^="/create?theme="]')?.getAttribute("href"),
+  })));
+  checkThemes(links.map((card) => card.demo?.slice("/demo/".length)), "landing catalog");
+  for (const { demo, create } of links) {
+    const slug = demo.slice("/demo/".length);
+    assert.equal(create?.replace("theme=vowly-", "theme="), "/create?theme=" + slug, "mismatched card links");
+  }
+}
+
+async function appState(page, label, screenshot = false, js = true) {
+  const shape = await page.evaluate(async (js) => {
+    if (js) {
+      await document.fonts.ready;
+      await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    }
     const root = document.documentElement;
     return {
       lang: root.lang,
@@ -49,7 +75,7 @@ async function appState(page, label, screenshot) {
       quiz: !!document.querySelector('a[href^="/quiz"], .quiz-wizard'),
       error: /Application error|Internal Server Error|This page could not be found|Authentication Required/i.test(document.body.innerText),
     };
-  });
+  }, js);
   assert.equal(originOf(page).origin, origin, label + ": unexpected host");
   assert.match(shape.lang, /^ru\b/i, label + ": expected Russian content");
   assert.equal(shape.error, false, label + ": error/protection screen");
@@ -94,9 +120,7 @@ async function home(page, screen, capture = false) {
     assert.ok(viewport <= screen.width + 1, "mobile viewport meta missing");
   }
   assert.equal(await page.locator('main input[name="partnerOneName"],main input[name="partnerTwoName"]').count(), 0);
-  for (const slug of themes) {
-    await visible(page, 'a[href="/demo/' + slug + '"]').waitFor();
-  }
+  if (capture) await catalog(page);
 }
 
 async function createPage(page, screen, theme, capture = false) {
@@ -110,16 +134,15 @@ async function createPage(page, screen, theme, capture = false) {
   for (const name of ["partnerOneName", "partnerTwoName", "weddingDate"]) {
     await field(page, name).waitFor({ state: "visible" });
   }
-  await page.getByTestId("create-invitation").waitFor();
+  const submit = page.getByTestId("create-invitation");
+  await submit.waitFor();
+  assert.doesNotMatch(await submit.innerText(), /войти|регистрац/i, "guest creation must not require login");
+  if (capture) checkThemes(await field(page, "theme").evaluateAll((items) => items.map((item) => item.value)), "create");
   await appState(page, screen.label + "-create", capture);
 }
 
 async function fillNames(page) {
-  const values = {
-    partnerOneName: "Екатерина", partnerTwoName: "Александр",
-    weddingDate: (new Date().getFullYear() + 2) + "-07-14",
-  };
-  for (const [key, value] of Object.entries(values)) {
+  for (const [key, value] of Object.entries(initialNames)) {
     await field(page, key).fill(value);
     assert.equal(await field(page, key).inputValue(), value);
     assert.ok(!decodeURIComponent(page.url()).includes(value), "form data leaked into URL");
@@ -128,13 +151,13 @@ async function fillNames(page) {
 
 async function demo(page, screen, theme) {
   const key = screen.label + "-" + theme;
-  await activate(page, visible(page, 'a[href="/demo/' + theme + '"]'), "/demo/" + theme);
+  await activate(page, visible(page, '#templates article a[href="/demo/' + theme + '"]'), "/demo/" + theme);
   await page.locator('[data-invitation-ready="true"]').waitFor();
   // Hard refresh covers a link opened from a messenger, not just Next's client router.
   const response = await page.reload({ waitUntil: "domcontentloaded" });
   assert.equal(response?.status(), 200, key);
   await page.locator('[data-invitation-ready="true"]').waitFor();
-  await page.locator('[data-invitation-cover="' + theme + '"]').first().waitFor();
+  await cover(page, theme).waitFor();
   await appState(page, key, true);
   const play = page.getByRole("button", { name: "Включить музыку", exact: true });
   await play.waitFor();
@@ -157,7 +180,13 @@ async function demo(page, screen, theme) {
   for (const i of [1, 0]) {
     await activate(page, answers.nth(i));
     assert.equal(await answers.nth(i).getAttribute("aria-pressed"), "true");
-    if (i === 0) await appState(page, key + "-rsvp", true);
+    if (i === 0) {
+      await form.scrollIntoViewIfNeeded();
+      await appState(page, key + "-rsvp", true);
+      const tiny = await form.locator(".rsvp-question,legend").evaluateAll((nodes) =>
+        nodes.some((node) => parseFloat(getComputedStyle(node).fontSize) < 14));
+      assert.ok(!tiny, key + ": unreadable RSVP question");
+    }
     if (!disposable) continue;
     // On the isolated server only, verify both demo endings without any real RSVP request.
     const steps = i === 1 ? 1 : Number(await form.getByRole("progressbar").getAttribute("aria-valuemax"));
@@ -173,80 +202,13 @@ async function demo(page, screen, theme) {
   await createPage(page, screen, theme);
 }
 
-async function login(page, screen) {
-  await activate(page, page.getByRole("button", { name: "Войти", exact: true }), "/login");
-  assert.equal(originOf(page).searchParams.get("next"), nextPath);
-  await page.locator('input[autocomplete="current-password"]').waitFor();
-  await page.getByRole("heading", { name: /Продолжим/ }).waitFor();
-  await activate(page, page.getByRole("button", { name: "Регистрация", exact: true }));
-  await page.locator('input[autocomplete="new-password"]').waitFor();
-  assert.equal(originOf(page).searchParams.get("next"), nextPath);
-  await appState(page, screen.label + "-login", true);
-}
-
-async function localRoundTrip(page, screen, allowed) {
-  // Synthetic identity, local disposable database only. Do not publish the draft.
-  assert.ok(disposable && local);
-  await visit(page, "/create?theme=garden-plan");
-  await createPage(page, screen, "garden-plan");
-  await fillNames(page);
-  const terms = field(page, "acceptedTerms");
-  if (!(await terms.isChecked())) await terms.check();
-  await activate(page, page.getByTestId("create-invitation"), "/login");
-  assert.equal(originOf(page).searchParams.get("next"), nextPath);
-  await activate(page, page.getByRole("button", { name: "Регистрация", exact: true }));
-  await page.locator('input[autocomplete="username"]').fill("studio-" + randomUUID() + "@example.test");
-  await page.locator('input[autocomplete="new-password"]').fill(randomUUID() + "Aa1!");
-  allowed.add("/api/auth/password");
-  allowed.add("/api/wedding-sites");
-  const resumed = page.waitForURL((u) => u.origin === origin && u.pathname + u.search === nextPath, { waitUntil: "commit" });
-  await Promise.all([resumed, activate(page, page.locator('form button[type="submit"]'))]);
-  await page.waitForURL((u) => u.origin === origin && /^\/builder\/[^/]+$/.test(u.pathname));
-  await page.locator('[data-vowly-studio="ready"]').waitFor();
-  assert.equal(allowed.size, 0, "registration and exactly one draft creation expected");
-  assert.equal(await field(page, "partnerOneName").first().inputValue(), "Екатерина");
-  assert.equal(await field(page, "partnerTwoName").first().inputValue(), "Александр");
-  await appState(page, screen.label + "-editor", true);
-  const preview = page.locator("[data-preview-toggle]");
-  for (const expanded of ["true", "false"]) {
-    await activate(page, preview);
-    await page.locator('[data-vowly-studio="ready"][data-full="' + expanded + '"]').waitFor();
-    await appState(page, screen.label + "-preview", expanded === "true");
-  }
-  await activate(page, page.locator('[data-studio-tab="design"]'));
-  await page.locator('[data-editor-theme="garden-plan"][aria-pressed="true"]').waitFor();
-  await activate(page, page.getByRole("button", { name: /Обложка и галерея/ }));
-  await page.locator('[data-studio-tool="media"] .media-heading').waitFor();
-  await appState(page, screen.label + "-media", true);
-  await activate(page, page.getByRole("button", { name: "К дизайну", exact: true }));
-  await activate(page, page.locator('[data-studio-tab="content"]'));
-  await page.reload({ waitUntil: "domcontentloaded" });
-  await page.locator('[data-vowly-studio="ready"]').waitFor();
-  assert.equal(await field(page, "partnerOneName").first().inputValue(), "Екатерина");
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await appState(page, "desktop-editor", true);
-  console.log("PASS isolated DB: registration → resume → one unpublished draft → editor/preview/reload");
-}
-
-// A slow phone can display server HTML while the JavaScript bundle is in flight.
-async function beforeHydration(browser) {
-  const page = await browser.newPage({ baseURL: origin, javaScriptEnabled: false });
-  try {
-    await visit(page, "/create");
-    const form = page.locator('[data-testid="studio-create"] form');
-    assert.equal((await form.getAttribute("method"))?.toLowerCase(), "post", "native form must not leak names via GET");
-    assert.ok(await field(page, "partnerOneName").isDisabled(), "unexpected typing before hydration");
-    assert.ok(await page.getByTestId("create-invitation").isDisabled(), "unexpected submit before hydration");
-    console.log("PASS pre-hydration: disabled inputs and no default GET submission");
-  } finally {
-    await page.close();
-  }
-}
-
-async function run(browser, screen) {
-  const { label, width, height, mobile } = screen;
+// A fresh context for each flow; guest and owner must never share storage.
+// Block all non-read requests by default. Local tests grant exactly one request
+// at a time for the specific synthetic site, never auth, payments or an RSVP.
+async function session(browser, screen, javaScriptEnabled = true) {
+  const { width, height, mobile } = screen;
   const context = await browser.newContext({
-    baseURL: origin, viewport: { width, height },
+    baseURL: origin, viewport: { width, height }, javaScriptEnabled,
     hasTouch: mobile, isMobile: mobile, locale: "ru-RU", serviceWorkers: "block",
     reducedMotion: mobile ? "no-preference" : "reduce",
   });
@@ -259,13 +221,13 @@ async function run(browser, screen) {
       errors.add("blocked form fields in query string: " + url.pathname);
       return route.abort();
     }
-    if (["GET", "HEAD", "OPTIONS"].includes(req.method())) return route.continue();
-    if (local && disposable && req.method() === "POST" && url.origin === origin && allowed.delete(url.pathname)) {
+    const method = req.method();
+    if (["GET", "HEAD", "OPTIONS"].includes(method)) return route.continue();
+    if (local && disposable && url.origin === origin && !url.search && allowed.delete(method + " " + url.pathname)) {
       return route.continue();
     }
-    // Never let an unexpected create, payment or RSVP through, including in disposable mode.
     if (url.origin === origin && !url.pathname.startsWith("/_vercel/")) {
-      errors.add("blocked write " + req.method() + " " + url.pathname);
+      errors.add("blocked write " + method + " " + url.pathname);
     }
     return route.fulfill({ status: 204 });
   });
@@ -282,52 +244,228 @@ async function run(browser, screen) {
       errors.add(response.status() + " " + url.pathname);
     }
   });
+  return { page, context, errors, allowed };
+}
+
+async function check(browser, screen, flow, js = true) {
+  const state = await session(browser, screen, js);
+  const { page, context, errors, allowed } = state;
   try {
-    await home(page, screen, true);
-    await activate(page, visible(page, 'a[href="/create"]'), "/create");
-    await createPage(page, screen, null, true);
-    await fillNames(page);
-    await activate(page, page.locator('label:has(input[name="theme"][value="garden-plan"])'));
-    await page.locator('a[href="/demo/garden-plan"]').waitFor();
-    assert.equal(await field(page, "partnerOneName").inputValue(), "Екатерина");
-    await appState(page, label + "-typed");
-    for (const theme of themes) {
-      await home(page, screen);
-      await demo(page, screen, theme);
-      await home(page, screen);
-      const style = visible(page, 'a[href="/create?theme=' + theme + '"],a[href="/create?theme=vowly-' + theme + '"]');
-      await activate(page, style, "/create");
-      await createPage(page, screen, theme);
-      console.log("PASS " + label + ": /demo/" + theme + " → RSVP + themed create; catalog → themed create");
-    }
-    await login(page, screen);
-    if (mobile) {
-      const legacy = await context.request.get("/quiz", { maxRedirects: 0 });
-      if ([301, 302, 303, 307, 308].includes(legacy.status())) {
-        const to = new URL(legacy.headers().location, origin);
-        assert.equal(to.origin, origin);
-        assert.equal(to.pathname, "/create", "legacy quiz must redirect to create or be removed");
-      } else {
-        assert.ok([404, 410].includes(legacy.status()), "old /quiz unexpectedly reachable, status " + legacy.status());
-      }
-      if (disposable) await localRoundTrip(page, screen, allowed);
-    }
-    assert.deepEqual([...errors], [], label + ": runtime/network errors " + [...errors].join("; "));
-    console.log("PASS " + label + ": " + width + "×" + height + ", no overflow, no autoplay, create, login next");
+    await flow(state);
+    assert.equal(allowed.size, 0, "missing expected local write");
+    assert.deepEqual([...errors], [], screen.label + ": runtime/network errors " + [...errors].join("; "));
   } catch (error) {
-    if (output) await page.screenshot({ path: join(output, label + "-failure.jpg") }).catch(() => {});
-    console.error(label, originOf(page).pathname, [...errors]);
+    if (output) await page.screenshot({ path: join(output, screen.label + "-failure.jpg") }).catch(() => {});
+    console.error(screen.label, originOf(page).pathname, [...errors]);
     throw error;
   } finally {
     await context.close();
   }
 }
 
+// A slow phone can display server HTML while JavaScript is still in flight.
+// Test the actual visual covers without relying on distinct URL or title strings.
+async function serverHtml({ page }) {
+  await visit(page, "/");
+  await catalog(page);
+  await visit(page, "/create");
+  const form = page.locator('[data-testid="studio-create"] form');
+  assert.equal((await form.getAttribute("method"))?.toLowerCase(), "post", "native form must not leak names via GET");
+  assert.ok(await field(page, "partnerOneName").isDisabled(), "unexpected typing before hydration");
+  assert.ok(await page.getByTestId("create-invitation").isDisabled(), "unexpected submit before hydration");
+  const pixels = new Map();
+  for (const slug of themes) {
+    await visit(page, "/demo/" + slug);
+    const hero = cover(page, slug);
+    await hero.waitFor();
+    await appState(page, "SSR " + slug, false, false);
+    const bounds = await hero.boundingBox();
+    assert.ok(bounds && bounds.width >= 200 && bounds.height >= 160, slug + ": blank SSR cover");
+    const image = await hero.screenshot({
+      animations: "disabled",
+      style: "* { -webkit-text-fill-color: transparent !important; text-shadow: none !important; }",
+    });
+    const digest = createHash("sha256").update(image).digest("hex");
+    assert.ok(!pixels.has(digest), slug + ": cover identical to " + pixels.get(digest));
+    pixels.set(digest, slug);
+  }
+  console.log("PASS no-JS: 10 catalog pairs, 10 distinct server covers, safe pre-hydration form");
+}
+
+async function catalogFlow({ page, context }, screen) {
+  await home(page, screen, true);
+  await activate(page, visible(page, 'a[href="/create"]'), "/create");
+  await createPage(page, screen, null, true);
+  await fillNames(page);
+  await activate(page, page.locator('label:has(input[name="theme"][value="alpine"])'));
+  await page.locator('a[href="/demo/alpine"]').waitFor();
+  for (const [name, value] of Object.entries(initialNames)) assert.equal(await field(page, name).inputValue(), value);
+  await appState(page, screen.label + "-typed");
+  if (screen.mobile) {
+    const legacy = await context.request.get("/quiz", { maxRedirects: 0 });
+    if ([301, 302, 303, 307, 308].includes(legacy.status())) {
+      const to = new URL(legacy.headers().location, origin);
+      assert.equal(to.origin, origin);
+      assert.equal(to.pathname, "/create", "legacy quiz must redirect to create or be removed");
+    } else {
+      assert.ok([404, 410].includes(legacy.status()), "old /quiz unexpectedly reachable, status " + legacy.status());
+    }
+  }
+}
+
+async function styleFlow({ page }, screen, slug) {
+  await home(page, screen);
+  await demo(page, screen, slug);
+  await home(page, screen);
+  const style = visible(page, '#templates article a[href="/create?theme=' + slug +
+    '"],#templates article a[href="/create?theme=vowly-' + slug + '"]');
+  await activate(page, style, "/create");
+  await createPage(page, screen, slug);
+}
+
+async function writeOnce({ page, allowed }, method, path, status, action) {
+  assert.ok(local && disposable);
+  assert.match(method + " " + path, /^(POST \/api\/wedding-sites|PATCH \/api\/wedding-sites\/[a-z\d_-]+(\/content)?)$/i);
+  allowed.add(method + " " + path);
+  const [response] = await Promise.all([
+    page.waitForResponse((res) => res.url() === origin + path && res.request().method() === method, { timeout: 45000 }),
+    action(),
+  ]);
+  assert.equal(response.status(), status, method + " " + path);
+  // Creation immediately replaces the document. Chromium may already have
+  // discarded its response body; validate the real builder URL instead.
+  if (method === "PATCH") return response.json();
+}
+
+async function editorValues(page, expected) {
+  await ready(page);
+  for (const [name, value] of Object.entries(expected)) {
+    assert.equal(await field(page, name).first().inputValue(), value, "wrong editor " + name);
+  }
+}
+
+async function guestView({ page, context }, screen, site, theme) {
+  assert.ok(local && disposable);
+  assert.ok(!(await context.cookies()).some((cookie) => cookie.name === "vowly-session"));
+  const denied = await context.request.get("/api/wedding-sites/" + site.id, { maxRedirects: 0 });
+  assert.ok([401, 403, 404].includes(denied.status()), "a guest can access owner data");
+  await visit(page, "/wedding/" + site.slug);
+  await page.locator('[data-invitation-ready="true"]').waitFor();
+  const hero = cover(page, theme);
+  await hero.waitFor();
+  const names = await hero.textContent();
+  assert.ok(names.includes(changedName) && names.includes(initialNames.partnerTwoName), "published names stale");
+  assert.equal(await page.locator('[data-vowly-studio], [data-studio-tab], a[href^="/builder/"]').count(), 0);
+  await appState(page, screen.label + "-guest", true);
+  const rsvp = page.locator('[data-vowly-block="RSVP"]');
+  await activate(page, rsvp.locator(":scope > button").first());
+  await rsvp.locator(".rsvp-questionnaire input").first().waitFor();
+  await appState(page, screen.label + "-guest-rsvp");
+}
+
+async function localRoundTrip(state, browser, screen) {
+  assert.ok(local && disposable);
+  const { page, context } = state;
+  const theme = screen.mobile ? "alpine" : "midnight";
+  const changedTheme = screen.mobile ? "sunwoven" : "porcelain";
+  const nav = [];
+  page.on("framenavigated", (frame) => {
+    if (frame === page.mainFrame()) nav.push(new URL(frame.url()).pathname);
+  });
+  await visit(page, "/create?theme=" + theme);
+  await createPage(page, screen, theme);
+  assert.ok(!(await context.cookies()).some((cookie) => cookie.name === "vowly-session"));
+  await fillNames(page);
+  const terms = field(page, "acceptedTerms");
+  assert.equal(await terms.isChecked(), false, "consent must not be pre-selected");
+  await terms.check();
+  await writeOnce(state, "POST", "/api/wedding-sites", 201,
+    () => activate(page, page.getByTestId("create-invitation")));
+  await editorValues(page, initialNames);
+  const builder = originOf(page).pathname;
+  assert.match(builder, /^\/builder\/[a-z\d_-]+$/i);
+  const siteId = builder.slice("/builder/".length);
+  const api = "/api/wedding-sites/" + siteId;
+  // Chromium accepts Secure cookies on trustworthy loopback, but Playwright's
+  // URL filter can discard them when the local origin starts with http://.
+  const cookie = (await context.cookies()).find((item) =>
+    item.name === "vowly-session" && item.domain === target.hostname);
+  // Check signing envelope and browser protections without logging or exporting the token.
+  assert.ok(cookie?.httpOnly && cookie.path === "/" && cookie.sameSite === "Lax", "missing protected session cookie");
+  assert.ok(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]{43}$/.test(cookie.value), "expected signed session envelope");
+  assert.ok(cookie.expires > Date.now() / 1000, "guest session must survive browser restart");
+  if (target.protocol === "https:") assert.ok(cookie.secure, "insecure session cookie");
+  assert.ok(!(await page.evaluate(() => document.cookie.includes("vowly-session="))));
+  await appState(page, screen.label + "-editor", true);
+
+  const save = async (action) => {
+    const saved = await writeOnce(state, "PATCH", api + "/content", 200, action);
+    assert.equal(saved.id, siteId);
+    await page.locator('[data-save-state="saved"]').waitFor({ state: "attached" });
+  };
+  await save(async () => {
+    const first = field(page, "partnerOneName").first();
+    await first.fill(changedName);
+    await first.blur();
+  });
+  await activate(page, page.locator('[data-studio-tab="design"]'));
+  const options = page.locator("[data-editor-theme]");
+  checkThemes(await options.evaluateAll((items) => items.map((item) => item.dataset.editorTheme)), "editor");
+  await page.locator('[data-editor-theme="' + theme + '"][aria-pressed="true"]').waitFor();
+  await save(() => activate(page, page.locator('[data-editor-theme="' + changedTheme + '"]')));
+  await page.locator('[data-editor-theme="' + changedTheme + '"][aria-pressed="true"]').waitFor();
+  await appState(page, screen.label + "-design", true);
+  await activate(page, page.getByRole("button", { name: /Обложка и галерея/ }));
+  await page.locator('[data-studio-tool="media"] .media-heading').waitFor();
+  await appState(page, screen.label + "-media", true);
+  await activate(page, page.getByRole("button", { name: "К дизайну", exact: true }));
+  await activate(page, page.locator('[data-studio-tab="content"]'));
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await editorValues(page, { ...initialNames, partnerOneName: changedName });
+  for (const expanded of ["true", "false"]) {
+    await activate(page, page.locator("[data-preview-toggle]"));
+    await page.locator('[data-vowly-studio="ready"][data-full="' + expanded + '"]').waitFor();
+    if (expanded === "true") await page.locator('#studio-preview [data-invitation-cover="' + changedTheme + '"]').waitFor();
+    await appState(page, screen.label + "-preview", expanded === "true");
+  }
+
+  await activate(page, page.locator('[data-studio-tab="publish"]'));
+  const publish = page.getByRole("button", { name: "Опубликовать приглашение", exact: true });
+  const result = await writeOnce(state, "PATCH", api, 200, () => activate(page, publish));
+  assert.equal(result.status, "PUBLISHED");
+  assert.equal(result.id, siteId);
+  assert.match(result.slug, /^[a-z\d_-]+$/i);
+  const link = page.locator(".publish-result > a").first();
+  await link.waitFor();
+  assert.equal(await link.getAttribute("href"), origin + "/wedding/" + result.slug);
+  assert.equal(await page.locator(".publish-auth-modal").count(), 0, "asked guest to register");
+  await appState(page, screen.label + "-published", true);
+  await check(browser, screen, (guest) => guestView(guest, screen, result, changedTheme));
+
+  await visit(page, "/dashboard");
+  await page.getByTestId("studio-dashboard").waitFor();
+  await visible(page, 'a[href="' + builder + '"]').waitFor();
+  await appState(page, screen.label + "-dashboard", true);
+  assert.ok(!nav.some((path) => /^\/(login|register|quiz)(\/|$)/.test(path)), "guest passed through login or quiz");
+}
+
 console.log("Studio smoke:", origin, disposable ? "disposable loopback" : "read-only", checkAudio ? "+ audio" : "");
 const browser = await chromium.launch({ executablePath: env.VOWLY_CHROMIUM_PATH || undefined, headless: true });
 try {
-  await beforeHydration(browser);
-  for (const screen of screens) await run(browser, screen);
+  await check(browser, screens[0], serverHtml, false);
+  for (const screen of screens) {
+    await check(browser, screen, (state) => catalogFlow(state, screen));
+    if (disposable) {
+      await check(browser, screen, (state) => localRoundTrip(state, browser, screen));
+      console.log("PASS " + screen.label + ": anonymous create → signed session → edit → reload → publish → guest and dashboard");
+    }
+    for (const slug of themes) {
+      await check(browser, screen, (state) => styleFlow(state, screen, slug));
+      console.log("PASS " + screen.label + ": /demo/" + slug + " → RSVP + themed create; catalog → themed create");
+    }
+    console.log("PASS " + screen.label + ": " + screen.width + "×" + screen.height +
+      ", 10 styles, no overflow, no autoplay, no runtime errors");
+  }
 } finally {
   await browser.close();
 }

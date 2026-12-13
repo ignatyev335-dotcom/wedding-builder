@@ -2,16 +2,52 @@ import type { BuilderModule, WeddingBuilderData } from "@/entities/wedding/model
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 
+type Direction = {
+  names: [string, string]; venue: string; address: string; starts: string;
+  chapter: string; dinner: string; copy: string; palette: string[];
+};
+const directions: Partial<Record<EditorialTheme["code"], Direction>> = {
+  MINIMAL: { names: ["Вера", "Андрей"], venue: "Галерея на Волхонке", address: "Москва, Волхонка, 12",
+    starts:"16:00", chapter:"Церемония в белом зале", dinner:"Стол на восемь вечера",
+    copy:"В этом дне будет всего несколько вещей. Мы, вы, наши слова друг другу и длинный стол. Всё остальное можно оставить за дверью.",
+    palette:["#f5f2eb","#ede7db","#b43b2d","#4b4440","#282321"] },
+  BOHO: { names:["Таисия","Никита"], venue:"Летний павильон", address:"Московская область, деревня Жуковка",
+    starts:"15:30", chapter:"Клятвы под открытым небом", dinner:"Ужин у живого огня",
+    copy:"День начнётся на солнце, а закончится у костра. Хочется, чтобы всё было как в тот первый вечер за городом: тепло, долго и без спешки.",
+    palette:["#edd0ab","#d8ab80","#b7744f","#8d4b37","#543323"] },
+  MODERN: { names:["Полина","Марк"], venue:"Арт-пространство на набережной", address:"Москва, Болотная набережная, 15",
+    starts:"17:30", chapter:"Церемония в атриуме", dinner:"Ужин и винил",
+    copy:"Нам нравятся города, в которых за новым поворотом ждёт открытие. В этот вечер таким поворотом станет наша свадьба. Встретимся у воды.",
+    palette:["#dee8dc","#b8c5bb","#b3bc6d","#58655e","#28362f"] },
+  ROMANTIC: { names:["Елизавета","Антон"], venue:"Розовая оранжерея", address:"Москва, проспект Мира, 26",
+    starts:"16:30", chapter:"Обещания в оранжерее", dinner:"Десерт и первый вальс",
+    copy:"Собираем на один вечер всё, что любим: поздние письма, запах роз после дождя и самых близких людей. Приходите, будем счастливы вас обнять.",
+    palette:["#f8e9e9","#f0cbd0","#ca8c9f","#925c70","#562a3d"] },
+  CINEMA: { names:["Диана","Артур"], venue:"Зал «Полночь»", address:"Москва, Страстной бульвар, 12",
+    starts:"18:30", chapter:"Свет гаснет. Церемония", dinner:"Ночной ужин",
+    copy:"У любого любимого фильма есть сцена, которую пересматриваешь. У нас она ещё впереди. Занимайте места поближе: в кадре будут все наши люди.",
+    palette:["#141019","#362b3b","#6b535e","#a47c40","#f8e9cd"] },
+  PORCELAIN: { names:["Софья","Георгий"], venue:"Дом у пруда", address:"Москва, улица Косыгина, 15",
+    starts:"14:30", chapter:"Церемония у воды", dinner:"Ужин на синем фарфоре",
+    copy:"Мы давно собираем посуду по одной любимой тарелке. В этот раз соберём за столом всех любимых людей. С радостью ждём вас.",
+    palette:["#f6f7f8","#d9e7f2","#a4bedb","#597eae","#234c87"] },
+  ALPINE: { names:["Нина","Павел"], venue:"Веранда над рекой", address:"Сочи, село Эстосадок, улица Ачипсинская, 1",
+    starts:"15:00", chapter:"Церемония на веранде", dinner:"Ужин в шале",
+    copy:"Первый раз мы увидели горы вместе в тумане. Вдруг стало тихо, и всё лишнее ушло. Так мы хотим прожить и этот день: среди гор и рядом с вами.",
+    palette:["#eff0e7","#c7d2c2","#8ca191","#5c7666","#294436"] },
+};
+
 export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const modules: BuilderModule[] = ["RSVP", "DRESS_CODE", "TIMELINE", "TRANSFER", "MAP", "COUNTDOWN"];
   const selected = new Set<BuilderModule>(modules.filter((module) => module !== "TRANSFER"));
   const editorialImage = theme.code === "EDITORIAL"
     ? "/vowly/editorial-couple.webp" : null;
 
+  const direction = directions[theme.code];
   const garden = theme.code === "BOTANICAL";
   const film = theme.code === "EDITORIAL";
-  const start = garden ? "15:00" : film ? "18:00" : "17:00";
-  const itinerary = garden
+  const start = direction?.starts ?? (garden ? "15:00" : film ? "18:00" : "17:00");
+  const itinerary = direction ? [[direction.starts, "Сбор гостей"], ["18:00", direction.chapter], ["20:00", direction.dinner]] : garden
     ? [["15:00", "Лимонад в тени лип"], ["15:45", "Церемония в саду"], ["16:30", "Прогулка и общая фотография"], ["18:00", "Ужин на веранде"]]
     : film
       ? [["18:00", "Аперитив и первые кадры"], ["18:40", "Обмен клятвами"], ["19:30", "Ужин при свечах"], ["21:00", "Первый танец"]]
@@ -27,12 +63,12 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     removeBranding: false,
     siteId: "quiz-draft",
     slug: "preview",
-    partnerOneName: theme.code === "EDITORIAL" ? "Алиса" : theme.code === "BOTANICAL" ? "Мира" : "Анна",
-    partnerTwoName: theme.code === "EDITORIAL" ? "Даниил" : theme.code === "BOTANICAL" ? "Лев" : "Михаил",
+    partnerOneName: direction?.names[0] ?? (film ? "Алиса" : garden ? "Мира" : "Анна"),
+    partnerTwoName: direction?.names[1] ?? (film ? "Даниил" : garden ? "Лев" : "Михаил"),
     weddingDate: "2027-08-14",
     ceremonyTime: start,
-    venueName: garden ? "Парк «Кусково»" : film ? "Царицыно" : "Усадьба «Кусково»",
-    venueAddress: film ? "Москва, Дольская улица, 1" : "Москва, улица Юности, 2",
+    venueName: direction?.venue ?? (garden ? "Парк «Кусково»" : film ? "Царицыно" : "Усадьба «Кусково»"),
+    venueAddress: direction?.address ?? (film ? "Москва, Дольская улица, 1" : "Москва, улица Юности, 2"),
     mapLatitude: null,
     mapLongitude: null,
     currentTheme: theme.code,
@@ -53,11 +89,11 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     countdownTitle: "До свадьбы осталось",
     countdownStyle: "MINIMAL",
     timelineEvents: itinerary.map(([time, title], i) => ({ id: "part-" + i, time, title })),
-    colorPalette: garden
+    colorPalette: direction?.palette ?? (garden
       ? ["#f1dfaa", "#d9a586", "#bd7952", "#acb688", "#4d6549"]
       : film
         ? ["#121211", "#393634", "#978168", "#e7d6b8", "#f7f3eb"]
-        : ["#541322", "#802839", "#c79d91", "#d5bba0", "#f0e2d0"],
+        : ["#541322", "#802839", "#c79d91", "#d5bba0", "#f0e2d0"]),
     premiumFeatures: {
       PREMIUM_STYLE: false,
       RSVP_AUTOMATION: false,
@@ -97,11 +133,11 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     isPrivate: false,
     language: "RU",
     crewTimings: [],
-    invitationText: garden
+    invitationText: direction?.copy ?? (garden
       ? "С первого свидания мы любим долгие прогулки. А в августе хотим пройти по садовой дорожке под руку, стать семьёй и оказаться в объятиях самых близких."
       : film
         ? "На нашей первой общей фотографии мы оба зажмурились от солнца. Следующий важный кадр хочется сделать вместе с вами. Приходите на нашу свадьбу!"
-        : "Это письмо для тех, с кем мы делились первыми новостями, собирались за большим столом и засиживались до ночи. Теперь за этим столом мы будем мужем и женой.",
+        : "Это письмо для тех, с кем мы делились первыми новостями, собирались за большим столом и засиживались до ночи. Теперь за этим столом мы будем мужем и женой."),
     wishlistText: garden
       ? "Вместо букета привезите нам открытку с вашим любимым маршрутом для прогулки. Мы сложим из них карту наших будущих выходных."
       : film

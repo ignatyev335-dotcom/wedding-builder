@@ -1,0 +1,305 @@
+/* The names are always live type. Only the unlettered printing plates are images. */
+@font-face {
+  font-family: "Vowly Projection";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/vowly/landing/Prata-Regular.woff2") format("woff2");
+}
+
+.cover {
+  --romance: "Vowly Cormorant", Georgia, "Times New Roman", serif;
+  --grotesk: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  --display: var(--romance);
+  --name-size: 15cqi;
+  --label-size: 2.45cqi;
+  position: relative;
+  isolation: isolate;
+  container: collection / inline-size;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink);
+  text-align: center;
+  font: normal 400 1rem/1.1 var(--romance);
+  letter-spacing: normal;
+  text-shadow: none;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+.cover, .cover * { box-sizing: border-box; }
+.cover.compact { aspect-ratio: 4 / 5; min-height: 0; }
+.plate {
+  container: engraving / inline-size;
+  position: relative;
+  display: block;
+  width: min(100%, max(68svh, 390px), 830px);
+  aspect-ratio: 4 / 5;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background-color: var(--paper);
+}
+.compact .plate { width: 100%; }
+.art {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  background: center / 100% 100% no-repeat var(--original);
+  pointer-events: none;
+}
+.compact .art { background-image: var(--thumb); }
+
+.cover .lettering {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3.8cqi;
+  width: 100%;
+}
+.cover .lettering .names {
+  display: grid;
+  place-items: center;
+  gap: 0;
+  flex-direction: row;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  font: 400 calc(var(--name-size) * var(--fit))/1 var(--selected-font, var(--display));
+  text-align: inherit;
+  text-transform: none;
+  text-shadow: none;
+  letter-spacing: -.04em;
+  overflow: visible;
+}
+/* Individual type treatments for the default font only. Explicit font selections win. */
+:global(.wedding-font-playfair:not([style*="--selected-font"])) .cover {
+  --selected-font: var(--display);
+}
+.cover .names > span {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: inherit;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  hyphens: none;
+}
+.names i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.4cqi;
+  font: italic 400 .62em/.94 var(--romance);
+  letter-spacing: 0;
+}
+.names i::before, .names i::after {
+  content: "";
+  width: 9cqi;
+  height: max(.2cqi, .5px);
+  background: currentColor;
+  opacity: .7;
+}
+.caption, .day {
+  font: 450 var(--label-size)/1.3 var(--grotesk);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.date {
+  display: grid;
+  place-items: center;
+  gap: 1cqi;
+  font: 400 5.4cqi/1.16 var(--romance);
+  font-variant-numeric: lining-nums;
+}
+.day { font-size: calc(var(--label-size) * .93); }
+.imprint, .image, .image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+}
+.imprint {
+  position: absolute;
+  aspect-ratio: 1;
+  height: auto;
+  border-radius: 50%;
+  z-index: 1;
+}
+.image { border-radius: inherit; overflow: hidden; }
+.cover.long .lettering { gap: 2cqi; }
+.cover.long .names { line-height: 1.13; }
+.cover:lang(zh) .names {
+  --display: "Songti SC", "Noto Serif CJK SC", SimSun, serif;
+  font-family: var(--display);
+  line-height: 1.14;
+}
+.cover:lang(zh) .names i { margin-block: .22em; font-style: normal; font-size: .42em; }
+
+/* Midnight: gold type on a black proscenium. A personal portrait occupies the moon. */
+.midnight {
+  --original: url("/vowly/collection/midnight.webp");
+  --thumb: url("/vowly/collection/midnight-card.webp");
+  --ink: #ffe4ae;
+  --paper: #090e1b;
+  --name-size: 11.1cqi;
+  --display: "Vowly Projection", Georgia, serif;
+  --label-size: 2.25cqi;
+  background: radial-gradient(ellipse at 50% 84%, #442e24, #121423 54%, #080912);
+}
+.midnight .lettering { top: 27cqi; bottom: 47.5cqi; padding-inline: 14.5cqi; gap: 2.65cqi; }
+.midnight .lettering .names {
+  text-transform: uppercase;
+  letter-spacing: .012em;
+  line-height: 1.14;
+  text-shadow: 0 .25cqi .75cqi #06091b;
+}
+.midnight .names i {
+  padding: 0 0 .03em;
+  color: #e7bd77;
+  font-size: .68em;
+  line-height: .96;
+}
+.midnight .names i::before, .midnight .names i::after {
+  width: 12cqi;
+  background: linear-gradient(90deg, transparent, currentColor);
+}
+.midnight .names i::after { transform: scaleX(-1); }
+.midnight .caption, .midnight .day { letter-spacing: .19em; color: #f4cb90; }
+.midnight .date { font-size: 5.45cqi; color: #fff1d2; }
+.midnight .imprint {
+  top: 89.15cqi;
+  left: 35.05cqi;
+  width: 29.9cqi;
+  outline: .38cqi solid #ffdc94;
+  box-shadow: 0 0 1.4cqi #f7bd78;
+}
+
+/* Porcelain: cobalt handwriting inside the Delft border, two birds under the date. */
+.porcelain {
+  --original: url("/vowly/collection/porcelain.webp");
+  --thumb: url("/vowly/collection/porcelain-card.webp");
+  --ink: #123b88;
+  --paper: #fff;
+  --name-size: 15.8cqi;
+  --label-size: 2.35cqi;
+  background: repeating-linear-gradient(90deg, #f1f5fa 0 23px, #e6edf7 23px 46px);
+}
+.porcelain .lettering { top: 21.5cqi; bottom: 40.2cqi; padding-inline: 20.25cqi; gap: 4.1cqi; }
+.porcelain .lettering .names { font-style: italic; line-height: .98; }
+.porcelain .names i { color: #174eaa; font-size: .58em; }
+.porcelain .names i::before, .porcelain .names i::after {
+  height: 1.15cqi;
+  border-radius: 50% 0;
+  transform: rotate(4deg);
+  background: none;
+  border-top: .26cqi solid;
+}
+.porcelain .names i::after { transform: scaleX(-1) rotate(4deg); }
+.porcelain .caption { max-width: 47cqi; }
+.porcelain .date { font-size: 5.65cqi; }
+.porcelain .imprint {
+  top: 17.8cqi;
+  width: 15.7cqi;
+  left: 42.15cqi;
+  box-shadow: 0 0 0 .55cqi white, 0 0 0 .75cqi var(--ink), 0 0 0 1.1cqi white, 0 0 0 1.23cqi var(--ink);
+}
+.porcelain.portrait .lettering { top: 36.5cqi; gap: 2cqi; }
+.porcelain.portrait .names { --name-size: 13cqi; }
+
+/* Alpine: a typographic travel print with a cancellation in vermilion ink. */
+.alpine {
+  --original: url("/vowly/collection/alpine.webp");
+  --thumb: url("/vowly/collection/alpine-card.webp");
+  --ink: #173c30;
+  --paper: #ffe7b8;
+  --display: var(--grotesk);
+  --name-size: 14.1cqi;
+  --label-size: 2.55cqi;
+  text-align: left;
+  background: radial-gradient(ellipse at 50% 58%, #adbb9a, #3c604e 67%, #264c3e);
+}
+.alpine .lettering {
+  inset: 6cqi auto 69.5cqi 9.3cqi;
+  width: 60cqi;
+  align-items: start;
+  gap: 3.2cqi;
+}
+.alpine .lettering .names {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: start;
+  align-items: baseline;
+  font-weight: 650;
+  letter-spacing: -.063em;
+  line-height: .97;
+}
+.alpine .names i {
+  font-family: var(--romance);
+  color: #a94826;
+  font-size: .84em;
+  font-weight: 400;
+  margin: 0 .18em 0 -.03em;
+}
+.alpine .names i::before, .alpine .names i::after { display: none; }
+.alpine .names i + span { width: auto; max-width: calc(100% - 1em); }
+.alpine .caption, .alpine .day { font-size: var(--label-size); letter-spacing: .085em; }
+.alpine .date { font: 560 4.2cqi/1.2 var(--grotesk); gap: .9cqi; place-items: start; letter-spacing: -.025em; }
+.alpine .imprint {
+  width: 19cqi;
+  top: 11.5cqi;
+  right: 7.3cqi;
+  color: #b44820;
+  transform: rotate(12deg);
+}
+.alpine .imprint svg { width: 100%; height: auto; display: block; opacity: .88; }
+.alpine .image { outline: .38cqi double currentColor; outline-offset: .65cqi; transform: rotate(-12deg); }
+.alpine .imprint .postmark { position: absolute; width: 110%; left: 54%; top: 58%; transform: rotate(-8deg); }
+.alpine.long .lettering { gap: 1.35cqi; }
+.alpine.long .names { line-height: 1.08; }
+.porcelain:lang(zh) .lettering .names { font-style: normal; }
+.alpine:lang(zh) .lettering .names { line-height: 1.1; font-weight: 500; letter-spacing: -.015em; }
+.alpine:lang(zh) .names i { margin-block: 0; }
+
+@container collection (min-width: 690px) {
+  .cover:not(.compact) .plate { margin: 5svh auto; box-shadow: 0 2.8cqi 6cqi #0004, 0 .7cqi 1.6cqi #0001; }
+  .porcelain:not(.compact) .plate { outline: 1px solid #2649844f; outline-offset: 7px; }
+}
+@container collection (max-width: 689px) {
+  .cover:not(.compact) .plate { width: 100%; }
+  .cover:not(.compact) .lettering { --label-size: max(9px, 2.4cqi); }
+  /* Clear the sticky audio button on a narrow guest screen. */
+  .alpine:not(.compact) .lettering { top: max(64px, 12cqi); bottom: 69.5cqi; gap: 1.65cqi; }
+  .alpine:not(.compact) .names { --name-size: 11.7cqi; }
+  .alpine:not(.compact) .caption, .alpine:not(.compact) .day { font-size: max(9px, 2.4cqi); }
+  .porcelain.portrait .names { --name-size: 12.05cqi; }
+  .porcelain.portrait .caption { max-width: 57cqi; letter-spacing: .095em; }
+}
+@container collection (max-width: 364px) {
+  .alpine:not(.compact) .names { --name-size: 10.3cqi; }
+  .alpine:not(.compact) .lettering { gap: 1.35cqi; }
+  .alpine:not(.compact) .date { font-size: 4cqi; gap: .55cqi; }
+  .porcelain:not(.compact) .lettering { gap: 2.7cqi; }
+  .porcelain.portrait:not(.compact) .lettering { gap: 1.35cqi; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .midnight:not(.compact) .art { animation: lights 1.9s ease-out both; }
+  .porcelain:not(.compact) .lettering { animation: cobalt 1.35s ease-out both; }
+  .alpine:not(.compact) .imprint { animation: stamp .63s cubic-bezier(.36,.03,.22,1) .18s both; }
+}
+@keyframes lights { from { filter: brightness(.58) saturate(.53); } to { filter: none; } }
+@keyframes cobalt { from { opacity: .3; } to { opacity: 1; } }
+@keyframes stamp { from { transform: scale(1.38) rotate(-5deg); opacity: 0; } to { transform: scale(1) rotate(12deg); opacity: 1; } }

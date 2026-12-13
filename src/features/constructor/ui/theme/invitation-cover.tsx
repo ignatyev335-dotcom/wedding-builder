@@ -2,6 +2,9 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 
 import type { LanguageCode, ThemeCode } from "@/entities/wedding/model";
+import { editorialThemes, getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { AtelierA } from "./atelier-a";
+import { AtelierB } from "./atelier-b";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { Keepsake } from "./illustrations";
 import { invitationDay } from "./invitation-time";
@@ -13,16 +16,16 @@ const covers = {
   BOTANICAL: "garden-plan",
 } as const;
 
-export type CoverTheme = keyof typeof covers;
+export type CoverTheme = ThemeCode;
 export function isCoverTheme(theme: ThemeCode): theme is CoverTheme {
-  return Object.prototype.hasOwnProperty.call(covers, theme);
+  return editorialThemes.some((item) => item.code === theme);
 }
 
 const locale = { RU: "ru-RU", EN: "en-GB", ZH: "zh-CN" };
 const noDate = { RU: "Дата свадьбы", EN: "Wedding date", ZH: "婚礼日期" };
 const thanks = { RU: "Спасибо, что были с нами", EN: "Thank you for joining us", ZH: "感谢您的到来" };
 
-type Slug = (typeof covers)[CoverTheme];
+type Slug = (typeof editorialThemes)[number]["slug"];
 type CoverProps = {
   theme: ThemeCode | Slug | `vowly-${Slug}`;
   partnerOneName: string;
@@ -67,6 +70,16 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
+  const selected = getEditorialTheme(clean) ?? editorialThemes.find((item) => item.code === clean);
+  if (selected && !["CLASSIC", "EDITORIAL", "BOTANICAL"].includes(selected.code)) {
+    const props = {
+      theme: selected.code, first, second, dateText, weekday, compact,
+      photo, mobilePhoto, language, postWedding,
+    };
+    return ["MINIMAL", "BOHO", "MODERN", "ROMANTIC"].includes(selected.code)
+      ? <AtelierA {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />
+      : <AtelierB {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />;
+  }
   const style = {
     "--name-fit": Math.min(nameSize(first), nameSize(second)),
   } as CSSProperties;

@@ -31,8 +31,10 @@ const complete = {
   multilingualInvitation: true, postWeddingAutoEnabled: true, personalLinks: true,
 };
 
-test("All current and legacy theme slugs select the matching API template", () => {
-  for (const [slug, code] of [["in-frame", "EDITORIAL"], ["garden-plan", "BOTANICAL"], ["letter", "CLASSIC"]]) {
+test("All current and legacy theme slugs select the matching API template", async () => {
+  const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  assert.equal(editorialThemes.length, 10);
+  for (const {slug, code} of editorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);

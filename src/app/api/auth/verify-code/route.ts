@@ -1,7 +1,8 @@
-﻿import { NextResponse } from "next/server";
+import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { parseLoginIdentity } from "@/lib/auth/identity";
+import { attachBrowserProjects } from "@/lib/auth/attach-projects";
 import { hashLoginCode } from "@/lib/auth/login-code";
 import {
   clearAdminSessionCookie,
@@ -16,7 +17,11 @@ const verifyCodeSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const parsed = verifyCodeSchema.safeParse(await request.json());
+  if (request.headers.get("sec-fetch-site") === "cross-site"
+    || !request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return NextResponse.json({ error: "Неверный формат запроса." }, { status: 400 });
+  }
+  const parsed = verifyCodeSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -35,72 +40,27 @@ export async function POST(request: Request) {
   }
 
   const codeHash = hashLoginCode(identity.value, parsed.data.code);
-  const loginCode = await prisma.loginCode.findFirst({
-    where: {
-      codeHash,
-      expiresAt: { gt: new Date() },
-      ...(identity.kind === "email"
-        ? { email: identity.value }
-        : { phone: identity.value }),
-    },
+  const identityKey = identity.kind === "email" ? { email: identity.value } : { phone: identity.value };
+  const user = await prisma.$transaction(async (tx) => {
+    const account = await tx.user.findFirst({
+      where: { ...identityKey, provider: { not: "ANONYMOUS" } },
+      select: { id: true, role: true, email: true },
+    });
+    if (!account) return null;
+    const consumed = await tx.loginCode.deleteMany({
+      where: { ...identityKey, codeHash, expiresAt: { gt: new Date() } },
+    });
+    if (!consumed.count) return null;
+    if (identity.kind === "email") {
+      await tx.user.update({ where: { id: account.id }, data: { emailVerified: new Date() } });
+    }
+    return account;
   });
-
-  if (!loginCode) {
-    return NextResponse.json(
-      { error: "Код неверный или уже истек. Запросите новый код." },
-      { status: 401 },
-    );
+  if (!user) {
+    return NextResponse.json({ error: "Код неверный или уже истёк." }, { status: 401 });
   }
 
-  const previousSession = getRequestSession(request);
-  const user = await prisma.$transaction(async (transaction) => {
-    const nextUser = await transaction.user.upsert({
-      where:
-        identity.kind === "email"
-          ? { email: identity.value }
-          : { phone: identity.value },
-      update: {
-        provider: "EMAIL",
-        ...(identity.kind === "email" ? { emailVerified: new Date() } : {}),
-      },
-      create: {
-        email: identity.kind === "email" ? identity.value : null,
-        emailVerified: identity.kind === "email" ? new Date() : null,
-        phone: identity.kind === "phone" ? identity.value : null,
-        provider: "EMAIL",
-        name: identity.displayValue,
-      },
-    });
-
-    await transaction.loginCode.deleteMany({
-      where:
-        identity.kind === "email"
-          ? { email: identity.value }
-          : { phone: identity.value },
-    });
-
-    if (previousSession && previousSession.userId !== nextUser.id) {
-      const previousUser = await transaction.user.findUnique({
-        where: { id: previousSession.userId },
-        select: { provider: true },
-      });
-
-      if (previousUser?.provider === "ANONYMOUS") {
-        await transaction.weddingSite.updateMany({
-          where: { userId: previousSession.userId },
-          data: { userId: nextUser.id },
-        });
-        await transaction.order.updateMany({
-          where: { userId: previousSession.userId },
-          data: { userId: nextUser.id },
-        });
-        await transaction.user.delete({ where: { id: previousSession.userId } });
-      }
-    }
-
-    return nextUser;
-  });
-
+  await attachBrowserProjects(getRequestSession(request)?.userId, user.id);
   const redirectTo = user.role === "ADMIN" ? "/admin/dashboard" : "/dashboard";
   const response = NextResponse.json({
     displayValue: identity.displayValue,

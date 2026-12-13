@@ -177,21 +177,25 @@ function FirstProject() {
 
 export default async function DashboardPage() {
   const user = await getCurrentUser();
-  if (!user || user.provider === "ANONYMOUS") redirect("/login?next=%2Fdashboard");
-  if (user.role === "ADMIN") redirect("/admin/dashboard");
-  const sites = await projectsFor(user.id);
+  if (user?.role === "ADMIN") redirect("/admin/dashboard");
+  const guest = !user || user.provider === "ANONYMOUS";
+  const sites = user ? await projectsFor(user.id) : [];
   return (
     <main className={s.page} data-testid="studio-dashboard">
       <header className={s.bar}>
         <Link href="/" className={s.logo} aria-label="Vowly, на главную">vowly</Link>
         <div className={s.identity}>
-          <span>{user.email || user.name}</span>
-          <LogoutButton />
+          {guest ? <Link className={s.navLink} href="/login?next=%2Fdashboard">Войти в аккаунт <ArrowUpRight size={16} /></Link> : (
+            <><span>{user.email || user.name}</span><LogoutButton /></>
+          )}
         </div>
       </header>
       <div className={s.organizer}>
         <div className={s.heading}>
-          <h1 className={s.title}>Мои приглашения</h1>
+          <div>
+            <h1 className={s.title}>Мои приглашения</h1>
+            {guest && <p className={s.guestNotice}>Без аккаунта доступ к редактированию хранится в cookie этого браузера. Если удалить cookie или сменить устройство, доступ потеряется.</p>}
+          </div>
           {sites.length > 0 && <Link href="/create" className={s.primary}><Plus size={18} /> Новое приглашение</Link>}
         </div>
         {sites.length ? sites.map((site) => <ProjectRow key={site.id} site={site} />) : <FirstProject />}

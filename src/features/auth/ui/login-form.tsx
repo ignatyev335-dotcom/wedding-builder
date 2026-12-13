@@ -10,18 +10,15 @@ type PasswordAuthResponse = {
   error?: string;
 };
 
-type AuthMode = "login" | "register";
 const subscribe = () => () => {};
 
-export function LoginForm({ returnTo = null, initialMode = "login", yandexAvailable = true }: {
+export function LoginForm({ returnTo = null, yandexAvailable = false }: {
   returnTo?: string | null;
-  initialMode?: AuthMode;
   yandexAvailable?: boolean;
 }) {
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [identity, setIdentity] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -34,7 +31,7 @@ export function LoginForm({ returnTo = null, initialMode = "login", yandexAvaila
       const response = await fetch("/api/auth/password", {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify({ identity, password, mode }),
+        body: JSON.stringify({ identity, password, mode: "login" }),
       });
       const payload = (await response.json()) as PasswordAuthResponse;
 
@@ -56,29 +53,6 @@ export function LoginForm({ returnTo = null, initialMode = "login", yandexAvaila
 
   return (
     <div className="login-card">
-      <div className="auth-mode-tabs" aria-label="Выбор сценария входа">
-        <button
-          className={mode === "login" ? "is-active" : ""}
-          type="button"
-          onClick={() => {
-            setMode("login");
-            setError("");
-          }}
-        >
-          Вход
-        </button>
-        <button
-          className={mode === "register" ? "is-active" : ""}
-          type="button"
-          onClick={() => {
-            setMode("register");
-            setError("");
-          }}
-        >
-          Регистрация
-        </button>
-      </div>
-
       <form method="post" onSubmit={submitPasswordAuth}>
         <label>
           <span>Почта или телефон</span>
@@ -104,7 +78,7 @@ export function LoginForm({ returnTo = null, initialMode = "login", yandexAvaila
             <input
               required
               type="password"
-              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              autoComplete="current-password"
               minLength={8}
               value={password}
               placeholder="Минимум 8 символов"
@@ -118,22 +92,10 @@ export function LoginForm({ returnTo = null, initialMode = "login", yandexAvaila
           type="submit"
           disabled={!ready || isLoading || password.length < 8}
         >
-          {isLoading
-            ? mode === "login"
-              ? "Входим..."
-              : "Создаем аккаунт..."
-            : mode === "login"
-              ? "Войти в личный кабинет"
-              : "Создать аккаунт"}
+          {isLoading ? "Входим…" : "Войти в личный кабинет"}
           <ArrowRight size={17} />
         </button>
       </form>
-
-      {mode === "register" ? (
-        <p className="login-development-code">
-          Аккаунт нужен, чтобы сайт не потерялся и был доступен с любого устройства.
-        </p>
-      ) : null}
 
       {error ? <p className="login-error" role="alert">{error}</p> : null}
       <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} yandexAvailable={yandexAvailable} />

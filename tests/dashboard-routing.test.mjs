@@ -10,9 +10,9 @@ const source = readFileSync(dashboard, "utf8");
 
 test("dashboard has one server guard; no legacy middleware rejects an Auth.js session first", () => {
   assert.match(source, /getCurrentUser\(\)/);
-  assert.match(source, /!user/);
+  assert.match(source, /user \? await projectsFor\(user\.id\) : \[\]/);
   assert.match(source, /ANONYMOUS/);
-  assert.match(source, /redirect\(["']\/login/);
+  assert.doesNotMatch(source, /redirect\(["']\/login/);
   for (const name of ["middleware.ts", "proxy.ts"]) {
     const file = new URL(name,src);
     if (existsSync(file)) assert.doesNotMatch(readFileSync(file,"utf8"), /getToken\(|NEXTAUTH_SECRET/);
@@ -49,4 +49,14 @@ test("no session, valid Auth.js user, and the native signed owner all reach the 
   mock.authUser=null;
   mock.cookie=session.createSessionToken("native-fixture");
   assert.equal((await session.getCurrentUser()).id,"native-fixture");
+});
+
+test("anonymous session remains signed, browser-only and expiring", () => {
+  const response = new Response();
+  session.setSessionCookie(response, "anonymous-owner");
+  const cookie = response.headers.get("set-cookie");
+  assert.match(cookie,/HttpOnly; SameSite=Lax; Max-Age=31536000/);
+  const request = new Request("https://example.test", { headers:{cookie:cookie.split(";")[0]} });
+  assert.equal(session.getRequestSession(request).userId,"anonymous-owner");
+  assert.equal(session.getRequestSession(new Request("https://example.test")),null);
 });

@@ -1,4 +1,3 @@
-import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -7,18 +6,27 @@ import {
   setAdminSessionCookie,
 } from "@/lib/auth/admin-session";
 import { parseLoginIdentity } from "@/lib/auth/identity";
-import { hashPassword, verifyPassword } from "@/lib/auth/password";
+import { verifyPassword } from "@/lib/auth/password";
+import { attachBrowserProjects } from "@/lib/auth/attach-projects";
 import { getRequestSession, setSessionCookie } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
 const passwordSchema = z.object({
   identity: z.string().trim().min(3).max(200),
   password: z.string().min(8).max(200),
-  mode: z.enum(["login", "register"]).default("login"),
+  mode: z.literal("login").default("login"),
 });
 
 export async function POST(request: Request) {
-  const parsed = passwordSchema.safeParse(await request.json().catch(() => null));
+  if (request.headers.get("sec-fetch-site") === "cross-site"
+    || !request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return NextResponse.json({ error: "Неверный формат запроса." }, { status: 400 });
+  }
+  const input: unknown = await request.json().catch(() => null);
+  if (input && typeof input === "object" && "mode" in input && input.mode === "register") {
+    return NextResponse.json({ error: "Новые аккаунты временно недоступны. Создайте приглашение без входа." }, { status: 403 });
+  }
+  const parsed = passwordSchema.safeParse(input);
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -36,7 +44,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const { password, mode } = parsed.data;
+  const { password } = parsed.data;
   const adminEmail = (
     process.env.ADMIN_EMAIL ??
     (process.env.NODE_ENV !== "production" ? "admin@vowly.ru" : "")
@@ -58,71 +66,17 @@ export async function POST(request: Request) {
         : { phone: identity.value },
   });
 
-  if (mode === "login") {
-    if (!user?.passwordHash && !isAdminBootstrap) {
-      return NextResponse.json(
-        {
-          error:
-            "Аккаунт не найден или пароль еще не задан. Перейдите во вкладку регистрации.",
-        },
-        { status: 404 },
-      );
-    }
-
-    if (user?.passwordHash) {
-      const validPassword = await verifyPassword(password, user.passwordHash);
-      if (!validPassword) {
-        return NextResponse.json(
-          { error: "Проверьте логин или пароль." },
-          { status: 401 },
-        );
-      }
-    }
-  }
-
-  if (mode === "register") {
-    if (user || (identity.kind === "email" && adminEmail && identity.value === adminEmail && !isAdminBootstrap)) {
-      return NextResponse.json(
-        { error: "Этот адрес или номер уже используется. Войдите прежним способом." },
-        { status: 409 },
-      );
-    }
-
-    const passwordHash = await hashPassword(password);
-    try {
-      user = await prisma.user.create({
-        data: {
-          email: identity.kind === "email" ? identity.value : null,
-          phone: identity.kind === "phone" ? identity.value : null,
-          passwordHash,
-          provider: "EMAIL",
-          role: isAdminBootstrap ? "ADMIN" : "USER",
-          name: identity.displayValue,
-        },
-      });
-    } catch (error) {
-      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
-      return NextResponse.json({ error: "Этот адрес или номер уже используется." }, { status: 409 });
-    }
-  }
-
+  // A configured administrator can still enter the admin area without
+  // creating a public account or transferring this browser's guest projects.
   if (!user && isAdminBootstrap) {
-    user = await prisma.user.create({
-      data: {
-        email: identity.value,
-        passwordHash: await hashPassword(password),
-        provider: "EMAIL",
-        role: "ADMIN",
-        name: "Администратор Vowly",
-      },
-    });
+    const response = NextResponse.json({ role: "ADMIN", redirectTo: "/admin/dashboard" });
+    setAdminSessionCookie(response, { id: "vowly-admin", email: adminEmail });
+    return response;
   }
 
-  if (!user) {
-    return NextResponse.json(
-      { error: "Не удалось войти. Попробуйте еще раз." },
-      { status: 500 },
-    );
+  if (!user || user.provider === "ANONYMOUS"
+    || (user.passwordHash ? !(await verifyPassword(password, user.passwordHash)) : !isAdminBootstrap)) {
+    return NextResponse.json({ error: "Проверьте логин или пароль." }, { status: 401 });
   }
 
   if (isAdminBootstrap && user.role !== "ADMIN") {
@@ -132,29 +86,10 @@ export async function POST(request: Request) {
     });
   }
 
-  const previousSession = getRequestSession(request);
-  if (previousSession && previousSession.userId !== user.id) {
-    const previousUser = await prisma.user.findUnique({
-      where: { id: previousSession.userId },
-      select: { provider: true },
-    });
-
-    if (previousUser?.provider === "ANONYMOUS") {
-      await prisma.$transaction([
-        prisma.weddingSite.updateMany({
-          where: { userId: previousSession.userId },
-          data: { userId: user.id },
-        }),
-        prisma.order.updateMany({
-          where: { userId: previousSession.userId },
-          data: { userId: user.id },
-        }),
-      ]);
-    }
-  }
+  await attachBrowserProjects(getRequestSession(request)?.userId, user.id);
 
   const isAdmin = user.role === "ADMIN" || isAdminBootstrap;
-  const redirectTo = isAdmin ? "/admin/dashboard" : "/account";
+  const redirectTo = isAdmin ? "/admin/dashboard" : "/dashboard";
   const response = NextResponse.json({
     role: isAdmin ? "ADMIN" : user.role,
     redirectTo,

@@ -5,7 +5,7 @@ import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/p
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Свадебное приглашение онлайн · Vowly",
-  description: "Создайте свадебное приглашение, отправьте ссылку и соберите ответы гостей. Три красивых шаблона, работающих на телефоне.",
+  description: "Создайте свадебное приглашение, отправьте ссылку и соберите ответы гостей. Выберите оформление из коллекции Vowly и сразу откройте редактор.",
 };
 
 export default async function HomePage() {

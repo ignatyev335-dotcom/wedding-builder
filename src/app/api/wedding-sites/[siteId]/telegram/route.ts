@@ -1,58 +1,56 @@
 import { NextResponse } from "next/server";
-import { z } from "zod";
 
+import { getCurrentUser } from "@/lib/auth/session";
+import {
+  createTelegramAlertToken, normalizeTelegramBotUsername, parseTelegramAlertToken,
+} from "@/lib/auth/telegram-login-ticket";
 import { prisma } from "@/lib/prisma";
-import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
-
-const telegramProfileSchema = z.object({
-  telegramId: z.string().min(3).max(64),
-  chatId: z.string().min(3).max(64),
-  name: z.string().min(2).max(100),
-});
+import { getRuntimeSetting } from "@/lib/runtime-settings";
 
 type TelegramRouteProps = {
   params: Promise<{ siteId: string }>;
 };
 
+const headers = { "Cache-Control": "private, no-store" };
+const denied = () => NextResponse.json({ error: "Недостаточно прав." }, { status: 403, headers });
+
+async function ownSite(siteId: string) {
+  const user = await getCurrentUser();
+  if (!user) return null;
+  return prisma.weddingSite.findFirst({
+    where: { id: siteId, userId: user.id },
+    select: { id: true, userId: true, telegramAlerts: true, user: { select: { telegramChatId: true } } },
+  });
+}
+
+export async function GET(_request: Request, { params }: TelegramRouteProps) {
+  const site = await ownSite((await params).siteId);
+  if (!site) return denied();
+  return NextResponse.json({ connected: Boolean(site.telegramAlerts && site.user.telegramChatId) }, { headers });
+}
+
 export async function POST(request: Request, { params }: TelegramRouteProps) {
-  const { siteId } = await params;
-  const sessionUser = await getCurrentUser();
-  if (!sessionUser || !(await isSiteOwnerOrAdmin(sessionUser, siteId))) {
-    return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
+  if (request.headers.get("sec-fetch-site") === "cross-site"
+    || request.headers.get("content-type")?.split(";")[0].trim() !== "application/json") {
+    return denied();
   }
-  const parsed = telegramProfileSchema.safeParse(await request.json());
-
-  if (!parsed.success) {
-    return NextResponse.json({ error: "Некорректный Telegram-профиль." }, { status: 400 });
+  const site = await ownSite((await params).siteId);
+  if (!site) return denied();
+  const bot = normalizeTelegramBotUsername(await getRuntimeSetting("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME"));
+  const token = createTelegramAlertToken(site.id);
+  const ticket = token && parseTelegramAlertToken(token);
+  if (!ticket || !/^[a-zA-Z0-9_]{5,32}$/.test(bot)) {
+    return NextResponse.json({ error: "Бот пока недоступен." }, { status: 503, headers });
   }
+  const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
+  await prisma.$transaction([
+    prisma.telegramLoginTicket.deleteMany({
+      where: { status: "ALERT_PENDING", expiresAt: { lte: new Date() } },
+    }),
+    prisma.telegramLoginTicket.create({
+      data: { tokenHash: ticket.tokenHash, userId: site.userId, status: "ALERT_PENDING", expiresAt },
+    }),
+  ]);
 
-  const site = await prisma.weddingSite.findUnique({
-    where: { id: siteId },
-    select: { userId: true },
-  });
-
-  if (!site) {
-    return NextResponse.json({ error: "Свадебный сайт не найден." }, { status: 404 });
-  }
-
-  const updatedUser = await prisma.user.update({
-    where: { id: site.userId },
-    data: {
-      provider: "TELEGRAM",
-      telegramId: parsed.data.telegramId,
-      telegramChatId: parsed.data.chatId,
-      name: parsed.data.name,
-    },
-    select: {
-      telegramId: true,
-      telegramChatId: true,
-      name: true,
-    },
-  });
-
-  return NextResponse.json({
-    telegramId: updatedUser.telegramId,
-    chatId: updatedUser.telegramChatId,
-    name: updatedUser.name,
-  });
+  return NextResponse.json({ botUrl: "https://t.me/" + bot + "?start=" + token }, { headers });
 }

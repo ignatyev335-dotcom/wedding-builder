@@ -4,12 +4,11 @@ import { LoginForm } from "@/features/auth/ui/login-form";
 import { studioReturnTo } from "@/lib/auth/studio-return";
 import styles from "./studio-login.module.css";
 
-type Props = { searchParams: Promise<{ next?: string; callbackUrl?: string; mode?: string }> };
+type Props = { searchParams: Promise<{ next?: string; callbackUrl?: string; error?: string }> };
 
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
   const returnTo = studioReturnTo(params.next ?? params.callbackUrl);
-  const registering = params.mode === "register";
   return (
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Навигация">
@@ -27,9 +26,11 @@ export default async function LoginPage({ searchParams }: Props) {
         </div>
         <div className={styles.form}>
           <span className={styles.label}>ВАШ ПРОЕКТ</span>
-          <h2>{returnTo?.startsWith("/create") ? "Продолжим?" : "Войти в студию"}</h2>
-          {returnTo?.startsWith("/create") && <p className={styles.note}>Войдите или создайте аккаунт, чтобы открыть приглашение в редакторе.</p>}
-          <LoginForm returnTo={returnTo} initialMode={registering ? "register" : "login"} yandexAvailable={!!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET)} />
+          <h2>Вход в аккаунт</h2>
+          <p className={styles.note}>Для тех, у кого уже есть аккаунт. После входа гостевые приглашения из этого браузера перейдут в ваш кабинет.</p>
+          {params.error && <p className={styles.note} role="alert">Не удалось войти. Используйте тот же способ, которым входили раньше.</p>}
+          <LoginForm returnTo={returnTo} yandexAvailable={!!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET)} />
+          <Link className={styles.guestLink} href="/create">Создать приглашение без входа <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
       <footer className={styles.footer}><Link href="/">← На главную</Link><span>VOWLY / СВАДЕБНЫЕ ПРИГЛАШЕНИЯ</span></footer>

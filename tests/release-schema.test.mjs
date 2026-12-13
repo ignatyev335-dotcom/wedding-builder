@@ -13,8 +13,18 @@ const manifest = migrationManifest();
 const applied = manifest.map(({name, checksum},i) => ({
   name, checksum, id: "fixture-" + i, finished:true, rolledBack:false,
 }));
-const before = {rows:applied.slice(0, -2), columns:[], baseline:true};
-const after = {rows:applied, columns:[...releaseColumns], baseline:true};
+const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
+const premiumThemes = ["CINEMA", "PORCELAIN", "ALPINE"];
+const allThemes = [...originalThemes, ...premiumThemes];
+const stateAt = count => ({
+  rows: applied.slice(0, count),
+  columns: count >= 14 ? [...releaseColumns] : [],
+  themes: count === 16 ? allThemes : originalThemes,
+  schema: "public", version: 170000, baseline: true,
+});
+const before = stateAt(13);
+const prior = stateAt(15);
+const after = stateAt(16);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -42,27 +52,56 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only the exact approved pair may be applied to an intact, matching database",()=>{
-  assert.equal(manifest.length,15);
-  assert.equal(releasePlan(manifest,before),"pending");
-  assert.equal(releasePlan(manifest,after),"current");
-  const crlf={...before,rows:before.rows.map((r,i)=>({...r,checksum:manifest[i].crlfChecksum}))};
-  assert.equal(releasePlan(manifest,crlf),"pending");
-  assert.throws(()=>releasePlan([...manifest, {name:"unexpected"}],before));
-  assert.throws(()=>releasePlan([...manifest.slice(0,-1),{...manifest.at(-1),checksum:"edited"}],before));
-  assert.throws(()=>releasePlan(manifest,{...before,rows:[]}));
-  assert.throws(()=>releasePlan(manifest,{...before,rows:applied.slice(0,-1)}));
-  assert.throws(()=>releasePlan(manifest,{...before,rows:[...before.rows, {...applied[0],name:"other"}]}));
-  for (const delta of [{finished:false},{rolledBack:true},{checksum:"modified"},{name:"unrecognized"}]) {
-    const rows = [{...before.rows[0],...delta},...before.rows.slice(1)];
-    assert.throws(()=>releasePlan(manifest,{...before,rows}));
+test("only exact, fully applied migration prefixes 13, 14 and 15 can advance to 16", () => {
+  assert.equal(manifest.length, 16);
+  assert.deepEqual(manifest.slice(13).map(row => row.name), [
+    "20261213150000_safe_publication",
+    "20261213151000_original_vowly_soundtracks",
+    "20261213204000_premium_invitation_themes",
+  ]);
+  for (const n of [13, 14, 15, 16]) {
+    const state = stateAt(n);
+    const plan = n === 16 ? "current" : "pending";
+    assert.equal(releasePlan(manifest, state), plan);
+    const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
+    assert.equal(releasePlan(manifest, {...state, rows}), plan);
+    for (const delta of [{finished:false}, {rolledBack:true}, {checksum:"modified"}, {name:"unrecognized"}]) {
+      const bad = [...state.rows.slice(0, -1), {...state.rows.at(-1), ...delta}];
+      assert.throws(() => releasePlan(manifest, {...state, rows: bad}));
+    }
   }
+  assert.throws(() => releasePlan([...manifest, {name:"unexpected"}], before));
+  for (const index of [0, 13, 14, 15]) {
+    const edited = structuredClone(manifest);
+    edited[index].checksum = "edited";
+    assert.throws(() => releasePlan(edited, prior));
+  }
+  for (const rows of [[], applied.slice(0, 12), [...before.rows, applied.at(-1)],
+    [...prior.rows, applied[0]], [...applied, {...applied[0], name:"extra"}]]) {
+    assert.throws(() => releasePlan(manifest, {...prior, rows}));
+  }
+});
+
+test("reject drift in the ordered ThemeCode labels, even if the migration history is complete", () => {
+  for (const state of [before, stateAt(14), prior, after]) {
+    const wrongOrder = [...state.themes];
+    [wrongOrder[1], wrongOrder[2]] = [wrongOrder[2], wrongOrder[1]];
+    for (const themes of [undefined, [], wrongOrder, allThemes.slice(0, 8), allThemes.slice(0, 9),
+      [...state.themes, "UNREVIEWED"], state === after ? originalThemes : allThemes]) {
+      assert.throws(() => releasePlan(manifest, {...state, themes}), /ThemeCode/);
+    }
+    assert.throws(() => releasePlan(manifest, {...state, version: 110012}), /PostgreSQL/);
+  }
+  assert.throws(() => compareTargets(before, {...before, schema: "clone"}));
 });
 
 test("partial DDL, wrong types, missing base tables and different pooled/direct targets block release",()=>{
   assert.throws(()=>releasePlan(manifest,{...before,baseline:false}));
   assert.throws(()=>releasePlan(manifest,{...before,columns:[releaseColumns[0]]}));
-  assert.throws(()=>releasePlan(manifest,{...after,columns:[]}));
+  for (const state of [stateAt(14), prior, after]) {
+    assert.throws(() => releasePlan(manifest, {...state, columns: []}));
+    assert.throws(() => releasePlan(manifest, {...state, columns: releaseColumns.slice(1)}));
+  }
   assert.throws(()=>releasePlan(manifest,{...after,columns:releaseColumns.map(x=>x.replace("jsonb","text"))}));
   assert.doesNotThrow(()=>compareTargets(before,structuredClone(before)));
   assert.throws(()=>compareTargets(before,after));
@@ -76,7 +115,13 @@ test("the release uses the actual reviewed SQL files, never a fixture or destruc
   assert.doesNotMatch(scriptText,/db["'], ?["']push|["']reset["']|["']resolve["']|\$executeRawUnsafe|\$queryRawUnsafe/);
   const schema=readFileSync(new URL("../prisma/schema.prisma",import.meta.url),"utf8");
   for (const field of ["publishedSnapshot","crewShareKey","inviteLanguage"]) assert.ok(schema.includes(field));
-  for (const {name} of manifest.slice(-2)) {
+  const codes = /enum ThemeCode\s*\{([^}]*)\}/.exec(schema)[1].trim().split(/\s+/);
+  assert.deepEqual(codes, allThemes);
+  const themeSql = readFileSync(new URL("../prisma/migrations/" + manifest.at(-1).name + "/migration.sql", import.meta.url), "utf8");
+  assert.deepEqual(themeSql.split(/\r?\n/).filter(line => line && !line.startsWith("--")), [
+    "BEGIN;", ...premiumThemes.map(code => `ALTER TYPE "ThemeCode" ADD VALUE '${code}';`), "COMMIT;",
+  ]);
+  for (const {name} of manifest.slice(-3)) {
     const sql = readFileSync(new URL("../prisma/migrations/"+name+"/migration.sql",import.meta.url),"utf8");
     assert.doesNotMatch(sql,/\b(DROP|DELETE|TRUNCATE|UPDATE|RENAME|ALTER COLUMN)\b/i);
   }

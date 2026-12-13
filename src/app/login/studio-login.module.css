@@ -25,3 +25,5 @@
 .form :global(.login-error) { color:#842337; }
 .footer { padding: 18px 0 26px; }
 @media (min-width:800px) { .spread { grid-template-columns: 1.06fr 1fr; } .cover { min-height:630px; } .form { min-height:100%; align-content:center; } }
+
+.guestLink { display:inline-flex; gap:8px; align-items:center; min-height:44px; margin-top:12px; color:var(--wine); text-decoration:underline; text-underline-offset:4px; font-size:.9rem; }

@@ -47,16 +47,6 @@ export async function PATCH(
     return NextResponse.json({ error: "Некорректный статус." }, { status: 400 });
   }
 
-  if (parsed.data.status === "PUBLISHED" && user.provider === "ANONYMOUS") {
-    return NextResponse.json(
-      {
-        code: "AUTH_REQUIRED",
-        error: "Войдите по почте или телефону, чтобы сайт не потерялся.",
-      },
-      { status: 401 },
-    );
-  }
-
   const conflict = () => NextResponse.json({
     code: "DRAFT_CONFLICT",
     error: "Черновик изменился. Обновите страницу и проверьте его перед публикацией.",

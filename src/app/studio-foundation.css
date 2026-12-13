@@ -19,3 +19,5 @@
   color: #fffaf3;
   min-height: 36px;
 }
+.cookie-banner p { color: #65535a; font-size: .8125rem; line-height: 1.45; }
+.cookie-banner strong, .cookie-banner button { font-size: .875rem; }

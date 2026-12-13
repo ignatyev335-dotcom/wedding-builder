@@ -5,22 +5,14 @@ import {
   LockKeyhole,
   LoaderCircle,
   Send,
-  ShieldCheck,
-  X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { AuthProviderButtons } from "@/features/auth/ui/auth-provider-buttons";
 import { persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { QrCodeCard } from "@/features/constructor/ui/qr-code-card";
 
-type PasswordAuthResponse = {
-  error?: string;
-};
-
 type PublishResponse = {
-  code?: string;
   error?: string;
   publicUrl?: string;
 };
@@ -33,6 +25,7 @@ export function PackagesPanel() {
     removeBranding,
     status,
     telegramProfile,
+    setTelegramProfile,
     isPrivate,
     pinCode,
     setRemoveBranding,
@@ -42,17 +35,12 @@ export function PackagesPanel() {
 
   const [isConnecting, setIsConnecting] = useState(false);
   const [telegramError, setTelegramError] = useState("");
+  const [telegramLink, setTelegramLink] = useState("");
   const [brandingError, setBrandingError] = useState("");
   const [publishError, setPublishError] = useState("");
   const [publishSuccess, setPublishSuccess] = useState("");
   const [isSavingBranding, setIsSavingBranding] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
-  const [authRequired, setAuthRequired] = useState(false);
-  const [authMode, setAuthMode] = useState<"login" | "register">("register");
-  const [authIdentity, setAuthIdentity] = useState("");
-  const [authPassword, setAuthPassword] = useState("");
-  const [authLoading, setAuthLoading] = useState(false);
-  const [authError, setAuthError] = useState("");
   const [botUsername, setBotUsername] = useState("");
 
   const published = status === "PUBLISHED";
@@ -99,13 +87,48 @@ export function PackagesPanel() {
       return;
     }
 
-    window.open(
-      `https://t.me/${botUsername.replace(/^@/, "")}?start=site_${siteId}`,
-      "_blank",
-      "noopener,noreferrer",
-    );
-    setIsConnecting(false);
+    const chat = window.open("about:blank", "_blank");
+    if (chat) chat.opener = null;
+    try {
+      const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
+      });
+      const result = await response.json() as { botUrl?: string; error?: string };
+      if (!response.ok || !result.botUrl?.startsWith("https://t.me/")) {
+        throw new Error(result.error ?? "Не удалось подключить уведомления.");
+      }
+      setTelegramLink(result.botUrl);
+      if (chat) chat.location.replace(result.botUrl);
+    } catch (error) {
+      chat?.close();
+      setTelegramError(error instanceof Error ? error.message : "Не удалось открыть Telegram.");
+    } finally {
+      setIsConnecting(false);
+    }
   };
+
+  useEffect(() => {
+    if (!telegramLink || telegramProfile || !siteId) return;
+    const controller = new AbortController();
+    const check = () => {
+      void fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", {
+        cache: "no-store", signal: controller.signal,
+      }).then((response) => response.ok ? response.json() : null)
+        .then((result: { connected?: boolean } | null) => {
+          if (result?.connected && !controller.signal.aborted && useWeddingStore.getState().siteId === siteId) {
+            setTelegramProfile({ name: "Уведомления Telegram", telegramId: "", chatId: "" });
+            setTelegramLink("");
+          }
+        }).catch(() => undefined);
+    };
+    window.addEventListener("focus", check);
+    const expiry = setTimeout(() => setTelegramLink(""), 10 * 60 * 1000);
+    return () => {
+      controller.abort();
+      window.removeEventListener("focus", check);
+      clearTimeout(expiry);
+    };
+  }, [siteId, telegramLink, telegramProfile, setTelegramProfile]);
 
   const copyPublishedUrl = async () => {
     if (!publishedUrl) return;
@@ -119,40 +142,9 @@ export function PackagesPanel() {
     }
   };
 
-  const submitPasswordAuth = async (event: React.FormEvent) => {
-    event.preventDefault();
-    setAuthLoading(true);
-    setAuthError("");
-
-    try {
-      const response = await fetch("/api/auth/password", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          identity: authIdentity,
-          password: authPassword,
-          mode: authMode,
-        }),
-      });
-      const payload = (await response.json()) as PasswordAuthResponse;
-
-      if (!response.ok) {
-        throw new Error(payload.error || "Не удалось войти.");
-      }
-
-      setAuthRequired(false);
-      setAuthPassword("");
-      await publishSite();
-    } catch (error) {
-      setAuthError(error instanceof Error ? error.message : "Не удалось войти.");
-    } finally {
-      setAuthLoading(false);
-    }
-  };
-
   const publishSite = async () => {
     if (!siteId || siteId === "quiz-draft") {
-      setPublishError("Сначала создайте проект через мастер приглашений.");
+      setPublishError("Сначала создайте приглашение.");
       return;
     }
 
@@ -171,12 +163,6 @@ export function PackagesPanel() {
       const payload = (await response.json()) as PublishResponse;
 
       if (!response.ok) {
-        if (response.status === 401 && payload.code === "AUTH_REQUIRED") {
-          setAuthRequired(true);
-          setPublishError("");
-          return;
-        }
-
         throw new Error(payload.error || "Не удалось опубликовать сайт.");
       }
 
@@ -228,96 +214,6 @@ export function PackagesPanel() {
         </p>
       </header>
 
-      {authRequired ? (
-        <div
-          className="publish-auth-modal"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Вход перед публикацией сайта"
-        >
-          <section className="publish-auth-dialog">
-            <button
-              className="publish-auth-close"
-              type="button"
-              aria-label="Закрыть окно входа"
-              onClick={() => {
-                setAuthRequired(false);
-                setAuthError("");
-              }}
-            >
-              <X size={18} />
-            </button>
-            <div className="publish-auth-intro">
-              <span>
-                <ShieldCheck size={18} /> Безопасный запуск
-              </span>
-              <h3>Войдите, чтобы сайт не потерялся</h3>
-              <p>
-                Мы привяжем проект к личному кабинету, а после входа сразу продолжим публикацию.
-              </p>
-            </div>
-
-            <div className="auth-mode-tabs" aria-label="Выбор сценария входа">
-              <button
-                className={authMode === "login" ? "is-active" : ""}
-                type="button"
-                onClick={() => {
-                  setAuthMode("login");
-                  setAuthError("");
-                }}
-              >
-                Войти
-              </button>
-              <button
-                className={authMode === "register" ? "is-active" : ""}
-                type="button"
-                onClick={() => {
-                  setAuthMode("register");
-                  setAuthError("");
-                }}
-              >
-                Зарегистрироваться
-              </button>
-            </div>
-
-            <form className="publish-auth-form" onSubmit={submitPasswordAuth}>
-              <label>
-                <span>Почта или телефон</span>
-                <input
-                  required
-                  value={authIdentity}
-                  placeholder="hello@example.ru или 89091234567"
-                  autoComplete="username"
-                  onChange={(event) => setAuthIdentity(event.target.value)}
-                />
-              </label>
-              <label>
-                <span>Пароль</span>
-                <input
-                  required
-                  type="password"
-                  minLength={8}
-                  value={authPassword}
-                  placeholder="Минимум 8 символов"
-                  autoComplete={authMode === "login" ? "current-password" : "new-password"}
-                  onChange={(event) => setAuthPassword(event.target.value)}
-                />
-              </label>
-              <button type="submit" disabled={authLoading || authPassword.length < 8}>
-                {authLoading
-                  ? "Сохраняем..."
-                  : authMode === "login"
-                    ? "Войти и опубликовать"
-                    : "Создать аккаунт и опубликовать"}
-              </button>
-            </form>
-
-            {authError ? <p className="telegram-error">{authError}</p> : null}
-            <AuthProviderButtons redirectTo={typeof window !== "undefined" ? window.location.href : "/dashboard"} />
-          </section>
-        </div>
-      ) : null}
-
       {botUsername || telegramProfile ? (
         <section className="package-telegram">
           <span>
@@ -327,15 +223,20 @@ export function PackagesPanel() {
             <strong>{telegramProfile?.name ?? "Подключение Telegram"}</strong>
             <small>
               {telegramProfile
-                ? "Аккаунт подключен"
+                ? "Бот сообщит о новых ответах гостей"
                 : "Бот будет присылать уведомления об ответах гостей"}
             </small>
           </div>
           <button type="button" disabled={isConnecting || Boolean(telegramProfile)} onClick={connectTelegram}>
-            {isConnecting ? <LoaderCircle className="spin" size={15} /> : telegramProfile ? "Подключено" : "Войти через Telegram"}
+            {isConnecting ? <LoaderCircle className="spin" size={15} /> : telegramProfile ? "Подключено" : "Подключить"}
           </button>
         </section>
       ) : null}
+      {telegramLink && !telegramProfile && (
+        <p role="status">
+          Нажмите «Запустить» в боте. <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+        </p>
+      )}
       {telegramError ? <p className="telegram-error">{telegramError}</p> : null}
 
       <section className="premium-tools">

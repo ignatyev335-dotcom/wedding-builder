@@ -53,6 +53,9 @@ enum ThemeCode {
   ROMANTIC
   BOTANICAL
   EDITORIAL
+  CINEMA
+  PORCELAIN
+  ALPINE
 }
 
 enum ModuleType {

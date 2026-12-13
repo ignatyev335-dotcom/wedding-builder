@@ -5,8 +5,10 @@ import { NextResponse } from "next/server";
 
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
-import { getCurrentUser } from "@/lib/auth/session";
+import { getCurrentUser, setSessionCookie } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
+
+import { creationRetryAfter } from "./creation-limit";
 
 const baseModules: ModuleType[] = [
   ModuleType.HERO,
@@ -41,9 +43,9 @@ function slugPart(value: string) {
 
 export async function POST(request: Request) {
   try {
-    const user = await getCurrentUser();
-    if (!user || user.provider === "ANONYMOUS") {
-      return NextResponse.json({ error: "Войдите, чтобы создать приглашение." }, { status: 401 });
+    if (request.headers.get("sec-fetch-site") === "cross-site"
+      || !request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+      return NextResponse.json({ error: "Неверный формат запроса." }, { status: 400 });
     }
     const parsed = quizSchema.safeParse(await request.json().catch(() => null));
 
@@ -54,6 +56,19 @@ export async function POST(request: Request) {
       );
     }
 
+    const user = await getCurrentUser();
+    const guest = !user || user.provider === "ANONYMOUS";
+    if (guest) {
+      if (process.env.NODE_ENV === "production" && !process.env.AUTH_SECRET) {
+        return NextResponse.json({ error: "Не удалось открыть защищённый сеанс." }, { status: 503 });
+      }
+      const retryAfter = creationRetryAfter(request, user?.id);
+      if (retryAfter) {
+        return NextResponse.json({ error: "Слишком много новых приглашений. Подождите минуту и попробуйте ещё раз." }, {
+          status: 429, headers: { "Retry-After": String(retryAfter) },
+        });
+      }
+    }
     const data = parsed.data;
     const nameSlug = `${slugPart(data.partnerOneName)}-${slugPart(data.partnerTwoName)}`
       .replace(/^-+|-+$/g, "");
@@ -80,12 +95,13 @@ export async function POST(request: Request) {
       "Мы хотим разделить этот день с самыми близкими. Будем рады видеть вас на нашей свадьбе!";
     const site = await prisma.weddingSite.create({
       data: {
-        userId: user.id,
+        // One nested write: a failed project creation cannot leave an orphan guest.
+        user: user ? { connect: { id: user.id } } : { create: { provider: "ANONYMOUS" } },
         slug,
         theme: data.theme,
         templateStyle: data.templateStyle,
-        musicTrackId: data.musicTrackId || null,
-        designThemeId: data.designThemeId || null,
+        musicTrack: data.musicTrackId ? { connect: { id: data.musicTrackId } } : undefined,
+        designTheme: data.designThemeId ? { connect: { id: data.designThemeId } } : undefined,
         audioUrl: data.audioUrl || null,
         pinCode: data.privateWedding ? String(randomInt(1000, 10000)) : null,
         rsvpEnabled: true,
@@ -140,10 +156,10 @@ export async function POST(request: Request) {
           })),
         },
       },
-      select: { id: true, slug: true },
+      select: { id: true, slug: true, userId: true },
     });
 
-    if (user.email) {
+    if (user?.email && !guest) {
       // Only a verified address gets notifications; signup never treats a typed address as verified.
       const owner = await prisma.user.findUnique({
         where: { id: user.id }, select: { emailVerified: true },
@@ -159,7 +175,11 @@ export async function POST(request: Request) {
         }).catch((error) => console.error("Failed to send welcome email", error));
       }
     }
-    return NextResponse.json(site, { status: 201 });
+    const response = NextResponse.json({ id: site.id, slug: site.slug }, {
+      status: 201, headers: { "Cache-Control": "private, no-store" },
+    });
+    if (guest) setSessionCookie(response, site.userId);
+    return response;
   } catch (error) {
     console.error("Failed to create wedding site", error);
 

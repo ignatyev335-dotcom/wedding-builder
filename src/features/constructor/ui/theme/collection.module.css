@@ -1,0 +1,43 @@
+.invitation[data-invitation-theme="MINIMAL"] { --theme-bg:#f5f2eb; --theme-surface:#eee8dd; --theme-text:#231f1e; --theme-muted:#625650; --theme-accent:#a33224; --theme-ink:#231f1e; --control-radius:0px; }
+.invitation[data-invitation-theme="BOHO"] { --theme-bg:#f6ead7; --theme-surface:#ede0c6; --theme-text:#4f2e21; --theme-muted:#705243; --theme-accent:#88462e; --theme-ink:#4f2e21; --control-radius:18px; }
+.invitation[data-invitation-theme="MODERN"] { --theme-bg:#e9ede4; --theme-surface:#dbe1d8; --theme-text:#222f29; --theme-muted:#435048; --theme-accent:#2e483b; --theme-ink:#222f29; --control-radius:0px; }
+.invitation[data-invitation-theme="ROMANTIC"] { --theme-bg:#faecec; --theme-surface:#f3ddde; --theme-text:#562a3d; --theme-muted:#714657; --theme-accent:#7c4256; --theme-ink:#562a3d; --control-radius:28px; }
+.invitation[data-invitation-theme="CINEMA"] { --theme-bg:#17131e; --theme-surface:#27212e; --theme-text:#f9ead3; --theme-muted:#cdbb9e; --theme-accent:#bd9750; --theme-ink:#f9ead3; --control-radius:2px; }
+.invitation[data-invitation-theme="PORCELAIN"] { --theme-bg:#f6f7f8; --theme-surface:#e6edf5; --theme-text:#193763; --theme-muted:#425b79; --theme-accent:#234c87; --theme-ink:#193763; --control-radius:4px; }
+.invitation[data-invitation-theme="ALPINE"] { --theme-bg:#eff0e7; --theme-surface:#e0e6d9; --theme-text:#294436; --theme-muted:#486256; --theme-accent:#3d5947; --theme-ink:#294436; --control-radius:7px; }
+.invitation:is([data-invitation-theme="MINIMAL"],[data-invitation-theme="MODERN"]) [data-vowly-block]:not([data-vowly-block="HERO"]) h2 { font-family: var(--studio-sans, system-ui, sans-serif); font-weight: 630; letter-spacing: -.055em; }
+.invitation[data-invitation-theme="BOHO"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 { font-style: italic; }
+.invitation[data-invitation-theme="ROMANTIC"] [data-vowly-block="RSVP"] { border-radius: 48% 48% 5px 5px / 18px 18px 5px 5px; }
+.invitation[data-invitation-theme="CINEMA"] [data-vowly-block] h2 { color: var(--theme-ink); }
+.invitation[data-invitation-theme="CINEMA"] [data-vowly-block="RSVP"] > button { color: #221909; }
+.invitation[data-invitation-theme="PORCELAIN"] [data-vowly-block="RSVP"] { border:4px double #5275a7; }
+.invitation[data-invitation-theme="ALPINE"] [data-vowly-block="WELCOME"] > div:first-child { border-bottom: 1px solid #6f827066; }
+.invitation[data-invitation-theme="MINIMAL"] [data-vowly-block="TIMELINE"],
+.invitation[data-invitation-theme="MODERN"] [data-vowly-block="MAP"] { text-align: start; }
+.invitation[data-invitation-theme="MINIMAL"] [data-vowly-block="TIMELINE"] > h2,
+.invitation[data-invitation-theme="MODERN"] [data-vowly-block="MAP"] > h2 { margin-inline: 0; }
+.invitation[data-invitation-theme="BOHO"] [data-vowly-block="DRESS_CODE"] {
+  background-image: repeating-linear-gradient(90deg, transparent 0 7px, #a0523021 8px, transparent 9px 16px);
+  background-repeat:no-repeat; background-size:100% 1px; background-position: left bottom;
+}
+.invitation[data-invitation-theme="ROMANTIC"] [data-vowly-block="RSVP"] {
+  box-shadow: inset 0 0 0 1px #8f52633d, inset 0 0 0 7px var(--theme-bg), inset 0 0 0 8px #8f52633d;
+}
+.invitation[data-invitation-theme="CINEMA"] [data-vowly-block="TIMELINE"] {
+  background-image: radial-gradient(ellipse at 50% 24%, #ba8f3c1c, transparent 72%);
+}
+.invitation[data-invitation-theme="PORCELAIN"] [data-vowly-block="WELCOME"] > div:first-child {
+  border-inline: 3px double #5275a76b; padding-inline: clamp(14px, 3cqi, 35px);
+}
+.invitation[data-invitation-theme="ALPINE"] [data-vowly-block="COUNTDOWN"] {
+  background-image: repeating-linear-gradient(0deg,#67827113 0 1px,transparent 1px 5px);
+  background-size:100% 10px; background-repeat:no-repeat; background-position: center bottom;
+}
+@container (min-width: 760px) {
+  .invitation:is([data-invitation-theme="MODERN"],[data-invitation-theme="MINIMAL"]) [data-vowly-block="TIMELINE"] {
+    padding-inline:clamp(35px,8cqi,120px);
+  }
+  .invitation[data-invitation-theme="CINEMA"] [data-vowly-block="TIMELINE"] > :global(.timeline-row) {
+    max-width:540px;
+  }
+}

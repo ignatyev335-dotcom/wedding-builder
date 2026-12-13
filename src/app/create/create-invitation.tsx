@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
@@ -10,7 +10,7 @@ import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cove
 import { editorialThemes, getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import {
-  blankDraft, preferences, projectPayload, readHandoff, saveHandoff, type CreationDraft,
+  blankDraft, preferences, projectPayload, readHandoff, type CreationDraft,
 } from "./draft";
 import s from "./workspace.module.css";
 
@@ -18,8 +18,6 @@ import s from "./workspace.module.css";
 const subscribe = () => () => {};
 const hydrated = () => true;
 const serverRender = () => false;
-
-const resumeLogin = "/login?next=%2Fcreate%3Fresume%3D1";
 
 export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview }: {
   copy: Partial<Omit<ProductVisualConfig["quiz"], "sections">>; preview: boolean;
@@ -30,74 +28,61 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const [busy, setBusy] = useState(resume);
   const ready = useSyncExternalStore(subscribe, hydrated, serverRender);
   const inactive = !ready || busy;
-  const [storageBlocked, setStorageBlocked] = useState(false);
   const lock = useRef(false);
   const advanced = useRef<HTMLDetailsElement>(null);
+  const rail = useRef<HTMLDivElement>(null);
   const theme = getEditorialTheme(draft.theme) ?? editorialThemes[0];
+  const index = editorialThemes.findIndex((item) => item.slug === theme.slug);
+
+  // The ten covers form a single mobile strip. Start at the chosen template,
+  // and keep keyboard selections in view without scrolling the whole page.
+  useLayoutEffect(() => {
+    const list = rail.current;
+    const current = list?.querySelector<HTMLInputElement>("input:checked")?.parentElement;
+    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
+    list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
+  }, [theme.slug]);
 
   function update(patch: Partial<CreationDraft>) {
     setError("");
     setDraft((current) => ({ ...current, ...patch }));
   }
 
-  const login = useCallback((values: CreationDraft, submit: boolean) => {
-    try {
-      saveHandoff(window.sessionStorage, values, submit);
-      window.location.assign(resumeLogin);
-    } catch {
-      setBusy(false);
-      lock.current = false;
-      setStorageBlocked(true);
-      setError("Браузер не даёт сохранить черновик. Войдите в соседней вкладке, затем вернитесь сюда и нажмите «Создать приглашение».");
-    }
-  }, []);
-
-  const create = useCallback(async (values: CreationDraft, afterLogin = false) => {
+  async function create(values: CreationDraft) {
     if (lock.current) return;
+    if (!navigator.cookieEnabled) {
+      setError("Разрешите cookie для Vowly. Без них вы не сможете вернуться к редактированию.");
+      return;
+    }
     const payload = projectPayload(values);
     if (!payload.success) {
-      setBusy(false);
       setError(payload.error.issues[0]?.message ?? "Проверьте имена и дату.");
       return;
     }
     lock.current = true;
     setBusy(true);
     setError("");
-    if (!signedIn && !storageBlocked) {
-      login(values, true);
-      return;
-    }
     try {
       const response = await fetch("/api/wedding-sites", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload.data),
       });
-      if (response.status === 401) {
-        if (afterLogin || storageBlocked) {
-          setError("Не удалось подтвердить вход. Войдите ещё раз и повторите создание.");
-        } else {
-          login(values, true);
-          return;
-        }
-      } else {
-        const result = await response.json() as { id?: string; error?: string };
-        if (response.ok && typeof result.id === "string" && result.id) {
-          window.location.replace("/builder/" + encodeURIComponent(result.id));
-          return;
-        }
-        setError(response.status === 400 && result.error
-          ? result.error : "Не удалось создать приглашение. Проверьте соединение и попробуйте ещё раз.");
+      const result = await response.json() as { id?: string; error?: string };
+      if (response.ok && typeof result.id === "string" && result.id) {
+        window.location.replace("/builder/" + encodeURIComponent(result.id));
+        return;
       }
+      setError((response.status === 400 || response.status === 429) && result.error
+        ? result.error : "Не удалось создать приглашение. Проверьте соединение и попробуйте ещё раз.");
     } catch {
       setError("Нет ответа от сервера. Проверьте в кабинете, появился ли черновик, прежде чем повторить попытку.");
     }
     lock.current = false;
     setBusy(false);
-  }, [login, signedIn, storageBlocked]);
+  }
 
-  // A plain visit is never a request to create a project. Read the one-time handoff
-  // only on the explicit return route. Cancel the first frame on a Strict Mode remount.
+  // A return link from an older version may restore a draft, never submit it.
   const resumed = useRef(false);
   useEffect(() => {
     if (!resume || resumed.current) return;
@@ -119,24 +104,17 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
       if (advanced.current && (saved.draft.ceremonyTime !== "17:00" || preferences.some(([key]) => saved.draft[key]))) {
         advanced.current.open = true;
       }
-      if (signedIn && saved.submit) void create(saved.draft, true);
-      else setBusy(false);
+      setBusy(false);
     });
     return () => cancelAnimationFrame(frame);
-  }, [create, initialTheme, resume, signedIn]);
+  }, [initialTheme, resume]);
 
   return (
     <main className={s.page} data-testid="studio-create" data-create-ready={ready}>
       {preview && <ProductPreviewBridge screen="quiz" />}
       <header className={s.bar}>
         <Link className={s.logo} href="/" aria-label="Vowly, на главную">vowly</Link>
-        {signedIn ? (
-          <Link className={s.navLink} href="/dashboard">Мои приглашения <ArrowUpRight size={16} /></Link>
-        ) : (
-          <button type="button" className={s.navLink} disabled={inactive} onClick={() => login(draft, false)}>
-            Войти <ArrowRight size={16} />
-          </button>
-        )}
+        <Link className={s.navLink} href="/dashboard">Мои приглашения <ArrowUpRight size={16} /></Link>
       </header>
       <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>
       <form method="post" className={s.create} aria-busy={inactive} onSubmit={(event) => {
@@ -150,9 +128,23 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             {(copy.stepOneDescription || preview) && <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Имена и дата появятся на обложке."}</p>}
           </div>
           <fieldset disabled={inactive} className={s.templates} data-product-section="style">
-            <legend data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите обложку"}</legend>
+            <legend className={s.sr}>{copy.styleTitle || "Выберите обложку"}</legend>
+            <div className={s.collectionHeading}>
+              <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите обложку"}</span>
+              <div className={s.pager}>
+                <button type="button" aria-label="Предыдущая обложка"
+                  onClick={() => update({ theme: editorialThemes[(index + editorialThemes.length - 1) % editorialThemes.length].slug })}>
+                  <ChevronLeft size={17} />
+                </button>
+                <span aria-live="polite">{index + 1} из {editorialThemes.length}</span>
+                <button type="button" aria-label="Следующая обложка"
+                  onClick={() => update({ theme: editorialThemes[(index + 1) % editorialThemes.length].slug })}>
+                  <ChevronRight size={17} />
+                </button>
+              </div>
+            </div>
             {(copy.styleDescription || preview) && <p className={s.minor} data-product-field="quiz.styleDescription">{copy.styleDescription || "Стиль можно сменить в редакторе."}</p>}
-            <div className={s.choices}>
+            <div className={s.choices} ref={rail}>
               {editorialThemes.map((item) => (
                 <label key={item.slug} className={s.choice}>
                   <input type="radio" name="theme" value={item.slug}
@@ -221,14 +213,14 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <span>Даю согласие на <a href="/privacy" target="_blank" rel="noopener noreferrer">обработку персональных данных</a> для создания приглашения.</span>
           </label>
           {error && <p className={s.error} role="alert">{error}</p>}
-          {storageBlocked && <a className={s.demo} href="/login" target="_blank" rel="noopener noreferrer">Открыть вход <ArrowUpRight size={16} /></a>}
           <button className={s.primary} disabled={preview || inactive} type="submit" data-testid="create-invitation">
-            {busy ? "Подождите…" : signedIn || storageBlocked ? "Создать приглашение" : "Войти и создать"}
+            {busy ? "Создаём приглашение…" : "Создать приглашение"}
             {!busy && <ArrowRight size={18} />}
           </button>
           <div className={s.hint} data-product-section="summary">
             {(copy.finalTitle || preview) && <strong data-product-field="quiz.finalTitle">{copy.finalTitle || "Дальше — редактор"}</strong>}
-            <p data-product-field="quiz.finalDescription">{copy.finalDescription || "Откроется черновик. Гости увидят его только после публикации."}</p>
+            <p data-product-field="quiz.finalDescription">{copy.finalDescription || "Гости увидят приглашение только после публикации."}</p>
+            {!signedIn && <p>Без аккаунта доступ к редактору останется только в этом браузере. Не удаляйте cookie.</p>}
           </div>
         </fieldset>
       </form>

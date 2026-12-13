@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { hashTelegramLoginToken } from "@/lib/auth/telegram-login-ticket";
+import { hashTelegramLoginToken, parseTelegramAlertToken } from "@/lib/auth/telegram-login-ticket";
 import { prisma } from "@/lib/prisma";
 import { getSystemSettingValue } from "@/lib/system-settings";
 
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
   const chatId = message?.chat?.id;
   const telegramId = message?.from?.id;
 
-  if (!chatId || !telegramId) {
+  if (!chatId || !telegramId || chatId !== telegramId) {
     return NextResponse.json({ ok: true });
   }
 
@@ -43,37 +43,44 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  const siteMatch = message?.text?.match(/^\/start\s+site_([A-Za-z0-9_-]+)$/);
-  if (!siteMatch) {
-    return NextResponse.json({ ok: true });
-  }
+  const payload = message?.text?.match(/^\/start\s+(site_[A-Za-z0-9_-]+)$/)?.[1];
+  const alert = payload && parseTelegramAlertToken(payload);
+  if (!alert) return NextResponse.json({ ok: true });
 
-  const site = await prisma.weddingSite.findUnique({
-    where: { id: siteMatch[1] },
-    select: { id: true, userId: true },
-  });
-  if (!site) {
-    return NextResponse.json({ ok: true });
-  }
-
-  const name = [message.from?.first_name, message.from?.last_name]
-    .filter(Boolean)
-    .join(" ");
-
-  await prisma.$transaction([
-    prisma.user.update({
-      where: { id: site.userId },
-      data: {
-        telegramId: String(telegramId),
-        telegramChatId: String(chatId),
-        name: name || undefined,
+  const connected = await prisma.$transaction(async (tx) => {
+    const ticket = await tx.telegramLoginTicket.findUnique({
+      where: { tokenHash: alert.tokenHash },
+      select: { id: true, status: true, userId: true, expiresAt: true },
+    });
+    if (!ticket?.userId || ticket.status !== "ALERT_PENDING" || ticket.expiresAt <= new Date()) return false;
+    const site = await tx.weddingSite.findFirst({
+      where: { id: alert.siteId, userId: ticket.userId },
+      select: { user: { select: { telegramChatId: true } } },
+    });
+    // The destination is shared by this owner's projects. A second chat must
+    // never silently redirect their notifications, or become a sign-in method.
+    if (!site || (site.user.telegramChatId && site.user.telegramChatId !== String(chatId))) return false;
+    const consumed = await tx.telegramLoginTicket.deleteMany({
+      where: { id: ticket.id, status: "ALERT_PENDING", expiresAt: { gt: new Date() } },
+    });
+    if (!consumed.count) return false;
+    const bound = await tx.user.updateMany({
+      where: {
+        id: ticket.userId,
+        OR: [{ telegramChatId: null }, { telegramChatId: String(chatId) }],
       },
-    }),
-    prisma.weddingSite.update({
-      where: { id: site.id },
-      data: { telegramAlerts: true },
-    }),
-  ]);
+      data: { telegramChatId: String(chatId) },
+    });
+    if (!bound.count) return false;
+    const enabled = await tx.weddingSite.updateMany({
+      where: { id: alert.siteId, userId: ticket.userId }, data: { telegramAlerts: true },
+    });
+    return enabled.count === 1;
+  }).catch((error: unknown) => {
+    if (error && typeof error === "object" && "code" in error && error.code === "P2002") return false;
+    throw error;
+  });
+  if (!connected) return NextResponse.json({ ok: true });
 
   await sendTelegramMessage(
     String(chatId),
@@ -100,47 +107,30 @@ async function confirmTelegramLogin({
     where: { tokenHash: hashTelegramLoginToken(token) },
   });
 
-  if (!ticket || ticket.expiresAt < new Date() || ticket.status === "CONFIRMED") {
+  if (!ticket || ticket.expiresAt < new Date() || ticket.status !== "PENDING") {
     return;
   }
 
   const name = [firstName, lastName].filter(Boolean).join(" ") || "Telegram";
-  const existingUser = await prisma.user.findFirst({
-    where: {
-      OR: [{ telegramId }, { telegramChatId: chatId }],
-    },
+  const user = await prisma.user.findFirst({
+    where: { telegramId, provider: { not: "ANONYMOUS" } },
+    select: { id: true },
   });
-
-  const user = existingUser
-    ? await prisma.user.update({
-        where: { id: existingUser.id },
-        data: {
-          telegramId,
-          telegramChatId: chatId,
-          name,
-          provider: "TELEGRAM",
-        },
-      })
-    : await prisma.user.create({
-        data: {
-          telegramId,
-          telegramChatId: chatId,
-          name,
-          provider: "TELEGRAM",
-        },
-      });
-
-  await prisma.telegramLoginTicket.update({
-    where: { id: ticket.id },
+  if (!user) {
+    await prisma.telegramLoginTicket.updateMany({
+      where: { id: ticket.id, status: "PENDING" },
+      data: { status: "UNLINKED" },
+    });
+    return;
+  }
+  const confirmed = await prisma.telegramLoginTicket.updateMany({
+    where: { id: ticket.id, status: "PENDING", expiresAt: { gt: new Date() } },
     data: {
-      status: "CONFIRMED",
-      telegramId,
-      chatId,
-      name,
-      userId: user.id,
-      confirmedAt: new Date(),
+      status: "CONFIRMED", telegramId, chatId, name,
+      userId: user.id, confirmedAt: new Date(),
     },
   });
+  if (!confirmed.count) return;
 
   await sendTelegramMessage(
     chatId,

@@ -36,6 +36,8 @@ import {
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
 import { RsvpSuccessActions } from "@/features/constructor/ui/rsvp-success-actions";
 import { InvitationCover, isCoverTheme } from "./theme/invitation-cover";
+import collectionStyle from "./theme/collection.module.css";
+import { atelierASurface } from "./theme/atelier-a";
 import { afterWedding, ceremonyStart, invitationDay } from "./theme/invitation-time";
 import {
   InteractiveYandexMap, InvitationGuide, OrderedChapters, SectionDrawing, WeddingDateCard,
@@ -160,7 +162,7 @@ export function InvitationPreview({
 
   return (
     <article
-      className={`${themeStyle.invitation} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+      className={`${themeStyle.invitation} ${collectionStyle.invitation} ${atelierASurface} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getDesignThemeStyle(designTheme, customFont)}

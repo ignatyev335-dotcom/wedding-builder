@@ -191,15 +191,19 @@ test("a legacy published page stays online; first save freezes its old version e
   assert.equal(await readPublishedInvitation(row),null);
 });
 
-test("anonymous users and non-owners cannot publish; no billing claim in the release button", async () => {
+test("anonymous owners can publish; strangers cannot publish or archive", async () => {
   const row = freshSite();
   globalThis.__vowlyOwner={...owner,provider:"ANONYMOUS"};
-  assert.equal((await patch("PUBLISHED")).status,401);
-  globalThis.__vowlyOwner={...owner,id:"other"};
+  assert.equal((await patch("PUBLISHED")).status,200);
+  assert.ok(row.publishedSnapshot);
+  globalThis.__vowlyOwner = null;
+  assert.equal((await patch("ARCHIVED")).status,403);
+  globalThis.__vowlyOwner={...owner,id:"other",provider:"ANONYMOUS"};
   assert.equal((await patch("PUBLISHED")).status,403);
-  assert.equal(row.publishedSnapshot,null);
+  assert.equal((await patch("ARCHIVED")).status,403);
+  assert.equal(row.status,"PUBLISHED");
   const panel=readFileSync(new URL("features/constructor/ui/packages-panel.tsx",root),"utf8");
-  assert.doesNotMatch(panel,/Оплатить|СБП/);
+  assert.doesNotMatch(panel,/Оплатить|СБП|Зарегистрироваться|AUTH_REQUIRED/);
   const page=readFileSync(new URL("app/wedding/[slug]/page.tsx",root),"utf8");
   assert.doesNotMatch(page,/guests: true|telegramProfile:|YandexMetrica/);
 });

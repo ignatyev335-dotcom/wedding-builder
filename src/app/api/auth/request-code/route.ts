@@ -11,7 +11,7 @@ const requestCodeSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const parsed = requestCodeSchema.safeParse(await request.json());
+  const parsed = requestCodeSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -28,6 +28,16 @@ export async function POST(request: Request) {
       { status: 400 },
     );
   }
+
+  const account = await prisma.user.findFirst({
+    where: {
+      ...(identity.kind === "email" ? { email: identity.value } : { phone: identity.value }),
+      provider: { not: "ANONYMOUS" },
+    },
+    select: { id: true },
+  });
+  // Same public response, but never send or save a code for a new identity.
+  if (!account) return NextResponse.json({ channel: identity.kind, displayValue: identity.displayValue });
 
   const code = generateLoginCode();
   const codeHash = hashLoginCode(identity.value, code);

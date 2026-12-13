@@ -91,7 +91,7 @@ export function AuthProviderButtons({ redirectTo = "/dashboard", yandexAvailable
           if (pollTimerRef.current) clearInterval(pollTimerRef.current);
           setIsTelegramLoading(false);
           setTelegramHint("");
-          setError("Ссылка Telegram устарела. Нажмите кнопку входа еще раз.");
+          setError(payload.error || "Ссылка Telegram устарела. Нажмите кнопку входа ещё раз.");
         }
       } catch {
         // Сеть может моргнуть, продолжаем ждать до истечения токена.
@@ -105,7 +105,7 @@ export function AuthProviderButtons({ redirectTo = "/dashboard", yandexAvailable
     try {
       await signIn("yandex", { redirectTo });
     } catch {
-      setError("Яндекс ID пока не настроен. Проверьте AUTH_YANDEX_ID и AUTH_YANDEX_SECRET в Vercel.");
+      setError("Не удалось войти с Яндекс ID. Используйте прежний способ входа.");
     }
   };
 

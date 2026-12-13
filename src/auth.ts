@@ -1,10 +1,12 @@
 ﻿import { PrismaAdapter } from "@auth/prisma-adapter";
-import type { AuthProvider, UserRole } from "@prisma/client";
+import type { UserRole } from "@prisma/client";
+import { cookies } from "next/headers";
 import NextAuth, { type NextAuthConfig } from "next-auth";
 import Credentials from "next-auth/providers/credentials";
 import Yandex from "next-auth/providers/yandex";
 import { z } from "zod";
 
+import { attachBrowserProjects } from "@/lib/auth/attach-projects";
 import { verifyPassword } from "@/lib/auth/password";
 import {
   type TelegramLoginPayload,
@@ -80,7 +82,7 @@ const providers: NextAuthConfig["providers"] = [
 
         let user = await withAuthTimeout(
           prisma.user.findUnique({
-            where: { email },
+            where: { email, provider: { not: "ANONYMOUS" } },
             select: {
               id: true,
               email: true,
@@ -151,25 +153,13 @@ const providers: NextAuthConfig["providers"] = [
           return null;
         }
 
-        const profile = parsed.data;
         const user = await withAuthTimeout(
-          prisma.user.upsert({
-            where: { telegramId: profile.id },
-            update: {
-              name: [profile.first_name, profile.last_name].filter(Boolean).join(" "),
-              image: profile.photo_url,
-              provider: "TELEGRAM",
-            },
-            create: {
-              telegramId: profile.id,
-              name: [profile.first_name, profile.last_name].filter(Boolean).join(" "),
-              image: profile.photo_url,
-              provider: "TELEGRAM",
-            },
+          prisma.user.findFirst({
+            where: { telegramId: parsed.data.id, provider: { not: "ANONYMOUS" } },
+            select: { id: true, email: true, name: true, image: true, role: true },
           }),
         );
-
-        return toAuthUser(user);
+        return user ? toAuthUser(user) : null;
       } catch (error) {
         console.error("Telegram authorize failed", error);
         return null;
@@ -190,7 +180,14 @@ if (process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET) {
 
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
-  adapter: PrismaAdapter(prisma),
+  adapter: {
+    ...PrismaAdapter(prisma),
+    // Do not let an OAuth callback create an account, even in a race where
+    // an existing provider link is removed between signIn and adapter lookup.
+    async createUser() {
+      throw new Error("Account creation is disabled.");
+    },
+  },
   providers,
   session: {
     strategy: "jwt",
@@ -200,7 +197,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   jwt: {
     maxAge: 60 * 60 * 24 * 365,
   },
-  pages: { signIn: "/login" },
+  pages: { signIn: "/login", error: "/login" },
+  events: {
+    async signIn({ user }) {
+      if (!user.id) return;
+      const jar = await cookies();
+      const { authCookieName, readSessionToken } = await import("@/lib/auth/session");
+      const previous = readSessionToken(jar.get(authCookieName)?.value);
+      if (!previous) return;
+      await attachBrowserProjects(previous.userId, user.id);
+      // The new Auth.js login must not stay hidden behind the browser's guest session.
+      jar.delete(authCookieName);
+    },
+  },
   trustHost: true,
   callbacks: {
     async jwt({ token, user }) {
@@ -250,40 +259,30 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
       }
     },
     async signIn({ user, account }) {
-      if (!user.id || !account) return true;
-
-      const provider = authProviderByAccount(account.provider);
-      const isConfiguredAdmin =
-        Boolean(user.email) &&
-        user.email?.toLowerCase() === process.env.ADMIN_EMAIL?.toLowerCase();
-
-      if (provider || isConfiguredAdmin) {
-        try {
-          await withAuthTimeout(
-            prisma.user.update({
-              where: { id: user.id },
-              data: {
-                ...(provider ? { provider } : {}),
-                ...(isConfiguredAdmin ? { role: "ADMIN" as const } : {}),
-              },
-            }),
-          );
-        } catch (error) {
-          console.error("signIn role sync failed", error);
-        }
+      if (!user.id || !account) return false;
+      if (account.type === "credentials") return true; // authorize already checked a stored user.
+      if (account.provider !== "yandex" || !account.providerAccountId) return false;
+      const link = await withAuthTimeout(prisma.account.findUnique({
+        where: {
+          provider_providerAccountId: {
+            provider: account.provider,
+            providerAccountId: account.providerAccountId,
+          },
+        },
+        select: { userId: true, user: { select: { provider: true } } },
+      }));
+      // Matching only an email would turn a new provider into a signup path.
+      if (!link || link.userId !== user.id) return false;
+      if (link.user.provider === "ANONYMOUS") {
+        // Old adapter-created Yandex users may still carry the provider's default.
+        await withAuthTimeout(prisma.user.update({
+          where: { id: link.userId }, data: { provider: "YANDEX" },
+        }));
       }
-
       return true;
     },
   },
 });
-
-function authProviderByAccount(provider: string): AuthProvider | null {
-  if (provider === "yandex") return "YANDEX";
-  if (provider === "telegram") return "TELEGRAM";
-  if (provider === "password") return "EMAIL";
-  return null;
-}
 
 function toAuthUser(user: {
   id: string;
@@ -300,5 +299,3 @@ function toAuthUser(user: {
     role: user.role,
   };
 }
-
-

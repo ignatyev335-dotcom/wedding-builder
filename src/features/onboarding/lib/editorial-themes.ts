@@ -4,12 +4,19 @@ export const editorialThemes = [
   { slug: "letter", code: "CLASSIC", name: "Письмо", note: "Бумага, типографика и сургучная печать", color: "#782642", background: "#fff7f0", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
   { slug: "in-frame", code: "EDITORIAL", name: "В кадре", note: "Фотокнига с кинематографичной обложкой", color: "#753844", background: "#f5f2f1", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
   { slug: "garden-plan", code: "BOTANICAL", name: "План сада", note: "Иллюстрированный маршрут в ботанических тонах", color: "#285b4e", background: "#f0f5eb", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
+  { slug: "white-space", code: "MINIMAL", name: "Белое поле", note: "Швейцарская типографика, киноварь и широкие поля", color: "#a33224", background: "#f4f1eb", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
+  { slug: "sunwoven", code: "BOHO", name: "Тёплый лён", note: "Тканая фактура, песок и выцветшие на солнце краски", color: "#88462e", background: "#f1e2c9", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
+  { slug: "afterform", code: "MODERN", name: "Форма", note: "Архитектурная сетка, графит и цитрусовый штрих", color: "#303733", background: "#e7ebe1", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
+  { slug: "rose-noir", code: "ROMANTIC", name: "Розовый шёлк", note: "Гравированный флакон, пудра и винтажная лента", color: "#7c4256", background: "#f8e9e9", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
+  { slug: "midnight", code: "CINEMA", name: "После полуночи", note: "Чёрный бархат, звёздная пыль и золото", color: "#674916", background: "#120f19", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
+  { slug: "porcelain", code: "PORCELAIN", name: "Фарфор", note: "Кобальтовый рисунок на молочном фарфоре", color: "#2c4e86", background: "#edf0f3", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
+  { slug: "alpine", code: "ALPINE", name: "Выше облаков", note: "Пейзажная гравюра, холодный воздух и хвойный зелёный", color: "#3d5947", background: "#eff0e7", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
 ] as const satisfies readonly { slug: string; code: ThemeCode; name: string; note: string; color: string; background: string; music: { title: string; url: string } }[];
 
 export type EditorialTheme = (typeof editorialThemes)[number];
 
 export function getEditorialTheme(slug: string | null | undefined): EditorialTheme | undefined {
-  return editorialThemes.find((item) => item.slug === slug);
+  return editorialThemes.find((item) => item.slug === slug?.replace(/^vowly-/, ""));
 }
 
 export const editorialSeedKey = "vowly:create-seed";
