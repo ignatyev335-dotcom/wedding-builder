@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { CookieBanner } from "@/features/legal/ui/cookie-banner";
 
 import "./globals.css";
+import "./studio-foundation.css";
 
 export const metadata: Metadata = {
-  title: "Vowly — свадебный сайт за несколько минут",
+  title: "Vowly · Студия свадебных приглашений",
   description:
-    "Создайте красивое свадебное приглашение, RSVP и список гостей без страха чистого листа.",
+    "Соберите свадебное приглашение, отправьте ссылку и получайте ответы гостей в одном месте.",
 };
 
 export default function RootLayout({

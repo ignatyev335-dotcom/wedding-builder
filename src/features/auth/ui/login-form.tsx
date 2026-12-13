@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, Lock, Mail } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 
 import { AuthProviderButtons } from "@/features/auth/ui/auth-provider-buttons";
 
@@ -11,22 +11,19 @@ type PasswordAuthResponse = {
 };
 
 type AuthMode = "login" | "register";
+const subscribe = () => () => {};
 
-export function LoginForm() {
+export function LoginForm({ returnTo = null, initialMode = "login", yandexAvailable = true }: {
+  returnTo?: string | null;
+  initialMode?: AuthMode;
+  yandexAvailable?: boolean;
+}) {
+  const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const [identity, setIdentity] = useState("");
   const [password, setPassword] = useState("");
-  const [mode, setMode] = useState<AuthMode>("login");
+  const [mode, setMode] = useState<AuthMode>(initialMode);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-
-  useEffect(() => {
-    if (
-      window.location.pathname === "/login" &&
-      window.location.search.includes("callbackUrl=")
-    ) {
-      window.history.replaceState(null, "", "/login");
-    }
-  }, []);
 
   const submitPasswordAuth = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -45,7 +42,7 @@ export function LoginForm() {
         throw new Error(payload.error || "Не удалось войти.");
       }
 
-      window.location.assign(payload.redirectTo ?? "/account");
+      window.location.assign(returnTo ?? (payload.redirectTo?.startsWith("/admin/") ? payload.redirectTo : "/dashboard"));
     } catch (requestError) {
       setError(
         requestError instanceof Error
@@ -82,7 +79,7 @@ export function LoginForm() {
         </button>
       </div>
 
-      <form onSubmit={submitPasswordAuth}>
+      <form method="post" onSubmit={submitPasswordAuth}>
         <label>
           <span>Почта или телефон</span>
           <div>
@@ -90,8 +87,9 @@ export function LoginForm() {
             <input
               required
               type="text"
-              autoComplete="email tel"
-              inputMode="tel"
+              autoComplete="username"
+              autoCapitalize="none"
+              spellCheck={false}
               value={identity}
               placeholder="hello@example.ru или +7 999 123-45-67"
               onChange={(event) => setIdentity(event.target.value)}
@@ -118,7 +116,7 @@ export function LoginForm() {
         <button
           className="login-submit"
           type="submit"
-          disabled={isLoading || password.length < 8}
+          disabled={!ready || isLoading || password.length < 8}
         >
           {isLoading
             ? mode === "login"
@@ -137,10 +135,10 @@ export function LoginForm() {
         </p>
       ) : null}
 
-      {error ? <p className="login-error">{error}</p> : null}
-      <AuthProviderButtons redirectTo="/account" />
+      {error ? <p className="login-error" role="alert">{error}</p> : null}
+      <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} yandexAvailable={yandexAvailable} />
       <p className="login-legal">
-        Продолжая, вы принимаете Пользовательское соглашение и Политику конфиденциальности.
+        Почта или телефон используются для входа в аккаунт.
       </p>
     </div>
   );

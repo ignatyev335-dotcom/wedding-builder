@@ -1,25 +1,26 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 
-import { getCurrentUser } from "@/lib/auth/session";
 import { getProductVisualConfig } from "@/features/platform-visual/config";
+import { studioDestination, type TabParam } from "@/features/studio/sections";
+import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import ConstructorClient from "./ConstructorClient";
 
-export default async function ConstructorPage() {
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  const visualConfig = await getProductVisualConfig();
-
-  return (
-    <Suspense
-      fallback={
-        <p className="constructor-route-loading">Загрузка конструктора...</p>
-      }
-    >
-      <ConstructorClient
-        visualAppearance={visualConfig.appearance}
-        visualCopy={visualConfig.constructor}
-      />
-    </Suspense>
-  );
+// Existing personal links converge on the studio. The platform design tool has
+// its own, admin-only preview without reading or writing a couple's draft.
+export default async function ConstructorPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ siteId?: TabParam; tab?: TabParam; adminPreview?: TabParam }>;
+}) {
+  const { siteId, tab, adminPreview } = await searchParams;
+  if (!siteId && adminPreview !== undefined && await getCurrentAdmin()) {
+    const config = await getProductVisualConfig();
+    return (
+      <Suspense fallback={<p role="status">Открываем предпросмотр…</p>}>
+        <ConstructorClient visualAppearance={config.appearance} visualCopy={config.constructor}/>
+      </Suspense>
+    );
+  }
+  redirect(studioDestination(siteId, tab));
 }

@@ -1,0 +1,44 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+test("both editor routes converge on the authenticated studio", async () => {
+  const page = await readFile(new URL("../src/app/builder/[siteId]/page.tsx", import.meta.url), "utf8");
+  const legacy = await readFile(new URL("../src/app/constructor/page.tsx", import.meta.url), "utf8");
+  assert.match(page, /isSiteOwnerOrAdmin\(user, siteId\)/);
+  assert.match(page, /<WeddingStudio/);
+  assert.match(legacy, /redirect\(studioDestination\(/);
+  const { studioDestination } = await import("../src/features/studio/sections.ts");
+  assert.equal(studioDestination(undefined), "/create");
+  assert.equal(studioDestination("a", "guests"), "/builder/a?tab=guests");
+  assert.equal(studioDestination("a", "crew"), "/builder/a?tab=crew");
+  assert.equal(studioDestination("a", "styles"), "/builder/a?tab=styles");
+  assert.equal(studioDestination("a", "invalid"), "/builder/a");
+  assert.equal(studioDestination("..", "guests"), "/create");
+  assert.equal(studioDestination("a/%/", "music"), "/create");
+});
+
+test("reordering a visible block skips hidden sections, without dropping them", async () => {
+  const { moveBlock } = await import("../src/features/studio/sections.ts");
+  const order = ["MAP", "FAQ", "TRANSFER", "TIMELINE", "RSVP"];
+  const visible = (id) => !["FAQ", "TRANSFER"].includes(id);
+  assert.equal(moveBlock(order, "MAP", 1, visible), "TIMELINE");
+  assert.equal(moveBlock(order, "TIMELINE", -1, visible), "MAP");
+  assert.equal(moveBlock(order, "MAP", -1, visible), null);
+  assert.equal(moveBlock(order, "FAQ", 1, visible), "TRANSFER");
+  assert.equal(moveBlock(order, "RSVP", 1, visible), null);
+  assert.deepEqual(order, ["MAP", "FAQ", "TRANSFER", "TIMELINE", "RSVP"]);
+});
+
+test("changing ceremony time keeps the default schedule consistent, not a bespoke one", async () => {
+  const { retimeCeremony } = await import("../src/features/studio/sections.ts");
+  const event = { id: "ceremony", time: "16:30", title: "Церемония" };
+  const transfer = { id: "arrival", time: "16:30", title: "Трансфер" };
+  const schedule = [event, transfer];
+  const result = retimeCeremony(schedule, "16:30", "17:45");
+  assert.deepEqual(result.map(({time}) => time), ["17:45", "16:30"]);
+  assert.equal(result[1], transfer);
+  assert.equal(event.time, "16:30");
+  assert.equal(retimeCeremony(schedule, "19:00", "17:45"), schedule);
+  assert.equal(retimeCeremony(schedule, "16:30", ""), schedule);
+});

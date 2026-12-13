@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type {
@@ -35,6 +35,12 @@ import {
 } from "@/features/constructor/lib/design-theme-style";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
 import { RsvpSuccessActions } from "@/features/constructor/ui/rsvp-success-actions";
+import { InvitationCover, isCoverTheme } from "./theme/invitation-cover";
+import { afterWedding, ceremonyStart, invitationDay } from "./theme/invitation-time";
+import {
+  InteractiveYandexMap, InvitationGuide, OrderedChapters, SectionDrawing, WeddingDateCard,
+} from "./theme/guest-experience";
+import themeStyle from "./theme/invitation.module.css";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
 const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
@@ -47,7 +53,9 @@ const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
 export function InvitationPreview({
   personalizedGuest = null,
   previewMode,
+  isPublic = false,
 }: {
+  isPublic?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
 }) {
@@ -68,6 +76,7 @@ export function InvitationPreview({
     customFont,
     blockOrder,
     moduleVisibility,
+    hiddenBlocks,
     musicTrackUrl,
     musicTrackTitle,
     customMusicDataUrl,
@@ -109,12 +118,12 @@ export function InvitationPreview({
     removeBranding,
   } = useWeddingStore();
   const t = weddingCopy[language];
+  const chapterId = useId();
   const selectedAudioSource = customMusicDataUrl ?? musicTrackUrl;
   const selectedAudioName =
     customMusicName ?? musicTrackTitle ?? "Музыка приглашения";
-  const audioRef = useRef<HTMLAudioElement>(null);
+  const [receipt, setReceipt] = useState<PersonalizedGuest | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [isPlaying, setIsPlaying] = useState(false);
   const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(personalizedGuest));
   const [isRsvpSent, setIsRsvpSent] = useState(false);
 
@@ -127,10 +136,7 @@ export function InvitationPreview({
     if (postWeddingMode) return true;
     if (!postWeddingAutoEnabled || !weddingDate) return false;
 
-    const activationDate = new Date(`${weddingDate}T00:00:00`);
-    activationDate.setDate(activationDate.getDate() + 1);
-
-    return now >= activationDate.getTime();
+    return afterWedding(weddingDate, now);
   }, [now, postWeddingAutoEnabled, postWeddingMode, weddingDate]);
 
   const activeHeroImageDesktop =
@@ -142,117 +148,33 @@ export function InvitationPreview({
       ? postWeddingHeroImage
       : heroImageMobile;
 
-  useEffect(() => {
-    const audio = audioRef.current;
-    if (!audio || !selectedAudioSource) return;
-
-    audio.pause();
-    audio.currentTime = 0;
-    audio.muted = true;
-    audio.volume = 1;
-
-    let fadeTimer: number | undefined;
-
-    void audio.play().then(
-      () => setIsPlaying(true),
-      () => setIsPlaying(false),
-    );
-
-    const unlockAudio = () => {
-      audio.muted = false;
-      audio.volume = 0;
-
-      if (audio.paused) {
-        void audio.play().then(() => setIsPlaying(true)).catch(() => {
-          setIsPlaying(false);
-        });
-      }
-
-      fadeTimer = window.setInterval(() => {
-        audio.volume = Math.min(1, audio.volume + 0.1);
-        if (audio.volume >= 1 && fadeTimer) {
-          window.clearInterval(fadeTimer);
-        }
-      }, 60);
-    };
-
-    document.addEventListener("click", unlockAudio, {
-      capture: true,
-      once: true,
-    });
-
-    return () => {
-      document.removeEventListener("click", unlockAudio, true);
-      if (fadeTimer) window.clearInterval(fadeTimer);
-      audio.pause();
-    };
-  }, [selectedAudioSource]);
-
-  const playSelectedTrack = async () => {
-    const audio = audioRef.current;
-    if (!audio || !selectedAudioSource || isPlaying) {
-      return;
-    }
-
-    try {
-      await audio.play();
-      setIsPlaying(true);
-    } catch {
-      setIsPlaying(false);
-    }
-  };
-
-  const togglePlayer = async (event: React.MouseEvent) => {
-    event.stopPropagation();
-    const audio = audioRef.current;
-    if (!audio || !selectedAudioSource) {
-      return;
-    }
-
-    if (isPlaying) {
-      audio.pause();
-      setIsPlaying(false);
-      return;
-    }
-
-    try {
-      await audio.play();
-      setIsPlaying(true);
-    } catch {
-      setIsPlaying(false);
-    }
-  };
-
-  const formattedDate = weddingDate
-    ? monthFormatter.format(new Date(`${weddingDate}T12:00:00.000Z`))
+  const actualDate = invitationDay(weddingDate);
+  const formattedDate = actualDate
+    ? monthFormatter.format(actualDate)
     : "Дата вашей свадьбы";
+  const hasDesignedCover = isCoverTheme(currentTheme);
+  const preferredPhoto = previewMode === "mobile"
+    ? activeHeroImageMobile || activeHeroImageDesktop || coverPhoto
+    : activeHeroImageDesktop || activeHeroImageMobile || coverPhoto;
   const customFontFace = getDesignThemeFontFace(designTheme, customFont);
 
   return (
     <article
-      className={`wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+      className={`${themeStyle.invitation} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getDesignThemeStyle(designTheme, customFont)}
-      onClick={playSelectedTrack}
+      data-invitation-theme={currentTheme}
+      lang={language.toLowerCase()}
     >
       {customFontFace && <style>{customFontFace}</style>}
       {selectedAudioSource && (
-        <>
-          <audio ref={audioRef} src={selectedAudioSource} loop preload="none" />
-          <button
-            className={`floating-music-button ${isPlaying ? "is-playing" : ""}`}
-            type="button"
-            aria-label={isPlaying ? "Поставить музыку на паузу" : "Включить музыку"}
-            title={selectedAudioName}
-            onClick={togglePlayer}
-          >
-            {isPlaying ? <Pause size={16} /> : <Music2 size={16} />}
-            <span>
-              {isPlaying ? <Volume2 size={11} /> : selectedAudioName}
-            </span>
-          </button>
-        </>
+        <InvitationMusic
+          key={selectedAudioSource}
+          source={selectedAudioSource}
+          title={selectedAudioName}
+          language={language}
+        />
       )}
 
       {decorativeAsset && (
@@ -266,80 +188,116 @@ export function InvitationPreview({
         />
       )}
 
-      <section
-        data-vowly-block="HERO"
-        className={`wedding-hero break-words hyphens-auto overflow-hidden ${
-          activeHeroImageDesktop || activeHeroImageMobile || coverPhoto ? "has-cover" : ""
-        }`}
-      >
-        {(activeHeroImageDesktop || activeHeroImageMobile || coverPhoto) && (
-          <>
-            {previewMode ? (
-              <Image
-                className="wedding-cover"
-                src={
-                  previewMode === "mobile"
-                    ? activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!
-                    : activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!
-                }
-                alt=""
-                fill
-                priority
-                unoptimized
-              />
-            ) : (
-              <>
+      {hasDesignedCover ? (
+        <section data-vowly-block="HERO" className={`wedding-hero ${themeStyle.hero}`}>
+          <InvitationCover
+            theme={currentTheme}
+            partnerOneName={partnerOneName}
+            partnerTwoName={partnerTwoName}
+            weddingDate={weddingDate}
+            ceremonyTime={ceremonyTime}
+            language={language}
+            photo={preferredPhoto}
+            mobilePhoto={previewMode ? null : activeHeroImageMobile}
+            postWedding={activePostWeddingMode}
+          />
+        </section>
+      ) : (
+        <section
+          data-vowly-block="HERO"
+          className={`wedding-hero break-words hyphens-auto overflow-hidden ${
+            activeHeroImageDesktop || activeHeroImageMobile || coverPhoto ? "has-cover" : ""
+          }`}
+        >
+          {(activeHeroImageDesktop || activeHeroImageMobile || coverPhoto) && (
+            <>
+              {previewMode ? (
                 <Image
-                  className="wedding-cover hidden md:block"
-                  src={activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!}
+                  className="wedding-cover"
+                  src={
+                    previewMode === "mobile"
+                      ? activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!
+                      : activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!
+                  }
                   alt=""
                   fill
                   priority
                   unoptimized
                 />
-                <Image
-                  className="wedding-cover block md:hidden"
-                  src={activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!}
-                  alt=""
-                  fill
-                  priority
-                  unoptimized
-                />
-              </>
-            )}
-            <div className="wedding-cover-overlay" />
-          </>
-        )}
-        <span className="wedding-kicker">
-          {activePostWeddingMode ? "Этот день останется с нами" : t.invitation}
-        </span>
-        <div className="boho-sun" aria-hidden="true" />
-        <h1 className="wedding-couple-names flex max-w-full flex-col items-center overflow-hidden break-words px-2 text-center leading-none tracking-tight">
-          <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
-            {partnerOneName}
+              ) : (
+                <>
+                  <Image
+                    className="wedding-cover hidden md:block"
+                    src={activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!}
+                    alt=""
+                    fill
+                    priority
+                    unoptimized
+                  />
+                  <Image
+                    className="wedding-cover block md:hidden"
+                    src={activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!}
+                    alt=""
+                    fill
+                    priority
+                    unoptimized
+                  />
+                </>
+              )}
+              <div className="wedding-cover-overlay" />
+            </>
+          )}
+          <span className="wedding-kicker">
+            {activePostWeddingMode ? "Этот день останется с нами" : t.invitation}
           </span>
-          <i className="text-2xl md:text-3xl" aria-hidden="true">
-            &amp;
-          </i>
-          <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
-            {partnerTwoName}
-          </span>
-        </h1>
-        <p>{activePostWeddingMode ? "Спасибо, что были с нами!" : formattedDate}</p>
-        <span className="wedding-scroll-line" />
-      </section>
+          <div className="boho-sun" aria-hidden="true" />
+          <h1 className="wedding-couple-names flex max-w-full flex-col items-center overflow-hidden break-words px-2 text-center leading-none tracking-tight">
+            <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
+              {partnerOneName}
+            </span>
+            <i className="text-2xl md:text-3xl" aria-hidden="true">
+              &amp;
+            </i>
+            <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
+              {partnerTwoName}
+            </span>
+          </h1>
+          <p>{activePostWeddingMode ? "Спасибо, что были с нами!" : formattedDate}</p>
+          <span className="wedding-scroll-line" />
+        </section>
+      )}
 
-      {!activePostWeddingMode && platformContent.greetingEnabled && <section className="wedding-welcome" data-vowly-block="WELCOME">
-        <span>{activePostWeddingMode ? "С любовью к вам" : t.dearGuests}</span>
-        <h2>
-          {activePostWeddingMode
-            ? "Спасибо, что сделали этот день незабываемым"
-            : t.welcome}
-        </h2>
-        <p>{invitationText}</p>
-      </section>}
+      {hasDesignedCover && !activePostWeddingMode && (
+        <InvitationGuide
+          order={blockOrder}
+          prefix={chapterId}
+          language={language}
+          visible={{
+            TIMELINE: platformContent.timelineEnabled && moduleVisibility.TIMELINE,
+            MAP: platformContent.mapEnabled && moduleVisibility.MAP,
+            RSVP: platformContent.rsvpEnabled && moduleVisibility.RSVP,
+          }}
+        />
+      )}
 
-      {galleryPhotos.length > 0 && (
+      {!activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled && (
+        <section className="wedding-welcome" data-vowly-block="WELCOME">
+          <div className={themeStyle.salutation}>
+            {hasDesignedCover && <SectionDrawing theme={currentTheme} />}
+            <span>{personalizedGuest?.name
+              ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName]
+                .filter(Boolean).join(" & ")
+              : t.dearGuests}</span>
+            <h2>{t.welcome}</h2>
+            <p>{invitationText}</p>
+          </div>
+          {hasDesignedCover && actualDate && (
+            <WeddingDateCard date={actualDate} time={ceremonyTime} language={language} theme={currentTheme} />
+          )}
+        </section>
+      )}
+
+      {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
           <span>Love Story</span>
           <h2>Моменты нашей истории</h2>
@@ -347,7 +305,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      <div className="wedding-sortable-blocks">
+      <OrderedChapters order={blockOrder} prefix={chapterId}>
       {activePostWeddingMode && (
         <section className="wedding-module post-wedding-thanks" data-vowly-block="POST_WEDDING">
           <ImagePlus size={19} />
@@ -375,7 +333,6 @@ export function InvitationPreview({
         <section
           data-vowly-block="COUNTDOWN"
           className="wedding-module wedding-countdown"
-          style={{ order: blockOrder.indexOf("COUNTDOWN") }}
         >
           <CalendarDays size={19} />
           <span>До нашей встречи</span>
@@ -395,11 +352,10 @@ export function InvitationPreview({
         <section
           data-vowly-block="TIMELINE"
           className="wedding-module"
-          style={{ order: blockOrder.indexOf("TIMELINE") }}
         >
           <CalendarDays size={19} />
-          <span>Программа дня</span>
-          <h2>Все важные моменты рядом</h2>
+          <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>
+          <h2>{{ RU: "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
           <div className="timeline-row">
             {timelineEvents.map((event) => (
               <div className="timeline-preview-event" key={event.id}>
@@ -417,11 +373,10 @@ export function InvitationPreview({
         <section
           data-vowly-block="DRESS_CODE"
           className="wedding-module wedding-dress"
-          style={{ order: blockOrder.indexOf("DRESS_CODE") }}
         >
           <Shirt size={19} />
-          <span>Пожелания по стилю</span>
-          <h2>Натуральные и спокойные оттенки</h2>
+          <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>
+          <h2>{{ RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language]}</h2>
           <div className="preview-palette">
             {colorPalette.map((color, index) => (
               <i key={`${color}-${index}`} style={{ backgroundColor: color }} />
@@ -448,15 +403,16 @@ export function InvitationPreview({
         <section
           data-vowly-block="MAP"
           className="wedding-module wedding-location"
-          style={{ order: blockOrder.indexOf("MAP") }}
         >
           <MapPin size={19} />
-          <span>Место проведения</span>
+          {hasDesignedCover && <SectionDrawing theme={currentTheme} place />}
+          <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>
           <h2>{venueName || "До встречи на празднике"}</h2>
-          <p>{venueAddress || "Укажите адрес площадки в конструкторе"}</p>
-          {venueAddress && (
+          <p>{venueAddress || { RU: "Адрес сообщим позже", EN: "Address to follow", ZH: "地址稍后公布" }[language]}</p>
+          {(venueAddress || (mapLatitude !== null && mapLongitude !== null)) && (
             <InteractiveYandexMap
               address={venueAddress}
+              language={language}
               latitude={mapLatitude}
               longitude={mapLongitude}
             />
@@ -468,7 +424,6 @@ export function InvitationPreview({
         <section
           data-vowly-block="TRANSFER"
           className="wedding-module"
-          style={{ order: blockOrder.indexOf("TRANSFER") }}
         >
           <CalendarDays size={19} />
           <span>Забота о дороге</span>
@@ -487,11 +442,10 @@ export function InvitationPreview({
         </section>
       )}
 
-      {!activePostWeddingMode && (wishlistText || wishlistItems.length > 0) && (
+      {!activePostWeddingMode && !hiddenBlocks?.includes("WISHLIST") && (wishlistText || wishlistItems.length > 0 || noFlowersEnabled) && (
         <section
           data-vowly-block="WISHLIST"
           className="wedding-module wedding-wishlist"
-          style={{ order: blockOrder.indexOf("WISHLIST") }}
         >
           <Gift size={19} />
           <span>Подарки</span>
@@ -542,11 +496,10 @@ export function InvitationPreview({
         </section>
       )}
 
-      {!activePostWeddingMode && coordinatorName && (
+      {!activePostWeddingMode && !hiddenBlocks?.includes("COORDINATOR") && coordinatorName && (
         <section
           data-vowly-block="COORDINATOR"
           className="wedding-module wedding-coordinator"
-          style={{ order: blockOrder.indexOf("COORDINATOR") }}
         >
           {coordinatorPhoto ? (
             <Image
@@ -606,11 +559,10 @@ export function InvitationPreview({
         </section>
       )}
 
-      {!activePostWeddingMode && faqItems.length > 0 && (
+      {!activePostWeddingMode && !hiddenBlocks?.includes("FAQ") && faqItems.length > 0 && (
         <section
           data-vowly-block="FAQ"
           className="wedding-module wedding-faq"
-          style={{ order: blockOrder.indexOf("FAQ") }}
         >
           <span>Полезно знать</span>
           <h2>Частые вопросы</h2>
@@ -634,10 +586,10 @@ export function InvitationPreview({
         <section
           data-vowly-block="RSVP"
           className="wedding-module wedding-rsvp"
-          style={{ order: blockOrder.indexOf("RSVP") }}
         >
           <Users size={19} />
-          <span>{t.survey}</span>
+          {hasDesignedCover && <SectionDrawing theme={currentTheme} />}
+          <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>
           <h2>{t.attendingQuestion}</h2>
           {!isRsvpOpen ? (
             <button
@@ -648,35 +600,44 @@ export function InvitationPreview({
                 setIsRsvpSent(false);
               }}
             >
-              {platformContent.primaryButtonText || t.confirm}
+              {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
             </button>
           ) : isRsvpSent ? (
-            <div className="rsvp-success">
-              <strong>Ответ сохранен</strong>
-              <p>Спасибо! Молодожены уже получили ваш ответ.</p>
-              {personalizedGuest && (
-                <RsvpSuccessActions magicToken={personalizedGuest.magicToken} />
+            <div className="rsvp-success" role="status">
+              <strong>Ответ сохранён</strong>
+              <p>Спасибо! Молодожёны получили ваш ответ.</p>
+              {receipt?.magicToken && receipt.status !== "DECLINED" && (
+                <RsvpSuccessActions magicToken={receipt.magicToken} />
               )}
-              <button
-                type="button"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  setIsRsvpSent(false);
-                }}
-              >
-                Добавить еще гостя
+              <button type="button" onClick={() => setIsRsvpSent(false)}>
+                Изменить ответ
               </button>
+              {!personalizedGuest && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setReceipt(null);
+                    setIsRsvpSent(false);
+                  }}
+                >
+                  Добавить ещё гостя
+                </button>
+              )}
             </div>
           ) : (
             <RsvpQuestionnaire
-              personalizedGuest={personalizedGuest}
+              isPublic={isPublic}
+              personalizedGuest={receipt ?? personalizedGuest}
               fallbackErrorText={platformContent.errorText}
-              onComplete={() => setIsRsvpSent(true)}
+              onComplete={(guest: PersonalizedGuest) => {
+                setReceipt(guest);
+                setIsRsvpSent(true);
+              }}
             />
           )}
         </section>
       )}
-      </div>
+      </OrderedChapters>
       {!removeBranding && (
         <footer className="vowly-signature">
           {platformContent.footerText}
@@ -691,6 +652,57 @@ export function InvitationPreview({
         </footer>
       )}
     </article>
+  );
+}
+
+function InvitationMusic({ source, title, language }: {
+  source: string;
+  title: string;
+  language: LanguageCode;
+}) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const labels = {
+    RU: ["Включить музыку", "Поставить музыку на паузу", "Не удалось воспроизвести. Попробуйте ещё раз."],
+    EN: ["Play music", "Pause music", "Could not play audio. Please try again."],
+    ZH: ["播放音乐", "暂停音乐", "播放失败，请重试。"],
+  }[language];
+
+  async function togglePlayer() {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (!audio.paused) {
+      audio.pause();
+      return;
+    }
+    setFailed(false);
+    try {
+      await audio.play();
+    } catch (error) {
+      if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
+    }
+  }
+
+  return (
+    <div className={themeStyle.player}>
+      <audio ref={audioRef} src={source} loop preload="none"
+        onPlaying={() => { setIsPlaying(true); setFailed(false); }}
+        onPause={() => setIsPlaying(false)}
+        onError={() => { setFailed(true); setIsPlaying(false); }}
+      />
+      <button
+        type="button"
+        aria-label={isPlaying ? labels[1] : labels[0]}
+        aria-pressed={isPlaying}
+        title={title}
+        onClick={() => void togglePlayer()}
+      >
+        {isPlaying ? <Pause size={17} /> : <Music2 size={17} />}
+        {isPlaying ? <Volume2 size={13} /> : <span>{title}</span>}
+      </button>
+      {failed && <span role="alert">{labels[2]}</span>}
+    </div>
   );
 }
 
@@ -738,7 +750,7 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
 
     carousel.scrollTo({
       left: slide.offsetLeft,
-      behavior: "smooth",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
     });
   };
 
@@ -892,45 +904,6 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
   );
 }
 
-function InteractiveYandexMap({
-  address,
-  latitude,
-  longitude,
-}: {
-  address: string;
-  latitude: number | null;
-  longitude: number | null;
-}) {
-  const hasCoordinates = latitude !== null && longitude !== null;
-  const mapSource = hasCoordinates
-    ? `https://yandex.ru/map-widget/v1/?ll=${longitude}%2C${latitude}&z=16&pt=${longitude},${latitude},pm2rdm`
-    : `https://yandex.ru/map-widget/v1/?text=${encodeURIComponent(address)}&z=15`;
-  const routeUrl = hasCoordinates
-    ? `https://yandex.ru/maps/?rtext=~${latitude},${longitude}&rtt=auto`
-    : `https://yandex.ru/maps/?text=${encodeURIComponent(address)}`;
-
-  return (
-    <div className="wedding-map">
-      <iframe
-        src={mapSource}
-        title={`Карта: ${address}`}
-        loading="lazy"
-        allowFullScreen
-      />
-      <a
-        href={routeUrl}
-        target="_blank"
-        rel="noreferrer"
-        onClick={(event) => event.stopPropagation()}
-      >
-        <MapPin size={15} />
-        Построить маршрут
-        <ExternalLink size={13} />
-      </a>
-    </div>
-  );
-}
-
 function Countdown({
   weddingDate,
   ceremonyTime,
@@ -943,7 +916,7 @@ function Countdown({
   language: LanguageCode;
 }) {
   const target = useMemo(
-    () => new Date(`${weddingDate}T${ceremonyTime || "00:00"}:00`).getTime(),
+    () => ceremonyStart(weddingDate, ceremonyTime),
     [ceremonyTime, weddingDate],
   );
   const [remaining, setRemaining] = useState(() =>

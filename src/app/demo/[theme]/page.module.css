@@ -1,0 +1,39 @@
+.bar {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: .45rem .75rem;
+  padding: .55rem max(.7rem, env(safe-area-inset-left));
+  background: #f7f5ef;
+  color: #24231f;
+  font: 500 .85rem/1.35 "Vowly UI", "Segoe UI", sans-serif;
+  border-bottom: 1px solid #25251e24;
+}
+.bar a { text-decoration: none; }
+.back, .use { min-height: 44px; display: inline-flex; align-items: center; gap: .38rem; }
+.back { color: inherit; justify-self: start; }
+.note { display: none; font-weight: 400; }
+.use {
+  justify-self: end;
+  color: #fffaf0;
+  background: var(--demo-ink, #24231f);
+  border-radius: 30px;
+  padding: .65rem .95rem;
+  white-space: nowrap;
+}
+.bar a:focus-visible { outline: 2px solid #925c34; outline-offset: 3px; }
+@media (min-width: 42rem) {
+  .bar { grid-template-columns: 1fr auto 1fr; padding-inline: 2rem; }
+  .note { display: inline; }
+}
+@media (max-width: 350px) {
+  .bar { font-size: .79rem; }
+  .use { padding-inline: .75rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .bar svg { transition: transform .22s; }
+  .back:hover svg { transform: translateX(-3px); }
+  .use:hover svg { transform: translate(2px, -2px); }
+}

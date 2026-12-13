@@ -9,9 +9,11 @@ import type { ThemeCode } from "@/entities/wedding/model";
 export function PrivateWeddingGate({
   slug,
   theme,
+  pinLength = 4,
 }: {
   slug: string;
   theme: ThemeCode;
+  pinLength?: 4 | 6;
 }) {
   const router = useRouter();
   const [pin, setPin] = useState("");
@@ -53,26 +55,25 @@ export function PrivateWeddingGate({
         <span><LockKeyhole size={19} /></span>
         <small>Закрытое приглашение</small>
         <h1>Этот праздник только для своих</h1>
-        <p>Введите четырехзначный код из приглашения, чтобы открыть сайт.</p>
+        <p>Введите код из приглашения, чтобы открыть сайт.</p>
         <label>
           <span>PIN-код</span>
           <input
-            autoFocus
             required
             inputMode="numeric"
-            pattern="\d{4}"
-            maxLength={4}
+            pattern={`[0-9]{${pinLength}}`}
+            maxLength={pinLength}
             value={pin}
-            placeholder="••••"
+            placeholder={"•".repeat(pinLength)}
             onChange={(event) =>
-              setPin(event.target.value.replace(/\D/g, "").slice(0, 4))
+              setPin(event.target.value.replace(/\D/g, "").slice(0, pinLength))
             }
           />
         </label>
-        <button type="submit" disabled={pin.length !== 4 || isChecking}>
+        <button type="submit" disabled={pin.length !== pinLength || isChecking}>
           {isChecking ? "Проверяем..." : "Открыть приглашение"}
         </button>
-        {error && <strong>{error}</strong>}
+        {error && <strong role="alert">{error}</strong>}
       </form>
     </main>
   );

@@ -1,6 +1,8 @@
 "use client";
 
 import {
+  ArrowLeft,
+  ArrowRight,
   GripVertical,
   ImagePlus,
   Images,
@@ -15,6 +17,8 @@ import { useState } from "react";
 import { imageToDataUrl } from "@/features/constructor/lib/image-to-data-url";
 import { persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+
+import styles from "./media-controls.module.css";
 
 const GALLERY_LIMIT = 30;
 
@@ -41,6 +45,7 @@ const stockLooks = [
 
 export function MediaPanel() {
   const {
+    siteId,
     heroImageDesktop,
     heroImageMobile,
     galleryPhotos,
@@ -55,13 +60,14 @@ export function MediaPanel() {
   const [error, setError] = useState("");
   const [draggedPhoto, setDraggedPhoto] = useState<number | null>(null);
 
-  const save = async (action: () => void) => {
+  const currentProject = () => useWeddingStore.getState().siteId === siteId;
+  const save = async (action: () => void | Promise<void>) => {
+    if (isSaving || !currentProject()) return;
     setIsSaving(true);
     setError("");
-    action();
-
     try {
-      await persistSiteExtras();
+      await action();
+      if (currentProject()) await persistSiteExtras();
     } catch (saveError) {
       setError(
         saveError instanceof Error
@@ -78,24 +84,32 @@ export function MediaPanel() {
     target: "desktop" | "mobile",
   ) => {
     if (!file) return;
-    const photo = await imageToDataUrl(file, target === "desktop" ? 1800 : 1100);
-    await save(() =>
-      target === "desktop"
-        ? setHeroImageDesktop(photo)
-        : setHeroImageMobile(photo),
-    );
+    await save(async () => {
+      const photo = await imageToDataUrl(file, target === "desktop" ? 1800 : 1100);
+      if (!currentProject()) return;
+      if (target === "desktop") setHeroImageDesktop(photo);
+      else setHeroImageMobile(photo);
+    });
   };
 
   const uploadGallery = async (files: FileList | null) => {
-    if (!files?.length) return;
+    const available = GALLERY_LIMIT - galleryPhotos.length;
+    if (!files?.length || available <= 0) return;
+    const selected = Array.from(files).slice(0, available);
+    await save(async () => {
+      const photos: string[] = [];
+      // Decode one full-resolution photograph at a time on phones.
+      for (const file of selected) {
+        if (!currentProject()) return;
+        photos.push(await imageToDataUrl(file, 1200));
+      }
+      if (currentProject()) addGalleryPhotos(photos);
+    });
+  };
 
-    const available = Math.max(0, GALLERY_LIMIT - galleryPhotos.length);
-    const photos = await Promise.all(
-      Array.from(files)
-        .slice(0, available)
-        .map((file) => imageToDataUrl(file, 1200)),
-    );
-    await save(() => addGalleryPhotos(photos));
+  const pickPhotos = (input: HTMLInputElement) => {
+    void uploadGallery(input.files);
+    input.value = "";
   };
 
   const dropPhoto = async (overIndex: number) => {
@@ -126,6 +140,8 @@ export function MediaPanel() {
         </p>
       </header>
 
+      {error && <p className={styles.error} data-media-error role="alert">{error}</p>}
+
       <section className="media-stock-toggle">
         <div>
           <strong>Не использовать свои фото</strong>
@@ -137,7 +153,9 @@ export function MediaPanel() {
           className={`switch ${useStock ? "is-on" : ""}`}
           type="button"
           role="switch"
+          aria-label="Не использовать свои фото"
           aria-checked={useStock}
+          disabled={isSaving}
           onClick={() => setUseStock((value) => !value)}
         >
           <i />
@@ -151,8 +169,7 @@ export function MediaPanel() {
             <div>
               <strong>Галерея заготовок</strong>
               <small>
-                Выберите настроение. Позже сюда можно подключить загрузку
-                вариантов из админки.
+                Выберите одну палитру для обеих обложек.
               </small>
             </div>
           </div>
@@ -161,6 +178,7 @@ export function MediaPanel() {
               <button
                 type="button"
                 key={look.id}
+                disabled={isSaving}
                 onClick={() => void applyStockLook(look)}
               >
                 <Image src={look.mobile} alt={look.title} fill unoptimized />
@@ -187,6 +205,7 @@ export function MediaPanel() {
                 image={heroImageDesktop}
                 title="Для компьютера"
                 hint="Горизонтальный кадр, рекомендуем 16:9"
+                disabled={isSaving}
                 onRemove={() => void save(() => setHeroImageDesktop(null))}
                 onUpload={(file) => void uploadCover(file, "desktop")}
               />
@@ -195,6 +214,7 @@ export function MediaPanel() {
                 title="Для телефона"
                 hint="Вертикальный кадр, рекомендуем 4:5"
                 mobile
+                disabled={isSaving}
                 onRemove={() => void save(() => setHeroImageMobile(null))}
                 onUpload={(file) => void uploadCover(file, "mobile")}
               />
@@ -207,8 +227,8 @@ export function MediaPanel() {
               <div>
                 <strong>Галерея Love Story</strong>
                 <small>
-                  {galleryPhotos.length} из {GALLERY_LIMIT} · перетаскивайте
-                  фото для изменения порядка
+                  {galleryPhotos.length} из {GALLERY_LIMIT}. Для смены порядка
+                  используйте стрелки или перетащите фото.
                 </small>
               </div>
             </div>
@@ -222,17 +242,17 @@ export function MediaPanel() {
               <input
                 type="file"
                 multiple
-                disabled={galleryPhotos.length >= GALLERY_LIMIT}
+                disabled={isSaving || galleryPhotos.length >= GALLERY_LIMIT}
                 accept="image/jpeg,image/png,image/webp"
-                onChange={(event) => void uploadGallery(event.target.files)}
+                onChange={(event) => pickPhotos(event.currentTarget)}
               />
             </label>
 
-            <div className="gallery-upload-grid">
+            <div className={"gallery-upload-grid " + styles.grid}>
               {galleryPhotos.map((photo, index) => (
                 <div
                   className={draggedPhoto === index ? "is-dragging" : ""}
-                  draggable
+                  draggable={!isSaving}
                   key={`${photo.slice(-20)}-${index}`}
                   onDragStart={(event) => {
                     event.dataTransfer.effectAllowed = "move";
@@ -256,10 +276,33 @@ export function MediaPanel() {
                   <button
                     type="button"
                     aria-label={`Удалить фото ${index + 1}`}
+                    disabled={isSaving}
                     onClick={() => void save(() => removeGalleryPhoto(index))}
                   >
                     <Trash2 size={13} />
                   </button>
+                  {galleryPhotos.length > 1 && (
+                    <div className={styles.order}>
+                      <button
+                        type="button"
+                        data-gallery-move="prev"
+                        aria-label={`Переместить фото ${index + 1} назад`}
+                        disabled={isSaving || index === 0}
+                        onClick={() => void save(() => reorderGalleryPhotos(index, index - 1))}
+                      >
+                        <ArrowLeft size={17} />
+                      </button>
+                      <button
+                        type="button"
+                        data-gallery-move="next"
+                        aria-label={`Переместить фото ${index + 1} вперёд`}
+                        disabled={isSaving || index === galleryPhotos.length - 1}
+                        onClick={() => void save(() => reorderGalleryPhotos(index, index + 1))}
+                      >
+                        <ArrowRight size={17} />
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
               {galleryPhotos.length < GALLERY_LIMIT && (
@@ -269,8 +312,9 @@ export function MediaPanel() {
                   <input
                     type="file"
                     multiple
+                    disabled={isSaving}
                     accept="image/jpeg,image/png,image/webp"
-                    onChange={(event) => void uploadGallery(event.target.files)}
+                    onChange={(event) => pickPhotos(event.currentTarget)}
                   />
                 </label>
               )}
@@ -284,7 +328,6 @@ export function MediaPanel() {
           <LoaderCircle className="spin" size={14} /> Сохраняем...
         </p>
       )}
-      {error && <p className="telegram-error">{error}</p>}
     </>
   );
 }
@@ -294,6 +337,7 @@ function HeroUpload({
   title,
   hint,
   mobile = false,
+  disabled,
   onUpload,
   onRemove,
 }: {
@@ -301,6 +345,7 @@ function HeroUpload({
   title: string;
   hint: string;
   mobile?: boolean;
+  disabled: boolean;
   onUpload: (file?: File) => void;
   onRemove: () => void;
 }) {
@@ -313,7 +358,7 @@ function HeroUpload({
       {image ? (
         <div className={`cover-upload-preview ${mobile ? "is-mobile" : ""}`}>
           <Image src={image} alt={title} fill unoptimized />
-          <button type="button" onClick={onRemove}>
+          <button type="button" disabled={disabled} onClick={onRemove}>
             <Trash2 size={15} /> Удалить
           </button>
         </div>
@@ -325,7 +370,11 @@ function HeroUpload({
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
-            onChange={(event) => onUpload(event.target.files?.[0])}
+            disabled={disabled}
+            onChange={(event) => {
+              onUpload(event.currentTarget.files?.[0]);
+              event.currentTarget.value = "";
+            }}
           />
         </label>
       )}

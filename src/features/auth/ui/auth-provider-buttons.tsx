@@ -16,7 +16,7 @@ type TelegramStatusResponse = {
   error?: string;
 };
 
-export function AuthProviderButtons({ redirectTo = "/dashboard" }: { redirectTo?: string }) {
+export function AuthProviderButtons({ redirectTo = "/dashboard", yandexAvailable = true }: { redirectTo?: string; yandexAvailable?: boolean }) {
   const pollTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const [isTelegramLoading, setIsTelegramLoading] = useState(false);
   const [telegramHint, setTelegramHint] = useState("");
@@ -83,7 +83,7 @@ export function AuthProviderButtons({ redirectTo = "/dashboard" }: { redirectTo?
 
         if (payload.status === "CONFIRMED") {
           if (pollTimerRef.current) clearInterval(pollTimerRef.current);
-          window.location.assign(payload.redirectTo ?? redirectTo);
+          window.location.assign(redirectTo === "/dashboard" && payload.redirectTo?.startsWith("/admin/") ? payload.redirectTo : redirectTo);
           return;
         }
 
@@ -115,10 +115,10 @@ export function AuthProviderButtons({ redirectTo = "/dashboard" }: { redirectTo?
         <span>или продолжить через</span>
       </div>
       <div className="auth-provider-buttons">
-        <button className="auth-provider-button yandex" type="button" onClick={() => void loginWithYandex()}>
+        {yandexAvailable ? <button className="auth-provider-button yandex" type="button" onClick={() => void loginWithYandex()}>
           <span aria-hidden="true">Я</span>
           <i>Яндекс ID</i>
-        </button>
+        </button> : null}
         <button
           className="auth-provider-button telegram"
           type="button"

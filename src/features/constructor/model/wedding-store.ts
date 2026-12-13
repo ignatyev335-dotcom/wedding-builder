@@ -1,12 +1,12 @@
 "use client";
 
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
 
 import type {
   BuilderModule,
   CardStyleCode,
   ContentBlockCode,
+  ExtraBlockCode,
   CountdownStyleCode,
   CrewTimingItem,
   CustomFontOption,
@@ -46,6 +46,7 @@ type WeddingStore = WeddingBuilderData & {
   setCustomFont: (customFont: CustomFontOption | null) => void;
   reorderBlocks: (active: ContentBlockCode, over: ContentBlockCode) => void;
   toggleModule: (module: BuilderModule) => void;
+  toggleExtraBlock: (block: ExtraBlockCode) => void;
   setMusicTrack: (
     track: { id: string; fileUrl: string; title: string } | null,
   ) => void;
@@ -184,6 +185,7 @@ const initialState: WeddingBuilderData = {
     "RSVP",
   ],
   moduleVisibility: defaultVisibility,
+  hiddenBlocks: [],
   musicTrack: null,
   musicTrackUrl: null,
   musicTrackTitle: null,
@@ -253,371 +255,317 @@ const initialState: WeddingBuilderData = {
   customQuestions: [],
 };
 
-export const useWeddingStore = create<WeddingStore>()(
-  persist(
-    (set) => ({
-      ...initialState,
-      initializedSiteId: null,
-      initialize: (data) => {
-        const siteKey = data.siteId ?? "quiz-draft";
+// Retire the old shared cache: it mixed projects and included private guest data.
+// Persistent writes now originate exclusively in a mounted owner editor.
+if (typeof window !== "undefined") {
+  try {
+    window.localStorage.removeItem("wedding-builder-constructor");
+  } catch {
+    // Storage can be disabled. Editing and server saves still work.
+  }
+}
 
-        set({
-          ...data,
-          initializedSiteId: siteKey,
-        });
-      },
-      setNames: (partnerOneName, partnerTwoName) =>
-        set({ partnerOneName, partnerTwoName }),
-      setWeddingDate: (weddingDate) => set({ weddingDate }),
-      setCeremonyTime: (ceremonyTime) => set({ ceremonyTime }),
-      setVenueName: (venueName) => set({ venueName }),
-      setVenueAddress: (venueAddress) => set({ venueAddress }),
-      setMapCoordinates: (mapLatitude, mapLongitude) =>
-        set({ mapLatitude, mapLongitude }),
-      setCurrentTheme: (currentTheme) =>
-        set({ currentTheme, designTheme: null }),
-      setDesignTheme: (designTheme) => set({ designTheme }),
-      setDecorativeAsset: (decorativeAsset) => set({ decorativeAsset }),
-      setFontCode: (fontCode) => set({ fontCode }),
-      setCustomFont: (customFont) => set({ customFont }),
-      reorderBlocks: (active, over) =>
-        set((state) => {
-          const from = state.blockOrder.indexOf(active);
-          const to = state.blockOrder.indexOf(over);
+export const useWeddingStore = create<WeddingStore>()((set) => ({
+  ...initialState,
+  initializedSiteId: null,
+  initialize: (data) => {
+    const siteKey = data.siteId ?? "quiz-draft";
 
-          if (from < 0 || to < 0 || from === to) {
-            return state;
-          }
+    set({
+      siteId: undefined,
+      slug: undefined,
+      status: undefined,
+      draftVersion: undefined,
+      hiddenBlocks: [],
+      ...data,
+      initializedSiteId: siteKey,
+    });
+  },
+  setNames: (partnerOneName, partnerTwoName) =>
+    set({ partnerOneName, partnerTwoName }),
+  setWeddingDate: (weddingDate) => set({ weddingDate }),
+  setCeremonyTime: (ceremonyTime) => set({ ceremonyTime }),
+  setVenueName: (venueName) => set({ venueName }),
+  setVenueAddress: (venueAddress) => set({ venueAddress }),
+  setMapCoordinates: (mapLatitude, mapLongitude) =>
+    set({ mapLatitude, mapLongitude }),
+  setCurrentTheme: (currentTheme) =>
+    set({ currentTheme, designTheme: null }),
+  setDesignTheme: (designTheme) => set({ designTheme }),
+  setDecorativeAsset: (decorativeAsset) => set({ decorativeAsset }),
+  setFontCode: (fontCode) => set({ fontCode }),
+  setCustomFont: (customFont) => set({ customFont }),
+  reorderBlocks: (active, over) =>
+    set((state) => {
+      const from = state.blockOrder.indexOf(active);
+      const to = state.blockOrder.indexOf(over);
 
-          const blockOrder = [...state.blockOrder];
-          const [moved] = blockOrder.splice(from, 1);
-          blockOrder.splice(to, 0, moved);
-          return { blockOrder };
-        }),
-      toggleModule: (module) =>
-        set((state) => ({
-          moduleVisibility: {
-            ...state.moduleVisibility,
-            [module]: !state.moduleVisibility[module],
-          },
-        })),
-      setMusicTrack: (track) =>
-        set({
-          musicTrack: track?.id ?? null,
-          musicTrackUrl: track?.fileUrl ?? null,
-          musicTrackTitle: track?.title ?? null,
-          customMusicDataUrl: null,
-          customMusicName: null,
-        }),
-      setCustomMusic: (customMusicDataUrl, customMusicName) =>
-        set({
-          customMusicDataUrl,
-          customMusicName,
-          musicTrack: null,
-          musicTrackUrl: null,
-          musicTrackTitle: null,
-        }),
-      setCountdownTitle: (countdownTitle) => set({ countdownTitle }),
-      setCountdownStyle: (countdownStyle) => set({ countdownStyle }),
-      addTimelineEvent: () =>
-        set((state) => ({
-          timelineEvents: [
-            ...state.timelineEvents,
-            {
-              id: crypto.randomUUID(),
-              time: "19:00",
-              title: "Новое событие",
-            },
-          ],
-        })),
-      updateTimelineEvent: (id, field, value) =>
-        set((state) => ({
-          timelineEvents: state.timelineEvents.map((event) =>
-            event.id === id ? { ...event, [field]: value } : event,
-          ),
-        })),
-      removeTimelineEvent: (id) =>
-        set((state) => ({
-          timelineEvents: state.timelineEvents.filter((event) => event.id !== id),
-        })),
-      setPaletteColor: (index, color) =>
-        set((state) => ({
-          colorPalette: state.colorPalette.map((currentColor, currentIndex) =>
-            currentIndex === index ? color : currentColor,
-          ),
-        })),
-      setColorPalette: (colorPalette) =>
-        set({ colorPalette: colorPalette.slice(0, 5) }),
-      addPaletteColor: () =>
-        set((state) => ({
-          colorPalette:
-            state.colorPalette.length >= 5
-              ? state.colorPalette
-              : [...state.colorPalette, "#D8C9B8"],
-        })),
-      removePaletteColor: (index) =>
-        set((state) => ({
-          colorPalette:
-            state.colorPalette.length <= 3
-              ? state.colorPalette
-              : state.colorPalette.filter(
-                  (_, currentIndex) => currentIndex !== index,
-                ),
-        })),
-      togglePremiumFeature: (feature) =>
-        set((state) => ({
-          premiumFeatures: {
-            ...state.premiumFeatures,
-            [feature]: !state.premiumFeatures[feature],
-          },
-        })),
-      setSelectedPackage: (selectedPackage) => set({ selectedPackage }),
-      setRemoveBranding: (removeBranding) => set({ removeBranding }),
-      setTelegramProfile: (telegramProfile) => set({ telegramProfile }),
-      addGuest: (guest) =>
-        set((state) => ({
-          guests: [
-            {
-              ...guest,
-              id: crypto.randomUUID(),
-              phone: "",
-              magicToken: null,
-              invitationUrl: null,
-              respondedAt: new Date().toISOString(),
-            },
-            ...state.guests,
-          ],
-        })),
-      setGuests: (guests) => set({ guests }),
-      prependGuest: (guest) =>
-        set((state) => ({
-          guests: [guest, ...state.guests.filter((item) => item.id !== guest.id)],
-        })),
-      updateGuest: (guest) =>
-        set((state) => ({
-          guests: state.guests.map((item) => (item.id === guest.id ? guest : item)),
-        })),
-      setCoverPhoto: (coverPhoto) => set({ coverPhoto }),
-      setHeroImageDesktop: (heroImageDesktop) => set({ heroImageDesktop }),
-      setHeroImageMobile: (heroImageMobile) => set({ heroImageMobile }),
-      addGalleryPhotos: (photos) =>
-        set((state) => ({
-          galleryPhotos: [...state.galleryPhotos, ...photos].slice(0, 30),
-        })),
-      removeGalleryPhoto: (index) =>
-        set((state) => ({
-          galleryPhotos: state.galleryPhotos.filter(
-            (_, currentIndex) => currentIndex !== index,
-          ),
-        })),
-      reorderGalleryPhotos: (activeIndex, overIndex) =>
-        set((state) => {
-          if (
-            activeIndex === overIndex ||
-            activeIndex < 0 ||
-            overIndex < 0 ||
-            activeIndex >= state.galleryPhotos.length ||
-            overIndex >= state.galleryPhotos.length
-          ) {
-            return state;
-          }
+      if (from < 0 || to < 0 || from === to) {
+        return state;
+      }
 
-          const galleryPhotos = [...state.galleryPhotos];
-          const [movedPhoto] = galleryPhotos.splice(activeIndex, 1);
-          galleryPhotos.splice(overIndex, 0, movedPhoto);
-          return { galleryPhotos };
-        }),
-      addDressMoodboardPhotos: (photos) =>
-        set((state) => ({
-          dressMoodboard: [...state.dressMoodboard, ...photos].slice(0, 4),
-        })),
-      removeDressMoodboardPhoto: (index) =>
-        set((state) => ({
-          dressMoodboard: state.dressMoodboard.filter(
-            (_, currentIndex) => currentIndex !== index,
-          ),
-        })),
-      addFaqItem: () =>
-        set((state) => ({
-          faqItems:
-            state.faqItems.length >= 12
-              ? state.faqItems
-              : [
-                  ...state.faqItems,
-                  {
-                    id: crypto.randomUUID(),
-                    question: "Можно ли приехать с детьми?",
-                    answer: "Да, конечно. Будем рады видеть всю вашу семью.",
-                  },
-                ],
-        })),
-      updateFaqItem: (id, field, value) =>
-        set((state) => ({
-          faqItems: state.faqItems.map((item) =>
-            item.id === id ? { ...item, [field]: value } : item,
-          ),
-        })),
-      removeFaqItem: (id) =>
-        set((state) => ({
-          faqItems: state.faqItems.filter((item) => item.id !== id),
-        })),
-      setGiftPaymentLink: (giftPaymentLink) => set({ giftPaymentLink }),
-      setGiftQrCode: (giftQrCode) => set({ giftQrCode }),
-      setCoordinatorField: (field, value) =>
-        set({ [field]: value } as Partial<WeddingBuilderData>),
-      setPhotoMask: (photoMask) => set({ photoMask }),
-      setCardStyle: (cardStyle) => set({ cardStyle }),
-      setPrivateSite: (isPrivate) =>
-        set((state) => ({
-          isPrivate,
-          pinCode: isPrivate ? state.pinCode : "",
-        })),
-      setPinCode: (pinCode) => set({ pinCode }),
-      setLanguage: (language) => set({ language }),
-      addCrewTiming: () =>
-        set((state) => ({
-          crewTimings: [
-            ...state.crewTimings,
-            {
-              id: crypto.randomUUID(),
-              time: "12:00",
-              description: "Новая задача",
-              contactPerson: "Координатор",
-            },
-          ],
-        })),
-      updateCrewTiming: (id, field, value) =>
-        set((state) => ({
-          crewTimings: state.crewTimings.map((item) =>
-            item.id === id ? { ...item, [field]: value } : item,
-          ),
-        })),
-      removeCrewTiming: (id) =>
-        set((state) => ({
-          crewTimings: state.crewTimings.filter((item) => item.id !== id),
-        })),
-      setInvitationText: (invitationText) => set({ invitationText }),
-      setWishlistText: (wishlistText) => set({ wishlistText }),
-      setNoFlowersEnabled: (noFlowersEnabled) => set({ noFlowersEnabled }),
-      setNoFlowersText: (noFlowersText) => set({ noFlowersText }),
-      setTransferDescription: (transferDescription) =>
-        set({ transferDescription }),
-      setTransferTime: (transferTime) => set({ transferTime }),
-      setTransferMeetingPoint: (transferMeetingPoint) =>
-        set({ transferMeetingPoint }),
-      addWishlistItem: () =>
-        set((state) => ({
-          wishlistItems:
-            state.wishlistItems.length >= 8
-              ? state.wishlistItems
-              : [
-                  ...state.wishlistItems,
-                  {
-                    id: crypto.randomUUID(),
-                    title: "Подарок",
-                    url: "",
-                    type: "ITEM",
-                  },
-                ],
-        })),
-      updateWishlistItem: (id, field, value) =>
-        set((state) => ({
-          wishlistItems: state.wishlistItems.map((item) =>
-            item.id === id ? { ...item, [field]: value } : item,
-          ),
-        })),
-      removeWishlistItem: (id) =>
-        set((state) => ({
-          wishlistItems: state.wishlistItems.filter((item) => item.id !== id),
-        })),
-      setPostWeddingMode: (postWeddingMode) => set({ postWeddingMode }),
-      setPostWeddingAutoEnabled: (postWeddingAutoEnabled) =>
-        set({ postWeddingAutoEnabled }),
-      setPostWeddingHeroImage: (postWeddingHeroImage) =>
-        set({ postWeddingHeroImage }),
-      setPostWeddingPhotoUrl: (postWeddingPhotoUrl) =>
-        set({ postWeddingPhotoUrl }),
-      setPostWeddingThankYouText: (postWeddingThankYouText) =>
-        set({ postWeddingThankYouText }),
-      setRsvpQuestionSetting: (key, value) =>
-        set((state) => ({
-          rsvpQuestionSettings: {
-            ...state.rsvpQuestionSettings,
-            [key]: value,
-          },
-        })),
-      setCustomQuestions: (customQuestions) => set({ customQuestions }),
+      const blockOrder = [...state.blockOrder];
+      const [moved] = blockOrder.splice(from, 1);
+      blockOrder.splice(to, 0, moved);
+      return { blockOrder };
     }),
-    {
-      name: "wedding-builder-constructor",
-      partialize: (state) => ({
-        siteId: state.siteId,
-        slug: state.slug,
-        isPremium: state.isPremium,
-        removeBranding: state.removeBranding,
-        partnerOneName: state.partnerOneName,
-        partnerTwoName: state.partnerTwoName,
-        weddingDate: state.weddingDate,
-        ceremonyTime: state.ceremonyTime,
-        venueName: state.venueName,
-        venueAddress: state.venueAddress,
-        mapLatitude: state.mapLatitude,
-        mapLongitude: state.mapLongitude,
-        currentTheme: state.currentTheme,
-        designTheme: state.designTheme,
-        decorativeAsset: state.decorativeAsset,
-        platformContent: state.platformContent,
-        fontCode: state.fontCode,
-        customFont: state.customFont,
-        blockOrder: state.blockOrder,
-        moduleVisibility: state.moduleVisibility,
-          musicTrack: state.musicTrack,
-          musicTrackUrl: state.musicTrackUrl,
-          musicTrackTitle: state.musicTrackTitle,
-        customMusicName: state.customMusicName,
-        countdownTitle: state.countdownTitle,
-        countdownStyle: state.countdownStyle,
-        timelineEvents: state.timelineEvents,
-        colorPalette: state.colorPalette,
-        premiumFeatures: state.premiumFeatures,
-        selectedPackage: state.selectedPackage,
-        telegramProfile: state.telegramProfile,
-        guests: state.guests,
-        heroImageDesktop: state.heroImageDesktop,
-        heroImageMobile: state.heroImageMobile,
-        dressMoodboard: state.dressMoodboard,
-        faqItems: state.faqItems,
-        giftPaymentLink: state.giftPaymentLink,
-        giftQrCode: state.giftQrCode,
-        coordinatorName: state.coordinatorName,
-        coordinatorRole: state.coordinatorRole,
-        coordinatorPhoto: state.coordinatorPhoto,
-        coordinatorTelegram: state.coordinatorTelegram,
-        coordinatorWhatsapp: state.coordinatorWhatsapp,
-        coordinatorPhone: state.coordinatorPhone,
-        coordinatorMapLink: state.coordinatorMapLink,
-        photoMask: state.photoMask,
-        cardStyle: state.cardStyle,
-        pinCode: state.pinCode,
-        isPrivate: state.isPrivate,
-        language: state.language,
-        crewTimings: state.crewTimings,
-        wishlistText: state.wishlistText,
-        wishlistItems: state.wishlistItems,
-        noFlowersEnabled: state.noFlowersEnabled,
-        noFlowersText: state.noFlowersText,
-        transferDescription: state.transferDescription,
-        transferTime: state.transferTime,
-        transferMeetingPoint: state.transferMeetingPoint,
-        invitationText: state.invitationText,
-        postWeddingAutoEnabled: state.postWeddingAutoEnabled,
-        postWeddingHeroImage: state.postWeddingHeroImage,
-        postWeddingPhotoUrl: state.postWeddingPhotoUrl,
-        postWeddingThankYouText: state.postWeddingThankYouText,
-        rsvpQuestionSettings: state.rsvpQuestionSettings,
-        customQuestions: state.customQuestions,
-        initializedSiteId: state.initializedSiteId,
-      }),
-    },
-  ),
-);
+  toggleModule: (module) =>
+    set((state) => ({
+      moduleVisibility: {
+        ...state.moduleVisibility,
+        [module]: !state.moduleVisibility[module],
+      },
+    })),
+  toggleExtraBlock: (block) =>
+    set(({ hiddenBlocks = [] }) => ({
+      hiddenBlocks: hiddenBlocks.includes(block)
+        ? hiddenBlocks.filter((item) => item !== block)
+        : [...hiddenBlocks, block],
+    })),
+  setMusicTrack: (track) =>
+    set({
+      musicTrack: track?.id ?? null,
+      musicTrackUrl: track?.fileUrl ?? null,
+      musicTrackTitle: track?.title ?? null,
+      customMusicDataUrl: null,
+      customMusicName: null,
+    }),
+  setCustomMusic: (customMusicDataUrl, customMusicName) =>
+    set({
+      customMusicDataUrl,
+      customMusicName,
+      musicTrack: null,
+      musicTrackUrl: null,
+      musicTrackTitle: null,
+    }),
+  setCountdownTitle: (countdownTitle) => set({ countdownTitle }),
+  setCountdownStyle: (countdownStyle) => set({ countdownStyle }),
+  addTimelineEvent: () =>
+    set((state) => ({
+      timelineEvents: [
+        ...state.timelineEvents,
+        {
+          id: crypto.randomUUID(),
+          time: "19:00",
+          title: "Новое событие",
+        },
+      ],
+    })),
+  updateTimelineEvent: (id, field, value) =>
+    set((state) => ({
+      timelineEvents: state.timelineEvents.map((event) =>
+        event.id === id ? { ...event, [field]: value } : event,
+      ),
+    })),
+  removeTimelineEvent: (id) =>
+    set((state) => ({
+      timelineEvents: state.timelineEvents.filter((event) => event.id !== id),
+    })),
+  setPaletteColor: (index, color) =>
+    set((state) => ({
+      colorPalette: state.colorPalette.map((currentColor, currentIndex) =>
+        currentIndex === index ? color : currentColor,
+      ),
+    })),
+  setColorPalette: (colorPalette) =>
+    set({ colorPalette: colorPalette.slice(0, 5) }),
+  addPaletteColor: () =>
+    set((state) => ({
+      colorPalette:
+        state.colorPalette.length >= 5
+          ? state.colorPalette
+          : [...state.colorPalette, "#D8C9B8"],
+    })),
+  removePaletteColor: (index) =>
+    set((state) => ({
+      colorPalette:
+        state.colorPalette.length <= 3
+          ? state.colorPalette
+          : state.colorPalette.filter(
+              (_, currentIndex) => currentIndex !== index,
+            ),
+    })),
+  togglePremiumFeature: (feature) =>
+    set((state) => ({
+      premiumFeatures: {
+        ...state.premiumFeatures,
+        [feature]: !state.premiumFeatures[feature],
+      },
+    })),
+  setSelectedPackage: (selectedPackage) => set({ selectedPackage }),
+  setRemoveBranding: (removeBranding) => set({ removeBranding }),
+  setTelegramProfile: (telegramProfile) => set({ telegramProfile }),
+  addGuest: (guest) =>
+    set((state) => ({
+      guests: [
+        {
+          ...guest,
+          id: crypto.randomUUID(),
+          phone: "",
+          magicToken: null,
+          invitationUrl: null,
+          respondedAt: new Date().toISOString(),
+        },
+        ...state.guests,
+      ],
+    })),
+  setGuests: (guests) => set({ guests }),
+  prependGuest: (guest) =>
+    set((state) => ({
+      guests: [guest, ...state.guests.filter((item) => item.id !== guest.id)],
+    })),
+  updateGuest: (guest) =>
+    set((state) => ({
+      guests: state.guests.map((item) => (item.id === guest.id ? guest : item)),
+    })),
+  setCoverPhoto: (coverPhoto) => set({ coverPhoto }),
+  setHeroImageDesktop: (heroImageDesktop) => set({ heroImageDesktop }),
+  setHeroImageMobile: (heroImageMobile) => set({ heroImageMobile }),
+  addGalleryPhotos: (photos) =>
+    set((state) => ({
+      galleryPhotos: [...state.galleryPhotos, ...photos].slice(0, 30),
+    })),
+  removeGalleryPhoto: (index) =>
+    set((state) => ({
+      galleryPhotos: state.galleryPhotos.filter(
+        (_, currentIndex) => currentIndex !== index,
+      ),
+    })),
+  reorderGalleryPhotos: (activeIndex, overIndex) =>
+    set((state) => {
+      if (
+        activeIndex === overIndex ||
+        activeIndex < 0 ||
+        overIndex < 0 ||
+        activeIndex >= state.galleryPhotos.length ||
+        overIndex >= state.galleryPhotos.length
+      ) {
+        return state;
+      }
+
+      const galleryPhotos = [...state.galleryPhotos];
+      const [movedPhoto] = galleryPhotos.splice(activeIndex, 1);
+      galleryPhotos.splice(overIndex, 0, movedPhoto);
+      return { galleryPhotos };
+    }),
+  addDressMoodboardPhotos: (photos) =>
+    set((state) => ({
+      dressMoodboard: [...state.dressMoodboard, ...photos].slice(0, 4),
+    })),
+  removeDressMoodboardPhoto: (index) =>
+    set((state) => ({
+      dressMoodboard: state.dressMoodboard.filter(
+        (_, currentIndex) => currentIndex !== index,
+      ),
+    })),
+  addFaqItem: () =>
+    set((state) => ({
+      faqItems:
+        state.faqItems.length >= 12
+          ? state.faqItems
+          : [
+              ...state.faqItems,
+              {
+                id: crypto.randomUUID(),
+                question: "Можно ли приехать с детьми?",
+                answer: "Да, конечно. Будем рады видеть всю вашу семью.",
+              },
+            ],
+    })),
+  updateFaqItem: (id, field, value) =>
+    set((state) => ({
+      faqItems: state.faqItems.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item,
+      ),
+    })),
+  removeFaqItem: (id) =>
+    set((state) => ({
+      faqItems: state.faqItems.filter((item) => item.id !== id),
+    })),
+  setGiftPaymentLink: (giftPaymentLink) => set({ giftPaymentLink }),
+  setGiftQrCode: (giftQrCode) => set({ giftQrCode }),
+  setCoordinatorField: (field, value) =>
+    set({ [field]: value } as Partial<WeddingBuilderData>),
+  setPhotoMask: (photoMask) => set({ photoMask }),
+  setCardStyle: (cardStyle) => set({ cardStyle }),
+  setPrivateSite: (isPrivate) =>
+    set((state) => ({
+      isPrivate,
+      pinCode: isPrivate ? state.pinCode : "",
+    })),
+  setPinCode: (pinCode) => set({ pinCode }),
+  setLanguage: (language) => set({ language }),
+  addCrewTiming: () =>
+    set((state) => ({
+      crewTimings: [
+        ...state.crewTimings,
+        {
+          id: crypto.randomUUID(),
+          time: "12:00",
+          description: "Новая задача",
+          contactPerson: "Координатор",
+        },
+      ],
+    })),
+  updateCrewTiming: (id, field, value) =>
+    set((state) => ({
+      crewTimings: state.crewTimings.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item,
+      ),
+    })),
+  removeCrewTiming: (id) =>
+    set((state) => ({
+      crewTimings: state.crewTimings.filter((item) => item.id !== id),
+    })),
+  setInvitationText: (invitationText) => set({ invitationText }),
+  setWishlistText: (wishlistText) => set({ wishlistText }),
+  setNoFlowersEnabled: (noFlowersEnabled) => set({ noFlowersEnabled }),
+  setNoFlowersText: (noFlowersText) => set({ noFlowersText }),
+  setTransferDescription: (transferDescription) =>
+    set({ transferDescription }),
+  setTransferTime: (transferTime) => set({ transferTime }),
+  setTransferMeetingPoint: (transferMeetingPoint) =>
+    set({ transferMeetingPoint }),
+  addWishlistItem: () =>
+    set((state) => ({
+      wishlistItems:
+        state.wishlistItems.length >= 8
+          ? state.wishlistItems
+          : [
+              ...state.wishlistItems,
+              {
+                id: crypto.randomUUID(),
+                title: "Подарок",
+                url: "",
+                type: "ITEM",
+              },
+            ],
+    })),
+  updateWishlistItem: (id, field, value) =>
+    set((state) => ({
+      wishlistItems: state.wishlistItems.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item,
+      ),
+    })),
+  removeWishlistItem: (id) =>
+    set((state) => ({
+      wishlistItems: state.wishlistItems.filter((item) => item.id !== id),
+    })),
+  setPostWeddingMode: (postWeddingMode) => set({ postWeddingMode }),
+  setPostWeddingAutoEnabled: (postWeddingAutoEnabled) =>
+    set({ postWeddingAutoEnabled }),
+  setPostWeddingHeroImage: (postWeddingHeroImage) =>
+    set({ postWeddingHeroImage }),
+  setPostWeddingPhotoUrl: (postWeddingPhotoUrl) =>
+    set({ postWeddingPhotoUrl }),
+  setPostWeddingThankYouText: (postWeddingThankYouText) =>
+    set({ postWeddingThankYouText }),
+  setRsvpQuestionSetting: (key, value) =>
+    set((state) => ({
+      rsvpQuestionSettings: {
+        ...state.rsvpQuestionSettings,
+        [key]: value,
+      },
+    })),
+  setCustomQuestions: (customQuestions) => set({ customQuestions }),
+}));

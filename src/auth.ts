@@ -72,8 +72,7 @@ const providers: NextAuthConfig["providers"] = [
           .trim()
           .toLowerCase();
         const adminPassword =
-          process.env.ADMIN_PASSWORD ??
-          (process.env.NODE_ENV !== "production" ? "VowlyAdmin2026!" : "");
+          process.env.ADMIN_PASSWORD ?? "";
         const isAdminBootstrap =
           Boolean(adminEmail && adminPassword) &&
           email === adminEmail &&

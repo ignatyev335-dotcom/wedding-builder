@@ -126,7 +126,7 @@ export function VisualEditorClient({
   allBlocks: ContentBlockCode[];
 }) {
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
-  const lastSavedDraftRef = useRef(JSON.stringify(selectedSite));
+  const [lastSavedDraft, setLastSavedDraft] = useState(() => JSON.stringify(selectedSite));
   const [draft, setDraft] = useState<VisualEditorDraft>(selectedSite);
   const [selectedBlock, setSelectedBlock] = useState<VisualBlockCode>("HERO");
   const [viewport, setViewport] = useState<"mobile" | "desktop">("mobile");
@@ -135,7 +135,7 @@ export function VisualEditorClient({
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  const isDirty = JSON.stringify(draft) !== lastSavedDraftRef.current;
+  const isDirty = JSON.stringify(draft) !== lastSavedDraft;
   const previewUrl = useMemo(
     () => `/wedding/${draft.slug}?editorPreview=${previewVersion}`,
     [draft.slug, previewVersion],
@@ -181,7 +181,7 @@ export function VisualEditorClient({
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
+      if (event.origin !== window.location.origin || event.source !== iframeRef.current?.contentWindow) return;
 
       if (event.data?.type === "VOWLY_EDITOR_READY") {
         postDraftToPreview();
@@ -286,7 +286,7 @@ export function VisualEditorClient({
         throw new Error(payload.error || "Не удалось применить изменения.");
       }
 
-      lastSavedDraftRef.current = JSON.stringify(draft);
+      setLastSavedDraft(JSON.stringify(draft));
       setMessage("Изменения применены и сохранены в базе.");
       setPreviewVersion((version) => version + 1);
     } catch (saveError) {

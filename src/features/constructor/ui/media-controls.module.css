@@ -1,0 +1,38 @@
+.grid:global(.gallery-upload-grid) {
+  grid-template-columns: repeat(auto-fill, minmax(min(99px, 100%), 1fr));
+}
+.grid :global(.gallery-drag-handle) {
+  top: 5px;
+  bottom: auto;
+  font-size: 11px;
+}
+.grid > div > button {
+  width: 34px;
+  height: 34px;
+}
+.order {
+  display: flex;
+  justify-content: center;
+  gap: 5px;
+  position: absolute;
+  inset: auto 0 5px;
+}
+.grid .order button {
+  position: static;
+  background: rgb(62 32 40 / 89%);
+  width: 39px;
+  height: 39px;
+}
+.grid .order button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.error {
+  margin-bottom: 12px;
+  color: #892438;
+  background: #fae7e1;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.45;
+  border-radius: 8px;
+}

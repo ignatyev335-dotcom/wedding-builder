@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -17,7 +18,7 @@ const passwordSchema = z.object({
 });
 
 export async function POST(request: Request) {
-  const parsed = passwordSchema.safeParse(await request.json());
+  const parsed = passwordSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
     return NextResponse.json(
@@ -43,8 +44,7 @@ export async function POST(request: Request) {
     .trim()
     .toLowerCase();
   const adminPassword =
-    process.env.ADMIN_PASSWORD ??
-    (process.env.NODE_ENV !== "production" ? "VowlyAdmin2026!" : "");
+    process.env.ADMIN_PASSWORD ?? "";
   const isAdminBootstrap =
     identity.kind === "email" &&
     Boolean(adminEmail && adminPassword) &&
@@ -81,35 +81,29 @@ export async function POST(request: Request) {
   }
 
   if (mode === "register") {
-    if (user?.passwordHash) {
+    if (user || (identity.kind === "email" && adminEmail && identity.value === adminEmail && !isAdminBootstrap)) {
       return NextResponse.json(
-        { error: "Такой аккаунт уже есть. Войдите через вкладку входа." },
+        { error: "Этот адрес или номер уже используется. Войдите прежним способом." },
         { status: 409 },
       );
     }
 
     const passwordHash = await hashPassword(password);
-    user = await prisma.user.upsert({
-      where:
-        identity.kind === "email"
-          ? { email: identity.value }
-          : { phone: identity.value },
-      update: {
-        passwordHash,
-        provider: "EMAIL",
-        ...(identity.kind === "email" ? { emailVerified: new Date() } : {}),
-        ...(isAdminBootstrap ? { role: "ADMIN" as const } : {}),
-      },
-      create: {
-        email: identity.kind === "email" ? identity.value : null,
-        emailVerified: identity.kind === "email" ? new Date() : null,
-        phone: identity.kind === "phone" ? identity.value : null,
-        passwordHash,
-        provider: "EMAIL",
-        role: isAdminBootstrap ? "ADMIN" : "USER",
-        name: identity.displayValue,
-      },
-    });
+    try {
+      user = await prisma.user.create({
+        data: {
+          email: identity.kind === "email" ? identity.value : null,
+          phone: identity.kind === "phone" ? identity.value : null,
+          passwordHash,
+          provider: "EMAIL",
+          role: isAdminBootstrap ? "ADMIN" : "USER",
+          name: identity.displayValue,
+        },
+      });
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== "P2002") throw error;
+      return NextResponse.json({ error: "Этот адрес или номер уже используется." }, { status: 409 });
+    }
   }
 
   if (!user && isAdminBootstrap) {

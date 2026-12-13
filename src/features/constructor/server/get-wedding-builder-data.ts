@@ -72,6 +72,8 @@ export async function getWeddingBuilderData(
 
   return {
     siteId: site.id,
+    status: site.status,
+    draftVersion: site.data.updatedAt.toISOString(),
     slug: site.slug,
     isPremium: site.isPremium,
     removeBranding: site.removeBranding,

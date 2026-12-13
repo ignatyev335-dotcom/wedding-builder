@@ -1,0 +1,563 @@
+.invitation {
+  container: invite / inline-size;
+  isolation: isolate;
+  width: 100%;
+  min-width: 0;
+  display: flow-root;
+}
+
+.invitation .player {
+  position: sticky;
+  z-index: 20;
+  top: max(14px, env(safe-area-inset-top));
+  margin: 14px auto -58px 14px;
+  width: max-content;
+  max-width: min(42%, 170px);
+  height: 44px;
+}
+
+.invitation .player button {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 13px;
+  color: var(--theme-bg);
+  background: var(--theme-accent);
+  border-radius: 30px;
+  box-shadow: 0 3px 15px #1015111c;
+  cursor: pointer;
+  font: 500 12px/1.35 "Segoe UI", Arial, sans-serif;
+}
+.player svg { flex: 0 0 auto; }
+.player button span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.player > [role="alert"] {
+  display: block;
+  width: 186px;
+  margin-top: 6px;
+  padding: 10px 12px;
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  border: 1px solid currentColor;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.invitation :is(a, button, summary, input, textarea):focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: 3px;
+}
+
+.composed.invitation {
+  --font-cormorant: "Vowly Cormorant", Georgia, serif;
+  --font-playfair: "Playfair Display", "Vowly Cormorant", Georgia, serif;
+  --theme-display: "Vowly Cormorant", Georgia, serif;
+  --theme-body: "Segoe UI", Arial, sans-serif;
+  --theme-ink: var(--theme-text);
+  --theme-radius: 3px;
+  --divider: color-mix(in srgb, var(--theme-accent) 25%, transparent);
+  color: var(--theme-text);
+  background: var(--theme-bg);
+  font-family: var(--theme-body);
+}
+
+.composed[data-invitation-theme="CLASSIC"] {
+  --theme-bg: #f7f1e4;
+  --theme-text: #56292a;
+  --theme-accent: #85373d;
+  --theme-surface: #ede5d7;
+  --theme-muted: #69494a;
+}
+.composed[data-invitation-theme="EDITORIAL"] {
+  --theme-bg: #f3efe8;
+  --theme-text: #24241f;
+  --theme-accent: #24241f;
+  --theme-surface: #e6e1d7;
+  --theme-muted: #55524a;
+}
+.composed[data-invitation-theme="BOTANICAL"] {
+  --theme-bg: #f5f4e3;
+  --theme-text: #25584c;
+  --theme-accent: #245247;
+  --theme-surface: #e5e9d8;
+  --theme-muted: #3d5d50;
+}
+
+.composed.invitation .hero {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+.composed.invitation > :global(.wedding-decorative-asset) {
+  top: 78px;
+  left: 3%;
+  max-width: 15%;
+}
+
+.invitation.composed > :global(.wedding-sortable-blocks) {
+  display: flex;
+  align-items: stretch;
+  flex-direction: column;
+  width: min(100%, 1050px);
+  margin: 0 auto;
+  padding: 0;
+  gap: 0;
+}
+
+.composed.invitation [data-vowly-block]:not(.hero) {
+  width: min(100%, 1050px);
+  max-width: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  padding: clamp(44px, 10cqi, 100px) clamp(22px, 6cqi, 92px);
+  position: relative;
+  scroll-margin-top: 70px;
+}
+
+.composed.invitation:global(.card-style-plain) [data-vowly-block]:not(.hero) {
+  border-radius: 0;
+  border: none;
+  border-top: 1px solid var(--divider);
+  background: transparent;
+}
+
+.composed.invitation:global(.card-style-plain) [data-vowly-block="WELCOME"]::after,
+.composed.invitation:global(.card-style-plain) [data-vowly-block="GALLERY"]::after,
+.composed.invitation:global(.card-style-plain) [data-vowly-block]:not(.hero)::before {
+  content: none;
+}
+.composed.invitation [data-vowly-block] > svg { display: none; }
+.composed.invitation [data-vowly-block] > span {
+  color: var(--theme-accent);
+  display: block;
+  font-family: var(--theme-body);
+  font-size: clamp(11px, 2.7cqi, 13px) !important;
+  line-height: 1.55;
+  letter-spacing: .19em;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.composed.invitation [data-vowly-block] > h2 {
+  width: min(100%, 17em);
+  margin: clamp(12px, 3cqi, 24px) auto clamp(18px, 4cqi, 36px);
+  color: var(--theme-text);
+  font: 400 clamp(34px, 9.5cqi, 74px)/1.01 var(--selected-font, var(--theme-display));
+  text-wrap: balance;
+  letter-spacing: -.035em;
+}
+.composed.invitation [data-vowly-block] > p,
+.composed.invitation :global(.faq-accordion) p {
+  max-width: 56ch;
+  margin: 0 auto;
+  color: var(--theme-muted);
+  font: 400 clamp(16px, 3.9cqi, 19px)/1.6 var(--theme-body);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.composed.invitation [data-vowly-block] > p:empty { display: none; }
+
+.composed.invitation :global(.timeline-row),
+.composed.invitation :global(.faq-accordion),
+.composed.invitation :global(.countdown-grid),
+.composed.invitation :global(.transfer-details),
+.composed.invitation :global(.wedding-map) {
+  max-width: 680px;
+  margin: clamp(22px, 5cqi, 40px) auto 0;
+}
+.composed.invitation :global(.timeline-preview-event) {
+  position: relative;
+  grid-template-columns: minmax(75px, 26%) minmax(0, 1fr);
+  align-items: stretch;
+}
+.composed.invitation :global(.timeline-preview-event) time,
+.composed.invitation :global(.timeline-preview-event) p {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  color: var(--theme-text);
+  font: 400 clamp(17px, 4.5cqi, 23px)/1.35 var(--theme-body);
+}
+.composed.invitation :global(.timeline-preview-event) time {
+  color: var(--theme-accent);
+  font-family: var(--theme-display);
+  font-size: clamp(23px, 6cqi, 34px);
+  font-variant-numeric: lining-nums;
+}
+.composed.invitation :global(.countdown-minimal) strong {
+  font: 400 clamp(29px, 9.8cqi, 67px)/1 var(--theme-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.composed.invitation :global(.countdown-grid) > div { padding-inline: 1px; }
+.composed.invitation :global(.countdown-grid) span { font-size: clamp(11px, 2.6cqi, 14px); letter-spacing: .045em; }
+.composed.invitation :global(.preview-palette) { gap: clamp(5px, 1.5cqi, 15px); flex-wrap: wrap; }
+.composed.invitation :global(.preview-palette) i {
+  width: clamp(40px, 13cqi, 78px);
+  height: auto;
+  aspect-ratio: 1;
+  box-shadow: inset 0 0 0 1px #17181518;
+}
+.composed.invitation :global(.love-story-track) {
+  position: relative;
+  grid-auto-columns: min(83%, 435px);
+  padding: 0 0 10px;
+  margin: 28px auto 0;
+  max-width: 100%;
+}
+.composed.invitation :global(.love-story-track) img { height: min(92cqi, 560px); }
+.composed.invitation :global(.rsvp-success) > button,
+.composed.invitation [data-vowly-block="RSVP"] > button {
+  min-height: 48px;
+  max-width: 100%;
+  margin: 9px auto 0;
+  padding: 13px 22px;
+  font: 500 16px/1.4 var(--theme-body);
+  color: var(--theme-bg);
+  background: var(--theme-accent);
+  border-radius: 2px;
+}
+.composed.invitation :global(.rsvp-success) > button + button {
+  color: var(--theme-text);
+  background: transparent;
+  border: 1px solid var(--divider);
+}
+.composed.invitation :global(.vowly-signature) { padding: 26px 18px 36px; font-size: 14px; }
+
+.composed[data-invitation-theme="CLASSIC"] [data-vowly-block="WELCOME"] > h2,
+.composed[data-invitation-theme="CLASSIC"] [data-vowly-block="RSVP"] > h2 {
+  width: min(100%, 11em);
+  font-style: italic;
+}
+.composed.invitation[data-invitation-theme="CLASSIC"]:global(.card-style-plain) [data-vowly-block]:not(.hero) {
+  width: min(89%, 900px);
+  padding-inline: clamp(10px, 2.8cqi, 46px);
+  border-top: 3px double var(--divider);
+}
+.composed.invitation[data-invitation-theme="CLASSIC"] [data-vowly-block="WELCOME"] > p {
+  font: 400 clamp(22px, 5.9cqi, 30px)/1.32 var(--theme-display);
+  max-width: 38ch;
+}
+.composed[data-invitation-theme="CLASSIC"] :global(.timeline-preview-event) > * { border-bottom-style: dashed; }
+
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block]:not(.hero) {
+  text-align: left;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > :is(h2, p),
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > div {
+  margin-left: 0;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > h2 {
+  max-width: 14em;
+  line-height: .96;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > span {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-family: ui-monospace, "Courier New", monospace;
+  letter-spacing: .115em;
+}
+.composed[data-invitation-theme="EDITORIAL"] [data-vowly-block] > span::before {
+  content: "";
+  width: 22px;
+  height: 13px;
+  border: 1px solid currentColor;
+  box-shadow: inset 0 0 0 2px var(--theme-bg);
+  background: currentColor;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] :global(.preview-palette) { justify-content: start; gap: 0; }
+.composed.invitation[data-invitation-theme="EDITORIAL"] :global(.preview-palette) i { border-radius: 0; aspect-ratio: 2/3; }
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block="RSVP"] > button { margin-left: 0; }
+
+.composed.invitation[data-invitation-theme="BOTANICAL"] [data-vowly-block] > h2 { font-style: italic; }
+.composed.invitation[data-invitation-theme="BOTANICAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] {
+  width: min(93%, 750px);
+  margin: 0 auto clamp(35px, 7cqi, 75px);
+  background: var(--theme-surface);
+  border: 1px solid var(--divider);
+  border-radius: 50% 50% 8px 8px / 24% 24% 8px 8px;
+  outline: 1px solid var(--divider);
+  outline-offset: -7px;
+  padding: clamp(62px, 15cqi, 110px) clamp(13px, 4cqi, 54px) clamp(25px, 7cqi, 55px);
+}
+.composed.invitation[data-invitation-theme="BOTANICAL"] :global(.timeline-preview-event) time {
+  position: relative;
+  border: 0;
+  border-right: 1px solid var(--divider);
+}
+.composed.invitation[data-invitation-theme="BOTANICAL"] :global(.timeline-preview-event) time::after {
+  content: "";
+  position: absolute;
+  right: -7px;
+  width: 13px;
+  height: 19px;
+  border-radius: 100% 0;
+  transform: rotate(12deg);
+  background: var(--theme-accent);
+}
+.composed[data-invitation-theme="BOTANICAL"] :global(.timeline-preview-event):nth-child(2n) time::after { transform: scaleX(-1); }
+.composed.invitation[data-invitation-theme="BOTANICAL"] :global(.timeline-preview-event) p { padding-left: 24px; border: 0; }
+.composed.invitation[data-invitation-theme="BOTANICAL"] :global(.preview-palette) i { border-radius: 80% 8%; transform: rotate(-15deg); }
+.composed.invitation[data-invitation-theme="BOTANICAL"] [data-vowly-block="RSVP"] > button { border-radius: 50px; }
+
+@container invite (min-width: 740px) {
+  .composed[data-invitation-theme="EDITORIAL"] [data-vowly-block]:is(
+    [data-vowly-block="COUNTDOWN"], [data-vowly-block="TIMELINE"], [data-vowly-block="DRESS_CODE"]
+  ) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 7%;
+    align-content: center;
+  }
+  .composed[data-invitation-theme="EDITORIAL"] [data-vowly-block]:is(
+    [data-vowly-block="COUNTDOWN"], [data-vowly-block="TIMELINE"], [data-vowly-block="DRESS_CODE"]
+  ) > :is(span, h2) { grid-column: 1; align-self: center; }
+  .composed[data-invitation-theme="EDITORIAL"] [data-vowly-block]:is(
+    [data-vowly-block="COUNTDOWN"], [data-vowly-block="TIMELINE"], [data-vowly-block="DRESS_CODE"]
+  ) > div:first-of-type { grid-column: 2; grid-row: 1 / 3; align-self: center; width: 100%; margin-top: 0; }
+  .composed[data-invitation-theme="EDITORIAL"] [data-vowly-block] > :global(.dress-moodboard) { grid-column: 1 / -1; }
+  .composed[data-invitation-theme="EDITORIAL"] :global(.countdown-minimal) strong { font-size: clamp(35px, 5.6cqi, 58px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invitation, .invitation *, .invitation *::before, .invitation *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+  .invitation :global(.scroll-reveal) { opacity: 1 !important; filter: none !important; transform: none !important; }
+}
+
+/* The public controls sit inside the invitation; they never cover the demo toolbar. */
+.publicSurface[data-public-theme] {
+  position: relative;
+  overflow: clip;
+}
+.languages:global(.public-language-switch) {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  gap: 0;
+  padding: 3px;
+  background: #fffcf2ed;
+  box-shadow: 0 2px 10px #2414081a;
+}
+.languages:global(.public-language-switch) button {
+  width: 35px;
+  height: 35px;
+  font: 500 11px/1 "Vowly UI", "Segoe UI", sans-serif;
+  color: #362d28;
+}
+.languages:global(.public-language-switch) button[aria-pressed="true"] { color: #fffaf0; background: #2a362a; }
+.languages:global(.public-language-switch) button:focus-visible { outline: 2px solid currentColor; outline-offset: -3px; }
+[data-public-theme="CLASSIC"] .languages:global(.public-language-switch) button[aria-pressed="true"] { background: #691e28; }
+
+.composed.invitation {
+  --theme-body: "Vowly UI", "Segoe UI", sans-serif;
+  --theme-ink: var(--theme-text);
+  --control-radius: 2px;
+}
+.composed.invitation[data-invitation-theme="CLASSIC"] {
+  --theme-text: #541e27;
+  --theme-accent: #671321;
+  --theme-muted: #634345;
+  --theme-bg: #f9f0e2;
+  --theme-surface: #ede0cc;
+}
+.composed.invitation[data-invitation-theme="BOTANICAL"] {
+  --theme-text: #233e28;
+  --theme-accent: #294c32;
+  --theme-bg: #faf4e5;
+  --theme-muted: #44583e;
+  --theme-surface: #e8ebd8;
+  --control-radius: 24px;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] {
+  --theme-text: #23211e;
+  --theme-accent: #20201d;
+  --theme-muted: #5e564d;
+  --theme-bg: #f5f0e7;
+  --theme-surface: #e1d9cb;
+  --control-radius: 0px;
+}
+.invitation.composed [data-vowly-block] {
+  scroll-margin-top: 5rem;
+}
+.invitation [data-vowly-block]:focus-within,
+.invitation [data-vowly-block]:focus {
+  opacity: 1;
+  filter: none;
+  transform: none;
+  transition: none;
+  outline: none;
+}
+.invitation [data-vowly-block]:focus-visible {
+  outline: 2px solid var(--theme-accent);
+  outline-offset: -4px;
+}
+
+.salutation { min-width: 0; }
+.salutation > span {
+  display: block;
+  color: var(--theme-accent);
+  text-transform: uppercase;
+  letter-spacing: .17em;
+  font: 500 clamp(11px, 2.8cqi, 14px)/1.6 var(--theme-body);
+}
+.composed.invitation .salutation h2 {
+  width: min(100%, 12em);
+  margin: clamp(14px, 3cqi, 24px) auto clamp(20px, 4cqi, 32px);
+  font: 400 clamp(38px, 9.6cqi, 68px)/1 var(--selected-font, var(--theme-display));
+  letter-spacing: -.042em;
+  text-wrap: balance;
+}
+.composed.invitation .salutation p {
+  max-width: 47ch;
+  margin: 0 auto;
+  font: 400 clamp(16px, 3.8cqi, 18px)/1.65 var(--theme-body);
+  white-space: pre-line;
+  text-wrap: pretty;
+}
+.composed.invitation[data-invitation-theme="CLASSIC"] .salutation h2,
+.composed.invitation[data-invitation-theme="BOTANICAL"] .salutation h2 {
+  font-style: italic;
+}
+.composed.invitation[data-invitation-theme="CLASSIC"] .salutation p {
+  max-width: 36ch;
+  font: 400 clamp(22px, 5.7cqi, 30px)/1.32 var(--theme-display);
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] .salutation :is(h2, p) { margin-left: 0; }
+.composed.invitation:global(.card-style-plain) [data-vowly-block="WELCOME"] { border-top: 0; }
+.composed.invitation:global(.card-style-plain)[data-invitation-theme="CLASSIC"] [data-vowly-block="WELCOME"] { border-top: 0; }
+.composed.invitation:global(.card-style-plain)[data-invitation-theme="CLASSIC"] [data-vowly-block="RSVP"] {
+  margin-bottom: clamp(32px, 5cqi, 68px);
+  padding: clamp(38px, 7cqi, 72px) clamp(18px, 5cqi, 46px);
+  border: 1px solid var(--divider);
+  outline: 3px double var(--divider);
+  outline-offset: -8px;
+  background: color-mix(in srgb, var(--theme-bg) 92%, var(--theme-accent));
+}
+.composed.invitation:global(.card-style-plain)[data-invitation-theme="CLASSIC"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  border-radius: 50% 50% 5px 5px / 36% 36% 4px 4px;
+  aspect-ratio: .77;
+  outline: 1px solid #fff9;
+  outline-offset: -4px;
+  box-shadow: inset 0 0 0 1px #20150f1f, 0 4px 12px #3625111a;
+}
+.composed[data-invitation-theme="EDITORIAL"] [data-chapter] > span::before {
+  content: "";
+  border: 0;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 5px currentColor;
+  background-color: transparent;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-chapter]::after {
+  content: attr(data-chapter);
+  position: absolute;
+  top: clamp(23px, 5cqi, 52px);
+  right: clamp(22px, 6cqi, 92px);
+  font: italic 400 clamp(34px, 9cqi, 75px)/1 var(--theme-display);
+  color: var(--theme-muted);
+  font-variant-numeric: lining-nums;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"] [data-chapter] > span {
+  padding-right: 58px;
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] {
+  background: var(--theme-accent);
+  color: var(--theme-bg);
+  padding-top: clamp(42px, 9cqi, 90px);
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] :is(h2, span, strong),
+.composed.invitation[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"]::after { color: var(--theme-bg); }
+.composed.invitation[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] :global(.countdown-grid) > div {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--theme-bg) 28%, transparent);
+}
+.composed.invitation[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="RSVP"] {
+  background-color: var(--theme-surface);
+  border-block: 1px dashed var(--divider);
+}
+.composed.invitation[data-invitation-theme="BOTANICAL"]:global(.card-style-plain) [data-vowly-block="RSVP"] {
+  width: min(96%, 780px);
+  margin-bottom: 32px;
+  padding-top: clamp(60px, 10cqi, 98px);
+  background: var(--theme-surface);
+  border-radius: 50% 50% 4px 4px / 62px 62px 4px 4px;
+  outline: 1px solid var(--divider);
+  outline-offset: -8px;
+}
+.composed.invitation :global(.rsvp-form) {
+  width: min(100%, 540px);
+  margin: 24px auto 0;
+  color: var(--theme-text);
+  text-align: left;
+}
+.composed.invitation :global(.rsvp-form) label > span,
+.composed.invitation :global(.rsvp-options) legend,
+.composed.invitation :global(.rsvp-question) { font: 500 15px/1.5 var(--theme-body); color: var(--theme-text); }
+.composed.invitation :global(.rsvp-form) :is(input:not([type="checkbox"]), select, textarea) {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  border: 1px solid var(--divider);
+  border-radius: min(12px, var(--control-radius));
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font: 400 16px/1.4 var(--theme-body);
+  padding: 10px 12px;
+}
+.composed.invitation :global(.rsvp-form) button {
+  min-height: 45px;
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--control-radius);
+  font: 500 15px/1.34 var(--theme-body);
+}
+.composed.invitation :global(.rsvp-form) button[aria-pressed="false"] {
+  color: var(--theme-text);
+  background-color: var(--theme-bg);
+  border: 1px solid var(--divider);
+}
+.composed.invitation :global(.rsvp-form) button[aria-pressed="true"] {
+  color: var(--theme-bg);
+  background-color: var(--theme-accent);
+  border: 1px solid var(--theme-accent);
+}
+.composed.invitation :global(.rsvp-progress) { gap: 5px; }
+.composed.invitation :global(.rsvp-status), .composed.invitation :global(.rsvp-options) {
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  gap: 8px;
+}
+.composed.invitation :global(.rsvp-navigation) { flex-wrap: wrap; }
+.composed.invitation :global(.rsvp-progress) i { height: 5px; }
+.composed.invitation :global(.faq-accordion) summary { font-size: 16px; }
+.composed.invitation :global(.faq-accordion) details p { margin-left: 0; }
+
+@container invite (min-width: 740px) {
+  .composed.invitation [data-vowly-block="WELCOME"] {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(250px, .85fr);
+    gap: 6%;
+    align-items: center;
+  }
+  .composed.invitation [data-vowly-block="WELCOME"] > :only-child { grid-column: 1 / -1; }
+  .composed.invitation [data-invitation-date] { margin: 0 auto; }
+  .composed.invitation[data-invitation-theme="BOTANICAL"] [data-invitation-date] { grid-column: 1; grid-row: 1; }
+  .composed.invitation[data-invitation-theme="BOTANICAL"] [data-vowly-block="WELCOME"] { grid-template-columns: minmax(250px, .8fr) minmax(0, 1.2fr); }
+  .composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block="COUNTDOWN"] > span { padding-right: 0; }
+  .composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block="COUNTDOWN"]::after { right: 3cqi; top: 2.8cqi; }
+  .composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block="TIMELINE"]::after { right: 3cqi; top: 2.8cqi; }
+}
+@container invite (max-width: 380px) {
+  .composed.invitation :global(.rsvp-status),
+  .composed.invitation :global(.rsvp-options) { grid-template-columns: 1fr; }
+}

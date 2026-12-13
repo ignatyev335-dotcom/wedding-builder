@@ -1,68 +1,19 @@
 ﻿"use client";
 
 import {
-  Check,
-  Crown,
   EyeOff,
   LockKeyhole,
   LoaderCircle,
   Send,
   ShieldCheck,
-  Smartphone,
-  Sparkles,
   X,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import type { PackageCode } from "@/entities/wedding/model";
 import { AuthProviderButtons } from "@/features/auth/ui/auth-provider-buttons";
 import { persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { QrCodeCard } from "@/features/constructor/ui/qr-code-card";
-
-const packages: Array<{
-  code: PackageCode;
-  title: string;
-  price: number;
-  description: string;
-  features: string[];
-  accent?: boolean;
-}> = [
-  {
-    code: "BASIC",
-    title: "Базовый",
-    price: 0,
-    description: "Аккуратный сайт без лишней сложности, чтобы быстро отправить ссылку гостям.",
-    features: ["Публичная ссылка", "Стандартная публикация", "Подпись Vowly внизу сайта"],
-  },
-  {
-    code: "INTERACTIVE",
-    title: "Интерактив",
-    price: 1990,
-    description: "Smart-функции для сбора ответов и подготовки к празднику.",
-    features: [
-      "Скрытие подписи Vowly",
-      "Умный RSVP-опрос гостей",
-      "Выгрузка ответов в CSV",
-      "Персональные ссылки гостей",
-    ],
-    accent: true,
-  },
-  {
-    code: "PREMIUM",
-    title: "Премиум",
-    price: 2990,
-    description: "Максимальная версия для красивого запуска и автоматизации.",
-    features: [
-      "Все из тарифа Интерактив",
-      "Премиум-музыка",
-      "Telegram-уведомления",
-      "Галерея после свадьбы",
-    ],
-  },
-];
-
-const currency = new Intl.NumberFormat("ru-RU");
 
 type PasswordAuthResponse = {
   error?: string;
@@ -80,11 +31,10 @@ export function PackagesPanel() {
     slug,
     isPremium,
     removeBranding,
-    selectedPackage,
+    status,
     telegramProfile,
     isPrivate,
     pinCode,
-    setSelectedPackage,
     setRemoveBranding,
     setPrivateSite,
     setPinCode,
@@ -95,7 +45,6 @@ export function PackagesPanel() {
   const [brandingError, setBrandingError] = useState("");
   const [publishError, setPublishError] = useState("");
   const [publishSuccess, setPublishSuccess] = useState("");
-  const [publishedUrl, setPublishedUrl] = useState("");
   const [isSavingBranding, setIsSavingBranding] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [authRequired, setAuthRequired] = useState(false);
@@ -106,7 +55,9 @@ export function PackagesPanel() {
   const [authError, setAuthError] = useState("");
   const [botUsername, setBotUsername] = useState("");
 
-  const selected = packages.find((item) => item.code === selectedPackage) ?? packages[0];
+  const published = status === "PUBLISHED";
+  const [pinLength] = useState(() => pinCode.length === 6 ? 6 : 4);
+  const pinValid = pinCode.length === 4 || (pinLength === 6 && pinCode.length === 6);
 
   useEffect(() => {
     let isMounted = true;
@@ -122,12 +73,15 @@ export function PackagesPanel() {
   }, []);
 
   const saveSettings = () => {
-    window.setTimeout(() => {
-      void persistSiteExtras().catch(() => undefined);
-    }, 0);
+    setPublishSuccess("");
+    setPublishError("");
+    void persistSiteExtras().catch((error: unknown) => {
+      setPublishError(error instanceof Error ? error.message : "Настройки доступа не сохранились.");
+    });
   };
 
-  const publicUrl = slug && typeof window !== "undefined" ? `${window.location.origin}/wedding/${slug}` : "";
+  const publishedUrl = published && slug && typeof window !== "undefined"
+    ? new URL(`/wedding/${encodeURIComponent(slug)}`, window.location.origin).href : "";
 
   const connectTelegram = async () => {
     setIsConnecting(true);
@@ -155,9 +109,14 @@ export function PackagesPanel() {
 
   const copyPublishedUrl = async () => {
     if (!publishedUrl) return;
-    await navigator.clipboard.writeText(publishedUrl);
-    setPublishError("");
-    setPublishSuccess("Ссылка скопирована. Можно отправлять гостям.");
+    try {
+      await navigator.clipboard.writeText(publishedUrl);
+      setPublishError("");
+      setPublishSuccess("Ссылка скопирована. Можно отправлять гостям.");
+    } catch {
+      setPublishSuccess("");
+      setPublishError("Не удалось скопировать ссылку. Выделите адрес и скопируйте вручную.");
+    }
   };
 
   const submitPasswordAuth = async (event: React.FormEvent) => {
@@ -193,7 +152,7 @@ export function PackagesPanel() {
 
   const publishSite = async () => {
     if (!siteId || siteId === "quiz-draft") {
-      setPublishError("Сначала создайте сайт из квиза, затем публикуйте.");
+      setPublishError("Сначала создайте проект через мастер приглашений.");
       return;
     }
 
@@ -202,12 +161,12 @@ export function PackagesPanel() {
     setPublishSuccess("");
 
     try {
-      await persistSiteExtras();
+      const draftVersion = await persistSiteExtras();
 
       const response = await fetch(`/api/wedding-sites/${siteId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ status: "PUBLISHED" }),
+        body: JSON.stringify({ status: "PUBLISHED", draftVersion }),
       });
       const payload = (await response.json()) as PublishResponse;
 
@@ -221,10 +180,14 @@ export function PackagesPanel() {
         throw new Error(payload.error || "Не удалось опубликовать сайт.");
       }
 
-      setPublishedUrl(payload.publicUrl || publicUrl);
-      setPublishSuccess("Сайт опубликован. Теперь можно копировать ссылку и отправлять гостям.");
+      if (!payload.publicUrl) throw new Error("Сервер не подтвердил публикацию.");
+      if (useWeddingStore.getState().siteId !== siteId) return;
+      useWeddingStore.setState({ status: "PUBLISHED" });
+      setPublishSuccess(published
+        ? "Приглашение обновлено. Ссылка осталась прежней."
+        : "Приглашение опубликовано. Скопируйте ссылку и отправьте гостям.");
     } catch (error) {
-      setPublishError(error instanceof Error ? error.message : "Не удалось оживить сайт.");
+      setPublishError(error instanceof Error ? error.message : "Не удалось опубликовать приглашение.");
     } finally {
       setIsPublishing(false);
     }
@@ -237,29 +200,31 @@ export function PackagesPanel() {
     setIsSavingBranding(true);
     setBrandingError("");
 
-    const response = await fetch(`/api/wedding-sites/${siteId}/branding`, {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ removeBranding: nextValue }),
-    });
-    const data = (await response.json()) as { error?: string };
-
-    if (response.ok) {
-      setRemoveBranding(nextValue);
-    } else {
-      setBrandingError(data.error || "Не удалось обновить подпись платформы.");
+    try {
+      const response = await fetch(`/api/wedding-sites/${siteId}/branding`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ removeBranding: nextValue }),
+      });
+      const data = (await response.json()) as { error?: string };
+      if (!response.ok) throw new Error(data.error || "Не удалось обновить подпись.");
+      if (useWeddingStore.getState().siteId === siteId) setRemoveBranding(nextValue);
+    } catch (error) {
+      setBrandingError(error instanceof Error ? error.message : "Не удалось обновить подпись.");
+    } finally {
+      setIsSavingBranding(false);
     }
-
-    setIsSavingBranding(false);
   };
 
   return (
     <>
       <header className="packages-heading">
-        <span>Публикация и тарифы</span>
-        <h2>Оживить сайт и отправить гостям</h2>
+        <span>{published ? "Опубликовано" : "Черновик"}</span>
+        <h2>{published ? "Обновить приглашение" : "Пригласить гостей"}</h2>
         <p>
-          Перед запуском мы попросим войти по почте или телефону. Так сайт будет привязан к личному кабинету и не потеряется.
+          {published
+            ? "Гости видят последнюю опубликованную версию. Новые правки пока видны только вам."
+            : "Проверьте приглашение. После публикации появятся ссылка для гостей и QR-код."}
         </p>
       </header>
 
@@ -322,7 +287,7 @@ export function PackagesPanel() {
                   required
                   value={authIdentity}
                   placeholder="hello@example.ru или 89091234567"
-                  autoComplete="email tel"
+                  autoComplete="username"
                   onChange={(event) => setAuthIdentity(event.target.value)}
                 />
               </label>
@@ -342,8 +307,8 @@ export function PackagesPanel() {
                 {authLoading
                   ? "Сохраняем..."
                   : authMode === "login"
-                    ? "Войти и оживить сайт"
-                    : "Создать аккаунт и оживить сайт"}
+                    ? "Войти и опубликовать"
+                    : "Создать аккаунт и опубликовать"}
               </button>
             </form>
 
@@ -353,40 +318,7 @@ export function PackagesPanel() {
         </div>
       ) : null}
 
-      <div className="package-grid">
-        {packages.map((item) => {
-          const isSelected = selectedPackage === item.code;
-          return (
-            <button
-              key={item.code}
-              className={`package-card ${item.accent ? "is-accent" : ""} ${isSelected ? "is-selected" : ""}`}
-              type="button"
-              aria-pressed={isSelected}
-              onClick={() => setSelectedPackage(item.code)}
-            >
-              <span className="package-choice">{isSelected ? <Check size={14} /> : null}</span>
-              <span className="package-title">
-                {item.code === "PREMIUM" ? <Crown size={17} /> : <Sparkles size={17} />}
-                <strong>{item.title}</strong>
-              </span>
-              <span className="package-price">
-                <b>{currency.format(item.price)}</b> ₽
-              </span>
-              <small>{item.description}</small>
-              <span className="package-features">
-                {item.features.map((feature) => (
-                  <i key={feature}>
-                    <Check size={13} />
-                    {feature}
-                  </i>
-                ))}
-              </span>
-            </button>
-          );
-        })}
-      </div>
-
-      {selectedPackage === "PREMIUM" ? (
+      {botUsername || telegramProfile ? (
         <section className="package-telegram">
           <span>
             <Send size={18} />
@@ -406,8 +338,6 @@ export function PackagesPanel() {
       ) : null}
       {telegramError ? <p className="telegram-error">{telegramError}</p> : null}
 
-      <QrCodeCard />
-
       <section className="premium-tools">
         <div className={`private-site-setting branding-setting ${!isPremium ? "is-locked" : ""}`}>
           <span>{isPremium ? <EyeOff size={18} /> : <LockKeyhole size={18} />}</span>
@@ -416,13 +346,14 @@ export function PackagesPanel() {
             <small>
               {isPremium
                 ? "Премиум-пользователи могут убрать платформенную подпись."
-                : "Доступно после активации платного пакета."}
+                : "Для этого проекта скрытие подписи недоступно."}
             </small>
           </div>
           <button
             className={`switch ${removeBranding ? "is-on" : ""}`}
             type="button"
             role="switch"
+            aria-label="Скрыть подпись Vowly"
             aria-checked={removeBranding}
             disabled={!isPremium || isSavingBranding}
             onClick={() => void toggleBranding()}
@@ -438,12 +369,13 @@ export function PackagesPanel() {
           </span>
           <div>
             <strong>Закрытая свадьба</strong>
-            <small>Гости увидят сайт только после ввода PIN-кода.</small>
+            <small>Изменения доступа вступают в силу сразу после сохранения. Сообщите гостям PIN отдельно от ссылки.</small>
           </div>
           <button
             className={`switch ${isPrivate ? "is-on" : ""}`}
             type="button"
             role="switch"
+            aria-label="Закрытая свадьба"
             aria-checked={isPrivate}
             onClick={() => {
               setPrivateSite(!isPrivate);
@@ -458,31 +390,29 @@ export function PackagesPanel() {
             <span>PIN-код для входа на сайт</span>
             <input
               inputMode="numeric"
-              maxLength={4}
+              maxLength={pinLength}
               value={pinCode}
-              placeholder="2026"
-              onChange={(event) => setPinCode(event.target.value.replace(/\D/g, "").slice(0, 4))}
+              placeholder={"•".repeat(pinLength)}
+              onChange={(event) => setPinCode(event.target.value.replace(/\D/g, "").slice(0, pinLength))}
               onBlur={() => {
-                if (pinCode.length === 4) saveSettings();
+                if (pinValid) saveSettings();
               }}
             />
           </label>
         ) : null}
       </section>
 
-      <section className="package-checkout">
+      <section className="package-checkout" aria-live="polite">
         <div>
-          <span>Выбранный пакет</span>
-          <strong>{selected.title}</strong>
-          <b>{currency.format(selected.price)} ₽</b>
+          <span>Доступ</span>
+          <strong>{isPrivate ? "По ссылке и PIN-коду" : "По ссылке"}</strong>
         </div>
-        <button type="button" disabled={isPublishing} onClick={() => void publishSite()}>
-          {isPublishing
-            ? "Публикуем сайт..."
-            : selected.price === 0
-              ? "Оживить сайт и отправить гостям"
-              : "Оплатить и оживить сайт"}
-          {selected.price > 0 ? <small>СБП</small> : null}
+        <button
+          type="button"
+          disabled={isPublishing || isSavingBranding || (isPrivate && !pinValid)}
+          onClick={() => void publishSite()}
+        >
+          {isPublishing ? "Публикуем…" : published ? "Опубликовать изменения" : "Опубликовать приглашение"}
         </button>
         {publishSuccess ? <p className="publish-feedback is-success">{publishSuccess}</p> : null}
         {publishError ? <p className="telegram-error">{publishError}</p> : null}
@@ -502,9 +432,10 @@ export function PackagesPanel() {
           </div>
         ) : null}
         <p>
-          Не переживайте, вы сможете вносить изменения даже после публикации, вплоть до самого дня свадьбы.
+          Ссылку можно отправить вручную. Мы не рассылаем приглашения автоматически.
         </p>
       </section>
+      {published && <QrCodeCard />}
     </>
   );
 }

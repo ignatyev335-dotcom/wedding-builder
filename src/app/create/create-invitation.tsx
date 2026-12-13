@@ -1,0 +1,237 @@
+"use client";
+
+import { ArrowRight, ArrowUpRight, Check, ChevronDown } from "lucide-react";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+
+import type { ProductVisualConfig } from "@/features/platform-visual/config";
+import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
+import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
+import { editorialThemes, getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+
+import {
+  blankDraft, preferences, projectPayload, readHandoff, saveHandoff, type CreationDraft,
+} from "./draft";
+import s from "./workspace.module.css";
+
+// Prevent native pre-hydration submissions: names and dates must never become URL parameters.
+const subscribe = () => () => {};
+const hydrated = () => true;
+const serverRender = () => false;
+
+const resumeLogin = "/login?next=%2Fcreate%3Fresume%3D1";
+
+export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview }: {
+  copy: Partial<Omit<ProductVisualConfig["quiz"], "sections">>; preview: boolean;
+  initialTheme: CreationDraft["theme"]; signedIn: boolean; resume: boolean;
+}) {
+  const [draft, setDraft] = useState(() => blankDraft(initialTheme));
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(resume);
+  const ready = useSyncExternalStore(subscribe, hydrated, serverRender);
+  const inactive = !ready || busy;
+  const [storageBlocked, setStorageBlocked] = useState(false);
+  const lock = useRef(false);
+  const advanced = useRef<HTMLDetailsElement>(null);
+  const theme = getEditorialTheme(draft.theme) ?? editorialThemes[0];
+
+  function update(patch: Partial<CreationDraft>) {
+    setError("");
+    setDraft((current) => ({ ...current, ...patch }));
+  }
+
+  const login = useCallback((values: CreationDraft, submit: boolean) => {
+    try {
+      saveHandoff(window.sessionStorage, values, submit);
+      window.location.assign(resumeLogin);
+    } catch {
+      setBusy(false);
+      lock.current = false;
+      setStorageBlocked(true);
+      setError("Браузер не даёт сохранить черновик. Войдите в соседней вкладке, затем вернитесь сюда и нажмите «Создать приглашение».");
+    }
+  }, []);
+
+  const create = useCallback(async (values: CreationDraft, afterLogin = false) => {
+    if (lock.current) return;
+    const payload = projectPayload(values);
+    if (!payload.success) {
+      setBusy(false);
+      setError(payload.error.issues[0]?.message ?? "Проверьте имена и дату.");
+      return;
+    }
+    lock.current = true;
+    setBusy(true);
+    setError("");
+    if (!signedIn && !storageBlocked) {
+      login(values, true);
+      return;
+    }
+    try {
+      const response = await fetch("/api/wedding-sites", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload.data),
+      });
+      if (response.status === 401) {
+        if (afterLogin || storageBlocked) {
+          setError("Не удалось подтвердить вход. Войдите ещё раз и повторите создание.");
+        } else {
+          login(values, true);
+          return;
+        }
+      } else {
+        const result = await response.json() as { id?: string; error?: string };
+        if (response.ok && typeof result.id === "string" && result.id) {
+          window.location.replace("/builder/" + encodeURIComponent(result.id));
+          return;
+        }
+        setError(response.status === 400 && result.error
+          ? result.error : "Не удалось создать приглашение. Проверьте соединение и попробуйте ещё раз.");
+      }
+    } catch {
+      setError("Нет ответа от сервера. Проверьте в кабинете, появился ли черновик, прежде чем повторить попытку.");
+    }
+    lock.current = false;
+    setBusy(false);
+  }, [login, signedIn, storageBlocked]);
+
+  // A plain visit is never a request to create a project. Read the one-time handoff
+  // only on the explicit return route. Cancel the first frame on a Strict Mode remount.
+  const resumed = useRef(false);
+  useEffect(() => {
+    if (!resume || resumed.current) return;
+    const frame = requestAnimationFrame(() => {
+      resumed.current = true;
+      let saved;
+      try {
+        saved = readHandoff(window.sessionStorage);
+      } catch {
+        saved = null;
+      }
+      window.history.replaceState(window.history.state, "", "/create?theme=" + (saved?.draft.theme ?? initialTheme));
+      if (!saved) {
+        setError("Черновик для входа не найден или устарел. Введите имена и дату ещё раз.");
+        setBusy(false);
+        return;
+      }
+      setDraft(saved.draft);
+      if (advanced.current && (saved.draft.ceremonyTime !== "17:00" || preferences.some(([key]) => saved.draft[key]))) {
+        advanced.current.open = true;
+      }
+      if (signedIn && saved.submit) void create(saved.draft, true);
+      else setBusy(false);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [create, initialTheme, resume, signedIn]);
+
+  return (
+    <main className={s.page} data-testid="studio-create" data-create-ready={ready}>
+      {preview && <ProductPreviewBridge screen="quiz" />}
+      <header className={s.bar}>
+        <Link className={s.logo} href="/" aria-label="Vowly, на главную">vowly</Link>
+        {signedIn ? (
+          <Link className={s.navLink} href="/dashboard">Мои приглашения <ArrowUpRight size={16} /></Link>
+        ) : (
+          <button type="button" className={s.navLink} disabled={inactive} onClick={() => login(draft, false)}>
+            Войти <ArrowRight size={16} />
+          </button>
+        )}
+      </header>
+      <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>
+      <form method="post" className={s.create} aria-busy={inactive} onSubmit={(event) => {
+        event.preventDefault();
+        if (!preview && !inactive) void create(draft);
+      }}>
+        <div className={s.gallery}>
+          <div data-product-section="basis">
+            {(copy.badge || preview) && <p className={s.minor} data-product-field="quiz.badge">{copy.badge || "Vowly"}</p>}
+            <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || "Новое приглашение"}</h1>
+            {(copy.stepOneDescription || preview) && <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Имена и дата появятся на обложке."}</p>}
+          </div>
+          <fieldset disabled={inactive} className={s.templates} data-product-section="style">
+            <legend data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите обложку"}</legend>
+            {(copy.styleDescription || preview) && <p className={s.minor} data-product-field="quiz.styleDescription">{copy.styleDescription || "Стиль можно сменить в редакторе."}</p>}
+            <div className={s.choices}>
+              {editorialThemes.map((item) => (
+                <label key={item.slug} className={s.choice}>
+                  <input type="radio" name="theme" value={item.slug}
+                    checked={draft.theme === item.slug} onChange={() => update({ theme: item.slug })} />
+                  <span className={s.cover} aria-hidden="true">
+                    <InvitationCover compact theme={item.code}
+                      partnerOneName={draft.partnerOneName.trim() || "Анна"}
+                      partnerTwoName={draft.partnerTwoName.trim() || "Михаил"}
+                      weddingDate={draft.weddingDate || "2027-08-14"}
+                      photo={item.slug === "in-frame" ? "/vowly/editorial-couple.webp" : null} />
+                    <span className={s.mark}><Check size={16} strokeWidth={2.25} /></span>
+                  </span>
+                  <span className={s.choiceLabel}>{item.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <a className={s.demo} href={"/demo/" + theme.slug} target="_blank" rel="noopener noreferrer">
+            Посмотреть пример «{theme.name}» <ArrowUpRight size={16} />
+          </a>
+        </div>
+
+        <fieldset className={s.form} disabled={inactive}>
+          <legend className={s.sr}>Имена и дата свадьбы</legend>
+          <div className={s.names}>
+            <label className={s.field}>
+              Первое имя
+              <input autoComplete="off" name="partnerOneName" required minLength={2} maxLength={60}
+                value={draft.partnerOneName} placeholder="Анна"
+                onChange={(event) => update({ partnerOneName: event.target.value })} />
+            </label>
+            <label className={s.field}>
+              Второе имя
+              <input autoComplete="off" name="partnerTwoName" required minLength={2} maxLength={60}
+                value={draft.partnerTwoName} placeholder="Михаил"
+                onChange={(event) => update({ partnerTwoName: event.target.value })} />
+            </label>
+          </div>
+          <label className={s.field}>
+            Дата свадьбы
+            <input name="weddingDate" type="date" required value={draft.weddingDate}
+              max="9999-12-31" onChange={(event) => update({ weddingDate: event.target.value })} />
+          </label>
+          <details className={s.options} ref={advanced} data-product-section="features" open={preview || undefined}>
+            <summary><span data-product-field="quiz.featuresTitle">{copy.featuresTitle || "Дополнительно"}</span> <ChevronDown size={16} /></summary>
+            <div className={s.extra}>
+              {(copy.featuresDescription || preview) && <p className={s.minor} data-product-field="quiz.featuresDescription">{copy.featuresDescription || "Эти параметры необязательны."}</p>}
+              <label className={s.field}>
+                Время церемонии
+                <input type="time" name="ceremonyTime" value={draft.ceremonyTime} step={60}
+                  onChange={(event) => update({ ceremonyTime: event.target.value })}
+                  onBlur={() => { if (!draft.ceremonyTime) update({ ceremonyTime: "17:00" }); }} />
+              </label>
+              {preferences.map(([key, label]) => (
+                <label className={s.check} key={key}>
+                  <input type="checkbox" name={key} checked={draft[key]}
+                    onChange={(event) => update({ [key]: event.target.checked })} />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </div>
+          </details>
+          <label className={s.check}>
+            <input type="checkbox" name="acceptedTerms" required checked={draft.acceptedTerms}
+              onChange={(event) => update({ acceptedTerms: event.target.checked })} />
+            <span>Даю согласие на <a href="/privacy" target="_blank" rel="noopener noreferrer">обработку персональных данных</a> для создания приглашения.</span>
+          </label>
+          {error && <p className={s.error} role="alert">{error}</p>}
+          {storageBlocked && <a className={s.demo} href="/login" target="_blank" rel="noopener noreferrer">Открыть вход <ArrowUpRight size={16} /></a>}
+          <button className={s.primary} disabled={preview || inactive} type="submit" data-testid="create-invitation">
+            {busy ? "Подождите…" : signedIn || storageBlocked ? "Создать приглашение" : "Войти и создать"}
+            {!busy && <ArrowRight size={18} />}
+          </button>
+          <div className={s.hint} data-product-section="summary">
+            {(copy.finalTitle || preview) && <strong data-product-field="quiz.finalTitle">{copy.finalTitle || "Дальше — редактор"}</strong>}
+            <p data-product-field="quiz.finalDescription">{copy.finalDescription || "Откроется черновик. Гости увидят его только после публикации."}</p>
+          </div>
+        </fieldset>
+      </form>
+    </main>
+  );
+}

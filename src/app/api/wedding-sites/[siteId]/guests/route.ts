@@ -1,6 +1,6 @@
 import { randomBytes } from "node:crypto";
 
-import { NextResponse } from "next/server";
+import { privateJson } from "@/app/api/guests/_lib/access";
 import { z } from "zod";
 
 import { guestTagCodes } from "@/entities/wedding/model";
@@ -17,10 +17,11 @@ async function canManageSite(siteId: string) {
 }
 
 const createGuestSchema = z.object({
-  name: z.string().trim().min(2).max(120),
-  phone: z.string().trim().min(5).max(30),
+  name: z.string().trim().min(1).max(120),
+  phone: z.string().trim().min(5).max(30).or(z.literal("")).nullish(),
+  inviteLanguage: z.enum(["RU", "EN", "ZH"]).nullish(),
   isCouple: z.boolean().default(false),
-  partnerName: z.string().trim().max(120).optional(),
+  partnerName: z.string().trim().max(120).nullish(),
   tags: z.array(z.enum(guestTagCodes)).max(3).default([]),
 }).superRefine((data, context) => {
   if (data.isCouple && !data.partnerName) {
@@ -31,6 +32,8 @@ const createGuestSchema = z.object({
     });
   }
 });
+
+const importSchema = z.object({ guests: z.array(createGuestSchema).min(1).max(100) });
 
 const updateGuestSchema = z.object({
   guestId: z.string().min(1),
@@ -43,7 +46,7 @@ export async function GET(
 ) {
   const { siteId } = await params;
   if (!(await canManageSite(siteId))) {
-    return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
+    return privateJson({ error: "Недостаточно прав." }, 403);
   }
   const site = await prisma.weddingSite.findUnique({
     where: { id: siteId },
@@ -54,14 +57,14 @@ export async function GET(
   });
 
   if (!site) {
-    return NextResponse.json({ error: "Сайт не найден." }, { status: 404 });
+    return privateJson({ error: "Сайт не найден." }, 404);
   }
 
   const origin = getRequestOrigin(request);
-  return NextResponse.json({
-    guests: site.guests.map((guest) =>
-      toGuestResponse(guest, site.slug, origin),
-    ),
+  return privateJson({
+    guests: site.guests.map((guest) => ({
+      ...toGuestResponse(guest, site.slug, origin), inviteLanguage: guest.inviteLanguage,
+    })),
   });
 }
 
@@ -71,15 +74,17 @@ export async function POST(
 ) {
   const { siteId } = await params;
   if (!(await canManageSite(siteId))) {
-    return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
+    return privateJson({ error: "Недостаточно прав." }, 403);
   }
-  const parsed = createGuestSchema.safeParse(await request.json());
-
+  const raw: unknown = await request.json().catch(() => null);
+  const batch = typeof raw === "object" && raw !== null && "guests" in raw;
+  const parsed = batch ? importSchema.safeParse(raw) : createGuestSchema.safeParse(raw);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Укажите имя и корректный номер телефона." },
-      { status: 400 },
-    );
+    const field = parsed.error.issues[0]?.path;
+    const message = field?.at(-1) === "partnerName"
+      ? "Укажите имя второго гостя." : "Проверьте имя и номер телефона (если указан).";
+    return privateJson({ error: batch && typeof field?.[1] === "number"
+      ? "Строка " + (field[1] + 1) + ": " + message : message }, 400);
   }
 
   const site = await prisma.weddingSite.findUnique({
@@ -88,31 +93,28 @@ export async function POST(
   });
 
   if (!site) {
-    return NextResponse.json({ error: "Сайт не найден." }, { status: 404 });
+    return privateJson({ error: "Сайт не найден." }, 404);
   }
 
-  const guest = await prisma.guest.create({
-    data: {
-      siteId: site.id,
-      name: parsed.data.name,
-      phone: parsed.data.phone,
-      isCouple: parsed.data.isCouple,
-      partnerName: parsed.data.isCouple ? parsed.data.partnerName : null,
-      tags: JSON.stringify(parsed.data.tags),
-      magicToken: randomBytes(24).toString("base64url"),
-    },
+  const toData = (item: z.infer<typeof createGuestSchema>) => ({
+    siteId: site.id, name: item.name, phone: item.phone ?? "",
+    inviteLanguage: item.inviteLanguage ?? null, isCouple: item.isCouple,
+    partnerName: item.isCouple ? item.partnerName : null,
+    tags: JSON.stringify(item.tags), magicToken: randomBytes(24).toString("base64url"),
   });
-
-  return NextResponse.json(
-    {
-      guest: toGuestResponse(
-        guest,
-        site.slug,
-        getRequestOrigin(request),
-      ),
-    },
-    { status: 201 },
-  );
+  const origin = getRequestOrigin(request);
+  if ("guests" in parsed.data) {
+    const saved = await prisma.guest.createManyAndReturn({ data: parsed.data.guests.map(toData) });
+    return privateJson({
+      guests: saved.map((guest) => ({
+        ...toGuestResponse(guest, site.slug, origin), inviteLanguage: guest.inviteLanguage,
+      })),
+    }, 201);
+  }
+  const guest = await prisma.guest.create({ data: toData(parsed.data) });
+  return privateJson({
+    guest: { ...toGuestResponse(guest, site.slug, origin), inviteLanguage: guest.inviteLanguage },
+  }, 201);
 }
 
 export async function PATCH(
@@ -121,12 +123,12 @@ export async function PATCH(
 ) {
   const { siteId } = await params;
   if (!(await canManageSite(siteId))) {
-    return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
+    return privateJson({ error: "Недостаточно прав." }, 403);
   }
-  const parsed = updateGuestSchema.safeParse(await request.json());
+  const parsed = updateGuestSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Некорректные теги гостя." }, { status: 400 });
+    return privateJson({ error: "Некорректные теги гостя." }, 400);
   }
 
   const existingGuest = await prisma.guest.findFirst({
@@ -135,20 +137,16 @@ export async function PATCH(
   });
 
   if (!existingGuest) {
-    return NextResponse.json({ error: "Гость не найден." }, { status: 404 });
+    return privateJson({ error: "Гость не найден." }, 404);
   }
 
   const guest = await prisma.guest.update({
-    where: { id: existingGuest.id },
+    where: { id: existingGuest.id, siteId },
     data: { tags: JSON.stringify(parsed.data.tags) },
     include: { weddingSite: { select: { slug: true } } },
   });
 
-  return NextResponse.json({
-    guest: toGuestResponse(
-      guest,
-      guest.weddingSite.slug,
-      getRequestOrigin(request),
-    ),
+  return privateJson({
+    guest: { ...toGuestResponse(guest, guest.weddingSite.slug, getRequestOrigin(request)), inviteLanguage: guest.inviteLanguage },
   });
 }

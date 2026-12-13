@@ -1,0 +1,357 @@
+/* Self-hosted Cormorant Garamond; SIL OFL in fonts/OFL.txt. */
+@font-face {
+  font-family: "Vowly Cormorant";
+  src: url("./fonts/cormorant-latin-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vowly Cormorant";
+  src: url("./fonts/cormorant-cyrillic-normal.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Vowly Cormorant";
+  src: url("./fonts/cormorant-latin-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Vowly Cormorant";
+  src: url("./fonts/cormorant-cyrillic-italic.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+
+@font-face {
+  font-family: "Vowly UI";
+  src: url("/vowly/landing/GolosText.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400 700;
+}
+.cover {
+  --serif: "Vowly Cormorant", Georgia, "Times New Roman", serif;
+  --display: var(--selected-font, var(--serif));
+  --ui: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  --label-size: 2.45cqi;
+  --date-size: 5.2cqi;
+  --base-name: 15cqi;
+  container: cover / inline-size;
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  display: grid;
+  place-items: center;
+  font: normal 400 1rem/1 var(--serif);
+  color: var(--ink);
+  overflow: hidden;
+  text-align: center;
+  letter-spacing: normal;
+  text-transform: none;
+  background: var(--paper);
+  -webkit-font-smoothing: antialiased;
+}
+
+.cover, .cover * { box-sizing: border-box; }
+.cover.compact { aspect-ratio: 4/5; min-height: 0; }
+
+.stage {
+  container: paper / inline-size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, max(68svh, 390px), 830px);
+  aspect-ratio: 4/5;
+  min-width: 0;
+  isolation: isolate;
+}
+.cover .stage { overflow: hidden; }
+.compact .stage { width: 100%; margin: 0; }
+
+.print, .light {
+  z-index: -1;
+  position: absolute;
+  inset: 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+  pointer-events: none;
+}
+.light {
+  background: linear-gradient(110deg, transparent 30%, #fff8df55 47%, transparent 62%);
+  opacity: 0;
+  mix-blend-mode: soft-light;
+}
+.cover .typeset {
+  z-index: 1;
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: 100%;
+  min-width: 0;
+  gap: 3.65cqi;
+  padding-inline: 12.5cqi;
+}
+.cover .kicker, .cover .date > span {
+  font: 500 var(--label-size)/1.35 var(--ui);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.cover .stage .names {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-items: center;
+  gap: 0;
+  color: inherit;
+  font: 400 calc(var(--base-name) * var(--name-fit))/.95 var(--display);
+  text-align: center;
+  text-transform: none;
+  letter-spacing: -.042em;
+  hyphens: none;
+  overflow: visible;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+}
+.cover .names > span {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  font: inherit;
+  letter-spacing: inherit;
+  hyphens: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.cover .stage .names i {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2.8cqi;
+  font: italic 400 .62em/.95 var(--serif);
+  letter-spacing: 0;
+  margin: 0;
+}
+.names i::before, .names i::after {
+  content: "";
+  width: 8cqi;
+  height: 1px;
+  opacity: .48;
+  background: currentColor;
+  transform-origin: center;
+}
+.cover .date {
+  display: grid;
+  justify-items: center;
+  gap: 1.15cqi;
+  font: 400 var(--date-size)/1.07 var(--serif);
+  font-variant-numeric: lining-nums;
+  letter-spacing: .01em;
+}
+.cover .date > span { font-size: calc(var(--label-size) * .93); letter-spacing: .16em; }
+.cover .photo, .cover .photo img { display: block; width: 100%; height: 100%; }
+.cover .photo img { object-fit: cover; object-position: 50% 40%; }
+.cover .ornament { display: flex; justify-content: center; width: 17cqi; }
+.cover .ornament svg { width: 100%; height: auto; }
+.cover:not(.film) .photo {
+  position: relative;
+  width: 15cqi;
+  height: 15cqi;
+  margin: 0;
+  border-radius: 50%;
+  outline: 1px solid currentColor;
+  outline-offset: .7cqi;
+  overflow: hidden;
+}
+.cover.withPhoto:not(.film) .stage .names { --base-name: 13cqi; }
+.cover.withPhoto:not(.film) .typeset { gap: 2.4cqi; }
+.cover.extended:not(.film) .typeset { gap: 2cqi; }
+.cover.extended:not(.film) .ornament { display: none; }
+.cover.extended:not(.film) .stage .names { line-height: 1.12; }
+
+/* An unprinted photographic plate remains separate from the editable lettering. */
+.letter { --ink: #591a24; --paper: #34060d; }
+.letter .stage { background: #fae7cd; }
+.letter .print { background-image: url("/vowly/letter-atelier.webp"); }
+.letter .typeset { transform: translateY(-10cqi); }
+.letter .names > span:last-of-type { font-style: italic; }
+.letter .names > i { color: #80322e; }
+.letter:not(.compact)::before {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  z-index: -2;
+  background: url("/vowly/letter-atelier.webp") center / cover;
+  filter: blur(22px) brightness(.46);
+}
+.letter:not(.compact)::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(114deg, transparent 10%, #34060db8 20%, #7a2c39a0 33%, transparent 52%),
+    linear-gradient(58deg, #481414d9 8%, transparent 34%, #310008d9 75%, #6c1825d9);
+}
+.letter:not(.compact) .stage { box-shadow: 0 17px 80px #15050a88; }
+
+/* The garden is painted all the way to its edges; preserve its original 4:5 ratio. */
+.garden {
+  --paper: #ece9d6;
+  --ink: #23462e;
+  --base-name: 14.3cqi;
+  --label-size: 2.38cqi;
+}
+.garden .stage { background: #fbf3e5; }
+.garden .print { background-image: url("/vowly/garden-atelier.webp"); }
+.garden .typeset { gap: 3.25cqi; padding-inline: 17cqi; transform: translateY(-11cqi); }
+.garden .stage .names { font-style: italic; }
+.garden .stage .names i { color: #926340; font-size: .59em; }
+.garden .ornament { width: 18cqi; }
+.garden .date { font-size: 4.85cqi; }
+.garden .kicker { max-width: 49cqi; }
+.garden.withPhoto .stage .names { --base-name: 12.4cqi; }
+.garden.withPhoto .date > span { display: none; }
+.garden.withPhoto .photo { width: 13.8cqi; height: 13.8cqi; }
+.garden:not(.compact)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(ellipse at 50% 72%, #d2cdac, transparent 72%),
+    repeating-linear-gradient(90deg, #efecd9 0 22px, #e6e5cb 22px 44px);
+}
+.garden:not(.compact) .stage {
+  outline: 1px solid #53663888;
+  outline-offset: 6px;
+  box-shadow: 0 12px 50px #44371033;
+}
+
+/* A full-bleed photographic poster. No automatic photo on a guest's real link. */
+.film {
+  color: #fffaf0;
+  --paper: #20201c;
+  --base-name: 16.8cqi;
+  --date-size: 5.8cqi;
+  --label-size: 2.45cqi;
+  background:
+    radial-gradient(ellipse at 85% 12%, #edc49f50, transparent 62%),
+    linear-gradient(125deg,#2c261f,#0e1212);
+}
+.film .photo, .exposure {
+  position: absolute;
+  inset: 0;
+}
+.film .photo img { object-position: 54% 37%; }
+.exposure {
+  pointer-events: none;
+  background: linear-gradient(180deg, #100c0857, #0d0b0400 25%, #120d0c12 40%, #120e0a80 68%, #130d09cc);
+}
+.film .stage {
+  width: 100%;
+  height: 100%;
+  min-height: min(88svh, 990px);
+  aspect-ratio: auto;
+  margin: 0;
+  z-index: 1;
+}
+.film.compact .stage { min-height: 0; }
+.film .typeset {
+  height: 100%;
+  align-content: stretch;
+  grid-template-rows: auto 1fr auto auto;
+  justify-items: center;
+  padding: 7.5cqi 7.7cqi;
+  text-shadow: 0 .4cqi 2cqi #120f0e70;
+}
+.film .mark {
+  align-self: start;
+  letter-spacing: .22em;
+  font: 500 2.75cqi/1.1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3cqi;
+}
+.film .mark::before, .film .mark::after {
+  content: "";
+  width: 5.5cqi;
+  height: 1px;
+  background: #fff9;
+}
+.film .kicker { align-self: end; letter-spacing: .19em; }
+.film .stage .names {
+  align-self: end;
+  display: block;
+  text-align: left;
+  letter-spacing: -.04em;
+  line-height: .96;
+}
+.film .names span:last-of-type { display: inline; font-style: italic; }
+.film .stage .names i { display: inline; margin: 0 .3em 0 1.8cqi; font-size: .58em; color: #ffe3b5; }
+.film .names i::before, .film .names i::after { display: none; }
+.film .date { width: 100%; display: flex; gap: 1.4cqi; align-items: center; justify-content: space-between; padding-top: 3.5cqi; border-top: 1px solid #fff9; }
+.film .date > span { letter-spacing: .105em; }
+.film .date time { text-align: right; }
+.film:not(.withPhoto)::before {
+  content: "";
+  position: absolute;
+  width: 90%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 1.8cqi, #ffdb9338 1.9cqi 2cqi);
+  transform: translate(35%, -22%);
+}
+
+@container cover (min-width: 690px) {
+  .film:not(.compact) .stage { justify-self: start; width: min(57%, 830px); }
+  .film:not(.compact) .typeset { padding: clamp(85px, 13cqi, 120px) 7cqi 9cqi 11cqi; justify-items: start; }
+  .film:not(.compact) .stage .names { --base-name: 16.8cqi; }
+  .film:not(.compact) .exposure {
+    background: linear-gradient(90deg,#090a07a6,#19140726 56%,transparent 86%),
+      linear-gradient(0deg,#17110da6,transparent 65%);
+  }
+  .film:not(.compact) .photo img { object-position: 50% 30%; }
+  .film:not(.compact) .kicker { font-size: min(2.35cqi, 15px); }
+  .film:not(.compact) .mark { font-size: min(2.55cqi, 18px); }
+}
+@container cover (max-width: 689px) {
+  .film:not(.compact) .stage { min-height: min(75svh, 770px); }
+  .film:not(.compact) .typeset { padding-top: max(75px, 13cqi); }
+  .film:not(.compact) .kicker { font-size: max(10px, 2.55cqi); }
+  .cover:not(.compact) .date > span { font-size: max(9px, 2.25cqi); }
+  .cover:not(.compact) .stage { width: 100%; }
+}
+@container cover (min-width: 690px) {
+  .cover:not(.film):not(.compact) .stage { margin: 5svh auto; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .letter:not(.compact) .print { animation: rustle 1.45s cubic-bezier(.16,.76,.21,1) both; }
+  .garden:not(.compact) .light { animation: sunlight 3.5s ease-out 1; }
+  .cover:not(.compact) .ornament path[pathLength] { stroke-dasharray: 1; animation: hand 1.65s ease-out both; }
+  .cover:not(.compact) .names i::before, .cover:not(.compact) .names i::after { animation: rule 1.1s ease-out; }
+  .film:not(.compact) .photo { animation: expose 2.25s cubic-bezier(.22,.65,.3,1) both; }
+  .film:not(.compact) .exposure { animation: iris 1s cubic-bezier(.45,.04,.3,1) both; }
+}
+@keyframes rustle { from { transform: scale(1.055) rotate(-1.3deg); } to { transform: none; } }
+@keyframes hand { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes rule { from { transform: scaleX(.05); } to { transform: scaleX(1); } }
+@keyframes sunlight { 0% { transform: translateX(-82%); opacity: .25; } 55% { opacity: .95; } 100% { transform: translateX(90%); opacity: 0; } }
+@keyframes expose { from { filter: grayscale(1); transform: scale(1.065); } to { filter: none; transform: none; } }
+@keyframes iris { from { box-shadow: inset 0 0 0 9cqi #100b0990; } to { box-shadow: inset 0 0 0 0 transparent; } }

@@ -1,9 +1,18 @@
+import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
-import { clearSessionCookie } from "@/lib/auth/session";
+import { signOut } from "@/auth";
+import { adminCookieName } from "@/lib/auth/admin-session";
+import { authCookieName } from "@/lib/auth/session";
 
 export async function POST() {
-  const response = NextResponse.json({ ok: true });
-  clearSessionCookie(response);
-  return response;
+  await signOut({ redirect: false });
+  const jar = await cookies();
+  for (const [name, sameSite] of [[authCookieName, "lax"], [adminCookieName, "strict"]] as const) {
+    jar.set(name, "", {
+      path: "/", httpOnly: true, sameSite, maxAge: 0,
+      secure: process.env.NODE_ENV === "production",
+    });
+  }
+  return NextResponse.json({ ok: true });
 }

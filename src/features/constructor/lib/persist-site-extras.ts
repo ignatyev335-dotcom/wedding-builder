@@ -1,71 +1,242 @@
+import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 
-export async function persistSiteExtras() {
-  const state = useWeddingStore.getState();
+export type EditorSaveStatus = {
+  phase: "idle" | "local" | "dirty" | "saving" | "saved" | "error" | "conflict";
+  message: string;
+};
 
-  if (!state.siteId || state.siteId === "quiz-draft") {
-    return;
+// Only editable fields belong in content. Guests, billing, server permissions,
+// publication status and "preview after the wedding" use separate lifecycles.
+export function editorContent(state: WeddingBuilderData) {
+  return {
+    partnerOneName: state.partnerOneName,
+    partnerTwoName: state.partnerTwoName,
+    weddingDate: state.weddingDate,
+    currentTheme: state.currentTheme,
+    timelineEvents: state.timelineEvents,
+    moduleVisibility: state.moduleVisibility,
+    hiddenBlocks: state.hiddenBlocks,
+    coverPhoto: state.coverPhoto,
+    heroImageDesktop: state.heroImageDesktop,
+    heroImageMobile: state.heroImageMobile,
+    galleryPhotos: state.galleryPhotos,
+    dressMoodboard: state.dressMoodboard,
+    faqItems: state.faqItems,
+    giftPaymentLink: state.giftPaymentLink,
+    giftQrCode: state.giftQrCode,
+    coordinatorName: state.coordinatorName,
+    coordinatorRole: state.coordinatorRole,
+    coordinatorPhoto: state.coordinatorPhoto,
+    coordinatorTelegram: state.coordinatorTelegram,
+    coordinatorWhatsapp: state.coordinatorWhatsapp,
+    coordinatorPhone: state.coordinatorPhone,
+    coordinatorMapLink: state.coordinatorMapLink,
+    photoMask: state.photoMask,
+    cardStyle: state.cardStyle,
+    isPrivate: state.isPrivate,
+    pinCode: state.pinCode,
+    language: state.language,
+    crewTimings: state.crewTimings,
+    invitationText: state.invitationText,
+    wishlistText: state.wishlistText,
+    wishlistItems: state.wishlistItems,
+    noFlowersEnabled: state.noFlowersEnabled,
+    noFlowersText: state.noFlowersText,
+    transferDescription: state.transferDescription,
+    transferTime: state.transferTime,
+    transferMeetingPoint: state.transferMeetingPoint,
+    postWeddingAutoEnabled: state.postWeddingAutoEnabled,
+    postWeddingHeroImage: state.postWeddingHeroImage,
+    postWeddingPhotoUrl: state.postWeddingPhotoUrl,
+    postWeddingThankYouText: state.postWeddingThankYouText,
+    rsvpQuestionSettings: state.rsvpQuestionSettings,
+    customQuestions: state.customQuestions,
+    fontCode: state.fontCode,
+    customFont: state.customFont,
+    blockOrder: state.blockOrder,
+    ceremonyTime: state.ceremonyTime,
+    venueName: state.venueName,
+    venueAddress: state.venueAddress,
+    mapLatitude: state.mapLatitude,
+    mapLongitude: state.mapLongitude,
+    customMusicDataUrl: state.customMusicDataUrl,
+    customMusicName: state.customMusicName,
+    musicTrack: state.musicTrack,
+    designThemeId: state.designTheme?.id ?? null,
+    decorativeAssetId: state.decorativeAsset?.id ?? null,
+    countdownTitle: state.countdownTitle,
+    countdownStyle: state.countdownStyle,
+    colorPalette: state.colorPalette,
+  };
+}
+
+type Content = ReturnType<typeof editorContent>;
+const bulkyFields = [
+  "coverPhoto", "heroImageDesktop", "heroImageMobile", "galleryPhotos",
+  "dressMoodboard", "giftQrCode", "coordinatorPhoto", "postWeddingHeroImage",
+  "customMusicDataUrl", "crewTimings",
+] as const satisfies readonly (keyof Content)[];
+
+type EditorSession = {
+  siteId: string;
+  flush: () => Promise<string | undefined>;
+  hasUnsavedChanges: () => boolean;
+};
+
+let active: EditorSession | undefined;
+
+class SaveConflict extends Error {}
+
+async function patchContent(
+  siteId: string,
+  draftVersion: string | undefined,
+  content: Content,
+  previous?: Content,
+) {
+  const payload: Partial<Content> = { ...content };
+  // Never resend an unchanged gallery or MP3 on a text edit. The server
+  // merges omitted fields only after checking this draft's exact revision.
+  if (previous && draftVersion) {
+    for (const key of bulkyFields) {
+      if (previous[key] === content[key]) delete payload[key];
+    }
   }
 
-  const response = await fetch(`/api/wedding-sites/${state.siteId}/content`, {
+  const body = JSON.stringify({ ...payload, draftVersion });
+  const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/content", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      coverPhoto: state.coverPhoto,
-      heroImageDesktop: state.heroImageDesktop,
-      heroImageMobile: state.heroImageMobile,
-      galleryPhotos: state.galleryPhotos,
-      dressMoodboard: state.dressMoodboard,
-      faqItems: state.faqItems,
-      giftPaymentLink: state.giftPaymentLink,
-      giftQrCode: state.giftQrCode,
-      coordinatorName: state.coordinatorName,
-      coordinatorRole: state.coordinatorRole,
-      coordinatorPhoto: state.coordinatorPhoto,
-      coordinatorTelegram: state.coordinatorTelegram,
-      coordinatorWhatsapp: state.coordinatorWhatsapp,
-      coordinatorPhone: state.coordinatorPhone,
-      coordinatorMapLink: state.coordinatorMapLink,
-      photoMask: state.photoMask,
-      cardStyle: state.cardStyle,
-      isPrivate: state.isPrivate,
-      pinCode: state.pinCode,
-      language: state.language,
-      crewTimings: state.crewTimings,
-      invitationText: state.invitationText,
-      wishlistText: state.wishlistText,
-      wishlistItems: state.wishlistItems,
-      noFlowersEnabled: state.noFlowersEnabled,
-      noFlowersText: state.noFlowersText,
-      transferDescription: state.transferDescription,
-      transferTime: state.transferTime,
-      transferMeetingPoint: state.transferMeetingPoint,
-      postWeddingAutoEnabled: state.postWeddingAutoEnabled,
-      postWeddingHeroImage: state.postWeddingHeroImage,
-      postWeddingPhotoUrl: state.postWeddingPhotoUrl,
-      postWeddingThankYouText: state.postWeddingThankYouText,
-      rsvpQuestionSettings: state.rsvpQuestionSettings,
-      customQuestions: state.customQuestions,
-      fontCode: state.fontCode,
-      customFont: state.customFont,
-      blockOrder: state.blockOrder,
-      ceremonyTime: state.ceremonyTime,
-      venueName: state.venueName,
-      venueAddress: state.venueAddress,
-      mapLatitude: state.mapLatitude,
-      mapLongitude: state.mapLongitude,
-      customMusicDataUrl: state.customMusicDataUrl,
-      customMusicName: state.customMusicName,
-      musicTrack: state.musicTrack,
-      designThemeId: state.designTheme?.id ?? null,
-      decorativeAssetId: state.decorativeAsset?.id ?? null,
-      countdownTitle: state.countdownTitle,
-      countdownStyle: state.countdownStyle,
-      colorPalette: state.colorPalette,
-    }),
+    body,
+    keepalive: body.length < 60_000 && new Blob([body]).size < 60_000,
+    signal: AbortSignal.timeout(30_000),
   });
+  const result = await response.json().catch(() => null);
+  if (response.status === 412) {
+    throw new SaveConflict("В другой вкладке есть более свежие правки. Скопируйте свои изменения перед перезагрузкой.");
+  }
+  if (response.status === 413) throw new Error("Слишком большой файл. Уменьшите фото или музыку и повторите.");
+  if (!response.ok || result?.id !== siteId || typeof result?.draftVersion !== "string") {
+    throw new Error(result?.error || "Изменения не сохранены. Повторите попытку.");
+  }
+  return result.draftVersion as string;
+}
 
-  if (!response.ok) {
-    throw new Error("Не удалось сохранить медиа и пожелания.");
+// Exactly one writer per mounted owner editor. Explicit saves (media,
+// publish, preview) and debounced writes share the same in-flight promise.
+export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
+  const initial = useWeddingStore.getState();
+  const siteId = initial.siteId;
+  if (!siteId || siteId === "quiz-draft") {
+    report({ phase: "local", message: "Демо без сохранения" });
+    return () => {};
+  }
+  let version = initial.draftVersion;
+  let previous = editorContent(initial);
+  let latest = previous;
+  let revision = 0;
+  let saved = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let running: Promise<string | undefined> | undefined;
+  let disposed = false;
+  let conflict = false;
+
+  function update(status: EditorSaveStatus) {
+    if (!disposed) report(status);
+  }
+
+  async function drain() {
+    try {
+      while (saved < revision) {
+        const target = revision;
+        const snapshot = latest;
+        update({ phase: "saving", message: "Сохраняем…" });
+        version = await patchContent(siteId as string, version, snapshot, previous);
+        previous = snapshot;
+        saved = target;
+        if (!disposed && useWeddingStore.getState().siteId === siteId) {
+          useWeddingStore.setState({ draftVersion: version });
+        }
+      }
+      update({ phase: "saved", message: "Сохранено" });
+      return version;
+    } catch (error) {
+      conflict = error instanceof SaveConflict;
+      const message = error instanceof Error && error.name === "Error"
+        ? error.message
+        : "Нет подтверждения от сервера. Проверьте соединение и повторите.";
+      update({ phase: conflict ? "conflict" : "error", message });
+      throw new Error(message);
+    } finally {
+      running = undefined;
+    }
+  }
+
+  function flush() {
+    clearTimeout(timer);
+    if (running) return running;
+    if (saved === revision) return Promise.resolve(version);
+    if (conflict) return Promise.reject(new Error("Сначала разрешите конфликт версий."));
+    running = drain();
+    return running;
+  }
+
+  const autoFlush = () => { void flush().catch(() => { /* surfaced by report() */ }); };
+  const editor = { siteId, flush, hasUnsavedChanges: () => saved !== revision };
+  active = editor;
+  const keys = Object.keys(previous) as (keyof Content)[];
+  const unsubscribe = useWeddingStore.subscribe((state) => {
+    if (state.siteId !== siteId) return;
+    const content = editorContent(state);
+    if (!keys.some((key) => latest[key] !== content[key])) return;
+    latest = content;
+    revision++;
+    if (running || conflict) return;
+    clearTimeout(timer);
+    update({ phase: "dirty", message: "Есть изменения" });
+    timer = setTimeout(autoFlush, 650);
+  });
+  update({ phase: "idle", message: "Проект открыт" });
+
+  return () => {
+    disposed = true;
+    unsubscribe();
+    if (active === editor) active = undefined;
+    if (timer && !running && !conflict && saved !== revision) autoFlush();
+    clearTimeout(timer);
+  };
+}
+
+export function editorHasUnsavedChanges() {
+  return active?.hasUnsavedChanges() ?? false;
+}
+
+export async function persistSiteExtras(): Promise<string | undefined> {
+  const state = useWeddingStore.getState();
+  if (!state.siteId || state.siteId === "quiz-draft") return;
+  if (active?.siteId === state.siteId) return active.flush();
+  return patchContent(state.siteId, state.draftVersion, editorContent(state));
+}
+
+export function flushPendingEdits() {
+  if (editorHasUnsavedChanges()) {
+    void persistSiteExtras().catch(() => { /* displayed in the editor header */ });
+  }
+}
+
+// Open the tab during the user gesture (Safari) but load the server preview
+// only after its content is acknowledged. Never open a stale or failed draft.
+export async function openSavedView(url: string) {
+  const tab = window.open("about:blank", "_blank");
+  if (tab) tab.opener = null;
+  try {
+    await persistSiteExtras();
+    if (tab) {
+      if (!tab.closed) tab.location.replace(url);
+    } else {
+      window.location.assign(url);
+    }
+  } catch {
+    tab?.close();
   }
 }

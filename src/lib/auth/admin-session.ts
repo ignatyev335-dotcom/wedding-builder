@@ -12,15 +12,15 @@ type AdminSessionPayload = {
 };
 
 function getAdminSecret() {
-  return (
-    process.env.ADMIN_SESSION_SECRET ??
-    process.env.AUTH_SECRET ??
-    "vowly-admin-local-secret-change-in-production"
-  );
+  const secret = process.env.ADMIN_SESSION_SECRET || process.env.AUTH_SECRET;
+  if (secret) return secret;
+  return process.env.NODE_ENV === "production" ? null : "vowly-admin-local-signing-only";
 }
 
 function sign(value: string) {
-  return createHmac("sha256", getAdminSecret())
+  const secret = getAdminSecret();
+  if (!secret) throw new Error("Admin session signing is not configured.");
+  return createHmac("sha256", secret)
     .update(`admin:${value}`)
     .digest("base64url");
 }
@@ -38,7 +38,7 @@ function createAdminToken(userId: string, email: string) {
 export function readAdminToken(
   token?: string | null,
 ): AdminSessionPayload | null {
-  if (!token) return null;
+  if (!token || !getAdminSecret()) return null;
   const [encoded, signature] = token.split(".");
   if (!encoded || !signature) return null;
 

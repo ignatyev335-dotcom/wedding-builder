@@ -1,14 +1,36 @@
-import { QuizWizard } from "@/features/onboarding/ui/quiz-wizard";
-import { getProductVisualConfig } from "@/features/platform-visual/config";
+import type { Metadata } from "next";
+
+import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/platform-visual/config";
+import { getCurrentUser } from "@/lib/auth/session";
+
+import { CreateInvitation } from "./create-invitation";
+import { normalizeTheme } from "./draft";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "Создать приглашение | Vowly",
+  robots: { index: false, follow: false },
+};
 
-export default async function CreatePage() {
-  const visualConfig = await getProductVisualConfig();
+type Query = Promise<{ theme?: string | string[]; resume?: string | string[]; adminPreview?: string }>;
+
+export default async function CreatePage({ searchParams }: { searchParams: Query }) {
+  const [user, { theme, resume, adminPreview }, visual] = await Promise.all([
+    getCurrentUser(), searchParams, getProductVisualConfig().catch(() => defaultProductVisualConfig),
+  ]);
+  const preview = user?.role === "ADMIN" && typeof adminPreview === "string";
+  // Carry over intentional edits, not the former assistant's default prompts.
+  const defaults = defaultProductVisualConfig.quiz;
+  const copy = Object.fromEntries(Object.entries(visual.quiz).filter(([field, value]) =>
+    typeof value === "string" && value !== defaults[field as keyof typeof defaults],
+  ));
   return (
-    <QuizWizard
-      visualAppearance={visualConfig.appearance}
-      visualCopy={visualConfig.quiz}
+    <CreateInvitation
+      key={normalizeTheme(theme) + (resume === "1" ? ":resume" : "")}
+      initialTheme={normalizeTheme(theme)}
+      signedIn={Boolean(user && user.provider !== "ANONYMOUS")}
+      resume={!preview && resume === "1"}
+      copy={copy} preview={preview}
     />
   );
 }

@@ -1,184 +1,29 @@
 import { notFound, redirect } from "next/navigation";
 
-import type {
-  BuilderModule,
-  LanguageCode,
-  PhotoMaskCode,
-  WeddingBuilderData,
-} from "@/entities/wedding/model";
-import { ConstructorClient } from "@/features/constructor/ui/constructor-client";
-import {
-  parseFaqItems,
-  parseCustomQuestions,
-  parseImageList,
-  parseSiteExtras,
-} from "@/features/constructor/lib/site-extras";
-import { prisma } from "@/lib/prisma";
-import { getCurrentUser } from "@/lib/auth/session";
-import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
+import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding-builder-data";
+import { studioDestination, studioTab, type TabParam } from "@/features/studio/sections";
+import { WeddingStudio } from "@/features/studio/wedding-studio";
+import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 
-type BuilderPageProps = {
-  params: Promise<{ siteId: string }>;
+export const metadata = {
+  title: "Редактор приглашения · Vowly",
+  robots: { index: false, follow: false },
 };
 
-const builderModules: BuilderModule[] = [
-  "RSVP",
-  "DRESS_CODE",
-  "TIMELINE",
-  "TRANSFER",
-  "MAP",
-  "COUNTDOWN",
-];
+type Props = {
+  params: Promise<{ siteId: string }>;
+  searchParams: Promise<{ tab?: TabParam }>;
+};
 
-export default async function BuilderPage({ params }: BuilderPageProps) {
-  const { siteId } = await params;
-  const user = await getCurrentUser();
-  if (!user) redirect("/login");
-  const site = await prisma.weddingSite.findUnique({
-    where: { id: siteId },
-    include: {
-      data: true,
-      modules: true,
-      user: true,
-      guests: true,
-      musicTrack: true,
-      designTheme: {
-        include: {
-          customFont: true,
-        },
-      },
-      decorativeAsset: true,
-      crewTimings: { orderBy: { sortOrder: "asc" } },
-    },
-  });
+export default async function BuilderPage({ params, searchParams }: Props) {
+  const [{ siteId }, { tab }, user] = await Promise.all([params, searchParams, getCurrentUser()]);
+  if (!user) redirect("/login?next=" + encodeURIComponent(studioDestination(siteId, tab)));
+  if (!(await isSiteOwnerOrAdmin(user, siteId))) notFound();
 
-  if (!site?.data) {
-    notFound();
-  }
-  const platformContent =
-    (await prisma.platformContent.findUnique({ where: { id: "global" } })) ??
-    defaultPlatformContent;
-  if (user.role !== "ADMIN" && site.userId !== user.id) {
-    redirect("/");
-  }
+  // Keep the API loader as the single source of truth for draft revisions and
+  // check ownership before reading private RSVP or team data.
+  const data = await getWeddingBuilderData(siteId);
+  if (!data) notFound();
 
-  const enabledModules = new Set(
-    site.modules.filter((module) => module.isEnabled).map((module) => module.type),
-  );
-  const extras = parseSiteExtras(site.data.customContent);
-  const fallbackTimeline = [
-    { id: "arrival", time: "16:00", title: "Сбор гостей" },
-    { id: "ceremony", time: "16:30", title: "Церемония" },
-    { id: "dinner", time: "18:00", title: "Ужин и танцы" },
-  ];
-  const fallbackPalette = ["#E9E1D4", "#CDBBA7", "#9D8F7D", "#62675C", "#F7F3EA"];
-  const initialData: WeddingBuilderData = {
-    siteId: site.id,
-    slug: site.slug,
-    isPremium: site.isPremium,
-    removeBranding: site.removeBranding,
-    partnerOneName: site.data.partnerOneName,
-    partnerTwoName: site.data.partnerTwoName,
-    weddingDate: site.data.weddingDate.toISOString().slice(0, 10),
-    ceremonyTime: site.data.ceremonyTime ?? "16:00",
-    venueName: site.data.venueName ?? "Место проведения",
-    venueAddress: site.data.venueAddress ?? "",
-    mapLatitude: site.data.mapLatitude,
-    mapLongitude: site.data.mapLongitude,
-    currentTheme: site.theme,
-    designTheme: site.designTheme,
-    decorativeAsset: site.decorativeAsset,
-    platformContent,
-    moduleVisibility: Object.fromEntries(
-      builderModules.map((module) => [module, enabledModules.has(module)]),
-    ) as Record<BuilderModule, boolean>,
-    musicTrack: site.musicTrackId,
-    musicTrackUrl: site.musicTrack?.fileUrl ?? null,
-    musicTrackTitle: site.musicTrack?.title ?? null,
-    timelineEvents: site.data.timeline
-      ? JSON.parse(site.data.timeline)
-      : fallbackTimeline,
-    colorPalette: site.data.colorPalette
-      ? JSON.parse(site.data.colorPalette)
-      : fallbackPalette,
-    premiumFeatures: {
-      PREMIUM_STYLE: site.removeBranding,
-      RSVP_AUTOMATION: site.rsvpEnabled && site.telegramAlerts,
-      PERSONALIZATION: site.personalLinks,
-      PREMIUM_MEDIA: site.premiumMusic && site.galleryEnabled,
-    },
-    selectedPackage:
-      site.personalLinks || site.premiumMusic || site.telegramAlerts
-        ? "PREMIUM"
-        : site.rsvpEnabled || site.removeBranding
-          ? "INTERACTIVE"
-          : "BASIC",
-    telegramProfile:
-      site.user.telegramId && site.user.telegramChatId
-        ? {
-            telegramId: site.user.telegramId,
-            chatId: site.user.telegramChatId,
-            name: site.user.name ?? "Telegram-профиль",
-          }
-        : null,
-    guests: site.guests.map((guest) => ({
-      id: guest.id,
-      name: guest.name,
-      phone: guest.phone,
-      status: guest.status,
-      magicToken: guest.magicToken,
-      invitationUrl: guest.magicToken
-        ? `/wedding/${site.slug}?guest=${guest.magicToken}`
-        : null,
-      dietaryRestrictions: guest.dietaryRestrictions ?? "",
-      foodPreference: guest.foodPreference ?? "",
-      partnerFoodPreference: guest.partnerFoodPreference ?? "",
-      allergies: guest.allergies ?? "",
-      partnerAllergies: guest.partnerAllergies ?? "",
-      drinks: (JSON.parse(guest.alcoholPreferences) as string[]).join(", "),
-      alcoholPreferences: JSON.parse(
-        guest.alcoholPreferences,
-      ) as WeddingBuilderData["guests"][number]["alcoholPreferences"],
-      needsTransport: guest.needsTransport,
-      transportPreference: guest.transportPreference,
-      hasPlusOne: guest.hasPlusOne,
-      plusOneName: guest.plusOneName ?? "",
-      musicRequest: guest.musicRequest ?? "",
-      isCouple: guest.isCouple,
-      partnerName: guest.partnerName ?? "",
-      attendanceChoice: guest.attendanceChoice as WeddingBuilderData["guests"][number]["attendanceChoice"],
-      tags: JSON.parse(guest.tags) as WeddingBuilderData["guests"][number]["tags"],
-      customAnswers: JSON.parse(
-        guest.customAnswers,
-      ) as WeddingBuilderData["guests"][number]["customAnswers"],
-      respondedAt: (guest.respondedAt ?? guest.createdAt).toISOString(),
-    })),
-    ...extras,
-    heroImageDesktop: site.heroImageDesktop ?? extras.coverPhoto,
-    heroImageMobile: site.heroImageMobile ?? extras.coverPhoto,
-    dressMoodboard: parseImageList(site.data.dressMoodboard, 4),
-    faqItems: parseFaqItems(site.data.faqItems),
-    customQuestions: parseCustomQuestions(site.data.customQuestions),
-    giftPaymentLink: site.giftPaymentLink ?? "",
-    giftQrCode: site.giftQrCode,
-    coordinatorName: site.data.coordinatorName ?? "",
-    coordinatorRole: site.data.coordinatorRole ?? "Координатор свадьбы",
-    coordinatorPhoto: site.data.coordinatorPhoto,
-    coordinatorTelegram: site.data.coordinatorTelegram ?? "",
-    coordinatorWhatsapp: site.data.coordinatorWhatsapp ?? "",
-    coordinatorPhone: site.data.coordinatorPhone ?? "",
-    coordinatorMapLink: site.data.coordinatorMapLink ?? "",
-    photoMask: (site.data.photoMask as PhotoMaskCode | null) ?? "RECTANGLE",
-    pinCode: site.pinCode ?? "",
-    isPrivate: Boolean(site.pinCode),
-    language: (site.defaultLanguage as LanguageCode) ?? "RU",
-    crewTimings: site.crewTimings.map((item) => ({
-      id: item.id,
-      time: item.time,
-      description: item.description,
-      contactPerson: item.contactPerson,
-    })),
-  };
-
-  return <ConstructorClient initialData={initialData} />;
+  return <WeddingStudio key={siteId} initialData={data} initialTab={studioTab(tab)} />;
 }

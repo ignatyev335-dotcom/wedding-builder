@@ -1,0 +1,172 @@
+// One reviewed release only. Called AFTER next build, before Vercel can activate
+// the deployment. Never use Preview or a local build to initialize a database.
+import { spawnSync } from "node:child_process";
+import { createHash, randomBytes } from "node:crypto";
+import { readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const thisFile = fileURLToPath(import.meta.url);
+const root = fileURLToPath(new URL("../", import.meta.url));
+const sha = value => createHash("sha256").update(value).digest("hex");
+// SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
+// Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
+const reviewedDigest = "89810c501f9dde3416fe96f5032647082ce3fc566c6d5f3abab02dcacdd2c049";
+const approved = ["20261213150000_safe_publication", "20261213151000_original_vowly_soundtracks"];
+export const releaseColumns = [
+  "Guest.inviteLanguage:text:YES",
+  "WeddingSite.crewShareKey:text:YES",
+  "WeddingSite.publishedSnapshot:jsonb:YES",
+];
+
+class ReleaseBlocked extends Error {}
+function requireSafe(ok, reason) {
+  if (!ok) throw new ReleaseBlocked(reason);
+}
+
+export function releaseMode(env, args) {
+  if (env.VERCEL !== "1" || env.VERCEL_ENV !== "production" ||
+      (env.VERCEL_TARGET_ENV && env.VERCEL_TARGET_ENV !== "production")) return "skip";
+  if (!args.length || (args.length === 1 && args[0] === "--check")) return "check";
+  requireSafe(args.length === 1 && args[0] === "--apply", "Unknown release options");
+  return "apply";
+}
+
+export function migrationManifest() {
+  const dir = join(root, "prisma", "migrations");
+  return readdirSync(dir, { withFileTypes: true })
+    .filter(entry => entry.isDirectory() || entry.isSymbolicLink())
+    .map(entry => entry.name).sort()
+    .map(name => {
+      const sql = readFileSync(join(dir, name, "migration.sql"), "utf8").replace(/\r\n/g, "\n");
+      return { name, checksum: sha(sql), crlfChecksum: sha(sql.replaceAll("\n", "\r\n")) };
+    });
+}
+
+function requireReviewedFiles(manifest) {
+  const digest = sha(JSON.stringify(manifest.map(m => [m.name, m.checksum])));
+  requireSafe(digest === reviewedDigest &&
+    approved.every((name, i) => manifest.at(i - approved.length)?.name === name),
+  "Migration files differ from the approved release");
+}
+
+export function releasePlan(manifest, state) {
+  requireReviewedFiles(manifest);
+  const { rows, columns, baseline } = state;
+  requireSafe(baseline, "Required application tables or columns are missing");
+  const history = new Map(rows.map(row => [row.name, row]));
+  requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
+  const pending = manifest.length - history.size;
+  requireSafe(pending === approved.length || pending === 0, "Unrecognized or incomplete migration history");
+  for (const migration of manifest.slice(0, history.size)) {
+    const row = history.get(migration.name);
+    requireSafe(row && row.finished && !row.rolledBack &&
+      (row.checksum === migration.checksum || row.checksum === migration.crlfChecksum),
+    "Baseline is not the reviewed migration history");
+  }
+  const expected = pending ? [] : releaseColumns;
+  requireSafe(JSON.stringify([...columns].sort()) === JSON.stringify(expected),
+    "Schema columns and migration history do not agree");
+  return pending ? "pending" : "current";
+}
+
+export function compareTargets(runtime, direct) {
+  const fingerprint = state => state.rows.map(({ name, id }) => [name, id]).sort();
+  requireSafe(JSON.stringify(fingerprint(runtime)) === JSON.stringify(fingerprint(direct)),
+    "Runtime and migration targets have different histories");
+}
+
+async function inspect(db) {
+  // Read only schema metadata and Prisma's own history. No guest or owner data.
+  const rows = await db.$queryRaw`
+    SELECT id, migration_name AS name, checksum,
+           (finished_at IS NOT NULL) AS finished,
+           (rolled_back_at IS NOT NULL) AS "rolledBack"
+      FROM "_prisma_migrations"
+     ORDER BY migration_name`;
+  const columns = await db.$queryRaw`
+    SELECT table_name AS relation, column_name AS field, udt_name AS kind,
+           is_nullable AS nullable
+      FROM information_schema.columns
+     WHERE table_schema = current_schema()
+       AND table_name IN ('WeddingSite','WeddingData','Guest','AudioTrack')`;
+  const available = new Set(columns.map(c => c.relation + "." + c.field));
+  const baseline = [
+    "WeddingSite.id", "WeddingSite.status", "WeddingSite.publishedAt",
+    "WeddingData.weddingSiteId", "Guest.weddingSiteId", "Guest.magicToken",
+    "AudioTrack.id", "AudioTrack.title", "AudioTrack.artist", "AudioTrack.fileUrl",
+    "AudioTrack.sortOrder", "AudioTrack.updatedAt",
+  ].every(name => available.has(name));
+  const names = new Set(releaseColumns.map(value => value.split(":")[0]));
+  const modified = columns
+    .filter(c => names.has(c.relation + "." + c.field))
+    .map(c => [c.relation + "." + c.field, c.kind, c.nullable].join(":"));
+  return { rows, baseline, columns: modified };
+}
+
+async function matchingEndpoints(runtime, direct) {
+  // A cloned branch can have the same migration IDs. A random transaction-only
+  // advisory lock distinguishes two live databases without writing test data.
+  const id = randomBytes(8).readBigInt64BE();
+  await direct.$transaction(async tx => {
+    const [lock] = await tx.$queryRaw`SELECT pg_try_advisory_xact_lock(${id}::bigint) AS acquired`;
+    requireSafe(lock.acquired, "Database identity check unavailable");
+    const [probe] = await runtime.$queryRaw`SELECT pg_try_advisory_xact_lock(${id}::bigint) AS acquired`;
+    requireSafe(probe.acquired === false, "Runtime and migration targets are not the same database");
+  }, { timeout: 15000 });
+}
+
+async function release() {
+  const mode = releaseMode(process.env, process.argv.slice(2));
+  if (mode === "skip") {
+    console.log("[schema] Skipped outside Vercel Production.");
+    return;
+  }
+  const manifest = migrationManifest();
+  requireReviewedFiles(manifest);
+  requireSafe(process.env.POSTGRES_PRISMA_URL && process.env.POSTGRES_URL_NON_POOLING,
+    "Missing PostgreSQL configuration");
+  const { PrismaClient } = await import("@prisma/client");
+  const runtime = new PrismaClient({ log: [] });
+  const direct = new PrismaClient({ log: [], datasourceUrl: process.env.POSTGRES_URL_NON_POOLING });
+  const preflight = async () => {
+    const [left, right] = await Promise.all([inspect(runtime), inspect(direct)]);
+    compareTargets(left, right);
+    const result = releasePlan(manifest, left);
+    requireSafe(releasePlan(manifest, right) === result, "Runtime and migration schemas disagree");
+    return result;
+  };
+  try {
+    const state = await preflight();
+    if (state === "current") {
+      console.log("[schema] Verified: release already applied.");
+      return;
+    }
+    await matchingEndpoints(runtime, direct);
+    if (mode === "check") {
+      console.log("[schema] Verified: two approved migrations pending. No changes made.");
+      return;
+    }
+    // Prisma owns the deployment lock and history; never bypass it via direct DDL.
+    // Keep subprocess output private: database URLs can appear in diagnostics.
+    console.log("[schema] Applying only: " + approved.join(", "));
+    const proc = spawnSync(process.execPath, [
+      join(root, "node_modules", "prisma", "build", "index.js"),
+      "migrate", "deploy", "--schema", join(root, "prisma", "schema.prisma"),
+    ], { cwd: root, stdio: "pipe", timeout: 120000, env: { ...process.env, CHECKPOINT_DISABLE: "1" } });
+    requireSafe(proc.status === 0, "Prisma release failed; inspect migration state before retrying");
+    requireSafe(await preflight() === "current", "Post-release schema verification failed");
+    console.log("[schema] Both approved migrations applied and verified.");
+  } finally {
+    await Promise.allSettled([runtime.$disconnect(), direct.$disconnect()]);
+  }
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === thisFile) {
+  release().catch(error => {
+    const code = /^P\d{4}$/.test(error?.code ?? "") ? " (" + error.code + ")" : "";
+    const reason = error instanceof ReleaseBlocked ? error.message : "Cannot verify release target" + code;
+    console.error("[schema] Blocked: " + reason + ".");
+    process.exitCode = 1;
+  });
+}

@@ -1,5 +1,10 @@
-import { QuizWizard } from "@/features/onboarding/ui/quiz-wizard";
+import { redirect } from "next/navigation";
 
-export default function QuizPage() {
-  return <QuizWizard />;
+import { normalizeTheme } from "@/app/create/draft";
+
+export default async function QuizPage({
+  searchParams,
+}: { searchParams: Promise<{ theme?: string | string[] }> }) {
+  const { theme } = await searchParams;
+  redirect(theme ? "/create?theme=" + normalizeTheme(theme) : "/create");
 }

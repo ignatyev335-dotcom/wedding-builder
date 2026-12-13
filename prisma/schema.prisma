@@ -213,6 +213,8 @@ model WeddingSite {
   premiumMusic      Boolean      @default(false)
   galleryEnabled    Boolean      @default(false)
   publishedAt       DateTime?
+  publishedSnapshot Json?
+  crewShareKey      String?
   createdAt         DateTime     @default(now())
   updatedAt         DateTime     @updatedAt
   user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -459,6 +461,7 @@ model Guest {
   id                    String               @id @default(cuid())
   siteId                String               @map("weddingSiteId")
   customSlug            String?
+  inviteLanguage        String?
   name                  String               @map("guestName")
   isCouple              Boolean              @default(false)
   partnerName           String?

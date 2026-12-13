@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 const cookieConsentKey = "vowly-cookie-consent";
@@ -16,13 +18,14 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  return localStorage.getItem(cookieConsentKey) === "accepted";
+  try { return localStorage.getItem(cookieConsentKey) === "accepted"; } catch { return true; }
 }
 
 export function CookieBanner() {
+  const pathname = usePathname();
   const isAccepted = useSyncExternalStore(subscribe, getSnapshot, () => true);
 
-  if (isAccepted) {
+  if (isAccepted || pathname !== "/") {
     return null;
   }
 
@@ -31,14 +34,14 @@ export function CookieBanner() {
       <div>
         <strong>Мы используем cookie</strong>
         <p>
-          Они помогают сохранять настройки конструктора и улучшать работу сайта.
-          Подробнее в <a href="#">Политике конфиденциальности</a>.
+          Они нужны для входа и сохранения настроек.
+          Подробнее в <Link href="/privacy">разделе о данных</Link>.
         </p>
       </div>
       <button
         type="button"
         onClick={() => {
-          localStorage.setItem(cookieConsentKey, "accepted");
+          try { localStorage.setItem(cookieConsentKey, "accepted"); } catch { /* Storage disabled. */ }
           window.dispatchEvent(new Event(cookieConsentEvent));
         }}
       >

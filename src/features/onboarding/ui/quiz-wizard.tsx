@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import {
   ArrowLeft,
@@ -15,10 +15,11 @@ import {
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
-import type { DesignThemeOption } from "@/entities/wedding/model";
+import type { DesignThemeOption, ThemeCode } from "@/entities/wedding/model";
+import { cleanSeedDate, cleanSeedName, editorialSeedKey, editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { useQuizStore } from "@/features/onboarding/model/quiz-store";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
@@ -85,9 +86,11 @@ const featureOptions: Array<{
 export function QuizWizard({
   visualAppearance,
   visualCopy,
+  initialEditorialTheme,
 }: {
   visualAppearance?: ProductVisualConfig["appearance"];
   visualCopy?: ProductVisualConfig["quiz"];
+  initialEditorialTheme?: ThemeCode;
 }) {
   const router = useRouter();
   const store = useQuizStore();
@@ -95,6 +98,33 @@ export function QuizWizard({
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [error, setError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const seedApplied = useRef(false);
+
+  useEffect(() => {
+    if (seedApplied.current) return;
+    seedApplied.current = true;
+    const draft = useQuizStore.getState();
+    if (initialEditorialTheme) {
+      draft.setInvitationTemplateId("");
+      draft.setTheme(initialEditorialTheme);
+      draft.setDesignThemeId("");
+    }
+    try {
+      const raw = sessionStorage.getItem(editorialSeedKey);
+      sessionStorage.removeItem(editorialSeedKey);
+      if (!raw) return;
+      const seed: { partnerOne?: unknown; partnerTwo?: unknown; date?: unknown } = JSON.parse(raw);
+      const one = cleanSeedName(seed.partnerOne);
+      const two = cleanSeedName(seed.partnerTwo);
+      const date = cleanSeedDate(seed.date);
+      if (!one && !two && !date) return;
+      if (one || two) draft.setNames(one || draft.partnerOneName, two || draft.partnerTwoName);
+      if (date) draft.setWeddingDate(date);
+      useQuizStore.setState({ step: 1 });
+    } catch {
+      // The wizard remains usable when session storage is disabled.
+    }
+  }, [initialEditorialTheme]);
 
   useEffect(() => {
     if (!store.ceremonyTime) {
@@ -156,11 +186,6 @@ export function QuizWizard({
         setError("Укажите время начала. По умолчанию можно оставить 17:00.");
         return false;
       }
-    }
-
-    if (store.step === 2 && catalog.designThemes.length > 0 && !store.designThemeId) {
-      setError("Выберите стиль. Его потом можно будет заменить в конструкторе.");
-      return false;
     }
 
     setError("");
@@ -353,17 +378,34 @@ export function QuizWizard({
             </h1>
             <p className="step-description" data-product-field="quiz.styleDescription">
               {visualCopy?.styleDescription ??
-                "Здесь показываются стили из админки. Вы сможете добавлять новые и менять их без кода."}
+                "Выберите композицию. Имена, дата и ответы гостей не зависят от оформления."}
             </p>
 
-            {catalogLoading && <p className="step-description">Загружаем стили...</p>}
-            {!catalogLoading && catalog.designThemes.length === 0 && (
-              <p className="form-error">
-                В админке пока нет стилей. Можно продолжить и добавить стиль позже.
-              </p>
-            )}
+            {catalogLoading && <p className="step-description">Загружаем дополнительные стили…</p>}
 
             <div className="theme-grid">
+              {editorialThemes.map((theme) => {
+                const selected = !store.designThemeId && store.theme === theme.code;
+                return (
+                  <button
+                    key={theme.slug}
+                    type="button"
+                    className={`theme-card ${selected ? "is-selected" : ""}`}
+                    aria-pressed={selected}
+                    style={{ color: theme.color, backgroundColor: theme.background, borderColor: theme.color }}
+                    onClick={() => {
+                      store.setInvitationTemplateId("");
+                      store.setTheme(theme.code);
+                      store.setDesignThemeId("");
+                    }}
+                  >
+                    <span className="theme-check"><Check size={15} /></span>
+                    <span className="theme-monogram">{store.partnerOneName.charAt(0) || "А"} &amp; {store.partnerTwoName.charAt(0) || "Б"}</span>
+                    <strong>{theme.name}</strong>
+                    <small>{theme.note}</small>
+                  </button>
+                );
+              })}
               {catalog.designThemes.map((theme) => (
                 <button
                   key={theme.id}
@@ -465,7 +507,7 @@ export function QuizWizard({
                   <strong>Стиль</strong>
                   <small>
                     {catalog.designThemes.find((theme) => theme.id === store.designThemeId)?.name ??
-                      "Выберем в конструкторе"}
+                      editorialThemes.find((theme) => theme.code === store.theme)?.name ?? "Выберем в конструкторе"}
                   </small>
                 </span>
                 <span className="checkbox"><Check size={15} /></span>

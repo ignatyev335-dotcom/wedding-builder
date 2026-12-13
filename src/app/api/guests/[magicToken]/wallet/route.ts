@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { prisma } from "@/lib/prisma";
+import { readGuestAccess } from "@/app/api/guests/_lib/access";
 
 export async function GET(
   request: Request,
@@ -18,23 +18,17 @@ export async function GET(
   }
 
   const { magicToken } = await params;
-  const guest = await prisma.guest.findUnique({
-    where: { magicToken },
-    include: {
-      weddingSite: {
-        include: { data: true },
-      },
-    },
-  });
-
-  const data = guest?.weddingSite.data;
-  if (!guest || !data) {
-    return NextResponse.json({ error: "Приглашение не найдено." }, { status: 404 });
+  const access = await readGuestAccess(magicToken);
+  if (!access) {
+    return NextResponse.json({ error: "Приглашение не найдено." }, {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   }
+  const { guest, site, invitation: data } = access;
 
-  const site = guest.weddingSite;
   const origin = new URL(request.url).origin;
-  const invitationUrl = `${origin}/wedding/${site.slug}?guest=${encodeURIComponent(magicToken)}`;
+  const invitationUrl = `${origin}/wedding/${encodeURIComponent(site.slug)}`;
   const signerResponse = await fetch(signerUrl, {
     method: "POST",
     headers: {
@@ -48,10 +42,10 @@ export async function GET(
       description: "Приглашение на свадьбу",
       guestName: guest.name,
       coupleNames: `${data.partnerOneName} и ${data.partnerTwoName}`,
-      weddingDate: data.weddingDate.toISOString(),
+      weddingDate: new Date(`${data.weddingDate}T00:00:00Z`).toISOString(),
       ceremonyTime: data.ceremonyTime || "17:00",
       venue: [data.venueName, data.venueAddress].filter(Boolean).join(", "),
-      dressCode: data.dressCodeText || data.colorPalette || "",
+      dressCode: data.colorPalette.join(", "),
       qrCode: invitationUrl,
     }),
     cache: "no-store",

@@ -1,12 +1,11 @@
-﻿import { ModuleType, Prisma } from "@prisma/client";
+import { randomInt } from "node:crypto";
+
+import { ModuleType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
-import {
-  getRequestSession,
-  setSessionCookie,
-} from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
 const baseModules: ModuleType[] = [
@@ -42,7 +41,11 @@ function slugPart(value: string) {
 
 export async function POST(request: Request) {
   try {
-    const parsed = quizSchema.safeParse(await request.json());
+    const user = await getCurrentUser();
+    if (!user || user.provider === "ANONYMOUS") {
+      return NextResponse.json({ error: "Войдите, чтобы создать приглашение." }, { status: 401 });
+    }
+    const parsed = quizSchema.safeParse(await request.json().catch(() => null));
 
     if (!parsed.success) {
       return NextResponse.json(
@@ -74,111 +77,89 @@ export async function POST(request: Request) {
         ?.replaceAll("{names}", `${data.partnerOneName} и ${data.partnerTwoName}`)
         .replaceAll("{partnerOne}", data.partnerOneName)
         .replaceAll("{partnerTwo}", data.partnerTwoName) ??
-      `${data.partnerOneName} и ${data.partnerTwoName} приглашают вас разделить этот особенный день. Мы очень хотим, чтобы рядом были самые близкие люди.`;
-    const session = getRequestSession(request);
-    const sessionUser = session
-      ? await prisma.user.findUnique({
-          where: { id: session.userId },
-          select: { id: true, email: true },
-        })
-      : null;
-    let createdAnonymousUserId: string | null = null;
-
-    const site = await prisma.$transaction(async (transaction) => {
-      const userId =
-        sessionUser?.id ??
-        (
-          await transaction.user.create({
-            data: {
-              name: `${data.partnerOneName} и ${data.partnerTwoName}`,
-              provider: "ANONYMOUS",
-            },
-          })
-        ).id;
-      if (!sessionUser) createdAnonymousUserId = userId;
-
-      return transaction.weddingSite.create({
+      "Мы хотим разделить этот день с самыми близкими. Будем рады видеть вас на нашей свадьбе!";
+    const site = await prisma.weddingSite.create({
+      data: {
+        userId: user.id,
+        slug,
+        theme: data.theme,
+        templateStyle: data.templateStyle,
+        musicTrackId: data.musicTrackId || null,
+        designThemeId: data.designThemeId || null,
+        audioUrl: data.audioUrl || null,
+        pinCode: data.privateWedding ? String(randomInt(1000, 10000)) : null,
+        rsvpEnabled: true,
+        personalLinks: data.personalLinks,
+        defaultLanguage: "RU",
         data: {
-          userId,
-          slug,
-          theme: data.theme,
-          templateStyle: data.templateStyle,
-          musicTrackId: data.musicTrackId || null,
-          designThemeId: data.designThemeId || null,
-          audioUrl: data.audioUrl || null,
-          pinCode: data.privateWedding ? "2026" : null,
-          rsvpEnabled: true,
-          personalLinks: data.personalLinks,
-          defaultLanguage: "RU",
-          data: {
-            create: {
-              partnerOneName: data.partnerOneName.trim(),
-              partnerTwoName: data.partnerTwoName.trim(),
-              weddingDate: new Date(`${data.weddingDate}T12:00:00.000Z`),
-              ceremonyTime: data.ceremonyTime,
-              welcomeText,
-              dressCodeText: data.strictDressCode
-                ? "Мы будем рады, если вы поддержите стиль свадьбы в спокойных и элегантных оттенках. Палитру можно уточнить в конструкторе."
-                : null,
-              timeline: JSON.stringify([
-                { id: "arrival", time: "16:00", title: "Сбор гостей" },
-                { id: "ceremony", time: data.ceremonyTime, title: "Церемония" },
-                { id: "dinner", time: "18:00", title: "Ужин и танцы" },
-              ]),
-              transfer: data.needsTransfer
-                ? JSON.stringify({
-                    description: "Мы подготовим информацию о трансфере чуть позже.",
-                    time: "",
-                    meetingPoint: "",
-                  })
-                : null,
-              colorPalette: JSON.stringify([
-                "#E9E1D4",
-                "#CDBBA7",
-                "#9D8F7D",
-                "#62675C",
-                "#F7F3EA",
-              ]),
-              customContent: JSON.stringify({
-                quizFeatures: {
-                  privateWedding: data.privateWedding,
-                  multilingualInvitation: data.multilingualInvitation,
-                  postWeddingAutoEnabled: data.postWeddingAutoEnabled,
-                  personalLinks: data.personalLinks,
-                },
+          create: {
+            partnerOneName: data.partnerOneName.trim(),
+            partnerTwoName: data.partnerTwoName.trim(),
+            weddingDate: new Date(`${data.weddingDate}T12:00:00.000Z`),
+            ceremonyTime: data.ceremonyTime,
+            welcomeText,
+            dressCodeText: data.strictDressCode
+              ? "Мы будем рады, если вы поддержите стиль свадьбы в спокойных и элегантных оттенках. Палитру можно уточнить в конструкторе."
+              : null,
+            timeline: JSON.stringify([
+              { id: "arrival", time: "16:00", title: "Сбор гостей" },
+              { id: "ceremony", time: data.ceremonyTime, title: "Церемония" },
+              { id: "dinner", time: "18:00", title: "Ужин и танцы" },
+            ]),
+            transfer: data.needsTransfer
+              ? JSON.stringify({
+                  description: "Мы подготовим информацию о трансфере чуть позже.",
+                  time: "",
+                  meetingPoint: "",
+                })
+              : null,
+            colorPalette: JSON.stringify([
+              "#E9E1D4",
+              "#CDBBA7",
+              "#9D8F7D",
+              "#62675C",
+              "#F7F3EA",
+            ]),
+            customContent: JSON.stringify({
+              invitationText: welcomeText,
+              quizFeatures: {
+                privateWedding: data.privateWedding,
+                multilingualInvitation: data.multilingualInvitation,
                 postWeddingAutoEnabled: data.postWeddingAutoEnabled,
-              }),
-            },
-          },
-          modules: {
-            create: selectedModules.map((type, index) => ({
-              type,
-              sortOrder: index,
-              isEnabled: true,
-            })),
+                personalLinks: data.personalLinks,
+              },
+              postWeddingAutoEnabled: data.postWeddingAutoEnabled,
+            }),
           },
         },
-        select: { id: true, slug: true },
-      });
+        modules: {
+          create: selectedModules.map((type, index) => ({
+            type,
+            sortOrder: index,
+            isEnabled: true,
+          })),
+        },
+      },
+      select: { id: true, slug: true },
     });
 
-    const response = NextResponse.json(site, { status: 201 });
-    if (sessionUser?.email) {
-      const origin = new URL(request.url).origin;
-      await sendWeddingWelcomeEmail({
-        email: sessionUser.email,
-        partnerOneName: data.partnerOneName.trim(),
-        partnerTwoName: data.partnerTwoName.trim(),
-        siteUrl: `${origin}/wedding/${site.slug}`,
-        accountUrl: `${origin}/account`,
-      }).catch((emailError) => {
-        console.error("Failed to send welcome email", emailError);
-      });
+    if (user.email) {
+      // Only a verified address gets notifications; signup never treats a typed address as verified.
+      const owner = await prisma.user.findUnique({
+        where: { id: user.id }, select: { emailVerified: true },
+      }).catch(() => null);
+      if (owner?.emailVerified) {
+        const origin = new URL(process.env.AUTH_URL ?? request.url).origin;
+        await sendWeddingWelcomeEmail({
+          email: user.email,
+          partnerOneName: data.partnerOneName,
+          partnerTwoName: data.partnerTwoName,
+          siteUrl: `${origin}/builder/${site.id}`,
+          accountUrl: `${origin}/dashboard`,
+        }).catch((error) => console.error("Failed to send welcome email", error));
+      }
     }
-    if (createdAnonymousUserId) {
-      setSessionCookie(response, createdAnonymousUserId);
-    }
-    return response;
+    return NextResponse.json(site, { status: 201 });
   } catch (error) {
     console.error("Failed to create wedding site", error);
 
