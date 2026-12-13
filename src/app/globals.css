@@ -7374,7 +7374,8 @@ a {
   margin: 2px 0 -3px !important;
   color: var(--theme-muted) !important;
   text-align: left !important;
-  font-size: 0.56rem !important;
+  font-size: 0.9375rem;
+  line-height: 1.4;
   font-weight: 750;
 }
 
@@ -7390,7 +7391,8 @@ a {
 .rsvp-options legend {
   margin-bottom: 7px;
   color: var(--theme-muted);
-  font-size: 0.54rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
   font-weight: 750;
 }
 
