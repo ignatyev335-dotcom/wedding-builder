@@ -1,0 +1,167 @@
+.features { background: var(--ink); color: var(--paper); }
+.spread {
+  width: min(var(--width), 1100px);
+  display: grid;
+  align-items: center;
+  gap: 30px;
+  margin-inline: auto;
+  padding-block: var(--section);
+}
+.words { min-width: 0; }
+.words h2 {
+  font: var(--title);
+  letter-spacing: -.045em;
+  max-width: 7em;
+  text-wrap: balance;
+}
+.words p {
+  font-size: var(--body);
+  line-height: 1.55;
+  text-wrap: pretty;
+  max-width: 46ch;
+}
+.steps {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 5vw, 38px);
+  margin-block: 18px 22px;
+  border-bottom: 1px solid #fffdf940;
+  overflow-wrap: anywhere;
+}
+.steps button {
+  padding: 4px 0;
+  margin-bottom: -1px;
+  min-height: 48px;
+  border-bottom: 2px solid transparent;
+  font-size: clamp(.9rem, 1.3vw, 1.07rem);
+  color: #f0cdd4;
+  font-weight: 500;
+}
+.steps button[aria-pressed="true"], .steps button:hover {
+  border-color: currentColor;
+  color: var(--paper);
+}
+.words a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 8px;
+  font-size: .92rem;
+  text-decoration: underline;
+  text-underline-offset: .32em;
+  text-decoration-color: #fffdf97a;
+}
+.words a:hover { text-decoration-color: currentColor; }
+.example {
+  --pad: clamp(18px, 6vw, 38px);
+  position: relative;
+  min-width: 0;
+  width: min(100%, 425px);
+  min-height: clamp(360px, 43vw, 445px);
+  justify-self: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  padding: calc(var(--pad) + 10px) var(--pad);
+  background: var(--paper);
+  color: var(--ink);
+  text-align: center;
+  font-size: .92rem;
+  box-shadow: 0 20px 50px -14px #2b0d1dbf;
+}
+.example::after {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 1px solid var(--line);
+  pointer-events: none;
+}
+.title {
+  font: italic 400 clamp(1.95rem, 3.2vw, 2.85rem)/1.07 var(--display);
+  letter-spacing: -.035em;
+}
+.calendar {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  font-variant-numeric: tabular-nums;
+  font-size: .8rem;
+}
+.calendar b {
+  display: grid;
+  place-items: center;
+  margin-top: 3px;
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+  font-size: .98rem;
+  font-weight: 500;
+}
+.calendar b[data-wedding="true"] { color: var(--paper); background: var(--ink); }
+.events {
+  display: grid;
+  width: min(100%, 20rem);
+  text-align: left;
+  list-style: none;
+  border-bottom: 1px solid var(--line);
+}
+.events li {
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: baseline;
+  padding-block: 10px;
+  gap: 16px;
+  font-size: clamp(.83rem, 1.23vw, .95rem);
+}
+.events time { font-variant-numeric: tabular-nums; color: var(--muted); }
+.palette { display: flex; align-items: center; gap: 4px; font-size: .82rem; }
+.palette span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid #5821371e; }
+.palette span:first-child { margin-left: 9px; }
+.qr { display: grid; justify-items: center; gap: 14px; }
+.qr p:last-child { max-width: 27ch; text-wrap: balance; }
+.vote { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+.vote button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  min-height: 44px;
+  padding: 8px 10px;
+  font-size: .87rem;
+}
+.vote button:hover { border-color: var(--ink); }
+.vote button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.minor { font-size: .84rem; color: var(--muted); text-wrap: pretty; }
+.result {
+  margin-top: 12px;
+  text-align: left;
+  width: min(100%, 270px);
+  color: var(--muted);
+  font-size: .81rem;
+}
+.result p:last-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 5px;
+  padding-block: 11px;
+  border-block: 1px solid var(--line);
+  color: var(--ink);
+  font-size: .98rem;
+}
+.result span { font-weight: 500; }
+@media (min-width: 760px) {
+  .spread {
+    grid-template-columns: 1.1fr .9fr;
+    gap: clamp(45px, 7vw, 120px);
+  }
+  .steps { margin-block: 26px; }
+  .words p { min-height: 7.75em; }
+  .words a { margin-top: 14px; }
+  .example { --pad: clamp(24px, 3vw, 46px); min-height: 460px; transform: rotate(2deg); }
+}

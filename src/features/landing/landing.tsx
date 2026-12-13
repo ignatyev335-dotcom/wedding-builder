@@ -1,178 +1,118 @@
-import Image from "next/image";
 import Link from "next/link";
-import type { CSSProperties } from "react";
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowUpRight, Plus } from "lucide-react";
+
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, getEditorialTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
+import { CoverTrial } from "./cover-trial";
+import { GuestStory } from "./guest-story";
+import { TemplateGallery } from "./template-gallery";
 import s from "./landing.module.css";
 
-type Copy = { badge?: string; title?: string; subtitle?: string; primaryCta?: string; secondaryCta?: string };
-
-// Sequence the printed spreads independently of the editor's default selection.
-// New designs still appear if they have not been curated here yet.
-const spreadOrder = [
-  "silk-ribbon", "midnight",
-  "in-frame", "citrus-villa", "letter",
-  "white-space", "pearl-vows", "rose-noir",
-  "sunwoven", "velvet-evening", "afterform",
-  "alpine", "blossom-letter",
-  "porcelain", "garden-plan",
-];
-const rank = (slug: string) => {
-  const index = spreadOrder.indexOf(slug);
-  return index < 0 ? spreadOrder.length : index;
-};
-const collection = [...editorialThemes].sort((a, b) => rank(a.slug) - rank(b.slug));
-const portraits = collection.filter((item) => isPhotoTheme(item.code));
-const illustrated = collection.filter((item) => !isPhotoTheme(item.code));
-
-const steps = [
-  ["Выберите шаблон", "Откройте любой пример глазами гостя. Понравился? Переходите сразу в редактор."],
-  ["Добавьте своё", "Впишите имена и дату, укажите место встречи. Добавьте фотографии, программу дня и любимую музыку."],
-  ["Позовите близких", "Опубликуйте приглашение и отправьте ссылку в удобном чате. Ответы гостей соберутся в вашем кабинете."],
-];
+type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 
 const questions = [
-  ["Можно без фотографий?", "Да. Выберите «Фарфор» или «План сада». Для остальных обложек перед публикацией понадобится ваша фотография."],
-  ["Нужна регистрация?", "Нет. Откройте «Мои приглашения» на том же устройстве и в том же браузере. Если очистить cookie или закрыть приватное окно, доступ к редактору пропадёт."],
-  ["Что нужно установить гостям?", "Ничего. Приглашение открывается в браузере телефона или компьютера. Гости увидят ваши планы и смогут ответить прямо на странице."],
-  ["Можно поменять время, если ссылка уже отправлена?", "Да. Исправьте время в редакторе и обновите приглашение. Гости увидят правки по прежней ссылке. О важных изменениях лучше написать им лично."],
+  ["Нужна ли регистрация?", "Начать можно без аккаунта. Чтобы вернуться к черновику, откройте «Мои приглашения» на том же устройстве и в том же браузере. Если удалить cookie или закрыть приватное окно, доступ к редактору пропадёт."],
+  ["Можно обойтись без фотографии?", "Да, у «Фарфора» и «Плана сада» обложки с иллюстрациями. Для остальных стилей перед публикацией нужен ваш снимок. Фотографии из примеров в приглашение не переносятся."],
+  ["Что делать, если лица на фото закрыты текстом?", "Отметьте оба лица одной рамкой в разделе «Обложка и галерея». Если свободного места для имён не хватит, редактор вынесет их за пределы фото. Для телефона и компьютера можно выбрать разные кадры."],
+  ["Как дать доступ только своим?", "Включите защиту PIN-кодом и сообщите код гостям отдельно от ссылки. Устанавливать приложение и создавать аккаунт им не нужно."],
+  ["Если планы поменяются, нужна новая ссылка?", "Нет. Внесите правки в редакторе и обновите приглашение. По прежней ссылке и QR-коду откроется новая версия. Если изменились время или место, предупредите гостей лично."],
+  ["Что останется после свадьбы?", "По той же ссылке можно показать благодарность гостям и поделиться ссылкой на свадебные фотографии. Включите этот режим заранее или переключите страницу сами после праздника."],
 ];
 
-function Print({ theme }: { theme: EditorialTheme }) {
+function Print({ theme, side }: { theme: EditorialTheme; side: "left" | "right" }) {
   const demo = makeEditorialDemo(theme);
   return (
-    <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName}
-      partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} photo={demo.coverPhoto} venueName={demo.venueName}
-      mobilePhoto={demo.heroImageMobile} />
+    <Link href={`/demo/${theme.slug}`} prefetch={false} aria-label={`Открыть пример «${theme.name}»`}
+      className={`${s.print} ${s[side]}`}>
+      <span className={s.card} aria-hidden="true">
+        <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName}
+          partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} photo={demo.coverPhoto}
+          mobilePhoto={demo.heroImageMobile} />
+        {side === "right" && <span className={s.light} data-motion-light="" />}
+      </span>
+      <ArrowUpRight size={17} aria-hidden />
+    </Link>
   );
 }
 
-/** An original single-line bow, echoed on the colophon. */
-function Bow() {
+// A single pen stroke ties the two invitation proofs together.
+function Ribbon() {
   return (
-    <svg className={s.bow} data-motion-ink="" viewBox="0 0 124 59" aria-hidden="true" fill="none" stroke="currentColor"
-      strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
-      <path pathLength="1" d="M4 47C36 53 53 19 63 21C71 22 61 32 57 24C51 13 22 -6 15 8C7 24 48 32 60 23C70 16 93 -4 105 5C120 17 89 32 65 23C53 18 58 31 65 24C73 16 59 16 55 27C48 45 39 51 24 54M64 24C78 25 84 54 120 42M64 24C83 34 71 50 99 56" />
-      <path pathLength="1" d="M16 19C29 27 44 26 55 23M75 23C84 24 104 18 109 11" strokeWidth=".85"/>
+    <svg className={s.ribbon} viewBox="0 0 1460 220" fill="none" stroke="currentColor"
+      strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" data-motion-ink="" aria-hidden="true">
+      <path pathLength="1" d="M-50 150C120 197 188 3 356 44C460 70 474 184 576 160C635 146 607 65 561 103C524 134 602 178 678 131C709 112 737 99 728 111C706 137 638 111 646 81C653 51 718 97 730 109C741 119 737 130 726 117C712 101 806 37 815 75C821 104 747 137 730 112C717 94 750 118 786 133C917 188 892 6 1033 47C1149 81 1296 203 1510 71" />
+      <path pathLength="1" d="M731 110C714 118 704 161 651 170M730 112C747 127 761 157 804 149M688 118Q659 111 655 94M798 80Q793 100 761 109" />
     </svg>
   );
 }
 
-function Edition({ theme, index }: { theme: EditorialTheme; index: number }) {
-  return (
-    <article className={s.edition} data-style={theme.slug} data-photo-required={isPhotoTheme(theme.code)}
-      id={`style-${theme.slug}`}>
-      <Link href={`/demo/${theme.slug}`} prefetch={false} aria-label={`Демо: ${theme.name}`} className={s.demo}>
-        <div className={s.visual} aria-hidden="true" style={{ "--mat": theme.color } as CSSProperties}>
-          <div className={s.print}><Print theme={theme} /></div>
-          <span className={s.open}>Смотреть пример <ArrowUpRight size={17} /></span>
-        </div>
-        <div className={s.caption}>
-          <span>{String(index + 1).padStart(2, "0")}</span>
-          <h4>{theme.name}</h4>
-          <ArrowUpRight size={21} aria-hidden />
-        </div>
-      </Link>
-      <p>{theme.note}</p>
-      <Link href={`/create?theme=${theme.slug}`} prefetch={false} className={s.choose}
-        aria-label={`Выбрать шаблон «${theme.name}»`}>Выбрать шаблон <ArrowRight size={16} aria-hidden /></Link>
-    </article>
-  );
-}
-
 export function Landing({ copy = {} }: { copy?: Copy }) {
-  const keepsake = illustrated[0];
+  const theme = getEditorialTheme("pearl-vows") ?? editorialThemes[0];
+  const sample = makeEditorialDemo(theme);
   return (
     <main className={s.page} id="top" data-motion-landing="">
       <ProductPreviewBridge screen="landing" />
-      <header className={s.mast}>
-        <nav aria-label="Разделы сайта">
-          <a href="#templates">Шаблоны</a>
-          <a href="#how">Как это работает</a>
-        </nav>
-        <Link href="/" className={s.brand} aria-label="Vowly, на главную">Vowly</Link>
-        <Link href="/dashboard" className={s.account}>Кабинет <ArrowUpRight size={16} aria-hidden /></Link>
-      </header>
-
-      <section className={s.hero} aria-labelledby="invitation-title" data-product-section="hero">
-        <div className={s.heading}>
-          <p className={s.overline} data-product-field="landing.badge">{copy.badge || "Свадебные сайты-приглашения"}</p>
-          <h1 id="invitation-title" data-motion-headline="" data-product-field="landing.title">
-            {copy.title || <>У нас <em>свадьба!</em></>}
-          </h1>
-          <p className={s.desc} data-product-field="landing.subtitle">{copy.subtitle || "Соберите приглашение с программой дня, адресом и анкетой для гостей. Отправьте близким одну ссылку."}</p>
-          <div className={s.actions}>
-            <Link href="/create" className={s.primary}><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span><ArrowRight size={19} aria-hidden /></Link>
-            <a href="#templates"><span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть шаблоны"}</span><ArrowDown size={16} aria-hidden /></a>
-          </div>
-        </div>
-        <div className={s.album}>
-          <Link className={s.photo} href="/demo/in-frame" prefetch={false} aria-label="Пример с фото: «В кадре»">
-            <Image src="/vowly/landing/cover-2027.webp" width={1122} height={1402} priority unoptimized
-              alt="Жених и невеста смеются в саду, на ветру развевается фата" />
-            <i aria-hidden="true" className={s.photoLight} data-motion-light="" />
-            <span>Пример с фото <ArrowUpRight size={16} aria-hidden /></span>
-          </Link>
-          {keepsake && <Link href={`/demo/${keepsake.slug}`} prefetch={false} className={s.keepsake}
-            aria-label={`Пример без фото: «${keepsake.name}»`}>
-            <span aria-hidden="true"><Print theme={keepsake} /></span>
-          </Link>}
-        </div>
-      </section>
-
-      <section id="templates" className={s.collection} aria-labelledby="collection-title" data-product-section="designs">
-        <div className={s.flourish}><Bow /></div>
-        <div className={s.intro}>
-          <h2 id="collection-title">Коллекция <em>приглашений</em></h2>
-          <p>Откройте любой из {collection.length} примеров, чтобы полистать приглашение глазами гостя и послушать музыку.</p>
-          <nav className={s.jump} aria-label="Виды обложек">
-            <a href="#with-photo">С фото <span>{portraits.length}</span> <ArrowDown size={15} aria-hidden /></a>
-            <a href="#without-photo">Без фото <span>{illustrated.length}</span> <ArrowDown size={15} aria-hidden /></a>
+      <div className={s.opening}>
+        <header className={s.mast}>
+          <Link href="/" className={s.brand} aria-label="Vowly, на главную">vowly</Link>
+          <nav aria-label="Разделы сайта">
+            <a href="#templates">Шаблоны</a>
+            <a href="#how">Примерка</a>
+            <a href="#features">Для гостей</a>
+            <a href="#faq">Вопросы</a>
           </nav>
-        </div>
-        <section id="with-photo" className={s.series} aria-labelledby="portraits-title">
-          <header><h3 id="portraits-title">С вашей фотографией</h3>
-            <p>Свой снимок вы добавите в редакторе перед публикацией.</p></header>
-          <div className={s.grid}>
-            {portraits.map((theme, index) => <Edition key={theme.slug} theme={theme} index={index} />)}
+          <Link href="/dashboard" className={s.account}>Кабинет <ArrowUpRight size={16} aria-hidden /></Link>
+        </header>
+        <section className={s.hero} aria-labelledby="invitation-title" data-product-section="hero">
+          <div className={s.heading}>
+            <h1 id="invitation-title" data-motion-headline="" data-product-field="landing.title">
+              {copy.title || "Приглашение на свадьбу"}
+            </h1>
+            <p className={s.desc} data-product-field="landing.subtitle">{copy.subtitle || "Отправьте близким ссылку на сайт с программой дня и соберите ответы гостей."}</p>
+            <div className={s.actions}>
+              <Link href="/create" className={s.primary}>
+                <span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span>
+              </Link>
+              <a href="#templates" className={s.secondary}>
+                <span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть шаблоны"}</span>
+                <ArrowDown size={16} aria-hidden />
+              </a>
+            </div>
+            <p className={s.note} data-product-field="landing.badge">{copy.badge || "Можно начать без регистрации"}</p>
+          </div>
+          <div className={s.album}>
+            <Ribbon />
+            <Print theme={getEditorialTheme("silk-ribbon") ?? editorialThemes[0]} side="left" />
+            <Print theme={getEditorialTheme("sunwoven") ?? editorialThemes[0]} side="right" />
           </div>
         </section>
-        <section id="without-photo" className={s.series} aria-labelledby="illustrated-title">
-          <header><h3 id="illustrated-title">Без фотографии</h3>
-            <p>На обложке будут ваши имена, дата и иллюстрация.</p></header>
-          <div className={`${s.grid} ${s.illustrated}`}>
-            {illustrated.map((theme, index) => <Edition key={theme.slug} theme={theme} index={portraits.length + index} />)}
-          </div>
-        </section>
-      </section>
+      </div>
 
-      <section className={s.process} id="how" aria-labelledby="process-title" data-product-section="how">
-        <div className={s.spread}>
-          <div>
-            <p className={s.overline}>Как это работает</p>
-            <h2 id="process-title">От «У нас свадьба!» <em>до «Я приду»</em></h2>
-          </div>
-          <ol>{steps.map(([title, detail], i) => <li key={title}>
-            <span aria-hidden="true">0{i + 1}</span><div><h3>{title}</h3><p>{detail}</p></div>
-          </li>)}</ol>
-          <Link href="/create" className={s.primary}>Открыть редактор <ArrowRight size={18} aria-hidden /></Link>
-        </div>
-      </section>
+      <CoverTrial theme={theme} photo={sample.coverPhoto} first={sample.partnerOneName}
+        second={sample.partnerTwoName} date={sample.weddingDate} />
+      <GuestStory slug={theme.slug} date={sample.weddingDate} events={sample.timelineEvents}
+        venue={sample.venueName} palette={sample.colorPalette} />
+      <TemplateGallery />
 
       <section className={s.faq} id="faq" aria-labelledby="questions-title" data-product-section="faq">
-        <h2 id="questions-title">Есть <em>вопросы?</em></h2>
+        <h2 id="questions-title">Частые вопросы</h2>
         <div>{questions.map(([question, answer]) => <details key={question}>
-          <summary>{question} <Plus size={22} aria-hidden /></summary><p>{answer}</p>
+          <summary>{question} <Plus size={21} strokeWidth={1.6} aria-hidden /></summary><p>{answer}</p>
         </details>)}</div>
       </section>
+      <section className={s.closing} aria-labelledby="closing-title" data-product-section="final">
+        <h2 id="closing-title">Кого позовём первым?</h2>
+        <Link href="/create" className={s.primary}>Создать приглашение</Link>
+      </section>
       <footer className={s.footer}>
-        <Link href="#top" className={s.brand}>Vowly</Link>
+        <a href="#top" className={s.brand} aria-label="Vowly, наверх">vowly</a>
         <a href="#templates">Шаблоны</a>
         <Link href="/privacy">О данных</Link>
-        <Link href="/dashboard">Мои приглашения <ArrowUpRight size={16} aria-hidden /></Link>
+        <Link href="/dashboard">Мои приглашения</Link>
+        <a href="#top">Наверх <ArrowUp size={15} aria-hidden /></a>
       </footer>
     </main>
   );

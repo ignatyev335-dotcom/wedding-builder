@@ -1,0 +1,46 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "https:" || ["localhost", "127.0.0.1"].includes(origin.hostname));
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH || undefined, args: ["--no-sandbox"] });
+try {
+  for (const viewport of [{width:320,height:680},{width:390,height:844},{width:1440,height:900}]) {
+    const page = await browser.newPage({ viewport, locale:"ru-RU", reducedMotion:"reduce" });
+    const unexpected = [];
+    await page.route("**/*", route => {
+      if (["GET","HEAD","OPTIONS"].includes(route.request().method())) return route.continue();
+      unexpected.push(route.request().method());
+      return route.abort();
+    });
+    await page.goto(origin.href);
+    const primary = page.locator('[data-product-section="hero"] a[href^="/create"]').first();
+    await primary.waitFor();
+    await page.locator(".cookie-banner").waitFor();
+    const available = await primary.evaluate(el => {
+      const r=el.getBoundingClientRect();
+      return r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+    });
+    assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
+    await page.locator(".cookie-banner button").click();
+    const fitting = page.locator("#how");
+    assert.ok(await fitting.evaluate(el => el.compareDocumentPosition(document.querySelector("#templates")) & Node.DOCUMENT_POSITION_FOLLOWING),
+      "the functional fitting should be before the long catalog");
+    await fitting.getByLabel("Первое имя", {exact:true}).fill("Лада");
+    await fitting.getByLabel("Второе имя", {exact:true}).fill("Глеб");
+    await fitting.getByLabel("Дата свадьбы", {exact:true}).fill("2031-07-14");
+    await fitting.getByRole("button",{name:"Marck Script",exact:true}).click();
+    await fitting.getByRole("button",{name:"Под фото",exact:true}).click();
+    await fitting.getByRole("button",{name:"Продолжить с этим шаблоном",exact:true}).click();
+    await page.locator('[data-testid="studio-create"][data-create-ready="true"]').waitFor();
+    await page.waitForFunction(()=>document.querySelector('input[name="partnerOneName"]')?.value==="Лада");
+    assert.equal(await page.locator('input[name="partnerTwoName"]').inputValue(),"Глеб");
+    assert.equal(await page.locator('input[name="weddingDate"]').inputValue(),"2031-07-14");
+    assert.equal(new URL(page.url()).pathname,"/create");
+    assert.equal(new URL(page.url()).searchParams.get("theme"),"pearl-vows");
+    assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);
+    assert.deepEqual(unexpected,[],"preview and transfer must not create invitations");
+    await page.close();
+  }
+} finally { await browser.close(); }
+console.log("PASS landing shows functions before catalog; cookie notice leaves first action usable; fitting hands off entered values only");

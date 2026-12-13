@@ -1,96 +1,162 @@
 "use client";
 
-import { ArrowRight, Check, ChevronRight, ImagePlus, Music2, SlidersHorizontal } from "lucide-react";
-import { useState } from "react";
-import { isCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { coverSources } from "@/features/constructor/lib/cover-sources";
+import {
+  ArrowRight, ArrowUp, Check, ChevronRight, Columns2, Eye, ImagePlus, Images,
+  LayoutGrid, Music2, SlidersHorizontal, Undo2,
+} from "lucide-react";
+import { useRef, useState, type RefObject } from "react";
+import type { ThemeCode } from "@/entities/wedding/model";
+import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { demoCoverPhoto } from "@/features/onboarding/lib/editorial-demo";
+import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { CompareDesigns } from "./compare-designs";
+import { designPortrait, designProof } from "./design-proof";
 import type { StudioTab } from "./sections";
 import { StyleMixer } from "./style-mixer";
+import d from "./studio-design.module.css";
 import s from "./studio.module.css";
 
-// Preview assets never enter the customer's draft, even when a style is selected.
-const collection = editorialThemes.map((item) => {
-  const withPhoto = isPhotoTheme(item.code);
-  return { ...item, withPhoto, sample: withPhoto ? demoCoverPhoto(item) : undefined };
-});
-const photoCount = collection.filter((item) => item.withPhoto).length;
+const photoCount = editorialThemes.filter((item) => isPhotoTheme(item.code)).length;
 const filters = [
-  ["all", "Все", collection.length],
+  ["all", "Все", editorialThemes.length],
   ["photo", "С фото", photoCount],
-  ["art", "Без фото", collection.length - photoCount],
+  ["art", "Без фото", editorialThemes.length - photoCount],
 ] as const;
 
-export function DesignEditor({ go, focus }: { go: (tab: StudioTab) => void; focus: (block: "HERO" | "WELCOME" | "COUNTDOWN") => void }) {
+type Block = "HERO" | "WELCOME" | "COUNTDOWN";
+type Props = {
+  go: (tab: StudioTab) => void;
+  focus: (block: Block) => void;
+  preview?: (block: Block) => void;
+};
+
+function jump(target: RefObject<HTMLElement | null>) {
+  target.current?.focus({ preventScroll: true });
+  target.current?.scrollIntoView({
+    block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+  });
+}
+
+export function DesignEditor({ go, focus, preview }: Props) {
   const v = useWeddingStore();
   const [filter, setFilter] = useState<(typeof filters)[number][0]>("all");
-  const theme = collection.find((item) => item.code === v.currentTheme);
-  const photo = [v.heroImageMobile, v.heroImageDesktop, v.coverPhoto].find(isCoverPhoto);
+  const [compare, setCompare] = useState<ThemeCode>();
+  const [previous, setPrevious] = useState<ThemeCode>();
+  const settings = useRef<HTMLElement>(null);
+  const gallery = useRef<HTMLElement>(null);
+  const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
+  const previousName = editorialThemes.find((item) => item.code === previous)?.name;
+  const visible = catalogThemes.filter((item) => filter === "all" || isPhotoTheme(item.code) === (filter === "photo"));
+  const portrait = isPhotoTheme(selected.code);
+  const proof = designProof(v, selected.code, "draft");
+  const hasPhoto = hasCoverPhoto(v);
+  const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const music = v.customMusicName || v.musicTrackTitle;
-  const visible = collection.filter((item) => filter === "all" || item.withPhoto === (filter === "photo"));
+  const openMedia = () => go("media");
+  const showCover = () => (preview ?? focus)("HERO");
+  function configure() {
+    jump(settings);
+    focus("HERO");
+  }
+  function choose(code: ThemeCode) {
+    if (code !== v.currentTheme) {
+      setPrevious(v.currentTheme);
+      v.setCurrentTheme(code);
+    }
+    focus("HERO");
+  }
+
   return <>
-    <h1 className={s.heading}>Стиль приглашения</h1>
-    <p className={s.caption}>Меняйте шаблон или смешивайте детали. Ваши настройки, тексты и фото останутся на месте.</p>
-    <StyleMixer focus={focus} openMedia={() => go("media")}/>
-    <div className={s.filters} role="group" aria-label="Фотография на обложке">
-      {filters.map(([id, label, count]) => (
-        <button type="button" key={id} aria-pressed={filter === id} data-photo-filter={id}
-          onClick={() => setFilter(id)}>{label} <span>{count}</span></button>
-      ))}
-    </div>
-    <div className={s.selection}>
-      <div role="status">
-        <small>Выбрано</small>
-        <strong>{theme?.name || v.designTheme?.name || "Мой дизайн"}</strong>
+    <section className={d.current} tabIndex={-1} ref={settings} aria-label="Выбранный шаблон">
+      <button type="button" className={d.cover} data-current-cover={selected.slug}
+        aria-label="Посмотреть обложку" onClick={showCover}>
+        <InvitationCover compact {...proof}/>
+        <span className={d.eye}><Eye size={16} aria-hidden="true"/></span>
+      </button>
+      <div className={d.identity}>
+        <span>Ваш шаблон</span>
+        <h1 className={s.heading}>{selected.name}</h1>
+        <p>{designCues[selected.code]}</p>
+        <button type="button" className={d.browse} onClick={() => jump(gallery)}>
+          <LayoutGrid size={16} aria-hidden="true"/> Сменить шаблон
+        </button>
       </div>
-      {theme?.withPhoto
-        ? <button type="button" onClick={() => go("media")} data-cover-action>
-            <ImagePlus size={16}/> {photo ? "Заменить фото" : "Добавить фото"}
-          </button>
-        : <small>{theme ? "Без фото" : "Своя тема"}</small>}
-    </div>
-    {!photo && filter !== "art" && <p className={s.photoNote}>Снимки здесь для примера. На обложке будет только ваше фото.</p>}
-    <div className={s.designs} role="group" aria-label="Выберите дизайн">
-      {visible.map((item) => {
-        const chosen = item.code === v.currentTheme;
-        return <button type="button" key={item.slug} className={s.theme} aria-pressed={chosen}
-          data-editor-theme={item.slug} data-with-photo={item.withPhoto} aria-label={item.name}
-          aria-describedby={"cover-kind-" + item.slug} onClick={() => {
-            v.setCurrentTheme(item.code);
-            focus("HERO");
-          }}>
-          <span className={s.thumb} aria-hidden="true">
-            <InvitationCover compact theme={item.code} partnerOneName={v.partnerOneName}
-              partnerTwoName={v.partnerTwoName} language={v.language} weddingDate={v.weddingDate}
-              {...(chosen && item.withPhoto && photo ? coverSources(v, "mobile") : {
-                photo: item.withPhoto ? photo || item.sample : undefined,
-              })}
-              coverFont={chosen ? v.coverFont : undefined}
-              coverLayout={chosen && (!item.withPhoto || photo) ? v.coverLayout : undefined}/>
-            {chosen && <span className={s.mark}><Check size={14}/></span>}
-          </span>
-          <span className={s.themeTitle}>{item.name}</span>
-          <span className={s.kind} id={"cover-kind-" + item.slug}>{item.withPhoto ? "С фото" : "Без фото"}</span>
-        </button>;
-      })}
-    </div>
-    <h2 className={s.heading}>Ваши детали</h2>
-    <div className={s.list}>
-      <button className={s.link} type="button" onClick={() => go("media")}>
-        <ImagePlus size={19}/><span>Обложка и галерея
-          <small>{theme?.withPhoto ? (photo ? "Своя обложка" : "Для телефона и компьютера") : "Фотографии в галерее"} · {v.galleryPhotos.length}/30</small>
+    </section>
+
+    <div className={d.settings}>
+      <button type="button" className={d.tool} onClick={openMedia} data-cover-action={portrait || undefined}>
+        {portrait && !hasPhoto ? <ImagePlus size={19}/> : <Images size={19}/>}
+        <span>Обложка и галерея
+          <small>{!portrait
+            ? (hasPhoto ? "Фото сохранено. На обложке иллюстрация" : "Иллюстрация вместо фото")
+            : !hasPhoto ? "Для публикации нужно ваше фото"
+            : v.heroImageMobile && v.heroImageMobile !== (v.heroImageDesktop || v.coverPhoto) && (v.heroImageDesktop || v.coverPhoto)
+              ? "Отдельные фото для телефона и компьютера" : "Один снимок для двух экранов"}</small>
+        </span>
+        {portrait && !hasPhoto ? <strong>Добавить фото</strong> : <ChevronRight size={17}/>}
+      </button>
+      <StyleMixer focus={focus} preview={preview} openMedia={openMedia} openContent={() => go("content")}/>
+      <button className={d.tool} type="button" onClick={() => go("music")}>
+        <Music2 size={18}/><span>Музыка<small>{music || "Трек из коллекции или ваш MP3"}</small></span><ChevronRight size={17}/>
+      </button>
+      <button className={d.tool} type="button" onClick={() => go("styles")}>
+        <SlidersHorizontal size={18}/><span>Расширенный дизайн
+          <small>{v.designTheme ? "Палитра: " + v.designTheme.name : "Палитра, декор и карточки"}</small>
         </span><ChevronRight size={17}/>
       </button>
-      <button className={s.link} type="button" onClick={() => go("music")}>
-        <Music2 size={19}/><span>Музыка<small>{music || "Выберите трек или загрузите свой MP3"}</small></span><ChevronRight size={17}/>
-      </button>
-      <button className={s.link} type="button" onClick={() => go("styles")}>
-        <SlidersHorizontal size={19}/><span>Расширенный дизайн<small>Дополнительные темы, декор и карточки</small></span><ChevronRight size={17}/>
-      </button>
     </div>
+
+    <section ref={gallery} tabIndex={-1} className={d.gallery} aria-label="Коллекция шаблонов">
+      <h2 className={s.heading}>Шаблоны</h2>
+      <p className={s.caption}>Выберите обложку или сравните две рядом. Тексты, фото и настройки сохранятся.</p>
+      <div className={s.filters} role="group" aria-label="Фотография на обложке">
+        {filters.map(([id, label, count]) => (
+          <button type="button" key={id} aria-pressed={filter === id} data-photo-filter={id}
+            onClick={() => setFilter(id)}>{label} <span>{count}</span></button>
+        ))}
+      </div>
+      <div className={d.selection}>
+        <div role="status" aria-atomic="true">
+          <small>Выбрано</small>
+          <strong>{selected.name}</strong>
+        </div>
+        {previous && <button className={d.action} type="button"
+          aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
+          onClick={() => choose(previous)}><Undo2 size={18}/></button>}
+        <button type="button" className={d.action} aria-label="Посмотреть приглашение" onClick={showCover}><Eye size={18}/></button>
+        <button type="button" className={d.edit} onClick={configure}><ArrowUp size={15}/> Настроить</button>
+      </div>
+      <div className={d.designs} role="group" aria-label="Выберите дизайн">
+        {visible.map((item) => {
+          const chosen = item.code === v.currentTheme;
+          const withPhoto = isPhotoTheme(item.code);
+          const example = withPhoto && !hasPortrait;
+          return <div key={item.slug} className={d.tile}>
+            <button type="button" className={d.theme} aria-pressed={chosen}
+              data-editor-theme={item.slug} data-with-photo={withPhoto}
+              aria-label={item.name} aria-describedby={"cover-kind-" + item.slug}
+              onClick={() => choose(item.code)}>
+              <span className={d.thumb} aria-hidden="true">
+                <InvitationCover compact {...designProof(v, item.code, "catalog")}/>
+                {chosen && <span className={d.mark}><Check size={17}/></span>}
+              </span>
+              <span className={d.themeTitle}>{item.name}</span>
+              <span className={d.kind} id={"cover-kind-" + item.slug}>
+                {example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}
+              </span>
+            </button>
+            {!chosen && <button type="button" className={d.compare}
+              aria-label={"Сравнить «" + item.name + "» с текущим шаблоном"} title="Сравнить с текущим шаблоном"
+              onClick={() => setCompare(item.code)}><Columns2 size={17}/></button>}
+          </div>;
+        })}
+      </div>
+      {compare && <CompareDesigns selected={selected} candidate={compare} choices={visible.filter(({ code }) => code !== selected.code)}
+        dismiss={() => setCompare(undefined)}
+        change={setCompare} apply={() => { choose(compare); setCompare(undefined); configure(); }}/>}
+    </section>
     <button className={s.next} type="button" onClick={() => go("publish")}>К публикации <ArrowRight size={18}/></button>
   </>;
 }

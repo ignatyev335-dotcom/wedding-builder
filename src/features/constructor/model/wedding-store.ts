@@ -321,8 +321,8 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
   }),
   setMapCoordinates: (mapLatitude, mapLongitude) =>
     set({ mapLatitude, mapLongitude }),
-  setCurrentTheme: (currentTheme) =>
-    set({ currentTheme, designTheme: null }),
+  // An explicitly chosen palette is independent of the invitation layout.
+  setCurrentTheme: (currentTheme) => set({ currentTheme }),
   setDesignTheme: (designTheme) => set({ designTheme }),
   setDecorativeAsset: (decorativeAsset) => set({ decorativeAsset }),
   setFontCode: (fontCode) => set({ fontCode }),

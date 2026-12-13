@@ -238,7 +238,8 @@ async function home(page, screen, capture = false) {
     const viewport = await page.evaluate(() => document.documentElement.clientWidth);
     assert.ok(viewport <= screen.width + 1, "mobile viewport meta missing");
   }
-  assert.equal(await page.locator('main input[name="partnerOneName"],main input[name="partnerTwoName"]').count(), 0);
+  assert.equal(await page.locator('main form[action*="/api/wedding-sites"],main input[name="acceptedTerms"]').count(), 0,
+    "landing fitting must not act as the real creation form");
   if (capture) await catalog(page);
 }
 
@@ -256,7 +257,11 @@ async function createPage(page, screen, theme, capture = false) {
   const submit = page.getByTestId("create-invitation");
   await submit.waitFor();
   assert.doesNotMatch(await submit.innerText(), /войти|регистрац/i, "guest creation must not require login");
-  if (capture) await thumbnails(page.locator('label[data-photo-required]'), "create");
+  if (capture) {
+    await activate(page, page.getByRole("button", { name: "Сменить шаблон", exact: true }));
+    await thumbnails(page.locator('label[data-photo-required]'), "create");
+    await activate(page, page.getByRole("button", { name: "К именам и дате", exact: true }));
+  }
   const selected = await page.locator('input[name="theme"]:checked').inputValue();
   const note = page.locator("p[data-photo-required]");
   assert.equal(await note.getAttribute("data-photo-required"), String(needsPhoto(selected)), "photo warning out of date");
@@ -424,13 +429,14 @@ async function serverHtml({ page }) {
 async function catalogFlow({ page, context }, screen) {
   await home(page, screen, true);
   for (const anchor of ["without-photo", "with-photo"]) {
-    await activate(page, page.locator('a[href="#' + anchor + '"]'));
+    await activate(page, page.locator('#templates nav a[href="#' + anchor + '"]'));
     await page.waitForURL((u) => u.hash === "#" + anchor);
     await page.locator("#" + anchor).waitFor();
   }
   await activate(page, visible(page, 'a[href="/create"]'), "/create");
   await createPage(page, screen, null, true);
   await fillNames(page);
+  await activate(page, page.getByRole("button", { name: "Сменить шаблон", exact: true }));
   for (const choice of ["porcelain", "blossom-letter"]) {
     await activate(page, page.locator('label:has(input[name="theme"][value="' + choice + '"])'));
     await page.locator('a[href="/demo/' + choice + '"]').waitFor();

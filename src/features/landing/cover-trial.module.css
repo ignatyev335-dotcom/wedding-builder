@@ -1,0 +1,142 @@
+.trial {
+  width: min(var(--width), 1150px);
+  margin-inline: auto;
+  padding-block: var(--section);
+  display: grid;
+  align-items: center;
+  grid-template-areas: "intro" "print" "controls";
+  gap: 24px;
+}
+.trial > * { min-width: 0; }
+.intro { grid-area: intro; text-align: center; }
+.intro h2 {
+  font: var(--title);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+}
+.intro p {
+  margin: clamp(14px, 1.6vw, 23px) auto 0;
+  color: var(--text);
+  font-size: var(--body);
+  max-width: 50ch;
+  text-wrap: pretty;
+}
+.print {
+  grid-area: print;
+  width: min(74%, 252px);
+  text-align: center;
+  justify-self: center;
+}
+.cover {
+  aspect-ratio: 4 / 5;
+  background: #e2d7cd;
+  box-shadow: 0 3px 4px #4124320d, 0 12px 30px -13px #41243252;
+}
+.cover > [data-invitation-cover] { height: 100%; }
+.print a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  margin-top: 6px;
+  font-size: .86rem;
+  text-wrap: balance;
+}
+.print a:hover { text-decoration: underline; text-underline-offset: .27em; }
+.controls { grid-area: controls; width: min(100%, 560px); justify-self: center; }
+.hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.personal, .tuning, .fonts, .layouts { display: grid; }
+.personal, .tuning { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.personal label, .tuning legend { color: var(--muted); font-size: .85rem; }
+.personal label { min-width: 0; }
+.personal input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  margin-top: 2px;
+  border: none;
+  border-bottom: 1px solid var(--line);
+  padding: 0;
+  border-radius: 0;
+  font-size: 1.05rem;
+  color: var(--text);
+  background: transparent;
+  cursor: text;
+}
+.personal input::placeholder { color: #806b70; }
+.personal input:focus-visible { outline-offset: 1px; }
+.personal label:last-child { grid-column: 1 / -1; }
+.personal input[type="date"] { cursor: pointer; }
+.personal input::-webkit-date-and-time-value { text-align: left; }
+.tuning { margin-top: 23px; gap: 16px; grid-template-columns: 1fr; }
+.fonts, .layouts { margin-top: 9px; gap: 4px; }
+.fonts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.layouts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tuning button {
+  min-height: 46px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-align: center;
+  background: transparent;
+}
+.fonts button { font: 400 1.53rem/1 var(--user-cover-font); }
+.layouts button { font-size: .88rem; }
+.tuning button[aria-pressed="true"] { border-color: var(--ink); background: var(--blush); }
+.tuning button:hover, .personal input:hover { border-color: var(--ink); }
+.next {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 26px;
+  padding: 13px;
+  color: var(--paper);
+  background: var(--ink);
+  font-size: clamp(.88rem, 1.18vw, 1rem);
+  font-weight: 500;
+  line-height: 1.32;
+}
+.next:hover { background: #431227; }
+.controls .hint {
+  color: var(--muted);
+  font-size: .82rem;
+  text-wrap: pretty;
+  margin-top: 12px;
+}
+.hint a { text-decoration: underline; text-underline-offset: .25em; }
+@media (min-width: 470px) {
+  .tuning { grid-template-columns: 1fr 1fr; gap: 24px; }
+}
+@media (min-width: 590px) and (max-width: 759px), (min-width: 1020px) {
+  .personal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(142px, 1.15fr); gap: 20px; }
+  .personal label:last-child { grid-column: auto; }
+}
+@media (min-width: 760px) {
+  .trial {
+    grid-template-areas: "print intro" "print controls";
+    grid-template-columns: .87fr 1.13fr;
+    column-gap: clamp(39px, 7.5vw, 112px);
+    row-gap: 30px;
+  }
+  .intro { align-self: end; text-align: left; }
+  .intro p { margin-inline: 0; }
+  .print { width: min(100%, 440px); }
+  .controls { align-self: start; justify-self: start; }
+  .next { width: fit-content; padding-inline: 24px; }
+  .hint { max-width: 49ch; }
+}
+@media (min-width: 760px) and (max-width: 950px) {
+  .tuning { grid-template-columns: 1fr; gap: 16px; }
+}

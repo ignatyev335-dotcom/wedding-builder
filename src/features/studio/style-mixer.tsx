@@ -1,15 +1,17 @@
 "use client";
 
-import { Check, ChevronDown, ChevronRight, RotateCcw, ScanFace } from "lucide-react";
+import { CalendarDays, Check, ChevronDown, ChevronRight, Eye, LayoutTemplate, RotateCcw, ScanFace, Timer, Type } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 
 import type { CalendarStyleCode, CountdownStyleCode, CoverLayoutCode, FontCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { monthGrid, weekStrip } from "@/features/constructor/ui/theme/guest-flow";
+import { monthGrid, resolveCalendarStyle, resolveCountdownStyle, weekStrip } from "@/features/constructor/ui/theme/guest-flow";
 import { afterWedding, invitationDay } from "@/features/constructor/ui/theme/invitation-time";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
+import { designProof } from "./design-proof";
 import s from "./style-mixer.module.css";
 
 const fonts = {
@@ -26,13 +28,27 @@ const timers = {
   AUTO: "По шаблону", MINIMAL: "Минимализм", TILES: "Карточки", FLIP: "Табло",
 } satisfies Record<CountdownStyleCode, string>;
 
+const fields = {
+  coverFont: { icon: Type, block: "HERO", preview: "Посмотреть имена" },
+  coverLayout: { icon: LayoutTemplate, block: "HERO", preview: "Посмотреть обложку" },
+  calendarStyle: { icon: CalendarDays, block: "WELCOME", preview: "Посмотреть календарь" },
+  timerStyle: { icon: Timer, block: "COUNTDOWN", preview: "Посмотреть отсчёт" },
+} as const;
+
 type Props = {
   focus?: (block: "HERO" | "WELCOME" | "COUNTDOWN") => void;
+  preview?: (block: "HERO" | "WELCOME" | "COUNTDOWN") => void;
   openMedia?: () => void;
+  openContent?: () => void;
 };
 
-function Picker<Code extends string>({ name, title, labels, value, change, sample, exclude, children }: {
-  name: "coverFont" | "coverLayout" | "calendarStyle" | "timerStyle";
+function Picker<Code extends string>({
+  name, title, labels, value, change, sample, exclude, children, focus, preview, visible = true, current, group,
+}: Props & {
+  name: keyof typeof fields;
+  group: string;
+  visible?: boolean;
+  current?: string;
   title: string;
   labels: Record<Code, string>;
   value: Code | null;
@@ -43,11 +59,19 @@ function Picker<Code extends string>({ name, title, labels, value, change, sampl
 }) {
   const id = useId();
   const choices = (Object.keys(labels) as Code[]).filter((code) => code !== exclude);
-  return <details className={s.picker} data-mixer={name}>
+  const { icon: Icon, block, preview: action } = fields[name];
+  return <details className={s.picker} data-mixer={name} name={group}
+    onToggle={(event) => {
+      const row = event.currentTarget;
+      if (!row.open) return;
+      row.scrollIntoView({ block: "nearest", behavior: "instant" });
+      if (visible) focus?.(block);
+    }}>
     <summary className={s.row}>
+      <Icon size={18} aria-hidden="true"/>
       <span>{title}</span>
       <span className={s.current} data-custom={value !== null && value !== "AUTO"}>
-        {value === null ? "Исходное" : labels[value]}
+        {visible ? current ?? (value === null ? "Исходное" : labels[value]) : "Скрыт"}
       </span>
       <ChevronDown size={16} aria-hidden="true"/>
     </summary>
@@ -64,6 +88,10 @@ function Picker<Code extends string>({ name, title, labels, value, change, sampl
       ))}
     </div>
     {children}
+    {visible && preview && <button type="button" className={s.preview} data-style-preview={block}
+      onClick={() => preview(block)}>
+      <Eye size={16} aria-hidden="true"/>{action}
+    </button>}
   </details>;
 }
 
@@ -108,8 +136,10 @@ function specimen(first: string, second: string) {
   return names.find((name) => [...name].length <= 8) || names.map((name) => [...name][0]).join(" & ") || "Любовь";
 }
 
-export function StyleMixer({ focus, openMedia }: Props) {
+export function StyleMixer({ focus, preview, openMedia, openContent }: Props) {
   const v = useWeddingStore();
+  const group = useId();
+  const picker = { group, focus, preview };
   const [now] = useState(() => Date.now());
   const photo = isPhotoTheme(v.currentTheme);
   // Old portraits keep their original overlay until the owner explicitly picks a safe layout.
@@ -117,38 +147,52 @@ export function StyleMixer({ focus, openMedia }: Props) {
     v.coverLayout ?? (photo && hasCoverPhoto(v) ? null : "AUTO");
   const date = invitationDay(v.weddingDate);
   const after = v.postWeddingMode || (v.postWeddingAutoEnabled && afterWedding(v.weddingDate, now));
-  const calendarVisible = date && !after && v.platformContent.greetingEnabled && !v.hiddenBlocks?.includes("WELCOME");
+  const calendarVisible = Boolean(date) && !after && v.platformContent.greetingEnabled && !v.hiddenBlocks?.includes("WELCOME");
   const timerVisible = !after && v.moduleVisibility.COUNTDOWN;
   const name = specimen(v.partnerOneName, v.partnerTwoName);
-  const faceNote = <>Отметьте лица в разделе <span>«Обложка и галерея»</span>, чтобы текст их не перекрывал.</>;
+  const proof = designProof(v, v.currentTheme, "draft", "mobile", now);
+  const faceNote = proof.photo
+    ? <><span>Отметить лица</span>, чтобы надпись их не закрыла</>
+    : <><span>Загрузить снимок</span> и примерить надпись на нём</>;
 
   return <section className={s.mixer} aria-label="Детали стиля">
-    <Picker name="coverFont" title="Шрифт имён" labels={fonts} value={v.coverFont ?? "AUTO"}
+    <Picker {...picker} name="coverFont" title="Шрифт имён" labels={fonts} value={v.coverFont ?? "AUTO"}
       change={(value) => { v.setCoverFont(value === "AUTO" ? null : value); focus?.("HERO"); }}
       sample={(font) => font === "AUTO" ? <RotateCcw size={21}/> :
         <span className={s.specimen} dir="auto" style={getCoverFontStyle(font)}>{name}</span>}/>
-    <Picker name="coverLayout" title="Текст на обложке" labels={layouts} value={layout}
+    <Picker {...picker} name="coverLayout" title="Текст на обложке" labels={layouts} value={layout}
       exclude={photo ? undefined : "BELOW"}
       change={(layout) => { v.setCoverLayout(layout); focus?.("HERO"); }}
-      sample={(layout) => <LayoutSample layout={layout} photo={photo}/>}>
-      {photo && (openMedia
+      sample={(placement) => proof.photo || !photo
+        ? <span className={s.proof}><InvitationCover compact {...proof} coverLayout={placement}/></span>
+        : <LayoutSample layout={placement} photo={photo}/>}>
+      {photo && (!after || !v.postWeddingHeroImage) && (openMedia
         ? <button className={s.media} type="button" onClick={openMedia}>
             <span>{faceNote}</span><ChevronRight size={17} aria-hidden="true"/>
           </button>
         : <p className={s.note}>{faceNote}</p>)}
     </Picker>
-    <Picker name="calendarStyle" title="Календарь" labels={calendars} value={v.calendarStyle ?? "AUTO"}
+    <Picker {...picker} name="calendarStyle" title="Календарь" labels={calendars} value={v.calendarStyle ?? "AUTO"}
+      visible={calendarVisible} current={calendars[resolveCalendarStyle(v.currentTheme, v.calendarStyle)]}
       change={(style) => { v.setCalendarStyle(style); if (calendarVisible) focus?.("WELCOME"); }}
       sample={(style) => <CalendarSample style={style} date={date ?? new Date("2028-07-14T12:00:00Z")}/>}>
-      {!calendarVisible && <p className={s.note}>{after ? "После свадьбы календарь скрыт." :
-        !date ? "Для календаря укажите дату свадьбы в разделе «Содержание»." :
-        "Календарь появится, когда вы включите блок «Приглашение» в разделе «Содержание»."}</p>}
+      {!calendarVisible && (after ? <p className={s.note}>После свадьбы календарь скрыт.</p>
+        : !date ? <button className={s.media} type="button" onClick={openContent}>Указать дату в разделе «Содержание» <ChevronRight size={17}/></button>
+        : !v.platformContent.greetingEnabled ? <p className={s.note}>Календарь недоступен без блока «Приглашение».</p>
+        : <button type="button" className={s.preview} onClick={() => {
+          v.toggleExtraBlock("WELCOME");
+          focus?.("WELCOME");
+        }}>Показать блок «Приглашение» с календарём</button>)}
     </Picker>
-    <Picker name="timerStyle" title="Обратный отсчёт" labels={timers} value={v.timerStyle ?? v.countdownStyle}
+    <Picker {...picker} name="timerStyle" title="Обратный отсчёт" labels={timers} value={v.timerStyle ?? v.countdownStyle}
+      visible={timerVisible} current={timers[resolveCountdownStyle(v.currentTheme, v.timerStyle, v.countdownStyle)]}
       change={(style) => { v.setTimerStyle(style); if (timerVisible) focus?.("COUNTDOWN"); }}
       sample={(style) => <TimerSample style={style}/>}>
-      {!timerVisible && <p className={s.note}>{after ? "После свадьбы таймер скрыт." :
-        "Включите «Обратный отсчёт» в разделе «Содержание», чтобы видеть таймер."}</p>}
+      {!timerVisible && (after ? <p className={s.note}>После свадьбы таймер скрыт.</p>
+        : <button type="button" className={s.preview} onClick={() => {
+          v.toggleModule("COUNTDOWN");
+          focus?.("COUNTDOWN");
+        }}>Показать обратный отсчёт гостям</button>)}
     </Picker>
   </section>;
 }

@@ -67,7 +67,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const garden = theme.code === "BOTANICAL";
   const film = theme.code === "EDITORIAL";
   const start = direction?.starts ?? (garden ? "15:00" : film ? "18:00" : "17:00");
-  const itinerary = direction ? [[direction.starts, "Сбор гостей"], ["18:00", direction.chapter], ["20:00", direction.dinner]] : garden
+  const itinerary = direction ? [[start, "Сбор гостей"], [start >= "18:00" ? "19:00" : "18:00", direction.chapter], ["20:00", direction.dinner]] : garden
     ? [["15:00", "Лимонад в тени лип"], ["15:45", "Церемония в саду"], ["16:30", "Прогулка и общая фотография"], ["18:00", "Ужин на веранде"]]
     : film
       ? [["18:00", "Аперитив и первые кадры"], ["18:40", "Обмен клятвами"], ["19:30", "Ужин при свечах"], ["21:00", "Первый танец"]]
@@ -86,7 +86,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     partnerOneName: direction?.names[0] ?? (film ? "Алиса" : garden ? "Мира" : "Анна"),
     partnerTwoName: direction?.names[1] ?? (film ? "Даниил" : garden ? "Лев" : "Михаил"),
     weddingDate: "2027-08-14",
-    ceremonyTime: start,
+    ceremonyTime: itinerary[1][0],
     venueName: direction?.venue ?? (garden ? "Парк «Кусково»" : film ? "Царицыно" : "Усадьба «Кусково»"),
     venueAddress: direction?.address ?? (film ? "Москва, Дольская улица, 1" : "Москва, улица Юности, 2"),
     mapLatitude: null,

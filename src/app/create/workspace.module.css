@@ -110,8 +110,6 @@
   gap: clamp(36px, 6vw, 84px);
   padding-top: clamp(30px, 5vh, 62px);
 }
-.gallery { min-width: 0; }
-.gallery .minor { margin-block: 10px; }
 .templates { margin-top: clamp(14px, 1.8vw, 25px); }
 .collectionHeading { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--studio-dim); }
 .pager { display: none; }
@@ -157,7 +155,6 @@
   box-shadow: 0 0 0 2px var(--studio-paper);
 }
 .choice input:checked + .cover .mark { display: grid; }
-.gallery > .demo { margin-top: 4px; }
 .form {
   display: grid;
   align-content: start;
@@ -221,7 +218,6 @@
 
 @media (max-width: 930px) {
   .create { grid-template-columns: minmax(0, 1fr); gap: 20px; max-width: 610px; padding-top: 36px; }
-  .gallery > .demo { margin-top: 7px; }
   .form { padding: 26px; }
   .templates { margin-top: 18px; }
   .title { font-size: clamp(40px, 9.2vw, 62px); }
@@ -237,7 +233,6 @@
   .choice input:checked + .cover { outline-offset: 3px; }
   .mark { top: 4px; right: 4px; width: 20px; height: 20px; }
   .mark svg { width: 14px; }
-  .gallery > .demo { margin-top: 0; }
   .demo { font-size: .82rem; }
   .form { padding: 18px; gap: 15px; }
   .field { font-size: .8rem; gap: 5px; }
@@ -421,7 +416,6 @@
   .pager { display: flex; align-items: center; gap: 1px; color: var(--studio-wine); }
   .pager button { display: grid; place-items: center; width: 41px; min-height: 42px; }
   .pager span { min-width: 52px; text-align: center; font-size: .82rem; font-variant-numeric: tabular-nums; }
-  .gallery > .demo { margin-top: 0; }
   .templates { margin-top: 6px; }
   .empty .choices { max-width: 100%; }
 }
@@ -432,4 +426,86 @@
   .collectionHeading { font-size: .8rem; }
   .guestNotice { font-size: .815rem; margin-top: 12px; }
   .photoNote { margin-top: 6px; font-size: .815rem; }
+}
+
+/* The first fitting keeps the draft form and the chosen artwork side by side.
+   The full collection is a separate, optional detour. */
+.create {
+  align-items: start;
+  grid-template-columns: minmax(0, 1fr) minmax(265px, .75fr);
+  grid-template-areas: "heading fitting" "form fitting" "collection collection";
+  gap: 24px clamp(36px, 6vw, 88px);
+  max-width: 1010px;
+}
+.startHeading { grid-area: heading; display: grid; gap: 12px; }
+.startHeading .title { max-width: 12ch; font-size: clamp(47px, 6vw, 78px); line-height: .96; }
+.startHeading .minor { max-width: 44ch; }
+.eyebrow { color: var(--studio-wine); font-size: .73rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
+.startForm { grid-area: form; }
+.fitting {
+  grid-area: fitting;
+  display: grid;
+  padding: clamp(15px, 2vw, 27px);
+  border: 1px solid var(--studio-rule);
+  background: #e9e1d3;
+  gap: 16px;
+  min-width: 0;
+}
+.fittingPortrait {
+  position: relative; display: block; width: 100%; padding: 0;
+  box-shadow: 0 14px 31px #321f2126; min-width: 0;
+}
+.fittingZoom {
+  position: absolute; inset: auto 7px 7px auto; z-index: 3;
+  display: grid; place-items: center; width: 28px; height: 28px;
+  border-radius: 50%; color: var(--studio-wine); background: var(--studio-paper);
+  box-shadow: 0 0 0 1px #321f2136;
+}
+.fittingNotes { min-width: 0; }
+.styleName { font: 500 33px/1.1 var(--studio-display); color: var(--studio-ink); margin-top: 5px; }
+.cue { margin-top: 2px; color: var(--studio-dim); font-size: .73rem; }
+.fittingNotes .photoNote { margin-top: 6px; }
+.fittingActions { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 14px; margin-top: 9px; }
+.fittingActions button, .backToNames {
+  display: inline-flex; gap: 6px; align-items: center; min-height: 44px;
+  color: var(--studio-wine); font-size: .82rem; font-weight: 600;
+  text-decoration: underline; text-underline-offset: 3px;
+  text-align: left;
+}
+.fittingActions .demo { justify-content: flex-start; text-align: left; }
+.stylePicker { grid-area: collection; border-block: 1px solid var(--studio-rule); scroll-margin-top: 12px; }
+.pickerSummary {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  color: var(--studio-wine); font-size: .95rem; min-height: 51px; list-style: none;
+}
+.pickerSummary::-webkit-details-marker { display: none; }
+.stylePicker[open] .pickerSummary svg { transform: rotate(180deg); }
+.stylePicker .choices { max-width: 970px; }
+.backToNames { margin: 10px 0; }
+.fittingDialog {
+  position: fixed; inset: 0; margin: auto;
+  max-width: min(calc(100vw - 28px), 435px);
+  max-height: calc(100dvh - 28px);
+  width: 100%; padding: 14px; border: 1px solid var(--studio-rule);
+  color: var(--studio-ink); background: var(--studio-paper); overflow: auto;
+  box-shadow: 0 18px 90px #22101370;
+}
+.fittingDialog::backdrop { background: #241318b3; }
+.dialogBar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+.dialogBar h2 { font: 500 23px/1.1 var(--studio-display); }
+.dialogBar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
+@media (max-width: 850px) {
+  .create { grid-template-columns: minmax(0,1fr); grid-template-areas: "heading" "fitting" "form" "collection"; max-width: 630px; gap: 16px; }
+  .startHeading .title { font-size: clamp(40px, 10.1vw, 56px); }
+  .fitting { grid-template-columns: minmax(95px, 33%) minmax(0,1fr); align-items: center; gap: 13px; padding: 11px; }
+  .styleName { font-size: clamp(22px,6.8vw,33px); }
+  .fittingNotes .photoNote { font-size: .79rem; }
+  .fittingActions { column-gap: 9px; margin-top: 4px; }
+  .fittingActions .demo { font-size: .78rem; }
+}
+@media (max-width: 420px) {
+  .startHeading { gap: 8px; }
+  .startHeading .minor { font-size: .83rem; }
+  .fittingNotes .eyebrow { font-size: .62rem; }
+  .fittingActions button { font-size: .76rem; }
 }

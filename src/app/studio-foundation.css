@@ -21,3 +21,16 @@
 }
 .cookie-banner p { color: #65535a; font-size: .8125rem; line-height: 1.45; }
 .cookie-banner strong, .cookie-banner button { font-size: .875rem; }
+
+/* On a phone the notice should not cover an entire row of hero actions. */
+@media (max-width: 560px) {
+  .cookie-banner {
+    inset-block-end: max(10px, env(safe-area-inset-bottom));
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 9px;
+    padding: 8px 10px 8px 12px;
+  }
+  .cookie-banner p { font-size: .75rem; line-height: 1.35; }
+  .cookie-banner strong { font-size: .78rem; }
+  .cookie-banner button { width: auto; min-height: 44px; padding-inline: 12px; }
+}

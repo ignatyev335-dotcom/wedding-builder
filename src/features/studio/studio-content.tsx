@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Clock,
-  Heart, ImagePlus, ListFilter, MapPin, PencilLine, Plus, Trash2, UsersRound,
+  ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Clock,
+  Eye, Globe2, Heart, ImagePlus, MapPin, PencilLine, Plus, Trash2, UsersRound,
 } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
   ContentBlockCode, CountdownStyleCode, LanguageCode, RsvpQuestionKey,
@@ -18,19 +18,29 @@ import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioBlock, type StudioTab,
 } from "./sections";
+import { sectionNote, sectionSummary } from "./studio-content-state";
 import s from "./studio.module.css";
+import c from "./studio-content.module.css";
 
 type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void; focus: (block: StudioBlock | "HERO") => void };
 type Store = ReturnType<typeof useWeddingStore.getState>;
+type Target = { block: StudioBlock | "HERO" };
+type EditorProps = View & {
+  preview: (block?: Target["block"]) => void;
+  editTarget?: Target;
+  previewSections?: readonly string[];
+};
+type Selection = Target["block"] | "SORT" | null;
 
-function Line({ label, value, change, limit, type = "text", name, placeholder, onFocus }: {
+function Line({ label, value, change, limit, type = "text", name, placeholder, onFocus, selectDefault }: {
   label: string; value: string; change: (value: string) => void; limit?: number; type?: string;
-  name?: string; placeholder?: string; onFocus?: () => void;
+  name?: string; placeholder?: string; onFocus?: () => void; selectDefault?: boolean;
 }) {
   return <label className={s.field}>
     <span>{label}</span>
-    <input type={type} name={name} value={value} maxLength={limit} placeholder={placeholder}
-      onFocus={onFocus} onChange={(event) => change(event.currentTarget.value)}/>
+    <input type={type} name={name} value={value} maxLength={limit} placeholder={placeholder} data-default={selectDefault || undefined}
+      onFocus={(event) => { if (selectDefault) event.currentTarget.select(); onFocus?.(); }}
+      onChange={(event) => change(event.currentTarget.value)}/>
   </label>;
 }
 
@@ -57,22 +67,40 @@ function Route({ children, click, icon }: { children: ReactNode; click: () => vo
   </button>;
 }
 
-function Place({ state, focus }: { state: Store; focus: View["focus"] }) {
-  return <>
-    <Line label="Название площадки" value={state.venueName} name="venueName" limit={160}
-      change={state.setVenueName} placeholder="Ресторан, усадьба или парк" onFocus={() => focus("MAP")}/>
-    <Line label="Адрес" value={state.venueAddress} name="venueAddress" limit={300}
-      placeholder="Город, улица, дом" onFocus={() => focus("MAP")}
-      change={state.setVenueAddress}/>
-  </>;
-}
-
 const rsvpLabels: [RsvpQuestionKey, string][] = [
   ["plusOne", "Спутник"], ["food", "Меню и аллергии"], ["alcohol", "Напитки"],
   ["transport", "Трансфер"], ["music", "Заказ музыки"],
 ];
 
-function BlockForm({ code, state: v, go, focus }: View & { code: StudioBlock; state: Store }) {
+// The store supplies sample text for a new item. Select it so the first
+// keystroke replaces the example without touching previously entered rows.
+function selectNewEntry(button: HTMLButtonElement, selector: string) {
+  requestAnimationFrame(() => {
+    const field = button.previousElementSibling?.querySelector<HTMLInputElement>(selector);
+    if (!field) return;
+    field.focus({ preventScroll: true });
+    field.select();
+    reveal(field, "center");
+  });
+}
+
+// Keep the app bar and mobile tab strip in place. scrollIntoView can move
+// the outer page as well as the editor, especially with a keyboard open.
+function reveal(node: HTMLElement, align: "start" | "center" | "nearest" = "start") {
+  const area = node.closest<HTMLElement>('[data-studio-page="content"]');
+  if (!area) return;
+  const box = node.getBoundingClientRect();
+  const top = box.top - area.getBoundingClientRect().top;
+  const bottom = top + box.height;
+  const offset = align === "center" ? top - (area.clientHeight - box.height) / 2
+    : align === "nearest" ? (top < 60 ? top - 60 : Math.max(0, bottom - area.clientHeight + 10))
+    : top - 12;
+  area.scrollTop += offset;
+}
+
+function BlockForm({ code, state: v, go, editPlace }: Pick<View, "go"> & {
+  code: StudioBlock; state: Store; editPlace: () => void;
+}) {
   switch (code) {
     case "WELCOME":
       return <>
@@ -81,15 +109,16 @@ function BlockForm({ code, state: v, go, focus }: View & { code: StudioBlock; st
         <Route click={() => go("details", "HERO")} icon={<PencilLine size={17}/>}>Выбрать готовый текст</Route>
       </>;
     case "GALLERY":
-      return <>
-        <p className={s.caption}>{v.galleryPhotos.length
-          ? "Фотографий в галерее: " + v.galleryPhotos.length + " из 30."
-          : "Галерея появится в приглашении после загрузки первой фотографии."}</p>
-        <Route click={() => go("media")} icon={<ImagePlus size={18}/>}>Обложки и фотографии</Route>
-      </>;
+      return <Route click={() => go("media")} icon={<ImagePlus size={18}/>}>
+        {v.galleryPhotos.length ? "Изменить галерею" : "Добавить фото в галерею"}
+        <small>{v.galleryPhotos.length ? v.galleryPhotos.length + " из 30" : "Можно выбрать до 30 фото"}</small>
+      </Route>;
     case "MAP":
       return <>
-        <Place state={v} focus={focus}/>
+        <Route click={editPlace} icon={<PencilLine size={17}/>}>
+          Изменить название и адрес
+          {v.venueAddress && <small>{v.venueAddress}</small>}
+        </Route>
         <Route click={() => go("details", "MAP")} icon={<MapPin size={17}/>}>Поиск адреса и точка на карте</Route>
       </>;
     case "COUNTDOWN":
@@ -103,19 +132,29 @@ function BlockForm({ code, state: v, go, focus }: View & { code: StudioBlock; st
       </>;
     case "TIMELINE":
       return <>
+        {!v.timelineEvents.length && <p className={s.caption}>Добавьте, например, сбор гостей или церемонию.</p>}
         {v.timelineEvents.map((event, index) => (
-          <div className={s.event} key={event.id}>
+          <div className={c.event} key={event.id}>
             <Line type="time" label={"Время " + (index + 1)} value={event.time}
               change={(time) => v.updateTimelineEvent(event.id, "time", time)}/>
             <Line label={"Событие " + (index + 1)} value={event.title} limit={240}
               change={(title) => v.updateTimelineEvent(event.id, "title", title)}/>
             <button type="button" className={s.icon} aria-label={"Удалить событие " + (index + 1)}
               onClick={() => v.removeTimelineEvent(event.id)}><Trash2 size={16}/></button>
+            {event.id === "ceremony" && v.ceremonyTime && event.time !== v.ceremonyTime &&
+              <button type="button" className={s.textButton}
+                onClick={() => v.updateTimelineEvent(event.id, "time", v.ceremonyTime)}>
+                Взять время с обложки · {v.ceremonyTime}
+              </button>}
           </div>
         ))}
-        <button type="button" className={s.add} disabled={v.timelineEvents.length >= 100} onClick={v.addTimelineEvent}>
+        <button type="button" className={s.add} disabled={v.timelineEvents.length >= 100} onClick={(event) => {
+          v.addTimelineEvent();
+          selectNewEntry(event.currentTarget, 'input[type="text"]');
+        }}>
           <Plus size={16}/> Добавить событие
         </button>
+        <Route click={() => go("crew")} icon={<Clock size={17}/>}>Отдельный план для команды</Route>
       </>;
     case "DRESS_CODE":
       return <>
@@ -159,12 +198,16 @@ function BlockForm({ code, state: v, go, focus }: View & { code: StudioBlock; st
           <Note label="Ответ" value={item.answer} limit={1000} change={(value) => v.updateFaqItem(item.id, "answer", value)}/>
           <button type="button" className={s.remove} onClick={() => v.removeFaqItem(item.id)}><Trash2 size={14}/>Удалить вопрос</button>
         </div>)}
-        <button type="button" className={s.add} onClick={v.addFaqItem} disabled={v.faqItems.length >= 12}>
+        <button type="button" className={s.add} onClick={(event) => {
+          v.addFaqItem();
+          selectNewEntry(event.currentTarget, "input");
+        }} disabled={v.faqItems.length >= 12}>
           <Plus size={16}/> Добавить вопрос
         </button>
       </>;
     case "RSVP":
       return <>
+        <p className={s.caption}>Сначала гости подтвердят участие. О чём ещё их спросить?</p>
         {rsvpLabels.map(([key, title]) => <div className={s.pair} key={key}>
           <span>{title}</span>
           <Switch label={title} enabled={v.rsvpQuestionSettings[key]}
@@ -175,100 +218,119 @@ function BlockForm({ code, state: v, go, focus }: View & { code: StudioBlock; st
   }
 }
 
-function Blocks({ go, focus }: View) {
+const shortcuts = [
+  ["WELCOME", "Текст", PencilLine],
+  ["TIMELINE", "Программа", Clock],
+  ["RSVP", "Анкета", UsersRound],
+] as const;
+
+function Cover({ state: v, go, preview }: Pick<EditorProps, "go" | "preview"> & { state: Store }) {
+  const theme = editorialThemes.find((item) => item.code === v.currentTheme);
+  const title = v.designTheme?.name ?? theme?.name ?? "Мой дизайн";
+  const portrait = theme && isPhotoTheme(theme.code);
+  const needsPhoto = portrait && !hasCoverPhoto(v);
+  return <div className={c.cover}>
+    <button className={c.sample} type="button" onClick={() => preview("HERO")}
+      aria-label="Открыть предпросмотр приглашения">
+      {needsPhoto ? <span className={c.monogram} aria-hidden="true">
+        <span>{Array.from(v.partnerOneName.trim())[0]}</span><i>&amp;</i><span>{Array.from(v.partnerTwoName.trim())[0]}</span>
+      </span> : isCoverTheme(v.currentTheme) ? <InvitationCover compact theme={v.currentTheme} language={v.language}
+        partnerOneName={v.partnerOneName} partnerTwoName={v.partnerTwoName} weddingDate={v.weddingDate}
+        ceremonyTime={v.ceremonyTime}
+        venueName={v.moduleVisibility.MAP && v.platformContent.mapEnabled && v.venueName !== "Место проведения" ? v.venueName : undefined}
+        {...coverSources(v, "mobile")} coverFont={v.coverFont} coverLayout={v.coverLayout}/> : <Heart size={22}/>}
+    </button>
+    <button type="button" className={c.coverLink} onClick={() => go(portrait ? "media" : "design")}
+      data-cover-action={portrait || undefined}>
+      <span>{needsPhoto ? "Добавить фото на обложку" : portrait ? "Заменить фото на обложке" : "Изменить дизайн"}
+        <small>«{title}»{needsPhoto ? " · Фото нужно для публикации" : !portrait ? " · Без фото" : null}</small>
+      </span>
+      {needsPhoto ? <ImagePlus size={20}/> : <ChevronRight size={18}/>}
+    </button>
+  </div>;
+}
+
+function SortArrows({ code, state: v, move }: {
+  code: ContentBlockCode; state: Store; move: (code: ContentBlockCode, to: ContentBlockCode) => void;
+}) {
+  return <div className={s.arrows}>
+    {([-1, 1] as const).map((step) => {
+      const destination = moveBlock(v.blockOrder, code, step, (id) => blockEnabled(v, id));
+      return <button key={step} type="button" className={s.icon} disabled={!destination}
+        data-block-move={step} aria-label={blockTitles[code] + (step < 0 ? ": выше" : ": ниже")}
+        onClick={() => { if (destination) move(code, destination); }}>
+        {step < 0 ? <ArrowUp size={17}/> : <ArrowDown size={17}/>}
+      </button>;
+    })}
+  </div>;
+}
+
+export function ContentEditor({ go, focus, preview, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
-  const [open, setOpen] = useState<StudioBlock | null>(null);
-  const [sort, setSort] = useState(false);
+  const panel = useRef<HTMLDivElement>(null);
+  const prefix = useId();
   const [moved, setMoved] = useState("");
-  const enabled = (code: StudioBlock) => blockEnabled(v, code);
-  const canSort = (code: StudioBlock): code is ContentBlockCode => code !== "WELCOME" && code !== "GALLERY";
+  const mapNote = sectionNote(v, "MAP", previewSections);
+  const hasPoint = v.mapLatitude !== null && v.mapLongitude !== null;
+
+  // A fresh object from the preview is a new request, even for the same
+  // chapter. Subsequent local changes take precedence until the next request.
+  const [local, setLocal] = useState<{ source?: Target; block: Selection }>({ block: null });
+  const selected = editTarget && editTarget !== local.source ? editTarget.block : local.block;
+  const sort = selected === "SORT";
+
+  useLayoutEffect(() => {
+    const root = panel.current;
+    if (!root || !selected) return;
+    if (selected === "HERO") {
+      root.querySelector<HTMLInputElement>('[name="partnerOneName"]')?.focus({ preventScroll: true });
+      reveal(root);
+      return;
+    }
+    const node = root.querySelector<HTMLElement>(selected === "SORT" ? "[data-section-list]"
+      : '[data-studio-block="' + selected + '"]');
+    if (!node) return;
+    if (!node.contains(document.activeElement)) {
+      node.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
+    }
+    reveal(node);
+  }, [selected, editTarget, local]);
+
+  function select(block: Selection) {
+    setLocal({ source: editTarget, block });
+    if (block && block !== "SORT") focus(block);
+  }
+  function editPlace() {
+    const field = panel.current?.querySelector<HTMLInputElement>('[name="venueName"]');
+    if (field) {
+      field.focus({ preventScroll: true });
+      reveal(field, "center");
+    }
+  }
   function move(code: ContentBlockCode, destination: ContentBlockCode) {
     v.reorderBlocks(code, destination);
     const order = useWeddingStore.getState().blockOrder;
     setMoved(blockTitles[code] + ": позиция " + (order.indexOf(code) + 1) + " из " + order.length);
     focus(code);
+    requestAnimationFrame(() => {
+      const item = panel.current?.querySelector<HTMLElement>('[data-studio-block="' + code + '"]');
+      if (item) reveal(item, "nearest");
+    });
   }
 
-  return <>
-    <div className={s.headingRow}>
-      <h2 className={s.heading}>Разделы</h2>
-      <button type="button" className={s.textButton} aria-pressed={sort}
-        onClick={() => { setSort(!sort); setOpen(null); }}>
-        {sort ? <Check size={16}/> : <ListFilter size={16}/>} {sort ? "Готово" : "Порядок"}
-      </button>
+  return <div className={c.content} ref={panel}>
+    <div className={c.title}>
+      <h1 className={s.heading}>Ваша свадьба</h1>
+      <label className={c.language}>
+        <Globe2 size={16}/><span className={s.visuallyHidden}>Язык приглашения</span>
+        <select value={v.language} onChange={(e) => v.setLanguage(e.target.value as LanguageCode)}>
+          <option value="RU">Русский</option><option value="EN">English</option><option value="ZH">中文</option>
+        </select>
+        <ChevronDown size={15}/>
+      </label>
     </div>
-    {sort && <p className={s.caption}>Меняйте порядок стрелками. Приветствие и галерея всегда идут сразу после обложки.</p>}
-    <span className={s.visuallyHidden} role="status">{moved}</span>
-    <div className={s.list}>
-      {(["WELCOME", "GALLERY", ...v.blockOrder] as StudioBlock[]).map((code) => {
-        const active = enabled(code);
-        const title = blockTitles[code];
-        const shown = !sort && code === open;
-        const empty = code === "GALLERY" && !v.galleryPhotos.length || code === "FAQ" && !v.faqItems.length ||
-          code === "COORDINATOR" && !v.coordinatorName.trim();
-        return (
-          <div className={s.block} key={code} data-studio-block={code} data-open={shown}>
-            <div className={s.row}>
-              {sort ? <span className={s.rowText}>{title}</span> :
-                <button type="button" className={s.rowText} aria-expanded={shown}
-                  onClick={() => { setOpen(shown ? null : code); if (!shown) focus(code); }}>
-                  <ChevronDown size={16}/><span>{title}</span>
-                  {active && empty && <small>Пусто</small>}
-                </button>}
-              {sort ? canSort(code) ? <div className={s.arrows}>
-                {([-1, 1] as const).map((step) => {
-                  const destination = moveBlock(v.blockOrder, code, step, enabled);
-                  return <button key={step} type="button" className={s.icon} disabled={!destination}
-                    data-block-move={step} aria-label={title + (step < 0 ? ": выше" : ": ниже")}
-                    onClick={() => { if (destination) move(code, destination); }}>
-                    {step < 0 ? <ArrowUp size={17}/> : <ArrowDown size={17}/>}
-                  </button>;
-                })}
-              </div> : <small>В начале</small> : <Switch label={title} enabled={active} code={code}
-                change={() => {
-                  if (isModule(code)) v.toggleModule(code);
-                  else v.toggleExtraBlock(code);
-                  if (!active) {
-                    focus(code);
-                    if (empty) setOpen(code);
-                  }
-                }}/>}
-            </div>
-            {shown && <div className={s.inset}>
-              {!active && <p className={s.caption}>Сейчас этот раздел скрыт от гостей. Правки сохранятся.</p>}
-              <BlockForm code={code} state={v} go={go} focus={focus}/>
-            </div>}
-          </div>
-        );
-      })}
-    </div>
-  </>;
-}
+    {v.language !== "RU" && <p className={c.note}>Язык меняет подписи и формат даты. Свой текст переведите отдельно.</p>}
 
-export function ContentEditor({ go, focus, preview }: View & { preview: () => void }) {
-  const v = useWeddingStore();
-  const theme = editorialThemes.find((item) => item.code === v.currentTheme);
-  return <>
-    <button type="button" className={s.mini} onClick={preview} aria-label="Открыть предпросмотр приглашения">
-      <span className={s.swatch}>
-        {isCoverTheme(v.currentTheme) ? <InvitationCover compact theme={v.currentTheme} language={v.language}
-          partnerOneName={v.partnerOneName} partnerTwoName={v.partnerTwoName} weddingDate={v.weddingDate}
-          {...coverSources(v, "mobile")} coverFont={v.coverFont} coverLayout={v.coverLayout}/> : <Heart size={28}/>}
-      </span>
-      <span className={s.miniText}>
-        <strong>{[v.partnerOneName, v.partnerTwoName].filter(Boolean).join(" и ") || "Ваше приглашение"}</strong>
-        <small>{v.designTheme?.name ?? theme?.name ?? "Мой дизайн"}</small>
-      </span>
-      <ChevronRight size={19}/>
-    </button>
-    {theme && isPhotoTheme(theme.code) && !hasCoverPhoto(v) && (
-      <button type="button" className={s.coverAction} onClick={() => go("media")} data-cover-action>
-        <ImagePlus size={20}/><span>Добавить фото на обложку
-          <small>Для дизайна «{theme.name}» нужен ваш снимок.</small>
-        </span><ChevronRight size={17}/>
-      </button>
-    )}
-    <h1 className={s.heading}>Ваша свадьба</h1>
     <div className={s.fields}>
       <div className={s.split}>
         <Line label="Первое имя" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}
@@ -279,12 +341,86 @@ export function ContentEditor({ go, focus, preview }: View & { preview: () => vo
       <div className={s.date}>
         <Line label="Дата свадьбы" type="date" name="weddingDate" value={v.weddingDate}
           change={v.setWeddingDate} onFocus={() => focus("HERO")}/>
-        <Line label="Начало" type="time" name="ceremonyTime" value={v.ceremonyTime}
-          change={v.setCeremonyTime}/>
+        <Line label="Церемония" type="time" name="ceremonyTime" value={v.ceremonyTime}
+          change={v.setCeremonyTime} onFocus={() => focus("HERO")}/>
       </div>
-      <Place state={v} focus={focus}/>
+      <Line label="Название площадки" value={v.venueName} name="venueName" limit={160}
+        selectDefault={v.venueName === "Место проведения"} change={v.setVenueName}
+        placeholder="Ресторан, усадьба или парк" onFocus={() => focus("MAP")}/>
+      <Line label="Адрес" value={v.venueAddress} name="venueAddress" limit={300}
+        placeholder="Город, улица, дом" onFocus={() => focus("MAP")} change={v.setVenueAddress}/>
+      <div className={c.location}>
+        <button className={s.textButton} type="button" onClick={() => go("details", "MAP")}>
+          <MapPin size={16}/> {hasPoint ? "Изменить точку на карте" : "Уточнить на карте"}
+        </button>
+        {mapNote && <span>Раздел «Место встречи» скрыт</span>}
+        {!mapNote && !v.venueAddress && !hasPoint && <span>Адрес можно добавить позже</span>}
+      </div>
     </div>
-    <Blocks go={go} focus={focus}/>
+    <Cover state={v} preview={preview} go={go}/>
+
+    <section className={c.sections} data-section-list="" data-sorting={sort}>
+      <div className={c.toolbar}>
+        <h2 className={s.heading}>Разделы</h2>
+        <button type="button" className={s.textButton} aria-pressed={sort}
+          onClick={() => select(sort ? null : "SORT")}>
+          {sort ? <Check size={16}/> : <ArrowDownUp size={16}/>} {sort ? "Готово" : "Порядок"}
+        </button>
+      </div>
+      {sort
+        ? <p className={c.note}>Меняйте порядок стрелками. Текст приглашения и галерея всегда идут сразу после обложки.</p>
+        : <div className={c.shortcuts} role="group" aria-label="Быстрая правка">
+          {shortcuts.map(([code, title, Icon]) => <button key={code} type="button" data-block-jump={code}
+            onClick={() => select(code)}><Icon size={16}/>{title}</button>)}
+        </div>}
+      <span className={s.visuallyHidden} role="status">{moved}</span>
+      <div className={s.list}>
+        {(["WELCOME", "GALLERY", ...v.blockOrder] as StudioBlock[]).map((code) => {
+          const active = blockEnabled(v, code);
+          const title = blockTitles[code];
+          const shown = code === selected;
+          const note = sectionNote(v, code, previewSections);
+          const id = prefix + code;
+          return (
+            <div className={s.block} key={code} data-studio-block={code} data-open={shown}
+              data-visibility={!active ? "hidden" : note ? "pending" : "shown"}>
+              <div className={s.row}>
+                {sort ? <span className={s.rowText}>{title}{note && <span className={s.visuallyHidden}> · {note}</span>}</span> :
+                  <button type="button" className={s.rowText} aria-expanded={shown} aria-label={title}
+                    aria-controls={shown ? id : undefined} aria-describedby={id + "-summary"}
+                    onClick={() => select(shown ? null : code)}>
+                    <ChevronDown size={16}/>
+                    <span className={c.rowLabel}>{title}
+                      <small id={id + "-summary"}>
+                        {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
+                          {v.colorPalette.map((color, index) => <i key={index} style={{ backgroundColor: color }}/>)}
+                        </span>}
+                        {note || sectionSummary(v, code)}
+                      </small>
+                    </span>
+                  </button>}
+                {sort ? code === "WELCOME" || code === "GALLERY" ? <small>В начале</small> :
+                  <SortArrows code={code} state={v} move={move}/> :
+                  <Switch label={title} enabled={active} code={code}
+                    change={() => {
+                      if (isModule(code)) v.toggleModule(code);
+                      else v.toggleExtraBlock(code);
+                      if (!active && !shown) select(code);
+                      else if (!active) focus(code);
+                    }}/>}
+              </div>
+              {shown && <div className={s.inset} id={id}>
+                {!active && <p className={c.note}>Можно редактировать скрытый раздел. Чтобы показать его, включите переключатель.</p>}
+                <BlockForm code={code} state={v} go={go} editPlace={editPlace}/>
+                {!note && <button className={c.preview} data-block-preview={code} type="button"
+                  onClick={() => preview(code)}><Eye size={16}/> Посмотреть в приглашении</button>}
+              </div>}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
     <h2 className={s.heading}>Детали</h2>
     <div className={s.list}>
       <Route click={() => go("details")} icon={<PencilLine size={17}/>}>Тексты и все настройки разделов</Route>
@@ -292,12 +428,6 @@ export function ContentEditor({ go, focus, preview }: View & { preview: () => vo
       <Route click={() => go("crew")} icon={<Clock size={17}/>}>План для команды</Route>
       <Route click={() => go("after")} icon={<Heart size={17}/>}>После свадьбы</Route>
     </div>
-    <label className={s.field}>
-      <span>Язык приглашения</span>
-      <select value={v.language} onChange={(e) => v.setLanguage(e.target.value as LanguageCode)}>
-        <option value="RU">Русский</option><option value="EN">English</option><option value="ZH">中文</option>
-      </select>
-    </label>
     <button type="button" className={s.next} onClick={() => go("design")}>Перейти к дизайну <ArrowRight size={18}/></button>
-  </>;
+  </div>;
 }

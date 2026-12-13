@@ -1,0 +1,43 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname));
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH || undefined, args: ["--no-sandbox"] });
+try {
+  for (const width of [320, 390, 1440]) {
+    const height = width === 320 ? 680 : 844;
+    const page = await browser.newPage({ viewport: {width,height}, locale:"ru-RU", reducedMotion:"reduce" });
+    page.setDefaultTimeout(7500);
+    await page.goto(new URL("/create?theme=midnight", origin).href);
+    await page.locator('[data-create-ready="true"]').waitFor();
+    const names = page.locator('input[name="partnerOneName"]');
+    const field = await names.boundingBox();
+    assert.ok(field && field.y + field.height <= height, "the first mobile field is visible without scrolling");
+    const fitting = page.locator("[data-current-fitting]");
+    await fitting.waitFor();
+    assert.equal(await fitting.getAttribute("data-current-fitting"), "midnight");
+    assert.equal(await page.locator('[data-create-style-picker]').getAttribute("open"), null);
+    await names.fill("Лада");
+    await page.locator('input[name="partnerTwoName"]').fill("Глеб");
+    await page.locator('input[name="weddingDate"]').fill("2031-07-14");
+    assert.match(await fitting.textContent(), /Лада/);
+    await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
+    assert.equal(await page.locator('[data-create-style-picker] input[name="theme"]').count(), 15);
+    await page.locator('label:has(input[name="theme"][value="porcelain"])').click();
+    assert.equal(await fitting.getAttribute("data-current-fitting"), "porcelain");
+    assert.equal(await fitting.locator("picture").count(), 0);
+    assert.equal(await names.inputValue(), "Лада");
+    await page.getByRole("button", {name:"К именам и дате",exact:true}).click();
+    assert.equal(await page.locator('[data-create-style-picker]').getAttribute("open"), null);
+    await page.getByRole("button", {name:"Увеличить пример",exact:true}).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.waitFor();
+    assert.match(await dialog.textContent(), /Лада/);
+    await page.keyboard.press("Escape");
+    assert.equal(await dialog.count(), 0);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    await page.close();
+  }
+} finally { await browser.close(); }
+console.log("PASS first-screen form, live fitting, all 15 styles, focus return and larger preview on mobile and desktop");

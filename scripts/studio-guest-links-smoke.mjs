@@ -44,7 +44,23 @@ try {
   assert.ok(await page.locator("[data-guest-copy-link]").isDisabled());
   await page.locator("[data-guest-publication-note]").getByRole("button", { name: "К публикации" }).click();
   await page.locator('[data-studio-page="publish"]').waitFor();
-  await page.getByRole("button", { name: "Опубликовать приглашение", exact: true }).click();
+  const publish = page.getByRole("button", { name: "Опубликовать приглашение", exact: true });
+  const primary = await publish.evaluate(button => {
+    const text = button.querySelector("span");
+    const label = getComputedStyle(text ?? button);
+    const surface = getComputedStyle(button);
+    const rgb = color => color.match(/[\d.]+/g).slice(0, 3).map(Number);
+    const lightness = color => rgb(color).map(c => {
+      const component = c / 255;
+      return component <= 0.04045 ? component / 12.92 : ((component + 0.055) / 1.055) ** 2.4;
+    }).reduce((sum, channel, index) => sum + channel * [.2126,.7152,.0722][index], 0);
+    const values = [lightness(label.color), lightness(surface.backgroundColor)].sort((a,b)=>a-b);
+    const rect = button.getBoundingClientRect();
+    return { contrast:(values[1]+.05)/(values[0]+.05), bottom:rect.bottom, height:innerHeight };
+  });
+  assert.ok(primary.contrast >= 4.5, "publication CTA needs readable text");
+  assert.ok(primary.bottom <= primary.height, "publication CTA belongs on the first mobile screen");
+  await publish.click();
   await page.locator(".publish-result > a").waitFor();
   await page.locator('[data-studio-tab="guests"]').click();
   await page.locator("[data-guest-copy-link]").waitFor();
