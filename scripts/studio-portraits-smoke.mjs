@@ -1,0 +1,54 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const { chromium } = createRequire(import.meta.url)("playwright");
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3109");
+if (origin.protocol !== "http:" || !["127.0.0.1", "localhost"].includes(origin.hostname)) {
+  throw new Error("Run this smoke test against an isolated loopback server.");
+}
+
+const browser = await chromium.launch({
+  executablePath: process.env.VOWLY_CHROMIUM_PATH || undefined,
+  headless: true,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+
+try {
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+    const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
+    await page.goto(origin.href, { waitUntil: "domcontentloaded" });
+    const covers = page.locator('article[data-photo-required="true"]');
+    assert.equal(await covers.count(), 13);
+    const photos = new Map();
+    for (const cover of await covers.all()) {
+      const slug = await cover.getAttribute("data-style");
+      await cover.scrollIntoViewIfNeeded();
+      const img = cover.locator("picture[data-cover-portrait=true] img");
+      const source = await img.evaluate(async (element) => {
+        await element.decode();
+        assertDimensions(element);
+        return new URL(element.currentSrc || element.src).pathname;
+        function assertDimensions(image) {
+          if (image.naturalWidth < 400 || image.naturalHeight < 400) throw new Error("Portrait is missing or undersized");
+        }
+      });
+      photos.set(slug, source);
+    }
+    assert.equal(new Set(photos.values()).size, 13);
+    const illustrations = page.locator('article[data-photo-required="false"]');
+    assert.equal(await illustrations.count(), 2);
+    assert.equal(await illustrations.locator('picture[data-cover-portrait=true]').count(), 0);
+    for (const [slug, source] of photos) {
+      await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-invitation-ready="true"]').waitFor();
+      const demoSrc = await page.locator('[data-photo-hero] picture[data-cover-portrait=true] img').evaluate(async (img) => {
+        await img.decode();
+        return new URL(img.currentSrc || img.src).pathname;
+      });
+      assert.equal(demoSrc, source, slug + " demo must use the exact same couple");
+    }
+    await page.close();
+    console.log("PASS", viewport.width, "13 unique full-resolution gallery and demo photos; 2 without a portrait");
+  }
+} finally {
+  await browser.close();
+}

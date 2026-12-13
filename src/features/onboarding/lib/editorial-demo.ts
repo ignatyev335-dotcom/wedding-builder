@@ -1,5 +1,6 @@
 import type { BuilderModule, WeddingBuilderData } from "@/entities/wedding/model";
-import { isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 
 type Direction = {
@@ -52,16 +53,8 @@ const directions: Partial<Record<EditorialTheme["code"], Direction>> = {
     copy:"Когда мы встретились, цвели яблони. Теперь хотим снова остановиться под ветками, только уже вместе с вами.", palette:["#f8eaec","#e7bdc9","#ce97ab","#9a777e","#59664d"] },
 };
 
-const samplePhoto = "/images/landing-wedding-couple.webp";
-const filmPhoto = "/vowly/editorial-couple.webp";
-const warmPhoto = "/vowly/landing/cover-2027.webp";
-const demoPhotos: Partial<Record<EditorialTheme["code"], string>> = {
-  CLASSIC: samplePhoto, EDITORIAL: filmPhoto, MINIMAL: filmPhoto, BOHO: warmPhoto,
-  MODERN: filmPhoto, ROMANTIC: samplePhoto, CINEMA: filmPhoto, ALPINE: warmPhoto,
-  SILK_RIBBON: warmPhoto, PEARL: samplePhoto, CITRUS: filmPhoto, VELVET: filmPhoto, BLOSSOM: samplePhoto,
-};
 export function demoCoverPhoto(theme: EditorialTheme): string | null {
-  return isPhotoTheme(theme.code) ? demoPhotos[theme.code] ?? samplePhoto : null;
+  return demoPortraitFor(theme.code);
 }
 
 export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {

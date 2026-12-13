@@ -21,3 +21,17 @@ test("only Garden Plan and Porcelain are face-free", () => {
   assert.deepEqual(without, ["garden-plan", "porcelain"]);
   assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 13);
 });
+
+test("every photo design has its own existing example portrait", async () => {
+  const { demoPortraitFor } = await import("../src/features/onboarding/lib/demo-portraits.ts");
+  const { readFile } = await import("node:fs/promises");
+  const { createHash } = await import("node:crypto");
+  const files = editorialThemes.filter((item) => isPhotoTheme(item.code))
+    .map((item) => demoPortraitFor(item.code));
+  assert.equal(new Set(files).size, 13);
+  assert.equal(demoPortraitFor("BOTANICAL"), null);
+  assert.equal(demoPortraitFor("PORCELAIN"), null);
+  const bytes = await Promise.all(files.map((file) => readFile(new URL("../public" + file, import.meta.url))));
+  const hashes = bytes.map((value) => createHash("sha256").update(value).digest("hex"));
+  assert.equal(new Set(hashes).size, 13);
+});
