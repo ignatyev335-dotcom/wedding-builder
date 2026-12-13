@@ -29,15 +29,17 @@ import type {
   WishlistItem,
 } from "@/entities/wedding/model";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
+import { retimeCeremony } from "@/features/studio/sections";
 
 type WeddingStore = WeddingBuilderData & {
   initializedSiteId: string | null;
+  ceremonyBeforeClear: string | null;
   initialize: (data: WeddingBuilderData) => void;
   setNames: (partnerOneName: string, partnerTwoName: string) => void;
   setWeddingDate: (weddingDate: string) => void;
   setCeremonyTime: (ceremonyTime: string) => void;
   setVenueName: (venueName: string) => void;
-  setVenueAddress: (venueAddress: string) => void;
+  setVenueAddress: (venueAddress: string, point?: { latitude: number; longitude: number }) => void;
   setMapCoordinates: (
     mapLatitude: number | null,
     mapLongitude: number | null,
@@ -244,10 +246,9 @@ const initialState: WeddingBuilderData = {
   noFlowersEnabled: false,
   noFlowersText:
     "Пожалуйста, не дарите нам цветы: мы улетаем в путешествие. Будем рады, если вы замените их бутылочкой любимого вина или книгой.",
-  transferDescription:
-    "Для вашего удобства мы организуем трансфер до площадки и обратно.",
-  transferTime: "14:30",
-  transferMeetingPoint: "Центр города",
+  transferDescription: "",
+  transferTime: "",
+  transferMeetingPoint: "",
   postWeddingMode: false,
   postWeddingAutoEnabled: false,
   postWeddingHeroImage: null,
@@ -277,6 +278,7 @@ if (typeof window !== "undefined") {
 export const useWeddingStore = create<WeddingStore>()((set) => ({
   ...initialState,
   initializedSiteId: null,
+  ceremonyBeforeClear: null,
   initialize: (data) => {
     const siteKey = data.siteId ?? "quiz-draft";
 
@@ -294,14 +296,29 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       timerStyle: undefined,
       ...data,
       initializedSiteId: siteKey,
+      ceremonyBeforeClear: null,
     });
   },
   setNames: (partnerOneName, partnerTwoName) =>
     set({ partnerOneName, partnerTwoName }),
   setWeddingDate: (weddingDate) => set({ weddingDate }),
-  setCeremonyTime: (ceremonyTime) => set({ ceremonyTime }),
+  // A native time input can briefly emit "" between two valid values.
+  // Retain the old comparison value without changing a manually timed event.
+  setCeremonyTime: (ceremonyTime) => set((state) => {
+    const previous = state.ceremonyTime || state.ceremonyBeforeClear || "";
+    return {
+      ceremonyTime,
+      ceremonyBeforeClear: ceremonyTime ? null : previous,
+      timelineEvents: retimeCeremony(state.timelineEvents, previous, ceremonyTime),
+    };
+  }),
   setVenueName: (venueName) => set({ venueName }),
-  setVenueAddress: (venueAddress) => set({ venueAddress }),
+  // The guest map prefers coordinates to the address. Replace both atomically.
+  setVenueAddress: (venueAddress, point) => set({
+    venueAddress,
+    mapLatitude: point?.latitude ?? null,
+    mapLongitude: point?.longitude ?? null,
+  }),
   setMapCoordinates: (mapLatitude, mapLongitude) =>
     set({ mapLatitude, mapLongitude }),
   setCurrentTheme: (currentTheme) =>

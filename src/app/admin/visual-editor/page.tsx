@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import {
   contentBlockCodes,
@@ -17,7 +17,7 @@ import { prisma } from "@/lib/prisma";
 export const dynamic = "force-dynamic";
 
 type VisualEditorPageProps = {
-  searchParams: Promise<{ siteId?: string }>;
+  searchParams: Promise<{ siteId?: string | string[] }>;
 };
 
 export default async function VisualEditorPage({ searchParams }: VisualEditorPageProps) {
@@ -25,23 +25,37 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
   if (!admin || admin.role !== "ADMIN") redirect("/admin");
 
   const { siteId } = await searchParams;
+  if (siteId !== undefined && (typeof siteId !== "string" || !siteId.trim())) notFound();
+
+  // The list is only a picker. An explicit link must resolve by primary key,
+  // even when that project is no longer one of the most recently edited.
+  const summary = {
+    id: true, slug: true,
+    user: { select: { email: true, name: true } },
+    data: { select: { partnerOneName: true, partnerTwoName: true } },
+  } as const;
   const sites = await prisma.weddingSite.findMany({
+    where: { data: { isNot: null } },
     orderBy: { updatedAt: "desc" },
-    include: {
-      data: true,
-      modules: true,
-      user: { select: { email: true, name: true } },
-    },
+    select: summary,
     take: 100,
   });
-
-  const selectedSite = sites.find((site) => site.id === siteId) ?? sites[0] ?? null;
-  const designThemes = await prisma.designTheme.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { id: true, name: true },
-  });
+  const targetId = siteId ?? sites[0]?.id;
+  const selectedSite = targetId ? await prisma.$transaction(tx => tx.weddingSite.findUnique({
+    where: { id: targetId },
+    select: {
+      ...summary, status: true, designThemeId: true,
+      modules: { select: { type: true, isEnabled: true } },
+      data: { select: {
+        ...summary.data.select, updatedAt: true, customContent: true,
+        weddingDate: true, ceremonyTime: true, venueName: true, venueAddress: true,
+        coordinatorName: true, coordinatorRole: true, coordinatorPhone: true,
+      } },
+    },
+  }), { isolationLevel: "RepeatableRead" }) : null;
 
   if (!selectedSite?.data) {
+    if (targetId) notFound();
     return (
       <main className="admin-page visual-editor-page">
         <header className="portal-header admin-topbar">
@@ -57,7 +71,13 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
     );
   }
 
+  if (!sites.some(site => site.id === selectedSite.id)) sites.unshift(selectedSite);
+  const designThemes = await prisma.designTheme.findMany({
+    orderBy: { createdAt: "desc" },
+    select: { id: true, name: true },
+  });
   const extras = parseSiteExtras(selectedSite.data.customContent);
+  const published = selectedSite.status === "PUBLISHED";
   const enabledModules = new Set(
     selectedSite.modules
       .filter((module) => module.isEnabled)
@@ -70,13 +90,14 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
         <Link className="brand" href="/admin/dashboard">vowly</Link>
         <div>
           <Link className="admin-soft-link" href="/admin/dashboard">Админка</Link>
-          <a className="admin-soft-link" href={`/wedding/${selectedSite.slug}`} target="_blank" rel="noreferrer">
-            Живой сайт
+          <a className="admin-soft-link" href={`/wedding/${selectedSite.slug}${published ? "" : "?preview=1"}`} target="_blank" rel="noreferrer">
+            {published ? "Живой сайт" : "Предпросмотр"}
           </a>
         </div>
       </header>
 
       <VisualEditorClient
+        key={selectedSite.id}
         sites={sites.map((site) => ({
           id: site.id,
           slug: site.slug,
@@ -85,6 +106,7 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
         }))}
         selectedSite={{
           id: selectedSite.id,
+          draftVersion: selectedSite.data.updatedAt.toISOString(),
           slug: selectedSite.slug,
           owner: selectedSite.user.email ?? selectedSite.user.name ?? "без контакта",
           partnerOneName: selectedSite.data.partnerOneName,

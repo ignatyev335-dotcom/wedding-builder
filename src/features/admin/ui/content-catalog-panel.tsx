@@ -102,7 +102,7 @@ export function ContentCatalogPanel({
       setTrackArtist("");
       setTrackFile(null);
       trackFormRef.current?.reset();
-      setMessage("Трек добавлен в базу и сразу появится в конструкторе.");
+      setMessage("Трек добавлен в каталог.");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Ошибка сохранения трека.");
     } finally {
@@ -138,7 +138,7 @@ export function ContentCatalogPanel({
       setTemplateTitle("");
       setTemplateCategory("classic");
       setTemplateContent("");
-      setMessage("Шаблон добавлен и сразу появится в конструкторе.");
+      setMessage("Шаблон добавлен в каталог.");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Ошибка сохранения шаблона.",
@@ -183,7 +183,7 @@ export function ContentCatalogPanel({
             icon={<Music2 size={22} />}
             eyebrow="Каталог музыки"
             title="Треки для приглашений"
-            description="Загружайте MP3 с компьютера. После сохранения трек сразу доступен в квизе и конструкторе."
+            description="Загрузите MP3 с компьютера в музыкальный каталог редактора."
           />
           <form className="grid gap-3" onSubmit={addTrack} ref={trackFormRef}>
             <input

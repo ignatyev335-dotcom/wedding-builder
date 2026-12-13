@@ -213,6 +213,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                   <span>{label}</span>
                 </label>
               ))}
+              <p className={s.minor}>Дресс-код настраивается в редакторе. Язык персональной ссылки можно выбрать при добавлении гостя.</p>
             </div>
           </details>
           <label className={s.check}>

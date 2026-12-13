@@ -64,10 +64,10 @@ const connectionTests: { kind: ConnectionTestKind; title: string; description: s
   { kind: "email", title: "Почта", description: "Отправить тестовое письмо через Resend" },
   { kind: "telegram-bot", title: "Telegram-бот", description: "Проверить токен через getMe" },
   { kind: "telegram-message", title: "Telegram-сообщение", description: "Отправить тест в TELEGRAM_TEST_CHAT_ID" },
-  { kind: "yandex-auth", title: "Яндекс ID", description: "Проверить наличие OAuth-ключей" },
-  { kind: "analytics", title: "Метрика", description: "Проверить счетчик и доступ к статистике" },
+  { kind: "yandex-auth", title: "Яндекс ID", description: "Проверить только наличие ключей в окружении сервера" },
+  { kind: "analytics", title: "Метрика", description: "Проверить доступ к отчётам внешнего счётчика" },
   { kind: "maps", title: "Карты", description: "Проверить Яндекс Геокодер" },
-  { kind: "payments", title: "Платежи", description: "Проверить заполненность ключей" },
+  { kind: "payments", title: "Платёжные ключи", description: "Проверить наличие пары ключей без обращения в банк" },
 ];
 
 const categories = ["AUTH", "TELEGRAM", "EMAIL", "SMS", "MAPS", "ANALYTICS", "PAYMENTS", "OTHER"];
@@ -154,10 +154,9 @@ export function SystemSettingsPanel({
         value: "",
         isSecret: true,
       });
-      setMessage(
-        data.runtime?.message ??
-          "Настройка сохранена. Telegram, почта, карты и платежные проверки подхватят ее сразу.",
-      );
+      setTestResults({});
+      setMetrikaSummary(null);
+      setMessage(data.runtime?.message ?? "Настройка сохранена.");
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Не удалось сохранить ключ.",
@@ -200,6 +199,8 @@ export function SystemSettingsPanel({
       );
       if (response.ok) {
         setSettings((current) => current.filter((item) => item.key !== key));
+        setTestResults({});
+        setMetrikaSummary(null);
       }
     } finally {
       setBusyKey(null);
@@ -233,8 +234,9 @@ export function SystemSettingsPanel({
           <small>Инфраструктура</small>
           <h2>Системные ключи и почта сайта</h2>
           <p>
-            Управляйте Telegram, почтой, SMS, картами, аналитикой и платежами из одного места.
-            Секретные значения шифруются перед сохранением.
+            Для Яндекс ID нужны AUTH_YANDEX_ID и AUTH_YANDEX_SECRET в окружении сервера.
+            Ключи SMS, VK Pixel и платежей можно сохранить, но сами сервисы не подключены.
+            Значения с отметкой «Секретный ключ» шифруются перед сохранением.
           </p>
         </div>
       </div>
@@ -243,7 +245,7 @@ export function SystemSettingsPanel({
         <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
           <div>
             <p className="m-0 text-xs font-bold uppercase tracking-[0.16em] text-stone-400">Диагностика подключений</p>
-            <h3 className="m-0 mt-1 text-xl font-semibold text-stone-900">Проверить, что сервисы реально работают</h3>
+            <h3 className="m-0 mt-1 text-xl font-semibold text-stone-900">Проверка ключей и тестовые запросы</h3>
           </div>
           <label className="grid gap-1 text-sm font-semibold text-stone-600 lg:w-80">
             Email или Telegram chat_id для теста
@@ -300,8 +302,8 @@ export function SystemSettingsPanel({
               Яндекс Метрика
             </h3>
             <p className="m-0 mt-2 max-w-2xl text-sm leading-6 text-stone-500">
-              Добавьте YANDEX_METRICA_ID, чтобы счетчик появился на всех публичных свадебных сайтах.
-              Для цифр в админке добавьте YANDEX_METRICA_OAUTH_TOKEN.
+              Для чтения отчётов внешнего счётчика укажите YANDEX_METRICA_ID и YANDEX_METRICA_OAUTH_TOKEN.
+              На страницах приглашений счётчик не устанавливается.
             </p>
           </div>
           <button

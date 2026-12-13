@@ -15,7 +15,7 @@ import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import {
-  blockEnabled, blockTitles, isModule, moveBlock, retimeCeremony,
+  blockEnabled, blockTitles, isModule, moveBlock,
   type StudioBlock, type StudioTab,
 } from "./sections";
 import s from "./studio.module.css";
@@ -63,7 +63,7 @@ function Place({ state, focus }: { state: Store; focus: View["focus"] }) {
       change={state.setVenueName} placeholder="Ресторан, усадьба или парк" onFocus={() => focus("MAP")}/>
     <Line label="Адрес" value={state.venueAddress} name="venueAddress" limit={300}
       placeholder="Город, улица, дом" onFocus={() => focus("MAP")}
-      change={(venueAddress) => useWeddingStore.setState({ venueAddress, mapLatitude: null, mapLongitude: null })}/>
+      change={state.setVenueAddress}/>
   </>;
 }
 
@@ -130,8 +130,10 @@ function BlockForm({ code, state: v, go, focus }: View & { code: StudioBlock; st
       </>;
     case "TRANSFER":
       return <>
+        <p className={s.caption}>Если время и место сбора ещё неизвестны, оставьте поля пустыми. Гости увидят, что детали появятся позже.</p>
         <Line type="time" label="Время сбора" value={v.transferTime} change={v.setTransferTime}/>
-        <Line label="Место сбора" value={v.transferMeetingPoint} change={v.setTransferMeetingPoint} limit={300}/>
+        <Line label="Место сбора" value={v.transferMeetingPoint} change={v.setTransferMeetingPoint} limit={300}
+          placeholder="Метро, площадь или отель"/>
         <Note label="Как добраться" value={v.transferDescription} change={v.setTransferDescription} limit={700}/>
       </>;
     case "WISHLIST":
@@ -278,9 +280,7 @@ export function ContentEditor({ go, focus, preview }: View & { preview: () => vo
         <Line label="Дата свадьбы" type="date" name="weddingDate" value={v.weddingDate}
           change={v.setWeddingDate} onFocus={() => focus("HERO")}/>
         <Line label="Начало" type="time" name="ceremonyTime" value={v.ceremonyTime}
-          change={(ceremonyTime) => useWeddingStore.setState({
-            ceremonyTime, timelineEvents: retimeCeremony(v.timelineEvents, v.ceremonyTime, ceremonyTime),
-          })}/>
+          change={v.setCeremonyTime}/>
       </div>
       <Place state={v} focus={focus}/>
     </div>

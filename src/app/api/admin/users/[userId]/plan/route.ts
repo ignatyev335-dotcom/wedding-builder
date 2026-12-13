@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
+import { deleteWithoutOrders } from "@/features/admin/server/delete-without-orders";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 
@@ -67,10 +68,14 @@ export async function DELETE(
 
   try {
     const { userId } = await params;
-    await prisma.$transaction([
-      prisma.order.deleteMany({ where: { userId } }),
-      prisma.user.delete({ where: { id: userId } }),
-    ]);
+    const result = await deleteWithoutOrders({ userId });
+    if (result === "missing") return NextResponse.json({ error: "Пользователь не найден." }, { status: 404 });
+    if (result === "orders") {
+      return NextResponse.json({
+        code: "ORDER_HISTORY",
+        error: "У пользователя или его сайтов есть заказы. Удаление отменено, история заказов сохранена.",
+      }, { status: 409 });
+    }
 
     await writeAdminAuditLog({
       actor: admin,

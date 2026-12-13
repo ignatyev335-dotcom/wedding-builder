@@ -232,6 +232,7 @@ export type GuestResponse = {
   status: GuestStatus;
   magicToken: string | null;
   invitationUrl: string | null;
+  inviteLanguage?: LanguageCode | null;
   dietaryRestrictions: string;
   foodPreference: string;
   partnerFoodPreference: string;

@@ -88,6 +88,7 @@ type EditorSession = {
   siteId: string;
   flush: () => Promise<string | undefined>;
   hasUnsavedChanges: () => boolean;
+  enqueueMedia: (task: () => Promise<void>) => Promise<void>;
 };
 
 let active: EditorSession | undefined;
@@ -147,6 +148,7 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
   let saved = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running: Promise<string | undefined> | undefined;
+  let media: Promise<void> | undefined;
   let disposed = false;
   let conflict = false;
 
@@ -190,8 +192,37 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
     return running;
   }
 
+  // Decoding happens before the new file exists in the store. A publish/preview
+  // during that window must wait. Save each changed asset before applying the
+  // next one so an MP3 and a gallery aren't sent together in a single request.
+  function enqueueMedia(task: () => Promise<void>) {
+    const queued = (media ?? Promise.resolve()).then(async () => {
+      if (disposed || conflict) throw new Error("Сначала обновите редактор.");
+      update({ phase: "saving", message: "Обрабатываем файл…" });
+      try {
+        await task();
+      } catch (error) {
+        if (saved === revision) update({ phase: "idle", message: "Файл не загружен" });
+        throw error;
+      }
+      if (saved === revision) update({ phase: "saved", message: "Сохранено" });
+      await flush();
+    });
+    media = queued;
+    return queued.finally(() => {
+      if (media === queued) media = undefined;
+    });
+  }
+
   const autoFlush = () => { void flush().catch(() => { /* surfaced by report() */ }); };
-  const editor = { siteId, flush, hasUnsavedChanges: () => saved !== revision };
+  const editor: EditorSession = {
+    siteId, enqueueMedia,
+    hasUnsavedChanges: () => Boolean(media) || saved !== revision,
+    async flush() {
+      while (media) await media;
+      return flush();
+    },
+  };
   active = editor;
   const keys = Object.keys(previous) as (keyof Content)[];
   const unsubscribe = useWeddingStore.subscribe((state) => {
@@ -218,6 +249,24 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
 
 export function editorHasUnsavedChanges() {
   return active?.hasUnsavedChanges() ?? false;
+}
+
+export async function registerEditorMedia<T>(
+  siteId: string | undefined,
+  prepare: () => Promise<T>,
+  apply: (result: T) => void,
+) {
+  const session = active;
+  const commit = async () => {
+    const value = await prepare();
+    if (session !== active || useWeddingStore.getState().siteId !== siteId) {
+      throw new Error("Проект изменился. Выберите файл заново.");
+    }
+    apply(value);
+  };
+  if (!siteId || siteId === "quiz-draft") return commit();
+  if (session?.siteId !== siteId) throw new Error("Откройте проект заново.");
+  return session.enqueueMedia(commit);
 }
 
 export async function persistSiteExtras(): Promise<string | undefined> {

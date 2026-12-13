@@ -1,0 +1,67 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+
+const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && ["127.0.0.1", "localhost"].includes(origin.hostname)
+  && process.env.VOWLY_DISPOSABLE_DB === "1", "Use a disposable loopback database");
+
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH || undefined, args: ["--no-sandbox"] });
+try {
+  const organizer = await browser.newContext({ baseURL: origin.origin, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
+  await organizer.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
+  const page = await organizer.newPage();
+  await page.goto("/create?theme=garden-plan");
+  await page.locator('[data-create-ready="true"]').waitFor();
+  await page.locator('input[name="partnerOneName"]').fill("Лада");
+  await page.locator('input[name="partnerTwoName"]').fill("Юрий");
+  await page.locator('input[name="weddingDate"]').fill("2031-07-14");
+  await page.locator('input[name="acceptedTerms"]').check();
+  const creation = page.waitForResponse(r => r.url().endsWith("/api/wedding-sites") && r.request().method() === "POST");
+  await page.getByTestId("create-invitation").click();
+  const created = await creation;
+  assert.equal(created.status(), 201);
+  await page.waitForURL(/\/builder\//);
+  const id = new URL(page.url()).pathname.split("/").at(-1);
+  assert.ok(id);
+  const api = "/api/wedding-sites/" + id;
+  const { slug } = await page.evaluate(async path => (await fetch(path)).json(), api);
+  assert.ok(slug);
+  const response = await page.evaluate(async path => {
+    const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: "Гость Тест" }) });
+    return { status:res.status, data:await res.json() };
+  }, api + "/guests");
+  assert.equal(response.status, 201, JSON.stringify(response.data));
+  const { guest } = response.data;
+
+  const showGuestPanel = async () => {
+    await page.goto("/builder/" + id + "?tab=guests");
+    await page.locator("[data-vowly-studio=ready]").waitFor();
+    await page.locator("[data-guest-copy-link]").waitFor();
+  };
+  await showGuestPanel();
+  assert.ok(await page.locator("[data-guest-copy-link]").isDisabled());
+  await page.locator("[data-guest-publication-note]").getByRole("button", { name: "К публикации" }).click();
+  await page.locator('[data-studio-page="publish"]').waitFor();
+  await page.getByRole("button", { name: "Опубликовать приглашение", exact: true }).click();
+  await page.locator(".publish-result > a").waitFor();
+  await page.locator('[data-studio-tab="guests"]').click();
+  await page.locator("[data-guest-copy-link]").waitFor();
+  assert.ok(await page.locator("[data-guest-copy-link]").isEnabled());
+  assert.equal(await page.locator("[data-guest-publication-note]").count(), 0);
+
+  const visitor = await browser.newContext({ baseURL: origin.origin });
+  const invite = "/wedding/" + encodeURIComponent(slug) + "?guest=" + encodeURIComponent(guest.magicToken);
+  assert.equal((await visitor.request.get(invite)).status(), 200);
+  assert.ok(await page.evaluate(async path => (await fetch(path, {
+    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "ARCHIVED" }),
+  })).ok, api));
+  await showGuestPanel();
+  assert.ok(await page.locator("[data-guest-copy-link]").isDisabled());
+  assert.equal((await visitor.request.get(invite)).status(), 404);
+
+  await visitor.close();
+  await organizer.close();
+} finally { await browser.close(); }
+console.log("PASS guest sharing disabled before publication and after archive; published personalized link opens in another browser");

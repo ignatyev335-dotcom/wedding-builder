@@ -6,19 +6,15 @@ import {
   Check,
   Clock3,
   ChevronDown,
-  FileText,
   Gift,
   Heart,
   GripVertical,
   Images,
   Music2,
-  Palette,
   Plus,
   Sparkles,
   Trash2,
-  Upload,
   UserRound,
-  UsersRound,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -35,24 +31,21 @@ import type {
   PhotoMaskCode,
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { GuestsPanel } from "@/features/constructor/ui/guests-panel";
-import { flushPendingEdits, openSavedView } from "@/features/constructor/lib/persist-site-extras";
+import { flushPendingEdits, openSavedView, registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import styles from "./editor-controls.module.css";
-import { imageToDataUrl } from "@/features/constructor/lib/image-to-data-url";
+import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
+import { musicLimitMB, prepareMusicUpload, readMusicUpload } from "@/features/constructor/lib/music-upload";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
-import { PackagesPanel } from "@/features/constructor/ui/packages-panel";
 
-export type ConstructorTab =
+type ConstructorTab =
   | "content"
   | "styles"
   | "music"
   | "media"
-  | "guests"
   | "after"
-  | "crew"
-  | "publish";
+  | "crew";
 type ContentSection =
   | "HERO"
   | "WISHLIST"
@@ -60,17 +53,7 @@ type ContentSection =
   | "FAQ"
   | BuilderModule;
 type StylePanelTab = "THEME" | "FONTS" | "MODULES" | "CARDS";
-
-const tabs: Array<{ id: ConstructorTab; label: string; icon: typeof FileText }> = [
-  { id: "content", label: "Контент", icon: FileText },
-  { id: "styles", label: "Стиль", icon: Palette },
-  { id: "music", label: "Музыка", icon: Music2 },
-  { id: "media", label: "Фото", icon: Images },
-  { id: "guests", label: "Гости", icon: UsersRound },
-  { id: "after", label: "После свадьбы", icon: Heart },
-  { id: "crew", label: "Команда", icon: Clock3 },
-  { id: "publish", label: "Публикация", icon: Upload },
-];
+type PhotoTarget = "dress" | "coordinator" | "after";
 
 const moduleLabels: Record<BuilderModule, string> = {
   RSVP: "Умный опрос гостей",
@@ -148,24 +131,12 @@ const cardStyleOptions: Array<{
 ];
 
 export function ConstructorSidebar({
-  initialTab = "content",
-  activeTab: controlledTab,
-  onTabChange,
-  hideTabs = false,
+  activeTab,
   detailSection,
 }: {
-  initialTab?: ConstructorTab;
-  activeTab?: ConstructorTab;
-  onTabChange?: (tab: ConstructorTab) => void;
-  hideTabs?: boolean;
+  activeTab: ConstructorTab;
   detailSection?: ContentSection;
 }) {
-  const [internalTab, setInternalTab] = useState<ConstructorTab>(initialTab);
-  const activeTab = controlledTab ?? internalTab;
-  const setActiveTab = (tab: ConstructorTab) => {
-    setInternalTab(tab);
-    onTabChange?.(tab);
-  };
   const [openSections, setOpenSections] = useState<ContentSection[]>(detailSection ? [detailSection] : [
     "HERO",
     "TIMELINE",
@@ -184,6 +155,9 @@ export function ConstructorSidebar({
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
   const [musicError, setMusicError] = useState("");
+  const [musicBusy, setMusicBusy] = useState(false);
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState<{ target: PhotoTarget; message: string }>();
   const [stylePanelTab, setStylePanelTab] = useState<StylePanelTab>("THEME");
   const [draggedBlock, setDraggedBlock] = useState<ContentBlockCode | null>(null);
   const normalizeTemplateCategory = (value?: string | null) =>
@@ -354,18 +328,6 @@ export function ConstructorSidebar({
     };
   }, []);
 
-  useEffect(() => {
-    const openPublish = () => {
-      setInternalTab("publish");
-      onTabChange?.("publish");
-    };
-    window.addEventListener("vowly-open-publish", openPublish);
-
-    return () => {
-      window.removeEventListener("vowly-open-publish", openPublish);
-    };
-  }, [onTabChange]);
-
   const toggleSection = (section: ContentSection) => {
     setOpenSections((sections) =>
       sections.includes(section)
@@ -374,66 +336,54 @@ export function ConstructorSidebar({
     );
   };
 
-  const uploadCustomMusic = (file?: File) => {
-    if (!file) return;
-    if (file.type !== "audio/mpeg" && !file.name.toLowerCase().endsWith(".mp3")) {
-      setMusicError("Выберите файл в формате MP3.");
-      return;
+  const uploadCustomMusic = async (file?: File) => {
+    if (!file || musicBusy) return;
+    setMusicError("");
+    setMusicBusy(true);
+    try {
+      // Don't replace a working song or enqueue an edit if this selection cannot be saved.
+      const track = prepareMusicUpload(file);
+      await registerEditorMedia(siteId, () => readMusicUpload(track), (url) => setCustomMusic(url, file.name));
+    } catch (error) {
+      setMusicError(error instanceof Error ? error.message : "Не удалось загрузить MP3.");
+    } finally {
+      setMusicBusy(false);
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setMusicError("Размер MP3 не должен превышать 5 МБ.");
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onerror = () => setMusicError("Не удалось прочитать аудиофайл.");
-    reader.onload = () => {
-      setCustomMusic(String(reader.result), file.name);
-      setMusicError("");
-    };
-    reader.readAsDataURL(file);
   };
 
-  const uploadDressMoodboard = async (files: FileList | null) => {
-    if (!files?.length) return;
-    const available = Math.max(0, 4 - dressMoodboard.length);
-    const photos = await Promise.all(
-      Array.from(files)
-        .slice(0, available)
-        .map((file) => imageToDataUrl(file, 900)),
-    );
-    addDressMoodboardPhotos(photos);
-  };
-
-  const uploadSingleImage = async (
-    file: File | undefined,
-    setter: (value: string | null) => void,
-  ) => {
-    if (!file) return;
-    setter(await imageToDataUrl(file, 900));
+  const uploadPhotos = async (target: PhotoTarget, input: HTMLInputElement) => {
+    const files = Array.from(input.files ?? []);
+    input.value = "";
+    if (!files.length || photoBusy) return;
+    setPhotoBusy(true);
+    setPhotoError(undefined);
+    try {
+      await registerEditorMedia(siteId, async () => {
+        files.forEach(checkPhotoFile);
+        if (target !== "dress") return [await imageToDataUrl(files[0], 900)];
+        const existing = useWeddingStore.getState().dressMoodboard;
+        const available = 4 - existing.length;
+        if (files.length > available) throw new Error("Сейчас можно добавить ещё " + available + " фото.");
+        const remaining = 3_900_000 - existing.reduce((sum, photo) => sum + photo.length, 0);
+        if (remaining < files.length * 25_000) throw new Error("Недостаточно места. Удалите один из крупных снимков.");
+        const limit = Math.max(25_000, Math.floor(remaining / available));
+        const photos: string[] = [];
+        for (const file of files) photos.push(await imageToDataUrl(file, 900, limit));
+        return photos;
+      }, photos => {
+        if (target === "dress") addDressMoodboardPhotos(photos);
+        else if (target === "after") setPostWeddingHeroImage(photos[0]);
+        else setCoordinatorField("coordinatorPhoto", photos[0]);
+      });
+    } catch (error) {
+      setPhotoError({ target, message: error instanceof Error ? error.message : "Не удалось загрузить фото." });
+    } finally {
+      setPhotoBusy(false);
+    }
   };
 
   return (
-    <aside
-      className={`constructor-sidebar ${hideTabs ? "is-mobile-editor" : ""}`}
-    >
-      <nav
-        className={`constructor-tabs ${hideTabs ? "hidden" : "hidden lg:flex"}`}
-        aria-label="Разделы конструктора"
-      >
-        {tabs.map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            className={activeTab === id ? "is-active" : ""}
-            type="button"
-            onClick={() => setActiveTab(id)}
-          >
-            <Icon size={18} />
-            <span>{label}</span>
-          </button>
-        ))}
-      </nav>
-
+    <aside className="constructor-sidebar is-mobile-editor">
       <div className="constructor-editor">
         {activeTab === "content" && (
           <>
@@ -490,7 +440,7 @@ export function ConstructorSidebar({
                     <span>Время начала</span>
                     <input
                       type="time"
-                      step={15 * 60}
+                      step={60}
                       value={ceremonyTime}
                       onChange={(event) => setCeremonyTime(event.target.value)}
                       onBlur={flushPendingEdits}
@@ -613,6 +563,7 @@ export function ConstructorSidebar({
                               <span>Текст перед вишлистом</span>
                               <textarea
                                 value={wishlistText}
+                                maxLength={500}
                                 onChange={(event) => setWishlistText(event.target.value)}
                                 onBlur={flushPendingEdits}
                               />
@@ -634,6 +585,7 @@ export function ConstructorSidebar({
                                 <span>Текст пожелания без цветов</span>
                                 <textarea
                                   value={noFlowersText}
+                                  maxLength={700}
                                   onChange={(event) => setNoFlowersText(event.target.value)}
                                   onBlur={flushPendingEdits}
                                 />
@@ -658,6 +610,7 @@ export function ConstructorSidebar({
                                 </select>
                                 <input
                                   value={item.title}
+                                  maxLength={100}
                                   aria-label="Название подарка"
                                   placeholder="Название"
                                   onChange={(event) =>
@@ -667,6 +620,8 @@ export function ConstructorSidebar({
                                 />
                                 <input
                                   value={item.url}
+                                  maxLength={500}
+                                  type="url"
                                   aria-label="Ссылка на подарок"
                                   placeholder="https://..."
                                   onChange={(event) =>
@@ -749,49 +704,43 @@ export function ConstructorSidebar({
                                   <span>Добавить фото</span>
                                   <input
                                     type="file"
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(event) =>
-                                      void uploadSingleImage(
-                                        event.target.files?.[0],
-                                        (value) =>
-                                          setCoordinatorField(
-                                            "coordinatorPhoto",
-                                            value,
-                                          ),
-                                      )
-                                    }
+                                    accept={photoMimeTypes}
+                                    disabled={photoBusy}
+                                    onChange={(event) => void uploadPhotos("coordinator", event.currentTarget)}
                                   />
                                 </label>
                               )}
                             </div>
-                            {[
-                              ["coordinatorName", "Имя", coordinatorName],
-                              ["coordinatorRole", "Должность", coordinatorRole],
+                            {photoError?.target === "coordinator" && <p role="alert">{photoError.message}</p>}
+                            {([
+                              ["coordinatorName", "Имя", coordinatorName, 160],
+                              ["coordinatorRole", "Должность", coordinatorRole, 160],
                               [
                                 "coordinatorTelegram",
                                 "Ссылка на Telegram",
-                                coordinatorTelegram,
+                                coordinatorTelegram, 500,
                               ],
                               [
                                 "coordinatorWhatsapp",
                                 "Ссылка на WhatsApp",
-                                coordinatorWhatsapp,
+                                coordinatorWhatsapp, 500,
                               ],
                               [
                                 "coordinatorPhone",
                                 "Номер телефона",
-                                coordinatorPhone,
+                                coordinatorPhone, 80,
                               ],
                               [
                                 "coordinatorMapLink",
                                 "Ссылка на карту / маршрут",
-                                coordinatorMapLink,
+                                coordinatorMapLink, 1000,
                               ],
-                            ].map(([field, label, value]) => (
+                            ] as const).map(([field, label, value, maxLength]) => (
                               <label className="constructor-field" key={field}>
                                 <span>{label}</span>
                                 <input
                                   value={value}
+                                  maxLength={maxLength}
                                   placeholder={
                                     field === "coordinatorName"
                                       ? "Анна"
@@ -802,16 +751,7 @@ export function ConstructorSidebar({
                                           : "https://..."
                                   }
                                   onChange={(event) =>
-                                    setCoordinatorField(
-                                      field as
-                                        | "coordinatorName"
-                                        | "coordinatorRole"
-                                        | "coordinatorTelegram"
-                                        | "coordinatorWhatsapp"
-                                        | "coordinatorPhone"
-                                        | "coordinatorMapLink",
-                                      event.target.value,
-                                    )
+                                    setCoordinatorField(field, event.target.value)
                                   }
                                   onBlur={flushPendingEdits}
                                 />
@@ -854,6 +794,7 @@ export function ConstructorSidebar({
                                 <span>Вопрос {index + 1}</span>
                                 <input
                                   value={item.question}
+                                  maxLength={240}
                                   placeholder="Можно ли приехать с детьми?"
                                   onChange={(event) =>
                                     updateFaqItem(
@@ -867,6 +808,7 @@ export function ConstructorSidebar({
                                 <textarea
                                   rows={3}
                                   value={item.answer}
+                                  maxLength={1000}
                                   placeholder="Напишите короткий и заботливый ответ"
                                   onChange={(event) =>
                                     updateFaqItem(
@@ -1056,6 +998,7 @@ export function ConstructorSidebar({
                                   <button
                                     type="button"
                                     aria-label={`Удалить референс ${index + 1}`}
+                                    disabled={photoBusy}
                                     onClick={() => removeDressMoodboardPhoto(index)}
                                   >
                                     <Trash2 size={12} />
@@ -1069,14 +1012,14 @@ export function ConstructorSidebar({
                                   <input
                                     type="file"
                                     multiple
-                                    accept="image/jpeg,image/png,image/webp"
-                                    onChange={(event) =>
-                                      void uploadDressMoodboard(event.target.files)
-                                    }
+                                    accept={photoMimeTypes}
+                                    disabled={photoBusy}
+                                    onChange={(event) => void uploadPhotos("dress", event.currentTarget)}
                                   />
                                 </label>
                               )}
                             </div>
+                            {photoError?.target === "dress" && <p role="alert">{photoError.message}</p>}
                           </div>
                         </div>
                       )}
@@ -1087,6 +1030,7 @@ export function ConstructorSidebar({
                             <span>Название площадки</span>
                             <input
                               value={venueName}
+                              maxLength={160}
                               placeholder="Усадьба «Лесная»"
                               onChange={(event) => setVenueName(event.target.value)}
                               onBlur={flushPendingEdits}
@@ -1095,13 +1039,7 @@ export function ConstructorSidebar({
                           <AddressAutocomplete
                             value={venueAddress}
                             onChange={setVenueAddress}
-                            onSelect={(suggestion) => {
-                              setVenueAddress(suggestion.address);
-                              setMapCoordinates(
-                                suggestion.latitude,
-                                suggestion.longitude,
-                              );
-                            }}
+                            onSelect={(suggestion) => setVenueAddress(suggestion.address, suggestion)}
                             onBlur={flushPendingEdits}
                           />
                           <div className="venue-coordinate-grid">
@@ -1111,6 +1049,8 @@ export function ConstructorSidebar({
                                 type="number"
                                 step="any"
                                 value={mapLatitude ?? ""}
+                                min={-90}
+                                max={90}
                                 placeholder="55.751244"
                                 onChange={(event) =>
                                   setMapCoordinates(
@@ -1129,6 +1069,8 @@ export function ConstructorSidebar({
                                 type="number"
                                 step="any"
                                 value={mapLongitude ?? ""}
+                                min={-180}
+                                max={180}
                                 placeholder="37.618423"
                                 onChange={(event) =>
                                   setMapCoordinates(
@@ -1150,11 +1092,13 @@ export function ConstructorSidebar({
 
                       {contentModule === "TRANSFER" && (
                         <div className="transfer-editor">
+                          <small>Время и место сбора можно указать позже.</small>
                           <label>
                             <span>Описание трансфера</span>
                             <textarea
                               rows={4}
                               value={transferDescription}
+                              maxLength={700}
                               placeholder="Автобус будет ждать гостей..."
                               onChange={(event) =>
                                 setTransferDescription(event.target.value)
@@ -1178,6 +1122,7 @@ export function ConstructorSidebar({
                               <span>Место сбора</span>
                               <input
                                 value={transferMeetingPoint}
+                                maxLength={300}
                                 placeholder="Метро, площадь или отель"
                                 onChange={(event) =>
                                   setTransferMeetingPoint(event.target.value)
@@ -1195,6 +1140,7 @@ export function ConstructorSidebar({
                             <span>Заголовок таймера</span>
                             <input
                               value={countdownTitle}
+                              maxLength={160}
                               placeholder="До свадьбы осталось"
                               onChange={(event) =>
                                 setCountdownTitle(event.target.value)
@@ -1485,7 +1431,8 @@ export function ConstructorSidebar({
                     <audio controls preload="none" src={track.fileUrl} />
                     <button
                       type="button"
-                      onClick={() => setMusicTrack(selected ? null : track)}
+                      disabled={musicBusy}
+                      onClick={() => { setMusicError(""); setMusicTrack(selected ? null : track); }}
                     >
                       {selected ? <Check size={14} /> : null}
                       {selected ? "Выбрано" : "Выбрать"}
@@ -1514,14 +1461,17 @@ export function ConstructorSidebar({
                     musicTrackTitle ||
                     "Выбрать MP3 с вашего устройства"}
                 </strong>
-                <small>Только MP3, не более 5 МБ</small>
+                <small>{musicBusy ? "Сохраняем музыку…" : "MP3 до " + musicLimitMB + " МБ"}</small>
               </span>
               <input
                 type="file"
                 accept=".mp3,audio/mpeg"
-                onChange={(event) =>
-                  uploadCustomMusic(event.target.files?.[0])
-                }
+                disabled={musicBusy}
+                onChange={(event) => {
+                  const file = event.currentTarget.files?.[0];
+                  event.currentTarget.value = "";
+                  void uploadCustomMusic(file);
+                }}
               />
             </label>
             {customMusicDataUrl && (
@@ -1529,15 +1479,16 @@ export function ConstructorSidebar({
                 <audio controls src={customMusicDataUrl} />
                 <button
                   type="button"
-                  onClick={() => setCustomMusic(null, null)}
+                  disabled={musicBusy}
+                  onClick={() => { setMusicError(""); setCustomMusic(null, null); }}
                 >
                   <Trash2 size={14} /> Удалить
                 </button>
               </div>
             )}
-            {musicError && <p className="telegram-error">{musicError}</p>}
+            {musicError && <p className="telegram-error" role="alert">{musicError}</p>}
             <p className="music-policy-note">
-              В приглашении музыка запускается после первого клика по экрану.
+              Гости смогут включить музыку кнопкой в приглашении.
               Загружая файл, вы подтверждаете право на его использование согласно
               Пользовательскому соглашению.
             </p>
@@ -1545,8 +1496,6 @@ export function ConstructorSidebar({
         )}
 
         {activeTab === "media" && <MediaPanel />}
-
-        {activeTab === "guests" && <GuestsPanel />}
 
         {activeTab === "after" && (
           <>
@@ -1602,19 +1551,17 @@ export function ConstructorSidebar({
                 <span>Обложка после свадьбы</span>
                 <input
                   type="file"
-                  accept="image/*"
-                  onChange={(event) =>
-                    void uploadSingleImage(
-                      event.target.files?.[0],
-                      setPostWeddingHeroImage,
-                    )
-                  }
+                  accept={photoMimeTypes}
+                  disabled={photoBusy}
+                  onChange={(event) => void uploadPhotos("after", event.currentTarget)}
                 />
+                {photoError?.target === "after" && <small role="alert">{photoError.message}</small>}
                 {postWeddingHeroImage && (
                   <button
                     className="ghost-button"
                     type="button"
                     onClick={() => setPostWeddingHeroImage(null)}
+                    disabled={photoBusy}
                   >
                     Убрать фото
                   </button>
@@ -1627,6 +1574,7 @@ export function ConstructorSidebar({
                 <span>Текст благодарности</span>
                 <textarea
                   value={postWeddingThankYouText}
+                  maxLength={1200}
                   onChange={(event) =>
                     setPostWeddingThankYouText(event.target.value)
                   }
@@ -1638,6 +1586,7 @@ export function ConstructorSidebar({
                 <input
                   type="url"
                   value={postWeddingPhotoUrl}
+                  maxLength={1000}
                   placeholder="https://disk.yandex.ru/..."
                   onChange={(event) =>
                     setPostWeddingPhotoUrl(event.target.value)
@@ -1696,6 +1645,7 @@ export function ConstructorSidebar({
                   />
                   <input
                     value={item.description}
+                    maxLength={500}
                     aria-label="Описание задачи"
                     placeholder="Монтаж декора"
                     onChange={(event) =>
@@ -1709,6 +1659,7 @@ export function ConstructorSidebar({
                   />
                   <input
                     value={item.contactPerson}
+                    maxLength={200}
                     aria-label="Контактное лицо"
                     placeholder="Анна, координатор"
                     onChange={(event) =>
@@ -1740,14 +1691,6 @@ export function ConstructorSidebar({
             </div>
           </>
         )}
-
-        {activeTab === "publish" && (
-          <PackagesPanel />
-        )}
-        <footer className="constructor-legal">
-          <a href="#">Политика конфиденциальности</a>
-          <a href="#">Пользовательское соглашение</a>
-        </footer>
       </div>
     </aside>
   );
@@ -1865,6 +1808,7 @@ function AddressAutocomplete({
       <span>Адрес площадки</span>
       <input
         value={value}
+        maxLength={300}
         autoComplete="off"
         placeholder="Начните вводить адрес"
         onFocus={() => setIsFocused(true)}

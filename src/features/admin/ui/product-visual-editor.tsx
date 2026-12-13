@@ -8,7 +8,7 @@ import {
   MonitorSmartphone,
   Save,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { Dispatch, SetStateAction } from "react";
 
 import type {
@@ -21,7 +21,7 @@ type ProductScreen = "landing" | "quiz" | "constructor";
 
 const screenLabels: Record<ProductScreen, string> = {
   landing: "Главная",
-  quiz: "Квиз",
+  quiz: "Создание",
   constructor: "Конструктор",
 };
 
@@ -51,7 +51,7 @@ export function ProductVisualEditor({
     [activeScreen, previewVersion],
   );
 
-  const syncPreview = () => {
+  const syncPreview = useCallback(() => {
     iframeRef.current?.contentWindow?.postMessage(
       {
         type: "VOWLY_PRODUCT_APPLY_CONFIG",
@@ -59,7 +59,7 @@ export function ProductVisualEditor({
       },
       window.location.origin,
     );
-  };
+  }, [config]);
 
   const updateLanding = <Key extends keyof ProductVisualConfig["landing"]>(
     key: Key,
@@ -242,7 +242,8 @@ export function ProductVisualEditor({
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin) return;
+      if (event.origin !== window.location.origin || event.source !== iframeRef.current?.contentWindow) return;
+      if (event.data?.type === "VOWLY_PRODUCT_PREVIEW_READY") syncPreview();
 
       if (event.data?.type === "VOWLY_PRODUCT_SELECT_SECTION") {
         setActiveScreen(event.data.screen as ProductScreen);
@@ -272,10 +273,6 @@ export function ProductVisualEditor({
         if (field === "quiz.featuresDescription") updateQuiz("featuresDescription", value);
         if (field === "quiz.finalTitle") updateQuiz("finalTitle", value);
         if (field === "quiz.finalDescription") updateQuiz("finalDescription", value);
-        if (field === "constructor.assistantTitle") updateConstructor("assistantTitle", value);
-        if (field === "constructor.assistantDescription") {
-          updateConstructor("assistantDescription", value);
-        }
         if (field === "constructor.publishButtonText") {
           updateConstructor("publishButtonText", value);
         }
@@ -301,7 +298,7 @@ export function ProductVisualEditor({
   useEffect(() => {
     const frame = window.setTimeout(syncPreview, 60);
     return () => window.clearTimeout(frame);
-  }, [activeScreen, config]);
+  }, [activeScreen, syncPreview]);
 
   return (
     <section className="product-editor">
@@ -312,7 +309,7 @@ export function ProductVisualEditor({
           </span>
           <div>
             <small>Редактор продукта</small>
-            <h2>Главная, квиз и конструктор</h2>
+            <h2>Главная, создание и редактор</h2>
             <p>
               Управляйте текстами, видимостью, порядком и размером блоков. Это
               сохраняется в базе и применяется без правок исходного кода.
@@ -333,7 +330,7 @@ export function ProductVisualEditor({
           ))}
         </nav>
 
-        <AppearanceControls config={config} setConfig={setConfig} />
+        {activeScreen !== "constructor" && <AppearanceControls config={config} setConfig={setConfig} />}
 
         {activeScreen === "landing" ? (
           <LandingControls config={config} update={updateLanding} />
@@ -345,6 +342,7 @@ export function ProductVisualEditor({
           <ConstructorControls config={config} update={updateConstructor} />
         ) : null}
 
+        {activeScreen !== "constructor" && <>
         <SectionControls
           sections={config[activeScreen].sections}
           screen={activeScreen}
@@ -359,6 +357,7 @@ export function ProductVisualEditor({
           style={selectedFieldId ? config.fieldStyles[selectedFieldId] : undefined}
           updateFieldStyle={updateFieldStyle}
         />
+        </>}
 
         <div className="product-editor-save">
           <button type="button" disabled={isSaving} onClick={() => void save()}>
@@ -375,7 +374,7 @@ export function ProductVisualEditor({
           <span>
             <Eye size={15} /> {screenLabels[activeScreen]}
           </span>
-          <a href={previewUrls[activeScreen]} target="_blank" rel="noreferrer">
+          <a href={previewUrl} target="_blank" rel="noreferrer">
             Открыть отдельно
           </a>
         </div>
@@ -535,8 +534,7 @@ function ConstructorControls({
 }) {
   return (
     <div className="product-editor-card">
-      <TextField label="Название помощника" value={config.constructor.assistantTitle} onChange={(value) => update("assistantTitle", value)} />
-      <TextArea label="Описание помощника" value={config.constructor.assistantDescription} rows={3} onChange={(value) => update("assistantDescription", value)} />
+      <p>Тексты двух кнопок в действующем редакторе. Справа открыт тестовый проект без сохранения.</p>
       <div className="product-editor-grid">
         <TextField label="Кнопка публикации" value={config.constructor.publishButtonText} onChange={(value) => update("publishButtonText", value)} />
         <TextField label="Кнопка предпросмотра" value={config.constructor.previewButtonText} onChange={(value) => update("previewButtonText", value)} />

@@ -3,21 +3,101 @@
 import { CalendarPlus, LoaderCircle, WalletCards } from "lucide-react";
 import { useState } from "react";
 
-export function RsvpSuccessActions({ magicToken }: { magicToken: string }) {
+import type { LanguageCode } from "@/entities/wedding/model";
+import { canonicalInvitationLink } from "@/features/guests/guest-tools";
+
+const copy = {
+  RU: {
+    saved: "Ответ сохранён", thanks: "Спасибо! Молодожёны получили ваш ответ.",
+    hint: "Чтобы изменить ответ позже, сохраните личную ссылку. Не пересылайте её другим.",
+    copyLink: "Скопировать личную ссылку", copied: "Ссылка скопирована",
+    manual: "Скопируйте личную ссылку вручную", edit: "Изменить ответ", another: "Добавить ещё гостя",
+    saveDate: "Сохраните дату свадьбы", calendar: "Добавить в календарь",
+    wallet: "Добавить в Apple Wallet", walletError: "Apple Wallet временно недоступен.",
+  },
+  EN: {
+    saved: "Response saved", thanks: "Thank you! The couple has received your RSVP.",
+    hint: "Save your private link to change your response later. Please don’t share it with others.",
+    copyLink: "Copy private link", copied: "Link copied", manual: "Copy your private link manually",
+    edit: "Edit response", another: "Add another guest", saveDate: "Save the wedding date",
+    calendar: "Add to calendar", wallet: "Add to Apple Wallet", walletError: "Apple Wallet is unavailable right now.",
+  },
+  ZH: {
+    saved: "回复已保存", thanks: "谢谢！新人已收到您的回复。",
+    hint: "请保存专属链接，方便日后修改回复。请勿转发给他人。",
+    copyLink: "复制专属链接", copied: "链接已复制", manual: "请手动复制专属链接",
+    edit: "修改回复", another: "添加另一位宾客", saveDate: "记下婚礼日期",
+    calendar: "添加到日历", wallet: "添加到 Apple 钱包", walletError: "Apple 钱包暂时不可用。",
+  },
+};
+
+type Props = {
+  magicToken: string;
+  slug?: string;
+  language: LanguageCode;
+  attending: boolean;
+  onEdit: () => void;
+  onAnother?: () => void;
+};
+
+export function RsvpSuccessActions({ magicToken, slug, language, attending, onEdit, onAnother }: Props) {
+  const t = copy[language];
+  const [copied, setCopied] = useState(false);
+  const [manualLink, setManualLink] = useState("");
+
+  // The common URL has no way to recover this answer after reload. Only copy
+  // on request: no storage, history rewrite, analytics or third-party share URL.
+  async function copyPrivateLink() {
+    const url = canonicalInvitationLink(window.location.origin, slug, magicToken);
+    if (!url) return;
+    try {
+      await navigator.clipboard.writeText(url);
+      setManualLink("");
+      setCopied(true);
+    } catch {
+      setCopied(false);
+      setManualLink(url);
+    }
+  }
+
+  return (
+    <div className="rsvp-success">
+      <div role="status"><strong>{t.saved}</strong><p>{t.thanks}</p></div>
+      {onAnother && slug && (
+        <div className="rsvp-success-tools">
+          <p>{t.hint}</p>
+          <button type="button" onClick={() => void copyPrivateLink()} aria-live="polite">
+            {copied ? t.copied : t.copyLink}
+          </button>
+          {manualLink && (
+            <label className="grid min-w-0 gap-2">
+              <span>{t.manual}</span>
+              <input className="min-w-0 w-full rounded border p-2" readOnly value={manualLink}
+                onFocus={(event) => event.currentTarget.select()} />
+            </label>
+          )}
+        </div>
+      )}
+      {attending && <CalendarActions magicToken={magicToken} language={language} />}
+      <button type="button" onClick={onEdit}>{t.edit}</button>
+      {onAnother && <button type="button" onClick={onAnother}>{t.another}</button>}
+    </div>
+  );
+}
+
+function CalendarActions({ magicToken, language }: Pick<Props, "magicToken" | "language">) {
+  const t = copy[language];
   const [isLoadingWallet, setIsLoadingWallet] = useState(false);
-  const [walletError, setWalletError] = useState("");
+  const [walletError, setWalletError] = useState(false);
   const baseUrl = `/api/guests/${encodeURIComponent(magicToken)}`;
 
   const downloadWalletPass = async () => {
     setIsLoadingWallet(true);
-    setWalletError("");
+    setWalletError(false);
 
     try {
       const response = await fetch(`${baseUrl}/wallet`);
-      if (!response.ok) {
-        const data = (await response.json()) as { error?: string };
-        throw new Error(data.error || "Apple Wallet временно недоступен.");
-      }
+      if (!response.ok) throw new Error();
 
       const url = URL.createObjectURL(await response.blob());
       const anchor = document.createElement("a");
@@ -25,10 +105,8 @@ export function RsvpSuccessActions({ magicToken }: { magicToken: string }) {
       anchor.download = "wedding-invitation.pkpass";
       anchor.click();
       URL.revokeObjectURL(url);
-    } catch (error) {
-      setWalletError(
-        error instanceof Error ? error.message : "Apple Wallet временно недоступен.",
-      );
+    } catch {
+      setWalletError(true);
     } finally {
       setIsLoadingWallet(false);
     }
@@ -36,11 +114,11 @@ export function RsvpSuccessActions({ magicToken }: { magicToken: string }) {
 
   return (
     <div className="rsvp-success-tools">
-      <p>Сохраните дату, чтобы важный день всегда был под рукой.</p>
+      <p>{t.saveDate}</p>
       <div>
         <a href={`${baseUrl}/calendar`}>
           <CalendarPlus size={16} />
-          Добавить в календарь
+          {t.calendar}
         </a>
         <a href={`${baseUrl}/calendar?provider=google`} target="_blank" rel="noreferrer">
           Google Calendar
@@ -55,10 +133,10 @@ export function RsvpSuccessActions({ magicToken }: { magicToken: string }) {
           ) : (
             <WalletCards size={16} />
           )}
-          Добавить в Apple Wallet
+          {t.wallet}
         </button>
       </div>
-      {walletError && <small>{walletError}</small>}
+      {walletError && <small role="alert">{t.walletError}</small>}
     </div>
   );
 }

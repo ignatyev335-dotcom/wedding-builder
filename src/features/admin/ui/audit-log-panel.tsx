@@ -20,7 +20,7 @@ export function AuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
         <div>
           <small>Аудит и безопасность</small>
           <h2>Журнал действий</h2>
-          <p>История критичных изменений в админке: ключи, каталоги, тарифы и шаблоны.</p>
+          <p>Зафиксированные изменения настроек, каталогов, тарифов и шаблонов.</p>
         </div>
       </header>
 
@@ -39,7 +39,7 @@ export function AuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
           </article>
         ))}
         {!logs.length ? (
-          <p className="admin-empty-state">Журнал пока пуст. Новые действия начнут попадать сюда автоматически.</p>
+          <p className="admin-empty-state">В журнале пока нет записей.</p>
         ) : null}
       </div>
     </section>

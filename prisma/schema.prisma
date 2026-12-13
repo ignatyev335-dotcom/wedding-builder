@@ -356,6 +356,7 @@ model InvitationTemplate {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@index([isActive, sortOrder])
   @@index([category, isActive, sortOrder])
 }
 

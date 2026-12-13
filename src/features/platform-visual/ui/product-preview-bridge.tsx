@@ -288,7 +288,7 @@ export function ProductPreviewBridge({ screen }: { screen: ProductScreen }) {
       document.removeEventListener("drop", handleDrop, true);
       window.removeEventListener("message", handleMessage);
     };
-  }, []);
+  }, [screen]);
 
   return null;
 }

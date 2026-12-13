@@ -26,7 +26,7 @@ import type {
 import { guestTagCodes } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 
-import { canonicalInvitationLink, csvRows, guestStats } from "@/features/guests/guest-tools";
+import { shareableGuestLink, csvRows, guestStats } from "@/features/guests/guest-tools";
 
 type GuestFilter = "ALL" | "ACCEPTED" | "DECLINED" | "PENDING";
 
@@ -197,12 +197,13 @@ function downloadCsv(guests: ConstructorGuest[], questions: CustomQuestion[]) {
   URL.revokeObjectURL(url);
 }
 
-export function GuestsPanel() {
+export function GuestsPanel({ onPublish }: { onPublish?: () => void } = {}) {
   const {
-    siteId, slug, language, customQuestions, rsvpQuestionSettings, setCustomQuestions,
+    siteId, status, language, customQuestions, rsvpQuestionSettings, setCustomQuestions,
     setRsvpQuestionSetting, setGuests, updateGuest,
   } = useWeddingStore();
   const guests: ConstructorGuest[] = useWeddingStore((state) => state.guests);
+  const linksReady = status === "PUBLISHED";
   const api = siteId && siteId !== "quiz-draft"
     ? "/api/wedding-sites/" + encodeURIComponent(siteId) + "/guests" : null;
   const [guestForm, setGuestForm] = useState<GuestFormState>({ ...emptyGuestForm, inviteLanguage: language });
@@ -289,7 +290,7 @@ export function GuestsPanel() {
       if (useWeddingStore.getState().siteId !== siteId) return;
       const created = result.guests ?? (result.guest ? [result.guest] : []);
       setGuests([...created, ...useWeddingStore.getState().guests]);
-      setNotice("Добавлено приглашений: " + created.length + ". Ссылки доступны в списке ниже.");
+      setNotice("Добавлено приглашений: " + created.length + (linksReady ? ". Ссылки доступны в списке ниже." : ". Ссылки станут доступны после публикации."));
       if (batch) setBulkGuests("");
       else setGuestForm({ ...emptyGuestForm, inviteLanguage: guestForm.inviteLanguage });
       setFilter("ALL");
@@ -321,9 +322,12 @@ export function GuestsPanel() {
   }
 
   async function copyGuestLink(guest: ConstructorGuest) {
-    const link = guest.invitationUrl
-      ? new URL(guest.invitationUrl, window.location.origin).href
-      : canonicalInvitationLink(window.location.origin, slug, guest.magicToken);
+    const current = useWeddingStore.getState();
+    if (current.status !== "PUBLISHED") {
+      setError("Сначала опубликуйте приглашение, чтобы гости могли открыть ссылку.");
+      return;
+    }
+    const link = shareableGuestLink(current.status, window.location.origin, current.slug, guest.magicToken);
     if (!guest.magicToken || !link) {
       setError("У этого гостя пока нет персональной ссылки.");
       return;
@@ -376,6 +380,13 @@ export function GuestsPanel() {
           {error}
         </div>
       ) : null}
+
+      {api && !linksReady && (
+        <div data-guest-publication-note className="flex flex-wrap items-center gap-3 rounded-2xl border border-stone-200 bg-stone-50 p-4 text-sm">
+          <p>Список гостей можно подготовить заранее. Персональные ссылки заработают после публикации.</p>
+          {onPublish && <button type="button" className="secondary-action" onClick={onPublish}>К публикации</button>}
+        </div>
+      )}
 
       <nav aria-label="Разделы гостей" data-guest-nav>
         {([["add", "Добавить"], ["rsvp", "Анкета"], ["list", "Список"]] as const).map(([id, title]) => (
@@ -812,6 +823,8 @@ export function GuestsPanel() {
             {filteredGuests.map((guest) => {
               const customAnswers = Object.entries(guest.customAnswers ?? {});
               const seats = guestStats([guest]).accepted;
+              const secondName = (guest.isCouple ? guest.partnerName : guest.plusOneName) || "Спутник";
+              const hasSecondAttendee = guest.isCouple ? guest.attendanceChoice !== "PRIMARY" : guest.hasPlusOne;
 
               return (
                 <article
@@ -838,7 +851,7 @@ export function GuestsPanel() {
                     </div>
 
                     <button
-                      type="button" disabled={!guest.magicToken}
+                      type="button" disabled={!linksReady || !guest.magicToken} data-guest-copy-link
                       onClick={() => void copyGuestLink(guest)}
                       className="secondary-action whitespace-nowrap"
                     >
@@ -856,7 +869,7 @@ export function GuestsPanel() {
                     </button>
                   </div>
 
-                  {manualLink?.id === guest.id && (
+                  {linksReady && manualLink?.id === guest.id && (
                     <label className="mt-3 block text-sm">
                       Скопируйте персональную ссылку
                       <input className="mt-2 w-full rounded-lg bg-white p-3" readOnly
@@ -899,13 +912,13 @@ export function GuestsPanel() {
                         {guest.allergies || guest.dietaryRestrictions || "не указано"}
                       </p>
                       </>}
-                      {guest.isCouple && guest.attendanceChoice !== "PRIMARY" && <>
+                      {hasSecondAttendee && <>
                         <p className="rounded-2xl bg-white px-4 py-3">
-                          <b className="text-stone-950">{guest.partnerName} · меню:</b>{" "}
+                          <b className="text-stone-950">{secondName} · меню:</b>{" "}
                           {getFoodText(guest.partnerFoodPreference)}
                         </p>
                         <p className="rounded-2xl bg-white px-4 py-3">
-                          <b className="text-stone-950">{guest.partnerName} · аллергии:</b>{" "}
+                          <b className="text-stone-950">{secondName} · аллергии:</b>{" "}
                           {guest.partnerAllergies || "не указано"}
                         </p>
                       </>}

@@ -4,6 +4,7 @@ import {
   coupleAttendanceCodes,
   type CoupleAttendanceCode,
   guestTagCodes,
+  languageCodes,
   type GuestTagCode,
   type GuestResponse,
   type GuestStatus,
@@ -16,6 +17,7 @@ type GuestRecord = {
   phone: string;
   status: GuestStatus;
   magicToken: string | null;
+  inviteLanguage: string | null;
   dietaryRestrictions: string | null;
   foodPreference: string | null;
   partnerFoodPreference: string | null;
@@ -39,7 +41,7 @@ type GuestRecord = {
 export function toGuestResponse(
   guest: GuestRecord,
   slug: string,
-  origin: string,
+  origin = "",
 ): GuestResponse {
   let alcoholPreferences: AlcoholPreferenceCode[] = [];
 
@@ -67,12 +69,14 @@ export function toGuestResponse(
   }
 
   try {
-    const parsed = JSON.parse(guest.customAnswers) as Record<string, unknown>;
-    customAnswers = Object.fromEntries(
-      Object.entries(parsed).filter(
-        (entry): entry is [string, string] => typeof entry[1] === "string",
-      ),
-    );
+    const parsed: unknown = JSON.parse(guest.customAnswers);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      customAnswers = Object.fromEntries(
+        Object.entries(parsed).filter(
+          (entry): entry is [string, string] => typeof entry[1] === "string",
+        ),
+      );
+    }
   } catch {
     customAnswers = {};
   }
@@ -82,6 +86,7 @@ export function toGuestResponse(
     name: guest.name,
     phone: guest.phone,
     status: guest.status,
+    inviteLanguage: languageCodes.find((code) => code === guest.inviteLanguage) ?? null,
     magicToken: guest.magicToken,
     invitationUrl: guest.magicToken
       ? `${origin}/wedding/${encodeURIComponent(slug)}?guest=${encodeURIComponent(guest.magicToken)}`

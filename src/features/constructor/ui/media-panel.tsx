@@ -9,25 +9,17 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 
 import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { imageToDataUrl } from "@/features/constructor/lib/image-to-data-url";
-import { persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
+import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
+import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import s from "./media-controls.module.css";
 
-const ACCEPT = "image/jpeg,image/png,image/webp";
 const GALLERY_LIMIT = 30;
 const GALLERY_BUDGET = 3_900_000;
 
 type Target = "cover" | "mobile" | "gallery";
-
-function checkFile(file: File) {
-  if (!file.size || !ACCEPT.split(",").includes(file.type)) {
-    throw new Error("Выберите фотографию в формате JPG, PNG или WebP.");
-  }
-  if (file.size > 25 * 1024 * 1024) throw new Error("Размер одного исходного снимка не должен превышать 25 МБ.");
-}
 
 // The native input covers the label, so both a keyboard and a dropped file
 // work without a synthetic click, including on mobile Safari.
@@ -45,7 +37,7 @@ function FileControl({ target, title, disabled, onPick, prominent = false }: {
       <Icon size={prominent ? 28 : 17} aria-hidden />
       <strong>{title}</strong>
       {prominent && <small>JPG, PNG или WebP · до 25 МБ</small>}
-      <input type="file" multiple={multiple} disabled={disabled} accept={ACCEPT}
+      <input type="file" multiple={multiple} disabled={disabled} accept={photoMimeTypes}
         aria-label={title} data-testid={target + "-photo-input"}
         onChange={(event) => {
           const files = Array.from(event.currentTarget.files ?? []);
@@ -75,17 +67,17 @@ export function MediaPanel() {
   const mobile = isCoverPhoto(heroImageMobile) && heroImageMobile !== desktop ? heroImageMobile : null;
   const hasPhoto = hasCoverPhoto(state);
 
-  async function save(action: () => void | Promise<void>, success: string) {
+  async function change<T>(prepare: () => Promise<T>, apply: (result: T) => void, success: string) {
     if (lock.current || !live()) return;
     lock.current = true;
     setBusy(true);
     setError("");
     setNotice("Обрабатываем фотографии…");
     try {
-      await action();
-      if (!live()) return;
-      setNotice("Сохраняем…");
-      await persistSiteExtras();
+      await registerEditorMedia(siteId, prepare, (result) => {
+        apply(result);
+        setNotice("Сохраняем…");
+      });
       if (live()) setNotice(success);
     } catch (reason) {
       setNotice("");
@@ -96,23 +88,28 @@ export function MediaPanel() {
     }
   }
 
+  function save(action: () => void, success: string) {
+    return change(async () => undefined, action, success);
+  }
+
   function replaceCover(photo: string | null) {
     // Older projects duplicated coverPhoto in both display fields. Clear
     // this fallback so deleting/replacing a cover survives a reload.
-    useWeddingStore.setState({
-      heroImageDesktop: photo,
-      coverPhoto: null,
-      heroImageMobile: mobile,
-      coverFocusDesktop: null,
-      ...(photo ? { coverLayout: useWeddingStore.getState().coverLayout ?? "AUTO" } : {}),
+    useWeddingStore.setState((current) => {
+      const previous = [current.heroImageDesktop, current.coverPhoto].find(isCoverPhoto);
+      return {
+        heroImageDesktop: photo,
+        coverPhoto: null,
+        heroImageMobile: isCoverPhoto(current.heroImageMobile) && current.heroImageMobile !== previous
+          ? current.heroImageMobile : null,
+        coverFocusDesktop: null,
+        ...(photo ? { coverLayout: current.coverLayout ?? "AUTO" } : {}),
+      };
     });
   }
 
   function pickCover(file: File, phone = false) {
-    void save(async () => {
-      checkFile(file);
-      const photo = await imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000);
-      if (!live()) return;
+    void change(() => imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000), photo => {
       if (phone) useWeddingStore.setState(state => ({
         heroImageMobile: photo, coverFocusMobile: null, coverLayout: state.coverLayout ?? "AUTO",
         coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
@@ -122,14 +119,15 @@ export function MediaPanel() {
   }
 
   function pickGallery(files: File[]) {
-    void save(async () => {
-      const room = GALLERY_LIMIT - galleryPhotos.length;
+    void change(async () => {
+      const existing = useWeddingStore.getState().galleryPhotos;
+      const room = GALLERY_LIMIT - existing.length;
       if (files.length > room) {
         throw new Error("В галерее до 30 фотографий. Сейчас можно добавить ещё " + room + ".");
       }
-      files.forEach(checkFile);
+      files.forEach(checkPhotoFile);
       const photos: string[] = [];
-      const remaining = GALLERY_BUDGET - galleryPhotos.reduce((sum, photo) => sum + photo.length, 0);
+      const remaining = GALLERY_BUDGET - existing.reduce((sum, photo) => sum + photo.length, 0);
       if (remaining < files.length * 25_000) {
         throw new Error("Галерея уже занимает много места. Удалите один из крупных снимков и повторите.");
       }
@@ -137,12 +135,12 @@ export function MediaPanel() {
       // the request budget. A failed batch never partially changes the store.
       const limit = Math.floor(remaining / Math.max(room, files.length));
       for (const file of files) {
-        if (!live()) return;
+        if (!live()) throw new Error("Проект изменился. Выберите фотографии заново.");
         setNotice("Обрабатываем фото " + (photos.length + 1) + " из " + files.length + "…");
         photos.push(await imageToDataUrl(file, 1200, Math.max(25_000, limit)));
       }
-      if (live()) addGalleryPhotos(photos);
-    }, "Галерея сохранена.");
+      return photos;
+    }, addGalleryPhotos, "Галерея сохранена.");
   }
 
   function move(from: number, to: number) {

@@ -1,6 +1,16 @@
+export const photoMimeTypes = "image/jpeg,image/png,image/webp";
+
+export function checkPhotoFile(file: File) {
+  if (!file.size || !photoMimeTypes.split(",").includes(file.type)) {
+    throw new Error("Выберите фотографию в формате JPG, PNG или WebP.");
+  }
+  if (file.size > 25 * 1024 * 1024) throw new Error("Размер одного исходного снимка не должен превышать 25 МБ.");
+}
+
 // Process the original once and release its object URL promptly. On phones
 // this avoids a second, base64-encoded full-resolution copy of every file.
 export async function imageToDataUrl(file: File, maxSize = 1600, maxLength = 4_000_000) {
+  checkPhotoFile(file);
   const url = URL.createObjectURL(file);
   const image = new Image();
   const canvas = document.createElement("canvas");

@@ -12,19 +12,19 @@
     "check:encoding": "node scripts/check-encoding.mjs",
     "lint": "eslint .",
     "db:generate": "prisma generate",
-    "db:push": "prisma db push",
-    "db:migrate": "prisma migrate dev"
+    "test": "node scripts/run-tests.mjs",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@auth/prisma-adapter": "^2.10.0",
+    "@auth/prisma-adapter": "2.11.3",
     "@prisma/client": "6.19.3",
     "lucide-react": "1.17.0",
-    "next": "16.2.7",
-    "next-auth": "^5.0.0-beta.30",
+    "next": "16.5.1",
+    "next-auth": "5.0.0-beta.32",
     "qrcode.react": "^4.2.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "zod": "4.4.3",
+    "zod": "4.6.7",
     "zustand": "5.0.14"
   },
   "devDependencies": {
@@ -33,7 +33,7 @@
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "eslint": "^9.0.0",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "16.5.1",
     "prisma": "6.19.3",
     "tailwindcss": "4.3.0",
     "typescript": "6.0.3"

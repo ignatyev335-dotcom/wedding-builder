@@ -1,0 +1,37 @@
+import { prisma } from "@/lib/prisma";
+
+type Target = { userId: string } | { siteId: string };
+
+// Order.weddingSiteId cascades on deletion. Lock the FK parents before checking history,
+// so concurrent orders either commit first and are seen, or wait until deletion finishes.
+export function deleteWithoutOrders(target: Target) {
+  return prisma.$transaction(async tx => {
+    if ("userId" in target) {
+      const owner = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "User" WHERE id = ${target.userId} FOR UPDATE`;
+      if (!owner.length) return "missing";
+      await tx.$queryRaw`
+        SELECT id FROM "WeddingSite" WHERE "userId" = ${target.userId} ORDER BY id FOR UPDATE`;
+    } else {
+      const project = await tx.$queryRaw<{ id: string }[]>`
+        SELECT id FROM "WeddingSite" WHERE id = ${target.siteId} FOR UPDATE`;
+      if (!project.length) return "missing";
+    }
+
+    // A project may have a different owner from the original payer.
+    const order = await tx.order.findFirst({
+      where: "userId" in target
+        ? { OR: [{ userId: target.userId }, { weddingSite: { userId: target.userId } }] }
+        : { weddingSiteId: target.siteId },
+      select: { id: true },
+    });
+    if (order) return "orders";
+
+    if ("userId" in target) {
+      await tx.user.delete({ where: { id: target.userId }, select: { id: true } });
+    } else {
+      await tx.weddingSite.delete({ where: { id: target.siteId }, select: { id: true } });
+    }
+    return "deleted";
+  }, { isolationLevel: "ReadCommitted" });
+}

@@ -74,10 +74,9 @@ export const defaultSiteExtras: SiteExtras = {
   noFlowersEnabled: false,
   noFlowersText:
     "Пожалуйста, не дарите нам цветы: мы улетаем в путешествие. Будем рады, если вы замените их бутылочкой любимого вина или книгой.",
-  transferDescription:
-    "Для вашего удобства мы организуем трансфер до площадки и обратно.",
-  transferTime: "14:30",
-  transferMeetingPoint: "Центр города",
+  transferDescription: "",
+  transferTime: "",
+  transferMeetingPoint: "",
   postWeddingMode: false,
   postWeddingAutoEnabled: false,
   postWeddingHeroImage: null,

@@ -8,7 +8,6 @@
   Gauge,
   Globe2,
   HeartHandshake,
-  KeyRound,
   LibraryBig,
   Mail,
   MessageCircle,
@@ -242,7 +241,31 @@ export default async function AdminDashboardPage() {
     }),
   ]);
 
-  const settingKeys = new Set(settings.map((setting) => setting.key));
+  const settingKeys = new Set<string>();
+  const initialSettings = settings.map((setting) => {
+    let readableValue = setting.value;
+    if (setting.isSecret) {
+      try {
+        readableValue = decryptSetting(setting.value);
+      } catch {
+        readableValue = "";
+      }
+    }
+    if (readableValue.trim()) settingKeys.add(setting.key);
+    return {
+      key: setting.key,
+      label: setting.label,
+      category: setting.category,
+      maskedValue: setting.isSecret ? maskSetting(readableValue) : readableValue,
+      isSecret: setting.isSecret,
+      updatedAt: setting.updatedAt.toISOString(),
+    };
+  });
+  const hasSetting = (key: string) => settingKeys.has(key) || Boolean(process.env[key]?.trim());
+  const mailSettings = hasSetting("RESEND_API_KEY") && (hasSetting("EMAIL_FROM") || hasSetting("SMTP_FROM"));
+  const telegramSettings = hasSetting("TELEGRAM_BOT_TOKEN") && hasSetting("TELEGRAM_WEBHOOK_SECRET")
+    && (hasSetting("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME") || hasSetting("TELEGRAM_BOT_USERNAME"));
+  const yandexSettings = Boolean(process.env.AUTH_YANDEX_ID?.trim() && process.env.AUTH_YANDEX_SECRET?.trim());
   const publishRate = sitesCount ? Math.round((publishedCount / sitesCount) * 100) : 0;
   const paidOrderRate = ordersCount ? Math.round((paidOrdersCount / ordersCount) * 100) : 0;
   const recentSites = sites.slice(0, 5);
@@ -250,29 +273,36 @@ export default async function AdminDashboardPage() {
 
   const healthItems = [
     {
-      title: "Авторизация",
-      description: "Яндекс ID и Telegram для входа клиентов.",
-      ready: settingKeys.has("YANDEX_CLIENT_ID") || settingKeys.has("TELEGRAM_BOT_TOKEN"),
+      title: "Яндекс ID",
+      description: "Два ключа в окружении сервера.",
+      ready: yandexSettings,
       icon: ShieldCheck,
       href: "#settings",
     },
     {
-      title: "Почта и коды",
-      description: "Отправка кодов входа и писем клиентам.",
-      ready: settingKeys.has("RESEND_API_KEY") || settingKeys.has("SMTP_FROM"),
+      title: "Telegram",
+      description: "Имя бота, токен и секрет вебхука.",
+      ready: telegramSettings,
+      icon: MessageCircle,
+      href: "#settings",
+    },
+    {
+      title: "Почта",
+      description: "Ключ Resend и адрес отправителя.",
+      ready: mailSettings,
       icon: Mail,
       href: "#settings",
     },
     {
-      title: "Платежи",
-      description: "ЮKassa или Т-Банк для платных тарифов.",
-      ready: settingKeys.has("YOOKASSA_SECRET_KEY") || settingKeys.has("TBANK_PASSWORD"),
+      title: "Онлайн-оплата",
+      description: "Можно сохранить ключи. Приём платежей не реализован.",
+      ready: false,
       icon: CreditCard,
       href: "#settings",
     },
     {
       title: "Каталог продукта",
-      description: "Музыка, тексты, темы и шрифты для конструктора.",
+      description: "Треки, тексты и темы для редактора.",
       ready: tracks.length > 0 && templates.length > 0 && designThemes.length > 0,
       icon: LibraryBig,
       href: "#catalog",
@@ -282,9 +312,9 @@ export default async function AdminDashboardPage() {
   const launchTasks = [
     { label: "Добавить минимум 3 темы оформления", done: designThemes.length >= 3 },
     { label: "Добавить минимум 5 шаблонов текста", done: templates.length >= 5 },
-    { label: "Добавить музыку или отключить блок музыки", done: tracks.length > 0 },
-    { label: "Настроить отправку кодов на почту", done: settingKeys.has("RESEND_API_KEY") || settingKeys.has("SMTP_FROM") },
-    { label: "Разложить функции по тарифам", done: monetizationFeatures.length >= 6 },
+    { label: "Добавить хотя бы один трек", done: tracks.length > 0 },
+    { label: "Указать ключ Resend и отправителя", done: mailSettings },
+    { label: "Описать минимум 6 функций в матрице тарифов", done: monetizationFeatures.length >= 6 },
   ];
 
   return (
@@ -311,7 +341,7 @@ export default async function AdminDashboardPage() {
           </span>
           <h1>Vowly под контролем</h1>
           <p>
-            Управляйте каталогом, тарифами, клиентами, проектами, ключами и готовностью продукта из одной спокойной панели.
+            Каталог, клиенты, проекты и настройки Vowly.
           </p>
         </div>
         <div className="admin-hero-score">
@@ -344,15 +374,15 @@ export default async function AdminDashboardPage() {
         <div className="admin-tab-panels">
           <section className="admin-tab-panel" data-tab="overview" id="overview">
             <div className="admin-command-grid">
-              <CommandMetric icon={Users} label="Пользователи" value={usersCount} hint={`${premiumUsersCount} не на FREE`} />
+              <CommandMetric icon={Users} label="Профили" value={usersCount} hint="Включая анонимные" />
               <CommandMetric icon={Globe2} label="Сайты" value={sitesCount} hint={`${publishedCount} опубликовано`} />
-              <CommandMetric icon={HeartHandshake} label="Ответы гостей" value={guestsCount} hint="RSVP и CRM" />
-              <CommandMetric icon={CreditCard} label="Оплаты" value={`${paidOrderRate}%`} hint={`${paidOrdersCount} оплачено`} />
+              <CommandMetric icon={HeartHandshake} label="Записи гостей" value={guestsCount} hint="Включая тех, кто ещё не ответил" />
+              <CommandMetric icon={CreditCard} label="Оплаченные заказы" value={`${paidOrderRate}%`} hint={`${paidOrdersCount} из ${ordersCount} в базе`} />
             </div>
 
             <div className="admin-ops-grid">
               <div className="admin-ops-card">
-                <CardHeading icon={Gauge} title="Здоровье платформы" subtitle="Что готово к реальной работе" />
+                <CardHeading icon={Gauge} title="Настройки и каталог" subtitle="Наличие параметров на момент открытия, без проверки сервисов" />
                 <div className="admin-health-list">
                   {healthItems.map((item) => {
                     const Icon = item.icon;
@@ -377,7 +407,7 @@ export default async function AdminDashboardPage() {
               </div>
 
               <div className="admin-ops-card">
-                <CardHeading icon={Rocket} title="Чек-лист запуска" subtitle="Минимум, чтобы продукт выглядел готовым" />
+                <CardHeading icon={Rocket} title="Наполнение" subtitle="Ориентиры для каталога и настроек" />
                 <div className="admin-launch-list">
                   {launchTasks.map((task) => (
                     <div className={task.done ? "is-done" : ""} key={task.label}>
@@ -392,12 +422,12 @@ export default async function AdminDashboardPage() {
                 <CardHeading icon={MessageCircle} title="Последние проекты" subtitle="Быстрый взгляд на новые сайты" />
                 <div className="admin-activity-list">
                   {recentSites.map((site) => (
-                    <a href={`/wedding/${site.slug}`} target="_blank" rel="noreferrer" key={site.id}>
+                    <a href={`/wedding/${site.slug}${site.status === "PUBLISHED" ? "" : "?preview=1"}`} target="_blank" rel="noreferrer" key={site.id}>
                       <strong>
                         {site.data?.partnerOneName ?? "Пара"} & {site.data?.partnerTwoName ?? "Vowly"}
                       </strong>
                       <small>
-                        {statusLabels[site.status]} · {site._count.guests} гостей · {site.user.email ?? site.user.name ?? "без контакта"}
+                        {statusLabels[site.status]} · записей гостей: {site._count.guests} · {site.user.email ?? site.user.name ?? "без контакта"}
                       </small>
                     </a>
                   ))}
@@ -420,13 +450,13 @@ export default async function AdminDashboardPage() {
 
           <section className="admin-tab-panel admin-section-group" data-tab="operations" id="operations">
             <SectionHeader
-              eyebrow="Операционный контур"
-              title="Запуск, качество и быстрые действия"
-              description="Отдельная рабочая зона для контроля готовности платформы: что уже настроено, где риск, что нужно закрыть перед продажами."
+              eyebrow="Операции"
+              title="Каталог и настройки сервисов"
+              description="Здесь видно, какие поля заполнены. Для проверки конкретного сервиса откройте «Интеграции»."
             />
             <div className="admin-ops-grid">
               <div className="admin-ops-card">
-                <CardHeading icon={Gauge} title="Здоровье платформы" subtitle="Критичные системы продукта" />
+                <CardHeading icon={Gauge} title="Настройки и каталог" subtitle="Наличие параметров на момент открытия, без проверки сервисов" />
                 <div className="admin-health-list">
                   {healthItems.map((item) => {
                     const Icon = item.icon;
@@ -451,7 +481,7 @@ export default async function AdminDashboardPage() {
               </div>
 
               <div className="admin-ops-card">
-                <CardHeading icon={Rocket} title="Чек-лист запуска" subtitle="Минимальный набор для боевого продукта" />
+                <CardHeading icon={Rocket} title="Наполнение" subtitle="Ориентиры для каталога и настроек" />
                 <div className="admin-launch-list">
                   {launchTasks.map((task) => (
                     <div className={task.done ? "is-done" : ""} key={task.label}>
@@ -463,14 +493,13 @@ export default async function AdminDashboardPage() {
               </div>
 
               <div className="admin-ops-card">
-                <CardHeading icon={ShieldCheck} title="Правила взрослого продукта" subtitle="Что держим под контролем всегда" />
+                <CardHeading icon={ShieldCheck} title="Как устроен доступ" subtitle="Публикация и управление проектами" />
                 <div className="admin-launch-list">
                   {[
-                    "Все изменяемое управляется из админки, а не из кода.",
-                    "Публикация требует входа, чтобы сайт не потерялся.",
-                    "Кодировка проверяется перед каждой сборкой.",
-                    "Публичная ссылка и CRM доступны из личного кабинета.",
-                    "Тарифы и функции можно менять без разработки.",
+                    "Для создания и публикации регистрация не нужна.",
+                    "Без аккаунта доступ к проекту хранится в браузере.",
+                    "Изменения черновика видны гостям после обновления публикации.",
+                    "Тариф профиля можно менять вручную в разделе «Клиенты».",
                   ].map((item) => (
                     <div className="is-done" key={item}>
                       <span><CheckCircle2 size={16} /></span>
@@ -485,8 +514,8 @@ export default async function AdminDashboardPage() {
           <section className="admin-tab-panel admin-section-group" data-tab="product" id="product">
             <SectionHeader
               eyebrow="Визуальная система продукта"
-              title="Редактор главной, квиза и конструктора"
-              description="Здесь меняются тексты, порядок, размер и видимость блоков на ключевых экранах. Это не временный предпросмотр, а конфигурация продукта из базы."
+              title="Главная, создание проекта и конструктор"
+              description="Измените доступные тексты, проверьте результат в предпросмотре и сохраните настройки."
             />
             <ProductVisualEditor initialConfig={productVisualConfig} />
           </section>
@@ -495,7 +524,7 @@ export default async function AdminDashboardPage() {
             <SectionHeader
               eyebrow="Каталог продукта"
               title="Контент, музыка, тексты, шрифты и темы"
-              description="Все, что пользователь видит в квизе, конструкторе и на готовом сайте, должно приходить из этой библиотеки. Это главный центр управления вкусом Vowly."
+              description="Музыка, тексты, шрифты и темы для редактора. Медиафайлы хранятся отдельно, их нельзя выбрать в студии."
             />
             <div className="admin-catalog-summary">
               <MiniStat icon={BookOpenText} label="Тексты" value={templates.length} />
@@ -517,7 +546,7 @@ export default async function AdminDashboardPage() {
             <SectionHeader
               eyebrow="Деньги и ценность"
               title="Монетизация, тарифы и промокоды"
-              description="Здесь решается, какие функции бесплатные, какие продаются, какие тарифы стоит продвигать и где давать скидки."
+              description="Матрица тарифов и промокоды сохраняются в базе. Приём оплаты и применение скидок не подключены."
             />
             <PromoCodesPanel
               initialPromoCodes={promoCodes.map((promo) => ({
@@ -531,8 +560,8 @@ export default async function AdminDashboardPage() {
           <section className="admin-tab-panel admin-section-group" data-tab="email" id="email">
             <SectionHeader
               eyebrow="Коммуникации"
-              title="Почта, коды входа и рассылки"
-              description="Шаблоны писем для входа, создания сайта, RSVP-сводок и будущих уведомлений клиентам."
+              title="Заготовки писем"
+              description="Редактирование шаблонов не запускает рассылку. Тестовое письмо можно отправить в разделе «Интеграции»."
             />
             <EmailTemplatesPanel
               initialTemplates={emailTemplates.map((template) => ({
@@ -545,8 +574,8 @@ export default async function AdminDashboardPage() {
           <section className="admin-tab-panel admin-section-group" data-tab="analytics" id="analytics">
             <SectionHeader
               eyebrow="Аналитика"
-              title="Воронка продукта и поведение пользователей"
-              description="Смотрите, как люди проходят путь от входа и квиза до публикации, RSVP и оплаты."
+              title="Сайты, гости и заказы"
+              description="Данные на момент открытия страницы. Обновите её, чтобы увидеть изменения."
             />
             <ProductAnalyticsPanel
               usersCount={usersCount}
@@ -565,7 +594,7 @@ export default async function AdminDashboardPage() {
             <SectionHeader
               eyebrow="Клиенты"
               title="Пользователи и тарифы"
-              description="Меняйте тариф вручную, выдавайте премиум, удаляйте тестовые аккаунты и смотрите, у кого сколько проектов."
+              description="Здесь до 100 последних профилей клиентов. Тариф можно изменить вручную. Профили с заказами защищены от удаления."
             />
             <UserPlansPanel
               initialUsers={managedUsers.map((user) => ({
@@ -582,7 +611,7 @@ export default async function AdminDashboardPage() {
             <SectionHeader
               eyebrow="Проекты"
               title="Свадебные сайты"
-              description="Открывайте живые ссылки, ищите по email или именам пары, фильтруйте статусы, архивируйте и удаляйте без перезагрузки страницы."
+              description="Поиск по 100 последним проектам. Можно открыть проект, изменить статус или удалить сайт без заказов."
             />
             <AdminSitesPanel
               initialSites={sites.map((site) => ({
@@ -604,27 +633,10 @@ export default async function AdminDashboardPage() {
             <SectionHeader
               eyebrow="Интеграции и тексты"
               title="Ключи, сервисы и системные сообщения"
-              description="Яндекс, Telegram, почта, SMS, платежи, аналитика и глобальные тексты интерфейса. Секреты хранятся скрыто и перезаписываются при необходимости."
+              description="Проверяйте доступ к сервисам и настраивайте общие тексты приглашений. Сохранение ключа не подтверждает работу сервиса."
             />
             <SystemSettingsPanel
-              initialSettings={settings.map((setting) => {
-                let readableValue = setting.value;
-                if (setting.isSecret) {
-                  try {
-                    readableValue = decryptSetting(setting.value);
-                  } catch {
-                    readableValue = "";
-                  }
-                }
-                return {
-                  key: setting.key,
-                  label: setting.label,
-                  category: setting.category,
-                  maskedValue: setting.isSecret ? maskSetting(readableValue) : readableValue,
-                  isSecret: setting.isSecret,
-                  updatedAt: setting.updatedAt.toISOString(),
-                };
-              })}
+              initialSettings={initialSettings}
             />
             <PlatformContentPanel
               initialContent={
@@ -646,7 +658,7 @@ export default async function AdminDashboardPage() {
             <SectionHeader
               eyebrow="Аудит"
               title="Логи действий и изменений"
-              description="Критичные изменения в платформе фиксируются здесь: настройки, тарифы, каталоги, почтовые шаблоны."
+              description="Последние 100 записей журнала. Здесь отражаются не все действия администраторов."
             />
             <AuditLogPanel
               logs={auditLogs.map((log) => ({

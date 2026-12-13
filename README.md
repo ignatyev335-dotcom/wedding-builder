@@ -1,44 +1,37 @@
-# Vowly Wedding Builder
+# Vowly
 
-Mobile-first конструктор свадебных сайтов на Next.js, Prisma и SQLite.
+Конструктор свадебных приглашений на Next.js и PostgreSQL. Основной путь: **витрина → /create → /builder/[siteId] → публикация → /wedding/[slug]**. В редакторе меняют содержание и дизайн, управляют списком гостей и ответами. Регистрация новых аккаунтов выключена; анонимный черновик доступен владельцу в том же браузере, а существующие аккаунты могут войти.
 
-## Структура
+## Локальный запуск
 
-```text
-prisma/                 схема и локальная база SQLite
-src/app/                страницы и API Next.js App Router
-src/entities/           доменные типы
-src/features/           продуктовые сценарии
-src/lib/                инфраструктурные клиенты
-```
+Нужны Node.js 22.15+ (рекомендуется актуальная LTS), npm и PostgreSQL. Установите зависимости через `npm ci`.
 
-## Запуск
+- **Windows:** если установлен PostgreSQL 18, `npm run dev` без специальной переменной поднимает локальный экземпляр на `127.0.0.1:55432`, в каталоге `.local-postgres`.
+- **macOS/Linux или свой PostgreSQL на Windows:** подготовьте отдельную локальную БД `wedding_builder` и передайте её адрес через `VOWLY_LOCAL_DATABASE_URL` именно в среде оболочки. Адрес должен указывать на локальный PostgreSQL, а не на туннель к удалённой БД.
 
-```powershell
-npm install
-npm run db:push
+```bash
+export VOWLY_LOCAL_DATABASE_URL='postgresql://vowly:password@127.0.0.1:5432/wedding_builder?schema=public'
 npm run dev
 ```
 
-На Windows команда `npm run dev` по умолчанию запускает стабильный локальный
-режим без Next.js DevTools. Он использует отдельный кэш `.next-stable`, поэтому
-ошибка `segmentExplorerNodeAdd` не влияет на приложение:
+В PowerShell вместо `export` используйте `$env:VOWLY_LOCAL_DATABASE_URL = 'postgresql://…'`. Откройте `http://127.0.0.1:3000`. Развёртывание применяет проверенные миграции к выбранной локальной БД. `npm run dev:stable` создаёт отдельную локальную production-сборку без DevTools. Переменные интеграций перечислены в [шаблоне окружения](.env.example); не коммитьте свои значения.
 
-```powershell
-npm run dev
+## Проверки
+
+```bash
+npm test
+npm run lint
+npm run typecheck
+npm run build
 ```
 
-Экспериментальный режим с hot reload доступен командой `npm run dev:hot`, но
-Next.js 16.2.7 может ронять в нем внутренний Segment Explorer на Windows.
+Тесты с реальным PostgreSQL запускаются на отдельной временной базе: задайте `VOWLY_TEST_PG_BIN` каталогом с `initdb`, `postgres` и `pg_ctl`. Браузерные проверки в `scripts/studio-*-smoke.mjs` работают через Playwright; сценарии с записью разрешены только на loopback с выделенной тестовой базой. См. [проверки студии](tests/studio-launch.md).
 
-Команда `npm run db:push` создает автономную базу `prisma/dev.db`. Пароли,
-PostgreSQL и отдельный сервер базы данных не требуются.
+## Где что лежит
 
-Основной сценарий:
+- `src/app`: страницы и HTTP API; `src/features/studio`: основной редактор.
+- `src/features/constructor`: настройки, сохранение и показ приглашений; `src/features/wedding` и `src/features/guests`: публикация и ответы.
+- `prisma`: схема PostgreSQL и история миграций. Историю не переписываем и не заменяем миграции командой `db push`.
+- [Стили и демо](VOWLY-PREVIEW.md) · [Микс стилей и фото](docs/vowly/style-mixer.md) · [Доступ гостей](docs/guest-access.md) · [Обслуживание и границы текущей версии](docs/vowly/maintenance.md).
 
-```text
-/quiz → POST /api/wedding-sites → /constructor?siteId=...
-```
-
-API одной транзакцией создает пользователя, свадебный сайт, контент и модули,
-после чего возвращает `{ id, slug }`.
+Для выпуска добавляйте в коммит проверенные файлы, а не весь рабочий каталог. Миграционный барьер `scripts/release-schema.mjs` включён только в Vercel Production. Защита Vercel и доступ гостя внутри приложения настраиваются отдельно.

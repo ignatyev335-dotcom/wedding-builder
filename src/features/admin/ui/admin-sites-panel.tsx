@@ -3,6 +3,7 @@
 import { ExternalLink, Loader2, Search, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { deleteSelectedSites } from "@/features/admin/lib/delete-selected-sites";
 import { SiteAdminActions } from "@/features/admin/ui/site-admin-actions";
 
 type SiteStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
@@ -92,19 +93,11 @@ export function AdminSitesPanel({
     setIsBulkDeleting(true);
     setMessage("");
 
-    const idsToDelete = [...selectedIds];
     try {
-      await Promise.all(
-        idsToDelete.map(async (id) => {
-          const response = await fetch(`/api/admin/sites/${id}`, {
-            method: "DELETE",
-          });
-          if (!response.ok) throw new Error("Не удалось удалить часть сайтов.");
-        }),
-      );
-      setSites((items) => items.filter((site) => !idsToDelete.includes(site.id)));
-      setSelectedIds([]);
-      setMessage("Выбранные сайты удалены.");
+      const { removed, message } = await deleteSelectedSites(selectedIds);
+      setSites(items => items.filter(site => !removed.has(site.id)));
+      setSelectedIds(ids => ids.filter(id => !removed.has(id)));
+      setMessage(message);
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "Не удалось удалить сайты.",

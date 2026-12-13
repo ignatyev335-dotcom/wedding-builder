@@ -21,8 +21,9 @@ Object.defineProperty(globalThis, "localStorage", {
 // No live DB or accounts. The actual store, Zod schema and route run as one pipeline.
 const stubs = new Map([
   ["next/server", "export const NextResponse=Response"],
-  ["@/lib/auth/session", "export const getCurrentUser=async()=>({id:'owner'}), isSiteOwnerOrAdmin=async()=>true"],
-  ["@/lib/prisma", "export const prisma={ $transaction:cb=>cb(globalThis.__editorDB) }"],
+  ["@/lib/auth/session", "export const getCurrentUser=async()=>({id:'owner'}), isSiteOwnerOrAdmin=async()=>true, setSessionCookie=()=>{}"],
+  ["@/lib/prisma", "export const prisma={ $transaction:cb=>cb(globalThis.__editorDB), get weddingSite(){ return globalThis.__editorDB.weddingSite; } }"],
+  ["@/features/notifications/server/send-wedding-welcome-email", "export const sendWeddingWelcomeEmail=async()=>{}"],
   ["@/features/wedding/server/publication", "export const preserveLegacyPublication=async()=>{}"],
 ]);
 registerHooks({
@@ -30,6 +31,7 @@ registerHooks({
     if (stubs.has(s)) {
       return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(stubs.get(s)) };
     }
+    if (s === "./creation-limit") return { shortCircuit: true, url: new URL(s + ".ts", context.parentURL).href };
     if (s.startsWith("@/")) return { shortCircuit: true, url: new URL(s.slice(2) + ".ts", root).href };
     return next(s, context);
   },
@@ -38,6 +40,7 @@ const { useWeddingStore: store } = await import("@/features/constructor/model/we
 const { parseSiteExtras } = await import("@/features/constructor/lib/site-extras");
 const save = await import("@/features/constructor/lib/persist-site-extras");
 const { PATCH } = await import("../src/app/api/wedding-sites/[siteId]/content/route.ts");
+const { POST } = await import("../src/app/api/wedding-sites/route.ts");
 const version = "2026-05-01T10:00:00.000Z";
 const nextVersion = "2026-05-01T10:00:01.000Z";
 const base = { ...store.getInitialState(), siteId: "test-site", draftVersion: version };
@@ -101,10 +104,72 @@ test("server validation rejects impossible dates, times and repeated blocks befo
   for (const invalid of [
     { weddingDate: "2027-02-29" },
     { ceremonyTime: "28:13" },
+    { transferTime: "24:00" },
     { partnerOneName: "   " },
     { blockOrder: Array(body.blockOrder.length).fill("MAP") },
     { timelineEvents: [{ id: "a", time: "09:00", title: "Test" }, { id: "a", time: "10:00", title: "Other" }] },
   ]) assert.equal((await patch({ ...body, ...invalid })).status, 400);
+});
+
+test("editing a venue clears stale directions but selecting a suggestion preserves the new pin", () => {
+  reset();
+  const { setVenueAddress, setMapCoordinates } = store.getState();
+  setMapCoordinates(55.76, 37.61);
+  setVenueAddress("Новая площадь, 10");
+  assert.equal(store.getState().mapLatitude, null);
+  assert.equal(store.getState().mapLongitude, null);
+  setVenueAddress("Тверская, 1", { latitude: 55.755, longitude: 37.617 });
+  const saved = save.editorContent(store.getState());
+  assert.deepEqual([saved.venueAddress, saved.mapLatitude, saved.mapLongitude], ["Тверская, 1", 55.755, 37.617]);
+});
+
+test("both time controls keep the linked ceremony in sync even after clearing the input", () => {
+  reset();
+  const { setCeremonyTime, updateTimelineEvent } = store.getState();
+  store.setState({ ceremonyTime: "17:30" });
+  const ceremony = () => store.getState().timelineEvents.find(event => event.id === "ceremony");
+  setCeremonyTime("18:00");
+  assert.equal(ceremony().time, "18:00");
+  setCeremonyTime("");
+  setCeremonyTime("18:15");
+  assert.equal(ceremony().time, "18:15");
+  updateTimelineEvent("ceremony", "time", "19:00");
+  setCeremonyTime("18:30");
+  assert.equal(ceremony().time, "19:00");
+});
+
+test("an enabled transfer has no invented time, meeting point or transport promise", () => {
+  const blanks = parseSiteExtras(JSON.stringify({ invitationText: "Добро пожаловать!" }));
+  assert.deepEqual([blanks.transferTime, blanks.transferMeetingPoint, blanks.transferDescription], ["", "", ""]);
+  const custom = parseSiteExtras(JSON.stringify({
+    transferTime: "14:30", transferMeetingPoint: "Центр города", transferDescription: "Есть автобус.",
+  }));
+  assert.deepEqual([custom.transferTime, custom.transferMeetingPoint, custom.transferDescription],
+    ["14:30", "Центр города", "Есть автобус."]);
+});
+
+test("a new project starts with only the confirmed ceremony, never illustrative pickup or dinner times", async () => {
+  let project;
+  globalThis.__editorDB = { weddingSite: {
+    create: async ({ data }) => {
+      project = data;
+      return { id: "created", slug: data.slug, userId: "owner" };
+    },
+  }};
+  const response = await POST(new Request("http://localhost/api/wedding-sites", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      partnerOneName: "Рита", partnerTwoName: "Марк", weddingDate: "2030-07-14",
+      ceremonyTime: "10:15", theme: "BOTANICAL", templateStyle: "BOTANICAL", modules: [],
+      acceptedTerms: true, needsTransfer: true,
+    }),
+  }));
+  assert.equal(response.status, 201);
+  assert.ok(project.modules.create.some(module => module.type === "TRANSFER" && module.isEnabled));
+  const fields = project.data.create;
+  assert.deepEqual(JSON.parse(fields.timeline).map(item => [item.id, item.time]), [["ceremony", "10:15"]]);
+  const extras = parseSiteExtras(fields.customContent);
+  assert.deepEqual([extras.transferTime, extras.transferMeetingPoint, extras.transferDescription], ["", "", ""]);
 });
 
 
@@ -116,6 +181,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   state.setCurrentTheme("EDITORIAL");
   state.toggleModule("MAP");
   state.toggleModule("TRANSFER");
+  state.setTransferTime("");
   state.toggleExtraBlock("FAQ");
   state.updateTimelineEvent(state.timelineEvents[0].id, "title", "У входа в парк");
   const body = await flush();
@@ -147,6 +213,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   assert.equal(theme, "EDITORIAL");
   assert.equal(saved.partnerOneName, "Ирина");
   assert.equal(saved.partnerTwoName, "Николай");
+  assert.equal(JSON.parse(saved.customContent).transferTime, "");
   assert.equal(saved.weddingDate.toISOString().slice(0, 10), "2028-02-29");
   assert.equal(JSON.parse(saved.timeline)[0].title, "У входа в парк");
   assert.deepEqual(parseSiteExtras(saved.customContent).hiddenBlocks, ["FAQ"]);
@@ -189,6 +256,73 @@ test("in-flight edits are sequenced, publish waits for the latest acknowledgemen
   } finally { stop(); }
 });
 
+const registerMedia = save.registerEditorMedia;
+
+test("the image converter rejects unsupported and oversized photos before decoding", async () => {
+  const { imageToDataUrl } = await import("@/features/constructor/lib/image-to-data-url");
+  await assert.rejects(imageToDataUrl({ size: 2, type: "image/svg+xml" }), /JPG/);
+  await assert.rejects(imageToDataUrl({ size: 25 * 1024 * 1024 + 1, type: "image/jpeg" }), /25 МБ/);
+});
+
+test("publishing waits for converted files; separate large fields never share a PATCH", async () => {
+  reset();
+  const versions = [nextVersion, "2026-05-01T10:00:02.000Z"];
+  const calls = [];
+  globalThis.fetch = async (_, options) => {
+    calls.push(JSON.parse(options.body));
+    return Response.json({ id: base.siteId, draftVersion: versions[calls.length - 1] });
+  };
+  const stop = save.watchEditorSaves(() => {});
+  const photo = Promise.withResolvers();
+  try {
+    const coverSave = registerMedia(base.siteId, () => photo.promise, store.getState().setHeroImageDesktop);
+    const pending = save.editorHasUnsavedChanges();
+    const songSave = registerMedia(base.siteId, async () => "audio", value => store.getState().setCustomMusic(value, "song"));
+    const publish = save.persistSiteExtras();
+    photo.resolve("photo");
+    const [, , acknowledged] = await Promise.all([coverSave, songSave, publish]);
+    assert.equal(pending, true);
+    assert.equal(acknowledged, versions[1]);
+    assert.equal(calls.length, 2);
+    assert.equal(calls[0].heroImageDesktop, "photo");
+    assert.equal("customMusicDataUrl" in calls[0], false);
+    assert.equal(calls[1].customMusicDataUrl, "audio");
+    assert.equal("heroImageDesktop" in calls[1], false);
+    assert.equal(save.editorHasUnsavedChanges(), false);
+  } finally { stop(); }
+});
+
+test("failed decoding blocks a waiting publish, but does not block the next edit", async () => {
+  reset();
+  const stop = save.watchEditorSaves(() => {});
+  const photo = Promise.withResolvers();
+  try {
+    const pending = registerMedia(base.siteId, () => photo.promise, store.getState().setHeroImageDesktop);
+    const publish = save.persistSiteExtras();
+    photo.reject(new Error("conversion failed"));
+    await Promise.all([assert.rejects(pending, /conversion failed/), assert.rejects(publish, /conversion failed/)]);
+    assert.equal(store.getState().heroImageDesktop, null);
+    store.getState().setNames("Мира", "Пётр");
+    assert.equal((await flush()).partnerOneName, "Мира");
+  } finally { stop(); }
+});
+
+test("a stale file conversion cannot write into a fresh editor session for the same project", async () => {
+  reset();
+  const first = save.watchEditorSaves(() => {});
+  const photo = Promise.withResolvers();
+  const pending = registerMedia(base.siteId, () => photo.promise, store.getState().setHeroImageDesktop);
+  first();
+  reset();
+  const second = save.watchEditorSaves(() => {});
+  try {
+    photo.resolve("stale-photo");
+    await Promise.allSettled([pending]);
+    assert.equal(store.getState().heroImageDesktop, null);
+    assert.equal(save.editorHasUnsavedChanges(), false);
+  } finally { second(); }
+});
+
 test("an unsuccessful request never appears saved; explicit retry works", async () => {
   reset();
   const statuses = [];
@@ -201,5 +335,44 @@ test("an unsuccessful request never appears saved; explicit retry works", async 
     globalThis.fetch = async () => Response.json({ id: base.siteId, draftVersion: nextVersion });
     await save.persistSiteExtras();
     assert.equal(statuses.at(-1), "saved");
+  } finally { stop(); }
+});
+
+test("the 3 MB MP3 boundary fits a real content PATCH, larger replacements are rejected without overwriting the track", async () => {
+  reset();
+  const uri = (size) => "data:audio/mpeg;base64," + Buffer.alloc(size).toString("base64");
+  const saved = { updatedAt: new Date(version), customContent: "{}" };
+  globalThis.__editorDB = {
+    weddingData: {
+      findUnique: async () => saved,
+      updateMany: async ({ data }) => { Object.assign(saved, data); return { count: 1 }; },
+    },
+    weddingSite: { update: async () => ({ id: base.siteId, modules: [] }) },
+    siteModule: { createMany: async () => ({ count: 0 }) },
+  };
+  store.getState().setCustomMusic(uri(3_000_000), "Вальс.mp3");
+  const body = await flush();
+  assert.ok(Buffer.byteLength(JSON.stringify(body)) < 4_500_000);
+  const response = await patch(body);
+  assert.equal(response.status, 200);
+  const { draftVersion } = await response.json();
+  const rejected = await patch({
+    ...body, draftVersion, customMusicDataUrl: uri(3_000_001), customMusicName: "Слишком длинная.mp3",
+  });
+  assert.equal(rejected.status, 400);
+  assert.equal((await rejected.json()).field, "customMusicDataUrl");
+  assert.equal(parseSiteExtras(saved.customContent).customMusicName, "Вальс.mp3");
+});
+
+test("a text edit keeps legacy oversize music in the draft but out of the request", async () => {
+  reset();
+  store.getState().setCustomMusic("data:audio/mpeg;base64," + "A".repeat(4_800_000), "Песня.mp3");
+  const stop = save.watchEditorSaves(() => {});
+  try {
+    store.getState().setNames("Ирина", "Георгий");
+    const body = await flush();
+    assert.equal("customMusicDataUrl" in body, false);
+    assert.equal(body.customMusicName, "Песня.mp3");
+    assert.equal(store.getState().customMusicDataUrl.length, 4_800_023);
   } finally { stop(); }
 });

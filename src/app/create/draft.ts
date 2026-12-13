@@ -10,11 +10,8 @@ export function normalizeTheme(value: unknown) {
 
 export const preferences = [
   ["needsTransfer", "Добавить информацию о трансфере"],
-  ["strictDressCode", "Добавить пожелания по дресс-коду"],
   ["privateWedding", "Защитить приглашение PIN-кодом"],
-  ["multilingualInvitation", "Подготовить версии на разных языках"],
   ["postWeddingAutoEnabled", "После свадьбы показать благодарность"],
-  ["personalLinks", "Использовать персональные ссылки"],
 ] as const;
 
 const draftSchema = z.object({

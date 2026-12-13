@@ -58,8 +58,8 @@ export function normaliseReply(
   const attendanceChoice = isCouple ? input.attendanceChoice ?? null : null;
   const accepted = isCouple ? attendanceChoice !== "NONE" : input.status === "ACCEPTED";
   const primaryMenu = accepted && settings.food && attendanceChoice !== "PARTNER";
-  const partnerMenu = accepted && settings.food && isCouple && attendanceChoice !== "PRIMARY";
   const hasPlusOne = accepted && !isCouple && settings.plusOne && input.hasPlusOne;
+  const partnerMenu = accepted && settings.food && (isCouple ? attendanceChoice !== "PRIMARY" : hasPlusOne);
   if (hasPlusOne && !input.plusOneName) throw new ReplyError("Укажите имя спутника или спутницы.");
   const transportPreference = accepted && settings.transport ? input.transportPreference ?? null : null;
   const allergies = primaryMenu ? input.allergies || input.dietaryRestrictions || null : null;

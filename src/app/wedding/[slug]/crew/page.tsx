@@ -28,7 +28,7 @@ async function teamView(slug: string, key: string) {
   if (site.pinCode) {
     const access = (await cookies()).get(weddingAccessCookieName(site.id))?.value;
     if (!hasValidWeddingAccess(site.id, site.pinCode, access)) {
-      return { gate: site.theme } as const;
+      return { gate: site.theme, pinLength: site.pinCode.length === 6 ? 6 : 4 } as const;
     }
   }
   const doc = publishedView(site.publishedSnapshot);
@@ -76,7 +76,9 @@ export default async function CrewPage({
   if (Array.isArray(key)) notFound();
   // Old editor links contain an internal ID. They now always require owner access.
   const view = key === undefined ? await organizerView(slug) : await teamView(slug, key);
-  if ("gate" in view && view.gate) return <PrivateWeddingGate slug={slug} theme={view.gate} />;
+  if ("gate" in view && view.gate) {
+    return <PrivateWeddingGate slug={slug} theme={view.gate} pinLength={view.pinLength} />;
+  }
   const { data, items, owner, path } = view;
 
   return (

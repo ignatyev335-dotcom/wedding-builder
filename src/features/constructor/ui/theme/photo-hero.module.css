@@ -65,26 +65,35 @@
   .hero .photo img { object-position:var(--photo-desktop-crop,50% 20%); }
 }
 
-/* The Alpine sample couple stand on the right. Never change an upload. */
+/* Match only local stock paths, with or without Vercel's ?dpl= suffix.
+   The Alpine sample couple stand on the right. Never change an upload. */
 @container photo-cover (max-width:719px) {
-  .hero[data-photo-variant="ALPINE"]:not([data-cover-layout]) .photo img[src$="/demo-alpine.webp"] {
+  .hero[data-photo-variant="ALPINE"]:not([data-cover-layout]) .photo img:is(
+    [src="/vowly/demo-alpine.webp"], [src^="/vowly/demo-alpine.webp?"]
+  ) {
     --photo-crop:85% 40%;
   }
 }
 
 /* Art direct the refreshed stock portraits without touching a customer's crop. */
 @container photo-cover (min-width:800px) {
-  .hero[data-photo-compact="false"]:not([data-cover-layout]):has(img[src$="/demo-rose-noir.webp"]) .content {
+  .hero[data-photo-compact="false"]:not([data-cover-layout]):has(
+    img[src="/vowly/demo-rose-noir.webp"], img[src^="/vowly/demo-rose-noir.webp?"]
+  ) .content {
     --photo-title-size:clamp(54px,7cqi,88px);
     width:min(100%,860px);
+    padding-block:46px 32px;
   }
-  .hero[data-photo-compact="false"]:not([data-cover-layout]):has(img[src$="/demo-midnight.webp"]) .content {
+  .hero[data-photo-compact="false"]:not([data-cover-layout]):has(
+    img[src="/vowly/demo-midnight.webp"], img[src^="/vowly/demo-midnight.webp?"]
+  ) .content {
     --photo-title-size:clamp(50px,7.5cqi,92px);
+    padding-block:46px 32px;
   }
-  .hero[data-photo-compact="false"]:not([data-cover-layout]):has(img[src$="/demo-pearl-vows.webp"]) .content {
+  .hero[data-photo-compact="false"]:not([data-cover-layout]):has(
+    img[src="/vowly/demo-pearl-vows.webp"], img[src^="/vowly/demo-pearl-vows.webp?"]
+  ) .content {
     --photo-title-size:clamp(42px,6.5cqi,79px);
-  }
-  .hero[data-photo-compact="false"]:not([data-cover-layout]):has(img:is([src$="/demo-rose-noir.webp"],[src$="/demo-midnight.webp"],[src$="/demo-pearl-vows.webp"])) .content {
     padding-block:46px 32px;
   }
 }

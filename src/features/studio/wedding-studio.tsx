@@ -16,6 +16,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import { ContentEditor } from "./studio-content";
 import { DesignEditor } from "./studio-design";
+import { studioCopy, type StudioCopy } from "./studio-copy";
 import { studioDestination, type StudioBlock, type StudioTab } from "./sections";
 import s from "./studio.module.css";
 import panels from "./panels.module.css";
@@ -31,9 +32,22 @@ const nav = [
 ] as const;
 const designPages = ["design", "media", "styles", "music"];
 type FocusSection = StudioBlock | "HERO" | "POST_WEDDING";
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; copy?: StudioCopy; visualPreview?: boolean };
 
-export function WeddingStudio({ initialData, initialTab }: Props) {
+export function WeddingStudio({ initialData, initialTab, copy, visualPreview = false }: Props) {
+  const [previewLabels, setPreviewLabels] = useState(copy);
+  const labels = visualPreview ? previewLabels : copy;
+  useEffect(() => {
+    if (!visualPreview || window.parent === window) return;
+    function receive(event: MessageEvent) {
+      if (event.origin !== window.location.origin || event.source !== window.parent ||
+        event.data?.type !== "VOWLY_PRODUCT_APPLY_CONFIG") return;
+      setPreviewLabels(studioCopy(event.data.config?.constructor));
+    }
+    window.addEventListener("message", receive);
+    window.parent.postMessage({ type: "VOWLY_PRODUCT_PREVIEW_READY" }, window.location.origin);
+    return () => window.removeEventListener("message", receive);
+  }, [visualPreview]);
   const [tab, setTab] = useState(initialTab);
   const [detail, setDetail] = useState<ContentBlockCode | "HERO">();
   const [expanded, setExpanded] = useState(false);
@@ -99,10 +113,10 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
     if (tab === "after" && next !== "after") useWeddingStore.getState().setPostWeddingMode(false);
     setExpanded(false);
     setTab(next);
-    window.history.replaceState(null, "", studioDestination(initialData.siteId, next));
+    if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next));
     requestAnimationFrame(() => { form.current?.scrollTo({ top: restore, behavior: "instant" }); });
     if (next === "design" || next === "publish" || next === "media" || next === "after") aim("HERO", true);
-  }, [aim, group, initialData.siteId, mediaReturn, secondary, tab]);
+  }, [aim, group, initialData.siteId, mediaReturn, secondary, tab, visualPreview]);
 
   useEffect(() => {
     const publish = () => go("publish");
@@ -153,9 +167,9 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
           <span>{guests ? "К правкам" : "Гости" + (guestCount ? " · " + guestCount : "")}</span>
         </button>}
         {!guests && <button className={s.previewAction} type="button" data-preview-toggle
-          data-product-field="constructor.previewButtonText" aria-expanded={expanded} aria-controls="studio-preview" onClick={togglePreview}>
+          aria-expanded={expanded} aria-controls="studio-preview" onClick={togglePreview}>
           {expanded ? <ArrowLeft size={17}/> : <Eye size={17}/>}
-          {expanded ? "К правкам" : "Просмотр"}
+          <span data-product-field="constructor.previewButtonText">{expanded ? "К правкам" : labels?.previewButtonText || "Просмотр"}</span>
         </button>}
       </header>
 
@@ -188,19 +202,19 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
                 tab === "design" ? <DesignEditor go={go} focus={aim}/> :
                 tab === "publish" ? (
                   <div className={panels.publication}>
-                    {slug && <a className={s.savedView} target="_blank" rel="noopener noreferrer"
+                    {slug && !visualPreview && <a className={s.savedView} target="_blank" rel="noopener noreferrer"
                       href={"/wedding/" + encodeURIComponent(slug) + "?preview=1"}
                       onClick={(event) => { event.preventDefault(); void openSavedView(event.currentTarget.href); }}>
                       <Eye size={17}/> Проверить черновик как гость <ArrowUpRight size={16}/>
                     </a>}
-                    <Publish/>
+                    <Publish label={labels?.publishButtonText} previewOnly={visualPreview}/>
                     <button className={s.link} type="button" onClick={() => go("guests")}>
                       <UsersRound size={18}/> Гости и ответы <ArrowUpRight size={16}/>
                     </button>
                   </div>
-                ) : guests ? <Guests/> : (
+                ) : guests ? <Guests onPublish={() => go("publish")}/> : (
                   <div className={panels.tools} data-studio-tool={tab} data-detail={detail}>
-                    <Extras key={tab} detailSection={detail} activeTab={tab === "details" ? "content" : tab} hideTabs onTabChange={go}/>
+                    <Extras key={tab} detailSection={detail} activeTab={tab === "details" ? "content" : tab}/>
                   </div>
                 )}
             </div>

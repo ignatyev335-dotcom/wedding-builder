@@ -1,6 +1,6 @@
 "use client";
 
-import { FileType2, Link2, Loader2, Plus, Trash2, Upload } from "lucide-react";
+import { FileType2, Link2, Loader2, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
 import type { CustomFontOption } from "@/entities/wedding/model";

@@ -1,4 +1,9 @@
+import { createHash } from "node:crypto";
+
+import { ceremonyStart } from "@/features/constructor/ui/theme/invitation-time";
+
 type WeddingCalendarEvent = {
+  siteId: string;
   title: string;
   date: Date;
   time: string;
@@ -6,42 +11,47 @@ type WeddingCalendarEvent = {
   url: string;
 };
 
-function pad(value: number) {
-  return String(value).padStart(2, "0");
+function utcStamp(instant: Date) {
+  return instant.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}Z$/, "Z");
 }
 
-function formatLocalDate(date: Date, time: string) {
-  const [hours = 17, minutes = 0] = time.split(":").map(Number);
-  return [
-    date.getUTCFullYear(),
-    pad(date.getUTCMonth() + 1),
-    pad(date.getUTCDate()),
-    "T",
-    pad(hours),
-    pad(minutes),
-    "00",
-  ].join("");
+// Share the countdown's Moscow clock, even when the calendar is opened abroad.
+// The event ends at midnight after the wedding, not midnight in the guest's zone.
+function eventTimes(event: WeddingCalendarEvent) {
+  const day = event.date.toISOString().slice(0, 10);
+  const start = ceremonyStart(day, event.time || "17:00");
+  const end = ceremonyStart(day, "00:00") + 86_400_000;
+  return { start: utcStamp(new Date(start)), end: utcStamp(new Date(end)) };
 }
 
 function escapeIcs(value: string) {
   return value
     .replaceAll("\\", "\\\\")
-    .replaceAll("\n", "\\n")
+    .replace(/\r\n?|\n/g, "\\n")
     .replaceAll(",", "\\,")
     .replaceAll(";", "\\;");
 }
 
-export function buildWeddingIcs(event: WeddingCalendarEvent) {
-  const start = formatLocalDate(event.date, event.time || "17:00");
-  const endDate = new Date(event.date);
-  endDate.setUTCDate(endDate.getUTCDate() + 1);
-  const end = formatLocalDate(endDate, "00:00");
-  const now = new Date()
-    .toISOString()
-    .replaceAll("-", "")
-    .replaceAll(":", "")
-    .replace(/\.\d{3}Z$/, "Z");
+// ICS limits physical lines to 75 UTF-8 bytes, including continuation spaces.
+function foldLine(line: string) {
+  let result = "";
+  let size = 0;
+  for (const char of line) {
+    const bytes = Buffer.byteLength(char);
+    if (size + bytes > 75) {
+      result += "\r\n ";
+      size = 1;
+    }
+    result += char;
+    size += bytes;
+  }
+  return result;
+}
 
+export function buildWeddingIcs(event: WeddingCalendarEvent) {
+  const { start, end } = eventTimes(event);
+  // One event per site, even after rescheduling. Never put a raw ID or a guest token in the file.
+  const uid = createHash("sha256").update("vowly:wedding:" + event.siteId).digest("base64url");
   return [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
@@ -49,32 +59,29 @@ export function buildWeddingIcs(event: WeddingCalendarEvent) {
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
-    `UID:${crypto.randomUUID()}@vowly.ru`,
-    `DTSTAMP:${now}`,
-    `DTSTART:${start}`,
-    `DTEND:${end}`,
-    `SUMMARY:${escapeIcs(event.title)}`,
-    `DESCRIPTION:${escapeIcs(`Свадебное приглашение: ${event.url}`)}`,
-    `LOCATION:${escapeIcs(event.address)}`,
-    `URL:${event.url}`,
+    "UID:" + uid + "@vowly.ru",
+    "DTSTAMP:" + utcStamp(new Date()),
+    "DTSTART:" + start,
+    "DTEND:" + end,
+    "SUMMARY:" + escapeIcs(event.title),
+    "DESCRIPTION:" + escapeIcs("Свадебное приглашение: " + event.url),
+    "LOCATION:" + escapeIcs(event.address),
+    "URL:" + event.url,
     "END:VEVENT",
     "END:VCALENDAR",
     "",
-  ].join("\r\n");
+  ].map(foldLine).join("\r\n");
 }
 
 export function buildGoogleCalendarUrl(event: WeddingCalendarEvent) {
-  const start = formatLocalDate(event.date, event.time || "17:00");
-  const endDate = new Date(event.date);
-  endDate.setUTCDate(endDate.getUTCDate() + 1);
-  const end = formatLocalDate(endDate, "00:00");
+  const { start, end } = eventTimes(event);
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: event.title,
-    dates: `${start}/${end}`,
-    details: `Свадебное приглашение: ${event.url}`,
+    dates: start + "/" + end,
+    details: "Свадебное приглашение: " + event.url,
     location: event.address,
   });
 
-  return `https://calendar.google.com/calendar/render?${params.toString()}`;
+  return "https://calendar.google.com/calendar/render?" + params.toString();
 }

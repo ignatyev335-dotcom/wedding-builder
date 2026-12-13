@@ -1,4 +1,15 @@
-import type { CalendarStyleCode, CountdownStyleCode, ThemeCode } from "@/entities/wedding/model";
+import type { CalendarStyleCode, CountdownStyleCode, ThemeCode, WishlistItem } from "@/entities/wedding/model";
+
+/** Older invitations could use one payment link for experiences without their own URL. */
+export function giftDestination(item: Pick<WishlistItem, "url" | "type">, paymentLink: string) {
+  const url = item.url?.trim() || (item.type === "EXPERIENCE" ? paymentLink?.trim() : "");
+  if (!url || !/^https?:\/\//i.test(url)) return undefined;
+  try {
+    return new URL(url).hostname ? url : undefined;
+  } catch {
+    return undefined;
+  }
+}
 
 /** Reorder the actual DOM (keyboard / screen-reader order), not just CSS flex items. */
 export function chapterOrder<T extends string>(order: readonly T[], visible: readonly T[]) {

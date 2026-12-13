@@ -45,6 +45,24 @@ try {
         return new URL(img.currentSrc || img.src).pathname;
       });
       assert.equal(demoSrc, source, slug + " demo must use the exact same couple");
+      const tunedAt = { alpine: 390, "rose-noir": 1440, midnight: 1440, "pearl-vows": 1440 };
+      if (viewport.width === tunedAt[slug]) {
+        const [plain, deployed, own] = await page.locator("[data-photo-hero] picture img").evaluate((img) => {
+          const caption = img.closest("[data-photo-hero]").querySelector("[data-photo-content]");
+          const original = img.getAttribute("src");
+          const path = new URL(img.src).pathname;
+          function measure(src) {
+            img.setAttribute("src", src);
+            return [getComputedStyle(img).objectPosition, getComputedStyle(caption).paddingBlock,
+              getComputedStyle(caption).getPropertyValue("--photo-title-size")];
+          }
+          // Use the same filename in another directory to model a couple's own photograph.
+          try { return [measure(path), measure(path + "?dpl=dpl_test"), measure(path.replace("/vowly/", "/uploads/"))]; }
+          finally { img.setAttribute("src", original); }
+        });
+        assert.deepEqual(deployed, plain, slug + ": deployment query must not disable the demo crop");
+        assert.notDeepEqual(own, plain, slug + ": custom photographs must not get stock-only adjustments");
+      }
     }
     await page.close();
     console.log("PASS", viewport.width, "13 unique full-resolution gallery and demo photos; 2 without a portrait");

@@ -2,6 +2,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding-builder-data";
 import { studioDestination, studioTab, type TabParam } from "@/features/studio/sections";
+import { getProductVisualConfig } from "@/features/platform-visual/config";
+import { studioCopy } from "@/features/studio/studio-copy";
 import { WeddingStudio } from "@/features/studio/wedding-studio";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 
@@ -22,8 +24,8 @@ export default async function BuilderPage({ params, searchParams }: Props) {
 
   // Keep the API loader as the single source of truth for draft revisions and
   // check ownership before reading private RSVP or team data.
-  const data = await getWeddingBuilderData(siteId);
+  const [data, visual] = await Promise.all([getWeddingBuilderData(siteId), getProductVisualConfig().catch(() => null)]);
   if (!data) notFound();
 
-  return <WeddingStudio key={siteId} initialData={data} initialTab={studioTab(tab)} />;
+  return <WeddingStudio key={siteId} initialData={data} initialTab={studioTab(tab)} copy={studioCopy(visual?.constructor)} />;
 }

@@ -14,7 +14,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified 13/14/15/16 → 17, preserved data, wrong-target and drift guards", {
+test("PostgreSQL: verified 13/14/15/16 → 17, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: 120000,
 }, async t => {
@@ -121,4 +121,13 @@ test("PostgreSQL: verified 13/14/15/16 → 17, preserved data, wrong-target and 
       }
     });
   }
+
+  // Compare the disposable migrated database with the full Prisma model, including indexes
+  // outside the release guard's targeted preflight. Diff only: never execute generated SQL.
+  const schema = join(root, "prisma/schema.prisma");
+  const diff = spawnSync(process.execPath, [
+    join(root, "node_modules/prisma/build/index.js"), "migrate", "diff",
+    "--from-schema-datasource", schema, "--to-schema-datamodel", schema, "--exit-code",
+  ], { env: env("release16"), cwd: temp, encoding: "utf8", timeout: 30000 });
+  assert.equal(diff.status, 0, diff.stdout + diff.stderr);
 });

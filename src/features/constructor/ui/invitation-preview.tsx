@@ -38,12 +38,11 @@ import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire"
 import { RsvpSuccessActions } from "@/features/constructor/ui/rsvp-success-actions";
 import { InvitationCover, isCoverTheme } from "./theme/invitation-cover";
 import collectionStyle from "./theme/collection.module.css";
-import { atelierASurface } from "./theme/atelier-a";
 import { afterWedding, ceremonyStart, invitationDay } from "./theme/invitation-time";
 import {
   InteractiveYandexMap, InvitationGuide, OrderedChapters, WeddingDateCard,
 } from "./theme/guest-experience";
-import { resolveCountdownStyle } from "./theme/guest-flow";
+import { giftDestination, resolveCountdownStyle } from "./theme/guest-flow";
 import experienceStyle from "./theme/experience.module.css";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
@@ -68,6 +67,7 @@ export function InvitationPreview({
   previewMode?: "mobile" | "desktop";
 }) {
   const {
+    slug,
     partnerOneName,
     partnerTwoName,
     weddingDate,
@@ -180,7 +180,7 @@ export function InvitationPreview({
 
   return (
     <article
-      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${atelierASurface} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getDesignThemeStyle(designTheme, customFont)}
@@ -462,19 +462,23 @@ export function InvitationPreview({
         >
           {ornament("TRANSFER")}
           <CalendarDays size={19} />
-          <span>Забота о дороге</span>
-          <h2>Мы поможем добраться до площадки</h2>
-          <p>{transferDescription}</p>
-          <div className="transfer-details">
-            <span>
-              <strong>{transferTime}</strong>
-              <small>время сбора</small>
-            </span>
-            <span>
-              <strong>{transferMeetingPoint}</strong>
-              <small>место сбора</small>
-            </span>
-          </div>
+          <span>{{ RU: "Как добраться", EN: "Getting there", ZH: "交通安排" }[language]}</span>
+          <h2>{{ RU: "Трансфер", EN: "Shuttle service", ZH: "接驳车" }[language]}</h2>
+          {transferDescription?.trim() && <p>{transferDescription}</p>}
+          {transferTime || transferMeetingPoint?.trim() ? (
+            <div className="transfer-details">
+              <span>
+                <strong>{transferTime || { RU: "Уточним", EN: "To follow", ZH: "待定" }[language]}</strong>
+                <small>{{ RU: "время сбора", EN: "pick-up time", ZH: "集合时间" }[language]}</small>
+              </span>
+              <span>
+                <strong>{transferMeetingPoint?.trim() || { RU: "Уточним", EN: "To follow", ZH: "待定" }[language]}</strong>
+                <small>{{ RU: "место сбора", EN: "meeting point", ZH: "集合地点" }[language]}</small>
+              </span>
+            </div>
+          ) : !transferDescription?.trim() && (
+            <p>{{ RU: "Время и место сбора сообщим позже.", EN: "Pick-up details will follow.", ZH: "集合时间和地点将另行通知。" }[language]}</p>
+          )}
         </section>
       )}
 
@@ -496,38 +500,26 @@ export function InvitationPreview({
           )}
           {wishlistItems.length > 0 && (
             <div>
-              {wishlistItems.map((item) => (
-                <a
-                  key={item.id}
-                  href={
-                    item.type === "EXPERIENCE"
-                      ? giftPaymentLink || "#"
-                      : item.url || "#"
-                  }
-                  target={
-                    (item.type === "EXPERIENCE" && giftPaymentLink) || item.url
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel={
-                    (item.type === "EXPERIENCE" && giftPaymentLink) || item.url
-                      ? "noreferrer"
-                      : undefined
-                  }
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <Gift size={15} />
-                  <span>
-                    {item.title || "Подарок"}
-                    <small>
-                      {item.type === "EXPERIENCE"
-                        ? "Подарить впечатление"
-                        : "Открыть подарок"}
-                    </small>
-                  </span>
-                  <ExternalLink size={12} />
-                </a>
-              ))}
+              {wishlistItems.map((item) => {
+                const url = giftDestination(item, giftPaymentLink);
+                const title = item.title || { RU: "Подарок", EN: "Gift", ZH: "礼物" }[language];
+                if (!url) return <p key={item.id}>{title}</p>;
+                return (
+                  <a key={item.id} href={url} target="_blank" rel="noopener noreferrer"
+                    onClick={(event) => event.stopPropagation()}>
+                    <Gift size={15} />
+                    <span>
+                      {title}
+                      <small>
+                        {item.type === "EXPERIENCE"
+                          ? { RU: "Подарить впечатление", EN: "Give an experience", ZH: "赠送体验" }[language]
+                          : { RU: "Открыть подарок", EN: "View gift", ZH: "查看礼物" }[language]}
+                      </small>
+                    </span>
+                    <ExternalLink size={12} />
+                  </a>
+                );
+              })}
             </div>
           )}
         </section>
@@ -641,28 +633,18 @@ export function InvitationPreview({
             >
               {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
             </button>
-          ) : isRsvpSent ? (
-            <div className="rsvp-success" role="status">
-              <strong>Ответ сохранён</strong>
-              <p>Спасибо! Молодожёны получили ваш ответ.</p>
-              {receipt?.magicToken && receipt.status !== "DECLINED" && (
-                <RsvpSuccessActions magicToken={receipt.magicToken} />
-              )}
-              <button type="button" onClick={() => setIsRsvpSent(false)}>
-                Изменить ответ
-              </button>
-              {!personalizedGuest && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setReceipt(null);
-                    setIsRsvpSent(false);
-                  }}
-                >
-                  Добавить ещё гостя
-                </button>
-              )}
-            </div>
+          ) : isRsvpSent && receipt ? (
+            <RsvpSuccessActions
+              magicToken={receipt.magicToken}
+              slug={slug}
+              language={language}
+              attending={receipt.status === "ACCEPTED"}
+              onEdit={() => setIsRsvpSent(false)}
+              onAnother={personalizedGuest ? undefined : () => {
+                setReceipt(null);
+                setIsRsvpSent(false);
+              }}
+            />
           ) : (
             <RsvpQuestionnaire
               isPublic={isPublic}

@@ -45,7 +45,7 @@ export function AdminInsightsPanel({
           <small>Обзор продукта</small>
           <h2>Пульс Vowly</h2>
           <p>
-            Быстрые метрики, которые показывают, создают ли пользователи сайты, публикуют ли их и пользуются ли RSVP.
+            Публикации, списки гостей и назначенные тарифы по данным базы.
           </p>
         </div>
       </header>
@@ -59,15 +59,15 @@ export function AdminInsightsPanel({
         />
         <InsightCard
           icon={<MousePointerClick size={19} />}
-          label="Гостей на сайт"
+          label="Записей гостей на сайт"
           value={String(guestsPerSite)}
-          hint="Среднее количество гостей в CRM"
+          hint="В среднем, включая приглашённых без ответа"
         />
         <InsightCard
           icon={<CheckCircle2 size={19} />}
-          label="Платные пользователи"
+          label="Профили с тарифом выше FREE"
           value={`${premiumRate}%`}
-          hint={`${premiumUsersCount} пользователей не на FREE`}
+          hint={`${premiumUsersCount} из ${usersCount}. Тариф можно назначить вручную`}
         />
       </div>
 

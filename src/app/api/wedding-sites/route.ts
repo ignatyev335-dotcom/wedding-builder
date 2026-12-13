@@ -118,17 +118,8 @@ export async function POST(request: Request) {
               ? "Мы будем рады, если вы поддержите стиль свадьбы в спокойных и элегантных оттенках. Палитру можно уточнить в конструкторе."
               : null,
             timeline: JSON.stringify([
-              { id: "arrival", time: "16:00", title: "Сбор гостей" },
               { id: "ceremony", time: data.ceremonyTime, title: "Церемония" },
-              { id: "dinner", time: "18:00", title: "Ужин и танцы" },
             ]),
-            transfer: data.needsTransfer
-              ? JSON.stringify({
-                  description: "Мы подготовим информацию о трансфере чуть позже.",
-                  time: "",
-                  meetingPoint: "",
-                })
-              : null,
             colorPalette: JSON.stringify([
               "#E9E1D4",
               "#CDBBA7",
@@ -138,6 +129,9 @@ export async function POST(request: Request) {
             ]),
             customContent: JSON.stringify({
               invitationText: welcomeText,
+              transferDescription: "",
+              transferTime: "",
+              transferMeetingPoint: "",
               timerStyle: "AUTO",
               quizFeatures: {
                 privateWedding: data.privateWedding,

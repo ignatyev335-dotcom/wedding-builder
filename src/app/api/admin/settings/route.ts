@@ -59,15 +59,18 @@ export async function POST(request: Request) {
     metadata: { key, category, isSecret },
   });
 
-  const requiresRestart = settingRequiresServerRestart(key);
+  const requiresRestart = settingRequiresServerRestart(key) || key.startsWith("YANDEX_CLIENT_");
+  const storageOnly = /^(SMS_|YOOKASSA_|TBANK_|VK_PIXEL_ID$)/.test(key);
   return NextResponse.json({
     setting,
     runtime: {
-      appliedImmediately: !requiresRestart,
+      appliedImmediately: !requiresRestart && !storageOnly,
       requiresRestart,
       message: requiresRestart
-        ? "Настройка сохранена. Для Auth.js/OAuth она применится после перезапуска или нового деплоя."
-        : "Настройка сохранена и уже доступна серверным API.",
+        ? "Сохранено в базе. Для входа задайте параметры в окружении сервера и перезапустите приложение. Одной записи в админке недостаточно."
+        : storageOnly
+          ? "Ключ сохранён в базе. Подключение сервиса пока не реализовано."
+          : "Настройка сохранена. Работу сервиса нужно проверить отдельно.",
     },
   });
 }

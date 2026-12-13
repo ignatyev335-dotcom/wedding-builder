@@ -23,6 +23,7 @@ export async function GET(
   const origin = new URL(request.url).origin;
   const invitationUrl = `${origin}/wedding/${encodeURIComponent(site.slug)}`;
   const event = {
+    siteId: site.id,
     title: `Свадьба ${data.partnerOneName} и ${data.partnerTwoName}`,
     date: new Date(`${data.weddingDate}T00:00:00Z`),
     time: data.ceremonyTime || "17:00",

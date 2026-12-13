@@ -576,6 +576,18 @@ async function localRoundTrip(state, browser, screen, portrait) {
   assert.equal(await page.getByTestId("cover-photo-preview").count(), 0, "new project contains a demo image");
   await appState(page, screen.label + "-media-" + changedTheme, true);
   await activate(page, page.getByRole("button", { name: "К дизайну", exact: true }));
+  if (!screen.mobile && !portrait) {
+    await activate(page, page.locator('[data-studio-page="design"]').getByRole("button", { name: /^Музыка/ }));
+    const music = page.locator(".custom-music-upload input:enabled");
+    await save(() => music.setInputFiles("public/vowly/audio/letter.mp3"));
+    const track = page.locator(".custom-music-preview audio");
+    const previous = await track.getAttribute("src");
+    assert.ok(previous?.startsWith("data:audio/mpeg;base64,"));
+    await music.setInputFiles({ name: "large.mp3", mimeType: "audio/mpeg", buffer: Buffer.alloc(3_000_001) });
+    await page.getByRole("alert").filter({ hasText: /3 МБ/ }).waitFor();
+    assert.ok(await track.getAttribute("src") === previous, "rejected MP3 replaced the working song");
+    assert.equal(await music.inputValue(), "", "selecting the same file should be possible");
+  }
   await activate(page, page.locator('[data-studio-tab="content"]'));
   await page.reload({ waitUntil: "domcontentloaded" });
   await editorValues(page, { ...initialNames, partnerOneName: changedName });

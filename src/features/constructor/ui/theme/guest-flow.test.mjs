@@ -1,6 +1,17 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chapterOrder, monthGrid, directions, resolveCalendarStyle, resolveCountdownStyle, weekStrip } from "./guest-flow.ts";
+import { chapterOrder, monthGrid, directions, giftDestination, resolveCalendarStyle, resolveCountdownStyle, weekStrip } from "./guest-flow.ts";
+
+test("experience and item gifts open their own links, reserving old payment links for unlinked experiences", () => {
+  const fallback = "https://example.test/legacy";
+  for (const type of ["ITEM", "EXPERIENCE"]) {
+    assert.equal(giftDestination({ type, url: " https://example.test/gift " }, fallback), "https://example.test/gift");
+    assert.equal(giftDestination({ type, url: "" }, ""), undefined);
+    assert.equal(giftDestination({ type, url: "not a link" }, fallback), undefined);
+  }
+  assert.equal(giftDestination({ type: "EXPERIENCE", url: "" }, fallback), fallback);
+  assert.equal(giftDestination({ type: "ITEM", url: "" }, fallback), undefined);
+});
 
 test("configured chapters lead, hidden chapters disappear, visible extras remain in source order", () => {
   assert.deepEqual(chapterOrder(

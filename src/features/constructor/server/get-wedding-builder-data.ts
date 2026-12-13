@@ -12,6 +12,7 @@ import {
 } from "@/features/constructor/lib/site-extras";
 import { prisma } from "@/lib/prisma";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
+import { toGuestResponse } from "@/features/guests/server/guest-response";
 
 const builderModules: BuilderModule[] = [
   "RSVP",
@@ -44,8 +45,8 @@ export async function getWeddingBuilderData(
     include: {
       data: true,
       modules: true,
-      user: true,
-      guests: true,
+      user: { select: { telegramId: true, telegramChatId: true } },
+      guests: { orderBy: { createdAt: "desc" } },
       musicTrack: true,
       designTheme: {
         include: {
@@ -121,38 +122,7 @@ export async function getWeddingBuilderData(
             name: "Уведомления Telegram",
           }
         : null,
-    guests: site.guests.map((guest) => ({
-      id: guest.id,
-      name: guest.name,
-      phone: guest.phone,
-      status: guest.status,
-      magicToken: guest.magicToken,
-      invitationUrl: guest.magicToken
-        ? `/wedding/${site.slug}?guest=${guest.magicToken}`
-        : null,
-      dietaryRestrictions: guest.dietaryRestrictions ?? "",
-      foodPreference: guest.foodPreference ?? "",
-      partnerFoodPreference: guest.partnerFoodPreference ?? "",
-      allergies: guest.allergies ?? "",
-      partnerAllergies: guest.partnerAllergies ?? "",
-      drinks: (JSON.parse(guest.alcoholPreferences) as string[]).join(", "),
-      alcoholPreferences: JSON.parse(
-        guest.alcoholPreferences,
-      ) as WeddingBuilderData["guests"][number]["alcoholPreferences"],
-      needsTransport: guest.needsTransport,
-      transportPreference: guest.transportPreference,
-      hasPlusOne: guest.hasPlusOne,
-      plusOneName: guest.plusOneName ?? "",
-      musicRequest: guest.musicRequest ?? "",
-      isCouple: guest.isCouple,
-      partnerName: guest.partnerName ?? "",
-      attendanceChoice: guest.attendanceChoice as WeddingBuilderData["guests"][number]["attendanceChoice"],
-      tags: JSON.parse(guest.tags) as WeddingBuilderData["guests"][number]["tags"],
-      customAnswers: JSON.parse(
-        guest.customAnswers,
-      ) as WeddingBuilderData["guests"][number]["customAnswers"],
-      respondedAt: (guest.respondedAt ?? guest.createdAt).toISOString(),
-    })),
+    guests: site.guests.map((guest) => toGuestResponse(guest, site.slug)),
     ...extras,
     heroImageDesktop: site.heroImageDesktop ?? extras.coverPhoto,
     heroImageMobile: site.heroImageMobile ?? extras.coverPhoto,

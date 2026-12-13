@@ -182,6 +182,9 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   };
 
   const isDeclined = status === "DECLINED";
+  const showPartnerMenu = !isDeclined && rsvpQuestionSettings.food && (personalizedGuest?.isCouple
+    ? attendanceChoice === "BOTH" || attendanceChoice === "PARTNER"
+    : rsvpQuestionSettings.plusOne && hasPlusOne);
   const canContinue = Boolean(personalizedGuest || guestName.trim()) &&
     (isDeclined || !rsvpQuestionSettings.plusOne || !hasPlusOne || Boolean(plusOneName.trim()));
 
@@ -213,7 +216,8 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
               hasPlusOne, plusOneName: hasPlusOne ? plusOneName.trim() : null,
             }),
             ...(rsvpQuestionSettings.food && {
-              foodPreference, partnerFoodPreference, allergies: allergies.trim(), partnerAllergies: partnerAllergies.trim(),
+              foodPreference, allergies: allergies.trim(),
+              ...(showPartnerMenu && { partnerFoodPreference, partnerAllergies: partnerAllergies.trim() }),
             }),
             ...(rsvpQuestionSettings.alcohol && { alcoholPreferences }),
             ...(rsvpQuestionSettings.transport && { transportPreference }),
@@ -376,12 +380,9 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
               onChange={(event) => setAllergies(event.target.value)}
             />
           </label>}
-          {rsvpQuestionSettings.food &&
-            personalizedGuest?.isCouple &&
-            (attendanceChoice === "BOTH" ||
-              attendanceChoice === "PARTNER") && (
+          {showPartnerMenu && (
               <div className="rsvp-partner-menu">
-                <strong>{personalizedGuest.partnerName}</strong>
+                <strong>{personalizedGuest?.isCouple ? personalizedGuest.partnerName : plusOneName.trim()}</strong>
                 <label>
                   <span>{c.food}</span>
                   <select

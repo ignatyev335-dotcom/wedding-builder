@@ -28,30 +28,28 @@ export function ProductAnalyticsPanel({
   tracksCount,
   themesCount,
 }: ProductAnalyticsPanelProps) {
-  const funnel = [
+  const metrics = [
     {
-      label: "Пользователи",
+      label: "Профили",
       value: usersCount,
-      helper: "кто оставил контакт или вошел",
-      width: 100,
+      helper: "включая анонимные профили",
     },
     {
-      label: "Создали сайт",
+      label: "Сайты",
       value: sitesCount,
-      helper: `${percent(sitesCount, usersCount)}% от пользователей`,
-      width: Math.max(12, percent(sitesCount, usersCount)),
+      helper: "у одного владельца может быть несколько сайтов",
     },
     {
-      label: "Опубликовали",
+      label: "Опубликованные сайты",
       value: publishedCount,
       helper: `${percent(publishedCount, sitesCount)}% от сайтов`,
-      width: Math.max(12, percent(publishedCount, sitesCount)),
+      width: percent(publishedCount, sitesCount),
     },
     {
-      label: "Оплаты",
+      label: "Оплаченные заказы",
       value: paidOrdersCount,
-      helper: `${percent(paidOrdersCount, ordersCount)}% от заказов`,
-      width: Math.max(12, percent(paidOrdersCount, Math.max(ordersCount, 1))),
+      helper: `${percent(paidOrdersCount, ordersCount)}% от заказов в базе (всего ${ordersCount})`,
+      width: percent(paidOrdersCount, ordersCount),
     },
   ];
 
@@ -63,21 +61,23 @@ export function ProductAnalyticsPanel({
         </span>
         <div>
           <small>Продуктовая аналитика</small>
-          <h2>Воронка и живость платформы</h2>
-          <p>Быстрый ответ на вопрос: где люди доходят до ценности, а где теряются.</p>
+          <h2>Состояние проектов</h2>
+          <p>Сводка по записям в базе. Переходы между этапами здесь не отслеживаются.</p>
         </div>
       </header>
 
       <div className="analytics-funnel">
-        {funnel.map((item) => (
+        {metrics.map((item) => (
           <article key={item.label}>
             <div>
               <strong>{item.label}</strong>
               <span>{item.value}</span>
             </div>
-            <i>
-              <b style={{ width: `${item.width}%` }} />
-            </i>
+            {item.width !== undefined && (
+              <i>
+                <b style={{ width: `${item.width}%` }} />
+              </i>
+            )}
             <small>{item.helper}</small>
           </article>
         ))}
@@ -86,9 +86,9 @@ export function ProductAnalyticsPanel({
       <div className="analytics-signal-grid">
         <SignalCard
           icon={MousePointerClick}
-          title="RSVP активность"
+          title="Записи гостей"
           value={guestsCount}
-          helper="всего гостей в CRM"
+          helper="включая приглашённых без ответа"
         />
         <SignalCard
           icon={TrendingUp}
@@ -100,7 +100,7 @@ export function ProductAnalyticsPanel({
           icon={BarChart3}
           title="Публикация"
           value={`${percent(publishedCount, sitesCount)}%`}
-          helper="доля активных сайтов"
+          helper="доля опубликованных сайтов"
         />
       </div>
     </section>

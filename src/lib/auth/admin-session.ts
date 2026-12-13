@@ -2,6 +2,8 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 
 import { cookies } from "next/headers";
 
+import { prisma } from "@/lib/prisma";
+
 export const adminCookieName = "vowly-admin-session";
 const adminSessionLifetimeSeconds = 60 * 60 * 24 * 365;
 
@@ -85,9 +87,25 @@ export async function getCurrentAdmin() {
   const session = readAdminToken(cookieStore.get(adminCookieName)?.value);
   if (!session) return null;
 
+  // The signed cookie identifies the original login, not an irrevocable grant.
+  // Only the configured console login can exist without a database account.
+  let email = session.email;
+  if (session.userId === "vowly-admin") {
+    const configured = (process.env.ADMIN_EMAIL ??
+      (process.env.NODE_ENV !== "production" ? "admin@vowly.ru" : "")).trim().toLowerCase();
+    if (!configured || !process.env.ADMIN_PASSWORD || configured !== session.email) return null;
+  } else {
+    const account = await prisma.user.findUnique({
+      where: { id: session.userId },
+      select: { role: true, email: true },
+    });
+    if (account?.role !== "ADMIN") return null;
+    email = account.email ?? session.email;
+  }
+
   return {
     id: session.userId,
-    email: session.email,
+    email,
     name: "Vowly Admin",
     role: "ADMIN" as const,
   };

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { deleteWithoutOrders } from "@/features/admin/server/delete-without-orders";
 import { changePublication } from "@/features/wedding/server/publication";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
-import { prisma } from "@/lib/prisma";
 
 const updateSchema = z.object({ active: z.boolean() });
 
@@ -37,6 +37,13 @@ export async function DELETE(
     return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
   }
   const { siteId } = await params;
-  await prisma.weddingSite.delete({ where: { id: siteId } });
+  const result = await deleteWithoutOrders({ siteId });
+  if (result === "missing") return NextResponse.json({ error: "Проект не найден." }, { status: 404 });
+  if (result === "orders") {
+    return NextResponse.json({
+      code: "ORDER_HISTORY",
+      error: "У сайта есть заказы. Его можно отправить в архив, но нельзя удалить.",
+    }, { status: 409 });
+  }
   return NextResponse.json({ ok: true });
 }

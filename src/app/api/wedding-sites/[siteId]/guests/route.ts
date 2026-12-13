@@ -62,9 +62,7 @@ export async function GET(
 
   const origin = getRequestOrigin(request);
   return privateJson({
-    guests: site.guests.map((guest) => ({
-      ...toGuestResponse(guest, site.slug, origin), inviteLanguage: guest.inviteLanguage,
-    })),
+    guests: site.guests.map((guest) => toGuestResponse(guest, site.slug, origin)),
   });
 }
 
@@ -106,14 +104,12 @@ export async function POST(
   if ("guests" in parsed.data) {
     const saved = await prisma.guest.createManyAndReturn({ data: parsed.data.guests.map(toData) });
     return privateJson({
-      guests: saved.map((guest) => ({
-        ...toGuestResponse(guest, site.slug, origin), inviteLanguage: guest.inviteLanguage,
-      })),
+      guests: saved.map((guest) => toGuestResponse(guest, site.slug, origin)),
     }, 201);
   }
   const guest = await prisma.guest.create({ data: toData(parsed.data) });
   return privateJson({
-    guest: { ...toGuestResponse(guest, site.slug, origin), inviteLanguage: guest.inviteLanguage },
+    guest: toGuestResponse(guest, site.slug, origin),
   }, 201);
 }
 
@@ -147,6 +143,6 @@ export async function PATCH(
   });
 
   return privateJson({
-    guest: { ...toGuestResponse(guest, guest.weddingSite.slug, getRequestOrigin(request)), inviteLanguage: guest.inviteLanguage },
+    guest: toGuestResponse(guest, guest.weddingSite.slug, getRequestOrigin(request)),
   });
 }

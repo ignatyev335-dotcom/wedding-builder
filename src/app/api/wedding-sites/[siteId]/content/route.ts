@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { isDemoCover } from "@/features/constructor/lib/cover-photo";
+import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
+import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
 import { preserveLegacyPublication } from "@/features/wedding/server/publication";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
@@ -74,7 +76,7 @@ const contentSchema = z.object({
   noFlowersEnabled: z.boolean(),
   noFlowersText: z.string().max(700),
   transferDescription: z.string().max(700),
-  transferTime: time,
+  transferTime: time.or(z.literal("")),
   transferMeetingPoint: z.string().max(300),
   postWeddingAutoEnabled: z.boolean(),
   postWeddingHeroImage: z.string().max(4_000_000).nullable().optional(),
@@ -122,8 +124,8 @@ const contentSchema = z.object({
   mapLongitude: z.number().min(-180).max(180).nullable(),
   customMusicDataUrl: z
     .string()
-    .max(7_100_000)
-    .refine((value) => value.startsWith("data:audio/mpeg;base64,"))
+    .max(maxMusicUrlLength)
+    .refine((value) => value.startsWith(musicPrefix) && value.length > musicPrefix.length)
     .nullable().optional(),
   customMusicName: z.string().max(200).nullable(),
   musicTrack: z.string().max(500).nullable(),
@@ -198,6 +200,7 @@ export async function PATCH(
       heroImageDesktop: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
       heroImageMobile: "Для мобильной обложки выберите собственное фото размером до 3 МБ после обработки.",
       galleryPhotos: "Фотография слишком большая или в галерее больше 30 снимков.",
+      customMusicDataUrl: "Выберите MP3 до " + musicLimitMB + " МБ.",
     };
     return NextResponse.json({ field, error: messages[field] ?? "Проверьте заполнение полей проекта." }, { status: 400 });
   }
@@ -319,30 +322,7 @@ export async function PATCH(
       },
     });
 
-    // Existing settings, positions and modules outside the editor (HERO,
-    // STORY, etc.) must survive a toggle. A missing row means disabled.
-    const modules = new Map(site.modules.map((m) => [m.type, m]));
-    for (const isEnabled of [false, true]) {
-      const types = optionalModules.filter((type) =>
-        modules.has(type) && moduleVisibility[type] === isEnabled &&
-        modules.get(type)?.isEnabled !== isEnabled,
-      );
-      if (types.length) {
-        await tx.siteModule.updateMany({
-          where: { weddingSiteId: siteId, type: { in: types } },
-          data: { isEnabled },
-        });
-      }
-    }
-    const missing = optionalModules.filter((type) => !modules.has(type) && moduleVisibility[type]);
-    if (missing.length) {
-      const lastOrder = Math.max(-1, ...site.modules.map((m) => m.sortOrder));
-      await tx.siteModule.createMany({
-        data: missing.map((type, index) => ({
-          weddingSiteId: siteId, type, isEnabled: true, sortOrder: lastOrder + 1 + index,
-        })),
-      });
-    }
+    await updateModuleVisibility(tx, siteId, site.modules, moduleVisibility);
     return nextVersion;
   });
 

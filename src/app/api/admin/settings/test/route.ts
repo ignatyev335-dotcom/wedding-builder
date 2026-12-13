@@ -99,10 +99,10 @@ async function testAnalytics() {
 
   if (!oauthToken) {
     return json({
-      ok: true,
-      title: "Счетчик подключен",
-      message: "Публичные сайты уже будут отправлять события. Для статистики в админке добавьте YANDEX_METRICA_OAUTH_TOKEN.",
-    });
+      ok: false,
+      title: "Не хватает токена Метрики",
+      message: "Для чтения статистики добавьте YANDEX_METRICA_OAUTH_TOKEN. Счётчик на приглашения не устанавливается.",
+    }, 400);
   }
 
   const url = new URL("https://api-metrika.yandex.net/stat/v1/data");
@@ -129,8 +129,8 @@ async function testAnalytics() {
 
   return json({
     ok: true,
-    title: "Метрика работает",
-    message: `Счетчик ${counterId} подключен, API статистики отвечает.`,
+    title: "Доступ к отчётам подтверждён",
+    message: `API Метрики ответил на запрос по счётчику ${counterId}. На приглашениях счётчик не устанавливается.`,
   });
 }
 
@@ -175,7 +175,7 @@ async function testEmail(targetEmail: string) {
     );
   }
 
-  return json({ ok: true, title: "Почта работает", message: `Тест отправлен на ${targetEmail}.` });
+  return json({ ok: true, title: "Resend принял письмо", message: `Проверьте доставку на ${targetEmail}.` });
 }
 
 async function testTelegramBot() {
@@ -203,8 +203,8 @@ async function testTelegramBot() {
 
   return json({
     ok: true,
-    title: "Telegram-бот подключен",
-    message: `Бот @${payload.result?.username ?? "unknown"} отвечает.`,
+    title: "Токен Telegram принят",
+    message: `Бот @${payload.result?.username ?? "unknown"} отвечает. Доставка сообщений и вебхук не проверялись.`,
   });
 }
 
@@ -228,7 +228,7 @@ async function testTelegramMessage(target?: string) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       chat_id: chatId,
-      text: "Vowly: тестовое уведомление из админки. Все работает.",
+      text: "Vowly: тестовое уведомление из админки.",
     }),
   });
 
@@ -243,15 +243,16 @@ async function testTelegramMessage(target?: string) {
 }
 
 async function testYandexAuth() {
-  const clientId = await getSystemSettingValue("AUTH_YANDEX_ID");
-  const clientSecret = await getSystemSettingValue("AUTH_YANDEX_SECRET");
+  // Match the provider registered in src/auth.ts, which never reads the settings table.
+  const clientId = process.env.AUTH_YANDEX_ID?.trim();
+  const clientSecret = process.env.AUTH_YANDEX_SECRET?.trim();
 
   if (!clientId || !clientSecret) {
     return json(
       {
         ok: false,
         title: "Яндекс ID не настроен",
-        message: "Добавьте AUTH_YANDEX_ID и AUTH_YANDEX_SECRET. Для стабильной авторизации продублируйте их в Vercel env.",
+        message: "Задайте AUTH_YANDEX_ID и AUTH_YANDEX_SECRET в окружении сервера и перезапустите приложение. Записи в админке не включают вход.",
       },
       400,
     );
@@ -259,8 +260,8 @@ async function testYandexAuth() {
 
   return json({
     ok: true,
-    title: "Ключи Яндекса найдены",
-    message: "Проверьте callback URL: /api/auth/callback/yandex. После изменения OAuth-ключей нужен новый деплой.",
+    title: "Оба ключа есть в окружении сервера",
+    message: "Сам вход не проверялся. Проверьте адрес возврата /api/auth/callback/yandex в настройках Яндекс ID.",
   });
 }
 
@@ -287,7 +288,7 @@ async function testMaps() {
     );
   }
 
-  return json({ ok: true, title: "Карты работают", message: "Геокодер Яндекса успешно ответил." });
+  return json({ ok: true, title: "Геокодер Яндекса ответил", message: "Выполнен тестовый запрос адреса." });
 }
 
 async function testPayments() {
@@ -300,15 +301,15 @@ async function testPayments() {
     return json({
       ok: true,
       title: "Платежные ключи заполнены",
-      message: "Ключи найдены. Следующий шаг — подключить создание платежей и вебхуки.",
+      message: "Проверено только наличие пары ключей. Приём платежей и обработка уведомлений не реализованы.",
     });
   }
 
   return json(
     {
       ok: false,
-      title: "Платежи не настроены",
-      message: "Добавьте пару ключей ЮKassa или Т-Банка.",
+      title: "Нет полной пары ключей",
+      message: "Можно сохранить ключи ЮKassa или Т-Банка. Приём платежей не реализован.",
     },
     400,
   );

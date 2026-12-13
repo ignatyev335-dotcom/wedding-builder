@@ -63,6 +63,35 @@ test("disabled inputs, declined guests and the absent half of a couple leave no 
   assert.equal(hidden.customAnswers, '{"chair":"Да"}');
 });
 
+test("a plus-one keeps a separate meal and allergies only while attending with both questions enabled", () => {
+  const normalise = (changes, flags = {}, couple = false) => normaliseReply(
+    replySchema.parse({ ...reply, ...changes }), couple,
+    { ...config, rsvpQuestionSettings: { ...settings, ...flags } },
+  );
+  const together = normalise({ partnerAllergies: "  Кунжут " });
+  assert.equal(together.foodPreference, "Мясо");
+  assert.equal(together.allergies, "Орехи");
+  assert.equal(together.partnerFoodPreference, "Рыба");
+  assert.equal(together.partnerAllergies, "Кунжут");
+  assert.equal(together.plusOneName, "Саша");
+  assert.equal(together.attendanceChoice, null);
+  for (const saved of [
+    normalise({ hasPlusOne: false }),
+    normalise({ status: "DECLINED" }),
+    normalise({}, { plusOne: false }),
+    normalise({}, { food: false }),
+    normalise({ attendanceChoice: "PRIMARY" }, {}, true),
+    normalise({ attendanceChoice: "NONE" }, {}, true),
+  ]) {
+    assert.equal(saved.partnerFoodPreference, null);
+    assert.equal(saved.partnerAllergies, null);
+  }
+  const named = normalise({ attendanceChoice: "BOTH" }, { plusOne: false }, true);
+  assert.equal(named.partnerFoodPreference, "Рыба");
+  assert.equal(named.partnerAllergies, "Кунжут");
+  assert.equal(named.hasPlusOne, false);
+});
+
 test("server respects published options and refuses incompatible responses", () => {
   assert.throws(() => normaliseReply(replySchema.parse(reply), true, config));
   assert.throws(() => normaliseReply(replySchema.parse({ ...reply, plusOneName: "" }), false, config));

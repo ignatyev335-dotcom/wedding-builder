@@ -3,19 +3,17 @@
 import {
   ArrowDown,
   ArrowUp,
-  Check,
   Eye,
   LoaderCircle,
   Monitor,
   Save,
   Smartphone,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   cardStyleCodes,
   fontCodes,
-  optionalModules,
   type BuilderModule,
   type CardStyleCode,
   type ContentBlockCode,
@@ -38,6 +36,7 @@ type VisualBlockCode = ContentBlockCode | "HERO" | "WELCOME" | "GALLERY" | "POST
 
 type VisualEditorDraft = {
   id: string;
+  draftVersion: string;
   slug: string;
   owner: string;
   partnerOneName: string;
@@ -132,6 +131,7 @@ export function VisualEditorClient({
   const [viewport, setViewport] = useState<"mobile" | "desktop">("mobile");
   const [previewVersion, setPreviewVersion] = useState(0);
   const [isSaving, setIsSaving] = useState(false);
+  const [conflict, setConflict] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
@@ -141,7 +141,7 @@ export function VisualEditorClient({
     [draft.slug, previewVersion],
   );
 
-  const postDraftToPreview = () => {
+  const postDraftToPreview = useCallback(() => {
     iframeRef.current?.contentWindow?.postMessage(
       {
         type: "VOWLY_EDITOR_DRAFT",
@@ -173,11 +173,11 @@ export function VisualEditorClient({
       },
       window.location.origin,
     );
-  };
+  }, [draft]);
 
   useEffect(() => {
     postDraftToPreview();
-  }, [draft]);
+  }, [postDraftToPreview]);
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -194,7 +194,7 @@ export function VisualEditorClient({
 
     window.addEventListener("message", handleMessage);
     return () => window.removeEventListener("message", handleMessage);
-  }, [draft]);
+  }, [postDraftToPreview]);
 
   useEffect(() => {
     const warnBeforeLeave = (event: BeforeUnloadEvent) => {
@@ -246,6 +246,7 @@ export function VisualEditorClient({
   };
 
   const applyChanges = async () => {
+    if (isSaving || conflict || !isDirty) return;
     setIsSaving(true);
     setMessage("");
     setError("");
@@ -255,6 +256,7 @@ export function VisualEditorClient({
         method: "PATCH",
         headers: { "Content-Type": "application/json; charset=utf-8" },
         body: JSON.stringify({
+          draftVersion: draft.draftVersion,
           partnerOneName: draft.partnerOneName,
           partnerTwoName: draft.partnerTwoName,
           ceremonyTime: draft.ceremonyTime,
@@ -280,14 +282,22 @@ export function VisualEditorClient({
           moduleVisibility: draft.moduleVisibility,
         }),
       });
-      const payload = (await response.json()) as { error?: string };
+      const payload = (await response.json()) as { draftVersion?: string; error?: string };
 
-      if (!response.ok) {
+      if (response.status === 412) {
+        setConflict(true);
+        return;
+      }
+      const version = payload.draftVersion;
+      if (!response.ok || !version) {
         throw new Error(payload.error || "Не удалось применить изменения.");
       }
 
-      setLastSavedDraft(JSON.stringify(draft));
-      setMessage("Изменения применены и сохранены в базе.");
+      // Only acknowledge the submitted draft. Typing during the request
+      // must stay dirty and use the new revision on the next save.
+      setLastSavedDraft(JSON.stringify({ ...draft, draftVersion: version }));
+      setDraft(current => ({ ...current, draftVersion: version }));
+      setMessage("Черновик сохранён. Гости увидят правки после обновления публикации.");
       setPreviewVersion((version) => version + 1);
     } catch (saveError) {
       setError(
@@ -304,7 +314,7 @@ export function VisualEditorClient({
     if (isDirty && !window.confirm("Есть несохраненные изменения. Перейти к другому сайту без сохранения?")) {
       return;
     }
-    window.location.assign(`/admin/visual-editor?siteId=${siteId}`);
+    window.location.assign(`/admin/visual-editor?siteId=${encodeURIComponent(siteId)}`);
   };
 
   return (
@@ -318,7 +328,7 @@ export function VisualEditorClient({
 
         <label className="visual-field">
           <span>Проект</span>
-          <select value={draft.id} onChange={(event) => switchSite(event.target.value)}>
+          <select value={draft.id} disabled={isSaving} onChange={(event) => switchSite(event.target.value)}>
             {sites.map((site) => (
               <option key={site.id} value={site.id}>
                 {site.label} · {site.owner}
@@ -346,11 +356,17 @@ export function VisualEditorClient({
         />
 
         <div className="visual-editor-actions">
-          <button type="button" disabled={isSaving || !isDirty} onClick={() => void applyChanges()}>
+          <button type="button" disabled={isSaving || !isDirty || conflict} onClick={() => void applyChanges()}>
             {isSaving ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}
             Применить
           </button>
-          {message ? <p className="is-success">{message}</p> : null}
+          {conflict && (
+            <p className="is-error" role="alert">
+              Черновик уже изменён. Ваши правки не сохранены. Скопируйте нужный текст перед перезагрузкой.{" "}
+              <a href={`/admin/visual-editor?siteId=${encodeURIComponent(draft.id)}`}>Открыть актуальную версию</a>
+            </p>
+          )}
+          {message && !isDirty ? <p className="is-success" role="status">{message}</p> : null}
           {error ? <p className="is-error">{error}</p> : null}
         </div>
       </aside>

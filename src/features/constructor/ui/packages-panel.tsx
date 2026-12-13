@@ -18,7 +18,7 @@ type PublishResponse = {
   publicUrl?: string;
 };
 
-export function PackagesPanel() {
+export function PackagesPanel({ label, previewOnly = false }: { label?: string; previewOnly?: boolean } = {}) {
   const {
     siteId,
     slug,
@@ -50,6 +50,7 @@ export function PackagesPanel() {
   const pinValid = pinCode.length === 4 || (pinLength === 6 && pinCode.length === 6);
 
   useEffect(() => {
+    if (previewOnly) return;
     let isMounted = true;
     void fetch("/api/runtime-config", { cache: "no-store" })
       .then((response) => response.json())
@@ -60,7 +61,7 @@ export function PackagesPanel() {
     return () => {
       isMounted = false;
     };
-  }, []);
+  }, [previewOnly]);
 
   const saveSettings = () => {
     setPublishSuccess("");
@@ -314,10 +315,10 @@ export function PackagesPanel() {
         </div>
         <button
           type="button"
-          disabled={isPublishing || isSavingBranding || (isPrivate && !pinValid)}
+          disabled={previewOnly || isPublishing || isSavingBranding || (isPrivate && !pinValid)}
           onClick={() => void publishSite()}
         >
-          {isPublishing ? "Публикуем…" : published ? "Опубликовать изменения" : "Опубликовать приглашение"}
+          <span data-product-field="constructor.publishButtonText">{isPublishing ? "Публикуем…" : published ? "Опубликовать изменения" : label || "Опубликовать приглашение"}</span>
         </button>
         {publishSuccess ? <p className="publish-feedback is-success">{publishSuccess}</p> : null}
         {publishError ? <p role="alert" className="telegram-error">{publishError}</p> : null}
