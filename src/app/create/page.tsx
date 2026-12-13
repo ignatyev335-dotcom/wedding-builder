@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 
+import { demoCoverPhoto } from "@/features/onboarding/lib/editorial-demo";
+import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/platform-visual/config";
 import { getCurrentUser } from "@/lib/auth/session";
 
@@ -13,6 +15,9 @@ export const metadata: Metadata = {
 };
 
 type Query = Promise<{ theme?: string | string[]; resume?: string | string[]; adminPreview?: string }>;
+
+// Pass only preview paths to the picker. The draft must start without a stock photograph.
+const previews = Object.fromEntries(editorialThemes.map((item) => [item.slug, demoCoverPhoto(item)]));
 
 export default async function CreatePage({ searchParams }: { searchParams: Query }) {
   const [user, { theme, resume, adminPreview }, visual] = await Promise.all([
@@ -28,6 +33,7 @@ export default async function CreatePage({ searchParams }: { searchParams: Query
     <CreateInvitation
       key={normalizeTheme(theme) + (resume === "1" ? ":resume" : "")}
       initialTheme={normalizeTheme(theme)}
+      previews={previews}
       signedIn={Boolean(user && user.provider !== "ANONYMOUS")}
       resume={!preview && resume === "1"}
       copy={copy} preview={preview}

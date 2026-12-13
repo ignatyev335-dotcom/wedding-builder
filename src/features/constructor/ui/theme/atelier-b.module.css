@@ -303,3 +303,12 @@
 @keyframes lights { from { filter: brightness(.58) saturate(.53); } to { filter: none; } }
 @keyframes cobalt { from { opacity: .3; } to { opacity: 1; } }
 @keyframes stamp { from { transform: scale(1.38) rotate(-5deg); opacity: 0; } to { transform: scale(1) rotate(12deg); opacity: 1; } }
+/* The couple is the projection and the postcard, not a tiny decorative stamp. */
+.midnight.portrait .imprint { width:37cqi; left:31.5cqi; top:86cqi; outline:.55cqi double #ffdc94; }
+.midnight.portrait .image img { object-position:53% 34%; }
+.alpine.portrait .imprint { width:28cqi; top:55cqi; right:6.5cqi; }
+.alpine.portrait .image img { object-position:48% 36%; }
+.alpine.portrait .imprint .postmark { opacity:.62; }
+/* A portrait is visible before hydration as well as after the decorative motion. */
+.alpine.portrait .imprint { animation:none; transform:rotate(6deg); }
+.alpine.portrait .image { transform:none; }

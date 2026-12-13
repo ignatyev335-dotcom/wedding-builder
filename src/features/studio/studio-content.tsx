@@ -11,7 +11,8 @@ import type {
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
-import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import {
   blockEnabled, blockTitles, isModule, moveBlock, retimeCeremony,
   type StudioBlock, type StudioTab,
@@ -249,7 +250,7 @@ export function ContentEditor({ go, focus, preview }: View & { preview: () => vo
       <span className={s.swatch}>
         {isCoverTheme(v.currentTheme) ? <InvitationCover compact theme={v.currentTheme} language={v.language}
           partnerOneName={v.partnerOneName} partnerTwoName={v.partnerTwoName} weddingDate={v.weddingDate}
-          photo={v.heroImageMobile || v.heroImageDesktop || v.coverPhoto}/> : <Heart size={28}/>}
+          photo={[v.heroImageMobile, v.heroImageDesktop, v.coverPhoto].find(isCoverPhoto)}/> : <Heart size={28}/>}
       </span>
       <span className={s.miniText}>
         <strong>{[v.partnerOneName, v.partnerTwoName].filter(Boolean).join(" и ") || "Ваше приглашение"}</strong>
@@ -257,6 +258,13 @@ export function ContentEditor({ go, focus, preview }: View & { preview: () => vo
       </span>
       <ChevronRight size={19}/>
     </button>
+    {theme && isPhotoTheme(theme.code) && !hasCoverPhoto(v) && (
+      <button type="button" className={s.coverAction} onClick={() => go("media")} data-cover-action>
+        <ImagePlus size={20}/><span>Добавить фото на обложку
+          <small>Для дизайна «{theme.name}» нужен ваш снимок.</small>
+        </span><ChevronRight size={17}/>
+      </button>
+    )}
     <h1 className={s.heading}>Ваша свадьба</h1>
     <div className={s.fields}>
       <div className={s.split}>

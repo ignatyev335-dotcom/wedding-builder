@@ -7,6 +7,8 @@ import {
   photoMaskCodes,
   type WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import {
   parseCustomQuestions, parseFaqItems, parseImageList, parseSiteExtras,
@@ -79,6 +81,7 @@ async function draftProjection(db: Database, id: string, publicOnly = false) {
   })) ?? defaultPlatformContent;
   const enabled = new Set(site.modules.filter((m) => m.isEnabled).map((m) => m.type));
   const extras = parseSiteExtras(data.customContent);
+  const portrait = isPhotoTheme(site.theme);
   const invitation = guestView({
     ...extras,
     slug: site.slug,
@@ -109,8 +112,9 @@ async function draftProjection(db: Database, id: string, publicOnly = false) {
     colorPalette: parseField(data.colorPalette, paletteSchema, [
       "#E9E1D4", "#CDBBA7", "#9D8F7D", "#62675C", "#F7F3EA",
     ]),
-    heroImageDesktop: site.heroImageDesktop ?? extras.coverPhoto,
-    heroImageMobile: site.heroImageMobile ?? extras.coverPhoto,
+    heroImageDesktop: portrait ? site.heroImageDesktop ?? extras.coverPhoto : null,
+    heroImageMobile: portrait ? site.heroImageMobile ?? extras.coverPhoto : null,
+    coverPhoto: portrait ? extras.coverPhoto : null,
     dressMoodboard: parseImageList(data.dressMoodboard, 4),
     faqItems: parseFaqItems(data.faqItems),
     customQuestions: parseCustomQuestions(data.customQuestions),
@@ -157,6 +161,8 @@ async function makeSnapshot(db: Database, siteId: string) {
   const doc = { version: 1, invitation: data.invitation, crew, teamVenue: data.teamVenue };
   return {
     draftVersion: data.draftVersion,
+    theme: data.invitation.currentTheme,
+    hasPhoto: hasCoverPhoto(data.invitation),
     snapshot: JSON.parse(JSON.stringify(doc)) as Prisma.InputJsonValue,
   };
 }
@@ -173,6 +179,22 @@ export async function preserveLegacyPublication(siteId: string) {
   });
 }
 
+// Archiving should not retain an entire copy of private media, but it must
+// preserve the last *published* design. An unpublished draft never earns the
+// legacy exemption by being marked ARCHIVED or DRAFT.
+function previousDesign(current: { status: string; publishedSnapshot: Prisma.JsonValue | null }) {
+  const snapshot = current.publishedSnapshot;
+  if (current.status !== "PUBLISHED" && snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)
+    && snapshot.version === 1 && typeof snapshot.previousPublishedTheme === "string") {
+    return { theme: snapshot.previousPublishedTheme, photoFreeLegacy: snapshot.previousPhotoFreeLegacy === true };
+  }
+  const last = publishedView(snapshot);
+  return last ? {
+    theme: last.currentTheme,
+    photoFreeLegacy: isPhotoTheme(last.currentTheme) && !hasCoverPhoto(last),
+  } : null;
+}
+
 export async function changePublication(
   siteId: string,
   actor: { id: string; role: string },
@@ -182,7 +204,7 @@ export async function changePublication(
   const where = { id: siteId, ...(actor.role === "ADMIN" ? {} : { userId: actor.id }) };
   return prisma.$transaction(async (tx) => {
     const current = await tx.weddingSite.findUnique({
-      where, select: { status: true, crewShareKey: true },
+      where, select: { status: true, crewShareKey: true, publishedSnapshot: true },
     });
     if (!current) return { error: "NOT_FOUND" } as const;
 
@@ -192,11 +214,26 @@ export async function changePublication(
     if (frozen && expectedVersion && expectedVersion !== frozen.draftVersion) {
       return { error: "CONFLICT" } as const;
     }
+    // A pre-snapshot live row is itself the published version. Draft writes
+    // freeze it before editing; capture its photo status even on direct archive.
+    const legacy = current.status === "PUBLISHED" && current.publishedSnapshot === null
+      ? frozen ?? await makeSnapshot(tx, siteId) : null;
+    const previous = legacy
+      ? { theme: legacy.theme, photoFreeLegacy: isPhotoTheme(legacy.theme) && !legacy.hasPhoto }
+      : previousDesign(current);
+    const grandfathered = previous?.photoFreeLegacy && previous.theme === frozen?.theme;
+    if (frozen && isPhotoTheme(frozen.theme) && !frozen.hasPhoto && !grandfathered) {
+      return { error: "PHOTO_REQUIRED" } as const;
+    }
     const site = await tx.weddingSite.update({
       where,
       data: {
         status, publishedAt: publishing ? new Date() : null,
-        publishedSnapshot: frozen?.snapshot ?? Prisma.DbNull,
+        publishedSnapshot: frozen?.snapshot ?? (previous ? {
+          version: 1,
+          previousPublishedTheme: previous.theme,
+          previousPhotoFreeLegacy: previous.photoFreeLegacy,
+        } : Prisma.DbNull),
         crewShareKey: publishing
           ? (current.status === "PUBLISHED" && current.crewShareKey) || randomBytes(32).toString("base64url")
           : null,

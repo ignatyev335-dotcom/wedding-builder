@@ -4,7 +4,7 @@ import type { CSSProperties } from "react";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
 import s from "./landing.module.css";
 
@@ -13,16 +13,20 @@ type Copy = { badge?: string; title?: string; subtitle?: string; primaryCta?: st
 // Sequence the printed spreads independently of the editor's default selection.
 // New designs still appear if they have not been curated here yet.
 const spreadOrder = [
-  "porcelain", "midnight",
-  "sunwoven", "letter", "afterform",
-  "garden-plan", "white-space", "rose-noir",
-  "in-frame", "alpine",
+  "silk-ribbon", "midnight",
+  "in-frame", "citrus-villa", "letter",
+  "white-space", "pearl-vows", "rose-noir",
+  "sunwoven", "velvet-evening", "afterform",
+  "alpine", "blossom-letter",
+  "porcelain", "garden-plan",
 ];
 const rank = (slug: string) => {
   const index = spreadOrder.indexOf(slug);
   return index < 0 ? spreadOrder.length : index;
 };
 const collection = [...editorialThemes].sort((a, b) => rank(a.slug) - rank(b.slug));
+const portraits = collection.filter((item) => isPhotoTheme(item.code));
+const illustrated = collection.filter((item) => !isPhotoTheme(item.code));
 
 const steps = [
   ["Выберите шаблон", "Откройте любой пример глазами гостя. Понравился? Переходите сразу в редактор."],
@@ -31,7 +35,8 @@ const steps = [
 ];
 
 const questions = [
-  ["Можно без фотографий?", "Да. В «Письме» главными остаются ваши имена на фактурной бумаге, а в «Плане сада» их окружают цветы. Обе обложки готовы и без снимков."],
+  ["Можно без фотографий?", "Да. Выберите «Фарфор» или «План сада». Для остальных обложек перед публикацией понадобится ваша фотография."],
+  ["Нужна регистрация?", "Нет. Откройте «Мои приглашения» на том же устройстве и в том же браузере. Если очистить cookie или закрыть приватное окно, доступ к редактору пропадёт."],
   ["Что нужно установить гостям?", "Ничего. Приглашение открывается в браузере телефона или компьютера. Гости увидят ваши планы и смогут ответить прямо на странице."],
   ["Можно поменять время, если ссылка уже отправлена?", "Да. Исправьте время в редакторе и обновите приглашение. Гости увидят правки по прежней ссылке. О важных изменениях лучше написать им лично."],
 ];
@@ -40,7 +45,8 @@ function Print({ theme }: { theme: EditorialTheme }) {
   const demo = makeEditorialDemo(theme);
   return (
     <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName}
-      partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} photo={demo.coverPhoto} />
+      partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} photo={demo.coverPhoto}
+      mobilePhoto={demo.heroImageMobile} />
   );
 }
 
@@ -57,7 +63,8 @@ function Bow() {
 
 function Edition({ theme, index }: { theme: EditorialTheme; index: number }) {
   return (
-    <article className={s.edition} data-style={theme.slug} id={`style-${theme.slug}`}>
+    <article className={s.edition} data-style={theme.slug} data-photo-required={isPhotoTheme(theme.code)}
+      id={`style-${theme.slug}`}>
       <Link href={`/demo/${theme.slug}`} prefetch={false} aria-label={`Демо: ${theme.name}`} className={s.demo}>
         <div className={s.visual} aria-hidden="true" style={{ "--mat": theme.color } as CSSProperties}>
           <div className={s.print}><Print theme={theme} /></div>
@@ -65,7 +72,7 @@ function Edition({ theme, index }: { theme: EditorialTheme; index: number }) {
         </div>
         <div className={s.caption}>
           <span>{String(index + 1).padStart(2, "0")}</span>
-          <h3>{theme.name}</h3>
+          <h4>{theme.name}</h4>
           <ArrowUpRight size={21} aria-hidden />
         </div>
       </Link>
@@ -77,7 +84,7 @@ function Edition({ theme, index }: { theme: EditorialTheme; index: number }) {
 }
 
 export function Landing({ copy = {} }: { copy?: Copy }) {
-  const letter = editorialThemes.find((item) => item.slug === "letter");
+  const keepsake = illustrated[0];
   return (
     <main className={s.page} id="top">
       <ProductPreviewBridge screen="landing" />
@@ -108,8 +115,9 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
               alt="Жених и невеста смеются в саду, на ветру развевается фата" />
             <span>Пример с фото <ArrowUpRight size={16} aria-hidden /></span>
           </Link>
-          {letter && <Link href="/demo/letter" prefetch={false} className={s.keepsake} aria-label="Открыть приглашение «Письмо»">
-            <span aria-hidden="true"><Print theme={letter} /></span>
+          {keepsake && <Link href={`/demo/${keepsake.slug}`} prefetch={false} className={s.keepsake}
+            aria-label={`Пример без фото: «${keepsake.name}»`}>
+            <span aria-hidden="true"><Print theme={keepsake} /></span>
           </Link>}
         </div>
       </section>
@@ -118,11 +126,26 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <div className={s.flourish}><Bow /></div>
         <div className={s.intro}>
           <h2 id="collection-title">Коллекция <em>приглашений</em></h2>
-          <p>Выберите один из {editorialThemes.length} стилей. Откройте пример, чтобы увидеть приглашение глазами гостя и послушать музыку.</p>
+          <p>Откройте любой из {collection.length} примеров, чтобы полистать приглашение глазами гостя и послушать музыку.</p>
+          <nav className={s.jump} aria-label="Виды обложек">
+            <a href="#with-photo">С фото <span>{portraits.length}</span> <ArrowDown size={15} aria-hidden /></a>
+            <a href="#without-photo">Без фото <span>{illustrated.length}</span> <ArrowDown size={15} aria-hidden /></a>
+          </nav>
         </div>
-        <div className={s.grid}>
-          {collection.map((theme, index) => <Edition key={theme.slug} theme={theme} index={index} />)}
-        </div>
+        <section id="with-photo" className={s.series} aria-labelledby="portraits-title">
+          <header><h3 id="portraits-title">С вашей фотографией</h3>
+            <p>Свой снимок вы добавите в редакторе перед публикацией.</p></header>
+          <div className={s.grid}>
+            {portraits.map((theme, index) => <Edition key={theme.slug} theme={theme} index={index} />)}
+          </div>
+        </section>
+        <section id="without-photo" className={s.series} aria-labelledby="illustrated-title">
+          <header><h3 id="illustrated-title">Без фотографии</h3>
+            <p>На обложке будут ваши имена, дата и иллюстрация.</p></header>
+          <div className={`${s.grid} ${s.illustrated}`}>
+            {illustrated.map((theme, index) => <Edition key={theme.slug} theme={theme} index={portraits.length + index} />)}
+          </div>
+        </section>
       </section>
 
       <section className={s.process} id="how" aria-labelledby="process-title" data-product-section="how">

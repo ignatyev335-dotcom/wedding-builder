@@ -15,16 +15,18 @@ const applied = manifest.map(({name, checksum},i) => ({
 }));
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
 const premiumThemes = ["CINEMA", "PORCELAIN", "ALPINE"];
-const allThemes = [...originalThemes, ...premiumThemes];
+const additionalThemes = ["SILK_RIBBON", "PEARL", "CITRUS", "VELVET", "BLOSSOM"];
+const firstTen = [...originalThemes, ...premiumThemes];
+const allThemes = [...firstTen, ...additionalThemes];
 const stateAt = count => ({
   rows: applied.slice(0, count),
   columns: count >= 14 ? [...releaseColumns] : [],
-  themes: count === 16 ? allThemes : originalThemes,
+  themes: count === 17 ? allThemes : count === 16 ? firstTen : originalThemes,
   schema: "public", version: 170000, baseline: true,
 });
 const before = stateAt(13);
-const prior = stateAt(15);
-const after = stateAt(16);
+const prior = stateAt(16);
+const after = stateAt(17);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -52,16 +54,17 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13, 14 and 15 can advance to 16", () => {
-  assert.equal(manifest.length, 16);
+test("only exact, fully applied migration prefixes 13, 14, 15 and 16 can advance to 17", () => {
+  assert.equal(manifest.length, 17);
   assert.deepEqual(manifest.slice(13).map(row => row.name), [
     "20261213150000_safe_publication",
     "20261213151000_original_vowly_soundtracks",
     "20261213204000_premium_invitation_themes",
+    "20261213211500_expand_invitation_themes",
   ]);
-  for (const n of [13, 14, 15, 16]) {
+  for (const n of [13, 14, 15, 16, 17]) {
     const state = stateAt(n);
-    const plan = n === 16 ? "current" : "pending";
+    const plan = n === 17 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);
@@ -71,7 +74,7 @@ test("only exact, fully applied migration prefixes 13, 14 and 15 can advance to 
     }
   }
   assert.throws(() => releasePlan([...manifest, {name:"unexpected"}], before));
-  for (const index of [0, 13, 14, 15]) {
+  for (const index of [0, 13, 14, 15, 16]) {
     const edited = structuredClone(manifest);
     edited[index].checksum = "edited";
     assert.throws(() => releasePlan(edited, prior));
@@ -83,11 +86,12 @@ test("only exact, fully applied migration prefixes 13, 14 and 15 can advance to 
 });
 
 test("reject drift in the ordered ThemeCode labels, even if the migration history is complete", () => {
-  for (const state of [before, stateAt(14), prior, after]) {
+  for (const state of [before, stateAt(14), stateAt(15), prior, after]) {
     const wrongOrder = [...state.themes];
     [wrongOrder[1], wrongOrder[2]] = [wrongOrder[2], wrongOrder[1]];
-    for (const themes of [undefined, [], wrongOrder, allThemes.slice(0, 8), allThemes.slice(0, 9),
-      [...state.themes, "UNREVIEWED"], state === after ? originalThemes : allThemes]) {
+    const inconsistentPrefixes = allThemes.map((_, i) => allThemes.slice(0, i + 1))
+      .filter(labels => labels.length !== state.themes.length);
+    for (const themes of [undefined, [], wrongOrder, [...state.themes, "UNREVIEWED"], ...inconsistentPrefixes]) {
       assert.throws(() => releasePlan(manifest, {...state, themes}), /ThemeCode/);
     }
     assert.throws(() => releasePlan(manifest, {...state, version: 110012}), /PostgreSQL/);
@@ -98,7 +102,7 @@ test("reject drift in the ordered ThemeCode labels, even if the migration histor
 test("partial DDL, wrong types, missing base tables and different pooled/direct targets block release",()=>{
   assert.throws(()=>releasePlan(manifest,{...before,baseline:false}));
   assert.throws(()=>releasePlan(manifest,{...before,columns:[releaseColumns[0]]}));
-  for (const state of [stateAt(14), prior, after]) {
+  for (const state of [stateAt(14), stateAt(15), prior, after]) {
     assert.throws(() => releasePlan(manifest, {...state, columns: []}));
     assert.throws(() => releasePlan(manifest, {...state, columns: releaseColumns.slice(1)}));
   }
@@ -117,11 +121,13 @@ test("the release uses the actual reviewed SQL files, never a fixture or destruc
   for (const field of ["publishedSnapshot","crewShareKey","inviteLanguage"]) assert.ok(schema.includes(field));
   const codes = /enum ThemeCode\s*\{([^}]*)\}/.exec(schema)[1].trim().split(/\s+/);
   assert.deepEqual(codes, allThemes);
-  const themeSql = readFileSync(new URL("../prisma/migrations/" + manifest.at(-1).name + "/migration.sql", import.meta.url), "utf8");
-  assert.deepEqual(themeSql.split(/\r?\n/).filter(line => line && !line.startsWith("--")), [
-    "BEGIN;", ...premiumThemes.map(code => `ALTER TYPE "ThemeCode" ADD VALUE '${code}';`), "COMMIT;",
-  ]);
-  for (const {name} of manifest.slice(-3)) {
+  for (const [migration, labels] of [[manifest[15], premiumThemes], [manifest[16], additionalThemes]]) {
+    const themeSql = readFileSync(new URL("../prisma/migrations/" + migration.name + "/migration.sql", import.meta.url), "utf8");
+    assert.deepEqual(themeSql.split(/\r?\n/).filter(line => line && !line.startsWith("--")), [
+      "BEGIN;", ...labels.map(code => `ALTER TYPE "ThemeCode" ADD VALUE '${code}';`), "COMMIT;",
+    ]);
+  }
+  for (const {name} of manifest.slice(-4)) {
     const sql = readFileSync(new URL("../prisma/migrations/"+name+"/migration.sql",import.meta.url),"utf8");
     assert.doesNotMatch(sql,/\b(DROP|DELETE|TRUNCATE|UPDATE|RENAME|ALTER COLUMN)\b/i);
   }

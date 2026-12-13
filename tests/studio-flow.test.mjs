@@ -32,14 +32,19 @@ const complete = {
 };
 
 test("All current and legacy theme slugs select the matching API template", async () => {
-  const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 10);
+  const { editorialThemes, isPhotoTheme } = await import("@/features/onboarding/lib/editorial-themes");
+  assert.equal(editorialThemes.length, 15);
+  assert.deepEqual(editorialThemes.filter(({ code }) => !isPhotoTheme(code)).map(({ slug }) => slug).sort(),
+    ["garden-plan", "porcelain"]);
   for (const {slug, code} of editorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
     assert.equal(parsed.data.templateStyle, code);
+    for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
+      assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
+    }
     assert.equal(parsed.data.partnerOneName, "Анна");
     assert.equal(parsed.data.ceremonyTime, "14:30");
     for (const flag of ["needsTransfer", "strictDressCode", "privateWedding", "multilingualInvitation", "postWeddingAutoEnabled", "personalLinks"]) {

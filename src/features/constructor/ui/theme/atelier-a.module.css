@@ -62,3 +62,17 @@
 .print:not(.small) .caption,.print:not(.small) .date { font-size:clamp(11px,2.95cqi,14px); }
 .print:not(.small) .date { flex-wrap:wrap; row-gap:1px; }
 .swiss:not(.small) .paper .names { letter-spacing:-.043em; }
+/* Portraits are a piece of the print. Preserve each cover's original silhouette. */
+.swiss.withPortrait .proof { min-height:32cqi; }
+.swiss.withPortrait .proof .rings { width:58%; margin-inline:0 auto; padding-top:2cqi; }
+.swiss.withPortrait .proof .photo { width:47%; height:100%; outline:1px solid #71332877; }
+.swiss.withPortrait .proof .photo img { object-position:50% 33%; }
+.woven.withPortrait .tapestry .photo { left:20%; top:5%; width:60%; height:88%; border:clamp(2px,1cqi,6px) solid #e6d2b0; transform:rotate(0); border-radius:48% 48% 12px 12px / 18% 18% 8px 8px; overflow:hidden; }
+.woven.withPortrait .tapestry .photo img { object-position:50% 34%; }
+.form.withPortrait .gallery .photo { left:48%; width:52%; opacity:1; }
+.form.withPortrait .gallery .photo img { object-position:51% 38%; }
+.form.withPortrait .gallery .arcade { width:63%; margin-inline:0 auto; }
+.rose.withPortrait .label .photo { width:min(73%,315px); aspect-ratio:1.15; }
+.rose.withPortrait .label .photo img { object-position:50% 33%; }
+.rose.withPortrait.small .label { gap:5px; padding-block:8px; }
+.rose.withPortrait.small .label .photo { width:65%; }

@@ -377,6 +377,19 @@ export function GuestsPanel() {
         </div>
       ) : null}
 
+      <nav aria-label="Разделы гостей" data-guest-nav>
+        {([["add", "Добавить"], ["rsvp", "Анкета"], ["list", "Список"]] as const).map(([id, title]) => (
+          <button type="button" key={id} aria-controls={"guest-" + id} onClick={() => {
+            const destination = document.getElementById("guest-" + id);
+            destination?.focus({ preventScroll: true });
+            destination?.scrollIntoView({
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+              block: "start",
+            });
+          }}>{title}</button>
+        ))}
+      </nav>
+
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {(
           [
@@ -397,7 +410,7 @@ export function GuestsPanel() {
         ))}
       </div>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm md:p-6">
+      <section id="guest-add" tabIndex={-1} aria-label="Добавить гостя" className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm md:p-6">
         <div className="flex items-start gap-3">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#f3f5ef] text-[#51664f]">
             <UserRoundPlus size={22} />
@@ -557,7 +570,7 @@ export function GuestsPanel() {
         {notice && <p className="mt-4 text-sm text-emerald-800" role="status">{notice}</p>}
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm md:p-6">
+      <section id="guest-rsvp" tabIndex={-1} aria-label="Анкета гостей" className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm md:p-6">
         <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
           <div>
             <p className="section-kicker">Умный опрос гостей</p>
@@ -741,7 +754,7 @@ export function GuestsPanel() {
         </div>
       </section>
 
-      <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm md:p-6">
+      <section id="guest-list" tabIndex={-1} aria-label="Список гостей" className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm md:p-6">
         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
           <div>
             <h2 className="text-2xl font-semibold text-stone-950">Список гостей</h2>

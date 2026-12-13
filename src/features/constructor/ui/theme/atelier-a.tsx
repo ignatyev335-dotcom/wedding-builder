@@ -87,7 +87,7 @@ export function AtelierA({
   const titleSize = { "--name-units": longest.toFixed(2) } as CSSProperties;
   const caption = postWedding ? thanks[language] : weddingCopy[language].invitation;
   const portrait = source && (
-    <picture className={css.photo}>
+    <picture data-cover-portrait="true" className={css.photo}>
       {mobilePhoto && source !== mobilePhoto && <source media="(max-width: 767px)" srcSet={mobilePhoto} />}
       <Image src={source} alt="" width={1000} height={1250} unoptimized
         loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"} />

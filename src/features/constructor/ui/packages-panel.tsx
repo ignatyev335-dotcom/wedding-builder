@@ -13,6 +13,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { QrCodeCard } from "@/features/constructor/ui/qr-code-card";
 
 type PublishResponse = {
+  code?: string;
   error?: string;
   publicUrl?: string;
 };
@@ -38,6 +39,7 @@ export function PackagesPanel() {
   const [telegramLink, setTelegramLink] = useState("");
   const [brandingError, setBrandingError] = useState("");
   const [publishError, setPublishError] = useState("");
+  const [photoRequired, setPhotoRequired] = useState(false);
   const [publishSuccess, setPublishSuccess] = useState("");
   const [isSavingBranding, setIsSavingBranding] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -149,6 +151,7 @@ export function PackagesPanel() {
     }
 
     setIsPublishing(true);
+    setPhotoRequired(false);
     setPublishError("");
     setPublishSuccess("");
 
@@ -163,6 +166,7 @@ export function PackagesPanel() {
       const payload = (await response.json()) as PublishResponse;
 
       if (!response.ok) {
+        setPhotoRequired(payload.code === "PHOTO_REQUIRED");
         throw new Error(payload.error || "Не удалось опубликовать сайт.");
       }
 
@@ -316,7 +320,13 @@ export function PackagesPanel() {
           {isPublishing ? "Публикуем…" : published ? "Опубликовать изменения" : "Опубликовать приглашение"}
         </button>
         {publishSuccess ? <p className="publish-feedback is-success">{publishSuccess}</p> : null}
-        {publishError ? <p className="telegram-error">{publishError}</p> : null}
+        {publishError ? <p role="alert" className="telegram-error">{publishError}</p> : null}
+        {photoRequired && (
+          <button type="button" data-testid="publish-add-photo"
+            onClick={() => window.dispatchEvent(new Event("vowly-open-media"))}>
+            Добавить фото
+          </button>
+        )}
         {publishedUrl ? (
           <div className="publish-result">
             <a href={publishedUrl} target="_blank" rel="noreferrer">

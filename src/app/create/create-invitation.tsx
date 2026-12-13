@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { editorialThemes, getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import {
   blankDraft, preferences, projectPayload, readHandoff, type CreationDraft,
@@ -19,7 +19,8 @@ const subscribe = () => () => {};
 const hydrated = () => true;
 const serverRender = () => false;
 
-export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview }: {
+export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview, previews }: {
+  previews: Readonly<Record<string, string | null>>;
   copy: Partial<Omit<ProductVisualConfig["quiz"], "sections">>; preview: boolean;
   initialTheme: CreationDraft["theme"]; signedIn: boolean; resume: boolean;
 }) {
@@ -34,7 +35,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const theme = getEditorialTheme(draft.theme) ?? editorialThemes[0];
   const index = editorialThemes.findIndex((item) => item.slug === theme.slug);
 
-  // The ten covers form a single mobile strip. Start at the chosen template,
+  // The covers form a single mobile strip. Start at the chosen template,
   // and keep keyboard selections in view without scrolling the whole page.
   useLayoutEffect(() => {
     const list = rail.current;
@@ -146,7 +147,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             {(copy.styleDescription || preview) && <p className={s.minor} data-product-field="quiz.styleDescription">{copy.styleDescription || "Стиль можно сменить в редакторе."}</p>}
             <div className={s.choices} ref={rail}>
               {editorialThemes.map((item) => (
-                <label key={item.slug} className={s.choice}>
+                <label key={item.slug} className={s.choice} data-photo-required={isPhotoTheme(item.code)}>
                   <input type="radio" name="theme" value={item.slug}
                     checked={draft.theme === item.slug} onChange={() => update({ theme: item.slug })} />
                   <span className={s.cover} aria-hidden="true">
@@ -154,14 +155,21 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                       partnerOneName={draft.partnerOneName.trim() || "Анна"}
                       partnerTwoName={draft.partnerTwoName.trim() || "Михаил"}
                       weddingDate={draft.weddingDate || "2027-08-14"}
-                      photo={item.slug === "in-frame" ? "/vowly/editorial-couple.webp" : null} />
+                      photo={previews[item.slug]} />
                     <span className={s.mark}><Check size={16} strokeWidth={2.25} /></span>
                   </span>
-                  <span className={s.choiceLabel}>{item.name}</span>
+                  <span className={s.choiceLabel}>{item.name}
+                    {!isPhotoTheme(item.code) && <small>Без фото</small>}
+                  </span>
                 </label>
               ))}
             </div>
           </fieldset>
+          <p aria-live="polite" className={s.photoNote} data-photo-required={isPhotoTheme(theme.code)}>
+            {isPhotoTheme(theme.code)
+              ? "Свою фотографию вы добавите в редакторе перед публикацией."
+              : "Этот шаблон можно опубликовать без фотографии."}
+          </p>
           <a className={s.demo} href={"/demo/" + theme.slug} target="_blank" rel="noopener noreferrer">
             Посмотреть пример «{theme.name}» <ArrowUpRight size={16} />
           </a>

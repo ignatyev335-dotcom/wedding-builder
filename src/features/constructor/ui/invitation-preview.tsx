@@ -40,8 +40,9 @@ import collectionStyle from "./theme/collection.module.css";
 import { atelierASurface } from "./theme/atelier-a";
 import { afterWedding, ceremonyStart, invitationDay } from "./theme/invitation-time";
 import {
-  InteractiveYandexMap, InvitationGuide, OrderedChapters, SectionDrawing, WeddingDateCard,
+  InteractiveYandexMap, InvitationGuide, OrderedChapters, WeddingDateCard,
 } from "./theme/guest-experience";
+import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
@@ -155,6 +156,9 @@ export function InvitationPreview({
     ? monthFormatter.format(actualDate)
     : "Дата вашей свадьбы";
   const hasDesignedCover = isCoverTheme(currentTheme);
+  const ornament = (chapter: IllustratedChapter) => hasDesignedCover && (
+    <ChapterEmblem theme={currentTheme} chapter={chapter} />
+  );
   const preferredPhoto = previewMode === "mobile"
     ? activeHeroImageMobile || activeHeroImageDesktop || coverPhoto
     : activeHeroImageDesktop || activeHeroImageMobile || coverPhoto;
@@ -162,7 +166,7 @@ export function InvitationPreview({
 
   return (
     <article
-      className={`${themeStyle.invitation} ${collectionStyle.invitation} ${atelierASurface} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${atelierASurface} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getDesignThemeStyle(designTheme, customFont)}
@@ -285,7 +289,7 @@ export function InvitationPreview({
       {!activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled && (
         <section className="wedding-welcome" data-vowly-block="WELCOME">
           <div className={themeStyle.salutation}>
-            {hasDesignedCover && <SectionDrawing theme={currentTheme} />}
+            {ornament("WELCOME")}
             <span>{personalizedGuest?.name
               ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName]
                 .filter(Boolean).join(" & ")
@@ -301,6 +305,7 @@ export function InvitationPreview({
 
       {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
+          {ornament("GALLERY")}
           <span>Love Story</span>
           <h2>Моменты нашей истории</h2>
           <LoveStoryGallery photos={galleryPhotos} />
@@ -310,6 +315,7 @@ export function InvitationPreview({
       <OrderedChapters order={blockOrder} prefix={chapterId}>
       {activePostWeddingMode && (
         <section className="wedding-module post-wedding-thanks" data-vowly-block="POST_WEDDING">
+          {ornament("POST_WEDDING")}
           <ImagePlus size={19} />
           <span>Спасибо, что были рядом</span>
           <h2>Этот день стал особенным благодаря вам</h2>
@@ -336,6 +342,7 @@ export function InvitationPreview({
           data-vowly-block="COUNTDOWN"
           className="wedding-module wedding-countdown"
         >
+          {ornament("COUNTDOWN")}
           <CalendarDays size={19} />
           <span>До нашей встречи</span>
           <h2>{countdownTitle}</h2>
@@ -355,6 +362,7 @@ export function InvitationPreview({
           data-vowly-block="TIMELINE"
           className="wedding-module"
         >
+          {ornament("TIMELINE")}
           <CalendarDays size={19} />
           <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>
           <h2>{{ RU: "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
@@ -376,6 +384,7 @@ export function InvitationPreview({
           data-vowly-block="DRESS_CODE"
           className="wedding-module wedding-dress"
         >
+          {ornament("DRESS_CODE")}
           <Shirt size={19} />
           <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>
           <h2>{{ RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language]}</h2>
@@ -407,7 +416,7 @@ export function InvitationPreview({
           className="wedding-module wedding-location"
         >
           <MapPin size={19} />
-          {hasDesignedCover && <SectionDrawing theme={currentTheme} place />}
+          {ornament("MAP")}
           <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>
           <h2>{venueName || "До встречи на празднике"}</h2>
           <p>{venueAddress || { RU: "Адрес сообщим позже", EN: "Address to follow", ZH: "地址稍后公布" }[language]}</p>
@@ -427,6 +436,7 @@ export function InvitationPreview({
           data-vowly-block="TRANSFER"
           className="wedding-module"
         >
+          {ornament("TRANSFER")}
           <CalendarDays size={19} />
           <span>Забота о дороге</span>
           <h2>Мы поможем добраться до площадки</h2>
@@ -449,6 +459,7 @@ export function InvitationPreview({
           data-vowly-block="WISHLIST"
           className="wedding-module wedding-wishlist"
         >
+          {ornament("WISHLIST")}
           <Gift size={19} />
           <span>Подарки</span>
           <h2>Ваше присутствие — уже подарок</h2>
@@ -503,6 +514,7 @@ export function InvitationPreview({
           data-vowly-block="COORDINATOR"
           className="wedding-module wedding-coordinator"
         >
+          {ornament("COORDINATOR")}
           {coordinatorPhoto ? (
             <Image
               className="coordinator-avatar"
@@ -566,6 +578,7 @@ export function InvitationPreview({
           data-vowly-block="FAQ"
           className="wedding-module wedding-faq"
         >
+          {ornament("FAQ")}
           <span>Полезно знать</span>
           <h2>Частые вопросы</h2>
           <div className="faq-accordion">
@@ -590,7 +603,7 @@ export function InvitationPreview({
           className="wedding-module wedding-rsvp"
         >
           <Users size={19} />
-          {hasDesignedCover && <SectionDrawing theme={currentTheme} />}
+          {ornament("RSVP")}
           <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>
           <h2>{t.attendingQuestion}</h2>
           {!isRsvpOpen ? (

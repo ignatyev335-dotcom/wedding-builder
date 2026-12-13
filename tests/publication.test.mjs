@@ -73,6 +73,7 @@ const stubs = new Map([
   ["next/server", "export const NextResponse=Response"],
   ["@/lib/auth/session", "export const getCurrentUser=async()=>globalThis.__vowlyOwner, isSiteOwnerOrAdmin=async(user,id)=>user.id===globalThis.__vowlyRow.userId && id===globalThis.__vowlyRow.id;"],
   ["@/lib/prisma", "export const prisma=globalThis.__vowlyDatabase;"],
+  ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>globalThis.__vowlyAdmin;"],
 ]);
 registerHooks({
   resolve(s, context, next) {
@@ -83,10 +84,12 @@ registerHooks({
 });
 const owner = {id:"test-owner", role:"USER", provider:"EMAIL"};
 const version = "2028-01-01T10:00:00.000Z";
+const uploadedPhoto = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
 function freshSite() {
   globalThis.__vowlyOwner = owner;
   return globalThis.__vowlyRow = {
     id:"site-1", userId:owner.id, slug:"wedding-1", status:"DRAFT", theme:"EDITORIAL",
+    heroImageDesktop:uploadedPhoto,
     pinCode:privateValue, guests:[{name:privateValue}], user:{telegramId:privateValue},
     publishedSnapshot:null, crewShareKey:null, publishedAt:null, defaultLanguage:"RU",
     designTheme:null, decorativeAsset:null, musicTrack:null, removeBranding:false,
@@ -206,4 +209,121 @@ test("anonymous owners can publish; strangers cannot publish or archive", async 
   assert.doesNotMatch(panel,/Оплатить|СБП|Зарегистрироваться|AUTH_REQUIRED/);
   const page=readFileSync(new URL("app/wedding/[slug]/page.tsx",root),"utf8");
   assert.doesNotMatch(page,/guests: true|telegramProfile:|YandexMetrica/);
+});
+
+test("photo covers block first publication without an uploaded image; drafts and preview still work", async () => {
+  for (const placeholder of [
+    null, "", "   ", "data:image/svg+xml;charset=utf-8,%3Csvg%3E", "data:image/jpeg;base64,",
+    "/vowly/editorial-couple.webp", "https://example.test/vowly/collection/alpine.webp",
+  ]) {
+    const row = freshSite();
+    row.heroImageDesktop = placeholder;
+    assert.equal((await readPreviewInvitation(row.id)).currentTheme, "EDITORIAL");
+    assert.equal((await patch("PUBLISHED", "2029-01-01T00:00:00.000Z")).status, 409);
+    const blocked = await patch("PUBLISHED",version);
+    assert.equal(blocked.status, 422, String(placeholder));
+    assert.equal((await blocked.json()).code, "PHOTO_REQUIRED");
+    assert.equal(row.status, "DRAFT");
+    assert.equal(row.crewShareKey, null);
+    assert.equal(row.publishedSnapshot, null);
+    assert.equal((await patch("ARCHIVED")).status, 200);
+    assert.equal((await patch("PUBLISHED")).status, 422);
+  }
+});
+
+test("mobile-only and legacy cover fields count, gallery photos do not", async () => {
+  for (const field of ["heroImageMobile","coverPhoto"]) {
+    const row = freshSite();
+    row.heroImageDesktop = null;
+    row.data.customContent = JSON.stringify({ galleryPhotos: [uploadedPhoto] });
+    assert.equal((await patch("PUBLISHED")).status, 422);
+    if (field === "coverPhoto") row.data.customContent = JSON.stringify({ coverPhoto: uploadedPhoto });
+    else row.heroImageMobile = uploadedPhoto;
+    assert.equal((await patch("PUBLISHED")).status, 200);
+    assert.equal((await readPublishedInvitation(row))[field], uploadedPhoto);
+  }
+});
+
+test("only the two illustration designs publish without a photo and changing to a photo design is guarded", async () => {
+  for (const theme of ["BOTANICAL", "PORCELAIN"]) {
+    const row = freshSite();
+    row.heroImageDesktop = null;
+    row.theme = theme;
+    assert.equal((await patch("PUBLISHED")).status, 200);
+    const key = row.crewShareKey;
+    row.theme = "CLASSIC";
+    assert.equal((await patch("PUBLISHED")).status, 422);
+    assert.equal((await readPublishedInvitation(row)).currentTheme, theme);
+    assert.equal(row.crewShareKey, key);
+    row.heroImageMobile = uploadedPhoto;
+    assert.equal((await patch("PUBLISHED")).status, 200);
+    assert.equal((await readPublishedInvitation(row)).currentTheme, "CLASSIC");
+  }
+});
+
+test("same previously published photo-free design is grandfathered, including after archive", async () => {
+  const row = freshSite();
+  row.heroImageDesktop = null;
+  row.status = "PUBLISHED";
+  assert.equal((await patch("PUBLISHED")).status, 200);
+  assert.equal((await patch("PUBLISHED")).status, 200);
+  row.theme = "CLASSIC";
+  assert.equal((await patch("PUBLISHED")).status, 422);
+  assert.equal((await patch("ARCHIVED")).status, 200);
+  assert.equal(await readPublishedInvitation(row), null);
+  assert.equal(JSON.stringify(row.publishedSnapshot).includes("Ирина"), false);
+  assert.equal((await patch("PUBLISHED")).status, 422);
+  row.theme = "EDITORIAL";
+  assert.equal((await patch("PUBLISHED")).status, 200);
+  assert.equal((await readPublishedInvitation(row)).currentTheme, "EDITORIAL");
+});
+
+test("a previous real portrait cannot be removed to obtain a legacy exemption, including after archive", async () => {
+  const row = freshSite();
+  assert.equal((await patch("PUBLISHED")).status, 200);
+  const old = row.publishedSnapshot;
+  row.heroImageDesktop = null;
+  assert.equal((await patch("PUBLISHED")).status, 422);
+  assert.deepEqual(row.publishedSnapshot, old);
+  assert.equal((await readPublishedInvitation(row)).heroImageDesktop, uploadedPhoto);
+  assert.equal((await patch("ARCHIVED")).status, 200);
+  assert.equal(row.publishedSnapshot.previousPhotoFreeLegacy, false);
+  assert.equal((await patch("PUBLISHED")).status, 422);
+  row.publishedSnapshot = { version: 1, previousPublishedTheme: row.theme };
+  assert.equal((await patch("PUBLISHED")).status, 422);
+  row.heroImageDesktop = uploadedPhoto;
+  assert.equal((await patch("PUBLISHED")).status, 200);
+});
+
+test("illustrated themes never deliver a hidden portrait to a guest", async () => {
+  const row = freshSite();
+  row.theme = "BOTANICAL";
+  row.heroImageMobile = uploadedPhoto;
+  row.data.customContent = JSON.stringify({ coverPhoto: uploadedPhoto });
+  assert.equal((await patch("PUBLISHED")).status, 200);
+  const live = await readPublishedInvitation(row);
+  assert.equal(live.heroImageDesktop, null);
+  assert.equal(live.heroImageMobile, null);
+  assert.equal(live.coverPhoto, null);
+  assert.equal(row.heroImageDesktop, uploadedPhoto);
+});
+
+test("admin archive preserves a live legacy photo-free design without preserving private media", async () => {
+  const { PATCH: adminUpdate } = await import("../src/app/api/admin/sites/[siteId]/route.ts");
+  const change = active => adminUpdate(new Request("https://local.test/api/admin/sites/site-1", {
+    method:"PATCH", body:JSON.stringify({active}),
+  }), {params:Promise.resolve({siteId:"site-1"})});
+  const row = freshSite();
+  row.heroImageDesktop = null;
+  row.status = "PUBLISHED";
+  globalThis.__vowlyAdmin = null;
+  assert.equal((await change(false)).status,403);
+  globalThis.__vowlyAdmin = {id:"test-admin", role:"ADMIN"};
+  assert.equal((await change(false)).status,200);
+  assert.equal(row.status,"ARCHIVED");
+  assert.equal(row.publishedSnapshot.previousPhotoFreeLegacy,true);
+  assert.equal((await change(true)).status,200);
+  assert.equal(row.status,"DRAFT");
+  assert.equal((await patch("PUBLISHED")).status,200);
+  globalThis.__vowlyAdmin = null;
 });

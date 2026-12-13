@@ -9,6 +9,11 @@ export const themeCodes = [
   "CINEMA",
   "PORCELAIN",
   "ALPINE",
+  "SILK_RIBBON",
+  "PEARL",
+  "CITRUS",
+  "VELVET",
+  "BLOSSOM",
 ] as const;
 export type ThemeCode = (typeof themeCodes)[number];
 

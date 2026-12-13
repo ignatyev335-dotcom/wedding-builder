@@ -11,7 +11,17 @@ export const editorialThemes = [
   { slug: "midnight", code: "CINEMA", name: "После полуночи", note: "Чёрный бархат, звёздная пыль и золото", color: "#674916", background: "#120f19", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
   { slug: "porcelain", code: "PORCELAIN", name: "Фарфор", note: "Кобальтовый рисунок на молочном фарфоре", color: "#2c4e86", background: "#edf0f3", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
   { slug: "alpine", code: "ALPINE", name: "Выше облаков", note: "Пейзажная гравюра, холодный воздух и хвойный зелёный", color: "#3d5947", background: "#eff0e7", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
+  { slug: "silk-ribbon", code: "SILK_RIBBON", name: "Шёлковая лента", note: "Портрет на матовой бумаге, шёлк и каллиграфия", color: "#7a3d50", background: "#f6e5e3", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
+  { slug: "pearl-vows", code: "PEARL", name: "Жемчужные клятвы", note: "Овальный портрет, жемчуг и светлая полиграфия", color: "#665244", background: "#efede5", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
+  { slug: "citrus-villa", code: "CITRUS", name: "Лимонная вилла", note: "Итальянская открытка с лимонной ветвью и кадром у виллы", color: "#395847", background: "#f3ecd2", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
+  { slug: "velvet-evening", code: "VELVET", name: "Бархатный вечер", note: "Винный бархат, контрастный портрет и вечернее золото", color: "#663144", background: "#35212c", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
+  { slug: "blossom-letter", code: "BLOSSOM", name: "Цветочное письмо", note: "Мягкий свет, акварельные лепестки и живая фотография", color: "#795362", background: "#f8eaec", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
 ] as const satisfies readonly { slug: string; code: ThemeCode; name: string; note: string; color: string; background: string; music: { title: string; url: string } }[];
+
+/** The two illustrated designs have no portrait, even if a separate gallery is attached. */
+export function isPhotoTheme(theme: ThemeCode): boolean {
+  return theme !== "BOTANICAL" && theme !== "PORCELAIN";
+}
 
 export type EditorialTheme = (typeof editorialThemes)[number];
 

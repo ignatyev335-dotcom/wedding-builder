@@ -1,0 +1,527 @@
+.book [data-vowly-block] .emblem {
+  display:block;
+  width:clamp(112px, 30cqi, 172px);
+  height:auto;
+  color:var(--theme-accent);
+  margin:0 auto clamp(13px,3cqi,24px);
+  pointer-events:none;
+}
+.book .emblem svg { display:block; width:100%; height:auto; }
+.book[data-invitation-theme="EDITORIAL"] .emblem { margin-left:0; }
+.book[data-invitation-theme="EDITORIAL"] [data-vowly-block="COUNTDOWN"] .emblem { color:var(--theme-bg); }
+
+/* Each printed suite has its own paper, binding, fabric samples and RSVP insert.
+   All of these scale to the invitation column, including the phone inside the studio. */
+.book[data-invitation-theme] {
+  --chapter-detail: var(--theme-accent);
+  --chapter-plate: color-mix(in srgb, var(--theme-bg) 91%, var(--chapter-detail));
+  --chapter-rule: 1px solid var(--divider);
+  --chapter-curve: 0;
+  --chapter-width: min(91%, 850px);
+  --fabric-ratio: 1;
+  --fabric-cut: 50%;
+  --chapter-button: var(--control-radius);
+}
+.book[data-invitation-theme="CLASSIC"] {
+  --chapter-rule: 3px double var(--divider);
+  --chapter-detail: #933c42;
+  --chapter-width: min(89%,900px);
+}
+.book[data-invitation-theme="EDITORIAL"] {
+  --chapter-rule: 1px dashed var(--divider);
+}
+.book[data-invitation-theme="BOTANICAL"] {
+  --chapter-curve: 50% 50% 0 0 / 56px 56px 0 0;
+}
+.book:global(.wedding-site-preview)[data-invitation-theme="MINIMAL"] {
+  --theme-display: "Vowly UI", "Segoe UI", sans-serif;
+  --chapter-rule: 1px solid color-mix(in srgb,var(--theme-text) 43%,transparent);
+  --fabric-cut: 0;
+  --fabric-ratio: 1.15;
+}
+.book[data-invitation-theme="BOHO"] {
+  --chapter-curve: 70px 0 70px 0;
+  --chapter-rule: 1px dashed var(--divider);
+  --fabric-cut: 100px 100px 0 0;
+  --fabric-ratio: .68;
+}
+.book:global(.wedding-site-preview)[data-invitation-theme="MODERN"] {
+  --theme-display: "Vowly UI", "Segoe UI", sans-serif;
+  --chapter-rule: 1px solid var(--divider);
+  --fabric-cut: 40px 40px 0 0;
+  --fabric-ratio: .62;
+}
+.book[data-invitation-theme="ROMANTIC"] {
+  --chapter-curve: 64px 8px;
+  --chapter-rule: 3px double var(--divider);
+  --fabric-cut: 50% 50% 14% 14% / 25% 25% 12% 12%;
+  --fabric-ratio: .78;
+}
+.book:global(.wedding-site-preview)[data-invitation-theme="CINEMA"] {
+  --theme-display: "Vowly Projection", "Vowly Cormorant", Georgia, serif;
+  --chapter-rule: 3px double var(--divider);
+  --chapter-curve: 2px;
+  --fabric-cut: 0;
+  --fabric-ratio: .65;
+}
+.book[data-invitation-theme="PORCELAIN"] {
+  --chapter-rule: 4px double var(--divider);
+  --chapter-curve: 35% 35% 5px 5px / 32px 32px 5px 5px;
+  --fabric-cut: 42% 42% 55% 55%;
+  --fabric-ratio: .86;
+}
+.book[data-invitation-theme="ALPINE"] {
+  --chapter-rule: 1px solid var(--divider);
+  --chapter-curve: 4px;
+  --fabric-cut: 0;
+  --fabric-ratio: 1;
+}
+.book[data-invitation-theme="SILK_RIBBON"] {
+  --theme-bg: #f9eeeb;
+  --theme-surface: #f1dcd8;
+  --theme-text: #5a2c39;
+  --theme-muted: #75505a;
+  --theme-accent: #7a354e;
+  --chapter-curve: 22px 112px 22px 112px / 22px 52px 22px 52px;
+  --chapter-button: 99px;
+  --fabric-cut: 0;
+  --fabric-ratio: .62;
+}
+.book[data-invitation-theme="PEARL"] {
+  --theme-bg: #f1f3f4;
+  --theme-surface: #e6eced;
+  --theme-text: #334856;
+  --theme-muted: #4f6472;
+  --theme-accent: #425769;
+  --chapter-rule: 2px dotted var(--divider);
+  --chapter-curve: 50% / 18%;
+  --chapter-button: 99px;
+}
+.book[data-invitation-theme="CITRUS"] {
+  --theme-bg: #faf4db;
+  --theme-surface: #f1e8bf;
+  --theme-text: #254735;
+  --theme-muted: #445a41;
+  --theme-accent: #335a43;
+  --chapter-plate: #f4eab7;
+  --chapter-curve: 24px;
+  --chapter-button: 16px;
+  --fabric-cut: 64% 20% 64% 20%;
+  --fabric-ratio: 1;
+}
+.book[data-invitation-theme="VELVET"] {
+  --theme-bg: #351c29;
+  --theme-surface: #492437;
+  --theme-text: #ffecd7;
+  --theme-muted: #efcfc6;
+  --theme-accent: #e6bf8c;
+  --chapter-rule: 3px double var(--divider);
+  --chapter-curve: 44px 0;
+  --fabric-cut: 2px;
+  --fabric-ratio: .78;
+}
+.book[data-invitation-theme="BLOSSOM"] {
+  --theme-bg:#f9eeee;
+  --theme-surface:#f1dddf;
+  --theme-text:#613949;
+  --theme-muted:#765565;
+  --theme-accent:#7c465d;
+  --chapter-curve: 50% 50% 50% 50% / 40px 40px 40px 40px;
+  --chapter-button: 99px;
+  --fabric-cut: 65% 35% 65% 35%;
+  --fabric-ratio: .85;
+}
+
+/* Shared text and control safeguards. Native details, real links and all form fields
+   keep their focus and interaction semantics inside the illustrated sections. */
+.book[data-invitation-theme] [data-vowly-block]:not([data-vowly-block="HERO"]) :is(h2, p, summary, time, span, blockquote) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.book[data-invitation-theme] [data-vowly-block] :global(.faq-accordion) details {
+  border-top:var(--chapter-rule);
+  color:var(--theme-text);
+}
+.book[data-invitation-theme] [data-vowly-block] :global(.faq-accordion) details:last-child { border-bottom:var(--chapter-rule); }
+.book[data-invitation-theme] [data-vowly-block] :global(.faq-accordion) summary {
+  gap:14px;
+  color:var(--theme-text);
+  padding-block:16px;
+  text-align:left;
+  line-height:1.38;
+}
+.book[data-invitation-theme] [data-vowly-block] :global(.faq-accordion) summary svg {
+  color:var(--theme-accent);
+  flex:none;
+}
+.book[data-invitation-theme] [data-vowly-block] :global(.faq-accordion) details p {
+  text-align:left;
+  margin:0 10px 24px 0;
+}
+.book[data-invitation-theme] [data-vowly-block="MAP"] [data-location-actions] > :is(a,button),
+.book:global(.wedding-site-preview)[data-invitation-theme] [data-vowly-block="RSVP"] > button {
+  border-radius:var(--chapter-button);
+  line-height:1.35;
+}
+.book[data-invitation-theme] [data-vowly-block="MAP"] iframe {
+  border:1px solid var(--divider);
+  border-radius:min(var(--chapter-button),24px);
+}
+.book[data-invitation-theme] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  border-radius:var(--fabric-cut);
+  aspect-ratio:var(--fabric-ratio);
+}
+.book[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  grid-template-columns: minmax(78px,27%) minmax(0,1fr);
+}
+.book[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  white-space:nowrap;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.book[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  overflow-wrap:anywhere;
+  min-width:0;
+}
+.book[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event):last-child :is(time,p) {
+  border-bottom:0;
+}
+.book[data-invitation-theme] :global(.rsvp-form) :is(input,textarea,select) { max-width:100%; min-width:0; }
+.book[data-invitation-theme] [data-vowly-block="RSVP"] :global(.rsvp-success) {
+  margin-inline:auto;
+  color:var(--theme-text);
+}
+.book[data-invitation-theme] [data-vowly-block="RSVP"] :global(.rsvp-success) > button {
+  border-radius:var(--chapter-button);
+}
+
+/* The binding changes the reading rhythm, not the order of the sections. */
+.book:global(.wedding-site-preview):global(.card-style-plain)[data-invitation-theme]:not([data-invitation-theme="EDITORIAL"]) [data-vowly-block]:not([data-vowly-block="HERO"],[data-vowly-block="WELCOME"]) {
+  border-top:var(--chapter-rule);
+}
+.book:global(.wedding-site-preview):global(.card-style-plain):is([data-invitation-theme="ROMANTIC"],[data-invitation-theme="SILK_RIBBON"],
+[data-invitation-theme="PEARL"],[data-invitation-theme="CITRUS"],[data-invitation-theme="BLOSSOM"],
+[data-invitation-theme="BOHO"],[data-invitation-theme="PORCELAIN"],[data-invitation-theme="VELVET"],
+[data-invitation-theme="CINEMA"],[data-invitation-theme="ALPINE"]) [data-vowly-block="RSVP"]:not([hidden]) {
+  width:var(--chapter-width);
+  margin:clamp(22px,6cqi,56px) auto;
+  padding:clamp(48px,11cqi,90px) clamp(17px,5cqi,62px);
+  background:var(--chapter-plate);
+  border:var(--chapter-rule);
+  border-radius:var(--chapter-curve);
+}
+.book:global(.wedding-site-preview):global(.card-style-plain):is([data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="BLOSSOM"],
+[data-invitation-theme="BOHO"],[data-invitation-theme="PEARL"],[data-invitation-theme="ROMANTIC"]) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  grid-template-columns: minmax(0,1fr);
+  justify-items:center;
+  text-align:center;
+}
+.book:global(.wedding-site-preview):global(.card-style-plain):is([data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="BLOSSOM"],
+[data-invitation-theme="BOHO"],[data-invitation-theme="PEARL"],[data-invitation-theme="ROMANTIC"]) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) :is(time,p) {
+  padding:0;
+  border:none;
+  text-align:center;
+  justify-content:center;
+}
+.book:global(.wedding-site-preview):global(.card-style-plain):is([data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="BLOSSOM"],
+[data-invitation-theme="BOHO"],[data-invitation-theme="PEARL"],[data-invitation-theme="ROMANTIC"]) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event):not(:last-child)::after {
+  content:"";
+  display:block;
+  height:24px;
+  margin:13px auto 10px;
+  border-left:var(--chapter-rule);
+}
+.book:is([data-invitation-theme="PEARL"],[data-invitation-theme="ROMANTIC"],[data-invitation-theme="SILK_RIBBON"],
+[data-invitation-theme="BLOSSOM"],[data-invitation-theme="BOHO"]) [data-vowly-block]:not([hidden]) h2 {
+  font-style:italic;
+  letter-spacing:-.043em;
+}
+.book:is([data-invitation-theme="PEARL"],[data-invitation-theme="ROMANTIC"],[data-invitation-theme="SILK_RIBBON"],
+[data-invitation-theme="BLOSSOM"]) [data-vowly-block="TIMELINE"] :global(.timeline-row) {
+  width:min(88%,570px);
+  border-inline:var(--chapter-rule);
+  padding-inline:15px;
+}
+.book:is([data-invitation-theme="BOHO"],[data-invitation-theme="PEARL"],[data-invitation-theme="PORCELAIN"],
+[data-invitation-theme="BLOSSOM"],[data-invitation-theme="ROMANTIC"]) [data-month-grid] {
+  border:var(--chapter-rule);
+  border-radius:var(--chapter-curve);
+  background:var(--chapter-plate);
+  padding:clamp(32px,9cqi,49px) 6%;
+}
+.book[data-invitation-theme="PEARL"] [data-month-grid] {
+  border-radius: 48% / 28%;
+  padding:40px 8% 38px;
+  outline:1px solid var(--divider);
+  outline-offset:-6px;
+}
+.book[data-invitation-theme="PEARL"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  background-image:radial-gradient(circle at 30% 23%,#ffffffcc 0%,transparent 23%,#ffffff1c 42%,#0002 83%,#fff5);
+  box-shadow:inset 1px 2px 6px #fff9,inset -2px -4px 9px #11192d2e,0 6px 6px #303e521a;
+}
+.book[data-invitation-theme="PEARL"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event):not(:last-child)::after {
+  width:9px;
+  height:9px;
+  margin-block:18px;
+  border:1px solid var(--divider);
+  background:radial-gradient(circle at 31% 22%,white,#90a2af);
+  border-radius:50%;
+}
+.book[data-invitation-theme="ROMANTIC"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  outline:1px solid #fff9;
+  outline-offset:-4px;
+  box-shadow:inset 0 0 0 1px var(--divider),0 6px 9px #61394b1d;
+}
+.book[data-invitation-theme="SILK_RIBBON"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 81%,0 100%);
+  background-image:linear-gradient(114deg,transparent 11%,#ffffff50 35%,transparent 69%,#0001 98%);
+}
+.book[data-invitation-theme="SILK_RIBBON"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i:nth-child(even) {
+  transform:translateY(.55rem);
+}
+.book[data-invitation-theme="BLOSSOM"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i:nth-child(odd) { transform:rotate(21deg); }
+.book[data-invitation-theme="BLOSSOM"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i:nth-child(even) { transform:scaleX(-1) rotate(21deg); }
+.book[data-invitation-theme="BLOSSOM"]:global(.card-style-plain) [data-vowly-block="MAP"]:not([hidden]) {
+  background:radial-gradient(ellipse at 2% 5%,#eaadb83d,transparent 43%),radial-gradient(ellipse at 91% 92%,#dfa6b44d,transparent 36%);
+}
+.book[data-invitation-theme="BOHO"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  background-image:repeating-linear-gradient(90deg,transparent 0 2px,#ffffff35 2px 3px),repeating-linear-gradient(0deg,#65422213 0 1px,transparent 1px 3px);
+}
+.book[data-invitation-theme="CITRUS"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  background-image:radial-gradient(circle at 27% 23%,#fff4,transparent 40%);
+  transform:rotate(13deg);
+  box-shadow:inset 0 0 0 1px var(--divider),0 4px 9px #6b5b2011;
+}
+.book[data-invitation-theme="CITRUS"] [data-month-grid] {
+  border-radius:clamp(32px,12cqi,68px) 0;
+  background:var(--chapter-plate);
+  padding:32px 7%;
+}
+.book[data-invitation-theme="CITRUS"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  position:relative;
+  border-bottom:0;
+  border-right:1px solid var(--divider);
+}
+.book[data-invitation-theme="CITRUS"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::after {
+  content:"";
+  position:absolute;
+  right:-7px;
+  width:14px;
+  height:18px;
+  border-radius:70% 22%;
+  border:1px solid #90813c;
+  background:#efd077;
+}
+.book[data-invitation-theme="CITRUS"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p { padding-left:20px; border-bottom:none; }
+.book[data-invitation-theme="PORCELAIN"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  box-shadow:0 0 0 2px var(--theme-bg),0 0 0 3px var(--divider),inset 0 0 0 2px #fff9;
+  border-radius:50%;
+  aspect-ratio:1;
+}
+.book[data-invitation-theme="PORCELAIN"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) {
+  gap:clamp(10px,2.4cqi,22px);
+}
+.book[data-invitation-theme="PORCELAIN"]:global(.card-style-plain) [data-vowly-block="RSVP"]:not([hidden]) {
+  outline:1px solid var(--divider);
+  outline-offset:-9px;
+}
+
+/* Architectural and typographic suites. */
+.book:is([data-invitation-theme="MINIMAL"],[data-invitation-theme="MODERN"]) [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
+  font:540 clamp(29px,8.5cqi,64px)/1.01 var(--selected-font, var(--theme-display));
+  letter-spacing:-.054em;
+}
+.book:is([data-invitation-theme="MINIMAL"],[data-invitation-theme="MODERN"]) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  font:520 clamp(19px,5.75cqi,29px)/1.3 var(--theme-display);
+  letter-spacing:-.045em;
+}
+.book[data-invitation-theme="MINIMAL"] [data-vowly-block]:not([data-vowly-block="HERO"]) {
+  text-align:left;
+}
+.book[data-invitation-theme="MINIMAL"] [data-vowly-block] :is(.emblem,h2,p,[data-location],.timeline-row),
+.book[data-invitation-theme="MINIMAL"] [data-vowly-block] > :is(:global(.timeline-row),:global(.faq-accordion),button),
+.book[data-invitation-theme="MODERN"] [data-vowly-block="MAP"] :is(.emblem,h2,p,[data-location]) {
+  margin-left:0;
+}
+.book:is([data-invitation-theme="MINIMAL"],[data-invitation-theme="MODERN"]) [data-location-actions] {
+  justify-content:flex-start;
+}
+.book[data-invitation-theme="MINIMAL"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) {
+  justify-content:flex-start;
+  gap:0;
+}
+.book[data-invitation-theme="MINIMAL"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  width:clamp(38px, 16cqi, 110px);
+}
+.book[data-invitation-theme="MINIMAL"] [data-vowly-block="RSVP"] > button {
+  margin-left:0;
+  min-width:min(100%,235px);
+}
+.book[data-invitation-theme="MINIMAL"] [data-month-grid] {
+  padding-inline:0;
+  border-block:1px solid var(--theme-text);
+}
+.book[data-invitation-theme="MINIMAL"] [data-month-grid] strong {
+  display:block;
+  font-style:normal;
+  text-align:left;
+  font-weight:580;
+}
+.book[data-invitation-theme="MODERN"] [data-month-grid] {
+  padding:clamp(46px,14cqi,68px) 7% 26px;
+  border-radius:50% 50% 0 0 / 27% 27% 0 0;
+  outline:1px solid var(--divider);
+  outline-offset:-7px;
+  border:1px solid var(--divider);
+}
+.book[data-invitation-theme="MODERN"] [data-month-grid] strong { font-style:normal; }
+.book[data-invitation-theme="MODERN"]:global(.wedding-site-preview):global(.card-style-plain) :is(
+  [data-vowly-block="COUNTDOWN"],[data-vowly-block="RSVP"]
+):not([hidden]) {
+  --theme-bg:#1d2823;
+  --theme-surface:#2e3e36;
+  --theme-text:#f2f1e7;
+  --theme-muted:#cbd9ce;
+  --theme-accent:#d1df99;
+  --divider:#d1df9955;
+  background:repeating-linear-gradient(90deg, transparent 0 calc(25% - 1px), #d4e4cc18 25%), var(--theme-bg);
+  color:var(--theme-text);
+}
+.book[data-invitation-theme="MODERN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  border-inline:1px solid var(--divider);
+  border-top:1px solid var(--divider);
+}
+.book[data-invitation-theme="MODERN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event):last-child { border-bottom:1px solid var(--divider); }
+.book[data-invitation-theme="MODERN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  border-bottom:none;
+  border-right:1px solid var(--divider);
+  justify-content:center;
+}
+.book[data-invitation-theme="MODERN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  padding-inline:12px;
+  border-bottom:none;
+}
+.book[data-invitation-theme="CINEMA"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
+  font-size:clamp(29px,7.8cqi,54px);
+  line-height:1.13;
+}
+.book:is([data-invitation-theme="CINEMA"],[data-invitation-theme="VELVET"]) [data-month-grid] {
+  border:3px double var(--divider);
+  padding:28px 5%;
+  background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--theme-accent) 9%,transparent),transparent 82%);
+}
+.book[data-invitation-theme="CINEMA"] [data-month-grid] strong {
+  font-size:clamp(19px,5.8cqi,27px);
+  font-style:normal;
+}
+.book[data-invitation-theme="CINEMA"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  font-size:clamp(17px,5cqi,24px);
+  border-bottom-style:dashed;
+}
+.book[data-invitation-theme="CINEMA"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  border-bottom-style:dashed;
+}
+.book[data-invitation-theme="CINEMA"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  clip-path:polygon(25% 0,75% 0,100% 16%,100% 84%,75% 100%,25% 100%,0 84%,0 16%);
+  background-image:linear-gradient(115deg,#ffffff22 30%,transparent 30%,transparent 70%,#0002 70%);
+}
+.book[data-invitation-theme="VELVET"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  border:1px solid var(--divider);
+  outline:1px solid #fff5;
+  outline-offset:-5px;
+  background-image:linear-gradient(116deg,#ffffff38,transparent 35%,#0002 80%);
+}
+.book[data-invitation-theme="ALPINE"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  clip-path:polygon(0 100%,0 54%,53% 0,100% 54%,100% 100%);
+}
+.book[data-invitation-theme="ALPINE"] [data-month-grid] {
+  background:repeating-linear-gradient(0deg,#61816d0a 0 1px,transparent 1px 5px);
+  border-block:3px double var(--divider);
+}
+.book[data-invitation-theme="ALPINE"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  border-bottom:0;
+  justify-content:flex-start;
+  position:relative;
+  border-right:1px dashed var(--divider);
+}
+.book[data-invitation-theme="ALPINE"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::after {
+  content:"";
+  position:absolute;
+  right:0;
+  width:10px;
+  height:10px;
+  background:currentColor;
+  transform:rotate(45deg);
+}
+.book[data-invitation-theme="ALPINE"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  padding-left:19px;
+  border-bottom:none;
+}
+.book:is([data-invitation-theme="BOTANICAL"],[data-invitation-theme="CITRUS"]) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::after {
+  right:2px;
+}
+.book:is([data-invitation-theme="BOTANICAL"],[data-invitation-theme="CITRUS"],[data-invitation-theme="ALPINE"]) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  grid-template-columns:minmax(86px,28%) minmax(0,1fr);
+}
+.book[data-invitation-theme="EDITORIAL"] [data-vowly-block] .emblem {
+  width:clamp(89px,23cqi,130px);
+}
+@container invite (min-width:740px) {
+  .book[data-invitation-theme="EDITORIAL"] :is([data-vowly-block="COUNTDOWN"],[data-vowly-block="TIMELINE"],[data-vowly-block="DRESS_CODE"]) > .emblem {
+    grid-column:1;
+    grid-row:1;
+  }
+  .book[data-invitation-theme="EDITORIAL"] :is([data-vowly-block="COUNTDOWN"],[data-vowly-block="TIMELINE"],[data-vowly-block="DRESS_CODE"]) > div:first-of-type {
+    grid-row:1/4;
+  }
+  .book:is([data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="PEARL"],
+    [data-invitation-theme="BOHO"],[data-invitation-theme="VELVET"]) [data-vowly-block="WELCOME"] > [data-invitation-date] {
+    grid-column:1;
+    grid-row:1;
+  }
+  .book:is([data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="PEARL"],
+    [data-invitation-theme="BOHO"],[data-invitation-theme="VELVET"]) [data-vowly-block="WELCOME"] {
+    grid-template-columns:minmax(250px,.85fr) minmax(0,1.15fr);
+  }
+  .book[data-invitation-theme="PEARL"] [data-vowly-block="RSVP"]:not([hidden]) { border-radius:110px; }
+}
+@container invite (max-width:389px) {
+  .book[data-invitation-theme] [data-location-actions] { justify-content:center; }
+  .book[data-invitation-theme] [data-location-actions] > button:not([aria-label]) { flex:1; }
+  .book[data-invitation-theme] [data-vowly-block="RSVP"] > button { width:100%; }
+  .book[data-invitation-theme] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i { width:clamp(32px,12cqi,46px); }
+  .book[data-invitation-theme] [data-vowly-block="RSVP"]:not([hidden]) :global(.rsvp-form) {
+    padding-inline:0;
+  }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .book :global(.is-revealed) .emblem path[pathLength] {
+    stroke-dasharray:1;
+    animation:uncoil 1s .16s ease both;
+  }
+  .book [data-location-actions] :is(a,button), .book [data-vowly-block="RSVP"] > button {
+    transition:box-shadow .3s ease, transform .3s ease;
+  }
+  .book [data-location-actions] :is(a,button):hover, .book [data-vowly-block="RSVP"] > button:hover {
+    transform:translateY(-2px);
+    box-shadow:0 6px 17px color-mix(in srgb,var(--theme-text) 12%,transparent);
+  }
+}
+@keyframes uncoil { from {stroke-dashoffset:1;} to {stroke-dashoffset:0;} }
+.book [data-vowly-block="MAP"] .vista {
+  width:min(80%, 350px);
+  margin:0 auto clamp(16px,4cqi,31px);
+  color:var(--theme-accent);
+  pointer-events:none;
+}
+.book .vista svg { display:block; width:100%; height:auto; }
+.book:is([data-invitation-theme="MINIMAL"],[data-invitation-theme="MODERN"],[data-invitation-theme="EDITORIAL"]) [data-vowly-block="MAP"] .vista { margin-left:0; }
+.book:global(.wedding-site-preview)[data-invitation-theme="BOTANICAL"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::after,
+.book:global(.wedding-site-preview)[data-invitation-theme="ALPINE"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::after {
+  right:4px;
+}
+@media (prefers-reduced-motion:no-preference) {
+  .book :global(.is-revealed) .vista path[pathLength] {
+    stroke-dasharray:1;
+    animation:uncoil 1.6s ease both;
+  }
+}

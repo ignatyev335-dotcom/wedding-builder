@@ -55,6 +55,12 @@ export async function PATCH(
   try {
     const result = await changePublication(siteId, user, parsed.data.status, parsed.data.draftVersion);
     if (result.error === "CONFLICT") return conflict();
+    if (result.error === "PHOTO_REQUIRED") {
+      return NextResponse.json({
+        code: "PHOTO_REQUIRED",
+        error: "Для этой обложки нужна ваша фотография. Загрузите снимок или выберите дизайн без фото: «План сада» или «Фарфор».",
+      }, { status: 422 });
+    }
     if (!result.site) {
       return NextResponse.json({ error: "Проект не найден." }, { status: 404 });
     }

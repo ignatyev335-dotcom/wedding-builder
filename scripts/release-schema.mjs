@@ -11,14 +11,18 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "5539b6837729b4679328b25cf95468e54491545064d545fad3eb50133ba4f9c1";
+const reviewedDigest = "8c30e8c53c57a60974ac07d8b2093fd321808d340e7177a24671adb62aa2a112";
 const approved = [
   "20261213150000_safe_publication",
   "20261213151000_original_vowly_soundtracks",
   "20261213204000_premium_invitation_themes",
+  "20261213211500_expand_invitation_themes",
 ];
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
-const releaseThemes = [...originalThemes, "CINEMA", "PORCELAIN", "ALPINE"];
+const themeAdditions = [
+  [approved[2], ["CINEMA", "PORCELAIN", "ALPINE"]],
+  [approved[3], ["SILK_RIBBON", "PEARL", "CITRUS", "VELVET", "BLOSSOM"]],
+];
 export const releaseColumns = [
   "Guest.inviteLanguage:text:YES",
   "WeddingSite.crewShareKey:text:YES",
@@ -66,7 +70,7 @@ export function releasePlan(manifest, state) {
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
   // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
-  // prefix (13/14/15/16) is resumable; never repair or resolve a failed migration.
+  // prefix (13/14/15/16/17) is resumable; never repair or resolve a failed migration.
   requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);
@@ -77,7 +81,11 @@ export function releasePlan(manifest, state) {
   const expected = history.has(approved[0]) ? releaseColumns : [];
   requireSafe(JSON.stringify([...columns].sort()) === JSON.stringify(expected),
     "Schema columns and migration history do not agree");
-  requireSafe(JSON.stringify(themes) === JSON.stringify(pending ? originalThemes : releaseThemes),
+  const expectedThemes = [...originalThemes];
+  for (const [migration, labels] of themeAdditions) {
+    if (history.has(migration)) expectedThemes.push(...labels);
+  }
+  requireSafe(JSON.stringify(themes) === JSON.stringify(expectedThemes),
     "ThemeCode labels and migration history do not agree");
   return pending ? "pending" : "current";
 }

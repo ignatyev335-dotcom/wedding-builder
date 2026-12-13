@@ -114,7 +114,7 @@ export function WeddingDateCard({ date, time, language, theme }: {
           <strong>{String(day).padStart(2, "0")}</strong>
         </div>
       ) : (
-        <div className={css.calendar} aria-hidden="true">
+        <div className={css.calendar} data-month-grid="" aria-hidden="true">
           <strong>{month}</strong>
           <div className={css.days}>
             {t.week.map((name, i) => <b key={i}>{name}</b>)}
@@ -148,8 +148,8 @@ export function InteractiveYandexMap({ address, latitude, longitude, language }:
   const id = useId();
   const { embed, route } = directions(address, latitude, longitude);
   return (
-    <div className={css.location}>
-      <div className={css.mapButtons}>
+    <div className={css.location} data-location="">
+      <div className={css.mapButtons} data-location-actions="">
         <a href={route} target="_blank" rel="noreferrer">
           <MapPin size={16} aria-hidden="true" /> {t.directions} <ArrowUpRight size={15} aria-hidden="true" />
         </a>

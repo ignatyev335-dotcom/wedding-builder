@@ -355,3 +355,9 @@
 @keyframes sunlight { 0% { transform: translateX(-82%); opacity: .25; } 55% { opacity: .95; } 100% { transform: translateX(90%); opacity: 0; } }
 @keyframes expose { from { filter: grayscale(1); transform: scale(1.065); } to { filter: none; transform: none; } }
 @keyframes iris { from { box-shadow: inset 0 0 0 9cqi #100b0990; } to { box-shadow: inset 0 0 0 0 transparent; } }
+/* A real photo belongs inside the printed letter, not under its text. */
+.letter.withPhoto .stage .photo { width:27cqi; height:23cqi; border-radius:50% 50% 45% 45%; }
+.letter.withPhoto .typeset { gap:1.75cqi; }
+.letter.withPhoto .stage .names { --base-name:11.35cqi; }
+.letter.withPhoto.compact .stage .photo { width:25cqi; height:21cqi; }
+.letter.withPhoto .stage .photo img { object-position:50% 20%; }

@@ -2,9 +2,10 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 
 import type { LanguageCode, ThemeCode } from "@/entities/wedding/model";
-import { editorialThemes, getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { AtelierA } from "./atelier-a";
 import { AtelierB } from "./atelier-b";
+import { AtelierC } from "./atelier-c";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { Keepsake } from "./illustrations";
 import { invitationDay } from "./invitation-time";
@@ -58,7 +59,9 @@ export function InvitationCover({
   const isFilm = slug === "in-frame";
   const Heading = compact ? "span" : "h1";
   const Wrapper = compact ? "span" : "div";
-  const image = photo || mobilePhoto;
+  const selected = getEditorialTheme(clean) ?? editorialThemes.find((item) => item.code === clean);
+  const portrait = !selected || isPhotoTheme(selected.code);
+  const image = portrait ? photo || mobilePhoto : null;
   const first = partnerOneName.trim();
   const second = partnerTwoName.trim();
   const date = invitationDay(weddingDate);
@@ -70,12 +73,14 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
-  const selected = getEditorialTheme(clean) ?? editorialThemes.find((item) => item.code === clean);
   if (selected && !["CLASSIC", "EDITORIAL", "BOTANICAL"].includes(selected.code)) {
     const props = {
       theme: selected.code, first, second, dateText, weekday, compact,
-      photo, mobilePhoto, language, postWedding,
+      photo: portrait ? photo : null, mobilePhoto: portrait ? mobilePhoto : null, language, postWedding,
     };
+    if (["SILK_RIBBON", "PEARL", "CITRUS", "VELVET", "BLOSSOM"].includes(selected.code)) {
+      return <AtelierC {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />;
+    }
     return ["MINIMAL", "BOHO", "MODERN", "ROMANTIC"].includes(selected.code)
       ? <AtelierA {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />
       : <AtelierB {...props} weddingDate={weddingDate} ceremonyTime={ceremonyTime} />;
@@ -84,7 +89,7 @@ export function InvitationCover({
     "--name-fit": Math.min(nameSize(first), nameSize(second)),
   } as CSSProperties;
   const picture = image && (
-    <picture className={css.photo}>
+    <picture className={css.photo} data-cover-portrait="true">
       {mobilePhoto && mobilePhoto !== image && (
         <source media="(max-width: 767px)" srcSet={mobilePhoto} />
       )}

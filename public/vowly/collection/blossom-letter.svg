@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 800 1000" fill="none">
+<defs>
+<radialGradient id="pink" cx=".52" cy=".9" r="1"><stop offset="0" stop-color="#b54055"/><stop offset="0.25" stop-color="#e78699"/><stop offset="0.5" stop-color="#f7baca"/><stop offset="0.75" stop-color="#fbdcdc"/><stop offset="1" stop-color="#fff0ea"/></radialGradient>
+<linearGradient id="blush" ><stop offset="0" stop-color="#b13e61"/><stop offset="0.5" stop-color="#f0a3b8"/><stop offset="1" stop-color="#f9d9dc"/></linearGradient>
+<g id="petal">
+<path d="M0 1C-5 -9 -26 -24 -20 -41 Q-16 -57 0 -45 Q14 -57 20 -41C27 -27 13 -9 0 1Z" fill="url(#pink)" stroke="#c17794" stroke-width="1.15"/>
+<path d="M0 -4L-11 -29M0 -4L1 -34M2 -6L10 -27" stroke="#dc7894" opacity=".46" stroke-width="1.05"/>
+</g>
+<g id="sprig">
+<path d="M0 0Q24 -35 74 -14C49 -10 28 26 0 0Z" fill="#77785a" stroke="#555739" />
+<path d="M-5 1L58 -13M9 -1L22 -14M28 -6L45 -16M16 -3L30 6M37 -8L44 -3" stroke="#b3a87e" stroke-width="1.6"/>
+</g>
+<g id="bloom">
+<use xlink:href="#petal" transform="translate(0 0) rotate(0) scale(0.99)"/><use xlink:href="#petal" transform="translate(0 0) rotate(72) scale(1.02)"/><use xlink:href="#petal" transform="translate(0 0) rotate(144) scale(0.87)"/><use xlink:href="#petal" transform="translate(0 0) rotate(216) scale(0.90)"/><use xlink:href="#petal" transform="translate(0 0) rotate(288) scale(0.86)"/>
+<circle r="6" fill="#a43653"/>
+<g transform="rotate(0)"><path d="M0 0V-12" stroke="#c8875b" stroke-width="1.3"/><circle cy="-12" r="1.8" fill="#da9e4b"/></g><g transform="rotate(22.5)"><path d="M0 0V-15" stroke="#c8875b" stroke-width="1.3"/><circle cy="-15" r="1.8" fill="#da9e4b"/></g><g transform="rotate(45)"><path d="M0 0V-18" stroke="#c8875b" stroke-width="1.3"/><circle cy="-18" r="1.8" fill="#da9e4b"/></g><g transform="rotate(67.5)"><path d="M0 0V-12" stroke="#c8875b" stroke-width="1.3"/><circle cy="-12" r="1.8" fill="#da9e4b"/></g><g transform="rotate(90)"><path d="M0 0V-15" stroke="#c8875b" stroke-width="1.3"/><circle cy="-15" r="1.8" fill="#da9e4b"/></g><g transform="rotate(112.5)"><path d="M0 0V-18" stroke="#c8875b" stroke-width="1.3"/><circle cy="-18" r="1.8" fill="#da9e4b"/></g><g transform="rotate(135)"><path d="M0 0V-12" stroke="#c8875b" stroke-width="1.3"/><circle cy="-12" r="1.8" fill="#da9e4b"/></g><g transform="rotate(157.5)"><path d="M0 0V-15" stroke="#c8875b" stroke-width="1.3"/><circle cy="-15" r="1.8" fill="#da9e4b"/></g><g transform="rotate(180)"><path d="M0 0V-18" stroke="#c8875b" stroke-width="1.3"/><circle cy="-18" r="1.8" fill="#da9e4b"/></g><g transform="rotate(202.5)"><path d="M0 0V-12" stroke="#c8875b" stroke-width="1.3"/><circle cy="-12" r="1.8" fill="#da9e4b"/></g><g transform="rotate(225)"><path d="M0 0V-15" stroke="#c8875b" stroke-width="1.3"/><circle cy="-15" r="1.8" fill="#da9e4b"/></g><g transform="rotate(247.5)"><path d="M0 0V-18" stroke="#c8875b" stroke-width="1.3"/><circle cy="-18" r="1.8" fill="#da9e4b"/></g><g transform="rotate(270)"><path d="M0 0V-12" stroke="#c8875b" stroke-width="1.3"/><circle cy="-12" r="1.8" fill="#da9e4b"/></g><g transform="rotate(292.5)"><path d="M0 0V-15" stroke="#c8875b" stroke-width="1.3"/><circle cy="-15" r="1.8" fill="#da9e4b"/></g><g transform="rotate(315)"><path d="M0 0V-18" stroke="#c8875b" stroke-width="1.3"/><circle cy="-18" r="1.8" fill="#da9e4b"/></g><g transform="rotate(337.5)"><path d="M0 0V-12" stroke="#c8875b" stroke-width="1.3"/><circle cy="-12" r="1.8" fill="#da9e4b"/></g>
+</g>
+<g id="bud">
+<path d="M1 0Q-25 -37 0 -35Q26 -36 1 0Z" fill="url(#blush)" stroke="#bd6680"/>
+<path d="M0 0L-10 -16L-1 -11L9 -16Z" fill="#64714d"/>
+</g>
+<g id="twig">
+<path d="M-14 3C10 0 131 -49 151 -139Q174 -171 241 -193M112 -80Q174 -77 217 -102L273 -147M60 -27L109 -118L115 -178M52 -22Q124 -18 180 -30L219 -29M158 -143L153 -202" stroke="#7d5055" stroke-linecap="round" stroke-width="4.3"/>
+<use xlink:href="#sprig" transform="translate(41 -16) rotate(-98) scale(1.2)"/><use xlink:href="#sprig" transform="translate(132 -76) rotate(-8) scale(0.85)"/><use xlink:href="#sprig" transform="translate(150 -130) rotate(-96) scale(0.96)"/><use xlink:href="#sprig" transform="translate(148 -124) rotate(23) scale(0.85)"/><use xlink:href="#sprig" transform="translate(185 -94) rotate(4) scale(0.72)"/><use xlink:href="#sprig" transform="translate(77 -60) rotate(165) scale(0.9)"/><use xlink:href="#sprig" transform="translate(117 -22) rotate(14) scale(0.9)"/><use xlink:href="#sprig" transform="translate(95 -96) rotate(-144) scale(0.86)"/><use xlink:href="#sprig" transform="translate(171 -159) rotate(-30) scale(0.84)"/>
+<use xlink:href="#bloom" transform="translate(42 -24) rotate(8) scale(0.95)"/><use xlink:href="#bloom" transform="translate(123 -66) rotate(10) scale(1.05)"/><use xlink:href="#bloom" transform="translate(174 -157) rotate(30) scale(0.82)"/><use xlink:href="#bloom" transform="translate(94 -138) rotate(-16) scale(0.69)"/><use xlink:href="#bloom" transform="translate(217 -108) rotate(18) scale(0.64)"/><use xlink:href="#bloom" transform="translate(175 -29) rotate(-23) scale(0.63)"/><use xlink:href="#bloom" transform="translate(250 -184) rotate(46) scale(0.42)"/><use xlink:href="#bloom" transform="translate(135 -108) rotate(20) scale(0.43)"/>
+<use xlink:href="#bud" transform="translate(115 -178) rotate(16) scale(1)"/><use xlink:href="#bud" transform="translate(205 -23) rotate(76) scale(1)"/><use xlink:href="#bud" transform="translate(154 -202) rotate(-9) scale(1)"/><use xlink:href="#bud" transform="translate(267 -141) rotate(42) scale(1)"/><use xlink:href="#bud" transform="translate(249 -191) rotate(47) scale(1)"/>
+</g>
+</defs>
+<path d="M45 95L174 41L199 92L74 142Z" fill="#eccdb8" opacity=".84"/>
+<path d="M612 670L755 629L769 679L625 722Z" fill="#edcdbb" opacity=".77"/>
+<use xlink:href="#twig" transform="translate(-8 718) rotate(-17) scale(1.02)"/>
+<use xlink:href="#twig" transform="translate(810 26) rotate(158) scale(1.06)"/>
+<use xlink:href="#petal" transform="translate(201 552) rotate(-101) scale(0.48)"/><use xlink:href="#petal" transform="translate(558 86) rotate(-82) scale(0.57)"/><use xlink:href="#petal" transform="translate(692 332) rotate(136) scale(0.52)"/><use xlink:href="#petal" transform="translate(76 809) rotate(28) scale(0.62)"/><use xlink:href="#petal" transform="translate(717 911) rotate(118) scale(0.77)"/><use xlink:href="#petal" transform="translate(76 936) rotate(125) scale(0.52)"/>
+<path d="M478 957q-44 12 -78 0q-34 12 -78 0" stroke="#b47077" stroke-width="1.8"/>
+<use xlink:href="#bloom" transform="translate(400 957) rotate(19) scale(0.4)"/>
+</svg>

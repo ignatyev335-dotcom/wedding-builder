@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ theme: string }> };
@@ -28,7 +28,7 @@ export default async function EditorialDemoPage({ params }: Props) {
     <>
       <header className={styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> К шаблонам</Link>
-        <span className={styles.note}>Пример · {theme.name}</span>
+        <span className={styles.note}>Пример · {theme.name} · {isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Выбрать стиль <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </header>
       <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />

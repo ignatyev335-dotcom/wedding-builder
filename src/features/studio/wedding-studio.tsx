@@ -2,7 +2,7 @@
 
 import {
   ArrowLeft, ArrowUpRight, Check, ChevronLeft, CloudAlert, Eye, LoaderCircle,
-  Maximize2, Monitor, Smartphone, UsersRound,
+  Maximize2, Monitor, Palette, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -19,6 +19,7 @@ import { DesignEditor } from "./studio-design";
 import { studioDestination, type StudioBlock, type StudioTab } from "./sections";
 import s from "./studio.module.css";
 import panels from "./panels.module.css";
+import polish from "./polish.module.css";
 
 const loading = () => <p role="status" className={s.caption}>Открываем настройки…</p>;
 const Extras = dynamic(() => import("@/features/constructor/ui/constructor-sidebar").then((m) => m.ConstructorSidebar), { loading });
@@ -26,7 +27,7 @@ const Guests = dynamic(() => import("@/features/constructor/ui/guests-panel").th
 const Publish = dynamic(() => import("@/features/constructor/ui/packages-panel").then((m) => m.PackagesPanel), { loading });
 
 const nav = [
-  ["content", "Содержание"], ["design", "Дизайн"], ["publish", "Публикация"],
+  ["content", "Содержание", Rows3], ["design", "Дизайн", Palette], ["publish", "Публикация", Send],
 ] as const;
 const designPages = ["design", "media", "styles", "music"];
 type FocusSection = StudioBlock | "HERO" | "POST_WEDDING";
@@ -37,6 +38,7 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
   const [detail, setDetail] = useState<ContentBlockCode | "HERO">();
   const [expanded, setExpanded] = useState(false);
   const [wide, setWide] = useState(false);
+  const [mediaReturn, setMediaReturn] = useState<"publish" | "design" | "content">("design");
   const [sync, setSync] = useState<EditorSaveStatus>({ phase: "idle", message: "Открываем…" });
   const canvas = useRef<HTMLDivElement>(null);
   const form = useRef<HTMLDivElement>(null);
@@ -91,7 +93,8 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
     flushPendingEdits();
     if (tab === "content" || tab === "design") panelScroll.current[tab] = form.current?.scrollTop ?? 0;
     if (next === "guests" && tab !== "guests") previousTask.current = tab;
-    const back = next === group && secondary;
+    if (next === "media" && (tab === "content" || tab === "design" || tab === "publish")) setMediaReturn(tab);
+    const back = secondary && (next === group || (tab === "media" && mediaReturn === next));
     const restore = back && (next === "content" || next === "design") ? panelScroll.current[next] : 0;
     if (tab === "after" && next !== "after") useWeddingStore.getState().setPostWeddingMode(false);
     setExpanded(false);
@@ -99,17 +102,20 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
     window.history.replaceState(null, "", studioDestination(initialData.siteId, next));
     requestAnimationFrame(() => { form.current?.scrollTo({ top: restore, behavior: "instant" }); });
     if (next === "design" || next === "publish" || next === "media" || next === "after") aim("HERO", true);
-  }, [aim, group, initialData.siteId, secondary, tab]);
+  }, [aim, group, initialData.siteId, mediaReturn, secondary, tab]);
 
   useEffect(() => {
     const publish = () => go("publish");
+    const media = () => go("media");
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && expanded) setExpanded(false);
     };
     window.addEventListener("vowly-open-publish", publish);
+    window.addEventListener("vowly-open-media", media);
     window.addEventListener("keydown", escape);
     return () => {
       window.removeEventListener("vowly-open-publish", publish);
+      window.removeEventListener("vowly-open-media", media);
       window.removeEventListener("keydown", escape);
     };
   }, [go, expanded]);
@@ -123,10 +129,10 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
   }
 
   if (!ready) {
-    return <main className={s.splash} role="status"><span>vowly</span>Открываем приглашение…</main>;
+    return <main className={s.splash} role="status"><span>Vowly</span>Открываем приглашение…</main>;
   }
   return (
-    <main className={s.studio} data-vowly-studio="ready" data-full={expanded} data-guests={guests}>
+    <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-full={expanded} data-guests={guests}>
       <header className={s.bar}>
         <a className={s.brand} href="/dashboard" aria-label="Вернуться в мои проекты"
           onClick={(event) => {
@@ -134,7 +140,7 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
             event.preventDefault();
             void persistSiteExtras().then(() => window.location.assign("/dashboard")).catch(() => undefined);
           }}>
-          <ChevronLeft size={17} /> vowly
+          <ChevronLeft size={17} /> Vowly
         </a>
         <span className={s.status} data-save-state={sync.phase} role="status">
           {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
@@ -164,18 +170,19 @@ export function WeddingStudio({ initialData, initialTab }: Props) {
         <section className={s.editor} aria-label="Настройки приглашения">
           {!guests && (
             <nav className={s.tabs} aria-label="Редактор приглашения">
-              {nav.map(([key, title]) => (
+              {nav.map(([key, title, Icon]) => (
                 <button key={key} type="button" data-studio-tab={key} aria-current={key === group ? "page" : undefined}
-                  onClick={() => go(key)}>{title}</button>
+                  onClick={() => go(key)}><Icon aria-hidden="true" size={16}/>{title}</button>
               ))}
             </nav>
           )}
-          <div className={s.panel} ref={form} onBlur={(event) => {
+          <div className={`${s.panel} ${polish.panel}`} data-studio-page={tab} ref={form} onBlur={(event) => {
             if (event.target.matches("input:not([type=file]), textarea, select")) flushPendingEdits();
           }}>
-            <div className={guests ? panels.guests : s.inner}>
-              {secondary && !guests && <button type="button" className={s.back} onClick={() => go(group)}>
-                <ArrowLeft size={17}/> {group === "design" ? "К дизайну" : "К содержанию"}
+            <div className={guests ? panels.guests : s.inner} data-studio-inner={tab}>
+              {secondary && !guests && <button type="button" className={s.back} onClick={() => go(tab === "media" ? mediaReturn : group)}>
+                <ArrowLeft size={17}/> {tab === "media" && mediaReturn === "publish" ? "К публикации" :
+                  (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
               </button>}
               {tab === "content" ? <ContentEditor go={go} focus={aim} preview={togglePreview}/> :
                 tab === "design" ? <DesignEditor go={go} focus={aim}/> :

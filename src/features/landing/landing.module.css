@@ -24,8 +24,8 @@
   outline-offset: 4px;
   box-shadow: 0 0 0 4px #fff;
 }
-.page :where(h1,h2,h3,p,ol) { margin: 0; }
-.page :where(h1,h2,h3) {
+.page :where(h1,h2,h3,h4,p,ol) { margin: 0; }
+.page :where(h1,h2,h3,h4) {
   font: 400 2rem/.97 var(--display);
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
@@ -161,13 +161,29 @@
 .bow { width: clamp(76px, 9.5vw, 123px); height: auto; }
 .intro { text-align: center; margin: 20px auto clamp(35px, 4.8vw, 76px); }
 .intro p { margin: 20px auto 0; max-width: 50ch; font-size: clamp(.92rem, 1.2vw, 1.08rem); color: var(--text); text-wrap: balance; }
+.jump { display: flex; justify-content: center; gap: clamp(20px, 5vw, 52px); margin-top: 16px; }
+.jump a {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  border-bottom: 1px solid var(--line);
+  font-size: clamp(.87rem, 1.2vw, 1rem);
+}
+.jump a:hover { border-color: currentColor; }
+.jump span { font-size: .75rem; font-variant-numeric: tabular-nums; align-self: flex-start; margin-top: 8px; }
+.series { scroll-margin-top: 22px; }
+.series + .series { margin-top: clamp(52px, 7vw, 94px); }
+.series > header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 11px 24px; margin-bottom: clamp(21px, 3vw, 35px); }
+.series h3 { font-size: clamp(1.95rem, 4vw, 3.75rem); line-height: 1.02; }
+.series > header p { color: var(--text); font-size: clamp(.87rem, 1.1vw, 1rem); text-wrap: balance; }
 .grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 29px clamp(13px, 3.25vw, 51px);
 }
 .edition { display: flex; min-width: 0; flex-direction: column; scroll-margin-top: 30px; }
-.edition:is(:first-child,:last-child) { grid-column: span 2; }
+.edition:first-child,.illustrated .edition { grid-column: span 2; }
 .demo { display: block; }
 .visual {
   position: relative;
@@ -196,7 +212,7 @@
   border-bottom: 1px solid var(--line);
   gap: 9px;
 }
-.caption h3 { font-size: clamp(1.48rem, 2.7vw, 2.95rem); line-height: 1.04; flex: 1; text-wrap: balance; }
+.caption h4 { font-size: clamp(1.48rem, 2.7vw, 2.95rem); line-height: 1.04; flex: 1; text-wrap: balance; }
 .caption span { font-size: .72rem; color: #855563; }
 .caption svg { align-self: center; }
 .edition p {
@@ -254,8 +270,8 @@
   .page .primary { min-height: 50px; }
 }
 @media (max-width: 600px) {
-  .edition:not(:first-child,:last-child) .caption span { display: none; }
-  .edition:not(:first-child,:last-child) .caption svg { width: 16px; }
+  .grid:not(.illustrated) .edition:not(:first-child) .caption span { display: none; }
+  .grid:not(.illustrated) .edition:not(:first-child) .caption svg { width: 16px; }
   .caption { gap: 4px; }
 }
 @media (min-width: 530px) {
@@ -287,6 +303,7 @@
   /* Alternate the two wide artboards without changing keyboard or reading order. */
   .edition:is(:first-child,:last-child) { grid-column: span 7; }
   .edition:is(:nth-child(2),:nth-last-child(2)) { grid-column: span 5; }
+  .grid.illustrated .edition { grid-column: span 6; }
   .edition:is(:first-child,:last-child) .visual {
     aspect-ratio: 1.147;
     background:

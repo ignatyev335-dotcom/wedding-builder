@@ -56,6 +56,11 @@ enum ThemeCode {
   CINEMA
   PORCELAIN
   ALPINE
+  SILK_RIBBON
+  PEARL
+  CITRUS
+  VELVET
+  BLOSSOM
 }
 
 enum ModuleType {

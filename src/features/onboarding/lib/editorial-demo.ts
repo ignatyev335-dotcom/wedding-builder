@@ -1,5 +1,5 @@
 import type { BuilderModule, WeddingBuilderData } from "@/entities/wedding/model";
-import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 
 type Direction = {
@@ -35,13 +35,40 @@ const directions: Partial<Record<EditorialTheme["code"], Direction>> = {
     starts:"15:00", chapter:"Церемония на веранде", dinner:"Ужин в шале",
     copy:"Первый раз мы увидели горы вместе в тумане. Вдруг стало тихо, и всё лишнее ушло. Так мы хотим прожить и этот день: среди гор и рядом с вами.",
     palette:["#eff0e7","#c7d2c2","#8ca191","#5c7666","#294436"] },
+  SILK_RIBBON: { names:["Анна","Даниил"], venue:"Усадьба у озера", address:"Москва, улица Юности, 2", starts:"15:00",
+    chapter:"Клятвы на веранде", dinner:"Свечи и семейный ужин",
+    copy:"В этом дне будет всё, что мы любим: долгие объятия, свет на воде и разговоры за одним столом. Очень хотим провести его рядом с вами.", palette:["#f5e4e3","#ddb1b4","#a76679","#7a3d50","#4b2334"] },
+  PEARL: { names:["Кира","Роман"], venue:"Белый зал", address:"Москва, Кусковский парк", starts:"16:30",
+    chapter:"Церемония в Белом зале", dinner:"Игристое и первый танец",
+    copy:"Нам хочется совсем простого праздника: тихо сказать друг другу «да», а потом долго смеяться вместе с близкими. Ждём вас.", palette:["#faf8ee","#e8e1d2","#bda993","#958267","#665244"] },
+  CITRUS: { names:["Лилия","Тимур"], venue:"Вилла в саду", address:"Сочи, Курортный проспект, 74", starts:"15:30",
+    chapter:"Церемония в тени сада", dinner:"Ужин на длинной террасе",
+    copy:"Будет лимонад, свечи, открытые окна и длинный летний вечер. Мы давно мечтали собрать всех вас за одним столом.", palette:["#f4eccd","#f0d477","#c4ce8d","#7a946e","#395847"] },
+  VELVET: { names:["Виктория","Эмиль"], venue:"Камерный зал", address:"Москва, Петровка, 25", starts:"18:00",
+    chapter:"Клятвы при свечах", dinner:"Ужин, винил и медленный танец",
+    copy:"Вечер, который хочется провести без спешки. Дорогие нам голоса, свечи и музыка. Спасибо, что сможете разделить его с нами.", palette:["#f2dfc1","#c69a72","#935c68","#663144","#35212c"] },
+  BLOSSOM: { names:["Мария","Илья"], venue:"Садовая оранжерея", address:"Москва, проспект Мира, 26", starts:"16:00",
+    chapter:"Церемония среди цветов", dinner:"Ужин и открытки гостям",
+    copy:"Когда мы встретились, цвели яблони. Теперь хотим снова остановиться под ветками, только уже вместе с вами.", palette:["#f8eaec","#e7bdc9","#ce97ab","#9a777e","#59664d"] },
 };
+
+const samplePhoto = "/images/landing-wedding-couple.webp";
+const filmPhoto = "/vowly/editorial-couple.webp";
+const warmPhoto = "/vowly/landing/cover-2027.webp";
+const demoPhotos: Partial<Record<EditorialTheme["code"], string>> = {
+  CLASSIC: samplePhoto, EDITORIAL: filmPhoto, MINIMAL: filmPhoto, BOHO: warmPhoto,
+  MODERN: filmPhoto, ROMANTIC: samplePhoto, CINEMA: filmPhoto, ALPINE: warmPhoto,
+  SILK_RIBBON: warmPhoto, PEARL: samplePhoto, CITRUS: filmPhoto, VELVET: filmPhoto, BLOSSOM: samplePhoto,
+};
+export function demoCoverPhoto(theme: EditorialTheme): string | null {
+  return isPhotoTheme(theme.code) ? demoPhotos[theme.code] ?? samplePhoto : null;
+}
 
 export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const modules: BuilderModule[] = ["RSVP", "DRESS_CODE", "TIMELINE", "TRANSFER", "MAP", "COUNTDOWN"];
   const selected = new Set<BuilderModule>(modules.filter((module) => module !== "TRANSFER"));
-  const editorialImage = theme.code === "EDITORIAL"
-    ? "/vowly/editorial-couple.webp" : null;
+  const editorialImage = demoCoverPhoto(theme);
+
 
   const direction = directions[theme.code];
   const garden = theme.code === "BOTANICAL";

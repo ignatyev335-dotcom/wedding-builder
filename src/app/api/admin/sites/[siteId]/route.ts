@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { changePublication } from "@/features/wedding/server/publication";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 
@@ -14,7 +15,8 @@ export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ siteId: string }> },
 ) {
-  if (!(await requireAdmin())) {
+  const admin = await requireAdmin();
+  if (!admin) {
     return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
   }
   const parsed = updateSchema.safeParse(await request.json());
@@ -22,15 +24,9 @@ export async function PATCH(
     return NextResponse.json({ error: "Некорректный статус." }, { status: 400 });
   }
   const { siteId } = await params;
-  const site = await prisma.weddingSite.update({
-    where: { id: siteId },
-    data: {
-      status: parsed.data.active ? "DRAFT" : "ARCHIVED",
-      publishedAt: parsed.data.active ? undefined : null,
-    },
-    select: { id: true, status: true },
-  });
-  return NextResponse.json(site);
+  const result = await changePublication(siteId, admin, parsed.data.active ? "DRAFT" : "ARCHIVED");
+  if (!result.site) return NextResponse.json({ error: "Проект не найден." }, { status: 404 });
+  return NextResponse.json({ id: result.site.id, status: result.site.status });
 }
 
 export async function DELETE(

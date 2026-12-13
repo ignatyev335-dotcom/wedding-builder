@@ -28,7 +28,9 @@ const { chromium } = require("playwright");
 const themes = [
   "letter", "in-frame", "garden-plan", "white-space", "sunwoven",
   "afterform", "rose-noir", "midnight", "porcelain", "alpine",
+  "silk-ribbon", "pearl-vows", "citrus-villa", "velvet-evening", "blossom-letter",
 ];
+const needsPhoto = (slug) => !["garden-plan", "porcelain"].includes(slug);
 const screens = [
   { label: "mobile", width: 390, height: 844, mobile: true },
   { label: "desktop", width: 1440, height: 900, mobile: false },
@@ -46,7 +48,57 @@ function checkThemes(actual, label) {
   assert.deepEqual([...actual].sort(), [...themes].sort(), label + ": every theme exactly once");
 }
 
+async function thumbnails(items, label) {
+  const values = await items.evaluateAll((elements) => elements.map((item) => {
+    const cover = item.querySelector("[data-invitation-cover]");
+    return {
+      slug: item.dataset.style ?? item.querySelector("input[name=theme]")?.value ?? item.dataset.editorTheme,
+      required: item.dataset.photoRequired ?? item.dataset.withPhoto,
+      artwork: cover?.dataset.invitationCover,
+      portraits: cover?.querySelectorAll('picture[data-cover-portrait="true"] img[src]').length,
+      pictures: cover?.querySelectorAll("picture").length,
+    };
+  }));
+  checkThemes(values.map((item) => item.slug), label);
+  for (const { slug, required, artwork, portraits, pictures } of values) {
+    assert.equal(artwork, slug, label + ": wrong artwork " + slug);
+    assert.equal(required, String(needsPhoto(slug)), label + ": wrong photo label " + slug);
+    assert.equal(portraits, Number(needsPhoto(slug)), label + ": wrong portrait count " + slug);
+    if (!needsPhoto(slug)) assert.equal(pictures, 0, label + ": illustration has a photograph " + slug);
+  }
+}
+
+// Only count the cover. Illustrations may still have separate gallery images in the body.
+async function checkPortrait(hero, slug, expectedImage) {
+  if (!needsPhoto(slug)) {
+    assert.equal(await hero.locator("picture").count(), 0, slug + ": unexpected portrait");
+    return;
+  }
+  const image = hero.locator('picture[data-cover-portrait="true"] img');
+  assert.equal(await image.count(), 1, slug + ": missing or duplicated portrait");
+  const frame = await image.evaluate(async (img) => {
+    await img.decode();
+    const box = img.getBoundingClientRect();
+    const style = getComputedStyle(img);
+    return {
+      src: img.currentSrc, width: box.width, height: box.height,
+      fit: style.objectFit, loaded: img.naturalWidth > 0 && img.naturalHeight > 0,
+    };
+  });
+  assert.ok(frame.loaded && frame.width > 40 && frame.height > 40, slug + ": portrait failed to render");
+  assert.equal(frame.fit, "cover", slug + ": portrait may be stretched");
+  if (expectedImage) {
+    // Comparing booleans avoids dumping a base64-encoded upload into CI output.
+    assert.ok(frame.src === expectedImage, slug + ": guest sees the wrong crop or a stock image");
+  } else {
+    assert.equal(new URL(frame.src).origin, origin, slug + ": remote demo image");
+  }
+}
+
 async function catalog(page) {
+  await thumbnails(page.locator("#templates article"), "catalog");
+  assert.equal(await page.locator('#with-photo article[data-photo-required="true"]').count(), 13);
+  assert.equal(await page.locator('#without-photo article[data-photo-required="false"]').count(), 2);
   const links = await page.locator('#templates article').evaluateAll((cards) => cards.map((card) => ({
     demo: card.querySelector('a[href^="/demo/"]')?.getAttribute("href"),
     create: card.querySelector('a[href^="/create?theme="]')?.getAttribute("href"),
@@ -84,7 +136,7 @@ async function appState(page, label, screenshot = false, js = true) {
   assert.equal(shape.brokenImages, 0, label + ": broken image");
   assert.ok(shape.width <= shape.viewport + 1, label + ": horizontal overflow " + JSON.stringify(shape));
   if (output && screenshot) {
-    await page.screenshot({ path: join(output, label + ".jpg"), type: "jpeg", quality: 85 });
+    await page.screenshot({ path: join(output, label + ".jpg"), type: "jpeg", quality: 85, animations: "disabled" });
   }
 }
 
@@ -112,6 +164,9 @@ async function activate(page, locator, path) {
 async function home(page, screen, capture = false) {
   await visit(page, "/");
   await visible(page, 'a[href="/create"]').waitFor();
+  // This notice is hydrated after the first paint. Do not let it cover a mobile tap.
+  await page.waitForFunction(() => localStorage.getItem("vowly-cookie-consent") === "accepted" ||
+    document.querySelector(".cookie-banner button"), null, { timeout: 3500 }).catch(() => {});
   const notice = page.locator(".cookie-banner").getByRole("button", { name: "Понятно" });
   if (await notice.isVisible()) await activate(page, notice);
   await appState(page, screen.label + "-home", capture);
@@ -137,7 +192,11 @@ async function createPage(page, screen, theme, capture = false) {
   const submit = page.getByTestId("create-invitation");
   await submit.waitFor();
   assert.doesNotMatch(await submit.innerText(), /войти|регистрац/i, "guest creation must not require login");
-  if (capture) checkThemes(await field(page, "theme").evaluateAll((items) => items.map((item) => item.value)), "create");
+  if (capture) await thumbnails(page.locator('label[data-photo-required]'), "create");
+  const selected = await page.locator('input[name="theme"]:checked').inputValue();
+  const note = page.locator("p[data-photo-required]");
+  assert.equal(await note.getAttribute("data-photo-required"), String(needsPhoto(selected)), "photo warning out of date");
+  assert.match(await note.innerText(), needsPhoto(selected) ? /перед публикацией/i : /без фотографии/i);
   await appState(page, screen.label + "-create", capture);
 }
 
@@ -158,6 +217,7 @@ async function demo(page, screen, theme) {
   assert.equal(response?.status(), 200, key);
   await page.locator('[data-invitation-ready="true"]').waitFor();
   await cover(page, theme).waitFor();
+  await checkPortrait(cover(page, theme), theme);
   await appState(page, key, true);
   const play = page.getByRole("button", { name: "Включить музыку", exact: true });
   await play.waitFor();
@@ -214,6 +274,7 @@ async function session(browser, screen, javaScriptEnabled = true) {
   });
   const errors = new Set();
   const allowed = new Set();
+  const expectedValidation = new Set();
   await context.route("**/*", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -236,15 +297,18 @@ async function session(browser, screen, javaScriptEnabled = true) {
   page.setDefaultNavigationTimeout(45000);
   page.on("pageerror", (e) => errors.add(e.message));
   page.on("console", (msg) => {
-    if (msg.type() === "error") errors.add(msg.text().slice(0, 250));
+    if (msg.type() !== "error") return;
+    if (expectedValidation.has(msg.location().url) && /Failed to load resource.*422/.test(msg.text())) return;
+    errors.add(msg.text().slice(0, 250));
   });
   page.on("response", (response) => {
     const url = new URL(response.url());
+    if (response.status() === 422 && expectedValidation.has(response.url()) && response.request().method() === "PATCH") return;
     if (url.origin === origin && response.status() >= 400) {
       errors.add(response.status() + " " + url.pathname);
     }
   });
-  return { page, context, errors, allowed };
+  return { page, context, errors, allowed, expectedValidation };
 }
 
 async function check(browser, screen, flow, js = true) {
@@ -278,6 +342,7 @@ async function serverHtml({ page }) {
     await visit(page, "/demo/" + slug);
     const hero = cover(page, slug);
     await hero.waitFor();
+    await checkPortrait(hero, slug);
     await appState(page, "SSR " + slug, false, false);
     const bounds = await hero.boundingBox();
     assert.ok(bounds && bounds.width >= 200 && bounds.height >= 160, slug + ": blank SSR cover");
@@ -289,18 +354,30 @@ async function serverHtml({ page }) {
     assert.ok(!pixels.has(digest), slug + ": cover identical to " + pixels.get(digest));
     pixels.set(digest, slug);
   }
-  console.log("PASS no-JS: 10 catalog pairs, 10 distinct server covers, safe pre-hydration form");
+  console.log("PASS no-JS: 15 catalog pairs, 13 photo + 2 illustrated, 15 distinct server covers, safe pre-hydration form");
 }
 
 async function catalogFlow({ page, context }, screen) {
   await home(page, screen, true);
+  for (const anchor of ["without-photo", "with-photo"]) {
+    await activate(page, page.locator('a[href="#' + anchor + '"]'));
+    await page.waitForURL((u) => u.hash === "#" + anchor);
+    await page.locator("#" + anchor).waitFor();
+  }
   await activate(page, visible(page, 'a[href="/create"]'), "/create");
   await createPage(page, screen, null, true);
   await fillNames(page);
-  await activate(page, page.locator('label:has(input[name="theme"][value="alpine"])'));
-  await page.locator('a[href="/demo/alpine"]').waitFor();
+  for (const choice of ["porcelain", "blossom-letter"]) {
+    await activate(page, page.locator('label:has(input[name="theme"][value="' + choice + '"])'));
+    await page.locator('a[href="/demo/' + choice + '"]').waitFor();
+    await page.locator('p[data-photo-required="' + needsPhoto(choice) + '"]').waitFor();
+  }
   for (const [name, value] of Object.entries(initialNames)) assert.equal(await field(page, name).inputValue(), value);
   await appState(page, screen.label + "-typed");
+  await visit(page, "/dashboard");
+  await page.getByTestId("studio-dashboard").waitFor();
+  await thumbnails(page.locator('a[data-style][data-photo-required]'), "empty dashboard");
+  await appState(page, screen.label + "-empty-dashboard", true);
   if (screen.mobile) {
     const legacy = await context.request.get("/quiz", { maxRedirects: 0 });
     if ([301, 302, 303, 307, 308].includes(legacy.status())) {
@@ -323,9 +400,10 @@ async function styleFlow({ page }, screen, slug) {
   await createPage(page, screen, slug);
 }
 
-async function writeOnce({ page, allowed }, method, path, status, action) {
+async function writeOnce({ page, allowed, expectedValidation }, method, path, status, action) {
   assert.ok(local && disposable);
   assert.match(method + " " + path, /^(POST \/api\/wedding-sites|PATCH \/api\/wedding-sites\/[a-z\d_-]+(\/content)?)$/i);
+  if (status === 422) expectedValidation.add(origin + path);
   allowed.add(method + " " + path);
   const [response] = await Promise.all([
     page.waitForResponse((res) => res.url() === origin + path && res.request().method() === method, { timeout: 45000 }),
@@ -344,7 +422,7 @@ async function editorValues(page, expected) {
   }
 }
 
-async function guestView({ page, context }, screen, site, theme) {
+async function guestView({ page, context }, screen, site, theme, expectedImage) {
   assert.ok(local && disposable);
   assert.ok(!(await context.cookies()).some((cookie) => cookie.name === "vowly-session"));
   const denied = await context.request.get("/api/wedding-sites/" + site.id, { maxRedirects: 0 });
@@ -353,21 +431,23 @@ async function guestView({ page, context }, screen, site, theme) {
   await page.locator('[data-invitation-ready="true"]').waitFor();
   const hero = cover(page, theme);
   await hero.waitFor();
+  await checkPortrait(hero, theme, expectedImage);
   const names = await hero.textContent();
   assert.ok(names.includes(changedName) && names.includes(initialNames.partnerTwoName), "published names stale");
   assert.equal(await page.locator('[data-vowly-studio], [data-studio-tab], a[href^="/builder/"]').count(), 0);
-  await appState(page, screen.label + "-guest", true);
+  await appState(page, screen.label + "-guest-" + theme, true);
   const rsvp = page.locator('[data-vowly-block="RSVP"]');
   await activate(page, rsvp.locator(":scope > button").first());
   await rsvp.locator(".rsvp-questionnaire input").first().waitFor();
   await appState(page, screen.label + "-guest-rsvp");
 }
 
-async function localRoundTrip(state, browser, screen) {
+async function localRoundTrip(state, browser, screen, portrait) {
   assert.ok(local && disposable);
   const { page, context } = state;
-  const theme = screen.mobile ? "alpine" : "midnight";
-  const changedTheme = screen.mobile ? "sunwoven" : "porcelain";
+  const [theme, changedTheme] = portrait
+    ? (screen.mobile ? ["silk-ribbon", "pearl-vows"] : ["velvet-evening", "blossom-letter"])
+    : (screen.mobile ? ["garden-plan", "porcelain"] : ["porcelain", "garden-plan"]);
   const nav = [];
   page.on("framenavigated", (frame) => {
     if (frame === page.mainFrame()) nav.push(new URL(frame.url()).pathname);
@@ -410,14 +490,22 @@ async function localRoundTrip(state, browser, screen) {
   });
   await activate(page, page.locator('[data-studio-tab="design"]'));
   const options = page.locator("[data-editor-theme]");
-  checkThemes(await options.evaluateAll((items) => items.map((item) => item.dataset.editorTheme)), "editor");
+  await thumbnails(options, "editor");
+  for (const [mode, count] of [["photo", 13], ["art", 2], ["all", 15]]) {
+    await activate(page, page.locator('[data-photo-filter="' + mode + '"]'));
+    assert.equal(await options.count(), count, "wrong editor filter " + mode);
+  }
   await page.locator('[data-editor-theme="' + theme + '"][aria-pressed="true"]').waitFor();
   await save(() => activate(page, page.locator('[data-editor-theme="' + changedTheme + '"]')));
   await page.locator('[data-editor-theme="' + changedTheme + '"][aria-pressed="true"]').waitFor();
   await appState(page, screen.label + "-design", true);
   await activate(page, page.getByRole("button", { name: /Обложка и галерея/ }));
-  await page.locator('[data-studio-tool="media"] .media-heading').waitFor();
-  await appState(page, screen.label + "-media", true);
+  await page.getByTestId("studio-media").waitFor();
+  assert.equal(await page.getByTestId("cover-photo-input").count(), Number(portrait));
+  assert.equal(await page.getByTestId("mobile-photo-input").count(), Number(portrait));
+  assert.equal(await page.getByTestId("gallery-photo-input").count(), 1);
+  assert.equal(await page.getByTestId("cover-photo-preview").count(), 0, "new project contains a demo image");
+  await appState(page, screen.label + "-media-" + changedTheme, true);
   await activate(page, page.getByRole("button", { name: "К дизайну", exact: true }));
   await activate(page, page.locator('[data-studio-tab="content"]'));
   await page.reload({ waitUntil: "domcontentloaded" });
@@ -425,12 +513,49 @@ async function localRoundTrip(state, browser, screen) {
   for (const expanded of ["true", "false"]) {
     await activate(page, page.locator("[data-preview-toggle]"));
     await page.locator('[data-vowly-studio="ready"][data-full="' + expanded + '"]').waitFor();
-    if (expanded === "true") await page.locator('#studio-preview [data-invitation-cover="' + changedTheme + '"]').waitFor();
+    if (expanded === "true") {
+      const blank = page.locator('#studio-preview [data-invitation-cover="' + changedTheme + '"]');
+      await blank.waitFor();
+      assert.equal(await blank.locator("picture").count(), 0, "sample photo present in new draft");
+    }
     await appState(page, screen.label + "-preview", expanded === "true");
   }
 
   await activate(page, page.locator('[data-studio-tab="publish"]'));
   const publish = page.getByRole("button", { name: "Опубликовать приглашение", exact: true });
+  let expectedImage;
+  if (portrait) {
+    const blocked = await writeOnce(state, "PATCH", api, 422, () => activate(page, publish));
+    assert.equal(blocked.code, "PHOTO_REQUIRED");
+    assert.equal(await page.locator(".publish-result > a").count(), 0, "published without required photo");
+    await activate(page, page.getByTestId("publish-add-photo"));
+    await page.getByTestId("studio-media").waitFor();
+    assert.equal(originOf(page).searchParams.get("tab"), "media");
+    const upload = async (target, path) => {
+      const input = page.getByTestId(target + "-photo-input");
+      await save(() => input.setInputFiles(path));
+      await page.locator('[data-testid="studio-media"][aria-busy="false"]').waitFor();
+      const image = page.getByTestId(target + "-photo-preview").locator("img");
+      await image.waitFor();
+      const src = await image.getAttribute("src");
+      assert.ok(src?.startsWith("data:image/") && src.length > 2000, target + ": upload missing");
+      return src;
+    };
+    // Two different local fixtures prove that the correct source reaches the guest.
+    const main = await upload("cover", "public/vowly/landing/cover-2027.webp");
+    const mobile = await upload("mobile", "public/vowly/editorial-couple.webp");
+    assert.ok(main !== mobile, "separate mobile crop was ignored");
+    expectedImage = screen.mobile ? mobile : main;
+    await appState(page, screen.label + "-upload", true);
+    await page.reload({ waitUntil: "domcontentloaded" });
+    await ready(page);
+    for (const [key, src] of [["cover", main], ["mobile", mobile]]) {
+      const restored = page.getByTestId(key + "-photo-preview").locator("img");
+      await restored.waitFor();
+      assert.ok(await restored.getAttribute("src") === src, key + ": photo lost after reload");
+    }
+    await activate(page, page.locator('[data-studio-tab="publish"]'));
+  }
   const result = await writeOnce(state, "PATCH", api, 200, () => activate(page, publish));
   assert.equal(result.status, "PUBLISHED");
   assert.equal(result.id, siteId);
@@ -440,7 +565,7 @@ async function localRoundTrip(state, browser, screen) {
   assert.equal(await link.getAttribute("href"), origin + "/wedding/" + result.slug);
   assert.equal(await page.locator(".publish-auth-modal").count(), 0, "asked guest to register");
   await appState(page, screen.label + "-published", true);
-  await check(browser, screen, (guest) => guestView(guest, screen, result, changedTheme));
+  await check(browser, screen, (guest) => guestView(guest, screen, result, changedTheme, expectedImage));
 
   await visit(page, "/dashboard");
   await page.getByTestId("studio-dashboard").waitFor();
@@ -450,21 +575,31 @@ async function localRoundTrip(state, browser, screen) {
 }
 
 console.log("Studio smoke:", origin, disposable ? "disposable loopback" : "read-only", checkAudio ? "+ audio" : "");
-const browser = await chromium.launch({ executablePath: env.VOWLY_CHROMIUM_PATH || undefined, headless: true });
+const browser = await chromium.launch({
+  executablePath: env.VOWLY_CHROMIUM_PATH || undefined,
+  headless: true,
+  // Optional lower-memory mode for a shared CI host with software rendering.
+  args: env.VOWLY_LIGHT_CHROMIUM === "1" ?
+    ["--disable-gpu", "--disable-accelerated-2d-canvas", "--renderer-process-limit=3", "--num-raster-threads=1"] : [],
+});
 try {
   await check(browser, screens[0], serverHtml, false);
   for (const screen of screens) {
     await check(browser, screen, (state) => catalogFlow(state, screen));
     if (disposable) {
-      await check(browser, screen, (state) => localRoundTrip(state, browser, screen));
-      console.log("PASS " + screen.label + ": anonymous create → signed session → edit → reload → publish → guest and dashboard");
+      for (const portrait of [true, false]) {
+        await check(browser, screen, (state) => localRoundTrip(state, browser, screen, portrait));
+        console.log("PASS " + screen.label + ": anonymous edit → " +
+          (portrait ? "blocked without photo → upload both crops" : "no-photo illustration") +
+          " → publish → guest and dashboard");
+      }
     }
     for (const slug of themes) {
       await check(browser, screen, (state) => styleFlow(state, screen, slug));
       console.log("PASS " + screen.label + ": /demo/" + slug + " → RSVP + themed create; catalog → themed create");
     }
     console.log("PASS " + screen.label + ": " + screen.width + "×" + screen.height +
-      ", 10 styles, no overflow, no autoplay, no runtime errors");
+      ", 15 styles, no overflow, no autoplay, no runtime errors");
   }
 } finally {
   await browser.close();

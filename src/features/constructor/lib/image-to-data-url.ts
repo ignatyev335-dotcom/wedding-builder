@@ -1,28 +1,36 @@
-export function imageToDataUrl(file: File, maxSize = 1600) {
-  return new Promise<string>((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onerror = () => reject(new Error("Не удалось прочитать изображение."));
-    reader.onload = () => {
-      const image = new Image();
-      image.onerror = () => reject(new Error("Формат изображения не поддерживается."));
-      image.onload = () => {
-        const scale = Math.min(1, maxSize / Math.max(image.width, image.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(image.width * scale);
-        canvas.height = Math.round(image.height * scale);
-        const context = canvas.getContext("2d");
-
-        if (!context) {
-          reject(new Error("Не удалось обработать изображение."));
-          return;
-        }
-
-        context.drawImage(image, 0, 0, canvas.width, canvas.height);
-        resolve(canvas.toDataURL("image/jpeg", 0.82));
-      };
-      image.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
-  });
+// Process the original once and release its object URL promptly. On phones
+// this avoids a second, base64-encoded full-resolution copy of every file.
+export async function imageToDataUrl(file: File, maxSize = 1600, maxLength = 4_000_000) {
+  const url = URL.createObjectURL(file);
+  const image = new Image();
+  const canvas = document.createElement("canvas");
+  try {
+    await new Promise<void>((resolve, reject) => {
+      image.onload = () => resolve();
+      image.onerror = () => reject(new Error("Не удалось открыть снимок. Попробуйте JPG, PNG или WebP."));
+      image.src = url;
+    });
+    const side = Math.max(image.naturalWidth, image.naturalHeight);
+    if (!side) throw new Error("Снимок пуст или повреждён.");
+    const context = canvas.getContext("2d");
+    if (!context) throw new Error("Не удалось обработать изображение.");
+    let scale = Math.min(1, maxSize / side);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      context.fillStyle = "#fff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const encoded = canvas.toDataURL("image/jpeg", Math.max(0.7, 0.84 - attempt * 0.04));
+      if (!encoded.startsWith("data:image/jpeg;base64,")) {
+        throw new Error("Не удалось обработать фотографию. Выберите другой снимок.");
+      }
+      if (encoded.length <= maxLength) return encoded;
+      scale *= Math.min(0.87, Math.sqrt(maxLength / encoded.length) * 0.96);
+    }
+    throw new Error("Снимок слишком большой. Попробуйте уменьшить его или выберите другой.");
+  } finally {
+    URL.revokeObjectURL(url);
+    canvas.width = canvas.height = 0;
+  }
 }

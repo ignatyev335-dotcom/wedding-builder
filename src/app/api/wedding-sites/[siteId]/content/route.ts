@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { preserveLegacyPublication } from "@/features/wedding/server/publication";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
@@ -20,6 +21,10 @@ const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const name = z.string().trim().min(1).max(60);
 const unique = (values: string[]) => new Set(values).size === values.length;
 
+const cover = z.string().max(4_000_000).refine((value) => !isDemoCover(value), {
+  message: "Загрузите свой снимок вместо фотографии из примера.",
+}).nullable().optional();
+
 const contentSchema = z.object({
   draftVersion: z.iso.datetime(),
   partnerOneName: name,
@@ -33,9 +38,9 @@ const contentSchema = z.object({
     time,
     title: z.string().max(240),
   })).max(100).refine((events) => unique(events.map(({ id }) => id))),
-  coverPhoto: z.string().max(4_000_000).nullable().optional(),
-  heroImageDesktop: z.string().max(4_000_000).nullable().optional(),
-  heroImageMobile: z.string().max(4_000_000).nullable().optional(),
+  coverPhoto: cover,
+  heroImageDesktop: cover,
+  heroImageMobile: cover,
   galleryPhotos: z.array(z.string().max(4_000_000)).max(30).optional(),
   dressMoodboard: z.array(z.string().max(4_000_000)).max(4).optional(),
   faqItems: z
@@ -176,6 +181,9 @@ export async function PATCH(
       crewTimings: "Проверьте расписание команды.",
       colorPalette: "Выберите от трёх до пяти цветов.",
       customQuestions: "Проверьте вопросы и варианты ответов анкеты.",
+      coverPhoto: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
+      heroImageDesktop: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
+      heroImageMobile: "Для мобильной обложки выберите собственное фото размером до 3 МБ после обработки.",
       galleryPhotos: "Фотография слишком большая или в галерее больше 30 снимков.",
     };
     return NextResponse.json({ field, error: messages[field] ?? "Проверьте заполнение полей проекта." }, { status: 400 });

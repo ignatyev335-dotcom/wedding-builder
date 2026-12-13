@@ -84,7 +84,7 @@ export function AtelierB({
         {(alpine || image) && (
           <span className={css.imprint} aria-hidden="true">
             {image ? (
-              <picture className={css.image}>
+              <picture data-cover-portrait="true" className={css.image}>
                 {mobilePhoto && mobilePhoto !== image && <source media="(max-width: 767px)" srcSet={mobilePhoto} />}
                 <Image src={image} alt="" width={620} height={620} unoptimized
                   loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"} />
