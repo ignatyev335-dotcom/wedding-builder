@@ -1,0 +1,107 @@
+import type { Prisma } from "@prisma/client";
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+
+import { sendRsvpTelegramNotification } from "@/features/notifications/server/send-rsvp-telegram";
+import { hasValidWeddingAccess, weddingAccessCookieName } from "@/features/wedding/server/private-access";
+import { readPublishedInvitation } from "@/features/wedding/server/publication";
+import { prisma } from "@/lib/prisma";
+import { ReplyError } from "@/app/api/guests/_lib/reply";
+
+const siteFields = {
+  id: true, slug: true, status: true, publishedSnapshot: true, pinCode: true,
+  telegramAlerts: true, user: { select: { telegramChatId: true } },
+} as const;
+
+// Only RSVP fields. In particular, never select the host's internal tags, contact list or phone.
+export const responseFields = {
+  id: true, siteId: true, magicToken: true, name: true, partnerName: true, isCouple: true,
+  status: true, attendanceChoice: true, foodPreference: true, partnerFoodPreference: true,
+  dietaryRestrictions: true, allergies: true, partnerAllergies: true, hasPlusOne: true,
+  plusOneName: true, alcoholPreferences: true, needsTransport: true, transportPreference: true,
+  musicRequest: true, customAnswers: true, updatedAt: true,
+} as const;
+
+type Site = Prisma.WeddingSiteGetPayload<{ select: typeof siteFields }>;
+type Guest = Prisma.GuestGetPayload<{ select: typeof responseFields }>;
+
+async function authorisedInvitation(site: Site) {
+  if (site.status !== "PUBLISHED") return null;
+  if (site.pinCode) {
+    const value = (await cookies()).get(weddingAccessCookieName(site.id))?.value;
+    if (!hasValidWeddingAccess(site.id, site.pinCode, value)) return null;
+  }
+  return readPublishedInvitation(site);
+}
+
+export async function readPublicAccess(slug: string) {
+  const site = await prisma.weddingSite.findUnique({ where: { slug }, select: siteFields });
+  if (!site) return null;
+  const invitation = await authorisedInvitation(site);
+  return invitation ? { site, invitation } : null;
+}
+
+export async function readGuestAccess(magicToken: string) {
+  if (!magicToken || magicToken.length > 200) return null;
+  const record = await prisma.guest.findUnique({
+    where: { magicToken },
+    select: { ...responseFields, weddingSite: { select: siteFields } },
+  });
+  if (!record) return null;
+  const { weddingSite: site, ...guest } = record;
+  const invitation = await authorisedInvitation(site);
+  return invitation ? { guest, site, invitation } : null;
+}
+
+export async function notifyHost(site: Site, guest: Guest) {
+  if (!site.telegramAlerts || !site.user.telegramChatId) return;
+  // A notification outage must not turn a successfully stored answer into a failed RSVP.
+  try {
+    await sendRsvpTelegramNotification(site, guest);
+  } catch {
+    console.warn("RSVP сохранён, но отправить уведомление не удалось.");
+  }
+}
+
+export function privateJson(payload: unknown, status = 200) {
+  return NextResponse.json(payload, { status, headers: { "Cache-Control": "private, no-store" } });
+}
+
+export async function parseRequest(request: Request) {
+  if (request.headers.get("sec-fetch-site") === "cross-site" ||
+      !request.headers.get("content-type")?.toLowerCase().startsWith("application/json") ||
+      Number(request.headers.get("content-length")) > 32768) return null;
+  const body = await request.text();
+  if (body.length > 32768) return null;
+  try { return JSON.parse(body) as unknown; } catch { return null; }
+}
+
+export function replyFailure(error: unknown) {
+  return error instanceof ReplyError
+    ? privateJson({ error: error.message }, 400)
+    : privateJson({ error: "Не удалось подтвердить сохранение. Попробуйте ещё раз." }, 503);
+}
+
+export function guestAnswers(guest: Guest) {
+  // Avoid returning raw JSON or internal guest metadata from the owner response mapper.
+  const safeJson = (value: string) => {
+    try { return JSON.parse(value) as unknown; } catch { return null; }
+  };
+  const alcohol = safeJson(guest.alcoholPreferences);
+  const answers = safeJson(guest.customAnswers);
+  return {
+    revision: guest.updatedAt.toISOString(),
+    status: guest.status,
+    attendanceChoice: guest.attendanceChoice,
+    foodPreference: guest.foodPreference,
+    partnerFoodPreference: guest.partnerFoodPreference,
+    allergies: guest.allergies || guest.dietaryRestrictions,
+    partnerAllergies: guest.partnerAllergies,
+    hasPlusOne: guest.hasPlusOne,
+    plusOneName: guest.plusOneName,
+    alcoholPreferences: Array.isArray(alcohol) ? alcohol : [],
+    transportPreference: guest.transportPreference,
+    musicRequest: guest.musicRequest,
+    customAnswers: answers && typeof answers === "object" && !Array.isArray(answers) ? answers : {},
+  };
+}

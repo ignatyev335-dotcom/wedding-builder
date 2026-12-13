@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
   alcoholPreferenceCodes,
@@ -15,59 +15,139 @@ import {
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
-const alcoholLabels: Record<AlcoholPreferenceCode, string> = {
-  WINE: "Вино",
-  CHAMPAGNE: "Шампанское",
-  STRONG: "Крепкий алкоголь",
-  NONE: "Я не пью",
-};
+const labels = {
+  RU: {
+    WINE: "Вино", CHAMPAGNE: "Шампанское", STRONG: "Крепкий алкоголь", NONE: "Я не пью",
+    TRANSFER: "Нужен трансфер", OWN_CAR: "На своей машине", SELF: "Доберусь самостоятельно",
+    guest: "Имя спутника или спутницы", plus: "Вы будете со спутником?", alone: "Буду один", together: "Буду с парой",
+    couple: "Кто сможет быть с нами?", both: "Придём оба", only: "Только", neither: "Не сможем прийти",
+    food: "Предпочтение в еде", meat: "Мясо", fish: "Рыба", vegan: "Веган",
+    allergies: "Аллергии и ограничения", drinks: "Какие напитки вы предпочитаете?",
+    travel: "Как вы планируете добраться?", track: "Под какой трек вы точно пойдёте танцевать?",
+    other: "Дополнительный вопрос", choose: "Выберите вариант", answer: "Ваш ответ", and: "и",
+    loading: "Загружаем анкету…", reload: "Повторить", step: "Шаг", of: "из",
+    loadError: "Не удалось открыть анкету. Проверьте соединение и ссылку.",
+    error: "Не удалось подтвердить сохранение. Попробуйте ещё раз.", edit: "Вернуться к анкете",
+    demo: "Это предпросмотр. Ответ не отправлен.", conflict: "Анкета изменилась. Обновите страницу.",
+  },
+  EN: {
+    WINE: "Wine", CHAMPAGNE: "Champagne", STRONG: "Spirits", NONE: "No alcohol",
+    TRANSFER: "Shuttle", OWN_CAR: "By car", SELF: "I’ll make my own way",
+    guest: "Your guest’s name", plus: "Are you bringing a guest?", alone: "Just me", together: "With a guest",
+    couple: "Who will join us?", both: "Both of us", only: "Only", neither: "Neither of us",
+    food: "Meal preference", meat: "Meat", fish: "Fish", vegan: "Vegan",
+    allergies: "Allergies and dietary needs", drinks: "What would you like to drink?",
+    travel: "How will you get there?", track: "What song will get you dancing?",
+    other: "Additional question", choose: "Choose an option", answer: "Your answer", and: "and",
+    loading: "Loading your RSVP…", reload: "Retry", step: "Step", of: "of",
+    loadError: "Couldn’t open this RSVP. Check your connection and invitation link.",
+    error: "Couldn’t confirm your RSVP. Please try again.", edit: "Back to the RSVP",
+    demo: "Preview only. No response was sent.", conflict: "The RSVP has changed. Please refresh the page.",
+  },
+  ZH: {
+    WINE: "葡萄酒", CHAMPAGNE: "香槟", STRONG: "烈酒", NONE: "不饮酒",
+    TRANSFER: "需要接送", OWN_CAR: "自驾", SELF: "自行前往",
+    guest: "同行者姓名", plus: "您会携伴出席吗？", alone: "独自出席", together: "携伴出席",
+    couple: "哪位可以出席？", both: "两位都出席", only: "仅", neither: "都无法出席",
+    food: "餐饮偏好", meat: "肉类", fish: "鱼类", vegan: "纯素",
+    allergies: "过敏和饮食限制", drinks: "喜欢哪些饮品？", travel: "您打算如何前往？", track: "您想听哪首歌？",
+    other: "其他问题", choose: "请选择", answer: "您的回答", and: "和",
+    loading: "正在加载问卷…", reload: "重试", step: "步骤", of: "/",
+    loadError: "无法打开问卷。请检查网络连接和邀请链接。",
+    error: "无法确认是否已保存。请重试。", edit: "返回问卷",
+    demo: "仅供预览，未发送回复。", conflict: "问卷已更新，请刷新页面。",
+  },
+} as const;
 
-const transportOptions: Array<{
-  value: TransportPreferenceCode;
-  label: string;
-}> = [
-  { value: "TRANSFER", label: "Нужен трансфер" },
-  { value: "OWN_CAR", label: "Буду на своей машине" },
-  { value: "SELF", label: "Доберусь самостоятельно" },
-];
-
-export function RsvpQuestionnaire({
-  personalizedGuest,
-  fallbackErrorText,
-  onComplete,
-}: {
+type Props = {
   personalizedGuest: PersonalizedGuest | null;
   fallbackErrorText: string;
-  onComplete: () => void;
-}) {
-  const addGuest = useWeddingStore((state) => state.addGuest);
-  const updateGuest = useWeddingStore((state) => state.updateGuest);
+  isPublic?: boolean;
+  onComplete: (guest: PersonalizedGuest) => void;
+};
+
+type SavedAnswers = Partial<Pick<GuestResponse,
+  "status" | "hasPlusOne" | "plusOneName" | "foodPreference" | "partnerFoodPreference" |
+  "allergies" | "partnerAllergies" | "attendanceChoice" | "customAnswers" |
+  "alcoholPreferences" | "transportPreference" | "musicRequest"
+>> & { revision?: string };
+
+function guestPath(token: string) {
+  return "/api/guests/" + encodeURIComponent(token);
+}
+
+export function RsvpQuestionnaire(props: Props) {
   const language = useWeddingStore((state) => state.language);
+  const c = labels[language];
+  const draft = useWeddingStore((state) => state.siteId === "quiz-draft");
+  const isPublic = Boolean(props.isPublic && !draft);
+  const token = isPublic ? props.personalizedGuest?.magicToken : undefined;
+  const [attempt, setAttempt] = useState(0);
+  const [loaded, setLoaded] = useState<{ token: string; answers: SavedAnswers | null; attempt: number } | null>(null);
+
+  useEffect(() => {
+    if (!token) return;
+    const controller = new AbortController();
+    async function readAnswers(key: string) {
+      try {
+        const response = await fetch(guestPath(key), { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new Error();
+        const result = await response.json() as { answers?: SavedAnswers };
+        if (!result.answers?.revision) throw new Error();
+        if (!controller.signal.aborted) setLoaded({ token: key, answers: result.answers, attempt });
+      } catch {
+        if (!controller.signal.aborted) setLoaded({ token: key, answers: null, attempt });
+      }
+    }
+    void readAnswers(token);
+    return () => controller.abort();
+  }, [token, attempt]);
+
+  if (token && (loaded?.token !== token || loaded.attempt !== attempt)) {
+    return <p role="status">{c.loading}</p>;
+  }
+  if (token && !loaded?.answers) {
+    return <div className="rsvp-form">
+      <p className="rsvp-error" role="alert">{c.loadError}</p>
+      <button type="button" onClick={() => setAttempt((value) => value + 1)}>{c.reload}</button>
+    </div>;
+  }
+  return <QuestionnaireForm key={token ?? "common"} {...props} isPublic={isPublic} saved={token ? loaded?.answers ?? {} : {}} />;
+}
+
+function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onComplete, saved }: Props & { saved: SavedAnswers }) {
+  const language = useWeddingStore((state) => state.language);
+  const slug = useWeddingStore((state) => state.slug);
   const customQuestions = useWeddingStore((state) => state.customQuestions);
-  const rsvpQuestionSettings = useWeddingStore(
-    (state) => state.rsvpQuestionSettings,
-  );
+  const rsvpQuestionSettings = useWeddingStore((state) => state.rsvpQuestionSettings);
   const t = weddingCopy[language];
+  const c = labels[language];
   const [step, setStep] = useState(1);
   const [guestName, setGuestName] = useState(personalizedGuest?.name ?? "");
-  const [status, setStatus] = useState<GuestStatus>("ACCEPTED");
-  const [hasPlusOne, setHasPlusOne] = useState(false);
-  const [plusOneName, setPlusOneName] = useState("");
-  const [foodPreference, setFoodPreference] = useState("Мясо");
-  const [partnerFoodPreference, setPartnerFoodPreference] = useState("Мясо");
-  const [allergies, setAllergies] = useState("");
-  const [partnerAllergies, setPartnerAllergies] = useState("");
+  const [status, setStatus] = useState<GuestStatus>(saved.status === "DECLINED" ? "DECLINED" : "ACCEPTED");
+  const [hasPlusOne, setHasPlusOne] = useState(saved.hasPlusOne ?? false);
+  const [plusOneName, setPlusOneName] = useState(saved.plusOneName ?? "");
+  const [foodPreference, setFoodPreference] = useState(saved.foodPreference || "Мясо");
+  const [partnerFoodPreference, setPartnerFoodPreference] = useState(saved.partnerFoodPreference || "Мясо");
+  const [allergies, setAllergies] = useState(saved.allergies ?? "");
+  const [partnerAllergies, setPartnerAllergies] = useState(saved.partnerAllergies ?? "");
   const [attendanceChoice, setAttendanceChoice] =
-    useState<CoupleAttendanceCode>("BOTH");
-  const [customAnswers, setCustomAnswers] = useState<Record<string, string>>({});
-  const [alcoholPreferences, setAlcoholPreferences] = useState<
-    AlcoholPreferenceCode[]
-  >([]);
-  const [transportPreference, setTransportPreference] =
-    useState<TransportPreferenceCode>("SELF");
-  const [musicRequest, setMusicRequest] = useState("");
+    useState<CoupleAttendanceCode>(saved.attendanceChoice ?? (saved.status === "DECLINED" ? "NONE" : "BOTH"));
+  const [customAnswers, setCustomAnswers] = useState<Record<string, string>>(() =>
+    Object.fromEntries(customQuestions.flatMap((question) => {
+      const value = saved.customAnswers?.[question.id];
+      return typeof value === "string" && (question.type !== "OPTIONS" || question.options.includes(value))
+        ? [[question.id, value]] : [];
+    })),
+  );
+  const [alcoholPreferences, setAlcoholPreferences] = useState<AlcoholPreferenceCode[]>(saved.alcoholPreferences ?? []);
+  const [transportPreference, setTransportPreference] = useState<TransportPreferenceCode>(saved.transportPreference ?? "SELF");
+  const [musicRequest, setMusicRequest] = useState(saved.musicRequest ?? "");
   const [isSaving, setIsSaving] = useState(false);
+  const [previewDone, setPreviewDone] = useState(false);
   const [error, setError] = useState("");
+  const busy = useRef(false);
+  const requestId = useRef<string | null>(null);
 
   const toggleAlcohol = (value: AlcoholPreferenceCode) => {
     setAlcoholPreferences((current) => {
@@ -101,131 +181,75 @@ export function RsvpQuestionnaire({
     setStep(visibleSteps[Math.max(currentStepIndex - 1, 0)]);
   };
 
-  const canContinue =
-    step !== 1 ||
-    ((personalizedGuest?.isCouple ||
-      guestName.trim().length >= 2) &&
-      (!rsvpQuestionSettings.plusOne ||
-        !hasPlusOne ||
-        plusOneName.trim().length >= 2));
-  const isDeclined =
-    status === "DECLINED" ||
-    (personalizedGuest?.isCouple && attendanceChoice === "NONE");
+  const isDeclined = status === "DECLINED";
+  const canContinue = Boolean(personalizedGuest || guestName.trim()) &&
+    (isDeclined || !rsvpQuestionSettings.plusOne || !hasPlusOne || Boolean(plusOneName.trim()));
 
   const submit = async () => {
-    if (!canContinue) {
+    if (!canContinue || busy.current) return;
+    if (!isPublic || new URLSearchParams(window.location.search).has("editorPreview")) {
+      setPreviewDone(true);
       return;
     }
 
+    busy.current = true;
     setIsSaving(true);
     setError("");
-
-    const responseData = {
-      status:
-        personalizedGuest?.isCouple && attendanceChoice === "NONE"
-          ? "DECLINED" as const
-          : status,
-      dietaryRestrictions: rsvpQuestionSettings.food ? allergies.trim() : "",
-      foodPreference:
-        !rsvpQuestionSettings.food ||
-        (personalizedGuest?.isCouple && attendanceChoice === "PARTNER")
-          ? ""
-          : foodPreference,
-      partnerFoodPreference:
-        rsvpQuestionSettings.food &&
-        personalizedGuest?.isCouple &&
-        (attendanceChoice === "BOTH" || attendanceChoice === "PARTNER")
-          ? partnerFoodPreference
-          : undefined,
-      allergies: rsvpQuestionSettings.food ? allergies.trim() : "",
-      partnerAllergies:
-        rsvpQuestionSettings.food &&
-        personalizedGuest?.isCouple &&
-        (attendanceChoice === "BOTH" || attendanceChoice === "PARTNER")
-          ? partnerAllergies.trim()
-          : undefined,
-      alcoholPreferences: rsvpQuestionSettings.alcohol ? alcoholPreferences : [],
-      transportPreference: rsvpQuestionSettings.transport ? transportPreference : "SELF",
-      hasPlusOne:
-        personalizedGuest?.isCouple || !rsvpQuestionSettings.plusOne
-          ? false
-          : hasPlusOne,
-      plusOneName:
-        rsvpQuestionSettings.plusOne && hasPlusOne ? plusOneName.trim() : "",
-      musicRequest: rsvpQuestionSettings.music ? musicRequest.trim() : "",
-      attendanceChoice: personalizedGuest?.isCouple ? attendanceChoice : null,
-      customAnswers,
-    };
-
     try {
-      if (personalizedGuest) {
-        const response = await fetch(
-          `/api/guests/${encodeURIComponent(personalizedGuest.magicToken)}`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(responseData),
-          },
-        );
-        const data = (await response.json()) as {
-          guest?: GuestResponse;
-          error?: string;
-        };
-
-        if (!response.ok || !data.guest) {
-          throw new Error(data.error || "Не удалось сохранить ответ.");
-        }
-
-        updateGuest(data.guest);
-      } else {
-        addGuest({
-          name: guestName.trim(),
-          status,
-          dietaryRestrictions: rsvpQuestionSettings.food ? allergies.trim() : "",
-          foodPreference: rsvpQuestionSettings.food ? foodPreference : "",
-          partnerFoodPreference: "",
-          allergies: rsvpQuestionSettings.food ? allergies.trim() : "",
-          partnerAllergies: "",
-          drinks: rsvpQuestionSettings.alcohol
-            ? alcoholPreferences.map((item) => alcoholLabels[item]).join(", ")
-            : "",
-          alcoholPreferences: rsvpQuestionSettings.alcohol
-            ? alcoholPreferences
-            : [],
-          needsTransport:
-            rsvpQuestionSettings.transport && transportPreference === "TRANSFER",
-          transportPreference: rsvpQuestionSettings.transport
-            ? transportPreference
-            : null,
-          hasPlusOne: rsvpQuestionSettings.plusOne && hasPlusOne,
-          plusOneName:
-            rsvpQuestionSettings.plusOne && hasPlusOne ? plusOneName.trim() : "",
-          musicRequest: rsvpQuestionSettings.music ? musicRequest.trim() : "",
-          isCouple: false,
-          partnerName: "",
-          attendanceChoice: null,
-          tags: [],
-          customAnswers,
-        });
+      if (!personalizedGuest && !slug) throw new Error(c.loadError);
+      if (!personalizedGuest && !requestId.current) requestId.current = crypto.randomUUID();
+      const url = personalizedGuest
+        ? guestPath(personalizedGuest.magicToken)
+        : "/api/wedding/" + encodeURIComponent(slug ?? "") + "/rsvp";
+      const response = await fetch(url, {
+        method: personalizedGuest ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({
+          ...(personalizedGuest ? { revision: saved.revision } : { name: guestName.trim(), requestId: requestId.current, language }),
+          status, attendanceChoice: personalizedGuest?.isCouple ? attendanceChoice : null,
+          ...(!isDeclined && {
+            ...(rsvpQuestionSettings.plusOne && !personalizedGuest?.isCouple && {
+              hasPlusOne, plusOneName: hasPlusOne ? plusOneName.trim() : null,
+            }),
+            ...(rsvpQuestionSettings.food && {
+              foodPreference, partnerFoodPreference, allergies: allergies.trim(), partnerAllergies: partnerAllergies.trim(),
+            }),
+            ...(rsvpQuestionSettings.alcohol && { alcoholPreferences }),
+            ...(rsvpQuestionSettings.transport && { transportPreference }),
+            ...(rsvpQuestionSettings.music && { musicRequest: musicRequest.trim() }),
+            customAnswers,
+          }),
+        }),
+      });
+      const result = await response.json().catch(() => null) as { guest?: PersonalizedGuest; error?: string } | null;
+      if (!response.ok || !result?.guest?.magicToken) {
+        setError(language === "RU" ? result?.error || fallbackErrorText || c.error : response.status === 409 ? c.conflict : c.error);
+        return;
       }
-
-      onComplete();
-    } catch (requestError) {
-      setError(
-        requestError instanceof Error
-          ? requestError.message
-          : fallbackErrorText,
-      );
+      onComplete(result.guest);
+    } catch {
+      setError(c.error);
     } finally {
+      busy.current = false;
       setIsSaving(false);
     }
   };
 
+  if (previewDone) {
+    return <div className="rsvp-form" onClick={(event) => event.stopPropagation()}>
+      <p role="status">{c.demo}</p>
+      <button type="button" onClick={() => setPreviewDone(false)}>{c.edit}</button>
+    </div>;
+  }
+
   return (
-    <div className="rsvp-form rsvp-questionnaire" onClick={(event) => event.stopPropagation()}>
+    <div className="rsvp-form rsvp-questionnaire" aria-busy={isSaving} inert={isSaving} onClick={(event) => event.stopPropagation()}>
       <div
         className="rsvp-progress"
-        aria-label={`Шаг ${currentStepIndex + 1} из ${visibleSteps.length}`}
+        role="progressbar"
+        aria-valuemin={1} aria-valuemax={visibleSteps.length} aria-valuenow={currentStepIndex + 1}
+        aria-label={`${c.step} ${currentStepIndex + 1} ${c.of} ${visibleSteps.length}`}
       >
         {visibleSteps.map((item, index) => (
           <i key={item} className={index <= currentStepIndex ? "is-active" : ""} />
@@ -235,8 +259,8 @@ export function RsvpQuestionnaire({
       {personalizedGuest && (
         <p className="personal-rsvp-copy">
           {personalizedGuest.isCouple
-            ? `${personalizedGuest.name} и ${personalizedGuest.partnerName}, мы очень ждем вас!`
-            : `Дорогой(ая) ${personalizedGuest.name}, мы очень ждем тебя!`}
+            ? `${personalizedGuest.name} ${c.and} ${personalizedGuest.partnerName}`
+            : personalizedGuest.name}
         </p>
       )}
 
@@ -246,7 +270,7 @@ export function RsvpQuestionnaire({
             <label>
               <span>{t.yourName}</span>
               <input
-                required
+                required maxLength={120} autoComplete="name"
                 value={guestName}
                 placeholder={t.namePlaceholder}
                 onChange={(event) => setGuestName(event.target.value)}
@@ -255,15 +279,15 @@ export function RsvpQuestionnaire({
           )}
           {personalizedGuest?.isCouple ? (
             <div className="rsvp-couple-attendance">
-              <p className="rsvp-question">Кто сможет быть с нами?</p>
+              <p className="rsvp-question">{c.couple}</p>
               {([
-                ["BOTH", "Придем оба"],
-                ["PRIMARY", `Придет ${personalizedGuest.name}`],
-                ["PARTNER", `Придет ${personalizedGuest.partnerName}`],
-                ["NONE", "Не сможем прийти"],
+                ["BOTH", c.both],
+                ["PRIMARY", `${c.only} ${personalizedGuest.name}`],
+                ["PARTNER", `${c.only} ${personalizedGuest.partnerName}`],
+                ["NONE", c.neither],
               ] as Array<[CoupleAttendanceCode, string]>).map(([value, label]) => (
                 <button
-                  className={attendanceChoice === value ? "is-selected" : ""}
+                  aria-pressed={attendanceChoice === value} className={attendanceChoice === value ? "is-selected" : ""}
                   type="button"
                   key={value}
                   onClick={() => {
@@ -277,14 +301,14 @@ export function RsvpQuestionnaire({
             </div>
           ) : <div className="rsvp-status">
             <button
-              className={status === "ACCEPTED" ? "is-selected" : ""}
+              aria-pressed={status === "ACCEPTED"} className={status === "ACCEPTED" ? "is-selected" : ""}
               type="button"
               onClick={() => setStatus("ACCEPTED")}
             >
               {t.accepted}
             </button>
             <button
-              className={status === "DECLINED" ? "is-selected" : ""}
+              aria-pressed={status === "DECLINED"} className={status === "DECLINED" ? "is-selected" : ""}
               type="button"
               onClick={() => setStatus("DECLINED")}
             >
@@ -295,28 +319,28 @@ export function RsvpQuestionnaire({
             rsvpQuestionSettings.plusOne &&
             !personalizedGuest?.isCouple && (
             <>
-              <p className="rsvp-question">Вы будете один или с парой?</p>
+              <p className="rsvp-question">{c.plus}</p>
               <div className="rsvp-status">
                 <button
-                  className={!hasPlusOne ? "is-selected" : ""}
+                  aria-pressed={!hasPlusOne} className={!hasPlusOne ? "is-selected" : ""}
                   type="button"
                   onClick={() => setHasPlusOne(false)}
                 >
-                  Буду один
+                  {c.alone}
                 </button>
                 <button
-                  className={hasPlusOne ? "is-selected" : ""}
+                  aria-pressed={hasPlusOne} className={hasPlusOne ? "is-selected" : ""}
                   type="button"
                   onClick={() => setHasPlusOne(true)}
                 >
-                  Буду с парой
+                  {c.together}
                 </button>
               </div>
               {hasPlusOne && (
                 <label>
-                  <span>Имя спутника или спутницы</span>
+                  <span>{c.guest}</span>
                   <input
-                    value={plusOneName}
+                    value={plusOneName} maxLength={160} required
                     placeholder={t.plusOnePlaceholder}
                     onChange={(event) => setPlusOneName(event.target.value)}
                   />
@@ -332,23 +356,23 @@ export function RsvpQuestionnaire({
           {rsvpQuestionSettings.food && (!personalizedGuest?.isCouple ||
             attendanceChoice === "BOTH" ||
             attendanceChoice === "PRIMARY") && <label>
-            <span>Предпочтение в еде</span>
+            <span>{c.food}</span>
             <select
               value={foodPreference}
               onChange={(event) => setFoodPreference(event.target.value)}
             >
-              <option value="Мясо">Мясо</option>
-              <option value="Рыба">Рыба</option>
-              <option value="Веган">Веган</option>
+              <option value="Мясо">{c.meat}</option>
+              <option value="Рыба">{c.fish}</option>
+              <option value="Веган">{c.vegan}</option>
             </select>
           </label>}
           {rsvpQuestionSettings.food && (!personalizedGuest?.isCouple ||
             attendanceChoice === "BOTH" ||
             attendanceChoice === "PRIMARY") && <label>
-            <span>Аллергии и важные ограничения</span>
+            <span>{c.allergies}</span>
             <input
               value={allergies}
-              placeholder={t.allergiesPlaceholder}
+              maxLength={500} placeholder={t.allergiesPlaceholder}
               onChange={(event) => setAllergies(event.target.value)}
             />
           </label>}
@@ -357,25 +381,25 @@ export function RsvpQuestionnaire({
             (attendanceChoice === "BOTH" ||
               attendanceChoice === "PARTNER") && (
               <div className="rsvp-partner-menu">
-                <strong>Меню для {personalizedGuest.partnerName}</strong>
+                <strong>{personalizedGuest.partnerName}</strong>
                 <label>
-                  <span>Предпочтение в еде</span>
+                  <span>{c.food}</span>
                   <select
                     value={partnerFoodPreference}
                     onChange={(event) =>
                       setPartnerFoodPreference(event.target.value)
                     }
                   >
-                    <option value="Мясо">Мясо</option>
-                    <option value="Рыба">Рыба</option>
-                    <option value="Веган">Веган</option>
+                    <option value="Мясо">{c.meat}</option>
+                    <option value="Рыба">{c.fish}</option>
+                    <option value="Веган">{c.vegan}</option>
                   </select>
                 </label>
                 <label>
-                  <span>Аллергии и ограничения</span>
+                  <span>{c.allergies}</span>
                   <input
                     value={partnerAllergies}
-                    placeholder={t.allergiesPlaceholder}
+                    maxLength={500} placeholder={t.allergiesPlaceholder}
                     onChange={(event) =>
                       setPartnerAllergies(event.target.value)
                     }
@@ -385,16 +409,16 @@ export function RsvpQuestionnaire({
             )}
           {rsvpQuestionSettings.alcohol && (
             <fieldset className="rsvp-options">
-              <legend>Что из напитков вам нравится?</legend>
+              <legend>{c.drinks}</legend>
               {alcoholPreferenceCodes.map((value) => (
                 <button
                   key={value}
-                  className={alcoholPreferences.includes(value) ? "is-selected" : ""}
+                  aria-pressed={alcoholPreferences.includes(value)} className={alcoholPreferences.includes(value) ? "is-selected" : ""}
                   type="button"
                   onClick={() => toggleAlcohol(value)}
                 >
                   <Check size={12} />
-                  {alcoholLabels[value]}
+                  {c[value]}
                 </button>
               ))}
             </fieldset>
@@ -406,35 +430,36 @@ export function RsvpQuestionnaire({
         <div className="rsvp-step">
           {rsvpQuestionSettings.transport && (
             <fieldset className="rsvp-options rsvp-transport">
-              <legend>Как вы планируете добраться?</legend>
-              {transportOptions.map((option) => (
+              <legend>{c.travel}</legend>
+              {(["TRANSFER", "OWN_CAR", "SELF"] as const).map((option) => (
                 <button
-                  key={option.value}
+                  key={option}
+                  aria-pressed={transportPreference === option}
                   className={
-                    transportPreference === option.value ? "is-selected" : ""
+                    transportPreference === option ? "is-selected" : ""
                   }
                   type="button"
-                  onClick={() => setTransportPreference(option.value)}
+                  onClick={() => setTransportPreference(option)}
                 >
                   <Check size={12} />
-                  {option.label}
+                  {c[option]}
                 </button>
               ))}
             </fieldset>
           )}
           {rsvpQuestionSettings.music && (
             <label>
-              <span>Под какой трек вы точно пойдете танцевать?</span>
+              <span>{c.track}</span>
               <input
                 value={musicRequest}
-                placeholder={t.trackPlaceholder}
+                maxLength={300} placeholder={t.trackPlaceholder}
                 onChange={(event) => setMusicRequest(event.target.value)}
               />
             </label>
           )}
           {customQuestions.map((question) => (
             <label key={question.id}>
-              <span>{question.title || "Дополнительный вопрос"}</span>
+              <span>{question.title || c.other}</span>
               {question.type === "OPTIONS" ? (
                 <select
                   value={customAnswers[question.id] ?? ""}
@@ -445,7 +470,7 @@ export function RsvpQuestionnaire({
                     }))
                   }
                 >
-                  <option value="">Выберите вариант</option>
+                  <option value="">{c.choose}</option>
                   {question.options.map((option) => (
                     <option value={option} key={option}>{option}</option>
                   ))}
@@ -453,7 +478,7 @@ export function RsvpQuestionnaire({
               ) : (
                 <input
                   value={customAnswers[question.id] ?? ""}
-                  placeholder="Ваш ответ"
+                  maxLength={500} placeholder={c.answer}
                   onChange={(event) =>
                     setCustomAnswers((answers) => ({
                       ...answers,
@@ -476,21 +501,21 @@ export function RsvpQuestionnaire({
         {!isLastStep ? (
           <button
             type="button"
-            disabled={!canContinue}
+            disabled={isSaving || !canContinue}
             onClick={() =>
               isDeclined ? void submit() : goNext()
             }
           >
-            {isDeclined ? t.submit : t.continue}
+            {isSaving ? t.saving : isDeclined ? t.submit : t.continue}
             {!isDeclined && <ChevronRight size={14} />}
           </button>
         ) : (
-          <button type="button" disabled={isSaving} onClick={() => void submit()}>
+          <button type="button" disabled={isSaving || !canContinue} onClick={() => void submit()}>
             {isSaving ? t.saving : t.submit}
           </button>
         )}
       </div>
-      {error && <p className="rsvp-error">{error}</p>}
+      {error && <p className="rsvp-error" role="alert">{error}</p>}
     </div>
   );
 }

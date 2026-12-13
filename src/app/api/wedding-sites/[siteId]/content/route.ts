@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { preserveLegacyPublication } from "@/features/wedding/server/publication";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
   contentBlockCodes,
+  extraBlockCodes,
+  optionalModules,
+  themeCodes,
   countdownStyleCodes,
   cardStyleCodes,
   fontCodes,
@@ -12,12 +16,28 @@ import {
   languageCodes,
 } from "@/entities/wedding/model";
 
+const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+const name = z.string().trim().min(1).max(60);
+const unique = (values: string[]) => new Set(values).size === values.length;
+
 const contentSchema = z.object({
-  coverPhoto: z.string().max(4_000_000).nullable(),
-  heroImageDesktop: z.string().max(4_000_000).nullable(),
-  heroImageMobile: z.string().max(4_000_000).nullable(),
-  galleryPhotos: z.array(z.string().max(4_000_000)).max(30),
-  dressMoodboard: z.array(z.string().max(4_000_000)).max(4),
+  draftVersion: z.iso.datetime(),
+  partnerOneName: name,
+  partnerTwoName: name,
+  weddingDate: z.iso.date(),
+  currentTheme: z.enum(themeCodes),
+  moduleVisibility: z.record(z.enum(optionalModules), z.boolean()),
+  hiddenBlocks: z.array(z.enum(extraBlockCodes)).max(extraBlockCodes.length).refine(unique).optional(),
+  timelineEvents: z.array(z.object({
+    id: z.string().min(1).max(100),
+    time,
+    title: z.string().max(240),
+  })).max(100).refine((events) => unique(events.map(({ id }) => id))),
+  coverPhoto: z.string().max(4_000_000).nullable().optional(),
+  heroImageDesktop: z.string().max(4_000_000).nullable().optional(),
+  heroImageMobile: z.string().max(4_000_000).nullable().optional(),
+  galleryPhotos: z.array(z.string().max(4_000_000)).max(30).optional(),
+  dressMoodboard: z.array(z.string().max(4_000_000)).max(4).optional(),
   faqItems: z
     .array(
       z.object({
@@ -42,11 +62,10 @@ const contentSchema = z.object({
   noFlowersEnabled: z.boolean(),
   noFlowersText: z.string().max(700),
   transferDescription: z.string().max(700),
-  transferTime: z.string().regex(/^\d{2}:\d{2}$/),
+  transferTime: time,
   transferMeetingPoint: z.string().max(300),
-  postWeddingMode: z.boolean().optional().default(false),
   postWeddingAutoEnabled: z.boolean(),
-  postWeddingHeroImage: z.string().max(4_000_000).nullable(),
+  postWeddingHeroImage: z.string().max(4_000_000).nullable().optional(),
   postWeddingPhotoUrl: z.string().trim().max(1000),
   postWeddingThankYouText: z.string().trim().max(1200),
   customQuestions: z
@@ -77,8 +96,8 @@ const contentSchema = z.object({
     })
     .nullable()
     .optional(),
-  blockOrder: z.array(z.enum(contentBlockCodes)).length(contentBlockCodes.length),
-  ceremonyTime: z.string().regex(/^\d{2}:\d{2}$/),
+  blockOrder: z.array(z.enum(contentBlockCodes)).length(contentBlockCodes.length).refine(unique),
+  ceremonyTime: time,
   venueName: z.string().trim().max(160),
   venueAddress: z.string().trim().max(300),
   mapLatitude: z.number().min(-90).max(90).nullable(),
@@ -87,7 +106,7 @@ const contentSchema = z.object({
     .string()
     .max(7_100_000)
     .refine((value) => value.startsWith("data:audio/mpeg;base64,"))
-    .nullable(),
+    .nullable().optional(),
   customMusicName: z.string().max(200).nullable(),
   musicTrack: z.string().max(500).nullable(),
   designThemeId: z.string().max(100).nullable(),
@@ -99,10 +118,10 @@ const contentSchema = z.object({
     .min(3)
     .max(5),
   giftPaymentLink: z.string().trim().max(1000),
-  giftQrCode: z.string().max(4_000_000).nullable(),
+  giftQrCode: z.string().max(4_000_000).nullable().optional(),
   coordinatorName: z.string().trim().max(160),
   coordinatorRole: z.string().trim().max(160),
-  coordinatorPhoto: z.string().max(4_000_000).nullable(),
+  coordinatorPhoto: z.string().max(4_000_000).nullable().optional(),
   coordinatorTelegram: z.string().trim().max(500),
   coordinatorWhatsapp: z.string().trim().max(500),
   coordinatorPhone: z.string().trim().max(80),
@@ -116,12 +135,12 @@ const contentSchema = z.object({
     .array(
       z.object({
         id: z.string().max(100),
-        time: z.string().regex(/^\d{2}:\d{2}$/),
+        time: time,
         description: z.string().max(500),
         contactPerson: z.string().max(200),
       }),
     )
-    .max(60),
+    .max(60).optional(),
 }).superRefine((data, context) => {
   if (data.isPrivate && !/^\d{4}$/.test(data.pinCode)) {
     context.addIssue({
@@ -141,13 +160,35 @@ export async function PATCH(
   if (!user || !(await isSiteOwnerOrAdmin(user, siteId))) {
     return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
   }
-  const parsed = contentSchema.safeParse(await request.json());
+  const parsed = contentSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
-    return NextResponse.json({ error: "Некорректный контент сайта." }, { status: 400 });
+    const field = String(parsed.error.issues[0]?.path[0] ?? "");
+    const messages: Record<string, string> = {
+      draftVersion: "Обновите редактор: версия проекта устарела.",
+      partnerOneName: "Укажите первое имя (до 60 символов).",
+      partnerTwoName: "Укажите второе имя (до 60 символов).",
+      weddingDate: "Проверьте дату свадьбы.",
+      timelineEvents: "Проверьте время и названия событий программы.",
+      ceremonyTime: "Укажите время церемонии.",
+      pinCode: "Для приватного сайта укажите PIN из четырёх цифр.",
+      transferTime: "Проверьте время трансфера.",
+      crewTimings: "Проверьте расписание команды.",
+      colorPalette: "Выберите от трёх до пяти цветов.",
+      customQuestions: "Проверьте вопросы и варианты ответов анкеты.",
+      galleryPhotos: "Фотография слишком большая или в галерее больше 30 снимков.",
+    };
+    return NextResponse.json({ field, error: messages[field] ?? "Проверьте заполнение полей проекта." }, { status: 400 });
   }
 
   const {
+    draftVersion,
+    partnerOneName,
+    partnerTwoName,
+    weddingDate,
+    currentTheme,
+    moduleVisibility,
+    timelineEvents,
     ceremonyTime,
     venueName,
     venueAddress,
@@ -178,40 +219,43 @@ export async function PATCH(
     crewTimings,
     ...customContent
   } = parsed.data;
-  const [, data] = await prisma.$transaction([
-    prisma.weddingSite.update({
-      where: { id: siteId },
-      data: {
-        heroImageDesktop,
-        heroImageMobile,
-        giftPaymentLink,
-        giftQrCode,
-        pinCode: isPrivate ? pinCode : null,
-        defaultLanguage: language,
-        musicTrackId: musicTrack,
-        designThemeId,
-        decorativeAssetId,
-        crewTimings: {
-          deleteMany: {},
-          create: crewTimings.map((item, sortOrder) => ({
-            time: item.time,
-            description: item.description,
-            contactPerson: item.contactPerson,
-            sortOrder,
-          })),
-        },
-      },
-    }),
-    prisma.weddingData.update({
+
+  // Capture the last live version of pre-snapshot projects before editing.
+  await preserveLegacyPublication(siteId);
+  const updatedAt = await prisma.$transaction(async (tx) => {
+    const prior = await tx.weddingData.findUnique({
       where: { weddingSiteId: siteId },
+      select: { updatedAt: true, customContent: true },
+    });
+    if (!prior || prior.updatedAt.toISOString() !== draftVersion) return null;
+
+    // Retain original quiz settings and omitted media (already stored in the
+    // site's document); null or [] in the patch is an explicit removal.
+    let existing: Record<string, unknown> = {};
+    if (prior.customContent) {
+      try {
+        const value = JSON.parse(prior.customContent);
+        if (value && typeof value === "object" && !Array.isArray(value)) existing = value;
+      } catch {
+        // A malformed legacy document must not prevent editing a project.
+      }
+    }
+    const nextVersion = new Date(Math.max(Date.now(), prior.updatedAt.getTime() + 1));
+    const { count } = await tx.weddingData.updateMany({
+      where: { weddingSiteId: siteId, updatedAt: prior.updatedAt },
       data: {
+        updatedAt: nextVersion,
+        partnerOneName,
+        partnerTwoName,
+        weddingDate: new Date(weddingDate + "T12:00:00.000Z"),
+        timeline: JSON.stringify(timelineEvents),
         ceremonyTime,
         venueName,
         venueAddress,
         mapLatitude,
         mapLongitude,
         colorPalette: JSON.stringify(colorPalette),
-        dressMoodboard: JSON.stringify(dressMoodboard),
+        dressMoodboard: dressMoodboard ? JSON.stringify(dressMoodboard) : undefined,
         faqItems: JSON.stringify(faqItems),
         customQuestions: JSON.stringify(customQuestions),
         coordinatorName,
@@ -222,11 +266,67 @@ export async function PATCH(
         coordinatorPhone,
         coordinatorMapLink,
         photoMask,
-        customContent: JSON.stringify(customContent),
+        customContent: JSON.stringify({ ...existing, ...customContent }),
       },
-      select: { weddingSiteId: true },
-    }),
-  ]);
+    });
+    // Another tab may have committed between reading and writing the row.
+    if (!count) return null;
 
-  return NextResponse.json({ id: data.weddingSiteId });
+    const site = await tx.weddingSite.update({
+      where: { id: siteId },
+      data: {
+        theme: currentTheme,
+        heroImageDesktop,
+        heroImageMobile,
+        giftPaymentLink,
+        giftQrCode,
+        pinCode: isPrivate ? pinCode : null,
+        defaultLanguage: language,
+        musicTrackId: musicTrack,
+        designThemeId,
+        decorativeAssetId,
+        crewTimings: crewTimings ? {
+          deleteMany: {},
+          create: crewTimings.map(({ time, description, contactPerson }, sortOrder) => ({
+            time, description, contactPerson, sortOrder,
+          })),
+        } : undefined,
+      },
+      select: {
+        id: true,
+        modules: { select: { type: true, isEnabled: true, sortOrder: true } },
+      },
+    });
+
+    // Existing settings, positions and modules outside the editor (HERO,
+    // STORY, etc.) must survive a toggle. A missing row means disabled.
+    const modules = new Map(site.modules.map((m) => [m.type, m]));
+    for (const isEnabled of [false, true]) {
+      const types = optionalModules.filter((type) =>
+        modules.has(type) && moduleVisibility[type] === isEnabled &&
+        modules.get(type)?.isEnabled !== isEnabled,
+      );
+      if (types.length) {
+        await tx.siteModule.updateMany({
+          where: { weddingSiteId: siteId, type: { in: types } },
+          data: { isEnabled },
+        });
+      }
+    }
+    const missing = optionalModules.filter((type) => !modules.has(type) && moduleVisibility[type]);
+    if (missing.length) {
+      const lastOrder = Math.max(-1, ...site.modules.map((m) => m.sortOrder));
+      await tx.siteModule.createMany({
+        data: missing.map((type, index) => ({
+          weddingSiteId: siteId, type, isEnabled: true, sortOrder: lastOrder + 1 + index,
+        })),
+      });
+    }
+    return nextVersion;
+  });
+
+  if (!updatedAt) {
+    return NextResponse.json({ error: "Сохранена другая версия проекта." }, { status: 412 });
+  }
+  return NextResponse.json({ id: siteId, draftVersion: updatedAt.toISOString() });
 }

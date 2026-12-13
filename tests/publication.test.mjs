@@ -1,0 +1,205 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {
+  guestView, publicationMode, publishedView, crewView, guestLanguage, teamVenue,
+} from "../src/features/wedding/server/publication-policy.ts";
+
+const privateValue = "private-test-value";
+const draft = {
+  siteId: privateValue, slug: "demo", guests: [{ name: privateValue }],
+  telegramProfile: { chatId: privateValue }, pinCode: privateValue,
+  crewTimings: [{ id: "c", time: "09:00", description: "Концерт", contactPerson: privateValue }], futureInternal: privateValue,
+  partnerOneName: "А", partnerTwoName: "Б", weddingDate: "2030-07-14",
+  platformContent: { rsvpEnabled: true, timelineEnabled: true, mapEnabled: true, dressCodeEnabled: true },
+  moduleVisibility: { RSVP: true, TIMELINE: true, MAP: true, TRANSFER: true, DRESS_CODE: true },
+  currentTheme: "CLASSIC", timelineEvents: [{ id: "1", title: "Ужин", time: "18:00" }],
+  language: "RU", hiddenBlocks: [], galleryPhotos: ["public-photo"],
+};
+test("Draft and archived content are not public; explicit preview requires editor access", () => {
+  for (const status of ["DRAFT", "ARCHIVED", "PUBLISHED"]) {
+    assert.equal(publicationMode(status, true, false), "deny");
+    assert.equal(publicationMode(status, true, true), "preview");
+    assert.equal(publicationMode(status, false, true), status === "PUBLISHED" ? "live" : "deny");
+    assert.equal(publicationMode(status, false, false), status === "PUBLISHED" ? "live" : "deny");
+  }
+});
+test("A guest receives only invitation fields, never organizer or team state", () => {
+  const guest = guestView(draft);
+  assert.equal(guest.slug, "demo");
+  assert.equal(guest.partnerTwoName, "Б");
+  assert.equal(guest.siteId, undefined);
+  assert.deepEqual(guest.guests, []);
+  assert.deepEqual(guest.crewTimings, []);
+  assert.equal(guest.telegramProfile, null);
+  assert.equal(guest.pinCode, "");
+  assert.equal(JSON.stringify(guest).includes(privateValue), false);
+});
+test("Published content is isolated from later edits; corrupt and future snapshots fail closed", () => {
+  const snapshot = JSON.parse(JSON.stringify({version: 1, invitation: guestView(draft), crew: draft.crewTimings}));
+  const updated = {...draft, partnerOneName: "Иное имя"};
+  assert.equal(publishedView(snapshot)?.partnerOneName, "А");
+  assert.notEqual(publishedView(snapshot)?.partnerOneName, updated.partnerOneName);
+  assert.equal(JSON.stringify(publishedView(snapshot)).includes(privateValue), false);
+  assert.equal(publishedView({...snapshot, version: 2}), null);
+  assert.equal(publishedView({version: 1, invitation: {}}), null);
+  assert.equal(publishedView(null), null);
+  assert.equal(crewView(snapshot)[0].contactPerson, privateValue);
+});
+test("Disabled presentation sections do not transmit their hidden content", () => {
+  const guest = guestView({
+    ...draft, hiddenBlocks: ["COORDINATOR", "GALLERY", "FAQ", "WELCOME", "WISHLIST"],
+    galleryPhotos: [privateValue], coordinatorPhone: privateValue,
+    faqItems: [{ question: privateValue }], invitationText: privateValue,
+    wishlistText: privateValue, wishlistItems: [{ title: privateValue }],
+    moduleVisibility: {...draft.moduleVisibility, TIMELINE: false, TRANSFER: false, RSVP: false},
+    timelineEvents: [{ title: privateValue }], transferMeetingPoint: privateValue,
+    customQuestions: [{ title: privateValue }],
+  });
+  assert.equal(JSON.stringify(guest).includes(privateValue), false);
+});
+test("Personal language overrides the default only when supported", () => {
+  assert.equal(guestLanguage("EN", "RU"), "EN");
+  assert.equal(guestLanguage(null, "ZH"), "ZH");
+  assert.equal(guestLanguage("bad", "RU"), "RU");
+});
+
+// Exercise the real status handler, DTO projection and snapshot lifecycle, without
+// network, production credentials or a running Next server. Only DB/auth are stubs.
+const { registerHooks } = await import("node:module");
+const { Prisma } = await import("@prisma/client");
+const { readFileSync } = await import("node:fs");
+const root = new URL("../src/", import.meta.url);
+const stubs = new Map([
+  ["next/server", "export const NextResponse=Response"],
+  ["@/lib/auth/session", "export const getCurrentUser=async()=>globalThis.__vowlyOwner, isSiteOwnerOrAdmin=async(user,id)=>user.id===globalThis.__vowlyRow.userId && id===globalThis.__vowlyRow.id;"],
+  ["@/lib/prisma", "export const prisma=globalThis.__vowlyDatabase;"],
+]);
+registerHooks({
+  resolve(s, context, next) {
+    if (stubs.has(s)) return {shortCircuit:true, url:"data:text/javascript," + encodeURIComponent(stubs.get(s))};
+    if (s.startsWith("@/")) return {shortCircuit:true, url:new URL(s.slice(2) + ".ts", root).href};
+    return next(s, context);
+  },
+});
+const owner = {id:"test-owner", role:"USER", provider:"EMAIL"};
+const version = "2028-01-01T10:00:00.000Z";
+function freshSite() {
+  globalThis.__vowlyOwner = owner;
+  return globalThis.__vowlyRow = {
+    id:"site-1", userId:owner.id, slug:"wedding-1", status:"DRAFT", theme:"EDITORIAL",
+    pinCode:privateValue, guests:[{name:privateValue}], user:{telegramId:privateValue},
+    publishedSnapshot:null, crewShareKey:null, publishedAt:null, defaultLanguage:"RU",
+    designTheme:null, decorativeAsset:null, musicTrack:null, removeBranding:false,
+    modules:[{ type:"RSVP", isEnabled:true },{type:"TIMELINE", isEnabled:true}],
+    data:{
+      updatedAt:new Date(version), weddingDate:new Date("2031-09-10T12:00Z"),
+      partnerOneName:"Ирина", partnerTwoName:"Олег", ceremonyTime:"18:00",
+      venueAddress:privateValue,
+      customContent:JSON.stringify({ invitationText:"Ждём вас!", hiddenBlocks:["FAQ"] }),
+      timeline:JSON.stringify([{id:"a", time:"19:20", title:"Ужин"}]),
+    },
+  };
+}
+function matches(row, where) {
+  return Object.entries(where).every(([k,v]) =>
+    k === "publishedSnapshot" && v?.equals === Prisma.DbNull ? row[k] === null : row[k] === v,
+  );
+}
+const db = globalThis.__vowlyDatabase = {
+  $transaction: async fn => fn(db),
+  platformContent: { findUnique: async () => null },
+  crewTiming: { findMany: async () => draft.crewTimings },
+  weddingSite: {
+    findUnique: async ({where,select}) => {
+      assert(!select.guests && !select.user && !select.orders);
+      const row = globalThis.__vowlyRow;
+      if (!matches(row, where)) return null;
+      return Object.fromEntries(Object.keys(select).map(key=>[key,row[key]]));
+    },
+    findFirst: async args => db.weddingSite.findUnique(args),
+    update: async ({where,data,select}) => {
+      const row = globalThis.__vowlyRow;
+      assert(matches(row, where));
+      Object.assign(row, data, {publishedSnapshot:data.publishedSnapshot === Prisma.DbNull ? null : data.publishedSnapshot});
+      return Object.fromEntries(Object.keys(select).map(key=>[key,row[key]]));
+    },
+    updateMany: async ({where,data}) => {
+      const row = globalThis.__vowlyRow;
+      if (!matches(row,where)) return {count:0};
+      Object.assign(row,data);
+      return {count:1};
+    },
+  },
+};
+const { readPreviewInvitation, readPublishedInvitation, preserveLegacyPublication } =
+  await import("@/features/wedding/server/publication");
+const { PATCH } = await import("../src/app/api/wedding-sites/[siteId]/route.ts");
+const patch = (status, draftVersion) => PATCH(new Request("https://local.test/api/wedding-sites/site-1", {
+  method:"PATCH", body:JSON.stringify({status,draftVersion}),
+}), {params:Promise.resolve({siteId:"site-1"})});
+
+test("publish captures the checked draft, then only explicit re-publication updates the public page", async () => {
+  const row = freshSite();
+  assert.equal(await readPublishedInvitation(row),null);
+  const draft = await readPreviewInvitation(row.id);
+  assert.equal(draft.siteId,"quiz-draft");
+  assert.equal(draft.partnerOneName,"Ирина");
+  assert.equal((await patch("PUBLISHED","2030-01-01T00:00:00.000Z")).status,409);
+  assert.equal(row.status,"DRAFT");
+  const response = await patch("PUBLISHED",version);
+  assert.equal(response.status,200);
+  assert.equal((await response.json()).publicUrl,"https://local.test/wedding/wedding-1");
+  const key = row.crewShareKey;
+  assert.equal(key.length,43);
+  const doc = await readPublishedInvitation(row);
+  assert.equal(doc.timelineEvents[0].title,"Ужин");
+  assert.equal(doc.moduleVisibility.RSVP,true);
+  assert.equal(doc.currentTheme,"EDITORIAL");
+  assert.equal(doc.invitationText,"Ждём вас!");
+  assert.equal(JSON.stringify(doc).includes(privateValue),false);
+  assert.deepEqual(doc.hiddenBlocks,["FAQ"]);
+  assert.equal(doc.venueAddress,"");
+  assert.equal(teamVenue(row.publishedSnapshot).venueAddress,privateValue);
+  row.data.partnerOneName = "Елена";
+  row.data.updatedAt = new Date("2028-01-01T10:01:00Z");
+  assert.equal((await readPreviewInvitation(row.id)).partnerOneName,"Елена");
+  assert.equal((await readPublishedInvitation(row)).partnerOneName,"Ирина");
+  assert.equal((await patch("PUBLISHED",version)).status,409);
+  assert.equal((await patch("PUBLISHED",row.data.updatedAt.toISOString())).status,200);
+  assert.equal((await readPublishedInvitation(row)).partnerOneName,"Елена");
+  assert.equal(row.crewShareKey,key);
+  const archive = await patch("ARCHIVED");
+  assert.equal((await archive.json()).publicUrl,null);
+  assert.equal(await readPublishedInvitation(row),null);
+  assert.equal(row.crewShareKey,null);
+  assert.equal((await patch("PUBLISHED")).status,200);
+  assert.notEqual(row.crewShareKey,key);
+  assert.equal((await patch("DRAFT")).status,200);
+  assert.equal(await readPublishedInvitation(row),null);
+});
+
+test("a legacy published page stays online; first save freezes its old version exactly once", async () => {
+  const row = freshSite();
+  row.status="PUBLISHED";
+  assert.equal((await readPublishedInvitation(row)).partnerOneName,"Ирина");
+  assert.equal(row.publishedSnapshot,null);
+  await preserveLegacyPublication(row.id);
+  row.data.partnerOneName="Новое имя";
+  await preserveLegacyPublication(row.id);
+  assert.equal((await readPublishedInvitation(row)).partnerOneName,"Ирина");
+  row.publishedSnapshot={version:2};
+  assert.equal(await readPublishedInvitation(row),null);
+});
+
+test("anonymous users and non-owners cannot publish; no billing claim in the release button", async () => {
+  const row = freshSite();
+  globalThis.__vowlyOwner={...owner,provider:"ANONYMOUS"};
+  assert.equal((await patch("PUBLISHED")).status,401);
+  globalThis.__vowlyOwner={...owner,id:"other"};
+  assert.equal((await patch("PUBLISHED")).status,403);
+  assert.equal(row.publishedSnapshot,null);
+  const panel=readFileSync(new URL("features/constructor/ui/packages-panel.tsx",root),"utf8");
+  assert.doesNotMatch(panel,/Оплатить|СБП/);
+  const page=readFileSync(new URL("app/wedding/[slug]/page.tsx",root),"utf8");
+  assert.doesNotMatch(page,/guests: true|telegramProfile:|YandexMetrica/);
+});

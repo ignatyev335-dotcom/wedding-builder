@@ -26,6 +26,8 @@ import type {
 import { guestTagCodes } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 
+import { canonicalInvitationLink, csvRows, guestStats } from "@/features/guests/guest-tools";
+
 type GuestFilter = "ALL" | "ACCEPTED" | "DECLINED" | "PENDING";
 
 type ConstructorGuest = GuestResponse & {
@@ -156,12 +158,6 @@ function makeQuestionId() {
   return `question-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function getInvitationUrl(siteId: string | null | undefined, token: string) {
-  const baseUrl =
-    typeof window !== "undefined" ? window.location.origin : "https://vowly.ru";
-  return `${baseUrl}/wedding/${siteId ?? "demo"}?guest=${token}`;
-}
-
 function toggleTag(tags: GuestTagCode[], tag: GuestTagCode) {
   return tags.includes(tag)
     ? tags.filter((item) => item !== tag)
@@ -188,38 +184,8 @@ function getLanguageText(value?: string | null) {
   return languageLabels[value as LanguageCode] ?? languageLabels.RU;
 }
 
-function downloadCsv(guests: ConstructorGuest[]) {
-  const rows = [
-    [
-      "Имя",
-      "Телефон",
-      "Статус",
-      "Еда",
-      "Аллергии",
-      "Алкоголь",
-      "Транспорт",
-      "Музыка",
-    ],
-    ...guests.map((guest) => [
-      guest.partnerName ? `${guest.name} и ${guest.partnerName}` : guest.name,
-      guest.phone || "",
-      statusLabels[guest.status],
-      getFoodText(guest.foodPreference),
-      guest.allergies || "",
-      getAlcoholText(guest.alcoholPreferences),
-      getTransportText(guest.transportPreference),
-      guest.musicRequest || "",
-    ]),
-  ];
-
-  const csv = rows
-    .map((row) =>
-      row
-        .map((cell) => `"${String(cell).replaceAll('"', '""')}"`)
-        .join(";"),
-    )
-    .join("\n");
-
+function downloadCsv(guests: ConstructorGuest[], questions: CustomQuestion[]) {
+  const csv = csvRows(guests, questions);
   const blob = new Blob([`\uFEFF${csv}`], {
     type: "text/csv;charset=utf-8;",
   });
@@ -233,229 +199,163 @@ function downloadCsv(guests: ConstructorGuest[]) {
 
 export function GuestsPanel() {
   const {
-    siteId,
-    customQuestions,
-    rsvpQuestionSettings,
-    setCustomQuestions,
-    setRsvpQuestionSetting,
+    siteId, slug, language, customQuestions, rsvpQuestionSettings, setCustomQuestions,
+    setRsvpQuestionSetting, setGuests, updateGuest,
   } = useWeddingStore();
-
-  const [guests, setGuests] = useState<ConstructorGuest[]>([]);
-  const [guestForm, setGuestForm] = useState<GuestFormState>(emptyGuestForm);
+  const guests: ConstructorGuest[] = useWeddingStore((state) => state.guests);
+  const api = siteId && siteId !== "quiz-draft"
+    ? "/api/wedding-sites/" + encodeURIComponent(siteId) + "/guests" : null;
+  const [guestForm, setGuestForm] = useState<GuestFormState>({ ...emptyGuestForm, inviteLanguage: language });
   const [bulkGuests, setBulkGuests] = useState("");
   const [filter, setFilter] = useState<GuestFilter>("ALL");
+  const [search, setSearch] = useState("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  const [isSavingQuestions, setIsSavingQuestions] = useState(false);
+  const [manualLink, setManualLink] = useState<{ id: string; url: string } | null>(null);
+  const [isLoading, setIsLoading] = useState(Boolean(api));
   const [error, setError] = useState<string | null>(null);
+  const [refresh, setRefresh] = useState(0);
+  const [notice, setNotice] = useState("");
 
-  const questionById = useMemo(() => {
-    return new Map(
-      customQuestions.map((question) => [
-        question.id,
-        question.title || "Дополнительный вопрос",
-      ]),
-    );
-  }, [customQuestions]);
-
-  const guestStats = useMemo(() => {
-    const accepted = guests.filter((guest) => guest.status === "ACCEPTED").length;
-    const declined = guests.filter((guest) => guest.status === "DECLINED").length;
-
-    return {
-      total: guests.length,
-      accepted,
-      declined,
-      pending: guests.length - accepted - declined,
-    };
-  }, [guests]);
-
+  const questionById = useMemo(() => new Map(
+    customQuestions.map((question) => [question.id, question.title || "Дополнительный вопрос"]),
+  ), [customQuestions]);
+  const counts = useMemo(() => guestStats(guests), [guests]);
   const filteredGuests = useMemo(() => {
-    if (filter === "ALL") return guests;
-    return guests.filter((guest) => guest.status === filter);
-  }, [filter, guests]);
+    const term = search.trim().toLocaleLowerCase();
+    return guests.filter((guest) =>
+      (filter === "ALL" || guest.status === filter) &&
+      [guest.name, guest.partnerName, guest.plusOneName, guest.phone]
+        .some((value) => value?.toLocaleLowerCase().includes(term)),
+    );
+  }, [filter, guests, search]);
 
   useEffect(() => {
-    let cancelled = false;
-
-    async function loadGuests() {
-      if (!siteId) {
-        setGuests([]);
-        return;
-      }
-
+    if (!api) return;
+    const controller = new AbortController();
+    async function loadGuests(url: string) {
       try {
-        const response = await fetch(`/api/wedding-sites/${siteId}/guests`);
-        if (!response.ok) return;
-
-        const data = (await response.json()) as { guests?: ConstructorGuest[] };
-        if (!cancelled) setGuests(data.guests ?? []);
-      } catch {
-        if (!cancelled) {
-          setError("Не удалось загрузить гостей. Попробуйте обновить страницу.");
+        const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const data = (await response.json()) as { guests: ConstructorGuest[] };
+        if (!controller.signal.aborted && useWeddingStore.getState().siteId === siteId) {
+          setGuests(data.guests);
         }
+      } catch {
+        if (!controller.signal.aborted) setError("Не удалось обновить список гостей. Повторите попытку.");
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     }
+    void loadGuests(api);
+    return () => controller.abort();
+  }, [api, refresh, setGuests, siteId]);
 
-    void loadGuests();
-
-    return () => {
-      cancelled = true;
+  async function createGuests(batch: boolean) {
+    if (isLoading) return;
+    if (!api) {
+      setError("Сохраните приглашение, прежде чем добавлять гостей.");
+      return;
+    }
+    const names = bulkGuests.split("\n").map((item) => item.trim()).filter(Boolean);
+    if (batch && (!names.length || names.length > 100)) {
+      setError("Добавляйте от 1 до 100 приглашений за раз.");
+      return;
+    }
+    if (!batch && (!guestForm.name.trim() || (guestForm.isCouple && !guestForm.partnerName.trim()))) {
+      setError(guestForm.name.trim() ? "Укажите имя второго гостя." : "Введите имя гостя.");
+      return;
+    }
+    const payload = batch ? {
+      guests: names.map((entry) => {
+        const [name, ...partner] = entry.split(/\s*\+\s*/);
+        return { name, isCouple: partner.length > 0, partnerName: partner.join(" + "), inviteLanguage: guestForm.inviteLanguage };
+      }),
+    } : {
+      ...guestForm, phone: guestForm.phone.trim() || null,
+      partnerName: guestForm.isCouple ? guestForm.partnerName.trim() : null,
     };
-  }, [siteId]);
-
-  async function createGuest(payload: GuestFormState) {
-    if (!siteId) {
-      setError("Сначала сохраните сайт, а затем добавляйте гостей.");
-      return;
-    }
-
-    const guestName = payload.name.trim();
-    if (!guestName) {
-      setError("Введите имя гостя.");
-      return;
-    }
-
     setIsLoading(true);
     setError(null);
-
+    setNotice("");
     try {
-      const response = await fetch(`/api/wedding-sites/${siteId}/guests`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          name: guestName,
-          phone: payload.phone.trim() || null,
-          inviteLanguage: payload.inviteLanguage,
-          isCouple: payload.isCouple,
-          partnerName: payload.isCouple ? payload.partnerName.trim() || null : null,
-          tags: payload.tags,
-        }),
+      const response = await fetch(api, {
+        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
       });
-
-      if (!response.ok) throw new Error("create_guest_failed");
-
-      const data = (await response.json()) as { guest?: ConstructorGuest };
-      if (data.guest) setGuests((items) => [data.guest!, ...items]);
-
-      setGuestForm(emptyGuestForm);
+      const result = await response.json() as { guest?: ConstructorGuest; guests?: ConstructorGuest[]; error?: string };
+      if (!response.ok || !(result.guest || result.guests)) {
+        setError(result.error || "Не удалось добавить гостей.");
+        return;
+      }
+      if (useWeddingStore.getState().siteId !== siteId) return;
+      const created = result.guests ?? (result.guest ? [result.guest] : []);
+      setGuests([...created, ...useWeddingStore.getState().guests]);
+      setNotice("Добавлено приглашений: " + created.length + ". Ссылки доступны в списке ниже.");
+      if (batch) setBulkGuests("");
+      else setGuestForm({ ...emptyGuestForm, inviteLanguage: guestForm.inviteLanguage });
+      setFilter("ALL");
+      setSearch("");
     } catch {
-      setError("Не получилось добавить гостя. Проверьте данные и попробуйте еще раз.");
+      setError("Нет подтверждения от сервера. Обновите список перед повтором.");
     } finally {
       setIsLoading(false);
     }
   }
 
-  async function addBulkGuests() {
-    const names = bulkGuests
-      .split("\n")
-      .map((item) => item.trim())
-      .filter(Boolean);
-
-    if (!names.length) return;
-
-    for (const name of names) {
-      await createGuest({ ...emptyGuestForm, name });
-    }
-
-    setBulkGuests("");
-  }
-
   async function updateGuestTags(guest: ConstructorGuest, tag: GuestTagCode) {
-    const nextTags = toggleTag(guest.tags ?? [], tag);
-    setGuests((items) =>
-      items.map((item) =>
-        item.id === guest.id ? { ...item, tags: nextTags } : item,
-      ),
-    );
-
+    if (!api || isLoading) return;
+    setIsLoading(true);
+    setError(null);
     try {
-      await fetch(`/api/wedding-sites/${siteId}/guests`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          guestId: guest.id,
-          tags: nextTags,
-        }),
+      const response = await fetch(api, {
+        method: "PATCH", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ guestId: guest.id, tags: toggleTag(guest.tags ?? [], tag) }),
       });
+      if (!response.ok) throw new Error();
+      const saved = await response.json() as { guest: ConstructorGuest };
+      if (useWeddingStore.getState().siteId === siteId) updateGuest(saved.guest);
     } catch {
-      setError("Теги обновлены локально, но сервер пока не ответил.");
+      setError("Не удалось обновить теги. Повторите попытку.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
   async function copyGuestLink(guest: ConstructorGuest) {
-    if (!guest.magicToken) {
+    const link = guest.invitationUrl
+      ? new URL(guest.invitationUrl, window.location.origin).href
+      : canonicalInvitationLink(window.location.origin, slug, guest.magicToken);
+    if (!guest.magicToken || !link) {
       setError("У этого гостя пока нет персональной ссылки.");
       return;
     }
-
-    const link = getInvitationUrl(siteId, guest.magicToken);
-    await navigator.clipboard.writeText(link);
-    setCopiedToken(guest.magicToken);
-    window.setTimeout(() => setCopiedToken(null), 1800);
-  }
-
-  async function saveQuestions(nextQuestions: CustomQuestion[]) {
-    setCustomQuestions(nextQuestions);
-    setIsSavingQuestions(true);
-
+    setManualLink(null);
     try {
-      await fetch(`/api/wedding-sites/${siteId}/content`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customQuestions: nextQuestions }),
-      });
+      await navigator.clipboard.writeText(link);
+      setCopiedToken(guest.magicToken);
+      window.setTimeout(() => setCopiedToken((current) => current === guest.magicToken ? null : current), 1800);
     } catch {
-      setError("Вопросы обновлены локально, но не сохранились на сервере.");
-    } finally {
-      setIsSavingQuestions(false);
+      setManualLink({ id: guest.id, url: link });
     }
   }
 
-  async function updateRsvpQuestionSetting(
-    key: RsvpQuestionKey,
-    enabled: boolean,
-  ) {
-    setRsvpQuestionSetting(key, enabled);
-
-    try {
-      await fetch(`/api/wedding-sites/${siteId}/content`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          rsvpQuestionSettings: {
-            ...rsvpQuestionSettings,
-            [key]: enabled,
-          },
-        }),
-      });
-    } catch {
-      setError("Настройка вопроса обновлена локально, но не сохранилась на сервере.");
-    }
-  }
-
-  function addQuestion(
-    preset?: Pick<CustomQuestion, "title" | "type" | "options">,
-  ) {
-    const question: CustomQuestion = {
-      id: makeQuestionId(),
-      title: preset?.title ?? "Новый вопрос",
-      type: preset?.type ?? "TEXT",
-      options: preset?.options ?? [],
-    };
-
-    void saveQuestions([...customQuestions, question]);
+  // Site content, including question settings, belongs to the editor's single autosave queue.
+  // Guest records above use their own authenticated endpoint and never enter a public snapshot.
+  function addQuestion(preset?: Pick<CustomQuestion, "title" | "type" | "options">) {
+    if (customQuestions.length >= 5) return;
+    setCustomQuestions([...customQuestions, {
+      id: makeQuestionId(), title: preset?.title ?? "Новый вопрос",
+      type: preset?.type ?? "TEXT", options: preset?.options ?? [],
+    }]);
   }
 
   function updateQuestion(id: string, patch: Partial<CustomQuestion>) {
-    const nextQuestions = customQuestions.map((question) =>
+    setCustomQuestions(customQuestions.map((question) =>
       question.id === id ? { ...question, ...patch } : question,
-    );
-    void saveQuestions(nextQuestions);
+    ));
   }
 
   function removeQuestion(id: string) {
-    void saveQuestions(customQuestions.filter((question) => question.id !== id));
+    setCustomQuestions(customQuestions.filter((question) => question.id !== id));
   }
 
   return (
@@ -467,23 +367,23 @@ export function GuestsPanel() {
         </h1>
         <p className="max-w-2xl text-base leading-7 text-stone-600">
           Добавьте гостей, настройте вопросы и отправьте каждому персональную
-          ссылку. Подробную аналитику будет удобнее смотреть в личном кабинете.
+          ссылку. В подсчёте мест учтены пары и подтверждённые спутники.
         </p>
       </div>
 
       {error ? (
-        <div className="rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-base text-rose-700">
+        <div role="alert" className="rounded-3xl border border-rose-200 bg-rose-50 px-5 py-4 text-base text-rose-700">
           {error}
         </div>
       ) : null}
 
-      <div className="grid gap-3 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         {(
           [
-          ["Всего гостей", guestStats.total, Users],
-          ["Подтвердили", guestStats.accepted, Check],
-          ["Отказались", guestStats.declined, Trash2],
-          ["Ждем ответ", guestStats.pending, Copy],
+          ["Всего мест", counts.total, Users],
+          ["Подтвердили", counts.accepted, Check],
+          ["Отказались", counts.declined, Trash2],
+          ["Ждём ответ", counts.pending, Copy],
           ] as Array<[string, number, LucideIcon]>
         ).map(([label, value, Icon]) => (
           <div
@@ -505,7 +405,7 @@ export function GuestsPanel() {
           <div>
             <h2 className="text-xl font-semibold text-stone-950">Добавить гостя</h2>
             <p className="mt-1 text-base text-stone-600">
-              Ссылка создастся автоматически. Ее можно сразу отправить гостю.
+              {api ? "Ссылка создаётся сразу. Отправьте её после публикации приглашения." : "Сначала сохраните сайт. В черновике можно настроить вопросы ниже."}
             </p>
           </div>
         </div>
@@ -514,7 +414,7 @@ export function GuestsPanel() {
           <label className="space-y-2">
             <span className="text-sm font-medium text-stone-600">Имя гостя</span>
             <input
-              value={guestForm.name}
+              value={guestForm.name} maxLength={120} required
               onChange={(event) =>
                 setGuestForm((state) => ({ ...state, name: event.target.value }))
               }
@@ -524,9 +424,9 @@ export function GuestsPanel() {
           </label>
 
           <label className="space-y-2">
-            <span className="text-sm font-medium text-stone-600">Телефон</span>
+            <span className="text-sm font-medium text-stone-600">Телефон · необязательно</span>
             <input
-              value={guestForm.phone}
+              value={guestForm.phone} type="tel" maxLength={30}
               onChange={(event) =>
                 setGuestForm((state) => ({ ...state, phone: event.target.value }))
               }
@@ -577,7 +477,7 @@ export function GuestsPanel() {
 
             {guestForm.isCouple ? (
               <input
-                value={guestForm.partnerName}
+                value={guestForm.partnerName} maxLength={120} required aria-label="Имя второго гостя"
                 onChange={(event) =>
                   setGuestForm((state) => ({
                     ...state,
@@ -623,36 +523,38 @@ export function GuestsPanel() {
 
         <button
           type="button"
-          onClick={() => void createGuest(guestForm)}
-          disabled={isLoading}
+          onClick={() => void createGuests(false)}
+          disabled={isLoading || !api}
           className="primary-action mt-6 w-full whitespace-nowrap"
         >
           <Plus size={18} />
-          {isLoading ? "Добавляем..." : "Добавить гостя"}
+          {guestForm.isCouple ? "Добавить пару" : "Добавить гостя"}
         </button>
 
         <div className="mt-6 rounded-2xl border border-dashed border-stone-200 bg-stone-50 p-4">
           <label className="space-y-2">
             <span className="text-sm font-medium text-stone-600">
-              Быстро добавить списком
+              Добавить списком · до 100 строк
             </span>
             <textarea
               value={bulkGuests}
               onChange={(event) => setBulkGuests(event.target.value)}
-              placeholder={"Анна Иванова\nМария Петрова\nИван и Елена"}
-              rows={4}
+              placeholder={"Анна Иванова\nМария Петрова\nИван + Елена"}
+              rows={4} maxLength={25000}
               className="w-full resize-none rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none transition-all duration-200 focus:border-[#51664f]"
             />
+            <span className="text-sm text-stone-600">Одно приглашение на строку. Имена пары разделите знаком +.</span>
           </label>
           <button
             type="button"
-            onClick={() => void addBulkGuests()}
-            disabled={isLoading || !bulkGuests.trim()}
+            onClick={() => void createGuests(true)}
+            disabled={isLoading || !api || !bulkGuests.trim()}
             className="secondary-action mt-3 w-full whitespace-nowrap"
           >
             Добавить список
           </button>
         </div>
+        {notice && <p className="mt-4 text-sm text-emerald-800" role="status">{notice}</p>}
       </section>
 
       <section className="rounded-[2rem] border border-stone-200 bg-white p-5 shadow-sm md:p-6">
@@ -669,7 +571,7 @@ export function GuestsPanel() {
           </div>
           <div className="inline-flex items-center gap-2 rounded-full bg-stone-100 px-4 py-2 text-sm font-medium text-stone-600">
             <Settings2 size={16} />
-            {isSavingQuestions ? "Сохраняем..." : "Гибкая анкета"}
+            {customQuestions.length} из 5 своих вопросов
           </div>
         </div>
 
@@ -694,7 +596,8 @@ export function GuestsPanel() {
                   type="button"
                   role="switch"
                   aria-checked={enabled}
-                  onClick={() => void updateRsvpQuestionSetting(option.key, !enabled)}
+                  aria-label={option.title}
+                  onClick={() => setRsvpQuestionSetting(option.key, !enabled)}
                   className={`switch shrink-0 transition-all duration-200 ${
                     enabled ? "is-on" : ""
                   }`}
@@ -711,11 +614,12 @@ export function GuestsPanel() {
             <div>
               <h3 className="text-lg font-semibold text-stone-950">Свои вопросы</h3>
               <p className="mt-1 text-sm text-stone-500">
-                Добавьте 1-2 вопроса под особенности вашего праздника.
+                До 5 вопросов. В каждом можно указать до 6 вариантов ответа.
               </p>
             </div>
             <button
               type="button"
+              disabled={customQuestions.length >= 5}
               onClick={() => addQuestion()}
               className="secondary-action whitespace-nowrap"
             >
@@ -729,6 +633,7 @@ export function GuestsPanel() {
               <button
                 key={preset.title}
                 type="button"
+                disabled={customQuestions.length >= 5}
                 onClick={() => addQuestion(preset)}
                 className="rounded-full border border-stone-200 bg-stone-50 px-4 py-2 text-sm font-medium text-stone-700 transition-all duration-200 hover:border-[#51664f] hover:text-[#51664f]"
               >
@@ -746,14 +651,14 @@ export function GuestsPanel() {
                 >
                   <div className="grid gap-3 md:grid-cols-[1fr_180px_auto]">
                     <input
-                      value={question.title}
+                      value={question.title} maxLength={240} aria-label="Текст вопроса"
                       onChange={(event) =>
                         updateQuestion(question.id, { title: event.target.value })
                       }
                       className="rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none transition-all duration-200 focus:border-[#51664f]"
                     />
                     <select
-                      value={question.type}
+                      value={question.type} aria-label="Тип ответа"
                       onChange={(event) =>
                         updateQuestion(question.id, {
                           type: event.target.value as CustomQuestion["type"],
@@ -780,21 +685,51 @@ export function GuestsPanel() {
                     </button>
                   </div>
 
-                  {question.type === "OPTIONS" ? (
-                    <input
-                      value={(question.options ?? []).join(", ")}
-                      onChange={(event) =>
-                        updateQuestion(question.id, {
-                          options: event.target.value
-                            .split(",")
-                            .map((item) => item.trim())
-                            .filter(Boolean),
-                        })
-                      }
-                      placeholder="Варианты через запятую"
-                      className="mt-3 w-full rounded-2xl border border-stone-200 bg-white px-4 py-3 text-base outline-none transition-all duration-200 focus:border-[#51664f]"
-                    />
-                  ) : null}
+                  {question.type === "OPTIONS" && (
+                    <div className="mt-3 grid gap-2">
+                      {question.options.map((option, index) => (
+                        <div className="flex items-center gap-2" key={index}>
+                          <input
+                            aria-label={`Вариант ${index + 1}`}
+                            className="w-full min-w-0 rounded-xl border border-stone-200 bg-white px-3 py-2 text-base"
+                            value={option}
+                            maxLength={120}
+                            onChange={(event) => {
+                              const options = [...question.options];
+                              options[index] = event.target.value;
+                              updateQuestion(question.id, { options });
+                            }}
+                            onBlur={() => {
+                              const options = [...question.options];
+                              options[index] = option.trim() || "Вариант " + (index + 1);
+                              updateQuestion(question.id, { options: [...new Set(options)] });
+                            }}
+                          />
+                          <button
+                            type="button" aria-label={`Удалить вариант ${index + 1}`}
+                            className="p-3 text-stone-600 disabled:opacity-30"
+                            disabled={question.options.length <= 1}
+                            onClick={() => updateQuestion(question.id, {
+                              options: question.options.filter((_, n) => n !== index),
+                            })}
+                          >
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      ))}
+                      {question.options.length < 6 && (
+                        <button
+                          type="button"
+                          className="justify-self-start py-2 text-sm font-medium"
+                          onClick={() => {
+                            let index = question.options.length + 1;
+                            while (question.options.includes("Вариант " + index)) index++;
+                            updateQuestion(question.id, { options: [...question.options, "Вариант " + index] });
+                          }}
+                        >+ Добавить вариант</button>
+                      )}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -811,13 +746,13 @@ export function GuestsPanel() {
           <div>
             <h2 className="text-2xl font-semibold text-stone-950">Список гостей</h2>
             <p className="mt-1 text-base text-stone-600">
-              Ссылки, статусы и ответы по каждому приглашению.
+              Приглашений: {counts.invitations} · подтвердили: {counts.accepted} из {counts.total} человек.
             </p>
           </div>
 
           <button
             type="button"
-            onClick={() => downloadCsv(guests)}
+            onClick={() => downloadCsv(guests, customQuestions)}
             disabled={!guests.length}
             className="secondary-action whitespace-nowrap"
           >
@@ -826,6 +761,15 @@ export function GuestsPanel() {
           </button>
         </div>
 
+        <div className="mt-5 flex flex-wrap gap-2">
+          <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
+            aria-label="Поиск по гостям" placeholder="Поиск по имени или телефону"
+            className="min-w-0 flex-1 rounded-xl border border-stone-200 px-3 py-2 text-base" />
+          <button type="button" className="secondary-action" disabled={!api || isLoading}
+            onClick={() => { setError(null); setIsLoading(true); setRefresh((n) => n + 1); }}>
+            {isLoading ? "Обновляем…" : "Обновить"}
+          </button>
+        </div>
         <div className="mt-5 flex flex-wrap gap-2">
           {(
             [
@@ -838,7 +782,7 @@ export function GuestsPanel() {
             <button
               key={value}
               type="button"
-              onClick={() => setFilter(value)}
+              aria-pressed={filter === value} onClick={() => setFilter(value)}
               className={`rounded-full px-4 py-2 text-sm font-semibold transition-all duration-200 ${
                 filter === value
                   ? "bg-stone-950 text-white"
@@ -854,6 +798,7 @@ export function GuestsPanel() {
           <div className="mt-6 space-y-4">
             {filteredGuests.map((guest) => {
               const customAnswers = Object.entries(guest.customAnswers ?? {});
+              const seats = guestStats([guest]).accepted;
 
               return (
                 <article
@@ -863,28 +808,28 @@ export function GuestsPanel() {
                   <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="truncate text-xl font-semibold text-stone-950">
+                        <h3 className="break-words text-xl font-semibold text-stone-950">
                           {guest.name}
-                          {guest.partnerName ? ` и ${guest.partnerName}` : ""}
+                          {guest.partnerName ? ` и ${guest.partnerName}` : guest.plusOneName ? ` + ${guest.plusOneName}` : ""}
                         </h3>
                         <span
                           className={`rounded-full px-3 py-1 text-xs font-semibold ${statusStyles[guest.status]}`}
                         >
-                          {statusLabels[guest.status]}
+                          {guest.status === "ACCEPTED" && seats === 2 ? "Придут оба" : statusLabels[guest.status]}
                         </span>
                       </div>
                       <p className="mt-2 text-sm text-stone-500">
                         {guest.phone || "Телефон не указан"} ·{" "}
-                        {getLanguageText(guest.inviteLanguage)}
+                        {getLanguageText(guest.inviteLanguage || language)}
                       </p>
                     </div>
 
                     <button
-                      type="button"
+                      type="button" disabled={!guest.magicToken}
                       onClick={() => void copyGuestLink(guest)}
                       className="secondary-action whitespace-nowrap"
                     >
-                      {copiedToken === guest.magicToken ? (
+                      {copiedToken && copiedToken === guest.magicToken ? (
                         <>
                           <Check size={16} />
                           Скопировано
@@ -898,6 +843,16 @@ export function GuestsPanel() {
                     </button>
                   </div>
 
+                  {manualLink?.id === guest.id && (
+                    <label className="mt-3 block text-sm">
+                      Скопируйте персональную ссылку
+                      <input className="mt-2 w-full rounded-lg bg-white p-3" readOnly
+                        value={manualLink.url} onFocus={(event) => event.target.select()} />
+                    </label>
+                  )}
+                  {guest.isCouple && guest.status === "ACCEPTED" && seats === 1 && (
+                    <p className="mt-3 text-sm">Придёт только {guest.attendanceChoice === "PRIMARY" ? guest.name : guest.partnerName}</p>
+                  )}
                   <div className="mt-4 flex flex-wrap gap-2">
                     {guestTagCodes.map((tag) => {
                       const active = guest.tags?.includes(tag);
@@ -906,7 +861,7 @@ export function GuestsPanel() {
                         <button
                           key={tag}
                           type="button"
-                          onClick={() => void updateGuestTags(guest, tag)}
+                          disabled={isLoading} aria-pressed={active} onClick={() => void updateGuestTags(guest, tag)}
                           className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition-all duration-200 ${
                             active
                               ? "border-[#51664f] bg-[#edf3eb] text-[#51664f]"
@@ -919,16 +874,28 @@ export function GuestsPanel() {
                     })}
                   </div>
 
-                  {guest.status !== "PENDING" ? (
+                  {guest.status === "ACCEPTED" ? (
                     <div className="mt-4 grid gap-3 text-sm text-stone-600 md:grid-cols-2">
+                      {guest.attendanceChoice !== "PARTNER" && <>
                       <p className="rounded-2xl bg-white px-4 py-3">
                         <b className="text-stone-950">Меню:</b>{" "}
                         {getFoodText(guest.foodPreference)}
                       </p>
                       <p className="rounded-2xl bg-white px-4 py-3">
                         <b className="text-stone-950">Аллергии:</b>{" "}
-                        {guest.allergies || "не указано"}
+                        {guest.allergies || guest.dietaryRestrictions || "не указано"}
                       </p>
+                      </>}
+                      {guest.isCouple && guest.attendanceChoice !== "PRIMARY" && <>
+                        <p className="rounded-2xl bg-white px-4 py-3">
+                          <b className="text-stone-950">{guest.partnerName} · меню:</b>{" "}
+                          {getFoodText(guest.partnerFoodPreference)}
+                        </p>
+                        <p className="rounded-2xl bg-white px-4 py-3">
+                          <b className="text-stone-950">{guest.partnerName} · аллергии:</b>{" "}
+                          {guest.partnerAllergies || "не указано"}
+                        </p>
+                      </>}
                       <p className="rounded-2xl bg-white px-4 py-3">
                         <b className="text-stone-950">Бар:</b>{" "}
                         {getAlcoholText(guest.alcoholPreferences)}
@@ -966,10 +933,10 @@ export function GuestsPanel() {
           <div className="mt-6 rounded-[1.75rem] border border-dashed border-stone-200 bg-stone-50 px-6 py-12 text-center">
             <Users className="mx-auto text-stone-400" size={34} />
             <h3 className="mt-4 text-xl font-semibold text-stone-950">
-              Список пока пуст
+              {isLoading ? "Обновляем список…" : guests.length ? "Никого не нашли" : "Список пока пуст"}
             </h3>
             <p className="mx-auto mt-2 max-w-md text-base text-stone-500">
-              Добавьте первого гостя, и мы подготовим для него персональную ссылку.
+              {guests.length ? "Измените запрос или выберите другой статус." : "Добавьте первого гостя, чтобы создать персональную ссылку."}
             </p>
           </div>
         )}

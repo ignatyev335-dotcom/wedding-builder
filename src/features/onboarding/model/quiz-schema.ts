@@ -1,6 +1,7 @@
-﻿import { z } from "zod";
+import { z } from "zod";
 
 import { optionalModules, themeCodes } from "@/entities/wedding/model";
+import { cleanSeedDate } from "@/features/onboarding/lib/editorial-themes";
 
 export const quizSchema = z.object({
   partnerOneName: z.string().trim().min(2, "Введите имя жениха").max(60),
@@ -9,12 +10,12 @@ export const quizSchema = z.object({
     .string()
     .min(1, "Выберите дату свадьбы")
     .refine(
-      (value) => !Number.isNaN(Date.parse(value)),
+      (value) => Boolean(cleanSeedDate(value)),
       "Некорректная дата",
     ),
   ceremonyTime: z
     .string()
-    .regex(/^\d{2}:\d{2}$/, "Укажите точное время начала"),
+    .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Укажите точное время начала"),
   theme: z.enum(themeCodes),
   templateStyle: z.string().trim().min(1).max(100),
   designThemeId: z.string().trim().max(100).default(""),

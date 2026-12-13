@@ -132,6 +132,10 @@ export const contentBlockCodes = [
 ] as const;
 export type ContentBlockCode = (typeof contentBlockCodes)[number];
 
+// Sections outside SiteModule can be hidden without deleting their contents.
+export const extraBlockCodes = ["WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ"] as const;
+export type ExtraBlockCode = (typeof extraBlockCodes)[number];
+
 export type TimelineEvent = {
   id: string;
   time: string;
@@ -274,6 +278,9 @@ export const packageCodes = ["BASIC", "INTERACTIVE", "PREMIUM"] as const;
 export type PackageCode = (typeof packageCodes)[number];
 
 export type WeddingBuilderData = {
+  status?: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  draftVersion?: string;
+  hiddenBlocks?: ExtraBlockCode[];
   siteId?: string;
   slug?: string;
   isPremium: boolean;

@@ -4,40 +4,34 @@ import {
   buildGoogleCalendarUrl,
   buildWeddingIcs,
 } from "@/features/calendar/server/wedding-calendar";
-import { prisma } from "@/lib/prisma";
+import { readGuestAccess } from "@/app/api/guests/_lib/access";
 
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ magicToken: string }> },
 ) {
   const { magicToken } = await params;
-  const guest = await prisma.guest.findUnique({
-    where: { magicToken },
-    include: {
-      weddingSite: {
-        include: { data: true },
-      },
-    },
-  });
-
-  const data = guest?.weddingSite.data;
-  if (!guest || !data) {
-    return NextResponse.json({ error: "Приглашение не найдено." }, { status: 404 });
+  const access = await readGuestAccess(magicToken);
+  if (!access) {
+    return NextResponse.json({ error: "Приглашение не найдено." }, {
+      status: 404,
+      headers: { "Cache-Control": "private, no-store" },
+    });
   }
+  const { site, invitation: data } = access;
 
   const origin = new URL(request.url).origin;
-  const site = guest.weddingSite;
-  const invitationUrl = `${origin}/wedding/${site.slug}?guest=${encodeURIComponent(magicToken)}`;
+  const invitationUrl = `${origin}/wedding/${encodeURIComponent(site.slug)}`;
   const event = {
     title: `Свадьба ${data.partnerOneName} и ${data.partnerTwoName}`,
-    date: data.weddingDate,
+    date: new Date(`${data.weddingDate}T00:00:00Z`),
     time: data.ceremonyTime || "17:00",
     address: [data.venueName, data.venueAddress].filter(Boolean).join(", "),
     url: invitationUrl,
   };
 
   if (new URL(request.url).searchParams.get("provider") === "google") {
-    return NextResponse.redirect(buildGoogleCalendarUrl(event));
+    return NextResponse.redirect(buildGoogleCalendarUrl(event), { headers: { "Cache-Control": "private, no-store" } });
   }
 
   return new NextResponse(buildWeddingIcs(event), {

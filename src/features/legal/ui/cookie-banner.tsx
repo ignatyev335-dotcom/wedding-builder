@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 
 const cookieConsentKey = "vowly-cookie-consent";
@@ -16,13 +17,14 @@ function subscribe(callback: () => void) {
 }
 
 function getSnapshot() {
-  return localStorage.getItem(cookieConsentKey) === "accepted";
+  try { return localStorage.getItem(cookieConsentKey) === "accepted"; } catch { return true; }
 }
 
 export function CookieBanner() {
+  const pathname = usePathname();
   const isAccepted = useSyncExternalStore(subscribe, getSnapshot, () => true);
 
-  if (isAccepted) {
+  if (isAccepted || pathname.startsWith("/demo/")) {
     return null;
   }
 

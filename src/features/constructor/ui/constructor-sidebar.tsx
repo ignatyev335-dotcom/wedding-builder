@@ -1,6 +1,8 @@
 ﻿"use client";
 
 import {
+  ArrowUp,
+  ArrowDown,
   Check,
   Clock3,
   ChevronDown,
@@ -34,7 +36,10 @@ import type {
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { GuestsPanel } from "@/features/constructor/ui/guests-panel";
-import { persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
+import { flushPendingEdits, openSavedView } from "@/features/constructor/lib/persist-site-extras";
+import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
+import styles from "./editor-controls.module.css";
 import { imageToDataUrl } from "@/features/constructor/lib/image-to-data-url";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { PackagesPanel } from "@/features/constructor/ui/packages-panel";
@@ -195,9 +200,6 @@ export function ConstructorSidebar({
             normalizeTemplateCategory(template.category),
           ),
         );
-  const saveExtrasQuietly = () => {
-    void persistSiteExtras().catch(() => undefined);
-  };
   const {
     siteId,
     partnerOneName,
@@ -209,6 +211,9 @@ export function ConstructorSidebar({
     mapLatitude,
     mapLongitude,
     designTheme,
+    currentTheme,
+    hiddenBlocks = [],
+    language,
     customFont,
     photoMask,
     cardStyle,
@@ -255,6 +260,8 @@ export function ConstructorSidebar({
     setVenueAddress,
     setMapCoordinates,
     setDesignTheme,
+    setCurrentTheme,
+    toggleExtraBlock,
     setCustomFont,
     setPhotoMask,
     setCardStyle,
@@ -296,6 +303,7 @@ export function ConstructorSidebar({
     setPostWeddingPhotoUrl,
     setPostWeddingThankYouText,
   } = useWeddingStore();
+  const selectedLayout = editorialThemes.find((item) => item.code === currentTheme);
   const applyInvitationTemplate = (template: InvitationTemplateOption) => {
     const firstName = partnerOneName.trim();
     const secondName = partnerTwoName.trim();
@@ -307,7 +315,6 @@ export function ConstructorSidebar({
         .replaceAll("{partnerTwo}", secondName),
     );
     setActiveInvitationTemplate(template.id);
-    saveExtrasQuietly();
   };
 
   useEffect(() => {
@@ -379,7 +386,6 @@ export function ConstructorSidebar({
     reader.onload = () => {
       setCustomMusic(String(reader.result), file.name);
       setMusicError("");
-      window.setTimeout(saveExtrasQuietly, 0);
     };
     reader.readAsDataURL(file);
   };
@@ -393,7 +399,6 @@ export function ConstructorSidebar({
         .map((file) => imageToDataUrl(file, 900)),
     );
     addDressMoodboardPhotos(photos);
-    window.setTimeout(saveExtrasQuietly, 0);
   };
 
   const uploadSingleImage = async (
@@ -402,7 +407,6 @@ export function ConstructorSidebar({
   ) => {
     if (!file) return;
     setter(await imageToDataUrl(file, 900));
-    window.setTimeout(saveExtrasQuietly, 0);
   };
 
   return (
@@ -448,6 +452,8 @@ export function ConstructorSidebar({
                       <span>Жених</span>
                       <input
                         value={partnerOneName}
+                        onBlur={flushPendingEdits}
+                        maxLength={60}
                         placeholder="Жених"
                         onChange={(event) =>
                           setNames(event.target.value, partnerTwoName)
@@ -458,6 +464,8 @@ export function ConstructorSidebar({
                       <span>Невеста</span>
                       <input
                         value={partnerTwoName}
+                        onBlur={flushPendingEdits}
+                        maxLength={60}
                         placeholder="Невеста"
                         onChange={(event) =>
                           setNames(partnerOneName, event.target.value)
@@ -470,6 +478,7 @@ export function ConstructorSidebar({
                     <input
                       type="date"
                       value={weddingDate}
+                      onBlur={flushPendingEdits}
                       onChange={(event) => setWeddingDate(event.target.value)}
                     />
                   </label>
@@ -480,7 +489,7 @@ export function ConstructorSidebar({
                       step={15 * 60}
                       value={ceremonyTime}
                       onChange={(event) => setCeremonyTime(event.target.value)}
-                      onBlur={saveExtrasQuietly}
+                      onBlur={flushPendingEdits}
                     />
                   </label>
                   <label className="constructor-field invitation-copy-field">
@@ -531,7 +540,7 @@ export function ConstructorSidebar({
                         setInvitationText(event.target.value);
                         setActiveInvitationTemplate(null);
                       }}
-                      onBlur={saveExtrasQuietly}
+                      onBlur={flushPendingEdits}
                     />
                   </label>
                 </div>
@@ -542,9 +551,23 @@ export function ConstructorSidebar({
               <>
                 <div className="editor-section-heading">
                   <span>Блоки сайта</span>
-                  <small>Перетаскивайте блоки и меняйте структуру приглашения</small>
+                  <small>Меняйте порядок стрелками или перетаскиванием. Скрытые блоки сохраняют текст и фотографии.</small>
                 </div>
 
+                <div className={styles.extraVisibility}>
+                  {(["WELCOME", "GALLERY"] as const).map((block) => (
+                    <button
+                      key={block}
+                      type="button"
+                      role="switch"
+                      aria-checked={!hiddenBlocks.includes(block)}
+                      onClick={() => toggleExtraBlock(block)}
+                    >
+                      <span>{block === "WELCOME" ? "Приветствие" : "Галерея"}</span>
+                      <span className={hiddenBlocks.includes(block) ? "switch" : "switch is-on"} aria-hidden="true"><i /></span>
+                    </button>
+                  ))}
+                </div>
                 <div className="content-accordion-list">
                   {blockOrder.map((block) => {
                 if (block === "WISHLIST") {
@@ -553,10 +576,7 @@ export function ConstructorSidebar({
                       block={block}
                       draggedBlock={draggedBlock}
                       key={block}
-                      onDragEnd={() => {
-                        setDraggedBlock(null);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onDragEnd={() => setDraggedBlock(null)}
                       onDragOver={(over) => {
                         if (draggedBlock && draggedBlock !== over) {
                           reorderBlocks(draggedBlock, over);
@@ -569,6 +589,8 @@ export function ConstructorSidebar({
                           title="Подарки и пожелания"
                           isOpen={openSections.includes("WISHLIST")}
                           onOpen={() => toggleSection("WISHLIST")}
+                          enabled={!hiddenBlocks.includes("WISHLIST")}
+                          onToggle={() => toggleExtraBlock("WISHLIST")}
                         />
                         {openSections.includes("WISHLIST") && (
                           <div className="accordion-body wishlist-editor">
@@ -586,7 +608,7 @@ export function ConstructorSidebar({
                               <textarea
                                 value={wishlistText}
                                 onChange={(event) => setWishlistText(event.target.value)}
-                                onBlur={saveExtrasQuietly}
+                                onBlur={flushPendingEdits}
                               />
                             </label>
                             <div className="no-flowers-setting">
@@ -596,10 +618,7 @@ export function ConstructorSidebar({
                                 type="button"
                                 role="switch"
                                 aria-checked={noFlowersEnabled}
-                                onClick={() => {
-                                  setNoFlowersEnabled(!noFlowersEnabled);
-                                  window.setTimeout(saveExtrasQuietly, 0);
-                                }}
+                                onClick={() => setNoFlowersEnabled(!noFlowersEnabled)}
                               >
                                 <i />
                               </button>
@@ -610,7 +629,7 @@ export function ConstructorSidebar({
                                 <textarea
                                   value={noFlowersText}
                                   onChange={(event) => setNoFlowersText(event.target.value)}
-                                  onBlur={saveExtrasQuietly}
+                                  onBlur={flushPendingEdits}
                                 />
                               </label>
                             )}
@@ -626,7 +645,6 @@ export function ConstructorSidebar({
                                       "type",
                                       event.target.value,
                                     );
-                                    window.setTimeout(saveExtrasQuietly, 0);
                                   }}
                                 >
                                   <option value="ITEM">Вещь</option>
@@ -639,7 +657,7 @@ export function ConstructorSidebar({
                                   onChange={(event) =>
                                     updateWishlistItem(item.id, "title", event.target.value)
                                   }
-                                  onBlur={saveExtrasQuietly}
+                                  onBlur={flushPendingEdits}
                                 />
                                 <input
                                   value={item.url}
@@ -648,15 +666,12 @@ export function ConstructorSidebar({
                                   onChange={(event) =>
                                     updateWishlistItem(item.id, "url", event.target.value)
                                   }
-                                  onBlur={saveExtrasQuietly}
+                                  onBlur={flushPendingEdits}
                                 />
                                 <button
                                   type="button"
                                   aria-label={`Удалить ${item.title}`}
-                                  onClick={() => {
-                                    removeWishlistItem(item.id);
-                                    saveExtrasQuietly();
-                                  }}
+                                  onClick={() => removeWishlistItem(item.id)}
                                 >
                                   <Trash2 size={14} />
                                 </button>
@@ -683,10 +698,7 @@ export function ConstructorSidebar({
                       block={block}
                       draggedBlock={draggedBlock}
                       key={block}
-                      onDragEnd={() => {
-                        setDraggedBlock(null);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onDragEnd={() => setDraggedBlock(null)}
                       onDragOver={(over) => {
                         if (draggedBlock && draggedBlock !== over) {
                           reorderBlocks(draggedBlock, over);
@@ -699,6 +711,8 @@ export function ConstructorSidebar({
                           title="Организатор / координатор"
                           isOpen={openSections.includes("COORDINATOR")}
                           onOpen={() => toggleSection("COORDINATOR")}
+                          enabled={!hiddenBlocks.includes("COORDINATOR")}
+                          onToggle={() => toggleExtraBlock("COORDINATOR")}
                         />
                         {openSections.includes("COORDINATOR") && (
                           <div className="accordion-body coordinator-editor">
@@ -718,7 +732,6 @@ export function ConstructorSidebar({
                                         "coordinatorPhoto",
                                         null,
                                       );
-                                      window.setTimeout(saveExtrasQuietly, 0);
                                     }}
                                   >
                                     <Trash2 size={12} />
@@ -794,7 +807,7 @@ export function ConstructorSidebar({
                                       event.target.value,
                                     )
                                   }
-                                  onBlur={saveExtrasQuietly}
+                                  onBlur={flushPendingEdits}
                                 />
                               </label>
                             ))}
@@ -811,10 +824,7 @@ export function ConstructorSidebar({
                       block={block}
                       draggedBlock={draggedBlock}
                       key={block}
-                      onDragEnd={() => {
-                        setDraggedBlock(null);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onDragEnd={() => setDraggedBlock(null)}
                       onDragOver={(over) => {
                         if (draggedBlock && draggedBlock !== over) {
                           reorderBlocks(draggedBlock, over);
@@ -827,6 +837,8 @@ export function ConstructorSidebar({
                           title="Частые вопросы"
                           isOpen={openSections.includes("FAQ")}
                           onOpen={() => toggleSection("FAQ")}
+                          enabled={!hiddenBlocks.includes("FAQ")}
+                          onToggle={() => toggleExtraBlock("FAQ")}
                         />
                         {openSections.includes("FAQ") && (
                           <div className="accordion-body faq-editor">
@@ -844,7 +856,7 @@ export function ConstructorSidebar({
                                       event.target.value,
                                     )
                                   }
-                                  onBlur={saveExtrasQuietly}
+                                  onBlur={flushPendingEdits}
                                 />
                                 <textarea
                                   rows={3}
@@ -857,14 +869,11 @@ export function ConstructorSidebar({
                                       event.target.value,
                                     )
                                   }
-                                  onBlur={saveExtrasQuietly}
+                                  onBlur={flushPendingEdits}
                                 />
                                 <button
                                   type="button"
-                                  onClick={() => {
-                                    removeFaqItem(item.id);
-                                    window.setTimeout(saveExtrasQuietly, 0);
-                                  }}
+                                  onClick={() => removeFaqItem(item.id)}
                                 >
                                   <Trash2 size={14} /> Удалить
                                 </button>
@@ -874,10 +883,7 @@ export function ConstructorSidebar({
                               className="add-event-button"
                               type="button"
                               disabled={faqItems.length >= 12}
-                              onClick={() => {
-                                addFaqItem();
-                                window.setTimeout(saveExtrasQuietly, 0);
-                              }}
+                              onClick={() => addFaqItem()}
                             >
                               <Plus size={15} /> Добавить вопрос
                             </button>
@@ -895,10 +901,7 @@ export function ConstructorSidebar({
                     block={block}
                     draggedBlock={draggedBlock}
                     key={block}
-                    onDragEnd={() => {
-                      setDraggedBlock(null);
-                      window.setTimeout(saveExtrasQuietly, 0);
-                    }}
+                    onDragEnd={() => setDraggedBlock(null)}
                     onDragOver={(over) => {
                       if (draggedBlock && draggedBlock !== over) {
                         reorderBlocks(draggedBlock, over);
@@ -936,6 +939,7 @@ export function ConstructorSidebar({
                               <input
                                 value={event.title}
                                 aria-label="Название события"
+                                maxLength={240}
                                 onChange={(changeEvent) =>
                                   updateTimelineEvent(
                                     event.id,
@@ -956,6 +960,7 @@ export function ConstructorSidebar({
                           <button
                             className="add-event-button"
                             type="button"
+                            disabled={timelineEvents.length >= 100}
                             onClick={addTimelineEvent}
                           >
                             <Plus size={16} /> Добавить событие
@@ -971,10 +976,7 @@ export function ConstructorSidebar({
                               <button
                                 type="button"
                                 key={preset.title}
-                                onClick={() => {
-                                  setColorPalette([...preset.colors]);
-                                  window.setTimeout(saveExtrasQuietly, 0);
-                                }}
+                                onClick={() => setColorPalette([...preset.colors])}
                               >
                                 <span>{preset.title}</span>
                                 <i aria-hidden="true">
@@ -1000,7 +1002,7 @@ export function ConstructorSidebar({
                                     onInput={(event) =>
                                       setPaletteColor(index, event.currentTarget.value)
                                     }
-                                    onBlur={saveExtrasQuietly}
+                                    onBlur={flushPendingEdits}
                                   />
                                   <Check
                                     className="pointer-events-none absolute inset-0 m-auto text-white drop-shadow"
@@ -1015,10 +1017,7 @@ export function ConstructorSidebar({
                                   type="button"
                                   disabled={colorPalette.length <= 3}
                                   aria-label={`Удалить цвет ${index + 1}`}
-                                  onClick={() => {
-                                    removePaletteColor(index);
-                                    window.setTimeout(saveExtrasQuietly, 0);
-                                  }}
+                                  onClick={() => removePaletteColor(index)}
                                 >
                                   <Trash2 size={12} />
                                 </button>
@@ -1029,10 +1028,7 @@ export function ConstructorSidebar({
                             <button
                               className="palette-add"
                               type="button"
-                              onClick={() => {
-                                addPaletteColor();
-                                window.setTimeout(saveExtrasQuietly, 0);
-                              }}
+                              onClick={() => addPaletteColor()}
                             >
                               <Plus size={14} /> Добавить оттенок
                             </button>
@@ -1054,10 +1050,7 @@ export function ConstructorSidebar({
                                   <button
                                     type="button"
                                     aria-label={`Удалить референс ${index + 1}`}
-                                    onClick={() => {
-                                      removeDressMoodboardPhoto(index);
-                                      window.setTimeout(saveExtrasQuietly, 0);
-                                    }}
+                                    onClick={() => removeDressMoodboardPhoto(index)}
                                   >
                                     <Trash2 size={12} />
                                   </button>
@@ -1090,7 +1083,7 @@ export function ConstructorSidebar({
                               value={venueName}
                               placeholder="Усадьба «Лесная»"
                               onChange={(event) => setVenueName(event.target.value)}
-                              onBlur={saveExtrasQuietly}
+                              onBlur={flushPendingEdits}
                             />
                           </label>
                           <AddressAutocomplete
@@ -1102,9 +1095,8 @@ export function ConstructorSidebar({
                                 suggestion.latitude,
                                 suggestion.longitude,
                               );
-                              window.setTimeout(saveExtrasQuietly, 0);
                             }}
-                            onBlur={saveExtrasQuietly}
+                            onBlur={flushPendingEdits}
                           />
                           <div className="venue-coordinate-grid">
                             <label>
@@ -1122,7 +1114,7 @@ export function ConstructorSidebar({
                                     mapLongitude,
                                   )
                                 }
-                                onBlur={saveExtrasQuietly}
+                                onBlur={flushPendingEdits}
                               />
                             </label>
                             <label>
@@ -1140,7 +1132,7 @@ export function ConstructorSidebar({
                                       : null,
                                   )
                                 }
-                                onBlur={saveExtrasQuietly}
+                                onBlur={flushPendingEdits}
                               />
                             </label>
                           </div>
@@ -1161,7 +1153,7 @@ export function ConstructorSidebar({
                               onChange={(event) =>
                                 setTransferDescription(event.target.value)
                               }
-                              onBlur={saveExtrasQuietly}
+                              onBlur={flushPendingEdits}
                             />
                           </label>
                           <div>
@@ -1173,7 +1165,7 @@ export function ConstructorSidebar({
                                 onChange={(event) =>
                                   setTransferTime(event.target.value)
                                 }
-                                onBlur={saveExtrasQuietly}
+                                onBlur={flushPendingEdits}
                               />
                             </label>
                             <label>
@@ -1184,7 +1176,7 @@ export function ConstructorSidebar({
                                 onChange={(event) =>
                                   setTransferMeetingPoint(event.target.value)
                                 }
-                                onBlur={saveExtrasQuietly}
+                                onBlur={flushPendingEdits}
                               />
                             </label>
                           </div>
@@ -1201,7 +1193,7 @@ export function ConstructorSidebar({
                               onChange={(event) =>
                                 setCountdownTitle(event.target.value)
                               }
-                              onBlur={saveExtrasQuietly}
+                              onBlur={flushPendingEdits}
                             />
                           </label>
                           <div className="countdown-style-picker">
@@ -1214,10 +1206,7 @@ export function ConstructorSidebar({
                                 }
                                 key={style.code}
                                 type="button"
-                                onClick={() => {
-                                  setCountdownStyle(style.code);
-                                  window.setTimeout(saveExtrasQuietly, 0);
-                                }}
+                                onClick={() => setCountdownStyle(style.code)}
                               >
                                 <i className={`timer-swatch timer-${style.code.toLowerCase()}`}>
                                   08
@@ -1281,9 +1270,44 @@ export function ConstructorSidebar({
             {stylePanelTab === "THEME" && (
               <div className="style-tab-panel">
                 <div className="editor-section-heading">
-                  <span>Темы из админки</span>
-                  <small>Цвета, градиенты и базовая типографика подтягиваются из каталога автоматически</small>
+                  <span>Оформление приглашения</span>
+                  <small>Примерьте другой макет. Имена, программа, фото и ответы гостей сохранятся.</small>
                 </div>
+                <div className={styles.layouts} role="group" aria-label="Макет приглашения">
+                  {editorialThemes.map((theme) => (
+                    <button
+                      type="button"
+                      key={theme.code}
+                      data-editor-theme={theme.slug}
+                      aria-label={theme.name}
+                      aria-pressed={currentTheme === theme.code}
+                      onClick={() => setCurrentTheme(theme.code)}
+                    >
+                      <span className={styles.thumbnail} aria-hidden="true">
+                        <InvitationCover
+                          theme={theme.code}
+                          partnerOneName={partnerOneName}
+                          partnerTwoName={partnerTwoName}
+                          weddingDate={weddingDate}
+                          language={language}
+                          photo={heroImageDesktop || coverPhoto}
+                          mobilePhoto={heroImageMobile}
+                          compact
+                        />
+                      </span>
+                      <strong>{theme.name}</strong>
+                    </button>
+                  ))}
+                </div>
+                <p className={styles.themeNote}>
+                  {selectedLayout?.note ?? "Текущий макет останется без изменений, пока вы не выберете новый."}
+                </p>
+                {catalogThemes.length > 0 && (
+                  <div className="editor-section-heading">
+                    <span>Дополнительные палитры</span>
+                    <small>Можно сменить цвет и шрифт текущего макета.</small>
+                  </div>
+                )}
                 <div className="constructor-theme-list">
                   {catalogThemes.map((theme) => (
                     <button
@@ -1298,10 +1322,7 @@ export function ConstructorSidebar({
                         borderColor: theme.primaryColor,
                       }}
                       type="button"
-                      onClick={() => {
-                        setDesignTheme(theme);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onClick={() => setDesignTheme(theme)}
                     >
                       <span
                         className="theme-sample"
@@ -1322,10 +1343,10 @@ export function ConstructorSidebar({
                     </button>
                   ))}
                 </div>
-                {!catalogLoading && catalogThemes.length === 0 && (
-                  <p className="catalog-message">
-                    В библиотеке пока нет тем. Добавьте первую тему в админке, и она сразу появится здесь.
-                  </p>
+                {designTheme && (
+                  <button type="button" className={styles.clearTheme} onClick={() => setDesignTheme(null)}>
+                    Вернуть палитру макета
+                  </button>
                 )}
               </div>
             )}
@@ -1343,22 +1364,28 @@ export function ConstructorSidebar({
                     .join("\n")}
                 </style>
                 <div className="editor-section-heading">
-                  <span>Шрифты из админки</span>
-                  <small>Здесь отображаются только те шрифты, которые добавлены в каталог платформы</small>
+                  <span>Типографика</span>
+                  <small>Используйте шрифт макета или выберите дополнительный из библиотеки.</small>
                 </div>
                 <div className="font-style-picker">
+                  <button
+                    type="button"
+                    className={customFont ? "font-option-card" : "font-option-card is-selected"}
+                    aria-pressed={!customFont}
+                    onClick={() => setCustomFont(null)}
+                  >
+                    <span>{partnerOneName} &amp; {partnerTwoName}</span>
+                    <strong>Шрифт макета</strong>
+                  </button>
                   {catalogFonts.map((font) => (
                     <button
                       key={font.id}
                       type="button"
                       className={`font-option-card ${customFont?.id === font.id ? "is-selected" : ""}`}
-                      onClick={() => {
-                        setCustomFont(font);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onClick={() => setCustomFont(font)}
                     >
                       <span style={{ fontFamily: `"${font.family}", serif` }}>
-                        Александр & Валентина
+                        {partnerOneName} &amp; {partnerTwoName}
                       </span>
                       <strong>{font.name}</strong>
                       <small>
@@ -1367,11 +1394,7 @@ export function ConstructorSidebar({
                     </button>
                   ))}
                 </div>
-                {!catalogLoading && catalogFonts.length === 0 && (
-                  <p className="catalog-message">
-                    В админке пока нет шрифтов. Добавьте файл .woff2, .woff, .ttf или .otf, и он появится здесь.
-                  </p>
-                )}
+
               </div>
             )}
 
@@ -1387,10 +1410,7 @@ export function ConstructorSidebar({
                       className={photoMask === option.code ? "is-selected" : ""}
                       key={option.code}
                       type="button"
-                      onClick={() => {
-                        setPhotoMask(option.code);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onClick={() => setPhotoMask(option.code)}
                     >
                       <i className={`mask-swatch mask-${option.code.toLowerCase()}`} />
                       <span>{option.title}</span>
@@ -1412,10 +1432,7 @@ export function ConstructorSidebar({
                       className={cardStyle === option.code ? "is-selected" : ""}
                       key={option.code}
                       type="button"
-                      onClick={() => {
-                        setCardStyle(option.code);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onClick={() => setCardStyle(option.code)}
                     >
                       <i className={`card-style-swatch style-${option.code.toLowerCase()}`}>
                         <span>V</span>
@@ -1462,10 +1479,7 @@ export function ConstructorSidebar({
                     <audio controls preload="none" src={track.fileUrl} />
                     <button
                       type="button"
-                      onClick={() => {
-                        setMusicTrack(selected ? null : track);
-                        window.setTimeout(saveExtrasQuietly, 0);
-                      }}
+                      onClick={() => setMusicTrack(selected ? null : track)}
                     >
                       {selected ? <Check size={14} /> : null}
                       {selected ? "Выбрано" : "Выбрать"}
@@ -1509,10 +1523,7 @@ export function ConstructorSidebar({
                 <audio controls src={customMusicDataUrl} />
                 <button
                   type="button"
-                  onClick={() => {
-                    setCustomMusic(null, null);
-                    window.setTimeout(saveExtrasQuietly, 0);
-                  }}
+                  onClick={() => setCustomMusic(null, null)}
                 >
                   <Trash2 size={14} /> Удалить
                 </button>
@@ -1553,10 +1564,7 @@ export function ConstructorSidebar({
                 type="button"
                 role="switch"
                 aria-checked={postWeddingAutoEnabled}
-                onClick={() => {
-                  setPostWeddingAutoEnabled(!postWeddingAutoEnabled);
-                  window.setTimeout(saveExtrasQuietly, 0);
-                }}
+                onClick={() => setPostWeddingAutoEnabled(!postWeddingAutoEnabled)}
               >
                 <i />
               </button>
@@ -1598,10 +1606,7 @@ export function ConstructorSidebar({
                   <button
                     className="ghost-button"
                     type="button"
-                    onClick={() => {
-                      setPostWeddingHeroImage(null);
-                      window.setTimeout(saveExtrasQuietly, 0);
-                    }}
+                    onClick={() => setPostWeddingHeroImage(null)}
                   >
                     Убрать фото
                   </button>
@@ -1617,7 +1622,7 @@ export function ConstructorSidebar({
                   onChange={(event) =>
                     setPostWeddingThankYouText(event.target.value)
                   }
-                  onBlur={saveExtrasQuietly}
+                  onBlur={flushPendingEdits}
                 />
               </label>
               <label className="constructor-field post-wedding-link-field">
@@ -1629,7 +1634,7 @@ export function ConstructorSidebar({
                   onChange={(event) =>
                     setPostWeddingPhotoUrl(event.target.value)
                   }
-                  onBlur={saveExtrasQuietly}
+                  onBlur={flushPendingEdits}
                 />
                 <small>
                   Love Story останется на сайте, а эта ссылка откроет гостям готовые фотографии после свадьбы.
@@ -1649,12 +1654,23 @@ export function ConstructorSidebar({
             <div className="crew-link-note">
               <Clock3 size={18} />
               <div>
-                <strong>Секретная ссылка</strong>
-                <small>
-                  {siteId
-                    ? `/wedding/${siteId}/crew`
-                    : "Появится после сохранения проекта"}
-                </small>
+                {siteId && siteId !== "quiz-draft" ? (
+                  <>
+                    <a
+                      className={styles.crewLink}
+                      href={"/wedding/" + encodeURIComponent(siteId) + "/crew"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(event) => {
+                        event.preventDefault();
+                        void openSavedView(event.currentTarget.href);
+                      }}
+                    >
+                      Открыть план команды
+                    </a>
+                    <small>После публикации внутри появится отдельная ссылка для подрядчиков.</small>
+                  </>
+                ) : <small>План команды появится после сохранения проекта.</small>}
               </div>
             </div>
             <div className="crew-editor">
@@ -1668,7 +1684,7 @@ export function ConstructorSidebar({
                     onChange={(event) =>
                       updateCrewTiming(item.id, "time", event.target.value)
                     }
-                    onBlur={saveExtrasQuietly}
+                    onBlur={flushPendingEdits}
                   />
                   <input
                     value={item.description}
@@ -1681,7 +1697,7 @@ export function ConstructorSidebar({
                         event.target.value,
                       )
                     }
-                    onBlur={saveExtrasQuietly}
+                    onBlur={flushPendingEdits}
                   />
                   <input
                     value={item.contactPerson}
@@ -1694,15 +1710,12 @@ export function ConstructorSidebar({
                         event.target.value,
                       )
                     }
-                    onBlur={saveExtrasQuietly}
+                    onBlur={flushPendingEdits}
                   />
                   <button
                     type="button"
                     aria-label={`Удалить пункт ${index + 1}`}
-                    onClick={() => {
-                      removeCrewTiming(item.id);
-                      window.setTimeout(saveExtrasQuietly, 0);
-                    }}
+                    onClick={() => removeCrewTiming(item.id)}
                   >
                     <Trash2 size={14} />
                   </button>
@@ -1712,10 +1725,7 @@ export function ConstructorSidebar({
                 className="add-event-button"
                 type="button"
                 disabled={crewTimings.length >= 60}
-                onClick={() => {
-                  addCrewTiming();
-                  window.setTimeout(saveExtrasQuietly, 0);
-                }}
+                onClick={() => addCrewTiming()}
               >
                 <Plus size={15} /> Добавить пункт тайминга
               </button>
@@ -1750,7 +1760,7 @@ function ContentAccordionHeader({
 }) {
   return (
     <div className="content-accordion-header">
-      <button type="button" onClick={onOpen}>
+      <button type="button" aria-expanded={isOpen} onClick={onOpen}>
         <ChevronDown className={isOpen ? "is-open" : ""} size={17} />
         <span>{title}</span>
       </button>
@@ -1902,9 +1912,15 @@ function DraggableContentBlock({
   onDragOver: (block: ContentBlockCode) => void;
   onDragEnd: () => void;
 }) {
+  const blockOrder = useWeddingStore((state) => state.blockOrder);
+  const reorder = useWeddingStore((state) => state.reorderBlocks);
+  const index = blockOrder.indexOf(block);
+  const name = block === "WISHLIST" ? "Подарки"
+    : block === "COORDINATOR" ? "Координатор"
+    : block === "FAQ" ? "Частые вопросы" : moduleLabels[block];
   return (
     <div
-      className={`draggable-content-block ${
+      className={`draggable-content-block ${styles.movable} ${
         draggedBlock === block ? "is-dragging" : ""
       }`}
       draggable
@@ -1924,9 +1940,25 @@ function DraggableContentBlock({
         onDragEnd();
       }}
     >
-      <span className="drag-handle" aria-label="Перетащить блок">
-        <GripVertical size={16} />
-      </span>
+      <div className={styles.arrange}>
+        <button
+          type="button"
+          disabled={index <= 0}
+          aria-label={name + ": переместить выше"}
+          onClick={() => reorder(block, blockOrder[index - 1])}
+        >
+          <ArrowUp size={15} />
+        </button>
+        <span title="Перетащить блок" aria-hidden="true"><GripVertical size={15} /></span>
+        <button
+          type="button"
+          disabled={index >= blockOrder.length - 1}
+          aria-label={name + ": переместить ниже"}
+          onClick={() => reorder(block, blockOrder[index + 1])}
+        >
+          <ArrowDown size={15} />
+        </button>
+      </div>
       {children}
     </div>
   );

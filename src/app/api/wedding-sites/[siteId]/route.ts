@@ -3,10 +3,11 @@ import { z } from "zod";
 
 import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding-builder-data";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
-import { prisma } from "@/lib/prisma";
+import { changePublication } from "@/features/wedding/server/publication";
 
 const statusSchema = z.object({
   status: z.enum(["DRAFT", "PUBLISHED", "ARCHIVED"]),
+  draftVersion: z.iso.datetime().optional(),
 });
 
 export async function GET(
@@ -26,7 +27,7 @@ export async function GET(
     return NextResponse.json({ error: "Сайт не найден." }, { status: 404 });
   }
 
-  return NextResponse.json(site);
+  return NextResponse.json(site, { headers: { "Cache-Control": "private, no-store" } });
 }
 
 export async function PATCH(
@@ -40,7 +41,7 @@ export async function PATCH(
     return NextResponse.json({ error: "Недостаточно прав." }, { status: 403 });
   }
 
-  const parsed = statusSchema.safeParse(await request.json());
+  const parsed = statusSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
     return NextResponse.json({ error: "Некорректный статус." }, { status: 400 });
@@ -56,23 +57,30 @@ export async function PATCH(
     );
   }
 
-  const origin = new URL(request.url).origin;
-  const site = await prisma.weddingSite.update({
-    where: { id: siteId },
-    data: {
-      status: parsed.data.status,
-      publishedAt:
-        parsed.data.status === "PUBLISHED"
-          ? new Date()
-          : parsed.data.status === "ARCHIVED"
-            ? null
-            : undefined,
-    },
-    select: { id: true, slug: true, status: true, publishedAt: true },
-  });
+  const conflict = () => NextResponse.json({
+    code: "DRAFT_CONFLICT",
+    error: "Черновик изменился. Обновите страницу и проверьте его перед публикацией.",
+  }, { status: 409 });
 
-  return NextResponse.json({
-    ...site,
-    publicUrl: `${origin}/wedding/${site.slug}`,
-  });
+  try {
+    const result = await changePublication(siteId, user, parsed.data.status, parsed.data.draftVersion);
+    if (result.error === "CONFLICT") return conflict();
+    if (!result.site) {
+      return NextResponse.json({ error: "Проект не найден." }, { status: 404 });
+    }
+    const { site } = result;
+    return NextResponse.json({
+      ...site,
+      publicUrl: site.status === "PUBLISHED"
+        ? new URL(`/wedding/${encodeURIComponent(site.slug)}`, request.url).href
+        : null,
+    }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch (error) {
+    if (error && typeof error === "object" && "code" in error && error.code === "P2034") {
+      return conflict();
+    }
+    return NextResponse.json({
+      error: "Не удалось изменить публикацию. Проверьте соединение и попробуйте ещё раз.",
+    }, { status: 500 });
+  }
 }
