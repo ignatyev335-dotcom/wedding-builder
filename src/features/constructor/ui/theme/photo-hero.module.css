@@ -64,3 +64,41 @@
 @container photo-cover (min-width: 720px) {
   .hero .photo img { object-position:var(--photo-desktop-crop,50% 20%); }
 }
+
+/* An invitation opens like a photograph developing. Decorations never hit-test. */
+.glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(113deg, transparent 26%, #ffeed63b 51%, #ffe1a818 57%, transparent 76%);
+  transform: translateX(-58%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero[data-photo-motion="true"] { --motion-entry-x: 0px; --motion-name-y: 13px; }
+  .hero[data-photo-motion="true"]:is([data-photo-variant="EDITORIAL"], [data-photo-variant="MINIMAL"], [data-photo-variant="MODERN"], [data-photo-variant="ALPINE"]) {
+    --motion-entry-x:-13px; --motion-name-y:6px;
+  }
+  .hero[data-photo-motion="true"] .glint {
+    animation: studio-light-pass 1.65s cubic-bezier(.25,.68,.26,1) both;
+  }
+  .hero[data-photo-motion="true"] .kicker { animation: studio-print-in .55s .04s cubic-bezier(.16,.76,.26,1) backwards; }
+  .hero[data-photo-motion="true"] .accent { animation: studio-rule-in .84s .12s cubic-bezier(.21,.76,.23,1) backwards; }
+  .hero[data-photo-motion="true"] .content .names {
+    animation: studio-print-in .82s .16s cubic-bezier(.14,.72,.24,1) backwards;
+  }
+  .hero[data-photo-motion="true"] .meta { animation: studio-print-in .68s .31s cubic-bezier(.16,.72,.23,1) backwards; }
+  @keyframes studio-light-pass {
+    0% { opacity:0; transform:translateX(-62%); }
+    22% { opacity:.84; }
+    100% { opacity:0; transform:translateX(65%); }
+  }
+  @keyframes studio-print-in {
+    from { opacity:.25; transform:translate(var(--motion-entry-x),var(--motion-name-y)); }
+    to { opacity:1; transform:none; }
+  }
+  @keyframes studio-rule-in {
+    from { opacity:.15; clip-path:inset(0 100% 0 0); }
+    to { opacity:1; clip-path:inset(0); }
+  }
+}

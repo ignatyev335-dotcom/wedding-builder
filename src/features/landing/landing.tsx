@@ -53,10 +53,10 @@ function Print({ theme }: { theme: EditorialTheme }) {
 /** An original single-line bow, echoed on the colophon. */
 function Bow() {
   return (
-    <svg className={s.bow} viewBox="0 0 124 59" aria-hidden="true" fill="none" stroke="currentColor"
+    <svg className={s.bow} data-motion-ink="" viewBox="0 0 124 59" aria-hidden="true" fill="none" stroke="currentColor"
       strokeWidth="1.45" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M4 47C36 53 53 19 63 21C71 22 61 32 57 24C51 13 22 -6 15 8C7 24 48 32 60 23C70 16 93 -4 105 5C120 17 89 32 65 23C53 18 58 31 65 24C73 16 59 16 55 27C48 45 39 51 24 54M64 24C78 25 84 54 120 42M64 24C83 34 71 50 99 56" />
-      <path d="M16 19C29 27 44 26 55 23M75 23C84 24 104 18 109 11" strokeWidth=".85"/>
+      <path pathLength="1" d="M4 47C36 53 53 19 63 21C71 22 61 32 57 24C51 13 22 -6 15 8C7 24 48 32 60 23C70 16 93 -4 105 5C120 17 89 32 65 23C53 18 58 31 65 24C73 16 59 16 55 27C48 45 39 51 24 54M64 24C78 25 84 54 120 42M64 24C83 34 71 50 99 56" />
+      <path pathLength="1" d="M16 19C29 27 44 26 55 23M75 23C84 24 104 18 109 11" strokeWidth=".85"/>
     </svg>
   );
 }
@@ -86,7 +86,7 @@ function Edition({ theme, index }: { theme: EditorialTheme; index: number }) {
 export function Landing({ copy = {} }: { copy?: Copy }) {
   const keepsake = illustrated[0];
   return (
-    <main className={s.page} id="top">
+    <main className={s.page} id="top" data-motion-landing="">
       <ProductPreviewBridge screen="landing" />
       <header className={s.mast}>
         <nav aria-label="Разделы сайта">
@@ -100,7 +100,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <section className={s.hero} aria-labelledby="invitation-title" data-product-section="hero">
         <div className={s.heading}>
           <p className={s.overline} data-product-field="landing.badge">{copy.badge || "Свадебные сайты-приглашения"}</p>
-          <h1 id="invitation-title" data-product-field="landing.title">
+          <h1 id="invitation-title" data-motion-headline="" data-product-field="landing.title">
             {copy.title || <>У нас <em>свадьба!</em></>}
           </h1>
           <p className={s.desc} data-product-field="landing.subtitle">{copy.subtitle || "Соберите приглашение с программой дня, адресом и анкетой для гостей. Отправьте близким одну ссылку."}</p>
@@ -113,6 +113,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           <Link className={s.photo} href="/demo/in-frame" prefetch={false} aria-label="Пример с фото: «В кадре»">
             <Image src="/vowly/landing/cover-2027.webp" width={1122} height={1402} priority unoptimized
               alt="Жених и невеста смеются в саду, на ветру развевается фата" />
+            <i aria-hidden="true" className={s.photoLight} data-motion-light="" />
             <span>Пример с фото <ArrowUpRight size={16} aria-hidden /></span>
           </Link>
           {keepsake && <Link href={`/demo/${keepsake.slug}`} prefetch={false} className={s.keepsake}

@@ -14,7 +14,7 @@ type Props = {
   code: ThemeCode; slug: string; first: string; second: string;
   photo?: string | null; mobilePhoto?: string | null;
   dateText: string; day?: string; weddingDate?: string; ceremonyTime?: string;
-  venueName?: string; language: LanguageCode; postWedding: boolean; compact: boolean;
+  venueName?: string; language: LanguageCode; postWedding: boolean; compact: boolean; motion?: boolean;
 };
 
 function longestName(first: string, second: string) {
@@ -25,7 +25,7 @@ function longestName(first: string, second: string) {
 /** A photograph is the surface itself. No artwork may mask it into a card. */
 export function PhotoHero({
   code, slug, first, second, photo, mobilePhoto, dateText, day, weddingDate,
-  ceremonyTime, venueName, language, postWedding, compact,
+  ceremonyTime, venueName, language, postWedding, compact, motion = false,
 }: Props) {
   const Heading = compact ? "span" : "h1";
   const Wrap = compact ? "span" : "div";
@@ -37,6 +37,7 @@ export function PhotoHero({
   return (
     <Wrap className={[base.hero,variant,compact && base.compact,!image && base.blank].filter(Boolean).join(" ")}
       data-invitation-cover={slug} data-photo-hero="" data-photo-variant={code}
+      data-photo-motion={!compact && motion ? "true" : undefined}
       data-photo-compact={compact ? "true" : "false"} lang={locales[language]} style={position}>
       {image && (
         <picture className={base.photo} data-cover-portrait="true">
@@ -46,6 +47,7 @@ export function PhotoHero({
         </picture>
       )}
       <span className={base.shade} data-photo-shade="" aria-hidden="true" />
+      {!compact && motion && <span className={base.glint} data-photo-glint="" aria-hidden="true" />}
       <Wrap className={base.content} data-photo-content="">
         <span className={base.kicker} data-photo-kicker="">
           {postWedding ? thanks[language] : weddingCopy[language].invitation}

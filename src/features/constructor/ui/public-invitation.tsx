@@ -146,7 +146,7 @@ export function PublicInvitation({
         ))}
       </div>}
       {ready ? (
-        <InvitationPreview isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} />
+        <InvitationPreview motionCover isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} />
       ) : isCoverTheme(initialData.currentTheme) ? (
         <InvitationCover
           theme={initialData.currentTheme}

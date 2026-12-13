@@ -57,8 +57,10 @@ export function InvitationPreview({
   personalizedGuest = null,
   previewMode,
   isPublic = false,
+  motionCover = false,
 }: {
   isPublic?: boolean;
+  motionCover?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
 }) {
@@ -207,6 +209,7 @@ export function InvitationPreview({
             photo={preferredPhoto}
             mobilePhoto={previewMode ? null : activeHeroImageMobile}
             postWedding={activePostWeddingMode}
+            motion={motionCover}
           />
         </section>
       ) : (

@@ -38,6 +38,7 @@ type CoverProps = {
   language?: LanguageCode;
   postWedding?: boolean;
   compact?: boolean;
+  motion?: boolean;
 };
 
 function nameSize(text: string) {
@@ -50,7 +51,7 @@ function nameSize(text: string) {
 /** Shared by the gallery, the live editor, the demo and the public link. */
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
-  photo, mobilePhoto, compact = false, postWedding = false,
+  photo, mobilePhoto, compact = false, postWedding = false, motion = false,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
   const slug = clean === "in-frame" || clean === "EDITORIAL" ? covers.EDITORIAL
@@ -77,7 +78,7 @@ export function InvitationCover({
     return <PhotoHero code={selected.code} slug={selected.slug} first={first} second={second}
       dateText={dateText} day={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
       venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
-      language={language} postWedding={postWedding} compact={compact} />;
+      language={language} postWedding={postWedding} compact={compact} motion={motion} />;
   }
   if (selected?.code === "PORCELAIN") {
     return <AtelierB theme="PORCELAIN" first={first} second={second}
