@@ -312,3 +312,10 @@
 /* A portrait is visible before hydration as well as after the decorative motion. */
 .alpine.portrait .imprint { animation:none; transform:rotate(6deg); }
 .alpine.portrait .image { transform:none; }
+
+/* Preserve the porcelain border and the birds' reserved area. */
+.cover[data-cover-font] .lettering .names { font-family: var(--user-cover-font, var(--display)); }
+.porcelain[data-art-layout="TOP"] .names { order: -1; }
+.porcelain[data-art-layout="BOTTOM"] .names { order: 1; }
+.porcelain[data-art-layout="LEFT"] .lettering .names { text-align: left; justify-items: start; }
+.porcelain[data-art-layout="RIGHT"] .lettering .names { text-align: right; justify-items: end; }

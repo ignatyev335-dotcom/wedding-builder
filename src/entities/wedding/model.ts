@@ -124,8 +124,25 @@ export const fontCodes = [
 ] as const;
 export type FontCode = (typeof fontCodes)[number];
 
-export const countdownStyleCodes = ["MINIMAL", "TILES", "FLIP"] as const;
+export const countdownStyleCodes = ["AUTO", "MINIMAL", "TILES", "FLIP"] as const;
 export type CountdownStyleCode = (typeof countdownStyleCodes)[number];
+
+export const coverLayoutCodes = ["AUTO", "TOP", "BOTTOM", "LEFT", "RIGHT", "BELOW"] as const;
+export type CoverLayoutCode = (typeof coverLayoutCodes)[number];
+
+export const calendarStyleCodes = ["AUTO", "MONTH", "DATE", "STRIP"] as const;
+export type CalendarStyleCode = (typeof calendarStyleCodes)[number];
+
+export type CoverFocus = { x: number; y: number; width: number; height: number };
+
+export function cleanCoverFocus(value: unknown): CoverFocus | null {
+  if (!value || typeof value !== "object") return null;
+  const { x, y, width, height } = value as Partial<CoverFocus>;
+  if (typeof x !== "number" || typeof y !== "number" || typeof width !== "number" || typeof height !== "number" ||
+    ![x, y, width, height].every(Number.isFinite) || x < 0 || y < 0 ||
+    width <= 0 || height <= 0 || x + width > 1 || y + height > 1) return null;
+  return { x, y, width, height };
+}
 
 export const contentBlockCodes = [
   "COUNTDOWN",
@@ -306,6 +323,12 @@ export type WeddingBuilderData = {
   decorativeAsset: MediaAssetOption | null;
   platformContent: PlatformContentConfig;
   fontCode: FontCode;
+  coverFont?: FontCode | null;
+  coverLayout?: CoverLayoutCode;
+  coverFocusDesktop?: CoverFocus | null;
+  coverFocusMobile?: CoverFocus | null;
+  calendarStyle?: CalendarStyleCode;
+  timerStyle?: CountdownStyleCode;
   customFont: CustomFontOption | null;
   blockOrder: ContentBlockCode[];
   moduleVisibility: Record<BuilderModule, boolean>;

@@ -7,6 +7,9 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
   contentBlockCodes,
+  calendarStyleCodes,
+  coverLayoutCodes,
+  cleanCoverFocus,
   extraBlockCodes,
   optionalModules,
   themeCodes,
@@ -24,6 +27,10 @@ const unique = (values: string[]) => new Set(values).size === values.length;
 const cover = z.string().max(4_000_000).refine((value) => !isDemoCover(value), {
   message: "Загрузите свой снимок вместо фотографии из примера.",
 }).nullable().optional();
+
+const focus = z.object({
+  x: z.number(), y: z.number(), width: z.number(), height: z.number(),
+}).refine(value => cleanCoverFocus(value) !== null).nullable().optional();
 
 const contentSchema = z.object({
   draftVersion: z.iso.datetime(),
@@ -91,6 +98,12 @@ const contentSchema = z.object({
     music: z.boolean(),
   }),
   fontCode: z.enum(fontCodes),
+  coverFont: z.enum(fontCodes).nullable().optional(),
+  coverLayout: z.enum(coverLayoutCodes).optional(),
+  coverFocusDesktop: focus,
+  coverFocusMobile: focus,
+  calendarStyle: z.enum(calendarStyleCodes).optional(),
+  timerStyle: z.enum(countdownStyleCodes).optional(),
   customFont: z
     .object({
       id: z.string().max(100),

@@ -1,0 +1,127 @@
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  min-width: 0;
+  color: var(--wine, #6b2738);
+}
+
+.sources {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  background: var(--tint, #f5ebe5);
+  border-radius: 8px;
+  padding: 3px;
+}
+
+.editor .sources button {
+  min-height: 44px;
+  border-radius: 6px;
+  padding: 5px;
+  font-size: 13px;
+  line-height: 1.3;
+  font-weight: 500;
+}
+
+.editor .sources button[aria-pressed="true"] {
+  color: white;
+  background: var(--wine, #6b2738);
+}
+
+.mat {
+  --cap: min(360px, 45svh);
+  display: grid;
+  justify-items: center;
+  background: #ede5db;
+  border-radius: 7px;
+}
+
+/* The interactive surface is exactly the image, never the surrounding mat. */
+.editor .mat .surface {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  border: none;
+  border-radius: 4px;
+  padding: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.surface > img { object-fit: contain; pointer-events: none; }
+.surface:active .rectangle { cursor: grabbing; }
+
+.rectangle {
+  position: absolute;
+  box-shadow: inset 0 0 0 2px white, inset 0 0 0 3px #31212770, 0 0 0 1px #31212780, 0 0 0 800px #21131a66;
+  cursor: grab;
+}
+
+.corner {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  /* Always leave a movable center, even in a tiny selection. */
+  width: min(36px, 60%);
+  height: min(36px, 60%);
+  cursor: nwse-resize;
+}
+
+.corner::after {
+  content: "";
+  pointer-events: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 5px #230e18a6;
+}
+
+.corner[data-handle^="n"] { top: max(-18px, -30%); }
+.corner[data-handle^="s"] { bottom: max(-18px, -30%); }
+.corner[data-handle$="w"] { left: max(-18px, -30%); }
+.corner[data-handle$="e"] { right: max(-18px, -30%); }
+.corner:is([data-handle="ne"], [data-handle="sw"]) { cursor: nesw-resize; }
+
+.keyboard {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.keyboard[data-visible="true"] {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  padding: 12px;
+  font-size: 13px;
+}
+
+.caption {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.editor .caption button {
+  min-height: 44px;
+  flex: none;
+  padding: 0;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .rectangle { outline: 2px solid Highlight; outline-offset: -2px; }
+  .corner::after { background: Highlight; }
+}

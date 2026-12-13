@@ -1,8 +1,8 @@
 import { Children, cloneElement, isValidElement, useId, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, Check, Copy, MapPin } from "lucide-react";
 
-import type { ContentBlockCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
-import { chapterOrder, directions, monthGrid } from "./guest-flow";
+import type { CalendarStyleCode, ContentBlockCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
+import { chapterOrder, directions, monthGrid, resolveCalendarStyle, weekStrip } from "./guest-flow";
 import { Keepsake, Pavilion } from "./illustrations";
 import css from "./experience.module.css";
 
@@ -89,12 +89,14 @@ export function InvitationGuide({ language, prefix, visible, order }: {
   );
 }
 
-export function WeddingDateCard({ date, time, language, theme }: {
+export function WeddingDateCard({ date, time, language, theme, calendarStyle }: {
   date: Date;
   time: string;
   language: LanguageCode;
   theme: ThemeCode;
+  calendarStyle?: CalendarStyleCode;
 }) {
+  const style = resolveCalendarStyle(theme, calendarStyle);
   const stamp = date.toISOString().slice(0, 10);
   const t = labels[language];
   const day = date.getUTCDate();
@@ -106,12 +108,32 @@ export function WeddingDateCard({ date, time, language, theme }: {
     dateStyle: "full", timeZone: "UTC",
   }).format(date);
   return (
-    <div className={css.dateCard} data-invitation-date={stamp}>
+    <div className={css.dateCard} data-invitation-date={stamp} data-calendar-style={style}>
       <time dateTime={stamp} className={css.srOnly}>{t.calendar}: {full}</time>
-      {theme === "EDITORIAL" ? (
+      {style === "DATE" ? (
         <div className={css.clapper} aria-hidden="true">
           <span>{month}</span>
-          <strong>{String(day).padStart(2, "0")}</strong>
+          <strong data-selected-day={stamp}>{String(day).padStart(2, "0")}</strong>
+        </div>
+      ) : style === "STRIP" ? (
+        <div className={css.strip} data-week-strip="" aria-hidden="true">
+          <strong>{month}</strong>
+          <div className={css.week}>
+            {weekStrip(date).map((item, index) => {
+              const iso = item.toISOString().slice(0, 10);
+              return (
+                <time
+                  key={iso}
+                  dateTime={iso}
+                  data-selected-day={iso === stamp ? stamp : undefined}
+                  data-adjacent-month={item.getUTCMonth() !== date.getUTCMonth() || undefined}
+                >
+                  <b>{t.week[index]}</b>
+                  {item.getUTCDate()}
+                </time>
+              );
+            })}
+          </div>
         </div>
       ) : (
         <div className={css.calendar} data-month-grid="" aria-hidden="true">
@@ -119,7 +141,11 @@ export function WeddingDateCard({ date, time, language, theme }: {
           <div className={css.days}>
             {t.week.map((name, i) => <b key={i}>{name}</b>)}
             {monthGrid(date).map((value, i) => (
-              <span key={i} className={value === day ? css.weddingDay : undefined}>
+              <span
+                key={i}
+                className={value === day ? css.weddingDay : undefined}
+                data-selected-day={value === day ? stamp : undefined}
+              >
                 {value}
                 {value === day && (
                   <svg viewBox="0 0 42 39" fill="none" stroke="currentColor" strokeWidth="1.3">

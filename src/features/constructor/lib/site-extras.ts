@@ -1,5 +1,11 @@
 import {
   contentBlockCodes,
+  calendarStyleCodes,
+  coverLayoutCodes,
+  cleanCoverFocus,
+  type CalendarStyleCode,
+  type CoverLayoutCode,
+  type CoverFocus,
   extraBlockCodes,
   type ExtraBlockCode,
   countdownStyleCodes,
@@ -42,6 +48,12 @@ export type SiteExtras = {
   postWeddingPhotoUrl: string;
   postWeddingThankYouText: string;
   fontCode: FontCode;
+  coverFont: FontCode | null;
+  coverLayout?: CoverLayoutCode;
+  coverFocusDesktop: CoverFocus | null;
+  coverFocusMobile: CoverFocus | null;
+  calendarStyle: CalendarStyleCode;
+  timerStyle?: CountdownStyleCode;
   customFont: CustomFontOption | null;
   blockOrder: ContentBlockCode[];
   customMusicDataUrl: string | null;
@@ -73,6 +85,10 @@ export const defaultSiteExtras: SiteExtras = {
   postWeddingThankYouText:
     "Спасибо, что разделили с нами этот день. Мы собрали здесь фотографии, к которым хочется возвращаться снова и снова.",
   fontCode: "PLAYFAIR",
+  coverFont: null,
+  coverFocusDesktop: null,
+  coverFocusMobile: null,
+  calendarStyle: "AUTO",
   customFont: null,
   blockOrder: [...contentBlockCodes],
   customMusicDataUrl: null,
@@ -197,6 +213,12 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
       fontCode: fontCodes.includes(parsed.fontCode as FontCode)
         ? (parsed.fontCode as FontCode)
         : "PLAYFAIR",
+      coverFont: fontCodes.includes(parsed.coverFont as FontCode) ? parsed.coverFont! : null,
+      coverLayout: coverLayoutCodes.includes(parsed.coverLayout as CoverLayoutCode) ? parsed.coverLayout : undefined,
+      coverFocusDesktop: cleanCoverFocus(parsed.coverFocusDesktop),
+      coverFocusMobile: cleanCoverFocus(parsed.coverFocusMobile),
+      calendarStyle: calendarStyleCodes.includes(parsed.calendarStyle as CalendarStyleCode) ? parsed.calendarStyle! : "AUTO",
+      timerStyle: countdownStyleCodes.includes(parsed.timerStyle as CountdownStyleCode) ? parsed.timerStyle : undefined,
       customFont: isCustomFontOption(parsed.customFont)
         ? parsed.customFont
         : null,

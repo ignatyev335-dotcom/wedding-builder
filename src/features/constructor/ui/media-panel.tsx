@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverFocusEditor } from "@/features/studio/cover-focus-editor";
 import {
   ArrowLeft, ArrowRight, Check, GripVertical, ImagePlus, Images, LoaderCircle,
   Smartphone, Trash2, Upload,
@@ -102,6 +103,8 @@ export function MediaPanel() {
       heroImageDesktop: photo,
       coverPhoto: null,
       heroImageMobile: mobile,
+      coverFocusDesktop: null,
+      ...(photo ? { coverLayout: useWeddingStore.getState().coverLayout ?? "AUTO" } : {}),
     });
   }
 
@@ -110,7 +113,10 @@ export function MediaPanel() {
       checkFile(file);
       const photo = await imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000);
       if (!live()) return;
-      if (phone) useWeddingStore.setState({ heroImageMobile: photo });
+      if (phone) useWeddingStore.setState(state => ({
+        heroImageMobile: photo, coverFocusMobile: null, coverLayout: state.coverLayout ?? "AUTO",
+        coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
+      }));
       else replaceCover(photo);
     }, phone ? "Снимок для телефона сохранён." : "Обложка сохранена.");
   }
@@ -157,14 +163,10 @@ export function MediaPanel() {
 
       {portrait ? (
         <section className={s.lead} aria-label="Обложка приглашения">
-          {desktop && (
-            <div className={s.mainPhoto} data-testid="cover-photo-preview">
-              <Image src={desktop} alt="Ваше фото на обложке" fill unoptimized />
-            </div>
-          )}
+          <CoverFocusEditor/>
           <div className={s.row}>
             <FileControl target="cover" prominent={!desktop} disabled={busy}
-              title={desktop ? "Заменить фото" : "Загрузить фото обложки"}
+              title={desktop ? (mobile ? "Заменить основное фото" : "Заменить фото") : "Загрузить фото обложки"}
               onPick={([file]) => pickCover(file)} />
             {desktop && (
               <button type="button" className={s.clear} disabled={busy} aria-label="Удалить основное фото"
@@ -189,7 +191,12 @@ export function MediaPanel() {
                 onPick={([file]) => pickCover(file, true)} />
               {mobile && (
                 <button type="button" className={s.clear} disabled={busy} aria-label="Удалить фото для телефона"
-                  onClick={() => void save(() => useWeddingStore.setState({ heroImageMobile: null }), "Отдельный кадр удалён.")}>
+                  onClick={() => void save(() => useWeddingStore.setState(state => ({
+                    heroImageMobile: null,
+                    coverFocusMobile: null,
+                    // The oldest editor used coverPhoto for the phone when a separate desktop image existed.
+                    coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
+                  })), "Отдельный кадр удалён.")}>
                   <Trash2 size={17} aria-hidden /> Удалить
                 </button>
               )}
@@ -203,6 +210,7 @@ export function MediaPanel() {
           <button type="button" className={s.clear} disabled={busy}
             onClick={() => void save(() => useWeddingStore.setState({
               heroImageDesktop: null, heroImageMobile: null, coverPhoto: null,
+              coverFocusDesktop: null, coverFocusMobile: null,
             }), "Снимки прошлой обложки удалены.")}>
             <Trash2 size={17} aria-hidden /> Удалить фото обложки
           </button>

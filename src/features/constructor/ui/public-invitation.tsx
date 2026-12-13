@@ -6,6 +6,7 @@ import type {
   PersonalizedGuest,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getDesignThemeStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
@@ -157,8 +158,9 @@ export function PublicInvitation({
             venueName={initialData.moduleVisibility.MAP && initialData.platformContent.mapEnabled && initialData.venueName !== "Место проведения" ? initialData.venueName : undefined}
           postWedding={initialData.postWeddingMode}
           language={initialData.language}
-          photo={initialData.heroImageDesktop || initialData.coverPhoto}
-          mobilePhoto={initialData.heroImageMobile}
+          {...coverSources(initialData)}
+          coverFont={initialData.coverFont}
+          coverLayout={initialData.coverLayout}
         />
       ) : (
         <section className="wedding-hero">

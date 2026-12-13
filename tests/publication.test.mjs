@@ -327,3 +327,47 @@ test("admin archive preserves a live legacy photo-free design without preserving
   assert.equal((await patch("PUBLISHED")).status,200);
   globalThis.__vowlyAdmin = null;
 });
+
+test("mixed style survives theme changes and publishing; later edits do not alter the published snapshot", async () => {
+  const row = freshSite();
+  const focus = { x: .13, y: .20, width: .68, height: .33 };
+  const mixed = { coverFont: "MARCK", coverLayout: "RIGHT", calendarStyle: "STRIP", timerStyle: "FLIP",
+    coverFocusDesktop: focus };
+  row.data.customContent = JSON.stringify(mixed);
+  const fields = Object.keys(mixed);
+  const readStyle = doc => Object.fromEntries(fields.map(key => [key, doc[key]]));
+  assert.deepEqual(readStyle(await readPreviewInvitation(row.id)), mixed);
+  row.theme = "CINEMA";
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.deepEqual(readStyle(await readPublishedInvitation(row)), mixed);
+  row.data.customContent = JSON.stringify({ ...mixed, coverFont: "CAVEAT" });
+  assert.equal((await readPreviewInvitation(row.id)).coverFont, "CAVEAT");
+  assert.equal((await readPublishedInvitation(row)).coverFont, "MARCK");
+});
+
+test("old projects keep template defaults; corrupt design options never override renderer styles", async () => {
+  const row = freshSite();
+  const legacy = await readPreviewInvitation(row.id);
+  assert.equal(legacy.coverLayout, undefined);
+  assert.equal(legacy.coverFont, null);
+  assert.equal(legacy.calendarStyle, "AUTO");
+  assert.equal(legacy.timerStyle, undefined);
+  row.data.customContent = JSON.stringify({ coverFont: "bad", coverLayout: "bad", calendarStyle: "bad",
+    coverFocusDesktop: { x: .9, y: .2, width: .2, height: .3 } });
+  const clean = await readPreviewInvitation(row.id);
+  assert.equal(clean.coverLayout, undefined);
+  assert.equal(clean.coverFont, null);
+  assert.equal(clean.calendarStyle, "AUTO");
+  assert.equal(clean.coverFocusDesktop, null);
+});
+
+test("publishing two separate sources does not project an obsolete third cover photo", async () => {
+  const row = freshSite();
+  row.heroImageMobile = "/assets/phone.jpg";
+  row.data.customContent = JSON.stringify({ coverPhoto: "/assets/obsolete.jpg" });
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  const live = await readPublishedInvitation(row);
+  assert.equal(live.heroImageDesktop, uploadedPhoto);
+  assert.equal(live.heroImageMobile, "/assets/phone.jpg");
+  assert.equal(live.coverPhoto, null);
+});

@@ -118,6 +118,7 @@ const invitationTemplateCategories = [
 ] as const;
 
 const countdownStyles: Array<{ code: CountdownStyleCode; title: string }> = [
+  { code: "AUTO", title: "По шаблону" },
   { code: "MINIMAL", title: "Минимализм" },
   { code: "TILES", title: "Карточки" },
   { code: "FLIP", title: "Табло" },
@@ -226,6 +227,7 @@ export function ConstructorSidebar({
     customMusicDataUrl,
     customMusicName,
     countdownTitle,
+    timerStyle,
     countdownStyle,
     timelineEvents,
     colorPalette,
@@ -272,7 +274,7 @@ export function ConstructorSidebar({
     setMusicTrack,
     setCustomMusic,
     setCountdownTitle,
-    setCountdownStyle,
+    setTimerStyle,
     addTimelineEvent,
     updateTimelineEvent,
     removeTimelineEvent,
@@ -1204,13 +1206,13 @@ export function ConstructorSidebar({
                             {countdownStyles.map((style) => (
                               <button
                                 className={
-                                  countdownStyle === style.code
+                                  (timerStyle ?? countdownStyle) === style.code
                                     ? "is-selected"
                                     : ""
                                 }
                                 key={style.code}
                                 type="button"
-                                onClick={() => setCountdownStyle(style.code)}
+                                onClick={() => setTimerStyle(style.code)}
                               >
                                 <i className={`timer-swatch timer-${style.code.toLowerCase()}`}>
                                   08

@@ -11,7 +11,8 @@ import type {
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
-import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import {
   blockEnabled, blockTitles, isModule, moveBlock, retimeCeremony,
@@ -95,8 +96,8 @@ function BlockForm({ code, state: v, go, focus }: View & { code: StudioBlock; st
       return <>
         <Line label="Заголовок" value={v.countdownTitle} limit={160} change={v.setCountdownTitle}/>
         <label className={s.field}><span>Стиль таймера</span>
-          <select value={v.countdownStyle} onChange={(e) => v.setCountdownStyle(e.target.value as CountdownStyleCode)}>
-            <option value="MINIMAL">Минимализм</option><option value="TILES">Карточки</option><option value="FLIP">Табло</option>
+          <select value={v.timerStyle ?? v.countdownStyle} onChange={(e) => v.setTimerStyle(e.target.value as CountdownStyleCode)}>
+            <option value="AUTO">По шаблону</option><option value="MINIMAL">Минимализм</option><option value="TILES">Карточки</option><option value="FLIP">Табло</option>
           </select>
         </label>
       </>;
@@ -250,7 +251,7 @@ export function ContentEditor({ go, focus, preview }: View & { preview: () => vo
       <span className={s.swatch}>
         {isCoverTheme(v.currentTheme) ? <InvitationCover compact theme={v.currentTheme} language={v.language}
           partnerOneName={v.partnerOneName} partnerTwoName={v.partnerTwoName} weddingDate={v.weddingDate}
-          photo={[v.heroImageMobile, v.heroImageDesktop, v.coverPhoto].find(isCoverPhoto)}/> : <Heart size={28}/>}
+          {...coverSources(v, "mobile")} coverFont={v.coverFont} coverLayout={v.coverLayout}/> : <Heart size={28}/>}
       </span>
       <span className={s.miniText}>
         <strong>{[v.partnerOneName, v.partnerTwoName].filter(Boolean).join(" и ") || "Ваше приглашение"}</strong>

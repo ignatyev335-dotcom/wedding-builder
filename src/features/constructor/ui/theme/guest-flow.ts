@@ -1,3 +1,5 @@
+import type { CalendarStyleCode, CountdownStyleCode, ThemeCode } from "@/entities/wedding/model";
+
 /** Reorder the actual DOM (keyboard / screen-reader order), not just CSS flex items. */
 export function chapterOrder<T extends string>(order: readonly T[], visible: readonly T[]) {
   const available = new Set(visible);
@@ -13,6 +15,38 @@ export function monthGrid(date: Date) {
   const size = Math.ceil((offset + last) / 7) * 7;
   return Array.from({ length: size }, (_, i) =>
     i < offset || i >= offset + last ? null : i - offset + 1);
+}
+
+/** Always Monday-first, including the previous/next month at the ends. */
+export function weekStrip(date: Date) {
+  const offset = (date.getUTCDay() + 6) % 7;
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(date);
+    day.setUTCDate(date.getUTCDate() - offset + index);
+    return day;
+  });
+}
+
+export function resolveCalendarStyle(theme: ThemeCode, style: CalendarStyleCode = "AUTO") {
+  return style === "AUTO" ? (theme === "EDITORIAL" ? "DATE" : "MONTH") : style;
+}
+
+/** An absent mix-in preserves the original timer saved with a published invitation. */
+export function resolveCountdownStyle(
+  theme: ThemeCode,
+  style?: CountdownStyleCode,
+  original: CountdownStyleCode = "MINIMAL",
+) {
+  const choice = style ?? original;
+  if (choice !== "AUTO") return choice;
+  switch (theme) {
+    case "CINEMA": case "EDITORIAL": case "MODERN":
+      return "FLIP";
+    case "BOTANICAL": case "BOHO": case "PORCELAIN": case "CITRUS": case "BLOSSOM":
+      return "TILES";
+    default:
+      return "MINIMAL";
+  }
 }
 
 export function directions(address: string, latitude: number | null, longitude: number | null) {

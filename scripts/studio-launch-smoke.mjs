@@ -82,6 +82,11 @@ async function photoMetrics(hero) {
     await image.decode();
     const rect = art.getBoundingClientRect();
     const photo = image.getBoundingClientRect();
+    const text = art.querySelector("[data-photo-content]")?.getBoundingClientRect();
+    const placement = art.dataset.coverPlacement;
+    const separated = text && (placement === "BELOW"
+      ? photo.bottom <= text.top + 1 && Math.abs(photo.width - rect.width) <= 1
+      : placement === "BESIDE" && photo.right <= text.left + 1 && Math.abs(photo.height - rect.height) <= 1);
     const edges = ["top", "left", "bottom", "right"];
     const drift = Math.max(...edges.map((side) => Math.abs(rect[side] - photo[side])));
     const outside = [];
@@ -98,6 +103,7 @@ async function photoMetrics(hero) {
     const venue = art.querySelector("[data-photo-venue], [data-cover-venue]");
     return {
       drift, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+      requested: art.dataset.coverLayout, placement, separated, fit: getComputedStyle(image).objectFit,
       vw: document.documentElement.clientWidth, vh: window.innerHeight,
       visible: image.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
       venue: venue?.textContent?.trim(), venueVisible: Boolean(venue?.getClientRects().length),
@@ -106,16 +112,23 @@ async function photoMetrics(hero) {
   });
 }
 
-async function assertBleed(hero, slug, { inEditor = false, venue } = {}) {
+async function assertPhotoLayout(hero, slug, { inEditor = false, venue, safeUpload = false } = {}) {
   const shape = await photoMetrics(hero);
-  assert.ok(shape?.visible, slug + ": invisible full-bleed photograph");
-  assert.ok(shape.drift <= 1, slug + ": inset photo by " + shape.drift + "px");
+  assert.ok(shape?.visible, slug + ": invisible photograph");
+  if (safeUpload) {
+    assert.equal(shape.requested, "AUTO", slug + ": new upload lacks automatic composition");
+    assert.equal(shape.fit, "contain", slug + ": unmarked photo must not be cropped");
+    assert.ok(shape.separated, slug + ": caption intersects photo or photo is inset (" + shape.placement + ")");
+  } else {
+    assert.equal(shape.fit, "cover", slug + ": demo photo may be stretched");
+    assert.ok(shape.drift <= 1, slug + ": inset demo photo by " + shape.drift + "px");
+  }
   assert.ok(shape.names && shape.venueVisible && shape.venue, slug + ": missing names or venue");
   if (venue) assert.ok(shape.venue.includes(venue), slug + ": stale venue");
-  assert.deepEqual(shape.outside, [], slug + ": text extends past the photograph");
+  assert.deepEqual(shape.outside, [], slug + ": text extends past the cover");
   if (!inEditor) {
     assert.ok(Math.abs(shape.x) <= 1 && Math.abs(shape.y) <= 1 && Math.abs(shape.vw - shape.width) <= 1 &&
-      Math.abs(shape.vh - shape.height) <= 1, slug + ": photograph must cover the entire first viewport " +
+      Math.abs(shape.vh - shape.height) <= 1, slug + ": cover must fill the entire first viewport " +
       [shape.x, shape.y, shape.width, shape.height, shape.vw, shape.vh].join(", "));
   }
 }
@@ -131,15 +144,13 @@ async function checkPortrait(hero, slug, expectedImage) {
   const frame = await image.evaluate(async (img) => {
     await img.decode();
     const box = img.getBoundingClientRect();
-    const style = getComputedStyle(img);
     return {
       src: img.currentSrc, width: box.width, height: box.height,
-      fit: style.objectFit, loaded: img.naturalWidth > 0 && img.naturalHeight > 0,
+      loaded: img.naturalWidth > 0 && img.naturalHeight > 0,
     };
   });
   assert.ok(frame.loaded && frame.width > 40 && frame.height > 40, slug + ": portrait failed to render");
-  assert.equal(frame.fit, "cover", slug + ": portrait may be stretched");
-  await assertBleed(hero, slug, { venue: expectedImage ? changedVenue : undefined });
+  await assertPhotoLayout(hero, slug, { venue: expectedImage ? changedVenue : undefined, safeUpload: Boolean(expectedImage) });
   if (expectedImage) {
     // Comparing booleans avoids dumping a base64-encoded upload into CI output.
     assert.ok(frame.src === expectedImage, slug + ": guest sees the wrong crop or a stock image");
@@ -557,7 +568,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
   await save(() => activate(page, page.locator('[data-editor-theme="' + changedTheme + '"]')));
   await page.locator('[data-editor-theme="' + changedTheme + '"][aria-pressed="true"]').waitFor();
   await appState(page, screen.label + "-design", true);
-  await activate(page, page.getByRole("button", { name: /Обложка и галерея/ }));
+  await activate(page, page.getByRole("button", { name: /^Обложка и галерея/ }));
   await page.getByTestId("studio-media").waitFor();
   assert.equal(await page.getByTestId("cover-photo-input").count(), Number(portrait));
   assert.equal(await page.getByTestId("mobile-photo-input").count(), Number(portrait));
@@ -616,7 +627,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
     await page.locator('[data-vowly-studio="ready"][data-full="true"]').waitFor();
     const live = page.locator('#studio-preview [data-invitation-cover="' + changedTheme + '"]');
     await live.waitFor();
-    await assertBleed(live, changedTheme, { inEditor: true, venue: changedVenue });
+    await assertPhotoLayout(live, changedTheme, { inEditor: true, venue: changedVenue, safeUpload: true });
     await activate(page, page.locator("[data-preview-toggle]"));
     await activate(page, page.locator('[data-studio-tab="publish"]'));
   }

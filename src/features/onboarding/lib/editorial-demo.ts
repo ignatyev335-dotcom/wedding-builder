@@ -108,6 +108,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     customMusicName: null,
     countdownTitle: "До свадьбы осталось",
     countdownStyle: "MINIMAL",
+    timerStyle: "AUTO",
     timelineEvents: itinerary.map(([time, title], i) => ({ id: "part-" + i, time, title })),
     colorPalette: direction?.palette ?? (garden
       ? ["#f1dfaa", "#d9a586", "#bd7952", "#acb688", "#4d6549"]

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { chapterOrder, monthGrid, directions } from "./guest-flow.ts";
+import { chapterOrder, monthGrid, directions, resolveCalendarStyle, resolveCountdownStyle, weekStrip } from "./guest-flow.ts";
 
 test("configured chapters lead, hidden chapters disappear, visible extras remain in source order", () => {
   assert.deepEqual(chapterOrder(
@@ -25,4 +25,39 @@ test("route keeps longitude/latitude order in widget, opposite in directions; UR
   const fallback = directions("Сад & Парк № 2", null, 37);
   assert.equal(new URL(fallback.route).searchParams.get("text"), "Сад & Парк № 2");
   assert.doesNotMatch(fallback.embed, /undefined|null/);
+});
+
+test("the strip shows one Monday–Sunday week, including adjacent months and leap day in UTC", () => {
+  const dates = (stamp) => weekStrip(new Date(stamp)).map((date) => date.toISOString().slice(0, 10));
+  assert.deepEqual(dates("2028-01-01T23:59:59Z"), [
+    "2027-12-27", "2027-12-28", "2027-12-29", "2027-12-30", "2027-12-31", "2028-01-01", "2028-01-02",
+  ]);
+  assert.deepEqual(dates("2028-03-05T00:00:00Z"), [
+    "2028-02-28", "2028-02-29", "2028-03-01", "2028-03-02", "2028-03-03", "2028-03-04", "2028-03-05",
+  ]);
+  assert.equal(dates("2028-02-28T12:00Z")[0], "2028-02-28");
+});
+
+test("calendar defaults keep the original theme; any explicit layout survives a theme change", () => {
+  assert.equal(resolveCalendarStyle("EDITORIAL"), "DATE");
+  assert.equal(resolveCalendarStyle("EDITORIAL", "AUTO"), "DATE");
+  assert.equal(resolveCalendarStyle("CLASSIC"), "MONTH");
+  assert.equal(resolveCalendarStyle("BOTANICAL", "AUTO"), "MONTH");
+  for (const style of ["MONTH", "DATE", "STRIP"]) {
+    for (const theme of ["EDITORIAL", "BOTANICAL", "MINIMAL"]) {
+      assert.equal(resolveCalendarStyle(theme, style), style);
+    }
+  }
+});
+
+test("only explicit AUTO restyles the timer when themes change; old snapshots keep MINIMAL", () => {
+  for (const [theme, expected] of [["EDITORIAL", "FLIP"], ["BOTANICAL", "TILES"], ["CLASSIC", "MINIMAL"]]) {
+    assert.equal(resolveCountdownStyle(theme, "AUTO"), expected);
+    assert.equal(resolveCountdownStyle(theme), "MINIMAL");
+    for (const style of ["MINIMAL", "TILES", "FLIP"]) {
+      assert.equal(resolveCountdownStyle(theme, undefined, style), style);
+      assert.equal(resolveCountdownStyle(theme, style, "TILES"), style);
+      assert.equal(resolveCountdownStyle(theme, "AUTO", style), expected);
+    }
+  }
 });

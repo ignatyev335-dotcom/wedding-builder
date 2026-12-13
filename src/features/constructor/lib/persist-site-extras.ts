@@ -53,6 +53,12 @@ export function editorContent(state: WeddingBuilderData) {
     rsvpQuestionSettings: state.rsvpQuestionSettings,
     customQuestions: state.customQuestions,
     fontCode: state.fontCode,
+    coverFont: state.coverFont ?? null,
+    coverLayout: state.coverLayout,
+    coverFocusDesktop: state.coverFocusDesktop ?? null,
+    coverFocusMobile: state.coverFocusMobile ?? null,
+    calendarStyle: state.calendarStyle,
+    timerStyle: state.timerStyle,
     customFont: state.customFont,
     blockOrder: state.blockOrder,
     ceremonyTime: state.ceremonyTime,
@@ -99,7 +105,10 @@ async function patchContent(
   // merges omitted fields only after checking this draft's exact revision.
   if (previous && draftVersion) {
     for (const key of bulkyFields) {
-      if (previous[key] === content[key]) delete payload[key];
+      const keptLegacyCover = (key === "heroImageDesktop" || key === "heroImageMobile")
+        && Boolean(previous.coverPhoto) && previous.coverPhoto !== content.coverPhoto
+        && previous[key] === previous.coverPhoto;
+      if (!keptLegacyCover && previous[key] === content[key]) delete payload[key];
     }
   }
 

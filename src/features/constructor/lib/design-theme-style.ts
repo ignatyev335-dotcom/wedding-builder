@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import type {
   CustomFontOption,
   DesignThemeOption,
+  FontCode,
 } from "@/entities/wedding/model";
 
 const fontStacks: Record<string, string> = {
@@ -16,6 +17,12 @@ const fontStacks: Record<string, string> = {
 };
 
 type ThemeCssProperties = CSSProperties & Record<`--${string}`, string>;
+
+export function getCoverFontStyle(font?: FontCode | null): ThemeCssProperties | undefined {
+  return font && Object.hasOwn(fontStacks, font)
+    ? { "--user-cover-font": `var(--vowly-cover-font-${font.toLowerCase().replaceAll("_", "-")})` }
+    : undefined;
+}
 
 export function getDesignThemeStyle(
   theme: DesignThemeOption | null,

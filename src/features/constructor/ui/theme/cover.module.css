@@ -361,3 +361,11 @@
 .letter.withPhoto .stage .names { --base-name:11.35cqi; }
 .letter.withPhoto.compact .stage .photo { width:25cqi; height:21cqi; }
 .letter.withPhoto .stage .photo img { object-position:50% 20%; }
+
+/* Keep the stamped garden ornament in place; only rearrange the live type. */
+.cover[data-cover-font] .stage .names { font-family: var(--user-cover-font, var(--display)); }
+.garden[data-art-layout="TOP"] .typeset .kicker { order: 1; }
+.garden[data-art-layout="TOP"] .typeset .date { order: 2; }
+.garden[data-art-layout="BOTTOM"] .typeset .names { order: 1; }
+.garden[data-art-layout="LEFT"] .typeset .names { text-align: left; justify-items: start; }
+.garden[data-art-layout="RIGHT"] .typeset .names { text-align: right; justify-items: end; }

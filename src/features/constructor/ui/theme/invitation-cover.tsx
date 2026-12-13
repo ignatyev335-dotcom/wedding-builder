@@ -1,10 +1,11 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 
-import type { LanguageCode, ThemeCode } from "@/entities/wedding/model";
+import type { CoverFocus, CoverLayoutCode, FontCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { AtelierB } from "./atelier-b";
 import { PhotoHero } from "./photo-hero";
+import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { Keepsake } from "./illustrations";
 import { invitationDay } from "./invitation-time";
@@ -33,6 +34,10 @@ type CoverProps = {
   weddingDate: string;
   ceremonyTime?: string;
   venueName?: string;
+  coverFocusDesktop?: CoverFocus | null;
+  coverFocusMobile?: CoverFocus | null;
+  coverFont?: FontCode | null;
+  coverLayout?: CoverLayoutCode;
   photo?: string | null;
   mobilePhoto?: string | null;
   language?: LanguageCode;
@@ -41,16 +46,18 @@ type CoverProps = {
   motion?: boolean;
 };
 
-function nameSize(text: string) {
+function nameSize(text: string, coverFont?: FontCode | null) {
   // Support compound and wide names without locking the composition to a particular couple.
   const length = Array.from(text).reduce((sum, char) =>
     sum + (/[ЖМШЩЫЮW]/i.test(char) ? 1.28 : /[\sіli]/.test(char) ? .55 : 1), 0);
-  return Math.min(1, Math.max(.31, 7.1 / Math.max(length, 1)));
+  const target = coverFont === "MONTSERRAT" ? 6.4 : 7.1;
+  return Math.min(1, Math.max(.31, target / Math.max(length, 1)));
 }
 
 /** Shared by the gallery, the live editor, the demo and the public link. */
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
+  coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
   photo, mobilePhoto, compact = false, postWedding = false, motion = false,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
@@ -78,15 +85,18 @@ export function InvitationCover({
     return <PhotoHero code={selected.code} slug={selected.slug} first={first} second={second}
       dateText={dateText} day={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
       venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
+      coverLayout={coverLayout} coverFont={coverFont}
+      coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       language={language} postWedding={postWedding} compact={compact} motion={motion} />;
   }
   if (selected?.code === "PORCELAIN") {
-    return <AtelierB theme="PORCELAIN" first={first} second={second}
+    return <AtelierB coverLayout={coverLayout} coverFont={coverFont} theme="PORCELAIN" first={first} second={second}
       dateText={dateText} weekday={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
       language={language} postWedding={postWedding} compact={compact} />;
   }
   const style = {
-    "--name-fit": Math.min(nameSize(first), nameSize(second)),
+    ...getCoverFontStyle(coverFont),
+    "--name-fit": Math.min(nameSize(first, coverFont), nameSize(second, coverFont)),
   } as CSSProperties;
   const picture = image && (
     <picture className={css.photo} data-cover-portrait="true">
@@ -105,6 +115,8 @@ export function InvitationCover({
         Math.max(first.length, second.length) > 24 && css.extended,
       ].filter(Boolean).join(" ")}
       data-invitation-cover={slug}
+      data-art-layout={coverLayout}
+      data-cover-font={coverFont}
       lang={locale[language]}
       style={style}
     >

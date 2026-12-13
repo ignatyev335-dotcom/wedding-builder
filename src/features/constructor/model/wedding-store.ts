@@ -4,6 +4,9 @@ import { create } from "zustand";
 
 import type {
   BuilderModule,
+  CalendarStyleCode,
+  CoverFocus,
+  CoverLayoutCode,
   CardStyleCode,
   ContentBlockCode,
   ExtraBlockCode,
@@ -43,6 +46,12 @@ type WeddingStore = WeddingBuilderData & {
   setDesignTheme: (theme: DesignThemeOption | null) => void;
   setDecorativeAsset: (asset: MediaAssetOption | null) => void;
   setFontCode: (fontCode: FontCode) => void;
+  setCoverFont: (coverFont: FontCode | null) => void;
+  setCoverLayout: (coverLayout: CoverLayoutCode) => void;
+  setCoverFocusDesktop: (coverFocusDesktop: CoverFocus | null) => void;
+  setCoverFocusMobile: (coverFocusMobile: CoverFocus | null) => void;
+  setCalendarStyle: (calendarStyle: CalendarStyleCode) => void;
+  setTimerStyle: (timerStyle: CountdownStyleCode) => void;
   setCustomFont: (customFont: CustomFontOption | null) => void;
   reorderBlocks: (active: ContentBlockCode, over: ContentBlockCode) => void;
   toggleModule: (module: BuilderModule) => void;
@@ -277,6 +286,12 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       status: undefined,
       draftVersion: undefined,
       hiddenBlocks: [],
+      coverFont: null,
+      coverLayout: undefined,
+      coverFocusDesktop: null,
+      coverFocusMobile: null,
+      calendarStyle: "AUTO",
+      timerStyle: undefined,
       ...data,
       initializedSiteId: siteKey,
     });
@@ -294,6 +309,12 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
   setDesignTheme: (designTheme) => set({ designTheme }),
   setDecorativeAsset: (decorativeAsset) => set({ decorativeAsset }),
   setFontCode: (fontCode) => set({ fontCode }),
+  setCoverFont: (coverFont) => set({ coverFont }),
+  setCoverLayout: (coverLayout) => set({ coverLayout }),
+  setCoverFocusDesktop: (coverFocusDesktop) => set({ coverFocusDesktop }),
+  setCoverFocusMobile: (coverFocusMobile) => set({ coverFocusMobile }),
+  setCalendarStyle: (calendarStyle) => set({ calendarStyle }),
+  setTimerStyle: (timerStyle) => set({ timerStyle }),
   setCustomFont: (customFont) => set({ customFont }),
   reorderBlocks: (active, over) =>
     set((state) => {

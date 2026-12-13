@@ -3,6 +3,8 @@ import type { Metadata } from "next";
 import { CookieBanner } from "@/features/legal/ui/cookie-banner";
 
 import "./globals.css";
+import "./cover-fonts.css";
+import "@/features/constructor/ui/theme/cover.module.css";
 import "./studio-foundation.css";
 
 export const metadata: Metadata = {

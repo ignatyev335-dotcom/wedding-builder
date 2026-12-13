@@ -1,6 +1,8 @@
 import Image from "next/image";
+import type { CoverLayoutCode, FontCode } from "@/entities/wedding/model";
 import type { CSSProperties } from "react";
 
+import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import css from "./atelier-b.module.css";
 
@@ -13,6 +15,8 @@ type AtelierBProps = {
   ceremonyTime?: string;
   weddingDate?: string;
   compact: boolean;
+  coverFont?: FontCode | null;
+  coverLayout?: CoverLayoutCode;
   photo?: string | null;
   mobilePhoto?: string | null;
   language: "RU" | "EN" | "ZH";
@@ -58,6 +62,7 @@ function Edelweiss() {
 
 export function AtelierB({
   theme, first, second, dateText, weekday, weddingDate, ceremonyTime, compact, photo, mobilePhoto, language, postWedding,
+  coverFont, coverLayout,
 }: AtelierBProps) {
   const slug = theme === "CINEMA" || theme === "midnight" ? "midnight"
     : theme === "PORCELAIN" || theme === "porcelain" ? "porcelain" : "alpine";
@@ -66,14 +71,17 @@ export function AtelierB({
   const Wrapper = compact ? "span" : "div";
   const image = photo || mobilePhoto;
   const length = Math.max(1, measure(first), measure(second));
-  const target = slug === "midnight" ? 6.45 : alpine ? 5.61 : 6.8;
+  // Montserrat is wider than the engraved serif, especially in Cyrillic.
+  const target = slug === "midnight" ? 6.45 : alpine ? 5.61 : coverFont === "MONTSERRAT" ? 5.55 : 6.8;
   const floor = Math.min(0.37, 19 / length);
-  const props = { "--fit": Math.max(floor, Math.min(1, target / length)) } as CSSProperties;
+  const props = { ...getCoverFontStyle(coverFont), "--fit": Math.max(floor, Math.min(1, target / length)) } as CSSProperties;
   const day = [weekday, !compact && !postWedding && ceremonyTime?.slice(0, 5)].filter(Boolean).join(" · ");
 
   return (
     <Wrapper
       data-invitation-cover={slug}
+      data-art-layout={coverLayout}
+      data-cover-font={coverFont}
       lang={locales[language]}
       className={[css.cover, css[slug], compact && css.compact, image && css.portrait,
         length > 17 && css.long].filter(Boolean).join(" ")}

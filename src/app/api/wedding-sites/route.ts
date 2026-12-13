@@ -138,6 +138,7 @@ export async function POST(request: Request) {
             ]),
             customContent: JSON.stringify({
               invitationText: welcomeText,
+              timerStyle: "AUTO",
               quizFeatures: {
                 privateWedding: data.privateWedding,
                 multilingualInvitation: data.multilingualInvitation,

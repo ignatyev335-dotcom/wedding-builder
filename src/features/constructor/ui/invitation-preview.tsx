@@ -28,6 +28,7 @@ import type {
   CountdownStyleCode,
   LanguageCode,
 } from "@/entities/wedding/model";
+import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import {
   getDesignThemeFontFace,
@@ -42,6 +43,8 @@ import { afterWedding, ceremonyStart, invitationDay } from "./theme/invitation-t
 import {
   InteractiveYandexMap, InvitationGuide, OrderedChapters, WeddingDateCard,
 } from "./theme/guest-experience";
+import { resolveCountdownStyle } from "./theme/guest-flow";
+import experienceStyle from "./theme/experience.module.css";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
@@ -88,6 +91,8 @@ export function InvitationPreview({
     customMusicName,
     countdownTitle,
     countdownStyle,
+    timerStyle,
+    calendarStyle,
     timelineEvents,
     colorPalette,
     dressMoodboard,
@@ -95,6 +100,10 @@ export function InvitationPreview({
     heroImageDesktop,
     heroImageMobile,
     coverPhoto,
+    coverFont,
+    coverLayout,
+    coverFocusDesktop,
+    coverFocusMobile,
     galleryPhotos,
     wishlistText,
     wishlistItems,
@@ -161,9 +170,12 @@ export function InvitationPreview({
   const ornament = (chapter: IllustratedChapter) => hasDesignedCover && (
     <ChapterEmblem theme={currentTheme} chapter={chapter} />
   );
-  const preferredPhoto = previewMode === "mobile"
-    ? activeHeroImageMobile || activeHeroImageDesktop || coverPhoto
-    : activeHeroImageDesktop || activeHeroImageMobile || coverPhoto;
+  const swappedAfterWedding = Boolean(activePostWeddingMode && postWeddingHeroImage);
+  const cover = coverSources({
+    heroImageDesktop: activeHeroImageDesktop, heroImageMobile: activeHeroImageMobile, coverPhoto,
+    coverFocusDesktop: swappedAfterWedding ? null : coverFocusDesktop,
+    coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
+  }, previewMode);
   const customFontFace = getDesignThemeFontFace(designTheme, customFont);
 
   return (
@@ -206,8 +218,9 @@ export function InvitationPreview({
             ceremonyTime={ceremonyTime}
             venueName={moduleVisibility.MAP && platformContent.mapEnabled && venueName !== "Место проведения" ? venueName : undefined}
             language={language}
-            photo={preferredPhoto}
-            mobilePhoto={previewMode ? null : activeHeroImageMobile}
+            {...cover}
+            coverFont={coverFont}
+            coverLayout={coverLayout}
             postWedding={activePostWeddingMode}
             motion={motionCover}
           />
@@ -302,7 +315,13 @@ export function InvitationPreview({
             <p>{invitationText}</p>
           </div>
           {hasDesignedCover && actualDate && (
-            <WeddingDateCard date={actualDate} time={ceremonyTime} language={language} theme={currentTheme} />
+            <WeddingDateCard
+              date={actualDate}
+              time={ceremonyTime}
+              language={language}
+              theme={currentTheme}
+              calendarStyle={calendarStyle}
+            />
           )}
         </section>
       )}
@@ -353,7 +372,8 @@ export function InvitationPreview({
           <Countdown
             weddingDate={weddingDate}
             ceremonyTime={ceremonyTime}
-            style={countdownStyle}
+            style={resolveCountdownStyle(currentTheme, timerStyle, countdownStyle)}
+            customized={Boolean(timerStyle)}
             language={language}
           />
         </section>
@@ -927,11 +947,13 @@ function Countdown({
   weddingDate,
   ceremonyTime,
   style,
+  customized,
   language,
 }: {
   weddingDate: string;
   ceremonyTime: string;
-  style: CountdownStyleCode;
+  style: Exclude<CountdownStyleCode, "AUTO">;
+  customized: boolean;
   language: LanguageCode;
 }) {
   const target = useMemo(
@@ -955,7 +977,11 @@ function Countdown({
   const seconds = Math.floor((remaining / 1000) % 60);
 
   return (
-    <div className={`countdown-grid countdown-${style.toLowerCase()}`}>
+    <div
+      className={`countdown-grid countdown-${style.toLowerCase()}${customized ? " " + experienceStyle.timer : ""}`}
+      data-countdown-style={style}
+      role="timer"
+    >
       {[
         [weddingCopy[language].days, days],
         [weddingCopy[language].hours, hours],
@@ -965,6 +991,7 @@ function Countdown({
         <div key={label}>
           <strong
             className={style === "FLIP" ? "countdown-flip-value" : undefined}
+            data-digits={customized ? String(value).length : undefined}
             key={`${label}-${value}`}
           >
             {String(value).padStart(2, "0")}
