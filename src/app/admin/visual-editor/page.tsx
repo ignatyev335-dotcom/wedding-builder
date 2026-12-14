@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import { AdminWorkspace, WorkspaceHeading } from "@/features/admin/ui/admin-workspace";
+import styles from "@/features/admin/ui/workspace.module.css";
 import { notFound, redirect } from "next/navigation";
 
 import {
@@ -15,6 +18,7 @@ import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
+export const metadata = { title: "Редактор приглашений Vowly", robots: { index: false, follow: false } };
 
 type VisualEditorPageProps = {
   searchParams: Promise<{ siteId?: string | string[] }>;
@@ -57,17 +61,15 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
   if (!selectedSite?.data) {
     if (targetId) notFound();
     return (
-      <main className="admin-page visual-editor-page">
-        <header className="portal-header admin-topbar">
-          <Link className="brand" href="/admin/dashboard">vowly</Link>
-          <Link className="admin-soft-link" href="/admin/dashboard">Назад в админку</Link>
-        </header>
-        <section className="visual-editor-empty">
-          <span>Визуальный редактор</span>
-          <h1>Пока нет сайтов для редактирования</h1>
-          <p>Когда пользователь создаст первый проект, он появится здесь.</p>
+      <AdminWorkspace active="editor">
+        <WorkspaceHeading index="Приглашения / Редактор" title="Редактор приглашений"
+          description="Редактируй черновик и смотри, как его увидят гости." />
+        <section className={styles.paper}>
+          <header><h2>Пока нет сайтов для редактирования</h2></header>
+          <p className={styles.empty}>Когда появится первый проект, его можно будет выбрать здесь.</p>
+          <Link className={styles.returnLink} href="/admin/dashboard?section=projects">К приглашениям</Link>
         </section>
-      </main>
+      </AdminWorkspace>
     );
   }
 
@@ -85,16 +87,14 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
   );
 
   return (
-    <main className="admin-page visual-editor-page">
-      <header className="portal-header admin-topbar">
-        <Link className="brand" href="/admin/dashboard">vowly</Link>
-        <div>
-          <Link className="admin-soft-link" href="/admin/dashboard">Админка</Link>
-          <a className="admin-soft-link" href={`/wedding/${selectedSite.slug}${published ? "" : "?preview=1"}`} target="_blank" rel="noreferrer">
-            {published ? "Живой сайт" : "Предпросмотр"}
-          </a>
-        </div>
-      </header>
+    <AdminWorkspace active="editor">
+      <WorkspaceHeading index="Приглашения / Редактор" title="Редактор приглашений"
+        description="Здесь меняется черновик. Опубликованная версия не обновляется автоматически.">
+        <a className={styles.editorLink} href={`/wedding/${selectedSite.slug}${published ? "" : "?preview=1"}`}
+          target="_blank" rel="noreferrer">
+          {published ? "Открыть сайт" : "Открыть предпросмотр"} <ArrowUpRight size={16} aria-hidden="true"/>
+        </a>
+      </WorkspaceHeading>
 
       <VisualEditorClient
         key={selectedSite.id}
@@ -139,6 +139,6 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
         designThemes={designThemes}
         allBlocks={[...contentBlockCodes]}
       />
-    </main>
+    </AdminWorkspace>
   );
 }

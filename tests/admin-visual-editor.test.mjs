@@ -14,6 +14,8 @@ const stubs = new Map([
   ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>({id:'admin-test',role:'ADMIN'})"],
   ["@/lib/prisma", "export const prisma=globalThis.__visualEditorDb"],
   ["@/features/admin/ui/visual-editor-client", "export const VisualEditorClient='editor'"],
+  ["@/features/admin/ui/admin-workspace", "export const AdminWorkspace='workspace', WorkspaceHeading='heading'"],
+  ["@/features/admin/ui/workspace.module.css", "export default {}"],
 ]);
 registerHooks({
   resolve(name, context, next) {
@@ -39,6 +41,7 @@ test("admin editor targets the requested project and shares the owner's draft re
   const { PATCH } = await import("../src/app/api/admin/visual-editor/[siteId]/route.ts");
   const open = async siteId => {
     const tree = await page({ searchParams: Promise.resolve({ siteId }) });
+    assert.equal(tree.type, "workspace");
     return tree.props.children.find(child => child.type === "editor")?.props;
   };
   const patch = (siteId, data) => PATCH(new Request("https://example.test/visual-editor", {

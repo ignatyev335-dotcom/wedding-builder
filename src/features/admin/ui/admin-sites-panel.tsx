@@ -1,6 +1,7 @@
 "use client";
 
-import { ExternalLink, Loader2, Search, Trash2 } from "lucide-react";
+import { ExternalLink, Loader2, Pencil, Search, Trash2 } from "lucide-react";
+import Link from "next/link";
 import { useMemo, useState } from "react";
 
 import { deleteSelectedSites } from "@/features/admin/lib/delete-selected-sites";
@@ -111,8 +112,8 @@ export function AdminSitesPanel({
     <section className="admin-sites">
       <div className="admin-sites-heading gap-4">
         <div>
-          <span>Последние 100 проектов</span>
-          <h2>Свадебные сайты</h2>
+          <span>Реестр</span>
+          <h2>Последние проекты</h2>
         </div>
         <div className="flex w-full flex-col gap-3 lg:max-w-3xl lg:items-end">
           <label className="flex min-h-12 w-full items-center gap-3 rounded-2xl border border-stone-200 bg-white px-4 text-stone-500 shadow-sm lg:max-w-xl">
@@ -121,7 +122,8 @@ export function AdminSitesPanel({
               className="w-full bg-transparent text-base text-stone-900 outline-none"
               type="search"
               value={query}
-              placeholder="Поиск по email, именам пары или slug"
+              aria-label="Поиск по приглашениям"
+              placeholder="Почта, имена пары или адрес сайта"
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
@@ -179,6 +181,7 @@ export function AdminSitesPanel({
               <input
                 className="h-5 w-5 accent-stone-900"
                 type="checkbox"
+                aria-label={`Выбрать проект ${site.slug}`}
                 checked={selectedIds.includes(site.id)}
                 onChange={() => toggleSelected(site.id)}
               />
@@ -191,7 +194,7 @@ export function AdminSitesPanel({
               </strong>
               <a
                 className="inline-flex items-center gap-1 text-stone-500 hover:text-stone-900"
-                href={`/wedding/${site.slug}`}
+                href={`/wedding/${site.slug}${site.status === "PUBLISHED" ? "" : "?preview=1"}`}
                 target="_blank"
                 rel="noreferrer"
               >
@@ -206,8 +209,12 @@ export function AdminSitesPanel({
             <span className={`admin-status status-${site.status.toLowerCase()}`}>
               {statusLabels[site.status]}
             </span>
-            <strong>{site.guestsCount}</strong>
-            <SiteAdminActions
+            <strong className="admin-guest-count">{site.guestsCount}</strong>
+            <div className="admin-project-tools">
+              <Link href={`/admin/visual-editor?siteId=${encodeURIComponent(site.id)}`} prefetch={false}>
+                <Pencil size={14} aria-hidden="true"/> Редактор
+              </Link>
+              <SiteAdminActions
               siteId={site.id}
               isArchived={site.status === "ARCHIVED"}
               onStatusChange={(siteId, status) =>
@@ -221,7 +228,8 @@ export function AdminSitesPanel({
                 setSites((items) => items.filter((item) => item.id !== siteId));
                 setSelectedIds((ids) => ids.filter((id) => id !== siteId));
               }}
-            />
+              />
+            </div>
           </article>
         ))}
         {filteredSites.length === 0 && (

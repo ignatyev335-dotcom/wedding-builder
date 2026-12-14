@@ -3,13 +3,14 @@
 import {
   ArrowDown,
   ArrowUp,
-  Eye,
   LoaderCircle,
   Monitor,
   Save,
   Smartphone,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+
+import adminStyle from "./workspace.module.css";
 
 import {
   cardStyleCodes,
@@ -319,11 +320,9 @@ export function VisualEditorClient({
 
   return (
     <section className="visual-editor-shell">
-      <aside className="visual-editor-sidebar">
+      <aside className="visual-editor-sidebar" id="edit-invitation-fields">
         <div className="visual-editor-title">
-          <span><Eye size={16} /> Визуальный редактор</span>
-          <h1>Правьте сайт без кода</h1>
-          <p>Кликайте по блоку в превью или выбирайте его в панели. В базу изменения попадут только после “Применить”.</p>
+          <p>Выбери блок на сайте или в списке. Правки сохранятся в черновике после нажатия «Сохранить».</p>
         </div>
 
         <label className="visual-field">
@@ -343,6 +342,8 @@ export function VisualEditorClient({
           {isDirty ? <span>Есть несохраненные изменения</span> : <span className="is-clean">Все сохранено</span>}
         </div>
 
+        <a className={adminStyle.previewJump} href="#edit-invitation-preview">К предпросмотру</a>
+
         <BlockPicker selectedBlock={selectedBlock} onSelect={setSelectedBlock} />
 
         <SelectedBlockEditor
@@ -358,7 +359,7 @@ export function VisualEditorClient({
         <div className="visual-editor-actions">
           <button type="button" disabled={isSaving || !isDirty || conflict} onClick={() => void applyChanges()}>
             {isSaving ? <LoaderCircle className="spin" size={17} /> : <Save size={17} />}
-            Применить
+            Сохранить черновик
           </button>
           {conflict && (
             <p className="is-error" role="alert">
@@ -371,7 +372,8 @@ export function VisualEditorClient({
         </div>
       </aside>
 
-      <section className="visual-editor-preview">
+      <section className="visual-editor-preview" id="edit-invitation-preview">
+        <a className={adminStyle.previewJump} href="#edit-invitation-fields">Назад к правкам</a>
         <div className="visual-preview-toolbar">
           <div>
             <strong>{draft.partnerOneName} & {draft.partnerTwoName}</strong>
