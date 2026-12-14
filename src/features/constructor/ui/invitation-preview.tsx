@@ -46,6 +46,7 @@ import { giftDestination, resolveCountdownStyle } from "./theme/guest-flow";
 import experienceStyle from "./theme/experience.module.css";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
+import folkStyle from "./theme/folk-edition.module.css";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
 const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
@@ -180,7 +181,7 @@ export function InvitationPreview({
 
   return (
     <article
-      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${currentTheme === "FOLK" ? folkStyle.edition : ""} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getDesignThemeStyle(designTheme, customFont)}

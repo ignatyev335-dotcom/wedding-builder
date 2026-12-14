@@ -19,6 +19,17 @@ try {
     const hero = page.locator('[data-invitation-cover="red-window"]');
     assert.equal(await hero.getAttribute("data-folk-shutters"),"closed");
     assert.equal(await hero.getByRole("heading",{level:1}).count(),1);
+    const frame = hero.locator("[data-folk-carving]");
+    await frame.evaluate(async img => { await img.decode(); if (!img.naturalWidth) throw new Error("Missing carved frame"); });
+    assert.ok((await frame.getAttribute("src")).endsWith("/vowly/folk/carved-nalichnik.webp"));
+    const marks = await page.locator("[data-folk-emblem]").evaluateAll(glyphs => glyphs.map(el => ({
+      name:el.getAttribute("data-folk-emblem"), shape:el.querySelector("svg")?.innerHTML,
+    })));
+    assert.ok(marks.length >= 7 && marks.every(g=>g.shape));
+    assert.equal(new Set(marks.map(g=>g.shape)).size,marks.length,"Each illustrated section needs its own carving");
+    for (const chapter of ["WELCOME","TIMELINE","DRESS_CODE","MAP","WISHLIST","RSVP"]) {
+      assert.ok(marks.some(g=>g.name===chapter),chapter + " needs a hand-drawn emblem");
+    }
     const open = hero.getByRole("button",{name:"Открыть ставни"});
     const rect = await open.boundingBox();
     assert.ok(rect && rect.y >= 0 && rect.y + rect.height <= 844 && rect.height >= 44);
@@ -27,6 +38,12 @@ try {
     await page.keyboard.press("Enter");
     assert.equal(await hero.getAttribute("data-folk-shutters"),"open");
     await hero.locator("picture img").evaluate(img=>img.decode());
+    const geometry = await hero.evaluate(element => {
+      const frame=element.querySelector('[data-folk-carving]').getBoundingClientRect();
+      const pane=element.querySelector('[data-cover-portrait] img').getBoundingClientRect();
+      return frame.width > pane.width * 2.15 && pane.left >= frame.left && pane.right <= frame.right;
+    });
+    assert.ok(geometry,"The photograph fits inside a visibly substantial frame");
     if (shots) await page.screenshot({path:shots + "/" + width + "-open.jpg"});
     assert.equal(await page.locator('audio').evaluateAll(all=>all.every(t=>t.paused)),true);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));

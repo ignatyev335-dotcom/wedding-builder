@@ -32,19 +32,6 @@ function Bird() {
   </svg>;
 }
 
-function Crest() {
-  return <svg className={s.crest} viewBox="0 0 320 88" aria-hidden="true">
-    <path d="M2 85V68H20C63 67 93 9 160 4C227 9 257 67 300 68H318V85Z" fill="currentColor"/>
-    <path d="M10 77H24C80 71 108 17 160 15C212 17 240 71 296 77H310M38 77H282"
-      stroke="var(--folk-paper)" strokeWidth="1.4" fill="none"/>
-    <g fill="var(--folk-paper)">
-      <path d="M160 71C156 55 146 48 133 46C136 56 140 64 153 68C137 66 124 59 113 62C120 75 139 77 160 71C181 77 200 75 207 62C196 59 183 66 167 68C180 64 184 56 187 46C174 48 164 55 160 71Z"/>
-      <path d="M160 64C150 55 149 42 160 34C171 42 170 55 160 64Z"/><circle cx="160" cy="27" r="3"/>
-      <path d="M27 68l6 5-6 5-6-5ZM293 68l6 5-6 5-6-5Z"/>
-    </g>
-  </svg>;
-}
-
 function Wing({ right = false }: { right?: boolean }) {
   return <span className={right ? s.right : s.left} aria-hidden="true">
     <span className={s.carving}><FolkSprig/><Bird/><FolkSprig/></span>
@@ -82,22 +69,20 @@ export function FolkWindow({ first, second, dateText, weddingDate, language, pho
     {!compact && <noscript><style>{'[data-invitation-cover="red-window"] :is([data-folk-hinges],[data-folk-toggle]){display:none}'}</style></noscript>}
     <span className={s.strap}>{postWedding ? t.after : t.chapter}</span>
     <Wrapper className={s.form}>
-      <FolkSprig className={s.branch}/><FolkSprig className={s.branchRight}/>
       <Wrapper className={s.frame}>
-        <Crest/>
-        <Wrapper className={s.lintel} aria-hidden="true"/>
         <Wrapper className={s.pane}>
           {image ? <picture data-cover-portrait="true">
             {mobilePhoto && mobilePhoto !== image && <source media="(max-width: 767px)" srcSet={mobilePhoto}/>}
             <Image src={image} alt={open && !compact ? t.portrait : ""} width={920} height={1120} unoptimized
               loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"}/>
-          </picture> : <span className={s.mark} aria-hidden="true"><Bird/></span>}
+          </picture> : <span className={s.mark} aria-hidden="true"><FolkSprig/><Bird/><FolkSprig/></span>}
           {!compact && !postWedding && <span className={s.wings} data-folk-hinges=""><Wing/><Wing right/></span>}
         </Wrapper>
-        <Wrapper className={s.sill} aria-hidden="true"/>
+        <Image src="/vowly/folk/carved-nalichnik.webp" className={s.carved} data-folk-carving=""
+          alt="" width={996} height={1245} unoptimized draggable={false} loading={compact ? "lazy" : "eager"}/>
       </Wrapper>
       {!compact && !postWedding && <button className={s.trigger} data-folk-toggle="" type="button" aria-expanded={open} onClick={() => setUnlocked(!open)}>
-        <span aria-hidden="true">✦</span>{open ? t.close : t.open}<span aria-hidden="true">✦</span>
+        <span className={s.action}><span aria-hidden="true">✦</span>{open ? t.close : t.open}<span aria-hidden="true">✦</span></span>
       </button>}
     </Wrapper>
     <Wrapper className={s.inscription}>
