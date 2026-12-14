@@ -4,24 +4,38 @@
   --theme-accent:#982b2c; --theme-ink:#681c24; --control-radius:1px;
   --folk-paper:#f7ecdb; --folk-red:#982b2c; --folk-dark:#681c24;
   --folk-type:"Vowly Triodion","Vowly Studio Display",Georgia,serif;
+  --folk-readable:"Vowly Studio Sans","Segoe UI",sans-serif;
+  --folk-section-space:clamp(28px,5.4cqi,64px);
+  --folk-title-gap:clamp(10px,2.2cqi,18px);
+  --folk-content-gap:clamp(16px,3.8cqi,26px);
+  --folk-body-size:clamp(16px,3.2cqi,18px);
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
   position:relative; border-radius:0; border:0; box-shadow:none; isolation:isolate; color:var(--theme-text);
-  padding-block:clamp(34px,8cqi,105px); width:100%; max-width:none; margin:0;
+  padding-block:var(--folk-section-space); width:100%; max-width:none; margin:0;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden])::before {
   content:""; display:block; height:18px; width:100%; position:absolute; inset:0 0 auto; pointer-events:none; opacity:.72;
   background:currentColor; mask:url("/vowly/folk/woven-border.svg") repeat-x center / 42px 18px;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
-  font:400 clamp(36px,10cqi,84px)/.97 var(--folk-type); color:inherit; letter-spacing:-.021em; text-transform:none;
-  text-wrap:balance; overflow-wrap:anywhere; margin-block:0 .32em;
+  font:400 clamp(34px,7cqi,64px)/1.12 var(--folk-type); color:inherit; letter-spacing:-.014em; text-transform:none;
+  text-wrap:balance; overflow-wrap:anywhere; margin-block:0 var(--folk-title-gap);
+}
+/* Ornamental type is reserved for headings, dates and short inscriptions.
+   Full sentences and controls use an open, screen-readable Cyrillic. */
+.edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]) > p,
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > div:first-child p {
+  font:400 var(--folk-body-size)/1.62 var(--folk-readable);
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > div:first-child p {
+  max-width:48ch;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:not([hidden]) > div:first-child {
   text-align:start; max-width:620px; margin-inline:auto; border:0; background:none; padding-inline:0;color:var(--folk-dark);
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > div:first-child p::first-letter {
-  float:left;font-family:var(--folk-type);font-size:4em;line-height:.75;padding:.13em .12em 0 0;color:var(--folk-red);
+  float:left;font-family:var(--folk-type);font-size:3.75em;line-height:.8;padding:.10em .14em 0 0;color:var(--folk-red);
 }
 .edition[data-invitation-theme="FOLK"] [data-invitation-date]:is([data-calendar-style="MONTH"],[data-calendar-style="STRIP"]) {
   border:3px double #982b2c80; border-radius:0; background:#fff4e3; max-width:490px; margin-inline:auto; color:var(--folk-dark);
@@ -58,19 +72,22 @@
   background-color:#efe0c7 !important;
 }
 
-.engraving { display:block; width:min(48%,178px); margin:0 auto 15px; color:inherit; }
+.engraving { display:block; width:min(45%,154px); margin:0 auto var(--folk-title-gap); color:inherit; }
 .engraving svg { display:block; width:100%; height:auto; }
 .edition[data-invitation-theme="FOLK"] { background:#f7ecdb; }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > div:first-child {
-  padding:0 clamp(5px,2.1cqi,20px) 25px; border-bottom:3px double #982b2c5a;
+  padding:0 clamp(5px,2.1cqi,20px) 17px; border-bottom:3px double #982b2c5a;
 }
-.edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] .engraving { width:min(100%,228px); margin-bottom:22px; }
-.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .engraving { width:min(65%,236px); margin-bottom:21px; }
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] .engraving { width:min(74%,178px); margin-bottom:var(--folk-title-gap); }
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > [data-invitation-date] {
+  margin-block-start:var(--folk-content-gap); max-width:430px;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .engraving { width:min(62%,192px); margin-bottom:var(--folk-title-gap); }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="MAP"] [data-emblem] {
-  width:min(100%,385px); display:grid; justify-items:center; padding:13px 15px;
+  width:min(100%,318px); display:grid; justify-items:center; padding:9px 13px;
   background:linear-gradient(140deg,#fff1d2,#edd4ae); border:5px double #982b2c82;
 }
-.edition[data-invitation-theme="FOLK"] [data-vowly-block="MAP"] [data-emblem] svg { width:min(100%,270px); }
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="MAP"] [data-emblem] svg { width:min(100%,218px); }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="DRESS_CODE"] {
   box-shadow:inset 0 0 0 1px #8f282343,inset 0 0 0 6px #f7ecdb,inset 0 0 0 7px #8f282343;
 }
@@ -78,7 +95,7 @@
   outline:1px solid #982b2c65; outline-offset:-9px;
   background-image:radial-gradient(ellipse at 50% 30%,#faf0dd,#e9d8bf);
 }
-.edition[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"] .engraving { width:min(54%,190px); margin-bottom:16px; }
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"] .engraving { width:min(50%,164px); margin-bottom:var(--folk-title-gap); }
 /* The RSVP opens as a lined sheet from the envelope. Its inset deliberately
    survives the inherited rule that removes the padding for narrow invitations. */
 .edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"]:not([hidden])
@@ -100,7 +117,7 @@
   outline:2px solid #982b2c; outline-offset:4px;
 }
 .edition[data-invitation-theme="FOLK"] [data-rsvp-step-label] {
-  color:#6b2228; font:500 .84rem/1.3 "Vowly Studio Sans",sans-serif;
+  color:#6b2228; font:550 .875rem/1.35 var(--folk-readable);
 }
 .edition[data-invitation-theme="FOLK"] [data-rsvp-step-heading] :global(.rsvp-progress) {
   display:flex; flex:0 1 clamp(88px,30%,162px); height:4px; min-width:72px; gap:5px;
@@ -184,12 +201,12 @@
   box-shadow:inset 0 4px 0 #e8ba8677,inset 0 -4px 0 #43141877;
 }
 .programHeading { min-width:0; align-self:center; text-align:center; }
-.edition[data-invitation-theme="FOLK"] .programHeading h2 { margin:0; }
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .programHeading h2 { margin:0; }
 .program {
   --pin-rail:clamp(12px,4cqi,26px);
   display:grid; gap:clamp(14px,3cqi,25px);
   position:relative; isolation:isolate; min-width:0; width:min(100%,660px);
-  padding:0 0 0 var(--pin-rail); margin:clamp(26px,6cqi,52px) auto 0; list-style:none;
+  padding:0 0 0 var(--pin-rail); margin:var(--folk-content-gap) auto 0; list-style:none;
 }
 .program::before {
   content:""; position:absolute; z-index:-1;
@@ -217,7 +234,7 @@
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .moment p {
   margin:0; padding:0; color:#fff5e3; border:0; text-align:start;
-  font:500 clamp(15px,3.8cqi,20px)/1.32 "Vowly Studio Sans",sans-serif;
+  font:500 clamp(16px,3.5cqi,19px)/1.42 var(--folk-readable);
   overflow-wrap:anywhere; text-wrap:pretty;
 }
 .moment svg { display:block; width:100%; height:auto; color:#e4b587; }
@@ -228,7 +245,7 @@
     gap:clamp(24px,6cqi,80px); align-items:center;
   }
   .programHeading { container-type:inline-size; }
-  .edition[data-invitation-theme="FOLK"] .programHeading h2 { font-size:clamp(34px,15cqi,65px); overflow-wrap:normal; }
+  .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .programHeading h2 { font-size:clamp(39px,14cqi,57px); }
   .program { margin-top:0; }
 }
 
@@ -236,7 +253,7 @@
 @container invite (min-width:760px) {
   .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) {
     display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
-    gap:clamp(24px,5cqi,72px); align-items:center;
+    gap:clamp(26px,4cqi,62px); align-items:center;
     padding-inline:clamp(36px,7cqi,112px);
   }
   .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) > div:first-child {
@@ -263,10 +280,13 @@
   border:3px double #8c423c88; box-shadow:0 3px 7px #541e151c;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) strong {
-  font:400 clamp(18px,4.6cqi,28px)/1.15 var(--folk-type); overflow-wrap:anywhere; color:var(--folk-dark);
+  font:400 clamp(24px,4.6cqi,30px)/1.14 var(--folk-type); overflow-wrap:anywhere; color:var(--folk-dark);
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) > span:nth-child(2) strong {
+  font:550 clamp(15px,3.5cqi,18px)/1.45 var(--folk-readable); letter-spacing:0;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) small {
-  font:500 .78rem/1.35 "Vowly Studio Sans",sans-serif; text-transform:none;
+  font:500 .875rem/1.35 var(--folk-readable); text-transform:none;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="COORDINATOR"] :global(.coordinator-avatar) {
   width:clamp(110px,21cqi,184px); height:auto; aspect-ratio:.86; object-fit:cover;
@@ -290,3 +310,20 @@
   font:500 clamp(15px,3.8cqi,18px)/1.45 "Vowly Studio Sans",sans-serif;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="WISHLIST"] > div a :is(small,svg) { color:inherit; }
+
+
+/* Shorter visual jumps from the title into details, without shrinking touch targets. */
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="COUNTDOWN"] [data-countdown-art] {
+  margin-block-start:var(--folk-content-gap);
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="COUNTDOWN"] [data-countdown-unit] small {
+  color:var(--theme-muted);
+  font:550 clamp(12px,3.3cqi,15px)/1.3 var(--folk-readable);
+  white-space:normal; overflow-wrap:anywhere;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="MAP"] :is([data-map-toggle],[data-map-route],[data-map-copy]) {
+  font:550 .9375rem/1.4 var(--folk-readable); min-height:46px;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="COORDINATOR"] :global(.coordinator-actions):empty {
+  display:none;
+}

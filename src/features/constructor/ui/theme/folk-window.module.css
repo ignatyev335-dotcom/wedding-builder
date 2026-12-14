@@ -125,8 +125,8 @@
 }
 .title span:empty { display:none; }
 .cover .inscription .title i { color:var(--folk-red); align-self:center; font:400 .48em/1 var(--folk-type); text-transform:none; }
-.inscription time { display:block; margin-top:7px; font:400 clamp(18px,4vw,27px)/1.1 var(--folk-type); }
-.place { color:var(--folk-dark); font:400 .8rem/1.45 "Vowly Studio Sans",sans-serif; }
+.inscription time { display:block; margin-top:7px; font:400 clamp(19px,4vw,27px)/1.2 var(--folk-type); }
+.place { color:var(--folk-dark); font:450 clamp(14px,2.9cqi,16px)/1.48 "Vowly Studio Sans",sans-serif; text-wrap:balance; }
 .cover[data-art-layout="TOP"] { grid-template-areas:"strap" "names" "form"; }
 .cover[data-art-layout="LEFT"] .inscription { justify-items:start; text-align:start; }
 .cover[data-art-layout="RIGHT"] .inscription { justify-items:end; text-align:end; }
