@@ -113,6 +113,11 @@ async function photoMetrics(hero) {
 }
 
 async function assertPhotoLayout(hero, slug, { inEditor = false, venue, safeUpload = false } = {}) {
+  if (safeUpload) {
+    // The safe fallback already contains the photo. The measured position is
+    // populated after the newly opened preview has a width and a decoded image.
+    await hero.and(hero.page().locator('[data-cover-placement]')).waitFor();
+  }
   const shape = await photoMetrics(hero);
   assert.ok(shape?.visible, slug + ": invisible photograph");
   if (safeUpload) {
