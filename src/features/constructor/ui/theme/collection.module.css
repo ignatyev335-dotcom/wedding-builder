@@ -41,3 +41,75 @@
     max-width:540px;
   }
 }
+
+/* Красное окно: a print-led chapter rhythm, independent of the order of the sections. */
+.invitation[data-invitation-theme="FOLK"] {
+  --theme-bg:#f7ecdb; --theme-surface:#fff5e8; --theme-text:#47251f; --theme-muted:#734840;
+  --theme-accent:#982b2c; --theme-ink:#681c24; --control-radius:1px;
+  --folk-paper:#f7ecdb; --folk-red:#982b2c; --folk-dark:#681c24;
+  --folk-type:"Vowly Triodion","Vowly Studio Display",Georgia,serif;
+}
+.invitation[data-invitation-theme="FOLK"] [data-invitation-links] { background:#ecd6b6; border-color:#982b2c60; }
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
+  position:relative; border-radius:0; border:0; box-shadow:none; isolation:isolate; color:var(--theme-text);
+  padding-block:clamp(34px,8cqi,105px); width:100%; max-width:none; margin:0;
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden])::before {
+  content:""; display:block; height:18px; width:100%; position:absolute; inset:0 0 auto; pointer-events:none; opacity:.72;
+  background:currentColor; mask:url("/vowly/folk/woven-border.svg") repeat-x center / 42px 18px;
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
+  font:400 clamp(36px,10cqi,84px)/.97 var(--folk-type); color:inherit; letter-spacing:-.021em; text-transform:none;
+  text-wrap:balance; overflow-wrap:anywhere; margin-block:0 .32em;
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:not([hidden]) > div:first-child {
+  text-align:start; max-width:620px; margin-inline:auto; border:0; background:none; padding-inline:0;color:var(--folk-dark);
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > div:first-child p::first-letter {
+  float:left;font-family:var(--folk-type);font-size:4em;line-height:.75;padding:.13em .12em 0 0;color:var(--folk-red);
+}
+.invitation[data-invitation-theme="FOLK"] [data-invitation-date] {
+  border:3px double #982b2c80; border-radius:0; background:#fff4e3; max-width:490px; margin-inline:auto; color:var(--folk-dark);
+}
+.invitation[data-invitation-theme="FOLK"] [data-invitation-date] strong { font-family:var(--folk-type); color:var(--folk-red); }
+.invitation[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]):not([hidden]) {
+  --theme-text:#fff3dd; --theme-ink:#fff3dd; --theme-muted:#f1d4b8;
+  color:#fff3dd; background:#92282b; text-align:center;
+}
+.invitation[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]) :is(h2,p,small,time,[data-emblem]) { color:#fff3dd; }
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  border:0; border-bottom:1px solid #fff3dd72; border-radius:0; box-shadow:none; background:none;
+  grid-template-columns: minmax(70px,.35fr) minmax(0,1fr); align-items:center; gap:12px; padding:16px 0; text-align:start;
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  border:0; background:none; font:400 clamp(24px,6cqi,44px)/1 var(--folk-type);
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event)::after { display:none; }
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  border-radius:52% 7% 52% 7%; rotate:45deg; box-shadow:0 0 0 1px #681c2485;
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="MAP"] [data-emblem] {
+  border:4px double #982b2c7d; background:#fbefda; color:var(--folk-red); padding:14px; margin-inline:auto;
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"]:not([hidden]) {
+  background:#e9ceb4; border-block:4px double #982b2c80; color:var(--folk-dark);
+}
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"] > button {
+  border-radius:0; padding:12px 24px; min-height:46px; color:#fff5e8; background:#89252a; border:4px double #efd3aa; font-weight:550;
+}
+.invitation[data-invitation-theme="FOLK"] [data-emblem] svg { color:inherit; }
+.invitation[data-invitation-theme="FOLK"] [data-vowly-block="COUNTDOWN"]:not([hidden]) { background:#efe0c7; }
+.invitation[data-invitation-theme="FOLK"] [data-countdown-style] strong { font-family:var(--folk-type); }
+
+/* The generic composed/print layout clears section fills. These two ink
+   fields are part of the artwork, so keep their contrast after that reset. */
+.invitation:global(.wedding-site-preview)[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]):not([hidden]) {
+  background-color:#92282b !important;
+  color:#fff3dd;
+}
+.invitation:global(.wedding-site-preview)[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]) > span {
+  color:#f8dfbf;
+}
+.invitation:global(.wedding-site-preview)[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"]:not([hidden]) {
+  background-color:#efe0c7 !important;
+}

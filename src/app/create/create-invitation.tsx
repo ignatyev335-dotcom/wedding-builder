@@ -228,7 +228,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           </div>
         </fieldset>
         <details ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>
-          <summary className={s.pickerSummary}>Все 15 шаблонов <ChevronDown size={18} aria-hidden /></summary>
+          <summary className={s.pickerSummary}>Все {catalogThemes.length} шаблонов <ChevronDown size={18} aria-hidden /></summary>
           <fieldset disabled={inactive} className={s.templates}>
             <legend className={s.sr}>{copy.styleTitle || "Выберите обложку"}</legend>
             <div className={s.collectionHeading}>

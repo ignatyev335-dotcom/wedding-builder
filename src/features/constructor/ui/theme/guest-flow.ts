@@ -53,7 +53,7 @@ export function resolveCountdownStyle(
   switch (theme) {
     case "CINEMA": case "EDITORIAL": case "MODERN":
       return "FLIP";
-    case "BOTANICAL": case "BOHO": case "PORCELAIN": case "CITRUS": case "BLOSSOM":
+    case "FOLK": case "BOTANICAL": case "BOHO": case "PORCELAIN": case "CITRUS": case "BLOSSOM":
       return "TILES";
     default:
       return "MINIMAL";

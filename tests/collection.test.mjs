@@ -3,10 +3,10 @@ import assert from "node:assert/strict";
 import { themeCodes } from "../src/entities/wedding/model.ts";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "../src/features/onboarding/lib/editorial-themes.ts";
 
-test("the collection has fifteen distinct slug and storage code pairs", () => {
-  assert.equal(editorialThemes.length, 15);
-  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 15);
-  assert.equal(new Set(editorialThemes.map(t => t.code)).size, 15);
+test("the collection has sixteen distinct slug and storage code pairs", () => {
+  assert.equal(editorialThemes.length, 16);
+  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 16);
+  assert.equal(new Set(editorialThemes.map(t => t.code)).size, 16);
   assert.deepEqual(new Set(editorialThemes.map(t => t.code)), new Set(themeCodes));
   assert.deepEqual(editorialThemes.slice(0, 3).map(t => t.slug), ["letter", "in-frame", "garden-plan"]);
   for (const t of editorialThemes) {
@@ -19,7 +19,7 @@ test("the collection has fifteen distinct slug and storage code pairs", () => {
 test("only Garden Plan and Porcelain are face-free", () => {
   const without = editorialThemes.filter(theme => !isPhotoTheme(theme.code)).map(theme => theme.slug);
   assert.deepEqual(without, ["garden-plan", "porcelain"]);
-  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 13);
+  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 14);
 });
 
 test("every photo design has its own existing example portrait", async () => {
@@ -28,10 +28,10 @@ test("every photo design has its own existing example portrait", async () => {
   const { createHash } = await import("node:crypto");
   const files = editorialThemes.filter((item) => isPhotoTheme(item.code))
     .map((item) => demoPortraitFor(item.code));
-  assert.equal(new Set(files).size, 13);
+  assert.equal(new Set(files).size, 14);
   assert.equal(demoPortraitFor("BOTANICAL"), null);
   assert.equal(demoPortraitFor("PORCELAIN"), null);
   const bytes = await Promise.all(files.map((file) => readFile(new URL("../public" + file, import.meta.url))));
   const hashes = bytes.map((value) => createHash("sha256").update(value).digest("hex"));
-  assert.equal(new Set(hashes).size, 13);
+  assert.equal(new Set(hashes).size, 14);
 });

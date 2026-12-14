@@ -17,6 +17,7 @@ export const demoPortraits = {
   PEARL: "/vowly/demo-pearl-vows.webp",
   CITRUS: "/vowly/demo-citrus-villa.webp",
   VELVET: "/vowly/demo-velvet-evening.webp",
+  FOLK: "/vowly/folk/portrait.webp",
   BLOSSOM: "/vowly/demo-blossom-letter.webp",
 } as const satisfies Record<Exclude<ThemeCode, IllustratedTheme>, string>;
 

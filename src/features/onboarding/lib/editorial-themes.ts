@@ -16,6 +16,7 @@ export const editorialThemes = [
   { slug: "citrus-villa", code: "CITRUS", name: "Лимонная вилла", note: "Итальянская открытка с лимонной ветвью и кадром у виллы", color: "#395847", background: "#f3ecd2", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
   { slug: "velvet-evening", code: "VELVET", name: "Бархатный вечер", note: "Винный бархат, контрастный портрет и вечернее золото", color: "#663144", background: "#35212c", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
   { slug: "blossom-letter", code: "BLOSSOM", name: "Цветочное письмо", note: "Мягкий свет, акварельные лепестки и живая фотография", color: "#795362", background: "#f8eaec", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
+  { slug: "red-window", code: "FOLK", name: "Красное окно", note: "Резной наличник, рябина и красная печать по тёплой бумаге", color: "#982b2c", background: "#f7ecdb", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
 ] as const satisfies readonly { slug: string; code: ThemeCode; name: string; note: string; color: string; background: string; music: { title: string; url: string } }[];
 
 /** The two illustrated designs have no portrait, even if a separate gallery is attached. */

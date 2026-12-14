@@ -28,7 +28,7 @@ const { chromium } = require("playwright");
 const themes = [
   "letter", "in-frame", "garden-plan", "white-space", "sunwoven",
   "afterform", "rose-noir", "midnight", "porcelain", "alpine",
-  "silk-ribbon", "pearl-vows", "citrus-villa", "velvet-evening", "blossom-letter",
+  "silk-ribbon", "pearl-vows", "citrus-villa", "velvet-evening", "blossom-letter", "red-window",
 ];
 const needsPhoto = (slug) => !["garden-plan", "porcelain"].includes(slug);
 const screens = [
@@ -69,8 +69,8 @@ async function thumbnails(items, label) {
     assert.equal(artwork, slug, label + ": wrong artwork " + slug);
     assert.equal(required, String(needsPhoto(slug)), label + ": wrong photo label " + slug);
     assert.equal(portraits, Number(needsPhoto(slug)), label + ": wrong portrait count " + slug);
-    if (needsPhoto(slug)) assert.ok(full, label + ": inset photo " + slug);
-    else assert.equal(pictures, 0, label + ": illustration has a photograph " + slug);
+    if (needsPhoto(slug) && slug !== "red-window") assert.ok(full, label + ": inset photo " + slug);
+    else if (!needsPhoto(slug)) assert.equal(pictures, 0, label + ": illustration has a photograph " + slug);
   }
 }
 
@@ -134,7 +134,7 @@ async function assertPhotoLayout(hero, slug, { inEditor = false, venue, safeUplo
 }
 
 // Only count the cover. Illustrations may still have separate gallery images in the body.
-async function checkPortrait(hero, slug, expectedImage) {
+async function checkPortrait(hero, slug, expectedImage, interactive = true) {
   if (!needsPhoto(slug)) {
     assert.equal(await hero.locator("picture").count(), 0, slug + ": unexpected portrait");
     return;
@@ -150,7 +150,16 @@ async function checkPortrait(hero, slug, expectedImage) {
     };
   });
   assert.ok(frame.loaded && frame.width > 40 && frame.height > 40, slug + ": portrait failed to render");
-  await assertPhotoLayout(hero, slug, { venue: expectedImage ? changedVenue : undefined, safeUpload: Boolean(expectedImage) });
+  if (slug === "red-window") {
+    assert.equal(await hero.getAttribute("data-folk-shutters"), "closed");
+    if (interactive) {
+      await hero.getByRole("button", { name: "Открыть ставни" }).click();
+      assert.equal(await hero.getAttribute("data-folk-shutters"), "open");
+    } else {
+      assert.equal(await hero.locator("[data-folk-toggle]").isVisible(), false, "show the photo directly without JavaScript");
+    }
+    assert.ok(await hero.getByRole("heading", { name: /Варвара.*Степан/ }).isVisible());
+  } else await assertPhotoLayout(hero, slug, { venue: expectedImage ? changedVenue : undefined, safeUpload: Boolean(expectedImage) });
   if (expectedImage) {
     // Comparing booleans avoids dumping a base64-encoded upload into CI output.
     assert.ok(frame.src === expectedImage, slug + ": guest sees the wrong crop or a stock image");
@@ -161,7 +170,7 @@ async function checkPortrait(hero, slug, expectedImage) {
 
 async function catalog(page) {
   await thumbnails(page.locator("#templates article"), "catalog");
-  assert.equal(await page.locator('#with-photo article[data-photo-required="true"]').count(), 13);
+  assert.equal(await page.locator('#with-photo article[data-photo-required="true"]').count(), 14);
   assert.equal(await page.locator('#without-photo article[data-photo-required="false"]').count(), 2);
   const links = await page.locator('#templates article').evaluateAll((cards) => cards.map((card) => ({
     demo: card.querySelector('a[href^="/demo/"]')?.getAttribute("href"),
@@ -411,7 +420,7 @@ async function serverHtml({ page }) {
     await visit(page, "/demo/" + slug);
     const hero = cover(page, slug);
     await hero.waitFor();
-    await checkPortrait(hero, slug);
+    await checkPortrait(hero, slug, undefined, false);
     await appState(page, "SSR " + slug, false, false);
     const bounds = await hero.boundingBox();
     assert.ok(bounds && bounds.width >= 200 && bounds.height >= 160, slug + ": blank SSR cover");
@@ -423,7 +432,7 @@ async function serverHtml({ page }) {
     assert.ok(!pixels.has(digest), slug + ": cover identical to " + pixels.get(digest));
     pixels.set(digest, slug);
   }
-  console.log("PASS no-JS: 15 catalog pairs, 13 photo + 2 illustrated, 15 distinct server covers, safe pre-hydration form");
+  console.log("PASS no-JS: 16 catalog pairs, 14 photo + 2 illustrated, 16 distinct server covers, safe pre-hydration form");
 }
 
 async function catalogFlow({ page, context }, screen) {
@@ -566,7 +575,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
   await activate(page, page.locator('[data-studio-tab="design"]'));
   const options = page.locator("[data-editor-theme]");
   await thumbnails(options, "editor");
-  for (const [mode, count] of [["photo", 13], ["art", 2], ["all", 15]]) {
+  for (const [mode, count] of [["photo", 14], ["art", 2], ["all", 16]]) {
     await activate(page, page.locator('[data-photo-filter="' + mode + '"]'));
     assert.equal(await options.count(), count, "wrong editor filter " + mode);
   }
@@ -692,7 +701,7 @@ try {
       console.log("PASS " + screen.label + ": /demo/" + slug + " → RSVP + themed create; catalog → themed create");
     }
     console.log("PASS " + screen.label + ": " + screen.width + "×" + screen.height +
-      ", 15 styles, no overflow, no autoplay, no runtime errors");
+      ", 16 styles, no overflow, no autoplay, no runtime errors");
   }
 } finally {
   await browser.close();

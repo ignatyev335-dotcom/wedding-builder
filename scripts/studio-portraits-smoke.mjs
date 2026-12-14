@@ -17,7 +17,7 @@ try {
     const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
     await page.goto(origin.href, { waitUntil: "domcontentloaded" });
     const covers = page.locator('article[data-photo-required="true"]');
-    assert.equal(await covers.count(), 13);
+    assert.equal(await covers.count(), 14);
     const photos = new Map();
     for (const cover of await covers.all()) {
       const slug = await cover.getAttribute("data-style");
@@ -33,14 +33,14 @@ try {
       });
       photos.set(slug, source);
     }
-    assert.equal(new Set(photos.values()).size, 13);
+    assert.equal(new Set(photos.values()).size, 14);
     const illustrations = page.locator('article[data-photo-required="false"]');
     assert.equal(await illustrations.count(), 2);
     assert.equal(await illustrations.locator('picture[data-cover-portrait=true]').count(), 0);
     for (const [slug, source] of photos) {
       await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
       await page.locator('[data-invitation-ready="true"]').waitFor();
-      const demoSrc = await page.locator('[data-photo-hero] picture[data-cover-portrait=true] img').evaluate(async (img) => {
+      const demoSrc = await page.locator('[data-invitation-cover] picture[data-cover-portrait=true] img').evaluate(async (img) => {
         await img.decode();
         return new URL(img.currentSrc || img.src).pathname;
       });
@@ -65,7 +65,7 @@ try {
       }
     }
     await page.close();
-    console.log("PASS", viewport.width, "13 unique full-resolution gallery and demo photos; 2 without a portrait");
+    console.log("PASS", viewport.width, "14 unique full-resolution gallery and demo photos; 2 without a portrait");
   }
 } finally {
   await browser.close();

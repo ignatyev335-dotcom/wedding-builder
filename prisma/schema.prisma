@@ -61,6 +61,7 @@ enum ThemeCode {
   CITRUS
   VELVET
   BLOSSOM
+  FOLK
 }
 
 enum ModuleType {

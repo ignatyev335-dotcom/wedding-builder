@@ -14,7 +14,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified 13/14/15/16 → 17, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified 13/14/15/16/17 → 18, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: 120000,
 }, async t => {
@@ -65,10 +65,11 @@ test("PostgreSQL: verified 13/14/15/16 → 17, preserved data, wrong-target guar
     await client.$executeRaw`CREATE DATABASE release14`;
     await client.$executeRaw`CREATE DATABASE release15`;
     await client.$executeRaw`CREATE DATABASE release16`;
+    await client.$executeRaw`CREATE DATABASE release17`;
   });
-  for (const [db, n] of [["postgres", 13], ["release14", 14], ["release15", 15], ["release16", 16]]) {
+  for (const [db, n] of [["postgres", 13], ["release14", 14], ["release15", 15], ["release16", 16], ["release17", 17]]) {
     installBaseline(db, n);
-    const previousTheme = n === 16 ? "ALPINE" : "BOHO";
+    const previousTheme = n === 17 ? "BLOSSOM" : n === 16 ? "ALPINE" : "BOHO";
     const snapshot = {version: 1, title: "Keep me", invitation: {currentTheme: previousTheme}};
     await connect(db, async client => {
       await client.user.create({data: {id: "owner"}});
@@ -105,7 +106,7 @@ test("PostgreSQL: verified 13/14/15/16 → 17, preserved data, wrong-target guar
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 17);
+    assert.equal(await count(db), 18);
     await connect(db, async client => {
       const row = await client.weddingSite.findUniqueOrThrow({where: {id: "existing"}});
       assert.equal(row.theme, previousTheme);
@@ -113,7 +114,7 @@ test("PostgreSQL: verified 13/14/15/16 → 17, preserved data, wrong-target guar
       assert.deepEqual(row.publishedSnapshot, n >= 14 ? snapshot : null);
       const track = await client.audioTrack.findUniqueOrThrow({where: {id: "vowly-original-letter"}});
       assert.equal(track.title, "Keep this title");
-      assert.equal(Object.keys(ThemeCode).length, 15);
+      assert.equal(Object.keys(ThemeCode).length, 16);
       for (const theme of Object.values(ThemeCode)) {
         const site = await client.weddingSite.create({data: {slug: "new-" + theme, userId: "owner", theme}});
         const saved = await client.weddingSite.findUniqueOrThrow({where: {id: site.id}});

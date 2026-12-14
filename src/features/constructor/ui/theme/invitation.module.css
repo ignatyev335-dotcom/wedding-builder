@@ -561,3 +561,5 @@
   .composed.invitation :global(.rsvp-status),
   .composed.invitation :global(.rsvp-options) { grid-template-columns: 1fr; }
 }
+
+[data-public-theme="FOLK"] .languages:global(.public-language-switch) button[aria-pressed="true"] { background:#982b2c; }

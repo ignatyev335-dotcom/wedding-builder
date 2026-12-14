@@ -33,7 +33,7 @@ const complete = {
 
 test("All current and legacy theme slugs select the matching API template", async () => {
   const { editorialThemes, isPhotoTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 15);
+  assert.equal(editorialThemes.length, 16);
   assert.deepEqual(editorialThemes.filter(({ code }) => !isPhotoTheme(code)).map(({ slug }) => slug).sort(),
     ["garden-plan", "porcelain"]);
   for (const {slug, code} of editorialThemes) {

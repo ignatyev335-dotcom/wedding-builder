@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import type { CoverFocus, CoverLayoutCode, FontCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { FolkWindow } from "./folk-window";
 import { AtelierB } from "./atelier-b";
 import { PhotoHero } from "./photo-hero";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
@@ -81,6 +82,12 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
+  if (selected?.code === "FOLK") {
+    return <FolkWindow first={first} second={second} dateText={dateText} weddingDate={date ? weddingDate : ""}
+      language={language} photo={photo} mobilePhoto={mobilePhoto} venueName={venueName}
+      coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
+      coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
+  }
   if (selected && portrait) {
     return <PhotoHero code={selected.code} slug={selected.slug} first={first} second={second}
       dateText={dateText} day={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
