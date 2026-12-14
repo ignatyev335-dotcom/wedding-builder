@@ -61,6 +61,9 @@ type Props = {
 function position(box: CoverFocus | null | undefined) {
   return box ? (100 * (box.x + box.width / 2)) + "% " + (100 * (box.y + box.height / 2)) + "%" : "50% 40%";
 }
+function fit(image: string | null | undefined, focus: CoverFocus | null | undefined) {
+  return image && image.split("?")[0] !== "/vowly/folk/portrait.webp" && !focus ? "contain" : "cover";
+}
 
 export function FolkWindow({ first, second, dateText, weddingDate, language, photo, mobilePhoto,
   coverFocusDesktop, coverFocusMobile, coverFont, coverLayout, venueName, compact, postWedding }: Props) {
@@ -68,35 +71,54 @@ export function FolkWindow({ first, second, dateText, weddingDate, language, pho
   const paneId = useId();
   const t = words[language];
   const image = photo || mobilePhoto;
-  const open = Boolean(unlocked || compact || postWedding);
+  const phoneSource = mobilePhoto && mobilePhoto !== image ? mobilePhoto : undefined;
+  const focusDesktop = photo ? coverFocusDesktop : coverFocusMobile;
+  const focusPhone = phoneSource ? coverFocusMobile : focusDesktop;
+  const interactive = !compact && !postWedding;
+  const open = Boolean(unlocked || !interactive);
   const Wrapper = compact ? "span" : "div";
   const Title = compact ? "span" : "h1";
   const names = first || second;
   const long = Math.max(first.length, second.length);
   const style = {
     ...getCoverFontStyle(coverFont),
-    "--folk-focus-d": position(photo ? coverFocusDesktop : coverFocusMobile),
-    "--folk-focus-m": position(mobilePhoto ? coverFocusMobile : coverFocusDesktop),
+    "--folk-focus-d": position(focusDesktop),
+    "--folk-focus-m": position(focusPhone),
+    "--folk-fit-d": compact ? "cover" : fit(image, focusDesktop),
+    "--folk-fit-m": compact ? "cover" : fit(phoneSource ?? image, focusPhone),
     "--folk-name-size": Math.min(1, Math.max(.54, 9.5 / Math.max(1,long))),
   } as CSSProperties;
   return <Wrapper className={s.cover} data-invitation-cover="red-window" data-folk-shutters={open ? "open" : "closed"}
-    data-compact={compact || undefined} data-own-unmarked={Boolean(image && !image.split("?")[0].endsWith("/vowly/folk/portrait.webp") && !coverFocusDesktop && !coverFocusMobile) || undefined} data-art-layout={coverLayout} data-cover-font={coverFont} style={style}>
-    {!compact && <noscript><style>{'[data-invitation-cover="red-window"] :is([data-folk-hinges],[data-folk-toggle]){display:none}'}</style></noscript>}
+    data-folk-cinematic={interactive ? "" : undefined} data-compact={compact || undefined}
+    data-art-layout={coverLayout} data-cover-font={coverFont} style={style}>
+    {interactive && <noscript><style>{`
+      [data-folk-cinematic] :is([data-folk-hinges],[data-folk-toggle]){display:none}
+      [data-folk-cinematic] [data-folk-camera]{--folk-camera-depth:var(--folk-dolly-in);--folk-camera-lift:var(--folk-dolly-lift);transition:none}
+    `}</style></noscript>}
     <span className={s.strap}>{postWedding ? t.after : t.chapter}</span>
     <Wrapper className={s.form}>
-      <Wrapper className={s.frame}>
-        <Wrapper className={s.pane} data-folk-pane="" id={compact ? undefined : paneId}>
-          {image ? <picture data-cover-portrait="true">
-            {mobilePhoto && mobilePhoto !== image && <source media="(max-width: 767px)" srcSet={mobilePhoto}/>}
-            <Image src={image} alt={compact ? "" : t.portrait} width={920} height={1120} unoptimized
-              loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"}/>
-          </picture> : <span className={s.mark} aria-hidden="true"><FolkSprig/><Bird/><FolkSprig/></span>}
+      <Wrapper className={s.cameraViewport} data-folk-camera-viewport="">
+        <Wrapper className={s.frame} data-folk-camera="">
+          <Wrapper className={s.pane} data-folk-pane="" id={compact ? undefined : paneId}>
+            {image ? <picture data-cover-portrait="true">
+              {phoneSource && <source media="(max-width: 767px)" srcSet={phoneSource}/>}
+              <Image src={image} alt={compact ? "" : t.portrait} width={920} height={1120} unoptimized
+                loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"}/>
+            </picture> : <span className={s.mark} aria-hidden="true"><FolkSprig/><Bird/><FolkSprig/></span>}
+          </Wrapper>
+          <Image src="/vowly/folk/carved-nalichnik.webp" className={s.carved} data-folk-carving=""
+            alt="" width={996} height={1245} unoptimized draggable={false} loading={compact ? "lazy" : "eager"}/>
+          {interactive && <span className={s.wings} data-folk-hinges=""><Wing/><Wing right/></span>}
         </Wrapper>
-        <Image src="/vowly/folk/carved-nalichnik.webp" className={s.carved} data-folk-carving=""
-          alt="" width={996} height={1245} unoptimized draggable={false} loading={compact ? "lazy" : "eager"}/>
-        {!compact && !postWedding && <span className={s.wings} data-folk-hinges=""><Wing/><Wing right/></span>}
       </Wrapper>
-      {!compact && !postWedding && <button className={s.trigger} data-folk-toggle="" type="button" aria-expanded={open} aria-controls={paneId} onClick={() => setUnlocked((previous) => !previous)}>
+      {interactive && <button className={s.trigger} data-folk-toggle="" type="button" aria-expanded={open} aria-controls={paneId}
+        onClick={() => setUnlocked((previous) => !previous)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape" && open) {
+            event.stopPropagation();
+            setUnlocked(false);
+          }
+        }}>
         <span className={s.windowHit} data-folk-window-hit="" aria-hidden="true"/>
         <span className={s.action}><BrassInlay/>{open ? t.close : t.open}<BrassInlay/></span>
       </button>}

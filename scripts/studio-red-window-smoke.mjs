@@ -84,20 +84,52 @@ try {
   await publish.click();
   assert.equal((await (await blocked).json()).code,"PHOTO_REQUIRED");
   await page.getByTestId("publish-add-photo").click();
-  await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/editorial-couple.webp");
-  await page.getByTestId("cover-photo-preview").locator("img").waitFor();
+  const wide = await page.evaluate(() => {
+    const c=document.createElement("canvas");
+    Object.assign(c,{width:1600,height:900});
+    const ctx=c.getContext("2d");
+    ctx.fillStyle="#493445"; ctx.fillRect(0,0,c.width,c.height);
+    ctx.fillStyle="#ffe2bb";
+    for (const x of [560,1020]) { ctx.beginPath(); ctx.arc(x,350,105,0,Math.PI*2); ctx.fill(); }
+    return c.toDataURL("image/png").split(",")[1];
+  });
+  const put = async (target,file) => {
+    const saved=page.waitForResponse(r=>r.request().method()==="PATCH" && /\/content$/.test(r.url()) && r.status()===200);
+    await page.getByTestId(target+"-photo-input").setInputFiles(file);
+    await saved;
+    await page.getByTestId(target+"-photo-preview").locator("img").waitFor();
+    await page.locator('[data-save-state="saved"]').waitFor({state:"attached"});
+  };
+  await put("cover",{name:"panorama.png",mimeType:"image/png",buffer:Buffer.from(wide,"base64")});
+  await put("mobile","public/vowly/editorial-couple.webp");
+  // Only the mobile source is marked; the horizontal desktop photo must
+  // remain fully visible even though a different source can be cropped.
+  const focusSaved=page.waitForResponse(r=>r.request().method()==="PATCH" && /\/content$/.test(r.url()) &&
+    r.status()===200 && Boolean(r.request().postDataJSON().coverFocusMobile));
+  await page.getByTestId("cover-focus-surface").press("ArrowUp");
+  await focusSaved;
+  await page.locator('[data-save-state="saved"]').waitFor({state:"attached"});
   await page.locator('[data-studio-tab="publish"]').click();
   await publish.click();
   const link=page.locator(".publish-result > a");
   await link.waitFor();
-  const guest=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
-  await guest.goto(await link.getAttribute("href"));
-  await guest.locator('[data-invitation-ready="true"]').waitFor();
-  const hero=guest.locator('[data-invitation-cover="red-window"]');
-  await hero.getByRole("button",{name:"Открыть ставни"}).click();
-  assert.ok(await hero.getByRole("heading",{name:/Василиса.*Матвей/}).isVisible());
-  assert.ok((await hero.locator("picture img").getAttribute("src")).startsWith("data:image/"));
-  await guest.close();
+  for(const [width,height,widePhoto] of [[390,844,false],[1440,900,true]]) {
+    const guest=await browser.newPage({viewport:{width,height},reducedMotion:"reduce"});
+    await guest.goto(await link.getAttribute("href"));
+    await guest.locator('[data-invitation-ready="true"]').waitFor();
+    const hero=guest.locator('[data-invitation-cover="red-window"]');
+    const picture=hero.locator("picture img");
+    const present=await picture.evaluate(async img=>{
+      await img.decode();
+      return {fit:getComputedStyle(img).objectFit, wide:img.naturalWidth>img.naturalHeight, own:img.currentSrc.startsWith("data:image/")};
+    });
+    assert.deepEqual(present,{fit:widePhoto?"contain":"cover",wide:widePhoto,own:true});
+    const before=(await picture.boundingBox()).width;
+    await hero.getByRole("button",{name:"Открыть ставни"}).click();
+    assert.ok(await hero.getByRole("heading",{name:/Василиса.*Матвей/}).isVisible());
+    assert.ok((await picture.boundingBox()).width>=before*1.93,"published photo also grows");
+    await guest.close();
+  }
   await owner.close();
-  console.log("PASS red window: 320/390/1440, keyboard and reduced motion, date/program/RSVP, real draft photo and publication");
+  console.log("PASS red window: 320/390/1440, keyboard and reduced motion, date/program/RSVP, independent crop settings for both uploaded photos and publication");
 } finally { await browser.close(); }
