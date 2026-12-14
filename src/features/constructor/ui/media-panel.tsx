@@ -1,5 +1,6 @@
 "use client";
 
+import { CoverCropEditor } from "@/features/studio/cover-crop-editor";
 import { CoverFocusEditor } from "@/features/studio/cover-focus-editor";
 import {
   ArrowLeft, ArrowRight, Check, GripVertical, ImagePlus, Images, LoaderCircle,
@@ -10,6 +11,7 @@ import { useRef, useState } from "react";
 
 import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
+import { centeredCrop } from "@/features/constructor/lib/photo-composer";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -61,6 +63,7 @@ export function MediaPanel() {
   const [phone, setPhone] = useState(false);
   const lock = useRef(false);
   const live = () => useWeddingStore.getState().siteId === siteId;
+  const composer = currentTheme === "EDITORIAL" ? state.photoComposer : undefined;
   const portrait = isPhotoTheme(currentTheme);
   const theme = editorialThemes.find((item) => item.code === currentTheme);
   const hidden = hiddenBlocks?.includes("GALLERY");
@@ -100,11 +103,17 @@ export function MediaPanel() {
     // this fallback so deleting/replacing a cover survives a reload.
     useWeddingStore.setState((current) => {
       const previous = [current.heroImageDesktop, current.coverPhoto].find(isCoverPhoto);
+      const alternate = isCoverPhoto(current.heroImageMobile) && current.heroImageMobile !== previous
+        ? current.heroImageMobile : null;
+      const framing = current.photoComposer;
       return {
+        ...(framing && { photoComposer: { ...framing,
+          cropDesktop: photo || alternate ? centeredCrop : undefined,
+          cropMobile: alternate ? framing.cropMobile ?? centeredCrop : photo ? centeredCrop : undefined,
+        }}),
         heroImageDesktop: photo,
         coverPhoto: null,
-        heroImageMobile: isCoverPhoto(current.heroImageMobile) && current.heroImageMobile !== previous
-          ? current.heroImageMobile : null,
+        heroImageMobile: alternate,
         coverFocusDesktop: null,
         ...(photo ? { coverLayout: current.coverLayout ?? "AUTO" } : {}),
       };
@@ -115,6 +124,11 @@ export function MediaPanel() {
     void change(() => imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000), photo => {
       setPhone(phone);
       if (phone) useWeddingStore.setState(state => ({
+        ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
+          cropDesktop: isCoverPhoto(state.heroImageDesktop) || isCoverPhoto(state.coverPhoto)
+            ? state.photoComposer.cropDesktop : centeredCrop,
+          cropMobile: centeredCrop,
+        }}),
         heroImageMobile: photo, coverFocusMobile: null, coverLayout: state.coverLayout ?? "AUTO",
         coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
       }));
@@ -127,6 +141,10 @@ export function MediaPanel() {
     return save(() => {
       setPhone(false);
       useWeddingStore.setState(state => ({
+        ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
+          cropMobile: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? centeredCrop : undefined,
+          cropDesktop: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? state.photoComposer.cropDesktop : undefined,
+        }}),
         heroImageMobile: null,
         coverFocusMobile: null,
         // An older editor used coverPhoto for a second, mobile-only frame.
@@ -175,7 +193,19 @@ export function MediaPanel() {
             {!desktop && mobile && <p>Пока снимок для телефона показывается на всех экранах.</p>}
           </header>
 
-          <CoverFocusEditor desktop={desktop} mobile={mobile} useMobile={useMobile} onSelect={setPhone} />
+          {composer ? <CoverCropEditor desktop={desktop} mobile={mobile} values={composer} disabled={busy}
+            onChange={(device, point) => void save(() => {
+              const latest = useWeddingStore.getState().photoComposer;
+              if (latest) useWeddingStore.setState({
+                photoComposer: { ...latest, [device === "mobile" ? "cropMobile" : "cropDesktop"]: point },
+              });
+            }, "Кадр сохранён.")} /> : (
+            <CoverFocusEditor desktop={desktop} mobile={mobile} useMobile={useMobile} onSelect={setPhone} />
+          )}
+          {composer && desktop && mobile && <div className={s.row} role="group" aria-label="Какой файл заменить или удалить">
+            <button type="button" className={s.source} aria-pressed={!useMobile} onClick={() => setPhone(false)}>Основной файл</button>
+            <button type="button" className={s.source} aria-pressed={useMobile} onClick={() => setPhone(true)}>Файл телефона</button>
+          </div>}
 
           <div className={s.row}>
             <FileControl target={useMobile ? "mobile" : "cover"} prominent={!hasPhoto} disabled={busy}
@@ -204,10 +234,11 @@ export function MediaPanel() {
         <div className={s.held}>
             <p>В шаблоне «{theme?.name}» вместо фото иллюстрация. Снимки обложки сохранены в черновике.</p>
           <button type="button" className={s.clear} disabled={busy}
-            onClick={() => void save(() => useWeddingStore.setState({
+            onClick={() => void save(() => useWeddingStore.setState((state) => ({
               heroImageDesktop: null, heroImageMobile: null, coverPhoto: null,
               coverFocusDesktop: null, coverFocusMobile: null,
-            }), "Снимки прошлой обложки удалены.")}>
+              ...(state.photoComposer && { photoComposer: { ...state.photoComposer, cropMobile: undefined, cropDesktop: undefined } }),
+            })), "Снимки прошлой обложки удалены.")}>
             <Trash2 size={17} aria-hidden /> Удалить фото обложки
           </button>
         </div>

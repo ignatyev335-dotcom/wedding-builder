@@ -185,8 +185,41 @@ async function upload(page, path, save) {
       name: key + ".png", mimeType: "image/png", buffer: Buffer.from(png.split(",")[1], "base64"),
     }));
     await page.locator('[data-testid="studio-media"][aria-busy="false"]').waitFor();
-    await page.getByTestId(key + "-photo-preview").locator("img").evaluate(img => img.decode());
+    const crop = page.locator("[data-cover-crop-frame]");
+    assert.equal(await crop.count(), 1, "fixed first-screen frame appears immediately after upload");
+    assert.equal(await crop.getAttribute("data-cover-crop-frame"), "mobile", "phone framing is the default");
+    await crop.locator("img").evaluate(img => img.decode());
+    const geometry = await crop.evaluate(frame => {
+      const area = frame.getBoundingClientRect();
+      return { ratio: area.width / area.height, objectFit: getComputedStyle(frame.querySelector("img")).objectFit };
+    });
+    assert.ok(Math.abs(geometry.ratio - 390 / 844) < .005, "the preview has the first-screen aspect ratio");
+    assert.equal(geometry.objectFit, "cover");
+    if (key === "cover") {
+      const box = await crop.boundingBox();
+      await crop.scrollIntoViewIfNeeded();
+      const bounds = await crop.boundingBox();
+      const cdp = await page.context().newCDPSession(page);
+      const x = bounds.x + box.width / 2, y = bounds.y + box.height / 2;
+      const moved = await save(async () => {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{x, y}] });
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{x: x + 70, y}] });
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      });
+      assert.ok(moved.request().postDataJSON().photoComposer.cropMobile.x < .5, "a finger drags the picture within the fixed frame");
+      await cdp.detach();
+      const saved = await api(page, path);
+      assert.equal(saved.photoComposer.cropDesktop.x, .5, "one upload supplies both device frames independently");
+      assert.equal(saved.heroImageMobile, null, "an alternate file is optional");
+      if (screenshots) await crop.screenshot({path: screenshots + "/phone-crop.png"});
+    }
   }
+  await page.getByRole("button", { name: "Компьютер", exact: true }).click();
+  const wide = page.locator('[data-cover-crop-frame="desktop"]');
+  await wide.locator("img").evaluate(img => img.decode());
+  const landscape = await wide.boundingBox();
+  assert.ok(Math.abs(landscape.width / landscape.height - 1.6) < .005);
+  await save(() => wide.press("ArrowLeft"));
   await tab(page, "design");
   await page.locator("[data-photo-composer-editor]").waitFor();
   assert.equal(await page.locator("[data-editor-theme]").count(), 8);
@@ -281,6 +314,8 @@ async function checkStage(stage, device, settings) {
       gradient: style.getPropertyValue("--composer-gradient").trim(),
       opacity: Number(getComputedStyle(root.querySelector("[data-photo-shade]")).opacity),
       offset: Math.max(Math.abs(padded.left - left), Math.abs(padded.top - top)),
+      objectFit: getComputedStyle(img).objectFit, position: getComputedStyle(img).objectPosition,
+      coverSize: Math.abs(img.width - frame.width) <= 1 && Math.abs(img.height - frame.height) <= 1,
       card: caption.dataset.composerCaption, text: caption.textContent.trim(),
       font: getComputedStyle(caption.querySelector("h1, [data-photo-names]") ?? caption).fontFamily,
       x: root.dataset.composerX, y: root.dataset.composerY, portrait: img.naturalHeight > img.naturalWidth,
@@ -288,6 +323,11 @@ async function checkStage(stage, device, settings) {
         && text.top >= frame.top - 1 && text.bottom <= frame.bottom + 1,
     };
   });
+  const framing = settings[device === "mobile" ? "cropMobile" : "cropDesktop"];
+  assert.equal(view.objectFit, "cover");
+  assert.ok(view.coverSize, "the image element fills the first screen");
+  view.position.split(" ").forEach((value, i) => assert.ok(
+    Math.abs(parseFloat(value) / 100 - framing[i ? "y" : "x"]) < .001, "guest and editor use the same crop"));
   assert.equal(view.portrait, device === "mobile", "wrong uploaded photo");
   assert.ok(view.inside, "caption outside photograph");
   assert.equal(view.tone, settings.palette);
@@ -318,7 +358,9 @@ async function editAndPublish(page) {
   const mobile = await drag(page, "mobile", save);
   const wide = await drag(page, "desktop", save);
   assert.notDeepEqual(mobile, wide);
-  const settings = { palette: "OLIVE", caption: "GLASS", overlay: "DEEP", textMode: "CUSTOM", customText: custom,
+  const { cropMobile, cropDesktop } = (await api(page, path)).photoComposer;
+  assert.ok(cropMobile && cropDesktop && cropDesktop.x > .5);
+  const settings = { cropMobile, cropDesktop, palette: "OLIVE", caption: "GLASS", overlay: "DEEP", textMode: "CUSTOM", customText: custom,
     mobile, desktop: wide };
   const draft = await api(page, path);
   assert.equal(draft.coverFont, "MARCK");

@@ -1,0 +1,27 @@
+.editor { display: grid; min-width: 0; gap: 12px; }
+.devices { display: flex; gap: 4px; flex-wrap: wrap; }
+.devices button, .command {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 44px; padding: 6px 12px; border-radius: 6px;
+  color: var(--wine); font: inherit;
+}
+.devices button[aria-pressed="true"], .command { background: var(--tint); }
+.command:disabled { opacity: .58; }
+.frame {
+  position: relative; display: block; justify-self: center; isolation: isolate;
+  width: min(100%, 228px); padding: 0; border: 0; border-radius: 9px; overflow: hidden;
+  background: #e8dfd7; touch-action: none; user-select: none; cursor: grab;
+  box-shadow: 0 0 0 1px #6b423d40, 0 8px 26px #4127241b;
+}
+.frame:active { cursor: grabbing; }
+.frame[data-cover-crop-frame="desktop"] { width: min(100%, 490px); }
+.frame img { object-fit: cover; pointer-events: none; }
+.frame:focus-visible, .devices button:focus-visible, .command:focus-visible {
+  outline: 2px solid var(--wine); outline-offset: 3px;
+}
+.grip {
+  position: absolute; inset: auto 8px 8px auto; padding: 7px; color: white; background: #1c100dc9;
+  border-radius: 50%; pointer-events: none;
+}
+.note { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
+.note p { flex: 1 1 190px; margin: 0; font-size: 13px; }

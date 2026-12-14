@@ -21,6 +21,12 @@ export const photoComposerPointSchema = z.object({
 });
 export type Point = z.infer<typeof photoComposerPointSchema>;
 
+export const coverFrameRatio = { mobile: "390 / 844", desktop: "1440 / 900" } as const;
+export const centeredCrop: Point = { x: .5, y: .5 };
+export function cropPosition(point: Point) {
+  return `${point.x * 100}% ${point.y * 100}%`;
+}
+
 export const photoComposerSchema = z.object({
   palette: z.enum(photoPaletteCodes),
   overlay: z.enum(photoOverlayCodes),
@@ -29,6 +35,8 @@ export const photoComposerSchema = z.object({
   customText: z.string().max(photoComposerTextLimit),
   desktop: photoComposerPointSchema.nullable(),
   mobile: photoComposerPointSchema.nullable(),
+  cropMobile: photoComposerPointSchema.optional(),
+  cropDesktop: photoComposerPointSchema.optional(),
 });
 export type PhotoComposer = z.infer<typeof photoComposerSchema>;
 

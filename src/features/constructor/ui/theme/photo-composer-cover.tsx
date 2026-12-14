@@ -6,7 +6,7 @@ import type { CoverFocus, FontCode, LanguageCode } from "@/entities/wedding/mode
 import { coverTopInset } from "@/features/constructor/lib/cover-layout";
 import { isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
-import { photoPalettes, type PhotoComposer, type Point } from "@/features/constructor/lib/photo-composer";
+import { cropPosition, photoPalettes, type PhotoComposer, type Point } from "@/features/constructor/lib/photo-composer";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { CoverPlacement } from "./cover-placement";
 import { invitationDay } from "./invitation-time";
@@ -115,6 +115,7 @@ export function PhotoComposerCover({
   const primaryMobile = !!mobilePhoto && (!photo || device === "mobile");
   const image = primaryMobile ? mobilePhoto : photo;
   const focus = primaryMobile ? coverFocusMobile : coverFocusDesktop;
+  const crop = image && !postWedding ? settings[target === "mobile" ? "cropMobile" : "cropDesktop"] : undefined;
   const alternate = !device && mobilePhoto && mobilePhoto !== image ? mobilePhoto : null;
   const layout = image && isDemoCover(image) && !focus && !alternate ? "BOTTOM" : "AUTO";
   const custom = postWedding ? "" : settings.customText.trim();
@@ -134,6 +135,7 @@ export function PhotoComposerCover({
     "--composer-surface": palette.surface, "--composer-ink": palette.ink,
     "--composer-accent": palette.accent, "--composer-gradient": palette.gradient,
     "--composer-fit": Math.max(.31, Math.min(1, scale)),
+    "--composer-crop": crop && cropPosition(crop),
     "--composer-x": point && cap(point.x) * 100 + "%",
     "--composer-y": point && cap(point.y) * 100 + "%",
   } as CSSProperties;
@@ -143,12 +145,13 @@ export function PhotoComposerCover({
     data-photo-composer="" data-composer-stage="" data-composer-device={target}
     data-composer-tone={settings.palette} data-composer-shade={settings.overlay}
     data-composer-x={point?.x} data-composer-y={point?.y} data-dragging={draft ? "" : undefined}
-    data-auto-safe={visible && !point && image && layout === "AUTO" ? "" : undefined}
+    data-cover-crop={crop ? "" : undefined}
+    data-auto-safe={!crop && visible && !point && image && layout === "AUTO" ? "" : undefined}
     data-mini-column={onPositionChange && target === "desktop" && upright ? "" : undefined}
     data-text-flow={mode === "CUSTOM" && custom.split("\n").length > 6 ? "" : undefined}
     data-editable={onPositionChange ? "" : undefined} lang={locales[language]} style={style}>
     {image && <>
-      <CoverPlacement layout={layout} compact={compact || !!onPositionChange} focus={focus} mobileFocus={coverFocusMobile} />
+      {!crop && <CoverPlacement layout={layout} compact={compact || !!onPositionChange} focus={focus} mobileFocus={coverFocusMobile} />}
       <picture data-cover-portrait="true" className={css.photo}>
         {alternate && <source media={media} srcSet={alternate} />}
         <Image src={image} alt="" width={1400} height={1800} unoptimized

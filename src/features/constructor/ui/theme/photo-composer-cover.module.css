@@ -26,8 +26,6 @@
 }
 .stage, .stage * { box-sizing: border-box; }
 .stage:is([data-photo-compact="true"], [data-editable]) { height: 100%; min-height: 0; }
-.stage[data-editable] { aspect-ratio: 9 / 16; }
-.stage[data-editable][data-composer-device="desktop"] { aspect-ratio: 16 / 10; }
 .stage[data-photo-compact="true"]:not([data-editable]) { aspect-ratio: 4 / 5; }
 .stage[data-composer-shade="BALANCED"] { --composer-opacity: .66; }
 .stage[data-composer-shade="DEEP"] { --composer-opacity: .85; }
@@ -48,8 +46,11 @@
 }
 .stage[data-cover-overlay] > canvas { display: none; }
 .stage[data-cover-layout="BOTTOM"] .photo img { object-position: 61% 22%; }
-.stage[data-cover-layout="AUTO"]:not([data-cover-overlay]) .photo img {
+.stage[data-cover-layout="AUTO"]:not([data-cover-overlay], [data-cover-crop]) .photo img {
   object-fit: contain; object-position: center;
+}
+.stage[data-cover-crop] .photo img {
+  object-fit: cover; object-position: var(--composer-crop);
 }
 .stage[data-composer-x] { padding-block-start: var(--composer-inset); }
 .content {

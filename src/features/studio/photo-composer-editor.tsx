@@ -3,7 +3,7 @@
 import { ArrowUp, Check, ImagePlus, Monitor, Move, RotateCcw, Smartphone } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
 import {
-  photoCaptionCodes, photoComposerTextLimit, photoOverlayCodes, photoPaletteCodes,
+  coverFrameRatio, photoCaptionCodes, photoComposerTextLimit, photoOverlayCodes, photoPaletteCodes,
   photoPalettes, photoTextModes, type PhotoComposer,
 } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -52,7 +52,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
           <RotateCcw size={14} aria-hidden="true"/>Авто
         </button>}
       </div>
-      <div className={c.frame} data-composer-preview={device} data-current-cover={slug}>
+      <div className={c.frame} data-composer-preview={device} data-current-cover={slug} style={{ aspectRatio: coverFrameRatio[device] }}>
         <PhotoComposerCover slug={slug} first={v.partnerOneName.trim()} second={v.partnerTwoName.trim()}
           weddingDate={v.weddingDate} ceremonyTime={v.ceremonyTime} venueName={v.venueName}
           language={v.language} coverFont={v.coverFont} {...source} device={device} settings={settings}

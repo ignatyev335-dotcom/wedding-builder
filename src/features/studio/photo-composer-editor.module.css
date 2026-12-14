@@ -60,14 +60,13 @@
   justify-self: center;
   width: min(100%, clamp(210px, 30dvh, 302px));
   min-width: 0;
-  aspect-ratio: 9 / 16;
   border-radius: 7px;
   overflow: hidden;
   isolation: isolate;
   box-shadow: 0 1px 3px #3a231317, 0 8px 17px #3a231317;
   background: var(--photo-paper);
 }
-.frame[data-composer-preview="desktop"] { width: 100%; aspect-ratio: 16 / 10; }
+.frame[data-composer-preview="desktop"] { width: 100%; }
 .addPhoto {
   position: absolute;
   inset: 30% auto auto 50%;
