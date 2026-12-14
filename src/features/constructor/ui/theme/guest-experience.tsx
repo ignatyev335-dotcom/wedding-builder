@@ -1,8 +1,8 @@
-import { Children, cloneElement, isValidElement, useId, useState, type ReactNode } from "react";
+import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { ArrowDown, ArrowUpRight, Check, Copy, MapPin } from "lucide-react";
 
 import type { CalendarStyleCode, ContentBlockCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
-import { chapterOrder, directions, monthGrid, resolveCalendarStyle, weekStrip } from "./guest-flow";
+import { chapterOrder, directions, monthGrid, resolveCalendarStyle, singleMapPoint, weekStrip } from "./guest-flow";
 import { Keepsake, Pavilion } from "./illustrations";
 import css from "./experience.module.css";
 import { CalendarArt } from "./calendar-art";
@@ -13,18 +13,27 @@ const labels = {
   RU: {
     nav: "К разделам приглашения", RSVP: "Ответить", MAP: "Как добраться", TIMELINE: "Программа",
     open: "Показать карту", hide: "Скрыть карту", map: "Карта", directions: "Построить маршрут",
+    search: "Найти адрес в Яндекс Картах", locating: "Ищем место на карте…",
+    fallback: "Точное место не определено. Проверьте адрес в Яндекс Картах.",
+    coordinates: "Скопировать координаты", pointCopied: "Координаты скопированы", selectPoint: "Выделите координаты и скопируйте их",
     copy: "Скопировать адрес", copied: "Адрес скопирован", select: "Выделите адрес и скопируйте его", start: "Начало",
     calendar: "Дата свадьбы", week: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
   },
   EN: {
     nav: "Invitation sections", RSVP: "RSVP", MAP: "Directions", TIMELINE: "Schedule",
     open: "Show map", hide: "Hide map", map: "Map", directions: "Get directions",
+    search: "Find address on Yandex Maps", locating: "Finding the venue…",
+    fallback: "We couldn’t pinpoint the venue. Check the address on Yandex Maps.",
+    coordinates: "Copy coordinates", pointCopied: "Coordinates copied", selectPoint: "Select and copy the coordinates",
     copy: "Copy address", copied: "Address copied", select: "Select and copy the address", start: "Starts",
     calendar: "Wedding day", week: ["M", "T", "W", "T", "F", "S", "S"],
   },
   ZH: {
     nav: "婚礼邀请导航", RSVP: "回复", MAP: "路线", TIMELINE: "安排",
     open: "显示地图", hide: "关闭地图", map: "地图", directions: "获取路线",
+    search: "在 Yandex 地图中查找地址", locating: "正在查找地点…",
+    fallback: "无法确定准确位置，请在 Yandex 地图中核对地址。",
+    coordinates: "复制坐标", pointCopied: "坐标已复制", selectPoint: "请选择并复制坐标",
     copy: "复制地址", copied: "地址已复制", select: "请选择并复制地址", start: "开始时间",
     calendar: "婚礼日期", week: ["一", "二", "三", "四", "五", "六", "日"],
   },
@@ -177,43 +186,112 @@ export function WeddingDateCard({ date, time, language, theme, calendarStyle, co
   );
 }
 
-export function InteractiveYandexMap({ address, latitude, longitude, language }: {
+type LocationProps = {
   address: string;
   latitude: number | null;
   longitude: number | null;
   language: LanguageCode;
-}) {
+};
+
+export function InteractiveYandexMap(props: LocationProps) {
+  // Changing the venue in the editor closes the old frame and clears its copy/lookup state.
+  const key = [props.latitude, props.longitude, props.address].join(":");
+  return <VenueMap key={key} {...props} address={props.address.trim()}/>;
+}
+
+function selectLocation(input: HTMLTextAreaElement) {
+  input.focus({ preventScroll: true });
+  input.select();
+  input.setSelectionRange(0, input.value.length);
+}
+
+function VenueMap({ address, latitude, longitude, language }: LocationProps) {
   const t = labels[language];
   const [open, setOpen] = useState(false);
+  const [lookup, setLookup] = useState<ReturnType<typeof singleMapPoint>>();
   const [copyState, setCopyState] = useState<"copied" | "select" | null>(null);
+  const manual = useRef<HTMLTextAreaElement>(null);
   const id = useId();
-  const { embed, route } = directions(address, latitude, longitude);
+  const { embed, route } = directions(address, lookup?.latitude ?? latitude, lookup?.longitude ?? longitude);
+  const locating = !embed && lookup === undefined && address.length >= 3 && address.length <= 200;
+
+  useEffect(() => {
+    if (!open || !locating) return;
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => {
+      controller.abort();
+      setLookup(null);
+    }, 8000);
+    // Address-only legacy invitations use the same public lookup as the editor.
+    // No geocoding before the guest explicitly opens the map; never forward a guest URL.
+    void fetch("/api/geocode?q=" + encodeURIComponent(address), {
+      signal: controller.signal, credentials: "omit", referrerPolicy: "no-referrer",
+    }).then(async (response) => {
+      const result = response.ok ? await response.json() : null;
+      if (!controller.signal.aborted) setLookup(singleMapPoint(result?.suggestions));
+    }).catch(() => {
+      if (!controller.signal.aborted) setLookup(null);
+    }).finally(() => window.clearTimeout(timeout));
+    return () => {
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
+  }, [open, locating, address]);
+
+  useEffect(() => {
+    if (copyState === "select" && manual.current) selectLocation(manual.current);
+    if (copyState !== "copied") return;
+    const timeout = window.setTimeout(() => setCopyState(null), 2400);
+    return () => window.clearTimeout(timeout);
+  }, [copyState]);
+
+  if (!address && !embed) return null;
+  const text = address || [latitude, longitude].join(", ");
+  const copyLabel = address ? t.copy : t.coordinates;
+  const selectLabel = address ? t.select : t.selectPoint;
+  async function copyLocation() {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopyState("copied");
+    } catch {
+      setCopyState("select");
+      if (manual.current) selectLocation(manual.current);
+    }
+  }
+
   return (
     <div className={css.location} data-location="">
       <div className={css.mapButtons} data-location-actions="">
-        <a href={route} target="_blank" rel="noreferrer">
-          <MapPin size={16} aria-hidden="true" /> {t.directions} <ArrowUpRight size={15} aria-hidden="true" />
-        </a>
-        <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
-          {open ? t.hide : t.open}
+        <button type="button" data-map-toggle="" aria-expanded={open} aria-controls={id} onClick={() => {
+          if (!open && lookup === null) setLookup(undefined);
+          setOpen(!open);
+        }}>
+          <MapPin size={16} aria-hidden/> {open ? t.hide : t.open}
         </button>
-        {address && (
-          <button type="button" aria-label={t.copy} title={t.copy} onClick={async () => {
-            try {
-              await navigator.clipboard.writeText(address);
-              setCopyState("copied");
-            } catch {
-              setCopyState("select");
-            }
-          }}>
-            {copyState === "copied" ? <Check size={18} /> : <Copy size={17} />}
-          </button>
-        )}
+        <a data-map-route="" href={route} target="_blank" rel="noopener noreferrer">
+          {embed ? t.directions : t.search} <ArrowUpRight size={16} aria-hidden/>
+        </a>
+        <button type="button" data-map-copy="" onClick={() => void copyLocation()}>
+          {copyState === "copied" ? <Check size={17} aria-hidden/> : <Copy size={16} aria-hidden/>}
+          {copyLabel}
+        </button>
       </div>
-      <span className={css.notice} role="status">{copyState ? t[copyState] : null}</span>
-      <div id={id} className={css.map} hidden={!open}>
-        {open && <iframe src={embed} title={t.map + ": " + address}
-          referrerPolicy="no-referrer" allowFullScreen />}
+      <span className={css.notice} role="status" data-map-status="">
+        {copyState === "copied" ? (address ? t.copied : t.pointCopied) : copyState === "select" ? selectLabel : null}
+      </span>
+      {copyState === "select" && (
+        <textarea ref={manual} className={css.manual} data-map-manual="" rows={2} readOnly
+          aria-label={selectLabel} value={text} onClick={(event) => selectLocation(event.currentTarget)}/>
+      )}
+      <div id={id} className={css.map} data-map-panel="" hidden={!open}>
+        {open && (embed ? (
+          <iframe data-map-frame="" src={embed} title={t.map + ": " + text}
+            referrerPolicy="no-referrer" allowFullScreen/>
+        ) : (
+          <span className={css.notice} role="status" data-map-fallback={locating ? undefined : ""}>
+            {locating ? t.locating : t.fallback}
+          </span>
+        ))}
       </div>
     </div>
   );

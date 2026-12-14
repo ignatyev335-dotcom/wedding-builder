@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Льняная рубашка с вышивкой</title>
+<rect width="400" height="400" fill="#b2815d"/>
+<path d="M25 400V174a175 160 0 0 1 350 0V400Z" fill="#ffefc7" opacity=".36"/>
+<path d="M16 400V174a184 169 0 0 1 368 0V400" fill="none" stroke="#fff1d2" stroke-width="2"/>
+<path fill="#f5e0b8" d="M158 44 108 52Q49 59 34 135L19 295 68 324 104 178 88 340Q180 367 312 340L296 178 332 324 381 295 366 135Q351 59 292 52L242 44Z"/>
+<path fill="#fff2d6" d="M154 41H246Q295 96 278 170L304 340Q201 359 96 340L122 170Q105 96 154 41Z"/>
+<path d="M154 42Q200 98 246 42V73Q200 118 154 73Z" fill="#f9d199" stroke="#a3261e" stroke-width="5"/>
+<path d="M154 42Q200 72 246 42Q200 4 154 42" fill="#915938"/>
+<g fill="none" stroke="#8c241b"><path stroke-width="5" d="M18 275 77 305M382 275 323 305M96 316Q194 339 305 316M233 81V212H207V92"/>
+<path stroke-width="12" stroke-dasharray="6 7" d="M151 59Q200 122 249 59M219 89V206M91 331Q201 355 308 331M20 287 72 316M380 287 328 316"/></g>
+<path stroke="#b28862" stroke-width="3" fill="none" d="M98 202Q98 114 131 79M302 202Q302 114 269 79M87 116 51 272M313 116 349 272M126 285 149 212M276 285 251 212"/>
+<g fill="#704832"><circle cx="242" cy="107" r="4"/><circle cx="242" cy="148" r="4"/><circle cx="242" cy="189" r="4"/></g>
+</svg>

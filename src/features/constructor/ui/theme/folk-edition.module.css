@@ -32,14 +32,6 @@
   color:#fff3dd; background:#92282b; text-align:center;
 }
 .edition[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]) :is(h2,p,small,time,[data-emblem]) { color:#fff3dd; }
-.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
-  border:0; border-bottom:1px solid #fff3dd72; border-radius:0; box-shadow:none; background:none;
-  grid-template-columns: minmax(70px,.35fr) minmax(0,1fr); align-items:center; gap:12px; padding:16px 0; text-align:start;
-}
-.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
-  border:0; background:none; font:400 clamp(24px,6cqi,44px)/1 var(--folk-type);
-}
-.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event)::after { display:none; }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
   border-radius:52% 7% 52% 7%; rotate:45deg; box-shadow:0 0 0 1px #681c2485;
 }
@@ -61,9 +53,6 @@
 .edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]):not([hidden]) {
   background-color:#92282b !important;
   color:#fff3dd;
-}
-.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]) > span {
-  color:#f8dfbf;
 }
 .edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"]:not([hidden]) {
   background-color:#efe0c7 !important;
@@ -93,14 +82,58 @@
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"] :global(.rsvp-form) {
   border-radius:3px; border:1px solid #ab726d6b; background:#fff6e9a1;
 }
+/* A carved sequence, not a table: raised plaques above a thread with brass pins. */
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"]:not([hidden]) {
+  background-image:radial-gradient(ellipse at 38% 40%,#982e2b 0%,#6e1d24 90%);
+  box-shadow:inset 0 4px 0 #e8ba8677,inset 0 -4px 0 #43141877;
+}
+.programHeading { min-width:0; align-self:center; text-align:center; }
+.edition[data-invitation-theme="FOLK"] .programHeading h2 { margin:0; }
+.program {
+  --pin-rail:clamp(12px,4cqi,26px);
+  display:grid; gap:clamp(14px,3cqi,25px);
+  position:relative; isolation:isolate; min-width:0; width:min(100%,660px);
+  padding:0 0 0 var(--pin-rail); margin:clamp(26px,6cqi,52px) auto 0; list-style:none;
+}
+.program::before {
+  content:""; position:absolute; z-index:-1;
+  inset:16px auto 16px calc(var(--pin-rail) / 2 - 1px); width:1px;
+  background:linear-gradient(transparent,#f1c48b 18%,#f1c48b 82%,transparent);
+}
+.moment {
+  display:grid; grid-template-columns:max-content minmax(0,1fr) clamp(12px,3cqi,25px); align-items:center;
+  gap:clamp(8px,2.1cqi,19px); min-width:0; min-height:clamp(62px,10cqi,96px);
+  position:relative; padding:8px clamp(8px,2.4cqi,18px);
+  border:3px double #cf9364; outline:1px solid #591b1d; outline-offset:1px;
+  background:linear-gradient(130deg,#77252a,#682024 59%,#581a22);
+  box-shadow:0 3px 0 #45141a,0 9px 16px #2b0a0c68,inset 0 2px 6px #ebaf653f;
+}
+.moment::before {
+  content:""; position:absolute; top:calc(50% - 3px);
+  left:calc(-1 * var(--pin-rail) / 2 - 6px); width:6px; height:6px; rotate:45deg;
+  background:#e9ba78; box-shadow:0 0 0 1px #461619,0 0 0 3px #8f392d,1px 2px 3px #38110f;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .moment time {
+  display:block; min-width:clamp(64px,15cqi,101px); padding:7px 5px;
+  color:#581918; text-align:center; white-space:nowrap; font:400 clamp(22px,6cqi,36px)/1 var(--folk-type);
+  font-variant-numeric:tabular-nums; background:linear-gradient(150deg,#fff1ce,#ebc287);
+  border:1px solid #7f4334; box-shadow:inset 0 0 0 2px #f7dbab,inset 0 0 0 3px #9f613d,1px 2px 3px #34111899;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .moment p {
+  margin:0; padding:0; color:#fff5e3; border:0; text-align:start;
+  font:500 clamp(15px,3.8cqi,20px)/1.32 "Vowly Studio Sans",sans-serif;
+  overflow-wrap:anywhere; text-wrap:pretty;
+}
+.moment svg { display:block; width:100%; height:auto; color:#e4b587; }
+.edition[data-invitation-theme="FOLK"] .salute { font:400 clamp(19px,4cqi,26px)/1.2 var(--folk-type); letter-spacing:0; text-transform:none; margin-bottom:12px; }
 @container invite (min-width:760px) {
   .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] {
-    display:grid; grid-template-columns:minmax(180px,.8fr) minmax(0,1.2fr); align-content:center; align-items:start; column-gap:clamp(24px,6cqi,80px);
+    display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
+    gap:clamp(24px,6cqi,80px); align-items:center;
   }
-  .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] > :is(.engraving,span,h2) { grid-column:1; }
-  .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-row) {
-    grid-area:1 / 2 / span 3; width:100%; max-width:none; align-self:center;
-  }
+  .programHeading { container-type:inline-size; }
+  .edition[data-invitation-theme="FOLK"] .programHeading h2 { font-size:clamp(34px,15cqi,65px); overflow-wrap:normal; }
+  .program { margin-top:0; }
 }
 
 /* The guest edition reads as an open folio, not a narrow form. */
@@ -117,3 +150,43 @@
     width:100%; min-width:0; margin:0 auto;
   }
 }
+
+/* Smaller functional chapters share the cut border and paper of the cover. */
+.edition[data-invitation-theme="FOLK"] [data-map-panel]:not([hidden]):has(iframe) {
+  margin-top:clamp(16px,4cqi,28px); padding:4px;
+  background:#edcfab; border:4px double #8e3b32;
+  box-shadow:0 6px 12px #561e142b;
+}
+.edition[data-invitation-theme="FOLK"] [data-map-panel] iframe { margin:0; }
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) {
+  align-items:stretch; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) > span {
+  align-content:center; padding:clamp(8px,2.4cqi,18px); border-radius:0;
+  background:linear-gradient(145deg,#fff1d8,#ead3b3);
+  border:3px double #8c423c88; box-shadow:0 3px 7px #541e151c;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) strong {
+  font:400 clamp(18px,4.6cqi,28px)/1.15 var(--folk-type); overflow-wrap:anywhere; color:var(--folk-dark);
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) small {
+  font:500 .78rem/1.35 "Vowly Studio Sans",sans-serif; text-transform:none;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="COORDINATOR"] :global(.coordinator-avatar) {
+  width:clamp(110px,21cqi,184px); height:auto; aspect-ratio:.86; object-fit:cover;
+  border:5px double #91604a; border-radius:48% 48% 4px 4px / 34% 34% 4px 4px;
+  background:#e9ceb4; padding:3px; box-shadow:0 5px 13px #561e142b;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WISHLIST"] :global(.no-flowers-note) {
+  width:min(100%,560px); margin-inline:auto; border:3px double #ebc4918f; border-radius:0;
+  background:#43181c47;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WISHLIST"] > div {
+  max-width:560px; margin-inline:auto; gap:12px;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WISHLIST"] > div > :is(a,p) {
+  border-radius:0; border:3px double #e8c29a94; padding:10px 12px;
+  background:#55191e; color:#fff3dd; box-shadow:0 3px 8px #2b0a0c50;
+  font:500 clamp(15px,3.8cqi,18px)/1.45 "Vowly Studio Sans",sans-serif;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="WISHLIST"] > div a :is(small,svg) { color:inherit; }

@@ -213,14 +213,13 @@
    rows (emblem, caption, heading) so it cannot cover the seconds tile. */
 
 .location {
+  container: venue / inline-size;
   margin: 24px auto 0;
   width: min(100%, 790px);
 }
 .mapButtons {
-  display: flex;
-  align-items: stretch;
-  justify-content: center;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 .location .mapButtons :is(a, button) {
@@ -234,9 +233,11 @@
   min-height: 46px;
   max-width: 100%;
   margin: 0;
-  padding: 10px 15px;
+  padding: 10px 12px;
   font: 500 14px/1.4 var(--theme-body);
   text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
   text-decoration: none;
   letter-spacing: normal;
   color: var(--theme-text);
@@ -246,13 +247,31 @@
   border-radius: 2px;
   cursor: pointer;
 }
-.location .mapButtons a { background: var(--theme-accent); color: var(--theme-bg); }
-.location .mapButtons button[aria-label] { padding-inline: 12px; }
+.location .mapButtons [data-map-toggle] { background: var(--theme-accent); color: var(--theme-bg); }
+.location .mapButtons svg { flex: none; }
+.location :is(a, button, textarea):focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 3px; }
 .location .mapButtons a:hover, .location .mapButtons button:hover { text-decoration: underline; text-underline-offset: .2em; }
-[data-invitation-theme="EDITORIAL"] .mapButtons { justify-content: start; }
 [data-invitation-theme="BOTANICAL"] .location .mapButtons :is(a, button) { border-radius: 50px; }
-.location .notice:not(:empty) { display: block; margin-top: 10px; font-size: .9rem; }
+.location .notice:not(:empty) { display: block; margin-top: 10px; color: var(--theme-text); font: 400 14px/1.45 var(--theme-body); }
+.location .manual {
+  display: block;
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--divider);
+  border-radius: min(var(--chapter-button, 8px), 10px);
+  background: var(--theme-bg);
+  color: var(--theme-text);
+  font: 400 16px/1.4 var(--theme-body);
+  resize: vertical;
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
 .map iframe { display: block; width: 100%; height: clamp(250px, 70cqi, 435px); margin-top: 1.4rem; border: 0; background: var(--theme-surface); }
+@container venue (max-width: 620px) {
+  .mapButtons { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+}
 
 .flourish, .venueDrawing {
   display: flex;
@@ -268,7 +287,6 @@
 [data-invitation-theme="EDITORIAL"] .flourish svg { width: 72px; }
 @container invite (max-width: 389px) {
   .guide a svg { display: none; }
-  .location .mapButtons a { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .guide a svg { transition: transform .25s ease; }

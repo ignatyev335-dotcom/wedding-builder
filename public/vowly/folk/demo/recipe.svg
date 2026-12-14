@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="700" viewBox="0 0 560 700">
+<title>Две чашки чая и бабушкин пирог</title>
+<defs>
+  <pattern id="linen" width="56" height="56" patternUnits="userSpaceOnUse">
+    <rect width="56" height="56" fill="#d9b786"/><path stroke="#eacfa4" stroke-width="24" opacity=".8" d="M12 0V56M0 12H56"/>
+    <path stroke="#ad6045" stroke-width="2" d="M32 0V56M0 32H56"/><path stroke="#b87751" d="M38 0V56M0 38H56"/>
+  </pattern>
+  <g id="cup">
+    <ellipse cx="9" cy="12" rx="93" ry="97" fill="#764329" opacity=".23"/>
+    <circle r="92" fill="#fff0c8" stroke="#a84a2a" stroke-width="4"/><circle r="81" fill="none" stroke="#a84a2a" stroke-width="2"/>
+    <ellipse cx="74" cy="-2" rx="27" ry="15" fill="none" stroke="#fef2d4" stroke-width="12"/>
+    <circle r="64" fill="#792d18" stroke="#fff6e2" stroke-width="10"/><circle r="68" fill="none" stroke="#a37b39" stroke-width="3"/>
+    <path fill="#d07f25" d="M-59 3Q-27 56 50 32A59 59 0 0 1-59 3"/>
+    <path fill="#f3c55f" stroke="#ffd98b" stroke-width="3" d="M-28-30 47-3A40 40 0 0 1-28-30"/>
+    <path stroke="#ffedb9" stroke-width="2" d="M11-16-16-3M11-16-5 13M11-16 13 19M11-16 32 12"/>
+  </g>
+  <g id="berry">
+    <path d="M0 0Q-9-24 11-43" fill="none" stroke="#526335" stroke-width="3"/>
+    <circle cy="3" r="13" fill="#9f1e20"/><circle cx="-4" cy="-1" r="3" fill="#e78349"/>
+    <path fill="#526335" d="M6-37Q35-14 40-48Q23-56 6-37"/>
+  </g>
+  <clipPath id="pie"><circle r="134"/></clipPath>
+  <pattern id="weave" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(36)">
+    <path stroke="#ebaa47" stroke-width="20" d="M15 0V48M0 14H48"/><path stroke="#f9c572" stroke-width="4" d="M9 0V48M0 8H48"/>
+    <circle cx="39" cy="39" r="6" fill="#b53224"/>
+  </pattern>
+</defs>
+<rect width="560" height="700" fill="url(#linen)"/>
+<path fill="#8f2424" d="M0 60 290 0H451L61 700H0Z"/><path stroke="#f1c475" stroke-width="5" stroke-dasharray="14 8" d="M0 83 399 5 31 700" fill="none"/>
+<g transform="translate(221 421) rotate(-13)">
+  <rect x="-164" y="-62" width="350" height="317" rx="11" fill="#602d21"/>
+  <path fill="#ffeac4" d="M-152-62Q-64-77 0-48Q78-74 174-64V239Q77 230 0 249Q-74 222-152 233Z"/>
+  <path stroke="#d4ae7b" stroke-width="5" d="M0-48V248"/>
+  <g stroke="#c58d5d" stroke-width="3">
+    <path d="M-126 11H-29M-126 42H-29M-126 73H-29M-126 104H-29M-126 135H-29M-126 166H-29M-126 197H-29"/>
+    <path d="M25 25H148M25 56H148M25 87H148M25 118H148M25 149H148M25 180H148"/>
+  </g>
+  <g fill="none" stroke="#683824" stroke-width="3" stroke-linecap="round">
+    <path d="M-117 66q8-30 12 0q5-7 12 0t15-5q13 9 10 0t16 5l21-4M-120 94q8-18 17 2q6-9 12 1t12-3q3 10 8-2l18 2M-114 126q8-17 8-2t13 1t21-3q-10 10 11 2t18-5M-119 158q7-15 17-2t19-2t14 1q8-7 14-1t22 0M-114 190q7-15 15-1t20-4l11 2"/>
+  </g>
+  <path fill="#af3124" d="M7 39 28 42 13 292 2 275-7 290Z"/>
+  <g fill="none" stroke="#aa7531" stroke-width="6"><circle cx="76" cy="137" r="25"/><circle cx="109" cy="146" r="25"/></g>
+</g>
+<g transform="translate(228 216)">
+  <circle cx="5" cy="12" r="179" fill="#692917" opacity=".27"/>
+  <circle r="174" fill="#f6e1bb" stroke="#386354" stroke-width="6"/><circle r="158" fill="none" stroke="#386354" stroke-width="2"/>
+  <circle r="137" fill="#841d1c" stroke="#d68535" stroke-width="20"/>
+  <circle r="135" fill="url(#weave)"/>
+  <circle r="141" fill="none" stroke="#f5bc63" stroke-width="13" stroke-linecap="round" stroke-dasharray="5 14"/>
+</g>
+<use href="#cup" transform="translate(446 388) rotate(34) scale(.93)"/>
+<use href="#cup" transform="translate(114 531) rotate(166) scale(.83)"/>
+<use href="#berry" transform="translate(434 183) rotate(10)"/><use href="#berry" transform="translate(474 193) rotate(-44)"/>
+<use href="#berry" transform="translate(324 488) rotate(25)"/><use href="#berry" transform="translate(478 573) rotate(33)"/>
+<use href="#berry" transform="translate(273 632) rotate(-56)"/>
+</svg>

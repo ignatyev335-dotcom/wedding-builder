@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="700" viewBox="0 0 560 700">
+<title>Лето у крыльца</title>
+<defs>
+  <linearGradient id="sky" x2="0" y2="1">
+    <stop stop-color="#b74932"/><stop offset=".45" stop-color="#eeb562"/><stop offset="1" stop-color="#f6db9d"/>
+  </linearGradient>
+  <pattern id="logs" x="0" y="0" width="56" height="22" patternUnits="userSpaceOnUse">
+    <rect width="56" height="22" fill="#833a27"/><path stroke="#582723" stroke-width="4" d="M0 22H56"/>
+    <path stroke="#d87642" stroke-width="2" d="M0 2H56"/><path stroke="#ae5130" d="M2 9H35M20 14H52"/>
+  </pattern>
+  <pattern id="frieze" width="24" height="22" patternUnits="userSpaceOnUse">
+    <path fill="#fbe8b6" d="M0 0H24V8L12 21 0 8Z"/><path fill="#922e23" d="M12 2 17 7 12 13 7 7Z"/>
+  </pattern>
+  <g id="window">
+    <path fill="#fbe8b6" d="M-50 13V0L-39-8 -34-25 -14-23 0-35 14-23 34-25 39-8 50 0V13H44V92H52V102L39 108 30 101 0 113 -30 101 -39 108 -52 102V92H-44V13Z"/>
+    <path fill="#f4aa43" stroke="#572a25" stroke-width="6" d="M-32 10H32V89H-32Z"/>
+    <path stroke="#572a25" stroke-width="5" d="M0 9V91M-32 42H32"/>
+    <path stroke="#b53f29" stroke-width="3" fill="none" d="M-45 5H45M-31-13Q-19-1 0-14 19-1 31-13M-40 97H40"/>
+    <path fill="#aa2b24" d="M-5-20 0-27 5-20 0-13ZM-49 14V88L-72 81V22ZM49 14V88L72 81V22Z"/>
+  </g>
+  <g id="spruce"><path d="M0 0-26 64-12 60-41 110-24 105-53 165H53L24 105 41 110 12 60 26 64Z"/><path stroke="#3a3926" stroke-width="7" d="M0 134V204"/></g>
+  <g id="stalk" fill="#eee2ab">
+    <path d="M0 0Q-7-70 4-124" fill="none" stroke="#ebcc8d" stroke-width="2"/>
+    <path d="M0-30Q-21-35-20-62Q-4-55 0-30M-2-70Q21-82 21-105Q0-95-2-70M1-105Q-17-115-14-131Q1-125 1-105"/>
+    <path d="M5-115Q-9-147 11-159Q22-145 5-115" fill="#c93b28"/>
+  </g>
+</defs>
+<rect width="560" height="700" fill="url(#sky)"/>
+<circle cx="310" cy="208" r="127" fill="#ffdf91"/>
+<circle cx="310" cy="208" r="138" fill="none" stroke="#f8c37e" stroke-width="3"/>
+<path stroke="#ffe1a0" stroke-linecap="round" fill="none" stroke-width="5" d="M8 178H126M31 188H224M388 115H568M480 126H565M82 116H161"/>
+<path fill="#58332a" d="M176 136Q195 132 207 151 217 135 241 138 218 143 207 161 196 143 176 136M140 107Q152 105 160 117 167 105 183 107 166 112 160 124 153 111 140 107"/>
+<path fill="#877234" d="M0 318Q150 262 340 297T560 270V613H0Z"/>
+<g fill="#4a502a"><use href="#spruce" transform="translate(22 173) scale(1.7)"/><use href="#spruce" transform="translate(94 223) scale(1.5)"/><use href="#spruce" transform="translate(524 138) scale(2)"/><use href="#spruce" transform="translate(478 215) scale(1.3)"/></g>
+<path fill="#323f2b" d="M0 369Q230 304 560 364V650H0Z"/>
+<path d="M380 316V208H414V316" fill="#7e3b2b"/><path d="M374 209H421" stroke="#4d2826" stroke-width="12"/>
+<path d="M87 459V325L249 213 466 288V466Z" fill="url(#logs)"/>
+<path d="M244 206 392 212 492 315H378Z" fill="#ae3420"/>
+<path d="M249 212 374 318H491" fill="none" stroke="#511e1e" stroke-width="17"/>
+<path d="M51 342 241 195 409 333 392 350 241 230 68 359Z" fill="#641f20"/>
+<path d="M60 333 241 194 399 322" fill="none" stroke="#f7db9a" stroke-width="9"/>
+<path d="M143 308H332V330H143Z" fill="url(#frieze)"/>
+<path d="M242 238 218 269 242 295 266 269Z" stroke="#fde6b3" stroke-width="8" fill="#dda14f"/>
+<use href="#window" transform="translate(162 353) scale(.8)"/>
+<use href="#window" transform="translate(307 353) scale(.8)"/>
+<path stroke="#4a2119" stroke-width="9" fill="#60321d" d="M396 353H447V454H396Z"/><circle cx="437" cy="404" r="4" fill="#f0bd69"/>
+<path d="M375 451H472L505 495H347Z" fill="#ab7743"/>
+<path stroke="#623a22" stroke-width="9" d="M375 454H472M365 470H484M353 487H497"/>
+<path d="M0 461Q176 440 378 465L351 496H493L469 457 560 419V700H0Z" fill="#a48234"/>
+<path d="M345 496Q74 542 205 609T105 700H498Q233 574 493 496Z" fill="#e1ae53"/>
+<path d="M0 507Q116 505 194 570L97 568Q154 587 251 701H0ZM560 483Q483 506 423 561L485 547Q397 603 383 700H560Z" fill="#444d27"/>
+<g><use href="#stalk" transform="translate(38 626) rotate(15)"/><use href="#stalk" transform="translate(122 697) rotate(-17) scale(.9)"/><use href="#stalk" transform="translate(147 710) rotate(33) scale(.74)"/><use href="#stalk" transform="translate(462 672) rotate(17) scale(1.2)"/><use href="#stalk" transform="translate(456 693) rotate(-21) scale(.83)"/><use href="#stalk" transform="translate(518 709) rotate(6)"/></g>
+</svg>

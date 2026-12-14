@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Алёна, организатор</title>
+<rect width="400" height="400" fill="#eac685"/>
+<circle cx="200" cy="200" r="172" fill="#fae8c3" stroke="#fff1d2" stroke-width="6"/>
+<path fill="#612d24" d="M98 290Q71 210 110 107Q139 36 210 54Q296 49 308 178L341 311Z"/>
+<path fill="#a7322a" d="M51 400Q57 302 133 278L175 257H225L267 278Q343 302 349 400Z"/>
+<path fill="#dc9168" d="M166 203H234V269L200 311 166 269Z"/>
+<path fill="#efb686" d="M128 157Q175 143 193 97Q225 144 273 151Q274 248 200 258Q125 248 128 157Z"/>
+<path fill="#723930" d="M145 168Q161 149 181 163Q164 161 145 168M219 163Q239 149 255 168Q236 161 219 163"/>
+<g fill="#462621"><ellipse cx="166" cy="179" rx="5" ry="7"/><ellipse cx="233" cy="179" rx="5" ry="7"/></g>
+<path d="M201 179 194 204 206 205" stroke="#b96348" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path fill="#a3312a" d="M177 218Q200 229 223 218Q200 245 177 218"/>
+<path fill="#f2d69e" d="M69 400Q84 319 115 320Q158 349 200 362Q242 349 285 320Q316 319 331 400Z"/>
+<path fill="#fff3cd" d="M164 251 200 307 161 341 117 278ZM236 251 200 307 239 341 283 278Z"/>
+<path fill="#9b2b26" d="M119 118Q195-2 282 118Q190 55 119 118"/>
+<g fill="#f9d890"><circle cx="121" cy="215" r="10"/><circle cx="279" cy="215" r="10"/><circle cx="201" cy="72" r="8"/><circle cx="171" cy="79" r="6"/><circle cx="231" cy="79" r="6"/></g>
+<path d="M200 301 217 328 200 356 183 328Z" fill="#a43127"/>
+</svg>

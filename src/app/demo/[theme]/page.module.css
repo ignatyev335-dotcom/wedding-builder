@@ -62,3 +62,12 @@
 .folkCustomize .use { border-radius:1px; border:3px double #eddbbd; justify-self:start; }
 .folkCustomize .use:focus-visible { outline:2px solid #7c211f; outline-offset:3px; }
 @media (min-width:52rem) { .folkCustomize { grid-template-columns:1fr auto; } }
+
+.folkBar { --demo-ink:#7c211f; }
+.folkActions { display:grid; justify-items:start; gap:9px; }
+.after {
+  min-height:44px; display:inline-flex; align-items:center; gap:7px; color:inherit;
+  text-decoration:underline; text-underline-offset:.22em; padding-inline:4px;
+  font:500 .9rem/1.35 "Vowly Studio Sans",sans-serif;
+}
+.after:focus-visible { outline:2px solid #7c211f; outline-offset:3px; }

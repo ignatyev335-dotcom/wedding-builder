@@ -37,7 +37,10 @@ export default async function EditorialDemoPage({ params }: Props) {
           <h2 id="folk-customize-title">Настройте под себя</h2>
           <p>Оставьте резное окно и поменяйте то, что хочется: шрифт имён, расположение текста, календарь и таймер. Их можно выбирать независимо друг от друга.</p>
         </div>
-        <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <div className={styles.folkActions}>
+          <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true" /></Link>
+          <Link href="/demo/red-window/after-wedding" className={styles.after}>Как выглядит после свадьбы <ArrowUpRight size={15} aria-hidden="true" /></Link>
+        </div>
       </aside>}
     </div>
   );

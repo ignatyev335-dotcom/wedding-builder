@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+<title>Вишнёвое платье</title>
+<rect width="400" height="400" fill="#e4c097"/>
+<path d="M25 400V174a175 160 0 0 1 350 0V400Z" fill="#ffefc7" opacity=".36"/>
+<path d="M16 400V174a184 169 0 0 1 368 0V400" fill="none" stroke="#fff1d2" stroke-width="2"/>
+<path fill="#7b1721" d="M159 30 180 38Q181 77 219 38L240 30 283 58 253 123 241 148Q300 220 335 348Q217 395 66 348Q90 245 157 148L148 120 117 58Z"/>
+<path fill="#ae2827" d="M154 32Q177 97 247 32Q255 98 226 152Q265 223 280 362Q207 390 121 361Q149 214 169 151Z"/>
+<g fill="#c0442e"><path d="M151 33Q66 39 63 139L114 151 151 85ZM249 33Q334 39 337 139L286 151 249 85Z"/>
+<path d="M187 156 177 370 139 366ZM213 156 236 370 270 365Z"/></g>
+<g fill="none" stroke="#f8d4a3"><path stroke-width="6" d="M145 39Q200 111 255 39M156 147H243M73 331Q207 382 327 331M67 128 115 139M285 139 333 128"/>
+<path stroke-width="7" stroke-dasharray="4 10" d="M146 56Q200 119 254 56M78 320Q207 368 322 320"/></g>
+<path fill="#672021" d="M145 142H254V158H145Z"/><path fill="#eba45a" d="M186 150 200 138 214 150 200 162Z"/>
+</svg>

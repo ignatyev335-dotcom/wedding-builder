@@ -48,9 +48,9 @@ const directions: Partial<Record<EditorialTheme["code"], Direction>> = {
   VELVET: { names:["Виктория","Эмиль"], venue:"Камерный зал", address:"Москва, Петровка, 25", starts:"18:00",
     chapter:"Клятвы при свечах", dinner:"Ужин, винил и медленный танец",
     copy:"Вечер, который хочется провести без спешки. Дорогие нам голоса, свечи и музыка. Спасибо, что сможете разделить его с нами.", palette:["#f2dfc1","#c69a72","#935c68","#663144","#35212c"] },
-  FOLK: { names:["Варвара","Степан"], venue:"Деревянная усадьба", address:"Московская область, село Абрамцево", starts:"15:30",
-    chapter:"Обмен кольцами под липами", dinner:"Первый танец и пироги",
-    copy:"Родные и любимые! В конце лета мы соберёмся за одним большим столом. Будут горячие пироги, длинные разговоры и танцы дотемна. Приходите на нашу свадьбу: без вас эта история была бы совсем другой.",
+  FOLK: { names:["Варвара","Степан"], venue:"Кремль в Измайлово", address:"Москва, Измайловское шоссе, 73Ж", starts:"17:00",
+    chapter:"Клятвы и обмен кольцами", dinner:"Ужин, концерт и танцы",
+    copy:"Наше первое лето началось за чаем на крыльце. Степан принёс пирог, а я попросила рецепт. В первую субботу сентября испечём его уже вместе и позовём вас за наш семейный стол.",
     palette:["#f2dfbd","#bc342f","#791b21","#73533b","#4c5033"] },
   BLOSSOM: { names:["Мария","Илья"], venue:"Садовая оранжерея", address:"Москва, проспект Мира, 26", starts:"16:00",
     chapter:"Церемония среди цветов", dinner:"Ужин и открытки гостям",
@@ -63,7 +63,7 @@ export function demoCoverPhoto(theme: EditorialTheme): string | null {
 
 export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const modules: BuilderModule[] = ["RSVP", "DRESS_CODE", "TIMELINE", "TRANSFER", "MAP", "COUNTDOWN"];
-  const selected = new Set<BuilderModule>(modules.filter((module) => module !== "TRANSFER"));
+  const selected = new Set<BuilderModule>(modules.filter((module) => module !== "TRANSFER" || theme.code === "FOLK"));
   const editorialImage = demoCoverPhoto(theme);
 
 
@@ -82,7 +82,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       ? ["TIMELINE", "COUNTDOWN", "DRESS_CODE", "MAP"]
       : ["COUNTDOWN", "TIMELINE", "MAP", "DRESS_CODE"];
 
-  return {
+  const demo: WeddingBuilderData = {
     isPremium: false,
     removeBranding: false,
     siteId: "quiz-draft",
@@ -163,7 +163,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       : film
         ? "На нашей первой общей фотографии мы оба зажмурились от солнца. Следующий важный кадр хочется сделать вместе с вами. Приходите на нашу свадьбу!"
         : "Это письмо для тех, с кем мы делились первыми новостями, собирались за большим столом и засиживались до ночи. Теперь за этим столом мы будем мужем и женой."),
-    wishlistText: theme.code === "FOLK" ? "Если захочется оставить нам что-то на память, принесите любимый семейный рецепт. Соберём из них книгу, которую передадим дальше." : garden
+    wishlistText: garden
       ? "Вместо букета привезите нам открытку с вашим любимым маршрутом для прогулки. Мы сложим из них карту наших будущих выходных."
       : film
         ? "Будет здорово, если вы распечатаете любимую фотографию с нами и напишете пару слов на обороте. Вечером соберём из них альбом."
@@ -190,5 +190,44 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       music: true,
     },
     customQuestions: [],
+  };
+
+  // Only this public example is a complete showcase. Keep new invitations and
+  // the other demo themes free of its people, sample artwork and directions.
+  if (theme.code !== "FOLK") return demo;
+  const art = "/vowly/folk/demo/";
+  return {
+    ...demo,
+    blockOrder: ["COUNTDOWN", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"],
+    mapLatitude: 55.794332,
+    mapLongitude: 37.749103,
+    galleryPhotos: [art + "porch.svg", "/vowly/folk/portrait.webp", art + "recipe.svg"],
+    dressMoodboard: [art + "dress.svg", art + "jacket.svg", art + "blouse.svg", art + "scarf.svg"],
+    transferMeetingPoint: "Метро «Курская», у входа в «Атриум»",
+    transferTime: "16:00",
+    transferDescription: "Ищите автобус с красной лентой. Обратно отправимся в 23:00 от главных ворот. Отметьте в анкете, если поедете с нами.",
+    wishlistText: "Хотим собрать семейную книгу рецептов. Вот два способа добавить в неё вашу страницу.",
+    wishlistItems: [
+      { id: "card", type: "ITEM", title: "Принесите любимый рецепт на открытке", url: "" },
+      { id: "kitchen", type: "EXPERIENCE", title: "Или научите нас готовить его у вас дома", url: "" },
+    ],
+    noFlowersEnabled: true,
+    noFlowersText: "Утром мы уедем в путешествие и не успеем полюбоваться букетами.",
+    coordinatorName: "Алёна",
+    coordinatorRole: "Организатор свадьбы. Встречу вас у главных ворот с табличкой «Варвара и Степан». Вопросы можно оставить в анкете.",
+    coordinatorPhoto: art + "organizer.svg",
+    faqItems: [
+      { id: "hall", question: "Как найти наш зал?",
+        answer: "На главной площади найдите Дворец русской трапезы. Встретимся в зале «Царский» с 17:00. Церемония начнётся в 18:00." },
+      { id: "clothes", question: "Нужен ли народный костюм?",
+        answer: "Нет. Для настроения достаточно одной детали: ленты, вышитой рубашки или платка. На брусчатке удобнее в обуви без тонких каблуков." },
+      { id: "concert", question: "Можно спеть вместе с музыкантами?",
+        answer: "Конечно! Впишите песню в анкету до 14 августа, чтобы музыканты успели её разучить." },
+    ],
+    customQuestions: [
+      { id: "pie", type: "OPTIONS", title: "Какой пирог вам отложить?",
+        options: ["С яблоками", "С вишней", "С капустой", "Спасибо, не нужно"] },
+      { id: "organizer", type: "TEXT", title: "Что передать Алёне, нашему организатору?", options: [] },
+    ],
   };
 }

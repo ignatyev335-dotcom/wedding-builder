@@ -52,7 +52,7 @@ try {
     assert.ok(await page.locator('[data-vowly-block="MAP"]').isVisible());
     const promo = page.locator("[data-folk-customize]");
     assert.ok(await promo.getByRole("heading",{name:"Настройте под себя"}).isVisible());
-    assert.match(await promo.getByRole("link").getAttribute("href"),/\/create\?theme=red-window$/);
+    assert.match(await promo.getByRole("link",{name:"Создать своё приглашение"}).getAttribute("href"),/\/create\?theme=red-window$/);
     if (shots && [390,1440].includes(width)) await promo.screenshot({path:shots + "/" + width + "-flex.jpg"});
     assert.deepEqual(errors,[]);
     await page.close();

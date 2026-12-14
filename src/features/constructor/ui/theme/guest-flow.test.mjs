@@ -29,13 +29,25 @@ test("Monday-first invitation calendar in leap years and across year boundary", 
   assert.equal(monthGrid(new Date("2028-01-01T12:00:00Z"))[5], 1);
 });
 
-test("route keeps longitude/latitude order in widget, opposite in directions; URL-safe text fallback", () => {
+test("the widget has one plain pin, while directions use reversed coordinates and no search popup", () => {
   const exact = directions("Усадьба", 55.704, 37.44);
-  assert.match(exact.embed, /37.44%2C55.704/);
-  assert.match(exact.route, /~55.704,37.44/);
-  const fallback = directions("Сад & Парк № 2", null, 37);
-  assert.equal(new URL(fallback.route).searchParams.get("text"), "Сад & Парк № 2");
-  assert.doesNotMatch(fallback.embed, /undefined|null/);
+  const widget = new URL(exact.embed);
+  assert.equal(widget.origin, "https://yandex.ru");
+  assert.equal(widget.pathname, "/map-widget/v1/");
+  assert.deepEqual(widget.searchParams.getAll("pt"), ["37.44,55.704"]);
+  assert.equal(widget.searchParams.get("ll"), "37.44,55.704");
+  assert.deepEqual([...widget.searchParams.keys()].sort(), ["l", "ll", "pt", "z"]);
+  assert.equal(new URL(exact.route).searchParams.get("rtext"), "~55.704,37.44");
+  assert.equal(new URL(directions("", 0, 0).embed).searchParams.get("pt"), "0,0");
+});
+
+test("partial or invalid coordinates leave an encoded external address, never an embedded search card", () => {
+  const address = "Сад & Парк № 2 + зал #3";
+  for (const [lat, lon] of [[null, 37], [55, null], [NaN, 0], [91, 23], [-15, -181], ["55", 37]]) {
+    const fallback = directions(address, lat, lon);
+    assert.equal(new URL(fallback.route).searchParams.get("text"), address);
+    assert.equal(fallback.embed, null);
+  }
 });
 
 test("the strip shows one Monday–Sunday week, including adjacent months and leap day in UTC", () => {

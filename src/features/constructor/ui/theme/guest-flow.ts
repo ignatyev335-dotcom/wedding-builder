@@ -69,14 +69,29 @@ export function resolveCountdownStyle(
   }
 }
 
+function mapPoint(latitude: unknown, longitude: unknown) {
+  return typeof latitude === "number" && Math.abs(latitude) <= 90 &&
+    typeof longitude === "number" && Math.abs(longitude) <= 180
+    ? { latitude, longitude } : null;
+}
+
+/** Never silently send guests to the first of several different places. */
+export function singleMapPoint(suggestions: unknown) {
+  if (!Array.isArray(suggestions) || !suggestions.length) return null;
+  const first = mapPoint(suggestions[0]?.latitude, suggestions[0]?.longitude);
+  return first && suggestions.every((item) =>
+    item?.latitude === first.latitude && item?.longitude === first.longitude) ? first : null;
+}
+
 export function directions(address: string, latitude: number | null, longitude: number | null) {
-  const point = latitude !== null && longitude !== null &&
-    Math.abs(latitude) <= 90 && Math.abs(longitude) <= 180;
-  const search = "text=" + encodeURIComponent(address);
+  // A plain pt sets a marker. A text search can open an object card, so keep it
+  // outside the iframe. Yandex reverses coordinate order for route destinations.
+  const point = mapPoint(latitude, longitude);
   return {
-    embed: "https://yandex.ru/map-widget/v1/?" + (point
-      ? `ll=${longitude}%2C${latitude}&z=16&pt=${longitude},${latitude},pm2rdm`
-      : search + "&z=15"),
-    route: "https://yandex.ru/maps/?" + (point ? `rtext=~${latitude},${longitude}&rtt=auto` : search),
+    embed: point
+      ? `https://yandex.ru/map-widget/v1/?ll=${longitude}%2C${latitude}&z=16&l=map&pt=${longitude},${latitude}`
+      : null,
+    route: "https://yandex.ru/maps/?" + (point
+      ? `rtext=~${latitude},${longitude}&rtt=auto` : "text=" + encodeURIComponent(address)),
   };
 }
