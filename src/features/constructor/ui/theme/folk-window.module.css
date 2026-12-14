@@ -6,7 +6,7 @@
   --folk-paper:#f7ecdb; --folk-red:#982b2c; --folk-dark:#5c181d;
   --folk-type:"Vowly Triodion","Vowly Studio Display",Georgia,serif;
   display:grid; grid-template-areas:"strap" "form" "names"; justify-items:center; align-content:center;
-  gap:0; width:100%; min-width:0; padding:24px 12px 30px;
+  gap:0; width:100%; min-width:0; padding:24px 4px 30px;
   min-height:min(100svh,950px); position:relative; isolation:isolate; overflow:hidden;
   background:#f7ecdb; color:var(--folk-red); text-align:center;
 }
@@ -21,35 +21,48 @@
   grid-area:strap; z-index:1; padding-inline:8px; color:var(--folk-dark);
   font:500 .68rem/1.5 "Vowly Studio Sans",sans-serif; letter-spacing:.19em; text-transform:uppercase;
 }
-.form { grid-area:form; position:relative; width:min(100%,456px); min-width:0; margin:9px auto 10px; }
+.form { grid-area:form; position:relative; width:min(100%,540px); min-width:0; margin:7px auto 12px; container-type:inline-size; }
 .frame { display:block; position:relative; width:100%; aspect-ratio:996/1245; isolation:isolate; }
 .carved {
   position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none;
-  filter:drop-shadow(0 11px 12px #4e250d62); z-index:2;
+  filter:drop-shadow(0 4px 3px #4e250d55) drop-shadow(0 15px 13px #4e250d40); z-index:2;
 }
 /* Aperture coordinates are calibrated on the transparent artwork, not on viewport width.
    The photo extends under the inner lip so no line of paper can show at fractional scales. */
-.pane { position:absolute; display:block; inset:30.3% 29% 21.9% 29%; isolation:isolate; perspective:680px; background:#392017; overflow:hidden; }
+.pane { position:absolute; display:block; inset:30.3% 29% 21.9%; isolation:isolate; background:#392017; overflow:hidden; }
 .pane picture,.mark { position:absolute; inset:0; }
 .pane img { width:100%; height:100%; object-fit:cover; object-position:var(--folk-focus-d); }
 .cover[data-own-unmarked="true"]:not([data-compact]) .pane img { object-fit:contain; }
 .mark { display:grid; grid-template-rows:1fr .9fr 1fr; place-items:center; padding:8%; background:#ead0a9; }
 .mark svg { height:100%; max-height:72px; width:65%; }
 .mark svg:last-child { rotate:180deg; }
-.wings,.left,.right { position:absolute; inset:0; pointer-events:none; }
+.wings { position:absolute; inset:30.9% 29% 22.5%; z-index:3; perspective:1150px; pointer-events:none; }
 .left,.right {
-  display:grid; place-items:center; color:#e7c194;
+  position:absolute; inset:0; transform-style:preserve-3d;
+  transition:transform .86s cubic-bezier(.27,.76,.22,1);
+}
+.left { right:50%; transform-origin:left center; --hinge-angle:-151deg; }
+.right { left:50%; transform-origin:right center; --hinge-angle:151deg; }
+.right svg { transform:scaleX(-1); }
+.cover[data-folk-shutters="open"] :is(.left,.right) { transform:rotateY(var(--hinge-angle)); }
+.front,.back {
+  position:absolute; inset:0; display:grid; place-items:center; backface-visibility:hidden;
+  color:#e7c194; border:solid 2px #411812;
+  box-shadow:inset 0 0 0 2px #4c2318,inset 0 0 0 3px #daaa78ab,inset 0 0 0 5px #5c281a;
   background:linear-gradient(90deg,#2c130e94,#752e2399 30%,#48171166 75%,#1d0b08b5),
     repeating-linear-gradient(86deg,#641c18 0 5px,#873125 6px 12px,#521c16 13px 15px);
-  box-shadow:inset 0 0 0 3px #50251a,inset 0 0 0 4px #dca875a6,inset 0 0 0 6px #4e2018;
-  border:3px solid #441712; transition:transform .65s cubic-bezier(.22,.72,.24,1), opacity .27s .44s;
 }
-.left { right:50%; transform-origin:left center; }
-.right { left:50%; transform-origin:right center; }
-.right svg { transform:scaleX(-1); }
-.cover[data-folk-shutters="open"] :is(.left,.right) { opacity:0; }
-.cover[data-folk-shutters="open"] .left { transform:rotateY(-103deg); }
-.cover[data-folk-shutters="open"] .right { transform:rotateY(103deg); }
+.front { transform:translateZ(1px); }
+.back {
+  transform:rotateY(180deg) translateZ(2px); color:#ebc08f; background-color:#7e3020;
+  box-shadow:inset 0 0 0 2px #4c2318,inset 0 0 0 3px #d5985d,5px 8px 10px #40140760;
+}
+.handle {
+  position:absolute; z-index:1; top:48%; inset-inline-end:5%; width:clamp(6px,2.1cqi,12px); aspect-ratio:.63;
+  border-radius:50%; border:1px solid #68421f; background:radial-gradient(ellipse at 30% 23%,#ffe4a8,#c79961 30%,#885326 67%,#462411);
+  box-shadow:1px 2px 3px #240a06;
+}
+.right .handle { inset-inline:5% auto; }
 .carving {
   height:92%; width:90%; display:grid; grid-template-rows:1fr .85fr 1fr; place-items:center; min-height:0;
   padding:4px; border:double 3px #e6b4878f; border-radius:24% 24% 8% 8% / 10% 10% 8% 8%;
@@ -58,10 +71,14 @@
 }
 .carving svg { width:auto; max-width:94%; height:100%; max-height:63px; }
 .carving svg:last-child { rotate:180deg; }
-.form:has(.trigger) { padding-bottom:40px; }
 .trigger {
-  position:absolute; z-index:3; inset:0; width:100%; padding:0; cursor:pointer;
-  display:flex; align-items:flex-end; justify-content:center; border-radius:9px; color:var(--folk-dark); background:transparent;
+  position:relative; z-index:4; margin:0 auto; min-height:44px; padding:0; cursor:pointer;
+  display:flex; align-items:center; justify-content:center; overflow:visible;
+  border-radius:3px; color:var(--folk-dark); background:transparent;
+}
+.windowHit {
+  position:absolute; width:100cqi; height:125cqi; max-width:none;
+  left:50%; transform:translateX(-50%); bottom:100%;
 }
 .action {
   min-height:36px; display:inline-flex; align-items:center; gap:9px; padding:6px 13px;
@@ -72,7 +89,7 @@
 .trigger:hover .action { background:#f3d9b4; border-color:var(--folk-red); }
 .cover .trigger:focus-visible { outline:none; }
 .trigger:focus-visible .action { outline:2px solid var(--folk-red); outline-offset:3px; }
-.inscription { grid-area:names; display:grid; gap:4px; justify-items:center; align-self:center; width:100%; }
+.inscription { grid-area:names; display:grid; gap:4px; justify-items:center; align-self:center; width:100%; padding-inline:12px; }
 .cover .inscription .title {
   margin:0; max-width:100%; display:flex; flex-flow:row wrap; justify-content:center; align-items:baseline; gap:.12em .22em; overflow:visible;
   color:var(--folk-dark); font:400 calc(clamp(36px,7vw,80px) * var(--folk-name-size,1))/1 var(--user-cover-font,var(--folk-type));
@@ -95,7 +112,7 @@
 .cover[data-compact="true"] .inscription .title { font-size:calc(12.8cqi * var(--folk-name-size,1)); }
 .cover[data-compact="true"] .inscription { gap:3px; }
 .cover[data-compact="true"] time { font-size:7cqi; margin-top:0; }
-:global(.public-invitation[data-public-theme="FOLK"]) .cover { padding-top:74px; }
+:global(.public-invitation[data-public-theme="FOLK"]) .cover { padding-top:65px; }
 @media (max-width:767px) { .pane img { object-position:var(--folk-focus-m); } }
 @media (max-width:380px) {
   .cover:not([data-compact]) .inscription .title { font-size:calc(35px * var(--folk-name-size,1)); }
@@ -103,14 +120,15 @@
 @media (min-width:980px) {
   :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) {
     grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"strap strap" "names form";
-    column-gap:clamp(35px,5vw,95px); min-height:calc(100svh - 64px);
-    padding-inline:clamp(52px,8vw,140px);
+    column-gap:clamp(18px,3vw,56px); min-height:calc(100svh - 64px);
+    padding-inline:clamp(35px,5vw,80px);
   }
   :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) .inscription { justify-items:center; }
   :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) .inscription .title {
     flex-direction:column; align-items:center; font-size:calc(clamp(60px,7vw,100px) * var(--folk-name-size,1));
   }
-  :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) .form { width:min(100%,480px,58vh); }
+  :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) .form { width:min(100%,575px,60vh); }
   :global(.public-invitation[data-public-theme="FOLK"]) .cover[data-art-layout="RIGHT"] { grid-template-areas:"strap strap" "form names"; }
 }
+@media (max-width:380px) { .cover::after { inset:5px; } }
 @media (prefers-reduced-motion:reduce) { .left,.right { transition:none; } }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import type { CoverFocus, CoverLayoutCode, FontCode, LanguageCode } from "@/entities/wedding/model";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
@@ -33,8 +33,14 @@ function Bird() {
 }
 
 function Wing({ right = false }: { right?: boolean }) {
-  return <span className={right ? s.right : s.left} aria-hidden="true">
-    <span className={s.carving}><FolkSprig/><Bird/><FolkSprig/></span>
+  return <span className={right ? s.right : s.left} data-folk-leaf={right ? "right" : "left"} aria-hidden="true">
+    <span className={s.front}>
+      <span className={s.carving}><FolkSprig/><Bird/><FolkSprig/></span>
+      <span className={s.handle}/>
+    </span>
+    <span className={s.back}>
+      <span className={s.carving}><FolkSprig/><Bird/><FolkSprig/></span>
+    </span>
   </span>;
 }
 
@@ -51,6 +57,7 @@ function position(box: CoverFocus | null | undefined) {
 export function FolkWindow({ first, second, dateText, weddingDate, language, photo, mobilePhoto,
   coverFocusDesktop, coverFocusMobile, coverFont, coverLayout, venueName, compact, postWedding }: Props) {
   const [unlocked, setUnlocked] = useState(false);
+  const paneId = useId();
   const t = words[language];
   const image = photo || mobilePhoto;
   const open = Boolean(unlocked || compact || postWedding);
@@ -70,18 +77,19 @@ export function FolkWindow({ first, second, dateText, weddingDate, language, pho
     <span className={s.strap}>{postWedding ? t.after : t.chapter}</span>
     <Wrapper className={s.form}>
       <Wrapper className={s.frame}>
-        <Wrapper className={s.pane}>
+        <Wrapper className={s.pane} data-folk-pane="" id={compact ? undefined : paneId}>
           {image ? <picture data-cover-portrait="true">
             {mobilePhoto && mobilePhoto !== image && <source media="(max-width: 767px)" srcSet={mobilePhoto}/>}
-            <Image src={image} alt={open && !compact ? t.portrait : ""} width={920} height={1120} unoptimized
+            <Image src={image} alt={compact ? "" : t.portrait} width={920} height={1120} unoptimized
               loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"}/>
           </picture> : <span className={s.mark} aria-hidden="true"><FolkSprig/><Bird/><FolkSprig/></span>}
-          {!compact && !postWedding && <span className={s.wings} data-folk-hinges=""><Wing/><Wing right/></span>}
         </Wrapper>
         <Image src="/vowly/folk/carved-nalichnik.webp" className={s.carved} data-folk-carving=""
           alt="" width={996} height={1245} unoptimized draggable={false} loading={compact ? "lazy" : "eager"}/>
+        {!compact && !postWedding && <span className={s.wings} data-folk-hinges=""><Wing/><Wing right/></span>}
       </Wrapper>
-      {!compact && !postWedding && <button className={s.trigger} data-folk-toggle="" type="button" aria-expanded={open} onClick={() => setUnlocked(!open)}>
+      {!compact && !postWedding && <button className={s.trigger} data-folk-toggle="" type="button" aria-expanded={open} aria-controls={paneId} onClick={() => setUnlocked((previous) => !previous)}>
+        <span className={s.windowHit} data-folk-window-hit="" aria-hidden="true"/>
         <span className={s.action}><span aria-hidden="true">✦</span>{open ? t.close : t.open}<span aria-hidden="true">✦</span></span>
       </button>}
     </Wrapper>

@@ -32,6 +32,13 @@ export default async function EditorialDemoPage({ params }: Props) {
         <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Выбрать стиль <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </header>
       <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />
+      {theme.code === "FOLK" && <aside className={styles.folkCustomize} data-folk-customize="" aria-labelledby="folk-customize-title">
+        <div>
+          <h2 id="folk-customize-title">Настройте под себя</h2>
+          <p>Оставьте резное окно и поменяйте то, что хочется: шрифт имён, расположение текста, календарь и таймер. Их можно выбирать независимо друг от друга.</p>
+        </div>
+        <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true" /></Link>
+      </aside>}
     </div>
   );
 }

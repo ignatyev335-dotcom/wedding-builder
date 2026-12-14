@@ -291,7 +291,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      {hasDesignedCover && !activePostWeddingMode && (
+      {hasDesignedCover && currentTheme !== "FOLK" && !activePostWeddingMode && (
         <InvitationGuide
           order={blockOrder}
           prefix={chapterId}

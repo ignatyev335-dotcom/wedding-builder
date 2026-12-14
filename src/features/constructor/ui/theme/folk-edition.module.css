@@ -5,7 +5,6 @@
   --folk-paper:#f7ecdb; --folk-red:#982b2c; --folk-dark:#681c24;
   --folk-type:"Vowly Triodion","Vowly Studio Display",Georgia,serif;
 }
-.edition[data-invitation-theme="FOLK"] [data-invitation-links] { background:#ecd6b6; border-color:#982b2c60; }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
   position:relative; border-radius:0; border:0; box-shadow:none; isolation:isolate; color:var(--theme-text);
   padding-block:clamp(34px,8cqi,105px); width:100%; max-width:none; margin:0;
@@ -101,5 +100,20 @@
   .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] > :is(.engraving,span,h2) { grid-column:1; }
   .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] :global(.timeline-row) {
     grid-area:1 / 2 / span 3; width:100%; max-width:none; align-self:center;
+  }
+}
+
+/* The guest edition reads as an open folio, not a narrow form. */
+@container invite (min-width:760px) {
+  .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) {
+    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
+    gap:clamp(24px,5cqi,72px); align-items:center;
+    padding-inline:clamp(36px,7cqi,112px);
+  }
+  .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) > div:first-child {
+    width:100%; margin:0; padding:0; border:0;
+  }
+  .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > [data-invitation-date] {
+    width:100%; min-width:0; margin:0 auto;
   }
 }

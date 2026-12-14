@@ -48,3 +48,17 @@
 .photoDemo .use { background:#fff8ed; color:#301d25; }
 .photoDemo :global(.public-invitation) [data-cover-audio] { margin-block-start:68px; margin-block-end:-112px; }
 .photoDemo :global(.public-invitation .public-language-switch) { top:max(68px, calc(env(safe-area-inset-top) + 60px)); }
+
+.folkCustomize {
+  --demo-ink:#7c211f;
+  display:grid; grid-template-columns:minmax(0,1fr); align-items:center; justify-items:start;
+  gap:20px; padding:clamp(32px,6vw,80px) clamp(20px,8vw,126px); color:#681c24;
+  border-top:4px double #8e3b32;
+  background:
+    linear-gradient(120deg,#f9ebd3,#eddbbd) padding-box;
+}
+.folkCustomize h2 { font:400 clamp(36px,6vw,76px)/1 "Vowly Triodion",Georgia,serif; margin:0 0 .36em; text-wrap:balance; }
+.folkCustomize p { max-width:47ch; margin:0; font:400 1rem/1.65 "Vowly Studio Sans",sans-serif; }
+.folkCustomize .use { border-radius:1px; border:3px double #eddbbd; justify-self:start; }
+.folkCustomize .use:focus-visible { outline:2px solid #7c211f; outline-offset:3px; }
+@media (min-width:52rem) { .folkCustomize { grid-template-columns:1fr auto; } }
