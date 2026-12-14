@@ -415,6 +415,13 @@
   letter-spacing: -.042em;
   text-wrap: balance;
 }
+/* Center the dedication within its column, not across the calendar. The
+   paragraph keeps its own alignment and the Red Window drop cap. */
+.composed.invitation[data-invitation-theme^="FOLK"] .salutation > :is(h2, span) {
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .composed.invitation .salutation p {
   max-width: 47ch;
   margin: 0 auto;

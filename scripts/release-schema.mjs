@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "0dee9be86a76b213efb613ecd2051e6d92e1fbbb8f55e89adee46e1f1e32084b";
+const reviewedDigest = "b71ed4db536521ed83eb9fdd43ae034fadb8009689c03c519a8fad51ec77875f";
 const approved = [
   "20261213150000_safe_publication",
   "20261213151000_original_vowly_soundtracks",
@@ -19,6 +19,7 @@ const approved = [
   "20261213211500_expand_invitation_themes",
   "20261214064500_add_red_window_theme",
   "20261214083000_add_russian_wedding_themes",
+  "20261214085800_original_folk_soundtracks",
 ];
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
 const themeAdditions = [
@@ -74,7 +75,7 @@ export function releasePlan(manifest, state) {
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
   // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
-  // prefix (13/14/15/16/17/18/19) is resumable; never repair or resolve a failed migration.
+  // prefix (13 through 20) is resumable; never repair or resolve a failed migration.
   requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);
@@ -131,7 +132,7 @@ async function inspect(db) {
     "WeddingSite.id", "WeddingSite.status", "WeddingSite.publishedAt",
     "WeddingData.weddingSiteId", "Guest.weddingSiteId", "Guest.magicToken",
     "AudioTrack.id", "AudioTrack.title", "AudioTrack.artist", "AudioTrack.fileUrl",
-    "AudioTrack.sortOrder", "AudioTrack.updatedAt",
+    "AudioTrack.isActive", "AudioTrack.sortOrder", "AudioTrack.updatedAt",
   ].every(name => available.has(name));
   const names = new Set(releaseColumns.map(value => value.split(":")[0]));
   const modified = columns

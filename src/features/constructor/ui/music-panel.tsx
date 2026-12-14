@@ -7,13 +7,15 @@ import type { AudioTrackOption } from "@/entities/wedding/model";
 import { musicLimitMB, prepareMusicUpload, readMusicUpload } from "@/features/constructor/lib/music-upload";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { isFolkCollectionTheme } from "@/features/onboarding/lib/editorial-themes";
+import { folkTrackDetails } from "@/features/onboarding/lib/folk-soundtracks";
 import s from "./music-panel.module.css";
 
 type Props = { tracks: AudioTrackOption[]; loading: boolean; catalogError: string };
 
 export function MusicPanel({ tracks, loading, catalogError }: Props) {
   const {
-    siteId, musicTrack, musicTrackTitle, musicTrackUrl, customMusicName, customMusicDataUrl,
+    siteId, currentTheme, musicTrack, musicTrackTitle, musicTrackUrl, customMusicName, customMusicDataUrl,
     setMusicTrack, setCustomMusic,
   } = useWeddingStore();
   const [busy, setBusy] = useState(false);
@@ -22,6 +24,8 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
   const [playing, setPlaying] = useState<string>();
   const player = useRef<HTMLAudioElement | null>(null);
   const missing = !loading && musicTrack && !tracks.some(track => track.id === musicTrack);
+  const folk = isFolkCollectionTheme(currentTheme);
+  const rankedTracks = folk ? [...tracks].sort((a,b) => Number(Boolean(folkTrackDetails(b.id))) - Number(Boolean(folkTrackDetails(a.id)))) : tracks;
 
   function stopPreview() {
     player.current?.pause();
@@ -81,11 +85,12 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
       {loading && <p role="status">Загружаем музыку…</p>}
       {catalogError && <p role="status">{catalogError} Можно загрузить свой MP3.</p>}
 
-      {tracks.length > 0 && (
+      {rankedTracks.length > 0 && (
         <ul className={s.library} aria-label="Музыка из коллекции">
-          {tracks.map((track) => {
+          {rankedTracks.map((track) => {
             const selected = musicTrack === track.id;
             const active = playing === track.id;
+            const soundtrack = folkTrackDetails(track.id);
             return (
               <li key={track.id} data-selected={selected}>
                 <button className={s.listen} type="button" aria-label={(active ? "Пауза: " : "Послушать: ") + track.title}
@@ -94,7 +99,7 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
                 </button>
                 <div className={s.name}>
                   <strong>{track.title}</strong>
-                  {track.artist && <small>{track.artist}</small>}
+                  {soundtrack ? <small>{soundtrack.character}</small> : track.artist && <small>{track.artist}</small>}
                 </div>
                 <button type="button" className={s.select} aria-pressed={selected} disabled={busy}
                   aria-label={(selected ? "Убрать трек: " : "Выбрать трек: ") + track.title}

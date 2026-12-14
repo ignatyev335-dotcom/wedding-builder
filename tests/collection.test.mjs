@@ -1,7 +1,14 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { themeCodes } from "../src/entities/wedding/model.ts";
-import { editorialThemes, getEditorialTheme, isPhotoTheme } from "../src/features/onboarding/lib/editorial-themes.ts";
+import { registerHooks } from "node:module";
+const src = new URL("../src/", import.meta.url);
+registerHooks({resolve(specifier, context, next) {
+  return specifier.startsWith("@/")
+    ? { url:new URL(specifier.slice(2) + ".ts",src).href,shortCircuit:true }
+    : next(specifier,context);
+}});
+const { editorialThemes, getEditorialTheme, isPhotoTheme } = await import("../src/features/onboarding/lib/editorial-themes.ts");
 
 test("the collection has nineteen distinct slug and storage code pairs", () => {
   assert.equal(editorialThemes.length, 19);

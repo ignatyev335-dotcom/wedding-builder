@@ -119,7 +119,7 @@
 .cover[data-compact="true"] { grid-template-areas:"strap" "form" "names"; min-height:0; aspect-ratio:4/5; padding:4% 5%; align-content:center; container-type:inline-size; }
 .cover[data-compact="true"]::after { inset:3px; border-width:1px; }
 .cover[data-compact="true"] .strap { font-size:4.7cqi; padding:0; }
-.cover[data-compact="true"] .form { width:75%; margin:0 0 2%; }
+.cover[data-compact="true"] .form { width:65%; margin:0 0 2%; }
 .cover[data-compact="true"] .carved { filter:drop-shadow(0 2px 3px #4e250d50); }
 .cover[data-compact="true"] .inscription .title { font-size:calc(12.8cqi * var(--folk-name-size,1)); }
 .cover[data-compact="true"] .inscription { gap:3px; }
