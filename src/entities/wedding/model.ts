@@ -125,13 +125,13 @@ export const fontCodes = [
 ] as const;
 export type FontCode = (typeof fontCodes)[number];
 
-export const countdownStyleCodes = ["AUTO", "MINIMAL", "TILES", "FLIP"] as const;
+export const countdownStyleCodes = ["AUTO", "MINIMAL", "TILES", "FLIP", "CRYSTAL", "FILM", "CARVED", "DIAL"] as const;
 export type CountdownStyleCode = (typeof countdownStyleCodes)[number];
 
 export const coverLayoutCodes = ["AUTO", "TOP", "BOTTOM", "LEFT", "RIGHT", "BELOW"] as const;
 export type CoverLayoutCode = (typeof coverLayoutCodes)[number];
 
-export const calendarStyleCodes = ["AUTO", "MONTH", "DATE", "STRIP"] as const;
+export const calendarStyleCodes = ["AUTO", "MONTH", "DATE", "STRIP", "FILM", "CARVED", "TICKET", "ORBIT"] as const;
 export type CalendarStyleCode = (typeof calendarStyleCodes)[number];
 
 export type CoverFocus = { x: number; y: number; width: number; height: number };

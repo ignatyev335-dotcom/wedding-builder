@@ -39,7 +39,13 @@ export function weekStrip(date: Date) {
 }
 
 export function resolveCalendarStyle(theme: ThemeCode, style: CalendarStyleCode = "AUTO") {
-  return style === "AUTO" ? (theme === "EDITORIAL" ? "DATE" : "MONTH") : style;
+  if (style !== "AUTO") return style;
+  switch (theme) {
+    case "FOLK": return "CARVED";
+    case "CINEMA": return "FILM";
+    case "EDITORIAL": return "DATE";
+    default: return "MONTH";
+  }
 }
 
 /** An absent mix-in preserves the original timer saved with a published invitation. */
@@ -51,9 +57,12 @@ export function resolveCountdownStyle(
   const choice = style ?? original;
   if (choice !== "AUTO") return choice;
   switch (theme) {
-    case "CINEMA": case "EDITORIAL": case "MODERN":
+    case "FOLK": return "CARVED";
+    case "CINEMA": return "FILM";
+    case "PEARL": return "CRYSTAL";
+    case "EDITORIAL": case "MODERN":
       return "FLIP";
-    case "FOLK": case "BOTANICAL": case "BOHO": case "PORCELAIN": case "CITRUS": case "BLOSSOM":
+    case "BOTANICAL": case "BOHO": case "PORCELAIN": case "CITRUS": case "BLOSSOM":
       return "TILES";
     default:
       return "MINIMAL";

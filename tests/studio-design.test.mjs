@@ -75,3 +75,20 @@ test("comparison respects device photos, the matching face area, art-only design
   assert.equal(after.coverFocusDesktop, null);
   assert.equal(after.postWedding, true);
 });
+
+test("all seven countdowns and all seven calendars survive the persisted invitation extras", async () => {
+  const { countdownStyleCodes, calendarStyleCodes } = await import("@/entities/wedding/model");
+  const { parseSiteExtras } = await import("@/features/constructor/lib/site-extras");
+  assert.deepEqual(countdownStyleCodes, ["AUTO","MINIMAL","TILES","FLIP","CRYSTAL","FILM","CARVED","DIAL"]);
+  assert.deepEqual(calendarStyleCodes, ["AUTO","MONTH","DATE","STRIP","FILM","CARVED","TICKET","ORBIT"]);
+  for (const timerStyle of countdownStyleCodes) for (const calendarStyle of calendarStyleCodes) {
+    const restored = parseSiteExtras(JSON.stringify({ timerStyle, calendarStyle, countdownStyle:timerStyle }));
+    assert.equal(restored.timerStyle,timerStyle);
+    assert.equal(restored.calendarStyle,calendarStyle);
+    assert.equal(restored.countdownStyle,timerStyle);
+  }
+  const legacy = parseSiteExtras(JSON.stringify({ timerStyle:"bogus", calendarStyle:"bogus", countdownStyle:"TILES" }));
+  assert.equal(legacy.timerStyle,undefined);
+  assert.equal(legacy.calendarStyle,"AUTO");
+  assert.equal(legacy.countdownStyle,"TILES");
+});

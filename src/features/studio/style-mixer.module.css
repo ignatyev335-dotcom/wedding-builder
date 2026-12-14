@@ -109,40 +109,22 @@
 .layout[data-layout="BELOW"] { background: linear-gradient(#e6d6c9 65%, transparent 65%); }
 .layout[data-layout="BELOW"] svg { height: 65%; top: 0; }
 .layout[data-layout="BELOW"] > span { align-self: end; margin-bottom: 2px; }
-.month { display: grid; grid-template-columns: repeat(7, 4px); gap: 3px 5px; }
-.month > span { height: 4px; border-radius: 50%; background: currentColor; opacity: .46; }
-.month [data-empty="true"] { opacity: 0; }
-.month [data-active="true"] { outline: 1px solid currentColor; outline-offset: 1px; opacity: 1; }
-.date {
-  display: grid;
-  min-width: 56px;
-  border-radius: 3px;
-  padding: 3px;
-  color: var(--sheet);
-  background: var(--wine);
-  font-size: 10px;
+.calendarSpecimen, .timerSpecimen {
+  display:grid; grid-template-columns:minmax(0,1fr); align-content:center; width:100%; min-width:0;
+  color:#68252e; --theme-accent:#852f40; --theme-text:#3e2525; --theme-ink:#642530;
+  --theme-bg:#f8efdf; --theme-muted:#73515a; --theme-surface:#f9eee2; --control-radius:8px;
+  --font-display:var(--studio-serif); --font-sans:var(--studio-sans);
 }
-.date b { font: 400 22px/1.1 var(--studio-serif); }
-.week, .timer { display: flex; align-items: center; justify-content: center; font-variant-numeric: tabular-nums; }
-.week { width: min(94%, 145px); font-size: clamp(9px, 8cqi, 12px); }
-.week > span { flex: 1; line-height: 2.4; }
-.week [data-active="true"] { border-radius: 15px; color: var(--sheet); background: var(--wine); }
-.timer { gap: 3px; font-size: clamp(11px, 10cqi, 15px); }
-.timer > span { position: relative; min-width: 1.85em; line-height: 2; }
-.timer[data-timer="MINIMAL"] span + span::before {
-  content: "";
-  position: absolute;
-  inset: 19% auto 19% -2px;
-  border-left: 1px solid #c9ab9d;
+.calendarSpecimen { width:min(100%,95px); }
+.timerSpecimen { width:min(100%,164px); }
+.picker:is([data-mixer="calendarStyle"],[data-mixer="timerStyle"]) .option input { z-index:1; }
+.picker[data-mixer="calendarStyle"] .sample { min-height:108px; }
+.picker[data-mixer="timerStyle"] .sample { min-height:70px; }
+.adaptive {
+  display:flex; align-items:center; justify-content:center; gap:4px; min-width:0;
+  color:var(--soft); font:500 10px/1.3 var(--studio-sans);
 }
-.timer[data-timer="TILES"] > span { border-radius: 1em 1em 3px 3px; background: #e6d6c9; }
-.timer[data-timer="FLIP"] > span { background: var(--wine); color: var(--sheet); border-radius: 3px; }
-.timer[data-timer="FLIP"] > span::after {
-  content: "";
-  position: absolute;
-  inset: 50% 0 auto;
-  border-bottom: 1px solid #fff9f077;
-}
+.adaptive svg { flex:none; }
 .note, .media {
   color: var(--soft);
   margin: -4px 0 12px;

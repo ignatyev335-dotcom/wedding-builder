@@ -7,7 +7,9 @@ import type { CalendarStyleCode, CountdownStyleCode, CoverLayoutCode, FontCode }
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { monthGrid, resolveCalendarStyle, resolveCountdownStyle, weekStrip } from "@/features/constructor/ui/theme/guest-flow";
+import { resolveCalendarStyle, resolveCountdownStyle } from "@/features/constructor/ui/theme/guest-flow";
+import { CountdownArt } from "@/features/constructor/ui/theme/countdown-art";
+import { WeddingDateCard } from "@/features/constructor/ui/theme/guest-experience";
 import { afterWedding, invitationDay } from "@/features/constructor/ui/theme/invitation-time";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
@@ -23,9 +25,11 @@ const layouts = {
 } satisfies Record<CoverLayoutCode, string>;
 const calendars = {
   AUTO: "По шаблону", MONTH: "Месяц", DATE: "Крупная дата", STRIP: "Неделя",
+  FILM: "Кинолента", CARVED: "Резной", TICKET: "Билет", ORBIT: "Орбита",
 } satisfies Record<CalendarStyleCode, string>;
 const timers = {
   AUTO: "По шаблону", MINIMAL: "Минимализм", TILES: "Карточки", FLIP: "Табло",
+  CRYSTAL: "Кристалл", FILM: "Кинолента", CARVED: "Резной", DIAL: "Циферблаты",
 } satisfies Record<CountdownStyleCode, string>;
 
 const fields = {
@@ -106,30 +110,6 @@ function LayoutSample({ layout, photo }: { layout: CoverLayoutCode; photo: boole
   </span>;
 }
 
-function CalendarSample({ style, date }: { style: CalendarStyleCode; date: Date }) {
-  const day = date.getUTCDate();
-  if (style === "AUTO") return <RotateCcw size={21}/>;
-  if (style === "DATE") return <span className={s.date}>
-    {date.toLocaleDateString("ru-RU", { month: "long", timeZone: "UTC" })}<b>{day}</b>
-  </span>;
-  if (style === "STRIP") return <span className={s.week}>
-    {weekStrip(date).map((item) => <span key={item.getTime()} data-active={item.getUTCDate() === day}>
-      {item.getUTCDate()}
-    </span>)}
-  </span>;
-  return <span className={s.month}>
-    {monthGrid(date).map((item, index) => <span key={index} data-active={item === day} data-empty={!item}/>)}
-  </span>;
-}
-
-function TimerSample({ style }: { style: CountdownStyleCode }) {
-  return style === "AUTO" ? <RotateCcw size={21}/> : (
-    <span className={s.timer} data-timer={style}>
-      {["12", "08", "30", "05"].map((unit) => <span key={unit}>{unit}</span>)}
-    </span>
-  );
-}
-
 // Keep even very long or compound names inside the small type specimens.
 function specimen(first: string, second: string) {
   const names = [first.trim(), second.trim()].filter(Boolean);
@@ -149,6 +129,9 @@ export function StyleMixer({ focus, preview, openMedia, openContent }: Props) {
   const after = v.postWeddingMode || (v.postWeddingAutoEnabled && afterWedding(v.weddingDate, now));
   const calendarVisible = Boolean(date) && !after && v.platformContent.greetingEnabled && !v.hiddenBlocks?.includes("WELCOME");
   const timerVisible = !after && v.moduleVisibility.COUNTDOWN;
+  const sampleDate = date ?? new Date("2028-07-14T12:00:00Z");
+  const calendarAuto = resolveCalendarStyle(v.currentTheme);
+  const timerAuto = resolveCountdownStyle(v.currentTheme, "AUTO");
   const name = specimen(v.partnerOneName, v.partnerTwoName);
   const proof = designProof(v, v.currentTheme, "draft", "mobile", now);
   const faceNote = proof.photo
@@ -175,7 +158,10 @@ export function StyleMixer({ focus, preview, openMedia, openContent }: Props) {
     <Picker {...picker} name="calendarStyle" title="Календарь" labels={calendars} value={v.calendarStyle ?? "AUTO"}
       visible={calendarVisible} current={calendars[resolveCalendarStyle(v.currentTheme, v.calendarStyle)]}
       change={(style) => { v.setCalendarStyle(style); if (calendarVisible) focus?.("WELCOME"); }}
-      sample={(style) => <CalendarSample style={style} date={date ?? new Date("2028-07-14T12:00:00Z")}/>}>
+      sample={(style) => <span className={s.calendarSpecimen}>
+        <WeddingDateCard date={sampleDate} time="" language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
+        {style === "AUTO" && <span className={s.adaptive}><RotateCcw size={12}/><span>{calendars[calendarAuto]}</span></span>}
+      </span>}>
       {!calendarVisible && (after ? <p className={s.note}>После свадьбы календарь скрыт.</p>
         : !date ? <button className={s.media} type="button" onClick={openContent}>Указать дату в разделе «Содержание» <ChevronRight size={17}/></button>
         : !v.platformContent.greetingEnabled ? <p className={s.note}>Календарь недоступен без блока «Приглашение».</p>
@@ -187,7 +173,10 @@ export function StyleMixer({ focus, preview, openMedia, openContent }: Props) {
     <Picker {...picker} name="timerStyle" title="Обратный отсчёт" labels={timers} value={v.timerStyle ?? v.countdownStyle}
       visible={timerVisible} current={timers[resolveCountdownStyle(v.currentTheme, v.timerStyle, v.countdownStyle)]}
       change={(style) => { v.setTimerStyle(style); if (timerVisible) focus?.("COUNTDOWN"); }}
-      sample={(style) => <TimerSample style={style}/>}>
+      sample={(style) => <span className={s.timerSpecimen}>
+        <CountdownArt style={style === "AUTO" ? timerAuto : style} values={[128,8,30,5]} language={v.language} compact/>
+        {style === "AUTO" && <span className={s.adaptive}><RotateCcw size={12}/><span>{timers[timerAuto]}</span></span>}
+      </span>}>
       {!timerVisible && (after ? <p className={s.note}>После свадьбы таймер скрыт.</p>
         : <button type="button" className={s.preview} onClick={() => {
           v.toggleModule("COUNTDOWN");

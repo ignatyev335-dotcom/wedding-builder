@@ -1,0 +1,210 @@
+/* Quantities size to their own numeral plate, not the page or invitation.
+   The same four cells serve both the full card and the 120px picker. */
+.art[data-countdown-art] {
+  --ink: var(--theme-text, #462126);
+  --paper: var(--theme-bg, #f8f2eb);
+  --accent: var(--theme-accent, #7d3540);
+  --legend: var(--theme-muted, #66494b);
+  --display: var(--theme-display, var(--studio-serif, "Vowly Cormorant", Georgia, serif));
+  --digits: var(--ink);
+  --size: 158cqi;
+  --max: 54cqi;
+  display: grid;
+  container: clock / inline-size;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: min(100%, 620px);
+  min-width: 0;
+  gap: 1.65%;
+  margin: clamp(20px, 4%, 38px) auto 0;
+  text-align: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] .art {
+  --paper: var(--theme-accent);
+  --ink: var(--theme-bg);
+  --accent: var(--theme-bg);
+  --legend: var(--theme-bg);
+}
+@container invite (min-width: 740px) {
+  [data-invitation-theme="EDITORIAL"] [data-vowly-block="COUNTDOWN"][data-chapter] > .art[data-countdown-style]:first-of-type {
+    grid-row: 1 / 4;
+    margin-top: clamp(28px, 4cqi, 64px);
+  }
+}
+.art[data-countdown-art] > .unit[data-countdown-unit] {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-content: center;
+  gap: clamp(5px, 2cqi, 12px);
+  margin: 0;
+  padding: 0;
+  color: var(--ink);
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  overflow: visible;
+}
+.art[data-countdown-art] .unit .face {
+  position: relative;
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 1;
+  container-type: inline-size;
+  place-items: center;
+  line-height: 1;
+  color: var(--ink);
+}
+.art .unit .face .drawing {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Extra specificity protects custom art in the reverse-ink editorial chapter. */
+.art[data-countdown-art] .unit .face .digit[data-digits] {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  color: var(--digits);
+  font: 500 min(var(--max), var(--size) / var(--places), 76px)/1 var(--display);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.025em;
+  text-align: center;
+  white-space: nowrap;
+}
+.art[data-countdown-art] .unit .caption {
+  display: block;
+  margin: 0;
+  width: 100%;
+  color: var(--legend);
+  font: 500 clamp(10px, 3.65cqi, 15px)/1.2 var(--theme-body, var(--studio-sans, Arial, sans-serif));
+  text-align: center;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: .01em;
+}
+
+.art[data-countdown-art="MINIMAL"] { --max: 60cqi; }
+.art[data-countdown-art="MINIMAL"] .unit .face { aspect-ratio: 1.55; }
+.art[data-countdown-art="MINIMAL"] .unit + .unit::before {
+  content: "";
+  position: absolute;
+  inset: 9% auto 5% -3.4%;
+  width: 1px;
+  background: color-mix(in srgb, var(--ink) 24%, transparent);
+}
+
+.art[data-countdown-art="TILES"] .unit[data-countdown-unit] {
+  padding: 7.5cqi 0 5.3cqi;
+  gap: 1.1cqi;
+  --digits: var(--accent);
+}
+.art[data-countdown-art="TILES"] .unit .face { aspect-ratio: 1.3; }
+.art[data-countdown-art="TILES"] .unit::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--paper) 93%, var(--accent));
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  border-radius: 50% 50% 3% 3% / 34% 34% 2% 2%;
+  outline: 1px solid color-mix(in srgb, var(--accent) 23%, transparent);
+  outline-offset: -1.3cqi;
+}
+.art[data-countdown-art="TILES"] .caption { position: relative; }
+
+.art[data-countdown-art="FLIP"] {
+  --plate: color-mix(in srgb, var(--ink) 84%, var(--accent));
+  --digits: var(--paper);
+  --max: 52cqi;
+}
+.art[data-countdown-art="FLIP"] .unit::after { content: none; }
+.art[data-countdown-art="FLIP"] .unit .face {
+  aspect-ratio: 1.14;
+  background: linear-gradient(transparent 50%, #0001 50%), var(--plate);
+  border-radius: 7%;
+  box-shadow: 0 .65cqi 0 color-mix(in srgb, var(--plate) 75%, black);
+}
+.art[data-countdown-art="FLIP"] .face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(circle at 0 50%, var(--paper) 3%, transparent 3.7%),
+    radial-gradient(circle at 100% 50%, var(--paper) 3%, transparent 3.7%),
+    linear-gradient(var(--plate), var(--plate)) center/100% 1px no-repeat;
+}
+.art[data-countdown-art="FLIP"] .digit {
+  transform-origin: center;
+  animation-duration: .36s;
+}
+
+.art[data-countdown-art="CRYSTAL"] {
+  --digits: #223b47;
+  --size: 113cqi;
+  --max: 48cqi;
+  --display: "Vowly Cormorant", Georgia, serif;
+}
+.art[data-countdown-art="CRYSTAL"] .unit .face {
+  aspect-ratio: 10 / 11;
+  filter: drop-shadow(0 .75cqi .75cqi #2d48551c);
+}
+
+.art[data-countdown-art="FILM"] {
+  --digits: #352116;
+  --legend: #faedd1;
+  --display: "Courier New", monospace;
+  --max: 43cqi;
+  --size: 111cqi;
+  gap: 0;
+  background: #211b19;
+  box-shadow: 0 1px 0 #c6a679, 0 -1px 0 #c6a679;
+}
+.art[data-countdown-art="FILM"] .unit[data-countdown-unit] {
+  gap: 1.2cqi;
+  padding: .5cqi 0 2.4cqi;
+}
+.art[data-countdown-art="FILM"] .unit .face .digit {
+  font-weight: 600;
+  letter-spacing: -.085em;
+  padding-right: .085em;
+}
+
+.art[data-countdown-art="CARVED"] {
+  --carving-paper: #f7e8ca;
+  --carving-ink: color-mix(in srgb, #882e26 82%, var(--accent));
+  --digits: var(--carving-ink);
+  --display: var(--folk-type, "Vowly Cormorant", Georgia, serif);
+  --size: 120cqi;
+  --max: 48cqi;
+  gap: 1%;
+}
+.art[data-countdown-art="CARVED"] .unit .face {
+  aspect-ratio: 100 / 126;
+  color: var(--carving-ink);
+}
+
+.art[data-countdown-art="DIAL"] {
+  --display: "Vowly Cormorant", Georgia, serif;
+  --max: 46cqi;
+  --size: 108cqi;
+}
+.art[data-countdown-art="DIAL"] .unit .face { color: var(--ink); }
+
+/* Small specimens never masquerade as additional live timers. */
+.art[data-countdown-sample] { margin: 0; width: 100%; }
+.art[data-countdown-sample] .unit[data-countdown-unit] { gap: 0; }
+.art[data-countdown-sample] .unit .caption { display: none; }
+.art[data-countdown-sample][data-countdown-art="FILM"] .unit { padding: .4cqi 0; }
+@media (prefers-reduced-motion: reduce) {
+  .art[data-countdown-art] .digit { animation: none; transition: none; }
+}

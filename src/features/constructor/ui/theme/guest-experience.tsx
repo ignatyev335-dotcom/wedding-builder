@@ -5,6 +5,8 @@ import type { CalendarStyleCode, ContentBlockCode, LanguageCode, ThemeCode } fro
 import { chapterOrder, directions, monthGrid, resolveCalendarStyle, weekStrip } from "./guest-flow";
 import { Keepsake, Pavilion } from "./illustrations";
 import css from "./experience.module.css";
+import { CalendarArt } from "./calendar-art";
+import art from "./calendar-art.module.css";
 
 const locales = { RU: "ru-RU", EN: "en-GB", ZH: "zh-CN" };
 const labels = {
@@ -89,12 +91,13 @@ export function InvitationGuide({ language, prefix, visible, order }: {
   );
 }
 
-export function WeddingDateCard({ date, time, language, theme, calendarStyle }: {
+export function WeddingDateCard({ date, time, language, theme, calendarStyle, compact = false }: {
   date: Date;
   time: string;
   language: LanguageCode;
   theme: ThemeCode;
   calendarStyle?: CalendarStyleCode;
+  compact?: boolean;
 }) {
   const style = resolveCalendarStyle(theme, calendarStyle);
   const stamp = date.toISOString().slice(0, 10);
@@ -104,59 +107,71 @@ export function WeddingDateCard({ date, time, language, theme, calendarStyle }: 
   const month = new Intl.DateTimeFormat(locales[language], {
     month: "long", year: "numeric", timeZone: "UTC",
   }).format(date).replace(/\sг\.$/, "");
+  const marker = compact ? { "data-sample-day": stamp } : { "data-selected-day": stamp };
+  // The mixer renders this same artwork inside a label. Its spans are
+  // decorative, not a second guest calendar or another selected date.
+  const Panel = compact ? "span" : "div";
+  const artwork = (
+    style === "DATE" ? (
+      <Panel className={css.clapper} aria-hidden="true">
+        <span>{month}</span>
+        <strong {...marker}>{String(day).padStart(2, "0")}</strong>
+      </Panel>
+    ) : style === "STRIP" ? (
+      <Panel className={css.strip} data-week-strip={compact ? undefined : ""} aria-hidden="true">
+        <strong>{month}</strong>
+        <Panel className={css.week}>
+          {weekStrip(date).map((item, index) => {
+            const iso = item.toISOString().slice(0, 10);
+            return (
+              <time
+                key={iso}
+                dateTime={iso}
+                {...(iso === stamp ? marker : {})}
+                data-adjacent-month={item.getUTCMonth() !== date.getUTCMonth() || undefined}
+              >
+                <b>{t.week[index]}</b>
+                {item.getUTCDate()}
+              </time>
+            );
+          })}
+        </Panel>
+      </Panel>
+    ) : style === "MONTH" ? (
+      <Panel className={css.calendar} data-month-grid={compact ? undefined : ""} aria-hidden="true">
+        <strong>{month}</strong>
+        <Panel className={css.days}>
+          {t.week.map((name, i) => <b key={i}>{name}</b>)}
+          {monthGrid(date).map((value, i) => (
+            <span
+              key={i}
+              className={value === day ? css.weddingDay : undefined}
+              {...(value === day ? marker : {})}
+            >
+              {value}
+              {value === day && (
+                <svg viewBox="0 0 42 39" fill="none" stroke="currentColor" strokeWidth="1.3">
+                  <path pathLength="1" d="M22 37Q-4 18 2 9Q9-6 21 6Q36-6 40 10C44 20 33 29 18 37" />
+                </svg>
+              )}
+            </span>
+          ))}
+        </Panel>
+      </Panel>
+    ) : (
+      <CalendarArt style={style} date={date} locale={locales[language]} month={month} week={t.week} compact={compact}/>
+    )
+  );
+  if (compact) {
+    return <span className={art.sample} data-calendar-sample={style} aria-hidden="true">{artwork}</span>;
+  }
   const full = new Intl.DateTimeFormat(locales[language], {
     dateStyle: "full", timeZone: "UTC",
   }).format(date);
   return (
     <div className={css.dateCard} data-invitation-date={stamp} data-calendar-style={style}>
       <time dateTime={stamp} className={css.srOnly}>{t.calendar}: {full}</time>
-      {style === "DATE" ? (
-        <div className={css.clapper} aria-hidden="true">
-          <span>{month}</span>
-          <strong data-selected-day={stamp}>{String(day).padStart(2, "0")}</strong>
-        </div>
-      ) : style === "STRIP" ? (
-        <div className={css.strip} data-week-strip="" aria-hidden="true">
-          <strong>{month}</strong>
-          <div className={css.week}>
-            {weekStrip(date).map((item, index) => {
-              const iso = item.toISOString().slice(0, 10);
-              return (
-                <time
-                  key={iso}
-                  dateTime={iso}
-                  data-selected-day={iso === stamp ? stamp : undefined}
-                  data-adjacent-month={item.getUTCMonth() !== date.getUTCMonth() || undefined}
-                >
-                  <b>{t.week[index]}</b>
-                  {item.getUTCDate()}
-                </time>
-              );
-            })}
-          </div>
-        </div>
-      ) : (
-        <div className={css.calendar} data-month-grid="" aria-hidden="true">
-          <strong>{month}</strong>
-          <div className={css.days}>
-            {t.week.map((name, i) => <b key={i}>{name}</b>)}
-            {monthGrid(date).map((value, i) => (
-              <span
-                key={i}
-                className={value === day ? css.weddingDay : undefined}
-                data-selected-day={value === day ? stamp : undefined}
-              >
-                {value}
-                {value === day && (
-                  <svg viewBox="0 0 42 39" fill="none" stroke="currentColor" strokeWidth="1.3">
-                    <path pathLength="1" d="M22 37Q-4 18 2 9Q9-6 21 6Q36-6 40 10C44 20 33 29 18 37" />
-                  </svg>
-                )}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
+      {artwork}
       {clock && <span className={css.clock}>{t.start} <time dateTime={clock}>{clock}</time></span>}
     </div>
   );

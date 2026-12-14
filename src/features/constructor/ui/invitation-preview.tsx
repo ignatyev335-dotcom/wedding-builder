@@ -43,7 +43,7 @@ import {
   InteractiveYandexMap, InvitationGuide, OrderedChapters, WeddingDateCard,
 } from "./theme/guest-experience";
 import { giftDestination, resolveCountdownStyle } from "./theme/guest-flow";
-import experienceStyle from "./theme/experience.module.css";
+import { CountdownArt } from "./theme/countdown-art";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
 import folkStyle from "./theme/folk-edition.module.css";
@@ -368,13 +368,12 @@ export function InvitationPreview({
         >
           {ornament("COUNTDOWN")}
           <CalendarDays size={19} />
-          <span>До нашей встречи</span>
+          <span>{language === "EN" ? "Until we meet" : language === "ZH" ? "距离我们相聚还有" : "До нашей встречи"}</span>
           <h2>{countdownTitle}</h2>
           <Countdown
             weddingDate={weddingDate}
             ceremonyTime={ceremonyTime}
             style={resolveCountdownStyle(currentTheme, timerStyle, countdownStyle)}
-            customized={Boolean(timerStyle)}
             language={language}
           />
         </section>
@@ -930,13 +929,11 @@ function Countdown({
   weddingDate,
   ceremonyTime,
   style,
-  customized,
   language,
 }: {
   weddingDate: string;
   ceremonyTime: string;
   style: Exclude<CountdownStyleCode, "AUTO">;
-  customized: boolean;
   language: LanguageCode;
 }) {
   const target = useMemo(
@@ -959,29 +956,5 @@ function Countdown({
   const minutes = Math.floor((remaining / 60_000) % 60);
   const seconds = Math.floor((remaining / 1000) % 60);
 
-  return (
-    <div
-      className={`countdown-grid countdown-${style.toLowerCase()}${customized ? " " + experienceStyle.timer : ""}`}
-      data-countdown-style={style}
-      role="timer"
-    >
-      {[
-        [weddingCopy[language].days, days],
-        [weddingCopy[language].hours, hours],
-        [weddingCopy[language].minutes, minutes],
-        [weddingCopy[language].seconds, seconds],
-      ].map(([label, value]) => (
-        <div key={label}>
-          <strong
-            className={style === "FLIP" ? "countdown-flip-value" : undefined}
-            data-digits={customized ? String(value).length : undefined}
-            key={`${label}-${value}`}
-          >
-            {String(value).padStart(2, "0")}
-          </strong>
-          <span>{label}</span>
-        </div>
-      ))}
-    </div>
-  );
+  return <CountdownArt style={style} values={[days, hours, minutes, seconds]} language={language} />;
 }

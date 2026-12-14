@@ -1,0 +1,87 @@
+/* Each plate has a fixed viewBox. A proof and the guest edition share the
+   actual artwork, date and week, without needing a screenshot or canvas. */
+.film, .carved, .ticket, .orbit {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  font-family: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.film {
+  width: 97%;
+  transform: rotate(-1.5deg);
+  filter: drop-shadow(0 .15em .16em #28170c28);
+}
+.carved { filter: drop-shadow(0 .13em 0 #69201826); }
+.ticket {
+  color: var(--theme-accent);
+  filter: drop-shadow(.11em .2em .08em #28170c23);
+}
+.orbit { color: var(--theme-accent); }
+
+/* Zoom-independent thumbnails live inside a radio label. The three
+   original HTML layouts need scaled type and spacing instead of SVG. */
+.sample {
+  container-type: inline-size;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  aspect-ratio: 1;
+  min-width: 0;
+  text-align: center;
+  pointer-events: none;
+  color: var(--theme-accent);
+  --theme-display: "Vowly Cormorant", Georgia, serif;
+  --theme-body: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  --divider: color-mix(in srgb, var(--theme-accent) 32%, transparent);
+  --chapter-rule: 1px solid var(--divider);
+  font-family: var(--theme-body);
+}
+.sample .carved { width: 89%; }
+.sample .orbit { width: 95%; }
+
+.sample[data-calendar-sample="MONTH"] > span {
+  width: 96%;
+  padding: 3cqi 0;
+}
+.sample[data-calendar-sample="MONTH"] strong { font-size: 10cqi; }
+.sample[data-calendar-sample="MONTH"] strong + span { margin-top: 5cqi; font-size: 6.7cqi; }
+.sample[data-calendar-sample="MONTH"] b { padding-bottom: 2cqi; }
+.sample[data-calendar-sample="MONTH"] span > span > span { aspect-ratio: 1.33; }
+.sample[data-calendar-sample="MONTH"] svg { stroke-width: 2.5; }
+
+.sample[data-calendar-sample="DATE"] > span {
+  display: grid;
+  position: relative;
+  width: 77%;
+  padding: 11cqi 1cqi 9cqi;
+  color: var(--theme-bg);
+  background: var(--theme-accent);
+  transform: rotate(-2.2deg);
+  box-shadow: 3cqi 3cqi 0 var(--theme-surface);
+}
+.sample[data-calendar-sample="DATE"] > span::before, .sample[data-calendar-sample="DATE"] > span::after {
+  content: "";
+  position: absolute;
+  inset: 3cqi 4cqi auto;
+  height: 3cqi;
+  background: repeating-linear-gradient(90deg, var(--theme-bg) 0 3cqi, transparent 3cqi 5cqi);
+}
+.sample[data-calendar-sample="DATE"] > span::after { top: auto; bottom: 3cqi; }
+.sample[data-calendar-sample="DATE"] > span > span { font-size: 5.3cqi; letter-spacing: .14em; }
+.sample[data-calendar-sample="DATE"] strong { margin-top: 1cqi; font-size: 53cqi; }
+
+.sample[data-calendar-sample="STRIP"] > span { padding-bottom: 5cqi; }
+.sample[data-calendar-sample="STRIP"] strong { font-size: 10cqi; }
+.sample[data-calendar-sample="STRIP"] strong + span { margin-top: 6cqi; }
+.sample[data-calendar-sample="STRIP"] time { font-size: 8.5cqi; }
+.sample[data-calendar-sample="STRIP"] b { font-size: 5.5cqi; }
+.sample [data-sample-day]:is(time) {
+  border-radius: 100px;
+  color: var(--theme-bg);
+  background: var(--theme-accent);
+  outline: 1px solid var(--divider);
+  outline-offset: 1px;
+}

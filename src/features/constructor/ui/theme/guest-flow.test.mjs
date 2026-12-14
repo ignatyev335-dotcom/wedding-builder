@@ -72,3 +72,18 @@ test("only explicit AUTO restyles the timer when themes change; old snapshots ke
     }
   }
 });
+
+test("seven distinct options per clock survive a theme change; AUTO can match a genre", () => {
+  const timers = ["MINIMAL","TILES","FLIP","CRYSTAL","FILM","CARVED","DIAL"];
+  const calendars = ["MONTH","DATE","STRIP","FILM","CARVED","TICKET","ORBIT"];
+  for (const theme of ["CLASSIC","FOLK","CINEMA","PEARL"]) {
+    for (const style of timers) assert.equal(resolveCountdownStyle(theme, style),style);
+    for (const style of calendars) assert.equal(resolveCalendarStyle(theme, style),style);
+  }
+  assert.equal(resolveCalendarStyle("FOLK","AUTO"),"CARVED");
+  assert.equal(resolveCountdownStyle("FOLK","AUTO"),"CARVED");
+  assert.equal(resolveCalendarStyle("CINEMA","AUTO"),"FILM");
+  assert.equal(resolveCountdownStyle("CINEMA","AUTO"),"FILM");
+  assert.equal(resolveCountdownStyle("PEARL","AUTO"),"CRYSTAL");
+  assert.equal(resolveCountdownStyle("FOLK"),"MINIMAL");
+});

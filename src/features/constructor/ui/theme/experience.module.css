@@ -208,91 +208,9 @@
 
 /* Legacy snapshots do not receive this class. Size digits from the actual
    timer width rather than the viewport (also covers the split-film layout). */
-[data-vowly-block="COUNTDOWN"] .timer[data-countdown-style] {
-  container-type: inline-size;
-  width: 100%;
-  gap: clamp(4px, 1.8%, 12px);
-  --tile-edge: var(--divider);
-  --tile-paper: color-mix(in srgb, var(--theme-bg) 92%, var(--theme-accent));
-  --flip-face: color-mix(in srgb, var(--theme-text) 80%, var(--theme-accent));
-}
-[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] .timer[data-countdown-style] {
-  --tile-edge: color-mix(in srgb, var(--theme-bg) 42%, transparent);
-  --tile-paper: color-mix(in srgb, var(--theme-accent) 86%, var(--theme-bg));
-  --flip-face: color-mix(in srgb, var(--theme-accent) 79%, var(--theme-bg));
-}
-[data-vowly-block="COUNTDOWN"] .timer[data-countdown-style] > div {
-  padding: 0;
-  gap: clamp(6px, 2cqi, 12px);
-  grid-template-columns: minmax(0, 1fr);
-  color: var(--theme-text);
-  background: none;
-  box-shadow: none;
-}
-[data-vowly-block="COUNTDOWN"] .timer[data-countdown-style] strong {
-  font: 400 min(11cqi, 68px)/1 var(--theme-display);
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -.025em;
-}
-.timer[data-countdown-style] > div > strong[data-digits="4"] { font-size: min(8.5cqi, 54px); }
-.timer[data-countdown-style] > div > strong:is([data-digits="5"], [data-digits="6"]) { font-size: 5.6cqi; }
-.timer[data-countdown-style] > div > strong[data-digits="7"] { font-size: 4.7cqi; }
-[data-vowly-block="COUNTDOWN"] .timer[data-countdown-style] span {
-  font: 500 clamp(10px, 3.5cqi, 14px)/1.22 var(--theme-body);
-  letter-spacing: .03em;
-  color: var(--theme-muted);
-  text-transform: none;
-}
-[data-vowly-block="COUNTDOWN"] .timer[data-countdown-style="TILES"] > div {
-  position: relative;
-  isolation: isolate;
-  padding: min(8cqi, 48px) 0 min(5.5cqi, 32px);
-  color: var(--theme-accent);
-}
-.timer[data-countdown-style="TILES"] > div::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: 0;
-  background: var(--tile-paper);
-  border: 1px solid var(--tile-edge);
-  border-radius: 50% 50% 3px 3px / 34% 34% 3px 3px;
-  outline: 1px solid var(--tile-edge);
-  outline-offset: -5px;
-}
-.timer[data-countdown-style="FLIP"] > div::after { content: none; }
-[data-vowly-block="COUNTDOWN"] .timer[data-countdown-style="FLIP"] > div { overflow: visible; }
-.timer[data-countdown-style="FLIP"] strong {
-  position: relative;
-  display: grid;
-  place-items: center;
-  height: min(20cqi, 120px);
-  border-radius: clamp(4px, 1.4cqi, 9px);
-  color: var(--theme-bg);
-  background: linear-gradient(transparent 50%, #0001 50%), var(--flip-face);
-  box-shadow: 0 2px 0 color-mix(in srgb, var(--flip-face) 74%, black);
-  transform-origin: center;
-  animation-duration: .36s;
-}
-.timer[data-countdown-style="FLIP"] strong::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background:
-    radial-gradient(circle at 0 50%, var(--theme-bg) 2px, transparent 2.5px),
-    radial-gradient(circle at 100% 50%, var(--theme-bg) 2px, transparent 2.5px),
-    linear-gradient(var(--flip-face), var(--flip-face)) center/100% 1px no-repeat;
-}
 
 /* The film edition places its reel number above the timer. Span all three
    rows (emblem, caption, heading) so it cannot cover the seconds tile. */
-@container invite (min-width: 740px) {
-  [data-invitation-theme="EDITORIAL"] [data-vowly-block="COUNTDOWN"][data-chapter] > .timer[data-countdown-style]:first-of-type {
-    grid-row: 1 / 4;
-    margin-top: clamp(28px, 4cqi, 64px);
-  }
-}
 
 .location {
   margin: 24px auto 0;
