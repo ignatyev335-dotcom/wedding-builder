@@ -23,6 +23,8 @@ import {
   languageCodes,
 } from "@/entities/wedding/model";
 
+import { mealLabelLimit, mealOptionLimit } from "@/entities/wedding/questionnaire";
+
 const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const name = z.string().trim().min(1).max(60);
 const unique = (values: string[]) => new Set(values).size === values.length;
@@ -89,6 +91,7 @@ const contentSchema = z.object({
         id: z.string().max(100),
         title: z.string().trim().max(240),
         type: z.enum(["TEXT", "OPTIONS"]),
+        required: z.boolean().optional(),
         options: z.array(z.string().trim().min(1).max(120)).max(6),
       }),
     )
@@ -96,6 +99,8 @@ const contentSchema = z.object({
   rsvpQuestionSettings: z.object({
     plusOne: z.boolean(),
     food: z.boolean(),
+    allergies: z.boolean().optional(),
+    mealOptions: z.array(z.string().trim().min(1).max(mealLabelLimit)).min(1).max(mealOptionLimit).refine(unique).nullable().optional(),
     alcohol: z.boolean(),
     transport: z.boolean(),
     music: z.boolean(),

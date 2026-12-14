@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowRight, Check, ChevronDown, Download, Link2, Plus, RefreshCw, Trash2,
+  ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown, Download, Eye, Link2, Plus, RefreshCw, Trash2,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -14,11 +14,13 @@ import type {
   RsvpQuestionKey,
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
+import { asksAllergies, defaultMealOptions, mealLabelLimit, mealOptionLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
 import { guestTagCodes } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 
 import { csvRows, guestStats, shareableGuestLink } from "@/features/guests/guest-tools";
 
+import { RsvpQuestionnaire } from "./rsvp-questionnaire";
 import s from "./guests-panel.module.css";
 
 type GuestFilter = "ALL" | "ACCEPTED" | "DECLINED" | "PENDING";
@@ -81,7 +83,8 @@ const foodLabels: Record<string, string> = {
 
 const rsvpQuestionOptions: [RsvpQuestionKey, string][] = [
   ["plusOne", "Спутник"],
-  ["food", "Меню и аллергии"],
+  ["food", "Выбор блюда"],
+  ["allergies", "Аллергии и ограничения"],
   ["alcohol", "Напитки"],
   ["transport", "Трансфер"],
   ["music", "Заказ музыки"],
@@ -265,6 +268,7 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
   const [error, setError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [notice, setNotice] = useState("");
+  const [sample, setSample] = useState<"closed" | "general" | "couple">("closed");
   const activeSection = section ?? (guests.length || isLoading ? "list" : api ? "add" : "rsvp");
 
   function openSection(next: GuestSection) {
@@ -427,6 +431,14 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
     ));
   }
 
+  function moveQuestion(index: number, offset: -1 | 1) {
+    const next = index + offset;
+    if (next < 0 || next >= customQuestions.length) return;
+    const ordered = [...customQuestions];
+    [ordered[next], ordered[index]] = [ordered[index], ordered[next]];
+    setCustomQuestions(ordered);
+  }
+
   function removeQuestion(id: string) {
     setCustomQuestions(customQuestions.filter((question) => question.id !== id));
   }
@@ -571,12 +583,34 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
       </section>
 
       <section id="guest-rsvp" aria-label="Анкета гостей" hidden={activeSection !== "rsvp"}>
+        <div className={s.rsvpIntro}>
+          <div><h2>Настройте анкету гостей</h2>
+            <p className={s.caption}>Сначала гость подтверждает участие. При отказе анкета закончится сразу.
+              Гости увидят ваши изменения после публикации.</p>
+          </div>
+          <button type="button" className={s.tool} aria-expanded={sample !== "closed"} aria-controls="guest-questionnaire-preview"
+            onClick={() => setSample(sample === "closed" ? "general" : "closed")}>
+            <Eye size={17} aria-hidden />{sample === "closed" ? "Попробовать анкету" : "Закрыть пример"}
+          </button>
+        </div>
+        {sample !== "closed" && activeSection === "rsvp" && <div id="guest-questionnaire-preview" className={s.sample}
+          aria-label="Тестовая анкета">
+          <div role="group" aria-label="Вид тестового приглашения" className={s.sampleOptions}>
+            <button type="button" aria-pressed={sample === "general"} onClick={() => setSample("general")}>Общая ссылка</button>
+            <button type="button" aria-pressed={sample === "couple"} onClick={() => setSample("couple")}>Для пары</button>
+          </div>
+          <p>Пробный ответ не попадёт в список гостей.</p>
+          <RsvpQuestionnaire key={sample} fallbackErrorText="" onComplete={() => undefined}
+            personalizedGuest={sample === "couple"
+              ? { id: "guest-preview", name: "Анна", partnerName: "Михаил", status: "PENDING", isCouple: true, magicToken: "" }
+              : null} />
+        </div>}
         <div className={s.questionnaire}>
           <div>
             <h2>Основные вопросы</h2>
             <p className={s.caption}>Подтверждение участия есть в каждой анкете.</p>
             {rsvpQuestionOptions.map(([key, title]) => {
-              const enabled = rsvpQuestionSettings[key] !== false;
+              const enabled = key === "allergies" ? asksAllergies(rsvpQuestionSettings) : rsvpQuestionSettings[key];
               return (
                 <button key={key} type="button" className={s.toggle} role="switch" aria-checked={enabled}
                   onClick={() => setRsvpQuestionSetting(key, !enabled)}>
@@ -584,16 +618,28 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
                 </button>
               );
             })}
+            {rsvpQuestionSettings.food && <MenuChoices
+              value={rsvpQuestionSettings.mealOptions}
+              change={(mealOptions) => useWeddingStore.setState(state => ({
+                rsvpQuestionSettings: { ...state.rsvpQuestionSettings, mealOptions },
+              }))} />}
           </div>
           <div>
             <div className={s.subheading}>
               <h2>Свои вопросы</h2>
               <span>{customQuestions.length} из 5</span>
             </div>
-            <p className={s.caption}>Свободный ответ или до 6 вариантов на выбор.</p>
+            <p className={s.caption}>Свободный ответ или выбор одного варианта. Можно изменить порядок и сделать вопрос обязательным.</p>
 
-            {customQuestions.map((question) => (
-              <div key={question.id} className={s.question}>
+            {customQuestions.map((question, index) => (
+              <div key={question.id} className={s.question} data-rsvp-question={question.id}>
+                <div className={s.questionOrder}>
+                  <span>Вопрос {index + 1}</span>
+                  <button type="button" disabled={index === 0} aria-label={"Поднять вопрос " + (index + 1)}
+                    onClick={() => moveQuestion(index, -1)}><ArrowUp size={16} aria-hidden /></button>
+                  <button type="button" disabled={index === customQuestions.length - 1} aria-label={"Опустить вопрос " + (index + 1)}
+                    onClick={() => moveQuestion(index, 1)}><ArrowDown size={16} aria-hidden /></button>
+                </div>
                 <div className={s.questionHead}>
                   <input id={"guest-question-" + question.id} aria-label="Текст вопроса" value={question.title}
                     maxLength={240} onChange={(event) => updateQuestion(question.id, { title: event.target.value })}/>
@@ -609,6 +655,11 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
                     <Trash2 size={17} aria-hidden/>
                   </button>
                 </div>
+                <label className={s.couple}>
+                  <input type="checkbox" checked={question.required ?? false}
+                    onChange={(event) => updateQuestion(question.id, { required: event.currentTarget.checked })}/>
+                  Обязательный вопрос
+                </label>
                 {question.type === "OPTIONS" && <>
                   {question.options.map((option, index) => (
                     <div className={s.option} key={index}>
@@ -659,4 +710,32 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
       </section>
     </div>
   );
+}
+
+function MenuChoices({ value, change }: { value?: string[] | null; change: (options: string[] | null) => void }) {
+  const [lines, setLines] = useState((value ?? defaultMealOptions).join("\n"));
+  const items = sanitizeMealOptions(lines.split("\n"));
+  const invalid = !items?.length || lines.split("\n").filter(line => line.trim()).length > mealOptionLimit
+    || lines.split("\n").some(line => line.trim().length > mealLabelLimit);
+  const same = JSON.stringify(items) === JSON.stringify(value ?? defaultMealOptions);
+  return <details className={s.meals}>
+    <summary>Варианты меню <ChevronDown size={16} aria-hidden /></summary>
+    <label>
+      <span>Блюда для гостей</span>
+      <textarea rows={4} maxLength={520} value={lines}
+        onChange={event => setLines(event.currentTarget.value)} />
+    </label>
+    <p>По одному блюду на строку. До {mealOptionLimit} вариантов, каждый до {mealLabelLimit} символов.</p>
+    <div className={s.sampleOptions}>
+      <button type="button" disabled={invalid || same} onClick={() => {
+        if (!items) return;
+        change(items);
+        setLines(items.join("\n"));
+      }}>Применить меню</button>
+      <button type="button" disabled={!value?.length && same} onClick={() => {
+        setLines(defaultMealOptions.join("\n"));
+        change(null);
+      }}>Вернуть стандартное</button>
+    </div>
+  </details>;
 }

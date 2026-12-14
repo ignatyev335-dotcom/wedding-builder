@@ -18,12 +18,13 @@ import {
   type CustomFontOption,
   type FontCode,
   type FaqItem,
-  type RsvpQuestionKey,
+  type RsvpQuestionSettings,
   type WishlistItem,
 } from "@/entities/wedding/model";
+import { sanitizeMealOptions } from "@/entities/wedding/questionnaire";
 import { photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 
-const defaultRsvpQuestionSettings: Record<RsvpQuestionKey, boolean> = {
+const defaultRsvpQuestionSettings: RsvpQuestionSettings = {
   plusOne: true,
   food: true,
   alcohol: true,
@@ -63,7 +64,7 @@ export type SiteExtras = {
   countdownTitle: string;
   countdownStyle: CountdownStyleCode;
   cardStyle: CardStyleCode;
-  rsvpQuestionSettings: Record<RsvpQuestionKey, boolean>;
+  rsvpQuestionSettings: RsvpQuestionSettings;
 };
 
 export const defaultSiteExtras: SiteExtras = {
@@ -255,17 +256,22 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
       cardStyle: cardStyleCodes.includes(parsed.cardStyle as CardStyleCode)
         ? (parsed.cardStyle as CardStyleCode)
         : "PLAIN",
-      rsvpQuestionSettings: {
-        ...defaultRsvpQuestionSettings,
-        ...(typeof parsed.rsvpQuestionSettings === "object" &&
-        parsed.rsvpQuestionSettings !== null
-          ? parsed.rsvpQuestionSettings
-          : {}),
-      },
+      rsvpQuestionSettings: parseQuestionSettings(parsed.rsvpQuestionSettings),
     };
   } catch {
     return defaultSiteExtras;
   }
+}
+
+function parseQuestionSettings(input: unknown): RsvpQuestionSettings {
+  if (!input || typeof input !== "object") return defaultRsvpQuestionSettings;
+  const value = input as Partial<RsvpQuestionSettings>;
+  return {
+    plusOne: value.plusOne !== false, food: value.food !== false, alcohol: value.alcohol !== false,
+    transport: value.transport !== false, music: value.music !== false,
+    ...(typeof value.allergies === "boolean" && { allergies: value.allergies }),
+    ...(Array.isArray(value.mealOptions) && { mealOptions: sanitizeMealOptions(value.mealOptions) }),
+  };
 }
 
 function isCustomFontOption(value: unknown): value is CustomFontOption {
@@ -295,7 +301,8 @@ export function parseCustomQuestions(
           Array.isArray(item.options),
       )
       .map((item) => ({
-        ...item,
+        id: item.id, title: item.title, type: item.type,
+        ...(item.required === true && { required: true }),
         options: item.options
           .filter((option): option is string => typeof option === "string")
           .slice(0, 6),

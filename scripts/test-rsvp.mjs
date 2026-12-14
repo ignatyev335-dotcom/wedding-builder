@@ -129,3 +129,42 @@ test("links are built from the public slug, never an internal ID", () => {
   assert.equal(canonicalInvitationLink("https://example.test", "ivan-anna", "a+b"), "https://example.test/wedding/ivan-anna?guest=a%2Bb");
   assert.equal(canonicalInvitationLink("https://example.test", undefined, "token"), null);
 });
+
+test("the published questionnaire can collect allergies without asking for a meal", () => {
+  const saved = normaliseReply(replySchema.parse(reply), false, {
+    ...config, rsvpQuestionSettings: { ...settings, food: false, allergies: true },
+  });
+  assert.equal(saved.allergies, "Орехи");
+  assert.equal(saved.partnerAllergies, "Кунжут");
+  assert.equal(saved.foodPreference, null);
+  const menuOnly = normaliseReply(replySchema.parse(reply), false, {
+    ...config, rsvpQuestionSettings: { ...settings, allergies: false },
+  });
+  assert.equal(menuOnly.allergies, null);
+  assert.equal(menuOnly.partnerAllergies, null);
+  assert.equal(menuOnly.foodPreference, "Мясо");
+});
+
+test("hosts can choose their own menu without accepting stale or arbitrary dishes", () => {
+  const hosted = { ...config, rsvpQuestionSettings: { ...settings, mealOptions: ["Паста", "Ризотто"] } };
+  const answered = { ...reply, foodPreference: "Паста", partnerFoodPreference: "Ризотто" };
+  const saved = normaliseReply(replySchema.parse(answered), false, hosted);
+  assert.equal(saved.foodPreference, "Паста");
+  assert.equal(saved.partnerFoodPreference, "Ризотто");
+  assert.throws(() => normaliseReply(replySchema.parse(reply), false, hosted), /Меню изменилось/);
+  const empty = normaliseReply(replySchema.parse({status:"ACCEPTED"}), false, hosted);
+  assert.equal(empty.foodPreference, null);
+  assert.equal(empty.transportPreference, null);
+});
+
+test("required questions apply only to attendees and incomplete drafts cannot block a reply", () => {
+  const required = { ...config, customQuestions: [
+    { ...config.customQuestions[0], required: true },
+    { id:"unused", title:"", type:"TEXT", options:[], required:true },
+  ] };
+  const skipped = { ...reply, customAnswers: {} };
+  assert.throws(() => normaliseReply(replySchema.parse(skipped), false, required), /Нужен стул\?/);
+  assert.equal(normaliseReply(replySchema.parse(reply), false, required).customAnswers, '{"chair":"Да"}');
+  const declined = { ...skipped, status: "DECLINED" };
+  assert.equal(normaliseReply(replySchema.parse(declined), false, required).customAnswers, "{}");
+});

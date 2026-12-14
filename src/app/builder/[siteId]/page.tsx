@@ -14,12 +14,12 @@ export const metadata = {
 
 type Props = {
   params: Promise<{ siteId: string }>;
-  searchParams: Promise<{ tab?: TabParam }>;
+  searchParams: Promise<{ tab?: TabParam; section?: TabParam }>;
 };
 
 export default async function BuilderPage({ params, searchParams }: Props) {
-  const [{ siteId }, { tab }, user] = await Promise.all([params, searchParams, getCurrentUser()]);
-  if (!user) redirect("/login?next=" + encodeURIComponent(studioDestination(siteId, tab)));
+  const [{ siteId }, { tab, section }, user] = await Promise.all([params, searchParams, getCurrentUser()]);
+  if (!user) redirect("/login?next=" + encodeURIComponent(studioDestination(siteId, tab, section)));
   if (!(await isSiteOwnerOrAdmin(user, siteId))) notFound();
 
   // Keep the API loader as the single source of truth for draft revisions and
@@ -27,5 +27,5 @@ export default async function BuilderPage({ params, searchParams }: Props) {
   const [data, visual] = await Promise.all([getWeddingBuilderData(siteId), getProductVisualConfig().catch(() => null)]);
   if (!data) notFound();
 
-  return <WeddingStudio key={siteId} initialData={data} initialTab={studioTab(tab)} copy={studioCopy(visual?.constructor)} />;
+  return <WeddingStudio key={siteId} initialData={data} initialTab={studioTab(tab)} initialRsvp={studioTab(tab) === "guests" && section === "rsvp"} copy={studioCopy(visual?.constructor)} />;
 }

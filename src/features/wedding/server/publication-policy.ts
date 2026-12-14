@@ -3,6 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 
 export function publicationMode(status: string, preview: boolean, editor: boolean) {
@@ -112,7 +113,7 @@ export function guestView(data: InvitationSource): WeddingBuilderData {
     postWeddingPhotoUrl: after ? data.postWeddingPhotoUrl : "",
     postWeddingThankYouText: after ? data.postWeddingThankYouText : "",
     rsvpQuestionSettings: data.rsvpQuestionSettings,
-    customQuestions: flags.RSVP && platform.rsvpEnabled ? data.customQuestions : [],
+    customQuestions: flags.RSVP && platform.rsvpEnabled ? visibleRsvpQuestions(data.customQuestions ?? []) : [],
   };
 }
 

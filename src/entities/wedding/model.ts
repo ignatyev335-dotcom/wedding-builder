@@ -222,14 +222,21 @@ export type CustomQuestion = {
   title: string;
   type: "TEXT" | "OPTIONS";
   options: string[];
+  required?: boolean;
 };
 
 export type RsvpQuestionKey =
   | "plusOne"
   | "food"
+  | "allergies"
   | "alcohol"
   | "transport"
   | "music";
+
+export type RsvpQuestionSettings = Record<Exclude<RsvpQuestionKey, "allergies">, boolean> & {
+  allergies?: boolean;
+  mealOptions?: string[] | null;
+};
 
 export type GuestResponse = {
   id: string;
@@ -387,6 +394,6 @@ export type WeddingBuilderData = {
   postWeddingHeroImage: string | null;
   postWeddingPhotoUrl: string;
   postWeddingThankYouText: string;
-  rsvpQuestionSettings: Record<RsvpQuestionKey, boolean>;
+  rsvpQuestionSettings: RsvpQuestionSettings;
   customQuestions: CustomQuestion[];
 };

@@ -42,6 +42,7 @@ try{
     await assertPaper(form,"first step "+width);
     assert.equal(await form.locator("[data-rsvp-step-label]").innerText(),"Шаг 1 из 3");
     await form.getByRole("textbox",{name:"Ваше имя"}).fill("Василиса");
+    await form.getByRole("button",{name:"Да, буду",exact:true}).click();
     await form.getByRole("button",{name:"Буду с парой",exact:true}).click();
     await form.getByRole("textbox",{name:"Имя спутника или спутницы"}).fill("Константин");
     await assertPaper(form,"companion "+width);

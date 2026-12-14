@@ -145,6 +145,9 @@ function GuestReport({ site, builder }: { site: Project; builder: string }) {
         {stats.total > 0 && <a className={w.navLink} href={"/api/wedding-sites/" + encodeURIComponent(site.id) + "/guests/export"}>
           <Download size={16} aria-hidden /> Скачать CSV
         </a>}
+        <Link className={w.navLink} href={builder + "?tab=guests&section=rsvp"} prefetch={false}>
+          Настроить анкету <ArrowRight size={15} aria-hidden />
+        </Link>
       </div>
     </section>
   );

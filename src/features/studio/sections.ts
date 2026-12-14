@@ -25,11 +25,11 @@ export function studioTab(param: TabParam): StudioTab {
   return studioTabs.find((item) => item === value) ?? "content";
 }
 
-export function studioDestination(siteId: TabParam, tab?: TabParam) {
+export function studioDestination(siteId: TabParam, tab?: TabParam, section?: TabParam) {
   const id = Array.isArray(siteId) ? siteId[0] : siteId;
   if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return "/create";
   const page = studioTab(tab);
-  return "/builder/" + id + (page === "content" ? "" : "?tab=" + page);
+  return "/builder/" + id + (page === "content" ? "" : "?tab=" + page + (page === "guests" && section === "rsvp" ? "&section=rsvp" : ""));
 }
 
 export function isModule(code: StudioBlock): code is BuilderModule {

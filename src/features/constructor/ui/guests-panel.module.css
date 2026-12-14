@@ -272,3 +272,28 @@
   .tools { gap: 5px; }
   .nav button { font-size: 13px; }
 }
+
+.rsvpIntro {
+  display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+  gap: 7px 17px; padding: 18px 0 10px; border-bottom: 1px solid var(--rule);
+}
+.rsvpIntro h2 { font: 400 clamp(29px, 5cqi, 42px)/1.1 var(--studio-serif); color: var(--wine); margin: 0; }
+.rsvpIntro .tool { width: auto; gap: 8px; padding-inline: 12px; }
+.sample {
+  margin-block: 16px; max-width: 550px; padding: 14px; border: 1px solid var(--rule);
+  border-radius: 7px; background: var(--tint);
+}
+.sample > p, .meals p { margin-block: 6px 12px; font-size: .82rem; }
+.sampleOptions { display: flex; flex-wrap: wrap; gap: 5px 8px; }
+.sampleOptions button {
+  display: inline-flex; align-items: center; padding-inline: 10px; min-height: 44px;
+  border: 1px solid var(--rule); border-radius: 5px; font-size: .8rem;
+}
+.sampleOptions button[aria-pressed="true"] { border-color: var(--wine); color: var(--wine); }
+.meals { margin-block-start: 10px; border-block: 1px solid var(--rule); }
+.meals summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; }
+.meals label { display: grid; gap: 6px; margin-block: 6px; }
+.meals[open] { padding-block-end: 10px; }
+.questionOrder { display: flex; align-items: center; gap: 4px; color: var(--wine); font-size: .81rem; }
+.questionOrder span { margin-right: auto; }
+.questionOrder button { display: grid; place-items: center; min-width: 44px; min-height: 44px; border: 1px solid var(--rule); }

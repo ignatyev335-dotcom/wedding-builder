@@ -35,9 +35,9 @@ const nav = [
 ] as const;
 const designPages = ["design", "media", "styles", "music"];
 type EditTarget = { block: StudioBlock | "HERO" };
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; copy?: StudioCopy; visualPreview?: boolean };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialRsvp?: boolean; copy?: StudioCopy; visualPreview?: boolean };
 
-export function WeddingStudio({ initialData, initialTab, copy, visualPreview = false }: Props) {
+export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visualPreview = false }: Props) {
   const router = useRouter();
   const [previewLabels, setPreviewLabels] = useState(copy);
   const labels = visualPreview ? previewLabels : copy;
@@ -53,7 +53,7 @@ export function WeddingStudio({ initialData, initialTab, copy, visualPreview = f
     return () => window.removeEventListener("message", receive);
   }, [visualPreview]);
   const [tab, setTab] = useState(initialTab);
-  const [detail, setDetail] = useState<ContentBlockCode | "HERO">();
+  const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialRsvp ? "RSVP" : undefined);
   const [editTarget, setEditTarget] = useState<EditTarget>();
   const [expanded, setExpanded] = useState(false);
   const [wide, setWide] = useState(false);
@@ -133,7 +133,7 @@ export function WeddingStudio({ initialData, initialTab, copy, visualPreview = f
     if (tab === "after" && next !== "after") useWeddingStore.getState().setPostWeddingMode(false);
     setExpanded(false);
     setTab(next);
-    if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next));
+    if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next, section === "RSVP" ? "rsvp" : undefined));
     if (!target && !(next === "design" && section === "COUNTDOWN")) requestAnimationFrame(() => {
       form.current?.scrollTo({ top: restore, behavior: "instant" });
       form.current?.focus({ preventScroll: true });

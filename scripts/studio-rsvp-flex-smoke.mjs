@@ -1,0 +1,142 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdir } from "node:fs/promises";
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
+  && origin.href === origin.origin + "/" && process.env.VOWLY_DISPOSABLE_DB === "1");
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH,
+  args: ["--no-sandbox", "--disable-gpu", "--renderer-process-limit=3"] });
+const screenshots = process.env.VOWLY_SCREEN_DIR;
+if (screenshots) await mkdir(screenshots, {recursive:true});
+const errors = [];
+async function visitor(width=390) {
+  const page = await browser.newPage({ baseURL:origin.origin, viewport:{width,height:844}, reducedMotion:"reduce" });
+  page.setDefaultTimeout(13000);
+  await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent","accepted"));
+  await page.route("**/*",route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
+  page.on("pageerror",error => errors.push(error.message));
+  return page;
+}
+const call = async (page, method, uri, data, status) => {
+  const res = await page.evaluate(async ({method,uri,data}) => {
+    const response = await fetch(uri,{method,headers:{"Content-Type":"application/json"},
+      body:data===undefined ? undefined : JSON.stringify(data)});
+    return {status:response.status,text:await response.text()};
+  },{method,uri,data});
+  assert.equal(res.status,status,method+" "+uri+": "+res.text);
+  return JSON.parse(res.text);
+};
+const switchNamed=(page,name)=>page.getByRole("switch",{name,exact:true});
+const next=form=>form.getByRole("button",{name:"Продолжить",exact:true});
+const send=form=>form.getByRole("button",{name:"Отправить ответ",exact:true});
+async function opened(page,url) {
+  await page.goto(url);
+  await page.locator('[data-invitation-ready="true"]').waitFor();
+  const section=page.locator('[data-vowly-block="RSVP"]');
+  if (!new URL(url,origin).searchParams.has("guest")) await section.locator(":scope > button").click();
+  const form=section.locator(".rsvp-questionnaire");
+  await form.waitFor();
+  return form;
+}
+async function screenshot(page,label) {
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),label+" overflow");
+  if(screenshots) await page.screenshot({path:screenshots+"/"+label+".png",fullPage:true});
+}
+try {
+  const owner=await visitor(320);
+  await owner.goto("/create");
+  const site=await call(owner,"POST","/api/wedding-sites",{
+    theme:"BOTANICAL",templateStyle:"garden-plan",partnerOneName:"Олеся",partnerTwoName:"Лев",
+    weddingDate:(new Date().getFullYear()+2)+"-06-11",ceremonyTime:"16:00",modules:["RSVP"],acceptedTerms:true,
+  },201);
+  const api="/api/wedding-sites/"+site.id;
+  await owner.goto("/dashboard");
+  await owner.getByRole("link",{name:"Настроить анкету"}).click();
+  await owner.getByRole("heading",{name:"Настройте анкету гостей"}).waitFor();
+  for(const name of ["Спутник","Напитки","Трансфер","Заказ музыки"]) {
+    if(await switchNamed(owner,name).getAttribute("aria-checked")==="true") await switchNamed(owner,name).click();
+  }
+  await switchNamed(owner,"Выбор блюда").click();
+  assert.equal(await switchNamed(owner,"Аллергии и ограничения").getAttribute("aria-checked"),"true");
+  await switchNamed(owner,"Выбор блюда").click();
+  await owner.getByText("Варианты меню",{exact:true}).click();
+  await owner.getByRole("textbox",{name:"Блюда для гостей"}).fill("Паста\nРизотто");
+  await owner.getByRole("button",{name:"Применить меню"}).click();
+  const add=owner.getByRole("button",{name:"Добавить вопрос",exact:true});
+  await add.click();
+  const rows=owner.locator("[data-rsvp-question]");
+  await rows.nth(0).getByRole("textbox",{name:"Текст вопроса"}).fill("Пожелание молодым");
+  await add.click();
+  await rows.nth(1).getByRole("textbox",{name:"Текст вопроса"}).fill("Нужен ли стул?");
+  await rows.nth(1).getByRole("combobox",{name:"Тип ответа"}).selectOption("OPTIONS");
+  await rows.nth(1).getByRole("checkbox",{name:"Обязательный вопрос"}).check();
+  await owner.getByRole("button",{name:"Поднять вопрос 2"}).click();
+  assert.equal(await rows.nth(0).getByRole("textbox",{name:"Текст вопроса"}).inputValue(),"Нужен ли стул?");
+  await screenshot(owner,"owner-320");
+  const preview=owner.getByRole("button",{name:"Попробовать анкету"});
+  await preview.click();
+  await owner.getByRole("button",{name:"Для пары",exact:true}).click();
+  const sample=owner.locator("#guest-questionnaire-preview .rsvp-questionnaire");
+  assert.equal(await next(sample).isDisabled(),true);
+  await sample.getByRole("button",{name:"Не сможем прийти"}).click();
+  assert.equal(await sample.getByRole("progressbar").getAttribute("aria-valuemax"),"1");
+  await send(sample).click();
+  await owner.locator("#guest-questionnaire-preview").getByRole("status").filter({hasText:"Ответ не отправлен"}).waitFor();
+
+  // Wait for the owner's actual autosave, then use its saved configuration on a test invitation.
+  await owner.waitForFunction(async path=>{
+    const draft=await fetch(path,{cache:"no-store"}).then(r=>r.json());
+    return draft.rsvpQuestionSettings?.mealOptions?.[0]==="Паста"
+      && draft.customQuestions?.[0]?.required && draft.customQuestions[0].title==="Нужен ли стул?";
+  },api);
+  const saved=await call(owner,"GET",api,undefined,200);
+  assert.deepEqual(saved.rsvpQuestionSettings.mealOptions,["Паста","Ризотто"]);
+  const invited=await call(owner,"POST",api+"/guests",{name:"Иван",partnerName:"Мила",isCouple:true},201);
+  assert.equal((await call(owner,"GET",api+"/guests",undefined,200)).guests.length,1,"owner preview did not submit");
+  await call(owner,"PATCH",api,{status:"PUBLISHED"},200);
+  const guest=await visitor();
+  const personalUrl=new URL(invited.guest.invitationUrl);
+  const form=await opened(guest,personalUrl.pathname+personalUrl.search);
+  assert.equal(await next(form).isDisabled(),true);
+  await form.getByRole("button",{name:"Только Мила",exact:true}).click();
+  await next(form).click();
+  const meals=form.getByRole("combobox",{name:"Предпочтение в еде"});
+  assert.equal(await meals.count(),1,"only the attending member receives the meal question");
+  assert.equal(await meals.inputValue(),"","no meal is silently assigned");
+  await meals.selectOption("Ризотто");
+  await form.getByRole("textbox",{name:"Аллергии и ограничения"}).fill("Орехи");
+  await next(form).click();
+  await form.getByRole("button",{name:"Назад",exact:true}).click();
+  assert.equal(await meals.inputValue(),"Ризотто");
+  await next(form).click();
+  assert.equal(await form.getByRole("button",{name:"Нужен трансфер"}).count(),0);
+  await send(form).click();
+  assert.match(await form.getByRole("alert").innerText(),/Нужен ли стул/);
+  const chair=form.getByRole("combobox",{name:/Нужен ли стул/});
+  assert.ok(await chair.evaluate(el=>document.activeElement===el));
+  await chair.selectOption("Да");
+  await screenshot(guest,"guest-390");
+  const wait=guest.waitForResponse(r=>r.request().method()==="PATCH" && new URL(r.url()).pathname.startsWith("/api/guests/"));
+  await send(form).click();
+  assert.equal((await wait).status(),200);
+  const stored=(await call(owner,"GET",api+"/guests",undefined,200)).guests[0];
+  assert.equal(stored.attendanceChoice,"PARTNER");
+  assert.equal(stored.foodPreference,"");
+  assert.equal(stored.partnerFoodPreference,"Ризотто");
+  assert.equal(stored.partnerAllergies,"Орехи");
+  assert.equal(stored.transportPreference,null);
+  assert.equal(stored.customAnswers[saved.customQuestions[0].id],"Да");
+  const refusal=await visitor();
+  const common=await opened(refusal,"/wedding/"+site.slug);
+  await common.getByRole("textbox",{name:"Ваше имя"}).fill("Роман");
+  await common.getByRole("button",{name:"Не смогу",exact:true}).click();
+  assert.equal(await common.getByRole("progressbar").getAttribute("aria-valuemax"),"1");
+  const no=refusal.waitForResponse(r=>r.request().method()==="POST" && new URL(r.url()).pathname.endsWith("/rsvp"));
+  await send(common).click();
+  assert.equal((await no).status(),201);
+  assert.deepEqual(errors,[]);
+  console.log("PASS flexible RSVP: settings and read-only rehearsal, custom menu, question order, required answer, actual couple RSVP and immediate refusal.");
+} finally {
+  await browser.close();
+}

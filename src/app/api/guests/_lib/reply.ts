@@ -9,7 +9,9 @@ import {
   type WeddingBuilderData,
 } from "@/entities/wedding/model";
 
-const meal = z.enum(["Мясо", "Рыба", "Веган", ""]).nullish();
+import { asksAllergies, mealLabelLimit, mealOptions, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+
+const meal = z.string().trim().max(mealLabelLimit).nullish();
 const text = z.string().trim().max(500).nullish();
 export const replySchema = z.object({
   status: z.enum(["ACCEPTED", "DECLINED"]),
@@ -57,24 +59,37 @@ export function normaliseReply(
   if (isCouple && !input.attendanceChoice) throw new ReplyError("Укажите, кто из пары сможет прийти.");
   const attendanceChoice = isCouple ? input.attendanceChoice ?? null : null;
   const accepted = isCouple ? attendanceChoice !== "NONE" : input.status === "ACCEPTED";
-  const primaryMenu = accepted && settings.food && attendanceChoice !== "PARTNER";
+  const primaryAttending = accepted && attendanceChoice !== "PARTNER";
   const hasPlusOne = accepted && !isCouple && settings.plusOne && input.hasPlusOne;
-  const partnerMenu = accepted && settings.food && (isCouple ? attendanceChoice !== "PRIMARY" : hasPlusOne);
+  const partnerAttending = accepted && (isCouple ? attendanceChoice !== "PRIMARY" : hasPlusOne);
+  const primaryMenu = primaryAttending && settings.food;
+  const partnerMenu = partnerAttending && settings.food;
+  const choices = mealOptions(settings);
+  const selectedMeal = (shown: boolean, value?: string | null) => {
+    if (!shown || !value) return null;
+    if (!choices.includes(value)) throw new ReplyError("Меню изменилось. Обновите приглашение и выберите блюдо снова.");
+    return value;
+  };
   if (hasPlusOne && !input.plusOneName) throw new ReplyError("Укажите имя спутника или спутницы.");
   const transportPreference = accepted && settings.transport ? input.transportPreference ?? null : null;
-  const allergies = primaryMenu ? input.allergies || input.dietaryRestrictions || null : null;
+  const allergyQuestion = asksAllergies(settings);
+  const allergies = allergyQuestion && primaryAttending ? input.allergies || input.dietaryRestrictions || null : null;
   const drinks = accepted && settings.alcohol ? [...new Set(input.alcoholPreferences)] : [];
 
   const answers: Array<[string, string]> = [];
   if (accepted) {
+    const questions = visibleRsvpQuestions(invitation.customQuestions);
     for (const [id, value] of Object.entries(input.customAnswers)) {
       if (!value) continue;
-      const question = invitation.customQuestions.find((item) => item.id === id);
+      const question = questions.find((item) => item.id === id);
       if (!question || (question.type === "OPTIONS" && !question.options.includes(value))) {
         throw new ReplyError("Вопросы изменились. Обновите приглашение и проверьте ответы.");
       }
       answers.push([id, value]);
     }
+    const missing = questions.find(question => question.required && !answers.some(([id]) => id === question.id));
+    if (missing) throw new ReplyError("Ответьте на обязательный вопрос: «" + missing.title + "».");
+
   }
 
   return {
@@ -84,9 +99,9 @@ export function normaliseReply(
     plusOneName: hasPlusOne ? input.plusOneName || null : null,
     dietaryRestrictions: allergies,
     allergies,
-    partnerAllergies: partnerMenu ? input.partnerAllergies || null : null,
-    foodPreference: primaryMenu ? input.foodPreference || null : null,
-    partnerFoodPreference: partnerMenu ? input.partnerFoodPreference || null : null,
+    partnerAllergies: allergyQuestion && partnerAttending ? input.partnerAllergies || null : null,
+    foodPreference: selectedMeal(primaryMenu, input.foodPreference),
+    partnerFoodPreference: selectedMeal(partnerMenu, input.partnerFoodPreference),
     alcoholPreferences: JSON.stringify(drinks.includes("NONE") ? ["NONE"] : drinks),
     transportPreference,
     needsTransport: transportPreference === "TRANSFER",

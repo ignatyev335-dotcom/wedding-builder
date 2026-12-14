@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import {
   alcoholPreferenceCodes,
@@ -12,8 +12,11 @@ import {
   type PersonalizedGuest,
   type TransportPreferenceCode,
 } from "@/entities/wedding/model";
+import { asksAllergies, mealOptions, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
+
+import s from "./rsvp-questionnaire.module.css";
 
 const labels = {
   RU: {
@@ -28,6 +31,8 @@ const labels = {
     loading: "Загружаем анкету…", reload: "Повторить", step: "Шаг", of: "из",
     loadError: "Не удалось открыть анкету. Проверьте соединение и ссылку.",
     error: "Не удалось подтвердить сохранение. Попробуйте ещё раз.", edit: "Вернуться к анкете",
+    stages: ["Участие", "Меню и напитки", "Дополнительные вопросы"],
+    required: "Обязательно", missing: "Ответьте на вопрос:", chooseMeal: "Не выбрано",
     demo: "Это предпросмотр. Ответ не отправлен.", conflict: "Анкета изменилась. Обновите страницу.",
   },
   EN: {
@@ -42,6 +47,8 @@ const labels = {
     loading: "Loading your RSVP…", reload: "Retry", step: "Step", of: "of",
     loadError: "Couldn’t open this RSVP. Check your connection and invitation link.",
     error: "Couldn’t confirm your RSVP. Please try again.", edit: "Back to the RSVP",
+    stages: ["Attendance", "Food and drinks", "Additional questions"],
+    required: "Required", missing: "Please answer:", chooseMeal: "Not selected",
     demo: "Preview only. No response was sent.", conflict: "The RSVP has changed. Please refresh the page.",
   },
   ZH: {
@@ -55,6 +62,8 @@ const labels = {
     loading: "正在加载问卷…", reload: "重试", step: "步骤", of: "/",
     loadError: "无法打开问卷。请检查网络连接和邀请链接。",
     error: "无法确认是否已保存。请重试。", edit: "返回问卷",
+    stages: ["出席", "餐饮", "其他问题"],
+    required: "必填", missing: "请回答：", chooseMeal: "未选择",
     demo: "仅供预览，未发送回复。", conflict: "问卷已更新，请刷新页面。",
   },
 } as const;
@@ -119,21 +128,22 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   const language = useWeddingStore((state) => state.language);
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
   const slug = useWeddingStore((state) => state.slug);
-  const customQuestions = useWeddingStore((state) => state.customQuestions);
+  const configuredQuestions = useWeddingStore((state) => state.customQuestions);
+  const customQuestions = visibleRsvpQuestions(configuredQuestions);
   const rsvpQuestionSettings = useWeddingStore((state) => state.rsvpQuestionSettings);
   const t = weddingCopy[language];
   const c = labels[language];
-  const [step, setStep] = useState(1);
+  const [requestedStep, setStep] = useState(1);
   const [guestName, setGuestName] = useState(personalizedGuest?.name ?? "");
-  const [status, setStatus] = useState<GuestStatus>(saved.status === "DECLINED" ? "DECLINED" : "ACCEPTED");
+  const [status, setStatus] = useState<GuestStatus | null>(saved.status && saved.status !== "PENDING" ? saved.status : null);
   const [hasPlusOne, setHasPlusOne] = useState(saved.hasPlusOne ?? false);
   const [plusOneName, setPlusOneName] = useState(saved.plusOneName ?? "");
-  const [foodPreference, setFoodPreference] = useState(saved.foodPreference || "Мясо");
-  const [partnerFoodPreference, setPartnerFoodPreference] = useState(saved.partnerFoodPreference || "Мясо");
+  const [foodPreference, setFoodPreference] = useState(saved.foodPreference || "");
+  const [partnerFoodPreference, setPartnerFoodPreference] = useState(saved.partnerFoodPreference || "");
   const [allergies, setAllergies] = useState(saved.allergies ?? "");
   const [partnerAllergies, setPartnerAllergies] = useState(saved.partnerAllergies ?? "");
   const [attendanceChoice, setAttendanceChoice] =
-    useState<CoupleAttendanceCode>(saved.attendanceChoice ?? (saved.status === "DECLINED" ? "NONE" : "BOTH"));
+    useState<CoupleAttendanceCode | null>(saved.attendanceChoice ?? (saved.status === "DECLINED" ? "NONE" : null));
   const [customAnswers, setCustomAnswers] = useState<Record<string, string>>(() =>
     Object.fromEntries(customQuestions.flatMap((question) => {
       const value = saved.customAnswers?.[question.id];
@@ -142,7 +152,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
     })),
   );
   const [alcoholPreferences, setAlcoholPreferences] = useState<AlcoholPreferenceCode[]>(saved.alcoholPreferences ?? []);
-  const [transportPreference, setTransportPreference] = useState<TransportPreferenceCode>(saved.transportPreference ?? "SELF");
+  const [transportPreference, setTransportPreference] = useState<TransportPreferenceCode | null>(saved.transportPreference ?? null);
   const [musicRequest, setMusicRequest] = useState(saved.musicRequest ?? "");
   const [isSaving, setIsSaving] = useState(false);
   const [previewDone, setPreviewDone] = useState(false);
@@ -150,6 +160,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   const busy = useRef(false);
   const requestId = useRef<string | null>(null);
   const stepHeading = useRef<HTMLDivElement>(null);
+  const questionPrefix = useId() + "-answer-";
 
   const toggleAlcohol = (value: AlcoholPreferenceCode) => {
     setAlcoholPreferences((current) => {
@@ -164,21 +175,26 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
     });
   };
 
-  const hasMenuStep = rsvpQuestionSettings.food || rsvpQuestionSettings.alcohol;
+  const isDeclined = status === "DECLINED";
+  const allergyQuestion = asksAllergies(rsvpQuestionSettings);
+  const menu = mealOptions(rsvpQuestionSettings);
+  const hasMenuStep = rsvpQuestionSettings.food || allergyQuestion || rsvpQuestionSettings.alcohol;
   const hasDetailsStep =
     rsvpQuestionSettings.transport ||
     rsvpQuestionSettings.music ||
     customQuestions.length > 0;
   const visibleSteps = [
     1,
-    ...(hasMenuStep ? [2] : []),
-    ...(hasDetailsStep ? [3] : []),
+    ...(!isDeclined && hasMenuStep ? [2] : []),
+    ...(!isDeclined && hasDetailsStep ? [3] : []),
   ];
-  const currentStepIndex = Math.max(0, visibleSteps.indexOf(step));
+  const step = visibleSteps.includes(requestedStep) ? requestedStep : visibleSteps[0];
+  const currentStepIndex = visibleSteps.indexOf(step);
   const isLastStep = currentStepIndex === visibleSteps.length - 1;
   const moveTo = (newIndex: number) => {
     setStep(visibleSteps[newIndex]);
-    if (folk) requestAnimationFrame(() => {
+    setError("");
+    requestAnimationFrame(() => {
       const node = stepHeading.current;
       if (!node) return;
       node.focus({ preventScroll: true });
@@ -193,17 +209,31 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   const goNext = () => moveTo(Math.min(currentStepIndex + 1, visibleSteps.length - 1));
   const goBack = () => moveTo(Math.max(currentStepIndex - 1, 0));
 
-  const isDeclined = status === "DECLINED";
-  const progressSteps = folk && isDeclined ? [1] : visibleSteps;
+  const progressSteps = visibleSteps;
   const stepLabel = `${c.step} ${currentStepIndex + 1} ${c.of} ${progressSteps.length}`;
-  const showPartnerMenu = !isDeclined && rsvpQuestionSettings.food && (personalizedGuest?.isCouple
+  const stepTitle = c.stages[step - 1];
+  const primaryAttending = !isDeclined && (!personalizedGuest?.isCouple || attendanceChoice !== "PARTNER");
+  const partnerAttending = !isDeclined && (personalizedGuest?.isCouple
     ? attendanceChoice === "BOTH" || attendanceChoice === "PARTNER"
     : rsvpQuestionSettings.plusOne && hasPlusOne);
-  const canContinue = Boolean(personalizedGuest || guestName.trim()) &&
-    (isDeclined || !rsvpQuestionSettings.plusOne || !hasPlusOne || Boolean(plusOneName.trim()));
+  const canContinue = !!status && (!personalizedGuest?.isCouple || !!attendanceChoice)
+    && Boolean(personalizedGuest || guestName.trim())
+    && (isDeclined || personalizedGuest?.isCouple || !rsvpQuestionSettings.plusOne || !hasPlusOne || Boolean(plusOneName.trim()));
+  const activeAnswers = () => Object.fromEntries(customQuestions.flatMap(question => {
+    const value = customAnswers[question.id]?.trim();
+    return value && (question.type !== "OPTIONS" || question.options.includes(value)) ? [[question.id, value]] : [];
+  }));
 
   const submit = async () => {
     if (!canContinue || busy.current) return;
+    const answers = activeAnswers();
+    const missing = !isDeclined && customQuestions.find(question => question.required && !Object.hasOwn(answers, question.id));
+    if (missing) {
+      setError(c.missing + " " + missing.title);
+      document.getElementById(questionPrefix + missing.id)?.focus();
+      return;
+    }
+    setError("");
     if (!isPublic || new URLSearchParams(window.location.search).has("editorPreview")) {
       setPreviewDone(true);
       return;
@@ -230,13 +260,17 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
               hasPlusOne, plusOneName: hasPlusOne ? plusOneName.trim() : null,
             }),
             ...(rsvpQuestionSettings.food && {
-              foodPreference, allergies: allergies.trim(),
-              ...(showPartnerMenu && { partnerFoodPreference, partnerAllergies: partnerAllergies.trim() }),
+              ...(primaryAttending && { foodPreference: menu.includes(foodPreference) ? foodPreference : null }),
+              ...(partnerAttending && { partnerFoodPreference: menu.includes(partnerFoodPreference) ? partnerFoodPreference : null }),
+            }),
+            ...(allergyQuestion && {
+              ...(primaryAttending && { allergies: allergies.trim() }),
+              ...(partnerAttending && { partnerAllergies: partnerAllergies.trim() }),
             }),
             ...(rsvpQuestionSettings.alcohol && { alcoholPreferences }),
             ...(rsvpQuestionSettings.transport && { transportPreference }),
             ...(rsvpQuestionSettings.music && { musicRequest: musicRequest.trim() }),
-            customAnswers,
+            customAnswers: answers,
           }),
         }),
       });
@@ -253,6 +287,20 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
       setIsSaving(false);
     }
   };
+
+  function mealField(value: string, change: (value: string) => void) {
+    return <label><span>{c.food}</span>
+      <select value={menu.includes(value) ? value : ""} onChange={(event) => change(event.currentTarget.value)}>
+        <option value="">{c.chooseMeal}</option>
+        {menu.map(item => <option value={item} key={item}>{rsvpQuestionSettings.mealOptions?.length ? item
+          : item === "Мясо" ? c.meat : item === "Рыба" ? c.fish : c.vegan}</option>)}
+      </select>
+    </label>;
+  }
+  function allergyField(value: string, change: (value: string) => void) {
+    return <label><span>{c.allergies}</span><input value={value} maxLength={500}
+      placeholder={t.allergiesPlaceholder} onChange={(event) => change(event.currentTarget.value)} /></label>;
+  }
 
   if (previewDone) {
     return <div className="rsvp-form" onClick={(event) => event.stopPropagation()}>
@@ -274,11 +322,14 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   return (
     <div className="rsvp-form rsvp-questionnaire" aria-busy={isSaving} inert={isSaving} onClick={(event) => event.stopPropagation()}>
       {folk ? (
-        <div data-rsvp-step-heading="" ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel}>
+        <div data-rsvp-step-heading="" ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel + ": " + stepTitle}>
           <span data-rsvp-step-label="" aria-hidden="true">{stepLabel}</span>
+          <p className={s.stepTitle}>{stepTitle}</p>
           {progress}
         </div>
-      ) : progress}
+      ) : <div ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel + ": " + stepTitle}>
+        <p className={s.stepTitle}>{stepTitle}</p>{progress}
+      </div>}
 
       {personalizedGuest && (
         <p className="personal-rsvp-copy">
@@ -377,57 +428,15 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
 
       {step === 2 && (
         <div className="rsvp-step">
-          {rsvpQuestionSettings.food && (!personalizedGuest?.isCouple ||
-            attendanceChoice === "BOTH" ||
-            attendanceChoice === "PRIMARY") && <label>
-            <span>{c.food}</span>
-            <select
-              value={foodPreference}
-              onChange={(event) => setFoodPreference(event.target.value)}
-            >
-              <option value="Мясо">{c.meat}</option>
-              <option value="Рыба">{c.fish}</option>
-              <option value="Веган">{c.vegan}</option>
-            </select>
-          </label>}
-          {rsvpQuestionSettings.food && (!personalizedGuest?.isCouple ||
-            attendanceChoice === "BOTH" ||
-            attendanceChoice === "PRIMARY") && <label>
-            <span>{c.allergies}</span>
-            <input
-              value={allergies}
-              maxLength={500} placeholder={t.allergiesPlaceholder}
-              onChange={(event) => setAllergies(event.target.value)}
-            />
-          </label>}
-          {showPartnerMenu && (
-              <div className="rsvp-partner-menu">
-                <strong>{personalizedGuest?.isCouple ? personalizedGuest.partnerName : plusOneName.trim()}</strong>
-                <label>
-                  <span>{c.food}</span>
-                  <select
-                    value={partnerFoodPreference}
-                    onChange={(event) =>
-                      setPartnerFoodPreference(event.target.value)
-                    }
-                  >
-                    <option value="Мясо">{c.meat}</option>
-                    <option value="Рыба">{c.fish}</option>
-                    <option value="Веган">{c.vegan}</option>
-                  </select>
-                </label>
-                <label>
-                  <span>{c.allergies}</span>
-                  <input
-                    value={partnerAllergies}
-                    maxLength={500} placeholder={t.allergiesPlaceholder}
-                    onChange={(event) =>
-                      setPartnerAllergies(event.target.value)
-                    }
-                  />
-                </label>
-              </div>
-            )}
+          {primaryAttending && rsvpQuestionSettings.food && mealField(foodPreference, setFoodPreference)}
+          {primaryAttending && allergyQuestion && allergyField(allergies, setAllergies)}
+          {partnerAttending && (rsvpQuestionSettings.food || allergyQuestion) && (
+            <div className="rsvp-partner-menu">
+              <strong>{personalizedGuest?.isCouple ? personalizedGuest.partnerName : plusOneName.trim()}</strong>
+              {rsvpQuestionSettings.food && mealField(partnerFoodPreference, setPartnerFoodPreference)}
+              {allergyQuestion && allergyField(partnerAllergies, setPartnerAllergies)}
+            </div>
+          )}
           {rsvpQuestionSettings.alcohol && (
             <fieldset className="rsvp-options">
               <legend>{c.drinks}</legend>
@@ -460,7 +469,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
                     transportPreference === option ? "is-selected" : ""
                   }
                   type="button"
-                  onClick={() => setTransportPreference(option)}
+                  onClick={() => setTransportPreference(current => current === option ? null : option)}
                 >
                   <Check size={12} />
                   {c[option]}
@@ -480,10 +489,10 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
           )}
           {customQuestions.map((question) => (
             <label key={question.id}>
-              <span>{question.title || c.other}</span>
+              <span>{question.title}{question.required && <small className={s.required}> · {c.required}</small>}</span>
               {question.type === "OPTIONS" ? (
-                <select
-                  value={customAnswers[question.id] ?? ""}
+                <select id={questionPrefix + question.id} required={question.required}
+                  value={question.options.includes(customAnswers[question.id]) ? customAnswers[question.id] : ""}
                   onChange={(event) =>
                     setCustomAnswers((answers) => ({
                       ...answers,
@@ -497,7 +506,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
                   ))}
                 </select>
               ) : (
-                <input
+                <input id={questionPrefix + question.id} required={question.required}
                   value={customAnswers[question.id] ?? ""}
                   maxLength={500} placeholder={c.answer}
                   onChange={(event) =>
