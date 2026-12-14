@@ -64,6 +64,11 @@ try {
     }
     assert.equal(await page.locator('[data-vowly-block="TRANSFER"] .transfer-details').count(),1);
     assert.equal(await page.locator('[data-vowly-block="WISHLIST"] .no-flowers-note').count(),1);
+    const noteTitle = page.locator('[data-vowly-block="WISHLIST"] .no-flowers-note > span');
+    const ink = await noteTitle.evaluate(x=>({color:getComputedStyle(x).color, size:Number.parseFloat(getComputedStyle(x).fontSize)}));
+    assert.equal(ink.color,"rgb(255, 228, 185)");
+    assert.ok(ink.size >= 23);
+
     assert.ok(await page.locator('[data-vowly-block="COORDINATOR"] h2').textContent());
     const faq = page.locator('[data-vowly-block="FAQ"] details').first();
     await faq.locator("summary").click();
