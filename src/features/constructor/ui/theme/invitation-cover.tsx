@@ -4,6 +4,9 @@ import Image from "next/image";
 import type { CoverFocus, CoverLayoutCode, FontCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { FolkWindow } from "./folk-window";
+import { FolkBloom } from "./folk-bloom";
+import { FolkFrost } from "./folk-frost";
+import { FolkLinen } from "./folk-linen";
 import { AtelierB } from "./atelier-b";
 import { PhotoHero } from "./photo-hero";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
@@ -82,8 +85,10 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
-  if (selected?.code === "FOLK") {
-    return <FolkWindow first={first} second={second} dateText={dateText} weddingDate={date ? weddingDate : ""}
+  const FolkCover = selected?.code === "FOLK" ? FolkWindow : selected?.code === "FOLK_BLOOM" ? FolkBloom
+    : selected?.code === "FOLK_FROST" ? FolkFrost : selected?.code === "FOLK_LINEN" ? FolkLinen : undefined;
+  if (FolkCover) {
+    return <FolkCover first={first} second={second} dateText={dateText} weddingDate={date ? weddingDate : ""}
       language={language} photo={photo} mobilePhoto={mobilePhoto} venueName={venueName}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;

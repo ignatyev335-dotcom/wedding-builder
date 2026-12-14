@@ -1,0 +1,302 @@
+/* Розы на лаке. The photograph is one leaf; all lettering and painted
+   foliage live on the other. The dark lacquer never veils an uploaded face. */
+.cover, .edition {
+  --rose-type:var(--vowly-cover-font-oranienbaum,"Vowly Cormorant",Georgia,serif);
+  --rose-script:var(--vowly-cover-font-marck,"Vowly Cormorant",Georgia,serif);
+  --rose-sans:"Vowly Studio Sans","Segoe UI",sans-serif;
+  --rose-spray:url("/vowly/folk-bloom/rose-spray.webp");
+  --rose-gilt:url("/vowly/folk-bloom/gilt.svg");
+  --rose-lacquer:radial-gradient(ellipse at 70% 8%,#76423842,transparent 58%),
+    radial-gradient(ellipse at 38% 65%,#421622,#240e17 70%,#140c12);
+}
+.cover {
+  display:grid; position:relative; isolation:isolate; overflow:hidden;
+  grid-template:"photo" minmax(min(38svh,78vw),1fr) "lacquer" auto / minmax(0,1fr);
+  width:100%; min-width:0; min-height:100vh; min-height:calc(100svh - var(--folk-demo-header,0px));
+  color:#fff1d2; background:#221117;
+}
+.cover[data-cover-layout="TOP"] {
+  grid-template-areas:"lacquer" "photo"; grid-template-rows:auto minmax(min(38svh,78vw),1fr);
+}
+.cover[data-cover-placement="BESIDE"] {
+  grid-template:"photo lacquer" minmax(0,1fr) / minmax(0,var(--cover-column,50%)) minmax(0,1fr);
+}
+.cover[data-cover-placement="BESIDE"]:is([data-cover-layout="LEFT"],[data-cover-layout="TOP"]) {
+  grid-template:"lacquer photo" minmax(0,1fr) / minmax(0,1fr) minmax(0,var(--cover-column,50%));
+}
+.portrait, .unpainted {
+  display:block; position:relative; grid-area:photo;
+  width:100%; min-width:0; min-height:0; isolation:isolate; overflow:hidden;
+}
+.cover .portrait img {
+  display:block; position:absolute; inset:0; width:100%; height:100%;
+  object-fit:contain; object-position:var(--bloom-focus); border-radius:0;
+}
+@media (max-width:767px) {
+  .cover .portrait img { object-position:var(--bloom-focus-mobile); }
+}
+/* Only the known demonstration photograph is cropped by us. */
+.cover .portrait[data-stock] img { object-fit:cover; object-position:50% 24%; }
+.unpainted {
+  background:var(--rose-spray) no-repeat center / auto 84%,
+    radial-gradient(ellipse at 50% 42%,#9f363e 0%,#691526 48%,#340f1a 88%);
+}
+.portrait::after,.unpainted::after {
+  content:""; position:absolute; inset:0; pointer-events:none; box-shadow:inset 0 0 34px #2b0b101f;
+}
+.lacquer {
+  grid-area:lacquer; container:plaque / inline-size; position:relative; isolation:isolate;
+  display:grid; place-items:center; min-width:0; min-height:min(37svh,375px); overflow:hidden;
+  background:var(--rose-lacquer);
+  box-shadow:inset 0 0 0 1px #e9c482,inset 0 2px 6px #ebce9a42,inset 0 -7px 14px #08030599;
+}
+.lacquer::before,.lacquer::after {
+  content:""; position:absolute; pointer-events:none; z-index:-1;
+}
+.lacquer::before {
+  inset:clamp(7px,2.1cqi,16px);
+  border:1px solid #e6b974a0; border-radius:13% / 22%;
+  box-shadow:0 0 0 3px #371618,0 0 0 4px #db9b5b8c,inset 0 1px 5px #090508e0,inset 0 6px 25px #07050680;
+  background:linear-gradient(112deg,transparent 14%,#ffddb809 31%,#f8dbcb07 36%,transparent 42%),
+    radial-gradient(ellipse at 55% 52%,#1e1114 0%,#190e15 47%,#281117 75%,#5f292c 135%);
+}
+.lacquer::after {
+  inset:0; background:linear-gradient(120deg,transparent 30%,#ffdcac21 48%,transparent 63%); opacity:0;
+}
+.spray,.buds {
+  display:block; position:absolute; z-index:0; pointer-events:none;
+  width:35cqi; aspect-ratio:4/5; left:-5cqi; bottom:1%;
+  background:var(--rose-spray) center/contain no-repeat;
+  filter:drop-shadow(0 3px 4px #090304d9); rotate:-10deg; transform-origin:30% 65%;
+}
+.buds {
+  width:28cqi; right:-3cqi; left:auto; top:4%; bottom:auto;
+  rotate:174deg; transform-origin:center;
+}
+.label {
+  position:relative; display:grid; width:100%; min-width:0; z-index:1; justify-items:center;
+  text-align:center; text-wrap:balance; overflow-wrap:anywhere; color:#fff1d2;
+  padding:clamp(23px,6.6cqi,44px) 20cqi max(clamp(25px,6.9cqi,46px),env(safe-area-inset-bottom));
+}
+.label > * { min-width:0; max-width:100%; }
+.cover[data-cover-layout="TOP"] .label { padding-top:max(64px,7cqi); }
+.cover .label .names {
+  display:grid; justify-items:inherit; gap:.045em; overflow:visible; width:100%; margin:0;
+  font:400 clamp(22px,calc(min(16.6cqi,8.35svh,90px) * var(--bloom-fit)),90px)/.99 var(--user-cover-font,var(--rose-type));
+  color:#ffefcf; letter-spacing:-.031em; text-transform:none; text-align:inherit;
+  text-shadow:0 1px 0 #976143,0 3px 5px #0603057d; overflow-wrap:anywhere; hyphens:none;
+}
+.names > span { min-width:0; max-width:100%; }
+.cover .label .names i {
+  display:flex; gap:.4em; justify-content:center; align-items:center; margin:0; color:#e7b367;
+  font:400 .5em/.8 var(--rose-script); letter-spacing:0;
+}
+.names i svg { width:1.75em; height:auto; overflow:visible; }
+.names i svg:last-child { transform:scaleX(-1); }
+.cover:is([data-cover-font="BAD_SCRIPT"],[data-cover-font="CAVEAT"],[data-cover-font="MARCK"]) .names {
+  line-height:1.21; letter-spacing:0;
+}
+.label time {
+  display:block; margin-top:clamp(13px,3.8cqi,22px); color:#f8cf94;
+  font:400 clamp(18px,5.75cqi,30px)/1.16 var(--rose-type); font-variant-numeric:lining-nums;
+}
+.venue,.thanks { display:block; font:400 clamp(13px,3.55cqi,18px)/1.35 var(--rose-sans); color:#f4dfc6; }
+.venue { margin-top:.4em; }
+.thanks { margin-bottom:.72em; }
+.cover[data-cover-layout="LEFT"] .label { justify-items:start; text-align:start; padding-inline:10cqi 30cqi; }
+.cover[data-cover-layout="RIGHT"] .label { justify-items:end; text-align:end; padding-inline:30cqi 10cqi; }
+.cover[data-cover-layout="LEFT"] .spray { left:auto; right:-6cqi; transform:scaleX(-1); transform-origin:center; }
+.cover[data-cover-layout="RIGHT"] .buds { right:auto; left:-2cqi; transform:scaleX(-1); }
+.cover[data-cover-placement="BESIDE"] .lacquer { min-height:calc(100svh - var(--folk-demo-header,0px)); }
+.cover[data-cover-placement="BESIDE"] .lacquer::before { border-radius:28% / 17%; }
+.cover[data-cover-placement="BESIDE"] .label { padding-block:clamp(60px,13svh,170px); }
+.cover[data-cover-placement="BESIDE"] .names {
+  font-size:clamp(32px,calc(min(16cqi,12svh,125px) * var(--bloom-fit)),125px);
+}
+.cover[data-cover-placement="BESIDE"] .spray { width:min(48cqi,45svh); bottom:2%; }
+.cover[data-cover-placement="BESIDE"] .buds { width:min(37cqi,33svh); top:2%; }
+
+/* In the gallery, measurements come from the print, not from the screen. */
+.cover[data-compact] { min-height:0; aspect-ratio:4/5; grid-template-rows:minmax(0,1fr) auto; }
+.cover[data-compact][data-cover-layout="TOP"] { grid-template-rows:auto minmax(0,1fr); }
+.cover[data-compact] .lacquer { min-height:0; }
+.cover[data-compact] .lacquer::before { inset:2cqi; box-shadow:inset 0 0 6px #07050680; }
+.cover[data-compact] .label { padding-block:5.25cqi; }
+.cover[data-compact] .label .names { font-size:calc(13.45cqi * var(--bloom-fit)); }
+.cover[data-compact] time { margin-top:2.4cqi; font-size:5.7cqi; }
+.cover[data-compact] .spray { width:30cqi; }
+.cover[data-compact] .buds { width:23cqi; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .cover:not([data-compact]) .lacquer::after { animation:glaze 2.2s .22s ease-in-out both; }
+  .cover:not([data-compact]) .spray,.cover:not([data-compact]) .buds { animation:bloom 1.05s cubic-bezier(.15,.7,.27,1) both; }
+  .cover:not([data-compact]) .buds { animation-delay:.1s; }
+  .cover:not([data-compact]) .label { animation:lettering .82s .12s cubic-bezier(.21,.72,.26,1) backwards; }
+}
+@keyframes glaze { from { opacity:0; transform:translateX(-60%); } 38% { opacity:1; } to { opacity:0; transform:translateX(60%); } }
+@keyframes bloom { from { opacity:.28; scale:.8; } to { opacity:1; scale:1; } }
+@keyframes lettering { from { opacity:.2; transform:translateY(.55rem); } to { opacity:1; transform:none; } }
+
+/* Each chapter can be moved or removed. Colour and binding belong to the
+   chapter, not to its position relative to its neighbours. */
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_BLOOM"] {
+  --theme-bg:#f9f0e2; --theme-surface:#fff8ed; --theme-text:#381a24; --theme-ink:#431b29;
+  --theme-accent:#84243d; --theme-muted:#654334; --divider:#a9674a4a; --chapter-rule:0;
+  --chapter-button:99px; --control-radius:8px;
+  --fabric-cut:54% 46% 52% 48% / 65% 65% 35% 35%; --fabric-ratio:.86;
+  color:var(--theme-text); background:var(--theme-bg);
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
+  position:relative; isolation:isolate; min-width:0; width:100%; max-width:none;
+  margin:0; padding:clamp(54px,11cqi,106px) clamp(20px,7cqi,82px);
+  border:0; border-radius:0; text-align:center;
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden])::before {
+  content:""; display:block; position:absolute; inset:0 0 auto; width:100%; height:14px; opacity:.72;
+  pointer-events:none; background:#ab6b39; mask:var(--rose-gilt) center / 82px 14px repeat-x;
+  transform: none; border: 0; z-index: 0;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
+  margin:0 auto .42em; max-width:16em; overflow-wrap:anywhere; text-wrap:balance; text-transform:none;
+  color:var(--theme-ink); font:400 clamp(35px,10.5cqi,74px)/1.04 var(--rose-type); letter-spacing:-.031em;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block] [data-emblem] {
+  position:relative; width:clamp(142px,47cqi,215px); margin:0 auto clamp(16px,4cqi,25px);
+  color:var(--theme-accent); filter:drop-shadow(0 1px 0 #fff8);
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem] svg { width:100%; height:auto; display:block; }
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem]:not([data-emblem="MAP"]) svg path:not(:last-child) {
+  color:#955721; fill:#c7853118;
+}
+/* Enamel brooches. The central motif comes from the actual chapter,
+   while the curling fine-gold stems remain outside the setting. */
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem][data-ornament]:not([data-emblem="MAP"],[data-emblem="TIMELINE"]) {
+  isolation:isolate; color:#ffe0a2; margin-bottom:clamp(23px,6cqi,31px);
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem]:not([data-emblem="MAP"],[data-emblem="TIMELINE"])::before {
+  content:""; position:absolute; z-index:-1; inset:-10% 33%; border-radius:50%;
+  border:1px solid #bc7c3a;
+  background:radial-gradient(ellipse at 38% 18%,#ab4b4c,#79132e 52%,#36091d 85%);
+  box-shadow:0 2px 0 #5c1823,0 5px 9px #4511213d,inset 0 0 0 2px #5f1925,inset 0 0 0 3px #ffd397;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem]:not([data-emblem="MAP"]) svg path:last-child {
+  filter:drop-shadow(0 1px 1px #25010989);
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WELCOME"] > div:first-child {
+  min-width:0; max-width:600px; margin-inline:auto; border:0; padding:0; background:none;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WELCOME"] > div:first-child > span {
+  display:block; margin-bottom:12px; color:#85243a; font:400 clamp(24px,6cqi,37px)/1.24 var(--rose-script);
+  letter-spacing:0; text-transform:none; overflow-wrap:anywhere;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WELCOME"] > div:first-child > p {
+  margin:0 auto; max-width:38ch; color:#562e2e; font:400 clamp(20px,5.25cqi,26px)/1.43 var(--rose-type);
+  text-wrap:pretty; overflow-wrap:anywhere;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-invitation-date]:is([data-calendar-style="MONTH"],[data-calendar-style="STRIP"]) {
+  width:min(100%,464px); margin-inline:auto; padding:clamp(22px,6cqi,39px) 4%;
+  border:4px double #b57845b0; border-radius:30px 5px;
+  background:linear-gradient(130deg,#fff8eb,#f7e6cc); box-shadow:0 5px 13px #75362519,inset 0 0 9px #c79d654a;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="GALLERY"] :global(.love-story-track) img {
+  border-radius:36px 5px; border:5px double #a76441; background:#ffedd2;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="COUNTDOWN"] [data-countdown-style="MINIMAL"] strong {
+  color:#84243d; font-family:var(--rose-type);
+}
+
+/* The programme is printed in gold on a lacquered field. A vertical garland
+   of individually set garnets connects its time medallions. */
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="TIMELINE"]:not([hidden]):not([aria-hidden="true"]) {
+  --theme-text:#fff2db; --theme-accent:#f3c58b; --theme-ink:#ffeecf;
+  color:#fff2db; background:var(--rose-lacquer);
+  box-shadow:inset 0 1px #e4bd8c,inset 0 -1px #d3a571,inset 0 0 29px #05020499;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="TIMELINE"] [data-emblem] {
+  width:clamp(170px,52cqi,242px); margin-block:clamp(8px,2cqi,14px) clamp(27px,7cqi,40px); filter:drop-shadow(0 3px 4px #0f0508);
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem="TIMELINE"] svg path:not(:last-child) { opacity:0; }
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem="TIMELINE"]::before,
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem="TIMELINE"]::after {
+  content:""; position:absolute; left:0; top:50%; transform:translateY(-50%) rotate(55deg); width:34%; aspect-ratio:4/5;
+  background:var(--rose-spray) center / contain no-repeat;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-emblem="TIMELINE"]::after { left:auto; right:0; transform:translateY(-50%) scaleX(-1) rotate(55deg); }
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="TIMELINE"] :global(.timeline-row) {
+  --dial:clamp(69px,19cqi,98px); display:grid; position:relative;
+  gap:clamp(18px,4cqi,26px); max-width:520px; margin:clamp(30px,6cqi,42px) auto 0;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] :global(.timeline-row)::before {
+  content:""; position:absolute; inset:16px auto 16px calc(var(--dial) / 2); width:1px;
+  background:linear-gradient(#8c592a,#f8dda3 40%,#ae6f3a);
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  display:grid; position:relative; grid-template-columns:var(--dial) minmax(0,1fr);
+  align-items:center; gap:clamp(16px,5cqi,32px); padding:0; border:none;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event):not(:last-child)::after {
+  content:""; position:absolute; left:calc(var(--dial) / 2 - 4px); bottom:calc(-1 * clamp(9px,2cqi,13px) - 4px);
+  width:9px; height:9px; border:1px solid #ebc78a; rotate:45deg; border-radius:2px;
+  background:radial-gradient(circle at 30% 25%,#ffa7a0,#b32a47 36%,#360f1d 90%); box-shadow:1px 1px 4px #10050a;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  display:grid; place-items:center; padding:0; aspect-ratio:1.26; color:#ffe4a8;
+  font:400 clamp(21px,5.7cqi,30px)/1 var(--rose-type); font-variant-numeric:lining-nums tabular-nums;
+  background:radial-gradient(ellipse at 42% 25%,#9c4052,#641832 53%,#320d1b 87%);
+  border:1px solid #f4c679; border-radius:50%;
+  box-shadow:0 3px 0 #20070c,0 6px 10px #0d040a99,inset 0 0 0 3px #4e0c22,inset 0 0 0 4px #d39a55,inset 0 3px 11px #241314;
+  text-shadow:0 2px 3px #3e0812;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  min-width:0; margin:0; padding:0; text-align:start; text-wrap:pretty; overflow-wrap:anywhere; border:0;
+  color:#fff2dc; font:400 clamp(20px,5.3cqi,29px)/1.17 var(--rose-type);
+}
+
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  border:2px solid #ffefd5; box-shadow:0 0 0 1px #c98e55,inset 0 2px 5px #fff3,0 4px 8px #40182730;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="MAP"] [data-emblem] {
+  width:min(100%,365px); padding:5px 5% 12px; border-bottom:3px double #ad693d88;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-map-panel]:not([hidden]):has(iframe) {
+  margin-top:22px; background:#f7d8a8; border:4px double #8b502a; border-radius:22px 4px; overflow:hidden;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-map-panel] iframe { display:block; margin:0; }
+.edition[data-invitation-theme="FOLK_BLOOM"] :global(.transfer-details) > span {
+  min-width:0; border:1px solid #aa7348a1; border-radius:18px 4px; background:#f9e9cf; padding:clamp(9px,2.7cqi,20px);
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] :global(.transfer-details) strong {
+  color:#77213a; font:400 clamp(20px,5cqi,28px)/1.1 var(--rose-type); overflow-wrap:anywhere;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] :global(.no-flowers-note),
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WISHLIST"] > div > :is(a,p) {
+  border:3px double #b27749a1; border-radius:21px 4px; background:#fff6e8;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] :global(.coordinator-avatar) {
+  object-fit:cover; width:clamp(105px,26cqi,160px); height:auto; aspect-ratio:.86;
+  border-radius:50%; padding:3px; border:4px double #ad7035; background:#ffefd6; box-shadow:0 4px 12px #3f0b2129;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] :global(.faq-accordion) details {
+  border-bottom:1px solid #bd8a6094; text-align:start;
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="RSVP"]:not([hidden]):not([aria-hidden="true"]) {
+  padding-block:clamp(54px,11cqi,108px); background:radial-gradient(ellipse at 50% 28%,#fff8e9,#f2dcbc);
+  outline:1px solid #b9854a; outline-offset:-9px; box-shadow:inset 0 0 0 6px #f4ddba,inset 0 0 0 7px #c39059;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="RSVP"] > button {
+  min-height:54px; max-width:100%; padding:13px clamp(19px,6cqi,35px); margin-top:10px;
+  border-radius:99px; border:4px double #f2cf97; background:linear-gradient(160deg,#9a3340,#75132f 55%,#49071e);
+  color:#fff1d2; font:500 clamp(16px,4cqi,18px)/1.3 var(--rose-sans); overflow-wrap:anywhere;
+  box-shadow:0 2px 0 #461226,0 7px 12px #34091936,inset 0 2px 5px #fabb663d;
+}
+.edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="RSVP"] > button:active { transform:translateY(2px); }
+.edition[data-invitation-theme="FOLK_BLOOM"] :global(.rsvp-form) {
+  border-radius:23px 4px; border:1px solid #be875ca1; background:#fff8eeeb;
+}
+@container invite (min-width:800px) {
+  .edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) {
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center;
+    gap:clamp(36px,6cqi,78px); justify-items:center;
+  }
+  .edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WELCOME"] [data-invitation-date] { margin-block:0; }
+}

@@ -62,6 +62,9 @@ enum ThemeCode {
   VELVET
   BLOSSOM
   FOLK
+  FOLK_BLOOM
+  FOLK_FROST
+  FOLK_LINEN
 }
 
 enum ModuleType {

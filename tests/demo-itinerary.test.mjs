@@ -18,3 +18,18 @@ test("all demonstrations have an ordered wedding programme and the cover announc
     assert.equal(demo.ceremonyTime, times[1], theme.slug + " mismatched ceremony time");
   }
 });
+
+test("the Russian collection adds three independent photo themes, not aliases of Red Window", async () => {
+  const { isPhotoTheme, isFolkCollectionTheme } = await import("@/features/onboarding/lib/editorial-themes");
+  const { themeCodes } = await import("@/entities/wedding/model");
+  const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
+  const expected = ["red-window","lacquer-roses","silver-frost","linen-vow"];
+  const collection = catalogThemes.filter(({code})=>isFolkCollectionTheme(code));
+  assert.deepEqual(collection.map(({slug})=>slug),expected);
+  assert.equal(catalogThemes.length,19);
+  assert.equal(catalogThemes.filter(({code})=>isPhotoTheme(code)).length,17);
+  const pages=collection.map(makeEditorialDemo);
+  for(const entry of collection) assert.ok(themeCodes.includes(entry.code)&&isPhotoTheme(entry.code));
+  assert.equal(new Set(pages.map(page=>page.coverPhoto)).size,4);
+  assert.equal(new Set(pages.map(page=>page.partnerOneName + page.partnerTwoName)).size,4);
+});

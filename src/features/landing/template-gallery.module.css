@@ -6,8 +6,8 @@
   color: var(--ink);
   scroll-margin-top: 6px;
 }
-.gallery :where(h2, h3, h4, p) { margin: 0; }
-.gallery :where(h2, h3, h4) {
+.gallery :where(h2, h3, h4, h5, p) { margin: 0; }
+.gallery :where(h2, h3, h4, h5) {
   font: 400 1rem/1.03 var(--display);
   letter-spacing: -.038em;
   text-wrap: balance;
@@ -123,7 +123,7 @@
   background: #e9e3df;
 }
 .print > [data-invitation-cover] { height: 100%; }
-.edition h4 {
+.edition :is(h4,h5) {
   margin-block-start: clamp(12px, 4.6cqi, 19px);
   font-size: clamp(1.25rem, .8rem + 5.2cqi, 2.45rem);
   line-height: 1.02;
@@ -214,3 +214,11 @@
   .example svg { transition: transform .2s ease-out; }
   .example:hover svg { transform: translate(2px, -2px); }
 }
+
+.folk { margin:0 0 clamp(30px,5vw,70px); scroll-margin-top:16px; }
+.folkTitle {
+  display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 24px;
+  padding:clamp(12px,2vw,22px) 0; border-top:3px double #8e3b326b;
+}
+.folkTitle h4 { flex:none; font-size:clamp(1.7rem,5vw,2.7rem); color:#762f39; }
+.folkTitle p { margin:0; max-width:42ch; }

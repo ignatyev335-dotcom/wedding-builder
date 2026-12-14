@@ -391,7 +391,7 @@ h2.heading { font-size: 29px; }
 .filters button {
   flex: 1 1 auto;
   border-radius: 30px;
-  min-height: 42px;
+  min-height: 44px;
   color: #67544c;
   font: 500 13px/1.2 var(--studio-sans);
 }

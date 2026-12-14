@@ -4,13 +4,16 @@ import { ArrowUpRight, ZoomIn, ZoomOut } from "lucide-react";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { isFolkCollectionTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import s from "./template-gallery.module.css";
 
 const portraits = catalogThemes.filter(({ code }) => isPhotoTheme(code));
 const illustrations = catalogThemes.filter(({ code }) => !isPhotoTheme(code));
+const folk = portraits.filter(({ code }) => isFolkCollectionTheme(code));
+const otherPortraits = portraits.filter(({ code }) => !isFolkCollectionTheme(code));
 
-function Edition({ theme }: { theme: EditorialTheme }) {
+function Edition({ theme, inCollection = false }: { theme: EditorialTheme; inCollection?: boolean }) {
+  const Heading = inCollection ? "h5" : "h4";
   const demo = makeEditorialDemo(theme);
   const title = `title-${theme.slug}`;
   return (
@@ -21,7 +24,7 @@ function Edition({ theme }: { theme: EditorialTheme }) {
           partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} venueName={demo.venueName}
           photo={demo.coverPhoto} mobilePhoto={demo.heroImageMobile} />
       </div>
-      <h4 id={title}>{theme.name}</h4>
+      <Heading id={title}>{theme.name}</Heading>
       <p>{designCues[theme.code]}</p>
       <div className={s.actions}>
         <Link href={`/demo/${theme.slug}`} prefetch={false} aria-label={`Пример приглашения «${theme.name}»`}
@@ -60,8 +63,15 @@ export function TemplateGallery() {
           <h3 id="portraits-title">С вашей фотографией</h3>
           <p>Добавьте снимок перед публикацией.</p>
         </header>
-        <div className={s.grid}>
-          {portraits.map((theme) => <Edition key={theme.slug} theme={theme} />)}
+        <section id="folk-collection" className={s.folk} aria-labelledby="folk-collection-title">
+          <div className={s.folkTitle}>
+            <h4 id="folk-collection-title">Русская коллекция</h4>
+            <p>Резное дерево, лаковая роспись, морозное стекло и свадебная вышивка.</p>
+          </div>
+          <div className={s.grid}>{folk.map((theme) => <Edition key={theme.slug} theme={theme} inCollection />)}</div>
+        </section>
+        <div className={s.grid} aria-label="Другие приглашения с фото">
+          {otherPortraits.map((theme) => <Edition key={theme.slug} theme={theme} />)}
         </div>
       </section>
       <section id="without-photo" className={s.illustrations} aria-labelledby="illustrations-title">

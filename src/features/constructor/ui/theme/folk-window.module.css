@@ -3,16 +3,16 @@
   font-display:swap; font-style:normal; font-weight:400;
 }
 .cover {
-  --folk-paper:#f7ecdb; --folk-red:#982b2c; --folk-dark:#5c181d;
+  --folk-paper:#fff6e2; --folk-red:#a92324; --folk-dark:#68171b;
   --folk-type:"Vowly Triodion","Vowly Studio Display",Georgia,serif;
   display:grid; grid-template-areas:"strap" "form" "names"; justify-items:center; align-content:center;
   gap:0; width:100%; min-width:0; padding:24px 4px 30px;
   min-height:min(100svh,950px); position:relative; isolation:isolate; overflow:hidden;
-  background:#f7ecdb; color:var(--folk-red); text-align:center;
+  background:var(--folk-paper); color:var(--folk-red); text-align:center;
 }
 .cover::before,.cover::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:-1; }
 .cover::before {
-  background:radial-gradient(ellipse at 50% 35%,#fff8e99c 0 32%,#b86a2827 100%),
+  background:radial-gradient(ellipse at 50% 40%,transparent 0 34%,#b86a2829 100%),
     url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h150v150H0z' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
   mix-blend-mode:multiply;
 }
@@ -21,11 +21,17 @@
   grid-area:strap; z-index:1; padding-inline:8px; color:var(--folk-dark);
   font:500 .68rem/1.5 "Vowly Studio Sans",sans-serif; letter-spacing:.19em; text-transform:uppercase;
 }
-.form { grid-area:form; position:relative; width:min(100%,540px); min-width:0; margin:7px auto 12px; container-type:inline-size; }
+.form {
+  /* The 4:5 carving and its invisible hit area scale together. Leave room for
+     the demo header and the full brass latch on shorter portrait screens. */
+  --frame-limit:max(254px,calc(80svh - 186px));
+  grid-area:form; position:relative; width:min(100%,540px,var(--frame-limit)); min-width:0;
+  margin:7px auto 16px; container-type:inline-size;
+}
 .frame { display:block; position:relative; width:100%; aspect-ratio:996/1245; isolation:isolate; }
 .carved {
   position:absolute; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none;
-  filter:drop-shadow(0 4px 3px #4e250d55) drop-shadow(0 15px 13px #4e250d40); z-index:2;
+  filter:brightness(1.08) saturate(1.13) drop-shadow(0 4px 3px #4e250d55) drop-shadow(0 15px 13px #4e250d40); z-index:2;
 }
 /* Aperture coordinates are calibrated on the transparent artwork, not on viewport width.
    The photo extends under the inner lip so no line of paper can show at fractional scales. */
@@ -47,14 +53,14 @@
 .cover[data-folk-shutters="open"] :is(.left,.right) { transform:rotateY(var(--hinge-angle)); }
 .front,.back {
   position:absolute; inset:0; display:grid; place-items:center; backface-visibility:hidden;
-  color:#e7c194; border:solid 2px #411812;
+  color:#ffdda0; border:solid 2px #411812;
   box-shadow:inset 0 0 0 2px #4c2318,inset 0 0 0 3px #daaa78ab,inset 0 0 0 5px #5c281a;
-  background:linear-gradient(90deg,#2c130e94,#752e2399 30%,#48171166 75%,#1d0b08b5),
-    repeating-linear-gradient(86deg,#641c18 0 5px,#873125 6px 12px,#521c16 13px 15px);
+  background:linear-gradient(90deg,#3b0d0a99,#ba392770 30%,#78161250 75%,#270906ac),
+    repeating-linear-gradient(86deg,#7f201a 0 5px,#a73524 6px 12px,#651713 13px 15px);
 }
 .front { transform:translateZ(1px); }
 .back {
-  transform:rotateY(180deg) translateZ(2px); color:#ebc08f; background-color:#7e3020;
+  transform:rotateY(180deg) translateZ(2px); color:#f8cf98; background-color:#7e3020;
   box-shadow:inset 0 0 0 2px #4c2318,inset 0 0 0 3px #d5985d,5px 8px 10px #40140760;
 }
 .handle {
@@ -72,21 +78,27 @@
 .carving svg { width:auto; max-width:94%; height:100%; max-height:63px; }
 .carving svg:last-child { rotate:180deg; }
 .trigger {
-  position:relative; z-index:4; margin:0 auto; min-height:44px; padding:0; cursor:pointer;
+  position:relative; z-index:4; margin:0 auto; width:min(calc(100% - 14px),278px); padding:7px 0 0; cursor:pointer;
   display:flex; align-items:center; justify-content:center; overflow:visible;
-  border-radius:3px; color:var(--folk-dark); background:transparent;
+  border:0; border-radius:5px; background:transparent;
 }
 .windowHit {
   position:absolute; width:100cqi; height:125cqi; max-width:none;
   left:50%; transform:translateX(-50%); bottom:100%;
 }
 .action {
-  min-height:36px; display:inline-flex; align-items:center; gap:9px; padding:6px 13px;
-  background:#f5e1c4; border:3px double #982b2c90;
-  font:600 13px/1.2 "Vowly Studio Sans",sans-serif; text-decoration:none;
+  display:flex; width:100%; min-height:54px; align-items:center; justify-content:space-between;
+  padding:10px clamp(10px,5cqi,20px); gap:6px; border:1px solid #6c1513; border-radius:5px;
+  background:radial-gradient(ellipse at 40% -50%,#da5a2c,transparent 58%),linear-gradient(#af251c,#811519);
+  box-shadow:inset 0 0 0 1px #ffcd7d,inset 0 0 0 4px #932220,inset 0 0 0 5px #ffd597b8,
+    0 3px 0 #661a15,0 6px 10px #6d281f40;
+  color:#fff9e9; text-shadow:0 1px 2px #410706; font:600 16px/1.25 "Vowly Studio Sans",sans-serif;
+  overflow-wrap:anywhere; transition:transform .16s ease,filter .16s ease;
 }
-.action > span { font-size:11px; }
-.trigger:hover .action { background:#f3d9b4; border-color:var(--folk-red); }
+.action svg { flex:none; width:clamp(18px,7cqi,26px); height:auto; color:#ffdc99; filter:drop-shadow(0 1px 1px #5a1309); }
+.action svg:last-child { transform:scaleX(-1); }
+@media (hover:hover) { .trigger:hover .action { filter:brightness(1.1); } }
+.trigger:active .action { transform:translateY(2px); }
 .cover .trigger:focus-visible { outline:none; }
 .trigger:focus-visible .action { outline:2px solid var(--folk-red); outline-offset:3px; }
 .inscription { grid-area:names; display:grid; gap:4px; justify-items:center; align-self:center; width:100%; padding-inline:12px; }
@@ -127,8 +139,8 @@
   :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) .inscription .title {
     flex-direction:column; align-items:center; font-size:calc(clamp(60px,7vw,100px) * var(--folk-name-size,1));
   }
-  :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) .form { width:min(100%,575px,60vh); }
+  :global(.public-invitation[data-public-theme="FOLK"]) .cover:not([data-compact]) .form { width:min(100%,575px,var(--frame-limit)); }
   :global(.public-invitation[data-public-theme="FOLK"]) .cover[data-art-layout="RIGHT"] { grid-template-areas:"strap strap" "form names"; }
 }
 @media (max-width:380px) { .cover::after { inset:5px; } }
-@media (prefers-reduced-motion:reduce) { .left,.right { transition:none; } }
+@media (prefers-reduced-motion:reduce) { .left,.right,.action { transition:none; } .trigger:active .action { transform:none; } }

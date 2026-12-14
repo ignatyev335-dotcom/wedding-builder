@@ -15,6 +15,9 @@ export const themeCodes = [
   "VELVET",
   "BLOSSOM",
   "FOLK",
+  "FOLK_BLOOM",
+  "FOLK_FROST",
+  "FOLK_LINEN",
 ] as const;
 export type ThemeCode = (typeof themeCodes)[number];
 

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="82" height="18" viewBox="0 0 82 18" fill="none">
+  <defs>
+    <path id="stitch" d="M.8 9h3m3 0h3m3 0h3m3 0h3m3 0h3M32 9l2-2 2 2-2 2zM35 5l2-2m-2 10 2 2m.5-6L41 5l3.5 4-3.5 4zM41 1.5v1m0 13v1m4-13.5 2 2m-2 10 2-2m-1-4 2-2 2 2-2 2zM54 9h3m3 0h3m3 0h3m3 0h3m3 0h3"/>
+  </defs>
+  <g stroke-linecap="round" stroke-linejoin="round">
+    <use href="#stitch" transform="translate(0 1.2)" stroke="#fffcf4" stroke-width="2.1"/>
+    <use href="#stitch" stroke="#791825" stroke-width="1.8"/>
+    <use href="#stitch" transform="translate(0 -.5)" stroke="#cc5249" stroke-width=".66"/>
+  </g>
+</svg>

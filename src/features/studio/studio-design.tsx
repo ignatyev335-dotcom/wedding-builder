@@ -10,7 +10,7 @@ import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
-import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, isFolkCollectionTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
 import type { StudioTab } from "./sections";
@@ -19,10 +19,12 @@ import d from "./studio-design.module.css";
 import s from "./studio.module.css";
 
 const photoCount = editorialThemes.filter((item) => isPhotoTheme(item.code)).length;
+const folkCount = editorialThemes.filter((item) => isFolkCollectionTheme(item.code)).length;
 const filters = [
   ["all", "Все", editorialThemes.length],
   ["photo", "С фото", photoCount],
   ["art", "Без фото", editorialThemes.length - photoCount],
+  ["folk", "Русские", folkCount],
 ] as const;
 
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
@@ -57,7 +59,8 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
   }, [openTimer]);
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const previousName = editorialThemes.find((item) => item.code === previous)?.name;
-  const visible = catalogThemes.filter((item) => filter === "all" || isPhotoTheme(item.code) === (filter === "photo"));
+  const visible = catalogThemes.filter(({code}) => filter === "all" || (filter === "folk"
+    ? isFolkCollectionTheme(code) : isPhotoTheme(code) === (filter === "photo")));
   const portrait = isPhotoTheme(selected.code);
   const proof = designProof(v, selected.code, "draft");
   const hasPhoto = hasCoverPhoto(v);
@@ -120,7 +123,7 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
     <section ref={gallery} tabIndex={-1} className={d.gallery} aria-label="Коллекция шаблонов">
       <h2 className={s.heading}>Шаблоны</h2>
       <p className={s.caption}>Выберите обложку или сравните две рядом. Тексты, фото и настройки сохранятся.</p>
-      <div className={s.filters} role="group" aria-label="Фотография на обложке">
+      <div className={s.filters} role="group" aria-label="Фильтры шаблонов">
         {filters.map(([id, label, count]) => (
           <button type="button" key={id} aria-pressed={filter === id} data-photo-filter={id}
             onClick={() => setFilter(id)}>{label} <span>{count}</span></button>

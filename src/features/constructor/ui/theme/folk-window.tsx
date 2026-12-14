@@ -32,6 +32,14 @@ function Bird() {
   </svg>;
 }
 
+function BrassInlay() {
+  return <svg viewBox="0 0 32 26" aria-hidden="true" focusable="false" fill="currentColor">
+    <path d="M3 21Q14 19 23 10M13 17Q10 10 5 9" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    <path d="M16 14Q10 7 15 1Q21 8 16 14ZM12 19Q20 15 26 21Q18 26 12 19ZM10 15Q3 16 1 8Q9 8 10 15Z"/>
+    <circle cx="23" cy="7" r="3.3"/><circle cx="29" cy="11" r="2.5"/><circle cx="22" cy="14" r="2.3"/>
+  </svg>;
+}
+
 function Wing({ right = false }: { right?: boolean }) {
   return <span className={right ? s.right : s.left} data-folk-leaf={right ? "right" : "left"} aria-hidden="true">
     <span className={s.front}>
@@ -90,7 +98,7 @@ export function FolkWindow({ first, second, dateText, weddingDate, language, pho
       </Wrapper>
       {!compact && !postWedding && <button className={s.trigger} data-folk-toggle="" type="button" aria-expanded={open} aria-controls={paneId} onClick={() => setUnlocked((previous) => !previous)}>
         <span className={s.windowHit} data-folk-window-hit="" aria-hidden="true"/>
-        <span className={s.action}><span aria-hidden="true">✦</span>{open ? t.close : t.open}<span aria-hidden="true">✦</span></span>
+        <span className={s.action}><BrassInlay/>{open ? t.close : t.open}<BrassInlay/></span>
       </button>}
     </Wrapper>
     <Wrapper className={s.inscription}>

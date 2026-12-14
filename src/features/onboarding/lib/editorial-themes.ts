@@ -17,6 +17,9 @@ export const editorialThemes = [
   { slug: "velvet-evening", code: "VELVET", name: "Бархатный вечер", note: "Винный бархат, контрастный портрет и вечернее золото", color: "#663144", background: "#35212c", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
   { slug: "blossom-letter", code: "BLOSSOM", name: "Цветочное письмо", note: "Мягкий свет, акварельные лепестки и живая фотография", color: "#795362", background: "#f8eaec", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
   { slug: "red-window", code: "FOLK", name: "Красное окно", note: "Резной наличник, рябина и красная печать по тёплой бумаге", color: "#982b2c", background: "#f7ecdb", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
+  { slug: "lacquer-roses", code: "FOLK_BLOOM", name: "Розы на лаке", note: "Садовые розы, золотые усики и глубокий красный лак", color: "#80283f", background: "#2b111b", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
+  { slug: "silver-frost", code: "FOLK_FROST", name: "Иней и серебро", note: "Северное окно, морозные ветви и синий бархат", color: "#274766", background: "#eaf1f4", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
+  { slug: "linen-vow", code: "FOLK_LINEN", name: "Льняный обет", note: "Льняной свадебный рушник с мареновой вышивкой и птицами", color: "#772d30", background: "#faf3e6", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
 ] as const satisfies readonly { slug: string; code: ThemeCode; name: string; note: string; color: string; background: string; music: { title: string; url: string } }[];
 
 /** The two illustrated designs have no portrait, even if a separate gallery is attached. */
@@ -25,6 +28,12 @@ export function isPhotoTheme(theme: ThemeCode): boolean {
 }
 
 export type EditorialTheme = (typeof editorialThemes)[number];
+
+const folkCollectionCodes = new Set<ThemeCode>(["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"]);
+export function isFolkCollectionTheme(code: ThemeCode): boolean {
+  return folkCollectionCodes.has(code);
+}
+
 
 export function getEditorialTheme(slug: string | null | undefined): EditorialTheme | undefined {
   return editorialThemes.find((item) => item.slug === slug?.replace(/^vowly-/, ""));

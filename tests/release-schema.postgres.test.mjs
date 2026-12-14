@@ -14,7 +14,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified 13/14/15/16/17 → 18, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified 13/14/15/16/17/18 → 19, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: 120000,
 }, async t => {
@@ -66,10 +66,11 @@ test("PostgreSQL: verified 13/14/15/16/17 → 18, preserved data, wrong-target g
     await client.$executeRaw`CREATE DATABASE release15`;
     await client.$executeRaw`CREATE DATABASE release16`;
     await client.$executeRaw`CREATE DATABASE release17`;
+    await client.$executeRaw`CREATE DATABASE release18`;
   });
-  for (const [db, n] of [["postgres", 13], ["release14", 14], ["release15", 15], ["release16", 16], ["release17", 17]]) {
+  for (const [db, n] of [["postgres", 13], ["release14", 14], ["release15", 15], ["release16", 16], ["release17", 17], ["release18", 18]]) {
     installBaseline(db, n);
-    const previousTheme = n === 17 ? "BLOSSOM" : n === 16 ? "ALPINE" : "BOHO";
+    const previousTheme = n === 18 ? "FOLK" : n === 17 ? "BLOSSOM" : n === 16 ? "ALPINE" : "BOHO";
     const snapshot = {version: 1, title: "Keep me", invitation: {currentTheme: previousTheme}};
     await connect(db, async client => {
       await client.user.create({data: {id: "owner"}});
@@ -106,7 +107,7 @@ test("PostgreSQL: verified 13/14/15/16/17 → 18, preserved data, wrong-target g
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 18);
+    assert.equal(await count(db), 19);
     await connect(db, async client => {
       const row = await client.weddingSite.findUniqueOrThrow({where: {id: "existing"}});
       assert.equal(row.theme, previousTheme);
@@ -114,7 +115,8 @@ test("PostgreSQL: verified 13/14/15/16/17 → 18, preserved data, wrong-target g
       assert.deepEqual(row.publishedSnapshot, n >= 14 ? snapshot : null);
       const track = await client.audioTrack.findUniqueOrThrow({where: {id: "vowly-original-letter"}});
       assert.equal(track.title, "Keep this title");
-      assert.equal(Object.keys(ThemeCode).length, 16);
+      assert.equal(Object.keys(ThemeCode).length, 19);
+      assert.deepEqual(Object.values(ThemeCode).slice(-4), ["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"]);
       for (const theme of Object.values(ThemeCode)) {
         const site = await client.weddingSite.create({data: {slug: "new-" + theme, userId: "owner", theme}});
         const saved = await client.weddingSite.findUniqueOrThrow({where: {id: site.id}});
@@ -129,6 +131,6 @@ test("PostgreSQL: verified 13/14/15/16/17 → 18, preserved data, wrong-target g
   const diff = spawnSync(process.execPath, [
     join(root, "node_modules/prisma/build/index.js"), "migrate", "diff",
     "--from-schema-datasource", schema, "--to-schema-datamodel", schema, "--exit-code",
-  ], { env: env("release16"), cwd: temp, encoding: "utf8", timeout: 30000 });
+  ], { env: env("release18"), cwd: temp, encoding: "utf8", timeout: 30000 });
   assert.equal(diff.status, 0, diff.stdout + diff.stderr);
 });

@@ -270,3 +270,11 @@
   }
   @keyframes tie { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 }
+
+@media (max-width: 42rem) {
+  .hero .primary {
+    min-height:54px; width:min(100%,360px); font-size:1rem;
+    background:#70283f; box-shadow:inset 0 1px #e096a570,0 6px 14px #78254025;
+  }
+  .hero .primary:hover { background:#57172e; }
+}

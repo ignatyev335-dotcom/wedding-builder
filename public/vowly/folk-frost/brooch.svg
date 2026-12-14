@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 82" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <linearGradient id="metal" x1="0" x2=".28" y1="0" y2="1">
+      <stop stop-color="#52647d"/>
+      <stop offset=".18" stop-color="#f8ffff"/>
+      <stop offset=".38" stop-color="#97b1cb"/>
+      <stop offset=".46" stop-color="#fff"/>
+      <stop offset=".63" stop-color="#7286a1"/>
+      <stop offset=".84" stop-color="#e6f4ff"/>
+      <stop offset="1" stop-color="#576982"/>
+    </linearGradient>
+    <radialGradient id="blue" cx=".35" cy=".2" r=".8">
+      <stop stop-color="#5a83ab"/>
+      <stop offset=".46" stop-color="#2c5077"/>
+      <stop offset=".82" stop-color="#092342"/>
+      <stop offset="1" stop-color="#2b4d70"/>
+    </radialGradient>
+    <radialGradient id="seed" cx=".31" cy=".27" r=".8">
+      <stop stop-color="#fff"/>
+      <stop offset=".54" stop-color="#cfdce8"/>
+      <stop offset="1" stop-color="#55687f"/>
+    </radialGradient>
+    <g id="wing">
+      <path d="M66 44C53 17 40 14 27 16c7 4 9 10 5 14-7-10-15-9-24-9 5 4 8 8 7 12 9 2 12 11 19 13-9 0-13 6-14 12 10-6 18 2 26 6 8 3 19 0 24-9Z" fill="url(#metal)" stroke="#5d7390" stroke-width=".7"/>
+      <path d="M15 25c15 6 20 24 47 20-8-17-22-20-23-14-2 6 8 7 7 2M42 43c11 9 24 7 18 14-4 5-15 2-12-2 2-2 6-1 5 1M10 41c10-1 13 3 22 5M33 21l6 4m-13 28 11-2" stroke="#304768" stroke-width="1.5"/>
+      <path d="M14 23c18 7 23 25 46 20M29 16c15-4 28 11 33 21M20 55q8-11 24-4M37 27c6-11 16 1 17 2M43 32q6 4 9 2M45 55q2-6 11-3" stroke="#fff" stroke-width="1"/>
+      <g fill="url(#seed)" stroke="#647994" stroke-width=".5">
+        <circle cx="7" cy="20" r="3.3"/><circle cx="9" cy="41" r="2.1"/><circle cx="19" cy="57" r="2.5"/>
+        <circle cx="27" cy="15" r="2"/><circle cx="37" cy="53" r="2"/><circle cx="56" cy="25" r="3"/>
+        <circle cx="49" cy="18" r="1.7"/><circle cx="41" cy="14" r="1.3"/>
+      </g>
+    </g>
+  </defs>
+  <use href="#wing"/><use href="#wing" transform="translate(192 0) scale(-1 1)"/>
+  <path d="M96 1l8 6q14-3 19 10 12 4 9 16l5 8-5 8q3 12-9 16-5 12-19 10l-8 6-8-6q-14 2-19-10-12-4-9-16l-5-8 5-8q-3-12 9-16 5-13 19-10Z" fill="url(#metal)" stroke="#627492"/>
+  <circle cx="96" cy="41" r="34" fill="url(#metal)" stroke="#364f70"/>
+  <circle cx="96" cy="41" r="32" stroke="#f8fbff" stroke-width="2.8" stroke-dasharray=".1 4.1"/>
+  <circle cx="96" cy="41" r="29" fill="url(#blue)" stroke="#475f7b"/>
+  <circle cx="96" cy="41" r="27.7" stroke="#f1fbff" stroke-width=".65"/>
+  <path d="M73 33q8-22 33-15" stroke="#d4e4ff" stroke-width="1.7" opacity=".58"/>
+  <circle cx="96" cy="4.7" r="3.3" fill="url(#seed)"/>
+  <circle cx="96" cy="77" r="3.3" fill="url(#seed)"/>
+</svg>

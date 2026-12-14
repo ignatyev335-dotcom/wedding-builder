@@ -563,3 +563,9 @@
 }
 
 [data-public-theme="FOLK"] .languages:global(.public-language-switch) button[aria-pressed="true"] { background:#982b2c; }
+[data-public-theme="FOLK_BLOOM"] .languages:global(.public-language-switch) button[aria-pressed="true"] { background:#7e2942; }
+[data-public-theme="FOLK_FROST"] .languages:global(.public-language-switch) button[aria-pressed="true"] { background:#294967; }
+[data-public-theme="FOLK_LINEN"] .languages:global(.public-language-switch) button[aria-pressed="true"] { background:#772d30; }
+.invitation[data-invitation-theme="FOLK_FROST"] .player button {
+  color:#142d47; background:#edf5fb; border:1px solid #6c849b;
+}

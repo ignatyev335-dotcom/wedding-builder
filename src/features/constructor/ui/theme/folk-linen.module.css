@@ -1,0 +1,302 @@
+/* A bridal towel: raised whitework, madder-coloured cotton and a bound edge. */
+.cover, .edition {
+  --whitework: url("/vowly/folk-linen/mereshka.webp");
+  --seam: url("/vowly/folk-linen/satin-seam.svg");
+  --doves: url("/vowly/folk-linen/doves.webp");
+  --madder: #8f202a;
+  --linen-ink: #461e1c;
+  --linen-serif: var(--vowly-cover-font-oranienbaum, Georgia, serif);
+}
+.cover, .cover * { box-sizing: border-box; }
+.cover {
+  container: linen / inline-size;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-areas: "portrait" "letter";
+  grid-template-columns: minmax(0, 1fr);
+  --linen-page: min(calc(100svh - var(--folk-demo-header, 0px)), 1050px);
+  --photo-min: min(41svh, 410px);
+  grid-template-rows: minmax(var(--photo-min), 1fr) auto;
+  width: 100%; min-width: 0; min-height: var(--linen-page);
+  padding: 0; margin: 0; overflow: hidden;
+  color: var(--linen-ink); background: #e4d7bf;
+  text-align: center; text-transform: none; letter-spacing: normal;
+}
+.cover[data-cover-layout="TOP"] {
+  grid-template-areas: "letter" "portrait";
+  grid-template-rows: auto minmax(var(--photo-min), 1fr);
+}
+.cover[data-cover-layout="TOP"] .letter { padding-top: max(72px, var(--edge)); }
+.cover[data-cover-panorama] { --wash-brightness: .8; }
+.cover[data-empty] {
+  grid-template-areas: "letter";
+  grid-template-rows: auto;
+  min-height: min(80svh, 760px);
+}
+.cover > canvas {
+  z-index: -1;
+  filter: blur(clamp(20px,7cqi,84px)) brightness(var(--wash-brightness, .72)) saturate(.72);
+}
+.portrait {
+  position: relative; grid-area: portrait;
+  display: block; min-width: 0; min-height: 0; overflow: hidden;
+}
+.cover .portrait img {
+  position: absolute; inset: 0; display: block;
+  width: 100%; height: 100%;
+  object-fit: contain; object-position: var(--linen-focus);
+}
+/* Only the known demo may be cropped. Keep every edge of an upload, even
+   when a horizontal replacement only arrives via the mobile source. */
+@media (min-width: 768px) {
+  .cover[data-stock] .portrait img { object-fit: cover; object-position: 50% 40%; }
+}
+@media (max-width: 767px) {
+  .cover .portrait img { object-position: var(--linen-focus-mobile); }
+  .cover[data-stock-mobile] .portrait img { object-fit: cover; object-position: 50% 40%; }
+}
+
+.letter {
+  --edge: clamp(52px, 14cqi, 87px);
+  --hem: clamp(35px, 10.6cqi, 67px);
+  container: linen-letter / inline-size;
+  grid-area: letter; position: relative; isolation: isolate;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; min-height: calc(var(--linen-page) * .43); padding: var(--edge) 5.5%;
+  background: #f7efe0;
+  box-shadow: 0 0 1px #fff, 0 -3px 14px #48241c38;
+}
+.letter::before, .letter::after {
+  content: ""; z-index: -1; position: absolute; inset: 0;
+  pointer-events: none;
+}
+/* Centre fabric and hems are sized separately so a very long guest name
+   or a landscape split never stretches the stitches vertically. */
+.letter::before {
+  background:
+    linear-gradient(90deg, #62381713, #fff4 8%, transparent 28%, #68472008 74%, #fff4 91%, #643f2415),
+    linear-gradient(#fff9ee78, #fff9ee78),
+    var(--whitework) center / auto 160%;
+}
+.letter::after {
+  background:
+    var(--whitework) center top / auto calc(var(--hem) * 6) repeat-x,
+    var(--whitework) center bottom / auto calc(var(--hem) * 6) repeat-x;
+  mask-image: linear-gradient(black var(--hem), transparent calc(var(--hem) + 4px),
+    transparent calc(100% - var(--hem) - 4px), black calc(100% - var(--hem)));
+}
+.doves {
+  display: block; width: clamp(119px, 44cqi, 264px); aspect-ratio: 3;
+  flex: none; margin-bottom: clamp(5px, 2cqi, 15px);
+  background: var(--doves) center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #65362342);
+}
+.cover .letter .names {
+  display: flex; flex-flow: row wrap; justify-content: center; align-items: baseline; overflow: visible;
+  gap: .02em .18em; max-width: 100%; min-width: 0; margin: 0;
+  padding: 0; color: var(--linen-ink);
+  font: 400 clamp(23px, calc(16.5cqi * var(--linen-fit)), 110px)/1.07 var(--user-cover-font, var(--linen-serif));
+  letter-spacing: -.025em; text-transform: none; text-align: inherit;
+  overflow-wrap: anywhere; text-wrap: balance; text-shadow: 0 1px 0 #fff;
+}
+.names span { min-width: 0; max-width: 100%; }
+.cover .letter .names i {
+  color: var(--madder);
+  font: 400 .64em/1 var(--vowly-cover-font-marck, cursive);
+}
+.names .blank { font-size: .75em; }
+.cover .letter .names[data-stacked] { flex-direction: column; align-items: center; }
+.cover .letter .names[data-stacked] i { align-self: auto; line-height: .72; }
+.cover:is([data-cover-font="BAD_SCRIPT"],[data-cover-font="MARCK"],[data-cover-font="CAVEAT"]) .letter .names {
+  letter-spacing: 0; line-height: 1.25;
+}
+.cover .letter :is(.date,.venue,.thanks) {
+  max-width: 100%; display: block;
+  overflow-wrap: anywhere; text-wrap: balance; letter-spacing: normal;
+}
+.cover .letter .date {
+  display: flex; gap: .65em; align-items: center;
+  margin-top: clamp(9px, 3.1cqi, 25px); color: var(--madder);
+  font: 400 clamp(19px, 6.1cqi, 31px)/1.15 var(--linen-serif);
+  letter-spacing: .025em;
+}
+.date::before, .date::after {
+  content: ""; flex: none;
+  width: clamp(22px, 13cqi, 76px); aspect-ratio: 4.55;
+  background: var(--seam) center / contain no-repeat;
+}
+.cover .letter .venue, .cover .letter .thanks {
+  color: #543c32; font: 400 clamp(14px, 4cqi, 20px)/1.4 var(--linen-serif);
+  margin-top: clamp(6px, 2cqi, 12px);
+}
+.cover .letter .thanks { color: var(--madder); margin: 0 0 .55em; }
+.cover[data-cover-layout="LEFT"] .letter { align-items: flex-start; text-align: left; }
+.cover[data-cover-layout="RIGHT"] .letter { align-items: flex-end; text-align: right; }
+.cover[data-cover-layout="LEFT"] .letter .names { justify-content: flex-start; }
+.cover[data-cover-layout="LEFT"] .letter .names[data-stacked] { align-items: flex-start; }
+.cover[data-cover-layout="RIGHT"] .letter .names { justify-content: flex-end; }
+.cover[data-cover-layout="RIGHT"] .letter .names[data-stacked] { align-items: flex-end; }
+.cover[data-cover-layout="LEFT"] .letter .date::before,
+.cover[data-cover-layout="RIGHT"] .letter .date::after { display: none; }
+.cover[data-cover-layout="BOTTOM"] .letter { justify-content: flex-end; }
+
+@container invite (min-width: 760px) {
+  .cover:not([data-compact]):not([data-empty]):is([data-cover-placement="BESIDE"], [data-stock]:not([data-cover-placement])) {
+    grid-template-columns: var(--cover-column, 51%) minmax(0, 1fr);
+    grid-template-rows: auto; grid-template-areas: "portrait letter";
+  }
+  .cover:not([data-compact]):not([data-empty]):is([data-cover-placement="BESIDE"], [data-stock]:not([data-cover-placement])):is([data-cover-layout="LEFT"], [data-cover-layout="TOP"]) {
+    grid-template-columns: minmax(0, 1fr) var(--cover-column, 51%);
+    grid-template-areas: "letter portrait";
+  }
+  .cover .letter { --edge: clamp(68px,11svh,105px); --hem: clamp(47px,5cqi,88px); }
+  .cover .letter .doves { width: min(55cqi, 298px); margin-bottom: 5cqi; }
+  .cover .letter .date { margin-top: 5cqi; }
+
+  /* Keep a panorama on its own full-width register. A desktop inscription
+     has room for both names side by side, unlike a portrait half-page. */
+  .cover[data-cover-placement="BELOW"] .letter {
+    --edge: clamp(48px, 7svh, 70px); --hem: clamp(34px, 5svh, 50px);
+  }
+  .cover[data-cover-placement="BELOW"] .letter .doves {
+    width: clamp(135px, 24svh, 234px); margin-bottom: 1.4svh;
+  }
+  .cover[data-cover-placement="BELOW"] .letter .names[data-stacked] {
+    flex-direction: row; align-items: baseline;
+    font-size: clamp(24px, calc(min(6cqi, 8svh) * var(--linen-fit)), 84px);
+  }
+  .cover[data-cover-placement="BELOW"] .letter .date { margin-top: 1.6svh; }
+}
+
+/* Public pre-hydration markup has no invite container yet. */
+@media (min-width: 760px) and (orientation: landscape) {
+  :global(.public-invitation) > .cover[data-stock] {
+    grid-template-columns: var(--cover-column, 51%) minmax(0, 1fr);
+    grid-template-areas: "portrait letter"; grid-template-rows: auto;
+  }
+}
+
+/* Gallery and Studio swatches are independent miniature towels, never a
+   viewport-height hero scaled with a transform. */
+.cover[data-invitation-cover="linen-vow"][data-compact][data-cover-layout] {
+  display: grid;
+  grid-template-areas: "portrait" "letter";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 60% 40%;
+  aspect-ratio: 4/5; height: 100%; min-height: 0;
+}
+.cover[data-compact][data-art-layout][data-cover-layout="TOP"] { grid-template-areas: "letter" "portrait"; grid-template-rows: 40% 60%; }
+.cover[data-compact][data-empty][data-cover-layout] { grid-template-areas: "letter"; grid-template-rows: 100%; }
+.cover[data-compact] .letter {
+  --hem: 5cqi;
+  min-height: 0; padding: 5cqi 4%;
+}
+.cover[data-compact][data-cover-layout="TOP"] .letter { padding-top: 5cqi; }
+.cover[data-compact] .doves { width: 32cqi; margin-bottom: 1cqi; }
+.cover[data-compact] .letter .names { font-size: calc(15cqi * var(--linen-fit)); }
+.cover[data-compact] .letter .names[data-stacked] { font-size: calc(7.6cqi * var(--linen-fit)); }
+.cover[data-compact]:has(.names[data-stacked]) .doves { width: 23cqi; margin-bottom: .2cqi; }
+.cover[data-compact] .letter .date { margin-top: 1.8cqi; font-size: 5.6cqi; }
+.cover[data-compact] .date::before, .cover[data-compact] .date::after { width: 12cqi; }
+.cover[data-compact] .thanks { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .cover:not([data-compact]) .doves { animation: unfurl 1.05s .08s cubic-bezier(.27,.73,.25,1) both; }
+  .cover:not([data-compact]) .date::before, .cover:not([data-compact]) .date::after {
+    animation: unfurl .62s .54s ease both;
+  }
+}
+@keyframes unfurl {
+  from { clip-path: inset(0 49%); opacity: .15; }
+  to { clip-path: inset(0); opacity: 1; }
+}
+
+/* Each chapter is a separate piece of the towel, not an nth-child. The
+   binding stays intact when guests see a shorter or differently ordered book. */
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_LINEN"] {
+  --theme-bg: #faf6ef; --theme-surface: #efe7d8;
+  --theme-text: var(--linen-ink); --theme-muted: #634939;
+  --theme-accent: var(--madder); --theme-ink: var(--linen-ink);
+  --theme-display: var(--linen-serif);
+  --chapter-rule: 1px dashed #9a403849;
+  --control-radius: 3px; --chapter-button: 3px;
+  --fabric-cut: 2px; --fabric-ratio: .81;
+  color: var(--theme-text); background: var(--theme-bg);
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_LINEN"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
+  --linen-veil: #fffaf1c9;
+  position: relative; isolation: isolate;
+  padding-block: clamp(54px, 11cqi, 98px);
+  background: linear-gradient(var(--linen-veil), var(--linen-veil)), var(--whitework) center / auto 160%;
+  border-radius: 0;
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_LINEN"] [data-vowly-block]:not([data-vowly-block="HERO"],[data-vowly-block="WELCOME"]):not([hidden])::before {
+  content: ""; display: block; position: absolute;
+  top: 4px; left: 0; width: 100%; height: 14px;
+  transform: none; border: 0; z-index: 0;
+  background: var(--seam) center / 64px 14px repeat-x;
+  pointer-events: none; opacity: .8;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block] [data-emblem] {
+  color: var(--madder); filter: drop-shadow(0 1px 0 white) drop-shadow(0 1px .5px #7643314d);
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
+  margin-top: 0; max-width: 100%;
+  color: var(--theme-ink); font-family: var(--selected-font, var(--linen-serif));
+  letter-spacing: -.025em; font-weight: 400; line-height: 1.07;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="WELCOME"] > div:first-child p {
+  font: 400 clamp(18px, 4.7cqi, 24px)/1.55 var(--linen-serif);
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-invitation-date]:is([data-calendar-style="MONTH"],[data-calendar-style="STRIP"]) {
+  padding: clamp(17px, 4cqi, 25px) 12px;
+  border-radius: 0; outline: 1px dashed #92203465; outline-offset: -6px;
+  background: #fffcf4; box-shadow: 0 2px 3px #643c2714, 0 12px 20px -7px #643c2721;
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_LINEN"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="RSVP"],[data-vowly-block="MAP"]):not([hidden]):not([data-vowly-block="HERO"]) {
+  --linen-veil: #fff7e759;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="TIMELINE"] :global(.timeline-row) {
+  display: grid; gap: clamp(10px,2.4cqi,19px); max-width: 575px;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  display: grid; grid-template-columns: minmax(74px,26%) minmax(0,1fr);
+  border: 0; border-radius: 2px; min-height: 56px;
+  background: linear-gradient(110deg, #fffdfa, #faf4e9);
+  outline: 1px dashed #9b553638; outline-offset: -5px;
+  box-shadow: 0 1px 0 #aa785858, 0 3px 4px #73371c15, 0 11px 22px -12px #64351469;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  position: relative; justify-content: center;
+  font: 400 clamp(21px, 5.6cqi, 32px)/1 var(--linen-serif);
+  color: var(--madder); border: none; padding: 14px 5px;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::after {
+  content: ""; position: absolute; right: -5px;
+  width: 10px; height: 10px; transform: rotate(45deg);
+  border: 1px solid #992d33;
+  background: radial-gradient(circle, #992d33 0 2px, #fffaf1 2.5px);
+  box-shadow: 1px 1px 1px #7f422424;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  border: none; padding: 14px 16px 14px 19px;
+  font: 400 clamp(17px, 4.5cqi, 23px)/1.25 var(--linen-serif);
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  background-image: repeating-linear-gradient(90deg, transparent 0 1px, #68583d1a 2px 3px),
+    repeating-linear-gradient(transparent 0 1px, #fff2 2px 3px);
+  outline: 1px dashed #fff8; outline-offset: -5px;
+  border: 1px solid #6139191a; box-shadow: 1px 3px 4px #57361f21;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="RSVP"] [data-emblem] {
+  width: clamp(140px, 42cqi, 217px); aspect-ratio: 3; background: var(--doves) center / contain no-repeat;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="RSVP"] [data-emblem] svg { visibility: hidden; }
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="RSVP"] > button {
+  min-height: 55px; padding: 15px 26px; border: 0;
+  color: #fffaf1; background: linear-gradient(#a72c38, #801c24);
+  outline: 1px dashed #f8d7aaac; outline-offset: -5px; box-shadow: 0 2px 0 #580e1a, 0 5px 13px #68371b33;
+}
+.edition[data-invitation-theme="FOLK_LINEN"] [data-vowly-block="RSVP"] > button:focus-visible {
+  outline: 3px solid var(--madder); outline-offset: 4px;
+}

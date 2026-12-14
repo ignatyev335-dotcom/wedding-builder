@@ -41,7 +41,10 @@ export function weekStrip(date: Date) {
 export function resolveCalendarStyle(theme: ThemeCode, style: CalendarStyleCode = "AUTO") {
   if (style !== "AUTO") return style;
   switch (theme) {
-    case "FOLK": return "CARVED";
+    case "FOLK":
+    case "FOLK_BLOOM": return "CARVED";
+    case "FOLK_FROST": return "ORBIT";
+    case "FOLK_LINEN": return "STRIP";
     case "CINEMA": return "FILM";
     case "EDITORIAL": return "DATE";
     default: return "MONTH";
@@ -58,6 +61,9 @@ export function resolveCountdownStyle(
   if (choice !== "AUTO") return choice;
   switch (theme) {
     case "FOLK": return "CARVED";
+    case "FOLK_BLOOM": return "DIAL";
+    case "FOLK_FROST": return "CRYSTAL";
+    case "FOLK_LINEN": return "MINIMAL";
     case "CINEMA": return "FILM";
     case "PEARL": return "CRYSTAL";
     case "EDITORIAL": case "MODERN":

@@ -23,7 +23,7 @@ try {
     await page.locator('input[name="weddingDate"]').fill("2031-07-14");
     assert.match(await fitting.textContent(), /Лада/);
     await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
-    assert.equal(await page.locator('[data-create-style-picker] input[name="theme"]').count(), 16);
+    assert.equal(await page.locator('[data-create-style-picker] input[name="theme"]').count(), 19);
     await page.locator('label:has(input[name="theme"][value="porcelain"])').click();
     assert.equal(await fitting.getAttribute("data-current-fitting"), "porcelain");
     assert.equal(await fitting.locator("picture").count(), 0);
@@ -40,4 +40,4 @@ try {
     await page.close();
   }
 } finally { await browser.close(); }
-console.log("PASS first-screen form, live fitting, all 16 styles, focus return and larger preview on mobile and desktop");
+console.log("PASS first-screen form, live fitting, all 19 styles, focus return and larger preview on mobile and desktop");

@@ -1,0 +1,399 @@
+/* A silver swan clasp binds a frost-covered pane to a midnight velvet inscription. */
+.cover {
+  --silver: #e7f2ff;
+  --serif: "Vowly Cormorant", Georgia, serif;
+  --script: "Vowly Mix Oranienbaum", "Vowly Cormorant", Georgia, serif;
+  --clasp: clamp(152px, 56cqi, 298px);
+  --foot: clamp(20px, 3.6svh, 42px);
+  position: relative;
+  isolation: isolate;
+  container: frost / inline-size;
+  display: grid;
+  grid-template-areas: "glass" "names" "button";
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(238px, 1fr) auto auto;
+  width: 100%;
+  min-width: 0;
+  min-height: clamp(490px, calc(100svh - var(--folk-demo-header, 0px)), 1020px);
+  padding: 0 0 var(--foot);
+  overflow: hidden;
+  color: #fff;
+  background:
+    radial-gradient(ellipse at 68% 126%, #4574a45c, transparent 47%),
+    radial-gradient(ellipse at 46% 65%, #31557c, #18385c 45%, #0b1c34 89%);
+  text-align: center;
+  font: normal 400 1rem/1.3 var(--serif);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.cover, .cover * { box-sizing: border-box; }
+.cover::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 14px;
+  pointer-events: none;
+  background: linear-gradient(90deg, #9fb3d1, #fff 47%, #9fb3d1);
+  mask: url("/vowly/folk-frost/lace.svg") repeat-x center / 56px 14px;
+  opacity: .63;
+}
+.pane {
+  position: relative;
+  grid-area: glass;
+  display: block;
+  width: 100%;
+  height: 100%;
+  isolation: isolate;
+  overflow: hidden;
+  background: #193550;
+}
+.pane::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  background: linear-gradient(0deg, #10243b88, transparent 18%);
+  box-shadow: inset 0 0 0 1px #e4f2ff9e, inset 0 0 0 5px #0e2d4426, inset 0 0 0 6px #f4fcff6e;
+}
+.portrait, .sky, .mist, .rime, .rime span {
+  position: absolute;
+  display: block;
+  inset: 0;
+  pointer-events: none;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: var(--frost-fit, contain);
+  object-position: var(--frost-position, center);
+}
+.portrait[data-stock] img { object-fit: cover; object-position: 50% 40%; }
+.wash {
+  position: absolute;
+  inset: -14%;
+  width: 128%;
+  height: 128%;
+  filter: blur(28px);
+  opacity: .7;
+}
+.sky {
+  background:
+    radial-gradient(circle at 50% 40%, #fffef9 0 6%, #e8f4ff4a 6.3%, transparent 28%),
+    radial-gradient(ellipse at 50% 105%, #dae9f4, #859ebd 36%, #233e64 77%, #162a49);
+}
+.mist {
+  background: radial-gradient(ellipse closest-side, #e1f3ff0a 40%, #d7efff38 78%, #c1e1f0a3);
+  backdrop-filter: blur(2px) saturate(.72);
+  mask-image: radial-gradient(ellipse closest-side, #0001 21%, black 97%);
+  transition: opacity .65s ease;
+}
+.rime span::before, .rime span::after {
+  position: absolute;
+  content: "";
+  bottom: -1%;
+  left: -.5%;
+  width: min(52%, 470px);
+  height: 51%;
+  background: url("/vowly/folk-frost/ice.webp") no-repeat bottom left / 100% 100%;
+  opacity: .97;
+  transform-origin: bottom left;
+  transition: transform 1.15s cubic-bezier(.15,.72,.26,1), opacity .95s ease;
+}
+.rime span::after { left: auto; right: -.5%; transform-origin: bottom right; scale: -1 1; background-position: bottom right; translate: -100% 0; }
+.rime span:last-child { transform: rotate(180deg); }
+.cover[data-frost-open] .mist { opacity: 0; }
+.cover[data-frost-open] .rime span::before, .cover[data-frost-open] .rime span::after { transform: scale(.47); opacity: .12; }
+.panel {
+  position: relative;
+  z-index: 2;
+  grid-area: names;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  padding: calc(var(--clasp) * .15 + 8px) 5% 0;
+  border-top: 1px solid #c7d9e8;
+  box-shadow: 0 -2px 0 #182c46aa;
+}
+.cameo {
+  position: absolute;
+  width: var(--clasp);
+  aspect-ratio: 3;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%,-55%);
+  pointer-events: none;
+  background: url("/vowly/folk-frost/swans.webp") center / contain no-repeat;
+  filter: drop-shadow(0 1px 1px #14233a) drop-shadow(0 5px 5px #02132a55);
+}
+.cover .panel .names {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-flow: row wrap;
+  max-width: 100%;
+  min-width: 0;
+  margin: 0;
+  gap: .05em .18em;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  color: #fff;
+  font: 400 calc(clamp(32px, 11.15cqi, 78px) * var(--frost-size))/1.12 var(--user-cover-font, var(--script));
+  text-shadow: 0 1px 0 #a2b3c2, 0 3px 6px #04162b70;
+  letter-spacing: -.025em;
+  text-transform: none;
+}
+.names span { min-width: 0; max-width: 100%; }
+.cover .panel .names i { color: #cddff1; font: italic 400 .64em/1.1 var(--serif); }
+.cover[data-cover-font="BAD_SCRIPT"] .panel .names { line-height: 1.45; }
+.panel time {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .65em;
+  margin-top: clamp(5px, 1.5cqi, 13px);
+  color: var(--silver);
+  font: 400 clamp(18px, 5.4cqi, 30px)/1.24 var(--serif);
+  letter-spacing: .045em;
+  font-variant-numeric: lining-nums;
+}
+.panel time::before, .panel time::after {
+  content: "";
+  width: 1.55em;
+  height: 5px;
+  background: linear-gradient(90deg, transparent, #bed0e6);
+  clip-path: polygon(0 41%, 80% 41%, 90% 0, 100% 50%, 90% 100%, 80% 59%, 0 59%);
+}
+.panel time::after { transform: scaleX(-1); }
+.venue, .thanks {
+  color: #dce8f6;
+  font: 400 clamp(13px,3.2cqi,16px)/1.4 "Vowly UI", "Segoe UI", sans-serif;
+  letter-spacing: .035em;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.thanks { margin: 0 0 12px; }
+.toggle {
+  grid-area: button;
+  display: block;
+  margin: clamp(15px, 2.4svh, 26px) auto 4px;
+  padding: 0;
+  width: min(81%, 292px);
+  border: none;
+  border-radius: 100px;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Tapping the glass and tapping the handle are one native, focusable action. */
+.toggle::before { content: ""; position: absolute; z-index: 1; inset: 0; }
+.handle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-height: 54px;
+  padding: 10px clamp(14px, 5cqi, 24px);
+  border: 1px solid #fdfeff;
+  border-radius: inherit;
+  color: #183259;
+  background: linear-gradient(172deg, #dae7f8, #fff 40%, #e4effa 68%, #b4cbe0);
+  font: 550 16px/1.3 "Vowly UI", "Segoe UI", sans-serif;
+  box-shadow: inset 0 0 0 3px #fff8, inset 0 0 0 4px #748eaa88, 0 2px 0 #8ba2b9, 0 6px 12px #020e2166;
+  transition: transform .24s ease, box-shadow .22s ease;
+}
+.handle::before, .handle::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1px solid #879eb6;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg,#82a3c2,#11355f 64%);
+  box-shadow: 0 0 0 1px #fff;
+}
+.cover .toggle:focus-visible { outline: 2px solid #fff; outline-offset: 5px; }
+.toggle:active .handle { transform: translateY(2px); }
+@media (hover: hover) {
+  .toggle:hover:not(:active) .handle { transform: translateY(-2px); box-shadow: inset 0 0 0 3px #fff8, inset 0 0 0 4px #748eaa88, 0 2px 0 #92aec9, 0 6px 23px #9dc5ff5c; }
+}
+.cover[data-cover-layout="TOP"] {
+  grid-template-areas: "names" "glass" "button";
+  grid-template-rows: auto minmax(230px, 1fr) auto;
+}
+.cover[data-cover-layout="TOP"] .panel { padding-block: 62px calc(var(--clasp) * .16 + 6px); border: none; }
+.cover[data-cover-layout="TOP"] .cameo { top: 100%; transform: translate(-50%,-43%); }
+.cover[data-cover-layout="LEFT"] .panel { justify-items: start; text-align: start; }
+.cover[data-cover-layout="RIGHT"] .panel { justify-items: end; text-align: end; }
+.cover[data-cover-layout="LEFT"] .names { justify-content: start; }
+.cover[data-cover-layout="RIGHT"] .names { justify-content: end; }
+.cover[data-compact][data-invitation-cover][data-cover-layout] { display: grid; text-transform: none; }
+.cover[data-compact] {
+  --clasp: 55cqi;
+  grid-template-rows: 71% 29%;
+  grid-template-areas: "glass" "names";
+  min-height: 0;
+  padding: 0;
+  aspect-ratio: 4 / 5;
+}
+.cover[data-compact]::after { height: 2.4cqi; mask-size: 9.2cqi 2.4cqi; }
+.cover[data-compact] .panel { padding: 8.6cqi 3% 3.5cqi; border-width: .4cqi; }
+.cover[data-compact] .panel .names { font-size: calc(10.7cqi * var(--frost-size)); }
+.cover[data-compact] time { font-size: 5.7cqi; margin-top: 1.45cqi; }
+.cover[data-compact][data-cover-layout="TOP"] { grid-template-areas: "names" "glass"; grid-template-rows: 29% 71%; }
+.cover[data-compact][data-cover-layout="TOP"] .panel { padding-block: 3cqi 9.2cqi; }
+@container invite (min-width: 840px) {
+  .cover:not([data-compact]):not([data-cover-layout="TOP"],[data-cover-layout="BELOW"]) {
+    grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    grid-template-areas: "glass ." "glass names" "glass button" "glass .";
+    padding: 0;
+    min-height: clamp(620px, calc(100svh - 62px), 1050px);
+  }
+  .cover:not([data-compact])[data-cover-layout="LEFT"] {
+    grid-template-columns: minmax(0, 46fr) minmax(0, 54fr);
+    grid-template-areas: ". glass" "names glass" "button glass" ". glass";
+  }
+  .cover:not([data-compact]):not([data-cover-layout="TOP"],[data-cover-layout="BELOW"]) .panel {
+    align-self: end; justify-items: center; padding: 48px 6% 0;
+    border: 0; box-shadow: none; text-align: center;
+  }
+  .cover:not([data-compact]):not([data-cover-layout="TOP"],[data-cover-layout="BELOW"]) .cameo {
+    position: relative; top: auto; left: auto; width: min(85%,370px); transform: none; margin-bottom: 24px;
+  }
+  .cover:not([data-compact]):not([data-cover-layout="TOP"],[data-cover-layout="BELOW"]) .names {
+    font-size: calc(clamp(54px, 6.7cqi, 108px) * var(--frost-stack));
+    flex-direction: column; align-items: center; gap: .01em;
+  }
+  .cover:not([data-compact]):not([data-cover-layout="TOP"],[data-cover-layout="BELOW"]) .names i { font-size: .45em; }
+  .cover:not([data-compact]) .toggle { align-self: start; margin-block: 28px 48px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toggle .handle, .rime span::before, .rime span::after, .mist { transition: none; }
+  .cover .toggle .handle { transform: none; }
+}
+
+/* Each chapter is a separate leaf. Reordering or hiding one must not change
+   the next leaf's ink, ornament, or the chosen calendar/countdown artwork. */
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_FROST"] {
+  --theme-bg: #edf4f9;
+  --theme-surface: #dce8f1;
+  --theme-text: #162f4c;
+  --theme-ink: #122c4a;
+  --theme-muted: #38536c;
+  --theme-accent: #264c72;
+  --theme-display: "Vowly Mix Oranienbaum", "Vowly Cormorant", Georgia, serif;
+  --theme-body: "Vowly UI", "Segoe UI", sans-serif;
+  --chapter-button: 28px;
+  --chapter-rule: 1px solid #6f8cab52;
+  --fabric-cut: 50% 50% 44% 44% / 56% 56% 44% 44%;
+  --fabric-ratio: .82;
+  color: var(--theme-text);
+  background: var(--theme-bg);
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_FROST"] > :global(.wedding-sortable-blocks) {
+  width: 100%; max-width: none;
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_FROST"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
+  position: relative; isolation: isolate;
+  width: 100%; max-width: none; margin-inline: auto;
+  padding-inline: max(clamp(20px, 6cqi, 80px), calc(50% - 510px));
+  padding-block: clamp(46px, 9.5cqi, 86px);
+  color: var(--theme-text); text-align: center;
+  background: var(--leaf, radial-gradient(ellipse at 50% 25%, #f9fcff, #e1edf6));
+}
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK_FROST"] [data-vowly-block]:not([data-vowly-block="HERO"],[data-vowly-block="WELCOME"]):not([hidden])::before {
+  content: ""; display: block; position: absolute; inset: 3px 0 auto;
+  height: 17px; width: 100%; pointer-events: none;
+  background: var(--theme-accent); opacity: .43;
+  mask: url("/vowly/folk-frost/lace.svg") repeat-x center / 65px 17px;
+  transform: none; border: 0; z-index: 0;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
+  margin: 0 auto .42em; max-width: 17em;
+  color: inherit; letter-spacing: -.025em; text-transform: none; text-wrap: balance;
+  font: 400 clamp(35px, 9.8cqi, 68px)/1.07 var(--selected-font, var(--theme-display));
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-emblem][data-ornament]:not([data-emblem="MAP"]) {
+  display: grid; place-items: center;
+  width: clamp(140px,40cqi,204px); aspect-ratio: 192 / 82; margin: 0 auto clamp(13px,3cqi,22px);
+  background: url("/vowly/folk-frost/brooch.svg") center / contain no-repeat;
+  filter: drop-shadow(0 2px 2px #1227413d);
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-emblem]:not([data-emblem="MAP"]) svg {
+  color: #f5fbff; filter: drop-shadow(0 1px 1px #0e223c);
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-emblem]:not([data-emblem="MAP"]) path:not(:last-child) { opacity: .48; }
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="WELCOME"] > div:first-child {
+  max-width: 575px; margin-inline: auto;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="WELCOME"] > div:first-child p {
+  color: var(--theme-muted);
+  font: 400 clamp(22px,5.6cqi,29px)/1.32 "Vowly Cormorant",Georgia,serif;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="WELCOME"] > div:first-child > span {
+  display: block; margin: 0 auto .45em; font: italic 400 clamp(24px,6cqi,35px)/1.2 "Vowly Cormorant",Georgia,serif;
+  text-transform: none; letter-spacing: normal;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="COUNTDOWN"],
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="MAP"],
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="WISHLIST"] {
+  --leaf: linear-gradient(130deg,#d9e7f2, #f8fcff 44%, #d2e3f0);
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TIMELINE"] {
+  --leaf: radial-gradient(ellipse at 50% 58%, #315579, #193859 54%, #0c203c 100%);
+  --theme-text: #f7fbff; --theme-accent: #dcefff;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TIMELINE"] :global(.timeline-row) {
+  width: min(100%, 620px);
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) :is(time,p) {
+  padding-block: clamp(14px, 4cqi, 20px);
+  border: none; color: var(--theme-text); text-align: start;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  position: relative; justify-content: center;
+  padding-right: 15px; font-size: clamp(21px, 5.2cqi, 31px);
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::before {
+  content: ""; position: absolute; inset: 0 0 0 auto; width: 1px;
+  background: #d5e7ff80;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time::after {
+  content: ""; position: absolute; right: -5px; width: 11px; height: 11px; top: calc(50% - 5.5px);
+  border: 1px solid #fff; transform: rotate(45deg);
+  background: linear-gradient(135deg,#fff,#a9c5e1 49%,#5077a1 51%,#e0ecff);
+  box-shadow: 0 0 0 3px #264666, 0 0 11px 1px #dceeff8c;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  padding-inline-start: clamp(18px, 5cqi, 42px);
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  background-image: linear-gradient(145deg,#fff5 5%,transparent 36%,#1726422b 82%,#fff5);
+  box-shadow: inset 0 2px 3px #fff8, inset 0 -3px 6px #1a385436, 0 3px 4px #21334529;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="MAP"] [data-emblem] {
+  width: min(85%,350px); padding: 18px 10px 12px;
+  border-radius: 50% 50% 12px 12px / 64% 64% 12px 12px;
+  border: 3px double #6f8aab; box-shadow: inset 0 0 25px #668cac40, 0 3px 7px #35557820;
+  background: radial-gradient(ellipse at 50% 85%,#fff 18%,#d1e4f4);
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="TRANSFER"] :global(.transfer-details) > span {
+  background: #f8fbff; border: 3px double #768faa66;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="RSVP"] {
+  --leaf: radial-gradient(ellipse at 52% 12%,#fbfdff,#d6e5f2);
+  box-shadow: inset 0 0 0 8px #f4f9fda6, inset 0 0 0 9px #728aa975;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="RSVP"] > button {
+  min-height: 52px; border: 4px double #c2d7ee;
+  color: #fff; background: linear-gradient(160deg,#315782,#142f4f);
+  box-shadow: 0 3px 7px #142f4f40;
+}
+.edition[data-invitation-theme="FOLK_FROST"] [data-vowly-block="RSVP"] :global(.rsvp-form) {
+  background: #fafdffdd; border: 1px solid #728aa975; border-radius: 8px;
+}

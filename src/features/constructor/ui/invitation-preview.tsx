@@ -47,6 +47,10 @@ import { CountdownArt } from "./theme/countdown-art";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
 import folkStyle from "./theme/folk-edition.module.css";
+import { folkBloomEdition } from "./theme/folk-bloom";
+import { folkFrostEdition } from "./theme/folk-frost";
+import { folkLinenEdition } from "./theme/folk-linen";
+import { isFolkCollectionTheme } from "@/features/onboarding/lib/editorial-themes";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
 const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
@@ -169,6 +173,10 @@ export function InvitationPreview({
     : "Дата вашей свадьбы";
   const hasDesignedCover = isCoverTheme(currentTheme);
   const folk = currentTheme === "FOLK";
+  const folkCollection = isFolkCollectionTheme(currentTheme);
+  const folkEdition = folk ? folkStyle.edition : currentTheme === "FOLK_BLOOM" ? folkBloomEdition
+    : currentTheme === "FOLK_FROST" ? folkFrostEdition : currentTheme === "FOLK_LINEN" ? folkLinenEdition : "";
+
   const ornament = (chapter: IllustratedChapter) => hasDesignedCover && (
     <ChapterEmblem theme={currentTheme} chapter={chapter} />
   );
@@ -182,7 +190,7 @@ export function InvitationPreview({
 
   return (
     <article
-      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folk ? folkStyle.edition : ""} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getDesignThemeStyle(designTheme, customFont)}
@@ -292,7 +300,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      {hasDesignedCover && !folk && !activePostWeddingMode && (
+      {hasDesignedCover && !folkCollection && !activePostWeddingMode && (
         <InvitationGuide
           order={blockOrder}
           prefix={chapterId}
@@ -314,7 +322,7 @@ export function InvitationPreview({
                 {[personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName]
                   .filter(Boolean).join(" & ")}
               </span>
-            ) : !folk && <span>{t.dearGuests}</span>}
+            ) : !folkCollection && <span>{t.dearGuests}</span>}
             <h2>{t.welcome}</h2>
             <p>{invitationText}</p>
           </div>
@@ -333,7 +341,7 @@ export function InvitationPreview({
       {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
           {ornament("GALLERY")}
-          {!folk && <span>Love Story</span>}
+          {!folkCollection && <span>Love Story</span>}
           <h2>Моменты нашей истории</h2>
           <LoveStoryGallery photos={galleryPhotos} />
         </section>
@@ -344,7 +352,7 @@ export function InvitationPreview({
         <section className="wedding-module post-wedding-thanks" data-vowly-block="POST_WEDDING">
           {ornament("POST_WEDDING")}
           <ImagePlus size={19} />
-          {!folk && <span>Спасибо, что были рядом</span>}
+          {!folkCollection && <span>Спасибо, что были рядом</span>}
           <h2>Этот день стал особенным благодаря вам</h2>
           <p>{postWeddingThankYouText}</p>
           {postWeddingPhotoUrl ? (
@@ -371,7 +379,7 @@ export function InvitationPreview({
         >
           {ornament("COUNTDOWN")}
           <CalendarDays size={19} />
-          {!folk && <span>{language === "EN" ? "Until we meet" : language === "ZH" ? "距离我们相聚还有" : "До нашей встречи"}</span>}
+          {!folkCollection && <span>{language === "EN" ? "Until we meet" : language === "ZH" ? "距离我们相聚还有" : "До нашей встречи"}</span>}
           <h2>{countdownTitle}</h2>
           <Countdown
             weddingDate={weddingDate}
@@ -411,8 +419,8 @@ export function InvitationPreview({
             <>
               {ornament("TIMELINE")}
               <CalendarDays size={19} />
-              <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>
-              <h2>{{ RU: "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
+              {!folkCollection && <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>}
+              <h2>{{ RU: folkCollection ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
               <div className="timeline-row">
                 {timelineEvents.map((event) => (
                   <div className="timeline-preview-event" key={event.id}>
@@ -435,7 +443,7 @@ export function InvitationPreview({
         >
           {ornament("DRESS_CODE")}
           <Shirt size={19} />
-          {!folk && <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>}
+          {!folkCollection && <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>}
           <h2>{{ RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language]}</h2>
           <div className="preview-palette">
             {colorPalette.map((color, index) => (
@@ -466,7 +474,7 @@ export function InvitationPreview({
         >
           <MapPin size={19} />
           {ornament("MAP")}
-          {!folk && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
+          {!folkCollection && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
           <h2>{venueName || "До встречи на празднике"}</h2>
           <p>{venueAddress || { RU: "Адрес сообщим позже", EN: "Address to follow", ZH: "地址稍后公布" }[language]}</p>
           {(venueAddress || (mapLatitude !== null && mapLongitude !== null)) && (
@@ -487,7 +495,7 @@ export function InvitationPreview({
         >
           {ornament("TRANSFER")}
           <CalendarDays size={19} />
-          {!folk && <span>{{ RU: "Как добраться", EN: "Getting there", ZH: "交通安排" }[language]}</span>}
+          {!folkCollection && <span>{{ RU: "Как добраться", EN: "Getting there", ZH: "交通安排" }[language]}</span>}
           <h2>{{ RU: "Трансфер", EN: "Shuttle service", ZH: "接驳车" }[language]}</h2>
           {transferDescription?.trim() && <p>{transferDescription}</p>}
           {transferTime || transferMeetingPoint?.trim() ? (
@@ -514,7 +522,7 @@ export function InvitationPreview({
         >
           {ornament("WISHLIST")}
           <Gift size={19} />
-          {!folk && <span>Подарки</span>}
+          {!folkCollection && <span>Подарки</span>}
           <h2>Ваше присутствие — уже подарок</h2>
           <p>{wishlistText}</p>
           {noFlowersEnabled && (
@@ -568,7 +576,7 @@ export function InvitationPreview({
           ) : (
             <Users size={28} />
           )}
-          {!folk && <span>По всем вопросам</span>}
+          {!folkCollection && <span>По всем вопросам</span>}
           <h2>{coordinatorName}</h2>
           <p>{coordinatorRole || "Координатор свадьбы"}</p>
           <div className="coordinator-actions">
@@ -620,7 +628,7 @@ export function InvitationPreview({
           className="wedding-module wedding-faq"
         >
           {ornament("FAQ")}
-          {!folk && <span>Полезно знать</span>}
+          {!folkCollection && <span>Полезно знать</span>}
           <h2>Частые вопросы</h2>
           <div className="faq-accordion">
             {faqItems.map((item) => (
@@ -645,7 +653,7 @@ export function InvitationPreview({
         >
           <Users size={19} />
           {ornament("RSVP")}
-          {!folk && <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>}
+          {!folkCollection && <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>}
           <h2>{t.attendingQuestion}</h2>
           {!isRsvpOpen ? (
             <button

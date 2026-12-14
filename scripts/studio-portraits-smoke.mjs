@@ -17,23 +17,30 @@ try {
     const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
     await page.goto(origin.href, { waitUntil: "domcontentloaded" });
     const covers = page.locator('article[data-photo-required="true"]');
-    assert.equal(await covers.count(), 14);
+    assert.equal(await covers.count(), 17);
     const photos = new Map();
+    const portraits = new Set();
     for (const cover of await covers.all()) {
       const slug = await cover.getAttribute("data-style");
       await cover.scrollIntoViewIfNeeded();
       const img = cover.locator("picture[data-cover-portrait=true] img");
-      const source = await img.evaluate(async (element) => {
+      const { source, pixels } = await img.evaluate(async (element) => {
         await element.decode();
         assertDimensions(element);
-        return new URL(element.currentSrc || element.src).pathname;
+        // Different filenames must not conceal two copies of the same portrait.
+        const sample = document.createElement("canvas");
+        sample.width = sample.height = 32;
+        sample.getContext("2d").drawImage(element, 0, 0, sample.width, sample.height);
+        return { source: new URL(element.currentSrc || element.src).pathname, pixels: sample.toDataURL() };
         function assertDimensions(image) {
           if (image.naturalWidth < 400 || image.naturalHeight < 400) throw new Error("Portrait is missing or undersized");
         }
       });
       photos.set(slug, source);
+      assert.ok(!portraits.has(pixels), slug + ": couple's picture reused");
+      portraits.add(pixels);
     }
-    assert.equal(new Set(photos.values()).size, 14);
+    assert.equal(new Set(photos.values()).size, 17);
     const illustrations = page.locator('article[data-photo-required="false"]');
     assert.equal(await illustrations.count(), 2);
     assert.equal(await illustrations.locator('picture[data-cover-portrait=true]').count(), 0);
@@ -65,7 +72,7 @@ try {
       }
     }
     await page.close();
-    console.log("PASS", viewport.width, "14 unique full-resolution gallery and demo photos; 2 without a portrait");
+    console.log("PASS", viewport.width, "17 unique full-resolution gallery and demo photos; 2 without a portrait");
   }
 } finally {
   await browser.close();

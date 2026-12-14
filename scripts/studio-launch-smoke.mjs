@@ -25,10 +25,12 @@ if (output) await mkdir(output, { recursive: true });
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 // Deliberately independent of the app registry: missing styles must fail the smoke.
+const pairedFolk = ["lacquer-roses", "silver-frost", "linen-vow"];
 const themes = [
   "letter", "in-frame", "garden-plan", "white-space", "sunwoven",
   "afterform", "rose-noir", "midnight", "porcelain", "alpine",
   "silk-ribbon", "pearl-vows", "citrus-villa", "velvet-evening", "blossom-letter", "red-window",
+  ...pairedFolk,
 ];
 const needsPhoto = (slug) => !["garden-plan", "porcelain"].includes(slug);
 const screens = [
@@ -60,16 +62,19 @@ async function thumbnails(items, label) {
       artwork: cover?.dataset.invitationCover,
       full: photo && art.width > 0 && art.height > 0 &&
         ["top", "right", "bottom", "left"].every((edge) => Math.abs(photo[edge] - art[edge]) <= 1),
+      paired: photo && art.width > 0 && art.height > 0 &&
+        Math.abs(photo.width - art.width) <= 1 && photo.height >= art.height * .35,
       portraits: cover?.querySelectorAll('picture[data-cover-portrait="true"] img[src]').length,
       pictures: cover?.querySelectorAll("picture").length,
     };
   }));
   checkThemes(values.map((item) => item.slug), label);
-  for (const { slug, required, artwork, portraits, pictures, full } of values) {
+  for (const { slug, required, artwork, portraits, pictures, full, paired } of values) {
     assert.equal(artwork, slug, label + ": wrong artwork " + slug);
     assert.equal(required, String(needsPhoto(slug)), label + ": wrong photo label " + slug);
     assert.equal(portraits, Number(needsPhoto(slug)), label + ": wrong portrait count " + slug);
-    if (needsPhoto(slug) && slug !== "red-window") assert.ok(full, label + ": inset photo " + slug);
+    if (pairedFolk.includes(slug)) assert.ok(paired, label + ": inset or tiny folk portrait " + slug);
+    else if (needsPhoto(slug) && slug !== "red-window") assert.ok(full, label + ": inset photo " + slug);
     else if (!needsPhoto(slug)) assert.equal(pictures, 0, label + ": illustration has a photograph " + slug);
   }
 }
@@ -103,8 +108,12 @@ async function photoMetrics(hero) {
     const venue = art.querySelector("[data-photo-venue], [data-cover-venue]");
     return {
       drift, x: rect.x, y: rect.y, width: rect.width, height: rect.height,
+      split: text && (photo.bottom <= text.top + 1 || photo.top >= text.bottom - 1 ||
+        photo.right <= text.left + 1 || photo.left >= text.right - 1),
+      photoWidth: photo.width, photoHeight: photo.height,
       requested: art.dataset.coverLayout, placement, separated, fit: getComputedStyle(image).objectFit,
       vw: document.documentElement.clientWidth, vh: window.innerHeight,
+      demoBar: document.querySelector("header:has(a[href='/#templates'])")?.getBoundingClientRect().bottom ?? 0,
       visible: image.checkVisibility({ opacityProperty: true, visibilityProperty: true }),
       venue: venue?.textContent?.trim(), venueVisible: Boolean(venue?.getClientRects().length),
       names: Boolean(art.querySelector("h1")?.textContent.trim()), outside,
@@ -113,14 +122,22 @@ async function photoMetrics(hero) {
 }
 
 async function assertPhotoLayout(hero, slug, { inEditor = false, venue, safeUpload = false } = {}) {
-  if (safeUpload) {
+  if (safeUpload && !pairedFolk.includes(slug)) {
     // The safe fallback already contains the photo. The measured position is
     // populated after the newly opened preview has a width and a decoded image.
     await hero.and(hero.page().locator('[data-cover-placement]')).waitFor();
   }
   const shape = await photoMetrics(hero);
   assert.ok(shape?.visible, slug + ": invisible photograph");
-  if (safeUpload) {
+  if (pairedFolk.includes(slug)) {
+    // The full-width portrait and the title occupy separate panes, not a text overlay.
+    assert.ok(shape.split, slug + ": title covers the portrait");
+    assert.ok(shape.photoWidth * shape.photoHeight >= .35 * shape.width * shape.height,
+      slug + ": tiny portrait");
+    if (shape.width < 600) assert.ok(Math.abs(shape.photoWidth - shape.width) <= 1,
+      slug + ": mobile portrait is not edge-to-edge");
+    assert.equal(shape.fit, safeUpload ? "contain" : "cover", slug + ": stretched or cropped portrait");
+  } else if (safeUpload) {
     assert.equal(shape.requested, "AUTO", slug + ": new upload lacks automatic composition");
     assert.equal(shape.fit, "contain", slug + ": unmarked photo must not be cropped");
     assert.ok(shape.separated, slug + ": caption intersects photo or photo is inset (" + shape.placement + ")");
@@ -132,8 +149,11 @@ async function assertPhotoLayout(hero, slug, { inEditor = false, venue, safeUplo
   if (venue) assert.ok(shape.venue.includes(venue), slug + ": stale venue");
   assert.deepEqual(shape.outside, [], slug + ": text extends past the cover");
   if (!inEditor) {
-    assert.ok(Math.abs(shape.x) <= 1 && Math.abs(shape.y) <= 1 && Math.abs(shape.vw - shape.width) <= 1 &&
-      Math.abs(shape.vh - shape.height) <= 1, slug + ": cover must fill the entire first viewport " +
+    // The folk showcase keeps a separate, non-overlaid toolbar. Count it
+    // towards the first screen so the frost action can stay above the fold.
+    const top = pairedFolk.includes(slug) ? shape.demoBar : 0;
+    assert.ok(Math.abs(shape.x) <= 1 && Math.abs(shape.y - top) <= 1 && Math.abs(shape.vw - shape.width) <= 1 &&
+      shape.height + top >= shape.vh - 1 && shape.height <= shape.vh + 1, slug + ": cover must fill the entire first viewport " +
       [shape.x, shape.y, shape.width, shape.height, shape.vw, shape.vh].join(", "));
   }
 }
@@ -155,6 +175,10 @@ async function checkPortrait(hero, slug, expectedImage, interactive = true) {
     };
   });
   assert.ok(frame.loaded && frame.width > 40 && frame.height > 40, slug + ": portrait failed to render");
+  if (slug === "silver-frost" && !interactive) {
+    assert.equal(await hero.locator("[data-frost-toggle]").isVisible(), false, "frost control needs JavaScript");
+    assert.equal(await hero.locator("[data-frost-mist]").isVisible(), false, "SSR must not conceal the portrait");
+  }
   if (slug === "red-window") {
     assert.equal(await hero.getAttribute("data-folk-shutters"), "closed");
     if (interactive) {
@@ -175,7 +199,7 @@ async function checkPortrait(hero, slug, expectedImage, interactive = true) {
 
 async function catalog(page) {
   await thumbnails(page.locator("#templates article"), "catalog");
-  assert.equal(await page.locator('#with-photo article[data-photo-required="true"]').count(), 14);
+  assert.equal(await page.locator('#with-photo article[data-photo-required="true"]').count(), 17);
   assert.equal(await page.locator('#without-photo article[data-photo-required="false"]').count(), 2);
   const links = await page.locator('#templates article').evaluateAll((cards) => cards.map((card) => ({
     demo: card.querySelector('a[href^="/demo/"]')?.getAttribute("href"),
@@ -437,7 +461,7 @@ async function serverHtml({ page }) {
     assert.ok(!pixels.has(digest), slug + ": cover identical to " + pixels.get(digest));
     pixels.set(digest, slug);
   }
-  console.log("PASS no-JS: 16 catalog pairs, 14 photo + 2 illustrated, 16 distinct server covers, safe pre-hydration form");
+  console.log("PASS no-JS: 19 catalog pairs, 17 photo + 2 illustrated, 19 distinct server covers, safe pre-hydration form");
 }
 
 async function catalogFlow({ page, context }, screen) {
@@ -580,9 +604,13 @@ async function localRoundTrip(state, browser, screen, portrait) {
   await activate(page, page.locator('[data-studio-tab="design"]'));
   const options = page.locator("[data-editor-theme]");
   await thumbnails(options, "editor");
-  for (const [mode, count] of [["photo", 14], ["art", 2], ["all", 16]]) {
+  for (const [mode, count] of [["photo", 17], ["art", 2], ["folk", 4], ["all", 19]]) {
     await activate(page, page.locator('[data-photo-filter="' + mode + '"]'));
     assert.equal(await options.count(), count, "wrong editor filter " + mode);
+    if (mode === "folk") {
+      const selected = await options.evaluateAll(nodes => nodes.map(node => node.dataset.editorTheme));
+      assert.deepEqual(selected.sort(), ["red-window", ...pairedFolk].sort(), "wrong Russian collection");
+    }
   }
   await page.locator('[data-editor-theme="' + theme + '"][aria-pressed="true"]').waitFor();
   await save(() => activate(page, page.locator('[data-editor-theme="' + changedTheme + '"]')));
@@ -706,7 +734,7 @@ try {
       console.log("PASS " + screen.label + ": /demo/" + slug + " → RSVP + themed create; catalog → themed create");
     }
     console.log("PASS " + screen.label + ": " + screen.width + "×" + screen.height +
-      ", 16 styles, no overflow, no autoplay, no runtime errors");
+      ", 19 styles, no overflow, no autoplay, no runtime errors");
   }
 } finally {
   await browser.close();

@@ -23,10 +23,10 @@
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > div:first-child p::first-letter {
   float:left;font-family:var(--folk-type);font-size:4em;line-height:.75;padding:.13em .12em 0 0;color:var(--folk-red);
 }
-.edition[data-invitation-theme="FOLK"] [data-invitation-date]:is([data-calendar-style="MONTH"],[data-calendar-style="DATE"],[data-calendar-style="STRIP"]) {
+.edition[data-invitation-theme="FOLK"] [data-invitation-date]:is([data-calendar-style="MONTH"],[data-calendar-style="STRIP"]) {
   border:3px double #982b2c80; border-radius:0; background:#fff4e3; max-width:490px; margin-inline:auto; color:var(--folk-dark);
 }
-.edition[data-invitation-theme="FOLK"] [data-invitation-date]:is([data-calendar-style="MONTH"],[data-calendar-style="DATE"],[data-calendar-style="STRIP"]) strong { font-family:var(--folk-type); color:var(--folk-red); }
+.edition[data-invitation-theme="FOLK"] [data-invitation-date]:is([data-calendar-style="MONTH"],[data-calendar-style="STRIP"]) strong { font-family:var(--folk-type); color:var(--folk-red); }
 .edition[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]):not([hidden]) {
   --theme-text:#fff3dd; --theme-ink:#fff3dd; --theme-muted:#f1d4b8;
   color:#fff3dd; background:#92282b; text-align:center;
