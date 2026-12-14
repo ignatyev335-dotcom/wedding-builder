@@ -181,7 +181,12 @@ export function WeddingDateCard({ date, time, language, theme, calendarStyle, co
     <div className={css.dateCard} data-invitation-date={stamp} data-calendar-style={style}>
       <time dateTime={stamp} className={css.srOnly}>{t.calendar}: {full}</time>
       {artwork}
-      {clock && <span className={css.clock}>{t.start} <time dateTime={clock}>{clock}</time></span>}
+      {clock && (theme === "FOLK" && style === "CARVED" ? (
+        <span className={art.carvedClock} data-folk-calendar-clock="">
+          <span>{t.start}</span>
+          <time dateTime={clock}>{clock}</time>
+        </span>
+      ) : <span className={css.clock}>{t.start} <time dateTime={clock}>{clock}</time></span>)}
     </div>
   );
 }
