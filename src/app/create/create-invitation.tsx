@@ -136,7 +136,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
       {preview && <ProductPreviewBridge screen="quiz" />}
       <header className={s.bar}>
         <Link className={s.logo} href="/" aria-label="Vowly, на главную">vowly</Link>
-        <Link className={s.navLink} href="/dashboard">Мои приглашения <ArrowUpRight size={16} /></Link>
+        <Link className={s.navLink} href="/dashboard">Личный кабинет <ArrowUpRight size={16} /></Link>
       </header>
       <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>
       <form method="post" className={s.create} aria-busy={inactive} onSubmit={(event) => {

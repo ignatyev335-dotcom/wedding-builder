@@ -15,7 +15,7 @@ import s from "./landing.module.css";
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 
 const questions = [
-  ["Нужна ли регистрация?", "Начать можно без аккаунта. Чтобы вернуться к черновику, откройте «Мои приглашения» на том же устройстве и в том же браузере. Если удалить cookie или закрыть приватное окно, доступ к редактору пропадёт."],
+  ["Нужна ли регистрация?", "Начать можно без аккаунта. Чтобы вернуться к черновику, откройте «Личный кабинет» на том же устройстве и в том же браузере. Если удалить cookie или закрыть приватное окно, доступ к редактору пропадёт."],
   ["Можно обойтись без фотографии?", "Да, у «Фарфора» и «Плана сада» обложки с иллюстрациями. Для остальных стилей перед публикацией нужен ваш снимок. Фотографии из примеров в приглашение не переносятся."],
   ["Как разместить имена, чтобы они не закрывали лица?", "В «Фотостудии» перетащите надпись пальцем на свободное место. Для телефона и компьютера можно выбрать разные снимки и расположить текст на каждом отдельно."],
   ["Как дать доступ только своим?", "Включите защиту PIN-кодом и сообщите код гостям отдельно от ссылки. Устанавливать приложение и создавать аккаунт им не нужно."],
@@ -66,7 +66,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
             <a href="#features">Для гостей</a>
             <a href="#faq">Вопросы</a>
           </nav>
-          <Link href="/dashboard" className={s.account}>Кабинет <ArrowUpRight size={16} aria-hidden /></Link>
+          <Link href="/dashboard" className={s.account}>Личный кабинет <ArrowUpRight size={16} aria-hidden /></Link>
         </header>
         <section className={s.hero} aria-labelledby="invitation-title" data-product-section="hero">
           <div className={s.heading}>
@@ -113,7 +113,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <a href="#top" className={s.brand} aria-label="Vowly, наверх">vowly</a>
         <a href="#templates">Шаблоны</a>
         <Link href="/privacy">О данных</Link>
-        <Link href="/dashboard">Мои приглашения</Link>
+        <Link href="/dashboard">Кабинет пары</Link>
         <a href="#top">Наверх <ArrowUp size={15} aria-hidden /></a>
       </footer>
     </main>

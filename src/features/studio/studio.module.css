@@ -75,7 +75,7 @@
 .identity { grid-area: identity; padding-inline: calc(var(--bar-padding) - 6px) 7px; }
 .actions { grid-area: actions; justify-content: flex-end; padding-right: var(--bar-padding); }
 .reviewBar { grid-area: review; justify-content: space-between; padding-inline: var(--bar-padding); }
-.brand, .previewAction, .reviewBack, .back, .savedView, .textButton, .remove, .add, .next, .viewbar button {
+.accountBack, .previewAction, .reviewBack, .back, .savedView, .textButton, .remove, .add, .next, .viewbar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -84,15 +84,15 @@
   line-height: 1.25;
 }
 .identity svg, .actions svg, .link > svg, .rowText > svg, .mini > svg { flex: 0 0 auto; }
-.brand {
+.accountBack {
   flex: none;
-  gap: 1px;
+  gap: 2px;
   color: var(--wine);
-  font: 400 32px/1 var(--studio-serif);
-  letter-spacing: -.066em;
+  font: 550 clamp(.71rem, 2.8vw, .9rem)/1.15 var(--studio-sans);
   min-height: 44px;
   white-space: nowrap;
 }
+.accountBack:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
 .project { display: grid; min-width: 0; gap: 3px; }
 .names { display: none; }
 .status {
@@ -567,7 +567,6 @@ h2.heading { font-size: 29px; }
     overflow: hidden;
     white-space: nowrap;
   }
-  .brand { gap: 4px; font-size: 36px; }
   .reviewBar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .reviewBar .previewAction { justify-self: end; }
   .reviewBar .reviewBack { justify-self: start; }
@@ -693,7 +692,6 @@ h2.heading { font-size: 29px; }
 }
 @media (max-width: 365px) {
   .identity { gap: 7px; }
-  .brand { font-size: 27px; }
   .previewAction { padding: 8px 11px; font-size: 13px; }
   .status { font-size: 11px; }
   .status svg, .status i { display: none; }

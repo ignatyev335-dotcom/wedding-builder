@@ -52,6 +52,14 @@
   min-height: 44px;
   gap: 5px;
 }
+.account {
+  flex: none; white-space: nowrap;
+  padding-inline: 9px;
+  border: 1px solid #9a6f6b70; border-radius: 6px;
+}
+@media (max-width: 380px) {
+  .mast nav { display: none; } /* The hero still links to the template gallery. */
+}
 .mast nav a:nth-child(n + 2) { display: none; }
 .mast nav a:hover, .footer a:not(.brand):hover, .account:hover, .secondary:hover {
   text-decoration: underline;

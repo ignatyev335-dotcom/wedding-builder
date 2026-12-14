@@ -70,6 +70,7 @@ export function WeddingStudio({ initialData, initialTab, copy, visualPreview = f
   const published = useWeddingStore((state) => state.status === "PUBLISHED");
   const names = useWeddingStore((state) => [state.partnerOneName, state.partnerTwoName].filter(Boolean).join(" и "));
   const slug = initialData.slug;
+  const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
   const problem = sync.phase === "error" || sync.phase === "conflict";
   const guests = tab === "guests";
   const group = designPages.includes(tab) ? "design" : tab === "publish" ? "publish" : "content";
@@ -199,13 +200,13 @@ export function WeddingStudio({ initialData, initialTab, copy, visualPreview = f
         </header>
       ) : <>
         <header className={s.identity}>
-          <a className={s.brand} href="/dashboard" aria-label="Вернуться в мои проекты"
+          <a className={s.accountBack} href={accountHref}
             onClick={(event) => {
               if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey) return;
               event.preventDefault();
-              void persistSiteExtras().then(() => router.push("/dashboard")).catch(() => undefined);
+              void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
             }}>
-            <ChevronLeft size={17} /> Vowly
+            <ChevronLeft size={17} aria-hidden /> Личный кабинет
           </a>
           <div className={s.project}>
             <span className={s.names}>{names || "Приглашение"}</span>
