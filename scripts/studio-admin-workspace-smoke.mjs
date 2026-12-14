@@ -44,7 +44,7 @@ try {
     return { id: created.id, slug: created.slug, path };
   });
   assert.ok(fixture.id && fixture.slug);
-  await page.goto("/admin");
+  await page.goto("/admin?mode=protected");
   await page.getByLabel("Почта администратора").fill(email);
   await page.getByLabel("Пароль").fill("incorrect-password");
   await page.getByRole("button", { name: "Войти", exact: true }).click();

@@ -24,3 +24,7 @@ export type WorkspaceSection = (typeof workspaceSections)[number]["id"];
 export function workspaceHref(id: WorkspaceSection) {
   return id === "overview" ? "/admin/dashboard" : `/admin/dashboard?section=${id}`;
 }
+
+export function demoHref(area: WorkspaceSection | "editor") {
+  return area === "overview" ? "/admin/demo" : `/admin/demo?section=${area}`;
+}

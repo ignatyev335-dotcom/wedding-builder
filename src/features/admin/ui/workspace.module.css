@@ -323,3 +323,25 @@
   .workspace .main :global(.admin-table article :is(strong,span,small)) { white-space: normal; overflow-wrap: anywhere; }
   .workspace .main :global(.admin-table article input[type="checkbox"]) { width: 18px; height: 18px; }
 }
+
+.loginForm .demoEntry {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px;
+  border: 1px solid var(--green); background: var(--green); color: #fff8e9; border-radius: 3px;
+  padding: 11px 15px; min-height: 47px; font-size: 15px; font-weight: 650;
+}
+.loginForm .demoEntry:hover { background: var(--green-bright); }
+.demoNotice {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 7px 15px;
+  padding: 10px 12px; background: var(--sheet); border: 1px solid var(--line); border-left: 3px solid #a36a2d;
+}
+.demoNotice > div { flex: 1 1 200px; display: flex; align-items: start; gap: 9px; font-size: 12px; color: var(--muted); line-height: 1.4; }
+.demoNotice svg { color: var(--green); flex: 0 0 auto; margin-top: 1px; }
+.demoNotice strong { color: var(--ink); display: block; }
+.demoNotice button {
+  min-height: 38px; padding: 6px 10px; border: 1px solid var(--line); color: var(--green);
+  font-size: 12px; font-weight: 650; border-radius: 3px; background: var(--sheet); cursor: pointer;
+}
+.demoNotice button:hover { background: #e9ebdd; }
+.demoNotice p { flex: 1 0 100%; margin: 0; color: var(--green); font-size: 12px; }
+.demoNotice button { display: inline-flex; gap: 6px; align-items: center; }
+.demoNotice button svg { margin-top: 0; }
