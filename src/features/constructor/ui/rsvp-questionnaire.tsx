@@ -117,6 +117,7 @@ export function RsvpQuestionnaire(props: Props) {
 
 function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onComplete, saved }: Props & { saved: SavedAnswers }) {
   const language = useWeddingStore((state) => state.language);
+  const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
   const slug = useWeddingStore((state) => state.slug);
   const customQuestions = useWeddingStore((state) => state.customQuestions);
   const rsvpQuestionSettings = useWeddingStore((state) => state.rsvpQuestionSettings);
@@ -148,6 +149,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   const [error, setError] = useState("");
   const busy = useRef(false);
   const requestId = useRef<string | null>(null);
+  const stepHeading = useRef<HTMLDivElement>(null);
 
   const toggleAlcohol = (value: AlcoholPreferenceCode) => {
     setAlcoholPreferences((current) => {
@@ -174,14 +176,26 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   ];
   const currentStepIndex = Math.max(0, visibleSteps.indexOf(step));
   const isLastStep = currentStepIndex === visibleSteps.length - 1;
-  const goNext = () => {
-    setStep(visibleSteps[Math.min(currentStepIndex + 1, visibleSteps.length - 1)]);
+  const moveTo = (newIndex: number) => {
+    setStep(visibleSteps[newIndex]);
+    if (folk) requestAnimationFrame(() => {
+      const node = stepHeading.current;
+      if (!node) return;
+      node.focus({ preventScroll: true });
+      // The next group can be much taller than the last. Keep its header
+      // visible when a guest advances from a button at the bottom of the sheet.
+      const bounds = node.getBoundingClientRect();
+      if (bounds.top < 56 || bounds.bottom > window.innerHeight - 24) {
+        node.scrollIntoView({ block: "start", behavior: "instant" });
+      }
+    });
   };
-  const goBack = () => {
-    setStep(visibleSteps[Math.max(currentStepIndex - 1, 0)]);
-  };
+  const goNext = () => moveTo(Math.min(currentStepIndex + 1, visibleSteps.length - 1));
+  const goBack = () => moveTo(Math.max(currentStepIndex - 1, 0));
 
   const isDeclined = status === "DECLINED";
+  const progressSteps = folk && isDeclined ? [1] : visibleSteps;
+  const stepLabel = `${c.step} ${currentStepIndex + 1} ${c.of} ${progressSteps.length}`;
   const showPartnerMenu = !isDeclined && rsvpQuestionSettings.food && (personalizedGuest?.isCouple
     ? attendanceChoice === "BOTH" || attendanceChoice === "PARTNER"
     : rsvpQuestionSettings.plusOne && hasPlusOne);
@@ -247,18 +261,24 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
     </div>;
   }
 
+  const progress = (
+    <div className="rsvp-progress" role="progressbar"
+      aria-valuemin={1} aria-valuemax={progressSteps.length} aria-valuenow={currentStepIndex + 1}
+      aria-label={stepLabel}>
+      {progressSteps.map((item, index) => (
+        <i key={item} className={index <= currentStepIndex ? "is-active" : ""} />
+      ))}
+    </div>
+  );
+
   return (
     <div className="rsvp-form rsvp-questionnaire" aria-busy={isSaving} inert={isSaving} onClick={(event) => event.stopPropagation()}>
-      <div
-        className="rsvp-progress"
-        role="progressbar"
-        aria-valuemin={1} aria-valuemax={visibleSteps.length} aria-valuenow={currentStepIndex + 1}
-        aria-label={`${c.step} ${currentStepIndex + 1} ${c.of} ${visibleSteps.length}`}
-      >
-        {visibleSteps.map((item, index) => (
-          <i key={item} className={index <= currentStepIndex ? "is-active" : ""} />
-        ))}
-      </div>
+      {folk ? (
+        <div data-rsvp-step-heading="" ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel}>
+          <span data-rsvp-step-label="" aria-hidden="true">{stepLabel}</span>
+          {progress}
+        </div>
+      ) : progress}
 
       {personalizedGuest && (
         <p className="personal-rsvp-copy">

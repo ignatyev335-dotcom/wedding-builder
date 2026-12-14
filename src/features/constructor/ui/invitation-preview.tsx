@@ -47,6 +47,7 @@ import { CountdownArt } from "./theme/countdown-art";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
 import folkStyle from "./theme/folk-edition.module.css";
+import folkFaq from "./theme/folk-faq.module.css";
 import { folkBloomEdition } from "./theme/folk-bloom";
 import { folkFrostEdition } from "./theme/folk-frost";
 import { folkLinenEdition } from "./theme/folk-linen";
@@ -630,12 +631,18 @@ export function InvitationPreview({
           {ornament("FAQ")}
           {!folkCollection && <span>Полезно знать</span>}
           <h2>Частые вопросы</h2>
-          <div className="faq-accordion">
+          <div className={folk ? folkFaq.folio : "faq-accordion"} data-folk-faq={folk ? "" : undefined}>
             {faqItems.map((item) => (
               <details key={item.id}>
                 <summary>
                   <span>{item.question || "Вопрос"}</span>
-                  <ChevronDown size={16} />
+                  {folk ? (
+                    <span className={folkFaq.clasp} aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" focusable="false">
+                        <path d="M3 7Q5 6 8 8L12 11.5 16 8Q19 6 21 7L12 18Z"/>
+                      </svg>
+                    </span>
+                  ) : <ChevronDown size={16} />}
                 </summary>
                 <p>{item.answer || "Ответ скоро появится."}</p>
               </details>
