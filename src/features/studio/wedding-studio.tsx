@@ -133,12 +133,12 @@ export function WeddingStudio({ initialData, initialTab, copy, visualPreview = f
     setExpanded(false);
     setTab(next);
     if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next));
-    if (!target) requestAnimationFrame(() => {
+    if (!target && !(next === "design" && section === "COUNTDOWN")) requestAnimationFrame(() => {
       form.current?.scrollTo({ top: restore, behavior: "instant" });
       form.current?.focus({ preventScroll: true });
     });
     if (target) aim(target.block);
-    else if (section) aim(section === "HERO" ? "WELCOME" : section);
+    else if (section) aim(section);
     else if (next === "design" || next === "publish" || next === "media" || next === "after") aim("HERO");
   }, [aim, detail, group, guests, initialData.siteId, mediaReturn, secondary, tab, visualPreview]);
 
@@ -252,22 +252,19 @@ export function WeddingStudio({ initialData, initialTab, copy, visualPreview = f
                   (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
               </button>}
               {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview} editTarget={editTarget} previewSections={sections}/> :
-                tab === "design" ? <DesignEditor go={go} focus={aim} preview={openPreview}/> :
+                tab === "design" ? <DesignEditor go={go} focus={aim} preview={openPreview} openTimer={detail === "COUNTDOWN"}/> :
                 tab === "publish" ? (
                   <div className={panels.publication}>
+                    <Publish label={labels?.publishButtonText} previewOnly={visualPreview}/>
                     {slug && !visualPreview && <a className={s.savedView} target="_blank" rel="noopener noreferrer"
                       href={"/wedding/" + encodeURIComponent(slug) + "?preview=1"}
                       onClick={(event) => { event.preventDefault(); void openSavedView(event.currentTarget.href); }}>
                       <Eye size={17}/> Проверить черновик как гость <ArrowUpRight size={16}/>
                     </a>}
-                    <Publish label={labels?.publishButtonText} previewOnly={visualPreview}/>
-                    <button className={s.link} type="button" onClick={() => go("guests")}>
-                      <UsersRound size={18}/> Гости и ответы <ArrowUpRight size={16}/>
-                    </button>
                   </div>
-                ) : guests ? <Guests onPublish={() => go("publish")}/> : (
-                  <div className={panels.tools} data-studio-tool={tab} data-detail={detail}>
-                    <Extras key={tab} detailSection={detail} activeTab={tab === "details" ? "content" : tab}/>
+                ) : guests ? <Guests onPublish={() => go("publish")} initialSection={detail === "RSVP" ? "rsvp" : undefined}/> : (
+                  <div className={panels.tools} data-studio-tool={tab}>
+                    <Extras key={tab} activeTab={tab}/>
                   </div>
                 )}
             </div>

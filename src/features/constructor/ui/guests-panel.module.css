@@ -1,0 +1,274 @@
+/* The guest desk fills the editor. Invitation-page typography and palette never enter this view. */
+.panel {
+  container: guest-desk / inline-size;
+  min-width: 0;
+  color: var(--studio-ink);
+  overflow-wrap: anywhere;
+}
+.panel :is(button, input, select, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.panel button {
+  min-height: 44px;
+  font: 500 14px/1.35 var(--studio-sans);
+}
+.panel button:disabled { opacity: .58; }
+.panel svg { flex: none; }
+.header, .subheading, .publication, .toggle, .suggestions button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px 12px;
+}
+.header, .subheading { flex-wrap: wrap; align-items: baseline; }
+.header h1, .subheading h2, .questionnaire h2 {
+  margin: 0;
+  font: 400 clamp(32px, 8vw, 37px)/1.08 var(--studio-serif);
+  letter-spacing: -.037em;
+  color: #49232a;
+}
+.questionnaire h2 { font-size: 29px; }
+.header span, .subheading span, .meta, .caption, .publication,
+.empty, .wide small, .answers dt {
+  color: var(--studio-muted);
+  font: 400 13px/1.45 var(--studio-sans);
+}
+.nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  margin: 12px 0 16px;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--rule);
+}
+.nav button {
+  position: relative;
+  color: var(--studio-muted);
+}
+.nav button[aria-current] { color: var(--wine); font-weight: 600; }
+.nav button[aria-current]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 2px;
+  background: var(--wine);
+}
+.panel :is(button,input,textarea,select) { scroll-margin-block: 48px 6px; }
+.publication {
+  flex-wrap: wrap;
+  margin: 0 0 14px;
+  gap: 0 10px;
+}
+.publication p { flex: 1 1 145px; }
+.error, .notice { margin-bottom: 14px; font-size: 14px; color: #42604c; }
+.error { color: #922836; }
+.primary, .link, .tool, .copy, .remove, .tags button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  color: var(--wine);
+}
+.panel .link { font-size: 13px; }
+.panel .primary {
+  min-height: 47px;
+  margin-top: 16px;
+  padding: 10px 22px;
+  border-radius: 30px;
+  background: var(--wine);
+  color: var(--sheet);
+}
+.panel :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  width: 100%;
+  min-height: 47px;
+  padding: 10px 12px;
+  color: var(--studio-ink);
+  background: var(--studio-paper);
+  border: 1px solid var(--studio-border);
+  border-radius: 9px;
+  font: 400 16px/1.4 var(--studio-sans);
+}
+.panel textarea { resize: vertical; }
+.panel :is(input,textarea)::placeholder { color: #83756b; }
+.panel :is(input[type="checkbox"],input[type="radio"]) {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  flex: none;
+  accent-color: var(--wine);
+}
+
+/* The four totals also filter the roster. A mixed RSVP is represented in both outcomes. */
+.seats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 3px;
+  padding: 4px;
+  background: var(--ivory);
+  border-radius: 12px;
+}
+.seats button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 2px;
+  color: var(--studio-muted);
+  border-radius: 9px;
+  text-wrap: balance;
+}
+.seats strong {
+  color: var(--wine);
+  font: 500 30px/1 var(--studio-serif);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.seats span { font-size: 13px; }
+.seats button[aria-pressed="true"] { color: var(--sheet); background: var(--wine); }
+.seats button[aria-pressed="true"] strong { color: inherit; }
+.tools, .guestTop {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+}
+.tools { margin: 15px 0; }
+.tool, .copy {
+  border: 1px solid var(--studio-border);
+  border-radius: 24px;
+  padding: 8px 15px;
+}
+.guest { border-top: 1px solid var(--rule); padding: 13px 0; }
+.guestTop { grid-template-columns: minmax(0, 1fr) auto; gap: 18px; }
+.panel .identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(126px, 24%) auto;
+  align-items: center;
+  gap: 5px 16px;
+  text-align: left;
+}
+.person { display: grid; gap: 3px; min-width: 0; }
+.person strong { font: 500 16px/1.35 var(--studio-sans); }
+.identity svg { color: var(--studio-muted); }
+.identity[aria-expanded="true"] svg { transform: rotate(180deg); color: var(--wine); }
+.answer { font-size: 13px; color: var(--studio-muted); }
+.answer[data-status="ACCEPTED"] { color: #416448; }
+.answer[data-status="DECLINED"] { color: var(--wine); }
+.guest .field { margin-top: 12px; }
+.detail { padding: 14px 0 3px; }
+.answers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 16px 0 0; }
+.answers dd { margin: 2px 0 0; font-size: 15px; }
+.empty { padding: 25px 0; text-align: center; }
+
+/* Shared labels and alignment across single and batch entry. */
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px 22px;
+  align-items: end;
+}
+.field, .wide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  color: #685850;
+  font: 500 13px/1.4 var(--studio-sans);
+}
+.wide { grid-column: 1 / -1; }
+.mode, .tags, .mode label, .couple { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+.mode { gap: 0 24px; margin-bottom: 15px; }
+.mode label, .couple { min-height: 47px; cursor: pointer; font-size: 14px; flex-wrap: nowrap; }
+.tags button {
+  padding: 7px 15px;
+  border: 1px solid var(--studio-border);
+  border-radius: 24px;
+  color: var(--studio-muted);
+  font-size: 13px;
+}
+.tags button[aria-pressed="true"] { background: var(--tint); color: var(--wine); border-color: var(--wine); }
+
+/* Built-in switches and custom questions are edited here and nowhere else. */
+.questionnaire {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 28px clamp(28px, 5vw, 64px);
+  margin-top: 24px;
+}
+.caption { margin: 8px 0 15px; font-size: 14px; }
+.caption + .primary { margin-top: 0; }
+.panel .toggle, .suggestions button {
+  width: 100%;
+  text-align: left;
+  min-height: 54px;
+  padding: 10px 0;
+  border-top: 1px solid var(--rule);
+  font-size: 15px;
+  font-weight: 450;
+}
+.toggle i {
+  display: flex;
+  flex: none;
+  width: 44px;
+  padding: 3px;
+  background: #d3c9bf;
+  border-radius: 20px;
+}
+.toggle i::after {
+  content: "";
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 1px 3px #412d2526;
+}
+.toggle[aria-checked="true"] i { background: var(--wine); justify-content: flex-end; }
+.suggestions { margin-top: 18px; }
+.suggestions button { color: var(--wine); font-size: 14px; }
+.question { display: grid; gap: 9px; padding-top: 15px; border-top: 1px solid var(--rule); }
+.question + .question { margin-top: 15px; }
+.questionHead, .option {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) 137px 44px;
+  gap: 8px;
+}
+.option { grid-template-columns: minmax(0, 1fr) 44px; margin-left: 18px; }
+.question .link { justify-self: start; margin-left: 18px; }
+.remove { color: var(--studio-muted); }
+
+@media (hover: hover) {
+  .panel :is(.nav button, .identity, .link, .suggestions button, .remove):not(:disabled):hover { color: var(--wine); }
+  .panel :is(.copy, .tool, .tags button, .seats button:not([aria-pressed="true"])):not(:disabled):hover { background: var(--tint); }
+  .panel .primary:not(:disabled):hover { background: #512030; }
+}
+@container guest-desk (max-width: 730px) {
+  .questionnaire { grid-template-columns: minmax(0, 1fr); }
+}
+@container guest-desk (max-width: 580px) {
+  .tool, .copy { width: 44px; height: 44px; padding: 0; }
+  .tool span, .copy span { display: none; }
+  .guestTop { gap: 10px; }
+  .panel .identity { grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; }
+  .identity svg { grid-area: 1 / 2 / span 2; }
+  .answer { grid-area: 2 / 1; }
+  .formGrid { grid-template-columns: minmax(0, 1fr); gap: 13px; }
+  .panel .primary { width: 100%; }
+  .seats span { font-size: 12px; }
+  .panel .tags button { font-size: 13px; padding-inline: 10px; }
+  .tags { gap: 6px; }
+}
+@container guest-desk (max-width: 440px) {
+  .questionHead { grid-template-columns: minmax(0, 1fr) 44px; }
+  .questionHead input { grid-column: 1 / -1; }
+  .option, .question .link { margin: 0; }
+  .answers { grid-template-columns: minmax(0, 1fr); }
+}
+@container guest-desk (max-width: 335px) {
+  .header h1 { font-size: 28px; }
+  .panel .tags button { gap: 3px; padding-inline: 8px; }
+  .seats span { max-width: 54px; }
+  .tools { gap: 5px; }
+  .nav button { font-size: 13px; }
+}

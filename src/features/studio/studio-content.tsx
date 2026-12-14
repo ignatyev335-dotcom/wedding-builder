@@ -2,12 +2,12 @@
 
 import {
   ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Clock,
-  Eye, Globe2, Heart, ImagePlus, MapPin, PencilLine, Plus, Trash2, UsersRound,
+  Eye, Globe2, GripVertical, Heart, ImagePlus, PencilLine, Plus, Trash2, UsersRound,
 } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
-  ContentBlockCode, CountdownStyleCode, LanguageCode, RsvpQuestionKey,
+  ContentBlockCode, LanguageCode,
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
@@ -18,6 +18,7 @@ import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioBlock, type StudioTab,
 } from "./sections";
+import { Coordinates, CoordinatorTools, DressTools, Gifts, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
@@ -67,11 +68,6 @@ function Route({ children, click, icon }: { children: ReactNode; click: () => vo
   </button>;
 }
 
-const rsvpLabels: [RsvpQuestionKey, string][] = [
-  ["plusOne", "Спутник"], ["food", "Меню и аллергии"], ["alcohol", "Напитки"],
-  ["transport", "Трансфер"], ["music", "Заказ музыки"],
-];
-
 // The store supplies sample text for a new item. Select it so the first
 // keystroke replaces the example without touching previously entered rows.
 function selectNewEntry(button: HTMLButtonElement, selector: string) {
@@ -106,7 +102,7 @@ function BlockForm({ code, state: v, go, editPlace }: Pick<View, "go"> & {
       return <>
         <Note label="Обращение к гостям" value={v.invitationText} change={v.setInvitationText} limit={1000}
           placeholder="Будем счастливы провести этот день вместе с вами."/>
-        <Route click={() => go("details", "HERO")} icon={<PencilLine size={17}/>}>Выбрать готовый текст</Route>
+        <ReadyTexts v={v}/>
       </>;
     case "GALLERY":
       return <Route click={() => go("media")} icon={<ImagePlus size={18}/>}>
@@ -116,19 +112,14 @@ function BlockForm({ code, state: v, go, editPlace }: Pick<View, "go"> & {
     case "MAP":
       return <>
         <Route click={editPlace} icon={<PencilLine size={17}/>}>
-          Изменить название и адрес
+          Настроить место встречи
           {v.venueAddress && <small>{v.venueAddress}</small>}
         </Route>
-        <Route click={() => go("details", "MAP")} icon={<MapPin size={17}/>}>Поиск адреса и точка на карте</Route>
       </>;
     case "COUNTDOWN":
       return <>
         <Line label="Заголовок" value={v.countdownTitle} limit={160} change={v.setCountdownTitle}/>
-        <label className={s.field}><span>Стиль таймера</span>
-          <select value={v.timerStyle ?? v.countdownStyle} onChange={(e) => v.setTimerStyle(e.target.value as CountdownStyleCode)}>
-            <option value="AUTO">По шаблону</option><option value="MINIMAL">Минимализм</option><option value="TILES">Карточки</option><option value="FLIP">Табло</option>
-          </select>
-        </label>
+        <Route click={() => go("design", "COUNTDOWN")}>Оформление таймера</Route>
       </>;
     case "TIMELINE":
       return <>
@@ -157,16 +148,7 @@ function BlockForm({ code, state: v, go, editPlace }: Pick<View, "go"> & {
         <Route click={() => go("crew")} icon={<Clock size={17}/>}>Отдельный план для команды</Route>
       </>;
     case "DRESS_CODE":
-      return <>
-        <p className={s.caption}>Нажмите на оттенок, чтобы заменить его.</p>
-        <div className={s.palette}>
-          {v.colorPalette.map((color, n) => <label key={n} style={{ backgroundColor: color }}>
-            <input type="color" aria-label={"Цвет " + (n + 1)} value={color}
-              onChange={(e) => v.setPaletteColor(n, e.currentTarget.value)}/>
-          </label>)}
-        </div>
-        <Route click={() => go("details", "DRESS_CODE")}>Готовые палитры и примеры одежды</Route>
-      </>;
+      return <DressTools v={v}/>;
     case "TRANSFER":
       return <>
         <p className={s.caption}>Если время и место сбора ещё неизвестны, оставьте поля пустыми. Гости увидят, что детали появятся позже.</p>
@@ -182,13 +164,13 @@ function BlockForm({ code, state: v, go, editPlace }: Pick<View, "go"> & {
           <Switch label="Не дарить цветы" enabled={v.noFlowersEnabled} change={() => v.setNoFlowersEnabled(!v.noFlowersEnabled)}/>
         </div>
         {v.noFlowersEnabled && <Note label="Текст о цветах" value={v.noFlowersText} change={v.setNoFlowersText} limit={700}/>}
-        <Route click={() => go("details", "WISHLIST")}>Список подарков и ссылки</Route>
+        <Gifts v={v}/>
       </>;
     case "COORDINATOR":
       return <>
         <Line label="Имя координатора" value={v.coordinatorName} limit={160} change={(name) => v.setCoordinatorField("coordinatorName", name)}/>
         <Line label="Телефон" type="tel" value={v.coordinatorPhone} limit={80} change={(phone) => v.setCoordinatorField("coordinatorPhone", phone)}/>
-        <Route click={() => go("details", "COORDINATOR")}>Фото, мессенджеры и карта</Route>
+        <CoordinatorTools v={v}/>
       </>;
     case "FAQ":
       return <>
@@ -206,15 +188,7 @@ function BlockForm({ code, state: v, go, editPlace }: Pick<View, "go"> & {
         </button>
       </>;
     case "RSVP":
-      return <>
-        <p className={s.caption}>Сначала гости подтвердят участие. О чём ещё их спросить?</p>
-        {rsvpLabels.map(([key, title]) => <div className={s.pair} key={key}>
-          <span>{title}</span>
-          <Switch label={title} enabled={v.rsvpQuestionSettings[key]}
-            change={() => v.setRsvpQuestionSetting(key, !v.rsvpQuestionSettings[key])}/>
-        </div>)}
-        <Route click={() => go("guests")} icon={<UsersRound size={17}/>}>Свои вопросы и ответы гостей</Route>
-      </>;
+      return <Route click={() => go("guests", "RSVP")} icon={<UsersRound size={17}/>}>Настроить анкету гостей</Route>;
   }
 }
 
@@ -270,6 +244,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
   const [moved, setMoved] = useState("");
+  const [dragged, setDragged] = useState<ContentBlockCode>();
   const mapNote = sectionNote(v, "MAP", previewSections);
   const hasPoint = v.mapLatitude !== null && v.mapLongitude !== null;
 
@@ -347,15 +322,12 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
       <Line label="Название площадки" value={v.venueName} name="venueName" limit={160}
         selectDefault={v.venueName === "Место проведения"} change={v.setVenueName}
         placeholder="Ресторан, усадьба или парк" onFocus={() => focus("MAP")}/>
-      <Line label="Адрес" value={v.venueAddress} name="venueAddress" limit={300}
-        placeholder="Город, улица, дом" onFocus={() => focus("MAP")} change={v.setVenueAddress}/>
-      <div className={c.location}>
-        <button className={s.textButton} type="button" onClick={() => go("details", "MAP")}>
-          <MapPin size={16}/> {hasPoint ? "Изменить точку на карте" : "Уточнить на карте"}
-        </button>
-        {mapNote && <span>Раздел «Место встречи» скрыт</span>}
-        {!mapNote && !v.venueAddress && !hasPoint && <span>Адрес можно добавить позже</span>}
-      </div>
+      <PlaceAddress value={v.venueAddress} change={v.setVenueAddress}
+        pick={(suggestion) => v.setVenueAddress(suggestion.address,suggestion)} focus={() => focus("MAP")}/>
+      <Coordinates v={v}/>
+      {(mapNote || (!v.venueAddress && !hasPoint)) && <p className={s.caption}>
+        {mapNote ? 'Раздел «Место встречи» скрыт' : 'Адрес можно добавить позже'}
+      </p>}
     </div>
     <Cover state={v} preview={preview} go={go}/>
 
@@ -381,11 +353,31 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
           const shown = code === selected;
           const note = sectionNote(v, code, previewSections);
           const id = prefix + code;
+          const movable = sort && code !== "WELCOME" && code !== "GALLERY";
           return (
             <div className={s.block} key={code} data-studio-block={code} data-open={shown}
-              data-visibility={!active ? "hidden" : note ? "pending" : "shown"}>
+              data-visibility={!active ? "hidden" : note ? "pending" : "shown"}
+              data-dragging={dragged === code || undefined}
+              onDragOver={movable && dragged && dragged !== code ? (event) => {
+                if (active && !blockEnabled(v, dragged)) return;
+                event.preventDefault();
+                event.dataTransfer.dropEffect = "move";
+              } : undefined}
+              onDrop={movable && dragged && dragged !== code ? (event) => {
+                event.preventDefault();
+                move(dragged, code);
+                setDragged(undefined);
+              } : undefined}>
               <div className={s.row}>
-                {sort ? <span className={s.rowText}>{title}{note && <span className={s.visuallyHidden}> · {note}</span>}</span> :
+                {sort ? <span className={s.rowText}>
+                  {movable && <span className={c.drag} draggable title="Перетащить раздел"
+                    onDragStart={(event) => {
+                      event.dataTransfer.effectAllowed = "move";
+                      event.dataTransfer.setData("text/plain", code);
+                      setDragged(code);
+                    }}
+                    onDragEnd={() => setDragged(undefined)}><GripVertical size={18} aria-hidden="true"/></span>}
+                  {title}{note && <span className={s.visuallyHidden}> · {note}</span>}</span> :
                   <button type="button" className={s.rowText} aria-expanded={shown} aria-label={title}
                     aria-controls={shown ? id : undefined} aria-describedby={id + "-summary"}
                     onClick={() => select(shown ? null : code)}>
@@ -421,11 +413,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
       </div>
     </section>
 
-    <h2 className={s.heading}>Детали</h2>
     <div className={s.list}>
-      <Route click={() => go("details")} icon={<PencilLine size={17}/>}>Тексты и все настройки разделов</Route>
-      <Route click={() => go("guests")} icon={<UsersRound size={17}/>}>Список гостей и ответы</Route>
-      <Route click={() => go("crew")} icon={<Clock size={17}/>}>План для команды</Route>
       <Route click={() => go("after")} icon={<Heart size={17}/>}>После свадьбы</Route>
     </div>
     <button type="button" className={s.next} onClick={() => go("design")}>Перейти к дизайну <ArrowRight size={18}/></button>

@@ -31,7 +31,7 @@ function FileControl({ target, title, disabled, onPick, prominent = false }: {
   prominent?: boolean;
 }) {
   const multiple = target === "gallery";
-  const Icon = multiple ? Images : prominent ? ImagePlus : Upload;
+  const Icon = multiple ? Images : prominent ? ImagePlus : target === "mobile" ? Smartphone : Upload;
   return (
     <label className={prominent ? s.drop : s.pick} data-disabled={disabled}>
       <Icon size={prominent ? 28 : 17} aria-hidden />
@@ -58,6 +58,7 @@ export function MediaPanel() {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [dragged, setDragged] = useState<number | null>(null);
+  const [phone, setPhone] = useState(false);
   const lock = useRef(false);
   const live = () => useWeddingStore.getState().siteId === siteId;
   const portrait = isPhotoTheme(currentTheme);
@@ -66,6 +67,7 @@ export function MediaPanel() {
   const desktop = [heroImageDesktop, coverPhoto].find(isCoverPhoto) ?? null;
   const mobile = isCoverPhoto(heroImageMobile) && heroImageMobile !== desktop ? heroImageMobile : null;
   const hasPhoto = hasCoverPhoto(state);
+  const useMobile = Boolean(mobile && (!desktop || phone));
 
   async function change<T>(prepare: () => Promise<T>, apply: (result: T) => void, success: string) {
     if (lock.current || !live()) return;
@@ -93,6 +95,7 @@ export function MediaPanel() {
   }
 
   function replaceCover(photo: string | null) {
+    setPhone(false);
     // Older projects duplicated coverPhoto in both display fields. Clear
     // this fallback so deleting/replacing a cover survives a reload.
     useWeddingStore.setState((current) => {
@@ -110,12 +113,26 @@ export function MediaPanel() {
 
   function pickCover(file: File, phone = false) {
     void change(() => imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000), photo => {
+      setPhone(phone);
       if (phone) useWeddingStore.setState(state => ({
         heroImageMobile: photo, coverFocusMobile: null, coverLayout: state.coverLayout ?? "AUTO",
         coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
       }));
       else replaceCover(photo);
     }, phone ? "Снимок для телефона сохранён." : "Обложка сохранена.");
+  }
+
+  function removeCover() {
+    if (!useMobile) return save(() => replaceCover(null), "Основной снимок удалён.");
+    return save(() => {
+      setPhone(false);
+      useWeddingStore.setState(state => ({
+        heroImageMobile: null,
+        coverFocusMobile: null,
+        // An older editor used coverPhoto for a second, mobile-only frame.
+        coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
+      }));
+    }, "Снимок для телефона удалён.");
   }
 
   function pickGallery(files: File[]) {
@@ -150,61 +167,42 @@ export function MediaPanel() {
 
   return (
     <div className={s.media} data-testid="studio-media" aria-busy={busy}>
-      <header className={s.intro}>
-        <h2>{portrait ? "Фото на обложке" : "Фотографии"}</h2>
-        <p>{!portrait
-          ? "В дизайне «" + theme?.name + "» обложка нарисована. Личные снимки можно добавить в галерею."
-          : !desktop && mobile
-            ? "Сейчас снимок для телефона используется на всех экранах."
-            : "Достаточно одного снимка для всех экранов. Выберите кадр, где вы близко друг к другу и лица не у края."}</p>
-      </header>
-
       {portrait ? (
         <section className={s.lead} aria-label="Обложка приглашения">
-          <CoverFocusEditor/>
+          <header className={s.intro}>
+            <h2>Фото на обложке</h2>
+            {!hasPhoto && <p>Выберите фото для публикации. Один снимок подойдёт для всех экранов.</p>}
+            {!desktop && mobile && <p>Пока снимок для телефона показывается на всех экранах.</p>}
+          </header>
+
+          <CoverFocusEditor desktop={desktop} mobile={mobile} useMobile={useMobile} onSelect={setPhone} />
+
           <div className={s.row}>
-            <FileControl target="cover" prominent={!desktop} disabled={busy}
-              title={desktop ? (mobile ? "Заменить основное фото" : "Заменить фото") : "Загрузить фото обложки"}
-              onPick={([file]) => pickCover(file)} />
-            {desktop && (
-              <button type="button" className={s.clear} disabled={busy} aria-label="Удалить основное фото"
-                onClick={() => void save(() => replaceCover(null), "Основной снимок удалён.")}>
+            <FileControl target={useMobile ? "mobile" : "cover"} prominent={!hasPhoto} disabled={busy}
+              title={hasPhoto ? "Заменить фото" : "Загрузить фото обложки"}
+              onPick={([file]) => pickCover(file, useMobile)} />
+            {hasPhoto && (
+              <button type="button" className={s.clear} disabled={busy}
+                aria-label={useMobile ? "Удалить фото для телефона" : "Удалить основное фото"}
+                onClick={() => void removeCover()}>
                 <Trash2 size={17} aria-hidden /> Удалить
               </button>
             )}
           </div>
-          <div className={s.phone}>
-            <div className={s.phoneCaption}>
-              <Smartphone size={19} aria-hidden />
-              <div>
-                <h3>Отдельный кадр для телефона</h3>
-                <p>{mobile ? "На телефоне будет этот снимок." : "Необязательно. Подойдёт вертикальное фото 4:5."}</p>
-              </div>
-            </div>
-            {mobile && <div className={s.mobilePhoto} data-testid="mobile-photo-preview">
-              <Image src={mobile} alt="Фото для мобильной обложки" fill unoptimized />
-            </div>}
-            <div className={s.row}>
-              <FileControl target="mobile" disabled={busy} title={mobile ? "Заменить кадр" : "Добавить фото для телефона"}
-                onPick={([file]) => pickCover(file, true)} />
-              {mobile && (
-                <button type="button" className={s.clear} disabled={busy} aria-label="Удалить фото для телефона"
-                  onClick={() => void save(() => useWeddingStore.setState(state => ({
-                    heroImageMobile: null,
-                    coverFocusMobile: null,
-                    // The oldest editor used coverPhoto for the phone when a separate desktop image existed.
-                    coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
-                  })), "Отдельный кадр удалён.")}>
-                  <Trash2 size={17} aria-hidden /> Удалить
-                </button>
-              )}
-            </div>
-          </div>
-          {!hasPhoto && <p className={s.guide}>Для публикации новой обложки нужен ваш снимок. Без фото можно выбрать «План сада» или «Фарфор» в разделе «Дизайн».</p>}
+
+          {/* Only offer the missing source. When both exist, replacement and
+              removal belong to the same photo as the focus rectangle. */}
+          {(!mobile || !desktop) && <div className={s.secondary}>
+            <FileControl target={mobile ? "cover" : "mobile"} disabled={busy}
+              title={mobile ? "Добавить основное фото" : "Добавить фото для телефона"}
+              onPick={([file]) => pickCover(file, !mobile)} />
+            <p>{mobile ? "Для большого экрана подойдёт горизонтальный кадр."
+              : "Необязательно. Для телефона можно выбрать отдельный вертикальный кадр."}</p>
+          </div>}
         </section>
       ) : hasPhoto && (
         <div className={s.held}>
-          <p>Фото прошлой обложки осталось в черновике. На этой обложке его не будет.</p>
+            <p>В шаблоне «{theme?.name}» вместо фото иллюстрация. Снимки обложки сохранены в черновике.</p>
           <button type="button" className={s.clear} disabled={busy}
             onClick={() => void save(() => useWeddingStore.setState({
               heroImageDesktop: null, heroImageMobile: null, coverPhoto: null,
@@ -234,7 +232,9 @@ export function MediaPanel() {
           </div>
         ) : <p>{galleryPhotos.length > 1
           ? "Меняйте порядок стрелками или перетаскивайте кадры."
-          : "Добавьте фотографии, которые хотите показать гостям."}</p>}
+          : !portrait && !hasPhoto
+            ? "В шаблоне «" + theme?.name + "» на обложке иллюстрация. Фотографии можно показать в галерее."
+            : "Фотографии появятся на странице после приглашения."}</p>}
 
         {galleryPhotos.length < GALLERY_LIMIT && (
           <FileControl target="gallery" title="Добавить фото в галерею" disabled={busy} onPick={pickGallery} />

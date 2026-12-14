@@ -1,19 +1,17 @@
 ﻿"use client";
 
 import {
-  ChevronDown,
-  EyeOff,
-  LockKeyhole,
-  LoaderCircle,
-  Send,
+  ArrowUpRight, Check, ChevronDown, ChevronRight, Copy, ImagePlus, LoaderCircle, LockKeyhole, Send,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { QrCodeCard } from "@/features/constructor/ui/qr-code-card";
+import s from "@/features/studio/studio.module.css";
+import p from "./publication.module.css";
 
 type PublishResponse = {
   code?: string;
@@ -48,7 +46,6 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
   const [isPublishing, setIsPublishing] = useState(false);
   const [botUsername, setBotUsername] = useState("");
 
-  const access = useRef<HTMLDetailsElement>(null);
   const ownCoverMissing = useWeddingStore(state => isPhotoTheme(state.currentTheme) && !hasCoverPhoto(state));
   const published = status === "PUBLISHED";
   const [pinLength] = useState(() => pinCode.length === 6 ? 6 : 4);
@@ -143,7 +140,7 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
     try {
       await navigator.clipboard.writeText(publishedUrl);
       setPublishError("");
-      setPublishSuccess("Ссылка скопирована. Можно отправлять гостям.");
+      setPublishSuccess("Ссылка скопирована.");
     } catch {
       setPublishSuccess("");
       setPublishError("Не удалось скопировать ссылку. Выделите адрес и скопируйте вручную.");
@@ -180,8 +177,8 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
       if (useWeddingStore.getState().siteId !== siteId) return;
       useWeddingStore.setState({ status: "PUBLISHED" });
       setPublishSuccess(published
-        ? "Приглашение обновлено. Ссылка осталась прежней."
-        : "Приглашение опубликовано. Скопируйте ссылку и отправьте гостям.");
+        ? "Приглашение обновлено."
+        : "Приглашение опубликовано.");
     } catch (error) {
       setPublishError(error instanceof Error ? error.message : "Не удалось опубликовать приглашение.");
     } finally {
@@ -212,164 +209,116 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
     }
   };
 
+  const showTelegram = Boolean(botUsername || telegramProfile);
+  const showPhoto = photoRequired || (!published && ownCoverMissing && !previewOnly);
+
   return (
     <>
-      <header className="packages-heading">
-        <span>{published ? "Опубликовано" : "Черновик"}</span>
-        <h2>{published ? "Обновить приглашение" : "Пригласить гостей"}</h2>
-        <p>
-          {published
-            ? "Гости видят последнюю опубликованную версию. Новые правки пока видны только вам."
-            : "Проверьте приглашение. После публикации появятся ссылка для гостей и QR-код."}
-        </p>
+      <header className={p.heading}>
+        <h1 className={s.heading}>{published ? "Версия для гостей" : "Пригласить гостей"}</h1>
+        <p className={s.caption}>{published
+          ? "Гости увидят правки после повторной публикации. Ссылка останется прежней."
+          : "После публикации вы сами отправите гостям ссылку или QR-код."}</p>
       </header>
 
-      <section className="package-checkout" aria-live="polite">
-        <div>
-          <div className="publish-access-line">
-            <span>Доступ для гостей</span>
-            <strong>{isPrivate ? "По ссылке и PIN-коду" : "По ссылке"}</strong>
-          </div>
-          <button type="button" className="publish-access-open" onClick={() => {
-            if (!access.current) return;
-            access.current.open = true;
-            access.current.querySelector("summary")?.focus({ preventScroll: true });
-            access.current.scrollIntoView({ block: "nearest" });
-          }}>Настроить</button>
-        </div>
-        <button
-          type="button"
-          disabled={previewOnly || isPublishing || isSavingBranding || (isPrivate && !pinValid)}
-          onClick={() => void publishSite()}
-        >
-          <span data-product-field="constructor.publishButtonText">{isPublishing ? "Публикуем…" : published ? "Опубликовать изменения" : label || "Опубликовать приглашение"}</span>
-        </button>
-        {publishSuccess ? <p className="publish-feedback is-success">{publishSuccess}</p> : null}
-        {publishError ? <p role="alert" className="telegram-error">{publishError}</p> : null}
-        {(photoRequired || (!published && ownCoverMissing && !previewOnly)) && (
-          <div className="publish-photo-note">
-            <p>Перед первой публикацией этому шаблону нужен ваш снимок.</p>
-            <button type="button" data-testid="publish-add-photo"
-              onClick={() => window.dispatchEvent(new Event("vowly-open-media"))}>Добавить фото</button>
-          </div>
+      <section className={p.controls} aria-label="Публикация приглашения">
+        {showPhoto && (
+          <button type="button" className={s.link} data-testid="publish-add-photo"
+            onClick={() => window.dispatchEvent(new Event("vowly-open-media"))}>
+            <ImagePlus size={19} aria-hidden />
+            <span>Добавить фото{!photoRequired && <small>Для этой обложки нужен ваш снимок.</small>}</span>
+            <ChevronRight size={17} aria-hidden />
+          </button>
         )}
-        {isPrivate && !pinValid && <p>Укажите PIN-код в настройках доступа, чтобы опубликовать.</p>}
-        {publishedUrl ? (
-          <div className="publish-result">
-            <a href={publishedUrl} target="_blank" rel="noreferrer">
-              {publishedUrl}
-            </a>
-            <div>
-              <button type="button" onClick={() => void copyPublishedUrl()}>
-                Скопировать ссылку
-              </button>
-              <a href={publishedUrl} target="_blank" rel="noreferrer">
-                Открыть сайт
-              </a>
-            </div>
-          </div>
-        ) : null}
-        <p>
-          Ссылку можно отправить вручную. Мы не рассылаем приглашения автоматически.
-        </p>
-      </section>
-      <details className="publish-disclosure" ref={access} open={isPrivate && !pinValid || undefined}>
-        <summary>Доступ и PIN-код <ChevronDown size={16} aria-hidden /></summary>
-        <div className="publish-disclosure-body">
-        <div className="private-site-setting">
-          <span>
-            <LockKeyhole size={18} />
-          </span>
+        <div className={p.setting}>
+          <LockKeyhole size={18} aria-hidden />
           <div>
             <strong>Закрытая свадьба</strong>
-            <small>Изменения доступа вступают в силу сразу после сохранения. Сообщите гостям PIN отдельно от ссылки.</small>
+            <p id="access-hint">
+              {isPrivate ? "Отправьте PIN-код отдельно от ссылки." : "Вход по ссылке без PIN-кода."}
+              {published && " Доступ меняется сразу после сохранения."}
+            </p>
           </div>
-          <button
-            className={`switch ${isPrivate ? "is-on" : ""}`}
-            type="button"
-            role="switch"
-            aria-label="Закрытая свадьба"
-            aria-checked={isPrivate}
+          <button type="button" role="switch" className={s.toggle}
+            aria-label="Закрытая свадьба" aria-checked={isPrivate} aria-describedby="access-hint"
             onClick={() => {
               setPrivateSite(!isPrivate);
               if (isPrivate) saveSettings();
-            }}
-          >
-            <i />
+            }}>
+            <span />
           </button>
         </div>
-        {isPrivate ? (
-          <label className="private-pin-field">
-            <span>PIN-код для входа на сайт</span>
-            <input
-              inputMode="numeric"
-              maxLength={pinLength}
-              value={pinCode}
-              placeholder={"•".repeat(pinLength)}
+        {isPrivate && (
+          <label className={`${s.field} ${p.pin}`}>
+            <span>PIN-код для гостей</span>
+            <input inputMode="numeric" maxLength={pinLength} value={pinCode}
+              autoComplete="off" placeholder={"•".repeat(pinLength)}
+              aria-invalid={Boolean(pinCode) && !pinValid}
               onChange={(event) => setPinCode(event.target.value.replace(/\D/g, "").slice(0, pinLength))}
-              onBlur={() => {
-                if (pinValid) saveSettings();
-              }}
+              onBlur={() => { if (pinValid) saveSettings(); }}
             />
+            {!pinValid && <small role="status">{pinLength === 6 ? "Введите 4 или 6 цифр." : "Введите 4 цифры."}</small>}
           </label>
-        ) : null}
-        </div>
-      </details>
+        )}
 
-      {published && <QrCodeCard />}
-      <details className="publish-disclosure">
-        <summary>Подпись и уведомления <ChevronDown size={16} aria-hidden /></summary>
-        <div className="publish-disclosure-body">
-        <div className={`private-site-setting branding-setting ${!isPremium ? "is-locked" : ""}`}>
-          <span>{isPremium ? <EyeOff size={18} /> : <LockKeyhole size={18} />}</span>
+        <button type="button" className={`${s.next} ${p.publish}`}
+          disabled={previewOnly || isPublishing || isSavingBranding || (isPrivate && !pinValid)}
+          onClick={() => void publishSite()}>
+          {isPublishing ? <LoaderCircle size={17} className="spin" aria-hidden /> : <Send size={17} aria-hidden />}
+          <span data-product-field="constructor.publishButtonText">
+            {isPublishing ? "Публикуем…" : published ? "Опубликовать изменения" : label || "Опубликовать приглашение"}
+          </span>
+        </button>
+        {publishSuccess && <p role="status" className={p.success}><Check size={16} aria-hidden />{publishSuccess}</p>}
+        {publishError && <p role="alert" className={p.error}>{publishError}</p>}
+      </section>
+
+      {publishedUrl && (
+        <section className={p.share} aria-label="Ссылка и QR-код">
+          <div className={`publish-result ${p.result}`}>
+            <a href={publishedUrl} target="_blank" rel="noopener noreferrer">
+              <span>{publishedUrl}</span><ArrowUpRight size={17} aria-hidden />
+            </a>
+            <button type="button" className={s.add} onClick={() => void copyPublishedUrl()}>
+              <Copy size={16} aria-hidden /> Скопировать ссылку
+            </button>
+          </div>
+          <QrCodeCard siteUrl={publishedUrl} />
+        </section>
+      )}
+
+      <details className={p.options}>
+        <summary>{showTelegram ? "Подпись и уведомления" : "Подпись Vowly"} <ChevronDown size={17} aria-hidden /></summary>
+        <div className={p.setting}>
           <div>
             <strong>Скрыть подпись Vowly</strong>
-            <small>
-              {isPremium
-                ? "Премиум-пользователи могут убрать платформенную подпись."
-                : "Для этого проекта скрытие подписи недоступно."}
-            </small>
+            <p>{isPremium ? "Убрать название сервиса в конце приглашения." : "Доступно на премиальном тарифе."}</p>
           </div>
-          <button
-            className={`switch ${removeBranding ? "is-on" : ""}`}
-            type="button"
-            role="switch"
-            aria-label="Скрыть подпись Vowly"
-            aria-checked={removeBranding}
-            disabled={!isPremium || isSavingBranding}
-            onClick={() => void toggleBranding()}
-          >
-            <i />
+          <button type="button" className={s.toggle} role="switch" aria-label="Скрыть подпись Vowly"
+            aria-checked={removeBranding} disabled={!isPremium || isSavingBranding}
+            onClick={() => void toggleBranding()}>
+            <span />
           </button>
         </div>
-        {brandingError ? <p className="telegram-error">{brandingError}</p> : null}
-
-      {botUsername || telegramProfile ? (
-        <section className="package-telegram">
-          <span>
-            <Send size={18} />
-          </span>
-          <div>
-            <strong>{telegramProfile?.name ?? "Подключение Telegram"}</strong>
-            <small>
-              {telegramProfile
-                ? "Бот сообщит о новых ответах гостей"
-                : "Бот будет присылать уведомления об ответах гостей"}
-            </small>
+        {brandingError && <p role="alert" className={p.error}>{brandingError}</p>}
+        {showTelegram && (
+          <div className={`${p.setting} ${p.telegram}`}>
+            <div>
+              <strong>{telegramProfile?.name ?? "Уведомления в Telegram"}</strong>
+              <p>Бот сообщит о новых ответах гостей.</p>
+            </div>
+            <button type="button" className={s.textButton} disabled={isConnecting || Boolean(telegramProfile)}
+              onClick={connectTelegram}>
+              {isConnecting ? "Подключаем…" : telegramProfile ? "Подключено" : "Подключить"}
+            </button>
           </div>
-          <button type="button" disabled={isConnecting || Boolean(telegramProfile)} onClick={connectTelegram}>
-            {isConnecting ? <LoaderCircle className="spin" size={15} /> : telegramProfile ? "Подключено" : "Подключить"}
-          </button>
-        </section>
-      ) : null}
-      {telegramLink && !telegramProfile && (
-        <p role="status">
-          Нажмите «Запустить» в боте. <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
-        </p>
-      )}
-      {telegramError ? <p className="telegram-error">{telegramError}</p> : null}
-
-        </div>
+        )}
+        {telegramLink && !telegramProfile && (
+          <p role="status" className={p.botHint}>
+            Нажмите «Запустить» в боте. <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+          </p>
+        )}
+        {telegramError && <p role="alert" className={p.error}>{telegramError}</p>}
       </details>
     </>
   );

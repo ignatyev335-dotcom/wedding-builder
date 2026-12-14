@@ -1,0 +1,96 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
+  && process.env.VOWLY_DISPOSABLE_DB === "1", "Use a disposable local database");
+const shots = process.env.VOWLY_SCREEN_DIR;
+if (shots) await mkdir(shots, { recursive:true });
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH || undefined,
+  args: ["--no-sandbox", "--disable-gpu", "--renderer-process-limit=3"] });
+try {
+  for (const width of [320, 390, 1440]) {
+    const page = await browser.newPage({ viewport: { width, height: 844 }, locale:"ru-RU", reducedMotion:"reduce" });
+    await page.route("**/api/geocode?*", route => route.fulfill({ json:{ suggestions:[
+      { address:"Москва, Тестовая улица, 7", latitude:55.751244, longitude:37.618423, provider:"qa" },
+    ] } }));
+    await page.goto(new URL("/create?theme=garden-plan", origin).href);
+    await page.locator('[data-create-ready="true"]').waitFor();
+    await page.locator('input[name="partnerOneName"]').fill("Лада");
+    await page.locator('input[name="partnerTwoName"]').fill("Глеб");
+    await page.locator('input[name="weddingDate"]').fill("2031-07-14");
+    await page.locator('input[name="acceptedTerms"]').check();
+    await page.getByTestId("create-invitation").click();
+    await page.waitForURL(/\/builder\//);
+    await page.locator('[data-vowly-studio="ready"]').waitFor();
+    const panel = page.locator('[data-studio-page="content"]');
+    assert.equal(await panel.getByRole("button",{name:"Тексты и все настройки разделов"}).count(),0,"No second version of the content editor");
+    const section = async (code) => {
+      const row = panel.locator('[data-studio-block="' + code + '"]');
+      const toggle = row.getByRole("button").first();
+      if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
+      return row;
+    };
+    await (await section("WELCOME")).getByText("Готовые тексты", {exact:true}).click();
+    assert.equal(await panel.getByLabel("Обращение к гостям").count(),1);
+    await (await section("WISHLIST")).getByText("Список подарков и ссылки", {exact:true}).click();
+    await panel.getByRole("button",{name:"Добавить подарок"}).click();
+    await panel.getByLabel("Название подарка").fill("Книга");
+    await panel.getByLabel("Ссылка на подарок").fill("https://example.test/gift");
+    assert.equal(await panel.locator("label").filter({has:page.getByText("Пожелания",{exact:true})}).locator("textarea").count(),1);
+    await (await section("DRESS_CODE")).getByText("Палитры и примеры образов",{exact:true}).click();
+    await panel.getByRole("button",{name:"Пыльная роза"}).click();
+    assert.equal(await panel.getByLabel("Цвет 1",{exact:true}).count(),1);
+    await (await section("COORDINATOR")).getByText("Фото, мессенджеры и карта",{exact:true}).click();
+    await panel.getByLabel("Ссылка на Telegram").fill("https://t.me/example");
+    assert.equal(await panel.getByLabel("Имя координатора").count(),1);
+    const map = await section("MAP");
+    assert.equal(await page.locator('input[name="venueName"]').count(),1);
+    assert.equal(await page.locator('input[name="venueAddress"]').count(),1);
+    await map.getByRole("button",{name:/^Настроить место встречи/}).click();
+    await panel.getByLabel("Адрес",{exact:true}).fill("Тестовая");
+    await panel.getByRole("button",{name:"Москва, Тестовая улица, 7",exact:true}).click();
+    assert.equal(await panel.getByLabel("Адрес",{exact:true}).inputValue(),"Москва, Тестовая улица, 7");
+    await panel.getByText("Координаты",{exact:true}).click();
+    assert.equal(await panel.getByLabel("Широта").inputValue(),"55.751244");
+    await panel.getByLabel("Широта").fill("55.751244");
+    await panel.getByLabel("Долгота").fill("37.617000");
+    await panel.getByLabel("Долгота").blur();
+    const id = new URL(page.url()).pathname.split("/").at(-1);
+    await page.waitForFunction(async (siteId) => {
+      const response = await fetch("/api/wedding-sites/" + siteId, { cache:"no-store" });
+      if (!response.ok) return false;
+      const body = await response.text();
+      return ["Книга","https://t.me/example","Москва, Тестовая улица, 7","37.617"].every(value => body.includes(value));
+    },id,{ polling:250, timeout:8000 });
+    assert.equal(await panel.getByLabel("Название площадки").count(),1);
+    if (shots) await page.screenshot({path:shots + "/" + width + "-content.jpg"});
+    await (await section("COUNTDOWN")).getByRole("button",{name:"Оформление таймера"}).click();
+    const timer = page.locator('details[data-mixer="timerStyle"]');
+    await timer.waitFor();
+    assert.ok(await timer.evaluate(el=>el.open),"Open the single style selector directly");
+    assert.ok(await page.locator("[data-studio-page]").evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
+    if (shots) await page.screenshot({path:shots + "/" + width + "-timer.jpg"});
+    await page.getByRole("button",{name:/^Расширенный дизайн/}).click();
+    const advanced = page.locator('[data-studio-page="styles"]');
+    await advanced.getByRole("heading",{name:"Расширенный дизайн"}).waitFor();
+    assert.equal(await advanced.locator("[data-editor-theme]").count(),0);
+    for (const name of ["Палитра","Шрифты","Форма фото","Карточки"]) {
+      await advanced.getByRole("button",{name,exact:true}).click();
+      assert.ok(await advanced.evaluate(el=>el.scrollWidth <= el.clientWidth + 1),name);
+    }
+    if (shots) await page.screenshot({path:shots + "/" + width + "-advanced.jpg"});
+    await page.locator('[data-studio-tab="content"]').click();
+    await (await section("RSVP")).getByRole("button",{name:"Настроить анкету гостей"}).click();
+    const guest = page.locator('[data-studio-page="guests"]');
+    await guest.locator('#guest-rsvp').waitFor();
+    assert.equal(await guest.getByRole("button",{name:"Анкета",exact:true}).getAttribute("aria-current"),"page");
+    if (shots) await page.screenshot({path:shots + "/" + width + "-rsvp.jpg"});
+
+    await page.goto(page.url().split("?")[0]+"?tab=details");
+    await panel.waitFor();
+    await page.close();
+    console.log("PASS",width,"one content editor; ready text/gifts/dress/coordinator/map retained; timer lives in design");
+  }
+} finally { await browser.close(); }

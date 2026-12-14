@@ -16,7 +16,7 @@ export const blockTitles: Record<StudioBlock, string> = {
 };
 export const studioTabs = [
   "content", "design", "publish", "guests",
-  "media", "music", "styles", "after", "crew", "details",
+  "media", "music", "styles", "after", "crew",
 ] as const;
 export type StudioTab = typeof studioTabs[number];
 export type TabParam = string | string[] | undefined;

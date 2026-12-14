@@ -4,9 +4,7 @@ import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 
 import type { CoverFocus } from "@/entities/wedding/model";
-import { isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import s from "./cover-focus-editor.module.css";
 
 type Point = Pick<CoverFocus, "x" | "y">;
@@ -164,23 +162,30 @@ function PhotoSurface({ photo, value, onChange }: {
   );
 }
 
-export function CoverFocusEditor() {
+export function CoverFocusEditor({ desktop, mobile, useMobile, onSelect }: {
+  desktop: string | null;
+  mobile: string | null;
+  useMobile: boolean;
+  onSelect: (phone: boolean) => void;
+}) {
   const v = useWeddingStore();
-  const [phone, setPhone] = useState(false);
-  const desktop = [v.heroImageDesktop, v.coverPhoto].find(isCoverPhoto);
-  const mobile = isCoverPhoto(v.heroImageMobile) && v.heroImageMobile !== desktop ? v.heroImageMobile : null;
-  const useMobile = Boolean(mobile && (!desktop || phone));
   const photo = useMobile ? mobile : desktop;
-  if (!photo || !isPhotoTheme(v.currentTheme)) return null;
+  if (!photo) return null;
 
   return (
-    <div className={s.editor} data-testid="cover-photo-preview">
+    <div className={s.editor} data-testid={desktop && mobile ? undefined : useMobile ? "mobile-photo-preview" : "cover-photo-preview"}>
       {desktop && mobile && (
-        <div className={s.sources} role="group" aria-label="Снимок для разметки">
+        <div className={s.sources} role="group" aria-label="Какой снимок редактировать">
           <button type="button" data-testid="cover-focus-desktop" aria-pressed={!useMobile}
-            onClick={() => setPhone(false)}>Основное фото</button>
+            onClick={() => onSelect(false)}>
+            <span data-testid="cover-photo-preview"><Image src={desktop} width={30} height={36} unoptimized alt="" /></span>
+            Основное фото
+          </button>
           <button type="button" data-testid="cover-focus-mobile" aria-pressed={useMobile}
-            onClick={() => setPhone(true)}>Для телефона</button>
+            onClick={() => onSelect(true)}>
+            <span data-testid="mobile-photo-preview"><Image src={mobile} width={30} height={36} unoptimized alt="" /></span>
+            Для телефона
+          </button>
         </div>
       )}
       <PhotoSurface key={photo} photo={photo}

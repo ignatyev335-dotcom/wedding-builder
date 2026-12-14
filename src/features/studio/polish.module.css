@@ -8,33 +8,18 @@
 }
 
 /* Common controls for retained panels. Do not select the guest-facing preview or MediaPanel. */
-.shell .panel:not([data-studio-page="media"]) :global(.constructor-editor) {
-  color: var(--studio-ink);
-  font-family: var(--studio-sans);
-}
-.shell .panel :global(.editor-heading h2),
-.shell .panel :global(.packages-heading h2),
-.shell .panel[data-studio-page="guests"] h1 {
-  font: 400 clamp(32px, 8vw, 37px)/1.08 var(--studio-serif) !important;
-  color: #49232a;
-  letter-spacing: -.037em;
-  text-wrap: balance;
-}
 .shell .panel:not([data-studio-page="media"]) :global(.constructor-field) {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 7px;
   min-width: 0;
 }
-.shell .panel :global(.constructor-field > span:first-child),
-.shell .panel :global(.private-pin-field > span) {
+.shell .panel :global(.constructor-field > span:first-child) {
   color: #685850;
   font: 500 13px/1.35 var(--studio-sans);
 }
 .shell .panel :global(.constructor-field) :is(input:not([type="checkbox"],[type="radio"],[type="color"]), textarea, select),
-.shell .panel :global(.crew-editor-row input),
-.shell .panel :global(.private-pin-field input),
-.shell .panel[data-studio-page="guests"] :is(input:not([type="checkbox"]), textarea, select) {
+.shell .panel :global(.crew-editor-row input) {
   width: 100%;
   min-width: 0;
   min-height: 47px;
@@ -75,29 +60,15 @@
 .shell .panel :global(.switch:focus-visible) { outline: 2px solid var(--wine); outline-offset: 4px; }
 
 /* Additional content, team itinerary and post-wedding mode. */
-.shell .panel :global(.content-accordion),
 .shell .panel :global(.crew-link-note),
 .shell .panel :global(.post-wedding-control-card),
-.shell .panel :global(.crew-editor-row),
-.shell .panel :global(.default-track-list article),
-.shell .panel :global(.premium-tools),
-.shell .panel :global(.qr-card),
-.shell .panel :global(.package-telegram) {
+.shell .panel :global(.crew-editor-row) {
   min-width: 0;
   background: var(--studio-paper);
   border: 1px solid var(--rule);
   border-radius: var(--studio-radius);
   box-shadow: none;
 }
-.shell .panel :global(.content-accordion-header) { min-height: 56px; padding-inline: 14px; gap: 8px; }
-.shell .panel :global(.content-accordion-header > button:first-child) {
-  color: var(--studio-ink);
-  min-height: 54px;
-  padding: 7px 0;
-  font: 500 15px/1.4 var(--studio-sans);
-}
-.shell .panel :global(.accordion-body) { padding: 8px 14px 16px; }
-.shell .panel :global(.constructor-field-grid) { gap: 13px; }
 .shell .panel :global(.crew-link-note) {
   align-items: flex-start;
   padding: 14px;
@@ -143,50 +114,7 @@
 .shell .panel :global(.crew-link-note small) { color: var(--studio-muted); font: 400 13px/1.5 var(--studio-sans); }
 
 /* Music library and the keyboard-accessible MP3 dropzone. */
-.shell .panel :global(.default-track-list) { gap: 12px; }
-.shell .panel :global(.default-track-list article) { padding: 14px; gap: 11px; }
-.shell .panel :global(.default-track-list article.is-selected) { border-color: #b68085; background: var(--tint); }
-.shell .panel :global(.default-track-list article > div) { color: var(--wine); min-width: 0; }
-.shell .panel :global(.default-track-list article > div svg) { flex-shrink: 0; }
-.shell .panel :global(.default-track-list strong),
-.shell .panel :global(.custom-music-upload strong) {
-  color: var(--studio-ink);
-  font: 520 15px/1.35 var(--studio-sans);
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-.shell .panel :global(.default-track-list article > button),
-.shell .panel :global(.custom-music-preview button) {
-  font: 500 13px/1.25 var(--studio-sans);
-  min-height: 44px;
-  border-radius: 28px;
-  color: var(--wine);
-  border-color: #d7c3ba;
-  padding: 9px 13px;
-}
-.shell .panel :global(.default-track-list article.is-selected > button) { color: #fff; background: var(--wine); border-color: var(--wine); }
-.shell .panel :global(.default-track-list article > audio) { height: 42px; }
-.shell .panel :global(.music-choice-divider) { margin: 22px 0 14px; color: var(--studio-muted); font-size: 13px; }
-.shell .panel :global(.custom-music-upload) {
-  position: relative;
-  min-height: 110px;
-  padding: 16px;
-  gap: 12px;
-  background: var(--ivory);
-  border-radius: var(--studio-radius);
-}
-.shell .panel :global(.custom-music-upload input[type="file"]) {
-  display: block;
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  cursor: pointer;
-}
-.shell .panel :global(.custom-music-upload:focus-within) { outline: 2px solid var(--wine); outline-offset: 3px; }
-.shell .panel :global(.custom-music-preview) { grid-template-columns: minmax(0, 1fr) auto; border-color: var(--rule); }
-.shell .panel :global(.music-policy-note), .shell .panel :global(.catalog-message) {
+.shell .panel :global(.catalog-message) {
   padding: 0;
   color: var(--studio-muted);
   font: 400 13px/1.5 var(--studio-sans) !important;
@@ -209,9 +137,6 @@
 .shell .panel :global(.style-tab-panel) { grid-template-columns: minmax(0,1fr); gap: 16px; }
 .shell .panel :global(.editor-section-heading > span) { color: var(--studio-ink); font: 550 16px/1.3 var(--studio-sans); text-transform: none; letter-spacing: 0; }
 .shell .panel :global(.editor-section-heading small) { color: var(--studio-muted); font: 400 13px/1.5 var(--studio-sans); }
-.shell .panel[data-studio-page="styles"] [data-editor-theme] { border-radius: 9px; padding: 6px; min-width: 0; }
-.shell .panel[data-studio-page="styles"] [data-editor-theme] strong { font: 500 13px/1.3 var(--studio-sans); }
-.shell .panel[data-studio-page="styles"] [data-editor-theme][aria-pressed=true] { color: #fff; background: var(--wine); }
 .shell .panel :global(.font-option-card), .shell .panel :global(.card-style-picker button),
 .shell .panel :global(.photo-mask-picker button) {
   color: var(--studio-ink);
@@ -227,113 +152,26 @@
 .shell .panel :global(.constructor-theme-card) { grid-template-columns: minmax(60px,25%) minmax(0,1fr) 24px; gap: 10px; border-radius: var(--studio-radius); }
 
 /* Access, QR and sharing. No changes to the enabled/disabled states. */
-.shell .panel :global(.packages-heading > span) { font: 500 13px/1.35 var(--studio-sans); color: var(--wine); margin-bottom: 8px; }
-.shell .panel :global(.premium-tools) { padding: 16px; gap: 16px; }
-.shell .panel :global(.private-site-setting + .private-site-setting) { padding-top: 16px; border-top: 1px solid var(--rule); }
-.shell .panel :global(.private-site-setting > div) { gap: 5px; }
-.shell .panel :global(.private-site-setting > span),
-.shell .panel :global(.package-telegram > span) { background: var(--ivory); color: var(--wine); flex-shrink: 0; }
-.shell .panel :global(.private-site-setting small),
-.shell .panel :global(.package-telegram small) { color: var(--studio-muted); font: 400 13px/1.48 var(--studio-sans); }
-.shell .panel :global(.private-pin-field input) { letter-spacing: .3em; font-variant-numeric: tabular-nums; }
-.shell .panel :global(.package-checkout) { border-radius: var(--studio-radius); padding: 17px; gap: 14px; }
-.shell .panel :global(.package-checkout > button) { border-radius: 30px; white-space: normal; }
-.shell .panel :global(.package-checkout > button:focus-visible) { outline-color: #fff; }
-.shell .panel :global(.package-checkout .telegram-error) { border: 0; border-radius: 9px; }
-.shell .panel :global(.package-checkout .publish-feedback) { color: #fffcf6; background: transparent; padding: 0; }
-.shell .panel :global(.publish-result > div) { display: flex; flex-wrap: wrap; gap: 8px; }
-.shell .panel :global(.publish-result > div > *) { flex: 1 1 125px; justify-content: center; text-align: center; padding: 10px 12px; color: var(--wine); background: var(--sheet); border-radius: 30px; }
-.shell .panel :global(.qr-copy strong) { font: 500 16px/1.3 var(--studio-sans); color: var(--studio-ink); }
-.shell .panel :global(.qr-copy button), .shell .panel :global(.package-telegram button) { min-height: 44px; font: 500 13px/1.4 var(--studio-sans); border-radius: 30px; background: var(--wine); color: white; }
 
 /* Preserve semantic RSVP colours; recolour only neutral and brand controls. */
-.shell .panel[data-studio-page="guests"] { background: #f7f2e9; }
-.shell .panel[data-studio-page="guests"] :global(.constructor-section) { margin-top: 0; color: var(--studio-ink); }
-.shell .panel[data-studio-page="guests"] :global(.constructor-section > section) { background: var(--sheet); border-radius: 15px; }
-.shell .panel[data-studio-page="guests"] :global(.constructor-section > .grid > div) {
-  position: relative;
-  padding: clamp(14px, 2vw, 21px);
-  background: var(--sheet);
-  border-radius: var(--studio-radius);
-}
-.shell .panel[data-studio-page="guests"] :global(.constructor-section > .grid > div > svg) { position: absolute; top: 16px; right: 15px; }
-.shell .panel[data-studio-page="guests"] :global(.constructor-section > .grid > div > p:first-of-type) {
-  font: 400 38px/1 var(--studio-serif);
-  margin: 0;
-  color: var(--wine);
-}
-.shell .panel[data-studio-page="guests"] h2 { font: 400 clamp(26px, 6vw, 31px)/1.12 var(--studio-serif) !important; color: #49232a; letter-spacing: -.025em; }
-.shell .panel[data-studio-page="guests"] :global(.border-stone-200) { border-color: var(--rule); }
-.shell .panel[data-studio-page="guests"] :global(.text-stone-500),
-.shell .panel[data-studio-page="guests"] :global(.text-stone-600) { color: var(--studio-muted); }
-.shell .panel[data-studio-page="guests"] :global(.bg-stone-50),
-.shell .panel[data-studio-page="guests"] :global(.bg-stone-100) { background: #f5efe6; }
-.shell .panel[data-studio-page="guests"] :global(.text-base) { font-size: 15px; line-height: 1.5; }
-.shell .panel[data-studio-page="guests"] :global(.rounded-2xl) { border-radius: var(--studio-radius); }
-.shell .panel[data-studio-page="guests"] [class~="text-[#51664f]"] { color: var(--wine); }
-.shell .panel[data-studio-page="guests"] [class~="bg-[#f3f5ef]"] { background: var(--tint); }
-.shell .panel[data-studio-page="guests"] [class~="bg-[#edf3eb]"] { background: var(--tint); color: var(--wine); border-color: var(--wine); }
-.shell .panel[data-studio-page="guests"] :global(.primary-action),
-.shell .panel[data-studio-page="guests"] :global(.secondary-action) {
-  border-radius: 28px;
-  min-height: 46px;
-  border: 1px solid #d6bdb4;
-  padding: 11px 17px;
-  background: var(--studio-paper);
-  color: var(--wine);
-  font: 500 14px/1.35 var(--studio-sans);
-  white-space: normal;
-  text-align: center;
-}
-.shell .panel[data-studio-page="guests"] :global(.primary-action),
-.shell .panel[data-studio-page="guests"] :global(.bg-stone-950) { color: white; background: var(--wine); border-color: var(--wine); }
-.shell .panel[data-studio-page="guests"] button:not([role="switch"]) { min-height: 44px; }
-.shell .panel[data-studio-page="guests"] button:disabled { opacity: .6; }
-.shell .panel[data-studio-page="guests"] button:global(.rounded-full) { padding-inline: 14px; border-radius: 26px; }
-.shell .panel[data-studio-page="guests"] input[type="checkbox"] { accent-color: var(--wine); flex-shrink: 0; }
-.shell .panel[data-studio-page="guests"] :is(input:not([type="checkbox"]), select, textarea) { font-size: 16px; }
 @container editor (max-width: 339px) {
   .shell .panel :global(.style-panel-tabs) { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 16px; }
   .shell .panel :global(.style-panel-tabs button) { border-radius: 14px; }
   .shell .panel :global(.photo-mask-picker) { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .shell .panel :global(.package-telegram) { flex-wrap: wrap; }
-  .shell .panel :global(.package-telegram button) { flex-basis: 100%; }
-  .shell .panel :global(.custom-music-preview) { grid-template-columns: minmax(0, 1fr); }
-  .shell .panel :global(.custom-music-preview button) { justify-self: end; }
-}
-@media (max-width: 540px) {
-  .shell .panel[data-studio-page="guests"] :global(.constructor-section > .grid > div > p:last-child) { font-size: 13px; }
-  .shell .panel[data-studio-page="guests"] :global(.constructor-section > section) { padding: 15px; }
-  .shell .panel[data-studio-page="guests"] :global(.constructor-section > section > .flex > div) { min-width: 0; }
 }
 @media (hover: hover) {
-  .shell .panel :global(.crew-editor-row > button:hover),
-  .shell .panel[data-studio-page="guests"] :global(.secondary-action:hover) { background: var(--tint); }
+  .shell .panel :global(.crew-editor-row > button:hover) { background: var(--tint); }
   .shell .panel :global(.style-panel-tabs button:hover) { color: var(--wine); }
 }
 @media (prefers-reduced-motion: reduce) {
   .shell .panel *, .shell .panel *::before, .shell .panel *::after { transition: none !important; animation: none !important; }
 }
 
-.shell .panel [data-guest-nav] {
-  position: sticky;
-  top: 0;
-  z-index: 3;
-  display: grid;
-  grid-template-columns: repeat(3,minmax(0,1fr));
-  padding: 5px 0;
-  background: #f7f2e9;
-  border-block: 1px solid var(--rule);
-}
-.shell .panel [data-guest-nav] button {
-  color: var(--wine);
-  border-radius: 25px;
-  font: 500 14px/1.35 var(--studio-sans);
-}
-.shell .panel [data-guest-nav] button:is(:hover, :focus-visible) { background: var(--sheet); }
-.shell .panel[data-studio-page="guests"] { scroll-padding-top: 68px; }
-.shell .panel[data-studio-page="guests"] section[tabindex="-1"]:focus-visible { outline: 2px solid #99566c; outline-offset: 3px; }
-@media (max-width: 366px) {
-  .shell .panel [data-guest-nav] button { font-size: 13px; }
-  .shell .panel[data-studio-page="styles"] [aria-label="Макет приглашения"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
+/* These are editor controls, not styling for any of the invitations. */
+.shell .panel :global(.crew-editor-row > span) { grid-area: 1 / 1; }
+.shell .panel :global(.crew-editor-row > input[type="time"]) { grid-area: 1 / 2; }
+.shell .panel :global(.crew-editor-row > button) { grid-area: 1 / 3; }
+.shell .panel :global(.crew-editor-row > input:nth-of-type(2)),
+.shell .panel :global(.crew-editor-row > input:nth-of-type(3)) { grid-column: 2 / -1; }
+.shell .panel :global(.style-panel-tabs button) { min-height: 44px; white-space: normal; }
+.shell .panel :global(.style-panel-tabs button.is-active) { border: 1px solid var(--rule); box-shadow: none; }
