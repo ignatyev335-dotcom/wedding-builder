@@ -7,26 +7,23 @@ import {
 import { useEffect, useRef, useState, type RefObject } from "react";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { defaultPhotoComposer, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
-import { editorialThemes, isFolkCollectionTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { designCues } from "@/features/onboarding/lib/design-cues";
+import {
+  editorialThemes, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes,
+} from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
+import { PhotoComposerEditor } from "./photo-composer-editor";
 import type { StudioTab } from "./sections";
 import { StyleMixer } from "./style-mixer";
+import c from "./photo-composer-editor.module.css";
 import d from "./studio-design.module.css";
 import s from "./studio.module.css";
 
-const photoCount = editorialThemes.filter((item) => isPhotoTheme(item.code)).length;
-const folkCount = editorialThemes.filter((item) => isFolkCollectionTheme(item.code)).length;
-const filters = [
-  ["all", "Все", editorialThemes.length],
-  ["photo", "С фото", photoCount],
-  ["art", "Без фото", editorialThemes.length - photoCount],
-  ["folk", "Русские", folkCount],
-] as const;
-
+type Choice = { code: ThemeCode; composer?: PhotoComposer };
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
 type Props = {
   go: (tab: StudioTab) => void;
@@ -44,9 +41,9 @@ function jump(target: RefObject<HTMLElement | null>) {
 
 export function DesignEditor({ go, focus, preview, openTimer }: Props) {
   const v = useWeddingStore();
-  const [filter, setFilter] = useState<(typeof filters)[number][0]>("all");
+  const [filter, setFilter] = useState<"all" | "photo" | "art" | "folk">("all");
   const [compare, setCompare] = useState<ThemeCode>();
-  const [previous, setPrevious] = useState<ThemeCode>();
+  const [previous, setPrevious] = useState<Choice>();
   const settings = useRef<HTMLElement>(null);
   const gallery = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -58,8 +55,22 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
     return () => cancelAnimationFrame(frame);
   }, [openTimer]);
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
-  const previousName = editorialThemes.find((item) => item.code === previous)?.name;
-  const visible = catalogThemes.filter(({code}) => filter === "all" || (filter === "folk"
+  const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
+  const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
+  const selectedName = legacyPhoto ? "В кадре" : selected.name;
+  const previousName = previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
+    editorialThemes.find((item) => item.code === previous?.code)?.name;
+  // Keep the exact old design visible to its owner, never as a choice on new invitations.
+  const collection = selectableEditorialThemes.some(({code}) => code === selected.code)
+    ? selectableEditorialThemes : [selected, ...selectableEditorialThemes];
+  const photoCount = collection.filter(({code}) => isPhotoTheme(code)).length;
+  const filters = [
+    ["all", "Все", collection.length],
+    ["photo", "С фото", photoCount],
+    ["art", "Без фото", collection.length - photoCount],
+    ["folk", "Русские", collection.filter(({code}) => isFolkCollectionTheme(code)).length],
+  ] as const;
+  const visible = collection.filter(({code}) => filter === "all" || (filter === "folk"
     ? isFolkCollectionTheme(code) : isPhotoTheme(code) === (filter === "photo")));
   const portrait = isPhotoTheme(selected.code);
   const proof = designProof(v, selected.code, "draft");
@@ -72,29 +83,38 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
     jump(settings);
     focus("HERO");
   }
-  function choose(code: ThemeCode) {
-    if (code !== v.currentTheme) {
-      setPrevious(v.currentTheme);
-      v.setCurrentTheme(code);
+  function choose(code: ThemeCode, undo = false) {
+    // The old «В кадре» shares its code with the studio. Only an explicit pick
+    // opts it in. Undo can restore the old cover, including the missing marker.
+    const next = code !== "EDITORIAL" ? v.photoComposer
+      : undo ? previous?.composer : v.photoComposer ?? defaultPhotoComposer;
+    if (code !== v.currentTheme || next !== v.photoComposer) {
+      setPrevious({ code: v.currentTheme, composer: v.photoComposer });
+      if (code !== v.currentTheme) v.setCurrentTheme(code);
+      if (next !== v.photoComposer) v.setPhotoComposer(next);
     }
     focus("HERO");
+    if (code === "EDITORIAL" && !undo) requestAnimationFrame(() => jump(settings));
   }
 
   return <>
-    <section className={d.current} tabIndex={-1} ref={settings} aria-label="Выбранный шаблон">
-      <button type="button" className={d.cover} data-current-cover={selected.slug}
+    <section className={composer ? c.heading : d.current} tabIndex={-1} ref={settings} aria-label="Выбранный шаблон">
+      {!composer && <button type="button" className={d.cover} data-current-cover={selected.slug}
         aria-label="Посмотреть обложку" onClick={showCover}>
         <InvitationCover compact {...proof}/>
         <span className={d.eye}><Eye size={16} aria-hidden="true"/></span>
-      </button>
+      </button>}
       <div className={d.identity}>
-        <span>Ваш шаблон</span>
-        <h1 className={s.heading}>{selected.name}</h1>
-        <p>{designCues[selected.code]}</p>
+        {!composer && <span>Ваш шаблон</span>}
+        <h1 className={s.heading}>{selectedName}</h1>
+        {!composer && <p>{legacyPhoto ? "Титры как в кино" : designCues[selected.code]}</p>}
         <button type="button" className={d.browse} onClick={() => jump(gallery)}>
-          <LayoutGrid size={16} aria-hidden="true"/> Сменить шаблон
+          <LayoutGrid size={16} aria-hidden="true"/> {composer ? "Шаблоны" : "Сменить шаблон"}
         </button>
       </div>
+      {legacyPhoto && <button type="button" className={c.upgrade} onClick={() => choose("EDITORIAL")}>
+        Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
+      </button>}
     </section>
 
     <div className={d.settings}>
@@ -109,13 +129,15 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
         </span>
         {portrait && !hasPhoto ? <strong>Добавить фото</strong> : <ChevronRight size={17}/>}
       </button>
+      {composer && <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>}
       <StyleMixer focus={focus} preview={preview} openMedia={openMedia} openContent={() => go("content")}/>
       <button className={d.tool} type="button" onClick={() => go("music")}>
         <Music2 size={18}/><span>Музыка<small>{music || "Трек из коллекции или ваш MP3"}</small></span><ChevronRight size={17}/>
       </button>
       <button className={d.tool} type="button" onClick={() => go("styles")}>
         <SlidersHorizontal size={18}/><span>Расширенный дизайн
-          <small>{v.designTheme ? "Палитра: " + v.designTheme.name : "Палитра, декор и карточки"}</small>
+          <small>{composer ? "Декор и карточки. Цвета задаются в Фотостудии"
+            : v.designTheme ? "Палитра: " + v.designTheme.name : "Палитра, декор и карточки"}</small>
         </span><ChevronRight size={17}/>
       </button>
     </div>
@@ -132,17 +154,17 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
       <div className={d.selection}>
         <div role="status" aria-atomic="true">
           <small>Выбрано</small>
-          <strong>{selected.name}</strong>
+          <strong>{selectedName}</strong>
         </div>
         {previous && <button className={d.action} type="button"
           aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
-          onClick={() => choose(previous)}><Undo2 size={18}/></button>}
+          onClick={() => choose(previous.code, true)}><Undo2 size={18}/></button>}
         <button type="button" className={d.action} aria-label="Посмотреть приглашение" onClick={showCover}><Eye size={18}/></button>
         <button type="button" className={d.edit} onClick={configure}><ArrowUp size={15}/> Настроить</button>
       </div>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {visible.map((item) => {
-          const chosen = item.code === v.currentTheme;
+          const chosen = item.code === v.currentTheme && !legacyPhoto;
           const withPhoto = isPhotoTheme(item.code);
           const example = withPhoto && !hasPortrait;
           return <div key={item.slug} className={d.tile}>
@@ -159,7 +181,7 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
                 {example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}
               </span>
             </button>
-            {!chosen && <button type="button" className={d.compare}
+            {item.code !== v.currentTheme && <button type="button" className={d.compare}
               aria-label={"Сравнить «" + item.name + "» с текущим шаблоном"} title="Сравнить с текущим шаблоном"
               onClick={() => setCompare(item.code)}><Columns2 size={17}/></button>}
           </div>;

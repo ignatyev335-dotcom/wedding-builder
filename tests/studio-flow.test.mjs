@@ -41,7 +41,7 @@ test("All current and legacy theme slugs select the matching API template", asyn
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
-    assert.equal(parsed.data.templateStyle, code);
+    assert.equal(parsed.data.templateStyle, code === "EDITORIAL" ? "photo-studio" : code);
     for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
       assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
     }
@@ -51,8 +51,31 @@ test("All current and legacy theme slugs select the matching API template", asyn
       assert.equal(parsed.data[flag], true);
     }
   }
-  assert.equal(normalizeTheme("//foreign.example"), "letter");
-  assert.equal(normalizeTheme(["in-frame", "letter"]), "letter");
+  assert.equal(blankDraft().theme, "in-frame");
+  assert.equal(normalizeTheme("//foreign.example"), "in-frame");
+  assert.equal(normalizeTheme(["in-frame", "letter"]), "in-frame");
+});
+
+test("a photo-studio fitting keeps its palette and font without leaking them into other templates", () => {
+  const draft = { ...complete, photoPalette: "OLIVE", coverFont: "MARCK" };
+  const storage = tab();
+  saveHandoff(storage, draft, false, 1000);
+  const restored = readHandoff(storage, 1100);
+  assert.deepEqual(restored, { draft, submit: false });
+  const result = projectPayload(restored.draft);
+  assert.equal(result.success, true);
+  assert.equal(result.data.theme, "EDITORIAL");
+  assert.equal(result.data.templateStyle, "photo-studio");
+  assert.equal(result.data.photoPalette, "OLIVE");
+  assert.equal(result.data.coverFont, "MARCK");
+  for (const theme of ["letter", "red-window", "citrus-villa", "porcelain"]) {
+    const switched = projectPayload({ ...draft, theme });
+    assert.equal(switched.success, true);
+    assert.equal(switched.data.photoPalette, undefined);
+    assert.equal(switched.data.coverFont, undefined);
+  }
+  saveHandoff(storage, { ...draft, photoPalette: "bogus" }, false, 2000);
+  assert.equal(readHandoff(storage, 2100), null);
 });
 
 test("Submission requires two names, a real calendar date and affirmative consent", () => {

@@ -17,7 +17,7 @@ try {
     const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
     await page.goto(origin.href, { waitUntil: "domcontentloaded" });
     const covers = page.locator('article[data-photo-required="true"]');
-    assert.equal(await covers.count(), 17);
+    assert.equal(await covers.count(), 6);
     const photos = new Map();
     const portraits = new Set();
     for (const cover of await covers.all()) {
@@ -40,7 +40,7 @@ try {
       assert.ok(!portraits.has(pixels), slug + ": couple's picture reused");
       portraits.add(pixels);
     }
-    assert.equal(new Set(photos.values()).size, 17);
+    assert.equal(new Set(photos.values()).size, 6);
     const illustrations = page.locator('article[data-photo-required="false"]');
     assert.equal(await illustrations.count(), 2);
     assert.equal(await illustrations.locator('picture[data-cover-portrait=true]').count(), 0);
@@ -52,8 +52,13 @@ try {
         return new URL(img.currentSrc || img.src).pathname;
       });
       assert.equal(demoSrc, source, slug + " demo must use the exact same couple");
-      const tunedAt = { alpine: 390, "rose-noir": 1440, midnight: 1440, "pearl-vows": 1440 };
-      if (viewport.width === tunedAt[slug]) {
+    }
+    // Archive links remain viewable even though their cards are no longer in the gallery.
+    const tunedAt = { alpine: 390, "rose-noir": 1440, midnight: 1440, "pearl-vows": 1440 };
+    for (const [slug, width] of Object.entries(tunedAt)) {
+      if (viewport.width === width) {
+        await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
+        await page.locator('[data-invitation-ready="true"]').waitFor();
         const [plain, deployed, own] = await page.locator("[data-photo-hero] picture img").evaluate((img) => {
           const caption = img.closest("[data-photo-hero]").querySelector("[data-photo-content]");
           const original = img.getAttribute("src");
@@ -72,7 +77,7 @@ try {
       }
     }
     await page.close();
-    console.log("PASS", viewport.width, "17 unique full-resolution gallery and demo photos; 2 without a portrait");
+    console.log("PASS", viewport.width, "6 unique full-resolution photos, 2 illustrated cards, legacy crop behavior");
   }
 } finally {
   await browser.close();

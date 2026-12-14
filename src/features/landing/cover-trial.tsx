@@ -7,6 +7,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import { blankDraft, saveHandoff } from "@/app/create/draft";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
+import { defaultPhotoComposer, photoPaletteCodes, photoPalettes } from "@/features/constructor/lib/photo-composer";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { creationSeed } from "./try-on";
@@ -18,9 +19,6 @@ const fonts = [
   ["MONTSERRAT", "Montserrat"],
   ["ORANIENBAUM", "Oranienbaum"],
 ] as const;
-const placements = [["BOTTOM", "На фото"], ["BELOW", "Под фото"]] as const;
-// This rectangle describes the faces in the public “Жемчужные клятвы” example, never a user's photo.
-const portrait = { x: .14, y: .09, width: .68, height: .42 };
 const subscribe = () => () => {};
 
 type Props = { theme: EditorialTheme; photo: string | null; first: string; second: string; date: string };
@@ -30,8 +28,8 @@ export function CoverTrial({ theme, photo, first, second, date }: Props) {
   const [one, setOne] = useState("");
   const [two, setTwo] = useState("");
   const [day, setDay] = useState("");
-  const [font, setFont] = useState<typeof fonts[number][0]>("CORMORANT");
-  const [layout, setLayout] = useState<typeof placements[number][0]>("BOTTOM");
+  const [font, setFont] = useState<typeof fonts[number][0]>(fonts[0][0]);
+  const [palette, setPalette] = useState(defaultPhotoComposer.palette);
   const [blocked, setBlocked] = useState(false);
   const ready = useSyncExternalStore(subscribe, () => true, () => false);
   const seed = creationSeed(one, two, day);
@@ -39,16 +37,17 @@ export function CoverTrial({ theme, photo, first, second, date }: Props) {
   const url = "/create?theme=" + theme.slug;
 
   function proceed() {
-    if (!ownNames && !day) {
+    if (!ownNames && !day && font === fonts[0][0] && palette === defaultPhotoComposer.palette) {
       router.push(url);
       return;
     }
     try {
-      // Only a deliberate click carries the couple's own fields to the next page.
+      // Only a deliberate click carries the couple's own fields and styling to the next page.
       // No stock content, terms acceptance, API submission or personal data in the URL.
       saveHandoff(window.sessionStorage, {
         ...blankDraft(theme.slug),
         partnerOneName: seed.partnerOne, partnerTwoName: seed.partnerTwo, weddingDate: seed.date,
+        coverFont: font, photoPalette: palette,
       }, false);
     } catch {
       setBlocked(true);
@@ -61,7 +60,7 @@ export function CoverTrial({ theme, photo, first, second, date }: Props) {
     <section className={s.trial} id="how" aria-labelledby="trial-title" data-product-section="how">
       <div className={s.intro}>
         <h2 id="trial-title">Ваши имена на обложке</h2>
-        <p>Примерьте шрифт и выберите, где разместить имена. В редакторе можно добавить разные снимки для телефона и компьютера и отметить лица, чтобы текст их не закрыл.</p>
+        <p>Выберите шрифт и оттенок для всего приглашения. В редакторе добавьте своё фото и перетащите надпись пальцем в любую точку кадра.</p>
       </div>
       <figure className={s.print}>
         <div className={s.cover}>
@@ -69,7 +68,7 @@ export function CoverTrial({ theme, photo, first, second, date }: Props) {
             partnerOneName={ownNames ? seed.partnerOne : first}
             partnerTwoName={ownNames ? seed.partnerTwo : second}
             weddingDate={day || (ownNames ? "" : date)} photo={photo}
-            coverFocusDesktop={portrait} coverFont={font} coverLayout={layout} />
+            coverFont={font} composerDevice="mobile" photoComposer={{ ...defaultPhotoComposer, palette }} />
         </div>
         <figcaption>
           <Link href={"/demo/" + theme.slug} prefetch={false}>
@@ -79,6 +78,31 @@ export function CoverTrial({ theme, photo, first, second, date }: Props) {
       </figure>
       <fieldset className={s.controls} disabled={!ready}>
         <legend className={s.hidden}>Примерка обложки</legend>
+        <div className={s.tuning}>
+          <fieldset>
+            <legend>Шрифт имён</legend>
+            <div className={s.fonts}>
+              {fonts.map(([code, title]) => (
+                <button key={code} type="button" aria-label={title} title={title} aria-pressed={font === code}
+                  onClick={() => setFont(code)} style={getCoverFontStyle(code)}>Аа</button>
+              ))}
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Палитра · {photoPalettes[palette].label}</legend>
+            <div className={s.palettes}>
+              {photoPaletteCodes.map((code) => {
+                const { label, surface, accent } = photoPalettes[code];
+                return (
+                  <button key={code} type="button" aria-label={label} title={label} aria-pressed={palette === code}
+                    onClick={() => setPalette(code)}>
+                    <span style={{ background: `linear-gradient(135deg, ${surface} 49%, ${accent} 51%)` }} />
+                  </button>
+                );
+              })}
+            </div>
+          </fieldset>
+        </div>
         <div className={s.personal}>
           <label>Первое имя
             <input autoComplete="off" maxLength={60} value={one} placeholder={first}
@@ -92,33 +116,13 @@ export function CoverTrial({ theme, photo, first, second, date }: Props) {
             <input type="date" max="9999-12-31" value={day} onChange={(e) => setDay(e.currentTarget.value)} />
           </label>
         </div>
-        <div className={s.tuning}>
-          <fieldset>
-            <legend>Шрифт имён</legend>
-            <div className={s.fonts}>
-              {fonts.map(([code, title]) => (
-                <button key={code} type="button" aria-label={title} title={title} aria-pressed={font === code}
-                  onClick={() => setFont(code)} style={getCoverFontStyle(code)}>Аа</button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset>
-            <legend>Расположение</legend>
-            <div className={s.layouts}>
-              {placements.map(([code, title]) => (
-                <button key={code} type="button" aria-pressed={layout === code}
-                  onClick={() => setLayout(code)}>{title}</button>
-              ))}
-            </div>
-          </fieldset>
-        </div>
         <button type="button" className={s.next}
           onClick={(event) => { if (!event.defaultPrevented) proceed(); }}>
           Продолжить с этим шаблоном <ArrowRight size={17} aria-hidden />
         </button>
         {blocked
           ? <p className={s.hint} role="alert">Браузер не разрешил перенести данные. <a href={url}>Заполнить заново</a></p>
-          : <p className={s.hint}>Перенесём только ваши имена и дату. Шрифт и положение текста вы выберете в редакторе.</p>}
+          : <p className={s.hint}>Сохраним ваш шрифт, палитру и введённые данные. Снимок из примера не перенесётся.</p>}
       </fieldset>
     </section>
   );

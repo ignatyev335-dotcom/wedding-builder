@@ -1,6 +1,7 @@
 import { z } from "zod";
 
-import { optionalModules, themeCodes } from "@/entities/wedding/model";
+import { fontCodes, optionalModules, themeCodes } from "@/entities/wedding/model";
+import { photoPaletteCodes } from "@/features/constructor/lib/photo-composer";
 import { cleanSeedDate } from "@/features/onboarding/lib/editorial-themes";
 
 export const quizSchema = z.object({
@@ -18,6 +19,8 @@ export const quizSchema = z.object({
     .regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/, "Укажите точное время начала"),
   theme: z.enum(themeCodes),
   templateStyle: z.string().trim().min(1).max(100),
+  photoPalette: z.enum(photoPaletteCodes).optional(),
+  coverFont: z.enum(fontCodes).optional(),
   designThemeId: z.string().trim().max(100).default(""),
   musicTrackId: z.string().trim().max(100).default(""),
   invitationTemplateId: z.string().trim().max(100).default(""),

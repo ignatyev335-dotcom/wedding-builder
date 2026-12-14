@@ -21,6 +21,7 @@ import {
   type RsvpQuestionKey,
   type WishlistItem,
 } from "@/entities/wedding/model";
+import { photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 
 const defaultRsvpQuestionSettings: Record<RsvpQuestionKey, boolean> = {
   plusOne: true,
@@ -50,6 +51,7 @@ export type SiteExtras = {
   fontCode: FontCode;
   coverFont: FontCode | null;
   coverLayout?: CoverLayoutCode;
+  photoComposer?: PhotoComposer;
   coverFocusDesktop: CoverFocus | null;
   coverFocusMobile: CoverFocus | null;
   calendarStyle: CalendarStyleCode;
@@ -214,6 +216,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
         : "PLAYFAIR",
       coverFont: fontCodes.includes(parsed.coverFont as FontCode) ? parsed.coverFont! : null,
       coverLayout: coverLayoutCodes.includes(parsed.coverLayout as CoverLayoutCode) ? parsed.coverLayout : undefined,
+      photoComposer: parsed.photoComposer ? photoComposerSchema.safeParse(parsed.photoComposer).data : undefined,
       coverFocusDesktop: cleanCoverFocus(parsed.coverFocusDesktop),
       coverFocusMobile: cleanCoverFocus(parsed.coverFocusMobile),
       calendarStyle: calendarStyleCodes.includes(parsed.calendarStyle as CalendarStyleCode) ? parsed.calendarStyle! : "AUTO",

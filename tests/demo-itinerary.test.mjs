@@ -19,6 +19,19 @@ test("all demonstrations have an ordered wedding programme and the cover announc
   }
 });
 
+test("the public catalog shows one photo studio, five signature photo themes and two illustrations", async () => {
+  const { selectableEditorialThemes, isPhotoTheme } = await import("@/features/onboarding/lib/editorial-themes");
+  const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
+  assert.deepEqual(catalogThemes.map(({ code }) => code), [
+    "EDITORIAL", "CITRUS", "FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN", "BOTANICAL", "PORCELAIN",
+  ]);
+  assert.deepEqual(selectableEditorialThemes, catalogThemes);
+  assert.equal(catalogThemes[0].slug, "in-frame");
+  assert.equal(catalogThemes[0].name, "Фотостудия");
+  assert.equal(catalogThemes.filter(({code})=>isPhotoTheme(code)).length, 6);
+  assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
+});
+
 test("the Russian collection adds three independent photo themes, not aliases of Red Window", async () => {
   const { isPhotoTheme, isFolkCollectionTheme } = await import("@/features/onboarding/lib/editorial-themes");
   const { themeCodes } = await import("@/entities/wedding/model");
@@ -26,8 +39,6 @@ test("the Russian collection adds three independent photo themes, not aliases of
   const expected = ["red-window","lacquer-roses","silver-frost","linen-vow"];
   const collection = catalogThemes.filter(({code})=>isFolkCollectionTheme(code));
   assert.deepEqual(collection.map(({slug})=>slug),expected);
-  assert.equal(catalogThemes.length,19);
-  assert.equal(catalogThemes.filter(({code})=>isPhotoTheme(code)).length,17);
   const pages=collection.map(makeEditorialDemo);
   for(const entry of collection) assert.ok(themeCodes.includes(entry.code)&&isPhotoTheme(entry.code));
   assert.equal(new Set(pages.map(page=>page.coverPhoto)).size,4);

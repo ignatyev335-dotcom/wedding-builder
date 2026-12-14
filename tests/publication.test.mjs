@@ -1,8 +1,27 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import {
+// Exercise the real status handler, DTO projection and snapshot lifecycle, without
+// network, production credentials or a running Next server. Only DB/auth are stubs.
+const { registerHooks } = await import("node:module");
+const { Prisma } = await import("@prisma/client");
+const { readFileSync } = await import("node:fs");
+const root = new URL("../src/", import.meta.url);
+const stubs = new Map([
+  ["next/server", "export const NextResponse=Response"],
+  ["@/lib/auth/session", "export const getCurrentUser=async()=>globalThis.__vowlyOwner, isSiteOwnerOrAdmin=async(user,id)=>user.id===globalThis.__vowlyRow.userId && id===globalThis.__vowlyRow.id;"],
+  ["@/lib/prisma", "export const prisma=globalThis.__vowlyDatabase;"],
+  ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>globalThis.__vowlyAdmin;"],
+]);
+registerHooks({
+  resolve(s, context, next) {
+    if (stubs.has(s)) return {shortCircuit:true, url:"data:text/javascript," + encodeURIComponent(stubs.get(s))};
+    if (s.startsWith("@/")) return {shortCircuit:true, url:new URL(s.slice(2) + ".ts", root).href};
+    return next(s, context);
+  },
+});
+const {
   guestView, publicationMode, publishedView, crewView, guestLanguage, teamVenue,
-} from "../src/features/wedding/server/publication-policy.ts";
+} = await import("@/features/wedding/server/publication-policy");
 
 const privateValue = "private-test-value";
 const draft = {
@@ -63,25 +82,6 @@ test("Personal language overrides the default only when supported", () => {
   assert.equal(guestLanguage("bad", "RU"), "RU");
 });
 
-// Exercise the real status handler, DTO projection and snapshot lifecycle, without
-// network, production credentials or a running Next server. Only DB/auth are stubs.
-const { registerHooks } = await import("node:module");
-const { Prisma } = await import("@prisma/client");
-const { readFileSync } = await import("node:fs");
-const root = new URL("../src/", import.meta.url);
-const stubs = new Map([
-  ["next/server", "export const NextResponse=Response"],
-  ["@/lib/auth/session", "export const getCurrentUser=async()=>globalThis.__vowlyOwner, isSiteOwnerOrAdmin=async(user,id)=>user.id===globalThis.__vowlyRow.userId && id===globalThis.__vowlyRow.id;"],
-  ["@/lib/prisma", "export const prisma=globalThis.__vowlyDatabase;"],
-  ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>globalThis.__vowlyAdmin;"],
-]);
-registerHooks({
-  resolve(s, context, next) {
-    if (stubs.has(s)) return {shortCircuit:true, url:"data:text/javascript," + encodeURIComponent(stubs.get(s))};
-    if (s.startsWith("@/")) return {shortCircuit:true, url:new URL(s.slice(2) + ".ts", root).href};
-    return next(s, context);
-  },
-});
 const owner = {id:"test-owner", role:"USER", provider:"EMAIL"};
 const version = "2028-01-01T10:00:00.000Z";
 const uploadedPhoto = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
@@ -345,10 +345,30 @@ test("mixed style survives theme changes and publishing; later edits do not alte
   assert.equal((await readPublishedInvitation(row)).coverFont, "MARCK");
 });
 
+test("publishing freezes both studio positions; switching designs never exposes a saved caption", async () => {
+  const row = freshSite();
+  const photoComposer = {
+    palette: "INK", overlay: "SOFT", caption: "GLASS", textMode: "CUSTOM", customText: "Вместе",
+    desktop: { x: .3, y: .4 }, mobile: { x: .6, y: .8 },
+  };
+  row.data.customContent = JSON.stringify({ photoComposer });
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  photoComposer.mobile.x = .2;
+  row.data.customContent = JSON.stringify({ photoComposer });
+  assert.equal((await readPreviewInvitation(row.id)).photoComposer.mobile.x, .2);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.mobile.x, .6);
+  row.theme = "CITRUS";
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal(row.publishedSnapshot.invitation.photoComposer, undefined);
+  assert.equal((await readPublishedInvitation(row)).photoComposer, undefined);
+  assert.deepEqual(JSON.parse(row.data.customContent).photoComposer, photoComposer);
+});
+
 test("old projects keep template defaults; corrupt design options never override renderer styles", async () => {
   const row = freshSite();
   const legacy = await readPreviewInvitation(row.id);
   assert.equal(legacy.coverLayout, undefined);
+  assert.equal(legacy.photoComposer, undefined);
   assert.equal(legacy.coverFont, null);
   assert.equal(legacy.calendarStyle, "AUTO");
   assert.equal(legacy.timerStyle, undefined);

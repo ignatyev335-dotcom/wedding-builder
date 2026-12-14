@@ -62,12 +62,13 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
   const [photoError, setPhotoError] = useState("");
   const [stylePanelTab, setStylePanelTab] = useState<StylePanelTab>("THEME");
   const {
-    siteId, partnerOneName, partnerTwoName, designTheme, customFont, photoMask, cardStyle, crewTimings,
+    siteId, partnerOneName, partnerTwoName, currentTheme, photoComposer, designTheme, customFont, photoMask, cardStyle, crewTimings,
     postWeddingMode, postWeddingAutoEnabled, postWeddingHeroImage, postWeddingPhotoUrl, postWeddingThankYouText,
     setDesignTheme, setCustomFont, setPhotoMask, setCardStyle,
     addCrewTiming, updateCrewTiming, removeCrewTiming,
     setPostWeddingMode, setPostWeddingAutoEnabled, setPostWeddingHeroImage, setPostWeddingPhotoUrl, setPostWeddingThankYouText,
   } = useWeddingStore();
+  const usesPhotoPalette = currentTheme === "EDITORIAL" && Boolean(photoComposer);
 
   useEffect(() => {
     if (activeTab !== "styles" && activeTab !== "music") return;
@@ -124,7 +125,9 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
             <EditorHeading
 
               title="Расширенный дизайн"
-              description="Палитра, шрифт блоков, форма фото и карточки. Обложка настраивается на вкладке «Дизайн»."
+              description={usesPhotoPalette
+                ? "Шрифты блоков, форма фото и карточки. Цвета и надпись обложки меняются в настройках «Фотостудии»."
+                : "Палитра, шрифт блоков, форма фото и карточки. Обложка настраивается на вкладке «Дизайн»."}
             />
 
             <div className="style-panel-tabs" role="group" aria-label="Разделы оформления">
@@ -146,7 +149,9 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
               ))}
             </div>
 
-            {stylePanelTab === "THEME" && (
+            {stylePanelTab === "THEME" && (usesPhotoPalette
+              ? <p className="style-note">Палитра «Фотостудии» меняет и обложку, и блоки. Нажмите «К дизайну», чтобы выбрать оттенок.</p>
+              : (
               <div className="style-tab-panel">
                 {catalogThemes.length > 0 ? (
                   <div className="editor-section-heading">
@@ -196,7 +201,7 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
                   </button>
                 )}
               </div>
-            )}
+            ))}
 
             {stylePanelTab === "FONTS" && (
               <div className="style-tab-panel">

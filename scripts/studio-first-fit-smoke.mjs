@@ -9,21 +9,29 @@ try {
     const height = width === 320 ? 680 : 844;
     const page = await browser.newPage({ viewport: {width,height}, locale:"ru-RU", reducedMotion:"reduce" });
     page.setDefaultTimeout(7500);
-    await page.goto(new URL("/create?theme=midnight", origin).href);
+    await page.goto(new URL("/create", origin).href);
     await page.locator('[data-create-ready="true"]').waitFor();
     const names = page.locator('input[name="partnerOneName"]');
     const field = await names.boundingBox();
     assert.ok(field && field.y + field.height <= height, "the first mobile field is visible without scrolling");
     const fitting = page.locator("[data-current-fitting]");
     await fitting.waitFor();
-    assert.equal(await fitting.getAttribute("data-current-fitting"), "midnight");
+    assert.equal(await fitting.getAttribute("data-current-fitting"), "in-frame");
+    assert.equal(await fitting.locator("[data-photo-composer]").count(), 1);
+    assert.ok(await fitting.locator('button[aria-label="Увеличить пример"]').evaluate((button) => {
+      const zoom = button.querySelector('span[aria-hidden="true"]:has(svg)').getBoundingClientRect();
+      const names = button.querySelector("[data-photo-names]").getBoundingClientRect();
+      return zoom.bottom <= names.top || zoom.top >= names.bottom || zoom.left >= names.right || zoom.right <= names.left;
+    }), "the zoom icon should not cover the names in a compact preview");
     assert.equal(await page.locator('[data-create-style-picker]').getAttribute("open"), null);
     await names.fill("Лада");
     await page.locator('input[name="partnerTwoName"]').fill("Глеб");
     await page.locator('input[name="weddingDate"]').fill("2031-07-14");
     assert.match(await fitting.textContent(), /Лада/);
     await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
-    assert.equal(await page.locator('[data-create-style-picker] input[name="theme"]').count(), 19);
+    const choices = page.locator('[data-create-style-picker] input[name="theme"]');
+    assert.equal(await choices.count(), 8);
+    assert.equal(await choices.first().inputValue(), "in-frame");
     await page.locator('label:has(input[name="theme"][value="porcelain"])').click();
     assert.equal(await fitting.getAttribute("data-current-fitting"), "porcelain");
     assert.equal(await fitting.locator("picture").count(), 0);
@@ -37,7 +45,18 @@ try {
     await page.keyboard.press("Escape");
     assert.equal(await dialog.count(), 0);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+    await page.goto(new URL("/create?theme=vowly-midnight", origin).href);
+    await page.locator('[data-create-ready="true"]').waitFor();
+    assert.equal(await fitting.getAttribute("data-current-fitting"), "midnight");
+    assert.equal(await choices.count(), 9, "a legacy link adds only the requested style");
+    assert.equal(await choices.last().inputValue(), "midnight");
+    assert.equal(await choices.last().isChecked(), true);
+    await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
+    await page.locator('label:has(input[name="theme"][value="in-frame"])').click();
+    assert.equal(await fitting.locator("[data-photo-composer]").count(), 1);
+    await page.locator('label:has(input[name="theme"][value="midnight"])').click();
+    assert.equal(await fitting.getAttribute("data-current-fitting"), "midnight");
     await page.close();
   }
 } finally { await browser.close(); }
-console.log("PASS first-screen form, live fitting, all 19 styles, focus return and larger preview on mobile and desktop");
+console.log("PASS first-screen form, live fitting, 8 picker styles, legacy links, focus return and larger preview");

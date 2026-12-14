@@ -1,11 +1,13 @@
 import { z } from "zod";
 
-import { editorialThemes, getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { fontCodes } from "@/entities/wedding/model";
+import { photoPaletteCodes } from "@/features/constructor/lib/photo-composer";
+import { editorialThemes, getEditorialTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 
 export function normalizeTheme(value: unknown) {
   const slug = typeof value === "string" ? value.replace(/^vowly-/, "") : "";
-  return getEditorialTheme(slug)?.slug ?? editorialThemes[0].slug;
+  return getEditorialTheme(slug)?.slug ?? selectableEditorialThemes[0].slug;
 }
 
 export const preferences = [
@@ -16,6 +18,8 @@ export const preferences = [
 
 const draftSchema = z.object({
   theme: z.enum(editorialThemes.map((theme) => theme.slug)),
+  photoPalette: z.enum(photoPaletteCodes).optional(),
+  coverFont: z.enum(fontCodes).optional(),
   partnerOneName: z.string().max(60),
   partnerTwoName: z.string().max(60),
   weddingDate: z.string().max(10),
@@ -41,8 +45,11 @@ export function blankDraft(theme?: unknown): CreationDraft {
 
 export function projectPayload(draft: CreationDraft) {
   const theme = getEditorialTheme(draft.theme);
+  const { photoPalette, coverFont, ...content } = draft;
+  const studio = theme?.code === "EDITORIAL";
   return quizSchema.safeParse({
-    ...draft, theme: theme?.code, templateStyle: theme?.code,
+    ...content, theme: theme?.code, templateStyle: studio ? "photo-studio" : theme?.code,
+    ...(studio ? { photoPalette, coverFont } : {}),
     modules: ["RSVP", "DRESS_CODE", "TIMELINE", "MAP", "COUNTDOWN", ...(draft.needsTransfer ? ["TRANSFER"] : [])],
   });
 }

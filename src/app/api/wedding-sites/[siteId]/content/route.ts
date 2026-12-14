@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { isDemoCover } from "@/features/constructor/lib/cover-photo";
+import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
 import { preserveLegacyPublication } from "@/features/wedding/server/publication";
@@ -102,6 +103,7 @@ const contentSchema = z.object({
   fontCode: z.enum(fontCodes),
   coverFont: z.enum(fontCodes).nullable().optional(),
   coverLayout: z.enum(coverLayoutCodes).optional(),
+  photoComposer: photoComposerSchema.nullish(),
   coverFocusDesktop: focus,
   coverFocusMobile: focus,
   calendarStyle: z.enum(calendarStyleCodes).optional(),
@@ -195,6 +197,7 @@ export async function PATCH(
       transferTime: "Проверьте время трансфера.",
       crewTimings: "Проверьте расписание команды.",
       colorPalette: "Выберите от трёх до пяти цветов.",
+      photoComposer: "Проверьте оформление и расположение текста на обложке.",
       customQuestions: "Проверьте вопросы и варианты ответов анкеты.",
       coverPhoto: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
       heroImageDesktop: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
@@ -264,6 +267,8 @@ export async function PATCH(
         // A malformed legacy document must not prevent editing a project.
       }
     }
+    const mergedContent = { ...existing, ...customContent };
+    if (customContent.photoComposer === null) delete mergedContent.photoComposer;
     const nextVersion = new Date(Math.max(Date.now(), prior.updatedAt.getTime() + 1));
     const { count } = await tx.weddingData.updateMany({
       where: { weddingSiteId: siteId, updatedAt: prior.updatedAt },
@@ -290,7 +295,7 @@ export async function PATCH(
         coordinatorPhone,
         coordinatorMapLink,
         photoMask,
-        customContent: JSON.stringify({ ...existing, ...customContent }),
+        customContent: JSON.stringify(mergedContent),
       },
     });
     // Another tab may have committed between reading and writing the row.

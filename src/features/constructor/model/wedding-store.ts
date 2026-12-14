@@ -29,6 +29,7 @@ import type {
   WishlistItem,
 } from "@/entities/wedding/model";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
+import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { retimeCeremony } from "@/features/studio/sections";
 
 type WeddingStore = WeddingBuilderData & {
@@ -50,6 +51,7 @@ type WeddingStore = WeddingBuilderData & {
   setFontCode: (fontCode: FontCode) => void;
   setCoverFont: (coverFont: FontCode | null) => void;
   setCoverLayout: (coverLayout: CoverLayoutCode) => void;
+  setPhotoComposer: (photoComposer?: PhotoComposer) => void;
   setCoverFocusDesktop: (coverFocusDesktop: CoverFocus | null) => void;
   setCoverFocusMobile: (coverFocusMobile: CoverFocus | null) => void;
   setCalendarStyle: (calendarStyle: CalendarStyleCode) => void;
@@ -290,6 +292,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       hiddenBlocks: [],
       coverFont: null,
       coverLayout: undefined,
+      photoComposer: undefined,
       coverFocusDesktop: null,
       coverFocusMobile: null,
       calendarStyle: "AUTO",
@@ -328,6 +331,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
   setFontCode: (fontCode) => set({ fontCode }),
   setCoverFont: (coverFont) => set({ coverFont }),
   setCoverLayout: (coverLayout) => set({ coverLayout }),
+  setPhotoComposer: (photoComposer) => set({ photoComposer }),
   setCoverFocusDesktop: (coverFocusDesktop) => set({ coverFocusDesktop }),
   setCoverFocusMobile: (coverFocusMobile) => set({ coverFocusMobile }),
   setCalendarStyle: (calendarStyle) => set({ calendarStyle }),

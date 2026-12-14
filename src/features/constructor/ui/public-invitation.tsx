@@ -8,7 +8,7 @@ import type {
 } from "@/entities/wedding/model";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { getDesignThemeStyle } from "@/features/constructor/lib/design-theme-style";
+import { getInvitationDesignStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import invitationStyle from "./theme/invitation.module.css";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
@@ -127,7 +127,8 @@ export function PublicInvitation({
       className={`public-invitation ${invitationStyle.publicSurface} preloader-theme-${previewData.currentTheme.toLowerCase()} ${
         previewData.designTheme ? "has-dynamic-theme" : ""
       }`}
-      style={getDesignThemeStyle(previewData.designTheme, previewData.customFont)}
+      style={getInvitationDesignStyle(previewData.designTheme, previewData.customFont,
+        previewData.currentTheme === "EDITORIAL" ? previewData.photoComposer : undefined)}
       ref={rootRef}
       data-public-theme={previewData.currentTheme}
       data-invitation-ready={ready ? "true" : "false"}
@@ -161,6 +162,7 @@ export function PublicInvitation({
           {...coverSources(initialData)}
           coverFont={initialData.coverFont}
           coverLayout={initialData.coverLayout}
+          photoComposer={initialData.photoComposer}
         />
       ) : (
         <section className="wedding-hero">

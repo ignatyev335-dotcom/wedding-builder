@@ -33,7 +33,7 @@ const timers = {
 } satisfies Record<CountdownStyleCode, string>;
 
 const fields = {
-  coverFont: { icon: Type, block: "HERO", preview: "Посмотреть имена" },
+  coverFont: { icon: Type, block: "HERO", preview: "Посмотреть обложку" },
   coverLayout: { icon: LayoutTemplate, block: "HERO", preview: "Посмотреть обложку" },
   calendarStyle: { icon: CalendarDays, block: "WELCOME", preview: "Посмотреть календарь" },
   timerStyle: { icon: Timer, block: "COUNTDOWN", preview: "Посмотреть отсчёт" },
@@ -121,6 +121,7 @@ export function StyleMixer({ focus, preview, openMedia, openContent }: Props) {
   const group = useId();
   const picker = { group, focus, preview };
   const [now] = useState(() => Date.now());
+  const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   const photo = isPhotoTheme(v.currentTheme);
   // Old portraits keep their original overlay until the owner explicitly picks a safe layout.
   const layout = !photo && v.coverLayout === "BELOW" ? "AUTO" :
@@ -139,11 +140,12 @@ export function StyleMixer({ focus, preview, openMedia, openContent }: Props) {
     : <><span>Загрузить снимок</span> и примерить надпись на нём</>;
 
   return <section className={s.mixer} aria-label="Детали стиля">
-    <Picker {...picker} name="coverFont" title="Шрифт имён" labels={fonts} value={v.coverFont ?? "AUTO"}
+    {composer?.textMode !== "HIDDEN" && <Picker {...picker} name="coverFont"
+      title={composer ? "Шрифт надписи" : "Шрифт имён"} labels={fonts} value={v.coverFont ?? "AUTO"}
       change={(value) => { v.setCoverFont(value === "AUTO" ? null : value); focus?.("HERO"); }}
       sample={(font) => font === "AUTO" ? <RotateCcw size={21}/> :
-        <span className={s.specimen} dir="auto" style={getCoverFontStyle(font)}>{name}</span>}/>
-    <Picker {...picker} name="coverLayout" title="Текст на обложке" labels={layouts} value={layout}
+        <span className={s.specimen} dir="auto" style={getCoverFontStyle(font)}>{name}</span>}/>}
+    {!composer && <Picker {...picker} name="coverLayout" title="Текст на обложке" labels={layouts} value={layout}
       exclude={photo ? undefined : "BELOW"}
       change={(layout) => { v.setCoverLayout(layout); focus?.("HERO"); }}
       sample={(placement) => proof.photo || !photo
@@ -154,7 +156,7 @@ export function StyleMixer({ focus, preview, openMedia, openContent }: Props) {
             <span>{faceNote}</span><ChevronRight size={17} aria-hidden="true"/>
           </button>
         : <p className={s.note}>{faceNote}</p>)}
-    </Picker>
+    </Picker>}
     <Picker {...picker} name="calendarStyle" title="Календарь" labels={calendars} value={v.calendarStyle ?? "AUTO"}
       visible={calendarVisible} current={calendars[resolveCalendarStyle(v.currentTheme, v.calendarStyle)]}
       change={(style) => { v.setCalendarStyle(style); if (calendarVisible) focus?.("WELCOME"); }}

@@ -1,3 +1,4 @@
+import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import type { BuilderModule, WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
@@ -145,6 +146,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     heroImageDesktop: editorialImage,
     heroImageMobile: editorialImage,
     coverPhoto: editorialImage,
+    ...(theme.code === "EDITORIAL" ? { photoComposer: defaultPhotoComposer } : {}),
     galleryPhotos: [],
     dressMoodboard: [],
     faqItems: [

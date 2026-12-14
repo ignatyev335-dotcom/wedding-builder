@@ -1,0 +1,167 @@
+/* A compact worktop for the editable cover. The invitation itself is rendered
+   by the same component as the guest's page, not a second set of type rules. */
+.heading:focus, .stage:focus { outline: none; }
+.heading > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 9px;
+}
+.heading > div h1 { font-size: clamp(26px, 8.6cqi, 35px); margin: 0; }
+.heading > div button { margin: 0; padding-inline: 14px; }
+.upgrade {
+  display: flex;
+  grid-column: 1 / -1;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  font: 500 14px/1.3 var(--studio-sans);
+  color: var(--wine);
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.composer, .stage, .field {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.composer {
+  gap: 19px;
+  padding: 8px 0 19px;
+  color: var(--studio-ink, #3a2a27);
+  font: 400 14px/1.4 var(--studio-sans);
+}
+.stage { gap: 11px; }
+.toolbar, .devices, .devices button, .reset, .label, .jump, .hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.toolbar, .label { justify-content: space-between; }
+.devices { min-width: 0; gap: 1px; }
+.devices button, .reset, .jump, .swatches button, .options button {
+  min-height: 44px;
+  min-width: 0;
+  border-radius: 7px;
+  font: 500 13px/1.25 var(--studio-sans);
+}
+.devices button {
+  justify-content: center;
+  padding: 6px 10px;
+  color: var(--studio-muted, var(--soft));
+}
+.devices button[aria-pressed="true"] { color: var(--wine); background: var(--tint); }
+.reset, .jump { color: var(--wine); padding: 4px; }
+.reset:disabled { color: var(--soft); }
+.frame {
+  position: relative;
+  justify-self: center;
+  width: min(100%, clamp(210px, 30dvh, 302px));
+  min-width: 0;
+  aspect-ratio: 9 / 16;
+  border-radius: 7px;
+  overflow: hidden;
+  isolation: isolate;
+  box-shadow: 0 1px 3px #3a231317, 0 8px 17px #3a231317;
+  background: var(--photo-paper);
+}
+.frame[data-composer-preview="desktop"] { width: 100%; aspect-ratio: 16 / 10; }
+.addPhoto {
+  position: absolute;
+  inset: 30% auto auto 50%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid #fff9ee66;
+  border-radius: 6px;
+  background: #2b1d191a;
+  color: #fffaf3;
+  white-space: nowrap;
+  font: 400 13px/1.3 var(--studio-sans);
+}
+.frame:has([data-dragging]) .addPhoto { visibility: hidden; }
+.frame button.addPhoto:focus-visible { outline: 2px solid #fff; }
+.hint, .note {
+  font: 400 13px/1.45 var(--studio-sans);
+  color: var(--studio-muted, var(--soft));
+  text-wrap: pretty;
+}
+.hint { align-items: flex-start; margin: 1px 0 0; gap: 9px; }
+.hint svg { margin-top: 2px; color: var(--wine); flex: none; }
+.field { gap: 8px; }
+.label { font: 500 14px/1.3 var(--studio-sans); }
+.label > span {
+  color: var(--photo-accent);
+  text-align: right;
+  font: 400 13px/1.3 var(--studio-sans);
+}
+.jump { margin-block: -10px; white-space: nowrap; }
+.swatches, .options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.swatches button { display: grid; place-items: center; }
+.swatches button > span {
+  width: min(80%, 41px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px #34231512;
+  display: grid;
+  place-items: center;
+  color: white;
+}
+.swatches button[aria-pressed="true"] > span {
+  outline: 1.5px solid var(--photo-accent);
+  outline-offset: 3px;
+}
+.options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.options[data-pair] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.options button {
+  border: 1px solid var(--studio-border, var(--rule));
+  color: var(--studio-muted, var(--soft));
+  overflow-wrap: anywhere;
+  padding: 7px 4px;
+}
+.options button[aria-pressed="true"] {
+  background: var(--photo-paper);
+  color: var(--photo-ink);
+  border-color: var(--photo-accent);
+  box-shadow: inset 0 0 0 .5px var(--photo-accent);
+}
+.example {
+  display: grid;
+  place-items: center;
+  margin: 0 auto 6px;
+  width: min(100%, 83px);
+  height: 45px;
+  border-radius: 4px;
+  background: linear-gradient(131deg, var(--photo-ink), var(--photo-accent) 70%, var(--photo-paper));
+  color: white;
+  font: 500 23px/1 var(--studio-serif);
+}
+.example span { padding: 2px 9px 5px; border-radius: 3px; }
+[data-composer-caption-style="GLASS"] .example span {
+  background: #ffffff21;
+  box-shadow: inset 0 0 0 1px #ffffff5e;
+}
+[data-composer-caption-style="PAPER"] .example span { background: var(--photo-paper); color: var(--photo-ink); }
+@container editor (max-width: 335px) {
+  .heading > div button { padding-inline: 11px; font-size: 13px; }
+  .devices button { padding-inline: 6px; gap: 4px; }
+  .devices button, .reset, .jump, .options button, .label > span, .hint, .note { font-size: 12px; }
+  .options { gap: 5px; }
+}
+@container editor (max-width: 275px) {
+  .devices svg, .reset svg { display: none; }
+  .field .label { flex-wrap: wrap; }
+}
+@media (hover: hover) {
+  .upgrade:hover, .devices button:hover, .jump:hover, .reset:enabled:hover { background: var(--tint); }
+  .options button:hover { border-color: var(--photo-accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .options button, .devices button, .reset, .jump {
+    transition: color .16s ease, background-color .16s ease, border-color .16s ease;
+  }
+}

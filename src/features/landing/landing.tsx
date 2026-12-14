@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { ArrowDown, ArrowUp, ArrowUpRight, Plus } from "lucide-react";
 
+import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, getEditorialTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { getEditorialTheme, selectableEditorialThemes, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
 import { CoverTrial } from "./cover-trial";
@@ -16,7 +17,7 @@ type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 const questions = [
   ["Нужна ли регистрация?", "Начать можно без аккаунта. Чтобы вернуться к черновику, откройте «Мои приглашения» на том же устройстве и в том же браузере. Если удалить cookie или закрыть приватное окно, доступ к редактору пропадёт."],
   ["Можно обойтись без фотографии?", "Да, у «Фарфора» и «Плана сада» обложки с иллюстрациями. Для остальных стилей перед публикацией нужен ваш снимок. Фотографии из примеров в приглашение не переносятся."],
-  ["Что делать, если лица на фото закрыты текстом?", "Отметьте оба лица одной рамкой в разделе «Обложка и галерея». Если свободного места для имён не хватит, редактор вынесет их за пределы фото. Для телефона и компьютера можно выбрать разные кадры."],
+  ["Как разместить имена, чтобы они не закрывали лица?", "В «Фотостудии» перетащите надпись пальцем на свободное место. Для телефона и компьютера можно выбрать разные снимки и расположить текст на каждом отдельно."],
   ["Как дать доступ только своим?", "Включите защиту PIN-кодом и сообщите код гостям отдельно от ссылки. Устанавливать приложение и создавать аккаунт им не нужно."],
   ["Если планы поменяются, нужна новая ссылка?", "Нет. Внесите правки в редакторе и обновите приглашение. По прежней ссылке и QR-коду откроется новая версия. Если изменились время или место, предупредите гостей лично."],
   ["Что останется после свадьбы?", "По той же ссылке можно показать благодарность гостям и поделиться ссылкой на свадебные фотографии. Включите этот режим заранее или переключите страницу сами после праздника."],
@@ -30,7 +31,8 @@ function Print({ theme, side }: { theme: EditorialTheme; side: "left" | "right" 
       <span className={s.card} aria-hidden="true">
         <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName}
           partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} photo={demo.coverPhoto}
-          mobilePhoto={demo.heroImageMobile} />
+          mobilePhoto={demo.heroImageMobile} composerDevice="mobile"
+          photoComposer={theme.code === "EDITORIAL" ? defaultPhotoComposer : undefined} />
         {side === "right" && <span className={s.light} data-motion-light="" />}
       </span>
       <ArrowUpRight size={17} aria-hidden />
@@ -50,7 +52,7 @@ function Ribbon() {
 }
 
 export function Landing({ copy = {} }: { copy?: Copy }) {
-  const theme = getEditorialTheme("pearl-vows") ?? editorialThemes[0];
+  const theme = selectableEditorialThemes[0];
   const sample = makeEditorialDemo(theme);
   return (
     <main className={s.page} id="top" data-motion-landing="">
@@ -85,8 +87,8 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           </div>
           <div className={s.album}>
             <Ribbon />
-            <Print theme={getEditorialTheme("silk-ribbon") ?? editorialThemes[0]} side="left" />
-            <Print theme={getEditorialTheme("sunwoven") ?? editorialThemes[0]} side="right" />
+            <Print theme={theme} side="left" />
+            <Print theme={getEditorialTheme("red-window") ?? selectableEditorialThemes[1]} side="right" />
           </div>
         </section>
       </div>

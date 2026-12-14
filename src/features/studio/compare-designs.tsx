@@ -3,6 +3,7 @@
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { ThemeCode } from "@/entities/wedding/model";
+import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
@@ -58,12 +59,16 @@ export function CompareDesigns({ selected, candidate, choices, change, dismiss, 
     <div className={d.pair}>
       {[selected, other].map((item, position) => {
         const proof = designProof(v, item.code, samples ? "catalog" : "draft", device);
+        const legacy = position === 0 && item.code === "EDITORIAL" && !v.photoComposer;
+        if (item.code === "EDITORIAL") {
+          proof.photoComposer = legacy ? undefined : v.photoComposer ?? defaultPhotoComposer;
+        }
         return <figure key={item.code}>
           <div className={d.thumb} aria-hidden="true"><InvitationCover compact {...proof}/></div>
           <figcaption>
             <small>{position === 0 ? "Сейчас" : "Вариант"}</small>
-            <strong>{item.name}</strong>
-            <span>{designCues[item.code]}</span>
+            <strong>{legacy ? "В кадре" : item.name}</strong>
+            <span>{legacy ? "Титры как в кино" : designCues[item.code]}</span>
             {isPhotoTheme(item.code) && !isCoverPhoto(proof.photo) &&
               <span>{proof.photo ? "Фото для примера" : "Пока без фото"}</span>}
           </figcaption>

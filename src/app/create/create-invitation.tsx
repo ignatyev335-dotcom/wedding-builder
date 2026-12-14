@@ -6,9 +6,10 @@ import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } fr
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
+import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
-import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { getEditorialTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import {
   blankDraft, preferences, projectPayload, readHandoff, type CreationDraft,
@@ -19,6 +20,18 @@ import s from "./workspace.module.css";
 const subscribe = () => () => {};
 const hydrated = () => true;
 const serverRender = () => false;
+
+function FittingCover({ theme, draft, photo }: { theme: EditorialTheme; draft: CreationDraft; photo: string | null }) {
+  const studio = theme.code === "EDITORIAL";
+  return (
+    <InvitationCover compact theme={theme.code} photo={photo}
+      partnerOneName={draft.partnerOneName.trim() || "Анна"}
+      partnerTwoName={draft.partnerTwoName.trim() || "Михаил"}
+      weddingDate={draft.weddingDate || "2027-08-14"}
+      composerDevice="mobile" coverFont={studio ? draft.coverFont : undefined}
+      photoComposer={studio ? { ...defaultPhotoComposer, palette: draft.photoPalette ?? defaultPhotoComposer.palette } : undefined} />
+  );
+}
 
 export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview, previews }: {
   previews: Readonly<Record<string, string | null>>;
@@ -36,8 +49,12 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const picker = useRef<HTMLDetailsElement>(null);
   const firstNameField = useRef<HTMLInputElement>(null);
   const enlarged = useRef<HTMLDialogElement>(null);
-  const theme = getEditorialTheme(draft.theme) ?? editorialThemes[0];
-  const index = catalogThemes.findIndex((item) => item.slug === theme.slug);
+  const theme = getEditorialTheme(draft.theme) ?? catalogThemes[0];
+  // Keep the one style from an old link selectable without advertising the archive.
+  const requested = catalogThemes.includes(theme) ? getEditorialTheme(initialTheme) : theme;
+  const archived = requested && !catalogThemes.includes(requested) ? requested : null;
+  const choices = archived ? [...catalogThemes, archived] : catalogThemes;
+  const index = choices.indexOf(theme);
 
   // The covers form a single mobile strip. Start at the chosen template,
   // and keep keyboard selections in view without scrolling the whole page.
@@ -135,11 +152,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         <aside className={s.fitting} aria-label="Пример приглашения" data-current-fitting={theme.slug}>
           <button type="button" className={s.fittingPortrait} aria-label="Увеличить пример"
             onClick={() => enlarged.current?.showModal()}>
-            <InvitationCover compact theme={theme.code}
-              partnerOneName={draft.partnerOneName.trim() || "Анна"}
-              partnerTwoName={draft.partnerTwoName.trim() || "Михаил"}
-              weddingDate={draft.weddingDate || "2027-08-14"}
-              photo={previews[theme.slug]}/>
+            <FittingCover theme={theme} draft={draft} photo={previews[theme.slug]} />
             <span className={s.fittingZoom} aria-hidden><Maximize2 size={15}/></span>
           </button>
           <div className={s.fittingNotes}>
@@ -228,38 +241,35 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           </div>
         </fieldset>
         <details ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>
-          <summary className={s.pickerSummary}>Все {catalogThemes.length} шаблонов <ChevronDown size={18} aria-hidden /></summary>
+          <summary className={s.pickerSummary}>Все {choices.length} шаблонов <ChevronDown size={18} aria-hidden /></summary>
           <fieldset disabled={inactive} className={s.templates}>
             <legend className={s.sr}>{copy.styleTitle || "Выберите обложку"}</legend>
             <div className={s.collectionHeading}>
               <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите обложку"}</span>
               <div className={s.pager}>
                 <button type="button" aria-label="Предыдущая обложка"
-                  onClick={() => update({ theme: catalogThemes[(index + catalogThemes.length - 1) % catalogThemes.length].slug })}>
+                  onClick={() => update({ theme: choices[(index + choices.length - 1) % choices.length].slug })}>
                   <ChevronLeft size={17} />
                 </button>
-                <span aria-live="polite">{index + 1} из {catalogThemes.length}</span>
+                <span aria-live="polite">{index + 1} из {choices.length}</span>
                 <button type="button" aria-label="Следующая обложка"
-                  onClick={() => update({ theme: catalogThemes[(index + 1) % catalogThemes.length].slug })}>
+                  onClick={() => update({ theme: choices[(index + 1) % choices.length].slug })}>
                   <ChevronRight size={17} />
                 </button>
               </div>
             </div>
             {(copy.styleDescription || preview) && <p className={s.minor} data-product-field="quiz.styleDescription">{copy.styleDescription || "Стиль можно сменить в редакторе."}</p>}
             <div className={s.choices} ref={rail}>
-              {catalogThemes.map((item) => (
+              {choices.map((item) => (
                 <label key={item.slug} className={s.choice} data-photo-required={isPhotoTheme(item.code)}>
                   <input type="radio" name="theme" value={item.slug}
                     checked={draft.theme === item.slug} onChange={() => update({ theme: item.slug })} />
                   <span className={s.cover} aria-hidden="true">
-                    <InvitationCover compact theme={item.code}
-                      partnerOneName={draft.partnerOneName.trim() || "Анна"}
-                      partnerTwoName={draft.partnerTwoName.trim() || "Михаил"}
-                      weddingDate={draft.weddingDate || "2027-08-14"}
-                      photo={previews[item.slug]} />
+                    <FittingCover theme={item} draft={draft} photo={previews[item.slug]} />
                     <span className={s.mark}><Check size={16} strokeWidth={2.25} /></span>
                   </span>
                   <span className={s.choiceLabel}>{item.name}
+                    {archived === item && <small>Из архива</small>}
                     {!isPhotoTheme(item.code) && <small>Без фото</small>}
                   </span>
                 </label>
@@ -277,11 +287,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <h2 id="create-fitting-label">Пример · {theme.name}</h2>
           <button type="button" aria-label="Закрыть пример" onClick={() => enlarged.current?.close()}><X size={21}/></button>
         </div>
-        <InvitationCover compact theme={theme.code}
-          partnerOneName={draft.partnerOneName.trim() || "Анна"}
-          partnerTwoName={draft.partnerTwoName.trim() || "Михаил"}
-          weddingDate={draft.weddingDate || "2027-08-14"}
-          photo={previews[theme.slug]}/>
+        <FittingCover theme={theme} draft={draft} photo={previews[theme.slug]} />
       </dialog>
     </main>
   );

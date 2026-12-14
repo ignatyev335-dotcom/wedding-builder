@@ -200,7 +200,9 @@ const shortcuts = [
 
 function Cover({ state: v, go, preview }: Pick<EditorProps, "go" | "preview"> & { state: Store }) {
   const theme = editorialThemes.find((item) => item.code === v.currentTheme);
-  const title = v.designTheme?.name ?? theme?.name ?? "Мой дизайн";
+  const title = v.currentTheme === "EDITORIAL"
+    ? (v.photoComposer ? theme?.name ?? "Фотостудия" : v.designTheme?.name ?? "В кадре")
+    : v.designTheme?.name ?? theme?.name ?? "Мой дизайн";
   const portrait = theme && isPhotoTheme(theme.code);
   const needsPhoto = portrait && !hasCoverPhoto(v);
   return <div className={c.cover}>
@@ -212,7 +214,8 @@ function Cover({ state: v, go, preview }: Pick<EditorProps, "go" | "preview"> & 
         partnerOneName={v.partnerOneName} partnerTwoName={v.partnerTwoName} weddingDate={v.weddingDate}
         ceremonyTime={v.ceremonyTime}
         venueName={v.moduleVisibility.MAP && v.platformContent.mapEnabled && v.venueName !== "Место проведения" ? v.venueName : undefined}
-        {...coverSources(v, "mobile")} coverFont={v.coverFont} coverLayout={v.coverLayout}/> : <Heart size={22}/>}
+        {...coverSources(v, "mobile")} coverFont={v.coverFont} coverLayout={v.coverLayout}
+        photoComposer={v.photoComposer} composerDevice="mobile"/> : <Heart size={22}/>}
     </button>
     <button type="button" className={c.coverLink} onClick={() => go(portrait ? "media" : "design")}
       data-cover-action={portrait || undefined}>

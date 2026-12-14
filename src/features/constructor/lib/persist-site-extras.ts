@@ -55,6 +55,7 @@ export function editorContent(state: WeddingBuilderData) {
     fontCode: state.fontCode,
     coverFont: state.coverFont ?? null,
     coverLayout: state.coverLayout,
+    photoComposer: state.photoComposer ?? null,
     coverFocusDesktop: state.coverFocusDesktop ?? null,
     coverFocusMobile: state.coverFocusMobile ?? null,
     calendarStyle: state.calendarStyle,
@@ -105,6 +106,8 @@ async function patchContent(
   // Never resend an unchanged gallery or MP3 on a text edit. The server
   // merges omitted fields only after checking this draft's exact revision.
   if (previous && draftVersion) {
+    // Unknown/future cover settings are intentionally left in place until edited.
+    if (previous.photoComposer === content.photoComposer) delete payload.photoComposer;
     for (const key of bulkyFields) {
       const keptLegacyCover = (key === "heroImageDesktop" || key === "heroImageMobile")
         && Boolean(previous.coverPhoto) && previous.coverPhoto !== content.coverPhoto

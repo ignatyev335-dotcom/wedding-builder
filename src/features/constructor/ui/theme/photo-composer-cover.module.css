@@ -1,0 +1,179 @@
+.stage {
+  --composer-opacity: .44;
+  --anchor-x: var(--composer-x, 50%);
+  --anchor-y: var(--composer-y, 100%);
+  --serif: "Vowly Cormorant", Georgia, serif;
+  --sans: "Vowly UI", "Segoe UI", sans-serif;
+  container: composition / inline-size;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: hidden;
+  color: #fffdf9;
+  background:
+    radial-gradient(ellipse at 68% 0, color-mix(in srgb, var(--composer-surface) 38%, transparent), transparent 78%),
+    var(--composer-gradient);
+  text-align: center;
+  font: normal 400 1rem/1.2 var(--serif);
+  letter-spacing: normal;
+  text-transform: none;
+  -webkit-font-smoothing: antialiased;
+}
+.stage, .stage * { box-sizing: border-box; }
+.stage:is([data-photo-compact="true"], [data-editable]) { height: 100%; min-height: 0; }
+.stage[data-editable] { aspect-ratio: 9 / 16; }
+.stage[data-editable][data-composer-device="desktop"] { aspect-ratio: 16 / 10; }
+.stage[data-photo-compact="true"]:not([data-editable]) { aspect-ratio: 4 / 5; }
+.stage[data-composer-shade="BALANCED"] { --composer-opacity: .66; }
+.stage[data-composer-shade="DEEP"] { --composer-opacity: .85; }
+.stage:not([data-composer-x])[data-cover-placement="TOP"] { --anchor-y: 0%; }
+.stage:not([data-composer-x])[data-cover-placement="LEFT"] { --anchor-x: 0%; --anchor-y: 50%; }
+.stage:not([data-composer-x])[data-cover-placement="RIGHT"] { --anchor-x: 100%; --anchor-y: 50%; }
+
+.photo, .shade { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.stage .photo img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: var(--cover-position, 50% 32%);
+}
+.shade {
+  background:
+    radial-gradient(ellipse 96% 64% at var(--anchor-x) var(--anchor-y), var(--composer-gradient), transparent),
+    linear-gradient(0deg, var(--composer-gradient), transparent 46%, transparent 76%, #10090655);
+  opacity: var(--composer-opacity);
+}
+.stage[data-cover-overlay] > canvas { display: none; }
+.stage[data-cover-layout="BOTTOM"] .photo img { object-position: 61% 22%; }
+.stage[data-cover-layout="AUTO"]:not([data-cover-overlay]) .photo img {
+  object-fit: contain; object-position: center;
+}
+.stage[data-composer-x] { padding-block-start: var(--composer-inset); }
+.content {
+  z-index: 1;
+  position: relative;
+  place-self: start;
+  width: max-content;
+  max-width: min(96%, 940px);
+  min-width: 0;
+  padding: clamp(12px, 5cqi, 54px) clamp(10px, 3cqi, 36px);
+  left: var(--anchor-x);
+  top: var(--anchor-y);
+  transform: translate(calc(-1 * var(--anchor-x)), calc(-1 * var(--anchor-y)));
+}
+.stage:not([data-composer-y])[data-cover-placement="TOP"] .content { top: var(--composer-inset); }
+.caption {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  gap: clamp(8px, 2.8cqi, 24px);
+  overflow-wrap: anywhere;
+  text-shadow: 0 2px 20px #1609039c, 0 1px 5px #160903aa;
+}
+.caption:is([data-composer-caption="GLASS"], [data-composer-caption="PAPER"]) {
+  padding: clamp(12px, 5cqi, 46px) clamp(12px, 5.2cqi, 58px);
+  border-radius: clamp(4px, 1cqi, 10px);
+  box-shadow: 0 8px 48px #170f091a;
+}
+.caption[data-composer-caption="GLASS"] {
+  background: color-mix(in srgb, var(--composer-gradient) 38%, transparent);
+  border: 1px solid #fff9eb73;
+  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(13px);
+}
+.caption[data-composer-caption="PAPER"] {
+  background: var(--composer-surface);
+  color: var(--composer-ink);
+  text-shadow: none;
+  outline: 1px solid color-mix(in srgb, var(--composer-accent) 38%, transparent);
+  outline-offset: calc(-1 * clamp(4px, 1.6cqi, 12px));
+}
+.caption[data-composer-caption="PAPER"] :is(.kicker, .names i) { color: var(--composer-accent); }
+
+.stage .caption .names {
+  width: 100%; min-width: 0; max-width: 100%; margin: 0;
+  color: inherit;
+  font: 400 calc(clamp(32px, 12cqi, 96px) * var(--composer-fit)) / 1.06 var(--user-cover-font, var(--serif));
+  letter-spacing: -.025em;
+  text-align: center; text-transform: none; text-wrap: balance; white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.stage:is([data-cover-font="MARCK"], [data-cover-font="CAVEAT"], [data-cover-font="BAD_SCRIPT"]) .names {
+  letter-spacing: 0; line-height: 1.25;
+}
+.names span { display: inline-block; max-width: 100%; vertical-align: baseline; }
+.names i { margin-inline: .28em; font: italic 400 .64em/1 var(--serif); color: var(--composer-surface); }
+.kicker, .meta { max-width: 100%; min-width: 0; text-wrap: balance; }
+.kicker { font: 500 clamp(10px, 2.5cqi, 14px)/1.4 var(--sans); text-transform: uppercase; letter-spacing: .19em; }
+.meta { display: grid; gap: .35em; font: 400 clamp(17px, 4.8cqi, 26px)/1.14 var(--serif); }
+.meta span { font: 400 .74em/1.35 var(--sans); letter-spacing: .035em; }
+
+/* An unmarked upload, or a shot whose focus would have to be cut, stays
+   intact. The optional move gesture explicitly opts into overlaying it. */
+.stage[data-auto-safe]:not([data-cover-overlay]) { grid-template-rows: minmax(0, 1fr) auto; }
+.stage[data-auto-safe]:not([data-cover-overlay]) .photo {
+  position: relative; grid-area: 1 / 1; min-height: 0; min-width: 0;
+}
+.stage[data-auto-safe]:not([data-cover-overlay]) .photo img { position: absolute; inset: 0; }
+.stage[data-auto-safe]:not([data-cover-overlay]) .content {
+  grid-area: 2 / 1; place-self: center; transform: none; left: auto; top: auto;
+}
+.stage[data-auto-safe]:is([data-cover-placement="BESIDE"], [data-mini-column]):not([data-cover-overlay]) {
+  grid-template-columns: minmax(0, var(--cover-column, 50%)) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.stage[data-auto-safe]:is([data-cover-placement="BESIDE"], [data-mini-column]):not([data-cover-overlay]) .content { grid-area: 1 / 2; }
+
+/* Miniatures and the two editing canvases scale type with the frame.
+   The small computer preview is narrower than placeCover's desktop threshold,
+   so let it exhibit the same two-column portrait fallback at miniature size. */
+.stage:is([data-editable], [data-photo-compact="true"]) .content { padding: 4cqi 3cqi; }
+.stage:is([data-editable], [data-photo-compact="true"]) .caption { gap: 2cqi; }
+.stage:is([data-editable], [data-photo-compact="true"]) .caption:not([data-composer-caption="PLAIN"]) { padding: 4cqi; }
+.stage:is([data-editable], [data-photo-compact="true"]) .names { font-size: calc(11cqi * var(--composer-fit)); }
+.stage:is([data-editable], [data-photo-compact="true"]) .kicker { font-size: 2.6cqi; }
+.stage:is([data-editable], [data-photo-compact="true"]) .meta { font-size: 4.4cqi; }
+@container composition (max-width: 590px) {
+  .names span { display: block; }
+  .names i { display: flex; align-items: center; justify-content: center; gap: .44em; margin: .02em 0; }
+  .names i::before, .names i::after { content: ""; height: 1px; width: 1.2em; background: currentColor; opacity: .7; }
+}
+@container composition (min-width: 590px) {
+  .stage .caption .names { font-size: calc(min(6.6cqi, 86px) * var(--composer-fit)); }
+  .stage[data-auto-safe][data-cover-placement="BESIDE"] .names { font-size: calc(min(5.3cqi, 76px) * var(--composer-fit)); }
+  .stage[data-auto-safe][data-cover-placement="BESIDE"] .names span { display: block; }
+}
+.stage[data-editable][data-composer-device="desktop"] .names { font-size: calc(6.6cqi * var(--composer-fit)); }
+.stage[data-editable][data-composer-device="desktop"] .kicker { font-size: 1.85cqi; }
+.stage[data-editable][data-composer-device="desktop"] .meta { font-size: 2.8cqi; }
+.stage[data-editable][data-composer-device="desktop"] .names span { display: inline-block; }
+.stage[data-editable][data-composer-device="desktop"] .names i { display: inline; }
+.stage[data-editable][data-composer-device="desktop"] .names i { margin-inline: .26em; }
+.stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .names span { display: block; }
+.stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .names { font-size: calc(5.2cqi * var(--composer-fit)); }
+.stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .content { padding: 3cqi 1.8cqi; }
+.stage[data-text-flow] .caption .names { white-space: normal; }
+.stage[data-editable] .caption { min-width: 44px; min-height: 44px; }
+.stage[data-editable] .caption[data-composer-caption="PLAIN"] { padding: 2cqi 3cqi; }
+.stage .handle {
+  position: absolute; display: block; inset: 0; width: 100%; height: 100%;
+  border: 1px dashed #fffcecdb; border-radius: inherit; margin: 0; padding: 0;
+  outline: 1px solid #20150e4d; background: transparent;
+  touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.handle svg {
+  position: absolute; top: -10px; right: -9px; width: 23px; height: 23px;
+  padding: 4px; background: var(--composer-surface); color: var(--composer-ink);
+  border-radius: 50%; box-shadow: 0 2px 8px #170b0744;
+}
+.stage .handle:focus-visible { outline: 3px solid #fff; box-shadow: 0 0 0 5px #241618; }
+.stage[data-dragging] .handle { cursor: grabbing; border-style: solid; }
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-photo-motion] .caption { animation: develop 850ms cubic-bezier(.16,.76,.26,1) both; }
+  @keyframes develop { from { opacity: .1; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+}

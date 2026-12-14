@@ -1,5 +1,6 @@
 import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 import { isCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { afterWedding } from "@/features/constructor/ui/theme/invitation-time";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
@@ -40,5 +41,7 @@ export function designProof(data: WeddingBuilderData, code: ThemeCode, surface: 
     coverFocusDesktop: own ? source.coverFocusDesktop : null,
     coverFont: data.coverFont,
     coverLayout: sample ? undefined : data.coverLayout,
+    photoComposer: code === "EDITORIAL" ? data.photoComposer ?? (surface === "catalog" ? defaultPhotoComposer : undefined) : undefined,
+    composerDevice: device,
   };
 }

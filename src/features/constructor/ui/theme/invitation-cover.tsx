@@ -9,6 +9,8 @@ import { FolkFrost } from "./folk-frost";
 import { FolkLinen } from "./folk-linen";
 import { AtelierB } from "./atelier-b";
 import { PhotoHero } from "./photo-hero";
+import { PhotoComposerCover } from "./photo-composer-cover";
+import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { Keepsake } from "./illustrations";
@@ -42,6 +44,8 @@ type CoverProps = {
   coverFocusMobile?: CoverFocus | null;
   coverFont?: FontCode | null;
   coverLayout?: CoverLayoutCode;
+  photoComposer?: PhotoComposer;
+  composerDevice?: "mobile" | "desktop";
   photo?: string | null;
   mobilePhoto?: string | null;
   language?: LanguageCode;
@@ -62,7 +66,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
   coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
-  photo, mobilePhoto, compact = false, postWedding = false, motion = false,
+  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
   const slug = clean === "in-frame" || clean === "EDITORIAL" ? covers.EDITORIAL
@@ -92,6 +96,12 @@ export function InvitationCover({
       language={language} photo={photo} mobilePhoto={mobilePhoto} venueName={venueName}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
+  }
+  if (selected?.code === "EDITORIAL" && photoComposer) {
+    return <PhotoComposerCover slug={selected.slug} first={first} second={second} weddingDate={weddingDate}
+      language={language} ceremonyTime={ceremonyTime} venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
+      coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile} coverFont={coverFont}
+      settings={photoComposer} device={composerDevice} compact={compact} postWedding={postWedding} motion={motion} />;
   }
   if (selected && portrait) {
     return <PhotoHero code={selected.code} slug={selected.slug} first={first} second={second}

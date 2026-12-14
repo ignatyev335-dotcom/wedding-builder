@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { ModuleType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
+import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
 import { getCurrentUser, setSessionCookie } from "@/lib/auth/session";
@@ -70,6 +71,8 @@ export async function POST(request: Request) {
       }
     }
     const data = parsed.data;
+    // EDITORIAL also identifies existing projects with the original fixed cover.
+    const photoStudio = data.theme === "EDITORIAL" && data.templateStyle === "photo-studio";
     const nameSlug = `${slugPart(data.partnerOneName)}-${slugPart(data.partnerTwoName)}`
       .replace(/^-+|-+$/g, "");
     const baseSlug = nameSlug || "wedding";
@@ -128,6 +131,11 @@ export async function POST(request: Request) {
               "#F7F3EA",
             ]),
             customContent: JSON.stringify({
+              photoComposer: photoStudio ? {
+                ...defaultPhotoComposer,
+                palette: data.photoPalette ?? defaultPhotoComposer.palette,
+              } : undefined,
+              coverFont: photoStudio ? data.coverFont : undefined,
               invitationText: welcomeText,
               transferDescription: "",
               transferTime: "",

@@ -30,17 +30,21 @@ try {
     await fitting.getByLabel("Второе имя", {exact:true}).fill("Глеб");
     await fitting.getByLabel("Дата свадьбы", {exact:true}).fill("2031-07-14");
     await fitting.getByRole("button",{name:"Marck Script",exact:true}).click();
-    await fitting.getByRole("button",{name:"Под фото",exact:true}).click();
+    await fitting.getByRole("button",{name:"Олива",exact:true}).click();
+    const tuned = '[data-invitation-cover="in-frame"][data-cover-font="MARCK"][data-composer-tone="OLIVE"]';
+    await fitting.locator(tuned).waitFor();
     await fitting.getByRole("button",{name:"Продолжить с этим шаблоном",exact:true}).click();
     await page.locator('[data-testid="studio-create"][data-create-ready="true"]').waitFor();
     await page.waitForFunction(()=>document.querySelector('input[name="partnerOneName"]')?.value==="Лада");
     assert.equal(await page.locator('input[name="partnerTwoName"]').inputValue(),"Глеб");
     assert.equal(await page.locator('input[name="weddingDate"]').inputValue(),"2031-07-14");
     assert.equal(new URL(page.url()).pathname,"/create");
-    assert.equal(new URL(page.url()).searchParams.get("theme"),"pearl-vows");
+    assert.equal(new URL(page.url()).searchParams.get("theme"),"in-frame");
+    await page.locator("[data-current-fitting]").locator(tuned).waitFor();
+    assert.equal(await page.locator('input[name="acceptedTerms"]').isChecked(),false);
     assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);
     assert.deepEqual(unexpected,[],"preview and transfer must not create invitations");
     await page.close();
   }
 } finally { await browser.close(); }
-console.log("PASS landing shows functions before catalog; cookie notice leaves first action usable; fitting hands off entered values only");
+console.log("PASS first action usable, fitting carries names, date, font and palette without creating an invitation");

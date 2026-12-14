@@ -5,8 +5,8 @@ import { redirect } from "next/navigation";
 
 import { LogoutButton } from "@/features/auth/ui/logout-button";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { demoCoverPhoto } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
+import { editorialThemes, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
@@ -162,18 +162,19 @@ function FirstProject() {
         <Link href="/create" className={s.primary}>Создать приглашение <ArrowRight size={17} /></Link>
       </div>
       <div className={s.choices}>
-        {editorialThemes.map((theme) => (
-          <Link key={theme.slug} className={s.choice} href={"/create?theme=" + theme.slug} prefetch={false}
+        {selectableEditorialThemes.map((theme) => {
+          const demo = makeEditorialDemo(theme);
+          return <Link key={theme.slug} className={s.choice} href={"/create?theme=" + theme.slug} prefetch={false}
             data-style={theme.slug} data-photo-required={isPhotoTheme(theme.code)}>
             <span className={s.cover} aria-hidden="true">
-              <InvitationCover compact theme={theme.code} partnerOneName="Анна" partnerTwoName="Михаил"
-                weddingDate="2027-08-14" photo={demoCoverPhoto(theme)} />
+              <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName} partnerTwoName={demo.partnerTwoName}
+                weddingDate={demo.weddingDate} photo={demo.coverPhoto} photoComposer={demo.photoComposer} />
             </span>
             <span className={s.choiceLabel}>{theme.name} <ArrowUpRight size={14} />
               {!isPhotoTheme(theme.code) && <small>Без фото</small>}
             </span>
-          </Link>
-        ))}
+          </Link>;
+        })}
       </div>
     </section>
   );

@@ -174,7 +174,6 @@
   }
 }
 @media (max-width: 759px) {
-  .portraits .edition:last-child:nth-child(odd) { grid-column: 1 / -1; }
   .gallery:has(.size input:checked) .grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (min-width: 540px) {
@@ -185,25 +184,21 @@
   .intro { grid-template-columns: 1.85fr 1fr; gap: var(--gutter); }
   .intro h2 { font-size: clamp(2.7rem, 5.35vw, 5.2rem); }
   .intro p { justify-self: end; padding-block-end: .3em; }
-  /* A row of four proofs opens into three wider prints per row. */
-  .portraits .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .portraits .edition { grid-column: span 4; }
-  .portraits .edition:nth-child(-n + 4) { grid-column: span 3; }
-  .illustrations {
+  .folk .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pair {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     align-items: center;
     column-gap: var(--gutter);
     padding-block-start: 28px;
   }
-  .illustrations .description { display: grid; gap: 15px; }
-  .illustrations .description p { max-width: 26ch; }
-  .illustrations .grid { grid-column: span 2; }
-  .gallery:has(.size input:checked) .illustrations { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-start: 0; }
-  .gallery:has(.size input:checked) .illustrations .description { display: flex; grid-column: 1 / -1; }
-  .gallery:has(.size input:checked) .illustrations .description p { max-width: none; }
-  .gallery:has(.size input:checked) .portraits .edition { grid-column: span 6; }
-  .gallery:has(.size input:checked) .portraits .edition:last-child:nth-child(odd) { grid-column: 4 / span 6; }
+  .pair .description { display: grid; gap: 15px; }
+  .pair .description p { max-width: 27ch; }
+  .pair .grid { grid-column: span 2; }
+  .gallery:has(.size input:checked) .pair,
+  .gallery:has(.size input:checked) .folk .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-start: 0; }
+  .gallery:has(.size input:checked) .pair .description { display: flex; grid-column: 1 / -1; }
+  .gallery:has(.size input:checked) .pair .description p { max-width: 48ch; }
 }
 @media (hover: hover) {
   .tools a:hover { border-bottom-color: var(--line); }
@@ -215,7 +210,7 @@
   .example:hover svg { transform: translate(2px, -2px); }
 }
 
-.folk { margin:0 0 clamp(30px,5vw,70px); scroll-margin-top:16px; }
+.folk { margin:clamp(30px,5vw,70px) 0 0; scroll-margin-top:16px; }
 .folkTitle {
   display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 24px;
   padding:clamp(12px,2vw,22px) 0; border-top:3px double #8e3b326b;

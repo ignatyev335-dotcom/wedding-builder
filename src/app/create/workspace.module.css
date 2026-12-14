@@ -456,7 +456,7 @@
   box-shadow: 0 14px 31px #321f2126; min-width: 0;
 }
 .fittingZoom {
-  position: absolute; inset: auto 7px 7px auto; z-index: 3;
+  position: absolute; inset: -5px -5px auto auto; z-index: 3;
   display: grid; place-items: center; width: 28px; height: 28px;
   border-radius: 50%; color: var(--studio-wine); background: var(--studio-paper);
   box-shadow: 0 0 0 1px #321f2136;
@@ -481,6 +481,10 @@
 .pickerSummary::-webkit-details-marker { display: none; }
 .stylePicker[open] .pickerSummary svg { transform: rotate(180deg); }
 .stylePicker .choices { max-width: 970px; }
+@media (min-width: 1111px) {
+  .stylePicker .choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stylePicker .choices:has(.choice:nth-child(9)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .backToNames { margin: 10px 0; }
 .fittingDialog {
   position: fixed; inset: 0; margin: auto;

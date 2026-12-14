@@ -1,4 +1,5 @@
 import type { CSSProperties } from "react";
+import { photoPalettes, type PhotoComposer } from "./photo-composer";
 
 import type {
   CustomFontOption,
@@ -53,6 +54,31 @@ export function getDesignThemeStyle(
     "--theme-display": font,
     "--selected-font": font,
   };
+}
+
+/** Color the full invitation with the same swatch as the photograph. */
+export function getInvitationDesignStyle(
+  theme: DesignThemeOption | null,
+  font?: CustomFontOption | null,
+  composer?: PhotoComposer,
+): CSSProperties | undefined {
+  const style = getDesignThemeStyle(theme, font);
+  if (!composer) return style;
+  const { accent, surface, ink } = photoPalettes[composer.palette];
+  return {
+    ...style,
+    color: ink,
+    background: surface,
+    backgroundColor: surface,
+    backgroundImage: "none",
+    "--theme-bg": surface,
+    "--theme-surface": `color-mix(in srgb, ${surface} 90%, ${accent})`,
+    "--theme-text": ink,
+    "--theme-ink": ink,
+    "--theme-muted": `color-mix(in srgb, ${ink} 77%, ${surface})`,
+    "--theme-accent": accent,
+    "--hero-fade-color": surface,
+  } as CSSProperties;
 }
 
 export function getDesignThemeFontFace(

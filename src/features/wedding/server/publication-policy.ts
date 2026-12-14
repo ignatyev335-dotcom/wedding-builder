@@ -3,6 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 
 export function publicationMode(status: string, preview: boolean, editor: boolean) {
   if (preview) return editor ? "preview" : "deny";
@@ -28,6 +29,10 @@ export function guestView(data: InvitationSource): WeddingBuilderData {
   const gifts = !hidden.has("WISHLIST");
   const contact = !hidden.has("COORDINATOR");
   const after = data.postWeddingAutoEnabled;
+  // Snapshots can predate validation. Never publish an unused draft caption
+  // when a couple has hidden the text or switched to a different design.
+  const composer = data.currentTheme === "EDITORIAL" && data.photoComposer
+    ? photoComposerSchema.safeParse(data.photoComposer).data : undefined;
   return {
     slug: data.slug,
     // These are inert values required by the shared renderer. No membership,
@@ -54,6 +59,10 @@ export function guestView(data: InvitationSource): WeddingBuilderData {
     fontCode: data.fontCode,
     coverFont: data.coverFont,
     coverLayout: data.coverLayout,
+    photoComposer: composer && {
+      ...composer,
+      customText: composer.textMode === "CUSTOM" ? composer.customText : "",
+    },
     coverFocusDesktop: data.coverFocusDesktop,
     coverFocusMobile: data.coverFocusMobile,
     calendarStyle: data.calendarStyle,

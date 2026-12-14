@@ -32,7 +32,7 @@ import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import {
   getDesignThemeFontFace,
-  getDesignThemeStyle,
+  getInvitationDesignStyle,
 } from "@/features/constructor/lib/design-theme-style";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
 import { RsvpSuccessActions } from "@/features/constructor/ui/rsvp-success-actions";
@@ -108,6 +108,7 @@ export function InvitationPreview({
     coverPhoto,
     coverFont,
     coverLayout,
+    photoComposer,
     coverFocusDesktop,
     coverFocusMobile,
     galleryPhotos,
@@ -187,6 +188,7 @@ export function InvitationPreview({
     coverFocusDesktop: swappedAfterWedding ? null : coverFocusDesktop,
     coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
   }, previewMode);
+  const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
   const customFontFace = getDesignThemeFontFace(designTheme, customFont);
 
   return (
@@ -194,8 +196,9 @@ export function InvitationPreview({
       className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
-      style={getDesignThemeStyle(designTheme, customFont)}
+      style={getInvitationDesignStyle(designTheme, customFont, composer)}
       data-invitation-theme={currentTheme}
+      data-composer-palette={composer?.palette}
       lang={language.toLowerCase()}
     >
       {customFontFace && <style>{customFontFace}</style>}
@@ -232,6 +235,8 @@ export function InvitationPreview({
             {...cover}
             coverFont={coverFont}
             coverLayout={coverLayout}
+            photoComposer={composer}
+            composerDevice={previewMode}
             postWedding={activePostWeddingMode}
             motion={motionCover}
           />

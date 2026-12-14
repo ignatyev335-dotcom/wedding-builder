@@ -1,3 +1,5 @@
+import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
+
 export const themeCodes = [
   "MINIMAL",
   "BOHO",
@@ -330,6 +332,7 @@ export type WeddingBuilderData = {
   fontCode: FontCode;
   coverFont?: FontCode | null;
   coverLayout?: CoverLayoutCode;
+  photoComposer?: PhotoComposer;
   coverFocusDesktop?: CoverFocus | null;
   coverFocusMobile?: CoverFocus | null;
   calendarStyle?: CalendarStyleCode;

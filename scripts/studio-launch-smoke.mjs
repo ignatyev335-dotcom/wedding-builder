@@ -26,11 +26,10 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 // Deliberately independent of the app registry: missing styles must fail the smoke.
 const pairedFolk = ["lacquer-roses", "silver-frost", "linen-vow"];
-const themes = [
-  "letter", "in-frame", "garden-plan", "white-space", "sunwoven",
-  "afterform", "rose-noir", "midnight", "porcelain", "alpine",
-  "silk-ribbon", "pearl-vows", "citrus-villa", "velvet-evening", "blossom-letter", "red-window",
-  ...pairedFolk,
+const themes = ["in-frame", "citrus-villa", "red-window", ...pairedFolk, "garden-plan", "porcelain"];
+const legacyThemes = [
+  "letter", "white-space", "sunwoven", "afterform", "rose-noir", "midnight",
+  "alpine", "silk-ribbon", "pearl-vows", "velvet-evening", "blossom-letter",
 ];
 const needsPhoto = (slug) => !["garden-plan", "porcelain"].includes(slug);
 const screens = [
@@ -73,7 +72,7 @@ async function thumbnails(items, label) {
     assert.equal(artwork, slug, label + ": wrong artwork " + slug);
     assert.equal(required, String(needsPhoto(slug)), label + ": wrong photo label " + slug);
     assert.equal(portraits, Number(needsPhoto(slug)), label + ": wrong portrait count " + slug);
-    if (pairedFolk.includes(slug)) assert.ok(paired, label + ": inset or tiny folk portrait " + slug);
+    if (pairedFolk.includes(slug) || slug === "in-frame") assert.ok(paired, label + ": inset or tiny folk portrait " + slug);
     else if (needsPhoto(slug) && slug !== "red-window") assert.ok(full, label + ": inset photo " + slug);
     else if (!needsPhoto(slug)) assert.equal(pictures, 0, label + ": illustration has a photograph " + slug);
   }
@@ -188,6 +187,10 @@ async function checkPortrait(hero, slug, expectedImage, interactive = true) {
       assert.equal(await hero.locator("[data-folk-toggle]").isVisible(), false, "show the photo directly without JavaScript");
     }
     assert.ok(await hero.getByRole("heading", { name: /Варвара.*Степан/ }).isVisible());
+  } else if (slug === "in-frame") {
+    const art = await hero.boundingBox();
+    assert.notEqual(await hero.getAttribute("data-composer-stage"), null);
+    assert.ok(art && Math.abs(art.width - frame.width) <= 1, "composer portrait is inset");
   } else await assertPhotoLayout(hero, slug, { venue: expectedImage ? changedVenue : undefined, safeUpload: Boolean(expectedImage) });
   if (expectedImage) {
     // Comparing booleans avoids dumping a base64-encoded upload into CI output.
@@ -199,7 +202,7 @@ async function checkPortrait(hero, slug, expectedImage, interactive = true) {
 
 async function catalog(page) {
   await thumbnails(page.locator("#templates article"), "catalog");
-  assert.equal(await page.locator('#with-photo article[data-photo-required="true"]').count(), 17);
+  assert.equal(await page.locator('#with-photo article[data-photo-required="true"]').count(), 6);
   assert.equal(await page.locator('#without-photo article[data-photo-required="false"]').count(), 2);
   const links = await page.locator('#templates article').evaluateAll((cards) => cards.map((card) => ({
     demo: card.querySelector('a[href^="/demo/"]')?.getAttribute("href"),
@@ -445,7 +448,7 @@ async function serverHtml({ page }) {
   assert.ok(await field(page, "partnerOneName").isDisabled(), "unexpected typing before hydration");
   assert.ok(await page.getByTestId("create-invitation").isDisabled(), "unexpected submit before hydration");
   const pixels = new Map();
-  for (const slug of themes) {
+  for (const slug of [...themes, ...legacyThemes]) {
     await visit(page, "/demo/" + slug);
     const hero = cover(page, slug);
     await hero.waitFor();
@@ -461,7 +464,7 @@ async function serverHtml({ page }) {
     assert.ok(!pixels.has(digest), slug + ": cover identical to " + pixels.get(digest));
     pixels.set(digest, slug);
   }
-  console.log("PASS no-JS: 19 catalog pairs, 17 photo + 2 illustrated, 19 distinct server covers, safe pre-hydration form");
+  console.log("PASS no-JS: 8 catalog choices, 19 compatible server demos, safe pre-hydration form");
 }
 
 async function catalogFlow({ page, context }, screen) {
@@ -475,7 +478,7 @@ async function catalogFlow({ page, context }, screen) {
   await createPage(page, screen, null, true);
   await fillNames(page);
   await activate(page, page.getByRole("button", { name: "Сменить шаблон", exact: true }));
-  for (const choice of ["porcelain", "blossom-letter"]) {
+  for (const choice of ["porcelain", "in-frame"]) {
     await activate(page, page.locator('label:has(input[name="theme"][value="' + choice + '"])'));
     await page.locator('a[href="/demo/' + choice + '"]').waitFor();
     await page.locator('p[data-photo-required="' + needsPhoto(choice) + '"]').waitFor();
@@ -554,7 +557,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
   assert.ok(local && disposable);
   const { page, context } = state;
   const [theme, changedTheme] = portrait
-    ? (screen.mobile ? ["silk-ribbon", "pearl-vows"] : ["velvet-evening", "blossom-letter"])
+    ? (screen.mobile ? ["citrus-villa", "silver-frost"] : ["linen-vow", "citrus-villa"])
     : (screen.mobile ? ["garden-plan", "porcelain"] : ["porcelain", "garden-plan"]);
   const nav = [];
   page.on("framenavigated", (frame) => {
@@ -604,7 +607,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
   await activate(page, page.locator('[data-studio-tab="design"]'));
   const options = page.locator("[data-editor-theme]");
   await thumbnails(options, "editor");
-  for (const [mode, count] of [["photo", 17], ["art", 2], ["folk", 4], ["all", 19]]) {
+  for (const [mode, count] of [["photo", 6], ["art", 2], ["folk", 4], ["all", 8]]) {
     await activate(page, page.locator('[data-photo-filter="' + mode + '"]'));
     assert.equal(await options.count(), count, "wrong editor filter " + mode);
     if (mode === "folk") {
@@ -734,7 +737,7 @@ try {
       console.log("PASS " + screen.label + ": /demo/" + slug + " → RSVP + themed create; catalog → themed create");
     }
     console.log("PASS " + screen.label + ": " + screen.width + "×" + screen.height +
-      ", 19 styles, no overflow, no autoplay, no runtime errors");
+      ", 8 selectable styles, no overflow, no autoplay, no runtime errors");
   }
 } finally {
   await browser.close();
