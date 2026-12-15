@@ -207,6 +207,29 @@ test("publish captures the checked draft, then only explicit re-publication upda
   assert.equal(await readPublishedInvitation(row),null);
 });
 
+test("published gallery order survives legacy snapshots, republishing, and hiding without leaking photos", async () => {
+  const row = freshSite();
+  const legacy = ["TIMELINE", "DRESS_CODE", "MAP", "TRANSFER", "WISHLIST", "COUNTDOWN", "COORDINATOR", "FAQ", "RSVP"];
+  row.data.customContent = JSON.stringify({ blockOrder:legacy, galleryPhotos:[uploadedPhoto] });
+  const first = ["GALLERY", ...legacy];
+  assert.deepEqual((await readPreviewInvitation(row.id)).blockOrder,first);
+  assert.equal((await patch("PUBLISHED",version)).status,200);
+  assert.deepEqual((await readPublishedInvitation(row)).blockOrder,first);
+  row.publishedSnapshot.invitation.blockOrder = legacy;
+  assert.deepEqual((await readPublishedInvitation(row)).blockOrder,first,"snapshot predates moveable Love Story");
+  const moved = [...legacy, "GALLERY"];
+  row.data.customContent = JSON.stringify({ blockOrder:moved, galleryPhotos:[uploadedPhoto] });
+  assert.deepEqual((await readPreviewInvitation(row.id)).blockOrder,moved);
+  assert.deepEqual((await readPublishedInvitation(row)).blockOrder,first);
+  assert.equal((await patch("PUBLISHED",version)).status,200);
+  assert.deepEqual((await readPublishedInvitation(row)).blockOrder,moved);
+  assert.deepEqual((await readPublishedInvitation(row)).galleryPhotos,[uploadedPhoto]);
+  row.data.customContent = JSON.stringify({ blockOrder:moved, hiddenBlocks:["GALLERY"], galleryPhotos:[privateValue] });
+  assert.equal((await patch("PUBLISHED",version)).status,200);
+  assert.deepEqual((await readPublishedInvitation(row)).blockOrder,moved);
+  assert.deepEqual((await readPublishedInvitation(row)).galleryPhotos,[]);
+});
+
 test("a legacy published page stays online; first save freezes its old version exactly once", async () => {
   const row = freshSite();
   row.status="PUBLISHED";

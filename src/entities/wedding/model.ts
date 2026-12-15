@@ -151,6 +151,7 @@ export function cleanCoverFocus(value: unknown): CoverFocus | null {
 }
 
 export const contentBlockCodes = [
+  "GALLERY",
   "COUNTDOWN",
   "TIMELINE",
   "DRESS_CODE",
@@ -162,6 +163,32 @@ export const contentBlockCodes = [
   "RSVP",
 ] as const;
 export type ContentBlockCode = (typeof contentBlockCodes)[number];
+
+// Older documents have nine chapters: Love Story was always immediately
+// after the greeting. Repair read-only projections without rewriting storage.
+export function normalizeBlockOrder(raw: unknown): ContentBlockCode[] {
+  const values = Array.isArray(raw) ? raw : [];
+  const order = new Set(values.filter((code): code is ContentBlockCode => contentBlockCodes.includes(code)));
+  if (!order.has("GALLERY")) return ["GALLERY", ...order, ...contentBlockCodes.filter(code => code !== "GALLERY" && !order.has(code))];
+  return [...order, ...contentBlockCodes.filter(code => !order.has(code))];
+}
+
+// Accept a complete order from either version, but never a duplicate, a
+// missing non-gallery section, or WELCOME (fixed by the template).
+export function completeBlockOrder(order: ContentBlockCode[]) {
+  return new Set(order).size === order.length &&
+    contentBlockCodes.every(code => code === "GALLERY" || order.includes(code));
+}
+
+export function savedBlockOrder(order: ContentBlockCode[], existing: object) {
+  if (order.includes("GALLERY")) return order;
+  // A tab opened before this release cannot express a gallery position.
+  const stored = "blockOrder" in existing ? existing.blockOrder : undefined;
+  const index = normalizeBlockOrder(stored).indexOf("GALLERY");
+  const next = [...order];
+  next.splice(index, 0, "GALLERY");
+  return next;
+}
 
 // Sections outside SiteModule can be hidden without deleting their contents.
 export const extraBlockCodes = ["WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ"] as const;

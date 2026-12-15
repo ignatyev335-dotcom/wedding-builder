@@ -98,6 +98,23 @@ test("save includes names, date, theme, layout, schedule and switches but no gue
   assert.equal(body.draftVersion, version);
 });
 
+test("Love Story defaults to the first movable slot, including existing nine-section projects", () => {
+  const legacy = ["TIMELINE", "DRESS_CODE", "MAP", "TRANSFER", "WISHLIST", "COUNTDOWN", "COORDINATOR", "FAQ", "RSVP"];
+  const order = ["GALLERY", ...legacy];
+  assert.equal(base.blockOrder[0], "GALLERY");
+  assert.deepEqual(parseSiteExtras(JSON.stringify({blockOrder:legacy})).blockOrder, order);
+  store.getState().initialize({...base, blockOrder:legacy});
+  assert.deepEqual(store.getState().blockOrder, order);
+  store.getState().reorderBlocks("GALLERY", "MAP");
+  const moved = ["TIMELINE", "DRESS_CODE", "MAP", "GALLERY", ...legacy.slice(3)];
+  assert.deepEqual(save.editorContent(store.getState()).blockOrder, moved);
+  assert.deepEqual(parseSiteExtras(JSON.stringify({blockOrder:moved})).blockOrder, moved);
+  const repaired = parseSiteExtras(JSON.stringify({blockOrder:["MAP", "WELCOME", true, "GALLERY", "MAP", "GALLERY", "FAKE"]})).blockOrder;
+  assert.deepEqual(repaired.slice(0,2), ["MAP", "GALLERY"]);
+  assert.deepEqual([...repaired].sort(), [...order].sort());
+  assert.deepEqual(parseSiteExtras(JSON.stringify({blockOrder:"oops"})).blockOrder, base.blockOrder);
+});
+
 test("server validation rejects impossible dates, times and repeated blocks before a write", async () => {
   reset();
   const body = await flush();
@@ -107,6 +124,9 @@ test("server validation rejects impossible dates, times and repeated blocks befo
     { transferTime: "24:00" },
     { partnerOneName: "   " },
     { blockOrder: Array(body.blockOrder.length).fill("MAP") },
+    { blockOrder: body.blockOrder.filter(x => x !== "MAP") },
+    { blockOrder: body.blockOrder.map(x => x === "GALLERY" ? "WELCOME" : x) },
+    { blockOrder: [...body.blockOrder, "GALLERY"] },
     { timelineEvents: [{ id: "a", time: "09:00", title: "Test" }, { id: "a", time: "10:00", title: "Other" }] },
   ]) assert.equal((await patch({ ...body, ...invalid })).status, 400);
 });
@@ -183,6 +203,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   state.toggleModule("TRANSFER");
   state.setTransferTime("");
   state.toggleExtraBlock("FAQ");
+  state.reorderBlocks("GALLERY", "TIMELINE");
   state.updateTimelineEvent(state.timelineEvents[0].id, "title", "У входа в парк");
   const body = await flush();
   const modules = [{ type: "MAP", isEnabled: true, sortOrder: 6 }, { type: "HERO", isEnabled: true, sortOrder: 0 }];
@@ -218,6 +239,10 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   assert.equal(JSON.parse(saved.timeline)[0].title, "У входа в парк");
   assert.deepEqual(parseSiteExtras(saved.customContent).hiddenBlocks, ["FAQ"]);
   assert.equal(JSON.parse(saved.customContent).quizFeatures.new, true);
+  assert.deepEqual(parseSiteExtras(saved.customContent).blockOrder.slice(0,3),["COUNTDOWN","TIMELINE","GALLERY"]);
+  const oldForm = { ...body, blockOrder:body.blockOrder.filter(code => code !== "GALLERY"), draftVersion:saved.updatedAt.toISOString() };
+  assert.equal((await patch(oldForm)).status,200,"previous editors must still save while a release rolls out");
+  assert.deepEqual(parseSiteExtras(saved.customContent).blockOrder,body.blockOrder,"an old client must not reset a moved gallery");
   assert.equal(modules.find((m) => m.type === "MAP").isEnabled, false);
   assert.equal(modules.find((m) => m.type === "TRANSFER").isEnabled, true);
   assert.equal(modules.find((m) => m.type === "HERO").isEnabled, true);

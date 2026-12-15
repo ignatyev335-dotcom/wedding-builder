@@ -33,53 +33,80 @@ try {
     const grip = code => row(code).locator("[data-block-drag]");
     await list.waitFor();
     const before = await order();
-    const [welcome, gallery, first, second] = before;
+    const [welcome, gallery, first] = before;
     assert.deepEqual([welcome, gallery], ["WELCOME", "GALLERY"]);
     assert.equal(await list.getAttribute("data-sorting"), "false");
-    assert.equal(await grip(welcome).count() + await grip(gallery).count(), 0);
+    assert.equal(await grip(welcome).count(), 0, "Invitation is the only fixed section");
+    // Make Love Story visible in the actual preview without any external uploads.
+    const saveReady = page.locator('[data-save-state="saved"]');
+    const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==";
+    await row(gallery).locator("button[aria-expanded]").click();
+    await row(gallery).getByRole("button", {name:/Добавить фото в Love Story/}).click();
+    await page.locator('input[type="file"][data-testid="gallery-photo-input"]').setInputFiles({
+      name:"love-story.png",mimeType:"image/png",buffer:Buffer.from(png.split(",")[1],"base64"),
+    });
+    await page.getByText("Галерея сохранена.",{exact:true}).waitFor();
+    await page.getByRole("button",{name:"К содержанию",exact:true}).click();
+    await list.waitFor();
     const saved = () => page.waitForResponse(r => r.url().endsWith("/content") && r.request().method() === "PATCH");
-    let save;
-    if (phone) {
-      assert.equal(await grip(first).isVisible(), false);
-      await list.getByRole("button", { name: "Порядок" }).tap();
-      save = saved();
-      await row(first).locator('[data-block-move="1"]').tap();
-      await list.getByRole("button", { name: "Готово" }).tap();
-    } else {
-      assert.ok(await grip(first).isVisible(), "Mouse users can drag before opening «Порядок»");
-      assert.equal(await list.locator("[data-block-drag]").count(), before.length - 2);
-      await row(first).locator("button[aria-expanded]").click();
-      await row(first).evaluate(el => el.scrollIntoView({ block: "center" }));
-      const start = await grip(first).boundingBox();
-      const finish = await row(second).locator("button[aria-expanded]").boundingBox();
+    const drag = async (source, target, edge, cancel = false) => {
+      await row(source).evaluate(el => el.scrollIntoView({block:"center"}));
+      await row(target).evaluate(el => el.scrollIntoView({block:"nearest"}));
+      const start = await grip(source).boundingBox();
+      const finish = await row(target).locator("button[aria-expanded]").boundingBox();
+      const float = page.locator('[data-section-drag-card="' + source + '"]');
+      const x = start.x + start.width / 2;
       const y = start.y + start.height / 2;
-      await page.mouse.move(start.x + start.width / 2, y);
+      await page.mouse.move(x, y);
       await page.mouse.down();
-      await page.mouse.move(start.x + start.width / 2, y + 12, { steps: 4 });
-      await page.mouse.move(finish.x + 30, finish.y + finish.height * .8, { steps: 12 });
-      await list.locator('[data-studio-block="' + second + '"][data-drop-edge="after"]').waitFor({ timeout: 2500 });
-      if (shots) await page.screenshot({ path: shots + "/reorder-drag.png" });
-      save = saved();
+      await page.mouse.move(x + 10, y + 9, {steps: 3});
+      await float.waitFor({ timeout: 2500 });
+      const firstPosition = await float.boundingBox();
+      await page.mouse.move(x + 30, y + 25, {steps: 3});
+      const secondPosition = await float.boundingBox();
+      assert.ok(Math.abs(secondPosition.x - firstPosition.x - 20) < 3, "the grabbed card follows horizontal motion");
+      assert.ok(Math.abs(secondPosition.y - firstPosition.y - 16) < 3, "the grabbed card follows vertical motion");
+      await page.mouse.move(finish.x + 30, finish.y + finish.height * (edge === "before" ? .2 : .8), {steps: 12});
+      await row(target).locator('xpath=self::*[@data-drop-edge="' + edge + '"]').waitFor({ timeout: 2500 });
+      if (shots) await page.screenshot({path:shots + "/live-drag-" + edge + ".png"});
+      if (cancel) await page.keyboard.press("Escape");
+      const save = cancel ? null : saved();
       await page.mouse.up();
-      assert.equal(await row(first).getAttribute("data-open"), "true", "Moving an open row keeps it open");
+      await float.waitFor({state:"hidden"});
+      if (save) assert.ok((await save).ok());
+    };
+    if (phone) {
+      assert.equal(await grip(gallery).isVisible(), false);
+      await list.getByRole("button", { name: "Порядок" }).tap();
+      const save = saved();
+      await row(gallery).locator('[data-block-move="1"]').tap();
+      await list.getByRole("button", { name: "Готово" }).tap();
+      assert.ok((await save).ok());
+    } else {
+      assert.ok(await grip(gallery).isVisible(), "Mouse users can drag Love Story before opening «Порядок»");
+      assert.equal(await list.locator("[data-block-drag]").count(), before.length - 1);
+      const accordion = row(gallery).locator("button[aria-expanded]");
+      if (await accordion.getAttribute("aria-expanded") !== "true") await accordion.click();
+      await drag(gallery,first,"after",true);
+      assert.deepEqual(await order(),before,"Escape cancels without changing section order");
+      await drag(gallery,first,"after");
+      assert.equal(await row(gallery).getAttribute("data-open"), "true", "Moving an open row keeps it open");
       assert.equal(await list.getAttribute("data-sorting"), "false");
       assert.equal(await list.locator("[data-drop-edge], [data-dragging]").count(), 0);
-      if (shots) await page.screenshot({ path: shots + "/reorder-drop.png" });
     }
     const expected = [...before];
-    [expected[2], expected[3]] = [second, first];
-    assert.ok((await save).ok());
+    [expected[1], expected[2]] = [first, gallery];
     assert.deepEqual(await order(), expected);
-    const preview = await page.locator("#studio-preview .wedding-sortable-blocks [data-vowly-block]")
-      .evaluateAll(rows => rows.map(el => el.dataset.vowlyBlock));
-    assert.deepEqual(preview.slice(0, 2), [second, first], "The invitation reflects the edit");
+    const previewOrder = () => page.locator("#studio-preview [data-vowly-block]").evaluateAll(rows => rows.map(el => el.dataset.vowlyBlock));
+    assert.deepEqual((await previewOrder()).filter(code=>[first,gallery].includes(code)), [first,gallery],
+      "Love Story actually moves in the guest renderer already used for previews");
+    await saveReady.waitFor();
     assert.ok(await editor.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     await page.reload();
     await list.waitFor();
-    assert.deepEqual(await order(), expected, "Order persists through the real save and reload");
+    assert.deepEqual(await order(), expected, "Order and Love Story position survive saving and reloading");
     if (!phone) {
-      await row(second).evaluate(el => el.scrollIntoView({ block: "center" }));
-      await grip(first).dragTo(row(second), { targetPosition: { x: 45, y: 8 } });
+      await drag(gallery,first,"before");
       assert.deepEqual(await order(), before, "Dragging back up restores the original order");
     }
     assert.deepEqual(errors, []);

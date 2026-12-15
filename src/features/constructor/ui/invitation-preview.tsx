@@ -343,6 +343,7 @@ export function InvitationPreview({
         </section>
       )}
 
+      <OrderedChapters order={blockOrder} prefix={chapterId}>
       {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
           {ornament("GALLERY")}
@@ -352,7 +353,6 @@ export function InvitationPreview({
         </section>
       )}
 
-      <OrderedChapters order={blockOrder} prefix={chapterId}>
       {activePostWeddingMode && (
         <section className="wedding-module post-wedding-thanks" data-vowly-block="POST_WEDDING">
           {ornament("POST_WEDDING")}

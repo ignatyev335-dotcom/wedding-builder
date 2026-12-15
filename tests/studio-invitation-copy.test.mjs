@@ -41,15 +41,17 @@ const {
   defaultInvitationText, invitationMoods, invitationChoices, personalizeInvitation,
 } = await import("@/features/studio/invitation-copy");
 
-test("every mood immediately offers distinct, short invitation paragraphs on an empty catalog", () => {
+test("each of five moods offers ten distinct, short invitations without a remote catalog", () => {
   const builtIn = invitationChoices([], "all");
-  assert.equal(builtIn.length, 15);
+  assert.equal(builtIn.length, 50);
+  assert.equal(new Set(builtIn.map(item => item.title)).size, builtIn.length);
   assert.equal(new Set(builtIn.map(item => item.content)).size, builtIn.length);
   assert.equal(new Set(builtIn.map(item => item.id)).size, builtIn.length);
   assert.equal(builtIn[0].content, defaultInvitationText);
   for (const { value } of invitationMoods.slice(1)) {
     const choices = invitationChoices([], value);
-    assert.equal(choices.length, 3, value);
+    assert.equal(choices.length, 10, value);
+    assert.deepEqual(choices, builtIn.filter(item => item.category === value));
     for (const { content } of choices) {
       // The template already adds its own (possibly personalized) salutation and headline.
       assert.doesNotMatch(content, /дорогие гости|разделить этот день|[{}]/i);
@@ -64,7 +66,7 @@ test("curated texts replace only exact demo seeds and duplicates; admin content 
   const custom = { ...example, id: "custom", content: "От всей души приглашаем вас на наш праздник! {names}", category: "Тёплые" };
   const catalog = [example, { ...example, id: "mirror", content: defaultInvitationText }, custom];
   const choices = invitationChoices(catalog, "all");
-  assert.equal(choices.length, 16);
+  assert.equal(choices.length, 51);
   assert.ok(!choices.some(item => item.id === "original"));
   assert.equal(invitationChoices(catalog, "warm").at(-1).id, "custom");
 });

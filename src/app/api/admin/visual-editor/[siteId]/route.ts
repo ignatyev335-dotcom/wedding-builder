@@ -4,6 +4,8 @@ import { z } from "zod";
 import {
   cardStyleCodes,
   contentBlockCodes,
+  completeBlockOrder,
+  savedBlockOrder,
   fontCodes,
   optionalModules,
 } from "@/entities/wedding/model";
@@ -38,8 +40,7 @@ const visualEditorSchema = z.object({
   fontCode: z.enum(fontCodes),
   cardStyle: z.enum(cardStyleCodes),
   designThemeId: z.string().trim().max(100).nullable(),
-  blockOrder: z.array(z.enum(contentBlockCodes)).length(contentBlockCodes.length)
-    .refine(order => new Set(order).size === order.length),
+  blockOrder: z.array(z.enum(contentBlockCodes)).refine(completeBlockOrder),
   moduleVisibility: z.record(z.enum(optionalModules), z.boolean()),
 });
 
@@ -104,7 +105,7 @@ export async function PATCH(request: Request, { params }: VisualEditorRouteProps
         updatedAt, partnerOneName, partnerTwoName, ceremonyTime, timeline, venueName, venueAddress,
         ...((prior.venueAddress ?? "") !== venueAddress ? { mapLatitude: null, mapLongitude: null } : {}),
         coordinatorName, coordinatorRole, coordinatorPhone,
-        customContent: JSON.stringify({ ...existing, ...extras }),
+        customContent: JSON.stringify({ ...existing, ...extras, blockOrder: savedBlockOrder(extras.blockOrder, existing) }),
       },
     });
     if (!write.count) return "conflict";

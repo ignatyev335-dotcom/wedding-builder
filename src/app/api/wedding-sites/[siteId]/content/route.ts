@@ -10,6 +10,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
   contentBlockCodes,
+  completeBlockOrder,
+  savedBlockOrder,
   calendarStyleCodes,
   coverLayoutCodes,
   cleanCoverFocus,
@@ -123,7 +125,7 @@ const contentSchema = z.object({
     })
     .nullable()
     .optional(),
-  blockOrder: z.array(z.enum(contentBlockCodes)).length(contentBlockCodes.length).refine(unique),
+  blockOrder: z.array(z.enum(contentBlockCodes)).refine(completeBlockOrder),
   ceremonyTime: time,
   venueName: z.string().trim().max(160),
   venueAddress: z.string().trim().max(300),
@@ -272,7 +274,7 @@ export async function PATCH(
         // A malformed legacy document must not prevent editing a project.
       }
     }
-    const mergedContent = { ...existing, ...customContent };
+    const mergedContent = { ...existing, ...customContent, blockOrder: savedBlockOrder(customContent.blockOrder, existing) };
     if (customContent.photoComposer === null) delete mergedContent.photoComposer;
     const nextVersion = new Date(Math.max(Date.now(), prior.updatedAt.getTime() + 1));
     const { count } = await tx.weddingData.updateMany({

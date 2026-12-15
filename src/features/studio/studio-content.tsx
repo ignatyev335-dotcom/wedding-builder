@@ -4,7 +4,7 @@ import {
   ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Clock,
   Eye, Globe2, GripVertical, Heart, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
   ContentBlockCode, LanguageCode,
@@ -16,6 +16,7 @@ import {
 } from "./sections";
 import { Coordinates, CoordinatorTools, DressTools, Gifts, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
+import { useSectionDrag } from "./use-section-drag";
 import { defaultNoFlowersText, legacyNoFlowersText } from "./invitation-copy";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
@@ -208,31 +209,13 @@ function SortArrows({ code, state: v, move }: {
   </div>;
 }
 
-// Resolve the real insertion slot, including the space between neighbouring
-// rows. The store moves to an index *after* removing the source card.
-function dropTarget(event: DragEvent<HTMLDivElement>, order: ContentBlockCode[], code: ContentBlockCode) {
-  const from = order.indexOf(code);
-  const rows = event.currentTarget.querySelectorAll<HTMLElement>("[data-movable]");
-  if (from < 0 || !rows.length || event.clientY < rows[0].getBoundingClientRect().top - 8) return;
-  let to = from;
-  for (let i = 0; i < rows.length; i++) {
-    if (i === from) continue;
-    const rect = rows[i].getBoundingClientRect();
-    // Hitting the centre of a neighbour should reliably move the section,
-    // even if the pointer lands a few pixels short in either direction.
-    if (i < from && event.clientY <= rect.top + rect.height * .55) return order[i];
-    if (i > from && event.clientY >= rect.top + rect.height * .45) to = i;
-  }
-  return to === from ? undefined : order[to];
-}
-
 export function ContentEditor({ go, focus, preview, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
   const [moved, setMoved] = useState("");
-  const [dragged, setDragged] = useState<ContentBlockCode>();
-  const [over, setOver] = useState<ContentBlockCode>();
+  const drag = useSectionDrag(v.blockOrder, move);
+  const { dragged, over } = drag;
   const tappedRow = useRef<{ node: HTMLElement; top: number } | null>(null);
 
   // A fresh object from the preview is a new request, even for the same
@@ -286,11 +269,6 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
     });
   }
 
-  function endDrag() {
-    setDragged(undefined);
-    setOver(undefined);
-  }
-
   return <div className={c.content} ref={panel}>
     <div className={c.title}>
       <h1 className={s.heading}>Ваша свадьба</h1>
@@ -323,32 +301,16 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
           {sort ? <Check size={16}/> : <ArrowDownUp size={16}/>} {sort ? "Готово" : "Порядок"}
         </button>
       </div>
-      {sort && <p className={c.note}>Меняйте порядок стрелками. «Приглашение» и «Love Story» остаются сразу после обложки.</p>}
+      {sort && <p className={c.note}>Меняйте порядок стрелками. «Приглашение» остаётся сразу после обложки.</p>}
       <span className={s.visuallyHidden} role="status">{moved}</span>
-      <div className={s.list}
-        onDragOver={dragged ? (event) => {
-          const destination = dropTarget(event, v.blockOrder, dragged);
-          setOver(destination);
-          if (!destination) return;
-          event.preventDefault();
-          event.dataTransfer.dropEffect = "move";
-        } : undefined}
-        onDragLeave={dragged ? (event) => {
-          if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setOver(undefined);
-        } : undefined}
-        onDrop={dragged ? (event) => {
-          event.preventDefault();
-          const destination = dropTarget(event, v.blockOrder, dragged);
-          if (destination) move(dragged, destination);
-          endDrag();
-        } : undefined}>
-        {(["WELCOME", "GALLERY", ...v.blockOrder] as StudioBlock[]).map((code) => {
+      <div className={s.list}>
+        {(["WELCOME", ...v.blockOrder] as StudioBlock[]).map((code) => {
           const active = blockEnabled(v, code);
           const title = blockTitles[code];
           const shown = code === selected;
           const note = sectionNote(v, code, previewSections);
           const id = prefix + code;
-          const movable = code !== "WELCOME" && code !== "GALLERY";
+          const movable = code !== "WELCOME";
           const edge = dragged && over === code
             ? v.blockOrder.indexOf(dragged) < v.blockOrder.indexOf(over) ? "after" : "before"
             : undefined;
@@ -358,20 +320,11 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
               data-movable={movable || undefined} data-drop-edge={edge}
               data-dragging={dragged === code || undefined}>
               <div className={s.row}>
-                {movable ? <span className={c.drag} draggable data-block-drag={code} aria-hidden="true"
+                {movable ? <span className={c.drag} data-block-drag={code} aria-hidden="true"
                   title={"Перетащить раздел «" + title + "»"}
-                  onDragStart={(event) => {
-                    event.dataTransfer.effectAllowed = "move";
-                    // A plain-text payload could be dropped into a form field.
-                    event.dataTransfer.setData("application/x-vowly-section", code);
-                    const header = event.currentTarget.parentElement;
-                    if (header) {
-                      const box = header.getBoundingClientRect();
-                      event.dataTransfer.setDragImage(header, event.clientX - box.left, event.clientY - box.top);
-                    }
-                    setDragged(code);
-                  }}
-                  onDragEnd={endDrag}><GripVertical size={18}/></span> :
+                  onPointerDown={(event) => drag.begin(event, code)}
+                  onPointerMove={drag.track} onPointerUp={drag.finish}
+                  onPointerCancel={drag.stop} onLostPointerCapture={drag.stop}><GripVertical size={18}/></span> :
                   <span className={c.drag} aria-hidden="true"/>}
                 {sort ? <span className={s.rowText}>
                   {title}{note && <span className={s.visuallyHidden}> · {note}</span>}</span> :
@@ -388,7 +341,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                     </span>
                     <ChevronDown size={16}/>
                   </button>}
-                {sort ? code === "WELCOME" || code === "GALLERY" ? <small>В начале</small> :
+                {sort ? code === "WELCOME" ? <small>В начале</small> :
                   <SortArrows code={code} state={v} move={move}/> :
                   <Switch label={title} enabled={active} code={code}
                     change={(button) => {

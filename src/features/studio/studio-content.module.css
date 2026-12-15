@@ -150,7 +150,27 @@
 .drag { display: grid; flex: none; width: 30px; min-height: 44px; place-items: center; cursor: grab; }
 .drag:active { cursor: grabbing; }
 @media (pointer: coarse) { .drag { display: none; } }
-.sections [data-dragging="true"] { opacity: .58; }
+/* The original slot stays put, but only the lifted card is visible. */
+.sections [data-dragging="true"] {
+  border-style: dashed;
+  background: color-mix(in srgb, var(--wine) 4%, transparent);
+}
+.sections [data-dragging="true"] > * { opacity: 0; }
+.sections:has([data-dragging="true"]), .sections:has([data-dragging="true"]) * { cursor: grabbing; }
+.floating {
+  position: fixed;
+  z-index: 20;
+  pointer-events: none;
+  padding-inline: 12px;
+  min-height: 62px;
+  border: 1px solid color-mix(in srgb, var(--wine) 32%, var(--rule));
+  border-radius: 10px;
+  background: var(--sheet);
+  box-shadow: 0 12px 30px #4c231e32, 0 2px 6px #4c231e12;
+}
+.floating .drag { width: 26px; margin-left: -5px; color: var(--wine); }
+.floating .rowLabel { flex: 1; }
+.floating :is(button, span) > svg { flex-shrink: 0; }
 
 /* The grip has its own hit target, separate from opening or hiding a block. */
 .sections .drag {

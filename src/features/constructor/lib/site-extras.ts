@@ -1,5 +1,6 @@
 import {
   contentBlockCodes,
+  normalizeBlockOrder,
   calendarStyleCodes,
   coverLayoutCodes,
   cleanCoverFocus,
@@ -225,17 +226,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
       customFont: isCustomFontOption(parsed.customFont)
         ? parsed.customFont
         : null,
-      blockOrder: Array.isArray(parsed.blockOrder)
-        ? [
-            ...new Set(parsed.blockOrder.filter(
-              (block): block is ContentBlockCode =>
-                contentBlockCodes.includes(block as ContentBlockCode),
-            )),
-            ...contentBlockCodes.filter(
-              (block) => !parsed.blockOrder?.includes(block),
-            ),
-          ]
-        : [...contentBlockCodes],
+      blockOrder: normalizeBlockOrder(parsed.blockOrder),
       customMusicDataUrl:
         typeof parsed.customMusicDataUrl === "string"
           ? parsed.customMusicDataUrl

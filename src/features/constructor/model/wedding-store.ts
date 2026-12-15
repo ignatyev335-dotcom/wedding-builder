@@ -1,6 +1,7 @@
 "use client";
 
 import { create } from "zustand";
+import { contentBlockCodes, normalizeBlockOrder } from "@/entities/wedding/model";
 
 import type {
   BuilderModule,
@@ -187,17 +188,7 @@ const initialState: WeddingBuilderData = {
   platformContent: defaultPlatformContent,
   fontCode: "PLAYFAIR",
   customFont: null,
-  blockOrder: [
-    "COUNTDOWN",
-    "TIMELINE",
-    "DRESS_CODE",
-    "MAP",
-    "TRANSFER",
-    "WISHLIST",
-    "COORDINATOR",
-    "FAQ",
-    "RSVP",
-  ],
+  blockOrder: [...contentBlockCodes],
   moduleVisibility: defaultVisibility,
   hiddenBlocks: [],
   musicTrack: null,
@@ -298,6 +289,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       calendarStyle: "AUTO",
       timerStyle: undefined,
       ...data,
+      blockOrder: normalizeBlockOrder(data.blockOrder),
       initializedSiteId: siteKey,
       ceremonyBeforeClear: null,
     });

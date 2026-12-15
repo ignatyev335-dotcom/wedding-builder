@@ -3,6 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { normalizeBlockOrder } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
@@ -71,7 +72,7 @@ export function guestView(data: InvitationSource): WeddingBuilderData {
     calendarStyle: data.calendarStyle,
     timerStyle: data.timerStyle,
     customFont: data.customFont,
-    blockOrder: data.blockOrder,
+    blockOrder: normalizeBlockOrder(data.blockOrder),
     hiddenBlocks: data.hiddenBlocks ?? [],
     moduleVisibility: flags,
     musicTrack: data.musicTrack,

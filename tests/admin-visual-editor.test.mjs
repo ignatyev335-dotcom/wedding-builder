@@ -101,6 +101,21 @@ test("admin editor targets the requested project and shares the owner's draft re
     }
     assert.equal((await read(site.id)).data.partnerOneName, "Алиса");
   });
+  await t.test("Love Story is movable in the admin editor and old forms keep its saved position", async () => {
+    const site = await create("story");
+    const initial = await open(site.id);
+    assert.deepEqual(initial.selectedSite.blockOrder, ["GALLERY", ...base.blockOrder]);
+    assert.deepEqual(initial.allBlocks, initial.selectedSite.blockOrder);
+    const order = [...base.blockOrder, "GALLERY"];
+    const body = { ...base, blockOrder:order, draftVersion:initial.selectedSite.draftVersion };
+    assert.equal((await patch(site.id, { ...body, blockOrder:order.slice(1) })).status,400);
+    const first = await patch(site.id,body);
+    assert.equal(first.status,200);
+    assert.deepEqual((await open(site.id)).selectedSite.blockOrder,order);
+    const old = await patch(site.id,{ ...base, draftVersion:(await first.json()).draftVersion });
+    assert.equal(old.status,200);
+    assert.deepEqual(JSON.parse((await read(site.id)).data.customContent).blockOrder,order);
+  });
   await t.test("a stale admin form cannot overwrite later owner edits, including modules", async () => {
     const site = await create("stale");
     await db.weddingData.update({ where: { weddingSiteId: site.id }, data: {
