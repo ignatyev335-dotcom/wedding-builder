@@ -10,11 +10,7 @@ export function normalizeTheme(value: unknown) {
   return getEditorialTheme(slug)?.slug ?? selectableEditorialThemes[0].slug;
 }
 
-export const preferences = [
-  ["needsTransfer", "Добавить информацию о трансфере"],
-  ["privateWedding", "Защитить приглашение PIN-кодом"],
-  ["postWeddingAutoEnabled", "После свадьбы показать благодарность"],
-] as const;
+const defaultCeremonyTime = "17:00";
 
 const draftSchema = z.object({
   theme: z.enum(editorialThemes.map((theme) => theme.slug)),
@@ -37,7 +33,7 @@ export type CreationDraft = z.infer<typeof draftSchema>;
 export function blankDraft(theme?: unknown): CreationDraft {
   return {
     theme: normalizeTheme(theme), partnerOneName: "", partnerTwoName: "",
-    weddingDate: "", ceremonyTime: "17:00", acceptedTerms: false,
+    weddingDate: "", ceremonyTime: defaultCeremonyTime, acceptedTerms: false,
     needsTransfer: false, strictDressCode: false, privateWedding: false,
     multilingualInvitation: false, postWeddingAutoEnabled: false, personalLinks: false,
   };
@@ -71,6 +67,10 @@ export function readHandoff(storage: Tab, now = Date.now()) {
     storage.removeItem(key);
     const { data } = handoff.safeParse(JSON.parse(raw));
     if (!data || now < data.submittedAt || now - data.submittedAt > 30 * 60 * 1000) return null;
+    // The time is now edited in the builder. Don't strand an older draft on a hidden field.
+    if (!quizSchema.shape.ceremonyTime.safeParse(data.draft.ceremonyTime).success) {
+      return { draft: { ...data.draft, ceremonyTime: defaultCeremonyTime }, submit: false };
+    }
     return { draft: data.draft, submit: data.submit && projectPayload(data.draft).success };
   } catch {
     return null;

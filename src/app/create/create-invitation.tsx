@@ -12,7 +12,7 @@ import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues
 import { getEditorialTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import {
-  blankDraft, preferences, projectPayload, readHandoff, type CreationDraft,
+  blankDraft, projectPayload, readHandoff, type CreationDraft,
 } from "./draft";
 import s from "./workspace.module.css";
 
@@ -20,13 +20,15 @@ import s from "./workspace.module.css";
 const subscribe = () => () => {};
 const hydrated = () => true;
 const serverRender = () => false;
+const exampleGroom = "Михаил";
+const exampleBride = "Анна";
 
 function FittingCover({ theme, draft, photo }: { theme: EditorialTheme; draft: CreationDraft; photo: string | null }) {
   const studio = theme.code === "EDITORIAL";
   return (
     <InvitationCover compact theme={theme.code} photo={photo}
-      partnerOneName={draft.partnerOneName.trim() || "Анна"}
-      partnerTwoName={draft.partnerTwoName.trim() || "Михаил"}
+      partnerOneName={draft.partnerOneName.trim() || exampleGroom}
+      partnerTwoName={draft.partnerTwoName.trim() || exampleBride}
       weddingDate={draft.weddingDate || "2027-08-14"}
       composerDevice="mobile" coverFont={studio ? draft.coverFont : undefined}
       photoComposer={studio ? { ...defaultPhotoComposer, palette: draft.photoPalette ?? defaultPhotoComposer.palette } : undefined} />
@@ -44,7 +46,6 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const ready = useSyncExternalStore(subscribe, hydrated, serverRender);
   const inactive = !ready || busy;
   const lock = useRef(false);
-  const advanced = useRef<HTMLDetailsElement>(null);
   const rail = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLDetailsElement>(null);
   const firstNameField = useRef<HTMLInputElement>(null);
@@ -123,9 +124,6 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         return;
       }
       setDraft(saved.draft);
-      if (advanced.current && (saved.draft.ceremonyTime !== "17:00" || preferences.some(([key]) => saved.draft[key]))) {
-        advanced.current.open = true;
-      }
       setBusy(false);
     });
     return () => cancelAnimationFrame(frame);
@@ -187,15 +185,15 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <legend className={s.sr}>Имена и дата свадьбы</legend>
           <div className={s.names}>
             <label className={s.field}>
-              Первое имя
+              Имя жениха
               <input ref={firstNameField} autoComplete="off" name="partnerOneName" required minLength={2} maxLength={60}
-                value={draft.partnerOneName} placeholder="Анна"
+                value={draft.partnerOneName} placeholder={exampleGroom}
                 onChange={(event) => update({ partnerOneName: event.target.value })} />
             </label>
             <label className={s.field}>
-              Второе имя
+              Имя невесты
               <input autoComplete="off" name="partnerTwoName" required minLength={2} maxLength={60}
-                value={draft.partnerTwoName} placeholder="Михаил"
+                value={draft.partnerTwoName} placeholder={exampleBride}
                 onChange={(event) => update({ partnerTwoName: event.target.value })} />
             </label>
           </div>
@@ -204,26 +202,6 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <input name="weddingDate" type="date" required value={draft.weddingDate}
               max="9999-12-31" onChange={(event) => update({ weddingDate: event.target.value })} />
           </label>
-          <details className={s.options} ref={advanced} data-product-section="features" open={preview || undefined}>
-            <summary><span data-product-field="quiz.featuresTitle">{copy.featuresTitle || "Дополнительно"}</span> <ChevronDown size={16} /></summary>
-            <div className={s.extra}>
-              {(copy.featuresDescription || preview) && <p className={s.minor} data-product-field="quiz.featuresDescription">{copy.featuresDescription || "Эти параметры необязательны."}</p>}
-              <label className={s.field}>
-                Время церемонии
-                <input type="time" name="ceremonyTime" value={draft.ceremonyTime} step={60}
-                  onChange={(event) => update({ ceremonyTime: event.target.value })}
-                  onBlur={() => { if (!draft.ceremonyTime) update({ ceremonyTime: "17:00" }); }} />
-              </label>
-              {preferences.map(([key, label]) => (
-                <label className={s.check} key={key}>
-                  <input type="checkbox" name={key} checked={draft[key]}
-                    onChange={(event) => update({ [key]: event.target.checked })} />
-                  <span>{label}</span>
-                </label>
-              ))}
-              <p className={s.minor}>Дресс-код настраивается в редакторе. Язык персональной ссылки можно выбрать при добавлении гостя.</p>
-            </div>
-          </details>
           <label className={s.check}>
             <input type="checkbox" name="acceptedTerms" required checked={draft.acceptedTerms}
               onChange={(event) => update({ acceptedTerms: event.target.checked })} />

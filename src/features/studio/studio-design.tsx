@@ -120,14 +120,14 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
     <div className={d.settings}>
       <button type="button" className={d.tool} onClick={openMedia} data-cover-action={portrait || undefined}>
         {portrait && !hasPhoto ? <ImagePlus size={19}/> : <Images size={19}/>}
-        <span>Обложка и галерея
+        <span>{portrait ? hasPhoto ? "Заменить фото на обложке" : "Добавить фото на обложку" : "Фото и галерея"}
           <small>{!portrait
             ? (hasPhoto ? "Фото сохранено. На обложке иллюстрация" : "Иллюстрация вместо фото")
             : !hasPhoto ? "Для публикации нужно ваше фото"
             : v.heroImageMobile && v.heroImageMobile !== (v.heroImageDesktop || v.coverPhoto) && (v.heroImageDesktop || v.coverPhoto)
               ? "Отдельные фото для телефона и компьютера" : "Один снимок для двух экранов"}</small>
         </span>
-        {portrait && !hasPhoto ? <strong>Добавить фото</strong> : <ChevronRight size={17}/>}
+        <ChevronRight size={17} aria-hidden="true"/>
       </button>
       {composer && <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>}
       <StyleMixer focus={focus} preview={preview} openMedia={openMedia} openContent={() => go("content")}/>

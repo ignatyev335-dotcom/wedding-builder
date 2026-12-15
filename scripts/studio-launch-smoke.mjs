@@ -600,6 +600,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
     await first.blur();
   });
   if (portrait) await save(async () => {
+    await activate(page, page.locator('[data-studio-block="MAP"] button[aria-expanded="false"]'));
     const venue = field(page, "venueName").first();
     await venue.fill(changedVenue);
     await venue.blur();
@@ -619,7 +620,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
   await save(() => activate(page, page.locator('[data-editor-theme="' + changedTheme + '"]')));
   await page.locator('[data-editor-theme="' + changedTheme + '"][aria-pressed="true"]').waitFor();
   await appState(page, screen.label + "-design", true);
-  await activate(page, page.getByRole("button", { name: /^Обложка и галерея/ }));
+  await activate(page, page.getByRole("button", { name: /^(?:Добавить фото на обложку|Заменить фото на обложке|Фото и галерея)/ }));
   await page.getByTestId("studio-media").waitFor();
   assert.equal(await page.getByTestId("cover-photo-input").count(), Number(portrait));
   assert.equal(await page.getByTestId("mobile-photo-input").count(), Number(portrait));

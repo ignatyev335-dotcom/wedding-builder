@@ -13,8 +13,8 @@ import t from "./studio-content-tools.module.css";
 type Store = ReturnType<typeof useWeddingStore.getState>;
 type Suggestion = { address: string; latitude: number; longitude: number };
 
-export function PlaceAddress({ value, change, pick, focus }: {
-  value: string; change: (text: string) => void; pick: (item: Suggestion) => void; focus: () => void;
+export function PlaceAddress({ value, change, pick }: {
+  value: string; change: (text: string) => void; pick: (item: Suggestion) => void;
 }) {
   const [active, setActive] = useState(false);
   const [result, setResult] = useState<{ query: string; items: Suggestion[] }>();
@@ -40,7 +40,7 @@ export function PlaceAddress({ value, change, pick, focus }: {
     if (event.key === "Escape") { setActive(false); root.current?.querySelector("input")?.focus(); }
   }}>
     <label className={s.field}><span>Адрес</span><input name="venueAddress" maxLength={300} value={value}
-      placeholder="Город, улица, дом" autoComplete="off" onFocus={focus}
+      placeholder="Город, улица, дом" autoComplete="off"
       onChange={(event) => { setActive(true); change(event.target.value); }}/></label>
     {!!items.length && <ul className={t.suggestions} aria-label="Подходящие адреса">
       {items.map((item) => <li key={item.address + item.latitude + item.longitude}><button type="button" onClick={() => {
