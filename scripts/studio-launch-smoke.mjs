@@ -307,7 +307,11 @@ async function createPage(page, screen, theme, capture = false) {
   const selected = await page.locator('input[name="theme"]:checked').inputValue();
   const note = page.locator("p[data-photo-required]");
   assert.equal(await note.getAttribute("data-photo-required"), String(needsPhoto(selected)), "photo warning out of date");
-  assert.match(await note.innerText(), needsPhoto(selected) ? /перед публикацией/i : /без фотографии/i);
+  const guidance = await note.innerText();
+  assert.match(guidance, needsPhoto(selected) ? /добавьте своё фото/i : /фото не нужно/i);
+  assert.match(guidance, selected === "in-frame" ? /палитру, календарь и таймер/i : /оформление не меняется/i);
+  assert.match(await page.locator("[data-current-fitting]").innerText(),
+    selected === "in-frame" ? /бесплатный шаблон/i : /авторский шаблон/i);
   await appState(page, screen.label + "-create", capture);
 }
 

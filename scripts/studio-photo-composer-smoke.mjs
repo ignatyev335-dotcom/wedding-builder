@@ -111,10 +111,12 @@ async function legacy() {
   const path = "/api/wedding-sites/" + draft.id;
   const content = await api(page, path);
   assert.equal(content.currentTheme, "EDITORIAL");
-  assert.ok(!content.photoComposer, "old EDITORIAL must not be silently upgraded");
+  assert.ok(content.photoComposer, "Even a legacy link must create a new Photo Studio draft");
+  // Recreate a pre-Photo Studio cover through the historical owner's own save path.
   const { draftVersion } = await api(page, path + "/content", "PATCH", {
-    ...content, designThemeId: null, decorativeAssetId: null, heroImageDesktop: await fixture(page, false),
+    ...content, photoComposer: null, designThemeId: null, decorativeAssetId: null, heroImageDesktop: await fixture(page, false),
   });
+  assert.ok(!(await api(page, path)).photoComposer, "old EDITORIAL must not be silently upgraded");
   await api(page, path, "PATCH", { status: "PUBLISHED", draftVersion });
   await page.goto("/builder/" + draft.id + "?tab=design");
   await page.locator('[data-vowly-studio="ready"]').waitFor();
