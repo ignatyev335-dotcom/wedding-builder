@@ -1,0 +1,279 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+
+// Only run against a throwaway, migrated PostgreSQL instance and a local Next server.
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
+  && origin.href === origin.origin + "/" && process.env.VOWLY_DISPOSABLE_DB === "1",
+  "Use a disposable loopback database, never a live site");
+const shots = process.env.VOWLY_SCREEN_DIR;
+if (shots) await mkdir(shots, { recursive: true });
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+const errors = [];
+const privateTask = "Приём реквизита у служебного входа";
+const newText = "Давайте вместе встретим закат у озера! Приходите к шести.";
+const tab = (page, name) => page.locator('[data-studio-tab="' + name + '"]');
+const pane = page => page.locator('[data-studio-page="publish"]');
+const submit = page => pane(page).getByTestId("publication-submit");
+const link = page => pane(page).locator(".publish-result > a");
+const welcome = page => page.locator('[data-vowly-block="WELCOME"] > div:first-child > p');
+const get = (page, path) => page.request.get(path, { maxRedirects: 0 });
+
+async function pageAt(width) {
+  const context = await browser.newContext({ baseURL: origin.origin, locale: "ru-RU", reducedMotion: "reduce",
+    viewport: { width, height: 844 }, hasTouch: width < 880, serviceWorkers: "block" });
+  context.setDefaultTimeout(15000);
+  context.on("weberror", error => errors.push(error.error().message));
+  await context.route("**/*", route => new URL(route.request().url()).origin === origin.origin
+    ? route.continue() : route.abort());
+  await context.addInitScript(expectedOrigin => {
+    if (location.origin !== expectedOrigin) return;
+    localStorage.setItem("vowly-cookie-consent", "accepted");
+    // Intercept native OS handoffs only. Never alter the user's clipboard or send a message.
+    Object.defineProperty(navigator, "clipboard", { value: {
+      writeText: async text => { window.qaCopied = text; },
+    } });
+    Object.defineProperty(navigator, "share", { value: sessionStorage.getItem("qa-no-share") ? undefined
+      : async data => { window.qaShared = data.url; } });
+  }, origin.origin);
+  return context.newPage();
+}
+
+async function create(page, theme) {
+  await page.goto("/create?theme=" + theme);
+  await page.locator('[data-create-ready="true"]').waitFor();
+  await page.getByLabel("Имя жениха", { exact: true }).fill("Глеб");
+  await page.getByLabel("Имя невесты", { exact: true }).fill("Мила");
+  await page.locator('[name="weddingDate"]').fill((new Date().getFullYear() + 2) + "-07-15");
+  await page.locator('[name="acceptedTerms"]').check();
+  const creation = page.waitForResponse(r => r.url().endsWith("/api/wedding-sites") && r.request().method() === "POST");
+  await page.getByTestId("create-invitation").click();
+  const response = await creation;
+  assert.equal(response.status(), 201);
+  await page.waitForURL(/\/builder\//);
+  await page.locator('[data-vowly-studio="ready"]').waitFor();
+  const id = new URL(page.url()).pathname.split("/").at(-1);
+  const api = "/api/wedding-sites/" + id;
+  const saved = await get(page, api);
+  assert.equal(saved.status(), 200);
+  const { slug } = await saved.json();
+  assert.ok(slug);
+  const path = "/wedding/" + encodeURIComponent(slug);
+  return { id, api, path, href: new URL(path, origin).href };
+}
+
+async function stage(page, site, expected, coverRequired = false) {
+  await pane(page).locator('[data-publication-stage="' + expected + '"]').waitFor();
+  const response = await get(page, site.api + "/publication-state");
+  assert.equal(response.status(), 200);
+  assert.match(response.headers()["cache-control"], /no-store/);
+  const state = await response.json();
+  const live = ["clean", "dirty"].includes(expected);
+  assert.equal(state.status, live ? "PUBLISHED" : expected.toUpperCase());
+  assert.equal(state.publicPath, live ? site.path : null);
+  assert.equal(state.hasUnpublishedChanges, expected === "dirty");
+  assert.equal(state.coverRequired, coverRequired);
+  assert.equal(Boolean(state.publishedAt), live);
+  assert.equal(await pane(page).getByRole("switch", { name: /подпись/i, includeHidden: true }).count(), 0);
+  assert.equal(await pane(page).getByText(/подпись Vowly/i).count(), 0);
+  if (live) {
+    await link(page).waitFor();
+    assert.equal(await link(page).getAttribute("href"), site.href);
+  } else {
+    assert.equal(await link(page).count(), 0);
+    assert.equal(await pane(page).getByTestId("publication-qr").count(), 0);
+    assert.equal(await pane(page).getByTestId("publication-share").count(), 0);
+  }
+  if (expected === "clean") assert.equal(await submit(page).count(), 0);
+  else if (coverRequired) assert.ok(!await submit(page).count() || await submit(page).isDisabled());
+  else assert.ok(await submit(page).isEnabled(), "Optional details must not block publication");
+  return state;
+}
+
+async function layout(page, name) {
+  await page.evaluate(() => document.fonts.ready);
+  assert.ok(await pane(page).evaluate(el => el.scrollWidth <= el.clientWidth + 1
+    && document.documentElement.scrollWidth <= innerWidth + 1), name + " overflows horizontally");
+  if (shots) await page.screenshot({ path: shots + "/" + name + ".png" });
+}
+
+async function preview(owner, site, text) {
+  const target = pane(owner).getByTestId("publication-preview");
+  const url = new URL(await target.getAttribute("href"), origin);
+  assert.equal(url.href, site.href + "?preview=1");
+  const popup = owner.context().waitForEvent("page");
+  await target.click();
+  const draft = await popup;
+  try {
+    await draft.waitForURL(url.href);
+    await draft.locator('main[data-invitation-ready="true"]').waitFor();
+    assert.equal(await welcome(draft).textContent(), text);
+  } finally { await draft.close(); }
+}
+
+async function publish(owner, site) {
+  const save = owner.waitForResponse(r => r.url().endsWith(site.api) && r.request().method() === "PATCH");
+  await submit(owner).click();
+  const response = await save;
+  assert.equal(response.status(), 200);
+  assert.equal(response.request().postDataJSON().status, "PUBLISHED");
+  assert.ok(response.request().postDataJSON().draftVersion, "publish checks the saved draft revision");
+  return stage(owner, site, "clean");
+}
+
+async function checkGuest(guest, site, text) {
+  const response = await guest.goto(site.href);
+  assert.equal(response.status(), 200);
+  await guest.locator('main[data-invitation-ready="true"]').waitFor();
+  assert.equal(await welcome(guest).textContent(), text);
+  assert.match(await guest.locator(".vowly-signature").innerText(), /Vowly/);
+  assert.ok(!(await response.text()).includes(privateTask), "crew task must not reach guest HTML or hydration data");
+}
+
+async function answer(guest) {
+  const section = guest.locator('[data-vowly-block="RSVP"]');
+  await section.locator(":scope > button").click();
+  const form = section.locator(".rsvp-questionnaire");
+  await form.getByRole("textbox", { name: "Ваше имя" }).fill("Тестовая гостья Олеся");
+  await form.getByRole("button", { name: "Не смогу", exact: true }).click();
+  const saved = guest.waitForResponse(r => r.request().method() === "POST" && r.url().endsWith("/rsvp"));
+  await form.getByRole("button", { name: "Отправить ответ", exact: true }).click();
+  assert.equal((await saved).status(), 201);
+}
+
+async function checkSharing(owner, site) {
+  const panel = pane(owner);
+  const qr = panel.getByTestId("publication-qr");
+  assert.equal(await qr.evaluate(el => el.open), false, "QR is initially folded");
+  await panel.getByRole("button", { name: /скопировать ссылку/i }).click();
+  assert.equal(await owner.evaluate(() => window.qaCopied), site.href);
+  await panel.getByTestId("publication-share").click();
+  assert.equal(await owner.evaluate(() => window.qaShared), site.href);
+  await qr.locator("summary").click();
+  await qr.locator("canvas").waitFor();
+  assert.ok(await qr.locator("canvas").evaluate(el => el.width >= 512 && el.width === el.height));
+  const downloading = owner.waitForEvent("download");
+  await qr.getByRole("button", { name: /скачать QR/i }).click();
+  const download = await downloading;
+  assert.match(download.suggestedFilename(), /\.png$/i);
+  assert.equal(await download.failure(), null);
+  await layout(owner, "qr-390");
+  await owner.evaluate(() => sessionStorage.setItem("qa-no-share", "1"));
+  await owner.setViewportSize({ width: 1440, height: 940 });
+  await owner.reload();
+  await stage(owner, site, "clean");
+  assert.equal(await panel.getByTestId("publication-share").count(), 0);
+  assert.ok(await panel.getByRole("button", { name: /скопировать ссылку/i }).isVisible());
+  assert.equal(await qr.evaluate(el => el.open), false);
+  await layout(owner, "clean-1440");
+}
+
+async function editGreeting(owner, site, text, revert = false) {
+  await tab(owner, "content").click();
+  await owner.locator('[data-studio-block="WELCOME"] button[aria-expanded]').click();
+  const field = owner.getByLabel("Обращение к гостям");
+  const save = owner.waitForResponse(r => r.url().endsWith(site.api + "/content")
+    && r.request().method() === "PATCH" && r.request().postDataJSON().invitationText === text);
+  if (revert) await field.fill(text + "!");
+  await field.fill(text);
+  await field.blur();
+  assert.equal((await save).status(), 200);
+  await tab(owner, "publish").click();
+}
+
+try {
+  const photo = await pageAt(320);
+  const photoSite = await create(photo, "in-frame");
+  await tab(photo, "publish").click();
+  await stage(photo, photoSite, "draft", true);
+  await layout(photo, "photo-required-320");
+  await photo.getByTestId("publish-add-photo").click();
+  await photo.locator('[data-studio-page="design"]').waitFor();
+  await photo.getByTestId("cover-photo-input").setInputFiles({
+    name: "cover.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==", "base64"),
+  });
+  await photo.getByText("Обложка сохранена.", { exact: true }).waitFor();
+  await tab(photo, "publish").click();
+  await stage(photo, photoSite, "draft");
+  assert.equal(await photo.getByTestId("publish-add-photo").count(), 0);
+  await publish(photo, photoSite);
+  await layout(photo, "clean-320");
+  await photo.context().close();
+
+  const owner = await pageAt(390);
+  const guest = await pageAt(390);
+  const site = await create(owner, "garden-plan");
+  const original = await welcome(owner).textContent();
+  assert.ok(original.trim());
+  await tab(owner, "publish").click();
+  await stage(owner, site, "draft");
+  await layout(owner, "draft-390");
+  await preview(owner, site, original);
+  assert.equal((await get(guest, site.path)).status(), 404);
+  assert.equal((await get(guest, site.path + "?preview=1")).status(), 404);
+  assert.equal((await get(guest, site.api + "/publication-state")).status(), 403);
+  const live = await publish(owner, site);
+  await layout(owner, "clean-390");
+  await checkSharing(owner, site);
+  await checkGuest(guest, site, original);
+  await answer(guest);
+  const responses = async () => (await (await get(owner, site.api + "/guests")).json()).guests;
+  const before = await responses();
+  assert.equal(before.length, 1);
+  assert.equal(before[0].status, "DECLINED");
+  assert.equal(before[0].name, "Тестовая гостья Олеся");
+
+  // A new database revision alone is not a reason to republish.
+  await editGreeting(owner, site, original, true);
+  const unchanged = await stage(owner, site, "clean");
+  assert.notEqual(unchanged.draftVersion, live.draftVersion);
+  await tab(owner, "guests").click();
+  await owner.locator('[aria-controls="guest-day"]').click();
+  const day = owner.locator("#guest-day");
+  await day.getByRole("button", { name: "Добавить пункт тайминга" }).click();
+  const task = day.getByRole("textbox", { name: "Описание задачи" });
+  const crewSave = owner.waitForResponse(r => r.url().endsWith(site.api + "/content") && r.request().method() === "PATCH"
+    && r.request().postDataJSON().crewTimings?.some(row => row.description === privateTask));
+  await task.fill(privateTask);
+  await task.blur();
+  assert.equal((await crewSave).status(), 200);
+  await tab(owner, "publish").click();
+  const privateEdit = await stage(owner, site, "clean");
+  assert.notEqual(privateEdit.draftVersion, unchanged.draftVersion);
+
+  await editGreeting(owner, site, newText);
+  await stage(owner, site, "dirty");
+  await layout(owner, "dirty-1440");
+  await owner.setViewportSize({ width: 320, height: 844 });
+  await owner.reload();
+  const dirty = await stage(owner, site, "dirty");
+  assert.equal(dirty.publishedAt, live.publishedAt);
+  await layout(owner, "dirty-320");
+  await preview(owner, site, newText);
+  await checkGuest(guest, site, original);
+  await publish(owner, site);
+  await checkGuest(guest, site, newText);
+  assert.deepEqual(await responses(), before, "republishing preserves the full answer and personal link");
+
+  await owner.goto("/dashboard?project=" + site.id);
+  await owner.getByText("Настройки приглашения", { exact: true }).click();
+  await owner.getByRole("button", { name: "Снять с публикации", exact: true }).click();
+  const archived = owner.waitForResponse(r => r.url().endsWith(site.api) && r.request().method() === "PATCH");
+  await owner.getByRole("button", { name: "Скрыть от гостей", exact: true }).click();
+  assert.equal((await archived).status(), 200);
+  await owner.goto("/builder/" + site.id + "?tab=publish");
+  await stage(owner, site, "archived");
+  await layout(owner, "archived-320");
+  assert.equal((await get(guest, site.path)).status(), 404);
+  await publish(owner, site);
+  await checkGuest(guest, site, newText);
+  assert.deepEqual(await responses(), before, "restoring the invitation preserves RSVP data");
+  assert.deepEqual(errors, []);
+  console.log("PASS publication: photo recovery, draft preview, share, QR, clean edits, unpublished changes, stable guest link and RSVP, archive and restore (320/390/1440).");
+} finally {
+  await browser.close();
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowLeft, ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, CloudAlert,
+  ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, CloudAlert,
   Eye, Layers2, LoaderCircle, Monitor, Palette, PencilLine, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -10,7 +10,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import type { ContentBlockCode, WeddingBuilderData } from "@/entities/wedding/model";
 import {
-  editorHasUnsavedChanges, flushPendingEdits, openSavedView, persistSiteExtras,
+  editorHasUnsavedChanges, flushPendingEdits, persistSiteExtras,
   watchEditorSaves, type EditorSaveStatus,
 } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -82,7 +82,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
   const names = useWeddingStore((state) => [state.partnerOneName, state.partnerTwoName].filter(Boolean).join(" и "));
-  const slug = initialData.slug;
   const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
   const problem = sync.phase === "error" || sync.phase === "conflict";
   const guests = tab === "guests";
@@ -247,12 +246,14 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
           </a>
           <div className={s.project}>
             <span className={s.names}>{names || "Приглашение"}</span>
-            <span className={s.status} data-save-state={sync.phase} role="status">
+            {(tab !== "publish" || problem || sync.phase === "saving") && (
+              <span className={s.status} data-save-state={sync.phase} role="status">
               {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
                 sync.phase === "saved" ? <Check size={16}/> : <i />}
               {problem ? "Не сохранено" : sync.phase === "idle" && sync.message === "Проект открыт"
                 ? (published ? "Опубликовано" : "Черновик") : sync.message}
-            </span>
+              </span>
+            )}
           </div>
         </header>
         <nav className={s.tabs} aria-label="Редактор приглашения">
@@ -294,12 +295,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                 tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} openSection={openDesign} go={go} focus={aim} preview={openPreview}/> :
                 tab === "publish" ? (
                   <div className={panels.publication}>
-                    <Publish label={labels?.publishButtonText} previewOnly={visualPreview}/>
-                    {slug && !visualPreview && <a className={s.savedView} target="_blank" rel="noopener noreferrer"
-                      href={"/wedding/" + encodeURIComponent(slug) + "?preview=1"}
-                      onClick={(event) => { event.preventDefault(); void openSavedView(event.currentTarget.href); }}>
-                      <Eye size={17}/> Проверить черновик как гость <ArrowUpRight size={16}/>
-                    </a>}
+                    <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
+                      savePhase={sync.phase} onPreview={() => openPreview()} />
                   </div>
                 ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}/> : (
                   <div className={panels.tools} data-studio-tool={tab}>

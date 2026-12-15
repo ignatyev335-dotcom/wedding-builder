@@ -8,7 +8,7 @@ const { readFileSync } = await import("node:fs");
 const root = new URL("../src/", import.meta.url);
 const stubs = new Map([
   ["next/server", "export const NextResponse=Response"],
-  ["@/lib/auth/session", "export const getCurrentUser=async()=>globalThis.__vowlyOwner, isSiteOwnerOrAdmin=async(user,id)=>user.id===globalThis.__vowlyRow.userId && id===globalThis.__vowlyRow.id;"],
+  ["@/lib/auth/session", "export const getCurrentUser=async()=>globalThis.__vowlyOwner, isSiteOwnerOrAdmin=async(user,id)=>user.role==='ADMIN'||(user.id===globalThis.__vowlyRow.userId && id===globalThis.__vowlyRow.id);"],
   ["@/lib/prisma", "export const prisma=globalThis.__vowlyDatabase;"],
   ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>globalThis.__vowlyAdmin;"],
 ]);
@@ -166,6 +166,108 @@ const { PATCH } = await import("../src/app/api/wedding-sites/[siteId]/route.ts")
 const patch = (status, draftVersion) => PATCH(new Request("https://local.test/api/wedding-sites/site-1", {
   method:"PATCH", body:JSON.stringify({status,draftVersion}),
 }), {params:Promise.resolve({siteId:"site-1"})});
+
+async function publicationState(expectedStatus = 200, siteId = "site-1") {
+  const { GET } = await import("../src/app/api/wedding-sites/[siteId]/publication-state/route.ts");
+  const response = await GET(new Request(`https://local.test/api/wedding-sites/${siteId}/publication-state`), {
+    params: Promise.resolve({ siteId }),
+  });
+  assert.equal(response.status, expectedStatus);
+  assert.equal(response.headers.get("Cache-Control"), "private, no-store");
+  const result = await response.json();
+  assert.equal(JSON.stringify(result).includes(privateValue), false);
+  return result;
+}
+
+test("publication state is owner/admin only, read-only and never returns snapshot or private fields", async t => {
+  const row = freshSite();
+  await patch("PUBLISHED");
+  const unchanged = structuredClone(row);
+  const read = t.mock.method(db.weddingSite, "findUnique");
+  for (const actor of [null, { ...owner, id: "another-user" }]) {
+    globalThis.__vowlyOwner = actor;
+    assert.deepEqual(Object.keys(await publicationState(403)), ["error"]);
+  }
+  globalThis.__vowlyOwner = { id: "admin", role: "ADMIN" };
+  await publicationState(404, "missing");
+  assert.deepEqual(await publicationState(), {
+    status: "PUBLISHED", publicPath: "/wedding/wedding-1", draftVersion: version,
+    publishedAt: row.publishedAt.toISOString(), hasUnpublishedChanges: false, coverRequired: false,
+  });
+  for (const { arguments: [{ select }] } of read.mock.calls) {
+    assert(!select.pinCode && !select.guests && !select.crewTimings && !select.crewShareKey);
+  }
+  assert.deepEqual(row, unchanged);
+});
+
+test("publication state compares the real guest view, not timestamps, slug, private fields or JSON key order", async () => {
+  const row = freshSite();
+  const draftState = {
+    status: "DRAFT", publicPath: null, draftVersion: version,
+    publishedAt: null, hasUnpublishedChanges: false, coverRequired: false,
+  };
+  assert.deepEqual(await publicationState(), draftState);
+  await patch("PUBLISHED");
+  const live = row.publishedSnapshot.invitation;
+  live.platformContent = Object.fromEntries(Object.entries(live.platformContent).reverse());
+  row.publishedSnapshot.crew[0].description = privateValue;
+  row.pinCode = "5432";
+  row.guests.push({ name: "Guest", inviteLanguage: "EN" });
+  row.slug = "новое имя";
+  row.data.venueAddress = "Private logistics only"; // MAP is disabled.
+  row.data.faqItems = JSON.stringify([{ id: "q", question: "Hidden?", answer: "Yes" }]);
+  row.data.updatedAt = new Date("2031-02-01T10:00:00Z");
+  const draftVersion = row.data.updatedAt.toISOString();
+  const clean = {
+    ...draftState, status: "PUBLISHED", publicPath: "/wedding/" + encodeURIComponent(row.slug),
+    publishedAt: row.publishedAt.toISOString(), draftVersion,
+  };
+  assert.deepEqual(await publicationState(), clean);
+  row.data.partnerOneName = "Елена"; // Identical timestamp but different guest-facing content.
+  assert.deepEqual(await publicationState(), { ...clean, hasUnpublishedChanges: true });
+  row.data.partnerOneName = live.partnerOneName;
+  assert.deepEqual(await publicationState(), clean);
+  row.modules.push({ type: "MAP", isEnabled: true });
+  assert.equal((await publicationState()).hasUnpublishedChanges, true);
+  await patch("PUBLISHED", draftVersion);
+  assert.deepEqual(await publicationState(), { ...clean, publishedAt: row.publishedAt.toISOString() });
+  await patch("ARCHIVED");
+  assert.deepEqual(await publicationState(), { ...draftState, status: "ARCHIVED", draftVersion });
+});
+
+test("publication state uses the publish photo guard and never freezes or exposes corrupt or legacy drafts", async () => {
+  const row = freshSite();
+  row.heroImageDesktop = null;
+  assert.equal((await publicationState()).coverRequired, true);
+  row.status = "PUBLISHED";
+  const legacy = await publicationState();
+  assert.equal(legacy.publicPath, "/wedding/wedding-1");
+  assert.equal(legacy.coverRequired, false);
+  assert.equal(legacy.hasUnpublishedChanges, false);
+  assert.equal(row.publishedSnapshot, null);
+  await patch("ARCHIVED");
+  assert.equal((await publicationState()).coverRequired, false);
+  row.theme = "CLASSIC";
+  assert.equal((await publicationState()).coverRequired, true);
+  row.theme = "PORCELAIN";
+  assert.equal((await publicationState()).coverRequired, false);
+  await patch("PUBLISHED");
+  row.theme = "EDITORIAL";
+  for (const invalid of [{ version: 1, invitation: {} }, { version: 2, invitation: privateValue }]) {
+    row.publishedSnapshot = invalid;
+    const state = await publicationState();
+    assert.equal(state.publicPath, null);
+    assert.equal(state.hasUnpublishedChanges, true);
+    assert.equal(state.coverRequired, true);
+    assert.deepEqual(row.publishedSnapshot, invalid);
+  }
+});
+
+test("publication state masks database errors and cannot be cached on failure", async t => {
+  freshSite();
+  t.mock.method(db.weddingSite, "findUnique", async () => { throw new Error(privateValue); });
+  assert.deepEqual(Object.keys(await publicationState(500)), ["error"]);
+});
 
 test("publish captures the checked draft, then only explicit re-publication updates the public page", async () => {
   const row = freshSite();

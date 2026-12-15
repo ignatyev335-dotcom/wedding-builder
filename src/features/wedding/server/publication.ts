@@ -1,4 +1,5 @@
 import { randomBytes } from "node:crypto";
+import { isDeepStrictEqual } from "node:util";
 import { Prisma } from "@prisma/client";
 import { z } from "zod";
 
@@ -147,6 +148,11 @@ export async function readPublishedInvitation(site: PublicSite) {
   return (await draftProjection(prisma, site.id, true))?.invitation ?? null;
 }
 
+function coverDetails(invitation: WeddingBuilderData) {
+  return { theme: invitation.currentTheme, hasPhoto: hasCoverPhoto(invitation) };
+}
+type Cover = ReturnType<typeof coverDetails>;
+
 async function makeSnapshot(db: Database, siteId: string) {
   const data = await draftProjection(db, siteId);
   if (!data) return null;
@@ -159,8 +165,7 @@ async function makeSnapshot(db: Database, siteId: string) {
   const doc = { version: 1, invitation: data.invitation, crew, teamVenue: data.teamVenue };
   return {
     draftVersion: data.draftVersion,
-    theme: data.invitation.currentTheme,
-    hasPhoto: hasCoverPhoto(data.invitation),
+    ...coverDetails(data.invitation),
     snapshot: JSON.parse(JSON.stringify(doc)) as Prisma.InputJsonValue,
   };
 }
@@ -180,17 +185,52 @@ export async function preserveLegacyPublication(siteId: string) {
 // Archiving should not retain an entire copy of private media, but it must
 // preserve the last *published* design. An unpublished draft never earns the
 // legacy exemption by being marked ARCHIVED or DRAFT.
-function previousDesign(current: { status: string; publishedSnapshot: Prisma.JsonValue | null }) {
+function previousDesign(current: Pick<PublicSite, "status" | "publishedSnapshot">, last: Cover | null) {
   const snapshot = current.publishedSnapshot;
   if (current.status !== "PUBLISHED" && snapshot && typeof snapshot === "object" && !Array.isArray(snapshot)
     && snapshot.version === 1 && typeof snapshot.previousPublishedTheme === "string") {
     return { theme: snapshot.previousPublishedTheme, photoFreeLegacy: snapshot.previousPhotoFreeLegacy === true };
   }
-  const last = publishedView(snapshot);
   return last ? {
-    theme: last.currentTheme,
-    photoFreeLegacy: isPhotoTheme(last.currentTheme) && !hasCoverPhoto(last),
+    theme: last.theme,
+    photoFreeLegacy: isPhotoTheme(last.theme) && !last.hasPhoto,
   } : null;
+}
+
+function needsCover(candidate: Cover, previous: ReturnType<typeof previousDesign>) {
+  const grandfathered = previous?.photoFreeLegacy && previous.theme === candidate.theme;
+  return isPhotoTheme(candidate.theme) && !candidate.hasPhoto && !grandfathered;
+}
+
+// The status, guest projection and version must all describe the same revision,
+// even if autosave or another tab publishes while this read is in progress.
+export async function readPublicationState(siteId: string, actor: { id: string; role: string }) {
+  return prisma.$transaction(async tx => {
+    const current = await tx.weddingSite.findUnique({
+      where: { id: siteId, ...(actor.role === "ADMIN" ? {} : { userId: actor.id }) },
+      select: { status: true, slug: true, publishedAt: true, publishedSnapshot: true },
+    });
+    if (!current) return null;
+    const published = current.status === "PUBLISHED";
+    const legacy = published && current.publishedSnapshot === null;
+    // The guest route only uses the current draft for pre-snapshot SQL NULL rows.
+    // Never call preserveLegacyPublication or makeSnapshot from this read endpoint.
+    const draft = await draftProjection(tx, siteId, legacy);
+    if (!draft) return null;
+    const live = legacy ? draft.invitation : publishedView(current.publishedSnapshot);
+    const previous = previousDesign(current, live && coverDetails(live));
+    const { slug } = current;
+    return {
+      status: current.status,
+      // The public route uses the current slug immediately. JSONB can reorder
+      // object keys, so compare the projections structurally, not as strings.
+      hasUnpublishedChanges: published && (!live || !isDeepStrictEqual({ ...live, slug }, draft.invitation)),
+      publishedAt: published ? current.publishedAt?.toISOString() ?? null : null,
+      draftVersion: draft.draftVersion,
+      publicPath: published && live ? `/wedding/${encodeURIComponent(slug)}` : null,
+      coverRequired: needsCover(coverDetails(draft.invitation), previous),
+    };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }
 
 export async function changePublication(
@@ -216,11 +256,9 @@ export async function changePublication(
     // freeze it before editing; capture its photo status even on direct archive.
     const legacy = current.status === "PUBLISHED" && current.publishedSnapshot === null
       ? frozen ?? await makeSnapshot(tx, siteId) : null;
-    const previous = legacy
-      ? { theme: legacy.theme, photoFreeLegacy: isPhotoTheme(legacy.theme) && !legacy.hasPhoto }
-      : previousDesign(current);
-    const grandfathered = previous?.photoFreeLegacy && previous.theme === frozen?.theme;
-    if (frozen && isPhotoTheme(frozen.theme) && !frozen.hasPhoto && !grandfathered) {
+    const last = publishedView(current.publishedSnapshot);
+    const previous = previousDesign(current, legacy ?? (last && coverDetails(last)));
+    if (frozen && needsCover(frozen, previous)) {
       return { error: "PHOTO_REQUIRED" } as const;
     }
     const site = await tx.weddingSite.update({
