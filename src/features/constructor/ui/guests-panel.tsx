@@ -680,7 +680,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         <div className={s.questionnaire}>
           <div>
             <h2>Основные вопросы</h2>
-            <p className={s.caption}>Нажмите на вопрос, чтобы изменить текст и варианты. Пустое поле возвращает стандартную формулировку.</p>
+            <p className={s.caption}>Откройте вопрос и отредактируйте готовый текст или варианты ответа.</p>
             <div className={s.builtins}>
               {([["attendance", "Подтверждение участия"], ...rsvpQuestionOptions] as const).map(([key, title]) => {
                 const enabled = key === "attendance" || (key === "allergies" ? asksAllergies(rsvpQuestionSettings) : rsvpQuestionSettings[key]);
@@ -695,8 +695,16 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                     <div className={s.builtinFields}>
                       {fields.map(([field, label]) => <label key={field}>
                         <span>{label}</span>
-                        <input value={rsvpQuestionSettings.labels?.[field] ?? ""} placeholder={defaultPrompts[field]}
+                        <input value={rsvpQuestionSettings.labels?.[field] ?? defaultPrompts[field]}
                           maxLength={rsvpLabelLimit}
+                          onBlur={event => {
+                            if (event.currentTarget.value.trim()) return;
+                            useWeddingStore.setState(state => {
+                              const labels = { ...state.rsvpQuestionSettings.labels };
+                              delete labels[field];
+                              return { rsvpQuestionSettings: { ...state.rsvpQuestionSettings, labels } };
+                            });
+                          }}
                           onChange={event => {
                             const value = event.currentTarget.value;
                             useWeddingStore.setState(state => ({
