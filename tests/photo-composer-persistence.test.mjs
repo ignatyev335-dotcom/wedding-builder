@@ -22,6 +22,7 @@ let row;
 const db = globalThis.__studioDb = {
   $transaction: fn => fn(db),
   platformContent: { findUnique: async () => null },
+  crewTiming: { findMany: async () => row.crewTimings },
   weddingSite: {
     create: async ({ data }) => row = {
       ...data, id: "site", status: "DRAFT", modules: data.modules.create, musicTrackId: null, guests: [], crewTimings: [],

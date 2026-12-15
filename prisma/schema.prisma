@@ -235,6 +235,7 @@ model WeddingSite {
   guests            Guest[]
   orders            Order[]
   crewTimings       CrewTiming[]
+  crewWorkspace     CrewWorkspace?
   musicTrack        AudioTrack?  @relation(fields: [musicTrackId], references: [id], onDelete: SetNull)
   designTheme       DesignTheme? @relation(fields: [designThemeId], references: [id], onDelete: SetNull)
   decorativeAsset   MediaAsset?  @relation(fields: [decorativeAssetId], references: [id], onDelete: SetNull)
@@ -454,6 +455,30 @@ model CrewTiming {
   weddingSite   WeddingSite @relation(fields: [weddingSiteId], references: [id], onDelete: Cascade)
 
   @@index([weddingSiteId, sortOrder])
+}
+
+model CrewWorkspace {
+  weddingSiteId String                @id
+  revision      Int                   @default(0)
+  progress      Json                  @default("{}")
+  createdAt     DateTime              @default(now())
+  updatedAt     DateTime              @updatedAt
+  weddingSite   WeddingSite           @relation(fields: [weddingSiteId], references: [id], onDelete: Cascade)
+  members       CrewWorkspaceMember[]
+}
+
+model CrewWorkspaceMember {
+  id            String        @id @default(cuid())
+  weddingSiteId String
+  name          String
+  role          String
+  tokenHash     String        @unique
+  expiresAt     DateTime
+  revokedAt     DateTime?
+  createdAt     DateTime      @default(now())
+  workspace     CrewWorkspace @relation(fields: [weddingSiteId], references: [weddingSiteId], onDelete: Cascade)
+
+  @@index([weddingSiteId, createdAt])
 }
 
 model SiteModule {

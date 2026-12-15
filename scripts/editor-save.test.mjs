@@ -210,6 +210,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   const saved = { updatedAt: new Date(version), customContent: '{"quizFeatures":{"new":true}}' };
   let theme;
   globalThis.__editorDB = {
+    crewTiming: { findMany: async () => [] },
     weddingData: {
       findUnique: async () => saved,
       updateMany: async ({ where, data }) => {
@@ -368,6 +369,7 @@ test("the 3 MB MP3 boundary fits a real content PATCH, larger replacements are r
   const uri = (size) => "data:audio/mpeg;base64," + Buffer.alloc(size).toString("base64");
   const saved = { updatedAt: new Date(version), customContent: "{}" };
   globalThis.__editorDB = {
+    crewTiming: { findMany: async () => [] },
     weddingData: {
       findUnique: async () => saved,
       updateMany: async ({ data }) => { Object.assign(saved, data); return { count: 1 }; },

@@ -23,16 +23,33 @@ const fifteen = [...firstTen, ...additionalThemes];
 const redWindow = [...fifteen, "FOLK"];
 const folkCollection = ["FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"];
 const allThemes = [...redWindow, ...folkCollection];
-const labelsAt = { 16: firstTen, 17: fifteen, 18: redWindow, 19: allThemes, 20: allThemes };
+const labelsAt = { 16: firstTen, 17: fifteen, 18: redWindow, 19: allThemes, 20: allThemes, 21: allThemes };
+const workspaceColumns = [
+  "CrewWorkspace.createdAt:timestamp:NO",
+  "CrewWorkspace.progress:jsonb:NO",
+  "CrewWorkspace.revision:int4:NO",
+  "CrewWorkspace.updatedAt:timestamp:NO",
+  "CrewWorkspace.weddingSiteId:text:NO",
+  "CrewWorkspaceMember.createdAt:timestamp:NO",
+  "CrewWorkspaceMember.expiresAt:timestamp:NO",
+  "CrewWorkspaceMember.id:text:NO",
+  "CrewWorkspaceMember.name:text:NO",
+  "CrewWorkspaceMember.revokedAt:timestamp:YES",
+  "CrewWorkspaceMember.role:text:NO",
+  "CrewWorkspaceMember.tokenHash:text:NO",
+  "CrewWorkspaceMember.weddingSiteId:text:NO",
+];
+const workspaceRelations = ["CrewWorkspace:r", "CrewWorkspaceMember:r"];
 const stateAt = count => ({
   rows: applied.slice(0, count),
-  columns: count >= 14 ? [...releaseColumns] : [],
+  columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : [])],
+  crewRelations: count >= 21 ? workspaceRelations : [],
   themes: labelsAt[count] ?? originalThemes,
   schema: "public", version: 170000, baseline: true,
 });
 const before = stateAt(13);
 const prior = stateAt(16);
-const after = stateAt(20);
+const after = stateAt(21);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -60,12 +77,13 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13 through 19 can advance to 20", () => {
-  assert.equal(manifest.length, 20);
+test("only exact, fully applied migration prefixes 13 through 20 can advance to 21", () => {
+  assert.equal(manifest.length, 21);
   const digestAt = n => createHash("sha256")
     .update(JSON.stringify(manifest.slice(0, n).map(({name, checksum}) => [name, checksum]))).digest("hex");
   assert.equal(digestAt(18), "15926dee9ded028c78505be3b05e6f3c7a99cc3346de84d946a2e8ffba0cad73");
   assert.equal(digestAt(19), "0dee9be86a76b213efb613ecd2051e6d92e1fbbb8f55e89adee46e1f1e32084b");
+  assert.equal(digestAt(20), "b71ed4db536521ed83eb9fdd43ae034fadb8009689c03c519a8fad51ec77875f");
   assert.deepEqual(manifest.slice(13).map(row => row.name), [
     "20261213150000_safe_publication",
     "20261213151000_original_vowly_soundtracks",
@@ -74,10 +92,11 @@ test("only exact, fully applied migration prefixes 13 through 19 can advance to 
     "20261214064500_add_red_window_theme",
     "20261214083000_add_russian_wedding_themes",
     "20261214085800_original_folk_soundtracks",
+    "20261215230600_add_crew_workspace",
   ]);
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21]) {
     const state = stateAt(n);
-    const plan = n === 20 ? "current" : "pending";
+    const plan = n === 21 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);
@@ -87,7 +106,7 @@ test("only exact, fully applied migration prefixes 13 through 19 can advance to 
     }
   }
   assert.throws(() => releasePlan([...manifest, {name:"unexpected"}], before));
-  for (const index of [0, 13, 14, 15, 16, 17, 18, 19]) {
+  for (const index of [0, 13, 14, 15, 16, 17, 18, 19, 20]) {
     const edited = structuredClone(manifest);
     edited[index].checksum = "edited";
     assert.throws(() => releasePlan(edited, prior));
@@ -99,7 +118,7 @@ test("only exact, fully applied migration prefixes 13 through 19 can advance to 
 });
 
 test("reject drift in the ordered ThemeCode labels, even if the migration history is complete", () => {
-  for (const state of [before, stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), after]) {
+  for (const state of [before, stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), stateAt(20), after]) {
     const wrongOrder = [...state.themes];
     const last = wrongOrder.length - 1;
     [wrongOrder[last - 1], wrongOrder[last]] = [wrongOrder[last], wrongOrder[last - 1]];
@@ -126,6 +145,19 @@ test("partial DDL, wrong types, missing base tables and different pooled/direct 
   const other=structuredClone(before);
   other.rows[0].id="other-db";
   assert.throws(()=>compareTargets(before,other));
+});
+
+test("workspace storage must be absent before and complete after its reviewed migration", () => {
+  const pending = stateAt(20);
+  assert.equal(releasePlan(manifest, pending), "pending");
+  assert.throws(() => releasePlan(manifest, { ...pending, crewRelations: ["CrewWorkspace:r"] }), /workspace/i);
+  assert.throws(() => releasePlan(manifest, { ...pending, columns: [...pending.columns, workspaceColumns[0]] }), /columns/i);
+  assert.equal(releasePlan(manifest, after), "current");
+  assert.throws(() => releasePlan(manifest, { ...after, crewRelations: ["CrewWorkspace:r", "CrewWorkspaceMember:v"] }), /workspace/i);
+  for (const invalid of [after.columns.filter(value => !value.includes("tokenHash")), [...after.columns, "CrewWorkspace.extra:text:YES"],
+    after.columns.map(value => value.replace("expiresAt:timestamp:NO", "expiresAt:timestamp:YES"))]) {
+    assert.throws(() => releasePlan(manifest, { ...after, columns: invalid }), /columns/i);
+  }
 });
 
 test("folk audio is a single additive insert and leaves even colliding admin tracks unchanged", () => {
@@ -162,7 +194,9 @@ test("the release uses the actual reviewed SQL files, never a fixture or destruc
     ]);
   }
   for (const {name} of manifest.slice(13)) {
-    const sql = readFileSync(new URL("../prisma/migrations/"+name+"/migration.sql",import.meta.url),"utf8");
+    const file = readFileSync(new URL("../prisma/migrations/"+name+"/migration.sql",import.meta.url),"utf8");
+    // Foreign-key actions on newly created workspace tables do not modify any existing row.
+    const sql = file.replace(/ON DELETE CASCADE ON UPDATE CASCADE/g, "");
     assert.doesNotMatch(sql,/\b(DROP|DELETE|TRUNCATE|UPDATE|RENAME|ALTER COLUMN)\b/i);
   }
 });

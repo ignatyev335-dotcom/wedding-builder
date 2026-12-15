@@ -14,7 +14,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified 13/14/15/16/17/18/19 → 20, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified 13/14/15/16/17/18/19/20 → 21, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: 120000,
 }, async t => {
@@ -68,6 +68,7 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19 → 20, preserved data, wrong-ta
     await client.$executeRaw`CREATE DATABASE release17`;
     await client.$executeRaw`CREATE DATABASE release18`;
     await client.$executeRaw`CREATE DATABASE release19`;
+    await client.$executeRaw`CREATE DATABASE release20`;
   });
   const expectedAudio = [
     ["honey", "Медовый свет", 40],
@@ -82,10 +83,10 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19 → 20, preserved data, wrong-ta
     guests: await client.guest.findMany({where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (const n of [13, 14, 15, 16, 17, 18, 19]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20]) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
-    const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN"})[n] ?? "BOHO";
+    const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN"})[n] ?? "BOHO";
     const snapshot = {version: 1, title: "Keep me", invitation: {currentTheme: previousTheme}};
     const prior = await connect(db, async client => {
       await client.user.create({data: {id: "owner"}});
@@ -132,12 +133,21 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19 → 20, preserved data, wrong-ta
       assert.match(release("identical_clone", {blocked: true}), /ThemeCode/);
       assert.equal(await count("identical_clone"), 16);
     }
+    if (n === 20) {
+      await connect("postgres", client => client.$executeRaw`CREATE DATABASE premature_workspace TEMPLATE release20`);
+      // Even if no column exists to detect, a same-name relation invalidates the plan.
+      await connect("premature_workspace", client => client.$executeRaw`CREATE TABLE "CrewWorkspace" ()`);
+      assert.match(release("premature_workspace", {blocked: true}), /workspace tables/i);
+      assert.equal(await count("premature_workspace"), 20);
+    }
     const result = release(db);
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 20);
+    assert.equal(await count(db), 21);
     await connect(db, async client => {
+      assert.equal(await client.crewWorkspace.count(), 0, "No existing projects are backfilled");
+      assert.equal(await client.crewWorkspaceMember.count(), 0, "No memberships are backfilled");
       const row = await client.weddingSite.findUniqueOrThrow({where: {id: "existing"}});
       assert.equal(row.theme, previousTheme);
       assert.equal(row.status, "PUBLISHED");
@@ -164,6 +174,10 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19 → 20, preserved data, wrong-ta
       }
     });
   }
+  await connect("postgres", client => client.$executeRaw`CREATE DATABASE inconsistent_workspace TEMPLATE release20`);
+  await connect("inconsistent_workspace", client => client.$executeRaw`
+    ALTER TABLE "CrewWorkspaceMember" ALTER COLUMN "tokenHash" DROP NOT NULL`);
+  assert.match(release("inconsistent_workspace", {blocked: true}), /columns and migration history/);
 
   // Compare the disposable migrated database with the full Prisma model, including indexes
   // outside the release guard's targeted preflight. Diff only: never execute generated SQL.
@@ -171,6 +185,6 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19 → 20, preserved data, wrong-ta
   const diff = spawnSync(process.execPath, [
     join(root, "node_modules/prisma/build/index.js"), "migrate", "diff",
     "--from-schema-datasource", schema, "--to-schema-datamodel", schema, "--exit-code",
-  ], { env: env("release19"), cwd: temp, encoding: "utf8", timeout: 30000 });
+  ], { env: env("release20"), cwd: temp, encoding: "utf8", timeout: 30000 });
   assert.equal(diff.status, 0, diff.stdout + diff.stderr);
 });

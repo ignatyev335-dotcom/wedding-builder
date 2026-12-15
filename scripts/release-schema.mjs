@@ -11,7 +11,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "b71ed4db536521ed83eb9fdd43ae034fadb8009689c03c519a8fad51ec77875f";
+const reviewedDigest = "59cda2f570e84b567ac4282f3b6ada3e8868638f142dcbf9253aa0d03109a58c";
+const crewMigration = "20261215230600_add_crew_workspace";
 const approved = [
   "20261213150000_safe_publication",
   "20261213151000_original_vowly_soundtracks",
@@ -20,6 +21,7 @@ const approved = [
   "20261214064500_add_red_window_theme",
   "20261214083000_add_russian_wedding_themes",
   "20261214085800_original_folk_soundtracks",
+  crewMigration,
 ];
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
 const themeAdditions = [
@@ -33,6 +35,22 @@ export const releaseColumns = [
   "WeddingSite.crewShareKey:text:YES",
   "WeddingSite.publishedSnapshot:jsonb:YES",
 ];
+const crewColumns = [
+  "CrewWorkspace.createdAt:timestamp:NO",
+  "CrewWorkspace.progress:jsonb:NO",
+  "CrewWorkspace.revision:int4:NO",
+  "CrewWorkspace.updatedAt:timestamp:NO",
+  "CrewWorkspace.weddingSiteId:text:NO",
+  "CrewWorkspaceMember.createdAt:timestamp:NO",
+  "CrewWorkspaceMember.expiresAt:timestamp:NO",
+  "CrewWorkspaceMember.id:text:NO",
+  "CrewWorkspaceMember.name:text:NO",
+  "CrewWorkspaceMember.revokedAt:timestamp:YES",
+  "CrewWorkspaceMember.role:text:NO",
+  "CrewWorkspaceMember.tokenHash:text:NO",
+  "CrewWorkspaceMember.weddingSiteId:text:NO",
+];
+const crewTableNames = ["CrewWorkspace", "CrewWorkspaceMember"];
 
 class ReleaseBlocked extends Error {}
 function requireSafe(ok, reason) {
@@ -67,7 +85,7 @@ function requireReviewedFiles(manifest) {
 
 export function releasePlan(manifest, state) {
   requireReviewedFiles(manifest);
-  const { rows, columns, baseline, themes, version } = state;
+  const { rows, columns, crewRelations, baseline, themes, version } = state;
   requireSafe(Number.isInteger(version) && version >= 120000,
     "PostgreSQL 12 or later is required for transactional enum additions");
   requireSafe(baseline, "Required application tables or columns are missing");
@@ -75,7 +93,7 @@ export function releasePlan(manifest, state) {
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
   // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
-  // prefix (13 through 20) is resumable; never repair or resolve a failed migration.
+  // prefix (13 through 21) is resumable; never repair or resolve a failed migration.
   requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);
@@ -83,9 +101,13 @@ export function releasePlan(manifest, state) {
       (row.checksum === migration.checksum || row.checksum === migration.crlfChecksum),
     "Baseline is not the reviewed migration history");
   }
-  const expected = history.has(approved[0]) ? releaseColumns : [];
-  requireSafe(JSON.stringify([...columns].sort()) === JSON.stringify(expected),
+  const hasWorkspace = history.has(crewMigration);
+  const expected = [...(history.has(approved[0]) ? releaseColumns : []), ...(hasWorkspace ? crewColumns : [])];
+  requireSafe(JSON.stringify([...columns].sort()) === JSON.stringify(expected.sort()),
     "Schema columns and migration history do not agree");
+  requireSafe(Array.isArray(crewRelations) &&
+    JSON.stringify([...crewRelations].sort()) === JSON.stringify(hasWorkspace ? crewTableNames.map(name => name + ":r") : []),
+  "Crew workspace tables and migration history do not agree");
   const expectedThemes = [...originalThemes];
   for (const [migration, labels] of themeAdditions) {
     if (history.has(migration)) expectedThemes.push(...labels);
@@ -125,7 +147,12 @@ async function inspect(db) {
            is_nullable AS nullable, udt_schema::text AS "typeSchema"
       FROM information_schema.columns
      WHERE table_schema = current_schema()
-       AND table_name IN ('WeddingSite','WeddingData','Guest','AudioTrack')`;
+       AND table_name IN ('WeddingSite','WeddingData','Guest','AudioTrack','CrewWorkspace','CrewWorkspaceMember')`;
+  const crewRelations = await db.$queryRaw`
+    SELECT c.relname::text AS name, c.relkind::text AS kind
+      FROM pg_catalog.pg_class c
+      JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
+     WHERE n.nspname = current_schema() AND c.relname IN ('CrewWorkspace', 'CrewWorkspaceMember')`;
   const available = new Set(columns.map(c => c.relation + "." + c.field));
   const theme = columns.find(c => c.relation === "WeddingSite" && c.field === "theme");
   const baseline = theme?.kind === "ThemeCode" && theme.typeSchema === schema && theme.nullable === "NO" && [
@@ -136,9 +163,12 @@ async function inspect(db) {
   ].every(name => available.has(name));
   const names = new Set(releaseColumns.map(value => value.split(":")[0]));
   const modified = columns
-    .filter(c => names.has(c.relation + "." + c.field))
+    .filter(c => crewTableNames.includes(c.relation) || names.has(c.relation + "." + c.field))
     .map(c => [c.relation + "." + c.field, c.kind, c.nullable].join(":"));
-  return { rows, baseline, columns: modified, themes: labels.map(e => e.label), schema, version };
+  return {
+    rows, baseline, columns: modified, themes: labels.map(e => e.label), schema, version,
+    crewRelations: crewRelations.map(({ name, kind }) => name + ":" + kind),
+  };
 }
 
 async function matchingEndpoints(runtime, direct) {

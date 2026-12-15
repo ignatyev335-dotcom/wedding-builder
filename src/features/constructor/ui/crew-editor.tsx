@@ -1,9 +1,9 @@
 "use client";
 
-import { ExternalLink, LockKeyhole, Plus, Trash2 } from "lucide-react";
-import { useId, useRef } from "react";
+import { Copy, ExternalLink, LockKeyhole, Plus, RefreshCw, Share2, Trash2, UserRoundPlus } from "lucide-react";
+import { useId, useRef, useState } from "react";
 
-import { flushPendingEdits, openSavedView } from "@/features/constructor/lib/persist-site-extras";
+import { flushPendingEdits, openSavedView, persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import s from "./crew-editor.module.css";
 
@@ -19,7 +19,65 @@ export function CrewEditor() {
   const add = useWeddingStore(state => state.addCrewTiming);
   const update = useWeddingStore(state => state.updateCrewTiming);
   const remove = useWeddingStore(state => state.removeCrewTiming);
-  const crewHref = siteId && siteId !== "quiz-draft" ? "/wedding/" + encodeURIComponent(siteId) + "/crew" : null;
+  const validSite = siteId && siteId !== "quiz-draft" ? encodeURIComponent(siteId) : null;
+  const crewHref = validSite ? "/wedding/" + validSite + "/crew" : null;
+  const workspaceHref = validSite ? "/team/" + validSite : null;
+  const handoffId = useId();
+  const linkField = useRef<HTMLInputElement>(null);
+  const [handoff, setHandoff] = useState(false);
+  const [name, setName] = useState("");
+  const [invitation, setInvitation] = useState("");
+  const [pending, setPending] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function createInvitation() {
+    if (!validSite || !workspaceHref || pending || !name.trim()) return;
+    setPending(true);
+    setError("");
+    setMessage("");
+    try {
+      await persistSiteExtras();
+      const response = await fetch("/api/crew-workspaces/" + validSite + "/members", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        cache: "no-store",
+        body: JSON.stringify({ name: name.trim(), role: "ORGANIZER" }),
+      });
+      if (!response.ok) throw new Error();
+      const result = await response.json() as { invitationPath?: unknown };
+      if (typeof result.invitationPath !== "string") throw new Error();
+      const url = new URL(result.invitationPath, window.location.origin);
+      if (url.origin !== window.location.origin || url.pathname !== workspaceHref || url.search ||
+        !/^#invite=[A-Za-z0-9_-]{43}$/.test(url.hash)) throw new Error();
+      setInvitation(url.href);
+    } catch {
+      setError("Ссылку создать не удалось. Проверьте сохранение проекта и попробуйте ещё раз.");
+    } finally { setPending(false); }
+  }
+
+  async function copyInvitation() {
+    try {
+      await navigator.clipboard.writeText(invitation);
+      setMessage("Ссылка скопирована. Отправьте её только организатору.");
+    } catch {
+      linkField.current?.focus();
+      linkField.current?.select();
+      setMessage("Ссылка выделена. Скопируйте её вручную.");
+    }
+  }
+
+  async function refreshPlan() {
+    if (pending) return;
+    setPending(true);
+    setError("");
+    try {
+      await persistSiteExtras();
+      window.location.reload();
+    } catch {
+      setError("Есть несохранённые изменения. Проверьте сообщение о сохранении вверху редактора.");
+    } finally { setPending(false); }
+  }
 
   return <div ref={panel} className={s.crew} data-guest-crew-editor>
     <div className={s.intro}>
@@ -28,18 +86,60 @@ export function CrewEditor() {
         <h2 id={title}>План для команды</h2>
         <p>Рабочий тайминг для организатора и подрядчиков. Он не показывается в приглашении для гостей.</p>
       </div>
-      {crewHref && <a className={s.preview} target="_blank" rel="noopener noreferrer"
-        href={crewHref}
-        onClick={event => {
+      {workspaceHref && <a className={s.preview} target="_blank" rel="noopener noreferrer"
+        href={workspaceHref + "?owner=1"} onClick={event => {
           event.preventDefault();
           void openSavedView(event.currentTarget.href);
         }}>
-        Открыть план команды <ExternalLink size={16} aria-hidden/>
+        Открыть кабинет команды <ExternalLink size={16} aria-hidden/>
       </a>}
     </div>
-    <p className={s.shareNote}>{!crewHref ? "Ссылка на план появится после сохранения проекта."
-      : published ? "По своей ссылке команда увидит опубликованную версию. После изменений опубликуйте проект ещё раз."
-      : "Отдельная ссылка для команды появится после публикации."}</p>
+    {workspaceHref && <section className={s.handoff} aria-label="Доступ организатора">
+      <div>
+        <h3>Ведите план вдвоём или передайте организатору</h3>
+        <p>Вы по-прежнему можете редактировать тайминг здесь. Организатор увидит те же задачи в кабинете команды.</p>
+      </div>
+      <button type="button" className={s.add} aria-expanded={handoff} aria-controls={handoffId}
+        onClick={() => setHandoff(value => !value)}>
+        <UserRoundPlus size={17} aria-hidden/> Передать организатору
+      </button>
+      {handoff && <div id={handoffId} className={s.handoffForm}>
+        {invitation ? <>
+          <label><span>Ссылка для организатора</span>
+            <input ref={linkField} readOnly value={invitation} onFocus={event=>event.currentTarget.select()}/>
+          </label>
+          <div className={s.shareActions}>
+            <button type="button" className={s.preview} onClick={() => void copyInvitation()}>
+              <Copy size={16} aria-hidden/> Скопировать ссылку
+            </button>
+            {typeof navigator.share === "function" && <button type="button" className={s.preview}
+              onClick={() => { void navigator.share({ title: "Приглашение в команду Vowly", url: invitation }).catch(() => undefined); }}>
+              <Share2 size={16} aria-hidden/> Поделиться
+            </button>}
+          </div>
+        </> : <form onSubmit={event => { event.preventDefault(); void createInvitation(); }}>
+          <label><span>Имя организатора</span>
+            <input value={name} onChange={event => setName(event.currentTarget.value)}
+              placeholder="Например, Анна" maxLength={100} required/>
+          </label>
+          <button type="submit" className={s.preview} disabled={pending || !name.trim()}>
+            {pending ? "Сохраняем…" : "Создать ссылку"}
+          </button>
+        </form>}
+        <p>У организатора не будет доступа к гостям, ответам и оформлению. Доступ можно отозвать во вкладке «Команда».</p>
+        {message && <p role="status">{message}</p>}
+      </div>}
+    </section>}
+    {error && <p className={s.error} role="alert">{error}</p>}
+    <div className={s.shareNote}>
+      <p>{!crewHref ? "Ссылка на план появится после сохранения проекта."
+        : published ? "Ссылка только для просмотра показывает опубликованную версию."
+        : "Ссылка только для просмотра появится после публикации."}</p>
+      {crewHref && <a href={crewHref} target="_blank" rel="noopener noreferrer"
+        onClick={event => { event.preventDefault(); void openSavedView(event.currentTarget.href); }}>
+        Открыть план команды
+      </a>}
+    </div>
     <section className={s.sheet} aria-labelledby={title}>
       {items.length > 0 ? <ol className={s.rows} role="list">
         {items.map((item, index) => <li className={s.row} key={item.id} data-crew-editor-row>
@@ -72,6 +172,8 @@ export function CrewEditor() {
         }}>
           <Plus size={18} aria-hidden/> Добавить пункт тайминга
         </button>
+        {workspaceHref && <button type="button" className={s.preview} disabled={pending}
+          onClick={() => void refreshPlan()}><RefreshCw size={15} aria-hidden/> Обновить тайминг</button>}
         {items.length >= timingLimit && <span>Не больше {timingLimit} пунктов.</span>}
       </div>
     </section>

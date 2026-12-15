@@ -5,6 +5,7 @@ import { isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
+import { crewTimingDelta } from "@/features/crew/crew-timing-delta";
 import { preserveLegacyPublication } from "@/features/wedding/server/publication";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
@@ -27,6 +28,8 @@ import {
 } from "@/entities/wedding/model";
 
 import { mealLabelLimit, mealOptionLimit } from "@/entities/wedding/questionnaire";
+
+class CrewTimingIdConflict extends Error {}
 
 const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const name = z.string().trim().min(1).max(60);
@@ -167,13 +170,13 @@ const contentSchema = z.object({
   crewTimings: z
     .array(
       z.object({
-        id: z.string().max(100),
+        id: z.string().min(1).max(100).regex(/^[A-Za-z0-9_-]+$/),
         time: time,
         description: z.string().max(500),
         contactPerson: z.string().max(200),
       }),
     )
-    .max(60).optional(),
+    .max(60).refine(rows => unique(rows.map(row => row.id))).optional(),
 }).superRefine((data, context) => {
   if (data.isPrivate && !/^(?:\d{4}|\d{6})$/.test(data.pinCode)) {
     context.addIssue({
@@ -312,8 +315,54 @@ export async function PATCH(
     // Another tab may have committed between reading and writing the row.
     if (!count) return null;
 
+    if (crewTimings) {
+      const currentTimings = await tx.crewTiming.findMany({
+        where: { weddingSiteId: siteId },
+        select: { id: true, time: true, description: true, contactPerson: true, sortOrder: true },
+      });
+      const contents = crewTimings.map((row, sortOrder) => ({ ...row, sortOrder }));
+      const edits = crewTimingDelta(currentTimings, contents);
+      if (edits.insert.length || edits.update.length || edits.remove.length) {
+        // Both editors acquire the WeddingData row first, then the workspace.
+        // Lock and bump the team revision before touching the shared timing rows.
+        const workspace = await tx.crewWorkspace.upsert({
+          where: { weddingSiteId: siteId },
+          create: { weddingSiteId: siteId, revision: 1 },
+          update: { revision: { increment: 1 } },
+          select: { progress: true },
+        });
+        // Deleting then undoing/recreating a row must not resurrect its old
+        // assignee, completion or conversation under the same ID.
+        const removedMetadata = new Set([...edits.remove, ...edits.insert.map(row => row.id)]);
+        if (workspace.progress && typeof workspace.progress === "object" && !Array.isArray(workspace.progress)) {
+          const entries = Object.entries(workspace.progress);
+          const retained = entries.filter(([id]) => !removedMetadata.has(id));
+          if (retained.length !== entries.length) {
+            await tx.crewWorkspace.update({
+              where: { weddingSiteId: siteId }, data: { progress: Object.fromEntries(retained) },
+            });
+          }
+        }
+        if (edits.remove.length) {
+          await tx.crewTiming.deleteMany({ where: { weddingSiteId: siteId, id: { in: edits.remove } } });
+        }
+        for (const { id, ...values } of edits.update) {
+          await tx.crewTiming.updateMany({ where: { id, weddingSiteId: siteId }, data: values });
+        }
+        if (edits.insert.length) {
+          const inserted = await tx.crewTiming.createMany({
+            data: edits.insert.map(row => ({ ...row, weddingSiteId: siteId })),
+            skipDuplicates: true,
+          });
+          if (inserted.count !== edits.insert.length) throw new CrewTimingIdConflict();
+        }
+      }
+    }
+
     const site = await tx.weddingSite.update({
-      where: { id: siteId },
+      // A signed-in account may have claimed this browser's anonymous project
+      // between the initial authorization and the save. Roll back in that case.
+      where: { id: siteId, ...(user.role === "ADMIN" ? {} : { userId: user.id }) },
       data: {
         theme: currentTheme,
         heroImageDesktop,
@@ -325,12 +374,6 @@ export async function PATCH(
         musicTrackId: musicTrack,
         designThemeId,
         decorativeAssetId,
-        crewTimings: crewTimings ? {
-          deleteMany: {},
-          create: crewTimings.map(({ time, description, contactPerson }, sortOrder) => ({
-            time, description, contactPerson, sortOrder,
-          })),
-        } : undefined,
       },
       select: {
         id: true,
@@ -340,6 +383,10 @@ export async function PATCH(
 
     await updateModuleVisibility(tx, siteId, site.modules, moduleVisibility);
     return nextVersion;
+  }).catch((error: unknown) => {
+    if (error instanceof CrewTimingIdConflict ||
+        (error && typeof error === "object" && "code" in error && error.code === "P2025")) return null;
+    throw error;
   });
 
   if (!updatedAt) {
