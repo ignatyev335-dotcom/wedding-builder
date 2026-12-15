@@ -165,3 +165,46 @@
   .words a { margin-top: 14px; }
   .example { --pad: clamp(24px, 3vw, 46px); min-height: 460px; transform: rotate(2deg); }
 }
+.features { background:#41212b; }
+.spread { padding-bottom:clamp(34px,5vw,68px); }
+.words .eyebrow {
+  min-height:0;
+  margin-bottom:12px;
+  color:#e7c6bb;
+  font-size:.72rem;
+  font-weight:600;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+}
+.words h2 { max-width:9em; }
+.sampleMeal {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  width:min(100%,270px);
+  text-align:left;
+  font-size:.83rem;
+}
+.sampleMeal select {
+  min-height:44px;
+  min-width:106px;
+  border:1px solid var(--line);
+  padding:0 6px;
+  color:var(--ink);
+  background:var(--paper);
+  font:inherit;
+}
+.notes {
+  width:min(var(--width),1100px);
+  margin:0 auto;
+  display:grid;
+  gap:14px;
+  padding:20px 0 clamp(38px,6vw,78px);
+  border-top:1px solid #fffdf940;
+}
+.notes dt { font:600 1.65rem/.98 var(--display); }
+.notes dd { margin:7px 0 0; color:#f1d8d2; font-size:.83rem; }
+@media (min-width:680px) { .notes { grid-template-columns:repeat(3,minmax(0,1fr)); gap:26px; } }
+@media (min-width:760px) { .example { transform:none; } }
