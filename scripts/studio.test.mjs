@@ -20,6 +20,10 @@ test("both editor routes converge on the authenticated studio", async () => {
   assert.equal(studioDestination("a", "media", "gallery"), "/builder/a?tab=media&section=gallery");
   assert.equal(studioDestination("a", "media"), "/builder/a?tab=media");
   assert.equal(studioDestination("a", "guests", "rsvp"), "/builder/a?tab=guests&section=rsvp");
+  assert.equal(studioDestination("a", "guests", "list"), "/builder/a?tab=guests&section=list");
+  assert.equal(studioDestination("a", "guests", ["add", "rsvp"]), "/builder/a?tab=guests&section=add");
+  assert.equal(studioDestination("a", "guests", "day"), "/builder/a?tab=guests&section=day");
+  assert.equal(studioDestination("a", "guests", "add&tab=publish"), "/builder/a?tab=guests");
   assert.equal(studioDestination("a", "invalid"), "/builder/a");
   assert.equal(studioDestination("..", "guests"), "/create");
   assert.equal(studioDestination("a/%/", "music"), "/create");

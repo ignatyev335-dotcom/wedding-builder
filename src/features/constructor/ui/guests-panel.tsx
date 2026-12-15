@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowDown, ArrowRight, ArrowUp, Check, ChevronDown, Download, Eye, Link2, Plus, RefreshCw, Trash2,
+  ArrowDown, ArrowRight, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardList, Download, Eye, Link2, List, Mail, Plus, RefreshCw, Trash2, UserRoundPlus, UsersRound,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
@@ -17,19 +17,21 @@ import type {
 import { asksAllergies, defaultMealOptions, mealLabelLimit, mealOptionLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
 import { guestTagCodes } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import type { GuestSection } from "@/features/studio/sections";
 
 import { csvRows, guestStats, shareableGuestLink } from "@/features/guests/guest-tools";
 
+import { GuestDaySummary } from "./guest-day-summary";
 import { RsvpQuestionnaire } from "./rsvp-questionnaire";
 import s from "./guests-panel.module.css";
 
 type GuestFilter = "ALL" | "ACCEPTED" | "DECLINED" | "PENDING";
 
-type GuestSection = "list" | "add" | "rsvp";
-
 type GuestsPanelProps = {
   onPublish?: () => void;
-  initialSection?: GuestSection;
+  section?: GuestSection;
+  onSectionChange: (section: GuestSection) => void;
+  onOpenDaySettings?: (block: "TIMELINE" | "COORDINATOR" | "crew") => void;
 };
 
 type GuestFormState = {
@@ -247,7 +249,7 @@ function GuestRow({ guest, language, questionById, linksReady, copied, manualLin
   );
 }
 
-export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}) {
+export function GuestsPanel({ onPublish, section, onSectionChange, onOpenDaySettings }: GuestsPanelProps) {
   const {
     siteId, status, language, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
     setRsvpQuestionSetting, setGuests, updateGuest,
@@ -258,25 +260,39 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
   const [guestForm, setGuestForm] = useState<GuestFormState>({ ...emptyGuestForm, inviteLanguage: language });
   const [bulkGuests, setBulkGuests] = useState("");
   const [batch, setBatch] = useState(false);
-  const [section, setSection] = useState(initialSection);
+  // The protected builder loader already provided a guest snapshot. Start from it,
+  // not the background fetch status, and never let a refresh change the tab.
+  const [defaultSection] = useState<GuestSection>(() => guests.length ? "list" : api ? "add" : "rsvp");
   const panel = useRef<HTMLDivElement>(null);
+  const sectionChanges = useRef(0);
   const [filter, setFilter] = useState<GuestFilter>("ALL");
   const [search, setSearch] = useState("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [manualLink, setManualLink] = useState<{ id: string; url: string } | null>(null);
-  const [isLoading, setIsLoading] = useState(Boolean(api));
+  const [guestLoadState, setGuestLoadState] = useState<"loading" | "ready" | "error">(api ? "loading" : "ready");
+  const [mutating, setMutating] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [notice, setNotice] = useState("");
   const [sample, setSample] = useState<"closed" | "general" | "couple">("closed");
-  const activeSection = section ?? (guests.length || isLoading ? "list" : api ? "add" : "rsvp");
+  const activeSection = section ?? defaultSection;
+  const isLoading = guestLoadState === "loading" || mutating;
 
   function openSection(next: GuestSection) {
-    setSection(next);
+    sectionChanges.current++;
+    onSectionChange(next);
     setError(null);
     setNotice("");
     setManualLink(null);
     panel.current?.scrollIntoView({ block: "start" });
+  }
+
+  function refreshGuestList() {
+    if (!api || isLoading) return;
+    setError(null);
+    setNotice("");
+    setGuestLoadState("loading");
+    setRefresh(n => n + 1);
   }
 
   const questionById = useMemo(() => new Map(
@@ -300,14 +316,14 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
       try {
         const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error();
-        const data = (await response.json()) as { guests: GuestResponse[] };
+        const data = (await response.json()) as { guests?: GuestResponse[] };
+        if (!Array.isArray(data?.guests)) throw new Error();
         if (!controller.signal.aborted && useWeddingStore.getState().siteId === siteId) {
           setGuests(data.guests);
+          setGuestLoadState("ready");
         }
       } catch {
-        if (!controller.signal.aborted) setError("Не удалось обновить список гостей. Повторите попытку.");
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
+        if (!controller.signal.aborted) setGuestLoadState("error");
       }
     }
     void loadGuests(api);
@@ -338,8 +354,8 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
       ...guestForm, phone: guestForm.phone.trim() || null,
       partnerName: guestForm.isCouple ? guestForm.partnerName.trim() : null,
     };
-    setSection("add");
-    setIsLoading(true);
+    const sectionAtSubmit = sectionChanges.current;
+    setMutating(true);
     setError(null);
     setNotice("");
     try {
@@ -354,7 +370,7 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
       if (useWeddingStore.getState().siteId !== siteId) return;
       const created = result.guests ?? (result.guest ? [result.guest] : []);
       setGuests([...created, ...useWeddingStore.getState().guests]);
-      openSection("list");
+      if (panel.current && sectionAtSubmit === sectionChanges.current) openSection("list");
       setNotice("Добавлено приглашений: " + created.length + ".");
       if (batch) setBulkGuests("");
       else setGuestForm({ ...emptyGuestForm, inviteLanguage: guestForm.inviteLanguage });
@@ -363,13 +379,13 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
     } catch {
       setError("Нет подтверждения от сервера. Обновите список перед повтором.");
     } finally {
-      setIsLoading(false);
+      setMutating(false);
     }
   }
 
   async function updateGuestTags(guest: GuestResponse, tag: GuestTagCode) {
     if (!api || isLoading) return;
-    setIsLoading(true);
+    setMutating(true);
     setError(null);
     try {
       const response = await fetch(api, {
@@ -382,7 +398,7 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
     } catch {
       setError("Не удалось обновить теги. Повторите попытку.");
     } finally {
-      setIsLoading(false);
+      setMutating(false);
     }
   }
 
@@ -445,31 +461,51 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
 
   return (
     <div ref={panel} className={s.panel}>
-      <div className={s.header}>
-        <h1>Гости и ответы</h1>
-        {counts.invitations > 0 && <span>Приглашений: {counts.invitations}</span>}
-      </div>
+      <header className={s.header}>
+        <div>
+          <p className={s.kicker}>Свадебный список</p>
+          <h1>Гости и ответы</h1>
+          <p className={s.headerNote}>Личные приглашения, ответы гостей и программа дня.</p>
+        </div>
+      </header>
       <nav className={s.nav} aria-label="Разделы гостей" data-guest-nav>
-        {([["list", "Список"], ["add", "Добавить"], ["rsvp", "Анкета"]] as const).map(([id, title]) => (
+        {([["list", "Список", List], ["add", "Добавить", UserRoundPlus], ["rsvp", "Анкета", ClipboardList],
+          ["day", "День свадьбы", CalendarDays]] as const).map(([id, title, Icon]) => (
           <button type="button" key={id} aria-controls={"guest-" + id}
             aria-current={activeSection === id ? "page" : undefined}
-            onClick={() => openSection(id)}>{title}</button>
+            onClick={() => openSection(id)}><Icon size={16} aria-hidden/><span>{title}</span></button>
         ))}
       </nav>
 
-      {activeSection !== "rsvp" && !linksReady && (
+      {(activeSection === "list" || activeSection === "add") && !linksReady && (
         <div className={s.publication} data-guest-publication-note>
+          <Mail size={18} aria-hidden/>
           <p>{api ? "Личные ссылки заработают после публикации." : "Сохраните приглашение, чтобы добавлять гостей."}</p>
           {api && onPublish && <button type="button" className={s.link} onClick={onPublish}>
             К публикации <ArrowRight size={15} aria-hidden/>
           </button>}
         </div>
       )}
+      {guestLoadState === "error" && (activeSection === "add" || (activeSection === "list" && guests.length > 0)) &&
+        <div className={s.loadWarning}>
+          <p role="alert">{guests.length > 0 ? "Не удалось обновить гостей. Показан последний доступный список."
+            : "Не удалось проверить список гостей. Повторите загрузку перед добавлением."}</p>
+          <button type="button" className={s.link} onClick={refreshGuestList}>Повторить загрузку</button>
+        </div>}
       {error && <p role="alert" className={s.error}>{error}</p>}
       {notice && <p role="status" className={s.notice}>{notice}</p>}
 
       <section id="guest-list" aria-label="Список гостей" hidden={activeSection !== "list"}>
         {activeSection === "list" && <>
+          <div className={s.sectionHead}>
+            <div>
+              <h2>Список приглашённых</h2>
+              {counts.invitations > 0 && <p>Приглашений: {counts.invitations}. Места считаются с учётом пар и спутников.</p>}
+            </div>
+            {api && guests.length > 0 && <button className={s.listAdd} type="button" onClick={() => openSection("add")}>
+              <Plus size={16} aria-hidden/> Добавить гостей
+            </button>}
+          </div>
           {guests.length > 0 && (
             <div className={s.seats} role="group" aria-label="Места с учётом пар и спутников. Фильтр по ответу">
               {([
@@ -485,20 +521,20 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
               ))}
             </div>
           )}
-          <div className={s.tools}>
+          {guests.length > 0 && <div className={s.tools}>
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
               aria-label="Поиск по гостям" placeholder="Имя или телефон" />
             <button type="button" className={s.tool} disabled={!api || isLoading}
               aria-label="Обновить список" title="Обновить список"
-              onClick={() => { setError(null); setNotice(""); setIsLoading(true); setRefresh((n) => n + 1); }}>
+              onClick={refreshGuestList}>
               <RefreshCw size={17} aria-hidden/><span>Обновить</span>
             </button>
             <button type="button" className={s.tool} aria-label="Скачать CSV" title="Скачать весь список в CSV"
               disabled={!guests.length} onClick={() => downloadCsv(guests, customQuestions)}>
               <Download size={17} aria-hidden/><span>Скачать CSV</span>
             </button>
-          </div>
-          <div aria-busy={isLoading}>
+          </div>}
+          <div className={s.roster} aria-busy={isLoading}>
             {filteredGuests.map((guest) => (
               <GuestRow key={guest.id} guest={guest} language={language} questionById={questionById}
                 declinedView={filter === "DECLINED"}
@@ -508,21 +544,31 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
                 toggleTag={(tag) => void updateGuestTags(guest, tag)}/>
             ))}
             {!filteredGuests.length && <div className={s.empty}>
-              <p>{isLoading ? "Обновляем список…" : guests.length ? "Никого не нашли" : "Список пока пуст"}</p>
+              <span className={s.emptyIcon}><UsersRound size={22} aria-hidden/></span>
+              <h3 role={guestLoadState === "error" && !guests.length ? "alert" : undefined}>{isLoading ? "Обновляем список…" : guests.length ? "Никого не нашли"
+                : guestLoadState === "error" ? "Не удалось проверить список гостей" : "Список пока пуст"}</h3>
               {!isLoading && (guests.length
-                ? <button className={s.link} type="button" onClick={() => { setSearch(""); setFilter("ALL"); }}>
-                  Сбросить фильтры
-                </button>
-                : api && <button className={s.link} type="button" onClick={() => openSection("add")}>
-                  <Plus size={16} aria-hidden/> Добавить первого гостя
-                </button>)}
+                ? <><p>Попробуйте другое имя или снимите фильтр по ответу.</p>
+                  <button className={s.link} type="button" onClick={() => { setSearch(""); setFilter("ALL"); }}>Сбросить фильтры</button></>
+                : guestLoadState === "error"
+                  ? <button className={s.link} type="button" onClick={refreshGuestList}>Повторить загрузку</button>
+                  : api && <><p>Создайте личное приглашение для одного гостя или пары.</p>
+                    <button className={s.link} type="button" onClick={() => openSection("add")}>
+                      <Plus size={16} aria-hidden/> Добавить первого гостя
+                    </button></>)}
             </div>}
           </div>
         </>}
       </section>
 
       <section id="guest-add" aria-label="Добавить гостя" hidden={activeSection !== "add"}>
-        <form onSubmit={(event) => { event.preventDefault(); void createGuests(); }}>
+        <div className={s.sectionHead}>
+          <div>
+            <h2>Добавить гостей</h2>
+            <p>По одному или готовым списком. Для пары можно сделать одно приглашение.</p>
+          </div>
+        </div>
+        <form className={s.createForm} onSubmit={(event) => { event.preventDefault(); void createGuests(); }}>
           <div className={s.mode} role="group" aria-label="Способ добавления">
             <label><input type="radio" name="guest-mode" checked={!batch} onChange={() => setBatch(false)}/>По одному</label>
             <label><input type="radio" name="guest-mode" checked={batch} onChange={() => setBatch(true)}/>Списком</label>
@@ -707,6 +753,9 @@ export function GuestsPanel({ onPublish, initialSection }: GuestsPanelProps = {}
             </div>}
           </div>
         </div>
+      </section>
+      <section id="guest-day" aria-label="День свадьбы" hidden={activeSection !== "day"}>
+        {activeSection === "day" && onOpenDaySettings && <GuestDaySummary onOpen={onOpenDaySettings}/>}
       </section>
     </div>
   );

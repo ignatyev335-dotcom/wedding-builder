@@ -25,6 +25,13 @@ export function studioTab(param: TabParam): StudioTab {
   return studioTabs.find((item) => item === value) ?? "content";
 }
 
+const guestSections = ["list", "add", "rsvp", "day"] as const;
+export type GuestSection = typeof guestSections[number];
+export function studioGuestSection(param?: TabParam): GuestSection | undefined {
+  const value = Array.isArray(param) ? param[0] : param;
+  return guestSections.find(item => item === value);
+}
+
 export const designSections = ["templates", "cover", "date", "decor", "music"] as const;
 export type DesignSection = typeof designSections[number];
 const universalSections = ["templates", "cover", "date", "decor"] as const;
@@ -53,7 +60,8 @@ export function studioDestination(siteId: TabParam, tab?: TabParam, section?: Ta
     const area = studioDesignSection(section, page);
     return "/builder/" + id + "?tab=design" + (area === "templates" ? "" : "&section=" + area);
   }
-  const detail = page === "guests" && section === "rsvp" ? "&section=rsvp" :
+  const guests = page === "guests" ? studioGuestSection(section) : undefined;
+  const detail = guests ? "&section=" + guests :
     page === "media" && section === "gallery" ? "&section=gallery" : "";
   return "/builder/" + id + (page === "content" ? "" : "?tab=" + page + detail);
 }

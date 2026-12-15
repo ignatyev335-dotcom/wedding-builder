@@ -21,7 +21,7 @@ import { DesignEditor } from "./studio-design";
 import { DesignTabs } from "./studio-design-tabs";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { studioCopy, type StudioCopy } from "./studio-copy";
-import { designSectionsFor, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type StudioBlock, type StudioTab } from "./sections";
+import { designSectionsFor, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type GuestSection, type StudioBlock, type StudioTab } from "./sections";
 import { chapterTitles, usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
 import s from "./studio.module.css";
 import panels from "./panels.module.css";
@@ -39,9 +39,9 @@ const nav = [
 type EditorTab = Exclude<StudioTab, "styles" | "music">;
 function mainTab(tab: StudioTab): EditorTab { return tab === "styles" || tab === "music" ? "design" : tab; }
 type EditTarget = { block: StudioBlock | "HERO" };
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialRsvp?: boolean; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean };
 
-export function WeddingStudio({ initialData, initialTab, initialDesign, initialRsvp, initialGallery, copy, visualPreview = false }: Props) {
+export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false }: Props) {
   const router = useRouter();
   const [previewLabels, setPreviewLabels] = useState(copy);
   const labels = visualPreview ? previewLabels : copy;
@@ -58,7 +58,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialR
   }, [visualPreview]);
   const [tab, setTab] = useState(() => mainTab(initialTab));
   const [requestedDesign, setDesign] = useState(() => initialDesign ?? studioDesignSection(undefined,initialTab));
-  const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialRsvp ? "RSVP" : initialGallery ? "GALLERY" : undefined);
+  const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialGallery ? "GALLERY" : undefined);
+  const [guestSection, setGuestSection] = useState(initialGuestSection);
   const [editTarget, setEditTarget] = useState<EditTarget>();
   const [expanded, setExpanded] = useState(false);
   const [wide, setWide] = useState(false);
@@ -154,8 +155,10 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialR
     setExpanded(false);
     setTab(next);
     if (next === "design") setDesign(nextDesign);
+    const nextGuestSection = next === "guests" && section === "RSVP" ? "rsvp" : guestSection;
+    if (nextGuestSection !== guestSection) setGuestSection(nextGuestSection);
     const routeDetail = next === "design" ? nextDesign : next === "media" && section === "GALLERY" ? "gallery" :
-      next === "guests" && section === "RSVP" ? "rsvp" : undefined;
+      next === "guests" ? nextGuestSection : undefined;
     if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next, routeDetail));
     if (!target) requestAnimationFrame(() => {
       form.current?.scrollTo({ top: restore, behavior: "instant" });
@@ -165,7 +168,12 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialR
     else if (section) aim(section);
     else if (next === "design" && nextDesign === "date") aim(sections.includes("WELCOME") ? "WELCOME" : sections.includes("COUNTDOWN") ? "COUNTDOWN" : undefined);
     else if ((next === "design" && ["cover","templates"].includes(nextDesign)) || next === "publish" || next === "media" || next === "after") aim("HERO");
-  }, [aim, availableDesign, design, detail, group, guests, initialData.siteId, mediaReturn, secondary, sections, tab, visualPreview]);
+  }, [aim, availableDesign, design, detail, group, guests, guestSection, initialData.siteId, mediaReturn, secondary, sections, tab, visualPreview]);
+
+  function openGuestSection(section: GuestSection) {
+    setGuestSection(section);
+    if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, "guests", section));
+  }
 
   function openDesign(area: DesignSection, focusTab = false) {
     go("design", undefined, undefined, area);
@@ -293,7 +301,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialR
                       <Eye size={17}/> Проверить черновик как гость <ArrowUpRight size={16}/>
                     </a>}
                   </div>
-                ) : guests ? <Guests onPublish={() => go("publish")} initialSection={detail === "RSVP" ? "rsvp" : undefined}/> : (
+                ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}
+                  onOpenDaySettings={(block) => block === "crew" ? go("crew") : go("content", undefined, { block })}/> : (
                   <div className={panels.tools} data-studio-tool={tab}>
                     {tab === "media" ? <>
                       <MediaPanel scope={detail === "GALLERY" ? "gallery" : "all"}/>

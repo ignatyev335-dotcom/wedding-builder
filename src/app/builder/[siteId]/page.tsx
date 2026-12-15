@@ -1,7 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 
 import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding-builder-data";
-import { studioDesignSection, studioDestination, studioTab, type TabParam } from "@/features/studio/sections";
+import { studioDesignSection, studioDestination, studioGuestSection, studioTab, type TabParam } from "@/features/studio/sections";
 import { getProductVisualConfig } from "@/features/platform-visual/config";
 import { studioCopy } from "@/features/studio/studio-copy";
 import { WeddingStudio } from "@/features/studio/wedding-studio";
@@ -30,7 +30,7 @@ export default async function BuilderPage({ params, searchParams }: Props) {
   const page = studioTab(tab);
   return <WeddingStudio key={siteId} initialData={data} initialTab={page}
     initialDesign={studioDesignSection(section,page)}
-    initialRsvp={page === "guests" && section === "rsvp"}
+    initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
     initialGallery={page === "media" && section === "gallery"}
     copy={studioCopy(visual?.constructor)} />;
 }
