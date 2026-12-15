@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
@@ -21,9 +22,7 @@ try {
     await page.locator('input[name="partnerTwoName"]').fill("Глеб");
     await page.locator('input[name="weddingDate"]').fill("2031-07-14");
     await page.locator('input[name="acceptedTerms"]').check();
-    await page.getByTestId("create-invitation").click();
-    await page.waitForURL(/\/builder\//);
-    await page.locator('[data-vowly-studio="ready"]').waitFor();
+    await createLegacyFixture(page);
     const panel = page.locator('[data-studio-page="content"]');
     assert.equal(await panel.getByRole("button",{name:"Тексты и все настройки разделов"}).count(),0,"No second version of the content editor");
     const section = async (code) => {

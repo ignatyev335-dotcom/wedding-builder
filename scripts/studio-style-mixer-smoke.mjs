@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 const { chromium } = createRequire(import.meta.url)("playwright");
@@ -121,9 +122,7 @@ try {
   await page.locator('input[name="partnerTwoName"]').fill("Александр");
   await page.locator('input[name="weddingDate"]').fill(year + "-08-16");
   await page.locator('input[name="acceptedTerms"]').check();
-  await page.getByTestId("create-invitation").click();
-  await page.waitForURL(/\/builder\//);
-  await page.locator('[data-vowly-studio="ready"]').waitFor();
+  await createLegacyFixture(page);
   const builder = new URL(page.url()).pathname;
   await page.locator('[data-studio-tab="design"]').click();
   await pick(page, "coverFont", "MARCK");

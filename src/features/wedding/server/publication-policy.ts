@@ -3,9 +3,10 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { normalizeBlockOrder } from "@/entities/wedding/model";
+import { normalizeBlockOrder, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 
 export function publicationMode(status: string, preview: boolean, editor: boolean) {
@@ -25,7 +26,9 @@ type InvitationSource = Omit<WeddingBuilderData,
 
 // Do not spread an editor DTO into server-rendered guest props. Selecting the fields
 // here also prevents new private/editor-only fields from leaking into old snapshots.
-export function guestView(data: InvitationSource): WeddingBuilderData {
+export function guestView(input: InvitationSource): WeddingBuilderData {
+  // Keep inactive style choices and private uploads in the owner's draft only.
+  const data = effectiveDesign(input);
   const hidden = new Set(data.hiddenBlocks ?? []);
   const flags = data.moduleVisibility;
   const platform = data.platformContent;
@@ -57,6 +60,7 @@ export function guestView(data: InvitationSource): WeddingBuilderData {
     mapLatitude: map ? data.mapLatitude : null,
     mapLongitude: map ? data.mapLongitude : null,
     currentTheme: data.currentTheme,
+    ...(data.designPolicy === tieredDesignPolicy && { designPolicy: data.designPolicy }),
     designTheme: data.designTheme,
     decorativeAsset: data.decorativeAsset,
     platformContent: platform,

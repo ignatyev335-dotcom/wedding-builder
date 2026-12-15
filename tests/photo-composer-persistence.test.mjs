@@ -72,28 +72,75 @@ function save(content) {
   }), { params: Promise.resolve({ siteId: row.id }) });
 }
 
-test("only explicit photo studio creations seed the composer; changing projects clears stale editor state", async () => {
-  const draft = await create();
-  assert.deepEqual(draft.photoComposer, defaultPhotoComposer);
-  store.getState().initialize(draft);
-  for (const [theme, style] of [["EDITORIAL", "in-frame"], ["CITRUS", "photo-studio"]]) {
-    const other = await create(theme, style);
-    const { photoComposer, ...legacyDraft } = other;
-    assert.equal(photoComposer, undefined);
-    store.getState().initialize(legacyDraft);
-    assert.equal(store.getState().photoComposer, undefined);
-    assert.equal((await readPreviewInvitation(row.id)).photoComposer, undefined);
+test("all new invitations keep the template policy even when an older editor omits it", async () => {
+  for (const [theme, style] of [["EDITORIAL", "photo-studio"], ["FOLK", "red-window"], ["FOLK_FROST", "silver-frost"]]) {
+    const draft = await create(theme, style);
+    assert.equal(draft.designPolicy, "TEMPLATE_TIERS");
+    store.getState().initialize(draft);
+    const { designPolicy, ...olderEditor } = editorContent(store.getState());
+    assert.equal(designPolicy, "TEMPLATE_TIERS");
+    assert.equal((await save(olderEditor)).status, 200);
+    assert.equal((await getWeddingBuilderData(row.id)).designPolicy, "TEMPLATE_TIERS");
+    assert.equal((await readPreviewInvitation(row.id)).designPolicy, "TEMPLATE_TIERS");
+    for (const invalid of [null, "LEGACY", { plan: "PAID" }]) {
+      const failed = await save({ ...olderEditor, designPolicy: invalid });
+      assert.equal(failed.status, 400);
+      assert.equal((await failed.json()).field, "designPolicy");
+    }
+    assert.equal(JSON.parse(row.data.customContent).designPolicy, "TEMPLATE_TIERS");
   }
+});
+
+test("the policy never crosses projects or follows a theme switch; explicit opt-in alone autosaves", async (t) => {
+  const { watchEditorSaves, persistSiteExtras } = await import("@/features/constructor/lib/persist-site-extras");
+  store.getState().initialize(await create());
+  row.data.customContent = JSON.stringify({ photoComposer: composer, calendarStyle: "STRIP", timerStyle: "TILES" });
+  const legacy = await getWeddingBuilderData(row.id);
+  assert.equal("designPolicy" in legacy, false);
+  store.getState().initialize(legacy);
+  assert.equal(store.getState().designPolicy, undefined);
+  store.getState().setCurrentTheme("FOLK");
+  assert.equal((await save(editorContent(store.getState()))).status, 200);
+  assert.equal("designPolicy" in JSON.parse(row.data.customContent), false);
+  store.getState().initialize(await getWeddingBuilderData(row.id));
+  t.mock.method(globalThis, "fetch", async (_url, { body }) => save(JSON.parse(body)));
+  t.after(watchEditorSaves(() => {}));
+  store.setState({ designPolicy: "TEMPLATE_TIERS" });
+  await persistSiteExtras();
+  const saved = await getWeddingBuilderData(row.id);
+  assert.equal(saved.designPolicy, "TEMPLATE_TIERS");
+  assert.deepEqual(saved.photoComposer, composer);
+  assert.equal(saved.calendarStyle, "STRIP");
+  assert.equal(saved.timerStyle, "TILES");
+});
+
+test("new EDITORIAL projects always start with a composer; existing fixed covers never acquire one on load", async () => {
+  for (const style of ["photo-studio", "in-frame"]) {
+    const draft = await create("EDITORIAL", style);
+    assert.deepEqual(draft.photoComposer, defaultPhotoComposer);
+    assert.deepEqual((await readPreviewInvitation(row.id)).photoComposer, defaultPhotoComposer);
+    store.getState().initialize(draft);
+  }
+  row.data.customContent = "{}";
+  const { photoComposer, ...legacyDraft } = await getWeddingBuilderData(row.id);
+  assert.equal(photoComposer, undefined);
+  store.getState().initialize(legacyDraft);
+  assert.equal(store.getState().photoComposer, undefined);
+  assert.equal((await readPreviewInvitation(row.id)).photoComposer, undefined);
+  assert.equal(row.data.customContent, "{}");
 });
 
 test("landing trial palette and cover font travel only to new photo studio projects", async () => {
   const trial = { photoPalette: "BLUE", coverFont: "MARCK" };
-  const draft = await create("EDITORIAL", "photo-studio", trial);
-  assert.deepEqual(draft.photoComposer, { ...defaultPhotoComposer, palette: "BLUE" });
-  assert.equal(draft.coverFont, "MARCK");
-  const other = await create("EDITORIAL", "in-frame", trial);
+  for (const style of ["photo-studio", "in-frame"]) {
+    const draft = await create("EDITORIAL", style, trial);
+    assert.deepEqual(draft.photoComposer, { ...defaultPhotoComposer, palette: "BLUE" });
+    assert.equal(draft.coverFont, "MARCK");
+  }
+  const other = await create("CITRUS", "photo-studio", trial);
   assert.equal(other.photoComposer, undefined);
   assert.equal(other.coverFont, null);
+  assert.equal((await readPreviewInvitation(row.id)).photoComposer, undefined);
 });
 
 test("photo settings round-trip independently, survive omitted patches and never leak to unrelated themes", async () => {

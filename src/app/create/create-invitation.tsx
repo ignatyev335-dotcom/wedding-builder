@@ -23,6 +23,11 @@ const serverRender = () => false;
 const exampleGroom = "Михаил";
 const exampleBride = "Анна";
 
+// Feature the two ways to start here without reordering the public catalogue.
+const pickerPriority = ({ code }: EditorialTheme) => code === "EDITORIAL" ? 0 : code === "FOLK" ? 1 : 2;
+const pickerThemes = [...catalogThemes].sort((a, b) => pickerPriority(a) - pickerPriority(b));
+const templateLabel = ({ code }: EditorialTheme) => code === "EDITORIAL" ? "Бесплатный" : "Авторский";
+
 function FittingCover({ theme, draft, photo }: { theme: EditorialTheme; draft: CreationDraft; photo: string | null }) {
   const studio = theme.code === "EDITORIAL";
   return (
@@ -50,11 +55,11 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const picker = useRef<HTMLDetailsElement>(null);
   const firstNameField = useRef<HTMLInputElement>(null);
   const enlarged = useRef<HTMLDialogElement>(null);
-  const theme = getEditorialTheme(draft.theme) ?? catalogThemes[0];
+  const theme = getEditorialTheme(draft.theme) ?? pickerThemes[0];
   // Keep the one style from an old link selectable without advertising the archive.
-  const requested = catalogThemes.includes(theme) ? getEditorialTheme(initialTheme) : theme;
-  const archived = requested && !catalogThemes.includes(requested) ? requested : null;
-  const choices = archived ? [...catalogThemes, archived] : catalogThemes;
+  const requested = pickerThemes.includes(theme) ? getEditorialTheme(initialTheme) : theme;
+  const archived = requested && !pickerThemes.includes(requested) ? requested : null;
+  const choices = archived ? [...pickerThemes, archived] : pickerThemes;
   const index = choices.indexOf(theme);
 
   // The covers form a single mobile strip. Start at the chosen template,
@@ -154,13 +159,15 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <span className={s.fittingZoom} aria-hidden><Maximize2 size={15}/></span>
           </button>
           <div className={s.fittingNotes}>
-            <p className={s.eyebrow}>Выбранный стиль</p>
+            <p className={s.eyebrow}>{templateLabel(theme)} шаблон</p>
             <p className={s.styleName}>{theme.name}</p>
-            <p className={s.cue}>{designCues[theme.code]}</p>
+            {theme.code !== "EDITORIAL" && <p className={s.cue}>{designCues[theme.code]}</p>}
             <p className={s.photoNote} data-photo-required={isPhotoTheme(theme.code)}>
-              {isPhotoTheme(theme.code)
-                ? "Ваш снимок добавите перед публикацией."
-                : "Этот шаблон можно опубликовать без фотографии."}
+              {theme.code === "EDITORIAL"
+                ? "В редакторе добавьте своё фото и выберите палитру, календарь и таймер."
+                : isPhotoTheme(theme.code)
+                  ? "Оформление не меняется. Добавьте своё фото и текст."
+                  : "Оформление не меняется. Добавьте свой текст. Фото не нужно."}
             </p>
             <div className={s.fittingActions}>
               <button type="button" onClick={() => {
@@ -221,22 +228,24 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         <details ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>
           <summary className={s.pickerSummary}>Все {choices.length} шаблонов <ChevronDown size={18} aria-hidden /></summary>
           <fieldset disabled={inactive} className={s.templates}>
-            <legend className={s.sr}>{copy.styleTitle || "Выберите обложку"}</legend>
+            <legend className={s.sr}>{copy.styleTitle || "Выберите шаблон"}</legend>
             <div className={s.collectionHeading}>
-              <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите обложку"}</span>
+              <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите шаблон"}</span>
               <div className={s.pager}>
-                <button type="button" aria-label="Предыдущая обложка"
+                <button type="button" aria-label="Предыдущий шаблон"
                   onClick={() => update({ theme: choices[(index + choices.length - 1) % choices.length].slug })}>
                   <ChevronLeft size={17} />
                 </button>
                 <span aria-live="polite">{index + 1} из {choices.length}</span>
-                <button type="button" aria-label="Следующая обложка"
+                <button type="button" aria-label="Следующий шаблон"
                   onClick={() => update({ theme: choices[(index + 1) % choices.length].slug })}>
                   <ChevronRight size={17} />
                 </button>
               </div>
             </div>
-            {(copy.styleDescription || preview) && <p className={s.minor} data-product-field="quiz.styleDescription">{copy.styleDescription || "Стиль можно сменить в редакторе."}</p>}
+            <p className={s.pickerNote} data-product-field="quiz.styleDescription">
+              {copy.styleDescription || "В Фотостудии вы выбираете палитру, календарь и таймер. У авторских шаблонов оформление не меняется."}
+            </p>
             <div className={s.choices} ref={rail}>
               {choices.map((item) => (
                 <label key={item.slug} className={s.choice} data-photo-required={isPhotoTheme(item.code)}>
@@ -247,6 +256,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                     <span className={s.mark}><Check size={16} strokeWidth={2.25} /></span>
                   </span>
                   <span className={s.choiceLabel}>{item.name}
+                    <small className={item.code === "EDITORIAL" ? s.freeLabel : undefined}>{templateLabel(item)}</small>
                     {archived === item && <small>Из архива</small>}
                     {!isPhotoTheme(item.code) && <small>Без фото</small>}
                   </span>

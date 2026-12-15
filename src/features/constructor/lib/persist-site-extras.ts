@@ -14,6 +14,7 @@ export function editorContent(state: WeddingBuilderData) {
     partnerTwoName: state.partnerTwoName,
     weddingDate: state.weddingDate,
     currentTheme: state.currentTheme,
+    designPolicy: state.designPolicy,
     timelineEvents: state.timelineEvents,
     moduleVisibility: state.moduleVisibility,
     hiddenBlocks: state.hiddenBlocks,

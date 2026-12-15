@@ -1,6 +1,7 @@
 import {
   contentBlockCodes,
   normalizeBlockOrder,
+  tieredDesignPolicy,
   calendarStyleCodes,
   coverLayoutCodes,
   cleanCoverFocus,
@@ -35,6 +36,7 @@ const defaultRsvpQuestionSettings: RsvpQuestionSettings = {
 };
 
 export type SiteExtras = {
+  designPolicy?: typeof tieredDesignPolicy;
   hiddenBlocks: ExtraBlockCode[];
   coverPhoto: string | null;
   galleryPhotos: string[];
@@ -143,6 +145,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
     const parsed = JSON.parse(value) as Partial<SiteExtras>;
 
     return {
+      ...(parsed.designPolicy === tieredDesignPolicy && { designPolicy: parsed.designPolicy }),
       hiddenBlocks: Array.isArray(parsed.hiddenBlocks)
         ? extraBlockCodes.filter((block) => parsed.hiddenBlocks?.includes(block))
         : [],

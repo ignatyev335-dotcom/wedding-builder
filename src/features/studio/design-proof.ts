@@ -2,6 +2,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 import { isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
+import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { afterWedding } from "@/features/constructor/ui/theme/invitation-time";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -24,9 +25,10 @@ export function designPortrait(data: WeddingBuilderData, device: "mobile" | "des
 }
 
 /** The catalog can illustrate an empty portrait slot. A draft proof never can.
- * Both alternatives use the same device, focus rectangle and explicit mix-ins. */
+ * Use the target template’s styling with the same device and focus rectangle. */
 export function designProof(data: WeddingBuilderData, code: ThemeCode, surface: "catalog" | "draft",
   device: "mobile" | "desktop" = "mobile", now = Date.now()) {
+  const design = effectiveDesign(data, code);
   const source = designPortrait(data, device, now);
   const own = isPhotoTheme(code) ? source.photo : null;
   const sample = !own && surface === "catalog" ? demoPortraitFor(code) : null;
@@ -39,9 +41,9 @@ export function designProof(data: WeddingBuilderData, code: ThemeCode, surface: 
     postWedding: source.postWedding,
     photo: own || sample,
     coverFocusDesktop: own ? source.coverFocusDesktop : null,
-    coverFont: data.coverFont,
-    coverLayout: sample ? undefined : data.coverLayout,
-    photoComposer: code === "EDITORIAL" ? data.photoComposer ?? (surface === "catalog" ? defaultPhotoComposer : undefined) : undefined,
+    coverFont: design.coverFont,
+    coverLayout: sample ? undefined : design.coverLayout,
+    photoComposer: code === "EDITORIAL" ? design.photoComposer ?? (surface === "catalog" ? defaultPhotoComposer : undefined) : undefined,
     composerDevice: device,
   };
 }

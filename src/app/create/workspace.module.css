@@ -480,6 +480,8 @@
 }
 .pickerSummary::-webkit-details-marker { display: none; }
 .stylePicker[open] .pickerSummary svg { transform: rotate(180deg); }
+.pickerNote { margin: 5px 0 10px; font-size: .82rem; line-height: 1.5; color: var(--studio-dim); text-wrap: pretty; }
+.choiceLabel .freeLabel { color: var(--studio-wine); font-weight: 600; }
 .stylePicker .choices { max-width: 970px; }
 @media (min-width: 1111px) {
   .stylePicker .choices { grid-template-columns: repeat(4, minmax(0, 1fr)); }

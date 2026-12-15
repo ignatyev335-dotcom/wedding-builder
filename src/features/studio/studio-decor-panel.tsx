@@ -4,8 +4,9 @@ import { Check } from "lucide-react";
 import { useEffect, useState, type CSSProperties } from "react";
 
 import type { CardStyleCode, CustomFontOption, DesignThemeOption, PhotoMaskCode } from "@/entities/wedding/model";
+import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { getDesignThemeFontFace } from "@/features/constructor/lib/design-theme-style";
-import { photoPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { defaultPhotoComposer, photoPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import studio from "./studio.module.css";
@@ -28,21 +29,28 @@ function withCurrent<T extends { id: string }>(list: T[], selected: T | null) {
   return selected && !list.some(({ id }) => id === selected.id) ? [selected, ...list] : list;
 }
 
-export function PhotoPaletteControl({ settings }: { settings: PhotoComposer }) {
+export function PhotoPaletteControl({ settings, monogram }: { settings: PhotoComposer; monogram?: string }) {
   const setComposer = useWeddingStore((v) => v.setPhotoComposer);
   return (
     <section className={s.group} data-decor-group="palette" role="group" aria-label="Палитра приглашения">
-      <h2>Палитра приглашения <span>{photoPalettes[settings.palette].label}</span></h2>
-      <div className={s.swatches}>
+      {!monogram && <h2>Палитра приглашения <span>{photoPalettes[settings.palette].label}</span></h2>}
+      <div className={monogram ? s.proofs : s.swatches}>
         {photoPaletteCodes.map((code) => {
           const { label, ink, accent, surface } = photoPalettes[code];
           const chosen = settings.palette === code;
           return (
             <button type="button" key={code} aria-pressed={chosen} data-composer-palette={code}
               aria-label={label} title={label} onClick={() => setComposer({ ...settings, palette: code })}>
-              <span style={{ background: `linear-gradient(130deg, ${ink} 0 24%, ${accent} 24% 72%, ${surface} 72%)` }}>
+              {monogram ? <>
+                <span className={s.paper} aria-hidden="true"
+                  style={{ backgroundColor: surface, color: ink, "--tone": accent } as CSSProperties}>
+                  <span dir="auto">{monogram}</span>
+                  {chosen && <Check size={18} strokeWidth={2.6}/>}
+                </span>
+                <span>{label}</span>
+              </> : <span style={{ background: `linear-gradient(130deg, ${ink} 0 24%, ${accent} 24% 72%, ${surface} 72%)` }}>
                 {chosen && <Check size={16} strokeWidth={2.6} aria-hidden="true"/>}
-              </span>
+              </span>}
             </button>
           );
         })}
@@ -53,6 +61,21 @@ export function PhotoPaletteControl({ settings }: { settings: PhotoComposer }) {
 
 export function StudioDecorPanel() {
   const v = useWeddingStore();
+  if (isAuthorDesign(v.currentTheme, v.designPolicy)) return null;
+  if (!isUniversalDesign(v.currentTheme, v.designPolicy)) return <LegacyDecorPanel v={v}/>;
+
+  const composer = v.photoComposer ?? defaultPhotoComposer;
+  const monogram = [v.partnerOneName, v.partnerTwoName]
+    .map(name => [...name.trim()][0]).filter(Boolean).join(" & ") || "А & М";
+  return (
+    <div className={s.panel} data-studio-decor>
+      <h1 className={studio.heading}>Палитра</h1>
+      <PhotoPaletteControl settings={composer} monogram={monogram}/>
+    </div>
+  );
+}
+
+function LegacyDecorPanel({ v }: { v: ReturnType<typeof useWeddingStore.getState> }) {
   const [catalog, setCatalog] = useState<Catalog | "error">();
   const selected = editorialThemes.find(({ code }) => code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;

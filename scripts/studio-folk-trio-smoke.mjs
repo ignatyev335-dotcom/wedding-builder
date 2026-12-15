@@ -1,5 +1,6 @@
 // Local integration test. Creates synthetic invitations only in a disposable database.
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -256,9 +257,7 @@ async function publish(edition) {
   await page.locator('[name="partnerTwoName"]').fill(names[1]);
   await page.locator('[name="weddingDate"]').fill(date);
   await page.locator('[name="acceptedTerms"]').check();
-  await page.getByTestId("create-invitation").click();
-  await page.waitForURL(/\/builder\//);
-  await page.locator('[data-vowly-studio="ready"]').waitFor();
+  await createLegacyFixture(page);
   const api = "/api/wedding-sites/" + new URL(page.url()).pathname.split("/").pop();
   const tab = name => page.locator('[data-studio-tab="' + name + '"]').click();
   const design = area => page.locator('[data-design-tab="' + area + '"]').click();

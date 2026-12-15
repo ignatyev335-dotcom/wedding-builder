@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { createRequire } from "node:module";
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
@@ -13,9 +14,7 @@ try {
   await page.locator('input[name="partnerTwoName"]').fill("Глеб");
   await page.locator('input[name="weddingDate"]').fill("2031-07-14");
   await page.locator('input[name="acceptedTerms"]').check();
-  await page.getByTestId("create-invitation").click();
-  await page.waitForURL(/\/builder\//);
-  await page.locator('[data-vowly-studio="ready"]').waitFor();
+  await createLegacyFixture(page);
   await page.locator('[data-studio-tab="design"]').click();
   await page.locator('[data-design-tab="date"]').click();
   const timer = page.locator('details[data-mixer="timerStyle"]');

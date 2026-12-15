@@ -18,6 +18,9 @@
   border-radius: 12px;
   background: #f3ece4;
 }
+.tabs[data-tab-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tabs[data-tab-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tabs[data-tab-count="1"] { grid-template-columns: minmax(0, 1fr); }
 .tabs button {
   min-height: 53px;
   min-width: 0;
@@ -40,9 +43,10 @@
 }
 .tabs button:focus-visible { outline: 2px solid var(--wine); outline-offset: -2px; }
 @container design-tabs (max-width: 362px) {
-  .tabs { grid-template-columns: repeat(6,minmax(0,1fr)); }
-  .tabs > button { grid-column: span 2; min-height: 44px; }
-  .tabs > button:nth-child(n + 4) { grid-column: span 3; }
+  .tabs[data-tab-count="5"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
+  .tabs > button { min-height: 44px; }
+  .tabs[data-tab-count="5"] > button { grid-column: span 2; }
+  .tabs[data-tab-count="5"] > button:nth-child(n + 4) { grid-column: span 3; }
 }
 @media (hover: hover) {
   .tabs button:hover:not([aria-selected="true"]) { color: var(--wine); background: #fffcf885; }

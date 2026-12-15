@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 
@@ -103,10 +104,10 @@ async function legacy() {
   await page.goto("/create?theme=white-space");
   await page.locator('[data-current-fitting="white-space"]').waitFor();
   // Same enum as the studio, but this request models an old client.
-  const draft = await api(page, "/api/wedding-sites", "POST", {
+  const draft = await createLegacyFixture(page, () => api(page, "/api/wedding-sites", "POST", {
     theme: "EDITORIAL", templateStyle: "in-frame", partnerOneName: "Лев", partnerTwoName: "Анна",
     weddingDate: date, ceremonyTime: "16:00", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
-  });
+  }));
   const path = "/api/wedding-sites/" + draft.id;
   const content = await api(page, path);
   assert.equal(content.currentTheme, "EDITORIAL");
@@ -147,12 +148,10 @@ async function create(page) {
   await page.locator('[name="weddingDate"]').fill(date);
   await page.locator('[name="acceptedTerms"]').check();
   const response = page.waitForResponse(r => r.request().method() === "POST" && new URL(r.url()).pathname === "/api/wedding-sites");
-  await page.getByTestId("create-invitation").click();
+  await createLegacyFixture(page);
   const created = await response;
   assert.equal(created.status(), 201);
   assert.equal(created.request().postDataJSON().templateStyle, "photo-studio");
-  await page.waitForURL(/\/builder\//);
-  await page.locator('[data-vowly-studio="ready"]').waitFor();
   const path = "/api/wedding-sites/" + new URL(page.url()).pathname.split("/").pop();
   const draft = await api(page, path);
   assert.equal(draft.currentTheme, "EDITORIAL");

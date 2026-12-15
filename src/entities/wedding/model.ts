@@ -23,6 +23,9 @@ export const themeCodes = [
 ] as const;
 export type ThemeCode = (typeof themeCodes)[number];
 
+// A rendering contract, not an entitlement. Absence preserves legacy mixed designs.
+export const tieredDesignPolicy = "TEMPLATE_TIERS";
+
 export const optionalModules = [
   "RSVP",
   "DRESS_CODE",
@@ -360,6 +363,7 @@ export type WeddingBuilderData = {
   mapLatitude: number | null;
   mapLongitude: number | null;
   currentTheme: ThemeCode;
+  designPolicy?: typeof tieredDesignPolicy;
   designTheme: DesignThemeOption | null;
   decorativeAsset: MediaAssetOption | null;
   platformContent: PlatformContentConfig;

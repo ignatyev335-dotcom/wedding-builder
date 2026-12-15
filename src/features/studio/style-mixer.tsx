@@ -3,8 +3,9 @@
 import { CalendarDays, Check, ChevronDown, ChevronRight, Eye, LayoutTemplate, RotateCcw, ScanFace, Timer, Type } from "lucide-react";
 import { useId, useState, type ReactNode } from "react";
 
-import type { CalendarStyleCode, CountdownStyleCode, CoverLayoutCode, FontCode } from "@/entities/wedding/model";
+import { tieredDesignPolicy, type CalendarStyleCode, type CountdownStyleCode, type CoverLayoutCode, type FontCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { isAuthorDesign, isUniversalDesign, universalCalendar, universalTimer } from "@/features/constructor/lib/design-editions";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { resolveCalendarStyle, resolveCountdownStyle } from "@/features/constructor/ui/theme/guest-flow";
@@ -138,6 +139,7 @@ export function StyleMixer({ area, focus, preview, openMedia, openContent }: Pro
 function CoverStyles({ focus, preview, openMedia }: Pick<Props, "focus" | "preview" | "openMedia">) {
   const v = useWeddingStore();
   const [now] = useState(() => Date.now());
+  if (v.designPolicy === tieredDesignPolicy) return null;
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   if (composer?.textMode === "HIDDEN") return null;
   const photo = isPhotoTheme(v.currentTheme);
@@ -175,6 +177,10 @@ function CoverStyles({ focus, preview, openMedia }: Pick<Props, "focus" | "previ
 function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "preview" | "openContent">) {
   const v = useWeddingStore();
   const [now] = useState(() => Date.now());
+  if (isAuthorDesign(v.currentTheme, v.designPolicy)) return null;
+  const universal = isUniversalDesign(v.currentTheme, v.designPolicy);
+  const calendar = universal ? universalCalendar(v.calendarStyle) : v.calendarStyle ?? "AUTO";
+  const timer = universal ? universalTimer(v.timerStyle) : v.timerStyle ?? v.countdownStyle;
   const date = invitationDay(v.weddingDate);
   const after = v.postWeddingMode || (v.postWeddingAutoEnabled && afterWedding(v.weddingDate, now));
   const calendarVisible = Boolean(date) && !after && v.platformContent.greetingEnabled && !v.hiddenBlocks?.includes("WELCOME");
@@ -184,8 +190,9 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
   const timerAuto = resolveCountdownStyle(v.currentTheme, "AUTO");
 
   return <section className={s.mixer} aria-label="Календарь и обратный отсчёт">
-    <Picker initiallyOpen focus={focus} preview={preview} name="calendarStyle" title="Календарь" labels={calendars} value={v.calendarStyle ?? "AUTO"}
-      visible={calendarVisible} current={calendars[resolveCalendarStyle(v.currentTheme, v.calendarStyle)]}
+    <Picker initiallyOpen focus={focus} preview={preview} name="calendarStyle" title="Календарь" labels={calendars}
+      value={calendar} exclude={universal ? "CARVED" : undefined}
+      visible={calendarVisible} current={calendars[resolveCalendarStyle(v.currentTheme, calendar)]}
       change={v.setCalendarStyle}
       sample={(style) => <span className={s.calendarSpecimen}>
         <WeddingDateCard date={sampleDate} time="" language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
@@ -199,8 +206,9 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
           focus?.("WELCOME");
         }}>Показать блок «Приглашение» с календарём</button>)}
     </Picker>
-    <Picker focus={focus} preview={preview} name="timerStyle" title="Обратный отсчёт" labels={timers} value={v.timerStyle ?? v.countdownStyle}
-      visible={timerVisible} current={timers[resolveCountdownStyle(v.currentTheme, v.timerStyle, v.countdownStyle)]}
+    <Picker focus={focus} preview={preview} name="timerStyle" title="Обратный отсчёт" labels={timers}
+      value={timer} exclude={universal ? "CARVED" : undefined}
+      visible={timerVisible} current={timers[resolveCountdownStyle(v.currentTheme, timer)]}
       change={v.setTimerStyle}
       sample={(style) => <span className={s.timerSpecimen}>
         <CountdownArt style={style === "AUTO" ? timerAuto : style} values={[128,8,30,5]} language={v.language} compact/>

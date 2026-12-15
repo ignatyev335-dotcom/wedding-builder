@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { createRequire } from "node:module";
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && ["localhost","127.0.0.1"].includes(origin.hostname) && process.env.VOWLY_DISPOSABLE_DB === "1");
@@ -59,9 +60,7 @@ try {
   await owner.locator('[name="partnerTwoName"]').fill("Дмитрий");
   await owner.locator('[name="weddingDate"]').fill("2031-07-14");
   await owner.locator('[name="acceptedTerms"]').check();
-  await owner.getByTestId("create-invitation").click();
-  await owner.waitForURL(/\/builder\//);
-  await owner.locator('[data-vowly-studio="ready"]').waitFor();
+  await createLegacyFixture(owner);
   await owner.locator('[data-studio-tab="design"]').click();
   await owner.locator('[data-design-tab="music"]').click();
   const panel=owner.getByTestId("studio-music");

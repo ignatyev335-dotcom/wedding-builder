@@ -207,6 +207,56 @@ test("publish captures the checked draft, then only explicit re-publication upda
   assert.equal(await readPublishedInvitation(row),null);
 });
 
+test("legacy snapshots retain their own styling until explicit publication of the new template policy", async () => {
+  const row = freshSite();
+  row.theme = "FOLK";
+  row.data.customContent = JSON.stringify({ timerStyle: "TILES", calendarStyle: "STRIP" });
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal("designPolicy" in (await readPublishedInvitation(row)), false);
+  row.data.customContent = JSON.stringify({ designPolicy: "TEMPLATE_TIERS" });
+  assert.equal((await readPreviewInvitation(row.id)).designPolicy, "TEMPLATE_TIERS");
+  assert.equal((await readPublishedInvitation(row)).timerStyle, "TILES");
+  assert.equal("designPolicy" in (await readPublishedInvitation(row)), false);
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).designPolicy, "TEMPLATE_TIERS");
+  row.data.customContent = JSON.stringify({ designPolicy: { secret: privateValue } });
+  row.publishedSnapshot.invitation.designPolicy = { secret: privateValue };
+  assert.equal("designPolicy" in (await readPreviewInvitation(row.id)), false);
+  assert.equal("designPolicy" in (await readPublishedInvitation(row)), false);
+});
+
+test("private mix-ins stay in the draft; the published and previewed invitation use the active design only", async () => {
+  const row = freshSite();
+  const settings = { designPolicy: "TEMPLATE_TIERS", customMusicDataUrl: privateValue, customMusicName: privateValue,
+    customFont: { id: "x", name: privateValue, family: "Test", fileUrl: privateValue, format: "woff" },
+    calendarStyle: "TICKET", timerStyle: "FLIP", coverFont: "CAVEAT" };
+  row.data.customContent = JSON.stringify(settings);
+  row.theme = "FOLK";
+  const preview = await readPreviewInvitation(row.id);
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  const published = await readPublishedInvitation(row);
+  for (const doc of [preview, row.publishedSnapshot.invitation, published]) {
+    assert.equal(doc.designPolicy, "TEMPLATE_TIERS");
+    assert.equal(JSON.stringify(doc).includes(privateValue), false);
+    assert.equal(doc.calendarStyle, "AUTO");
+    assert.equal(doc.timerStyle, "AUTO");
+    assert.equal(doc.coverFont, null);
+    assert.equal(doc.musicTrackUrl, preview.musicTrackUrl);
+    assert.ok(doc.musicTrackUrl);
+  }
+  assert.deepEqual(JSON.parse(row.data.customContent), settings);
+  row.theme = "EDITORIAL";
+  const back = await readPreviewInvitation(row.id);
+  assert.equal(back.calendarStyle, "TICKET");
+  assert.equal(back.timerStyle, "FLIP");
+  assert.equal(back.customMusicDataUrl, null);
+  row.data.customContent = JSON.stringify({ ...settings, timerStyle: "CARVED", calendarStyle: "CARVED" });
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  const free = await readPublishedInvitation(row);
+  assert.equal(free.calendarStyle, "AUTO");
+  assert.equal(free.timerStyle, "AUTO");
+});
+
 test("published gallery order survives legacy snapshots, republishing, and hiding without leaking photos", async () => {
   const row = freshSite();
   const legacy = ["TIMELINE", "DRESS_CODE", "MAP", "TRANSFER", "WISHLIST", "COUNTDOWN", "COORDINATOR", "FAQ", "RSVP"];

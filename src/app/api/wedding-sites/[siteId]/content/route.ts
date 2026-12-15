@@ -18,6 +18,7 @@ import {
   extraBlockCodes,
   optionalModules,
   themeCodes,
+  tieredDesignPolicy,
   countdownStyleCodes,
   cardStyleCodes,
   fontCodes,
@@ -45,6 +46,9 @@ const contentSchema = z.object({
   partnerTwoName: name,
   weddingDate: z.iso.date(),
   currentTheme: z.enum(themeCodes),
+  // Only an explicit opt-in can change a legacy draft. Omission retains
+  // the existing marker when a tab running an older editor sends a save.
+  designPolicy: z.literal(tieredDesignPolicy).optional(),
   moduleVisibility: z.record(z.enum(optionalModules), z.boolean()),
   hiddenBlocks: z.array(z.enum(extraBlockCodes)).max(extraBlockCodes.length).refine(unique).optional(),
   timelineEvents: z.array(z.object({

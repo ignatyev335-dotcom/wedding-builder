@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
@@ -22,8 +23,7 @@ try {
     await page.getByLabel("Имя невесты",{exact:true}).fill("Мила");
     await page.locator('[name="weddingDate"]').fill("2031-07-14");
     await page.locator('[name="acceptedTerms"]').check();
-    await page.getByTestId("create-invitation").click();
-    await page.waitForURL(/\/builder\//);
+    await createLegacyFixture(page);
     const project = page.url().split("?")[0];
     const mainTab = key => page.locator('[data-studio-tab="'+key+'"]');
     await mainTab("design").click();

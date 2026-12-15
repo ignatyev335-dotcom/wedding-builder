@@ -3,6 +3,7 @@ import { randomInt } from "node:crypto";
 import { ModuleType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
+import { tieredDesignPolicy } from "@/entities/wedding/model";
 import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
@@ -72,8 +73,9 @@ export async function POST(request: Request) {
       }
     }
     const data = parsed.data;
-    // EDITORIAL also identifies existing projects with the original fixed cover.
-    const photoStudio = data.theme === "EDITORIAL" && data.templateStyle === "photo-studio";
+    // Older links may still send "in-frame". All *new* EDITORIAL invitations
+    // start in Photo Studio; existing fixed-cover drafts retain their settings.
+    const photoStudio = data.theme === "EDITORIAL";
     const nameSlug = `${slugPart(data.partnerOneName)}-${slugPart(data.partnerTwoName)}`
       .replace(/^-+|-+$/g, "");
     const baseSlug = nameSlug || "wedding";
@@ -132,6 +134,7 @@ export async function POST(request: Request) {
               "#F7F3EA",
             ]),
             customContent: JSON.stringify({
+              designPolicy: tieredDesignPolicy,
               photoComposer: photoStudio ? {
                 ...defaultPhotoComposer,
                 palette: data.photoPalette ?? defaultPhotoComposer.palette,

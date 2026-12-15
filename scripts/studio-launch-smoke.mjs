@@ -3,6 +3,7 @@
 // Public targets: anonymous GETs only; no real form submission or publication.
 // Optional write check is confined to a disposable database on loopback.
 import assert from "node:assert/strict";
+import { createLegacyFixture } from "./studio-legacy-fixture.mjs";
 import { createHash } from "node:crypto";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
@@ -570,8 +571,11 @@ async function localRoundTrip(state, browser, screen, portrait) {
   const terms = field(page, "acceptedTerms");
   assert.equal(await terms.isChecked(), false, "consent must not be pre-selected");
   await terms.check();
-  await writeOnce(state, "POST", "/api/wedding-sites", 201,
+  const legacyMusic = !screen.mobile && !portrait;
+  const create = () => writeOnce(state, "POST", "/api/wedding-sites", 201,
     () => activate(page, page.getByTestId("create-invitation")));
+  if (legacyMusic) await createLegacyFixture(page, create);
+  else await create();
   await editorValues(page, initialNames);
   const builder = originOf(page).pathname;
   assert.match(builder, /^\/builder\/[a-z\d_-]+$/i);
@@ -620,8 +624,13 @@ async function localRoundTrip(state, browser, screen, portrait) {
   await save(() => activate(page, page.locator('[data-editor-theme="' + changedTheme + '"]')));
   await page.locator('[data-editor-theme="' + changedTheme + '"][aria-pressed="true"]').waitFor();
   await appState(page, screen.label + "-design", true);
-  await activate(page, page.locator('[data-design-tab="cover"]'));
-  await page.locator('[data-media-scope="cover"]').waitFor();
+  const coverTab = page.locator('[data-design-tab="cover"]');
+  if (portrait || legacyMusic) {
+    await activate(page, coverTab);
+    await page.locator('[data-media-scope="cover"]').waitFor();
+  } else {
+    assert.equal(await coverTab.count(), 0, "Illustrated author designs do not offer a cover upload");
+  }
   assert.equal(await page.getByTestId("cover-photo-input").count(), Number(portrait));
   assert.equal(await page.getByTestId("mobile-photo-input").count(), Number(portrait));
   assert.equal(await page.getByTestId("gallery-photo-input").count(), 0, "gallery must be separate from the cover");
@@ -635,7 +644,7 @@ async function localRoundTrip(state, browser, screen, portrait) {
   assert.equal(await page.getByTestId("gallery-photo-input").count(), 1);
   assert.equal(await page.getByTestId("cover-photo-input").count(), 0);
   await activate(page, page.getByRole("button", { name: "К содержанию", exact: true }));
-  if (!screen.mobile && !portrait) {
+  if (legacyMusic) {
     await activate(page, page.locator('[data-studio-tab="design"]'));
     await activate(page, page.locator('[data-design-tab="music"]'));
     const music = page.locator(".custom-music-upload input:enabled");

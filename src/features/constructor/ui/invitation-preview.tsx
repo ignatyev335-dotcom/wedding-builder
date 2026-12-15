@@ -30,6 +30,7 @@ import type {
 } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
+import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import {
   getDesignThemeFontFace,
@@ -73,6 +74,7 @@ export function InvitationPreview({
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
 }) {
+  const draft = useWeddingStore();
   const {
     slug,
     partnerOneName,
@@ -135,7 +137,7 @@ export function InvitationPreview({
     postWeddingThankYouText,
     language,
     removeBranding,
-  } = useWeddingStore();
+  } = useMemo(() => effectiveDesign(draft), [draft]);
   const t = weddingCopy[language];
   const contactNumber = coordinatorNumber(coordinatorPhone);
   const chapterId = useId();
