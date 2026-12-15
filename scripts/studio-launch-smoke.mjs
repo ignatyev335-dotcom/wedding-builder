@@ -122,7 +122,8 @@ async function photoMetrics(hero) {
 }
 
 async function assertPhotoLayout(hero, slug, { inEditor = false, venue, safeUpload = false } = {}) {
-  if (safeUpload && !pairedFolk.includes(slug)) {
+  const fixedCitrus = safeUpload && slug === "citrus-villa";
+  if (safeUpload && !fixedCitrus && !pairedFolk.includes(slug)) {
     // The safe fallback already contains the photo. The measured position is
     // populated after the newly opened preview has a width and a decoded image.
     await hero.and(hero.page().locator('[data-cover-placement]')).waitFor();
@@ -137,6 +138,10 @@ async function assertPhotoLayout(hero, slug, { inEditor = false, venue, safeUplo
     if (shape.width < 600) assert.ok(Math.abs(shape.photoWidth - shape.width) <= 1,
       slug + ": mobile portrait is not edge-to-edge");
     assert.equal(shape.fit, safeUpload ? "contain" : "cover", slug + ": stretched or cropped portrait");
+  } else if (fixedCitrus) {
+    assert.equal(shape.requested, undefined, "Unmarked Citrus should retain its authored layout");
+    assert.equal(shape.fit, "cover", "Citrus must fill the cover without stretching the image");
+    assert.ok(shape.drift <= 1, "Citrus portrait must be edge-to-edge");
   } else if (safeUpload) {
     assert.equal(shape.requested, "AUTO", slug + ": new upload lacks automatic composition");
     assert.equal(shape.fit, "contain", slug + ": unmarked photo must not be cropped");
