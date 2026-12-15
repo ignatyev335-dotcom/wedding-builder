@@ -134,7 +134,7 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
     setExpanded(false);
     setTab(next);
     if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next, section === "RSVP" ? "rsvp" : undefined));
-    if (!target && !(next === "design" && section === "COUNTDOWN")) requestAnimationFrame(() => {
+    if (!target) requestAnimationFrame(() => {
       form.current?.scrollTo({ top: restore, behavior: "instant" });
       form.current?.focus({ preventScroll: true });
     });
@@ -253,7 +253,7 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
                   (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
               </button>}
               {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview} editTarget={editTarget} previewSections={sections}/> :
-                tab === "design" ? <DesignEditor go={go} focus={aim} preview={openPreview} openTimer={detail === "COUNTDOWN"}/> :
+                tab === "design" ? <DesignEditor go={go} focus={aim} preview={openPreview}/> :
                 tab === "publish" ? (
                   <div className={panels.publication}>
                     <Publish label={labels?.publishButtonText} previewOnly={visualPreview}/>

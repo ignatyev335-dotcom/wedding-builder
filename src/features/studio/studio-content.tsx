@@ -4,7 +4,7 @@ import {
   ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Clock,
   Eye, Globe2, GripVertical, Heart, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from "react";
 
 import type {
   ContentBlockCode, LanguageCode,
@@ -16,6 +16,7 @@ import {
 } from "./sections";
 import { Coordinates, CoordinatorTools, DressTools, Gifts, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
+import { defaultNoFlowersText, legacyNoFlowersText } from "./invitation-copy";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
 
@@ -102,7 +103,7 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
       </>;
     case "GALLERY":
       return <Route click={() => go("media")} icon={<ImagePlus size={18}/>}>
-        {v.galleryPhotos.length ? "Изменить галерею" : "Добавить фото в галерею"}
+        {v.galleryPhotos.length ? "Редактировать Love Story" : "Добавить фото в Love Story"}
         <small>{v.galleryPhotos.length ? v.galleryPhotos.length + " из 30" : "Можно выбрать до 30 фото"}</small>
       </Route>;
     case "MAP":
@@ -119,7 +120,6 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
     case "COUNTDOWN":
       return <>
         <Line label="Заголовок" value={v.countdownTitle} limit={160} change={v.setCountdownTitle}/>
-        <Route click={() => go("design", "COUNTDOWN")}>Оформление таймера</Route>
       </>;
     case "TIMELINE":
       return <>
@@ -160,18 +160,19 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
     case "WISHLIST":
       return <>
         <Note label="Пожелания" value={v.wishlistText} change={v.setWishlistText} limit={500}/>
-        <div className={s.pair}><span>Пожелание о цветах</span>
-          <Switch label="Не дарить цветы" enabled={v.noFlowersEnabled} change={() => v.setNoFlowersEnabled(!v.noFlowersEnabled)}/>
+        <div className={s.pair}><span>Попросить прийти без цветов</span>
+          <Switch label="Попросить прийти без цветов" enabled={v.noFlowersEnabled} change={() => v.setNoFlowersEnabled(!v.noFlowersEnabled)}/>
         </div>
-        {v.noFlowersEnabled && <Note label="Текст о цветах" value={v.noFlowersText} change={v.setNoFlowersText} limit={700}/>}
+        {v.noFlowersEnabled && <>
+          <Note label="Текст о цветах" value={v.noFlowersText} change={v.setNoFlowersText} limit={700}/>
+          {(!v.noFlowersText.trim() || v.noFlowersText === legacyNoFlowersText) &&
+          <button className={s.textButton} type="button" onClick={() => v.setNoFlowersText(defaultNoFlowersText)}>
+            {v.noFlowersText.trim() ? "Заменить на новый пример" : "Вставить пример"}
+          </button>}
+        </>}
         <Gifts v={v}/>
       </>;
-    case "COORDINATOR":
-      return <>
-        <Line label="Имя координатора" value={v.coordinatorName} limit={160} change={(name) => v.setCoordinatorField("coordinatorName", name)}/>
-        <Line label="Телефон" type="tel" value={v.coordinatorPhone} limit={80} change={(phone) => v.setCoordinatorField("coordinatorPhone", phone)}/>
-        <CoordinatorTools v={v}/>
-      </>;
+    case "COORDINATOR": return <CoordinatorTools v={v}/>;
     case "FAQ":
       return <>
         {v.faqItems.map((item, index) => <div className={s.faq} key={item.id}>
@@ -207,12 +208,31 @@ function SortArrows({ code, state: v, move }: {
   </div>;
 }
 
+// Resolve the real insertion slot, including the space between neighbouring
+// rows. The store moves to an index *after* removing the source card.
+function dropTarget(event: DragEvent<HTMLDivElement>, order: ContentBlockCode[], code: ContentBlockCode) {
+  const from = order.indexOf(code);
+  const rows = event.currentTarget.querySelectorAll<HTMLElement>("[data-movable]");
+  if (from < 0 || !rows.length || event.clientY < rows[0].getBoundingClientRect().top - 8) return;
+  let to = from;
+  for (let i = 0; i < rows.length; i++) {
+    if (i === from) continue;
+    const rect = rows[i].getBoundingClientRect();
+    // Hitting the centre of a neighbour should reliably move the section,
+    // even if the pointer lands a few pixels short in either direction.
+    if (i < from && event.clientY <= rect.top + rect.height * .55) return order[i];
+    if (i > from && event.clientY >= rect.top + rect.height * .45) to = i;
+  }
+  return to === from ? undefined : order[to];
+}
+
 export function ContentEditor({ go, focus, preview, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
   const [moved, setMoved] = useState("");
   const [dragged, setDragged] = useState<ContentBlockCode>();
+  const [over, setOver] = useState<ContentBlockCode>();
   const tappedRow = useRef<{ node: HTMLElement; top: number } | null>(null);
 
   // A fresh object from the preview is a new request, even for the same
@@ -256,11 +276,19 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
     v.reorderBlocks(code, destination);
     const order = useWeddingStore.getState().blockOrder;
     setMoved(blockTitles[code] + ": позиция " + (order.indexOf(code) + 1) + " из " + order.length);
-    focus(code);
+    if (previewSections?.includes(code)) focus(code);
+    // Direct drag already has a visible destination; never scroll an open
+    // form to the bottom. Arrow navigation may need to reveal the next row.
+    if (!sort) return;
     requestAnimationFrame(() => {
       const item = panel.current?.querySelector<HTMLElement>('[data-studio-block="' + code + '"]');
       if (item) reveal(item, "nearest");
     });
+  }
+
+  function endDrag() {
+    setDragged(undefined);
+    setOver(undefined);
   }
 
   return <div className={c.content} ref={panel}>
@@ -295,44 +323,61 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
           {sort ? <Check size={16}/> : <ArrowDownUp size={16}/>} {sort ? "Готово" : "Порядок"}
         </button>
       </div>
-      {sort && <p className={c.note}>Меняйте порядок стрелками. Текст приглашения и галерея всегда идут сразу после обложки.</p>}
+      {sort && <p className={c.note}>Меняйте порядок стрелками. «Приглашение» и «Love Story» остаются сразу после обложки.</p>}
       <span className={s.visuallyHidden} role="status">{moved}</span>
-      <div className={s.list}>
+      <div className={s.list}
+        onDragOver={dragged ? (event) => {
+          const destination = dropTarget(event, v.blockOrder, dragged);
+          setOver(destination);
+          if (!destination) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "move";
+        } : undefined}
+        onDragLeave={dragged ? (event) => {
+          if (!(event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget))) setOver(undefined);
+        } : undefined}
+        onDrop={dragged ? (event) => {
+          event.preventDefault();
+          const destination = dropTarget(event, v.blockOrder, dragged);
+          if (destination) move(dragged, destination);
+          endDrag();
+        } : undefined}>
         {(["WELCOME", "GALLERY", ...v.blockOrder] as StudioBlock[]).map((code) => {
           const active = blockEnabled(v, code);
           const title = blockTitles[code];
           const shown = code === selected;
           const note = sectionNote(v, code, previewSections);
           const id = prefix + code;
-          const movable = sort && code !== "WELCOME" && code !== "GALLERY";
+          const movable = code !== "WELCOME" && code !== "GALLERY";
+          const edge = dragged && over === code
+            ? v.blockOrder.indexOf(dragged) < v.blockOrder.indexOf(over) ? "after" : "before"
+            : undefined;
           return (
             <div className={s.block} key={code} data-studio-block={code} data-open={shown}
               data-visibility={!active ? "hidden" : note ? "pending" : "shown"}
-              data-dragging={dragged === code || undefined}
-              onDragOver={movable && dragged && dragged !== code ? (event) => {
-                if (active && !blockEnabled(v, dragged)) return;
-                event.preventDefault();
-                event.dataTransfer.dropEffect = "move";
-              } : undefined}
-              onDrop={movable && dragged && dragged !== code ? (event) => {
-                event.preventDefault();
-                move(dragged, code);
-                setDragged(undefined);
-              } : undefined}>
+              data-movable={movable || undefined} data-drop-edge={edge}
+              data-dragging={dragged === code || undefined}>
               <div className={s.row}>
+                {movable ? <span className={c.drag} draggable data-block-drag={code} aria-hidden="true"
+                  title={"Перетащить раздел «" + title + "»"}
+                  onDragStart={(event) => {
+                    event.dataTransfer.effectAllowed = "move";
+                    // A plain-text payload could be dropped into a form field.
+                    event.dataTransfer.setData("application/x-vowly-section", code);
+                    const header = event.currentTarget.parentElement;
+                    if (header) {
+                      const box = header.getBoundingClientRect();
+                      event.dataTransfer.setDragImage(header, event.clientX - box.left, event.clientY - box.top);
+                    }
+                    setDragged(code);
+                  }}
+                  onDragEnd={endDrag}><GripVertical size={18}/></span> :
+                  <span className={c.drag} aria-hidden="true"/>}
                 {sort ? <span className={s.rowText}>
-                  {movable && <span className={c.drag} draggable title="Перетащить раздел"
-                    onDragStart={(event) => {
-                      event.dataTransfer.effectAllowed = "move";
-                      event.dataTransfer.setData("text/plain", code);
-                      setDragged(code);
-                    }}
-                    onDragEnd={() => setDragged(undefined)}><GripVertical size={18} aria-hidden="true"/></span>}
                   {title}{note && <span className={s.visuallyHidden}> · {note}</span>}</span> :
                   <button type="button" className={s.rowText} aria-expanded={shown} aria-label={title}
                     aria-controls={shown ? id : undefined} aria-describedby={id + "-summary"}
                     onClick={(event) => select(shown ? null : code, event.currentTarget)}>
-                    <ChevronDown size={16}/>
                     <span className={c.rowLabel}>{title}
                       <small id={id + "-summary"}>
                         {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
@@ -341,6 +386,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                         {note || sectionSummary(v, code)}
                       </small>
                     </span>
+                    <ChevronDown size={16}/>
                   </button>}
                 {sort ? code === "WELCOME" || code === "GALLERY" ? <small>В начале</small> :
                   <SortArrows code={code} state={v} move={move}/> :

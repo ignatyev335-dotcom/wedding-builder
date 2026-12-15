@@ -76,6 +76,32 @@ test("Disabled presentation sections do not transmit their hidden content", () =
   });
   assert.equal(JSON.stringify(guest).includes(privateValue), false);
 });
+test("coordinator actions use one normalized number, without accepting links, short codes or mixed recipients", async () => {
+  const { coordinatorNumber } = await import("@/entities/wedding/coordinator");
+  for (const phone of ["8 (999) 123-45-67", "+7 999 123 45 67", "79991234567", "999 123‑45‑67"]) {
+    assert.equal(coordinatorNumber(phone), "+79991234567");
+  }
+  assert.equal(coordinatorNumber("+44 20 7946 0958"), "+442079460958");
+  for (const phone of [null, 123, "", "   ", "112", "+7 999 123-45", "+0123456789",
+    "8 (999) 123-45-67 доб. 22", "+79991234567;123", "+79991234567?body=test",
+    "tel:+79991234567", "++79991234567", "+79991234567,+79991234568", "+1234567890123456"]) {
+    assert.equal(coordinatorNumber(phone), "", String(phone));
+  }
+});
+test("public and legacy invitations never expose inactive coordinator links or incomplete contacts", () => {
+  const legacy = { ...draft, coordinatorName:"Анна", coordinatorPhone:"8 (999) 123-45-67",
+    coordinatorTelegram:privateValue, coordinatorWhatsapp:privateValue, coordinatorMapLink:privateValue };
+  for (const view of [guestView(legacy), publishedView({ version:1, invitation:legacy })]) {
+    assert.equal(view.coordinatorName, "Анна");
+    assert.equal(view.coordinatorPhone, "+79991234567");
+    assert.equal(JSON.stringify(view).includes(privateValue), false);
+  }
+  assert.equal(guestView({...legacy, coordinatorName:"   "}).coordinatorPhone, "");
+  assert.equal(guestView({...legacy, coordinatorPhone:"неизвестно"}).coordinatorPhone, "");
+  assert.equal(guestView({...legacy, hiddenBlocks:["COORDINATOR"]}).coordinatorPhone, "");
+  assert.equal(legacy.coordinatorPhone, "8 (999) 123-45-67");
+  assert.equal(legacy.coordinatorTelegram, privateValue);
+});
 test("Personal language overrides the default only when supported", () => {
   assert.equal(guestLanguage("EN", "RU"), "EN");
   assert.equal(guestLanguage(null, "ZH"), "ZH");

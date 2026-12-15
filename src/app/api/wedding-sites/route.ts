@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
+import { defaultInvitationText } from "@/features/studio/invitation-copy";
 import { getCurrentUser, setSessionCookie } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
@@ -95,7 +96,7 @@ export async function POST(request: Request) {
         ?.replaceAll("{names}", `${data.partnerOneName} и ${data.partnerTwoName}`)
         .replaceAll("{partnerOne}", data.partnerOneName)
         .replaceAll("{partnerTwo}", data.partnerTwoName) ??
-      "Мы хотим разделить этот день с самыми близкими. Будем рады видеть вас на нашей свадьбе!";
+      defaultInvitationText;
     const site = await prisma.weddingSite.create({
       data: {
         // One nested write: a failed project creation cannot leave an orphan guest.

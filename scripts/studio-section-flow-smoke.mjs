@@ -48,6 +48,13 @@ try {
     assert.equal(await map.getAttribute("aria-expanded"), "true");
     const bg = await map.evaluate(el => getComputedStyle(el.parentElement).backgroundColor);
     assert.notEqual(bg,"rgba(0, 0, 0, 0)","expanded section has an explicit visual marker");
+    const marker = await map.evaluate(el => {
+      const css = getComputedStyle(el.parentElement, "::before");
+      return { width: css.width, radius: css.borderTopLeftRadius, color: css.backgroundColor };
+    });
+    assert.equal(marker.width, "2px");
+    assert.equal(marker.radius, "0px");
+    assert.notEqual(marker.color, "rgba(0, 0, 0, 0)", "straight colored rail");
     await page.getByLabel("Название площадки",{exact:true}).fill("Тестовая усадьба");
     await page.getByLabel("Адрес",{exact:true}).fill("Тестовая, 12");
     const save = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method()==="PATCH");
@@ -62,6 +69,29 @@ try {
     assert.equal(await page.getByLabel("Название площадки",{exact:true}).inputValue(),"Тестовая усадьба");
     assert.equal(await page.getByLabel("Адрес",{exact:true}).inputValue(),"Тестовая, 12");
     assert.equal(await page.getByLabel("Время церемонии",{exact:true}).inputValue(),"17:45");
+    await row("GALLERY").click();
+    assert.equal(await row("GALLERY").getAttribute("aria-label"), "Love Story");
+    const galleryBox = await editor.locator('[data-studio-block="GALLERY"]').boundingBox();
+    const welcomeBox = await editor.locator('[data-studio-block="WELCOME"]').boundingBox();
+    assert.ok(galleryBox.y - welcomeBox.y - welcomeBox.height >= 8, "section cards have breathing room");
+    await row("COUNTDOWN").click();
+    await editor.getByLabel("Заголовок", {exact:true}).waitFor();
+    assert.equal(await editor.getByRole("button", {name:"Оформление таймера"}).count(), 0, "timer design lives in Design");
+    assert.equal(await editor.locator('[data-block-preview="COUNTDOWN"]').isVisible(), width < 880);
+    if (width < 880) {
+      await editor.locator('[data-block-preview="COUNTDOWN"]').click();
+      await page.getByRole("button", {name:"К правкам",exact:true}).click();
+      assert.equal(await row("COUNTDOWN").getAttribute("aria-expanded"), "true");
+    }
+    await row("WISHLIST").click();
+    await editor.getByRole("switch", {name:"Попросить прийти без цветов"}).waitFor();
+    await editor.getByRole("switch", {name:"Попросить прийти без цветов"}).click();
+    assert.match(await editor.getByLabel("Текст о цветах").inputValue(),/придёте без цветов/);
+    await editor.getByLabel("Текст о цветах").fill("Будем рады только вашим улыбкам.");
+    await editor.getByRole("switch", {name:"Попросить прийти без цветов"}).click();
+    await editor.getByRole("switch", {name:"Попросить прийти без цветов"}).click();
+    assert.equal(await editor.getByLabel("Текст о цветах").inputValue(),"Будем рады только вашим улыбкам.");
+
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
     assert.deepEqual(errors,[]);
     await page.close();

@@ -9,10 +9,10 @@ import {
   Gift,
   ImagePlus,
   MapPin,
+  MessageSquareText,
   Music2,
   Pause,
   Phone,
-  Send,
   Shirt,
   Users,
   Volume2,
@@ -28,6 +28,7 @@ import type {
   CountdownStyleCode,
   LanguageCode,
 } from "@/entities/wedding/model";
+import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import {
@@ -118,10 +119,7 @@ export function InvitationPreview({
     coordinatorName,
     coordinatorRole,
     coordinatorPhoto,
-    coordinatorTelegram,
-    coordinatorWhatsapp,
     coordinatorPhone,
-    coordinatorMapLink,
     photoMask,
     cardStyle,
     noFlowersEnabled,
@@ -139,6 +137,7 @@ export function InvitationPreview({
     removeBranding,
   } = useWeddingStore();
   const t = weddingCopy[language];
+  const contactNumber = coordinatorNumber(coordinatorPhone);
   const chapterId = useId();
   const selectedAudioSource = customMusicDataUrl ?? musicTrackUrl;
   const selectedAudioName =
@@ -533,7 +532,7 @@ export function InvitationPreview({
           <p>{wishlistText}</p>
           {noFlowersEnabled && (
             <blockquote className="no-flowers-note">
-              <span>Без цветов</span>
+              <span>{{ RU: "О цветах", EN: "Flowers", ZH: "关于鲜花" }[language]}</span>
               <p>{noFlowersText}</p>
             </blockquote>
           )}
@@ -564,7 +563,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      {!activePostWeddingMode && !hiddenBlocks?.includes("COORDINATOR") && coordinatorName && (
+      {!activePostWeddingMode && !hiddenBlocks?.includes("COORDINATOR") && coordinatorName?.trim() && (
         <section
           data-vowly-block="COORDINATOR"
           className="wedding-module wedding-coordinator"
@@ -582,49 +581,22 @@ export function InvitationPreview({
           ) : (
             <Users size={28} />
           )}
-          {!folkCollection && <span>По всем вопросам</span>}
+          {!folkCollection && <span>{{ RU: "По всем вопросам", EN: "Questions?", ZH: "如有疑问" }[language]}</span>}
           <h2>{coordinatorName}</h2>
-          <p>{coordinatorRole || "Координатор свадьбы"}</p>
-          <div className="coordinator-actions">
-            {coordinatorTelegram && (
-              <a
-                href={coordinatorTelegram}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <Send size={14} /> Telegram
+          <p>{coordinatorRole?.trim() || { RU: "Координатор свадьбы", EN: "Wedding coordinator", ZH: "婚礼协调人" }[language]}</p>
+          {contactNumber && (
+            <div className="coordinator-actions">
+              <a href={`tel:${contactNumber}`} onClick={event => event.stopPropagation()}>
+                <Phone size={17} aria-hidden="true"/>
+                {{ RU: "Позвонить", EN: "Call", ZH: "拨打电话" }[language]}
               </a>
-            )}
-            {coordinatorWhatsapp && (
-              <a
-                href={coordinatorWhatsapp}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <Phone size={14} /> WhatsApp
+              <a href={`sms:${contactNumber}`} onClick={event => event.stopPropagation()}
+                aria-label={{ RU: "Написать SMS", EN: "Text by SMS", ZH: "发送短信" }[language]}>
+                <MessageSquareText size={17} aria-hidden="true"/>
+                {{ RU: "Написать", EN: "Text", ZH: "发送短信" }[language]}
               </a>
-            )}
-            {coordinatorPhone && (
-              <a
-                href={`tel:${coordinatorPhone.replace(/[^\d+]/g, "")}`}
-                onClick={(event) => event.stopPropagation()}
-              >
-                <Phone size={14} /> Позвонить
-              </a>
-            )}
-            {coordinatorMapLink && (
-              <a
-                href={coordinatorMapLink}
-                target="_blank"
-                rel="noreferrer"
-                onClick={(event) => event.stopPropagation()}
-              >
-                <MapPin size={14} /> Маршрут
-              </a>
-            )}
-          </div>
+            </div>
+          )}
         </section>
       )}
 

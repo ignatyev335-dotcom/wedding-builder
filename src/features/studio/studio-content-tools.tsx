@@ -1,12 +1,14 @@
 "use client";
 
-import { ChevronDown, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import type { InvitationTemplateOption } from "@/entities/wedding/model";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { invitationChoices, invitationMoods, personalizeInvitation } from "./invitation-copy";
 import s from "./studio.module.css";
 import t from "./studio-content-tools.module.css";
 
@@ -97,57 +99,57 @@ const palettePresets = [
   },
 ] as const;
 
-const invitationTemplateCategories = [
-  { value: "all", label: "Все" },
-  { value: "classic", label: "Классика" },
-  { value: "warm", label: "Теплые" },
-  { value: "modern", label: "Современные" },
-  { value: "funny", label: "С юмором" },
-  { value: "minimal", label: "Минимализм" },
-] as const;
-
-const aliases: Record<string, string[]> = {
-  classic: ["classic","классика","classic_text"], warm: ["warm","теплые","тёплые","heartfelt","soul"],
-  modern: ["modern","современные","fresh","new","editorial"], funny: ["funny","humor","humour","с юмором","шутливые"],
-  minimal: ["minimal","minimalism","минимализм"],
-};
-
 function TextChoices({ v }: { v: Store }) {
-  const [templates, setTemplates] = useState<InvitationTemplateOption[]>();
-  const [error, setError] = useState(false);
-  const [category, setCategory] = useState("all");
-  const [candidate, setCandidate] = useState<InvitationTemplateOption>();
+  const [catalog, setCatalog] = useState<InvitationTemplateOption[]>([]);
+  const [mood, setMood] = useState("all");
+  const [index, setIndex] = useState(0);
+  const [replacement, setReplacement] = useState<{ before: string; after: string }>();
   useEffect(() => {
     const controller = new AbortController();
     void fetch("/api/catalog", { cache: "no-store", signal: controller.signal })
       .then(async (response) => {
-        if (!response.ok) throw new Error();
+        if (!response.ok) return;
         const data = await response.json() as { templates: InvitationTemplateOption[] };
-        if (!controller.signal.aborted) setTemplates(data.templates);
-      }).catch(() => { if (!controller.signal.aborted) setError(true); });
+        if (!controller.signal.aborted && Array.isArray(data.templates)) setCatalog(data.templates);
+      }).catch(() => { /* The built-in library is available without the catalog. */ });
     return () => controller.abort();
   }, []);
-  const [one,two] = [v.partnerOneName.trim(),v.partnerTwoName.trim()];
-  const example = candidate?.content.replaceAll("{names}", [one,two].filter(Boolean).join(" и "))
-    .replaceAll("{partnerOne}",one).replaceAll("{partnerTwo}",two).slice(0,1000);
+
+  const choices = invitationChoices(catalog, mood);
+  const candidate = choices[index];
+  const text = personalizeInvitation(candidate.content, v.partnerOneName, v.partnerTwoName);
+  const example = text.slice(0, 1000);
+  const selected = v.invitationText === example;
+  function step(direction: number) {
+    setIndex(current => (current + direction + choices.length) % choices.length);
+  }
+
   return <>
-    <label className={s.field}><span>Категория</span><select value={category} onChange={event => {
-      setCategory(event.target.value); setCandidate(undefined);
-    }}>{invitationTemplateCategories.map(item=><option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-    {error ? <p role="status" className={s.caption}>Библиотека недоступна. Свой текст можно написать выше.</p>
-      : !templates ? <p role="status" className={s.caption}>Загружаем тексты…</p>
-      : <label className={s.field}><span>Готовый текст</span><select value={candidate?.id ?? ""} onChange={event =>
-        setCandidate(templates.find(item => item.id === event.target.value))}>
-        <option value="">Выберите вариант</option>
-        {templates.filter(item => category === "all" || aliases[category]?.includes((item.category ?? "classic").trim().toLowerCase()))
-          .map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
-      </select></label>}
-    {example && <>
-      <p className={t.example}>{example}</p>
-      <button type="button" className={s.add} onClick={() => { v.setInvitationText(example); setCandidate(undefined); }}>
-        Заменить обращение этим текстом
-      </button>
-    </>}
+    <div className={t.readerBar}>
+      <select aria-label="Настроение текста" value={mood} onChange={event => {
+        setMood(event.target.value);
+        setIndex(0);
+      }}>
+        {invitationMoods.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
+      </select>
+      <button type="button" aria-label="Предыдущий текст" onClick={() => step(-1)}><ChevronLeft size={18}/></button>
+      <button type="button" aria-label="Следующий текст" onClick={() => step(1)}><ChevronRight size={18}/></button>
+    </div>
+    <div className={t.example} aria-live="polite" aria-atomic="true">
+      <div><strong>{candidate.title}</strong><small>{index + 1} из {choices.length}</small></div>
+      <p data-ready-text>{example}</p>
+      {text.length > example.length && <small>Показаны первые 1 000 символов. Вставится только эта часть.</small>}
+    </div>
+    <button type="button" className={s.add} disabled={selected} onClick={() => {
+      setReplacement({ before: v.invitationText, after: example });
+      v.setInvitationText(example);
+    }}>
+      {selected ? "Уже в приглашении" : "Вставить текст"}
+    </button>
+    {replacement && v.invitationText === replacement.after && <button type="button" className={s.textButton}
+      onClick={() => { v.setInvitationText(replacement.before); setReplacement(undefined); }}>
+      Отменить замену
+    </button>}
   </>;
 }
 
@@ -244,14 +246,31 @@ export function DressTools({ v }: { v: Store }) {
 }
 
 export function CoordinatorTools({ v }: { v: Store }) {
-  return <Fold title="Фото, мессенджеры и карта">
+  const hint = useId();
+  const [editing, setEditing] = useState(false);
+  const number = coordinatorNumber(v.coordinatorPhone);
+  const invalid = !editing && !!v.coordinatorPhone.trim() && !number;
+  return <>
+    <label className={s.field}><span>Имя координатора</span>
+      <input value={v.coordinatorName} maxLength={160} autoComplete="off"
+        onChange={event => v.setCoordinatorField("coordinatorName",event.target.value)}/>
+    </label>
+    <div className={s.field}>
+      <label className={s.field}><span>Телефон</span>
+        <input type="tel" value={v.coordinatorPhone} maxLength={80} autoComplete="off"
+          placeholder="+7 999 123-45-67" aria-describedby={hint} aria-invalid={invalid}
+          onFocus={() => setEditing(true)} onBlur={() => setEditing(false)}
+          onChange={event => v.setCoordinatorField("coordinatorPhone",event.target.value)}/>
+      </label>
+      <p id={hint} className={invalid ? t.error : s.caption} role="status">
+        {invalid ? "Проверьте номер с кодом страны. Пока кнопки связи скрыты."
+          : "По этому номеру гости смогут позвонить или отправить SMS."}
+      </p>
+    </div>
+    <label className={s.field}><span>Должность</span>
+      <input value={v.coordinatorRole} maxLength={160} placeholder="Координатор свадьбы"
+        onChange={event => v.setCoordinatorField("coordinatorRole",event.target.value)}/>
+    </label>
     <Photos v={v}/>
-    {([
-      ["coordinatorRole","Должность",160],
-      ["coordinatorTelegram","Ссылка на Telegram",500],
-      ["coordinatorWhatsapp","Ссылка на WhatsApp",500],
-      ["coordinatorMapLink","Ссылка на карту / маршрут",1000],
-    ] as const).map(([field,label,limit])=><label key={field} className={s.field}><span>{label}</span>
-      <input value={v[field]} maxLength={limit} onChange={event=>v.setCoordinatorField(field,event.target.value)}/></label>)}
-  </Fold>;
+  </>;
 }

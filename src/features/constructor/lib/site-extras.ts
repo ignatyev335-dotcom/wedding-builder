@@ -21,6 +21,7 @@ import {
   type RsvpQuestionSettings,
   type WishlistItem,
 } from "@/entities/wedding/model";
+import { defaultNoFlowersText } from "@/features/studio/invitation-copy";
 import { sanitizeMealOptions } from "@/entities/wedding/questionnaire";
 import { photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 
@@ -75,8 +76,7 @@ export const defaultSiteExtras: SiteExtras = {
   wishlistText: "Лучший подарок для нас — вклад в нашу семейную мечту.",
   wishlistItems: [],
   noFlowersEnabled: false,
-  noFlowersText:
-    "Пожалуйста, не дарите нам цветы: мы улетаем в путешествие. Будем рады, если вы замените их бутылочкой любимого вина или книгой.",
+  noFlowersText: defaultNoFlowersText,
   transferDescription: "",
   transferTime: "",
   transferMeetingPoint: "",

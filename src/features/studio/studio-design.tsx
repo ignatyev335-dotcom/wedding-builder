@@ -4,7 +4,7 @@ import {
   ArrowRight, ArrowUp, Check, ChevronRight, Columns2, Eye, ImagePlus, Images,
   LayoutGrid, Music2, SlidersHorizontal, Undo2,
 } from "lucide-react";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useRef, useState, type RefObject } from "react";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { defaultPhotoComposer, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
@@ -29,7 +29,6 @@ type Props = {
   go: (tab: StudioTab) => void;
   focus: (block: Block) => void;
   preview?: (block: Block) => void;
-  openTimer?: boolean;
 };
 
 function jump(target: RefObject<HTMLElement | null>) {
@@ -39,21 +38,13 @@ function jump(target: RefObject<HTMLElement | null>) {
   });
 }
 
-export function DesignEditor({ go, focus, preview, openTimer }: Props) {
+export function DesignEditor({ go, focus, preview }: Props) {
   const v = useWeddingStore();
   const [filter, setFilter] = useState<"all" | "photo" | "art" | "folk">("all");
   const [compare, setCompare] = useState<ThemeCode>();
   const [previous, setPrevious] = useState<Choice>();
   const settings = useRef<HTMLElement>(null);
   const gallery = useRef<HTMLElement>(null);
-  useEffect(() => {
-    if (!openTimer) return;
-    const field = settings.current?.parentElement?.querySelector<HTMLDetailsElement>('[data-mixer="timerStyle"]');
-    if (!field) return;
-    field.open = true;
-    const frame = requestAnimationFrame(() => field.querySelector("summary")?.focus({ preventScroll: true }));
-    return () => cancelAnimationFrame(frame);
-  }, [openTimer]);
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
@@ -120,7 +111,7 @@ export function DesignEditor({ go, focus, preview, openTimer }: Props) {
     <div className={d.settings}>
       <button type="button" className={d.tool} onClick={openMedia} data-cover-action={portrait || undefined}>
         {portrait && !hasPhoto ? <ImagePlus size={19}/> : <Images size={19}/>}
-        <span>{portrait ? hasPhoto ? "Заменить фото на обложке" : "Добавить фото на обложку" : "Фото и галерея"}
+        <span>{portrait ? hasPhoto ? "Заменить фото на обложке" : "Добавить фото на обложку" : "Фотографии и Love Story"}
           <small>{!portrait
             ? (hasPhoto ? "Фото сохранено. На обложке иллюстрация" : "Иллюстрация вместо фото")
             : !hasPhoto ? "Для публикации нужно ваше фото"

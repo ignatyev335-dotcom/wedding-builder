@@ -3,6 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 
@@ -17,7 +18,8 @@ export function guestLanguage(value: string | null | undefined, fallback: Langua
 
 type InvitationSource = Omit<WeddingBuilderData,
   "siteId" | "guests" | "crewTimings" | "pinCode" | "telegramProfile" |
-  "selectedPackage" | "premiumFeatures" | "isPremium" | "isPrivate"
+  "selectedPackage" | "premiumFeatures" | "isPremium" | "isPrivate" |
+  "coordinatorTelegram" | "coordinatorWhatsapp" | "coordinatorMapLink"
 >;
 
 // Do not spread an editor DTO into server-rendered guest props. Selecting the fields
@@ -28,7 +30,7 @@ export function guestView(data: InvitationSource): WeddingBuilderData {
   const platform = data.platformContent;
   const map = flags.MAP && platform.mapEnabled;
   const gifts = !hidden.has("WISHLIST");
-  const contact = !hidden.has("COORDINATOR");
+  const contact = !hidden.has("COORDINATOR") && typeof data.coordinatorName === "string" && data.coordinatorName.trim();
   const after = data.postWeddingAutoEnabled;
   // Snapshots can predate validation. Never publish an unused draft caption
   // when a couple has hidden the text or switched to a different design.
@@ -92,10 +94,9 @@ export function guestView(data: InvitationSource): WeddingBuilderData {
     coordinatorName: contact ? data.coordinatorName : "",
     coordinatorRole: contact ? data.coordinatorRole : "",
     coordinatorPhoto: contact ? data.coordinatorPhoto : null,
-    coordinatorTelegram: contact ? data.coordinatorTelegram : "",
-    coordinatorWhatsapp: contact ? data.coordinatorWhatsapp : "",
-    coordinatorPhone: contact ? data.coordinatorPhone : "",
-    coordinatorMapLink: contact ? data.coordinatorMapLink : "",
+    coordinatorPhone: contact ? coordinatorNumber(data.coordinatorPhone) : "",
+    // Legacy links remain in drafts only, including for previously published snapshots.
+    coordinatorTelegram: "", coordinatorWhatsapp: "", coordinatorMapLink: "",
     photoMask: data.photoMask,
     cardStyle: data.cardStyle,
     language: data.language,

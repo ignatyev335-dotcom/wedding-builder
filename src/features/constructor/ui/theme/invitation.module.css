@@ -556,3 +556,23 @@
 .invitation[data-invitation-theme="FOLK_FROST"] .player button {
   color:#142d47; background:#edf5fb; border:1px solid #6c849b;
 }
+
+/* These are real guest actions, sized for fingers even inside a narrow preview. */
+.invitation [data-vowly-block="COORDINATOR"] :global(.coordinator-actions) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(126px, 100%), 1fr));
+  width: min(100%, 340px);
+  margin-inline: auto;
+  gap: 10px;
+}
+.invitation [data-vowly-block="COORDINATOR"] :global(.coordinator-actions) a {
+  min-height: 46px;
+  padding: 8px;
+  border-radius: var(--chapter-button, 8px);
+  font: 550 15px/1.35 "Vowly Studio Sans", "Segoe UI", sans-serif;
+}
+.invitation [data-vowly-block="COORDINATOR"] :global(.coordinator-actions) a[href^="sms:"] {
+  color: var(--theme-accent);
+  background: transparent;
+  border: 1px solid currentColor;
+}

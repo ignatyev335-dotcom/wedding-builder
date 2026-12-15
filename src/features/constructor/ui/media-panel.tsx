@@ -249,16 +249,16 @@ export function MediaPanel() {
       </div>
       {error && <p className={s.error} data-media-error role="alert">{error}</p>}
 
-      <section className={s.album} aria-label="Галерея">
+      <section className={s.album} aria-label="Love Story">
         <div className={s.albumTitle}>
-          <h2>Галерея</h2><span>{galleryPhotos.length} из {GALLERY_LIMIT}</span>
+          <h2>Love Story</h2><span>{galleryPhotos.length} из {GALLERY_LIMIT}</span>
         </div>
         {hidden ? (
           <div className={s.held}>
             <p>Сейчас галерея скрыта от гостей.</p>
             <button type="button" disabled={busy} className={s.clear}
               onClick={() => void save(() => toggleExtraBlock("GALLERY"), "Галерея включена.")}>
-              Показывать галерею
+              Показывать Love Story
             </button>
           </div>
         ) : <p>{galleryPhotos.length > 1
@@ -268,7 +268,7 @@ export function MediaPanel() {
             : "Фотографии появятся на странице после приглашения."}</p>}
 
         {galleryPhotos.length < GALLERY_LIMIT && (
-          <FileControl target="gallery" title="Добавить фото в галерею" disabled={busy} onPick={pickGallery} />
+          <FileControl target="gallery" title="Добавить фото в Love Story" disabled={busy} onPick={pickGallery} />
         )}
 
         {galleryPhotos.length > 0 && (

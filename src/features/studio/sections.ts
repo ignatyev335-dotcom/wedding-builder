@@ -3,7 +3,7 @@ import type { BuilderModule, ContentBlockCode, ExtraBlockCode, TimelineEvent, We
 export type StudioBlock = ContentBlockCode | ExtraBlockCode;
 export const blockTitles: Record<StudioBlock, string> = {
   WELCOME: "Приглашение",
-  GALLERY: "Галерея",
+  GALLERY: "Love Story",
   COUNTDOWN: "Обратный отсчёт",
   TIMELINE: "Программа дня",
   DRESS_CODE: "Дресс-код",

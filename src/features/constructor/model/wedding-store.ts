@@ -30,6 +30,7 @@ import type {
 } from "@/entities/wedding/model";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { defaultNoFlowersText, legacyNoFlowersText } from "@/features/studio/invitation-copy";
 import { retimeCeremony } from "@/features/studio/sections";
 
 type WeddingStore = WeddingBuilderData & {
@@ -246,8 +247,7 @@ const initialState: WeddingBuilderData = {
   wishlistText: "Лучший подарок для нас — вклад в нашу семейную мечту.",
   wishlistItems: [],
   noFlowersEnabled: false,
-  noFlowersText:
-    "Пожалуйста, не дарите нам цветы: мы улетаем в путешествие. Будем рады, если вы замените их бутылочкой любимого вина или книгой.",
+  noFlowersText: defaultNoFlowersText,
   transferDescription: "",
   transferTime: "",
   transferMeetingPoint: "",
@@ -561,7 +561,11 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
     })),
   setInvitationText: (invitationText) => set({ invitationText }),
   setWishlistText: (wishlistText) => set({ wishlistText }),
-  setNoFlowersEnabled: (noFlowersEnabled) => set({ noFlowersEnabled }),
+  setNoFlowersEnabled: (noFlowersEnabled) => set((state) => ({
+    noFlowersEnabled,
+    noFlowersText: noFlowersEnabled && !state.noFlowersEnabled && state.noFlowersText === legacyNoFlowersText
+      ? defaultNoFlowersText : state.noFlowersText,
+  })),
   setNoFlowersText: (noFlowersText) => set({ noFlowersText }),
   setTransferDescription: (transferDescription) =>
     set({ transferDescription }),

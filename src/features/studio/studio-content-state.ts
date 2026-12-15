@@ -32,7 +32,7 @@ export function sectionSummary(v: WeddingBuilderData, code: StudioBlock) {
       ? v.venueName : v.venueAddress || "Адрес сообщим позже";
     case "TRANSFER": return [v.transferTime, v.transferMeetingPoint].filter(Boolean).join(" · ")
       || v.transferDescription.trim() || "Детали сообщим позже";
-    case "WISHLIST": return v.wishlistText.trim() || v.wishlistItems[0]?.title || "Пожелание о цветах";
+    case "WISHLIST": return v.wishlistText.trim() || v.wishlistItems[0]?.title || "Просьба прийти без цветов";
     case "COORDINATOR": return v.coordinatorName;
     case "FAQ": return v.faqItems[0]?.question || "Вопросы и ответы";
     case "RSVP": {
