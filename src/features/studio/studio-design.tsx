@@ -182,6 +182,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, open
     <header className={d.chapter}>
       <h1 className={s.heading}>Календарь и таймер</h1>
       <p>Выберите календарь и таймер. Их можно сочетать как угодно.</p>
+      {edition === "free" && <p className={d.mouseNote}>Листайте колесом над образцами или тяните ряд мышью.</p>}
     </header>
     <StyleMixer area="date" focus={focus} preview={preview} openContent={() => go("content")}/>
   </>;

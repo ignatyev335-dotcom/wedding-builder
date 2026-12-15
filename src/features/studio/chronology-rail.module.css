@@ -123,3 +123,68 @@
 @media (hover: hover) {
   .buttons button:enabled:hover, .option:hover .label { background: var(--tint); }
 }
+
+/* A low, layered paper mat: color follows the selected invitation. */
+.card {
+  --rail-paper: var(--chronology-paper, #f8f2e8);
+  --rail-ink: var(--chronology-accent, #795443);
+  border-color: color-mix(in srgb, var(--rail-ink) 24%, #fbf6ee);
+  border-radius: 11px;
+  background: var(--rail-paper);
+  box-shadow:
+    inset 0 1px 0 #fff9,
+    0 2px 0 -1px color-mix(in srgb, var(--rail-ink) 40%, transparent),
+    0 5px 9px -5px #40271f55;
+}
+.sample {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 29% 15%, #fff8, transparent 73%),
+    linear-gradient(140deg, var(--rail-paper), color-mix(in srgb, var(--rail-paper) 91%, var(--rail-ink)));
+}
+.sample::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 5px;
+  pointer-events: none;
+  border-radius: 7px;
+  background: repeating-linear-gradient(108deg, transparent 0 2px, #7053480b 2px 3px);
+  opacity: .46;
+}
+.label {
+  border-top: 1px solid color-mix(in srgb, var(--rail-ink) 14%, var(--rail-paper));
+  background: linear-gradient(180deg, #fffdfa, var(--sheet));
+}
+.option input:checked + .card {
+  box-shadow: inset 0 1px 0 #fff9, 0 2px 0 -1px var(--wine), 0 6px 12px -5px #6b273866;
+}
+.option input:checked + .card .label { background: linear-gradient(180deg, #fbf2ee, var(--tint)); }
+.buttons button { background: linear-gradient(145deg, #fffdf9, #f5ebe3); box-shadow: 0 2px 4px #40271f14; }
+@media (any-hover: hover) and (any-pointer: fine) {
+  .rail {
+    padding-bottom: 12px;
+    scroll-snap-type: none;
+    scrollbar-width: auto;
+    scrollbar-color: auto;
+    user-select: none;
+  }
+  .rail::-webkit-scrollbar { height: 11px; }
+  .rail::-webkit-scrollbar-track { background:#eee2d8; border-radius:10px; }
+  .rail::-webkit-scrollbar-thumb {
+    background:#ab8c80;
+    border:2px solid #eee2d8;
+    border-radius:10px;
+  }
+  .rail::-webkit-scrollbar-thumb:hover { background:#84645e; }
+  .rail[data-rail-dragging] *, .rail[data-rail-dragging] { cursor: grabbing !important; }
+  @media (min-width:880px) { .card { grid-template-rows: 101px minmax(22px, auto); } }
+  @media (prefers-reduced-motion:no-preference) {
+    .card { transition: transform 160ms ease, box-shadow 160ms ease; }
+    .rail:not([data-rail-dragging]) .option:hover .card {
+      transform: translateY(-2px);
+      box-shadow: inset 0 1px 0 #fff9, 0 5px 11px -4px #40271f65;
+    }
+  }
+}

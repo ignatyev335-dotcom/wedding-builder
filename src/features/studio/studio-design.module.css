@@ -201,3 +201,8 @@
   font: 550 12px/1.35 var(--studio-sans);
 }
 .tier[data-tier="free"] { background: #e8ebdf; color: #3a523b; }
+
+.chapter .mouseNote { display:none; }
+@media (any-hover: hover) and (any-pointer: fine) {
+  .chapter .mouseNote { display:block; font-size:12px; }
+}

@@ -30,7 +30,7 @@ import type {
 } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
-import { effectiveDesign } from "@/features/constructor/lib/design-editions";
+import { effectiveDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import {
   getDesignThemeFontFace,
@@ -199,6 +199,7 @@ export function InvitationPreview({
       }`}
       style={getInvitationDesignStyle(designTheme, customFont, composer)}
       data-invitation-theme={currentTheme}
+      data-chronology-finish={isUniversalDesign(currentTheme, draft.designPolicy) ? "relief" : undefined}
       data-composer-palette={composer?.palette}
       lang={language.toLowerCase()}
     >

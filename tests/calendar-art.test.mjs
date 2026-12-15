@@ -44,7 +44,8 @@ test("eight stationery calendars have independent artwork; the compact proofs ma
       assert.doesNotMatch(proof, /data-selected-day|data-invitation-date/);
       const svg = guest.match(/<svg.*?<\/svg>/s)[0];
       assert.ok(svg.includes('data-calendar-art="' + code + '"'));
-      assert.ok(proof.includes(svg.replace("data-selected-day", "data-sample-day")));
+      const canonical = (markup) => markup.replace(/cal-[\w:]+(?=-(?:stock|dye|foil|satin|wax|fold))/g, "cal-paint");
+      assert.ok(canonical(proof).includes(canonical(svg).replace("data-selected-day", "data-sample-day")));
       assert.match(svg, /2028/);
       geometry.add(svg.match(/<(?:path|circle|rect|ellipse)\b[^>]+>/g).join(""));
     }
@@ -66,4 +67,27 @@ test("ribbon preserves the Monday to Sunday wedding week across New Year", () =>
   const week = [...html.matchAll(/data-ribbon-day="([^"]+)"/g)].map(([, day]) => day);
   assert.deepEqual(week, ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"]);
   assert.match(html, /data-selected-day="2027-01-01"[^>]*>1<\/text>/);
+});
+
+test("relief materials are local per calendar and cannot steal a neighbouring proof's paint", () => {
+  const renders = ["LETTER", "ARCH", "ORBIT", "LETTER", "CARVED", "FILM"].map((calendarStyle, n) =>
+    createElement(WeddingDateCard, {
+      key: n, date: new Date("2028-02-29T23:30:00Z"), time: "16:30",
+      language: "RU", theme: "EDITORIAL", calendarStyle, compact: n % 2 === 0,
+    }));
+  const html = renderToStaticMarkup(createElement("div", { "data-chronology-finish": "relief" }, renders));
+  const paintings = [];
+  for (const svg of html.matchAll(/<svg.*?<\/svg>/gs)) {
+    const ids = [...svg[0].matchAll(/<(?:linear|radial)Gradient id="([^"]+)"/g)].map(([, id]) => id);
+    const refs = [...svg[0].matchAll(/url\(#([^\)]+)\)/g)].map(([, id]) => id);
+    if (/data-calendar-art="(?:CARVED|FILM)"/.test(svg[0])) {
+      assert.equal(refs.length, 0, "authored art must stay untouched");
+      continue;
+    }
+    assert.ok(refs.length > 0, "missing local material bindings");
+    for (const ref of refs) assert.ok(ids.includes(ref), ref);
+    paintings.push(...ids);
+  }
+  assert.ok(paintings.length >= 4);
+  assert.equal(new Set(paintings).size, paintings.length);
 });

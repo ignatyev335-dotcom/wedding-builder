@@ -380,6 +380,167 @@
   box-shadow: inset 0 0 0 1px #cab9a984, 0 .8cqi 1.2cqi #39282024;
 }
 
+/* The Photo Studio's sample rail and its invitation opt into material relief.
+   Published legacy and author clocks keep the flat fills they shipped with. */
+.paintDefs {
+  position: absolute;
+  inline-size: 0;
+  block-size: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.veins, .dialGround { display: none; }
+
+[data-chronology-finish="relief"] .art {
+  --finish-gold: color-mix(in srgb, #f8ddad 88%, var(--theme-accent, #7d3540));
+  --finish-gold-dark: color-mix(in srgb, #6e481f 69%, var(--paper));
+  --finish-shadow: #3720163b;
+}
+[data-chronology-finish="relief"] .art .coat { fill: var(--clock-coat); }
+[data-chronology-finish="relief"] .art .liner { fill: var(--clock-liner); }
+[data-chronology-finish="relief"] .art .edge { stroke: var(--clock-edge); }
+[data-chronology-finish="relief"] .art .plated { fill: var(--clock-edge); }
+
+/* Debossed type between two blind rules. */
+[data-chronology-finish="relief"] .art[data-countdown-art="MINIMAL"] {
+  --max: 55cqi;
+  position: relative;
+  background: linear-gradient(155deg, color-mix(in srgb, var(--ink) 8%, transparent), transparent 62%);
+  box-shadow: inset 0 1px color-mix(in srgb, var(--ink) 22%, transparent),
+    inset 0 2px color-mix(in srgb, white 22%, transparent),
+    0 1px color-mix(in srgb, var(--ink) 28%, transparent);
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="MINIMAL"] .unit + .unit::before {
+  box-shadow: 1px 0 color-mix(in srgb, white 20%, transparent);
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="MINIMAL"] .unit .digit {
+  translate: 0 .065em;
+  text-shadow: 0 1px color-mix(in srgb, var(--paper) 86%, white), 0 -1px color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+[data-chronology-finish="relief"] .art[data-countdown-art="MINIMAL"][data-countdown-sample] {
+  --max: 50cqi;
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="MINIMAL"][data-countdown-sample] .unit .digit {
+  translate: none;
+}
+
+/* Duplex card stock: bevel, core stock, then a soft contact shadow. */
+[data-chronology-finish="relief"] .art[data-countdown-art="TILES"] .unit::before {
+  background:
+    linear-gradient(132deg, color-mix(in srgb, white 20%, transparent),
+      transparent 58%, color-mix(in srgb, var(--ink) 16%, transparent)),
+    color-mix(in srgb, var(--paper) 91%, var(--accent));
+  box-shadow:
+    inset 0 1px color-mix(in srgb, white 55%, transparent),
+    inset -1px -2px color-mix(in srgb, var(--ink) 20%, transparent),
+    0 .55cqi color-mix(in srgb, var(--paper) 74%, var(--ink)),
+    0 1cqi 1.3cqi var(--finish-shadow);
+}
+
+/* Lift the note off its lining; shade only the front and back folds,
+   leaving the printing surface bright and the real numbers undisturbed. */
+[data-chronology-finish="relief"] .art[data-countdown-art="LETTER"] > .mount {
+  filter: drop-shadow(0 1.15cqi 1cqi var(--finish-shadow));
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="LETTER"] :is(.coat, .pocket) {
+  filter: drop-shadow(0 .55cqi .75cqi #2d160d33);
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="LETTER"] .pocket {
+  fill: var(--clock-coat);
+  stroke: var(--tint);
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="LETTER"] .plated {
+  filter: drop-shadow(0 .55cqi .4cqi #2d160d59);
+}
+
+[data-chronology-finish="relief"] .art[data-countdown-art="BOTANICAL"] > .mount {
+  filter: drop-shadow(0 .65cqi .3cqi var(--finish-shadow));
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="BOTANICAL"] .veins {
+  display: inline;
+  fill: none;
+  stroke: var(--paper);
+  stroke-opacity: .55;
+  stroke-width: .8;
+}
+
+[data-chronology-finish="relief"] .art[data-countdown-art="ARCH"] > .mount {
+  filter: drop-shadow(0 1.1cqi 1cqi var(--finish-shadow));
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="ARCH"] .coat {
+  fill-opacity: 1;
+  stroke: color-mix(in srgb, var(--ink) 59%, var(--paper));
+  stroke-width: 2.2;
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="ARCH"] .edge { stroke-width: 1.2; }
+[data-chronology-finish="relief"] .art[data-countdown-art="ARCH"] .sunRay { stroke: var(--foil); }
+[data-chronology-finish="relief"] .art[data-countdown-art="ARCH"] .sunRay:nth-child(odd) { opacity: .65; }
+
+[data-chronology-finish="relief"] .art[data-countdown-art="RIBBON"] > .mount {
+  filter: drop-shadow(0 1.05cqi .75cqi var(--finish-shadow));
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="RIBBON"] .edge { stroke-opacity: .92; }
+
+[data-chronology-finish="relief"] .art[data-countdown-art="VOWS"] :is(.band,.edge) {
+  filter: drop-shadow(0 .65cqi .43cqi var(--finish-shadow));
+  stroke-width: 5.2;
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="VOWS"] .band { stroke: var(--clock-coat); }
+[data-chronology-finish="relief"] .art[data-countdown-art="VOWS"] .gem {
+  fill: #f6ede6;
+  stroke: #b78460;
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="VOWS"] .gem + path { stroke: #a77c63; }
+
+[data-chronology-finish="relief"] .art[data-countdown-art="SEAL"] .drawing {
+  filter: drop-shadow(0 3.8cqi 2.5cqi #35201b61);
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="SEAL"] .liner { stroke: var(--clock-edge); }
+[data-chronology-finish="relief"] .art[data-countdown-art="SEAL"] .edge { stroke-opacity: .9; }
+
+[data-chronology-finish="relief"] .art[data-countdown-art="PETALS"] > .mount {
+  filter: drop-shadow(0 .9cqi .65cqi var(--finish-shadow));
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="PETALS"] .coat {
+  fill-opacity: 1;
+  stroke: color-mix(in srgb, var(--ink) 63%, var(--paper));
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="PETALS"] .edge {
+  stroke-opacity: .9;
+  stroke-width: 1.25;
+}
+
+[data-chronology-finish="relief"] .art[data-countdown-art="PEARL"] .unit .face {
+  background:
+    radial-gradient(ellipse at 29% 24%, #fff 1%, #fffc 6%, #fff0 22%),
+    radial-gradient(ellipse at 78% 79%, #fac6b7a3 2%, #f5cdcf65 17%, transparent 52%),
+    radial-gradient(ellipse at 17% 83%, #c1e0e6a3 4%, transparent 39%),
+    radial-gradient(circle at 38% 30%, #fff9ee 5%, #efe9df 48%, #c5b6c4 70%, #8f858d 78%);
+  box-shadow: inset 0 .6cqi 1cqi #fff8f8b3, inset -.9cqi -1.6cqi 1.4cqi #74566459,
+    0 1.05cqi 1.5cqi #35201142;
+}
+
+[data-chronology-finish="relief"] .art[data-countdown-art="CRYSTAL"] .unit .face {
+  filter: drop-shadow(.35cqi 1.7cqi 1.3cqi #233f4b45);
+}
+
+[data-chronology-finish="relief"] .art[data-countdown-art="DIAL"] .drawing {
+  filter: drop-shadow(0 1.45cqi 1cqi var(--finish-shadow));
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="DIAL"] .dialGround {
+  display: inline;
+  fill: var(--clock-coat);
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="DIAL"] .edge {
+  stroke-width: 4.8;
+  opacity: 1;
+}
+[data-chronology-finish="relief"] .art[data-countdown-art="DIAL"] .dialHand {
+  stroke: var(--accent);
+  stroke-width: 1.8;
+}
+
 /* Small specimens never masquerade as additional live timers. */
 .art[data-countdown-sample] { margin: 0; width: 100%; }
 .art[data-countdown-sample] .unit[data-countdown-unit] { gap: 0; }

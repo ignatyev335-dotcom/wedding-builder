@@ -133,3 +133,54 @@
   outline: 1px solid var(--divider);
   outline-offset: 1px;
 }
+
+/* A fixed light source, visible paper edges, and different materials. Do not
+   apply these finishes to author editions or to previously published presets. */
+.printExtra { display: none; }
+[data-chronology-finish="relief"] :is(.stationery, .orbit) {
+  --print-paper-light: color-mix(in srgb, var(--theme-bg) 85%, white);
+  --print-paper-edge: color-mix(in srgb, var(--theme-bg) 84%, var(--theme-accent));
+  --print-ink-light: color-mix(in srgb, var(--theme-accent) 87%, white);
+  --print-ink-edge: color-mix(in srgb, var(--theme-accent) 74%, #26191a);
+  --print-foil-edge: color-mix(in srgb, var(--theme-accent) 84%, #35251a);
+  --print-foil-core: color-mix(in srgb, var(--theme-accent) 64%, #cbab85);
+  --print-foil-glint: color-mix(in srgb, var(--theme-accent) 36%, #fff0d4);
+  --print-shadow: #2f1e2338;
+  --petal: color-mix(in srgb, var(--theme-bg) 76%, var(--theme-accent));
+  overflow: visible;
+}
+[data-chronology-finish="relief"] .printExtra { display: initial; }
+[data-chronology-finish="relief"] .stationery:is([data-calendar-art="LETTER"], [data-calendar-art="ARCH"],
+  [data-calendar-art="PETALS"], [data-calendar-art="ALMANAC"]) {
+  filter: drop-shadow(0 1px 1px #2113182e) drop-shadow(1px 5px 5px #21131823);
+}
+[data-chronology-finish="relief"] .stationery[data-calendar-art="SEAL"] {
+  filter: drop-shadow(1px 3px 1.5px #21131838) drop-shadow(2px 6px 6px #21131823);
+}
+[data-chronology-finish="relief"] :is(.satinFace, .ribbonFace) {
+  filter: drop-shadow(0 2px 1px #2c172538);
+}
+[data-chronology-finish="relief"] :is(.stockFace, .laidPaper, .letterInsert, .sealStamp) { fill: var(--print-stock); }
+[data-chronology-finish="relief"] :is(.dyedFace, .envelopeBack, .envelopePocket, .ribbonFace) { fill: var(--print-dye); }
+[data-chronology-finish="relief"] :is(.orbitFoil, .ringGem) { fill: var(--print-foil); }
+[data-chronology-finish="relief"] .satinFace { fill: var(--print-satin); }
+[data-chronology-finish="relief"] .raisedWax { fill: var(--print-wax); }
+[data-chronology-finish="relief"] .binding { stroke: var(--print-foil); stroke-width: 3px; }
+[data-chronology-finish="relief"] .fanlight path { stroke: var(--theme-bg); stroke: color-mix(in srgb, var(--theme-bg) 91%, var(--theme-accent)); }
+[data-chronology-finish="relief"] .printLeaf { filter: drop-shadow(.8px 1.2px .65px var(--print-shadow)); }
+[data-chronology-finish="relief"] .emboss { filter: drop-shadow(0 1px 1px var(--print-shadow)); }
+[data-chronology-finish="relief"] .cutPaper { stroke: var(--print-paper-edge); stroke-width: 3px; }
+[data-chronology-finish="relief"] .laidPaper { filter: drop-shadow(1px 2px 1px var(--print-shadow)); }
+[data-chronology-finish="relief"] .envelopeBack { opacity: .63; }
+[data-chronology-finish="relief"] .letterInsert { filter: drop-shadow(2px 3px 2px #2417185a); }
+[data-chronology-finish="relief"] .envelopeFold { fill: var(--print-fold); opacity: .94; stroke: color-mix(in srgb, currentColor 55%, var(--theme-bg)); stroke-width: 1px; }
+[data-chronology-finish="relief"] .sealStamp { filter: drop-shadow(1px 2px 1px #2417187a); }
+[data-chronology-finish="relief"] .ribbonTag { filter: drop-shadow(1px 2px 1px #24171885); }
+[data-chronology-finish="relief"] .ringBand { stroke: var(--print-foil); }
+[data-chronology-finish="relief"] .ringRule { stroke: var(--print-foil-edge); }
+[data-chronology-finish="relief"] .ringShadow { fill: var(--print-shadow); filter: blur(1.7px); }
+[data-chronology-finish="relief"] .orbit { filter: drop-shadow(1px 4px 4px #25191740); }
+[data-chronology-finish="relief"] .orbitWeekday { transform: translateY(-4px); }
+[data-chronology-finish="relief"] .orbitWeekdayMain { transform: translateY(-3px); }
+[data-chronology-finish="relief"] .orbitNumber { font-size: 70px; transform: translateY(-5px); }
+[data-chronology-finish="relief"] .orbitMonth { transform: translateY(7px); }

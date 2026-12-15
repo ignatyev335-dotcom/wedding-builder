@@ -1,3 +1,5 @@
+import { useId, type CSSProperties } from "react";
+
 import type { CalendarStyleCode } from "@/entities/wedding/model";
 import { monthGrid, weekStrip } from "./guest-flow";
 import s from "./calendar-art.module.css";
@@ -66,6 +68,63 @@ type Stationery = Exclude<Artwork["style"], "FILM" | "CARVED" | "TICKET" | "ORBI
 type DayMarker = { "data-sample-day": string } | { "data-selected-day": string };
 const paper = "var(--theme-bg)";
 const ink = "currentColor";
+
+const materialKeys = {
+  LETTER: ["dye", "stock", "fold"], BOTANICAL: ["stock"], ARCH: ["dye", "foil"],
+  RIBBON: ["dye", "satin"], VOWS: ["foil"], SEAL: ["wax"],
+  PETALS: ["stock"], ALMANAC: ["stock", "dye", "foil"], ORBIT: ["stock", "foil"],
+} as const;
+
+/** Vector finishes keep print-sized detail at both guest and specimen scale.
+ * Each SVG owns its paint server IDs, including when many proofs coexist. */
+function MaterialInks({ id, style }: { id: string; style: Stationery | "ORBIT" }) {
+  const keys: readonly string[] = materialKeys[style];
+  return (
+    <defs>
+      {keys.includes("stock") && <linearGradient id={id + "-stock"} x1="0%" y1="0%" x2="86%" y2="100%">
+        <stop stopColor="var(--print-paper-light)"/>
+        <stop offset=".58" stopColor={paper}/>
+        <stop offset="1" stopColor="var(--print-paper-edge)"/>
+      </linearGradient>}
+      {keys.includes("dye") && <linearGradient id={id + "-dye"} x1="4%" y1="0%" x2="88%" y2="100%">
+        <stop stopColor="var(--print-ink-light)"/>
+        <stop offset=".48" stopColor={ink}/>
+        <stop offset="1" stopColor="var(--print-ink-edge)"/>
+      </linearGradient>}
+      {keys.includes("foil") && <linearGradient id={id + "-foil"} x1="10%" y1="0%" x2="88%" y2="95%">
+        <stop stopColor="var(--print-foil-edge)"/>
+        <stop offset=".25" stopColor="var(--print-foil-glint)"/>
+        <stop offset=".43" stopColor="var(--print-foil-edge)"/>
+        <stop offset=".66" stopColor="var(--print-foil-core)"/>
+        <stop offset=".89" stopColor="var(--print-foil-edge)"/>
+        <stop offset="1" stopColor="var(--print-foil-core)"/>
+      </linearGradient>}
+      {keys.includes("fold") && <linearGradient id={id + "-fold"} x1="20%" y1="0%" x2="65%" y2="100%">
+        <stop stopColor="var(--print-paper-edge)"/>
+        <stop offset=".07" stopColor="var(--print-ink-light)"/>
+        <stop offset=".63" stopColor={ink}/>
+        <stop offset="1" stopColor="var(--print-ink-edge)"/>
+      </linearGradient>}
+      {keys.includes("satin") && <linearGradient id={id + "-satin"} x1="13%" y1="0%" x2="75%" y2="100%">
+        <stop stopColor="var(--print-ink-edge)"/>
+        <stop offset=".32" stopColor="var(--print-ink-light)"/>
+        <stop offset=".57" stopColor={ink}/>
+        <stop offset=".96" stopColor="var(--print-ink-edge)"/>
+      </linearGradient>}
+      {keys.includes("wax") && <radialGradient id={id + "-wax"} cx="39%" cy="34%" r="65%">
+        <stop offset=".16" stopColor="var(--print-ink-light)"/>
+        <stop offset=".6" stopColor={ink}/>
+        <stop offset=".88" stopColor="var(--print-ink-edge)"/>
+        <stop offset=".96" stopColor="var(--print-ink-light)"/>
+        <stop offset="1" stopColor="var(--print-ink-edge)"/>
+      </radialGradient>}
+    </defs>
+  );
+}
+
+function materialStyle(id: string, style: Stationery | "ORBIT") {
+  return Object.fromEntries(materialKeys[style].map(key => ["--print-" + key, `url(#${id}-${key})`])) as CSSProperties;
+}
 
 // All four month compositions use the very same Monday-first UTC cells. The
 // height of a row adapts to a 4/5/6-week month, not to the specimen's width.
@@ -140,18 +199,29 @@ function MonthSheet({ style, date, locale, week, marker }: Pick<Artwork, "date" 
   const month = date.toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
   const title = month.charAt(0).toLocaleUpperCase(locale) + month.slice(1);
   const year = date.getUTCFullYear();
+  const arch = "M19 355V166a161 161 0 0 1 322 0V355Z";
   return (
     <>
       {style === "BOTANICAL" && <>
-        <g transform="scale(.83)"><Sprig/></g>
-        <g transform="translate(360 360) scale(-.65)"><Sprig/></g>
+        <g className={s.printExtra}>
+          <rect x="4" y="12" width="352" height="340" rx="8" className={s.stockFace} stroke="var(--print-paper-edge)"/>
+          <path d="M17 150V339H239M112 22H344V228" fill="none" stroke={ink} opacity=".31"/>
+          <path d="M18 150V338H239M112 23H343V228" fill="none" stroke="var(--print-paper-light)"/>
+        </g>
+        <g className={s.printLeaf} transform="scale(.83)"><Sprig/></g>
+        <g className={s.printLeaf} transform="translate(360 360) scale(-.65)"><Sprig/></g>
         <text className={s.scriptFace} x="180" y="65" fontSize="38">{title}</text>
         <text x="182" y="95" fontSize="15" letterSpacing="4">{year}</text>
         <path d="M109 90h30m82 0h30" fill="none" stroke={ink} opacity=".55"/>
       </>}
       {style === "ARCH" && <>
-        <path d="M19 355V166a161 161 0 0 1 322 0V355Z"/>
-        <g fill="none" stroke={paper}>
+        <path d={arch} className={s.dyedFace}/>
+        <g className={s.printExtra}>
+          <path d={arch} fill="none" stroke="var(--print-foil)" strokeWidth="4.5"/>
+          <path d="M27 349H333" fill="none" stroke="var(--print-ink-edge)" strokeWidth="4"/>
+          <path d="M14 355H346L342 358H18Z" fill="var(--print-foil)"/>
+        </g>
+        <g fill="none" stroke={paper} className={s.fanlight}>
           <path d="M26 348V166a154 154 0 0 1 308 0V348Z"/>
           {Array.from({ length: 19 }, (_, index) =>
             <path key={index} d={index % 2 ? "M180 45V31" : "M180 47V23"}
@@ -163,22 +233,29 @@ function MonthSheet({ style, date, locale, week, marker }: Pick<Artwork, "date" 
         <text x="182" y="339" fontSize="14" letterSpacing="4" fill={paper}>{year}</text>
       </>}
       {style === "PETALS" && <>
-        <path fill="var(--petal)" stroke={ink} strokeWidth="1.2"
+        <path fill="var(--petal)" stroke={ink} strokeWidth="1.2" className={s.cutPaper}
           d="M30 30Q30 2 58 16Q80-6 101 16Q121-6 140 16Q161-6 180 16Q199-6 220 16Q239-6 259 16Q280-6 302 16Q330 2 330 30Q358 30 344 58Q366 80 344 101Q366 121 344 140Q366 161 344 180Q366 199 344 220Q366 239 344 259Q366 280 344 302Q358 330 330 330Q330 358 302 344Q280 366 259 344Q239 366 220 344Q199 366 180 344Q161 366 140 344Q121 366 101 344Q80 366 58 344Q30 358 30 330Q2 330 16 302Q-6 280 16 259Q-6 239 16 220Q-6 199 16 180Q-6 161 16 140Q-6 121 16 101Q-6 80 16 58Q2 30 30 30Z"/>
-        <rect x="25" y="25" width="310" height="310" rx="32" fill={paper} stroke={ink} strokeDasharray="1 4"/>
-        {[55, 305].map(x => <g key={x} transform={`translate(${x} 55) scale(.7)`}><Blossom/><circle r="4" fill={paper}/></g>)}
+        <rect x="25" y="25" width="310" height="310" rx="32" fill={paper} stroke={ink} strokeDasharray="1 4" className={s.laidPaper}/>
+        <rect className={s.printExtra} x="27" y="26" width="306" height="306" rx="30" fill="none" stroke="var(--print-paper-light)" strokeDasharray="1 4"/>
+        {[55, 305].map(x => <g key={x} className={s.emboss} transform={`translate(${x} 55) scale(.7)`}><Blossom/><circle r="4" fill={paper}/></g>)}
         <text x="180" y="67" fontSize="37" fontFamily="Vowly Cormorant, Georgia, serif" fontStyle="italic">{title}</text>
         <text x="182" y="325" fontSize="15" letterSpacing="4">{year}</text>
       </>}
       {style === "ALMANAC" && <>
         <path d="M13 31H347V351H13Z" fill="var(--petal)" stroke={ink}/>
         <path d="M13 338H347M13 344H347" stroke={ink} opacity=".7"/>
-        <path d="M13 19H347V318L327 338H13Z" fill={paper} stroke={ink} strokeWidth="1.5"/>
-        <path d="M13 19H61V338H13ZM327 338V318H347Z"/>
+        <path d="M13 19H347V318L327 338H13Z" fill={paper} stroke={ink} strokeWidth="1.5" className={s.stockFace}/>
+        <path d="M13 19H61V338H13Z" className={s.dyedFace}/>
+        <path d="M327 338V318H347Z" className={s.dyedFace}/>
+        <g className={s.printExtra}>
+          <path d="M19 24V331M23 24V331M53 24V331" fill="none" stroke={paper} opacity=".36" strokeWidth="1.2"/>
+          <path d="M61 20H343M61 336H323" stroke="var(--print-paper-light)" fill="none"/>
+          <path d="M326 319H346L326 339Z" fill="none" stroke="var(--print-paper-light)" opacity=".74"/>
+        </g>
         <text x="0" y="0" transform="translate(48 183) rotate(-90)" fill={paper} className={s.printFace} fontSize="32" letterSpacing="8">{year}</text>
         {[109, 145, 262, 298].map(x => <g key={x} transform={`translate(${x} 4)`}>
           <circle cy="25" r="6"/>
-          <rect x="-3.5" width="7" height="28" rx="3.5" fill={paper} stroke={ink} strokeWidth="2"/>
+          <rect x="-3.5" width="7" height="28" rx="3.5" fill={paper} stroke={ink} strokeWidth="2" className={s.binding}/>
         </g>)}
         <text x="204" y="74" className={s.printFace} fontSize="31">{title}</text>
         <path d="M68 85H340M68 88H340" stroke={ink}/>
@@ -190,7 +267,7 @@ function MonthSheet({ style, date, locale, week, marker }: Pick<Artwork, "date" 
 
 function Bow() {
   return (
-    <g>
+    <g className={s.satinFace}>
       <path d="M180 36C131 43 114 86 55 58C37 50 17 53 6 69Q20 59 29 65L21 82Q37 66 58 76C120 96 138 43 180 41C239 38 257 98 306 67Q335 52 354 65L339 51L350 42Q326 38 301 52C251 78 237 29 180 36Z"/>
       <path d="M180 38C154 14 122-5 106 9C83 32 127 60 180 40C204 52 271 41 253 13C241-6 202 20 180 38Z"/>
       <path d="M169 36C121 17 103 20 112 34Q118 46 169 36M189 38C227 21 262 16 243 30Q229 42 189 38"
@@ -237,7 +314,7 @@ function StationeryDrawing({ style, date, locale, month, week, marker, weekday }
         return (
           <g key={stamp} data-ribbon-day={stamp} transform={`translate(${54 + 42 * index} 0)`}
             fill={paper} opacity={item.getUTCMonth() === date.getUTCMonth() ? 1 : .65}>
-            {selected && <path d="M-18 126H18V191L0 184L-18 191Z"/>}
+            {selected && <path d="M-18 126H18V191L0 184L-18 191Z" className={s.ribbonTag}/>}
             <text y="145" fontSize="14" fill={selected ? ink : paper}>{week[index]}</text>
             <text {...(selected ? marker : {})} y="175" fontSize="23" className={s.printFace} fill={selected ? ink : paper}>{item.getUTCDate()}</text>
           </g>
@@ -250,19 +327,24 @@ function StationeryDrawing({ style, date, locale, month, week, marker, weekday }
     const name = date.toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
     return (
       <>
+        <g className={s.printExtra}>
+          <ellipse cx="104" cy="205" rx="72" ry="3" className={s.ringShadow}/>
+          <ellipse cx="257" cy="205" rx="72" ry="3" className={s.ringShadow}/>
+        </g>
         <g fill="none" stroke={ink}>
           {[103, 257].map(x => <g key={x}>
-            <circle cx={x} cy="112" r="91" stroke={paper} strokeWidth="12"/>
-            <circle cx={x} cy="112" r="94" strokeWidth="2.4"/>
+            <circle cx={x} cy="112" r="91" stroke={paper} strokeWidth="12" className={s.ringBand}/>
+            <circle cx={x} cy="112" r="94" strokeWidth="2.4" className={s.ringRule}/>
             <circle cx={x} cy="112" r="88"/>
           </g>)}
           <g transform="rotate(18 103 112)" strokeDasharray="34 326">
-            <circle pathLength="360" cx="103" cy="112" r="91" stroke={paper} strokeWidth="12"/>
-            <circle pathLength="360" cx="103" cy="112" r="94" strokeWidth="2.4"/>
+            <circle pathLength="360" cx="103" cy="112" r="91" stroke={paper} strokeWidth="12" className={s.ringBand}/>
+            <circle pathLength="360" cx="103" cy="112" r="94" strokeWidth="2.4" className={s.ringRule}/>
             <circle pathLength="360" cx="103" cy="112" r="88"/>
           </g>
           <g transform="translate(294 26) rotate(23)" fill={paper} strokeWidth="1.5">
-            <path d="M0 5L-19-10L-12-19H12L19-10Z"/>
+            <path d="M0 5L-19-10L-12-19H12L19-10Z" className={s.ringGem}/>
+            <path d="M-12-19H0L-8-10H-19Z" fill="var(--print-foil-glint)" stroke="none" className={s.printExtra}/>
             <path d="M-19-10H19M0 5L-8-10L0-19L8-10Z" fill="none"/>
           </g>
           <path d="M31 232H76M284 232H329"/>
@@ -281,7 +363,12 @@ function StationeryDrawing({ style, date, locale, month, week, marker, weekday }
       <path d="M7 120Q52 147 116 96L241 98Q314 143 353 111L337 147L352 190Q311 208 245 170L120 170Q43 211 7 194L23 162Z" opacity=".24"/>
       <path d="M8 126Q58 150 111 105M349 120Q313 145 241 105M9 189Q43 203 116 166M350 185Q314 202 243 163"
         stroke={ink} fill="none" opacity=".6"/>
-      <path d="M182 10C220 0 229 22 250 26Q286 37 296 80Q327 112 309 150C310 189 304 208 281 226Q258 264 213 265C190 283 168 260 141 269Q101 267 78 226Q46 205 51 171C30 133 63 117 54 94Q54 66 87 49Q107 10 151 15Q165 2 182 10Z"/>
+      <path d="M182 10C220 0 229 22 250 26Q286 37 296 80Q327 112 309 150C310 189 304 208 281 226Q258 264 213 265C190 283 168 260 141 269Q101 267 78 226Q46 205 51 171C30 133 63 117 54 94Q54 66 87 49Q107 10 151 15Q165 2 182 10Z" className={s.raisedWax}/>
+      <g className={s.printExtra}>
+        <circle cx="180" cy="140" r="107" fill="var(--print-wax)" stroke="var(--print-ink-edge)" strokeWidth="2.4"/>
+        <path d="M80 105A107 107 0 0 1 236 48M219 239a107 107 0 0 0 63-68"
+          fill="none" stroke="var(--print-ink-light)" strokeWidth="2"/>
+      </g>
       <g fill="none" stroke={paper}>
         <circle cx="180" cy="140" r="117" strokeWidth="6" opacity=".24"/>
         <circle cx="180" cy="140" r="111"/>
@@ -301,6 +388,7 @@ function StationeryDrawing({ style, date, locale, month, week, marker, weekday }
 }
 
 export function CalendarArt({ style, date, locale, month, week, compact }: Artwork) {
+  const id = "cal-" + useId();
   const stamp = date.toISOString().slice(0, 10);
   const marker = compact ? { "data-sample-day": stamp } : { "data-selected-day": stamp };
   const day = date.getUTCDate();
@@ -382,14 +470,22 @@ export function CalendarArt({ style, date, locale, month, week, compact }: Artwo
   if (style !== "ORBIT") {
     const height = { LETTER: 309, RIBBON: 215, VOWS: 250, SEAL: 280, BOTANICAL: 360, ARCH: 360, PETALS: 360, ALMANAC: 360 };
     return (
-      <svg {...shared} className={s.stationery} viewBox={`0 0 360 ${height[style]}`}>
+      <svg {...shared} className={s.stationery} style={materialStyle(id, style)} viewBox={`0 0 360 ${height[style]}`}>
+        <MaterialInks id={id} style={style}/>
         <StationeryDrawing style={style} date={date} locale={locale} month={month} week={week} marker={marker} weekday={weekday}/>
       </svg>
     );
   }
 
   return (
-    <svg {...shared} className={s.orbit} viewBox="0 0 360 360">
+    <svg {...shared} className={s.orbit} style={materialStyle(id, "ORBIT")} viewBox="0 0 360 360">
+      <MaterialInks id={id} style="ORBIT"/>
+      <g className={s.printExtra}>
+        <circle cx="180" cy="180" r="177" className={s.orbitFoil}/>
+        <circle cx="180" cy="180" r="165" className={s.stockFace}/>
+        <circle cx="180" cy="180" r="117" fill="none" stroke={paper} strokeWidth="7" opacity=".8"/>
+        <circle cx="180" cy="180" r="105" className={s.stockFace} stroke="var(--print-paper-edge)" strokeWidth="2"/>
+      </g>
       <g fill="none" stroke="currentColor">
         <circle cx="180" cy="180" r="178" opacity=".4"/>
         <circle cx="180" cy="180" r="171" strokeDasharray="1 4.37"/>
@@ -406,16 +502,16 @@ export function CalendarArt({ style, date, locale, month, week, compact }: Artwo
             <path d="M180 30l2 7 5 1-5 2-2 7-2-7-5-2 5-1Z" fill="currentColor" transform={`rotate(${(index + .5) * 360 / 7} 180 180)`}/>
             {iso === stamp && <circle cx={x} cy={y} r="26" fill="currentColor"/>}
             <g fill={iso === stamp ? "var(--theme-bg)" : "currentColor"}>
-              <text x={x} y={y - 4} fontSize="13" fontWeight="500">{week[index]}</text>
+              <text className={s.orbitWeekday} x={x} y={y - 4} fontSize="13" fontWeight="500">{week[index]}</text>
               <text x={x} y={y + 15} fontSize="18" fontWeight="500">{item.getUTCDate()}</text>
             </g>
           </g>
         );
       })}
       <g fill="currentColor">
-        <text x="180" y="126" fontSize="14" letterSpacing="1.5">{weekday.toLocaleUpperCase(locale)}</text>
-        <text {...marker} x="180" y="207" fontFamily="Vowly Studio Display, Georgia, serif" fontSize="82">{number}</text>
-        <text x="180" y="238" fontSize="16" letterSpacing=".4">{month.toLocaleUpperCase(locale)}</text>
+        <text className={s.orbitWeekdayMain} x="180" y="126" fontSize="14" letterSpacing="1.5">{weekday.toLocaleUpperCase(locale)}</text>
+        <text {...marker} className={s.orbitNumber} x="180" y="207" fontFamily="Vowly Studio Display, Georgia, serif" fontSize="82">{number}</text>
+        <text className={s.orbitMonth} x="180" y="238" fontSize="16" letterSpacing=".4">{month.toLocaleUpperCase(locale)}</text>
       </g>
     </svg>
   );

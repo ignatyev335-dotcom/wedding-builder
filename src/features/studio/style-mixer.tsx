@@ -219,7 +219,7 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
       "--chronology-accent":tone.accent,
       "--chronology-ink":tone.ink,
     } as CSSProperties;
-    return <div className={chronology.collection} data-chronology-collection style={previewPalette}>
+    return <div className={chronology.collection} data-chronology-collection data-chronology-finish="relief" style={previewPalette}>
       <ChronologyRail field="calendarStyle" title="Календарь" previous="Предыдущие календари" next="Следующие календари"
         choices={universalCalendars} labels={calendars} value={calendar} render={calendarSample}
         choose={(value)=>{v.setCalendarStyle(value); if(calendarVisible) focus?.("WELCOME");}} controls={calendarControls}/>

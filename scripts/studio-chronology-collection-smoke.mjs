@@ -18,8 +18,8 @@ async function pageAt(width,height=900){
   return page;
 }
 try{
-  for(const width of [320,390,1440]){
-    const page=await pageAt(width);
+  for(const width of process.env.VOWLY_SCROLL_DESKTOP_ONLY === "1" ? [1440] : [320,390,1440]){
+    const page=await pageAt(width,width===1440 ? 690 : 900);
     const errors=[];
     page.on("pageerror",error=>errors.push(error.message));
     await page.goto(new URL("/create?theme=in-frame",origin).href);
@@ -36,6 +36,7 @@ try{
     await design("date").click();
     const picker=page.locator("[data-chronology-collection]");
     await picker.waitFor({timeout:3000});
+    assert.equal(await picker.getAttribute("data-chronology-finish"),"relief");
     const calendar=picker.locator('[data-mixer="calendarStyle"]');
     const timer=picker.locator('[data-mixer="timerStyle"]');
     const canvas=page.locator("#studio-preview");
@@ -44,6 +45,44 @@ try{
     assert.deepEqual(await options(timer),timerCodes);
     assert.equal(await picker.locator("details, summary").count(),0,"both collections are visible without separate sub-tabs or disclosures");
     assert.equal(await picker.getByText("Кинолента",{exact:true}).count(),0);
+    if(width===1440){
+      const rail=calendar.getByRole("radiogroup");
+      const editor=page.locator('[data-studio-page="design"]');
+      const left=()=>rail.evaluate(el=>el.scrollLeft);
+      const top=()=>editor.evaluate(el=>el.scrollTop);
+      const before=await top();
+      await rail.hover();
+      await page.mouse.wheel(0,360);
+      await page.waitForFunction(()=>document.querySelector('[data-mixer="calendarStyle"] [role=radiogroup]').scrollLeft>80,
+        null,{timeout:2500});
+      assert.equal(await top(),before,"wheel over the rail scrolls sideways first, not the outer page");
+      const fromTrackpad=await left();
+      await page.mouse.wheel(-105,0);
+      await page.waitForFunction(previous=>document.querySelector('[data-mixer="calendarStyle"] [role=radiogroup]').scrollLeft<previous-10,
+        fromTrackpad,{timeout:2500});
+      assert.equal(await top(),before,"native horizontal scrolling still works");
+      await rail.evaluate(el=>{el.scrollLeft=0;});
+      const box=await rail.boundingBox();
+      const selected=await rail.locator("input:checked").inputValue();
+      const dragY=box.y+55;
+      await page.mouse.move(box.x+box.width*.7,dragY);
+      await page.mouse.down();
+      await page.mouse.move(box.x+box.width*.3,dragY,{steps:10});
+      await page.mouse.up();
+      assert.ok(await left() > 70,"dragging the rail scrolls options");
+      assert.equal(await rail.locator("input:checked").inputValue(),selected,"drag does not select a style");
+      await rail.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+      await rail.hover();
+      const atEnd=await top();
+      assert.ok(await editor.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop>8),
+        "test viewport must leave room for the editor to scroll");
+      await page.mouse.wheel(0,360);
+      await page.waitForFunction(previous=>document.querySelector('[data-studio-page="design"]').scrollTop>previous+1,
+        atEnd,{timeout:2500});
+      await page.setViewportSize({width,height:900});
+      await editor.evaluate(el=>el.scrollTop=0);
+      await rail.evaluate(el=>el.scrollLeft=0);
+    }
     if(shots) {
       await page.evaluate(()=>document.fonts.ready);
       await page.screenshot({path:shots+"/chronology-"+width+".png"});
@@ -87,6 +126,7 @@ try{
       await guest.goto(await link.getAttribute("href"));
       await guest.locator('[data-calendar-style="ALMANAC"]').waitFor({state:"attached"});
       await guest.locator('[data-countdown-style="PEARL"]').waitFor({state:"attached"});
+      assert.equal(await guest.locator(".wedding-site-preview").getAttribute("data-chronology-finish"),"relief");
       assert.ok(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await guest.close();
       await main("design").click();
@@ -95,6 +135,7 @@ try{
       assert.equal(await design("date").count(),0);
       await preview("calendar","CARVED").waitFor({state:"attached"});
       await preview("countdown","CARVED").waitFor({state:"attached"});
+      assert.equal(await canvas.locator(".wedding-site-preview").getAttribute("data-chronology-finish"),null);
     }
     assert.deepEqual(errors,[]);
     await page.close();

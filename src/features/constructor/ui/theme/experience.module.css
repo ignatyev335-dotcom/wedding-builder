@@ -345,3 +345,51 @@ span.plate {
 }
 span.plate .plateDay { font-size: 41cqi; }
 span.plate .plateMonth { font-size: 11cqi; letter-spacing: .07em; }
+
+/* The universal collection uses paper impressions; legacy layouts keep
+   their existing padding, marks, and plain backgrounds. */
+[data-chronology-finish="relief"] :is(.calendar, .strip, .plate) {
+  --stationery-high: color-mix(in srgb, var(--theme-bg) 87%, white);
+  --stationery-low: color-mix(in srgb, var(--theme-bg) 89%, var(--theme-accent));
+  --stationery-edge: color-mix(in srgb, var(--theme-bg) 63%, var(--theme-accent));
+  --stationery-border: color-mix(in srgb, var(--theme-accent) 31%, transparent);
+  --stationery-ink-low: color-mix(in srgb, var(--theme-accent) 83%, #281819);
+  background: linear-gradient(147deg, var(--stationery-high), var(--theme-bg) 57%, var(--stationery-low));
+  border: 1px solid var(--stationery-border);
+  box-shadow: inset 0 1px 0 var(--stationery-high), 0 2px 0 var(--stationery-edge), 0 5px 9px #30202220;
+}
+[data-chronology-finish="relief"] .calendar {
+  padding-inline: 5%;
+  border-radius: 2px;
+}
+[data-chronology-finish="relief"] .calendar strong {
+  text-shadow: 0 1px var(--stationery-high);
+}
+[data-chronology-finish="relief"] .calendar .weddingDay {
+  background: radial-gradient(ellipse at 42% 45%, var(--stationery-low) 20%, transparent 62%);
+}
+[data-chronology-finish="relief"] .strip {
+  padding: clamp(5px, 4%, 16px) 5%;
+  border-radius: 3px;
+  box-shadow: inset 0 1px 0 var(--stationery-high), 0 2px 0 var(--stationery-edge), 0 4px 8px #3020222b;
+}
+[data-chronology-finish="relief"] .strip :is([data-selected-day], [data-sample-day]) {
+  box-shadow: inset 0 1px color-mix(in srgb, var(--theme-accent) 58%, white), 0 2px 3px #31212745;
+  background: linear-gradient(148deg, var(--theme-accent) 32%, var(--stationery-ink-low));
+}
+[data-chronology-finish="relief"] .plate {
+  --frame-ink: var(--stationery-border);
+  padding-block: clamp(14px, 6%, 25px);
+  outline-color: var(--stationery-border);
+  box-shadow: inset 0 1px 0 var(--stationery-high), 0 2px 0 var(--stationery-edge), 0 6px 10px #3020222b;
+}
+[data-chronology-finish="relief"] .plate .plateDay {
+  color: var(--theme-accent);
+  outline: 0;
+  background: radial-gradient(ellipse at 39% 28%, var(--stationery-high) 16%, var(--theme-bg) 57%, var(--stationery-low) 76%, var(--stationery-edge) 100%);
+  border-color: var(--frame-ink);
+  box-shadow: inset 0 1px 1px var(--stationery-high), inset 0 -1px 0 var(--stationery-edge),
+    0 2px 3px #30202224, 0 0 0 2px var(--theme-bg), 0 0 0 3px var(--stationery-border);
+  text-shadow: 0 1px var(--stationery-high);
+}
+[data-chronology-finish="relief"] span.plate { padding-block: 5%; }

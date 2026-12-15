@@ -26,7 +26,7 @@ const { CountdownArt } = await import("../src/features/constructor/ui/theme/coun
 const { weddingCopy } = await import("@/features/wedding/lib/wedding-copy");
 const styles = ["LETTER", "BOTANICAL", "ARCH", "RIBBON", "VOWS", "SEAL", "PETALS", "PEARL"];
 const render = (style, props) => renderToStaticMarkup(createElement(CountdownArt, { style, ...props }));
-const drawing = markup => Array.from(markup.matchAll(/<svg\b.*?<\/svg>/gs), m => m[0]).join("");
+const drawing = markup => Array.from(markup.matchAll(/<svg\b.*?<\/svg>/gs), m => m[0]).filter(svg => !svg.includes("<defs>")).join("");
 
 test("each wedding timer uses its own engraving, also visible on the picker without a second live clock", () => {
   const designs = new Set();
@@ -59,4 +59,20 @@ test("ornaments never replace or truncate actual values and translated units", (
       }
     }
   }
+});
+
+test("layered finishes use locally scoped paint and keep old carved and film art unchanged", () => {
+  const finishes = [...styles, "CRYSTAL", "DIAL"];
+  const group = renderToStaticMarkup(createElement("div", {},
+    [...finishes, ...finishes, "CARVED", "FILM", "FLIP"].map((style, index) =>
+      createElement(CountdownArt, { key: index, style, compact: index < finishes.length })),
+  ));
+  const ids = [...group.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id);
+  assert.ok(ids.length >= 2 * finishes.length, "each finish needs its own non-flat paint");
+  assert.equal(new Set(ids).size, ids.length, "proofs must never reuse the live clock's paint");
+  const references = [...group.matchAll(/url\(#([^\)]+)\)/g)].map(([, id]) => id);
+  assert.equal(references.length, ids.length);
+  assert.deepEqual(new Set(references), new Set(ids));
+  for (const style of ["CARVED", "FILM", "FLIP"])
+    assert.doesNotMatch(render(style), /Gradient|<defs>/, style);
 });
