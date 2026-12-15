@@ -5,6 +5,7 @@ import type { CalendarStyleCode, CountdownStyleCode } from "@/entities/wedding/m
 export const universalCalendars: readonly CalendarStyleCode[] = [
   "ARCH", "BOTANICAL", "LETTER", "RIBBON", "SEAL", "PETALS",
   "VOWS", "ALMANAC", "PLATE", "MONTH", "STRIP", "ORBIT",
+  "PORCELAIN", "VELLUM", "GARLAND",
 ];
 
 export const universalTimers: readonly CountdownStyleCode[] = [
@@ -17,6 +18,7 @@ export const calendarLabels: Record<CalendarStyleCode, string> = {
   FILM:"Кинолента", CARVED:"Резной", TICKET:"Билет", ORBIT:"Орбита",
   LETTER:"Письмо", BOTANICAL:"Ветвь", ARCH:"Арка", RIBBON:"Лента",
   VOWS:"Клятвы", SEAL:"Печать", PETALS:"Лепестки", ALMANAC:"Альманах", PLATE:"Медальон",
+  PORCELAIN:"Фарфор", VELLUM:"Калька", GARLAND:"Гирлянда",
 };
 export const timerLabels: Record<CountdownStyleCode, string> = {
   AUTO:"По шаблону", MINIMAL:"Минимализм", TILES:"Карточки", FLIP:"Табло",

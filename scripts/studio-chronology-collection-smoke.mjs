@@ -9,7 +9,7 @@ const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM
 const shots=process.env.VOWLY_SCREEN_DIR;
 if (shots) await mkdir(shots,{recursive:true});
 const shared=["ARCH","BOTANICAL","LETTER","RIBBON","SEAL","PETALS","VOWS"];
-const calendarCodes=[...shared,"ALMANAC","PLATE","MONTH","STRIP","ORBIT"];
+const calendarCodes=[...shared,"ALMANAC","PLATE","MONTH","STRIP","ORBIT","PORCELAIN","VELLUM","GARLAND"];
 const timerCodes=["MINIMAL",...shared,"PEARL","TILES","CRYSTAL","DIAL"];
 async function pageAt(width,height=900){
   const page=await browser.newPage({viewport:{width,height},locale:"ru-RU",reducedMotion:width>=880 ? "no-preference" : "reduce",hasTouch:width<880});
@@ -41,6 +41,11 @@ try{
     const timer=picker.locator('[data-mixer="timerStyle"]');
     const canvas=page.locator("#studio-preview");
     const options = loc => loc.locator("input").evaluateAll(nodes=>nodes.map(el=>el.value));
+    const findInspector=root=>root.locator('[data-clock-inspect]');
+    const rig=canvas.locator('[data-clock-object]');
+    const changeView=findInspector(canvas).getByRole("button",{name:"Другой ракурс",exact:true,includeHidden:true});
+    await changeView.waitFor({state:"attached",timeout:3500});
+    assert.equal(await changeView.getAttribute("aria-pressed"),"false");
     assert.deepEqual(await options(calendar),calendarCodes);
     assert.deepEqual(await options(timer),timerCodes);
     assert.equal(await picker.locator("details, summary").count(),0,"both collections are visible without separate sub-tabs or disclosures");
@@ -107,7 +112,8 @@ try{
     }
     const option=(loc,code)=>loc.locator('[data-option="'+code+'"]');
     const preview=(which,code)=>canvas.locator('[data-'+which+'-style="'+code+'"]');
-    const sequence=width<880 ? ["ARCH","BOTANICAL","SEAL","PETALS"] : [...shared,"ALMANAC","PLATE"];
+    const moreCalendars=["PORCELAIN","VELLUM","GARLAND"];
+    const sequence=width<880 ? ["ARCH","BOTANICAL","SEAL","PETALS",...moreCalendars] : [...shared,"ALMANAC","PLATE",...moreCalendars];
     if(width<880){
       await calendar.getByRole("button",{name:"Следующие календари"}).click();
       assert.ok(await calendar.getByRole("radiogroup").evaluate(el=>el.scrollLeft>0),"touch helper can reveal more samples");
@@ -121,21 +127,59 @@ try{
       await preview("calendar",code).waitFor({state:"attached"});
       assert.equal(await option(calendar,code).getByRole("radio").isChecked(),true);
     }
-    for(const code of (width<880?["LETTER","RIBBON","PEARL"]:[...shared,"PEARL"])){
+    for(const code of (width<880?["LETTER","RIBBON","DIAL"]:timerCodes)){
       await option(timer,code).click();
       await preview("countdown",code).waitFor({state:"attached"});
       assert.equal(await preview("countdown",code).getAttribute("data-countdown-edition"),"atelier");
       assert.equal(await option(timer,code).locator('[data-countdown-edition="atelier"]').count(),1);
+      assert.ok(await option(timer,code).locator('[data-clock-facet]').count()>0,code+" has a dimensional static proof");
+      assert.ok(await preview("countdown",code).locator('[data-clock-volume]').count()>0,code+" has an extruded body");
       assert.equal(await option(timer,code).getByRole("radio").isChecked(),true);
     }
-    await option(calendar,"ALMANAC").click();
-    await preview("calendar","ALMANAC").waitFor({state:"attached"});
-    await preview("countdown","PEARL").waitFor({state:"attached"});
+    const countdownScene=findInspector(canvas);
+    if(width>=880){
+      assert.ok(await rig.evaluate(el=>{
+        const properties = node=>getComputedStyle(node);
+        const z = name=>new DOMMatrix(properties(el.querySelector('[data-clock-plane="'+name+'"]')).transform).m43;
+        const plane = el.querySelector('[data-clock-plane="base"]');
+        return z("bezel")-z("base")>5 && properties(el).transformStyle==="preserve-3d" &&
+          properties(plane.parentElement).transformStyle==="preserve-3d" &&
+          properties(plane.parentElement).isolation==="auto";
+      }),"actual separated depth planes, not a rotated flat picture");
+      const stage=countdownScene.locator('[data-clock-stage]');
+      await stage.scrollIntoViewIfNeeded();
+      const bounds=await stage.boundingBox();
+      await page.mouse.move(bounds.x + bounds.width*.78, bounds.y + bounds.height*.57);
+      await page.waitForFunction(()=>parseFloat(document.querySelector('#studio-preview [data-clock-object]').style.getPropertyValue('--orbit-y')) > 2);
+      await page.mouse.move(5,5);
+      await page.waitForFunction(()=>document.querySelector('#studio-preview [data-clock-object]').style.getPropertyValue('--orbit-y')==="0deg");
+      await changeView.focus();
+      await page.keyboard.press("Space");
+      assert.equal(await changeView.getAttribute("aria-pressed"),"true");
+      assert.equal(await rig.getAttribute("data-clock-angle"),"other");
+      await page.keyboard.press("Enter");
+      assert.equal(await changeView.getAttribute("aria-pressed"),"false");
+    } else {
+      await timer.getByRole("button",{name:"Посмотреть отсчёт",exact:true}).tap();
+      await changeView.tap();
+      assert.equal(await changeView.getAttribute("aria-pressed"),"true");
+    }
+    if(shots) {
+      await page.evaluate(()=>document.fonts.ready);
+      await countdownScene.screenshot({path:shots+"/clock-"+width+".png"});
+    }
+    if(width<880){
+      await changeView.tap();
+      await page.getByRole("button",{name:"К правкам",exact:true}).tap();
+    }
+    await option(calendar,"GARLAND").click();
+    await preview("calendar","GARLAND").waitFor({state:"attached"});
+    await preview("countdown","DIAL").waitFor({state:"attached"});
     await page.locator('[data-save-state="saved"]').waitFor();
     await page.reload();
     await picker.waitFor();
-    assert.equal(await option(calendar,"ALMANAC").getByRole("radio").isChecked(),true);
-    assert.equal(await option(timer,"PEARL").getByRole("radio").isChecked(),true);
+    assert.equal(await option(calendar,"GARLAND").getByRole("radio").isChecked(),true);
+    assert.equal(await option(timer,"DIAL").getByRole("radio").isChecked(),true);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
     if(width===1440){
       await design("cover").click();
@@ -150,9 +194,21 @@ try{
       await link.waitFor();
       const guest=await pageAt(390,844);
       await guest.goto(await link.getAttribute("href"));
-      await guest.locator('[data-calendar-style="ALMANAC"]').waitFor({state:"attached"});
-      await guest.locator('[data-countdown-style="PEARL"][data-countdown-edition="atelier"]').waitFor({state:"attached"});
-      const second = '[data-countdown-style="PEARL"] [data-countdown-value="seconds"]';
+      await guest.locator('[data-calendar-style="GARLAND"]').waitFor({state:"attached"});
+      await guest.locator('[data-countdown-style="DIAL"][data-countdown-edition="atelier"]').waitFor({state:"attached"});
+      const guestCard = findInspector(guest);
+      const guestButton = guestCard.getByRole("button",{name:"Другой ракурс",exact:true});
+      await guestButton.tap();
+      assert.equal(await guestButton.getAttribute("aria-pressed"),"true");
+      assert.equal(await guestCard.locator("[data-clock-object]").getAttribute("data-clock-angle"),"other");
+      assert.equal(await guestCard.locator("[data-clock-object]").evaluate(el=>getComputedStyle(el).transitionDuration),"0s");
+      if(shots) {
+        await guest.evaluate(()=>document.fonts.ready);
+        await guestCard.screenshot({path:shots+"/guest-clock-turned-390.png"});
+      }
+      await guestButton.tap();
+      assert.equal(await guestButton.getAttribute("aria-pressed"),"false");
+      const second = '[data-countdown-style="DIAL"] [data-countdown-value="seconds"]';
       const previousSecond = await guest.locator(second).textContent();
       await guest.waitForFunction(({second, previousSecond})=>{
         const current = document.querySelector(second)?.textContent;
@@ -168,10 +224,11 @@ try{
       await preview("calendar","CARVED").waitFor({state:"attached"});
       await preview("countdown","CARVED").waitFor({state:"attached"});
       assert.equal(await preview("countdown","CARVED").getAttribute("data-countdown-edition"),null);
+      assert.equal(await findInspector(canvas).count(),0);
       assert.equal(await canvas.locator(".wedding-site-preview").getAttribute("data-chronology-finish"),null);
     }
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log("PASS",width,"two unified collections, 12+12 non-film styles, live preview, persistence","and protected author preset");
+    console.log("PASS",width,"two unified collections, 15+12 non-film styles, desktop hover + guest touch & keyboard orbit, live preview, persistence","and protected author preset");
   }
 } finally { await browser.close(); }

@@ -145,6 +145,7 @@ export type CoverLayoutCode = (typeof coverLayoutCodes)[number];
 export const calendarStyleCodes = [
   "AUTO", "MONTH", "DATE", "STRIP", "FILM", "CARVED", "TICKET", "ORBIT",
   "LETTER", "BOTANICAL", "ARCH", "RIBBON", "VOWS", "SEAL", "PETALS", "ALMANAC", "PLATE",
+  "PORCELAIN", "VELLUM", "GARLAND",
 ] as const;
 export type CalendarStyleCode = (typeof calendarStyleCodes)[number];
 

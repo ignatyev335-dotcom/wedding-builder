@@ -184,3 +184,19 @@
 [data-chronology-finish="relief"] .orbitWeekdayMain { transform: translateY(-3px); }
 [data-chronology-finish="relief"] .orbitNumber { font-size: 70px; transform: translateY(-5px); }
 [data-chronology-finish="relief"] .orbitMonth { transform: translateY(7px); }
+
+[data-chronology-finish="relief"] .stationery[data-calendar-art="PORCELAIN"] {
+  filter: drop-shadow(0 1px 1px #2113182e) drop-shadow(1px 4px 5px #21131826);
+}
+[data-chronology-finish="relief"] .porcelainRim { stroke: var(--print-foil); }
+[data-chronology-finish="relief"] .vellumSheet {
+  fill: var(--print-stock);
+  filter: drop-shadow(1px 2px 2px #24171833);
+}
+[data-chronology-finish="relief"] .garlandCord { stroke: var(--print-foil-core); }
+[data-chronology-finish="relief"] .garlandPearl {
+  fill: var(--print-pearl);
+  stroke: var(--print-foil-core);
+  filter: drop-shadow(0 1px 1px #24171845);
+}
+[data-chronology-finish="relief"] .garlandGleam { stroke: var(--print-foil-glint); stroke-opacity: 1; }

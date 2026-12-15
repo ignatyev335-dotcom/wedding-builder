@@ -10,13 +10,13 @@ registerHooks({
   resolve(name, context, next) {
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
-    if (name === "./countdown-atelier") return next(name + ".tsx", context);
+    if (name === "./countdown-atelier" || name === "./countdown-sculpture") return next(name + ".tsx", context);
     return next(name, context);
   },
   load(url, context, next) {
-    if (/\/countdown-(art|atelier)\.module\.css$/.test(url))
+    if (/\/countdown-(art|atelier|sculpture)\.module\.css$/.test(url))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!/\/countdown-(art|atelier)\.tsx$/.test(url)) return next(url, context);
+    if (!/\/countdown-(art|atelier|sculpture)\.tsx$/.test(url)) return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -97,4 +97,21 @@ test("the Photo Studio chooses a distinct print composition without changing any
   assert.equal(compositions.size, finishes.length);
   for (const style of ["CARVED", "FILM", "FLIP"])
     assert.equal(render(style, { collection: true }), render(style), style);
+});
+
+test("every interactive Photo Studio object has independently authored depth planes", () => {
+  for (const style of ["MINIMAL", ...styles, "TILES", "CRYSTAL", "DIAL"]) {
+    for (const compact of [false, true]) {
+      const actual = render(style, { collection: true, compact, values: [43210, 4, 8, 24] });
+      for (const plane of ["base", "body", "bezel", "glint"])
+        assert.equal((actual.match(new RegExp(`data-clock-plane="${plane}"`, "g")) ?? []).length, 1, style + ":" + plane);
+      const artwork = drawing(actual);
+      assert.match(artwork, /data-clock-volume=/, style);
+      assert.match(artwork, /data-clock-facet=/, style);
+      const surfaces = new Set([...artwork.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
+      for (const [, ref] of artwork.matchAll(/url\(#([^\)]+)\)/g)) assert.ok(surfaces.has(ref), style + ":" + ref);
+      assert.equal((actual.match(/data-countdown-value=/g) ?? []).length, 4, style);
+    }
+    assert.doesNotMatch(render(style), /data-clock-plane|data-clock-volume/, style);
+  }
 });

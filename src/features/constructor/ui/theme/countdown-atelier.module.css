@@ -1,5 +1,5 @@
-/* A series of wedding-stationery plates, not global timer overrides. A proof
-   is the same plate and actual numbers at card size, minus the tiny labels. */
+/* Photo Studio clock sculptures. Compact proofs share each silhouette but
+   do not request the live view’s separate compositor layers. */
 .atelier[data-countdown-edition="atelier"] {
   --stock: var(--theme-bg, #f8f2eb);
   --ink: var(--theme-text, #462126);
@@ -20,7 +20,7 @@
   --cap: 56cqi;
   --fit: 155cqi;
   position: relative;
-  isolation: isolate;
+  transform-style: preserve-3d;
   container: clock / inline-size;
   display: block;
   width: min(100%, 560px);
@@ -35,18 +35,9 @@
     margin-top: clamp(20px, 3cqi, 50px);
   }
 }
-.atelier > .illustration {
-  inset: 0;
-  position: absolute;
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  pointer-events: none;
-}
-.illustration .cast { paint-order: stroke fill; stroke-linejoin: round; }
 .atelier .readings {
   --unit-gap: clamp(2px, 1.25cqi, 6px);
+  transform: translateZ(2.2cqi);
   position: absolute;
   display: grid;
   min-width: 0;
@@ -118,30 +109,35 @@
   --cap: 44cqi;
 }
 .atelier[data-countdown-layout="crown"] [data-countdown-unit="days"],
-.atelier[data-countdown-layout="face"] [data-countdown-unit="days"] { --cap: 21.8cqi; }
+.atelier[data-countdown-layout="face"] [data-countdown-unit="days"] { --cap: 20cqi; }
 
-.atelier[data-countdown-art="MINIMAL"] .readings { inset: 17% 4.5% 19%; --cap: 48cqi; }
+.atelier[data-countdown-art="MINIMAL"] .readings { inset: 21% 6.5% 33%; --cap: 48cqi; }
 .atelier[data-countdown-art="MINIMAL"] .figure { text-shadow: 0 1px var(--cotton-light); }
 .atelier:is([data-countdown-art="ARCH"],[data-countdown-art="RIBBON"],[data-countdown-art="SEAL"]) {
   --tone: color-mix(in srgb, var(--theme-accent, #7d3540) 84%, #301619);
 }
 .atelier[data-countdown-art="ARCH"] .readings {
-  inset: 31% 18% 9%;
+  inset: 26.5% 18% 24%;
+  --cap: 34cqi;
+  grid-template-rows: minmax(0,1.24fr) minmax(0,1fr);
   row-gap: 3cqi;
   --numerals: var(--cotton-light);
   --labels: var(--light-foil);
+}
+@container clock (max-width: 235px) {
+  .atelier[data-countdown-art="ARCH"]:not([data-countdown-sample]) .unit[data-countdown-unit="days"] { translate: 0 -1.6cqi; }
 }
 .atelier[data-countdown-art="BOTANICAL"] .readings,
 .atelier[data-countdown-art="PETALS"] .readings {
   grid-template-areas: "days hours" "minutes seconds";
   grid-template-columns: repeat(2, minmax(0,1fr));
   grid-template-rows: repeat(2, minmax(0,1fr));
-  inset: 10% 22% 12%;
-  row-gap: 1.75cqi;
-  --cap: 41cqi;
+  inset: 14.5% 21% 21%;
+  row-gap: 2.6cqi;
+  --cap: 32cqi;
 }
 .atelier[data-countdown-art="BOTANICAL"] .figure { font-style: italic; }
-.atelier[data-countdown-art="PETALS"] .readings { inset: 11% 21% 12%; --cap: 42cqi; }
+.atelier[data-countdown-art="PETALS"] .readings { inset: 16% 21% 23%; --cap: 35cqi; }
 
 .atelier[data-countdown-layout="letter"] .readings,
 .atelier[data-countdown-layout="bands"] .readings {
@@ -162,14 +158,15 @@
 .atelier[data-countdown-art="LETTER"] .readings { inset: 17.5% 15% 37% 12%; --cap: 44cqi; }
 .atelier[data-countdown-art="LETTER"] .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 38cqi; }
 .atelier[data-countdown-art="RIBBON"] .readings {
-  inset: 19% 12% 27%;
+  inset: 23% 12.5% 22%;
   --cap: 51cqi;
   --numerals: var(--cotton-light);
   --labels: var(--light-foil);
 }
 .atelier[data-countdown-art="SEAL"] .readings {
-  inset: 16% 16% 8%;
-  grid-template-rows: minmax(0,55fr) minmax(0,15fr) minmax(0,30fr);
+  inset: 15% 17% 13%;
+  --cap: 36cqi;
+  grid-template-rows: minmax(0,51fr) minmax(0,26fr) minmax(0,23fr);
   grid-template-areas: "days days days" ". . ." "hours minutes seconds";
 }
 .atelier[data-countdown-art="SEAL"] .unit[data-countdown-unit="days"] {
@@ -178,30 +175,47 @@
   --numerals: var(--cotton-light);
   --labels: var(--light-foil);
 }
-.atelier[data-countdown-art="SEAL"] .unit[data-countdown-unit="days"] .window { width: 69%; --cap: 34cqi; --fit: 120cqi; }
+.atelier[data-countdown-art="SEAL"] .unit[data-countdown-unit="days"] .window { width: 69%; --cap: 33cqi; --fit: 120cqi; }
+.atelier[data-countdown-art="SEAL"] .unit .unitLabel { font-size: clamp(7px, 2.85cqi, 12px); }
 
-.atelier[data-countdown-art="VOWS"] .readings { inset: 18% 11% 17% 10%; --cap: 47cqi; }
+.atelier[data-countdown-art="VOWS"] .readings { inset: 22% 13% 25% 7%; --cap: 39cqi; }
+.atelier[data-countdown-art="VOWS"] .unit[data-countdown-unit="days"] {
+  --numerals: var(--cotton-light);
+  --labels: var(--light-foil);
+  translate: 0 -2.35cqi;
+  --unit-gap: clamp(2.5px, 1.15cqi, 6px);
+  --cap: 35cqi;
+}
+.atelier[data-countdown-art="VOWS"] .unit[data-countdown-unit="days"] .unitLabel {
+  grid-row: 1;
+  /* Keep the legend inside the opening instead of behind the raised lower ring. */
+}
+.atelier[data-countdown-art="VOWS"] .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 38cqi; }
 
-.atelier[data-countdown-art="PEARL"] .readings { inset: 39% 8% 17%; --cap: 49cqi; }
-.atelier[data-countdown-art="TILES"] .readings { inset: 29% 3% 17%; --cap: 51cqi; }
-.atelier[data-countdown-art="CRYSTAL"] .readings { inset: 28% 13% 25%; --cap: 56cqi; }
+.atelier[data-countdown-art="PEARL"] .readings { inset: 35.5% 12% 38%; --cap: 44cqi; --unit-gap: 1.2px; }
+.atelier[data-countdown-art="TILES"] .readings { inset: 28% 4.2% 31% 3%; --cap: 46cqi; }
+.atelier[data-countdown-art="TILES"] .unit:nth-child(even) { translate: 0 1.3cqi; }
+.atelier[data-countdown-art="CRYSTAL"] .readings { inset: 26.5% 14.5% 35%; --cap: 51cqi; }
 .atelier[data-countdown-art="DIAL"] .readings {
-  inset: 22% 21% 10%;
-  grid-template-rows: minmax(0,49fr) minmax(0,18fr) minmax(0,33fr);
+  inset: 19.5% 29% 33%;
+  grid-template-rows: minmax(0,49fr) minmax(0,7fr) minmax(0,44fr);
   grid-template-areas: "days days days" ". . ." "hours minutes seconds";
 }
-.atelier[data-countdown-art="DIAL"] .unit[data-countdown-unit="days"] { --cap: 22cqi; }
+.atelier[data-countdown-art="DIAL"] .unit[data-countdown-unit="days"] { --cap: 25cqi; }
+.atelier[data-countdown-art="DIAL"] .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 46cqi; }
+.atelier[data-countdown-art="DIAL"] .unit .unitLabel { font-size: clamp(7px, 2.65cqi, 11px); }
 
 .atelier[data-countdown-edition="atelier"][data-countdown-sample] {
   width: min(100%, var(--proof-max, 164px));
   margin: 0;
 }
 .atelier[data-countdown-sample]:is([data-countdown-layout="crown"],[data-countdown-layout="face"]) {
-  --proof-max: 140px;
+  --proof-max: 132px;
 }
 .atelier[data-countdown-sample]:is([data-countdown-layout="letter"],[data-countdown-layout="bands"]) {
   --proof-max: 148px;
 }
+.atelier[data-countdown-sample] .readings { transform: none; }
 .atelier[data-countdown-sample] .unit[data-countdown-unit] {
   grid-template-columns: minmax(0,1fr);
   gap: 0;

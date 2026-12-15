@@ -73,6 +73,7 @@ const materialKeys = {
   LETTER: ["dye", "stock", "fold"], BOTANICAL: ["stock"], ARCH: ["dye", "foil"],
   RIBBON: ["dye", "satin"], VOWS: ["foil"], SEAL: ["wax"],
   PETALS: ["stock"], ALMANAC: ["stock", "dye", "foil"], ORBIT: ["stock", "foil"],
+  PORCELAIN: ["stock", "foil"], VELLUM: ["stock"], GARLAND: ["foil", "pearl"],
 } as const;
 
 /** Vector finishes keep print-sized detail at both guest and specimen scale.
@@ -111,6 +112,12 @@ function MaterialInks({ id, style }: { id: string; style: Stationery | "ORBIT" }
         <stop offset=".57" stopColor={ink}/>
         <stop offset=".96" stopColor="var(--print-ink-edge)"/>
       </linearGradient>}
+      {keys.includes("pearl") && <radialGradient id={id + "-pearl"} cx="33%" cy="24%" r="74%">
+        <stop stopColor="var(--print-paper-light)"/>
+        <stop offset=".44" stopColor={paper}/>
+        <stop offset=".82" stopColor="var(--print-foil-core)"/>
+        <stop offset="1" stopColor="var(--print-foil-edge)"/>
+      </radialGradient>}
       {keys.includes("wax") && <radialGradient id={id + "-wax"} cx="39%" cy="34%" r="65%">
         <stop offset=".16" stopColor="var(--print-ink-light)"/>
         <stop offset=".6" stopColor={ink}/>
@@ -126,13 +133,14 @@ function materialStyle(id: string, style: Stationery | "ORBIT") {
   return Object.fromEntries(materialKeys[style].map(key => ["--print-" + key, `url(#${id}-${key})`])) as CSSProperties;
 }
 
-// All four month compositions use the very same Monday-first UTC cells. The
+// Month compositions use the very same Monday-first UTC cells. The
 // height of a row adapts to a 4/5/6-week month, not to the specimen's width.
 const monthLayouts = {
   BOTANICAL: { x: 180, pitch: 41, top: 127, height: 187 },
   ARCH: { x: 180, pitch: 41, top: 139, height: 186 },
   PETALS: { x: 180, pitch: 42, top: 106, height: 202 },
   ALMANAC: { x: 204, pitch: 39, top: 117, height: 200 },
+  GARLAND: { x: 180, pitch: 40, top: 163, height: 143 },
 };
 type MonthStyle = keyof typeof monthLayouts;
 
@@ -166,8 +174,9 @@ function MonthRows({ style, date, week, marker }: Pick<Artwork, "date" | "week">
             {selected && (style === "ARCH" ? <path d="M-15 14V-1a15 15 0 0 1 30 0V14Z"/>
               : style === "PETALS" ? <g transform="scale(.86)"><Blossom/></g>
               : style === "BOTANICAL" ? <circle r="15.5"/>
+              : style === "GARLAND" ? <path d="M-15-10H15L20 0L15 10H-15L-20 0Z"/>
               : <path d="M-16-15H16V15H-16Z"/>)}
-            <text {...(selected ? marker : {})} y="6.5" fontSize="19" fontWeight={selected ? 600 : 400}
+            <text {...(selected ? marker : {})} y={style === "GARLAND" ? 5.4 : 6.5} fontSize={style === "GARLAND" ? 16 : 19} fontWeight={selected ? 600 : 400}
               fill={selected ? (style === "ARCH" ? ink : paper) : style === "ARCH" ? paper : "var(--theme-text)"}>
               {day}
             </text>
@@ -260,6 +269,7 @@ function MonthSheet({ style, date, locale, week, marker }: Pick<Artwork, "date" 
         <text x="204" y="74" className={s.printFace} fontSize="31">{title}</text>
         <path d="M68 85H340M68 88H340" stroke={ink}/>
       </>}
+      {style === "GARLAND" && <GarlandMonth title={title} year={year}/>}
       <MonthRows style={style} date={date} week={week} marker={marker}/>
     </>
   );
@@ -278,11 +288,120 @@ function Bow() {
   );
 }
 
+/** A fired, hand-painted wedding date plaque. The engraving follows the
+ * edge of the ceramic; the date stays live type, not part of the drawing. */
+function PorcelainDate({ number, title, year, weekday, marker }: {
+  number: string; title: string; year: number; weekday: string; marker: DayMarker;
+}) {
+  const tile = "M18 56Q40 52 47 28Q76 25 83 11H277Q284 25 313 28Q320 52 342 56V179Q320 183 313 207Q284 210 277 224H83Q76 210 47 207Q40 183 18 179Z";
+  const flourishes = "M3 24Q22 25 37 8Q53-6 69 3M26 18Q25 6 36 4Q38 11 26 18M39 9Q42-5 55-4Q52 4 39 9M12 24Q19 27 16 32Q8 31 12 24M34 14Q46 20 52 11Q43 8 34 14";
+  return (
+    <>
+      <path d={tile} fill="var(--petal)" transform="translate(0 5)" stroke="var(--theme-accent)" strokeOpacity=".3"/>
+      <path d={tile} fill={paper} className={s.stockFace} stroke={ink} strokeWidth="1.25"/>
+      <path d={tile} fill="none" stroke={ink} className={s.porcelainRim} strokeWidth="3"
+        transform="translate(180 117.5) scale(.953 .934) translate(-180 -117.5)"/>
+      <path d={tile} fill="none" stroke={ink} opacity=".35"
+        transform="translate(180 117.5) scale(.92 .883) translate(-180 -117.5)"/>
+      <g fill="none" stroke={ink} opacity=".8" strokeLinecap="round" strokeLinejoin="round">
+        <path d={flourishes} transform="translate(56 40)"/>
+        <path d={flourishes} transform="translate(304 193) rotate(180)"/>
+        <path d="M170 58V101M170 134V177M216 143H282" opacity=".58"/>
+      </g>
+      <path d="M170 106Q172 116 180 117Q172 119 170 129Q168 119 160 117Q168 116 170 106Z" className={s.orbitFoil}/>
+      <text {...marker} x="101" y="146" className={s.printFace} fontSize="77">{number}</text>
+      <text x="250" y="81" fontSize="13" letterSpacing="1.05">{weekday}</text>
+      <text x="250" y="128" className={s.printFace} fontSize="26">{title}</text>
+      <text x="251" y="172" fontSize="17" letterSpacing="2.6">{year}</text>
+    </>
+  );
+}
+
+/** Tracing paper softens the layer underneath. Its narrow ledger still
+ * prints the actual Monday-to-Sunday dates, including neighbouring months. */
+function VellumDate({ date, number, title, year, weekday, week, marker }: Pick<Artwork, "date" | "week"> & {
+  number: string; title: string; year: number; weekday: string; marker: DayMarker;
+}) {
+  return (
+    <>
+      <path d="M0 0H280V229H0Z" fill="var(--petal)" stroke={ink} strokeOpacity=".4"
+        transform="translate(219 138) rotate(5.5) translate(-140 -114.5)"/>
+      <rect x="22" y="23" width="297" height="232" fill={paper} className={s.stockFace} stroke={ink}
+        strokeOpacity=".42" transform="rotate(-4 170.5 139)"/>
+      <g fill={ink} opacity=".36" transform="translate(50 209) rotate(-23)">
+        <path d="M1 22Q27-13 59-4Q49 24 1 22M4 28Q27 5 54 12Q43 42 4 28M8 32Q23 19 43 34Q30 49 8 32"/>
+        <path d="M-1 35Q21 12 58-3" stroke={ink} fill="none" strokeWidth="2"/>
+      </g>
+      <rect x="20" y="23" width="302" height="232" rx="2" fill={paper} fillOpacity=".87" stroke={ink}
+        strokeOpacity=".34" className={s.vellumSheet}/>
+      <path d="M25 25H320V253M189 48V230" fill="none" stroke={ink} strokeOpacity=".29"/>
+      <path d="M51 79H153M55 170H149" stroke={ink} strokeOpacity=".46"/>
+      <text x="102" y="65" fontSize="13" letterSpacing=".4">{weekday}</text>
+      <text {...marker} x="102" y="150" className={s.printFace} fontSize="74">{number}</text>
+      <text x="102" y="209" fontFamily="Vowly Cormorant, Georgia, serif" fontSize="32" fontStyle="italic">{title}</text>
+      <text x="104" y="235" fontSize="15" letterSpacing="3.3">{year}</text>
+      {weekStrip(date).map((item, index) => {
+        const iso = item.toISOString().slice(0, 10);
+        const selected = date.getUTCDate() === item.getUTCDate();
+        return (
+          <g key={iso} data-vellum-day={iso} transform={`translate(205 ${42 + index * 29})`}
+            fill={selected ? paper : item.getUTCMonth() === date.getUTCMonth() ? ink : "var(--theme-muted, currentColor)"}>
+            {selected ? <path d="M0-2H97L104 10L97 22H0Z" fill={ink}/>
+              : <path d="M3 23H100" fill="none" stroke={ink} opacity=".22"/>}
+            <text x="24" y="15" fontSize="12" fontWeight="500" letterSpacing=".7">{week[index]}</text>
+            <text x="80" y="16" fontSize="16" fontWeight={selected ? 600 : 400}>{item.getUTCDate()}</text>
+          </g>
+        );
+      })}
+    </>
+  );
+}
+
+function GarlandPin({ x, y, large = false }: { x: number; y: number; large?: boolean }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${large ? 1 : .65})`}>
+      <path d="M0-7V2" fill="none" stroke={ink} strokeWidth="1.1"/>
+      <circle r="3" cy="3" className={s.orbitFoil}/>
+      <path d="M0 7Q5 13 9 18Q9 27 0 29Q-9 27-9 18Q-5 13 0 7Z"
+        className={s.garlandPearl} fill={paper} stroke={ink} strokeWidth=".9"/>
+      <path d="M-5 19q1-4 4-6" fill="none" className={s.garlandGleam} stroke={ink} strokeOpacity=".42" strokeLinecap="round"/>
+    </g>
+  );
+}
+
+function GarlandMonth({ title, year }: { title: string; year: number }) {
+  return (
+    <>
+      <path d="M26 55V322Q52 328 64 346H296Q308 328 334 322V55"
+        fill="none" stroke={ink} opacity=".48"/>
+      <path d="M32 65V316Q54 319 68 339H292Q306 319 328 316V65"
+        fill="none" stroke={ink} opacity=".23"/>
+      <path d="M24 24Q180 91 336 24M24 24C82 68 122 73 180 61C238 73 278 68 336 24"
+        className={s.garlandCord} fill="none" stroke={ink} strokeWidth="1.2"/>
+      {[[62, 47], [100, 58], [141, 65], [180, 63], [219, 65], [260, 58], [298, 47]].map(([x, y], i) =>
+        <GarlandPin key={x} x={x} y={y} large={i % 2 !== 0}/>)}
+      <path d="M24 16L26 22L32 24L26 26L24 32L22 26L16 24L22 22ZM336 16L338 22L344 24L338 26L336 32L334 26L328 24L334 22Z"
+        className={s.orbitFoil}/>
+      <text x="180" y="121" className={s.printFace} fontSize="30">{title}</text>
+      <text x="182" y="327" fontSize="14" letterSpacing="4">{year}</text>
+      <path d="M132 321H153M211 321H232" fill="none" stroke={ink} opacity=".42"/>
+    </>
+  );
+}
+
 function StationeryDrawing({ style, date, locale, month, week, marker, weekday }: Omit<Artwork, "style" | "compact"> & {
   style: Stationery; marker: DayMarker; weekday: string;
 }) {
   const number = String(date.getUTCDate()).padStart(2, "0");
   const caption = month.charAt(0).toLocaleUpperCase(locale) + month.slice(1);
+  if (style === "PORCELAIN" || style === "VELLUM") {
+    const name = date.toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
+    const title = name.charAt(0).toLocaleUpperCase(locale) + name.slice(1);
+    const dateType = { number, title, year: date.getUTCFullYear(), weekday: weekday.toLocaleUpperCase(locale), marker };
+    return style === "PORCELAIN" ? <PorcelainDate {...dateType}/>
+      : <VellumDate {...dateType} date={date} week={week}/>;
+  }
+
   if (style === "LETTER") return (
     <>
       <path d="M15 143L180 8L345 143V302H15Z" stroke={ink} fill="var(--petal)"/>
@@ -468,7 +587,7 @@ export function CalendarArt({ style, date, locale, month, week, compact }: Artwo
   }
 
   if (style !== "ORBIT") {
-    const height = { LETTER: 309, RIBBON: 215, VOWS: 250, SEAL: 280, BOTANICAL: 360, ARCH: 360, PETALS: 360, ALMANAC: 360 };
+    const height = { LETTER: 309, RIBBON: 215, VOWS: 250, SEAL: 280, BOTANICAL: 360, ARCH: 360, PETALS: 360, ALMANAC: 360, PORCELAIN: 239, VELLUM: 277, GARLAND: 354 };
     return (
       <svg {...shared} className={s.stationery} style={materialStyle(id, style)} viewBox={`0 0 360 ${height[style]}`}>
         <MaterialInks id={id} style={style}/>

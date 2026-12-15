@@ -13,17 +13,18 @@ const { calendarStyleCodes, countdownStyleCodes } = await import("@/entities/wed
 const { parseSiteExtras } = await import("@/features/constructor/lib/site-extras");
 const { universalCalendar, universalTimer } = await import("@/features/constructor/lib/design-editions");
 
+const newCalendars = ["PORCELAIN", "VELLUM", "GARLAND"];
 const paired = ["LETTER","BOTANICAL","ARCH","RIBBON","VOWS","SEAL","PETALS"];
-test("the Photo Studio collections offer 12 options per widget, excluding film and reserved art", async () => {
+test("the Photo Studio collections offer 15 calendars and 12 timers, excluding film and reserved art", async () => {
   const { universalCalendars, universalTimers, calendarLabels, timerLabels } =
     await import("@/features/constructor/lib/chronology-collections");
-  for (const [choices, codes, labels, unique] of [
-    [universalCalendars,calendarStyleCodes,calendarLabels,"ALMANAC"],
-    [universalTimers,countdownStyleCodes,timerLabels,"PEARL"],
+  for (const [choices, codes, labels, distinct, count] of [
+    [universalCalendars,calendarStyleCodes,calendarLabels,["ALMANAC", ...newCalendars],15],
+    [universalTimers,countdownStyleCodes,timerLabels,["PEARL"],12],
   ]) {
-    assert.equal(choices.length,12);
-    assert.equal(new Set(choices).size,12);
-    for (const code of [...paired,unique]) assert.ok(choices.includes(code),code);
+    assert.equal(choices.length,count);
+    assert.equal(new Set(choices).size,count);
+    for (const code of [...paired,...distinct]) assert.ok(choices.includes(code),code);
     for (const code of ["AUTO","CARVED","FILM","FLIP","TICKET","DATE"]) assert.ok(!choices.includes(code),code);
     for (const code of choices) assert.ok(codes.includes(code) && labels[code],code);
   }
@@ -34,7 +35,7 @@ test("the Photo Studio collections offer 12 options per widget, excluding film a
 });
 
 test("each new calendar and timer survives saved JSON without becoming Auto",()=> {
-  for (const calendarStyle of [...paired,"ALMANAC","PLATE"]) {
+  for (const calendarStyle of [...paired,"ALMANAC","PLATE", ...newCalendars]) {
     for (const timerStyle of [...paired,"PEARL"]) {
       const loaded = parseSiteExtras(JSON.stringify({calendarStyle,timerStyle}));
       assert.equal(loaded.calendarStyle,calendarStyle);
