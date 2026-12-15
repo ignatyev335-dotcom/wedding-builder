@@ -44,6 +44,8 @@ try {
   assert.ok(await page.locator("[data-guest-copy-link]").isDisabled());
   await page.locator("[data-guest-publication-note]").getByRole("button", { name: "К публикации" }).click();
   await page.locator('[data-studio-page="publish"]').waitFor();
+  assert.equal(await page.getByRole("switch",{name:"Скрыть подпись Vowly",includeHidden:true}).count(),0);
+  assert.equal(await page.getByText("Подпись Vowly",{exact:true}).count(),0);
   const publish = page.getByRole("button", { name: "Опубликовать приглашение", exact: true });
   const primary = await publish.evaluate(button => {
     const text = button.querySelector("span");
@@ -70,9 +72,17 @@ try {
   const visitor = await browser.newContext({ baseURL: origin.origin });
   const invite = "/wedding/" + encodeURIComponent(slug) + "?guest=" + encodeURIComponent(guest.magicToken);
   assert.equal((await visitor.request.get(invite)).status(), 200);
-  assert.ok(await page.evaluate(async path => (await fetch(path, {
-    method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status: "ARCHIVED" }),
-  })).ok, api));
+  const guestPage = await visitor.newPage();
+  await guestPage.goto(invite);
+  await guestPage.locator(".vowly-signature").waitFor();
+  assert.match(await guestPage.locator(".vowly-signature").innerText(),/Vowly/);
+  await page.goto("/dashboard?project="+encodeURIComponent(id));
+  await page.getByText("Настройки приглашения",{exact:true}).click();
+  assert.equal(await page.getByRole("checkbox",{name:"Скрыть подпись Vowly",includeHidden:true}).count(),0);
+  await page.getByRole("button",{name:"Снять с публикации",exact:true}).click();
+  const archive = page.waitForResponse(r => r.url().endsWith(api) && r.request().method()==="PATCH");
+  await page.getByRole("button",{name:"Скрыть от гостей",exact:true}).click();
+  assert.equal((await archive).status(),200);
   await showGuestPanel();
   assert.ok(await page.locator("[data-guest-copy-link]").isDisabled());
   assert.equal((await visitor.request.get(invite)).status(), 404);

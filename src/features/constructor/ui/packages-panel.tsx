@@ -23,14 +23,11 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
   const {
     siteId,
     slug,
-    isPremium,
-    removeBranding,
     status,
     telegramProfile,
     setTelegramProfile,
     isPrivate,
     pinCode,
-    setRemoveBranding,
     setPrivateSite,
     setPinCode,
   } = useWeddingStore();
@@ -38,11 +35,9 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
   const [isConnecting, setIsConnecting] = useState(false);
   const [telegramError, setTelegramError] = useState("");
   const [telegramLink, setTelegramLink] = useState("");
-  const [brandingError, setBrandingError] = useState("");
   const [publishError, setPublishError] = useState("");
   const [photoRequired, setPhotoRequired] = useState(false);
   const [publishSuccess, setPublishSuccess] = useState("");
-  const [isSavingBranding, setIsSavingBranding] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
   const [botUsername, setBotUsername] = useState("");
 
@@ -186,29 +181,6 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
     }
   };
 
-  const toggleBranding = async () => {
-    if (!siteId || siteId === "quiz-draft" || !isPremium || isSavingBranding) return;
-
-    const nextValue = !removeBranding;
-    setIsSavingBranding(true);
-    setBrandingError("");
-
-    try {
-      const response = await fetch(`/api/wedding-sites/${siteId}/branding`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ removeBranding: nextValue }),
-      });
-      const data = (await response.json()) as { error?: string };
-      if (!response.ok) throw new Error(data.error || "Не удалось обновить подпись.");
-      if (useWeddingStore.getState().siteId === siteId) setRemoveBranding(nextValue);
-    } catch (error) {
-      setBrandingError(error instanceof Error ? error.message : "Не удалось обновить подпись.");
-    } finally {
-      setIsSavingBranding(false);
-    }
-  };
-
   const showTelegram = Boolean(botUsername || telegramProfile);
   const showPhoto = photoRequired || (!published && ownCoverMissing && !previewOnly);
 
@@ -262,7 +234,7 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
         )}
 
         <button type="button" className={`${s.next} ${p.publish}`}
-          disabled={previewOnly || isPublishing || isSavingBranding || (isPrivate && !pinValid)}
+          disabled={previewOnly || isPublishing || (isPrivate && !pinValid)}
           onClick={() => void publishSite()}>
           {isPublishing ? <LoaderCircle size={17} className="spin" aria-hidden /> : <Send size={17} aria-hidden />}
           <span data-product-field="constructor.publishButtonText">
@@ -287,21 +259,9 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
         </section>
       )}
 
-      <details className={p.options}>
-        <summary>{showTelegram ? "Подпись и уведомления" : "Подпись Vowly"} <ChevronDown size={17} aria-hidden /></summary>
-        <div className={p.setting}>
-          <div>
-            <strong>Скрыть подпись Vowly</strong>
-            <p>{isPremium ? "Убрать название сервиса в конце приглашения." : "Доступно на премиальном тарифе."}</p>
-          </div>
-          <button type="button" className={s.toggle} role="switch" aria-label="Скрыть подпись Vowly"
-            aria-checked={removeBranding} disabled={!isPremium || isSavingBranding}
-            onClick={() => void toggleBranding()}>
-            <span />
-          </button>
-        </div>
-        {brandingError && <p role="alert" className={p.error}>{brandingError}</p>}
-        {showTelegram && (
+      {showTelegram && (
+        <details className={p.options}>
+          <summary>Уведомления <ChevronDown size={17} aria-hidden /></summary>
           <div className={`${p.setting} ${p.telegram}`}>
             <div>
               <strong>{telegramProfile?.name ?? "Уведомления в Telegram"}</strong>
@@ -312,14 +272,14 @@ export function PackagesPanel({ label, previewOnly = false }: { label?: string; 
               {isConnecting ? "Подключаем…" : telegramProfile ? "Подключено" : "Подключить"}
             </button>
           </div>
-        )}
-        {telegramLink && !telegramProfile && (
-          <p role="status" className={p.botHint}>
-            Нажмите «Запустить» в боте. <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
-          </p>
-        )}
-        {telegramError && <p role="alert" className={p.error}>{telegramError}</p>}
-      </details>
+          {telegramLink && !telegramProfile && (
+            <p role="status" className={p.botHint}>
+              Нажмите «Запустить» в боте. <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
+            </p>
+          )}
+          {telegramError && <p role="alert" className={p.error}>{telegramError}</p>}
+        </details>
+      )}
     </>
   );
 }

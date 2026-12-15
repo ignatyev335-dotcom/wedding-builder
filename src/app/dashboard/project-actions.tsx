@@ -1,14 +1,14 @@
 "use client";
 
-import { ArrowUpRight, Check, ChevronDown, Copy, EyeOff, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Copy, EyeOff } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
 import s from "../create/workspace.module.css";
 
-type Props = { siteId: string; slug: string; published: boolean; premium: boolean; removeBranding: boolean };
+type Props = { siteId: string; slug: string; published: boolean };
 
-export function ProjectActions({ siteId, slug, published, premium, removeBranding }: Props) {
+export function ProjectActions({ siteId, slug, published }: Props) {
   const router = useRouter();
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
   const [confirm, setConfirm] = useState(false);
@@ -34,27 +34,25 @@ export function ProjectActions({ siteId, slug, published, premium, removeBrandin
     }
   }
 
-  async function update(action: "archive" | "branding") {
+  async function archive() {
     if (disabled) return;
     setWorking(true);
     setError("");
     setMessage("");
-    const archive = action === "archive";
     try {
-      const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + (archive ? "" : "/branding"), {
+      const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(archive ? { status: "ARCHIVED" } : { removeBranding: !removeBranding }),
+        body: JSON.stringify({ status: "ARCHIVED" }),
       });
-      const result = await response.json() as { status?: string; removeBranding?: boolean; error?: string };
-      if (!response.ok || (archive ? result.status !== "ARCHIVED" : result.removeBranding !== !removeBranding)) {
+      const result = await response.json() as { status?: string; error?: string };
+      if (!response.ok || result.status !== "ARCHIVED") {
         setError(result.error ?? "Не удалось обновить настройки. Попробуйте ещё раз.");
         return;
       }
       setConfirm(false);
-      if (archive) setCopy("idle");
-      setMessage(archive ? "Приглашение скрыто от гостей." : published
-        ? "Настройка сохранена. Обновите публикацию, чтобы гости увидели изменения." : "Настройка сохранена.");
+      setCopy("idle");
+      setMessage("Приглашение скрыто от гостей.");
       transition(() => router.refresh());
     } catch {
       setError("Нет ответа от сервера. Обновите страницу, чтобы проверить настройки.");
@@ -83,33 +81,27 @@ export function ProjectActions({ siteId, slug, published, premium, removeBrandin
             onFocus={(event) => event.currentTarget.select()} />
         </label>
       )}
-      <details className={s.options}>
-        <summary>Настройки приглашения <ChevronDown size={16} /></summary>
-        <div className={s.extra}>
-          {published && <a className={s.minor} href={path} target="_blank" rel="noopener noreferrer">{path}</a>}
-          <div className={s.branding}>
-            <label className={s.check}>
-              <input type="checkbox" checked={removeBranding} disabled={!premium || disabled}
-                onChange={() => void update("branding")} />
-              <span>Скрыть подпись Vowly</span>
-            </label>
-            {!premium && <span><LockKeyhole size={13} /> Премиум</span>}
-          </div>
-          {published && (confirm ? (
-            <div className={s.confirm}>
-              <p>Гостевые ссылки перестанут открываться. Ответы и черновик сохранятся.</p>
-              <button type="button" className={s.navLink} disabled={disabled} onClick={() => void update("archive")}>
-                Скрыть от гостей
+      {published && (
+        <details className={s.options}>
+          <summary>Настройки приглашения <ChevronDown size={16} /></summary>
+          <div className={s.extra}>
+            <a className={s.minor} href={path} target="_blank" rel="noopener noreferrer">{path}</a>
+            {confirm ? (
+              <div className={s.confirm}>
+                <p>Гостевые ссылки перестанут открываться. Ответы и черновик сохранятся.</p>
+                <button type="button" className={s.navLink} disabled={disabled} onClick={() => void archive()}>
+                  Скрыть от гостей
+                </button>
+                <button type="button" className={s.navLink} disabled={disabled} onClick={() => setConfirm(false)}>Отмена</button>
+              </div>
+            ) : (
+              <button type="button" disabled={disabled} className={s.navLink} onClick={() => setConfirm(true)}>
+                <EyeOff size={16} /> Снять с публикации
               </button>
-              <button type="button" className={s.navLink} disabled={disabled} onClick={() => setConfirm(false)}>Отмена</button>
-            </div>
-          ) : (
-            <button type="button" disabled={disabled} className={s.navLink} onClick={() => setConfirm(true)}>
-              <EyeOff size={16} /> Снять с публикации
-            </button>
-          ))}
-        </div>
-      </details>
+            )}
+          </div>
+        </details>
+      )}
       {error && <p className={s.error} role="alert">{error}</p>}
       {message && <p className={s.minor} role="status">{message}</p>}
     </div>

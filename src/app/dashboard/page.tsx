@@ -45,7 +45,7 @@ async function selectedProject(userId: string, id: string) {
   return prisma.weddingSite.findFirst({
     where: { id, userId },
     select: {
-      id: true, slug: true, status: true, theme: true, isPremium: true, removeBranding: true,
+      id: true, slug: true, status: true, theme: true, isPremium: true,
       heroImageDesktop: true, heroImageMobile: true,
       data: { select: dateSelect },
       guests: {
@@ -201,8 +201,7 @@ function ProjectOverview({ site }: { site: Project }) {
           <p className={s.sheetNote}>{published ? "Откройте гостевую версию или скопируйте ссылку. Правки станут видны гостям после обновления публикации."
             : site.status === "ARCHIVED" ? "Ссылка закрыта для гостей. Черновик и уже полученные ответы на месте."
               : "Гости ещё не видят приглашение. Проверьте страницу перед публикацией."}</p>
-          <ProjectActions key={site.id} siteId={site.id} slug={site.slug} published={published}
-            premium={site.isPremium} removeBranding={site.removeBranding} />
+          <ProjectActions key={site.id} siteId={site.id} slug={site.slug} published={published} />
           <Link className={w.navLink} href={builder + "?tab=publish"} prefetch={false}>
             <Link2 size={16} aria-hidden /> {published ? "Настроить PIN и публикацию" : "Открыть настройки публикации"}
           </Link>

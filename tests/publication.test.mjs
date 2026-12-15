@@ -490,3 +490,17 @@ test("publishing two separate sources does not project an obsolete third cover p
   assert.equal(live.heroImageMobile, "/assets/phone.jpg");
   assert.equal(live.coverPhoto, null);
 });
+
+test("owner publication controls no longer offer hiding the signature, but previously saved choices survive", async () => {
+  for (const file of ["features/constructor/ui/packages-panel.tsx","app/dashboard/project-actions.tsx"]) {
+    const source=readFileSync(new URL(file,root),"utf8");
+    assert.doesNotMatch(source,/Скрыть подпись Vowly|\/branding\b/);
+  }
+  for (const existing of [false,true]) {
+    const row=freshSite();
+    row.removeBranding=existing;
+    assert.equal((await patch("PUBLISHED")).status,200);
+    assert.equal(publishedView(row.publishedSnapshot).removeBranding,existing);
+    assert.equal(row.removeBranding,existing);
+  }
+});

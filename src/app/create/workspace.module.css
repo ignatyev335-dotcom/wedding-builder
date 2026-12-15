@@ -245,7 +245,7 @@
 .check a { color: var(--studio-wine); text-decoration: underline; text-underline-offset: 3px; }
 
 /* Organizer workspace: one invitation and its response ledger per row. */
-.identity, .heading, .status, .reportTitle, .progress, .actions, .linkRow, .branding {
+.identity, .heading, .status, .reportTitle, .progress, .actions, .linkRow {
   display: flex;
   align-items: center;
   gap: 16px;
@@ -303,9 +303,6 @@
 .projectTools .options { border-bottom: 0; }
 .projectTools .options summary { color: var(--studio-dim); }
 .projectTools .extra { justify-items: start; padding-bottom: 0; gap: 10px; }
-.branding { flex-wrap: wrap; gap: 8px 12px; }
-.branding input:disabled { cursor: not-allowed; }
-.branding > span { display: flex; align-items: center; gap: 4px; font-size: .75rem; color: var(--studio-dim); }
 .confirm { font-size: .86rem; }
 .confirm .navLink + .navLink { color: var(--studio-dim); margin-left: 20px; }
 .report { background: var(--studio-paper); padding: clamp(18px, 2.2vw, 32px); }
