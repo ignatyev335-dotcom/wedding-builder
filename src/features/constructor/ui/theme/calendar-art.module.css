@@ -1,6 +1,6 @@
 /* Each plate has a fixed viewBox. A proof and the guest edition share the
    actual artwork, date and week, without needing a screenshot or canvas. */
-.film, .carved, .ticket, .orbit {
+.film, .carved, .ticket, .orbit, .stationery {
   display: block;
   width: 100%;
   height: auto;
@@ -8,6 +8,17 @@
   font-family: "Vowly UI", "Segoe UI", Arial, sans-serif;
   font-variant-numeric: lining-nums tabular-nums;
 }
+.stationery {
+  --petal: color-mix(in srgb, currentColor 14%, var(--theme-bg));
+  color: var(--theme-accent);
+  fill: currentColor;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
+  font-style: normal;
+}
+.printFace { font-family: "Vowly Studio Display", Georgia, serif; }
+.scriptFace { font-family: "Vowly Mix Marck Script", "Vowly Cormorant", Georgia, serif; }
 .film {
   width: 97%;
   transform: rotate(-1.5deg);

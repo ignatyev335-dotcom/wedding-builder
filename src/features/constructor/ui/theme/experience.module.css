@@ -299,3 +299,49 @@
   }
 }
 @keyframes drawInk { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* A letterpress date plate, not the perforated legacy DATE card. */
+.plate {
+  --frame-ink: color-mix(in srgb, var(--theme-accent) 48%, transparent);
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  width: min(100%, 19rem);
+  margin-inline: auto;
+  padding: clamp(14px, 6%, 25px) 8%;
+  gap: clamp(6px, 2cqi, 12px);
+  border: 1px solid var(--frame-ink);
+  outline: 1px solid var(--frame-ink);
+  outline-offset: -6px;
+  color: var(--theme-accent);
+  background: color-mix(in srgb, var(--theme-bg) 96%, var(--theme-accent));
+}
+.plateDay {
+  display: grid;
+  place-items: center;
+  width: 1.64em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--frame-ink);
+  font: 400 clamp(44px, 26cqi, 112px)/1 var(--theme-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.05em;
+}
+.plateMonth {
+  display: block;
+  max-width: 100%;
+  color: var(--theme-text);
+  font: 550 clamp(11px, 6cqi, 15px)/1.35 var(--theme-body);
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+span.plate {
+  width: 86%;
+  padding: 5% 7%;
+  gap: 5cqi;
+  outline-offset: -3px;
+}
+span.plate .plateDay { font-size: 41cqi; }
+span.plate .plateMonth { font-size: 11cqi; letter-spacing: .07em; }

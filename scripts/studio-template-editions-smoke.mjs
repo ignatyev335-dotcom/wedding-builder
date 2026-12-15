@@ -48,17 +48,16 @@ try {
     assert.equal(await timer.locator('[data-option="CARVED"]').count(),0);
     assert.ok(await calendar.locator('[data-option]').count()>=6);
     assert.ok(await timer.locator('[data-option]').count()>=6);
-    await calendar.locator('[data-option="TICKET"]').click();
-    if (!await timer.evaluate(el=>el.open)) await timer.locator("summary").click();
-    await timer.locator('[data-option="FLIP"]').click();
-    await canvas.locator('[data-calendar-style="TICKET"]').waitFor({state:"attached"});
-    await canvas.locator('[data-countdown-style="FLIP"]').waitFor({state:"attached"});
+    await calendar.locator('[data-option="LETTER"]').click();
+    await timer.locator('[data-option="PEARL"]').click();
+    await canvas.locator('[data-calendar-style="LETTER"]').waitFor({state:"attached"});
+    await canvas.locator('[data-countdown-style="PEARL"]').waitFor({state:"attached"});
     await tab("templates").click();
     await page.locator('[data-editor-theme="red-window"]').click();
     assert.deepEqual(await tabs(),["templates","cover"],"Red Window only exposes content/photo, not global styles");
     await canvas.locator('[data-calendar-style="CARVED"]').waitFor({state:"attached"});
     await canvas.locator('[data-countdown-style="CARVED"]').waitFor({state:"attached"});
-    assert.equal(await canvas.locator('[data-calendar-style="TICKET"],[data-countdown-style="FLIP"]').count(),0);
+    assert.equal(await canvas.locator('[data-calendar-style="LETTER"],[data-countdown-style="PEARL"]').count(),0);
     if(shots) await page.screenshot({path:shots+"/author-"+width+".png"});
     await page.locator('[data-save-state="saved"]').waitFor();
     await page.goto(project+"?tab=design&section=date");
@@ -91,8 +90,8 @@ try {
     }
     await page.locator('[data-editor-theme="in-frame"]').click();
     await tab("date").click();
-    await canvas.locator('[data-calendar-style="TICKET"]').waitFor({state:"attached"});
-    await canvas.locator('[data-countdown-style="FLIP"]').waitFor({state:"attached"});
+    await canvas.locator('[data-calendar-style="LETTER"]').waitFor({state:"attached"});
+    await canvas.locator('[data-countdown-style="PEARL"]').waitFor({state:"attached"});
     await tab("decor").click();
     await page.locator('[data-composer-palette="OLIVE"][aria-pressed="true"]').waitFor();
     if(shots) await page.screenshot({path:shots+"/palette-"+width+".png"});
@@ -100,13 +99,13 @@ try {
       await page.locator('[data-save-state="saved"]').waitFor();
       await guest.goto(guestUrl);
       await guest.locator('[data-calendar-style="CARVED"]').waitFor({state:"attached"});
-      assert.equal(await guest.locator('[data-calendar-style="TICKET"]').count(),0);
+      assert.equal(await guest.locator('[data-calendar-style="LETTER"]').count(),0);
       await page.locator('[data-studio-tab="publish"]').click();
       await page.getByRole("button",{name:"Опубликовать изменения",exact:true}).click();
       await page.getByText("Приглашение обновлено.",{exact:true}).waitFor();
       await guest.goto(guestUrl);
-      await guest.locator('[data-calendar-style="TICKET"]').waitFor({state:"attached"});
-      assert.equal(await guest.locator('[data-countdown-style="FLIP"]').count(),1);
+      await guest.locator('[data-calendar-style="LETTER"]').waitFor({state:"attached"});
+      assert.equal(await guest.locator('[data-countdown-style="PEARL"]').count(),1);
       assert.equal(await guest.locator("main audio").count(),0);
       await guest.close();
     }

@@ -144,7 +144,8 @@ export async function POST(request: Request) {
               transferDescription: "",
               transferTime: "",
               transferMeetingPoint: "",
-              timerStyle: "AUTO",
+              calendarStyle: photoStudio ? "ARCH" : undefined,
+              timerStyle: photoStudio ? "MINIMAL" : "AUTO",
               quizFeatures: {
                 privateWedding: data.privateWedding,
                 multilingualInvitation: data.multilingualInvitation,

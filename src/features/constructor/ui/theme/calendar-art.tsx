@@ -3,7 +3,7 @@ import { monthGrid, weekStrip } from "./guest-flow";
 import s from "./calendar-art.module.css";
 
 type Artwork = {
-  style: Extract<CalendarStyleCode, "FILM" | "CARVED" | "TICKET" | "ORBIT">;
+  style: Exclude<CalendarStyleCode, "AUTO" | "MONTH" | "DATE" | "STRIP" | "PLATE">;
   date: Date;
   locale: string;
   month: string;
@@ -60,6 +60,244 @@ function CarvedFrame() {
       <path d="M180 350l8 9-8 10-8-10Z" fill="#741d22"/>
     </g>
   );
+}
+
+type Stationery = Exclude<Artwork["style"], "FILM" | "CARVED" | "TICKET" | "ORBIT">;
+type DayMarker = { "data-sample-day": string } | { "data-selected-day": string };
+const paper = "var(--theme-bg)";
+const ink = "currentColor";
+
+// All four month compositions use the very same Monday-first UTC cells. The
+// height of a row adapts to a 4/5/6-week month, not to the specimen's width.
+const monthLayouts = {
+  BOTANICAL: { x: 180, pitch: 41, top: 127, height: 187 },
+  ARCH: { x: 180, pitch: 41, top: 139, height: 186 },
+  PETALS: { x: 180, pitch: 42, top: 106, height: 202 },
+  ALMANAC: { x: 204, pitch: 39, top: 117, height: 200 },
+};
+type MonthStyle = keyof typeof monthLayouts;
+
+function Blossom() {
+  return <path d="M0-12C12-27 27-12 12 0C27 12 12 27 0 12C-12 27-27 12-12 0C-27-12-12-27 0-12Z"/>;
+}
+
+function MonthRows({ style, date, week, marker }: Pick<Artwork, "date" | "week"> & {
+  style: MonthStyle; marker: DayMarker;
+}) {
+  const { x, pitch, top, height } = monthLayouts[style];
+  const grid = monthGrid(date);
+  const rows = grid.length / 7;
+  const row = height / rows;
+  const col = (index: number) => x + (index % 7 - 3) * pitch;
+  const color = style === "ARCH" ? paper : ink;
+  const line = pitch * 3.5;
+  return (
+    <g fill={color}>
+      <g fontSize="14" fontWeight="500" letterSpacing=".4">
+        {week.map((label, index) => <text key={index} x={col(index)} y={top - 11}>{label}</text>)}
+      </g>
+      <path d={`M${x - line} ${top}h${line * 2}`} stroke={color} opacity=".45"/>
+      {style === "ALMANAC" && Array.from({ length: rows - 1 }, (_, i) =>
+        <path key={i} d={`M${x - line} ${top + row * (i + 1)}h${line * 2}`} stroke={ink} opacity=".17"/>)}
+      {grid.map((day, index) => {
+        if (!day) return null;
+        const selected = day === date.getUTCDate();
+        return (
+          <g key={day} data-month-day={day} transform={`translate(${col(index)} ${top + (Math.floor(index / 7) + .5) * row})`}>
+            {selected && (style === "ARCH" ? <path d="M-15 14V-1a15 15 0 0 1 30 0V14Z"/>
+              : style === "PETALS" ? <g transform="scale(.86)"><Blossom/></g>
+              : style === "BOTANICAL" ? <circle r="15.5"/>
+              : <path d="M-16-15H16V15H-16Z"/>)}
+            <text {...(selected ? marker : {})} y="6.5" fontSize="19" fontWeight={selected ? 600 : 400}
+              fill={selected ? (style === "ARCH" ? ink : paper) : style === "ARCH" ? paper : "var(--theme-text)"}>
+              {day}
+            </text>
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+/** Olive woodcut; the two corners face each other, not the lettering. */
+function Sprig() {
+  return (
+    <g>
+      <path d="M10 158Q14 29 135 12M18 105Q29 77 51 71M49 46Q71 29 97 38M76 30Q87 13 110 9"
+        fill="none" stroke={ink} strokeWidth="1.6"/>
+      <path d="M12 133Q-4 114 4 87Q14 97 12 133M19 97Q1 67 18 42Q28 65 19 97M32 65Q23 33 49 12Q40 52 32 65M55 42Q55 13 85 5Q75 29 55 42M106 17Q135 0 165 12Q146 22 106 17"/>
+      <path opacity=".6" d="M13 122Q19 89 37 89Q34 107 13 122M31 81Q49 59 71 61Q60 76 31 81M38 61Q50 42 79 42Q69 57 38 61M81 35Q95 21 121 34Q107 44 81 35"/>
+      <ellipse cx="46" cy="82" rx="4" ry="7" transform="rotate(54 46 82)"/>
+      <ellipse cx="97" cy="23" rx="4" ry="7" transform="rotate(66 97 23)"/>
+      <circle cx="23" cy="34" r="3"/>
+    </g>
+  );
+}
+
+function MonthSheet({ style, date, locale, week, marker }: Pick<Artwork, "date" | "locale" | "week"> & {
+  style: MonthStyle; marker: DayMarker;
+}) {
+  const month = date.toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
+  const title = month.charAt(0).toLocaleUpperCase(locale) + month.slice(1);
+  const year = date.getUTCFullYear();
+  return (
+    <>
+      {style === "BOTANICAL" && <>
+        <g transform="scale(.83)"><Sprig/></g>
+        <g transform="translate(360 360) scale(-.65)"><Sprig/></g>
+        <text className={s.scriptFace} x="180" y="65" fontSize="38">{title}</text>
+        <text x="182" y="95" fontSize="15" letterSpacing="4">{year}</text>
+        <path d="M109 90h30m82 0h30" fill="none" stroke={ink} opacity=".55"/>
+      </>}
+      {style === "ARCH" && <>
+        <path d="M19 355V166a161 161 0 0 1 322 0V355Z"/>
+        <g fill="none" stroke={paper}>
+          <path d="M26 348V166a154 154 0 0 1 308 0V348Z"/>
+          {Array.from({ length: 19 }, (_, index) =>
+            <path key={index} d={index % 2 ? "M180 45V31" : "M180 47V23"}
+              transform={`rotate(${(index - 9) * 10} 180 69)`}/>)}
+          <path d="M116 69H244M83 334H130M230 334H277" opacity=".45"/>
+          <path d="M165 69a15 15 0 0 1 30 0" fill={paper}/>
+        </g>
+        <text x="180" y="102" className={s.printFace} fontSize="26" fill={paper}>{title}</text>
+        <text x="182" y="339" fontSize="14" letterSpacing="4" fill={paper}>{year}</text>
+      </>}
+      {style === "PETALS" && <>
+        <path fill="var(--petal)" stroke={ink} strokeWidth="1.2"
+          d="M30 30Q30 2 58 16Q80-6 101 16Q121-6 140 16Q161-6 180 16Q199-6 220 16Q239-6 259 16Q280-6 302 16Q330 2 330 30Q358 30 344 58Q366 80 344 101Q366 121 344 140Q366 161 344 180Q366 199 344 220Q366 239 344 259Q366 280 344 302Q358 330 330 330Q330 358 302 344Q280 366 259 344Q239 366 220 344Q199 366 180 344Q161 366 140 344Q121 366 101 344Q80 366 58 344Q30 358 30 330Q2 330 16 302Q-6 280 16 259Q-6 239 16 220Q-6 199 16 180Q-6 161 16 140Q-6 121 16 101Q-6 80 16 58Q2 30 30 30Z"/>
+        <rect x="25" y="25" width="310" height="310" rx="32" fill={paper} stroke={ink} strokeDasharray="1 4"/>
+        {[55, 305].map(x => <g key={x} transform={`translate(${x} 55) scale(.7)`}><Blossom/><circle r="4" fill={paper}/></g>)}
+        <text x="180" y="67" fontSize="37" fontFamily="Vowly Cormorant, Georgia, serif" fontStyle="italic">{title}</text>
+        <text x="182" y="325" fontSize="15" letterSpacing="4">{year}</text>
+      </>}
+      {style === "ALMANAC" && <>
+        <path d="M13 31H347V351H13Z" fill="var(--petal)" stroke={ink}/>
+        <path d="M13 338H347M13 344H347" stroke={ink} opacity=".7"/>
+        <path d="M13 19H347V318L327 338H13Z" fill={paper} stroke={ink} strokeWidth="1.5"/>
+        <path d="M13 19H61V338H13ZM327 338V318H347Z"/>
+        <text x="0" y="0" transform="translate(48 183) rotate(-90)" fill={paper} className={s.printFace} fontSize="32" letterSpacing="8">{year}</text>
+        {[109, 145, 262, 298].map(x => <g key={x} transform={`translate(${x} 4)`}>
+          <circle cy="25" r="6"/>
+          <rect x="-3.5" width="7" height="28" rx="3.5" fill={paper} stroke={ink} strokeWidth="2"/>
+        </g>)}
+        <text x="204" y="74" className={s.printFace} fontSize="31">{title}</text>
+        <path d="M68 85H340M68 88H340" stroke={ink}/>
+      </>}
+      <MonthRows style={style} date={date} week={week} marker={marker}/>
+    </>
+  );
+}
+
+function Bow() {
+  return (
+    <g>
+      <path d="M180 36C131 43 114 86 55 58C37 50 17 53 6 69Q20 59 29 65L21 82Q37 66 58 76C120 96 138 43 180 41C239 38 257 98 306 67Q335 52 354 65L339 51L350 42Q326 38 301 52C251 78 237 29 180 36Z"/>
+      <path d="M180 38C154 14 122-5 106 9C83 32 127 60 180 40C204 52 271 41 253 13C241-6 202 20 180 38Z"/>
+      <path d="M169 36C121 17 103 20 112 34Q118 46 169 36M189 38C227 21 262 16 243 30Q229 42 189 38"
+        fill={paper} opacity=".82"/>
+      <path d="M34 59C78 68 78 94 146 52M234 48C303 91 291 45 337 46" fill="none" stroke={paper} opacity=".55"/>
+      <rect x="173" y="30" width="14" height="16" rx="4" stroke={paper} strokeWidth="1.5"/>
+    </g>
+  );
+}
+
+function StationeryDrawing({ style, date, locale, month, week, marker, weekday }: Omit<Artwork, "style" | "compact"> & {
+  style: Stationery; marker: DayMarker; weekday: string;
+}) {
+  const number = String(date.getUTCDate()).padStart(2, "0");
+  const caption = month.charAt(0).toLocaleUpperCase(locale) + month.slice(1);
+  if (style === "LETTER") return (
+    <>
+      <path d="M15 143L180 8L345 143V302H15Z" stroke={ink} fill="var(--petal)"/>
+      <path d="M42 8H318V276H42Z" fill={paper} stroke={ink} strokeWidth="1.3"/>
+      <path d="M51 211V17H309V211M126 54H234" fill="none" stroke={ink} opacity=".58"/>
+      <text x="180" y="43" fontSize="14" letterSpacing="2">{weekday.toLocaleUpperCase(locale)}</text>
+      <text {...marker} x="180" y="127" fontSize="76" className={s.printFace}>{number}</text>
+      <text x="180" y="179" fontSize="27" className={s.scriptFace}>{caption}</text>
+      <path d="M15 143L180 231L345 143V302H15Z"/>
+      <path d="M15 302L180 204L345 302Z" fill={paper} opacity=".16"/>
+      <path d="M15 302L180 204L345 302M23 158V293H337V158" fill="none" stroke={paper} opacity=".67"/>
+      <circle cx="180" cy="216" r="23" stroke={ink} strokeWidth="2" fill={paper}/>
+      <circle cx="180" cy="216" r="19" fill="none" stroke={ink}/>
+      <path d="M180 225C162 213 172 202 180 211C188 202 198 213 180 225Z"/>
+    </>
+  );
+
+  if (style === "RIBBON") return (
+    <>
+      <Bow/>
+      <text x="180" y="108" fontFamily="Vowly Cormorant, Georgia, serif" fontSize="34" fontStyle="italic">{caption}</text>
+      <path d="M4 142H59V209H4L16 174ZM356 142H301V209H356L344 174Z"/>
+      <path d="M24 197L59 209V197ZM336 197L301 209V197Z" fill={paper}/>
+      <path d="M24 197L59 209V197ZM336 197L301 209V197Z" fill={ink} opacity=".43"/>
+      <path d="M24 123H336V197H24Z" stroke={paper} strokeWidth="1.5"/>
+      {weekStrip(date).map((item, index) => {
+        const stamp = item.toISOString().slice(0, 10);
+        const selected = date.getUTCDate() === item.getUTCDate();
+        return (
+          <g key={stamp} data-ribbon-day={stamp} transform={`translate(${54 + 42 * index} 0)`}
+            fill={paper} opacity={item.getUTCMonth() === date.getUTCMonth() ? 1 : .65}>
+            {selected && <path d="M-18 126H18V191L0 184L-18 191Z"/>}
+            <text y="145" fontSize="14" fill={selected ? ink : paper}>{week[index]}</text>
+            <text {...(selected ? marker : {})} y="175" fontSize="23" className={s.printFace} fill={selected ? ink : paper}>{item.getUTCDate()}</text>
+          </g>
+        );
+      })}
+    </>
+  );
+
+  if (style === "VOWS") {
+    const name = date.toLocaleDateString(locale, { month: "long", timeZone: "UTC" });
+    return (
+      <>
+        <g fill="none" stroke={ink}>
+          {[103, 257].map(x => <g key={x}>
+            <circle cx={x} cy="112" r="91" stroke={paper} strokeWidth="12"/>
+            <circle cx={x} cy="112" r="94" strokeWidth="2.4"/>
+            <circle cx={x} cy="112" r="88"/>
+          </g>)}
+          <g transform="rotate(18 103 112)" strokeDasharray="34 326">
+            <circle pathLength="360" cx="103" cy="112" r="91" stroke={paper} strokeWidth="12"/>
+            <circle pathLength="360" cx="103" cy="112" r="94" strokeWidth="2.4"/>
+            <circle pathLength="360" cx="103" cy="112" r="88"/>
+          </g>
+          <g transform="translate(294 26) rotate(23)" fill={paper} strokeWidth="1.5">
+            <path d="M0 5L-19-10L-12-19H12L19-10Z"/>
+            <path d="M-19-10H19M0 5L-8-10L0-19L8-10Z" fill="none"/>
+          </g>
+          <path d="M31 232H76M284 232H329"/>
+        </g>
+        <text {...marker} x="90" y="143" className={s.printFace} fontSize="81">{number}</text>
+        <text x="267" y="102" fontFamily="Vowly Cormorant, Georgia, serif" fontSize="27" fontStyle="italic">{name}</text>
+        <path d="M245 115H289" stroke={ink}/>
+        <text x="269" y="147" fontSize="23" letterSpacing="4">{date.getUTCFullYear()}</text>
+        <text x="181" y="238" fontSize="16" letterSpacing="2">{weekday.toLocaleUpperCase(locale)}</text>
+      </>
+    );
+  }
+
+  if (style === "SEAL") return (
+    <>
+      <path d="M7 120Q52 147 116 96L241 98Q314 143 353 111L337 147L352 190Q311 208 245 170L120 170Q43 211 7 194L23 162Z" opacity=".24"/>
+      <path d="M8 126Q58 150 111 105M349 120Q313 145 241 105M9 189Q43 203 116 166M350 185Q314 202 243 163"
+        stroke={ink} fill="none" opacity=".6"/>
+      <path d="M182 10C220 0 229 22 250 26Q286 37 296 80Q327 112 309 150C310 189 304 208 281 226Q258 264 213 265C190 283 168 260 141 269Q101 267 78 226Q46 205 51 171C30 133 63 117 54 94Q54 66 87 49Q107 10 151 15Q165 2 182 10Z"/>
+      <g fill="none" stroke={paper}>
+        <circle cx="180" cy="140" r="117" strokeWidth="6" opacity=".24"/>
+        <circle cx="180" cy="140" r="111"/>
+        <circle cx="180" cy="140" r="105" strokeWidth="2.4" strokeDasharray=".4 6.2" strokeLinecap="round"/>
+        <path d="M144 89H216M144 178H216M78 77Q97 32 144 25M119 244Q155 267 209 257" opacity=".6"/>
+      </g>
+      <g fill={paper}>
+        <text x="181" y="76" fontSize="14" letterSpacing="1.6">{weekday.toLocaleUpperCase(locale)}</text>
+        <text {...marker} x="180" y="162" fontSize="76" className={s.printFace}>{number}</text>
+        <text x="180" y="207" fontSize="20" fontFamily="Vowly Cormorant, Georgia, serif" letterSpacing=".4">{caption}</text>
+        <path d="M180 219l3 5 5 2-5 2-3 5-3-5-5-2 5-2Z"/>
+      </g>
+    </>
+  );
+
+  return <MonthSheet style={style} date={date} locale={locale} week={week} marker={marker}/>;
 }
 
 export function CalendarArt({ style, date, locale, month, week, compact }: Artwork) {
@@ -137,6 +375,15 @@ export function CalendarArt({ style, date, locale, month, week, compact }: Artwo
             <path d="M-83-19h166" stroke="var(--theme-bg)" strokeWidth="11" strokeDasharray="2 2 4 2 1 4 3 2 5 4 1 3"/>
           </g>
         </g>
+      </svg>
+    );
+  }
+
+  if (style !== "ORBIT") {
+    const height = { LETTER: 309, RIBBON: 215, VOWS: 250, SEAL: 280, BOTANICAL: 360, ARCH: 360, PETALS: 360, ALMANAC: 360 };
+    return (
+      <svg {...shared} className={s.stationery} viewBox={`0 0 360 ${height[style]}`}>
+        <StationeryDrawing style={style} date={date} locale={locale} month={month} week={week} marker={marker} weekday={weekday}/>
       </svg>
     );
   }

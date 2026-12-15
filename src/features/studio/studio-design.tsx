@@ -181,7 +181,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, open
   const date = section === "date" && <>
     <header className={d.chapter}>
       <h1 className={s.heading}>Календарь и таймер</h1>
-      <p>Выберите оформление даты и обратного отсчёта независимо друг от друга.</p>
+      <p>Выберите календарь и таймер. Их можно сочетать как угодно.</p>
     </header>
     <StyleMixer area="date" focus={focus} preview={preview} openContent={() => go("content")}/>
   </>;

@@ -207,3 +207,15 @@
 @media (min-width: 880px) {
   .action[data-style-preview] { display: none; }
 }
+[data-chronology-collection] :is(.calendarSpecimen, .timerSpecimen) {
+  color: var(--chronology-accent);
+  --theme-accent: var(--chronology-accent);
+  --theme-text: var(--chronology-ink);
+  --theme-ink: var(--chronology-ink);
+  --theme-bg: var(--chronology-paper);
+  --theme-muted: var(--chronology-accent);
+  --theme-surface: color-mix(in srgb, var(--chronology-paper) 94%, var(--chronology-accent));
+}
+[data-chronology-collection] .calendarSpecimen { width:min(100%, 83px); }
+[data-chronology-collection] [data-calendar-sample="DATE"] > span::before,
+[data-chronology-collection] [data-calendar-sample="DATE"] > span::after { display:none; }

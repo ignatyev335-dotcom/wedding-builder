@@ -1,0 +1,103 @@
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+import { mkdir } from "node:fs/promises";
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
+  process.env.VOWLY_DISPOSABLE_DB === "1", "Use a disposable local database");
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH,args:["--no-sandbox"]});
+const shots=process.env.VOWLY_SCREEN_DIR;
+if (shots) await mkdir(shots,{recursive:true});
+const shared=["ARCH","BOTANICAL","LETTER","RIBBON","SEAL","PETALS","VOWS"];
+const calendarCodes=[...shared,"ALMANAC","PLATE","MONTH","STRIP","ORBIT"];
+const timerCodes=["MINIMAL",...shared,"PEARL","TILES","CRYSTAL","DIAL"];
+async function pageAt(width,height=900){
+  const page=await browser.newPage({viewport:{width,height},locale:"ru-RU",reducedMotion:"reduce",hasTouch:width<880});
+  await page.route("**/*",route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
+  await page.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
+  return page;
+}
+try{
+  for(const width of [320,390,1440]){
+    const page=await pageAt(width);
+    const errors=[];
+    page.on("pageerror",error=>errors.push(error.message));
+    await page.goto(new URL("/create?theme=in-frame",origin).href);
+    await page.locator('[data-create-ready="true"]').waitFor();
+    await page.getByLabel("Имя жениха",{exact:true}).fill("Илья");
+    await page.getByLabel("Имя невесты",{exact:true}).fill("Мила");
+    await page.locator('[name="weddingDate"]').fill("2032-02-29");
+    await page.locator('[name="acceptedTerms"]').check();
+    await page.getByTestId("create-invitation").click();
+    await page.waitForURL(/\/builder\//);
+    const main=code=>page.locator('[data-studio-tab="'+code+'"]');
+    const design=code=>page.locator('[data-design-tab="'+code+'"]');
+    await main("design").click();
+    await design("date").click();
+    const picker=page.locator("[data-chronology-collection]");
+    await picker.waitFor({timeout:3000});
+    const calendar=picker.locator('[data-mixer="calendarStyle"]');
+    const timer=picker.locator('[data-mixer="timerStyle"]');
+    const canvas=page.locator("#studio-preview");
+    const options = loc => loc.locator("input").evaluateAll(nodes=>nodes.map(el=>el.value));
+    assert.deepEqual(await options(calendar),calendarCodes);
+    assert.deepEqual(await options(timer),timerCodes);
+    assert.equal(await picker.locator("details, summary").count(),0,"both collections are visible without separate sub-tabs or disclosures");
+    assert.equal(await picker.getByText("Кинолента",{exact:true}).count(),0);
+    if(shots) {
+      await page.evaluate(()=>document.fonts.ready);
+      await page.screenshot({path:shots+"/chronology-"+width+".png"});
+    }
+    const option=(loc,code)=>loc.locator('[data-option="'+code+'"]');
+    const preview=(which,code)=>canvas.locator('[data-'+which+'-style="'+code+'"]');
+    const sequence=width<880 ? ["ARCH","BOTANICAL","SEAL","PETALS"] : [...shared,"ALMANAC","PLATE"];
+    await calendar.getByRole("button",{name:"Следующие календари"}).click();
+    assert.ok(await calendar.getByRole("radiogroup").evaluate(el=>el.scrollLeft>0),"collection navigation can reveal more samples");
+    for(const code of sequence){
+      await option(calendar,code).click();
+      await preview("calendar",code).waitFor({state:"attached"});
+      assert.equal(await option(calendar,code).getByRole("radio").isChecked(),true);
+    }
+    for(const code of (width<880?["LETTER","RIBBON","PEARL"]:[...shared,"PEARL"])){
+      await option(timer,code).click();
+      await preview("countdown",code).waitFor({state:"attached"});
+      assert.equal(await option(timer,code).getByRole("radio").isChecked(),true);
+    }
+    await option(calendar,"ALMANAC").click();
+    await preview("calendar","ALMANAC").waitFor({state:"attached"});
+    await preview("countdown","PEARL").waitFor({state:"attached"});
+    await page.locator('[data-save-state="saved"]').waitFor();
+    await page.reload();
+    await picker.waitFor();
+    assert.equal(await option(calendar,"ALMANAC").getByRole("radio").isChecked(),true);
+    assert.equal(await option(timer,"PEARL").getByRole("radio").isChecked(),true);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
+    if(width===1440){
+      await design("cover").click();
+      await page.getByTestId("cover-photo-input").setInputFiles({
+        name:"calendar-test.png",mimeType:"image/png",
+        buffer:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==","base64"),
+      });
+      await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
+      await main("publish").click();
+      await page.getByRole("button",{name:"Опубликовать приглашение",exact:true}).click();
+      const link=page.locator(".publish-result > a");
+      await link.waitFor();
+      const guest=await pageAt(390,844);
+      await guest.goto(await link.getAttribute("href"));
+      await guest.locator('[data-calendar-style="ALMANAC"]').waitFor({state:"attached"});
+      await guest.locator('[data-countdown-style="PEARL"]').waitFor({state:"attached"});
+      assert.ok(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      await guest.close();
+      await main("design").click();
+      await design("templates").click();
+      await page.locator('[data-editor-theme="red-window"]').click();
+      assert.equal(await design("date").count(),0);
+      await preview("calendar","CARVED").waitFor({state:"attached"});
+      await preview("countdown","CARVED").waitFor({state:"attached"});
+    }
+    assert.deepEqual(errors,[]);
+    await page.close();
+    console.log("PASS",width,"two unified collections, 12+12 non-film styles, live preview, persistence","and protected author preset");
+  }
+} finally { await browser.close(); }

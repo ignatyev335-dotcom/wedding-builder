@@ -126,6 +126,11 @@ export function WeddingDateCard({ date, time, language, theme, calendarStyle, co
         <span>{month}</span>
         <strong {...marker}>{String(day).padStart(2, "0")}</strong>
       </Panel>
+    ) : style === "PLATE" ? (
+      <Panel className={css.plate} aria-hidden="true">
+        <time dateTime={stamp} className={css.plateDay} {...marker}>{String(day).padStart(2, "0")}</time>
+        <span className={css.plateMonth}>{month}</span>
+      </Panel>
     ) : style === "STRIP" ? (
       <Panel className={css.strip} data-week-strip={compact ? undefined : ""} aria-hidden="true">
         <strong>{month}</strong>

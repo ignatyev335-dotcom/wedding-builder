@@ -1,12 +1,17 @@
 "use client";
 
 import { CalendarDays, Check, ChevronDown, ChevronRight, Eye, LayoutTemplate, RotateCcw, ScanFace, Timer, Type } from "lucide-react";
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 
 import { tieredDesignPolicy, type CalendarStyleCode, type CountdownStyleCode, type CoverLayoutCode, type FontCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { isAuthorDesign, isUniversalDesign, universalCalendar, universalTimer } from "@/features/constructor/lib/design-editions";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
+import { calendarLabels as calendars, timerLabels as timers, legacyCalendars, legacyTimers,
+  universalCalendars, universalTimers } from "@/features/constructor/lib/chronology-collections";
+import { photoPalettes } from "@/features/constructor/lib/photo-composer";
+import { ChronologyRail } from "./chronology-rail";
+import chronology from "./chronology-rail.module.css";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { resolveCalendarStyle, resolveCountdownStyle } from "@/features/constructor/ui/theme/guest-flow";
 import { CountdownArt } from "@/features/constructor/ui/theme/countdown-art";
@@ -24,15 +29,6 @@ const fonts = {
 const layouts = {
   AUTO: "Авто", TOP: "Сверху", BOTTOM: "Снизу", LEFT: "Слева", RIGHT: "Справа", BELOW: "Вне фото",
 } satisfies Record<CoverLayoutCode, string>;
-const calendars = {
-  AUTO: "По шаблону", MONTH: "Месяц", DATE: "Крупная дата", STRIP: "Неделя",
-  FILM: "Кинолента", CARVED: "Резной", TICKET: "Билет", ORBIT: "Орбита",
-} satisfies Record<CalendarStyleCode, string>;
-const timers = {
-  AUTO: "По шаблону", MINIMAL: "Минимализм", TILES: "Карточки", FLIP: "Табло",
-  CRYSTAL: "Кристалл", FILM: "Кинолента", CARVED: "Резной", DIAL: "Циферблаты",
-} satisfies Record<CountdownStyleCode, string>;
-
 const fields = {
   coverFont: { icon: Type, block: "HERO" },
   coverLayout: { icon: LayoutTemplate, block: "HERO" },
@@ -61,7 +57,7 @@ function PreviewAction({ block, preview }: Pick<Props, "preview"> & { block: key
 }
 
 function Picker<Code extends string>({
-  name, title, labels, value, change, sample, exclude, children, focus, preview, visible = true, current, initiallyOpen,
+  name, title, labels, value, change, sample, exclude, choices: explicitChoices, children, focus, preview, visible = true, current, initiallyOpen,
 }: Pick<Props, "focus" | "preview"> & {
   name: keyof typeof fields;
   initiallyOpen?: boolean;
@@ -73,10 +69,11 @@ function Picker<Code extends string>({
   change: (choice: Code) => void;
   sample: (choice: Code) => ReactNode;
   exclude?: Code;
+  choices?: readonly Code[];
   children?: ReactNode;
 }) {
   const id = useId();
-  const choices = (Object.keys(labels) as Code[]).filter((code) => code !== exclude);
+  const choices = (explicitChoices ?? Object.keys(labels) as Code[]).filter((code) => code !== exclude);
   const { icon: Icon, block } = fields[name];
   // Independent disclosures: opening a second setting must not collapse the first
   // or move the tapped row. Only the invitation preview follows a selection.
@@ -189,36 +186,67 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
   const calendarAuto = resolveCalendarStyle(v.currentTheme);
   const timerAuto = resolveCountdownStyle(v.currentTheme, "AUTO");
 
+  const calendarControls = calendarVisible ? <PreviewAction block="WELCOME" preview={preview}/> :
+    after ? <p className={s.note}>После свадьбы календарь скрыт.</p>
+    : !date ? <button className={s.media} type="button" onClick={openContent}>Указать дату в разделе «Содержание» <ChevronRight size={17}/></button>
+    : !v.platformContent.greetingEnabled ? <p className={s.note}>Календарь недоступен без блока «Приглашение».</p>
+    : <button type="button" className={s.action} onClick={() => {
+      v.toggleExtraBlock("WELCOME");
+      focus?.("WELCOME");
+    }}>Показать блок «Приглашение» с календарём</button>;
+  const timerControls = timerVisible ? <PreviewAction block="COUNTDOWN" preview={preview}/> :
+    after ? <p className={s.note}>После свадьбы таймер скрыт.</p>
+    : <button type="button" className={s.action} onClick={() => {
+      v.toggleModule("COUNTDOWN");
+      focus?.("COUNTDOWN");
+    }}>Показать обратный отсчёт гостям</button>;
+
+  function calendarSample(style: CalendarStyleCode) {
+    return <span className={s.calendarSpecimen}>
+      <WeddingDateCard date={sampleDate} time="" language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
+    </span>;
+  }
+  function timerSample(style: CountdownStyleCode) {
+    return <span className={s.timerSpecimen}>
+      <CountdownArt style={style === "AUTO" ? timerAuto : style} values={[28,8,30,5]} language={v.language} compact/>
+    </span>;
+  }
+
+  if (universal) {
+    const tone = photoPalettes[v.photoComposer?.palette ?? "IVORY"];
+    const previewPalette = {
+      "--chronology-paper":tone.surface,
+      "--chronology-accent":tone.accent,
+      "--chronology-ink":tone.ink,
+    } as CSSProperties;
+    return <div className={chronology.collection} data-chronology-collection style={previewPalette}>
+      <ChronologyRail field="calendarStyle" title="Календарь" previous="Предыдущие календари" next="Следующие календари"
+        choices={universalCalendars} labels={calendars} value={calendar} render={calendarSample}
+        choose={(value)=>{v.setCalendarStyle(value); if(calendarVisible) focus?.("WELCOME");}} controls={calendarControls}/>
+      <ChronologyRail field="timerStyle" title="Таймер" previous="Предыдущие таймеры" next="Следующие таймеры"
+        choices={universalTimers} labels={timers} value={timer} render={timerSample}
+        choose={(value)=>{v.setTimerStyle(value); if(timerVisible) focus?.("COUNTDOWN");}} controls={timerControls}/>
+    </div>;
+  }
+
   return <section className={s.mixer} aria-label="Календарь и обратный отсчёт">
     <Picker initiallyOpen focus={focus} preview={preview} name="calendarStyle" title="Календарь" labels={calendars}
-      value={calendar} exclude={universal ? "CARVED" : undefined}
+      choices={legacyCalendars} value={calendar}
       visible={calendarVisible} current={calendars[resolveCalendarStyle(v.currentTheme, calendar)]}
       change={v.setCalendarStyle}
-      sample={(style) => <span className={s.calendarSpecimen}>
-        <WeddingDateCard date={sampleDate} time="" language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
+      sample={(style) => <>{calendarSample(style)}
         {style === "AUTO" && <span className={s.adaptive}><RotateCcw size={12}/><span>{calendars[calendarAuto]}</span></span>}
-      </span>}>
-      {!calendarVisible && (after ? <p className={s.note}>После свадьбы календарь скрыт.</p>
-        : !date ? <button className={s.media} type="button" onClick={openContent}>Указать дату в разделе «Содержание» <ChevronRight size={17}/></button>
-        : !v.platformContent.greetingEnabled ? <p className={s.note}>Календарь недоступен без блока «Приглашение».</p>
-        : <button type="button" className={s.action} onClick={() => {
-          v.toggleExtraBlock("WELCOME");
-          focus?.("WELCOME");
-        }}>Показать блок «Приглашение» с календарём</button>)}
+      </>}>
+      {!calendarVisible && calendarControls}
     </Picker>
     <Picker focus={focus} preview={preview} name="timerStyle" title="Обратный отсчёт" labels={timers}
-      value={timer} exclude={universal ? "CARVED" : undefined}
+      choices={legacyTimers} value={timer}
       visible={timerVisible} current={timers[resolveCountdownStyle(v.currentTheme, timer)]}
       change={v.setTimerStyle}
-      sample={(style) => <span className={s.timerSpecimen}>
-        <CountdownArt style={style === "AUTO" ? timerAuto : style} values={[128,8,30,5]} language={v.language} compact/>
+      sample={(style) => <>{timerSample(style)}
         {style === "AUTO" && <span className={s.adaptive}><RotateCcw size={12}/><span>{timers[timerAuto]}</span></span>}
-      </span>}>
-      {!timerVisible && (after ? <p className={s.note}>После свадьбы таймер скрыт.</p>
-        : <button type="button" className={s.action} onClick={() => {
-          v.toggleModule("COUNTDOWN");
-          focus?.("COUNTDOWN");
-        }}>Показать обратный отсчёт гостям</button>)}
+      </>}>
+      {!timerVisible && timerControls}
     </Picker>
   </section>;
 }

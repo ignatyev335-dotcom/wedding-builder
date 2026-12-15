@@ -1,4 +1,4 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactElement } from "react";
 
 import type { CountdownStyleCode, LanguageCode } from "@/entities/wedding/model";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
@@ -91,14 +91,133 @@ function Dial({ value, revolution }: { value: number; revolution: number }) {
   );
 }
 
-/** Stateless: the editor shows the same artwork without starting seven more clocks. */
+// Fixed engravings are shared by the picker and the guest clock. Keep all four
+// live values as HTML, never as outlines or SVG text. No IDs: several proofs
+// and a live invitation can coexist on the same page.
+const ornaments: Partial<Record<Style, ReactElement>> = {
+  LETTER: (
+    <svg className={s.mount} viewBox="0 0 400 212" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M3 116 195 2Q200 0 205 2L397 116V210H3Z" fill="var(--fold)"/>
+      <path d="M3 116 195 2Q200 0 205 2L397 116" stroke="var(--tint)" strokeWidth="2" fill="none"/>
+      <path d="M17 15H383V203H17Z" fill="var(--stock)" stroke="var(--tint)"/>
+      <path d="M24 22H376V192H24Z" fill="none" stroke="var(--stamp)" opacity=".55"/>
+      <path d="M3 116 200 202 397 116V210H3Z" fill="var(--liner)" stroke="var(--tint)"/>
+      <path d="M3 210 171 146Q200 138 229 146L397 210Z" fill="var(--fold)" stroke="var(--tint)"/>
+      <path d="M140 31H190M210 31H260" stroke="var(--stamp)" opacity=".7"/>
+      <path d="M200 25 204 31 200 37 196 31Z" fill="var(--stamp)"/>
+      <circle cx="200" cy="169" r="23" fill="var(--stamp)"/>
+      <circle cx="200" cy="169" r="19" stroke="var(--stock)" strokeOpacity=".7" fill="none"/>
+      <path d="M200 178C174 160 198 156 200 166C202 156 226 160 200 178Z" fill="var(--stock)"/>
+    </svg>
+  ),
+  BOTANICAL: (
+    <svg className={s.mount} viewBox="0 0 400 52" fill="currentColor" aria-hidden="true">
+      {[1, -1].map(side => (
+        <g key={side} transform={`translate(200 0) scale(${side} 1)`}>
+          <path d="M-1 35C58 11 124 48 180 13" fill="none" stroke="currentColor" strokeWidth="1.6"/>
+          <path d="M20 30Q28 21 41 16M74 28Q87 36 94 41M116 29Q129 20 144 15M147 24Q159 24 171 29"
+            fill="none" stroke="currentColor" strokeWidth="1.2"/>
+          <path d="M9 33Q8 21 23 14Q23 27 9 33ZM26 29Q39 30 55 42Q37 45 26 29ZM48 27Q53 12 77 9Q67 27 48 27Z"/>
+          <path d="M65 27Q83 24 93 9Q73 10 65 27ZM95 29Q100 19 119 11Q112 27 95 29ZM100 29Q108 44 131 44Q119 28 100 29ZM147 24Q160 20 165 5Q147 10 147 24Z" opacity=".7"/>
+          <path d="M128 27Q136 40 158 39Q147 27 128 27ZM174 17Q177 7 197 8Q186 19 174 17Z"/>
+          <g fill="var(--foil)">
+            <circle cx="42" cy="15" r="3.6"/><circle cx="95" cy="41" r="3.7"/>
+            <circle cx="144" cy="15" r="3.1"/><circle cx="172" cy="29" r="3.7"/>
+          </g>
+        </g>
+      ))}
+      <path fill="var(--foil)" d="M200 13Q200 33 212 36Q200 37 200 51Q200 37 188 36Q200 33 200 13Z"/>
+    </svg>
+  ),
+  ARCH: (
+    <svg className={s.mount} viewBox="0 0 400 216" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
+      <path d="M3 213V146A197 143 0 0 1 397 146V213Z" fill="currentColor" fillOpacity=".045" strokeWidth="1.7"/>
+      <path d="M10 206V147A190 136 0 0 1 390 147V206Z"/>
+      <g transform="translate(200 87)" stroke="var(--foil)">
+        {Array.from({ length: 19 }, (_, i) => (
+          <path key={i} transform={`rotate(${(i - 9) * 10})`} d={i % 2 ? "M0 -33V-65" : "M0 -36V-50"} strokeWidth="1.5"/>
+        ))}
+        <path d="M-28 0A28 28 0 0 1 28 0ZM-114 0H114" strokeWidth="1.5"/>
+        <path d="M-17 0A17 17 0 0 1 17 0Z" fill="var(--foil)" stroke="none"/>
+      </g>
+      <path d="M85 196H190M210 196H315"/>
+      <path d="M192 196 200 192 208 196 200 200Z" fill="currentColor"/>
+    </svg>
+  ),
+  RIBBON: (
+    <svg className={s.mount} viewBox="0 0 400 102" fill="var(--satin)" aria-hidden="true">
+      <path d="M1 22Q32 26 62 13V96Q33 104 1 98L20 60ZM399 22Q368 26 338 13V96Q367 104 399 98L380 60Z"/>
+      <path d="M32 80 62 96V70ZM368 80 338 96V70Z" fill="var(--shadow)"/>
+      <path d="M32 1Q200 12 368 1V80Q200 91 32 80Z" stroke="var(--shadow)" strokeWidth=".7"/>
+      <path d="M33 8Q200 19 367 8M33 73Q200 84 367 73" fill="none" stroke="var(--paper)" strokeOpacity=".62" strokeWidth="1.6"/>
+      <path d="M33 3Q200 14 367 3M33 78Q200 89 367 78" fill="none" stroke="var(--paper)" strokeOpacity=".34"/>
+      {[120, 200, 280].map(x => (
+        <path key={x} transform={`translate(${x} 45)`} d="M0 -7 3 0 0 7 -3 0Z" fill="var(--paper)"/>
+      ))}
+    </svg>
+  ),
+  VOWS: (
+    <svg className={s.mount} viewBox="0 0 400 180" preserveAspectRatio="none" fill="none" stroke="currentColor" aria-hidden="true">
+      <ellipse cx="92" cy="99" rx="89" ry="76" strokeWidth="2.2" transform="rotate(-19 92 99)"/>
+      <ellipse cx="100" cy="93" rx="86" ry="74" stroke="var(--foil)" strokeWidth="3" transform="rotate(24 100 93)"/>
+      <g transform="translate(137 23) rotate(25)" strokeWidth="1.6">
+        <path d="M0 10 -16 -4 -9 -12H9L16 -4Z" fill="var(--paper)"/>
+        <path d="M-16 -4H16M-2 -12 -7 -4 0 10 7 -4 2 -12"/>
+        <path d="M-22 0H-30M22 0H30M-17 -11 -23 -17M17 -11 23 -17"/>
+      </g>
+    </svg>
+  ),
+  SEAL: (
+    <svg className={s.drawing} viewBox="0 0 100 100" fill="var(--wax)" aria-hidden="true">
+      <g>
+        <path d="M7 29Q5 18 21 15Q30 11 35 6Q43 1 52 5Q60 8 68 6Q78 5 82 14Q83 21 91 25Q99 32 95 43Q92 51 97 60Q99 71 88 76Q81 80 79 87Q76 95 65 93Q58 92 49 97Q42 100 34 94Q29 88 18 88Q9 87 9 76Q10 69 5 62Q1 56 5 47Q11 39 7 29Z" stroke="var(--shadow)" strokeWidth="2.2"/>
+        <path d="M11 37Q8 21 23 19Q30 17 37 9Q41 5 53 9M65 9Q76 6 79 16Q81 24 89 27" fill="none" stroke="white" opacity=".28" strokeWidth="2.6" strokeLinecap="round"/>
+        <circle cx="50" cy="50" r="39" stroke="var(--shadow)" strokeWidth="4"/>
+        <circle cx="50" cy="51" r="38" stroke="white" strokeOpacity=".34" strokeWidth="1.8"/>
+        <circle cx="50" cy="50" r="34" stroke="var(--paper)" strokeOpacity=".42" strokeDasharray=".6 3.4" strokeLinecap="round" strokeWidth="1.25"/>
+        <path d="M50 20 53 25 50 30 47 25ZM50 70 53 75 50 80 47 75Z" fill="var(--paper)"/>
+      </g>
+    </svg>
+  ),
+  PETALS: (
+    <svg className={s.mount} viewBox="0 0 360 224" preserveAspectRatio="none" fill="currentColor" aria-hidden="true">
+      {["1 1", "-1 1", "1 -1", "-1 -1"].map(scale => (
+        <g key={scale} transform={`translate(180 112) scale(${scale})`}>
+          <path d="M0 0C16 -13 -14 -107 71 -109C102 -111 104 -97 133 -97C175 -97 192 -40 158 -18C126 6 36 -20 0 0Z"
+            fillOpacity=".115" stroke="currentColor" strokeWidth="1.15"/>
+          <path d="M21 -11C56 -20 125 -3 152 -22C181 -43 170 -88 134 -90C104 -90 99 -104 70 -102C12 -98 17 -38 12 -23"
+            stroke="currentColor" strokeOpacity=".5" fill="none"/>
+          <path d="M1 -1Q13 -21 38 -27Q23 -24 1 -1ZM0 0Q20 -9 30 -9Q15 -4 0 0Z"/>
+          <circle cx="40" cy="-28" r="2.8" fill="var(--foil)"/>
+        </g>
+      ))}
+      <circle cx="180" cy="112" r="7" fill="var(--foil)"/>
+      <circle cx="180" cy="112" r="12" stroke="var(--foil)" strokeWidth="3" strokeDasharray=".3 6" strokeLinecap="round" fill="none"/>
+    </svg>
+  ),
+  PEARL: (
+    <svg className={s.mount} viewBox="0 0 400 70" fill="none" stroke="var(--foil)" aria-hidden="true">
+      <path d="M1 2Q50 55 100 2Q150 55 200 2Q250 55 300 2Q350 55 399 2" strokeWidth="1.5"/>
+      <path d="M3 4Q50 57 100 4Q150 57 200 4Q250 57 300 4Q350 57 397 4" strokeDasharray="1 9" strokeLinecap="round" strokeWidth="5"/>
+      {[50, 150, 250, 350].map(x => (
+        <g key={x} transform={`translate(${x} 29)`}>
+          <circle r="5" strokeWidth="2" fill="var(--paper)"/>
+          <path d="M0 4V13M-10 15Q0 3 10 15Z" strokeWidth="2" fill="var(--foil)"/>
+        </g>
+      ))}
+    </svg>
+  ),
+};
+
+/** Stateless: the editor uses the same artwork without starting more clocks. */
 export function CountdownArt({ style, values = [128, 8, 30, 5], language = "RU", compact = false }: CountdownArtProps) {
   const Container = compact ? "span" : "div";
   const legacy = !compact && (style === "MINIMAL" || style === "TILES" || style === "FLIP");
   const copy = weddingCopy[language];
+  const art = ornaments[style];
   return (
     <Container
-      className={s.art + (legacy ? " countdown-grid countdown-" + style.toLowerCase() : "")}
+      className={s.art + (art ? " " + s.stationery : "") + (legacy ? " countdown-grid countdown-" + style.toLowerCase() : "")}
       data-countdown-art={style}
       data-countdown-style={compact ? undefined : style}
       data-countdown-sample={compact || undefined}
@@ -106,12 +225,14 @@ export function CountdownArt({ style, values = [128, 8, 30, 5], language = "RU",
       role={compact ? undefined : "timer"}
       lang={language.toLowerCase()}
     >
+      {style !== "SEAL" && art}
       {units.map((unit, index) => {
         const value = values[index];
         const shown = String(value).padStart(2, "0");
         return (
           <Container key={unit} className={s.unit} data-countdown-unit={unit}>
             <span className={s.face}>
+              {style === "SEAL" && art}
               {style === "CRYSTAL" && <Crystal />}
               {style === "FILM" && <FilmFrame />}
               {style === "CARVED" && <Carving />}

@@ -1,0 +1,46 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { registerHooks } from "node:module";
+
+registerHooks({
+  resolve(name, context, next) {
+    if (name.startsWith("@/"))
+      return { shortCircuit:true, url:new URL("../src/"+name.slice(2)+".ts",import.meta.url).href };
+    return next(name,context);
+  },
+});
+const { calendarStyleCodes, countdownStyleCodes } = await import("@/entities/wedding/model");
+const { parseSiteExtras } = await import("@/features/constructor/lib/site-extras");
+const { universalCalendar, universalTimer } = await import("@/features/constructor/lib/design-editions");
+
+const paired = ["LETTER","BOTANICAL","ARCH","RIBBON","VOWS","SEAL","PETALS"];
+test("the Photo Studio collections offer 12 options per widget, excluding film and reserved art", async () => {
+  const { universalCalendars, universalTimers, calendarLabels, timerLabels } =
+    await import("@/features/constructor/lib/chronology-collections");
+  for (const [choices, codes, labels, unique] of [
+    [universalCalendars,calendarStyleCodes,calendarLabels,"ALMANAC"],
+    [universalTimers,countdownStyleCodes,timerLabels,"PEARL"],
+  ]) {
+    assert.equal(choices.length,12);
+    assert.equal(new Set(choices).size,12);
+    for (const code of [...paired,unique]) assert.ok(choices.includes(code),code);
+    for (const code of ["AUTO","CARVED","FILM","FLIP","TICKET","DATE"]) assert.ok(!choices.includes(code),code);
+    for (const code of choices) assert.ok(codes.includes(code) && labels[code],code);
+  }
+  assert.equal(universalCalendar("CARVED"),"AUTO");
+  assert.equal(universalTimer("CARVED"),"AUTO");
+  assert.equal(universalCalendar("FILM"),"FILM","already styled invitations must not change");
+  assert.equal(universalTimer("FILM"),"FILM","already styled invitations must not change");
+});
+
+test("each new calendar and timer survives saved JSON without becoming Auto",()=> {
+  for (const calendarStyle of [...paired,"ALMANAC","PLATE"]) {
+    for (const timerStyle of [...paired,"PEARL"]) {
+      const loaded = parseSiteExtras(JSON.stringify({calendarStyle,timerStyle}));
+      assert.equal(loaded.calendarStyle,calendarStyle);
+      assert.equal(loaded.timerStyle,timerStyle);
+      assert.equal(universalCalendar(loaded.calendarStyle),calendarStyle);
+      assert.equal(universalTimer(loaded.timerStyle),timerStyle);
+    }
+  }
+});
