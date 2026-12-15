@@ -45,7 +45,7 @@ try {
       assert.ok(title.font.includes("Triodion"), id + " should retain the display type");
       assert.ok(title.size >= 31 && title.size <= 67 && title.leading >= 1.09,
         width + "px: " + id + " heading typography " + JSON.stringify(title));
-      if (id === "TIMELINE" && width >= 760) assert.ok(title.size >= 38, "two-column program heading lost its hierarchy");
+      if (id === "TIMELINE" && width >= 760) assert.ok(title.size >= 38, "program heading lost its hierarchy");
     }
     assert.ok(data.summary.font.includes("Studio Sans") && data.summary.size >= 16 && data.summary.leading >= 1.35,
       width + "px: long FAQ questions need readable typography");

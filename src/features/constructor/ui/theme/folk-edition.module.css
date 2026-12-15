@@ -239,31 +239,6 @@
 }
 .moment svg { display:block; width:100%; height:auto; color:#e4b587; }
 .edition[data-invitation-theme="FOLK"] .salute { font:400 clamp(19px,4cqi,26px)/1.2 var(--folk-type); letter-spacing:0; text-transform:none; margin-bottom:12px; }
-@container invite (min-width:760px) {
-  .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] {
-    display:grid; grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);
-    gap:clamp(24px,6cqi,80px); align-items:center;
-  }
-  .programHeading { container-type:inline-size; }
-  .edition[data-invitation-theme="FOLK"] [data-vowly-block="TIMELINE"] .programHeading h2 { font-size:clamp(39px,14cqi,57px); }
-  .program { margin-top:0; }
-}
-
-/* The guest edition reads as an open folio, not a narrow form. */
-@container invite (min-width:760px) {
-  .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) {
-    display:grid; grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);
-    gap:clamp(26px,4cqi,62px); align-items:center;
-    padding-inline:clamp(36px,7cqi,112px);
-  }
-  .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) > div:first-child {
-    width:100%; margin:0; padding:0; border:0;
-  }
-  .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > [data-invitation-date] {
-    width:100%; min-width:0; margin:0 auto;
-  }
-}
-
 /* Smaller functional chapters share the cut border and paper of the cover. */
 .edition[data-invitation-theme="FOLK"] [data-map-panel]:not([hidden]):has(iframe) {
   margin-top:clamp(16px,4cqi,28px); padding:4px;
@@ -272,7 +247,7 @@
 }
 .edition[data-invitation-theme="FOLK"] [data-map-panel] iframe { margin:0; }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) {
-  align-items:stretch; grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);
+  align-items:stretch;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="TRANSFER"] :global(.transfer-details) > span {
   align-content:center; padding:clamp(8px,2.4cqi,18px); border-radius:0;

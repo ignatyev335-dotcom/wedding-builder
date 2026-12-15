@@ -466,22 +466,6 @@
   width:clamp(89px,23cqi,130px);
 }
 @container invite (min-width:740px) {
-  .book[data-invitation-theme="EDITORIAL"] :is([data-vowly-block="COUNTDOWN"],[data-vowly-block="TIMELINE"],[data-vowly-block="DRESS_CODE"]) > .emblem {
-    grid-column:1;
-    grid-row:1;
-  }
-  .book[data-invitation-theme="EDITORIAL"] :is([data-vowly-block="COUNTDOWN"],[data-vowly-block="TIMELINE"],[data-vowly-block="DRESS_CODE"]) > div:first-of-type {
-    grid-row:1/4;
-  }
-  .book:is([data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="PEARL"],
-    [data-invitation-theme="BOHO"],[data-invitation-theme="VELVET"]) [data-vowly-block="WELCOME"] > [data-invitation-date] {
-    grid-column:1;
-    grid-row:1;
-  }
-  .book:is([data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="PEARL"],
-    [data-invitation-theme="BOHO"],[data-invitation-theme="VELVET"]) [data-vowly-block="WELCOME"] {
-    grid-template-columns:minmax(250px,.85fr) minmax(0,1.15fr);
-  }
   .book[data-invitation-theme="PEARL"] [data-vowly-block="RSVP"]:not([hidden]) { border-radius:110px; }
 }
 @container invite (max-width:389px) {

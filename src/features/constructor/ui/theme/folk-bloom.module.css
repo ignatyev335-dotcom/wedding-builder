@@ -293,10 +293,3 @@
 .edition[data-invitation-theme="FOLK_BLOOM"] :global(.rsvp-form) {
   border-radius:23px 4px; border:1px solid #be875ca1; background:#fff8eeeb;
 }
-@container invite (min-width:800px) {
-  .edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WELCOME"]:has([data-invitation-date]) {
-    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:center;
-    gap:clamp(36px,6cqi,78px); justify-items:center;
-  }
-  .edition[data-invitation-theme="FOLK_BLOOM"] [data-vowly-block="WELCOME"] [data-invitation-date] { margin-block:0; }
-}

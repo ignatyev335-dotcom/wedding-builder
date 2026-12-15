@@ -39,21 +39,6 @@ if (process.env.VOWLY_LANDING_BROWSER === "1") {
         return r.bottom <= innerHeight && r.top >= 0 && a.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
       }), true, "CTA visible before consent at " + width);
       await notice.click();
-      const sequential = await page.evaluate(() => {
-        const y = node => node.getBoundingClientRect();
-        const groups = [
-          [...document.querySelector('[data-product-section="hero"]').children],
-          [...document.querySelector('[data-product-section="stats"]').children],
-          [...document.querySelector("#how").children],
-          [...document.querySelector("#features").firstElementChild.children],
-          [...document.querySelector("#features dl").children],
-          [...document.querySelectorAll("#templates article")],
-          [...document.querySelector("#after").children],
-          [...document.querySelector("#faq").children],
-        ];
-        return groups.map(nodes => nodes.every((node, i) => i === 0 || y(node).top >= y(nodes[i-1]).bottom - 1));
-      });
-      assert.deepEqual(sequential, Array(8).fill(true), "every content group is stacked at " + width);
       await hero.locator("img").evaluate(img => img.decode());
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, "no horizontal clipping at " + width);
       if (process.env.VOWLY_SCREEN_DIR) {

@@ -101,7 +101,7 @@ async function check(view, theme, slug, named) {
           line.left < column.left - 2 || line.right > column.right + 2)) failures.push(node.tagName);
       }
       if (!copy.querySelector("h2")?.textContent.trim()) failures.push("missing heading");
-      if (innerWidth > 1000 ? date.left <= column.right : date.top < column.bottom - 1) failures.push("calendar");
+      if (date.top < column.bottom - 1) failures.push("calendar");
       if (document.documentElement.scrollWidth > innerWidth + 1) failures.push("overflow");
       if (el.closest('[data-invitation-theme="FOLK"]')) {
         const p = copy.querySelector("p");
@@ -127,7 +127,7 @@ try {
     await visitor.close();
   }
   assert.deepEqual(errors, []);
-  console.log("PASS folk welcome: four demos and personal guest links at 320, 390 and 1440, calendar split, drop cap, compact frame");
+  console.log("PASS folk welcome: four demos and personal guest links at 320, 390 and 1440, calendar below greeting, drop cap, compact frame");
 } finally {
   await browser.close();
 }
