@@ -10,13 +10,13 @@ registerHooks({
   resolve(name, context, next) {
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
-    if (name === "./countdown-atelier" || name === "./countdown-sculpture") return next(name + ".tsx", context);
+    if (name === "./countdown-atelier") return next(name + ".tsx", context);
     return next(name, context);
   },
   load(url, context, next) {
-    if (/\/countdown-(art|atelier|sculpture)\.module\.css$/.test(url))
+    if (/\/countdown-(art|atelier)\.module\.css$/.test(url))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!/\/countdown-(art|atelier|sculpture)\.tsx$/.test(url)) return next(url, context);
+    if (!/\/countdown-(art|atelier)\.tsx$/.test(url)) return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -88,7 +88,7 @@ test("the Photo Studio chooses a distinct print composition without changing any
     assert.match(actual, new RegExp(`data-countdown-style="${style}"`), style);
     assert.match(mini, /data-countdown-edition="atelier"/, style);
     const art = drawing(actual).replace(/clock-[a-zA-Z0-9_-]+/g, "ink");
-    assert.ok(art.length > 100, style);
+    assert.match(art, /<path /, style);
     compositions.add(art);
     const values = [...actual.matchAll(/data-countdown-value="\w+"[^>]*>(\d+)<\/strong>/g)].map(([, value]) => value);
     assert.deepEqual(values, ["43210", "04", "08", "24"]);
@@ -99,19 +99,18 @@ test("the Photo Studio chooses a distinct print composition without changing any
     assert.equal(render(style, { collection: true }), render(style), style);
 });
 
-test("every interactive Photo Studio object has independently authored depth planes", () => {
+test("all studio readings use one aligned four-unit grid without interaction or displaced labels", () => {
+  const units = ["days", "hours", "minutes", "seconds"];
   for (const style of ["MINIMAL", ...styles, "TILES", "CRYSTAL", "DIAL"]) {
     for (const compact of [false, true]) {
       const actual = render(style, { collection: true, compact, values: [43210, 4, 8, 24] });
-      for (const plane of ["base", "body", "bezel", "glint"])
-        assert.equal((actual.match(new RegExp(`data-clock-plane="${plane}"`, "g")) ?? []).length, 1, style + ":" + plane);
-      const artwork = drawing(actual);
-      assert.match(artwork, /data-clock-volume=/, style);
-      assert.match(artwork, /data-clock-facet=/, style);
-      const surfaces = new Set([...artwork.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => id));
-      for (const [, ref] of artwork.matchAll(/url\(#([^\)]+)\)/g)) assert.ok(surfaces.has(ref), style + ":" + ref);
-      assert.equal((actual.match(/data-countdown-value=/g) ?? []).length, 4, style);
+      assert.match(actual, /data-countdown-grid="aligned"/, style);
+      assert.doesNotMatch(actual, /data-clock-(plane|volume|inspect)|aria-pressed|<button/, style);
+      const values = [...actual.matchAll(/data-countdown-value="(\w+)"[^>]*>(\d+)<\/strong>/g)];
+      assert.deepEqual(values.map(([, unit]) => unit), units);
+      assert.deepEqual(values.map(([, , n]) => n), ["43210", "04", "08", "24"]);
+      assert.equal((actual.match(/data-countdown-label=/g) ?? []).length, 4);
     }
-    assert.doesNotMatch(render(style), /data-clock-plane|data-clock-volume/, style);
+    assert.doesNotMatch(render(style), /data-countdown-grid|data-clock-(plane|volume)/, style);
   }
 });

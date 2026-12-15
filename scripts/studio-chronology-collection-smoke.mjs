@@ -5,7 +5,7 @@ const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
   process.env.VOWLY_DISPOSABLE_DB === "1", "Use a disposable local database");
 const { chromium } = createRequire(import.meta.url)("playwright");
-const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH,args:["--no-sandbox"]});
+const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH,args:["--no-sandbox","--disable-dev-shm-usage"]});
 const shots=process.env.VOWLY_SCREEN_DIR;
 if (shots) await mkdir(shots,{recursive:true});
 const shared=["ARCH","BOTANICAL","LETTER","RIBBON","SEAL","PETALS","VOWS"];
@@ -41,11 +41,30 @@ try{
     const timer=picker.locator('[data-mixer="timerStyle"]');
     const canvas=page.locator("#studio-preview");
     const options = loc => loc.locator("input").evaluateAll(nodes=>nodes.map(el=>el.value));
-    const findInspector=root=>root.locator('[data-clock-inspect]');
-    const rig=canvas.locator('[data-clock-object]');
-    const changeView=findInspector(canvas).getByRole("button",{name:"Другой ракурс",exact:true,includeHidden:true});
-    await changeView.waitFor({state:"attached",timeout:3500});
-    assert.equal(await changeView.getAttribute("aria-pressed"),"false");
+    const inspect = row => row.evaluate(el=>{
+      const numbers=[...el.querySelectorAll("[data-countdown-value]")];
+      const labels=[...el.querySelectorAll("[data-countdown-label]")];
+      const cells=[...el.querySelectorAll("[data-countdown-unit]")];
+      const diff = a => Math.max(...a)-Math.min(...a);
+      const bounds = n => n.getBoundingClientRect();
+      return {
+        readings:numbers.length,
+        numberRow: diff(numbers.map(n=>bounds(n).top)),
+        labelRow: diff(labels.map(n=>bounds(n).top)),
+        width: diff(cells.map(n=>bounds(n).width)),
+        center: Math.max(...numbers.map((n,i)=>Math.abs(bounds(n).left+bounds(n).width/2-bounds(labels[i]).left-bounds(labels[i]).width/2))),
+        tabular:numbers.every(n=>getComputedStyle(n).fontVariantNumeric.includes("tabular-nums")),
+        still: getComputedStyle(el).transform==="none" && !el.querySelector("button, [data-clock-volume]"),
+        grid: getComputedStyle(el.querySelector("[data-countdown-grid]")).display==="grid",
+      };
+    });
+    function aligned(metrics, description) {
+      assert.equal(metrics.readings,4,description);
+      assert.ok(metrics.grid && metrics.tabular && metrics.still,description+JSON.stringify(metrics));
+      for(const field of ["numberRow","labelRow","width","center"])
+        assert.ok(metrics[field]<=1,description+" "+field+":"+metrics[field]);
+    }
+    assert.equal(await canvas.locator("[data-clock-inspect]").count(),0);
     assert.deepEqual(await options(calendar),calendarCodes);
     assert.deepEqual(await options(timer),timerCodes);
     assert.equal(await picker.locator("details, summary").count(),0,"both collections are visible without separate sub-tabs or disclosures");
@@ -132,46 +151,18 @@ try{
       await preview("countdown",code).waitFor({state:"attached"});
       assert.equal(await preview("countdown",code).getAttribute("data-countdown-edition"),"atelier");
       assert.equal(await option(timer,code).locator('[data-countdown-edition="atelier"]').count(),1);
-      assert.ok(await option(timer,code).locator('[data-clock-facet]').count()>0,code+" has a dimensional static proof");
-      assert.ok(await preview("countdown",code).locator('[data-clock-volume]').count()>0,code+" has an extruded body");
+      assert.equal(await option(timer,code).locator('[data-countdown-grid="aligned"]').count(),1);
       assert.equal(await option(timer,code).getByRole("radio").isChecked(),true);
+      if(width>=880) aligned(await inspect(preview("countdown",code)),code);
     }
-    const countdownScene=findInspector(canvas);
-    if(width>=880){
-      assert.ok(await rig.evaluate(el=>{
-        const properties = node=>getComputedStyle(node);
-        const z = name=>new DOMMatrix(properties(el.querySelector('[data-clock-plane="'+name+'"]')).transform).m43;
-        const plane = el.querySelector('[data-clock-plane="base"]');
-        return z("bezel")-z("base")>5 && properties(el).transformStyle==="preserve-3d" &&
-          properties(plane.parentElement).transformStyle==="preserve-3d" &&
-          properties(plane.parentElement).isolation==="auto";
-      }),"actual separated depth planes, not a rotated flat picture");
-      const stage=countdownScene.locator('[data-clock-stage]');
-      await stage.scrollIntoViewIfNeeded();
-      const bounds=await stage.boundingBox();
-      await page.mouse.move(bounds.x + bounds.width*.78, bounds.y + bounds.height*.57);
-      await page.waitForFunction(()=>parseFloat(document.querySelector('#studio-preview [data-clock-object]').style.getPropertyValue('--orbit-y')) > 2);
-      await page.mouse.move(5,5);
-      await page.waitForFunction(()=>document.querySelector('#studio-preview [data-clock-object]').style.getPropertyValue('--orbit-y')==="0deg");
-      await changeView.focus();
-      await page.keyboard.press("Space");
-      assert.equal(await changeView.getAttribute("aria-pressed"),"true");
-      assert.equal(await rig.getAttribute("data-clock-angle"),"other");
-      await page.keyboard.press("Enter");
-      assert.equal(await changeView.getAttribute("aria-pressed"),"false");
-    } else {
-      await timer.getByRole("button",{name:"Посмотреть отсчёт",exact:true}).tap();
-      await changeView.tap();
-      assert.equal(await changeView.getAttribute("aria-pressed"),"true");
-    }
+    const countdownScene=preview("countdown","DIAL");
+    if(width<880) await timer.getByRole("button",{name:"Посмотреть отсчёт",exact:true}).tap();
+    aligned(await inspect(countdownScene),"mobile/desktop preview");
     if(shots) {
       await page.evaluate(()=>document.fonts.ready);
       await countdownScene.screenshot({path:shots+"/clock-"+width+".png"});
     }
-    if(width<880){
-      await changeView.tap();
-      await page.getByRole("button",{name:"К правкам",exact:true}).tap();
-    }
+    if(width<880) await page.getByRole("button",{name:"К правкам",exact:true}).tap();
     await option(calendar,"GARLAND").click();
     await preview("calendar","GARLAND").waitFor({state:"attached"});
     await preview("countdown","DIAL").waitFor({state:"attached"});
@@ -196,18 +187,13 @@ try{
       await guest.goto(await link.getAttribute("href"));
       await guest.locator('[data-calendar-style="GARLAND"]').waitFor({state:"attached"});
       await guest.locator('[data-countdown-style="DIAL"][data-countdown-edition="atelier"]').waitFor({state:"attached"});
-      const guestCard = findInspector(guest);
-      const guestButton = guestCard.getByRole("button",{name:"Другой ракурс",exact:true});
-      await guestButton.tap();
-      assert.equal(await guestButton.getAttribute("aria-pressed"),"true");
-      assert.equal(await guestCard.locator("[data-clock-object]").getAttribute("data-clock-angle"),"other");
-      assert.equal(await guestCard.locator("[data-clock-object]").evaluate(el=>getComputedStyle(el).transitionDuration),"0s");
+      const guestCard = guest.locator('[data-countdown-style="DIAL"][data-countdown-edition="atelier"]');
+      aligned(await inspect(guestCard),"published phone layout");
+      assert.equal(await guest.locator("[data-clock-inspect]").count(),0);
       if(shots) {
         await guest.evaluate(()=>document.fonts.ready);
-        await guestCard.screenshot({path:shots+"/guest-clock-turned-390.png"});
+        await guestCard.screenshot({path:shots+"/guest-clock-390.png"});
       }
-      await guestButton.tap();
-      assert.equal(await guestButton.getAttribute("aria-pressed"),"false");
       const second = '[data-countdown-style="DIAL"] [data-countdown-value="seconds"]';
       const previousSecond = await guest.locator(second).textContent();
       await guest.waitForFunction(({second, previousSecond})=>{
@@ -224,11 +210,11 @@ try{
       await preview("calendar","CARVED").waitFor({state:"attached"});
       await preview("countdown","CARVED").waitFor({state:"attached"});
       assert.equal(await preview("countdown","CARVED").getAttribute("data-countdown-edition"),null);
-      assert.equal(await findInspector(canvas).count(),0);
+      assert.equal(await canvas.locator("[data-clock-inspect]").count(),0);
       assert.equal(await canvas.locator(".wedding-site-preview").getAttribute("data-chronology-finish"),null);
     }
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log("PASS",width,"two unified collections, 15+12 non-film styles, desktop hover + guest touch & keyboard orbit, live preview, persistence","and protected author preset");
+    console.log("PASS",width,"two unified collections, 15+12 non-film styles, four aligned tabular columns without 3D, live preview, persistence","and protected author preset");
   }
 } finally { await browser.close(); }

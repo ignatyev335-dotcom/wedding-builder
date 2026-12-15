@@ -1,225 +1,159 @@
-/* Photo Studio clock sculptures. Compact proofs share each silhouette but
-   do not request the live view’s separate compositor layers. */
+/* One precision grid for the whole Photo Studio collection. Decoration never
+   inherits control of the grid: no per-style corrections or transforms. */
 .atelier[data-countdown-edition="atelier"] {
-  --stock: var(--theme-bg, #f8f2eb);
+  --paper: var(--theme-bg, #f8f2eb);
   --ink: var(--theme-text, #462126);
-  --tone: var(--theme-accent, #7d3540);
-  --cotton-light: color-mix(in srgb, var(--stock) 67%, white);
-  --cotton-edge: color-mix(in srgb, var(--stock) 73%, var(--tone));
-  --tone-shade: color-mix(in srgb, var(--tone) 61%, #241513);
-  --tone-glint: color-mix(in srgb, var(--tone) 75%, var(--stock));
-  --braid: color-mix(in srgb, var(--tone) 46%, var(--stock));
-  --sprig: color-mix(in srgb, var(--tone) 70%, #556246);
-  --pollen: color-mix(in srgb, #aa705d 42%, var(--tone));
-  --foil: color-mix(in srgb, #997547 69%, var(--tone));
-  --light-foil: #efd6ab;
-  --numerals: var(--ink);
-  --labels: color-mix(in srgb, var(--ink) 85%, var(--stock));
-  --type: "Vowly Cormorant", Georgia, serif;
-  --label-type: "Vowly UI", "Segoe UI", Arial, sans-serif;
-  --cap: 56cqi;
-  --fit: 155cqi;
-  position: relative;
-  transform-style: preserve-3d;
-  container: clock / inline-size;
-  display: block;
-  width: min(100%, 560px);
-  aspect-ratio: 400 / var(--plate-height);
-  min-width: 0;
-  margin: clamp(16px, 4%, 36px) auto 0;
-  text-align: center;
-}
-@container invite (min-width: 740px) {
-  [data-invitation-theme="EDITORIAL"] [data-vowly-block="COUNTDOWN"][data-chapter] > .atelier[data-countdown-style]:first-of-type {
-    grid-row: 1 / 4;
-    margin-top: clamp(20px, 3cqi, 50px);
-  }
-}
-.atelier .readings {
-  --unit-gap: clamp(2px, 1.25cqi, 6px);
-  transform: translateZ(2.2cqi);
-  position: absolute;
+  --accent: var(--theme-accent, #7d3540);
+  --mark: color-mix(in srgb, var(--accent) 78%, var(--ink));
+  --rule: color-mix(in srgb, var(--accent) 35%, var(--paper));
+  --face: color-mix(in srgb, var(--paper) 89%, white);
+  --caption: color-mix(in srgb, var(--ink) 83%, var(--paper));
+  --number-face: "Vowly Cormorant", Georgia, serif;
   display: grid;
   min-width: 0;
-  min-height: 0;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  inset: 18% 7% 15%;
-  padding: 0;
-  margin: 0;
-  align-items: center;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.atelier[data-countdown-edition="atelier"] .unit[data-countdown-unit] {
-  position: relative;
-  display: grid;
-  min-width: 0;
-  min-height: 0;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: center;
+  width: min(100%, 520px);
+  margin: clamp(14px, 3.6%, 28px) auto 0;
+  padding: clamp(12px, 3.6%, 25px) clamp(10px, 4%, 25px);
+  box-sizing: border-box;
+  gap: clamp(5px, 1.35vw, 12px);
   justify-items: center;
-  padding: 0;
-  margin: 0;
-  gap: var(--unit-gap);
-  color: var(--numerals);
-}
-.atelier .unit .window {
-  container-type: inline-size;
-  width: 100%;
-  min-width: 0;
-  padding: 0;
-  margin: 0;
-}
-.atelier[data-countdown-edition="atelier"] .unit .window .figure[data-digits] {
-  display: block;
-  position: relative;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  color: var(--numerals);
-  font: 500 min(var(--cap), var(--fit) / var(--places), 80px)/1.12 var(--type);
-  font-variant-numeric: lining-nums tabular-nums;
-  letter-spacing: -.03em;
-  white-space: nowrap;
-}
-.atelier[data-countdown-edition="atelier"] .unit .unitLabel {
-  display: block;
-  position: relative;
-  color: var(--labels);
+  color: var(--ink);
   text-align: center;
-  text-transform: none;
+  background: var(--face);
+  border: 1px solid var(--rule);
+}
+.atelier .ornament {
+  display: block;
+  width: min(28%, 96px);
+  height: auto;
+  aspect-ratio: 24 / 5;
+  color: var(--mark);
+}
+.atelier .readings[data-countdown-grid] {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  color: var(--ink);
+}
+.atelier .reading[data-countdown-unit] {
+  position: relative;
+  container-type: inline-size;
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  justify-items: center;
+  gap: clamp(3px, 9cqi, 8px);
+  color: var(--ink);
   padding: 0;
   margin: 0;
-  font: 500 clamp(8px, 3.25cqi, 13px)/1.12 var(--label-type);
-  letter-spacing: .01em;
+}
+.atelier .figure[data-countdown-value] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  text-align: center;
+  color: var(--ink);
+  font-family: var(--number-face);
+  font-weight: 500;
+  font-size: min(68px, 82cqi, 162cqi / var(--countdown-places));
+  line-height: .96;
+  letter-spacing: 0;
+  font-variant-numeric: lining-nums tabular-nums;
   white-space: nowrap;
 }
-
-/* Explicit areas preserve chronological DOM order for assistive technology. */
-.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="days"] { grid-area: days; }
-.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="hours"] { grid-area: hours; }
-.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="minutes"] { grid-area: minutes; }
-.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="seconds"] { grid-area: seconds; }
-
-.atelier[data-countdown-layout="crown"] .readings,
-.atelier[data-countdown-layout="face"] .readings {
-  grid-template-areas: "days days days" "hours minutes seconds";
-  grid-template-columns: repeat(3, minmax(0,1fr));
-  grid-template-rows: minmax(0, 1.42fr) minmax(0, 1fr);
-  --cap: 44cqi;
-}
-.atelier[data-countdown-layout="crown"] [data-countdown-unit="days"],
-.atelier[data-countdown-layout="face"] [data-countdown-unit="days"] { --cap: 20cqi; }
-
-.atelier[data-countdown-art="MINIMAL"] .readings { inset: 21% 6.5% 33%; --cap: 48cqi; }
-.atelier[data-countdown-art="MINIMAL"] .figure { text-shadow: 0 1px var(--cotton-light); }
-.atelier:is([data-countdown-art="ARCH"],[data-countdown-art="RIBBON"],[data-countdown-art="SEAL"]) {
-  --tone: color-mix(in srgb, var(--theme-accent, #7d3540) 84%, #301619);
-}
-.atelier[data-countdown-art="ARCH"] .readings {
-  inset: 26.5% 18% 24%;
-  --cap: 34cqi;
-  grid-template-rows: minmax(0,1.24fr) minmax(0,1fr);
-  row-gap: 3cqi;
-  --numerals: var(--cotton-light);
-  --labels: var(--light-foil);
-}
-@container clock (max-width: 235px) {
-  .atelier[data-countdown-art="ARCH"]:not([data-countdown-sample]) .unit[data-countdown-unit="days"] { translate: 0 -1.6cqi; }
-}
-.atelier[data-countdown-art="BOTANICAL"] .readings,
-.atelier[data-countdown-art="PETALS"] .readings {
-  grid-template-areas: "days hours" "minutes seconds";
-  grid-template-columns: repeat(2, minmax(0,1fr));
-  grid-template-rows: repeat(2, minmax(0,1fr));
-  inset: 14.5% 21% 21%;
-  row-gap: 2.6cqi;
-  --cap: 32cqi;
-}
-.atelier[data-countdown-art="BOTANICAL"] .figure { font-style: italic; }
-.atelier[data-countdown-art="PETALS"] .readings { inset: 16% 21% 23%; --cap: 35cqi; }
-
-.atelier[data-countdown-layout="letter"] .readings,
-.atelier[data-countdown-layout="bands"] .readings {
-  grid-template: "days hours" minmax(0,1fr) "days minutes" minmax(0,1fr) "days seconds" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);
-}
-.atelier[data-countdown-layout="letter"] [data-countdown-unit]:not([data-countdown-unit="days"]),
-.atelier[data-countdown-layout="bands"] [data-countdown-unit]:not([data-countdown-unit="days"]) {
-  display: grid;
-  grid-template-columns: minmax(0,.8fr) minmax(0,1fr);
-  align-items: center;
-  gap: 0;
-  --cap: 46cqi;
-}
-.atelier[data-countdown-layout="letter"] [data-countdown-unit]:not([data-countdown-unit="days"]) .unitLabel,
-.atelier[data-countdown-layout="bands"] [data-countdown-unit]:not([data-countdown-unit="days"]) .unitLabel {
-  justify-self: start;
-}
-.atelier[data-countdown-art="LETTER"] .readings { inset: 17.5% 15% 37% 12%; --cap: 44cqi; }
-.atelier[data-countdown-art="LETTER"] .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 38cqi; }
-.atelier[data-countdown-art="RIBBON"] .readings {
-  inset: 23% 12.5% 22%;
-  --cap: 51cqi;
-  --numerals: var(--cotton-light);
-  --labels: var(--light-foil);
-}
-.atelier[data-countdown-art="SEAL"] .readings {
-  inset: 15% 17% 13%;
-  --cap: 36cqi;
-  grid-template-rows: minmax(0,51fr) minmax(0,26fr) minmax(0,23fr);
-  grid-template-areas: "days days days" ". . ." "hours minutes seconds";
-}
-.atelier[data-countdown-art="SEAL"] .unit[data-countdown-unit="days"] {
-  --cap: 25.5cqi;
-  --fit: 88cqi;
-  --numerals: var(--cotton-light);
-  --labels: var(--light-foil);
-}
-.atelier[data-countdown-art="SEAL"] .unit[data-countdown-unit="days"] .window { width: 69%; --cap: 33cqi; --fit: 120cqi; }
-.atelier[data-countdown-art="SEAL"] .unit .unitLabel { font-size: clamp(7px, 2.85cqi, 12px); }
-
-.atelier[data-countdown-art="VOWS"] .readings { inset: 22% 13% 25% 7%; --cap: 39cqi; }
-.atelier[data-countdown-art="VOWS"] .unit[data-countdown-unit="days"] {
-  --numerals: var(--cotton-light);
-  --labels: var(--light-foil);
-  translate: 0 -2.35cqi;
-  --unit-gap: clamp(2.5px, 1.15cqi, 6px);
-  --cap: 35cqi;
-}
-.atelier[data-countdown-art="VOWS"] .unit[data-countdown-unit="days"] .unitLabel {
-  grid-row: 1;
-  /* Keep the legend inside the opening instead of behind the raised lower ring. */
-}
-.atelier[data-countdown-art="VOWS"] .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 38cqi; }
-
-.atelier[data-countdown-art="PEARL"] .readings { inset: 35.5% 12% 38%; --cap: 44cqi; --unit-gap: 1.2px; }
-.atelier[data-countdown-art="TILES"] .readings { inset: 28% 4.2% 31% 3%; --cap: 46cqi; }
-.atelier[data-countdown-art="TILES"] .unit:nth-child(even) { translate: 0 1.3cqi; }
-.atelier[data-countdown-art="CRYSTAL"] .readings { inset: 26.5% 14.5% 35%; --cap: 51cqi; }
-.atelier[data-countdown-art="DIAL"] .readings {
-  inset: 19.5% 29% 33%;
-  grid-template-rows: minmax(0,49fr) minmax(0,7fr) minmax(0,44fr);
-  grid-template-areas: "days days days" ". . ." "hours minutes seconds";
-}
-.atelier[data-countdown-art="DIAL"] .unit[data-countdown-unit="days"] { --cap: 25cqi; }
-.atelier[data-countdown-art="DIAL"] .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 46cqi; }
-.atelier[data-countdown-art="DIAL"] .unit .unitLabel { font-size: clamp(7px, 2.65cqi, 11px); }
-
-.atelier[data-countdown-edition="atelier"][data-countdown-sample] {
-  width: min(100%, var(--proof-max, 164px));
+.atelier .label[data-countdown-label] {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
   margin: 0;
+  text-align: center;
+  color: var(--caption);
+  font: 550 clamp(8px, 18cqi, 12px)/1.2 "Vowly UI", "Segoe UI", Arial, sans-serif;
+  letter-spacing: .025em;
+  white-space: nowrap;
 }
-.atelier[data-countdown-sample]:is([data-countdown-layout="crown"],[data-countdown-layout="face"]) {
-  --proof-max: 132px;
+.atelier[data-countdown-edition] .readings .reading > .figure[data-countdown-value] { color: var(--ink); }
+.atelier[data-countdown-edition] .readings .reading > .label[data-countdown-label] { color: var(--caption); }
+
+.atelier[data-countdown-finish="rule"] { border-inline: 0; background: var(--paper); }
+.atelier[data-countdown-finish="arch"] {
+  border-radius: 24px 24px 3px 3px;
+  box-shadow: inset 0 0 0 3px var(--face), inset 0 0 0 4px var(--rule);
 }
-.atelier[data-countdown-sample]:is([data-countdown-layout="letter"],[data-countdown-layout="bands"]) {
-  --proof-max: 148px;
+.atelier[data-countdown-finish="herbarium"] {
+  border-inline: 0;
+  --face: color-mix(in srgb, var(--paper) 94%, var(--accent));
 }
-.atelier[data-countdown-sample] .readings { transform: none; }
-.atelier[data-countdown-sample] .unit[data-countdown-unit] {
-  grid-template-columns: minmax(0,1fr);
-  gap: 0;
+.atelier[data-countdown-finish="fold"] {
+  border-radius: 2px;
+  box-shadow: 0 2px 0 color-mix(in srgb, var(--ink) 12%, transparent);
+  background: linear-gradient(145deg, var(--face) 0 91%, var(--rule) 91% 100%);
 }
-.atelier[data-countdown-sample]:is([data-countdown-layout="letter"],[data-countdown-layout="bands"])
-  .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 17cqi; }
-.atelier[data-countdown-sample] .unit .unitLabel { display: none; }
+.atelier[data-countdown-finish="satin"] {
+  --paper: var(--theme-bg, #f8f2eb);
+  --face: color-mix(in srgb, var(--theme-accent, #7d3540) 61%, var(--theme-text, #462126));
+  --ink: var(--paper);
+  --caption: color-mix(in srgb, var(--paper) 88%, var(--face));
+  --mark: var(--paper);
+  --rule: color-mix(in srgb, var(--paper) 68%, var(--face));
+  border-radius: 3px;
+}
+.atelier[data-countdown-finish="sigil"] {
+  border: 1px dashed var(--rule);
+  --face: color-mix(in srgb, var(--paper) 95%, var(--mark));
+}
+.atelier[data-countdown-finish="petals"] {
+  border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--paper) 90%, var(--accent)), var(--face) 75%);
+}
+.atelier[data-countdown-finish="vows"] {
+  border-radius: 999px;
+  border-color: color-mix(in srgb, var(--accent) 47%, var(--paper));
+}
+.atelier[data-countdown-finish="pearl"] {
+  border-radius: 8px;
+  background: linear-gradient(145deg, var(--face), var(--paper) 61%, color-mix(in srgb, var(--accent) 10%, var(--face)));
+}
+.atelier[data-countdown-finish="placecards"] { background: var(--paper); border-inline: 0; }
+.atelier[data-countdown-finish="placecards"] .reading + .reading::before,
+.atelier[data-countdown-finish="ticks"] .reading + .reading::before {
+  content: "";
+  position: absolute;
+  inset: 3px auto 0 0;
+  border-inline-start: 1px solid var(--rule);
+  pointer-events: none;
+}
+.atelier[data-countdown-finish="etched"] {
+  border-radius: 2px;
+  background: var(--face);
+  outline: 1px solid var(--rule);
+  outline-offset: -5px;
+}
+.atelier[data-countdown-finish="ticks"] {
+  border-inline: 0;
+  --face: color-mix(in srgb, var(--paper) 91%, var(--accent));
+  --number-face: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+.atelier[data-countdown-finish="ticks"] .figure[data-countdown-value] {
+  font-size: min(58px, 71cqi, 156cqi / var(--countdown-places));
+}
+
+.atelier[data-countdown-edition][data-countdown-sample] {
+  width: 100%;
+  margin: 0;
+  padding: 5px 3px;
+  gap: 2px;
+}
+.atelier[data-countdown-sample] .ornament { min-width: 22px; max-width: 36px; }
+.atelier[data-countdown-sample] .reading[data-countdown-unit] { gap: 2px; }
+.atelier[data-countdown-sample] .figure[data-countdown-value] {
+  font-size: min(27px, 73cqi, 156cqi / var(--countdown-places));
+}
+.atelier[data-countdown-sample] .label[data-countdown-label] { display: none; }

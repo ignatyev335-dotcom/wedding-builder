@@ -46,8 +46,6 @@ import {
 } from "./theme/guest-experience";
 import { giftDestination, resolveCountdownStyle } from "./theme/guest-flow";
 import { CountdownArt } from "./theme/countdown-art";
-import { isAtelierStyle } from "./theme/countdown-atelier";
-import { CountdownInspect } from "./theme/countdown-inspect";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
 import folkStyle from "./theme/folk-edition.module.css";
@@ -982,8 +980,5 @@ function Countdown({
   const minutes = Math.floor((remaining / 60_000) % 60);
   const seconds = Math.floor((remaining / 1000) % 60);
 
-  const art = <CountdownArt style={style} values={[days, hours, minutes, seconds]} language={language} collection={collection} />;
-  return collection && isAtelierStyle(style)
-    ? <CountdownInspect key={style} language={language}>{art}</CountdownInspect>
-    : art;
+  return <CountdownArt style={style} values={[days, hours, minutes, seconds]} language={language} collection={collection} />;
 }
