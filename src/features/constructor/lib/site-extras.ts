@@ -24,7 +24,7 @@ import {
   type WishlistItem,
 } from "@/entities/wedding/model";
 import { defaultNoFlowersText } from "@/features/studio/invitation-copy";
-import { sanitizeMealOptions } from "@/entities/wedding/questionnaire";
+import { sanitizeMealOptions, sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
 import { photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 
 const defaultRsvpQuestionSettings: RsvpQuestionSettings = {
@@ -260,10 +260,12 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
 function parseQuestionSettings(input: unknown): RsvpQuestionSettings {
   if (!input || typeof input !== "object") return defaultRsvpQuestionSettings;
   const value = input as Partial<RsvpQuestionSettings>;
+  const labels = sanitizeRsvpLabels(value.labels);
   return {
     plusOne: value.plusOne !== false, food: value.food !== false, alcohol: value.alcohol !== false,
     transport: value.transport !== false, music: value.music !== false,
     ...(typeof value.allergies === "boolean" && { allergies: value.allergies }),
+    ...(labels && { labels }),
     ...(Array.isArray(value.mealOptions) && { mealOptions: sanitizeMealOptions(value.mealOptions) }),
   };
 }

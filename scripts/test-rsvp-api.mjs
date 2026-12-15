@@ -155,3 +155,77 @@ test("owner imports a batch atomically, rejects incomplete couples before creati
   assert.notEqual(guests[0].magicToken, guests[1].magicToken);
   assert.equal(rows.size,number+2);
 });
+
+test("owner exports keep the actual question after a draft edit, re-publication and a changed reply", async t => {
+  const { toGuestResponse } = await import("@/features/guests/server/guest-response");
+  const { csvRows, customAnswerRows } = await import("@/features/guests/guest-tools");
+  const old = { id:"chair", title:"Нужен ли стул?", type:"OPTIONS", options:["Да","Нет"] };
+  const changed = { ...old, title:"Нужен ли трансфер?" };
+  const replacement = { ...old, id:"song", title:"Будете ли вы петь?" };
+  t.after(() => { fixture.invitation.customQuestions = []; });
+  fixture.invitation.customQuestions = [old];
+  const body = { ...answer, requestId:randomUUID(), customAnswers:{chair:"Да"}, questionTitles:{chair:old.title} };
+  const response = await submit(body);
+  assert.equal(response.status,201);
+  const { guest } = await response.json();
+  assert.equal((await submit(body)).status,200);
+  const context = params({magicToken:guest.magicToken});
+  const read = async () => (await (await personal.GET(new Request("https://example.test/"),context)).json()).answers;
+  const patch = async data => personal.PATCH(req({status:"ACCEPTED",revision:(await read()).revision,...data},"PATCH"),context);
+  const owner = () => toGuestResponse(rows.get(guest.id),fixture.site.slug);
+  const cells = (questions) => {
+    const [header,row] = csvRows([owner()],questions).split("\r\n").map(line => line.split(";"));
+    return Object.fromEntries(header.map((label,i)=>[JSON.parse(label),JSON.parse(row[i])]));
+  };
+  assert.equal(cells([changed])[old.title],"Да");
+  assert.notEqual(cells([changed])[changed.title],"Да");
+  assert.deepEqual(customAnswerRows(owner()), [[old.title,"Да"]]);
+  assert.deepEqual((await read()).customAnswers,{chair:"Да"});
+  fixture.invitation.customQuestions = [changed];
+  const before = await read();
+  assert.deepEqual(before.customAnswers,{});
+  assert.doesNotMatch(JSON.stringify(before),/стул|архив|archive|customAnswerDetails/i);
+  assert.equal((await patch(body)).status,400,"stale tab cannot file an answer under the new wording");
+  assert.equal((await submit({ ...body, requestId:randomUUID() })).status,400);
+  const updated = {customAnswers:{chair:"Нет"},questionTitles:{chair:changed.title}};
+  assert.equal((await patch(updated)).status,200);
+  assert.equal((await patch(updated)).status,200);
+  assert.equal(cells([changed])[old.title],"Да");
+  assert.equal(cells([changed])[changed.title],"Нет");
+  assert.deepEqual((await read()).customAnswers,{chair:"Нет"});
+  fixture.invitation.customQuestions = [replacement];
+  assert.deepEqual((await read()).customAnswers,{});
+  assert.equal((await patch({customAnswers:{song:"Да"}})).status,200);
+  for (const [q,value] of [[old,"Да"],[changed,"Нет"],[replacement,"Да"]]) {
+    assert.equal(cells([])[q.title],value);
+  }
+  assert.equal(customAnswerRows(owner()).length,3);
+  assert.deepEqual(owner().customAnswers,{song:"Да"});
+  assert.deepEqual((await read()).customAnswers,{song:"Да"});
+  assert.equal((await patch({customAnswers:{}})).status,200);
+  assert.equal(customAnswerRows(owner()).length,2,"clearing a visible answer does not restore it from history");
+  assert.equal((await patch({status:"DECLINED"})).status,200);
+  assert.deepEqual(customAnswerRows(owner()),[]);
+});
+
+test("unknown legacy wording is kept apart from current answers and never guessed", async t => {
+  const { toGuestResponse } = await import("@/features/guests/server/guest-response");
+  const { csvRows, customAnswerRows } = await import("@/features/guests/guest-tools");
+  const question = {id:"chair",title:"=Новый вопрос",type:"TEXT",options:[]};
+  fixture.invitation.customQuestions = [question];
+  t.after(() => { fixture.invitation.customQuestions = []; });
+  const guest = create({data:{name:"Лев",magicToken:randomUUID(),siteId:fixture.site.id,status:"ACCEPTED",
+    customAnswers:JSON.stringify({chair:"Старый ответ",removed:"=Формула"})}});
+  const context = params({magicToken:guest.magicToken});
+  const before = await (await personal.GET(new Request("https://example.test/"),context)).json();
+  assert.deepEqual(before.answers.customAnswers,{});
+  const data = {revision:before.answers.revision,status:"ACCEPTED",customAnswers:{chair:"Новый ответ"}};
+  assert.equal((await personal.PATCH(req(data,"PATCH"),context)).status,200);
+  const owner = toGuestResponse(rows.get(guest.id),fixture.site.slug);
+  assert.deepEqual(customAnswerRows(owner).map(([label,value]) => [label.split(" ")[0],value]),[
+    ["=Новый","Новый ответ"],["Архивный","Старый ответ"],["Архивный","=Формула"],
+  ]);
+  const [titles,values] = csvRows([owner],[question]).split("\r\n");
+  assert.match(titles,/"'=Новый вопрос";"Архивный вопрос 1";"Архивный вопрос 2"$/);
+  assert.match(values,/"Новый ответ";"Старый ответ";"'=Формула"$/);
+});

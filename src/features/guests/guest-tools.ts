@@ -45,19 +45,44 @@ function csvCell(value: string) {
   return '"' + text.replaceAll('"', '""') + '"';
 }
 
+type OwnerAnswer = NonNullable<GuestResponse["customAnswerDetails"]>[number];
+
+function answerDetails(guest: GuestResponse): OwnerAnswer[] {
+  return guest.customAnswerDetails ?? Object.entries(guest.customAnswers ?? {}).flatMap(([id, value]) =>
+    typeof value === "string" ? [{ id, title: null, value }] : []);
+}
+
+export function customAnswerRows(guest: GuestResponse): Array<[string, string]> {
+  let unknown = 0;
+  return answerDetails(guest).map(({ title, value, archived }) => [
+    title ? (archived ? "Архив · " : "") + title : "Архивный вопрос " + (++unknown), value,
+  ]);
+}
+
+function answerKey({ id, title }: Pick<OwnerAnswer, "id" | "title">) {
+  return JSON.stringify([id, title]);
+}
+
 export function csvRows(guests: readonly GuestResponse[], questions: readonly CustomQuestion[]) {
-  const titles = new Map(questions.map((q) => [q.id, q.title || "Вопрос"]));
-  for (const guest of guests) {
-    for (const id of Object.keys(guest.customAnswers ?? {})) {
-      if (!titles.has(id)) titles.set(id, "Архивный вопрос " + (titles.size + 1));
+  // The same ID can have many meanings over a wedding's lifetime. A draft
+  // column stays empty unless the guest actually answered that wording.
+  const titles = new Map(questions.map((q) => [answerKey(q), q.title || "Вопрос"]));
+  let unknown = 0;
+  const answers = guests.map(guest => {
+    const values = new Map<string, string>();
+    for (const item of answerDetails(guest)) {
+      const key = answerKey(item);
+      if (!titles.has(key)) titles.set(key, item.title || "Архивный вопрос " + (++unknown));
+      values.set(key, item.value);
     }
-  }
+    return values;
+  });
   const headers = [
     "Имя", "Телефон", "Ответ", "Второй гость", "Кто придёт", "Подтверждённых мест",
     "Меню", "Аллергии", "Меню второго гостя", "Аллергии второго гостя", "Напитки",
     "Транспорт", "Музыка", "Теги", ...titles.values(),
   ];
-  const rows = guests.map((guest) => [
+  const rows = guests.map((guest, index) => [
     guest.name, guest.phone || "", status[guest.status],
     guest.partnerName || guest.plusOneName || "",
     guest.attendanceChoice ? attendance[guest.attendanceChoice] : "",
@@ -66,7 +91,7 @@ export function csvRows(guests: readonly GuestResponse[], questions: readonly Cu
     (guest.alcoholPreferences ?? []).map((item) => drinks[item]).join(", "),
     guest.transportPreference ? travel[guest.transportPreference] : guest.needsTransport ? travel.TRANSFER : "",
     guest.musicRequest || "", (guest.tags ?? []).map((tag) => tagLabels[tag]).join(", "),
-    ...Array.from(titles.keys(), (id) => Object.hasOwn(guest.customAnswers ?? {}, id) ? guest.customAnswers[id] : ""),
+    ...Array.from(titles.keys(), (key) => answers[index].get(key) ?? ""),
   ]);
   return [headers, ...rows].map((row) => row.map(csvCell).join(";")).join("\r\n");
 }

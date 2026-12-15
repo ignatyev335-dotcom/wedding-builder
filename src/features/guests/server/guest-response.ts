@@ -10,6 +10,7 @@ import {
   type GuestStatus,
   type TransportPreferenceCode,
 } from "@/entities/wedding/model";
+import { readAnswerHistory } from "@/features/guests/server/answer-history";
 
 type GuestRecord = {
   id: string;
@@ -57,7 +58,7 @@ export function toGuestResponse(
 
   const drinks = alcoholPreferences.join(", ");
   let tags: GuestTagCode[] = [];
-  let customAnswers: Record<string, string> = {};
+  const { current, archived } = readAnswerHistory(guest.customAnswers);
 
   try {
     const parsed = JSON.parse(guest.tags) as string[];
@@ -66,19 +67,6 @@ export function toGuestResponse(
     );
   } catch {
     tags = [];
-  }
-
-  try {
-    const parsed: unknown = JSON.parse(guest.customAnswers);
-    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-      customAnswers = Object.fromEntries(
-        Object.entries(parsed).filter(
-          (entry): entry is [string, string] => typeof entry[1] === "string",
-        ),
-      );
-    }
-  } catch {
-    customAnswers = {};
   }
 
   return {
@@ -112,7 +100,8 @@ export function toGuestResponse(
       ? (guest.attendanceChoice as CoupleAttendanceCode)
       : null,
     tags,
-    customAnswers,
+    customAnswers: Object.fromEntries(current.map(item => [item.id, item.value])),
+    customAnswerDetails: [...current, ...archived.map(item => ({ ...item, archived: true }))],
     respondedAt: (guest.respondedAt ?? guest.createdAt).toISOString(),
   };
 }

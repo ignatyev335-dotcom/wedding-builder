@@ -25,9 +25,10 @@ import {
   fontCodes,
   photoMaskCodes,
   languageCodes,
+  rsvpLabelKeys,
 } from "@/entities/wedding/model";
 
-import { mealLabelLimit, mealOptionLimit } from "@/entities/wedding/questionnaire";
+import { mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
 
 class CrewTimingIdConflict extends Error {}
 
@@ -110,6 +111,9 @@ const contentSchema = z.object({
     food: z.boolean(),
     allergies: z.boolean().optional(),
     mealOptions: z.array(z.string().trim().min(1).max(mealLabelLimit)).min(1).max(mealOptionLimit).refine(unique).nullable().optional(),
+    labels: z.partialRecord(z.enum(rsvpLabelKeys),
+      z.string().refine(value => Array.from(value).length <= rsvpLabelLimit * 2))
+      .transform(sanitizeRsvpLabels).optional(),
     alcohol: z.boolean(),
     transport: z.boolean(),
     music: z.boolean(),

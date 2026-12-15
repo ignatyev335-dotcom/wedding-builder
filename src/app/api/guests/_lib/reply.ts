@@ -8,8 +8,8 @@ import {
   type PersonalizedGuest,
   type WeddingBuilderData,
 } from "@/entities/wedding/model";
-
 import { asksAllergies, mealLabelLimit, mealOptions, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { type AnswerSnapshot, saveAnswerHistory } from "@/features/guests/server/answer-history";
 
 const meal = z.string().trim().max(mealLabelLimit).nullish();
 const text = z.string().trim().max(500).nullish();
@@ -28,6 +28,8 @@ export const replySchema = z.object({
   attendanceChoice: z.enum(coupleAttendanceCodes).nullish(),
   customAnswers: z.record(z.string().max(100), z.string().trim().max(500))
     .refine((value) => Object.keys(value).length <= 5).default({}),
+  questionTitles: z.record(z.string().max(100), z.string().max(240))
+    .refine((value) => Object.keys(value).length <= 5).optional(),
   revision: z.string().datetime().optional(),
 });
 
@@ -54,6 +56,7 @@ export function normaliseReply(
   input: z.infer<typeof replySchema>,
   isCouple: boolean,
   invitation: Pick<WeddingBuilderData, "customQuestions" | "rsvpQuestionSettings">,
+  previousAnswers?: string,
 ) {
   const settings = invitation.rsvpQuestionSettings;
   if (isCouple && !input.attendanceChoice) throw new ReplyError("Укажите, кто из пары сможет прийти.");
@@ -76,20 +79,26 @@ export function normaliseReply(
   const allergies = allergyQuestion && primaryAttending ? input.allergies || input.dietaryRestrictions || null : null;
   const drinks = accepted && settings.alcohol ? [...new Set(input.alcoholPreferences)] : [];
 
-  const answers: Array<[string, string]> = [];
+  const answers: AnswerSnapshot[] = [];
+  const questions = visibleRsvpQuestions(invitation.customQuestions);
   if (accepted) {
-    const questions = visibleRsvpQuestions(invitation.customQuestions);
+    // Older clients omit the guard. Titles are always captured from the verified
+    // publication, never from the browser's copy or the owner's current draft.
+    const expected = input.questionTitles;
+    if (expected && (Object.keys(expected).length !== questions.length ||
+        questions.some(q => !Object.hasOwn(expected, q.id) || expected[q.id] !== q.title))) {
+      throw new ReplyError("Анкета изменилась. Обновите приглашение и проверьте ответы.");
+    }
     for (const [id, value] of Object.entries(input.customAnswers)) {
       if (!value) continue;
       const question = questions.find((item) => item.id === id);
       if (!question || (question.type === "OPTIONS" && !question.options.includes(value))) {
         throw new ReplyError("Вопросы изменились. Обновите приглашение и проверьте ответы.");
       }
-      answers.push([id, value]);
+      answers.push({ id, title: question.title, value });
     }
-    const missing = questions.find(question => question.required && !answers.some(([id]) => id === question.id));
+    const missing = questions.find(question => question.required && !answers.some(answer => answer.id === question.id));
     if (missing) throw new ReplyError("Ответьте на обязательный вопрос: «" + missing.title + "».");
-
   }
 
   return {
@@ -106,7 +115,7 @@ export function normaliseReply(
     transportPreference,
     needsTransport: transportPreference === "TRANSFER",
     musicRequest: accepted && settings.music ? input.musicRequest || null : null,
-    customAnswers: JSON.stringify(Object.fromEntries(answers)),
+    customAnswers: accepted ? saveAnswerHistory(previousAnswers, questions, answers) : "{}",
   };
 }
 

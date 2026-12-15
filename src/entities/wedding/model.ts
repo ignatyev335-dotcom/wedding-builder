@@ -270,9 +270,17 @@ export type RsvpQuestionKey =
   | "transport"
   | "music";
 
+export const rsvpLabelKeys = [
+  "attendance", "accept", "decline", "couple", "plusOne", "alone", "together", "companion",
+  "food", "allergies", "alcohol", "wine", "champagne", "spirits", "noAlcohol",
+  "transport", "transfer", "ownCar", "self", "music",
+] as const;
+export type RsvpLabelKey = typeof rsvpLabelKeys[number];
+
 export type RsvpQuestionSettings = Record<Exclude<RsvpQuestionKey, "allergies">, boolean> & {
   allergies?: boolean;
   mealOptions?: string[] | null;
+  labels?: Partial<Record<RsvpLabelKey, string>>;
 };
 
 export type GuestResponse = {
@@ -300,6 +308,7 @@ export type GuestResponse = {
   attendanceChoice: CoupleAttendanceCode | null;
   tags: GuestTagCode[];
   customAnswers: Record<string, string>;
+  customAnswerDetails?: Array<{ id: string; title: string | null; value: string; archived?: boolean }>;
   respondedAt: string;
 };
 

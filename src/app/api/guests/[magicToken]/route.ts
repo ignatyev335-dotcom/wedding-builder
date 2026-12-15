@@ -15,7 +15,7 @@ export async function GET(_request: Request, { params }: Context) {
     if (!rsvpEnabled(access.invitation)) return privateJson({ error: "Приём ответов закрыт." }, 403);
     return privateJson({
       guest: personalReceipt(access.guest),
-      answers: guestAnswers(access.guest),
+      answers: guestAnswers(access.guest, access.invitation.customQuestions),
     });
   } catch (error) {
     return replyFailure(error);
@@ -31,7 +31,7 @@ export async function PATCH(request: Request, { params }: Context) {
     if (!access) return privateJson({ error: "Ссылка гостя недоступна." }, 404);
     const { site, guest, invitation } = access;
     if (!rsvpEnabled(invitation)) return privateJson({ error: "Приём ответов закрыт." }, 403);
-    const data = normaliseReply(parsed.data, guest.isCouple, invitation);
+    const data = normaliseReply(parsed.data, guest.isCouple, invitation, guest.customAnswers);
     if (isSameAnswer(guest, data)) return privateJson({ guest: personalReceipt(guest) });
 
     const stale = () => privateJson({ error: "Ответ изменён в другом окне. Обновите страницу и проверьте анкету." }, 409);

@@ -15,7 +15,7 @@
 }
 .panel button:disabled { opacity: .58; }
 .panel svg { flex: none; }
-.header, .subheading, .publication, .toggle, .suggestions button {
+.header, .subheading, .publication, .suggestions button {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -198,7 +198,7 @@
 }
 .caption { margin: 8px 0 15px; font-size: 14px; }
 .caption + .primary { margin-top: 0; }
-.panel .toggle, .suggestions button {
+.suggestions button {
   width: 100%;
   text-align: left;
   min-height: 54px;
@@ -207,7 +207,35 @@
   font-size: 15px;
   font-weight: 450;
 }
-.toggle i {
+/* Keep the edit target and visibility switch independent. */
+.builtins { border-top: 1px solid var(--rule); }
+.builtin { position: relative; border-bottom: 1px solid var(--rule); }
+.builtin summary {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; min-height: 65px; padding: 10px 6px; cursor: pointer; list-style: none;
+}
+.builtin summary::-webkit-details-marker { display: none; }
+.builtin:has(.questionSwitch) summary { padding-right: 65px; }
+.builtin summary > span { display: grid; gap: 3px; }
+.builtin summary strong { font-weight: 580; }
+.builtin summary small {
+  color: var(--studio-muted); font: 400 12px/1.35 var(--studio-sans);
+}
+.builtin[data-enabled="false"] summary strong { color: var(--studio-muted); }
+.builtin details[open] summary { color: var(--wine); }
+.builtin details[open] summary svg { transform: rotate(180deg); }
+.builtin details[open] { background: var(--tint); }
+.builtinFields {
+  display: grid; gap: 10px; padding: 0 10px 14px; border-left: 2px solid var(--wine);
+}
+.builtinFields > label {
+  display: grid; gap: 5px; font-size: 13px;
+}
+.builtinFields > .link { justify-self: start; text-align: left; }
+.panel .questionSwitch {
+  position: absolute; top: 10px; right: 3px; min-width: 46px; display: grid; place-items: center;
+}
+.questionSwitch i {
   display: flex;
   flex: none;
   width: 44px;
@@ -215,7 +243,7 @@
   background: #d3c9bf;
   border-radius: 20px;
 }
-.toggle i::after {
+.questionSwitch i::after {
   content: "";
   width: 19px;
   height: 19px;
@@ -223,7 +251,7 @@
   background: white;
   box-shadow: 0 1px 3px #412d2526;
 }
-.toggle[aria-checked="true"] i { background: var(--wine); justify-content: flex-end; }
+.questionSwitch[aria-checked="true"] i { background: var(--wine); justify-content: flex-end; }
 .suggestions { margin-top: 18px; }
 .suggestions button { color: var(--wine); font-size: 14px; }
 .question { display: grid; gap: 9px; padding-top: 15px; border-top: 1px solid var(--rule); }
@@ -279,17 +307,12 @@
 }
 .rsvpIntro h2 { font: 400 clamp(29px, 5cqi, 42px)/1.1 var(--studio-serif); color: var(--wine); margin: 0; }
 .rsvpIntro .tool { width: auto; gap: 8px; padding-inline: 12px; }
-.sample {
-  margin-block: 16px; max-width: 550px; padding: 14px; border: 1px solid var(--rule);
-  border-radius: 7px; background: var(--tint);
-}
-.sample > p, .meals p { margin-block: 6px 12px; font-size: .82rem; }
+.meals p { margin-block: 6px 12px; font-size: .82rem; }
 .sampleOptions { display: flex; flex-wrap: wrap; gap: 5px 8px; }
 .sampleOptions button {
   display: inline-flex; align-items: center; padding-inline: 10px; min-height: 44px;
   border: 1px solid var(--rule); border-radius: 5px; font-size: .8rem;
 }
-.sampleOptions button[aria-pressed="true"] { border-color: var(--wine); color: var(--wine); }
 .meals { margin-block-start: 10px; border-block: 1px solid var(--rule); }
 .meals summary { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; cursor: pointer; }
 .meals label { display: grid; gap: 6px; margin-block: 6px; }

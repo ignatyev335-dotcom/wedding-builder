@@ -9,10 +9,12 @@ import {
   type CoupleAttendanceCode,
   type GuestResponse,
   type GuestStatus,
+  type LanguageCode,
+  type RsvpLabelKey,
   type PersonalizedGuest,
   type TransportPreferenceCode,
 } from "@/entities/wedding/model";
-import { asksAllergies, mealOptions, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { asksAllergies, mealOptions, rsvpText, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
@@ -68,10 +70,14 @@ const labels = {
   },
 } as const;
 
+const drinkLabelKeys = { WINE: "wine", CHAMPAGNE: "champagne", STRONG: "spirits", NONE: "noAlcohol" } as const;
+const travelLabelKeys = { TRANSFER: "transfer", OWN_CAR: "ownCar", SELF: "self" } as const;
+
 type Props = {
   personalizedGuest: PersonalizedGuest | null;
   fallbackErrorText: string;
   isPublic?: boolean;
+  languageOverride?: LanguageCode;
   onComplete: (guest: PersonalizedGuest) => void;
 };
 
@@ -86,8 +92,8 @@ function guestPath(token: string) {
 }
 
 export function RsvpQuestionnaire(props: Props) {
-  const language = useWeddingStore((state) => state.language);
-  const c = labels[language];
+  const storeLanguage = useWeddingStore((state) => state.language);
+  const c = labels[props.languageOverride ?? storeLanguage];
   const draft = useWeddingStore((state) => state.siteId === "quiz-draft");
   const isPublic = Boolean(props.isPublic && !draft);
   const token = isPublic ? props.personalizedGuest?.magicToken : undefined;
@@ -124,13 +130,15 @@ export function RsvpQuestionnaire(props: Props) {
   return <QuestionnaireForm key={token ?? "common"} {...props} isPublic={isPublic} saved={token ? loaded?.answers ?? {} : {}} />;
 }
 
-function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onComplete, saved }: Props & { saved: SavedAnswers }) {
-  const language = useWeddingStore((state) => state.language);
+function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+  const storeLanguage = useWeddingStore((state) => state.language);
+  const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
   const slug = useWeddingStore((state) => state.slug);
   const configuredQuestions = useWeddingStore((state) => state.customQuestions);
   const customQuestions = visibleRsvpQuestions(configuredQuestions);
   const rsvpQuestionSettings = useWeddingStore((state) => state.rsvpQuestionSettings);
+  const text = (key: RsvpLabelKey, fallback: string) => rsvpText(rsvpQuestionSettings, key, fallback);
   const t = weddingCopy[language];
   const c = labels[language];
   const [requestedStep, setStep] = useState(1);
@@ -271,6 +279,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
             ...(rsvpQuestionSettings.transport && { transportPreference }),
             ...(rsvpQuestionSettings.music && { musicRequest: musicRequest.trim() }),
             customAnswers: answers,
+            questionTitles: Object.fromEntries(customQuestions.map(({ id, title }) => [id, title])),
           }),
         }),
       });
@@ -289,7 +298,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   };
 
   function mealField(value: string, change: (value: string) => void) {
-    return <label><span>{c.food}</span>
+    return <label><span>{text("food", c.food)}</span>
       <select value={menu.includes(value) ? value : ""} onChange={(event) => change(event.currentTarget.value)}>
         <option value="">{c.chooseMeal}</option>
         {menu.map(item => <option value={item} key={item}>{rsvpQuestionSettings.mealOptions?.length ? item
@@ -298,19 +307,19 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
     </label>;
   }
   function allergyField(value: string, change: (value: string) => void) {
-    return <label><span>{c.allergies}</span><input value={value} maxLength={500}
+    return <label><span>{text("allergies", c.allergies)}</span><input value={value} maxLength={500}
       placeholder={t.allergiesPlaceholder} onChange={(event) => change(event.currentTarget.value)} /></label>;
   }
 
   if (previewDone) {
-    return <div className="rsvp-form" onClick={(event) => event.stopPropagation()}>
-      <p role="status">{c.demo}</p>
+    return <div className={`rsvp-form ${s.receipt}`} onClick={(event) => event.stopPropagation()}>
+      <p role="status"><Check size={18} aria-hidden />{c.demo}</p>
       <button type="button" onClick={() => setPreviewDone(false)}>{c.edit}</button>
     </div>;
   }
 
   const progress = (
-    <div className="rsvp-progress" role="progressbar"
+    <div className={`rsvp-progress ${s.progress}`} role="progressbar"
       aria-valuemin={1} aria-valuemax={progressSteps.length} aria-valuenow={currentStepIndex + 1}
       aria-label={stepLabel}>
       {progressSteps.map((item, index) => (
@@ -320,7 +329,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   );
 
   return (
-    <div className="rsvp-form rsvp-questionnaire" aria-busy={isSaving} inert={isSaving} onClick={(event) => event.stopPropagation()}>
+    <div className={`rsvp-form rsvp-questionnaire ${s.form}`} aria-busy={isSaving} inert={isSaving} onClick={(event) => event.stopPropagation()}>
       {folk ? (
         <div data-rsvp-step-heading="" ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel + ": " + stepTitle}>
           <span data-rsvp-step-label="" aria-hidden="true">{stepLabel}</span>
@@ -354,7 +363,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
           )}
           {personalizedGuest?.isCouple ? (
             <div className="rsvp-couple-attendance">
-              <p className="rsvp-question">{c.couple}</p>
+              <p className="rsvp-question">{text("couple", c.couple)}</p>
               {([
                 ["BOTH", c.both],
                 ["PRIMARY", `${c.only} ${personalizedGuest.name}`],
@@ -380,40 +389,40 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
               type="button"
               onClick={() => setStatus("ACCEPTED")}
             >
-              {t.accepted}
+              {text("accept", t.accepted)}
             </button>
             <button
               aria-pressed={status === "DECLINED"} className={status === "DECLINED" ? "is-selected" : ""}
               type="button"
               onClick={() => setStatus("DECLINED")}
             >
-              {t.declined}
+              {text("decline", t.declined)}
             </button>
           </div>}
           {status === "ACCEPTED" &&
             rsvpQuestionSettings.plusOne &&
             !personalizedGuest?.isCouple && (
             <>
-              <p className="rsvp-question">{c.plus}</p>
+              <p className="rsvp-question">{text("plusOne", c.plus)}</p>
               <div className="rsvp-status">
                 <button
                   aria-pressed={!hasPlusOne} className={!hasPlusOne ? "is-selected" : ""}
                   type="button"
                   onClick={() => setHasPlusOne(false)}
                 >
-                  {c.alone}
+                  {text("alone", c.alone)}
                 </button>
                 <button
                   aria-pressed={hasPlusOne} className={hasPlusOne ? "is-selected" : ""}
                   type="button"
                   onClick={() => setHasPlusOne(true)}
                 >
-                  {c.together}
+                  {text("together", c.together)}
                 </button>
               </div>
               {hasPlusOne && (
                 <label>
-                  <span>{c.guest}</span>
+                  <span>{text("companion", c.guest)}</span>
                   <input
                     value={plusOneName} maxLength={160} required
                     placeholder={t.plusOnePlaceholder}
@@ -439,7 +448,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
           )}
           {rsvpQuestionSettings.alcohol && (
             <fieldset className="rsvp-options">
-              <legend>{c.drinks}</legend>
+              <legend>{text("alcohol", c.drinks)}</legend>
               {alcoholPreferenceCodes.map((value) => (
                 <button
                   key={value}
@@ -448,7 +457,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
                   onClick={() => toggleAlcohol(value)}
                 >
                   <Check size={12} />
-                  {c[value]}
+                  {text(drinkLabelKeys[value], c[value])}
                 </button>
               ))}
             </fieldset>
@@ -460,7 +469,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
         <div className="rsvp-step">
           {rsvpQuestionSettings.transport && (
             <fieldset className="rsvp-options rsvp-transport">
-              <legend>{c.travel}</legend>
+              <legend>{text("transport", c.travel)}</legend>
               {(["TRANSFER", "OWN_CAR", "SELF"] as const).map((option) => (
                 <button
                   key={option}
@@ -472,14 +481,14 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
                   onClick={() => setTransportPreference(current => current === option ? null : option)}
                 >
                   <Check size={12} />
-                  {c[option]}
+                  {text(travelLabelKeys[option], c[option])}
                 </button>
               ))}
             </fieldset>
           )}
           {rsvpQuestionSettings.music && (
             <label>
-              <span>{c.track}</span>
+              <span>{text("music", c.track)}</span>
               <input
                 value={musicRequest}
                 maxLength={300} placeholder={t.trackPlaceholder}

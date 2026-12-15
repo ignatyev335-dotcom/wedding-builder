@@ -1,4 +1,4 @@
-import type { CustomQuestion, RsvpQuestionSettings } from "@/entities/wedding/model";
+import { rsvpLabelKeys, type CustomQuestion, type RsvpLabelKey, type RsvpQuestionSettings } from "@/entities/wedding/model";
 
 export const defaultMealOptions = ["Мясо", "Рыба", "Веган"];
 export const mealOptionLimit = 6;
@@ -22,4 +22,42 @@ export function asksAllergies(settings: RsvpQuestionSettings) {
 
 export function visibleRsvpQuestions(questions: CustomQuestion[]) {
   return questions.filter((q) => q.title.trim() && (q.type === "TEXT" || q.options.some(option => option.trim())));
+}
+
+export const rsvpLabelLimit = 160;
+
+export function sanitizeRsvpLabels(value: unknown): RsvpQuestionSettings["labels"] {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return undefined;
+  const labels = rsvpLabelKeys.flatMap(key => {
+    const raw = (value as Record<string, unknown>)[key];
+    return typeof raw === "string" && raw.trim()
+      ? [[key, Array.from(raw.trim()).slice(0, rsvpLabelLimit).join("")]] : [];
+  });
+  return labels.length ? Object.fromEntries(labels) : undefined;
+}
+
+export function rsvpText(settings: RsvpQuestionSettings, key: RsvpLabelKey, fallback: string) {
+  return settings.labels?.[key]?.trim() || fallback;
+}
+
+export function guestRsvpSettings(settings: RsvpQuestionSettings, visible: boolean): RsvpQuestionSettings {
+  const { labels, mealOptions, ...switches } = settings;
+  if (!visible) return switches;
+  const active = [
+    "attendance", "accept", "decline", "couple",
+    ...(switches.plusOne ? ["plusOne", "alone", "together", "companion"] : []),
+    ...(switches.food ? ["food"] : []),
+    ...(asksAllergies(settings) ? ["allergies"] : []),
+    ...(switches.alcohol ? ["alcohol", "wine", "champagne", "spirits", "noAlcohol"] : []),
+    ...(switches.transport ? ["transport", "transfer", "ownCar", "self"] : []),
+    ...(switches.music ? ["music"] : []),
+  ];
+  const publicLabels = sanitizeRsvpLabels(labels && Object.fromEntries(
+    Object.entries(labels).filter(([key]) => active.includes(key)),
+  ));
+  return {
+    ...switches,
+    ...(switches.food && mealOptions?.length && { mealOptions }),
+    ...(publicLabels && { labels: publicLabels }),
+  };
 }

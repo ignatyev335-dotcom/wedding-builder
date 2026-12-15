@@ -28,6 +28,7 @@ import type {
   CountdownStyleCode,
   LanguageCode,
 } from "@/entities/wedding/model";
+import { rsvpText } from "@/entities/wedding/questionnaire";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { effectiveDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
@@ -67,8 +68,11 @@ export function InvitationPreview({
   personalizedGuest = null,
   previewMode,
   isPublic = false,
+  rehearsalLanguage,
   motionCover = false,
 }: {
+  /** Mount just the open guest chapter. This mode is never allowed to submit. */
+  rehearsalLanguage?: LanguageCode;
   isPublic?: boolean;
   motionCover?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
@@ -135,9 +139,10 @@ export function InvitationPreview({
     postWeddingHeroImage,
     postWeddingPhotoUrl,
     postWeddingThankYouText,
-    language,
+    language: invitationLanguage,
     removeBranding,
   } = useMemo(() => effectiveDesign(draft), [draft]);
+  const language = rehearsalLanguage ?? invitationLanguage;
   const t = weddingCopy[language];
   const contactNumber = coordinatorNumber(coordinatorPhone);
   const chapterId = useId();
@@ -146,7 +151,7 @@ export function InvitationPreview({
     customMusicName ?? musicTrackTitle ?? "Музыка приглашения";
   const [receipt, setReceipt] = useState<PersonalizedGuest | null>(null);
   const [now, setNow] = useState(() => Date.now());
-  const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(personalizedGuest));
+  const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(rehearsalLanguage || personalizedGuest));
   const [isRsvpSent, setIsRsvpSent] = useState(false);
 
   useEffect(() => {
@@ -193,7 +198,55 @@ export function InvitationPreview({
   const universalDesign = isUniversalDesign(currentTheme, draft.designPolicy);
   const customFontFace = getDesignThemeFontFace(designTheme, customFont);
 
-  return (
+  const guestCanReply = !activePostWeddingMode && platformContent.rsvpEnabled && moduleVisibility.RSVP;
+  const rsvpSection = (
+    <section
+      data-vowly-block="RSVP"
+      className="wedding-module wedding-rsvp"
+    >
+      <Users size={19} />
+      {ornament("RSVP")}
+      {!folkCollection && <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>}
+      <h2>{rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}</h2>
+      {!isRsvpOpen ? (
+        <button
+          type="button"
+          onClick={(event) => {
+            event.stopPropagation();
+            setIsRsvpOpen(true);
+            setIsRsvpSent(false);
+          }}
+        >
+          {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
+        </button>
+      ) : isRsvpSent && receipt ? (
+        <RsvpSuccessActions
+          magicToken={receipt.magicToken}
+          slug={slug}
+          language={language}
+          attending={receipt.status === "ACCEPTED"}
+          onEdit={() => setIsRsvpSent(false)}
+          onAnother={personalizedGuest ? undefined : () => {
+            setReceipt(null);
+            setIsRsvpSent(false);
+          }}
+        />
+      ) : (
+        <RsvpQuestionnaire
+          isPublic={isPublic && !rehearsalLanguage}
+          languageOverride={rehearsalLanguage}
+          personalizedGuest={receipt ?? personalizedGuest}
+          fallbackErrorText={platformContent.errorText}
+          onComplete={(guest: PersonalizedGuest) => {
+            setReceipt(guest);
+            setIsRsvpSent(true);
+          }}
+        />
+      )}
+    </section>
+  );
+
+  const invitation = (
     <article
       className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
@@ -205,6 +258,9 @@ export function InvitationPreview({
       lang={language.toLowerCase()}
     >
       {customFontFace && <style>{customFontFace}</style>}
+      {rehearsalLanguage ? (
+        <OrderedChapters order={blockOrder} prefix={chapterId}>{rsvpSection}</OrderedChapters>
+      ) : <>
       {selectedAudioSource && (
         <InvitationMusic
           key={selectedAudioSource}
@@ -633,53 +689,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      {!activePostWeddingMode &&
-        platformContent.rsvpEnabled &&
-        moduleVisibility.RSVP && (
-        <section
-          data-vowly-block="RSVP"
-          className="wedding-module wedding-rsvp"
-        >
-          <Users size={19} />
-          {ornament("RSVP")}
-          {!folkCollection && <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>}
-          <h2>{t.attendingQuestion}</h2>
-          {!isRsvpOpen ? (
-            <button
-              type="button"
-              onClick={(event) => {
-                event.stopPropagation();
-                setIsRsvpOpen(true);
-                setIsRsvpSent(false);
-              }}
-            >
-              {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
-            </button>
-          ) : isRsvpSent && receipt ? (
-            <RsvpSuccessActions
-              magicToken={receipt.magicToken}
-              slug={slug}
-              language={language}
-              attending={receipt.status === "ACCEPTED"}
-              onEdit={() => setIsRsvpSent(false)}
-              onAnother={personalizedGuest ? undefined : () => {
-                setReceipt(null);
-                setIsRsvpSent(false);
-              }}
-            />
-          ) : (
-            <RsvpQuestionnaire
-              isPublic={isPublic}
-              personalizedGuest={receipt ?? personalizedGuest}
-              fallbackErrorText={platformContent.errorText}
-              onComplete={(guest: PersonalizedGuest) => {
-                setReceipt(guest);
-                setIsRsvpSent(true);
-              }}
-            />
-          )}
-        </section>
-      )}
+      {guestCanReply && rsvpSection}
       </OrderedChapters>
       {!removeBranding && (
         <footer className="vowly-signature">
@@ -694,7 +704,27 @@ export function InvitationPreview({
           )}
         </footer>
       )}
+      </>}
     </article>
+  );
+
+  if (!rehearsalLanguage) return invitation;
+  return (
+    <div
+      className={`public-invitation ${themeStyle.publicSurface} ${designTheme ? "has-dynamic-theme" : ""}`}
+      style={getInvitationDesignStyle(designTheme, customFont, composer)}
+      data-public-theme={currentTheme}
+      data-invitation-ready="true"
+    >
+      {!guestCanReply && (
+        <p data-rsvp-hidden="">
+          {activePostWeddingMode
+            ? "После свадьбы гости не видят анкету."
+            : "Анкета сейчас скрыта в приглашении. Здесь её можно проверить."}
+        </p>
+      )}
+      {invitation}
+    </div>
   );
 }
 

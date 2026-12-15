@@ -60,6 +60,14 @@ try {
   await switchNamed(owner,"Выбор блюда").click();
   assert.equal(await switchNamed(owner,"Аллергии и ограничения").getAttribute("aria-checked"),"true");
   await switchNamed(owner,"Выбор блюда").click();
+  await owner.getByText("Подтверждение участия",{exact:true}).click();
+  await owner.getByRole("textbox",{name:"Заголовок анкеты"}).fill("Отпразднуете вместе с нами?");
+  await owner.getByRole("textbox",{name:"Кнопка «Приду»"}).fill("С удовольствием приду");
+  await owner.getByText("Выбор блюда",{exact:true}).click();
+  await owner.getByRole("textbox",{name:"Формулировка вопроса"}).fill("Что вам подать на ужин?");
+  await switchNamed(owner,"Выбор блюда").click();
+  await switchNamed(owner,"Выбор блюда").click();
+  assert.equal(await owner.getByRole("textbox",{name:"Формулировка вопроса"}).inputValue(),"Что вам подать на ужин?");
   await owner.getByText("Варианты меню",{exact:true}).click();
   await owner.getByRole("textbox",{name:"Блюда для гостей"}).fill("Паста\nРизотто");
   await owner.getByRole("button",{name:"Применить меню"}).click();
@@ -76,18 +84,39 @@ try {
   await screenshot(owner,"owner-320");
   const preview=owner.getByRole("button",{name:"Попробовать анкету"});
   await preview.click();
-  await owner.getByRole("button",{name:"Для пары",exact:true}).click();
+  const dialog=owner.locator("#guest-questionnaire-preview");
+  await dialog.getByRole("heading",{name:"Отпразднуете вместе с нами?"}).waitFor();
+  await dialog.getByRole("button",{name:"Для гостя",exact:true}).click();
+  await dialog.getByRole("button",{name:"С удовольствием приду",exact:true}).click();
+  await next(dialog).click();
+  await dialog.getByRole("combobox",{name:"Что вам подать на ужин?",exact:true}).waitFor();
+  await dialog.getByRole("button",{name:"Начать заново",exact:true}).click();
+  await dialog.getByRole("button",{name:"С удовольствием приду",exact:true}).waitFor();
+  await screenshot(owner,"rehearsal-320");
+  await owner.keyboard.press("Escape");
+  await dialog.waitFor({state:"hidden"});
+  await preview.click();
+  await owner.setViewportSize({width:1440,height:940});
+  await dialog.getByRole("button",{name:"Для пары",exact:true}).click();
+  await screenshot(owner,"rehearsal-1440");
+  assert.equal(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth + 1),true,"rehearsal fits horizontally");
+
   const sample=owner.locator("#guest-questionnaire-preview .rsvp-questionnaire");
   assert.equal(await next(sample).isDisabled(),true);
   await sample.getByRole("button",{name:"Не сможем прийти"}).click();
   assert.equal(await sample.getByRole("progressbar").getAttribute("aria-valuemax"),"1");
   await send(sample).click();
-  await owner.locator("#guest-questionnaire-preview").getByRole("status").filter({hasText:"Ответ не отправлен"}).waitFor();
+  await owner.locator("#guest-questionnaire-preview").getByRole("status").filter({hasText:/ответ не отправлен/i}).waitFor();
+
+  await owner.keyboard.press("Escape");
+  await dialog.waitFor({state:"hidden"});
 
   // Wait for the owner's actual autosave, then use its saved configuration on a test invitation.
   await owner.waitForFunction(async path=>{
     const draft=await fetch(path,{cache:"no-store"}).then(r=>r.json());
-    return draft.rsvpQuestionSettings?.mealOptions?.[0]==="Паста"
+    return draft.rsvpQuestionSettings?.labels?.food==="Что вам подать на ужин?"
+      && draft.rsvpQuestionSettings?.labels?.accept==="С удовольствием приду"
+      && draft.rsvpQuestionSettings?.mealOptions?.[0]==="Паста"
       && draft.customQuestions?.[0]?.required && draft.customQuestions[0].title==="Нужен ли стул?";
   },api);
   const saved=await call(owner,"GET",api,undefined,200);
@@ -101,7 +130,7 @@ try {
   assert.equal(await next(form).isDisabled(),true);
   await form.getByRole("button",{name:"Только Мила",exact:true}).click();
   await next(form).click();
-  const meals=form.getByRole("combobox",{name:"Предпочтение в еде"});
+  const meals=form.getByRole("combobox",{name:"Что вам подать на ужин?"});
   assert.equal(await meals.count(),1,"only the attending member receives the meal question");
   assert.equal(await meals.inputValue(),"","no meal is silently assigned");
   await meals.selectOption("Ризотто");
@@ -129,6 +158,7 @@ try {
   assert.equal(stored.customAnswers[saved.customQuestions[0].id],"Да");
   const refusal=await visitor();
   const common=await opened(refusal,"/wedding/"+site.slug);
+  await common.getByRole("button",{name:"С удовольствием приду",exact:true}).waitFor();
   await common.getByRole("textbox",{name:"Ваше имя"}).fill("Роман");
   await common.getByRole("button",{name:"Не смогу",exact:true}).click();
   assert.equal(await common.getByRole("progressbar").getAttribute("aria-valuemax"),"1");

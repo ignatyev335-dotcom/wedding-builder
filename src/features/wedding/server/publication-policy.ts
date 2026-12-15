@@ -5,7 +5,7 @@ import type {
 } from "@/entities/wedding/model";
 import { normalizeBlockOrder, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
-import { visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 
@@ -118,7 +118,9 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     postWeddingHeroImage: after ? data.postWeddingHeroImage : null,
     postWeddingPhotoUrl: after ? data.postWeddingPhotoUrl : "",
     postWeddingThankYouText: after ? data.postWeddingThankYouText : "",
-    rsvpQuestionSettings: data.rsvpQuestionSettings,
+    rsvpQuestionSettings: data.rsvpQuestionSettings
+      ? guestRsvpSettings(data.rsvpQuestionSettings, flags.RSVP && platform.rsvpEnabled)
+      : data.rsvpQuestionSettings,
     customQuestions: flags.RSVP && platform.rsvpEnabled ? visibleRsvpQuestions(data.customQuestions ?? []) : [],
   };
 }

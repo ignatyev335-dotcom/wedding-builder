@@ -2,6 +2,8 @@ import type { Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
+import type { CustomQuestion } from "@/entities/wedding/model";
+import { personalCustomAnswers } from "@/features/guests/server/answer-history";
 import { sendRsvpTelegramNotification } from "@/features/notifications/server/send-rsvp-telegram";
 import { hasValidWeddingAccess, weddingAccessCookieName } from "@/features/wedding/server/private-access";
 import { readPublishedInvitation } from "@/features/wedding/server/publication";
@@ -82,13 +84,12 @@ export function replyFailure(error: unknown) {
     : privateJson({ error: "Не удалось подтвердить сохранение. Попробуйте ещё раз." }, 503);
 }
 
-export function guestAnswers(guest: Guest) {
+export function guestAnswers(guest: Guest, questions: readonly CustomQuestion[]) {
   // Avoid returning raw JSON or internal guest metadata from the owner response mapper.
   const safeJson = (value: string) => {
     try { return JSON.parse(value) as unknown; } catch { return null; }
   };
   const alcohol = safeJson(guest.alcoholPreferences);
-  const answers = safeJson(guest.customAnswers);
   return {
     revision: guest.updatedAt.toISOString(),
     status: guest.status,
@@ -102,6 +103,6 @@ export function guestAnswers(guest: Guest) {
     alcoholPreferences: Array.isArray(alcohol) ? alcohol : [],
     transportPreference: guest.transportPreference,
     musicRequest: guest.musicRequest,
-    customAnswers: answers && typeof answers === "object" && !Array.isArray(answers) ? answers : {},
+    customAnswers: personalCustomAnswers(guest.customAnswers, questions),
   };
 }

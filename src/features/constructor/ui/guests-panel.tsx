@@ -12,17 +12,18 @@ import type {
   GuestTagCode,
   LanguageCode,
   RsvpQuestionKey,
+  RsvpLabelKey,
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
-import { asksAllergies, defaultMealOptions, mealLabelLimit, mealOptionLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
+import { asksAllergies, defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
 import { guestTagCodes } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import type { GuestSection } from "@/features/studio/sections";
 
-import { csvRows, guestStats, shareableGuestLink } from "@/features/guests/guest-tools";
+import { csvRows, customAnswerRows, guestStats, shareableGuestLink } from "@/features/guests/guest-tools";
 
 import { CrewEditor } from "./crew-editor";
-import { RsvpQuestionnaire } from "./rsvp-questionnaire";
+import { RsvpRehearsal } from "./rsvp-rehearsal";
 import s from "./guests-panel.module.css";
 
 type GuestFilter = "ALL" | "ACCEPTED" | "DECLINED" | "PENDING";
@@ -91,6 +92,32 @@ const rsvpQuestionOptions: [RsvpQuestionKey, string][] = [
   ["music", "Заказ музыки"],
 ];
 
+const defaultPrompts: Record<RsvpLabelKey, string> = {
+  attendance: "Вы будете с нами?", couple: "Кто сможет быть с нами?",
+  accept: "Да, буду", decline: "Не смогу",
+  plusOne: "Вы будете со спутником?", alone: "Буду один", together: "Буду с парой",
+  companion: "Имя спутника или спутницы", food: "Предпочтение в еде",
+  allergies: "Аллергии и ограничения", alcohol: "Какие напитки вы предпочитаете?",
+  wine: "Вино", champagne: "Шампанское", spirits: "Крепкий алкоголь", noAlcohol: "Я не пью",
+  transport: "Как вы планируете добраться?", transfer: "Нужен трансфер",
+  ownCar: "На своей машине", self: "Доберусь самостоятельно",
+  music: "Под какой трек вы точно пойдёте танцевать?",
+};
+
+const questionFields: Record<"attendance" | RsvpQuestionKey, Array<[RsvpLabelKey, string]>> = {
+  attendance: [["attendance", "Заголовок анкеты"], ["couple", "Вопрос для пары"],
+    ["accept", "Кнопка «Приду»"], ["decline", "Кнопка «Не приду»"]],
+  plusOne: [["plusOne", "Формулировка вопроса"], ["alone", "Ответ без спутника"],
+    ["together", "Ответ со спутником"], ["companion", "Подпись к полю имени"]],
+  food: [["food", "Формулировка вопроса"]],
+  allergies: [["allergies", "Подпись к полю"]],
+  alcohol: [["alcohol", "Формулировка вопроса"], ["wine", "Вариант «Вино»"],
+    ["champagne", "Вариант «Шампанское»"], ["spirits", "Вариант «Крепкие напитки»"], ["noAlcohol", "Вариант «Без алкоголя»"]],
+  transport: [["transport", "Формулировка вопроса"], ["transfer", "Вариант «Трансфер»"],
+    ["ownCar", "Вариант «На машине»"], ["self", "Вариант «Самостоятельно»"]],
+  music: [["music", "Формулировка вопроса"]],
+};
+
 const questionPresets: Array<Pick<CustomQuestion, "title" | "type" | "options">> = [
   {
     title: "Будете ли вы с детьми?",
@@ -156,10 +183,9 @@ function GuestTags({ tags, toggle, disabled }: {
   );
 }
 
-function GuestRow({ guest, language, questionById, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag, changeLanguage }: {
+function GuestRow({ guest, language, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag, changeLanguage }: {
   guest: GuestResponse;
   language: LanguageCode;
-  questionById: Map<string, string>;
   linksReady: boolean;
   copied: boolean;
   manualLink?: string;
@@ -203,9 +229,7 @@ function GuestRow({ guest, language, questionById, linksReady, copied, manualLin
       if (travel) answers.push(["Транспорт", transportLabels[travel]]);
       if (guest.musicRequest) answers.push(["Музыка", guest.musicRequest]);
     }
-    for (const [id, value] of Object.entries(guest.customAnswers ?? {})) {
-      if (value) answers.push([questionById.get(id) ?? "Архивный вопрос", String(value)]);
-    }
+    answers.push(...customAnswerRows(guest));
   }
 
   return (
@@ -282,7 +306,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   const [error, setError] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
   const [notice, setNotice] = useState("");
-  const [sample, setSample] = useState<"closed" | "general" | "couple">("closed");
+  const [sampleOpen, setSampleOpen] = useState(false);
   const activeSection = section ?? defaultSection;
   const isLoading = guestLoadState === "loading" || mutating;
 
@@ -303,9 +327,6 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
     setRefresh(n => n + 1);
   }
 
-  const questionById = useMemo(() => new Map(
-    customQuestions.map((question) => [question.id, question.title || "Дополнительный вопрос"]),
-  ), [customQuestions]);
   const counts = useMemo(() => guestStats(guests), [guests]);
   const filteredGuests = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
@@ -551,7 +572,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
           </div>}
           <div className={s.roster} aria-busy={isLoading}>
             {filteredGuests.map((guest) => (
-              <GuestRow key={guest.id} guest={guest} language={language} questionById={questionById}
+              <GuestRow key={guest.id} guest={guest} language={language}
                 declinedView={filter === "DECLINED"}
                 linksReady={linksReady} copied={!!copiedToken && copiedToken === guest.magicToken}
                 manualLink={manualLink?.id === guest.id ? manualLink.url : undefined}
@@ -650,41 +671,60 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
             <p className={s.caption}>Сначала гость подтверждает участие. При отказе анкета закончится сразу.
               Гости увидят ваши изменения после публикации.</p>
           </div>
-          <button type="button" className={s.tool} aria-expanded={sample !== "closed"} aria-controls="guest-questionnaire-preview"
-            onClick={() => setSample(sample === "closed" ? "general" : "closed")}>
-            <Eye size={17} aria-hidden />{sample === "closed" ? "Попробовать анкету" : "Закрыть пример"}
+          <button type="button" className={s.tool} aria-haspopup="dialog"
+            onClick={() => setSampleOpen(true)}>
+            <Eye size={17} aria-hidden />Попробовать анкету
           </button>
         </div>
-        {sample !== "closed" && activeSection === "rsvp" && <div id="guest-questionnaire-preview" className={s.sample}
-          aria-label="Тестовая анкета">
-          <div role="group" aria-label="Вид тестового приглашения" className={s.sampleOptions}>
-            <button type="button" aria-pressed={sample === "general"} onClick={() => setSample("general")}>Общая ссылка</button>
-            <button type="button" aria-pressed={sample === "couple"} onClick={() => setSample("couple")}>Для пары</button>
-          </div>
-          <p>Пробный ответ не попадёт в список гостей.</p>
-          <RsvpQuestionnaire key={sample} fallbackErrorText="" onComplete={() => undefined}
-            personalizedGuest={sample === "couple"
-              ? { id: "guest-preview", name: "Анна", partnerName: "Михаил", status: "PENDING", isCouple: true, magicToken: "" }
-              : null} />
-        </div>}
+        <RsvpRehearsal open={sampleOpen && activeSection === "rsvp"} onClose={() => setSampleOpen(false)} />
         <div className={s.questionnaire}>
           <div>
             <h2>Основные вопросы</h2>
-            <p className={s.caption}>Подтверждение участия есть в каждой анкете.</p>
-            {rsvpQuestionOptions.map(([key, title]) => {
-              const enabled = key === "allergies" ? asksAllergies(rsvpQuestionSettings) : rsvpQuestionSettings[key];
-              return (
-                <button key={key} type="button" className={s.toggle} role="switch" aria-checked={enabled}
-                  onClick={() => setRsvpQuestionSetting(key, !enabled)}>
-                  {title}<i aria-hidden/>
-                </button>
-              );
-            })}
-            {rsvpQuestionSettings.food && <MenuChoices
-              value={rsvpQuestionSettings.mealOptions}
-              change={(mealOptions) => useWeddingStore.setState(state => ({
-                rsvpQuestionSettings: { ...state.rsvpQuestionSettings, mealOptions },
-              }))} />}
+            <p className={s.caption}>Нажмите на вопрос, чтобы изменить текст и варианты. Пустое поле возвращает стандартную формулировку.</p>
+            <div className={s.builtins}>
+              {([["attendance", "Подтверждение участия"], ...rsvpQuestionOptions] as const).map(([key, title]) => {
+                const enabled = key === "attendance" || (key === "allergies" ? asksAllergies(rsvpQuestionSettings) : rsvpQuestionSettings[key]);
+                const fields = questionFields[key];
+                const changed = fields.some(([field]) => rsvpQuestionSettings.labels?.[field]?.trim());
+                return <div key={key} className={s.builtin} data-enabled={enabled}>
+                  <details name="guest-rsvp-built-ins">
+                    <summary>
+                      <span><strong>{title}</strong><small>{key === "attendance" ? "Всегда в анкете" : enabled ? "Гости увидят вопрос" : "Скрыт от гостей"}</small></span>
+                      <ChevronDown size={17} aria-hidden />
+                    </summary>
+                    <div className={s.builtinFields}>
+                      {fields.map(([field, label]) => <label key={field}>
+                        <span>{label}</span>
+                        <input value={rsvpQuestionSettings.labels?.[field] ?? ""} placeholder={defaultPrompts[field]}
+                          maxLength={rsvpLabelLimit}
+                          onChange={event => {
+                            const value = event.currentTarget.value;
+                            useWeddingStore.setState(state => ({
+                              rsvpQuestionSettings: {
+                                ...state.rsvpQuestionSettings,
+                                labels: { ...state.rsvpQuestionSettings.labels, [field]: value },
+                              },
+                            }));
+                          }} />
+                      </label>)}
+                      {key === "food" && <MenuChoices value={rsvpQuestionSettings.mealOptions}
+                        change={(mealOptions) => useWeddingStore.setState(state => ({
+                          rsvpQuestionSettings: { ...state.rsvpQuestionSettings, mealOptions },
+                        }))} />}
+                      {changed && <button className={s.link} type="button" onClick={() => useWeddingStore.setState(state => {
+                        const labels = { ...state.rsvpQuestionSettings.labels };
+                        for (const [field] of fields) delete labels[field];
+                        return { rsvpQuestionSettings: { ...state.rsvpQuestionSettings, labels } };
+                      })}>Вернуть стандартный текст</button>}
+                    </div>
+                  </details>
+                  {key !== "attendance" && <button type="button" className={s.questionSwitch} role="switch" aria-label={title}
+                    aria-checked={enabled} onClick={() => setRsvpQuestionSetting(key, !enabled)}>
+                    <i aria-hidden />
+                  </button>}
+                </div>;
+              })}
+            </div>
           </div>
           <div>
             <div className={s.subheading}>

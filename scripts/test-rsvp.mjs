@@ -60,7 +60,7 @@ test("disabled inputs, declined guests and the absent half of a couple leave no 
   assert.equal(hidden.foodPreference, null);
   assert.equal(hidden.musicRequest, null);
   assert.equal(hidden.hasPlusOne, false);
-  assert.equal(hidden.customAnswers, '{"chair":"Да"}');
+  assert.deepEqual(JSON.parse(hidden.customAnswers).current, [{id:"chair",title:"Нужен стул?",value:"Да"}]);
 });
 
 test("a plus-one keeps a separate meal and allergies only while attending with both questions enabled", () => {
@@ -164,7 +164,8 @@ test("required questions apply only to attendees and incomplete drafts cannot bl
   ] };
   const skipped = { ...reply, customAnswers: {} };
   assert.throws(() => normaliseReply(replySchema.parse(skipped), false, required), /Нужен стул\?/);
-  assert.equal(normaliseReply(replySchema.parse(reply), false, required).customAnswers, '{"chair":"Да"}');
+  assert.deepEqual(JSON.parse(normaliseReply(replySchema.parse(reply), false, required).customAnswers).current,
+    [{id:"chair",title:"Нужен стул?",value:"Да"}]);
   const declined = { ...skipped, status: "DECLINED" };
   assert.equal(normaliseReply(replySchema.parse(declined), false, required).customAnswers, "{}");
 });
