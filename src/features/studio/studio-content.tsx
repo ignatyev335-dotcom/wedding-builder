@@ -1,13 +1,13 @@
 "use client";
 
 import {
-  ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight, Clock,
-  Eye, Globe2, GripVertical, Heart, ImagePlus, Plus, Trash2, UsersRound,
+  ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight,
+  Eye, GripVertical, Heart, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
-  ContentBlockCode, LanguageCode,
+  ContentBlockCode,
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import {
@@ -146,7 +146,6 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
         }}>
           <Plus size={16}/> Добавить событие
         </button>
-        <Route click={() => go("crew")} icon={<Clock size={17}/>}>Отдельный план для команды</Route>
       </>;
     case "DRESS_CODE":
       return <DressTools v={v}/>;
@@ -272,15 +271,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   return <div className={c.content} ref={panel}>
     <div className={c.title}>
       <h1 className={s.heading}>Ваша свадьба</h1>
-      <label className={c.language}>
-        <Globe2 size={16}/><span className={s.visuallyHidden}>Язык приглашения</span>
-        <select value={v.language} onChange={(e) => v.setLanguage(e.target.value as LanguageCode)}>
-          <option value="RU">Русский</option><option value="EN">English</option><option value="ZH">中文</option>
-        </select>
-        <ChevronDown size={15}/>
-      </label>
     </div>
-    {v.language !== "RU" && <p className={c.note}>Язык меняет подписи и формат даты. Свой текст переведите отдельно.</p>}
 
     <div className={s.fields}>
       <div className={s.split}>

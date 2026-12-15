@@ -3,7 +3,7 @@ import { randomBytes } from "node:crypto";
 import { privateJson } from "@/app/api/guests/_lib/access";
 import { z } from "zod";
 
-import { guestTagCodes } from "@/entities/wedding/model";
+import { guestTagCodes, languageCodes } from "@/entities/wedding/model";
 import {
   getRequestOrigin,
   toGuestResponse,
@@ -37,8 +37,9 @@ const importSchema = z.object({ guests: z.array(createGuestSchema).min(1).max(10
 
 const updateGuestSchema = z.object({
   guestId: z.string().min(1),
-  tags: z.array(z.enum(guestTagCodes)).max(3),
-});
+  tags: z.array(z.enum(guestTagCodes)).max(3).optional(),
+  inviteLanguage: z.enum(languageCodes).optional(),
+}).refine(({ tags, inviteLanguage }) => tags !== undefined || inviteLanguage !== undefined);
 
 export async function GET(
   request: Request,
@@ -124,7 +125,7 @@ export async function PATCH(
   const parsed = updateGuestSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
-    return privateJson({ error: "Некорректные теги гостя." }, 400);
+    return privateJson({ error: "Проверьте теги и язык приглашения." }, 400);
   }
 
   const existingGuest = await prisma.guest.findFirst({
@@ -136,9 +137,13 @@ export async function PATCH(
     return privateJson({ error: "Гость не найден." }, 404);
   }
 
+  const { tags, inviteLanguage } = parsed.data;
   const guest = await prisma.guest.update({
     where: { id: existingGuest.id, siteId },
-    data: { tags: JSON.stringify(parsed.data.tags) },
+    data: {
+      ...(tags !== undefined ? { tags: JSON.stringify(tags) } : {}),
+      ...(inviteLanguage !== undefined ? { inviteLanguage } : {}),
+    },
     include: { weddingSite: { select: { slug: true } } },
   });
 

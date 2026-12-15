@@ -56,6 +56,7 @@ export function studioDestination(siteId: TabParam, tab?: TabParam, section?: Ta
   const id = Array.isArray(siteId) ? siteId[0] : siteId;
   if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return "/create";
   const page = studioTab(tab);
+  if (page === "crew") return "/builder/" + id + "?tab=guests&section=day";
   if (page === "design" || page === "styles" || page === "music") {
     const area = studioDesignSection(section, page);
     return "/builder/" + id + "?tab=design" + (area === "templates" ? "" : "&section=" + area);

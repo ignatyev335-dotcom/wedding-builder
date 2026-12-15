@@ -11,7 +11,7 @@ test("both editor routes converge on the authenticated studio", async () => {
   const { studioDestination } = await import("../src/features/studio/sections.ts");
   assert.equal(studioDestination(undefined), "/create");
   assert.equal(studioDestination("a", "guests"), "/builder/a?tab=guests");
-  assert.equal(studioDestination("a", "crew"), "/builder/a?tab=crew");
+  assert.equal(studioDestination("a", "crew"), "/builder/a?tab=guests&section=day");
   assert.equal(studioDestination("a", "styles"), "/builder/a?tab=design&section=decor");
   assert.equal(studioDestination("a", "music"), "/builder/a?tab=design&section=music");
   assert.equal(studioDestination("a", "design", "date"), "/builder/a?tab=design&section=date");

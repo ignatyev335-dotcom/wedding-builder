@@ -21,7 +21,7 @@ import type { GuestSection } from "@/features/studio/sections";
 
 import { csvRows, guestStats, shareableGuestLink } from "@/features/guests/guest-tools";
 
-import { GuestDaySummary } from "./guest-day-summary";
+import { CrewEditor } from "./crew-editor";
 import { RsvpQuestionnaire } from "./rsvp-questionnaire";
 import s from "./guests-panel.module.css";
 
@@ -31,7 +31,6 @@ type GuestsPanelProps = {
   onPublish?: () => void;
   section?: GuestSection;
   onSectionChange: (section: GuestSection) => void;
-  onOpenDaySettings?: (block: "TIMELINE" | "COORDINATOR" | "crew") => void;
 };
 
 type GuestFormState = {
@@ -157,7 +156,7 @@ function GuestTags({ tags, toggle, disabled }: {
   );
 }
 
-function GuestRow({ guest, language, questionById, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag }: {
+function GuestRow({ guest, language, questionById, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag, changeLanguage }: {
   guest: GuestResponse;
   language: LanguageCode;
   questionById: Map<string, string>;
@@ -168,6 +167,7 @@ function GuestRow({ guest, language, questionById, linksReady, copied, manualLin
   declinedView: boolean;
   copy: () => void;
   toggleTag: (tag: GuestTagCode) => void;
+  changeLanguage: (language: LanguageCode) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const partner = guest.isCouple ? guest.partnerName : guest.plusOneName;
@@ -236,6 +236,14 @@ function GuestRow({ guest, language, questionById, linksReady, copied, manualLin
       <div id={"guest-details-" + guest.id} hidden={!expanded}>
         {expanded && <div className={s.detail}>
           <GuestTags tags={tags} disabled={disabled} toggle={toggleTag}/>
+          <label className={s.field}>
+            Язык приглашения
+            <select aria-label={"Язык приглашения: " + name} disabled={disabled}
+              value={guest.inviteLanguage ?? language}
+              onChange={(event) => changeLanguage(event.target.value as LanguageCode)}>
+              {Object.entries(languageLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
           {answers.length > 0 && (
             <dl className={s.answers}>
               {answers.map(([label, value], index) => (
@@ -249,7 +257,7 @@ function GuestRow({ guest, language, questionById, linksReady, copied, manualLin
   );
 }
 
-export function GuestsPanel({ onPublish, section, onSectionChange, onOpenDaySettings }: GuestsPanelProps) {
+export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const {
     siteId, status, language, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
     setRsvpQuestionSetting, setGuests, updateGuest,
@@ -383,20 +391,27 @@ export function GuestsPanel({ onPublish, section, onSectionChange, onOpenDaySett
     }
   }
 
-  async function updateGuestTags(guest: GuestResponse, tag: GuestTagCode) {
+  async function updateGuestDetails(guest: GuestResponse, changes: { tags: GuestTagCode[] } | { inviteLanguage: LanguageCode }) {
     if (!api || isLoading) return;
     setMutating(true);
     setError(null);
+    setNotice("");
     try {
       const response = await fetch(api, {
         method: "PATCH", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ guestId: guest.id, tags: toggleTag(guest.tags ?? [], tag) }),
+        body: JSON.stringify({ guestId: guest.id, ...changes }),
       });
       if (!response.ok) throw new Error();
       const saved = await response.json() as { guest: GuestResponse };
-      if (useWeddingStore.getState().siteId === siteId) updateGuest(saved.guest);
+      if (saved.guest?.id !== guest.id ||
+        ("inviteLanguage" in changes && saved.guest.inviteLanguage !== changes.inviteLanguage)) throw new Error();
+      if (useWeddingStore.getState().siteId !== siteId) return;
+      updateGuest(saved.guest);
+      if ("inviteLanguage" in changes) setNotice("Язык приглашения изменён. Ссылка осталась прежней.");
     } catch {
-      setError("Не удалось обновить теги. Повторите попытку.");
+      setError("inviteLanguage" in changes
+        ? "Не удалось изменить язык приглашения. Повторите попытку."
+        : "Не удалось обновить теги. Повторите попытку.");
     } finally {
       setMutating(false);
     }
@@ -541,7 +556,8 @@ export function GuestsPanel({ onPublish, section, onSectionChange, onOpenDaySett
                 linksReady={linksReady} copied={!!copiedToken && copiedToken === guest.magicToken}
                 manualLink={manualLink?.id === guest.id ? manualLink.url : undefined}
                 disabled={isLoading || !api} copy={() => void copyGuestLink(guest)}
-                toggleTag={(tag) => void updateGuestTags(guest, tag)}/>
+                toggleTag={(tag) => void updateGuestDetails(guest, { tags: toggleTag(guest.tags ?? [], tag) })}
+                changeLanguage={(inviteLanguage) => void updateGuestDetails(guest, { inviteLanguage })}/>
             ))}
             {!filteredGuests.length && <div className={s.empty}>
               <span className={s.emptyIcon}><UsersRound size={22} aria-hidden/></span>
@@ -755,7 +771,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange, onOpenDaySett
         </div>
       </section>
       <section id="guest-day" aria-label="День свадьбы" hidden={activeSection !== "day"}>
-        {activeSection === "day" && onOpenDaySettings && <GuestDaySummary onOpen={onOpenDaySettings}/>}
+        {activeSection === "day" && <CrewEditor/>}
       </section>
     </div>
   );

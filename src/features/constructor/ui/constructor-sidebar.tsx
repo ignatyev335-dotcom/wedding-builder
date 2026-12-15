@@ -1,23 +1,20 @@
 "use client";
 
 import {
-  Clock3,
   Heart,
   Images,
-  Plus,
-  Trash2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { AudioTrackOption } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { flushPendingEdits, openSavedView, registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
+import { flushPendingEdits, registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import styles from "./editor-controls.module.css";
 import studio from "@/features/studio/studio.module.css";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 import { MusicPanel } from "@/features/constructor/ui/music-panel";
 
-type ConstructorTab = "music" | "after" | "crew";
+type ConstructorTab = "music" | "after";
 
 export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab }) {
   const [catalogTracks, setCatalogTracks] = useState<AudioTrackOption[]>([]);
@@ -26,9 +23,8 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const {
-    siteId, crewTimings,
+    siteId,
     postWeddingMode, postWeddingAutoEnabled, postWeddingHeroImage, postWeddingPhotoUrl, postWeddingThankYouText,
-    addCrewTiming, updateCrewTiming, removeCrewTiming,
     setPostWeddingMode, setPostWeddingAutoEnabled, setPostWeddingHeroImage, setPostWeddingPhotoUrl, setPostWeddingThankYouText,
   } = useWeddingStore();
 
@@ -186,96 +182,7 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
           </>
         )}
 
-        {activeTab === "crew" && (
-          <>
-            <EditorHeading
 
-              title="План для команды"
-              description="Отдельное расписание для ведущего, декораторов и площадки. Гости его не видят."
-            />
-            <div className="crew-link-note">
-              <Clock3 size={18} />
-              <div>
-                {siteId && siteId !== "quiz-draft" ? (
-                  <>
-                    <a
-                      className={styles.crewLink}
-                      href={"/wedding/" + encodeURIComponent(siteId) + "/crew"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      onClick={(event) => {
-                        event.preventDefault();
-                        void openSavedView(event.currentTarget.href);
-                      }}
-                    >
-                      Открыть план команды
-                    </a>
-                    <small>После публикации внутри появится отдельная ссылка для подрядчиков.</small>
-                  </>
-                ) : <small>План команды появится после сохранения проекта.</small>}
-              </div>
-            </div>
-            <div className="crew-editor">
-              {crewTimings.map((item, index) => (
-                <div className="crew-editor-row" key={item.id}>
-                  <span>{index + 1}</span>
-                  <input
-                    type="time"
-                    value={item.time}
-                    aria-label="Время"
-                    onChange={(event) =>
-                      updateCrewTiming(item.id, "time", event.target.value)
-                    }
-                    onBlur={flushPendingEdits}
-                  />
-                  <input
-                    value={item.description}
-                    maxLength={500}
-                    aria-label="Описание задачи"
-                    placeholder="Монтаж декора"
-                    onChange={(event) =>
-                      updateCrewTiming(
-                        item.id,
-                        "description",
-                        event.target.value,
-                      )
-                    }
-                    onBlur={flushPendingEdits}
-                  />
-                  <input
-                    value={item.contactPerson}
-                    maxLength={200}
-                    aria-label="Контактное лицо"
-                    placeholder="Анна, координатор"
-                    onChange={(event) =>
-                      updateCrewTiming(
-                        item.id,
-                        "contactPerson",
-                        event.target.value,
-                      )
-                    }
-                    onBlur={flushPendingEdits}
-                  />
-                  <button
-                    type="button"
-                    aria-label={`Удалить пункт ${index + 1}`}
-                    onClick={() => removeCrewTiming(item.id)}
-                  >
-                    <Trash2 size={14} />
-                  </button>
-                </div>
-              ))}
-              <button
-                className="add-event-button"
-                type="button"
-                disabled={crewTimings.length >= 60}
-                onClick={() => addCrewTiming()}
-              >
-                <Plus size={15} /> Добавить пункт тайминга
-              </button>
-            </div>
-          </>
-        )}
     </div>
   );
 }

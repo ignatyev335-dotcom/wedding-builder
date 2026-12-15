@@ -36,8 +36,8 @@ const nav = [
   ["content", "Содержание", Rows3], ["design", "Дизайн", Palette],
   ["guests", "Гости", UsersRound], ["publish", "Публикация", Send],
 ] as const;
-type EditorTab = Exclude<StudioTab, "styles" | "music">;
-function mainTab(tab: StudioTab): EditorTab { return tab === "styles" || tab === "music" ? "design" : tab; }
+type EditorTab = Exclude<StudioTab, "styles" | "music" | "crew">;
+function mainTab(tab: StudioTab): EditorTab { return tab === "crew" ? "guests" : tab === "styles" || tab === "music" ? "design" : tab; }
 type EditTarget = { block: StudioBlock | "HERO" };
 type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean };
 
@@ -59,7 +59,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const [tab, setTab] = useState(() => mainTab(initialTab));
   const [requestedDesign, setDesign] = useState(() => initialDesign ?? studioDesignSection(undefined,initialTab));
   const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialGallery ? "GALLERY" : undefined);
-  const [guestSection, setGuestSection] = useState(initialGuestSection);
+  const [guestSection, setGuestSection] = useState<GuestSection | undefined>(initialTab === "crew" ? "day" : initialGuestSection);
   const [editTarget, setEditTarget] = useState<EditTarget>();
   const [expanded, setExpanded] = useState(false);
   const [wide, setWide] = useState(false);
@@ -155,7 +155,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     setExpanded(false);
     setTab(next);
     if (next === "design") setDesign(nextDesign);
-    const nextGuestSection = next === "guests" && section === "RSVP" ? "rsvp" : guestSection;
+    const nextGuestSection = requested === "crew" ? "day" : next === "guests" && section === "RSVP" ? "rsvp" : guestSection;
     if (nextGuestSection !== guestSection) setGuestSection(nextGuestSection);
     const routeDetail = next === "design" ? nextDesign : next === "media" && section === "GALLERY" ? "gallery" :
       next === "guests" ? nextGuestSection : undefined;
@@ -301,8 +301,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                       <Eye size={17}/> Проверить черновик как гость <ArrowUpRight size={16}/>
                     </a>}
                   </div>
-                ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}
-                  onOpenDaySettings={(block) => block === "crew" ? go("crew") : go("content", undefined, { block })}/> : (
+                ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}/> : (
                   <div className={panels.tools} data-studio-tool={tab}>
                     {tab === "media" ? <>
                       <MediaPanel scope={detail === "GALLERY" ? "gallery" : "all"}/>

@@ -21,13 +21,14 @@ export default async function BuilderPage({ params, searchParams }: Props) {
   const [{ siteId }, { tab, section }, user] = await Promise.all([params, searchParams, getCurrentUser()]);
   if (!user) redirect("/login?next=" + encodeURIComponent(studioDestination(siteId, tab, section)));
   if (!(await isSiteOwnerOrAdmin(user, siteId))) notFound();
+  const page = studioTab(tab);
+  if (page === "crew") redirect(studioDestination(siteId, page));
 
   // Keep the API loader as the single source of truth for draft revisions and
   // check ownership before reading private RSVP or team data.
   const [data, visual] = await Promise.all([getWeddingBuilderData(siteId), getProductVisualConfig().catch(() => null)]);
   if (!data) notFound();
 
-  const page = studioTab(tab);
   return <WeddingStudio key={siteId} initialData={data} initialTab={page}
     initialDesign={studioDesignSection(section,page)}
     initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}

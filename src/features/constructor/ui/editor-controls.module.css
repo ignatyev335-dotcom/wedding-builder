@@ -1,4 +1,3 @@
 .root { min-width:0; }
 .header { display:grid; gap:9px; margin-bottom:18px; }
 .header p { margin:0; }
-.crewLink { display: inline-block; font-weight: 650; text-decoration: underline; text-underline-offset: .2em; }
