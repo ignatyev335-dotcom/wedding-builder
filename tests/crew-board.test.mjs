@@ -49,7 +49,7 @@ function fixture(actor = owner) {
       { id: "foreign-task", weddingSiteId: "another-site", time: "16:00", description: "Foreign private row", sortOrder: 0 },
     ],
     members: [
-      { id: "member-one", weddingSiteId: site, role: "MEMBER", name: "One", tokenHash: "SECRET-fake-token", expiresAt: new Date("2099-01-01"), revokedAt:null },
+      { id: "member-one", weddingSiteId: site, role: "MEMBER", name: "One", jobTitle: "Фотограф", responsibility: "Снимки церемонии", tokenHash: "SECRET-fake-token", expiresAt: new Date("2099-01-01"), revokedAt:null },
       { id: "member-two", weddingSiteId: site, role: "ORGANIZER", name: "Two", tokenHash: "SECRET-fake-token-two", expiresAt: new Date("2099-01-01"), revokedAt:null },
       { id: "foreign-member", weddingSiteId: "another-site", role: "MEMBER", name: "Foreign roster", expiresAt: new Date("2099-01-01"), revokedAt:null },
       { id: "revoked-member", weddingSiteId: site, role: "MEMBER", name: "Revoked", expiresAt: new Date("2099-01-01"), revokedAt:new Date() },
@@ -118,6 +118,13 @@ test("board shows only this authenticated team's fields, with no cache or creden
   assert.deepEqual(payload.tasks.map(task => task.id), ["task1", "task2"]);
   assert.deepEqual(payload.members.map(row => row.id), ["member-one", "member-two"]);
   assert.equal(payload.tasks[1].status, "TODO");
+  assert.equal(payload.members[0].jobTitle, "Фотограф");
+  assert.equal(payload.members[0].responsibility, "Снимки церемонии");
+  assert.ok(!Object.hasOwn(payload,"draftVersion"));
+  fixture({ role: "ORGANIZER", name: "Two", memberId: "member-two" });
+  assert.ok(!Object.hasOwn(await (await get()).json(), "draftVersion"));
+  fixture(owner);
+  assert.equal((await (await get()).json()).draftVersion, "2026-03-01T04:05:06.000Z");
   assert.doesNotMatch(JSON.stringify(payload), /SECRET|Foreign|Revoked/);
 });
 
@@ -153,6 +160,7 @@ test("owner edits are scoped, transactional and serialize with the wedding autos
   assert.equal(payload.tasks[0].id,"task1");
   assert.equal(payload.tasks[0].assigneeId,"member-one");
   assert.equal(payload.tasks[0].time,"11:45");
+  assert.equal(payload.draftVersion,data.wedding.updatedAt.toISOString());
   assert.ok(+data.wedding.updatedAt > +new Date("2026-03-01T04:05:06.000Z"));
   const stale = await patch({revision:3,action:"delete",taskId:"task1"});
   assert.equal(stale.status,409);

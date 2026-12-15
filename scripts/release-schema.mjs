@@ -11,8 +11,9 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "59cda2f570e84b567ac4282f3b6ada3e8868638f142dcbf9253aa0d03109a58c";
+const reviewedDigest = "14651abe222334f1d2147c4ff6b4aa7e3a93bd9c9845a89a637022e17afac95e";
 const crewMigration = "20261215230600_add_crew_workspace";
+const profileMigration = "20261215234300_crew_member_profiles";
 const approved = [
   "20261213150000_safe_publication",
   "20261213151000_original_vowly_soundtracks",
@@ -22,6 +23,7 @@ const approved = [
   "20261214083000_add_russian_wedding_themes",
   "20261214085800_original_folk_soundtracks",
   crewMigration,
+  profileMigration,
 ];
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
 const themeAdditions = [
@@ -49,6 +51,10 @@ const crewColumns = [
   "CrewWorkspaceMember.role:text:NO",
   "CrewWorkspaceMember.tokenHash:text:NO",
   "CrewWorkspaceMember.weddingSiteId:text:NO",
+];
+const profileColumns = [
+  "CrewWorkspaceMember.jobTitle:text:NO",
+  "CrewWorkspaceMember.responsibility:text:NO",
 ];
 const crewTableNames = ["CrewWorkspace", "CrewWorkspaceMember"];
 
@@ -93,7 +99,7 @@ export function releasePlan(manifest, state) {
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
   // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
-  // prefix (13 through 21) is resumable; never repair or resolve a failed migration.
+  // prefix (13 through 22) is resumable; never repair or resolve a failed migration.
   requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);
@@ -102,7 +108,11 @@ export function releasePlan(manifest, state) {
     "Baseline is not the reviewed migration history");
   }
   const hasWorkspace = history.has(crewMigration);
-  const expected = [...(history.has(approved[0]) ? releaseColumns : []), ...(hasWorkspace ? crewColumns : [])];
+  const expected = [
+    ...(history.has(approved[0]) ? releaseColumns : []),
+    ...(hasWorkspace ? crewColumns : []),
+    ...(history.has(profileMigration) ? profileColumns : []),
+  ];
   requireSafe(JSON.stringify([...columns].sort()) === JSON.stringify(expected.sort()),
     "Schema columns and migration history do not agree");
   requireSafe(Array.isArray(crewRelations) &&

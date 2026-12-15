@@ -16,6 +16,8 @@ type Mutate = (change: CrewMutation) => Promise<boolean>;
 type TaskRowProps = {
   task: CrewTask;
   assignee?: string;
+  comment: string;
+  onCommentChange: (text: string) => void;
   canEdit: boolean;
   canSetStatus: boolean;
   busy: boolean;
@@ -24,12 +26,13 @@ type TaskRowProps = {
   mutate: Mutate;
 };
 
-export function CrewTaskRow({ task, assignee, canEdit, canSetStatus, busy, editLocked, edit, mutate }: TaskRowProps) {
+export function CrewTaskRow({ task, assignee, comment, onCommentChange: setComment, canEdit, canSetStatus, busy, editLocked, edit, mutate }: TaskRowProps) {
   const discussion = useId();
   const statusId = useId();
-  const [discuss, setDiscuss] = useState(false);
-  const [deleting, setDeleting] = useState(false);
-  const [comment, setComment] = useState("");
+  const [discuss, setDiscuss] = useState(Boolean(comment));
+  const [deleteSnapshot, setDeleteSnapshot] = useState<string | null>(null);
+  // A changed task needs a fresh confirmation, even when the ID is stable.
+  const deleting = deleteSnapshot !== null && deleteSnapshot === JSON.stringify(task);
   const heading = task.description.trim() || "Задача без описания";
   const commentLimit = task.comments.length >= 50;
   return <article className={s.task} data-crew-task={task.id} data-crew-task-status={task.status}>
@@ -62,14 +65,14 @@ export function CrewTaskRow({ task, assignee, canEdit, canSetStatus, busy, editL
           <PencilLine size={16} aria-hidden="true" /> Изменить
         </button>
         {!deleting && <button type="button" className={s.icon} aria-label={"Удалить задачу: " + heading}
-          disabled={busy || editLocked} onClick={() => setDeleting(true)}><Trash2 size={17} aria-hidden="true" /></button>}
+          disabled={busy || editLocked} onClick={() => setDeleteSnapshot(JSON.stringify(task))}><Trash2 size={17} aria-hidden="true" /></button>}
       </>}
     </div>
     {deleting && canEdit && <div className={s.confirm}>
       <p>Удалить задачу вместе с обсуждением?</p>
       <button type="button" className={s.danger} data-crew-action="delete" disabled={busy}
-        onClick={async () => { if (!await mutate({ action: "delete", taskId: task.id })) setDeleting(false); }}>Удалить</button>
-      <button type="button" className={s.minor} onClick={() => setDeleting(false)} disabled={busy}>Отмена</button>
+        onClick={async () => { if (!await mutate({ action: "delete", taskId: task.id })) setDeleteSnapshot(null); }}>Удалить</button>
+      <button type="button" className={s.minor} onClick={() => setDeleteSnapshot(null)} disabled={busy}>Отмена</button>
     </div>}
     <div className={s.comments} id={discussion} hidden={!discuss}>
       {discuss && <>
@@ -84,7 +87,8 @@ export function CrewTaskRow({ task, assignee, canEdit, canSetStatus, busy, editL
             </li>;
           })}
         </ol> : <p className={s.quiet}>Комментариев пока нет.</p>}
-        {commentLimit ? <p className={s.quiet}>В этой задаче уже 50 комментариев.</p> :
+        {commentLimit ? <><p className={s.quiet}>В этой задаче уже 50 комментариев.</p>
+          {comment && <p>Не отправлено: {comment}</p>}</> :
           <form className={s.commentForm} onSubmit={async event => {
             event.preventDefault();
             if (comment.trim() && await mutate({ action: "comment", taskId: task.id, body: comment.trim() })) setComment("");
@@ -135,7 +139,7 @@ export function CrewTaskEditor({ draft, members, issue, busy, setDraft, close, s
           <option value="">Не назначен</option>
           {draft.assigneeId && !members.some(member => member.id === draft.assigneeId) &&
             <option value={draft.assigneeId}>Бывший участник</option>}
-          {members.map(member => <option value={member.id} key={member.id}>{member.name}</option>)}
+          {members.map(member => <option value={member.id} key={member.id}>{member.name}{member.jobTitle ? " · " + member.jobTitle : ""}</option>)}
         </select>
       </label>
       <label className={`${s.field} ${s.whole}`}><span>Задача</span>

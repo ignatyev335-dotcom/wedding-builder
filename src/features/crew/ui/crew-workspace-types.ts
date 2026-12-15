@@ -1,7 +1,8 @@
 export type CrewMemberRole = "ORGANIZER" | "MEMBER";
 export type CrewRole = "OWNER" | CrewMemberRole;
 export type CrewStatus = "TODO" | "DOING" | "DONE";
-export type CrewMember = { id: string; name: string; role: CrewMemberRole };
+export type CrewProfile = { jobTitle: string; responsibility: string };
+export type CrewMember = CrewProfile & { id: string; name: string; role: CrewMemberRole };
 export type CrewMemberDetails = CrewMember & { expiresAt: string; revokedAt: string | null; createdAt: string };
 export type CrewComment = { id: string; author: string; body: string; createdAt: string };
 export type CrewTask = {

@@ -1,14 +1,15 @@
 "use client";
 
-import { CalendarClock, CalendarDays, LockKeyhole, Plus, RefreshCw, UsersRound } from "lucide-react";
+import { CalendarClock, CalendarDays, LockKeyhole, Plus, UsersRound } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { watchCrewSync } from "./crew-live-sync";
 import { CrewPeople } from "./crew-people";
 import { CrewTaskEditor, CrewTaskRow, type CrewTaskDraft } from "./crew-task";
 import { captureCrewInvite, CrewRequestError, forgetCrewInvite, invalidCrewInvite, invitationUrl, requestCrew } from "./crew-workspace-access";
 import {
   crewRoleLabels, crewStatusLabels, type CrewBoard, type CrewMemberDetails,
-  type CrewMemberRole, type CrewMutation, type CrewStatus, type CrewTask,
+  type CrewMemberRole, type CrewProfile, type CrewMutation, type CrewStatus, type CrewTask,
 } from "./crew-workspace-types";
 import s from "./crew-workspace.module.css";
 
@@ -21,12 +22,23 @@ function problem(reason: unknown) {
 
 type Pane = "plan" | "team";
 type Message = { text: string; error?: boolean } | null;
+type Profile = CrewProfile & { name: string };
+type MemberChange = { role: CrewMemberRole } & Profile | { memberId: string } | Profile & { memberId: string; previous: Profile };
+
+function keepSnapshot<T>(prior: T | null, incoming: T) {
+  // Profile edits and expiring links do not change the timing revision.
+  return prior && JSON.stringify(prior) === JSON.stringify(incoming) ? prior : incoming;
+}
 
 export function CrewWorkspace({ siteId }: { siteId: string }) {
   const token = useRef<string | null>(null);
   const invalidInvite = useRef(false);
   const locked = useRef(false);
   const accessGeneration = useRef(0);
+  const initialScopeSet = useRef(false);
+  const live = useRef<ReturnType<typeof watchCrewSync> | null>(null);
+  const [delayed, setDelayed] = useState(false);
+  const [comments, setComments] = useState(() => new Map<string, string>());
   const [view, setView] = useState<CrewBoard | null>(null);
   const [loading, setLoading] = useState(true);
   const [denied, setDenied] = useState(false);
@@ -37,19 +49,23 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
   const [status, setStatus] = useState<"all" | CrewStatus>("all");
   const [draft, setDraft] = useState<CrewTaskDraft | null>(null);
   const [roster, setRoster] = useState<CrewMemberDetails[] | null>(null);
-  const [rosterLoading, setRosterLoading] = useState(false);
-  const [link, setLink] = useState<{ url: string; memberName: string } | null>(null);
+  const [link, setLink] = useState<{ url: string; memberName: string; memberId: string } | null>(null);
   const manage = Boolean(view && view.role !== "MEMBER");
+  const rosterLoading = manage && pane === "team" && !roster;
+  const connected = Boolean(view && !denied && !loading);
 
   const clearPrivateView = useCallback(() => {
     accessGeneration.current += 1;
     locked.current = false;
+    live.current?.stop();
+    invalidInvite.current = true;
     token.current = null;
     forgetCrewInvite(siteId);
     setView(null);
     setDenied(true);
     setBusy(false);
-    setRosterLoading(false);
+    setComments(new Map());
+    setDelayed(false);
     setDraft(null);
     setRoster(null);
     setLink(null);
@@ -67,7 +83,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     if (!invalidInvite.current) capture();
   }, [capture]);
 
-  const loadBoard = useCallback(async (signal?: AbortSignal) => {
+  const loadBoard = useCallback(async (signal?: AbortSignal, passive = false) => {
     const generation = accessGeneration.current;
     try {
       if (invalidInvite.current) {
@@ -77,13 +93,24 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       }
       const current = await requestCrew<CrewBoard>(siteId, token.current, { signal });
       if (signal?.aborted || generation !== accessGeneration.current) return false;
-      setView(current);
+      if (!initialScopeSet.current) {
+        initialScopeSet.current = true;
+        setScope(current.role === "MEMBER" && current.memberId &&
+          current.tasks.some(task => task.assigneeId === current.memberId) ? "mine" : "all");
+      }
+      setView(previous => previous && previous.revision > current.revision
+        ? previous : keepSnapshot(previous, current));
+      setLink(previous => {
+        if (!previous) return null;
+        const person = current.members.find(member => member.id === previous.memberId);
+        return !person ? null : person.name === previous.memberName ? previous : { ...previous, memberName: person.name };
+      });
       setDenied(false);
       return true;
     } catch (reason) {
       if (signal?.aborted || generation !== accessGeneration.current) return false;
       if ([401, 403, 404].includes(problem(reason))) clearPrivateView();
-      else setMessage({ text: "Не удалось загрузить план. Проверьте соединение и попробуйте снова.", error: true });
+      else if (!passive) setMessage({ text: "Не удалось загрузить план. Проверьте соединение и попробуйте снова.", error: true });
       return false;
     }
   }, [siteId, clearPrivateView]);
@@ -96,6 +123,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     }
     function onHashChange() {
       if (!new URLSearchParams(window.location.hash.slice(1)).has("invite")) return;
+      live.current?.stop();
       capture();
       accessGeneration.current += 1;
       locked.current = false;
@@ -103,11 +131,13 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       controller = new AbortController();
       setView(null);
       setBusy(false);
-      setRosterLoading(false);
+      setComments(new Map());
+      setDelayed(false);
       setRoster(null);
       setLink(null);
       setDraft(null);
       setPane("plan");
+      initialScopeSet.current = false;
       setScope("all");
       setStatus("all");
       setMessage(null);
@@ -118,33 +148,46 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     window.addEventListener("hashchange", onHashChange);
     return () => {
       controller.abort();
+      accessGeneration.current += 1;
       window.removeEventListener("hashchange", onHashChange);
     };
   }, [capture, loadBoard]);
 
-  async function refreshRoster() {
+  const refreshRoster = useCallback(async (signal?: AbortSignal) => {
     const generation = accessGeneration.current;
-    setRosterLoading(true);
     try {
-      const result = await requestCrew<{ members: CrewMemberDetails[] }>(siteId, token.current, { members: true });
-      if (generation !== accessGeneration.current) return false;
-      setRoster(result.members);
+      const result = await requestCrew<{ members: CrewMemberDetails[] }>(siteId, token.current, { members: true, signal });
+      if (signal?.aborted || generation !== accessGeneration.current) return false;
+      setRoster(previous => keepSnapshot(previous, result.members));
       return true;
     } catch (reason) {
-      if (generation !== accessGeneration.current) return false;
-      if ([401, 403].includes(problem(reason))) await loadBoard();
-      else setMessage({ text: "Не удалось обновить список команды. Попробуйте снова.", error: true });
+      if (signal?.aborted || generation !== accessGeneration.current) return false;
+      if ([401, 403, 404].includes(problem(reason))) clearPrivateView();
       return false;
-    } finally { if (generation === accessGeneration.current) setRosterLoading(false); }
-  }
+    }
+  }, [siteId, clearPrivateView]);
+
+  useEffect(() => {
+    if (!connected) return;
+    const directory = pane === "team" && manage;
+    const sync = watchCrewSync(async signal => {
+      if (locked.current || invalidInvite.current) return;
+      const loaded = await loadBoard(signal, true);
+      const current = loaded && (!directory || await refreshRoster(signal));
+      if (!signal.aborted) setDelayed(!current);
+    }, () => setDelayed(true), directory);
+    live.current = sync;
+    return () => { sync.stop(); live.current = null; };
+  }, [connected, loadBoard, manage, pane, refreshRoster, view?.memberId]);
 
   function show(next: Pane) {
     setPane(next);
-    if (manage && next === "team" && !rosterLoading && !roster) void refreshRoster();
   }
 
   async function run(action: () => Promise<boolean>) {
-    if (locked.current) return false;
+    if (locked.current || invalidInvite.current) return false;
+    // A GET that began before the action must never erase its result.
+    live.current?.interrupt();
     const generation = accessGeneration.current;
     locked.current = true;
     setBusy(true);
@@ -189,18 +232,21 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
           if (await loadBoard()) setMessage({
             text: "План уже изменился. Свежая версия загружена; проверьте свои правки и повторите.", error: true,
           });
-        } else if ([401, 404].includes(statusCode)) clearPrivateView();
+        } else if (statusCode === 401) clearPrivateView();
+        else if (statusCode === 404) {
+          if (await loadBoard()) setMessage({ text: "Этой задачи больше нет в плане.", error: true });
+        }
         else if (statusCode === 403) {
           if (await loadBoard()) setMessage({ text: "У вас нет права на это изменение.", error: true });
         }
         else if (statusCode === 400) setMessage({ text: "Проверьте время, текст и ответственного. Изменение не сохранено.", error: true });
-        else setMessage({ text: "Не удалось сохранить изменение. Обновите план перед повтором.", error: true });
+        else setMessage({ text: "Изменение не сохранено. Проверьте соединение и попробуйте ещё раз.", error: true });
         return false;
       }
     });
   }
 
-  async function changeMember(action: "invite" | "revoke", data: { name: string; role: CrewMemberRole } | { memberId: string }) {
+  async function changeMember(action: "invite" | "update" | "revoke", data: MemberChange) {
     if (!manage || rosterLoading) return false;
     const generation = accessGeneration.current;
     return run(async () => {
@@ -210,28 +256,40 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
         });
         if (generation !== accessGeneration.current) return false;
         const member = result.member;
-        setRoster(current => [...(current ?? []).filter(item => item.id !== member.id), member]);
+        setRoster(current => current?.some(item => item.id === member.id)
+          ? current.map(item => item.id === member.id ? member : item)
+          : [...(current ?? []), member]);
         if (action === "invite") {
           const url = result.invitationPath && invitationUrl(result.invitationPath, window.location.origin, siteId);
-          if (url) setLink({ url, memberName: member.name });
+          if (url) setLink({ url, memberId: member.id, memberName: member.name });
           else {
             setLink(null);
             setMessage({ text: "Участник добавлен, но ссылку показать не удалось. Закройте этот доступ и создайте новую ссылку.", error: true });
           }
+        } else if (action === "update") {
+          setLink(current => current?.memberId === member.id ? { ...current, memberName: member.name } : current);
+          setMessage({ text: "Карточка участника сохранена." });
         } else {
-          setLink(null);
+          setLink(current => current?.memberId === member.id ? null : current);
           setMessage({ text: "Доступ закрыт." });
         }
-        if (await loadBoard()) await refreshRoster();
+        if (await loadBoard()) {
+          const loaded = await refreshRoster();
+          if (generation === accessGeneration.current) setDelayed(!loaded);
+        }
         return true;
       } catch (reason) {
         if (generation !== accessGeneration.current) return false;
         const code = problem(reason);
         if (code === 401 || code === 403) {
           if (await loadBoard()) setMessage({ text: "У вас нет права на это изменение.", error: true });
-        } else setMessage({ text: code === 400 ? "Проверьте имя и роль участника."
+        } else if (code === 404 || (code === 409 && action !== "invite")) {
+          if (await loadBoard() && await refreshRoster()) setMessage({
+            text: "Карточка изменилась или доступ уже закрыт. Проверьте данные участника.", error: true,
+          });
+        } else setMessage({ text: code === 400 ? "Проверьте имя, должность и обязанности участника."
           : code === 409 ? "Для этого проекта уже создано 120 командных ссылок."
-          : "Не удалось изменить доступ. Обновите список перед повтором.", error: true });
+          : "Не удалось сохранить данные участника. Проверьте соединение и попробуйте ещё раз.", error: true });
         return false;
       }
     });
@@ -271,7 +329,16 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
   const visible = total.filter(task => (scope === "all" || task.assigneeId === view?.memberId) &&
       (status === "all" || task.status === status))
     .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
-  const names = new Map(view?.members.map(member => [member.id, member.name]));
+  const names = new Map(view?.members.map(member => [member.id, [member.name, member.jobTitle].filter(Boolean).join(" · ")]));
+  const actor = view?.members.find(member => member.id === view.memberId);
+  function commentDraft(id: string, value: string) {
+    setComments(current => {
+      const next = new Map(current);
+      if (value) next.set(id, value);
+      else next.delete(id);
+      return next;
+    });
+  }
   const done = total.filter(task => task.status === "DONE").length;
 
   return <main className={s.workspace} data-crew-workspace="" data-crew-workspace-role={view?.role}>
@@ -279,6 +346,9 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       <header className={s.header}>
         <div className={s.brand}>
           <span className={s.wordmark}>Vowly</span>
+          {view && <span role="status" data-crew-sync={delayed ? "retry" : "live"}>
+            {delayed ? "Нет связи. Повторяем подключение…" : "Обновляется автоматически"}
+          </span>}
           <span className={s.private}><LockKeyhole size={14} aria-hidden="true" /> Закрытый кабинет</span>
         </div>
         <div className={s.title}>
@@ -287,7 +357,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
             {view && <p data-crew-project="">{view.projectName || "Свадебный проект"}</p>}
           </div>
           {view && <div className={s.actor}>
-            <span>{crewRoleLabels[view.role]}</span><strong>{view.name}</strong>
+            <span>{actor?.jobTitle || crewRoleLabels[view.role]}</span><strong>{view.name}</strong>
           </div>}
         </div>
       </header>
@@ -308,7 +378,9 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
         {!loading && !denied && <button type="button" className={s.secondary} disabled={busy} onClick={reload}>Попробовать ещё раз</button>}
       </div> : pane === "team" ? <CrewPeople role={view.role} actorId={view.memberId}
         members={view.members} details={roster} busy={busy} loading={rosterLoading}
-        invite={(name, role) => changeMember("invite", { name, role })}
+        tasks={total}
+        invite={(name, role, jobTitle, responsibility) => changeMember("invite", { name, role, jobTitle, responsibility })}
+        update={(memberId, name, jobTitle, responsibility, previous) => changeMember("update", { memberId, name, jobTitle, responsibility, previous })}
         revoke={memberId => changeMember("revoke", { memberId })}
         invitation={link} dismiss={() => setLink(null)} />
       : <section className={s.plan} aria-labelledby="crew-plan-title" aria-busy={busy}>
@@ -318,14 +390,17 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
             <p>{total.length > 0 ? `Выполнено: ${done} из ${total.length}` : "Задачи и ответственные в день свадьбы."}</p>
           </div>
           <div className={s.planActions}>
-            <button type="button" className={s.icon} aria-label="Обновить план" title="Обновить план"
-              disabled={busy} onClick={reload}><RefreshCw size={17} aria-hidden="true" /></button>
             {manage && <button type="button" className={s.primary} data-crew-new-task=""
               disabled={busy || total.length >= taskLimit || Boolean(draft)} onClick={() => edit()}>
               <Plus size={18} aria-hidden="true" /> Новая задача
             </button>}
           </div>
         </header>
+
+        {actor?.responsibility && <aside className={s.personalBrief}>
+          <strong>Ваша зона ответственности</strong>
+          <p>{actor.responsibility}</p>
+        </aside>}
 
         {total.length > 0 && <div className={s.filters}>
           {view.memberId && <div className={s.scope} role="group" aria-label="Ответственные">
@@ -346,6 +421,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
 
         {visible.length ? <div className={s.taskList} data-crew-task-list="">
           {visible.map(task => <CrewTaskRow key={task.id} task={task}
+            comment={comments.get(task.id) ?? ""} onCommentChange={value => commentDraft(task.id, value)}
             assignee={task.assigneeId ? names.get(task.assigneeId) : undefined}
             canEdit={manage} canSetStatus={manage || Boolean(view.memberId && task.assigneeId === view.memberId)}
             busy={busy} editLocked={Boolean(draft)} edit={() => edit(task)} mutate={mutate} />)}
@@ -356,6 +432,13 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
             ? "Добавьте время, задачу и человека, который за неё отвечает."
             : "Организатор ещё не добавил рабочие задачи."}</p>
         </div>}
+        {[...comments].filter(([id]) => !total.some(task => task.id === id)).map(([id, value]) => (
+          <div className={s.comments} key={id}>
+            <p className={s.quiet}>Задачу удалили. Ваш комментарий не отправлен.</p>
+            <p>{value}</p>
+            <button type="button" className={s.minor} onClick={() => commentDraft(id, "")}>Удалить черновик</button>
+          </div>
+        ))}
         {total.length >= taskLimit && <p className={s.quiet}>В плане может быть до {taskLimit} задач.</p>}
       </section>}
 

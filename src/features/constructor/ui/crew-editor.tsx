@@ -1,13 +1,25 @@
 "use client";
 
-import { Copy, ExternalLink, LockKeyhole, Plus, RefreshCw, Share2, Trash2, UserRoundPlus } from "lucide-react";
-import { useId, useRef, useState } from "react";
+import { Copy, ExternalLink, LockKeyhole, MessageSquareText, Plus, Share2, Trash2, UserRoundPlus } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
 
-import { flushPendingEdits, openSavedView, persistSiteExtras } from "@/features/constructor/lib/persist-site-extras";
+import { flushPendingEdits, openSavedView, persistSiteExtras, syncCrewTimings } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { requestCrew } from "@/features/crew/ui/crew-workspace-access";
+import { crewStatusLabels, type CrewBoard } from "@/features/crew/ui/crew-workspace-types";
 import s from "./crew-editor.module.css";
 
 const timingLimit = 60;
+type OwnerBoard = CrewBoard & { draftVersion: string };
+type SyncState = "connecting" | "active" | "offline" | "blocked" | "deferred";
+
+function currentField(panel: HTMLElement | null) {
+  const input = document.activeElement;
+  if (!(input instanceof HTMLInputElement) || !panel?.contains(input)) return;
+  const id = input.closest<HTMLElement>("[data-crew-editor-row]")?.dataset.crewId;
+  const field = input.dataset.crewField;
+  if (id && (field === "description" || field === "time" || field === "contactPerson")) return { id, field } as const;
+}
 
 /** Private owner workspace. Shares the same saved timings and publisher as the crew page. */
 export function CrewEditor() {
@@ -30,6 +42,70 @@ export function CrewEditor() {
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+
+  const [board, setBoard] = useState<OwnerBoard | null>(null);
+  const [sync, setSync] = useState<SyncState>("connecting");
+
+  useEffect(() => {
+    if (!siteId || siteId === "quiz-draft") return;
+    let timer: ReturnType<typeof setTimeout>;
+    let running: AbortController | undefined;
+    let stopped = false;
+    let blockedAt: string | undefined;
+    const project = siteId;
+    async function read() {
+      if (stopped || running || document.hidden) return;
+      clearTimeout(timer);
+      const controller = new AbortController();
+      running = controller;
+      let delay = 5000;
+      try {
+        const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(14000)]);
+        const incoming = await requestCrew<OwnerBoard>(project, null, { signal });
+        if (stopped || controller.signal.aborted) return;
+        if (incoming.role !== "OWNER" || !incoming.draftVersion) throw new Error();
+        const result = incoming.draftVersion === blockedAt ? "blocked"
+          : await syncCrewTimings(project, incoming.draftVersion, signal, () => currentField(panel.current));
+        if (stopped || controller.signal.aborted) return;
+        blockedAt = result === "blocked" ? incoming.draftVersion : undefined;
+        if (result === "synced") {
+          setBoard(incoming);
+          setSync("active");
+        } else {
+          setSync(result);
+          if (result === "deferred") delay = 2400;
+        }
+      } catch {
+        if (!stopped && !controller.signal.aborted) {
+          setSync("offline");
+          delay = 10000;
+        }
+      } finally {
+        if (running === controller) {
+          running = undefined;
+          if (!stopped && !document.hidden) timer = setTimeout(read, delay);
+        }
+      }
+    }
+    function resume() {
+      if (!document.hidden) return void read();
+      clearTimeout(timer);
+      running?.abort();
+      running = undefined;
+    }
+    void read();
+    document.addEventListener("visibilitychange", resume);
+    window.addEventListener("online", resume);
+    window.addEventListener("focus", resume);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      running?.abort();
+      document.removeEventListener("visibilitychange", resume);
+      window.removeEventListener("online", resume);
+      window.removeEventListener("focus", resume);
+    };
+  }, [siteId]);
 
   async function createInvitation() {
     if (!validSite || !workspaceHref || pending || !name.trim()) return;
@@ -67,17 +143,8 @@ export function CrewEditor() {
     }
   }
 
-  async function refreshPlan() {
-    if (pending) return;
-    setPending(true);
-    setError("");
-    try {
-      await persistSiteExtras();
-      window.location.reload();
-    } catch {
-      setError("Есть несохранённые изменения. Проверьте сообщение о сохранении вверху редактора.");
-    } finally { setPending(false); }
-  }
+  const progress = new Map(board?.tasks.map(task => [task.id, task]));
+  const people = new Map(board?.members.map(member => [member.id, member]));
 
   return <div ref={panel} className={s.crew} data-guest-crew-editor>
     <div className={s.intro}>
@@ -140,25 +207,45 @@ export function CrewEditor() {
         Открыть план команды
       </a>}
     </div>
+    {workspaceHref && <p className={s.sync} role="status" data-crew-sync={sync}>
+      {sync === "active" ? "План обновляется автоматически"
+        : sync === "connecting" ? "Сверяем план с командой…"
+        : sync === "offline" ? "Связь с командой прервалась. Повторим автоматически."
+        : sync === "blocked" ? "Есть пересекающиеся изменения. Скопируйте свои правки перед перезагрузкой."
+        : "Изменения команды появятся после редактирования."}
+    </p>}
     <section className={s.sheet} aria-labelledby={title}>
       {items.length > 0 ? <ol className={s.rows} role="list">
-        {items.map((item, index) => <li className={s.row} key={item.id} data-crew-editor-row>
+        {items.map((item, index) => {
+          const task = progress.get(item.id);
+          const assignee = task?.assigneeId && people.get(task.assigneeId);
+          return <li className={s.row} key={item.id} data-crew-editor-row data-crew-id={item.id}>
           <span className={s.index} aria-hidden>{String(index + 1).padStart(2, "0")}</span>
           <label className={s.time}><span>Время</span>
-            <input type="time" value={item.time} aria-label="Время"
+            <input data-crew-field="time" type="time" value={item.time} aria-label="Время"
               onChange={event => update(item.id, "time", event.currentTarget.value)} onBlur={flushPendingEdits}/>
           </label>
           <label className={s.task}><span>Задача</span>
-            <input value={item.description} aria-label="Описание задачи" placeholder="Например, монтаж декора"
+            <input data-crew-field="description" value={item.description} aria-label="Описание задачи" placeholder="Например, монтаж декора"
               maxLength={500} onChange={event => update(item.id, "description", event.currentTarget.value)} onBlur={flushPendingEdits}/>
           </label>
           <label className={s.contact}><span>Ответственный или контакт</span>
-            <input value={item.contactPerson} aria-label="Контактное лицо" placeholder="Имя или телефон"
+            <input data-crew-field="contactPerson" value={item.contactPerson} aria-label="Контактное лицо" placeholder="Имя или телефон"
               maxLength={200} onChange={event => update(item.id, "contactPerson", event.currentTarget.value)} onBlur={flushPendingEdits}/>
           </label>
           <button type="button" className={s.remove} aria-label={`Удалить пункт ${index + 1}`}
             onClick={() => remove(item.id)}><Trash2 size={17} aria-hidden/></button>
-        </li>)}
+          {task && (assignee || task.status !== "TODO" || task.comments.length > 0) && (
+            <div className={s.progress} data-crew-progress={task.status}>
+              <span>{crewStatusLabels[task.status]}</span>
+              {assignee && <span>{assignee.name}{assignee.jobTitle && " · " + assignee.jobTitle}</span>}
+              {task.comments.length > 0 && <span aria-label={"Комментариев: " + task.comments.length}>
+                <MessageSquareText size={14} aria-hidden/> {task.comments.length}
+              </span>}
+            </div>
+          )}
+        </li>;
+        })}
       </ol> : <div className={s.empty}>
         <h3>Тайминг пока пуст</h3>
         <p>Добавьте первую задачу: например, во сколько декораторы начинают монтаж и кто их встречает.</p>
@@ -172,8 +259,6 @@ export function CrewEditor() {
         }}>
           <Plus size={18} aria-hidden/> Добавить пункт тайминга
         </button>
-        {workspaceHref && <button type="button" className={s.preview} disabled={pending}
-          onClick={() => void refreshPlan()}><RefreshCw size={15} aria-hidden/> Обновить тайминг</button>}
         {items.length >= timingLimit && <span>Не больше {timingLimit} пунктов.</span>}
       </div>
     </section>

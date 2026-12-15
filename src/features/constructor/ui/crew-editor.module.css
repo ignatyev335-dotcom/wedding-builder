@@ -66,5 +66,21 @@
   display: inline-flex; align-items: center; min-height: 44px;
   color: var(--wine); text-decoration: underline; text-underline-offset: .2em;
 }
-.crew .actions .preview { margin-top: 0; }
+.crew .sync {
+  display: flex; align-items: center; gap: 8px; margin: 0 2px 10px;
+  color: var(--studio-muted); font: 400 13px/1.45 var(--studio-sans);
+}
+.sync::before { content: ""; flex: none; width: 7px; height: 7px; border-radius: 50%; background: #ad9681; }
+.sync[data-crew-sync="active"]::before { background: #577a53; }
+.sync:is([data-crew-sync="blocked"],[data-crew-sync="offline"]) { color: #8e2c36; }
+.sync:is([data-crew-sync="blocked"],[data-crew-sync="offline"])::before { background: currentColor; }
+.progress {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 6px 12px; grid-column: 2 / -1;
+  min-width: 0; font: 500 13px/1.35 var(--studio-sans); color: var(--studio-muted);
+}
+.progress span { min-width: 0; overflow-wrap: anywhere; }
+.progress span:first-child { padding: 3px 8px; background: var(--ivory); border-radius: 6px; }
+.progress[data-crew-progress="DONE"] span:first-child { background: #e6efe2; color: #355a36; }
+.progress[data-crew-progress="DOING"] span:first-child { background: #f7ead7; color: #825818; }
+.progress span:has(svg) { display: inline-flex; gap: 4px; align-items: center; }
 .error { margin-block: 10px; color: #8e2c36; }

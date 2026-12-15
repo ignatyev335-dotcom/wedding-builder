@@ -1,4 +1,6 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
+import { mergeCrewTimings, sameEditorValue, type CrewSyncResult, type FocusedTiming } from "@/features/constructor/lib/crew-sync";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 
 export type EditorSaveStatus = {
@@ -80,6 +82,32 @@ export function editorContent(state: WeddingBuilderData) {
 }
 
 type Content = ReturnType<typeof editorContent>;
+
+// The save response returns a revision, not the normalized content. Compare
+// the server's forms of fields it trims or reads back in a canonical order;
+// never trim free-form text or modify the couple's live inputs.
+function comparableDraft(content: Content) {
+  const settings = content.rsvpQuestionSettings;
+  const draft = {
+    ...content,
+    crewTimings: undefined,
+    hiddenBlocks: [...(content.hiddenBlocks ?? [])].sort(),
+    customQuestions: content.customQuestions.map(q => ({
+      ...q, title: q.title.trim(), options: q.options.map(option => option.trim()), required: !!q.required,
+    })),
+    rsvpQuestionSettings: {
+      ...settings, labels: sanitizeRsvpLabels(settings.labels),
+      mealOptions: settings.mealOptions?.map(option => option.trim()),
+    },
+  };
+  for (const key of [
+    "partnerOneName", "partnerTwoName", "venueName", "venueAddress", "countdownTitle",
+    "giftPaymentLink", "coordinatorName", "coordinatorRole", "coordinatorTelegram", "coordinatorWhatsapp",
+    "coordinatorPhone", "coordinatorMapLink", "postWeddingPhotoUrl", "postWeddingThankYouText",
+  ] as const) draft[key] = draft[key].trim();
+  return draft;
+}
+
 const bulkyFields = [
   "coverPhoto", "heroImageDesktop", "heroImageMobile", "galleryPhotos",
   "dressMoodboard", "giftQrCode", "coordinatorPhoto", "postWeddingHeroImage",
@@ -91,6 +119,7 @@ type EditorSession = {
   flush: () => Promise<string | undefined>;
   hasUnsavedChanges: () => boolean;
   enqueueMedia: (task: () => Promise<void>) => Promise<void>;
+  syncTimings: (revision: string, signal?: AbortSignal, focused?: () => FocusedTiming | undefined) => Promise<CrewSyncResult>;
 };
 
 let active: EditorSession | undefined;
@@ -160,13 +189,67 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
     if (!disposed) report(status);
   }
 
+  // A board revision also changes for comments and assignment. Only a new
+  // *draft* version warrants fetching the owner's full snapshot. This is the
+  // same protected endpoint used by the editor; no crew token is accepted.
+  async function reconcile(
+    expected?: string, signal?: AbortSignal, focused?: () => FocusedTiming | undefined,
+  ): Promise<CrewSyncResult> {
+    const observed = version;
+    const ready = () => !disposed && active === editor && !signal?.aborted &&
+      useWeddingStore.getState().siteId === siteId && version === observed;
+    if (!ready() || !observed) return "deferred";
+    if (conflict) return "blocked";
+    if (expected && expected === observed) return "synced";
+    if (expected && (expected < observed || running || media)) return "deferred";
+    const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId as string), {
+      cache: "no-store", credentials: "same-origin", redirect: "error", referrerPolicy: "no-referrer",
+      signal: signal ?? AbortSignal.timeout(12_000),
+    });
+    if (!response.ok) throw new Error("Не удалось сверить изменения команды. Проверьте соединение.");
+    const fresh = await response.json() as WeddingBuilderData;
+    if (!ready() || (expected && (running || media))) return "deferred";
+    if (fresh.siteId !== siteId || !fresh.draftVersion || fresh.draftVersion <= observed ||
+      !Array.isArray(fresh.crewTimings)) return "blocked";
+    if (expected && fresh.draftVersion !== expected) return "deferred";
+
+    const incoming = editorContent(fresh);
+    // A newer timestamp by itself is not evidence that only the team edited
+    // this draft. Never acknowledge another tab's unrelated unpublished edits.
+    if (!sameEditorValue(comparableDraft(previous), comparableDraft(incoming))) return "blocked";
+    const merged = mergeCrewTimings(previous.crewTimings, latest.crewTimings, incoming.crewTimings);
+    if (!merged) return "blocked";
+    const focus = focused?.();
+    if (focus && merged.find(row => row.id === focus.id)?.[focus.field] !==
+      latest.crewTimings.find(row => row.id === focus.id)?.[focus.field]) return "deferred";
+
+    // Update both baselines before publishing the new store value: a remote
+    // refresh isn't a local edit and must never trigger a PATCH feedback loop.
+    version = fresh.draftVersion;
+    previous = { ...previous, crewTimings: incoming.crewTimings };
+    latest = { ...latest, crewTimings: merged };
+    useWeddingStore.setState({ draftVersion: version, crewTimings: merged });
+    return "synced";
+  }
+
   async function drain() {
+    let retried = false;
     try {
       while (saved < revision) {
         const target = revision;
         const snapshot = latest;
         update({ phase: "saving", message: "Сохраняем…" });
-        version = await patchContent(siteId as string, version, snapshot, previous);
+        try {
+          version = await patchContent(siteId as string, version, snapshot, previous);
+        } catch (error) {
+          // A teammate may have saved in the narrow gap between polling and
+          // this PATCH. Rebase safely once, including edits made during the GET.
+          if (!(error instanceof SaveConflict) || retried || disposed) throw error;
+          retried = true;
+          if (await reconcile() !== "synced") throw error;
+          continue;
+        }
+        retried = false;
         previous = snapshot;
         saved = target;
         if (!disposed && useWeddingStore.getState().siteId === siteId) {
@@ -220,7 +303,7 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
 
   const autoFlush = () => { void flush().catch(() => { /* surfaced by report() */ }); };
   const editor: EditorSession = {
-    siteId, enqueueMedia,
+    siteId, enqueueMedia, syncTimings: reconcile,
     hasUnsavedChanges: () => Boolean(media) || saved !== revision,
     async flush() {
       while (media) await media;
@@ -249,6 +332,13 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
     if (timer && !running && !conflict && saved !== revision) autoFlush();
     clearTimeout(timer);
   };
+}
+
+export async function syncCrewTimings(
+  siteId: string, draftVersion: string, signal?: AbortSignal, focused?: () => FocusedTiming | undefined,
+): Promise<CrewSyncResult> {
+  if (!draftVersion || !active || active.siteId !== siteId) return "deferred";
+  return active.syncTimings(draftVersion, signal, focused);
 }
 
 export function editorHasUnsavedChanges() {

@@ -468,15 +468,17 @@ model CrewWorkspace {
 }
 
 model CrewWorkspaceMember {
-  id            String        @id @default(cuid())
-  weddingSiteId String
-  name          String
-  role          String
-  tokenHash     String        @unique
-  expiresAt     DateTime
-  revokedAt     DateTime?
-  createdAt     DateTime      @default(now())
-  workspace     CrewWorkspace @relation(fields: [weddingSiteId], references: [weddingSiteId], onDelete: Cascade)
+  id             String        @id @default(cuid())
+  weddingSiteId  String
+  name           String
+  role           String
+  jobTitle       String        @default("")
+  responsibility String        @default("")
+  tokenHash      String        @unique
+  expiresAt      DateTime
+  revokedAt      DateTime?
+  createdAt      DateTime      @default(now())
+  workspace      CrewWorkspace @relation(fields: [weddingSiteId], references: [weddingSiteId], onDelete: Cascade)
 
   @@index([weddingSiteId, createdAt])
 }

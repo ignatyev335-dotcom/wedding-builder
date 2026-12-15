@@ -66,12 +66,12 @@ function parseProgress(value: unknown): TaskProgress {
 
 async function loadBoard(db: Db, siteId: string) {
   const [project, workspace, tasks, members] = await Promise.all([
-    db.weddingData.findUnique({ where: { weddingSiteId: siteId }, select: { partnerOneName: true, partnerTwoName: true } }),
+    db.weddingData.findUnique({ where: { weddingSiteId: siteId }, select: { partnerOneName: true, partnerTwoName: true, updatedAt: true } }),
     db.crewWorkspace.findUnique({ where: { weddingSiteId: siteId }, select: { revision: true, progress: true } }),
     db.crewTiming.findMany({ where: { weddingSiteId: siteId }, select: taskFields, orderBy: [{ sortOrder: "asc" }, { id: "asc" }] }),
     db.crewWorkspaceMember.findMany({
       where: { weddingSiteId: siteId, expiresAt: { gt: new Date() }, revokedAt: null },
-      select: { id: true, name: true, role: true },
+      select: { id: true, name: true, role: true, jobTitle: true, responsibility: true },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
     }),
   ]);
@@ -82,6 +82,7 @@ async function loadBoard(db: Db, siteId: string) {
   return {
     projectName: [project.partnerOneName, project.partnerTwoName].filter(Boolean).join(" и ") || "Свадьба",
     revision: workspace?.revision ?? 0,
+    draftVersion: project.updatedAt.toISOString(),
     progress,
     tasks,
     members: members.filter(member => member.role === "ORGANIZER" || member.role === "MEMBER"),
@@ -96,6 +97,7 @@ function view(board: Awaited<ReturnType<typeof loadBoard>>, actor: Actor) {
     name: actor.name,
     projectName: board.projectName,
     revision: board.revision,
+    ...(actor.role === "OWNER" && { draftVersion: board.draftVersion }),
     tasks: board.tasks.map(({ id, time, description, contactPerson }) => {
       const progress = board.progress.get(id) ?? defaults();
       return {

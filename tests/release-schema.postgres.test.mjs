@@ -14,7 +14,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified 13/14/15/16/17/18/19/20 → 21, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21 → 22, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: 120000,
 }, async t => {
@@ -69,6 +69,7 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20 → 21, preserved data, wrong
     await client.$executeRaw`CREATE DATABASE release18`;
     await client.$executeRaw`CREATE DATABASE release19`;
     await client.$executeRaw`CREATE DATABASE release20`;
+    await client.$executeRaw`CREATE DATABASE release21`;
   });
   const expectedAudio = [
     ["honey", "Медовый свет", 40],
@@ -83,10 +84,10 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20 → 21, preserved data, wrong
     guests: await client.guest.findMany({where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21]) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
-    const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN"})[n] ?? "BOHO";
+    const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN"})[n] ?? "BOHO";
     const snapshot = {version: 1, title: "Keep me", invitation: {currentTheme: previousTheme}};
     const prior = await connect(db, async client => {
       await client.user.create({data: {id: "owner"}});
@@ -105,6 +106,17 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20 → 21, preserved data, wrong
         create: {id: "vowly-original-letter", title: "Keep this title", artist: "QA", fileUrl: "/test.mp3"},
         update: {title: "Keep this title"},
       });
+      if (n === 21) {
+        await client.crewWorkspace.create({
+          data: { weddingSiteId: "existing", revision: 3, progress: { stage: { status: "DOING" } } },
+        });
+        // A current Prisma client supplies new defaults on INSERT even with a
+        // narrow select. Populate the release-21 fixture using its own columns.
+        await client.$executeRaw`
+          INSERT INTO "CrewWorkspaceMember" ("weddingSiteId", "id", "name", "role", "tokenHash", "expiresAt")
+          VALUES ('existing', 'original-member', 'Алексей', 'MEMBER', 'fixture-token-hash', '2030-01-01')
+        `;
+      }
       if (n >= 18) {
         // Simulate an existing, intentionally disabled admin track with the same ID.
         if (n === 18) await client.audioTrack.create({data: {
@@ -144,10 +156,21 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20 → 21, preserved data, wrong
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 21);
+    assert.equal(await count(db), 22);
     await connect(db, async client => {
-      assert.equal(await client.crewWorkspace.count(), 0, "No existing projects are backfilled");
-      assert.equal(await client.crewWorkspaceMember.count(), 0, "No memberships are backfilled");
+      assert.equal(await client.crewWorkspace.count(), n === 21 ? 1 : 0, "No existing projects are backfilled");
+      assert.equal(await client.crewWorkspaceMember.count(), n === 21 ? 1 : 0, "No memberships are backfilled");
+      if (n === 21) {
+        const original = await client.crewWorkspaceMember.findUniqueOrThrow({ where: { id: "original-member" } });
+        assert.equal(original.jobTitle, "");
+        assert.equal(original.responsibility, "");
+        assert.equal(original.name, "Алексей");
+        assert.equal(original.role, "MEMBER");
+        assert.equal(original.tokenHash, "fixture-token-hash");
+        const board = await client.crewWorkspace.findUniqueOrThrow({ where: { weddingSiteId: "existing" } });
+        assert.equal(board.revision,3);
+        assert.deepEqual(board.progress, { stage: { status: "DOING" } });
+      }
       const row = await client.weddingSite.findUniqueOrThrow({where: {id: "existing"}});
       assert.equal(row.theme, previousTheme);
       assert.equal(row.status, "PUBLISHED");

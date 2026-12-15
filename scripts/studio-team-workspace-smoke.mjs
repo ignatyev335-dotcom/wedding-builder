@@ -91,7 +91,12 @@ try {
   // These writes use the browser UI, exercising actual user-agent Origin and
   // no-referrer behavior rather than manufacturing the headers in the test.
   await organizer.locator('[data-crew-panel="team"]').click();
+  await organizer.getByRole("button",{name:"Пригласить участника",exact:true}).click();
   await organizer.getByLabel("Имя участника",{exact:true}).fill("Лев Площадка");
+  await organizer.getByRole("combobox",{name:"Должность",exact:true}).selectOption("Представитель площадки");
+  await organizer.getByRole("button",{name:"Подставить пример обязанностей",exact:true}).click();
+  assert.match(await organizer.getByRole("textbox",{name:/За что отвечает/}).inputValue(),/Открыть доступ/);
+  if(shots) await organizer.screenshot({path:shots+"/organizer-invite.png"});
   await organizer.locator('[data-crew-action="invite"]').click();
   const invitedLink=organizer.locator("[data-crew-invitation-link]");
   await invitedLink.waitFor();
@@ -99,6 +104,7 @@ try {
   board=await json(await call(organizer,{token:orgToken}),200);
   const memberId=board.members.find(row=>row.role==="MEMBER" && row.name==="Лев Площадка")?.id;
   assert.ok(memberId);
+  assert.equal(board.members.find(row=>row.id===memberId).jobTitle,"Представитель площадки");
   await organizer.locator('[data-crew-panel="plan"]').click();
   await organizer.locator('[data-crew-action="edit"]').click();
   const edit=organizer.locator('[data-crew-task-form="edit"]');
@@ -108,6 +114,24 @@ try {
     response.request().method()==="PATCH" && response.request().postDataJSON().action==="edit");
   await edit.locator('[data-crew-action="save"]').click();
   await assignment;
+  assert.equal(await organizer.getByRole("button",{name:"Обновить план",exact:true}).count(),0);
+  assert.equal(await day.getByRole("button",{name:"Обновить тайминг",exact:true}).count(),0);
+  const ownerUrl=owner.url();
+  await owner.bringToFront();
+  await owner.waitForFunction(()=>document.querySelector('#guest-day input[type="time"]')?.value==="09:20");
+  assert.equal(owner.url(),ownerUrl);
+  await organizer.locator('[data-crew-panel="team"]').click();
+  const person=organizer.locator("[data-crew-member="+JSON.stringify(memberId)+"]");
+  await person.getByRole("button",{name:/Изменить карточку/}).click();
+  await person.getByRole("combobox",{name:"Должность",exact:true}).selectOption("custom");
+  await person.getByLabel("Название должности",{exact:true}).fill("Менеджер банкетного зала");
+  await person.getByRole("textbox",{name:/За что отвечает/}).fill("Открыть зал и встретить подрядчиков");
+  await person.getByRole("button",{name:"Сохранить карточку",exact:true}).click();
+  await person.getByText("Менеджер банкетного зала",{exact:true}).waitFor();
+  await person.locator("summary").click();
+  await person.getByText(task,{exact:true}).waitFor();
+  if(shots) await organizer.screenshot({path:shots+"/organizer-profiles.png"});
+  await organizer.locator('[data-crew-panel="plan"]').click();
 
   await member.goto(memberUrl.href);
   await member.locator("[data-crew-workspace]").waitFor();
@@ -116,6 +140,8 @@ try {
   let memberBoard=await json(await call(member,{token:memberToken}),200);
   assert.equal(memberBoard.role,"MEMBER");
   assert.equal(memberBoard.tasks[0].assigneeId,memberId);
+  assert.equal(memberBoard.members.find(row=>row.id===memberId).responsibility,"Открыть зал и встретить подрядчиков");
+  assert.equal(memberBoard.members.find(row=>row.id===memberId).role,"MEMBER","job title does not grant management permissions");
   denied(await call(member,{method:"PATCH",token:memberToken,data:{
     revision:memberBoard.revision,action:"edit",taskId,time:"08:00",description:"Не разрешено",contactPerson:"",
   }}));
@@ -131,8 +157,9 @@ try {
 
   if(shots) await member.screenshot({path:shots+"/team-mobile.png"});
 
-  await Promise.all([owner.waitForEvent("domcontentloaded"),
-    day.getByRole("button",{name:"Обновить тайминг",exact:true}).click()]);
+  await organizer.bringToFront();
+  await organizer.locator("[data-crew-task-status=DONE]").waitFor();
+  await owner.bringToFront();
   await day.getByLabel("Время",{exact:true}).waitFor();
   assert.equal(await day.getByLabel("Время",{exact:true}).inputValue(),"09:20");
   const next=task+" у зала";
@@ -141,6 +168,8 @@ try {
     /\/content$/.test(response.url()) && response.request().postDataJSON().crewTimings?.some(row=>row.description===next));
   await field.press("Tab");
   await ownerSaved;
+  await organizer.bringToFront();
+  await organizer.getByRole("heading",{name:next,exact:true}).waitFor();
   const view=await json(await call(organizer,{token:orgToken}),200);
   const saved=view.tasks.find(row=>row.id===taskId);
   assert.equal(saved?.description,next);
@@ -152,5 +181,5 @@ try {
   }})).status(),409,"an old board cannot overwrite the couple's later edits");
   await json(await call(owner,{method:"PATCH",staff:true,data:{memberId:memberId}}),200);
   denied(await call(member,{token:memberToken}));
-  console.log("PASS owner handoff, organizer invites/assigns, member status/comment, manual edit keeps metadata, stale edit blocked, revocation");
+  console.log("PASS owner handoff, professional roles and assigned tasks, two-way automatic sync, member status/comment, metadata preserved, stale edit blocked, revocation");
 } finally { await browser.close(); }

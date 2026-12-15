@@ -23,7 +23,7 @@ const fifteen = [...firstTen, ...additionalThemes];
 const redWindow = [...fifteen, "FOLK"];
 const folkCollection = ["FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"];
 const allThemes = [...redWindow, ...folkCollection];
-const labelsAt = { 16: firstTen, 17: fifteen, 18: redWindow, 19: allThemes, 20: allThemes, 21: allThemes };
+const labelsAt = { 16: firstTen, 17: fifteen, 18: redWindow, 19: allThemes, 20: allThemes, 21: allThemes, 22: allThemes };
 const workspaceColumns = [
   "CrewWorkspace.createdAt:timestamp:NO",
   "CrewWorkspace.progress:jsonb:NO",
@@ -39,17 +39,18 @@ const workspaceColumns = [
   "CrewWorkspaceMember.tokenHash:text:NO",
   "CrewWorkspaceMember.weddingSiteId:text:NO",
 ];
+const profileColumns = ["CrewWorkspaceMember.jobTitle:text:NO", "CrewWorkspaceMember.responsibility:text:NO"];
 const workspaceRelations = ["CrewWorkspace:r", "CrewWorkspaceMember:r"];
 const stateAt = count => ({
   rows: applied.slice(0, count),
-  columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : [])],
+  columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : []), ...(count >= 22 ? profileColumns : [])],
   crewRelations: count >= 21 ? workspaceRelations : [],
   themes: labelsAt[count] ?? originalThemes,
   schema: "public", version: 170000, baseline: true,
 });
 const before = stateAt(13);
 const prior = stateAt(16);
-const after = stateAt(21);
+const after = stateAt(22);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -77,13 +78,14 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13 through 20 can advance to 21", () => {
-  assert.equal(manifest.length, 21);
+test("only exact, fully applied migration prefixes 13 through 21 can advance to 22", () => {
+  assert.equal(manifest.length, 22);
   const digestAt = n => createHash("sha256")
     .update(JSON.stringify(manifest.slice(0, n).map(({name, checksum}) => [name, checksum]))).digest("hex");
   assert.equal(digestAt(18), "15926dee9ded028c78505be3b05e6f3c7a99cc3346de84d946a2e8ffba0cad73");
   assert.equal(digestAt(19), "0dee9be86a76b213efb613ecd2051e6d92e1fbbb8f55e89adee46e1f1e32084b");
   assert.equal(digestAt(20), "b71ed4db536521ed83eb9fdd43ae034fadb8009689c03c519a8fad51ec77875f");
+  assert.equal(digestAt(21), "59cda2f570e84b567ac4282f3b6ada3e8868638f142dcbf9253aa0d03109a58c");
   assert.deepEqual(manifest.slice(13).map(row => row.name), [
     "20261213150000_safe_publication",
     "20261213151000_original_vowly_soundtracks",
@@ -93,10 +95,11 @@ test("only exact, fully applied migration prefixes 13 through 20 can advance to 
     "20261214083000_add_russian_wedding_themes",
     "20261214085800_original_folk_soundtracks",
     "20261215230600_add_crew_workspace",
+    "20261215234300_crew_member_profiles",
   ]);
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22]) {
     const state = stateAt(n);
-    const plan = n === 21 ? "current" : "pending";
+    const plan = n === 22 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);
@@ -106,7 +109,7 @@ test("only exact, fully applied migration prefixes 13 through 20 can advance to 
     }
   }
   assert.throws(() => releasePlan([...manifest, {name:"unexpected"}], before));
-  for (const index of [0, 13, 14, 15, 16, 17, 18, 19, 20]) {
+  for (const index of [0, 13, 14, 15, 16, 17, 18, 19, 20, 21]) {
     const edited = structuredClone(manifest);
     edited[index].checksum = "edited";
     assert.throws(() => releasePlan(edited, prior));
@@ -118,7 +121,7 @@ test("only exact, fully applied migration prefixes 13 through 20 can advance to 
 });
 
 test("reject drift in the ordered ThemeCode labels, even if the migration history is complete", () => {
-  for (const state of [before, stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), stateAt(20), after]) {
+  for (const state of [before, stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), stateAt(20), stateAt(21), after]) {
     const wrongOrder = [...state.themes];
     const last = wrongOrder.length - 1;
     [wrongOrder[last - 1], wrongOrder[last]] = [wrongOrder[last], wrongOrder[last - 1]];
@@ -148,6 +151,10 @@ test("partial DDL, wrong types, missing base tables and different pooled/direct 
 });
 
 test("workspace storage must be absent before and complete after its reviewed migration", () => {
+  const legacy = stateAt(21);
+  assert.equal(releasePlan(manifest, legacy), "pending");
+  assert.throws(() => releasePlan(manifest, { ...legacy, columns: [...legacy.columns, profileColumns[0]] }), /columns/i);
+  assert.throws(() => releasePlan(manifest, { ...after, columns: legacy.columns }), /columns/i);
   const pending = stateAt(20);
   assert.equal(releasePlan(manifest, pending), "pending");
   assert.throws(() => releasePlan(manifest, { ...pending, crewRelations: ["CrewWorkspace:r"] }), /workspace/i);
@@ -158,6 +165,12 @@ test("workspace storage must be absent before and complete after its reviewed mi
     after.columns.map(value => value.replace("expiresAt:timestamp:NO", "expiresAt:timestamp:YES"))]) {
     assert.throws(() => releasePlan(manifest, { ...after, columns: invalid }), /columns/i);
   }
+});
+
+test("crew profile migration adds only two text fields with legacy-safe defaults", () => {
+  const file = new URL("../prisma/migrations/" + manifest[21].name + "/migration.sql", import.meta.url);
+  const sql = readFileSync(file, "utf8").replace(/^--.*$/gm, "").trim().replace(/\s+/g, " ");
+  assert.equal(sql, `ALTER TABLE "CrewWorkspaceMember" ADD COLUMN "jobTitle" TEXT NOT NULL DEFAULT '', ADD COLUMN "responsibility" TEXT NOT NULL DEFAULT '';`);
 });
 
 test("folk audio is a single additive insert and leaves even colliding admin tracks unchanged", () => {
