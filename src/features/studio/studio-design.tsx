@@ -1,50 +1,46 @@
 "use client";
 
 import {
-  ArrowRight, ArrowUp, Check, ChevronRight, Columns2, Eye, ImagePlus, Images,
-  LayoutGrid, Music2, SlidersHorizontal, Undo2,
+  ArrowRight, Check, Columns2, Eye, SlidersHorizontal, Undo2,
 } from "lucide-react";
-import { useRef, useState, type RefObject } from "react";
+import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
-import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { defaultPhotoComposer, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { designCues } from "@/features/onboarding/lib/design-cues";
 import {
   editorialThemes, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
 import { PhotoComposerEditor } from "./photo-composer-editor";
-import type { StudioTab } from "./sections";
+import { designSections, type DesignSection, type StudioTab } from "./sections";
 import { StyleMixer } from "./style-mixer";
-import c from "./photo-composer-editor.module.css";
 import d from "./studio-design.module.css";
 import s from "./studio.module.css";
+
+const panelLoading = () => <p role="status" className={s.caption}>Открываем настройки…</p>;
+const StudioDecorPanel = dynamic(() => import("./studio-decor-panel").then(m=>m.StudioDecorPanel), {loading:panelLoading});
+const Music = dynamic(() => import("@/features/constructor/ui/constructor-sidebar").then(m=>m.ConstructorSidebar), {loading:panelLoading});
 
 type Choice = { code: ThemeCode; composer?: PhotoComposer };
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
 type Props = {
   go: (tab: StudioTab) => void;
+  section: DesignSection;
+  openSection: (section: DesignSection, focusTab?: boolean) => void;
   focus: (block: Block) => void;
   preview?: (block: Block) => void;
 };
 
-function jump(target: RefObject<HTMLElement | null>) {
-  target.current?.focus({ preventScroll: true });
-  target.current?.scrollIntoView({
-    block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-  });
-}
-
-export function DesignEditor({ go, focus, preview }: Props) {
+export function DesignEditor({ go, section, openSection, focus, preview }: Props) {
   const v = useWeddingStore();
   const [filter, setFilter] = useState<"all" | "photo" | "art" | "folk">("all");
   const [compare, setCompare] = useState<ThemeCode>();
   const [previous, setPrevious] = useState<Choice>();
-  const settings = useRef<HTMLElement>(null);
-  const gallery = useRef<HTMLElement>(null);
+  const coverPhoto = useRef<HTMLElement>(null);
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
@@ -63,17 +59,11 @@ export function DesignEditor({ go, focus, preview }: Props) {
   ] as const;
   const visible = collection.filter(({code}) => filter === "all" || (filter === "folk"
     ? isFolkCollectionTheme(code) : isPhotoTheme(code) === (filter === "photo")));
-  const portrait = isPhotoTheme(selected.code);
-  const proof = designProof(v, selected.code, "draft");
-  const hasPhoto = hasCoverPhoto(v);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
-  const music = v.customMusicName || v.musicTrackTitle;
-  const openMedia = () => go("media");
-  const showCover = () => (preview ?? focus)("HERO");
-  function configure() {
-    jump(settings);
-    focus("HERO");
-  }
+  const openMedia = () => {
+    coverPhoto.current?.focus({ preventScroll:true });
+    coverPhoto.current?.scrollIntoView({ block:"start", behavior:"instant" });
+  };
   function choose(code: ThemeCode, undo = false) {
     // The old «В кадре» shares its code with the studio. Only an explicit pick
     // opts it in. Undo can restore the old cover, including the missing marker.
@@ -85,57 +75,13 @@ export function DesignEditor({ go, focus, preview }: Props) {
       if (next !== v.photoComposer) v.setPhotoComposer(next);
     }
     focus("HERO");
-    if (code === "EDITORIAL" && !undo) requestAnimationFrame(() => jump(settings));
   }
 
-  return <>
-    <section className={composer ? c.heading : d.current} tabIndex={-1} ref={settings} aria-label="Выбранный шаблон">
-      {!composer && <button type="button" className={d.cover} data-current-cover={selected.slug}
-        aria-label="Посмотреть обложку" onClick={showCover}>
-        <InvitationCover compact {...proof}/>
-        <span className={d.eye}><Eye size={16} aria-hidden="true"/></span>
-      </button>}
-      <div className={d.identity}>
-        {!composer && <span>Ваш шаблон</span>}
-        <h1 className={s.heading}>{selectedName}</h1>
-        {!composer && <p>{legacyPhoto ? "Титры как в кино" : designCues[selected.code]}</p>}
-        <button type="button" className={d.browse} onClick={() => jump(gallery)}>
-          <LayoutGrid size={16} aria-hidden="true"/> {composer ? "Шаблоны" : "Сменить шаблон"}
-        </button>
-      </div>
-      {legacyPhoto && <button type="button" className={c.upgrade} onClick={() => choose("EDITORIAL")}>
-        Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
-      </button>}
-    </section>
-
-    <div className={d.settings}>
-      <button type="button" className={d.tool} onClick={openMedia} data-cover-action={portrait || undefined}>
-        {portrait && !hasPhoto ? <ImagePlus size={19}/> : <Images size={19}/>}
-        <span>{portrait ? hasPhoto ? "Заменить фото на обложке" : "Добавить фото на обложку" : "Фотографии и Love Story"}
-          <small>{!portrait
-            ? (hasPhoto ? "Фото сохранено. На обложке иллюстрация" : "Иллюстрация вместо фото")
-            : !hasPhoto ? "Для публикации нужно ваше фото"
-            : v.heroImageMobile && v.heroImageMobile !== (v.heroImageDesktop || v.coverPhoto) && (v.heroImageDesktop || v.coverPhoto)
-              ? "Отдельные фото для телефона и компьютера" : "Один снимок для двух экранов"}</small>
-        </span>
-        <ChevronRight size={17} aria-hidden="true"/>
-      </button>
-      {composer && <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>}
-      <StyleMixer focus={focus} preview={preview} openMedia={openMedia} openContent={() => go("content")}/>
-      <button className={d.tool} type="button" onClick={() => go("music")}>
-        <Music2 size={18}/><span>Музыка<small>{music || "Трек из коллекции или ваш MP3"}</small></span><ChevronRight size={17}/>
-      </button>
-      <button className={d.tool} type="button" onClick={() => go("styles")}>
-        <SlidersHorizontal size={18}/><span>Расширенный дизайн
-          <small>{composer ? "Декор и карточки. Цвета задаются в Фотостудии"
-            : v.designTheme ? "Палитра: " + v.designTheme.name : "Палитра, декор и карточки"}</small>
-        </span><ChevronRight size={17}/>
-      </button>
-    </div>
-
-    <section ref={gallery} tabIndex={-1} className={d.gallery} aria-label="Коллекция шаблонов">
-      <h2 className={s.heading}>Шаблоны</h2>
-      <p className={s.caption}>Выберите обложку или сравните две рядом. Тексты, фото и настройки сохранятся.</p>
+  const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
+      <header className={d.chapter}>
+        <h1 className={s.heading}>Шаблоны</h1>
+        <p>Меняйте шаблон или сравните два рядом. Тексты, фото и настройки останутся.</p>
+      </header>
       <div className={s.filters} role="group" aria-label="Фильтры шаблонов">
         {filters.map(([id, label, count]) => (
           <button type="button" key={id} aria-pressed={filter === id} data-photo-filter={id}
@@ -150,8 +96,8 @@ export function DesignEditor({ go, focus, preview }: Props) {
         {previous && <button className={d.action} type="button"
           aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
           onClick={() => choose(previous.code, true)}><Undo2 size={18}/></button>}
-        <button type="button" className={d.action} aria-label="Посмотреть приглашение" onClick={showCover}><Eye size={18}/></button>
-        <button type="button" className={d.edit} onClick={configure}><ArrowUp size={15}/> Настроить</button>
+        {preview && <button type="button" className={d.mobileView} aria-label="Посмотреть приглашение" onClick={() => preview("HERO")}><Eye size={18}/></button>}
+        <button type="button" className={d.edit} onClick={() => openSection("cover",true)}><SlidersHorizontal size={15}/> Настроить</button>
       </div>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {visible.map((item) => {
@@ -180,8 +126,47 @@ export function DesignEditor({ go, focus, preview }: Props) {
       </div>
       {compare && <CompareDesigns selected={selected} candidate={compare} choices={visible.filter(({ code }) => code !== selected.code)}
         dismiss={() => setCompare(undefined)}
-        change={setCompare} apply={() => { choose(compare); setCompare(undefined); configure(); }}/>}
+        change={setCompare} apply={() => { choose(compare); setCompare(undefined); }}/>}
+    </div>;
+
+  const cover = section === "cover" && <>
+    <header className={d.chapter}>
+      <h1 className={s.heading}>Обложка</h1>
+      {isPhotoTheme(selected.code) && <p>Фото и надпись на первом экране. Сейчас выбран шаблон «{selectedName}».</p>}
+      {legacyPhoto && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
+        Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
+      </button>}
+    </header>
+    <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools}>
+      <MediaPanel scope="cover"/>
     </section>
+    {composer && <section className={d.coverText} aria-label="Расположение надписи">
+      <h2>Надпись на фото</h2>
+      <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
+    </section>}
+    <StyleMixer area="cover" focus={focus} preview={preview} openMedia={openMedia}/>
+  </>;
+
+  const date = section === "date" && <>
+    <header className={d.chapter}>
+      <h1 className={s.heading}>Календарь и таймер</h1>
+      <p>Выберите оформление даты и обратного отсчёта независимо друг от друга.</p>
+    </header>
+    <StyleMixer area="date" focus={focus} preview={preview} openContent={() => go("content")}/>
+  </>;
+
+  const panels = {
+    templates, cover, date,
+    decor: section === "decor" && <StudioDecorPanel/>,
+    music: section === "music" && <Music activeTab="music"/>,
+  };
+
+  return <>
+    {designSections.map(key => <section key={key} role="tabpanel" id={"studio-design-panel-" + key}
+      aria-labelledby={"studio-design-tab-" + key} data-design-panel={key} hidden={key !== section}
+      className={key === section ? d.panel : undefined}>
+      {panels[key]}
+    </section>)}
     <button className={s.next} type="button" onClick={() => go("publish")}>К публикации <ArrowRight size={18}/></button>
   </>;
 }

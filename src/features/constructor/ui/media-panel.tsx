@@ -50,7 +50,9 @@ function FileControl({ target, title, disabled, onPick, prominent = false }: {
   );
 }
 
-export function MediaPanel() {
+type MediaScope = "all" | "cover" | "gallery";
+
+export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const state = useWeddingStore();
   const {
     siteId, currentTheme, heroImageDesktop, heroImageMobile, coverPhoto, galleryPhotos,
@@ -71,6 +73,7 @@ export function MediaPanel() {
   const mobile = isCoverPhoto(heroImageMobile) && heroImageMobile !== desktop ? heroImageMobile : null;
   const hasPhoto = hasCoverPhoto(state);
   const useMobile = Boolean(mobile && (!desktop || phone));
+  const showCover = scope !== "gallery";
 
   async function change<T>(prepare: () => Promise<T>, apply: (result: T) => void, success: string) {
     if (lock.current || !live()) return;
@@ -184,14 +187,16 @@ export function MediaPanel() {
   }
 
   return (
-    <div className={s.media} data-testid="studio-media" aria-busy={busy}>
-      {portrait ? (
+    <div className={s.media} data-testid="studio-media" data-media-scope={scope} aria-busy={busy}>
+      {showCover && portrait && (
         <section className={s.lead} aria-label="Обложка приглашения">
-          <header className={s.intro}>
-            <h2>Фото на обложке</h2>
-            {!hasPhoto && <p>Выберите фото для публикации. Один снимок подойдёт для всех экранов.</p>}
-            {!desktop && mobile && <p>Пока снимок для телефона показывается на всех экранах.</p>}
-          </header>
+          {(scope === "all" || !desktop) && (
+            <header className={s.intro}>
+              {scope === "all" && <h2>Фото на обложке</h2>}
+              {!hasPhoto && <p>Выберите фото для публикации. Один снимок подойдёт для всех экранов.</p>}
+              {!desktop && mobile && <p>Пока снимок для телефона показывается на всех экранах.</p>}
+            </header>
+          )}
 
           {composer ? <CoverCropEditor desktop={desktop} mobile={mobile} values={composer} disabled={busy}
             onChange={(device, point) => void save(() => {
@@ -230,9 +235,10 @@ export function MediaPanel() {
               : "Необязательно. Для телефона можно выбрать отдельный вертикальный кадр."}</p>
           </div>}
         </section>
-      ) : hasPhoto && (
+      )}
+      {showCover && !portrait && hasPhoto && (
         <div className={s.held}>
-            <p>В шаблоне «{theme?.name}» вместо фото иллюстрация. Снимки обложки сохранены в черновике.</p>
+          <p>В шаблоне «{theme?.name}» вместо фото иллюстрация. Снимки обложки сохранены в черновике.</p>
           <button type="button" className={s.clear} disabled={busy}
             onClick={() => void save(() => useWeddingStore.setState((state) => ({
               heroImageDesktop: null, heroImageMobile: null, coverPhoto: null,
@@ -243,13 +249,16 @@ export function MediaPanel() {
           </button>
         </div>
       )}
+      {scope === "cover" && !portrait && !hasPhoto && (
+        <p className={s.held}>На обложке «{theme?.name}» уже есть иллюстрация. Для своего фото выберите шаблон «Фотостудия».</p>
+      )}
 
       <div className={s.feedback} role="status" aria-live="polite">
         {notice && <>{busy ? <LoaderCircle className="spin" size={16} aria-hidden /> : <Check size={16} aria-hidden />}{notice}</>}
       </div>
       {error && <p className={s.error} data-media-error role="alert">{error}</p>}
 
-      <section className={s.album} aria-label="Love Story">
+      {scope !== "cover" && <section className={s.album} aria-label="Love Story">
         <div className={s.albumTitle}>
           <h2>Love Story</h2><span>{galleryPhotos.length} из {GALLERY_LIMIT}</span>
         </div>
@@ -263,9 +272,9 @@ export function MediaPanel() {
           </div>
         ) : <p>{galleryPhotos.length > 1
           ? "Меняйте порядок стрелками или перетаскивайте кадры."
-          : !portrait && !hasPhoto
+          : scope === "all" && !portrait && !hasPhoto
             ? "В шаблоне «" + theme?.name + "» на обложке иллюстрация. Фотографии можно показать в галерее."
-            : "Фотографии появятся на странице после приглашения."}</p>}
+            : "Выберите любимые кадры. Порядок фотографий можно изменить в любой момент."}</p>}
 
         {galleryPhotos.length < GALLERY_LIMIT && (
           <FileControl target="gallery" title="Добавить фото в Love Story" disabled={busy} onPick={pickGallery} />
@@ -321,7 +330,7 @@ export function MediaPanel() {
             ))}
           </ol>
         )}
-      </section>
+      </section>}
     </div>
   );
 }

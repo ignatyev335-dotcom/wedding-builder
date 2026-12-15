@@ -41,7 +41,7 @@
 }
 .toolbar, .label { justify-content: space-between; }
 .devices { min-width: 0; gap: 1px; }
-.devices button, .reset, .jump, .swatches button, .options button {
+.devices button, .reset, .jump, .options button {
   min-height: 44px;
   min-width: 0;
   border-radius: 7px;
@@ -99,22 +99,7 @@
   font: 400 13px/1.3 var(--studio-sans);
 }
 .jump { margin-block: -10px; white-space: nowrap; }
-.swatches, .options { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); }
-.swatches button { display: grid; place-items: center; }
-.swatches button > span {
-  width: min(80%, 41px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px #34231512;
-  display: grid;
-  place-items: center;
-  color: white;
-}
-.swatches button[aria-pressed="true"] > span {
-  outline: 1.5px solid var(--photo-accent);
-  outline-offset: 3px;
-}
-.options { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+.options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
 .options[data-pair] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .options button {
   border: 1px solid var(--studio-border, var(--rule));

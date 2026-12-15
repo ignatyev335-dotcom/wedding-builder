@@ -25,11 +25,27 @@ export function studioTab(param: TabParam): StudioTab {
   return studioTabs.find((item) => item === value) ?? "content";
 }
 
+export const designSections = ["templates", "cover", "date", "decor", "music"] as const;
+export type DesignSection = typeof designSections[number];
+
+export function studioDesignSection(section: TabParam, tab?: StudioTab): DesignSection {
+  if (tab === "styles") return "decor";
+  if (tab === "music") return "music";
+  const value = Array.isArray(section) ? section[0] : section;
+  return designSections.find(item => item === value) ?? "templates";
+}
+
 export function studioDestination(siteId: TabParam, tab?: TabParam, section?: TabParam) {
   const id = Array.isArray(siteId) ? siteId[0] : siteId;
   if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return "/create";
   const page = studioTab(tab);
-  return "/builder/" + id + (page === "content" ? "" : "?tab=" + page + (page === "guests" && section === "rsvp" ? "&section=rsvp" : ""));
+  if (page === "design" || page === "styles" || page === "music") {
+    const area = studioDesignSection(section, page);
+    return "/builder/" + id + "?tab=design" + (area === "templates" ? "" : "&section=" + area);
+  }
+  const detail = page === "guests" && section === "rsvp" ? "&section=rsvp" :
+    page === "media" && section === "gallery" ? "&section=gallery" : "";
+  return "/builder/" + id + (page === "content" ? "" : "?tab=" + page + detail);
 }
 
 export function isModule(code: StudioBlock): code is BuilderModule {

@@ -44,6 +44,7 @@ try {
   await page.waitForURL(/\/builder\//);
   await page.locator('[data-vowly-studio="ready"]').waitFor();
   await page.locator('[data-studio-tab="design"]').click();
+  await page.locator('[data-design-tab="date"]').click();
   const builder=new URL(page.url()).pathname;
   const cal=chrono(page,"calendar","WELCOME");
   const timer=chrono(page,"countdown","COUNTDOWN");
@@ -65,11 +66,13 @@ try {
     await page.locator("[data-preview-toggle]").click();
   }
 
+  await page.locator('[data-design-tab="templates"]').click();
   const themeSaved=page.waitForResponse(r=>r.request().method()==="PATCH" && r.url().endsWith("/content"));
   await page.locator('[data-editor-theme="garden-plan"]').click();
   assert.ok((await themeSaved).ok());
   await page.reload({waitUntil:"domcontentloaded"});
   await page.locator('[data-editor-theme="garden-plan"][aria-pressed=true]').waitFor();
+  await page.locator('[data-design-tab="date"]').click();
   assert.ok(await options(page,"calendarStyle").locator('[value="ORBIT"]').isChecked());
   assert.ok(await options(page,"timerStyle").locator('[value="DIAL"]').isChecked());
 

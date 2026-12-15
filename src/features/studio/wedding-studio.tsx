@@ -17,8 +17,10 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import { ContentEditor } from "./studio-content";
 import { DesignEditor } from "./studio-design";
+import { DesignTabs } from "./studio-design-tabs";
+import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { studioCopy, type StudioCopy } from "./studio-copy";
-import { studioDestination, type StudioBlock, type StudioTab } from "./sections";
+import { studioDesignSection, studioDestination, type DesignSection, type StudioBlock, type StudioTab } from "./sections";
 import { chapterTitles, usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
 import s from "./studio.module.css";
 import panels from "./panels.module.css";
@@ -33,11 +35,12 @@ const nav = [
   ["content", "Содержание", Rows3], ["design", "Дизайн", Palette],
   ["guests", "Гости", UsersRound], ["publish", "Публикация", Send],
 ] as const;
-const designPages = ["design", "media", "styles", "music"];
+type EditorTab = Exclude<StudioTab, "styles" | "music">;
+function mainTab(tab: StudioTab): EditorTab { return tab === "styles" || tab === "music" ? "design" : tab; }
 type EditTarget = { block: StudioBlock | "HERO" };
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialRsvp?: boolean; copy?: StudioCopy; visualPreview?: boolean };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialRsvp?: boolean; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean };
 
-export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visualPreview = false }: Props) {
+export function WeddingStudio({ initialData, initialTab, initialDesign, initialRsvp, initialGallery, copy, visualPreview = false }: Props) {
   const router = useRouter();
   const [previewLabels, setPreviewLabels] = useState(copy);
   const labels = visualPreview ? previewLabels : copy;
@@ -52,18 +55,20 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
     window.parent.postMessage({ type: "VOWLY_PRODUCT_PREVIEW_READY" }, window.location.origin);
     return () => window.removeEventListener("message", receive);
   }, [visualPreview]);
-  const [tab, setTab] = useState(initialTab);
-  const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialRsvp ? "RSVP" : undefined);
+  const [tab, setTab] = useState(() => mainTab(initialTab));
+  const [design, setDesign] = useState(() => initialDesign ?? studioDesignSection(undefined,initialTab));
+  const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialRsvp ? "RSVP" : initialGallery ? "GALLERY" : undefined);
   const [editTarget, setEditTarget] = useState<EditTarget>();
   const [expanded, setExpanded] = useState(false);
   const [wide, setWide] = useState(false);
-  const [mediaReturn, setMediaReturn] = useState<"publish" | "design" | "content">("design");
+  const [mediaReturn, setMediaReturn] = useState<"publish" | "design" | "content">(initialGallery ? "content" : "design");
   const [sync, setSync] = useState<EditorSaveStatus>({ phase: "idle", message: "Открываем…" });
   const form = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
   const editorTop = useRef(0);
-  const panelScroll = useRef({ content: 0, design: 0 });
+  const panelScroll = useRef(0);
+  const designScroll = useRef<Partial<Record<DesignSection, number>>>({});
   const openBlock = useRef<StudioBlock | undefined>(undefined);
   const previousTask = useRef<{ tab: StudioTab; detail?: ContentBlockCode | "HERO" }>({ tab: "content" });
   const ready = useWeddingStore((state) => state.initializedSiteId === initialData.siteId);
@@ -73,7 +78,7 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
   const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
   const problem = sync.phase === "error" || sync.phase === "conflict";
   const guests = tab === "guests";
-  const group = designPages.includes(tab) ? "design" : tab === "publish" ? "publish" : "content";
+  const group = tab === "design" ? "design" : tab === "media" ? mediaReturn : tab === "publish" ? "publish" : "content";
   const secondary = !guests && tab !== group;
   const { canvas, aim, chapter, sections, unavailable } = usePreviewChapters(ready && !guests);
 
@@ -112,11 +117,16 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
     return () => splitView.removeEventListener("change", resize);
   }, [canvas, expanded]);
 
-  const go = useCallback((next: StudioTab, section?: ContentBlockCode | "HERO", edit?: EditTarget) => {
+  const go = useCallback((requested: StudioTab, section?: ContentBlockCode | "HERO", edit?: EditTarget, area?: DesignSection) => {
+    const next = mainTab(requested);
+    const nextDesign = area ?? (requested === "styles" || requested === "music"
+      ? studioDesignSection(undefined,requested) : design);
+    if (next === "design" && tab === "design" && nextDesign === design) return;
     setDetail(section);
     flushPendingEdits();
-    if (tab === "content" || tab === "design") panelScroll.current[tab] = form.current?.scrollTop ?? 0;
+    if (tab === "design") designScroll.current[design] = form.current?.scrollTop ?? 0;
     if (tab === "content") {
+      panelScroll.current = form.current?.scrollTop ?? 0;
       const current = form.current?.querySelector<HTMLElement>('[data-studio-block][data-open="true"]');
       openBlock.current = current?.dataset.studioBlock as StudioBlock | undefined;
     }
@@ -124,24 +134,30 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
     if (next === "media" && (tab === "content" || tab === "design" || tab === "publish")) setMediaReturn(tab);
     const back = (secondary && (next === group || (tab === "media" && mediaReturn === next)))
       || (guests && next === previousTask.current.tab);
-    // A numeric offset alone would land on the wrong question if an accordion
-    // closed when the owner opened the gallery, map or guest settings.
-    const target = edit ?? (back && next === "content" && openBlock.current
-      ? { block: openBlock.current } : undefined);
+    const target = edit ?? (back && next === "content" && openBlock.current ? { block: openBlock.current } : undefined);
     setEditTarget(target);
-    const restore = back && (next === "content" || next === "design") ? panelScroll.current[next] : 0;
+    const restore = next === "design" ? (designScroll.current[nextDesign] ?? 0) : back && next === "content" ? panelScroll.current : 0;
     if (tab === "after" && next !== "after") useWeddingStore.getState().setPostWeddingMode(false);
     setExpanded(false);
     setTab(next);
-    if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next, section === "RSVP" ? "rsvp" : undefined));
+    if (next === "design") setDesign(nextDesign);
+    const routeDetail = next === "design" ? nextDesign : next === "media" && section === "GALLERY" ? "gallery" :
+      next === "guests" && section === "RSVP" ? "rsvp" : undefined;
+    if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next, routeDetail));
     if (!target) requestAnimationFrame(() => {
       form.current?.scrollTo({ top: restore, behavior: "instant" });
-      form.current?.focus({ preventScroll: true });
+      if (tab !== "design" || next !== "design") form.current?.focus({ preventScroll: true });
     });
     if (target) aim(target.block);
     else if (section) aim(section);
-    else if (next === "design" || next === "publish" || next === "media" || next === "after") aim("HERO");
-  }, [aim, detail, group, guests, initialData.siteId, mediaReturn, secondary, tab, visualPreview]);
+    else if (next === "design" && nextDesign === "date") aim(sections.includes("WELCOME") ? "WELCOME" : sections.includes("COUNTDOWN") ? "COUNTDOWN" : undefined);
+    else if ((next === "design" && ["cover","templates"].includes(nextDesign)) || next === "publish" || next === "media" || next === "after") aim("HERO");
+  }, [aim, design, detail, group, guests, initialData.siteId, mediaReturn, secondary, sections, tab, visualPreview]);
+
+  function openDesign(area: DesignSection, focusTab = false) {
+    go("design", undefined, undefined, area);
+    if (focusTab) requestAnimationFrame(() => document.getElementById("studio-design-tab-" + area)?.focus({ preventScroll: true }));
+  }
 
   const closePreview = useCallback(() => {
     setExpanded(false);
@@ -154,7 +170,7 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
 
   useEffect(() => {
     const publish = () => go("publish");
-    const media = () => go("media");
+    const media = () => go("design", undefined, undefined, "cover");
     const escape = (event: KeyboardEvent) => {
       if (event.key === "Escape" && expanded && !event.defaultPrevented &&
         !document.querySelector('[aria-modal="true"]')) closePreview();
@@ -244,6 +260,7 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
 
       <div className={s.work}>
         <section className={s.editor} aria-label="Настройки приглашения">
+          {tab === "design" && !expanded && <DesignTabs section={design} onChange={openDesign}/>}
           <div className={`${s.panel} ${polish.panel}`} data-studio-page={tab} ref={form} tabIndex={-1} onBlur={(event) => {
             if (event.target.matches("input:not([type=file]), textarea, select")) flushPendingEdits();
           }}>
@@ -253,7 +270,7 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
                   (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
               </button>}
               {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview} editTarget={editTarget} previewSections={sections}/> :
-                tab === "design" ? <DesignEditor go={go} focus={aim} preview={openPreview}/> :
+                tab === "design" ? <DesignEditor section={design} openSection={openDesign} go={go} focus={aim} preview={openPreview}/> :
                 tab === "publish" ? (
                   <div className={panels.publication}>
                     <Publish label={labels?.publishButtonText} previewOnly={visualPreview}/>
@@ -265,7 +282,9 @@ export function WeddingStudio({ initialData, initialTab, initialRsvp, copy, visu
                   </div>
                 ) : guests ? <Guests onPublish={() => go("publish")} initialSection={detail === "RSVP" ? "rsvp" : undefined}/> : (
                   <div className={panels.tools} data-studio-tool={tab}>
-                    <Extras key={tab} activeTab={tab}/>
+                    {tab === "media" ? <>
+                      <MediaPanel scope={detail === "GALLERY" ? "gallery" : "all"}/>
+                    </> : <Extras key={tab} activeTab={tab}/>}
                   </div>
                 )}
             </div>

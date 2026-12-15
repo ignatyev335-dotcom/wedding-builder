@@ -63,7 +63,7 @@ try {
   await owner.waitForURL(/\/builder\//);
   await owner.locator('[data-vowly-studio="ready"]').waitFor();
   await owner.locator('[data-studio-tab="design"]').click();
-  await owner.getByRole("button",{name:/^Музыка/}).click();
+  await owner.locator('[data-design-tab="music"]').click();
   const panel=owner.getByTestId("studio-music");
   await panel.getByRole("button",{name:"Выбрать трек: Льняная нить"}).waitFor();
   assert.deepEqual(await panel.locator("li strong").allTextContents().then(x=>x.slice(0,3)),[...expected.values()].map(x=>x[0]));
@@ -75,7 +75,7 @@ try {
   await owner.locator('[data-vowly-studio="ready"]').waitFor();
   if (!await panel.isVisible()) {
     await owner.locator('[data-studio-tab="design"]').click();
-    await owner.getByRole("button",{name:/^Музыка/}).click();
+    await owner.locator('[data-design-tab="music"]').click();
   }
   await panel.getByRole("button",{name:"Убрать трек: Льняная нить"}).waitFor();
   await owner.locator('[data-studio-tab="publish"]').click();

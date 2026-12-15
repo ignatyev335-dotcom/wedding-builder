@@ -103,7 +103,7 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
         <ReadyTexts v={v}/>
       </>;
     case "GALLERY":
-      return <Route click={() => go("media")} icon={<ImagePlus size={18}/>}>
+      return <Route click={() => go("media", "GALLERY")} icon={<ImagePlus size={18}/>}>
         {v.galleryPhotos.length ? "Редактировать Love Story" : "Добавить фото в Love Story"}
         <small>{v.galleryPhotos.length ? v.galleryPhotos.length + " из 30" : "Можно выбрать до 30 фото"}</small>
       </Route>;

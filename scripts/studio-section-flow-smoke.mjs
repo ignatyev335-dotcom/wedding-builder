@@ -62,7 +62,9 @@ try {
     assert.ok((await save).ok());
     if (shots) await page.screenshot({path:shots+"/sections-"+width+".png"});
     await page.locator('[data-studio-tab="design"]').click();
-    await page.getByRole("button",{name:/^Добавить фото на обложку/}).first().waitFor();
+    await page.locator('[data-design-tab="cover"]').click();
+    await page.getByTestId("cover-photo-input").waitFor({state:"attached"});
+    assert.equal(await page.getByTestId("gallery-photo-input").count(), 0);
     if (shots) await page.screenshot({path:shots+"/design-"+width+".png"});
     await page.locator('[data-studio-tab="content"]').click();
     await row("MAP").click();

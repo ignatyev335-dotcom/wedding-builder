@@ -118,11 +118,13 @@ async function legacy() {
   await page.goto("/builder/" + draft.id + "?tab=design");
   await page.locator('[data-vowly-studio="ready"]').waitFor();
   await page.locator('[data-studio-tab="design"]').click();
-  await page.locator('[data-current-cover="in-frame"] [data-photo-variant="EDITORIAL"]').waitFor();
+  await design(page, "cover");
+  await page.locator('#studio-preview [data-invitation-cover="in-frame"][data-photo-variant="EDITORIAL"]').waitFor({ state: "attached" });
   assert.equal(await page.locator("[data-photo-composer-editor]").count(), 0);
-  assert.equal(await page.locator("[data-current-cover] [data-photo-composer]").count(), 0);
+  assert.equal(await page.locator("#studio-preview [data-photo-composer]").count(), 0);
   await patch(page, path + "/content", () => page.getByRole("button", { name: "Перейти на Фотостудию" }).click());
   await page.locator("[data-photo-composer-editor]").waitFor();
+  await design(page, "templates");
   await patch(page, path + "/content", () => page.getByRole("button", { name: "Вернуть шаблон «В кадре»" }).click());
   assert.ok(!(await api(page, path)).photoComposer, "undo restores the legacy unmarked draft");
   await page.close();
@@ -171,6 +173,7 @@ async function patch(page, path, action, status = 200) {
 }
 
 const tab = (page, name) => page.locator('[data-studio-tab="' + name + '"]').click();
+const design = (page, area) => page.locator('[data-design-tab="' + area + '"]').click();
 const publish = page => page.getByRole("button", { name: "Опубликовать приглашение", exact: true }).click();
 
 async function upload(page, path, save) {
@@ -214,21 +217,26 @@ async function upload(page, path, save) {
       if (screenshots) await crop.screenshot({path: screenshots + "/phone-crop.png"});
     }
   }
-  await page.getByRole("button", { name: "Компьютер", exact: true }).click();
+  await page.getByRole("group", { name: "Размер кадра" }).getByRole("button", { name: "Компьютер", exact: true }).click();
   const wide = page.locator('[data-cover-crop-frame="desktop"]');
   await wide.locator("img").evaluate(img => img.decode());
   const landscape = await wide.boundingBox();
   assert.ok(Math.abs(landscape.width / landscape.height - 1.6) < .005);
   await save(() => wide.press("ArrowLeft"));
-  await tab(page, "design");
   await page.locator("[data-photo-composer-editor]").waitFor();
-  assert.equal(await page.locator("[data-editor-theme]").count(), 8);
   assert.equal(await page.locator('[data-mixer="coverLayout"]').count(), 0);
+  await design(page, "templates");
+  assert.equal(await page.locator("[data-editor-theme]").count(), 8);
 }
 
 async function customize(page, save) {
+  await design(page, "decor");
+  const palette = page.locator('button[data-composer-palette="OLIVE"]');
+  await save(() => palette.click());
+  assert.equal(await palette.getAttribute("aria-pressed"), "true");
+  await design(page, "cover");
   const editor = page.locator("[data-photo-composer-editor]");
-  for (const [key, value] of [["palette", "OLIVE"], ["overlay", "DEEP"], ["caption-style", "GLASS"], ["text", "CUSTOM"]]) {
+  for (const [key, value] of [["overlay", "DEEP"], ["caption-style", "GLASS"], ["text", "CUSTOM"]]) {
     const button = editor.locator('button[data-composer-' + key + '="' + value + '"]');
     await save(() => button.click());
     assert.equal(await button.getAttribute("aria-pressed"), "true");
@@ -367,14 +375,18 @@ async function editAndPublish(page) {
   assert.deepEqual(draft.photoComposer, settings, "edits reached the stored draft");
 
   // Switching away must neither restyle the unrelated design nor erase the studio edits.
+  await design(page, "templates");
   await save(() => page.locator('[data-editor-theme="citrus-villa"]').click());
-  await page.locator('[data-current-cover="citrus-villa"]').waitFor();
+  await design(page, "cover");
+  await page.locator('#studio-preview [data-invitation-cover="citrus-villa"]').waitFor({ state: "attached" });
   assert.equal(await page.locator("[data-photo-composer-editor]").count(), 0);
   assert.equal(await page.locator("#studio-preview [data-photo-composer]").count(), 0);
+  await design(page, "templates");
   await save(() => page.locator('[data-editor-theme="in-frame"]').click());
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator('[data-vowly-studio="ready"]').waitFor();
   await page.locator('[data-editor-theme="in-frame"][aria-pressed="true"]').waitFor();
+  await design(page, "cover");
   for (const device of ["desktop", "mobile"]) {
     await checkStage(await chooseDevice(page, device), device, settings);
   }

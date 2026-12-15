@@ -13,14 +13,14 @@ import { WeddingStudio } from "@/features/studio/wedding-studio";
 export default async function ConstructorPage({
   searchParams,
 }: {
-  searchParams: Promise<{ siteId?: TabParam; tab?: TabParam; adminPreview?: TabParam }>;
+  searchParams: Promise<{ siteId?: TabParam; tab?: TabParam; section?: TabParam; adminPreview?: TabParam }>;
 }) {
-  const { siteId, tab, adminPreview } = await searchParams;
+  const { siteId, tab, section, adminPreview } = await searchParams;
   if (!siteId && adminPreview !== undefined && await getCurrentAdmin()) {
     const config = await getProductVisualConfig().catch(() => defaultProductVisualConfig);
     return <WeddingStudio initialData={makeEditorialDemo(editorialThemes[0])}
       initialTab="publish" copy={studioCopy(config.constructor)} visualPreview />;
 
   }
-  redirect(studioDestination(siteId, tab));
+  redirect(studioDestination(siteId, tab, section));
 }

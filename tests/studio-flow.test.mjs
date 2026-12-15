@@ -31,6 +31,23 @@ const complete = {
   multilingualInvitation: true, postWeddingAutoEnabled: true, personalLinks: true,
 };
 
+test("Studio routes keep design sub-tabs and normalize old style and music links", async () => {
+  const { designSections, studioDestination, studioDesignSection } = await import("@/features/studio/sections");
+  const project = "test_15-abc";
+  const base = "/builder/" + project;
+  assert.deepEqual(designSections, ["templates", "cover", "date", "decor", "music"]);
+  for (const section of designSections) {
+    const suffix = section === "templates" ? "" : "&section=" + section;
+    assert.equal(studioDesignSection(section), section);
+    assert.equal(studioDestination(project, "design", section), base + "?tab=design" + suffix);
+  }
+  assert.equal(studioDestination(project, "music", "date"), base + "?tab=design&section=music");
+  assert.equal(studioDestination(project, "styles", "cover"), base + "?tab=design&section=decor");
+  assert.equal(studioDestination(project, "design", ["date", "cover"]), base + "?tab=design&section=date");
+  assert.equal(studioDestination(project, "design", "date&tab=publish"), base + "?tab=design");
+  assert.equal(studioDestination(project, "content", "music"), base);
+});
+
 test("All current and legacy theme slugs select the matching API template", async () => {
   const { editorialThemes, isPhotoTheme } = await import("@/features/onboarding/lib/editorial-themes");
   assert.equal(editorialThemes.length, 19);

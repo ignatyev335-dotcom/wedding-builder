@@ -17,8 +17,9 @@ try {
   await page.waitForURL(/\/builder\//);
   await page.locator('[data-vowly-studio="ready"]').waitFor();
   await page.locator('[data-studio-tab="design"]').click();
+  await page.locator('[data-design-tab="date"]').click();
   const timer = page.locator('details[data-mixer="timerStyle"]');
-  await timer.locator("summary").click();
+  if (!await timer.evaluate(el => el.open)) await timer.locator("summary").click();
   const saved = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method()==="PATCH");
   await timer.locator('label[data-option="FLIP"]').click();
   assert.ok((await saved).ok());
@@ -36,6 +37,7 @@ try {
   assert.ok(await title.isEditable());
 
   await page.locator('[data-studio-tab="design"]').click();
+  await page.locator('[data-design-tab="templates"]').click();
   const writes = [];
   page.on("request", r => {
     if(r.method()==="PATCH" && r.url().endsWith("/content")) writes.push(r.url());

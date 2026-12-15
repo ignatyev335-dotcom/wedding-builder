@@ -20,6 +20,8 @@ async function save(page, action) {
 }
 
 async function pick(page, group, value, persist = true) {
+  const area = group.startsWith("cover") ? "cover" : "date";
+  await page.locator('[data-design-tab="' + area + '"]').click();
   const box = page.locator('details[data-mixer="' + group + '"]');
   if (await box.getAttribute("open") === null) await box.locator("summary").click();
   const choice = box.locator('label[data-option="' + value + '"]');
@@ -134,16 +136,17 @@ try {
     await page.locator("[data-preview-toggle]").click();
   };
   await checkPreview();
-  await save(page, () => page.locator('[data-editor-theme="midnight"]').click());
+  await page.locator('[data-design-tab="templates"]').click();
+  await save(page, () => page.locator('[data-editor-theme="citrus-villa"]').click());
   await checkPreview();
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.locator('[data-editor-theme="midnight"][aria-pressed=true]').waitFor();
+  await page.locator('[data-editor-theme="citrus-villa"][aria-pressed=true]').waitFor();
   for (const [k,v] of [["coverFont","MARCK"], ["coverLayout","RIGHT"], ["calendarStyle","STRIP"], ["timerStyle","FLIP"]]) await pick(page,k,v,false);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
   if (out) await page.screenshot({path:out + "/mixer-mobile.png"});
 
   await pick(page,"coverLayout","AUTO");
-  await page.getByRole("button", { name: /^Обложка и галерея/ }).click();
+  await page.locator('[data-media-scope="cover"]').waitFor();
   const wide = await photoFixture(page, 1600, 900);
   const tall = await photoFixture(page, 800, 1200);
   await save(page, () => page.getByTestId("cover-photo-input").setInputFiles(wide));

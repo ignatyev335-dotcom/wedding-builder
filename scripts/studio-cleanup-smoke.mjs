@@ -82,18 +82,19 @@ try {
     if (shots) await page.screenshot({path:shots + "/" + width + "-content.jpg"});
     assert.equal(await (await section("COUNTDOWN")).getByRole("button",{name:"Оформление таймера"}).count(),0);
     await page.locator('[data-studio-tab="design"]').click();
+    await page.locator('[data-design-tab="date"]').click();
     const timer = page.locator('details[data-mixer="timerStyle"]');
-    await timer.locator("summary").click();
-    assert.equal(await timer.count(),1,"One style selector, in Design");
+    if (!await timer.evaluate(el=>el.open)) await timer.locator("summary").click();
+    assert.equal(await timer.count(),1,"One style selector, in Design → Дата");
     assert.ok(await page.locator("[data-studio-page]").evaluate(el=>el.scrollWidth <= el.clientWidth + 1));
     if (shots) await page.screenshot({path:shots + "/" + width + "-timer.jpg"});
-    await page.getByRole("button",{name:/^Расширенный дизайн/}).click();
-    const advanced = page.locator('[data-studio-page="styles"]');
-    await advanced.getByRole("heading",{name:"Расширенный дизайн"}).waitFor();
-    assert.equal(await advanced.locator("[data-editor-theme]").count(),0);
-    for (const name of ["Палитра","Шрифты","Форма фото","Карточки"]) {
-      await advanced.getByRole("button",{name,exact:true}).click();
-      assert.ok(await advanced.evaluate(el=>el.scrollWidth <= el.clientWidth + 1),name);
+    await page.locator('[data-design-tab="decor"]').click();
+    const advanced = page.locator('[data-studio-decor]');
+    await advanced.waitFor();
+    assert.equal(await page.locator("[data-editor-theme]").count(),0);
+    for (const id of ["palette","fonts","mask","cards"]) {
+      await advanced.locator('[data-decor-group="'+id+'"]').waitFor();
+      assert.ok(await advanced.evaluate(el=>el.scrollWidth <= el.clientWidth + 1),id);
     }
     if (shots) await page.screenshot({path:shots + "/" + width + "-advanced.jpg"});
     await page.locator('[data-studio-tab="content"]').click();

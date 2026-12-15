@@ -620,16 +620,24 @@ async function localRoundTrip(state, browser, screen, portrait) {
   await save(() => activate(page, page.locator('[data-editor-theme="' + changedTheme + '"]')));
   await page.locator('[data-editor-theme="' + changedTheme + '"][aria-pressed="true"]').waitFor();
   await appState(page, screen.label + "-design", true);
-  await activate(page, page.getByRole("button", { name: /^(?:Добавить фото на обложку|Заменить фото на обложке|Фото и галерея)/ }));
-  await page.getByTestId("studio-media").waitFor();
+  await activate(page, page.locator('[data-design-tab="cover"]'));
+  await page.locator('[data-media-scope="cover"]').waitFor();
   assert.equal(await page.getByTestId("cover-photo-input").count(), Number(portrait));
   assert.equal(await page.getByTestId("mobile-photo-input").count(), Number(portrait));
-  assert.equal(await page.getByTestId("gallery-photo-input").count(), 1);
+  assert.equal(await page.getByTestId("gallery-photo-input").count(), 0, "gallery must be separate from the cover");
   assert.equal(await page.getByTestId("cover-photo-preview").count(), 0, "new project contains a demo image");
   await appState(page, screen.label + "-media-" + changedTheme, true);
-  await activate(page, page.getByRole("button", { name: "К дизайну", exact: true }));
+  await activate(page, page.locator('[data-studio-tab="content"]'));
+  const story = page.locator('[data-studio-block="GALLERY"]');
+  await activate(page, story.locator("button[aria-expanded]"));
+  await activate(page, story.getByRole("button", { name: /^Добавить фото в Love Story/ }));
+  await page.locator('[data-media-scope="gallery"]').waitFor();
+  assert.equal(await page.getByTestId("gallery-photo-input").count(), 1);
+  assert.equal(await page.getByTestId("cover-photo-input").count(), 0);
+  await activate(page, page.getByRole("button", { name: "К содержанию", exact: true }));
   if (!screen.mobile && !portrait) {
-    await activate(page, page.locator('[data-studio-page="design"]').getByRole("button", { name: /^Музыка/ }));
+    await activate(page, page.locator('[data-studio-tab="design"]'));
+    await activate(page, page.locator('[data-design-tab="music"]'));
     const music = page.locator(".custom-music-upload input:enabled");
     await save(() => music.setInputFiles("public/vowly/audio/letter.mp3"));
     const track = page.locator(".custom-music-preview audio");
@@ -663,7 +671,8 @@ async function localRoundTrip(state, browser, screen, portrait) {
     assert.equal(await page.locator(".publish-result > a").count(), 0, "published without required photo");
     await activate(page, page.getByTestId("publish-add-photo"));
     await page.getByTestId("studio-media").waitFor();
-    assert.equal(originOf(page).searchParams.get("tab"), "media");
+    assert.equal(originOf(page).searchParams.get("tab"), "design");
+    assert.equal(originOf(page).searchParams.get("section"), "cover");
     const upload = async (target, path) => {
       const input = page.getByTestId(target + "-photo-input");
       await save(() => input.setInputFiles(path));

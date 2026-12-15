@@ -261,6 +261,7 @@ async function publish(edition) {
   await page.locator('[data-vowly-studio="ready"]').waitFor();
   const api = "/api/wedding-sites/" + new URL(page.url()).pathname.split("/").pop();
   const tab = name => page.locator('[data-studio-tab="' + name + '"]').click();
+  const design = area => page.locator('[data-design-tab="' + area + '"]').click();
   async function patch(action, status = 200, suffix = "/content") {
     const saved = page.waitForResponse(r => r.request().method() === "PATCH" && new URL(r.url()).pathname === api + suffix);
     await action();
@@ -290,7 +291,7 @@ async function publish(edition) {
     assert.ok(focus?.width > .5, "missing " + field);
     sources[key] = { src, focus };
   }
-  await tab("design");
+  await design("templates");
   await page.setViewportSize(screens[0]);
   await page.locator('[data-photo-filter="folk"]').click();
   const options = page.locator("[data-editor-theme]");
@@ -306,17 +307,20 @@ async function publish(edition) {
   }
   await page.setViewportSize(screens[1]);
   for (const [k, value] of Object.entries(mix)) {
+    await design(k.startsWith("cover") ? "cover" : "date");
     const picker = page.locator('details[data-mixer="' + k + '"]');
     if (!await picker.evaluate(node => node.open)) await picker.locator("summary").click();
     const choice = picker.locator('label[data-option="' + value + '"]');
     if (!await choice.locator("input").isChecked()) await patch(() => choice.click());
   }
+  await design("templates");
   for (const theme of ["red-window", slug]) {
     await patch(() => page.locator('[data-editor-theme="' + theme + '"]').click());
   }
   await page.reload({ waitUntil: "domcontentloaded" });
   await page.locator('[data-editor-theme="' + slug + '"][aria-pressed="true"]').waitFor();
   for (const [k, value] of Object.entries(mix)) {
+    await design(k.startsWith("cover") ? "cover" : "date");
     assert.ok(await page.locator('details[data-mixer="' + k + '"] input[value="' + value + '"]').isChecked(), k + " lost");
   }
   await tab("publish");

@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowUp, Check, ImagePlus, Monitor, Move, RotateCcw, Smartphone } from "lucide-react";
+import { ArrowUp, ImagePlus, Monitor, Move, RotateCcw, Smartphone } from "lucide-react";
 import { useRef, useState, type CSSProperties } from "react";
 import {
-  coverFrameRatio, photoCaptionCodes, photoComposerTextLimit, photoOverlayCodes, photoPaletteCodes,
+  coverFrameRatio, photoCaptionCodes, photoComposerTextLimit, photoOverlayCodes,
   photoPalettes, photoTextModes, type PhotoComposer,
 } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -66,22 +66,6 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
         <Move size={16} aria-hidden="true"/>
         <span>Перетащите надпись. Для телефона и компьютера положение сохраняется отдельно.</span>
       </p>}
-    </div>
-
-    <div className={c.field} role="group" aria-label="Палитра приглашения">
-      <div className={c.label}>Палитра приглашения <span>{tone.label}</span></div>
-      <div className={c.swatches}>
-        {photoPaletteCodes.map((code) => {
-          const palette = photoPalettes[code];
-          const chosen = settings.palette === code;
-          return <button type="button" key={code} aria-pressed={chosen} data-composer-palette={code}
-            aria-label={palette.label} title={palette.label} onClick={() => update({ palette: code })}>
-            <span style={{ background: `linear-gradient(130deg, ${palette.ink} 0 24%, ${palette.accent} 24% 72%, ${palette.surface} 72%)` }}>
-              {chosen && <Check size={16} strokeWidth={2.6} aria-hidden="true"/>}
-            </span>
-          </button>;
-        })}
-      </div>
     </div>
 
     <div className={c.field} role="group" aria-label="Градиент на фото">
