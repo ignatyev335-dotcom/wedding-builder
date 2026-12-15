@@ -208,7 +208,7 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
   }
   function timerSample(style: CountdownStyleCode) {
     return <span className={s.timerSpecimen}>
-      <CountdownArt style={style === "AUTO" ? timerAuto : style} values={[28,8,30,5]} language={v.language} compact/>
+      <CountdownArt style={style === "AUTO" ? timerAuto : style} values={[28,8,30,5]} language={v.language} collection={universal} compact/>
     </span>;
   }
 

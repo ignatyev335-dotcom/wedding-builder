@@ -162,6 +162,9 @@
 }
 .option input:checked + .card .label { background: linear-gradient(180deg, #fbf2ee, var(--tint)); }
 .buttons button { background: linear-gradient(145deg, #fffdf9, #f5ebe3); box-shadow: 0 2px 4px #40271f14; }
+@media (min-width: 880px), (any-hover: hover) and (any-pointer: fine) {
+  .buttons { display: none; }
+}
 @media (any-hover: hover) and (any-pointer: fine) {
   .rail {
     padding-bottom: 12px;
@@ -178,13 +181,7 @@
     border-radius:10px;
   }
   .rail::-webkit-scrollbar-thumb:hover { background:#84645e; }
-  .rail[data-rail-dragging] *, .rail[data-rail-dragging] { cursor: grabbing !important; }
+  .option input { cursor: grab; }
+  .rail[data-rail-dragging] .option input, .rail[data-rail-dragging] { cursor: grabbing; }
   @media (min-width:880px) { .card { grid-template-rows: 101px minmax(22px, auto); } }
-  @media (prefers-reduced-motion:no-preference) {
-    .card { transition: transform 160ms ease, box-shadow 160ms ease; }
-    .rail:not([data-rail-dragging]) .option:hover .card {
-      transform: translateY(-2px);
-      box-shadow: inset 0 1px 0 #fff9, 0 5px 11px -4px #40271f65;
-    }
-  }
 }

@@ -2,6 +2,7 @@ import { useId, type CSSProperties, type ReactElement } from "react";
 
 import type { CountdownStyleCode, LanguageCode } from "@/entities/wedding/model";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
+import { AtelierCountdown, isAtelierStyle } from "./countdown-atelier";
 import s from "./countdown-art.module.css";
 
 type Style = Exclude<CountdownStyleCode, "AUTO">;
@@ -10,6 +11,7 @@ type CountdownArtProps = {
   values?: readonly [number, number, number, number];
   language?: LanguageCode;
   compact?: boolean;
+  collection?: boolean;
 };
 
 const units = ["days", "hours", "minutes", "seconds"] as const;
@@ -290,7 +292,17 @@ const ornaments: Partial<Record<Style, ReactElement>> = {
 };
 
 /** Stateless: the editor uses the same artwork without starting more clocks. */
-export function CountdownArt({ style, values = [128, 8, 30, 5], language = "RU", compact = false }: CountdownArtProps) {
+export function CountdownArt({
+  style, values = [128, 8, 30, 5], language = "RU", compact = false, collection = false,
+}: CountdownArtProps) {
+  if (collection && isAtelierStyle(style))
+    return <AtelierCountdown style={style} values={values} language={language} compact={compact}/>;
+  return <ClassicCountdownArt style={style} values={values} language={language} compact={compact}/>;
+}
+
+function ClassicCountdownArt({
+  style, values, language, compact,
+}: Required<Pick<CountdownArtProps, "style" | "values" | "language" | "compact">>) {
   const Container = compact ? "span" : "div";
   const prefix = "clock-" + useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const paints = materials[style];

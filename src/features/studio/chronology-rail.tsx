@@ -5,6 +5,7 @@ import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type React
 import s from "./chronology-rail.module.css";
 
 const desktopWheel = "(any-hover: hover) and (any-pointer: fine)";
+const narrowViewport = "(max-width: 879px)";
 type Grip = { id: number; x: number; y: number; left: number; moving: boolean };
 
 type RailProps<Code extends string> = {
@@ -28,14 +29,7 @@ export function ChronologyRail<Code extends string>({
   const initiallyAligned = useRef(false);
   const grip = useRef<Grip | null>(null);
   const suppressClick = useRef(false);
-  const [dragging, setDragging] = useState(false);
   const [edges, setEdges] = useState({start:true,end:false});
-
-  function measure(row: HTMLElement) {
-    const start = row.scrollLeft < 3;
-    const end = row.scrollLeft >= row.scrollWidth - row.clientWidth - 3;
-    setEdges(prev => prev.start === start && prev.end === end ? prev : {start,end});
-  }
 
   useLayoutEffect(() => {
     const row = rail.current;
@@ -45,38 +39,65 @@ export function ChronologyRail<Code extends string>({
       const item = row.querySelector<HTMLElement>("label:has(input:checked)");
       if (item) row.scrollLeft += item.getBoundingClientRect().left - row.getBoundingClientRect().left - 6;
     }
-    const resize = new ResizeObserver(() => measure(row));
-    resize.observe(row);
     const desktop = window.matchMedia(desktopWheel);
-    function wheel(event: WheelEvent) {
-      // A Windows mouse normally emits only deltaY. A trackpad or Shift+wheel
-      // already scrolls horizontally; do not capture those or browser zoom.
-      if (!row || !desktop.matches || grip.current?.moving || event.ctrlKey || event.metaKey ||
-          event.shiftKey || !event.cancelable) return;
-      const mode = event.deltaMode;
-      if (Math.abs(event.deltaX) >= Math.abs(event.deltaY)) return;
-      const unit = mode === 1 ? 18 : mode === 2 ? row.clientWidth : 1;
-      const max = row.scrollWidth - row.clientWidth;
-      const left = Math.max(0, Math.min(max, row.scrollLeft + event.deltaY * unit));
-      if (Math.abs(left - row.scrollLeft) >= 1) {
-        event.preventDefault();
-        row.scrollLeft = left;
-        return;
-      }
-      // Some browsers keep a wheel burst latched onto a horizontal rail even
-      // when it has reached an edge. Hand the vertical delta back to the editor.
-      const editor = row.closest<HTMLElement>('[data-studio-page="design"]');
-      if (!editor) return;
-      const top = Math.max(0, Math.min(editor.scrollHeight - editor.clientHeight,
-        editor.scrollTop + event.deltaY * (mode === 2 ? editor.clientHeight : unit)));
-      if (Math.abs(top - editor.scrollTop) < 1) return;
-      event.preventDefault();
-      editor.scrollTop = top;
+    const narrow = window.matchMedia(narrowViewport);
+    const editor = row.closest<HTMLElement>('[data-studio-page="design"]');
+    let max = 0;
+    let frame = 0;
+    let pending = 0;
+    let parentRatio = 1;
+
+    function syncButtons() {
+      if (!row || !narrow.matches || desktop.matches) return;
+      const start = row.scrollLeft < 3;
+      const end = row.scrollLeft >= max - 3;
+      setEdges(prev => prev.start === start && prev.end === end ? prev : {start,end});
     }
-    row.addEventListener("wheel", wheel,{passive:false});
+    function measure() {
+      if (!row) return;
+      max = Math.max(0, row.scrollWidth - row.clientWidth);
+      syncButtons();
+    }
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(row);
+    function flush() {
+      frame = 0;
+      if (!row) return;
+      // Preserve high-resolution fractions; write at most once per frame.
+      const distance = Math.trunc(pending);
+      if (!distance) return;
+      pending -= distance;
+      const left = row.scrollLeft;
+      const target = Math.max(0, Math.min(max, left + distance));
+      if (target !== left) row.scrollLeft = target;
+      // Hand off the remainder of this very tick, not just the next wheel burst.
+      const remainder = distance - (target - left);
+      if (remainder && editor) editor.scrollTop += remainder * parentRatio;
+    }
+    function wheel(event: WheelEvent) {
+      // Keep native horizontal gestures and zoom; only remap a vertical mouse wheel.
+      if (!row || !desktop.matches || max <= 0 || grip.current?.moving ||
+          event.ctrlKey || event.metaKey || event.shiftKey || !event.cancelable) return;
+      const mode = event.deltaMode;
+      if (event.deltaX || !event.deltaY) return;
+      const unit = mode === 1 ? 18 : mode === 2 ? Math.max(1, row.clientWidth) : 1;
+      parentRatio = mode === 2 && editor ? editor.clientHeight / unit : 1;
+      event.preventDefault();
+      pending += event.deltaY * unit;
+      if (!frame) frame = requestAnimationFrame(flush);
+    }
+    row.addEventListener("scroll", syncButtons, { passive: true });
+    row.addEventListener("wheel", wheel, { passive: false });
+    narrow.addEventListener("change", syncButtons);
+    desktop.addEventListener("change", syncButtons);
     return () => {
+      if (frame) cancelAnimationFrame(frame);
       resize.disconnect();
-      row.removeEventListener("wheel",wheel);
+      row.removeEventListener("scroll", syncButtons);
+      row.removeEventListener("wheel", wheel);
+      narrow.removeEventListener("change", syncButtons);
+      desktop.removeEventListener("change", syncButtons);
     };
   }, []);
 
@@ -99,7 +120,7 @@ export function ChronologyRail<Code extends string>({
       start.moving = true;
       suppressClick.current = true;
       event.currentTarget.setPointerCapture(event.pointerId);
-      setDragging(true);
+      event.currentTarget.dataset.railDragging = "true";
     }
     event.preventDefault();
     event.currentTarget.scrollLeft = start.left - distance;
@@ -108,7 +129,7 @@ export function ChronologyRail<Code extends string>({
   function release(event: PointerEvent<HTMLDivElement>) {
     if (grip.current?.id !== event.pointerId) return;
     grip.current = null;
-    setDragging(false);
+    delete event.currentTarget.dataset.railDragging;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
   }
 
@@ -135,8 +156,6 @@ export function ChronologyRail<Code extends string>({
       </div>
     </header>
     <div ref={rail} className={s.rail} id={id + "-list"} role="radiogroup" aria-labelledby={id + "-title"}
-      data-rail-dragging={dragging || undefined}
-      onScroll={(event)=>measure(event.currentTarget)}
       onPointerDown={grab} onPointerMove={pull} onPointerUp={release} onPointerCancel={release}
       onLostPointerCapture={release} onPointerLeave={(event)=>{ if (!grip.current?.moving) release(event); }}
       onClickCapture={event=>{

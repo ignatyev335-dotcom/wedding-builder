@@ -190,6 +190,7 @@ export function InvitationPreview({
     coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
   }, previewMode);
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
+  const universalDesign = isUniversalDesign(currentTheme, draft.designPolicy);
   const customFontFace = getDesignThemeFontFace(designTheme, customFont);
 
   return (
@@ -199,7 +200,7 @@ export function InvitationPreview({
       }`}
       style={getInvitationDesignStyle(designTheme, customFont, composer)}
       data-invitation-theme={currentTheme}
-      data-chronology-finish={isUniversalDesign(currentTheme, draft.designPolicy) ? "relief" : undefined}
+      data-chronology-finish={universalDesign ? "relief" : undefined}
       data-composer-palette={composer?.palette}
       lang={language.toLowerCase()}
     >
@@ -394,6 +395,7 @@ export function InvitationPreview({
             ceremonyTime={ceremonyTime}
             style={resolveCountdownStyle(currentTheme, timerStyle, countdownStyle)}
             language={language}
+            collection={universalDesign}
           />
         </section>
       )}
@@ -950,11 +952,13 @@ function Countdown({
   ceremonyTime,
   style,
   language,
+  collection,
 }: {
   weddingDate: string;
   ceremonyTime: string;
   style: Exclude<CountdownStyleCode, "AUTO">;
   language: LanguageCode;
+  collection: boolean;
 }) {
   const target = useMemo(
     () => ceremonyStart(weddingDate, ceremonyTime),
@@ -976,5 +980,5 @@ function Countdown({
   const minutes = Math.floor((remaining / 60_000) % 60);
   const seconds = Math.floor((remaining / 1000) % 60);
 
-  return <CountdownArt style={style} values={[days, hours, minutes, seconds]} language={language} />;
+  return <CountdownArt style={style} values={[days, hours, minutes, seconds]} language={language} collection={collection} />;
 }

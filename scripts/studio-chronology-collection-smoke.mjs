@@ -12,7 +12,7 @@ const shared=["ARCH","BOTANICAL","LETTER","RIBBON","SEAL","PETALS","VOWS"];
 const calendarCodes=[...shared,"ALMANAC","PLATE","MONTH","STRIP","ORBIT"];
 const timerCodes=["MINIMAL",...shared,"PEARL","TILES","CRYSTAL","DIAL"];
 async function pageAt(width,height=900){
-  const page=await browser.newPage({viewport:{width,height},locale:"ru-RU",reducedMotion:"reduce",hasTouch:width<880});
+  const page=await browser.newPage({viewport:{width,height},locale:"ru-RU",reducedMotion:width>=880 ? "no-preference" : "reduce",hasTouch:width<880});
   await page.route("**/*",route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
   await page.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
   return page;
@@ -46,6 +46,10 @@ try{
     assert.equal(await picker.locator("details, summary").count(),0,"both collections are visible without separate sub-tabs or disclosures");
     assert.equal(await picker.getByText("Кинолента",{exact:true}).count(),0);
     if(width===1440){
+      for(const row of [calendar,timer]){
+        assert.equal(await row.getByRole("button",{name:/^(Предыдущие|Следующие)/}).count(),0,
+          "desktop rails have no visible paging arrows");
+      }
       const rail=calendar.getByRole("radiogroup");
       const editor=page.locator('[data-studio-page="design"]');
       const left=()=>rail.evaluate(el=>el.scrollLeft);
@@ -62,6 +66,13 @@ try{
         fromTrackpad,{timeout:2500});
       assert.equal(await top(),before,"native horizontal scrolling still works");
       await rail.evaluate(el=>{el.scrollLeft=0;});
+      // Subpixel deltas from a high-resolution wheel must accumulate.
+      await rail.evaluate(el=>{
+        for(let i=0;i<60;i++) el.dispatchEvent(new WheelEvent("wheel",{deltaY:.4,cancelable:true,bubbles:true}));
+      });
+      await page.waitForFunction(()=>document.querySelector('[data-mixer="calendarStyle"] [role=radiogroup]').scrollLeft>=20,
+        null,{timeout:2500});
+      await rail.evaluate(el=>{el.scrollLeft=0;});
       const box=await rail.boundingBox();
       const selected=await rail.locator("input:checked").inputValue();
       const dragY=box.y+55;
@@ -71,7 +82,7 @@ try{
       await page.mouse.up();
       assert.ok(await left() > 70,"dragging the rail scrolls options");
       assert.equal(await rail.locator("input:checked").inputValue(),selected,"drag does not select a style");
-      await rail.evaluate(el=>{el.scrollLeft=el.scrollWidth;});
+      await rail.evaluate(el=>{el.scrollLeft=el.scrollWidth-el.clientWidth-4;});
       await rail.hover();
       const atEnd=await top();
       assert.ok(await editor.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop>8),
@@ -79,6 +90,13 @@ try{
       await page.mouse.wheel(0,360);
       await page.waitForFunction(previous=>document.querySelector('[data-studio-page="design"]').scrollTop>previous+1,
         atEnd,{timeout:2500});
+      // A repeated physical wheel burst over timer cards should work too.
+      const timers=timer.getByRole("radiogroup");
+      await timers.hover();
+      await timers.evaluate(el=>{el.scrollLeft=0;});
+      for(let i=0;i<8;i++) await page.mouse.wheel(0,42);
+      await page.waitForFunction(()=>document.querySelector('[data-mixer="timerStyle"] [role=radiogroup]').scrollLeft>=300,
+        null,{timeout:2500});
       await page.setViewportSize({width,height:900});
       await editor.evaluate(el=>el.scrollTop=0);
       await rail.evaluate(el=>el.scrollLeft=0);
@@ -90,8 +108,14 @@ try{
     const option=(loc,code)=>loc.locator('[data-option="'+code+'"]');
     const preview=(which,code)=>canvas.locator('[data-'+which+'-style="'+code+'"]');
     const sequence=width<880 ? ["ARCH","BOTANICAL","SEAL","PETALS"] : [...shared,"ALMANAC","PLATE"];
-    await calendar.getByRole("button",{name:"Следующие календари"}).click();
-    assert.ok(await calendar.getByRole("radiogroup").evaluate(el=>el.scrollLeft>0),"collection navigation can reveal more samples");
+    if(width<880){
+      await calendar.getByRole("button",{name:"Следующие календари"}).click();
+      assert.ok(await calendar.getByRole("radiogroup").evaluate(el=>el.scrollLeft>0),"touch helper can reveal more samples");
+    } else {
+      await option(calendar,"ARCH").getByRole("radio").focus();
+      await page.keyboard.press("ArrowRight");
+      assert.equal(await option(calendar,"BOTANICAL").getByRole("radio").isChecked(),true,"keyboard navigation still selects");
+    }
     for(const code of sequence){
       await option(calendar,code).click();
       await preview("calendar",code).waitFor({state:"attached"});
@@ -100,6 +124,8 @@ try{
     for(const code of (width<880?["LETTER","RIBBON","PEARL"]:[...shared,"PEARL"])){
       await option(timer,code).click();
       await preview("countdown",code).waitFor({state:"attached"});
+      assert.equal(await preview("countdown",code).getAttribute("data-countdown-edition"),"atelier");
+      assert.equal(await option(timer,code).locator('[data-countdown-edition="atelier"]').count(),1);
       assert.equal(await option(timer,code).getByRole("radio").isChecked(),true);
     }
     await option(calendar,"ALMANAC").click();
@@ -125,7 +151,13 @@ try{
       const guest=await pageAt(390,844);
       await guest.goto(await link.getAttribute("href"));
       await guest.locator('[data-calendar-style="ALMANAC"]').waitFor({state:"attached"});
-      await guest.locator('[data-countdown-style="PEARL"]').waitFor({state:"attached"});
+      await guest.locator('[data-countdown-style="PEARL"][data-countdown-edition="atelier"]').waitFor({state:"attached"});
+      const second = '[data-countdown-style="PEARL"] [data-countdown-value="seconds"]';
+      const previousSecond = await guest.locator(second).textContent();
+      await guest.waitForFunction(({second, previousSecond})=>{
+        const current = document.querySelector(second)?.textContent;
+        return Boolean(current) && current !== previousSecond;
+      },{second, previousSecond},{timeout:3500});
       assert.equal(await guest.locator(".wedding-site-preview").getAttribute("data-chronology-finish"),"relief");
       assert.ok(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
       await guest.close();
@@ -135,6 +167,7 @@ try{
       assert.equal(await design("date").count(),0);
       await preview("calendar","CARVED").waitFor({state:"attached"});
       await preview("countdown","CARVED").waitFor({state:"attached"});
+      assert.equal(await preview("countdown","CARVED").getAttribute("data-countdown-edition"),null);
       assert.equal(await canvas.locator(".wedding-site-preview").getAttribute("data-chronology-finish"),null);
     }
     assert.deepEqual(errors,[]);

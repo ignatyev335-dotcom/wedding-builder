@@ -10,12 +10,13 @@ registerHooks({
   resolve(name, context, next) {
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
+    if (name === "./countdown-atelier") return next(name + ".tsx", context);
     return next(name, context);
   },
   load(url, context, next) {
-    if (url.endsWith("/countdown-art.module.css"))
+    if (/\/countdown-(art|atelier)\.module\.css$/.test(url))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!url.endsWith("/countdown-art.tsx")) return next(url, context);
+    if (!/\/countdown-(art|atelier)\.tsx$/.test(url)) return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -26,7 +27,7 @@ const { CountdownArt } = await import("../src/features/constructor/ui/theme/coun
 const { weddingCopy } = await import("@/features/wedding/lib/wedding-copy");
 const styles = ["LETTER", "BOTANICAL", "ARCH", "RIBBON", "VOWS", "SEAL", "PETALS", "PEARL"];
 const render = (style, props) => renderToStaticMarkup(createElement(CountdownArt, { style, ...props }));
-const drawing = markup => Array.from(markup.matchAll(/<svg\b.*?<\/svg>/gs), m => m[0]).filter(svg => !svg.includes("<defs>")).join("");
+const drawing = markup => Array.from(markup.matchAll(/<svg\b.*?<\/svg>/gs), m => m[0]).filter(svg => !svg.startsWith('<svg class="paintDefs"')).join("");
 
 test("each wedding timer uses its own engraving, also visible on the picker without a second live clock", () => {
   const designs = new Set();
@@ -75,4 +76,25 @@ test("layered finishes use locally scoped paint and keep old carved and film art
   assert.deepEqual(new Set(references), new Set(ids));
   for (const style of ["CARVED", "FILM", "FLIP"])
     assert.doesNotMatch(render(style), /Gradient|<defs>/, style);
+});
+
+test("the Photo Studio chooses a distinct print composition without changing any saved style or timer value", () => {
+  const finishes = ["MINIMAL", ...styles, "TILES", "CRYSTAL", "DIAL"];
+  const compositions = new Set();
+  for (const style of finishes) {
+    const actual = render(style, { collection: true, values: [43210, 4, 8, 24] });
+    const mini = render(style, { collection: true, compact: true, values: [43210, 4, 8, 24] });
+    assert.match(actual, /data-countdown-edition="atelier"/, style);
+    assert.match(actual, new RegExp(`data-countdown-style="${style}"`), style);
+    assert.match(mini, /data-countdown-edition="atelier"/, style);
+    const art = drawing(actual).replace(/clock-[a-zA-Z0-9_-]+/g, "ink");
+    assert.ok(art.length > 100, style);
+    compositions.add(art);
+    const values = [...actual.matchAll(/data-countdown-value="\w+"[^>]*>(\d+)<\/strong>/g)].map(([, value]) => value);
+    assert.deepEqual(values, ["43210", "04", "08", "24"]);
+    assert.doesNotMatch(render(style), /data-countdown-edition/, style);
+  }
+  assert.equal(compositions.size, finishes.length);
+  for (const style of ["CARVED", "FILM", "FLIP"])
+    assert.equal(render(style, { collection: true }), render(style), style);
 });

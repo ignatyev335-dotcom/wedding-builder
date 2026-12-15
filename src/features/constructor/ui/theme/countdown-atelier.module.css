@@ -1,0 +1,211 @@
+/* A series of wedding-stationery plates, not global timer overrides. A proof
+   is the same plate and actual numbers at card size, minus the tiny labels. */
+.atelier[data-countdown-edition="atelier"] {
+  --stock: var(--theme-bg, #f8f2eb);
+  --ink: var(--theme-text, #462126);
+  --tone: var(--theme-accent, #7d3540);
+  --cotton-light: color-mix(in srgb, var(--stock) 67%, white);
+  --cotton-edge: color-mix(in srgb, var(--stock) 73%, var(--tone));
+  --tone-shade: color-mix(in srgb, var(--tone) 61%, #241513);
+  --tone-glint: color-mix(in srgb, var(--tone) 75%, var(--stock));
+  --braid: color-mix(in srgb, var(--tone) 46%, var(--stock));
+  --sprig: color-mix(in srgb, var(--tone) 70%, #556246);
+  --pollen: color-mix(in srgb, #aa705d 42%, var(--tone));
+  --foil: color-mix(in srgb, #997547 69%, var(--tone));
+  --light-foil: #efd6ab;
+  --numerals: var(--ink);
+  --labels: color-mix(in srgb, var(--ink) 85%, var(--stock));
+  --type: "Vowly Cormorant", Georgia, serif;
+  --label-type: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  --cap: 56cqi;
+  --fit: 155cqi;
+  position: relative;
+  isolation: isolate;
+  container: clock / inline-size;
+  display: block;
+  width: min(100%, 560px);
+  aspect-ratio: 400 / var(--plate-height);
+  min-width: 0;
+  margin: clamp(16px, 4%, 36px) auto 0;
+  text-align: center;
+}
+@container invite (min-width: 740px) {
+  [data-invitation-theme="EDITORIAL"] [data-vowly-block="COUNTDOWN"][data-chapter] > .atelier[data-countdown-style]:first-of-type {
+    grid-row: 1 / 4;
+    margin-top: clamp(20px, 3cqi, 50px);
+  }
+}
+.atelier > .illustration {
+  inset: 0;
+  position: absolute;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.illustration .cast { paint-order: stroke fill; stroke-linejoin: round; }
+.atelier .readings {
+  --unit-gap: clamp(2px, 1.25cqi, 6px);
+  position: absolute;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  inset: 18% 7% 15%;
+  padding: 0;
+  margin: 0;
+  align-items: center;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.atelier[data-countdown-edition="atelier"] .unit[data-countdown-unit] {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  padding: 0;
+  margin: 0;
+  gap: var(--unit-gap);
+  color: var(--numerals);
+}
+.atelier .unit .window {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+}
+.atelier[data-countdown-edition="atelier"] .unit .window .figure[data-digits] {
+  display: block;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  color: var(--numerals);
+  font: 500 min(var(--cap), var(--fit) / var(--places), 80px)/1.12 var(--type);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: -.03em;
+  white-space: nowrap;
+}
+.atelier[data-countdown-edition="atelier"] .unit .unitLabel {
+  display: block;
+  position: relative;
+  color: var(--labels);
+  text-align: center;
+  text-transform: none;
+  padding: 0;
+  margin: 0;
+  font: 500 clamp(8px, 3.25cqi, 13px)/1.12 var(--label-type);
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+
+/* Explicit areas preserve chronological DOM order for assistive technology. */
+.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="days"] { grid-area: days; }
+.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="hours"] { grid-area: hours; }
+.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="minutes"] { grid-area: minutes; }
+.atelier[data-countdown-layout]:not([data-countdown-layout="row"]) [data-countdown-unit="seconds"] { grid-area: seconds; }
+
+.atelier[data-countdown-layout="crown"] .readings,
+.atelier[data-countdown-layout="face"] .readings {
+  grid-template-areas: "days days days" "hours minutes seconds";
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  grid-template-rows: minmax(0, 1.42fr) minmax(0, 1fr);
+  --cap: 44cqi;
+}
+.atelier[data-countdown-layout="crown"] [data-countdown-unit="days"],
+.atelier[data-countdown-layout="face"] [data-countdown-unit="days"] { --cap: 21.8cqi; }
+
+.atelier[data-countdown-art="MINIMAL"] .readings { inset: 17% 4.5% 19%; --cap: 48cqi; }
+.atelier[data-countdown-art="MINIMAL"] .figure { text-shadow: 0 1px var(--cotton-light); }
+.atelier:is([data-countdown-art="ARCH"],[data-countdown-art="RIBBON"],[data-countdown-art="SEAL"]) {
+  --tone: color-mix(in srgb, var(--theme-accent, #7d3540) 84%, #301619);
+}
+.atelier[data-countdown-art="ARCH"] .readings {
+  inset: 31% 18% 9%;
+  row-gap: 3cqi;
+  --numerals: var(--cotton-light);
+  --labels: var(--light-foil);
+}
+.atelier[data-countdown-art="BOTANICAL"] .readings,
+.atelier[data-countdown-art="PETALS"] .readings {
+  grid-template-areas: "days hours" "minutes seconds";
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  grid-template-rows: repeat(2, minmax(0,1fr));
+  inset: 10% 22% 12%;
+  row-gap: 1.75cqi;
+  --cap: 41cqi;
+}
+.atelier[data-countdown-art="BOTANICAL"] .figure { font-style: italic; }
+.atelier[data-countdown-art="PETALS"] .readings { inset: 11% 21% 12%; --cap: 42cqi; }
+
+.atelier[data-countdown-layout="letter"] .readings,
+.atelier[data-countdown-layout="bands"] .readings {
+  grid-template: "days hours" minmax(0,1fr) "days minutes" minmax(0,1fr) "days seconds" minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);
+}
+.atelier[data-countdown-layout="letter"] [data-countdown-unit]:not([data-countdown-unit="days"]),
+.atelier[data-countdown-layout="bands"] [data-countdown-unit]:not([data-countdown-unit="days"]) {
+  display: grid;
+  grid-template-columns: minmax(0,.8fr) minmax(0,1fr);
+  align-items: center;
+  gap: 0;
+  --cap: 46cqi;
+}
+.atelier[data-countdown-layout="letter"] [data-countdown-unit]:not([data-countdown-unit="days"]) .unitLabel,
+.atelier[data-countdown-layout="bands"] [data-countdown-unit]:not([data-countdown-unit="days"]) .unitLabel {
+  justify-self: start;
+}
+.atelier[data-countdown-art="LETTER"] .readings { inset: 17.5% 15% 37% 12%; --cap: 44cqi; }
+.atelier[data-countdown-art="LETTER"] .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 38cqi; }
+.atelier[data-countdown-art="RIBBON"] .readings {
+  inset: 19% 12% 27%;
+  --cap: 51cqi;
+  --numerals: var(--cotton-light);
+  --labels: var(--light-foil);
+}
+.atelier[data-countdown-art="SEAL"] .readings {
+  inset: 16% 16% 8%;
+  grid-template-rows: minmax(0,55fr) minmax(0,15fr) minmax(0,30fr);
+  grid-template-areas: "days days days" ". . ." "hours minutes seconds";
+}
+.atelier[data-countdown-art="SEAL"] .unit[data-countdown-unit="days"] {
+  --cap: 25.5cqi;
+  --fit: 88cqi;
+  --numerals: var(--cotton-light);
+  --labels: var(--light-foil);
+}
+.atelier[data-countdown-art="SEAL"] .unit[data-countdown-unit="days"] .window { width: 69%; --cap: 34cqi; --fit: 120cqi; }
+
+.atelier[data-countdown-art="VOWS"] .readings { inset: 18% 11% 17% 10%; --cap: 47cqi; }
+
+.atelier[data-countdown-art="PEARL"] .readings { inset: 39% 8% 17%; --cap: 49cqi; }
+.atelier[data-countdown-art="TILES"] .readings { inset: 29% 3% 17%; --cap: 51cqi; }
+.atelier[data-countdown-art="CRYSTAL"] .readings { inset: 28% 13% 25%; --cap: 56cqi; }
+.atelier[data-countdown-art="DIAL"] .readings {
+  inset: 22% 21% 10%;
+  grid-template-rows: minmax(0,49fr) minmax(0,18fr) minmax(0,33fr);
+  grid-template-areas: "days days days" ". . ." "hours minutes seconds";
+}
+.atelier[data-countdown-art="DIAL"] .unit[data-countdown-unit="days"] { --cap: 22cqi; }
+
+.atelier[data-countdown-edition="atelier"][data-countdown-sample] {
+  width: min(100%, var(--proof-max, 164px));
+  margin: 0;
+}
+.atelier[data-countdown-sample]:is([data-countdown-layout="crown"],[data-countdown-layout="face"]) {
+  --proof-max: 140px;
+}
+.atelier[data-countdown-sample]:is([data-countdown-layout="letter"],[data-countdown-layout="bands"]) {
+  --proof-max: 148px;
+}
+.atelier[data-countdown-sample] .unit[data-countdown-unit] {
+  grid-template-columns: minmax(0,1fr);
+  gap: 0;
+}
+.atelier[data-countdown-sample]:is([data-countdown-layout="letter"],[data-countdown-layout="bands"])
+  .unit[data-countdown-unit]:not([data-countdown-unit="days"]) { --cap: 17cqi; }
+.atelier[data-countdown-sample] .unit .unitLabel { display: none; }
