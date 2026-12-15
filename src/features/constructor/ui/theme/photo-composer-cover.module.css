@@ -50,7 +50,18 @@
   object-fit: contain; object-position: center;
 }
 .stage[data-cover-crop] .photo img {
-  object-fit: cover; object-position: var(--composer-crop);
+  object-fit: var(--composer-crop-fit);
+  object-position: var(--composer-crop);
+  /* Match the editor: zoom around the same anchor used for the fitted photo. */
+  transform-origin: var(--composer-crop);
+  transform: scale(var(--composer-crop-zoom));
+}
+@media (max-width: 767px) {
+  .photo[data-responsive-crop] {
+    --composer-crop: var(--composer-mobile-crop);
+    --composer-crop-fit: var(--composer-mobile-fit);
+    --composer-crop-zoom: var(--composer-mobile-zoom);
+  }
 }
 .stage[data-composer-x] { padding-block-start: var(--composer-inset); }
 .content {

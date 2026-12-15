@@ -11,7 +11,8 @@ import { useRef, useState } from "react";
 
 import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
-import { centeredCrop } from "@/features/constructor/lib/photo-composer";
+import { centeredCrop, wholePhotoCrop } from "@/features/constructor/lib/photo-composer";
+import { tieredDesignPolicy } from "@/entities/wedding/model";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -66,6 +67,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const lock = useRef(false);
   const live = () => useWeddingStore.getState().siteId === siteId;
   const composer = currentTheme === "EDITORIAL" ? state.photoComposer : undefined;
+  const sharedCover = currentTheme === "EDITORIAL" && state.designPolicy === tieredDesignPolicy;
   const portrait = isPhotoTheme(currentTheme);
   const theme = editorialThemes.find((item) => item.code === currentTheme);
   const hidden = hiddenBlocks?.includes("GALLERY");
@@ -109,10 +111,12 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       const alternate = isCoverPhoto(current.heroImageMobile) && current.heroImageMobile !== previous
         ? current.heroImageMobile : null;
       const framing = current.photoComposer;
+      const start = current.designPolicy === tieredDesignPolicy && current.currentTheme === "EDITORIAL"
+        ? wholePhotoCrop : centeredCrop;
       return {
         ...(framing && { photoComposer: { ...framing,
-          cropDesktop: photo || alternate ? centeredCrop : undefined,
-          cropMobile: alternate ? framing.cropMobile ?? centeredCrop : photo ? centeredCrop : undefined,
+          cropDesktop: photo || alternate ? start : undefined,
+          cropMobile: alternate ? framing.cropMobile ?? start : photo ? start : undefined,
         }}),
         heroImageDesktop: photo,
         coverPhoto: null,
@@ -126,15 +130,19 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   function pickCover(file: File, phone = false) {
     void change(() => imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000), photo => {
       setPhone(phone);
-      if (phone) useWeddingStore.setState(state => ({
-        ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
-          cropDesktop: isCoverPhoto(state.heroImageDesktop) || isCoverPhoto(state.coverPhoto)
-            ? state.photoComposer.cropDesktop : centeredCrop,
-          cropMobile: centeredCrop,
-        }}),
-        heroImageMobile: photo, coverFocusMobile: null, coverLayout: state.coverLayout ?? "AUTO",
-        coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
-      }));
+      if (phone) useWeddingStore.setState(state => {
+        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL"
+          ? wholePhotoCrop : centeredCrop;
+        return {
+          ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
+            cropDesktop: isCoverPhoto(state.heroImageDesktop) || isCoverPhoto(state.coverPhoto)
+              ? state.photoComposer.cropDesktop : start,
+            cropMobile: start,
+          }}),
+          heroImageMobile: photo, coverFocusMobile: null, coverLayout: state.coverLayout ?? "AUTO",
+          coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
+        };
+      });
       else replaceCover(photo);
     }, phone ? "Снимок для телефона сохранён." : "Обложка сохранена.");
   }
@@ -143,16 +151,20 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
     if (!useMobile) return save(() => replaceCover(null), "Основной снимок удалён.");
     return save(() => {
       setPhone(false);
-      useWeddingStore.setState(state => ({
-        ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
-          cropMobile: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? centeredCrop : undefined,
-          cropDesktop: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? state.photoComposer.cropDesktop : undefined,
-        }}),
-        heroImageMobile: null,
-        coverFocusMobile: null,
-        // An older editor used coverPhoto for a second, mobile-only frame.
-        coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
-      }));
+      useWeddingStore.setState(state => {
+        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL"
+          ? wholePhotoCrop : centeredCrop;
+        return {
+          ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
+            cropMobile: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? start : undefined,
+            cropDesktop: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? state.photoComposer.cropDesktop : undefined,
+          }}),
+          heroImageMobile: null,
+          coverFocusMobile: null,
+          // An older editor used coverPhoto for a second, mobile-only frame.
+          coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
+        };
+      });
     }, "Снимок для телефона удалён.");
   }
 
@@ -193,18 +205,23 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
           {(scope === "all" || !desktop) && (
             <header className={s.intro}>
               {scope === "all" && <h2>Фото на обложке</h2>}
-              {!hasPhoto && <p>Выберите фото для публикации. Один снимок подойдёт для всех экранов.</p>}
+              {!hasPhoto && <p>{sharedCover
+                ? "Загрузите один горизонтальный или вертикальный снимок. Он появится на обоих экранах."
+                : "Выберите фото для публикации. Один снимок подойдёт для всех экранов."}</p>}
               {!desktop && mobile && <p>Пока снимок для телефона показывается на всех экранах.</p>}
             </header>
           )}
 
           {composer ? <CoverCropEditor desktop={desktop} mobile={mobile} values={composer} disabled={busy}
-            onChange={(device, point) => void save(() => {
-              const latest = useWeddingStore.getState().photoComposer;
-              if (latest) useWeddingStore.setState({
-                photoComposer: { ...latest, [device === "mobile" ? "cropMobile" : "cropDesktop"]: point },
+            onChange={(device, point) => {
+              if (lock.current || !live()) return;
+              useWeddingStore.setState(current => {
+                if (!current.photoComposer) return current;
+                return { photoComposer: { ...current.photoComposer,
+                  [device === "mobile" ? "cropMobile" : "cropDesktop"]: point,
+                }};
               });
-            }, "Кадр сохранён.")} /> : (
+            }} /> : (
             <CoverFocusEditor desktop={desktop} mobile={mobile} useMobile={useMobile} onSelect={setPhone} />
           )}
           {composer && desktop && mobile && <div className={s.row} role="group" aria-label="Какой файл заменить или удалить">
@@ -227,7 +244,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
 
           {/* Only offer the missing source. When both exist, replacement and
               removal belong to the same photo as the focus rectangle. */}
-          {(!mobile || !desktop) && <div className={s.secondary}>
+          {(!sharedCover || mobile) && (!mobile || !desktop) && <div className={s.secondary}>
             <FileControl target={mobile ? "cover" : "mobile"} disabled={busy}
               title={mobile ? "Добавить основное фото" : "Добавить фото для телефона"}
               onPick={([file]) => pickCover(file, !mobile)} />

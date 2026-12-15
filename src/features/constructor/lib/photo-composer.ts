@@ -21,10 +21,47 @@ export const photoComposerPointSchema = z.object({
 });
 export type Point = z.infer<typeof photoComposerPointSchema>;
 
+// Do not add defaults to the schema: old drafts must round-trip without
+// acquiring new fields, and caption positions must stay plain points.
+const coverCropSchema = photoComposerPointSchema.extend({
+  fit: z.enum(["CONTAIN", "COVER"]).optional(),
+  zoom: z.number().min(1).max(3).optional(),
+});
+export type CoverCrop = z.infer<typeof coverCropSchema>;
+
 export const coverFrameRatio = { mobile: "390 / 844", desktop: "1440 / 900" } as const;
-export const centeredCrop: Point = { x: .5, y: .5 };
+export const centeredCrop: CoverCrop = { x: .5, y: .5 };
+export const wholePhotoCrop: CoverCrop = { ...centeredCrop, fit: "CONTAIN", zoom: 1 };
 export function cropPosition(point: Point) {
   return `${point.x * 100}% ${point.y * 100}%`;
+}
+
+export function cropFit(value?: CoverCrop | null) {
+  return value?.fit === "CONTAIN" ? "contain" : "cover";
+}
+
+export function cropZoom(value?: CoverCrop | null) {
+  return value?.zoom ?? 1;
+}
+
+// With object-position and transform-origin at the same fraction p, the
+// image starts at p * (frame - fittedSize * zoom) after the transform.
+// Only positive overflow can be panned; ignore sub-pixel rounding noise.
+export function cropOverflow(
+  frameWidth: number, frameHeight: number, imageWidth: number, imageHeight: number,
+  value?: CoverCrop | null,
+): Point {
+  if (![frameWidth, frameHeight, imageWidth, imageHeight].every(n => Number.isFinite(n) && n > 0)) {
+    return { x: 0, y: 0 };
+  }
+  const fit = cropFit(value) === "contain" ? Math.min : Math.max;
+  const scale = fit(frameWidth / imageWidth, frameHeight / imageHeight);
+  const zoom = cropZoom(value);
+  function overflow(frame: number, image: number) {
+    const excess = image * scale * zoom - frame;
+    return excess > 1e-8 ? excess : 0;
+  }
+  return { x: overflow(frameWidth, imageWidth), y: overflow(frameHeight, imageHeight) };
 }
 
 export const photoComposerSchema = z.object({
@@ -35,8 +72,8 @@ export const photoComposerSchema = z.object({
   customText: z.string().max(photoComposerTextLimit),
   desktop: photoComposerPointSchema.nullable(),
   mobile: photoComposerPointSchema.nullable(),
-  cropMobile: photoComposerPointSchema.optional(),
-  cropDesktop: photoComposerPointSchema.optional(),
+  cropMobile: coverCropSchema.optional(),
+  cropDesktop: coverCropSchema.optional(),
 });
 export type PhotoComposer = z.infer<typeof photoComposerSchema>;
 

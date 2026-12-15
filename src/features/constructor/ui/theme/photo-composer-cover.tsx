@@ -6,7 +6,9 @@ import type { CoverFocus, FontCode, LanguageCode } from "@/entities/wedding/mode
 import { coverTopInset } from "@/features/constructor/lib/cover-layout";
 import { isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
-import { cropPosition, photoPalettes, type PhotoComposer, type Point } from "@/features/constructor/lib/photo-composer";
+import {
+  cropFit, cropPosition, cropZoom, photoPalettes, type PhotoComposer, type Point,
+} from "@/features/constructor/lib/photo-composer";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { CoverPlacement } from "./cover-placement";
 import { invitationDay } from "./invitation-time";
@@ -115,7 +117,12 @@ export function PhotoComposerCover({
   const primaryMobile = !!mobilePhoto && (!photo || device === "mobile");
   const image = primaryMobile ? mobilePhoto : photo;
   const focus = primaryMobile ? coverFocusMobile : coverFocusDesktop;
-  const crop = image && !postWedding ? settings[target === "mobile" ? "cropMobile" : "cropDesktop"] : undefined;
+  const crops = image && !postWedding ? settings : undefined;
+  // The guest's <picture> can switch sources before hydration. Switch both
+  // framings in CSS too, but never override a device chosen in the editor.
+  // A legacy one-sided crop still uses CoverPlacement on the other device.
+  const mobileCrop = !device && crops?.cropDesktop ? crops.cropMobile : undefined;
+  const crop = target === "mobile" && !mobileCrop ? crops?.cropMobile : crops?.cropDesktop;
   const alternate = !device && mobilePhoto && mobilePhoto !== image ? mobilePhoto : null;
   const layout = image && isDemoCover(image) && !focus && !alternate ? "BOTTOM" : "AUTO";
   const custom = postWedding ? "" : settings.customText.trim();
@@ -136,6 +143,11 @@ export function PhotoComposerCover({
     "--composer-accent": palette.accent, "--composer-gradient": palette.gradient,
     "--composer-fit": Math.max(.31, Math.min(1, scale)),
     "--composer-crop": crop && cropPosition(crop),
+    "--composer-crop-fit": crop && cropFit(crop),
+    "--composer-crop-zoom": crop && cropZoom(crop),
+    "--composer-mobile-crop": mobileCrop && cropPosition(mobileCrop),
+    "--composer-mobile-fit": mobileCrop && cropFit(mobileCrop),
+    "--composer-mobile-zoom": mobileCrop && cropZoom(mobileCrop),
     "--composer-x": point && cap(point.x) * 100 + "%",
     "--composer-y": point && cap(point.y) * 100 + "%",
   } as CSSProperties;
@@ -152,7 +164,7 @@ export function PhotoComposerCover({
     data-editable={onPositionChange ? "" : undefined} lang={locales[language]} style={style}>
     {image && <>
       {!crop && <CoverPlacement layout={layout} compact={compact || !!onPositionChange} focus={focus} mobileFocus={coverFocusMobile} />}
-      <picture data-cover-portrait="true" className={css.photo}>
+      <picture data-cover-portrait="true" data-responsive-crop={mobileCrop ? "" : undefined} className={css.photo}>
         {alternate && <source media={media} srcSet={alternate} />}
         <Image src={image} alt="" width={1400} height={1800} unoptimized
           onLoad={onPositionChange ? ({ currentTarget: img }) => setUpright(img.naturalHeight > img.naturalWidth) : undefined}
