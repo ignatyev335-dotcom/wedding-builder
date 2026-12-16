@@ -49,7 +49,16 @@ try {
       assert.equal(await invitation(page).locator('[data-vowly-block="GALLERY"] img').count(),3);
       assert.deepEqual(await invitation(page).locator('[data-vowly-block="TIMELINE"] [data-whisper-icon]')
         .evaluateAll(icons => icons.map(icon => icon.dataset.whisperIcon)), ["arrival","rings","camera","dinner","dance","spark"]);
-      for (const selector of ['[data-vowly-block="MAP"] [data-whisper-icon="map"]', '[data-vowly-block="DRESS_CODE"] [data-whisper-icon="dress"]',
+      const venue = invitation(page).locator('[data-vowly-block="MAP"]');
+      const venueIcon = venue.locator('[data-whisper-icon="map"]');
+      if (mode === "stationery") {
+        await venueIcon.waitFor();
+        assert.equal(await venue.locator('[data-venue-photo]').count(),0);
+      } else {
+        await venue.locator('[data-venue-photo] img').waitFor();
+        assert.equal(await venueIcon.count(),0,"A venue photo replaces the decorative pin");
+      }
+      for (const selector of ['[data-vowly-block="DRESS_CODE"] [data-whisper-icon="dress"]',
         '[data-vowly-block="WISHLIST"] [data-whisper-icon="gift"]', '[data-whisper-calendar]']) {
         await invitation(page).locator(selector).waitFor();
       }
@@ -121,6 +130,7 @@ try {
   await invitation(guest).locator('[data-vowly-block="MAP"] img').waitFor();
   const url = await invitation(guest).locator('[data-vowly-block="MAP"] img').getAttribute("src");
   assert.ok(url?.startsWith("data:image/"),"The published place uses the uploaded photo");
+  assert.equal(await invitation(guest).locator('[data-vowly-block="MAP"] [data-whisper-icon="map"]').count(),0);
   await owner.setViewportSize({width:1440,height:940});
   const proof = owner.locator('#studio-preview');
   await device.getByRole("button",{name:"Компьютер",exact:true}).waitFor();
