@@ -1,4 +1,8 @@
 .packs {
+  /* The specimen cards are editor controls, not another invitation preview. */
+  --theme-accent: #6b2738;
+  --theme-bg: #f7ede8;
+  --pack-rule: #e3dace;
   display: grid;
   gap: 9px;
   min-width: 0;
@@ -10,12 +14,16 @@
   align-items: center;
   gap: clamp(6px, 2.7cqi, 12px);
   padding: 6px clamp(8px, 3cqi, 14px);
-  border: 1px solid var(--rule);
+  border: 1px solid var(--pack-rule);
   border-radius: 7px;
-  color: var(--studio-ink);
+  color: #3a2a27;
+  background: #fffefa;
   text-align: left;
   font: 500 14px/1.35 var(--studio-sans);
   cursor: pointer;
+}
+.packs button[data-chapter-icons-choice="NONE"] {
+  grid-template-columns: 19px minmax(0, 1fr);
 }
 .packs button[aria-pressed="true"] {
   border-color: var(--theme-accent);
@@ -28,7 +36,7 @@
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--pack-rule);
 }
 .packs button[aria-pressed="true"] .mark {
   color: white;

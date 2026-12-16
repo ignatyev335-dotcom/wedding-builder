@@ -1,5 +1,5 @@
 import { memo, useId } from "react";
-import type { PhotoChapterIcons } from "@/features/constructor/lib/photo-chapters";
+import type { PhotoChapterIconPack } from "@/features/constructor/lib/photo-chapters";
 import type { IllustratedChapter } from "./chapters";
 import { EtchedChapter, PorcelainChapter } from "./photo-chapter-stationery";
 
@@ -66,7 +66,7 @@ function Enamel({ chapter }: { chapter: IllustratedChapter }) {
 }
 
 export const PhotoChapterIcon = memo(function PhotoChapterIcon({ chapter, pack }: {
-  chapter: IllustratedChapter; pack: PhotoChapterIcons;
+  chapter: IllustratedChapter; pack: PhotoChapterIconPack;
 }) {
   return <svg viewBox="0 0 64 64" width="64" height="64" data-photo-icon={chapter} data-photo-pack={pack}
     fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">

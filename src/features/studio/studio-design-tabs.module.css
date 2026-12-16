@@ -53,12 +53,3 @@
 @media (hover: hover) {
   .tabs button:hover:not([aria-selected="true"]) { color: var(--wine); background: #fffcf885; }
 }
-
-:global([data-studio-palette]) .tabs { background: var(--tint); border-color: var(--rule); }
-:global([data-studio-palette]) .tabs button { color: var(--soft); }
-:global([data-studio-palette]) .tabs button[aria-selected="true"] {
-  color: var(--wine);
-  border-color: var(--rule);
-  background: var(--sheet);
-  box-shadow: 0 2px 6px var(--control-halo);
-}

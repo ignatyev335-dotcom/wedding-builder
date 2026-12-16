@@ -166,7 +166,10 @@
 .stage[data-editable][data-composer-device="desktop"] .names i { display: inline; }
 .stage[data-editable][data-composer-device="desktop"] .names i { margin-inline: .26em; }
 .stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .names span { display: block; }
-.stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .names { font-size: calc(5.2cqi * var(--composer-fit)); }
+/* Upright photos keep the safe narrow column without bypassing text scale. */
+.stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .names {
+  font-size: calc(5.2cqi * var(--composer-fit) * var(--letter-size, 1));
+}
 .stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .content { padding: 3cqi 1.8cqi; }
 .stage[data-text-flow] .caption .names { white-space: normal; }
 .stage[data-editable] .caption { min-width: 44px; min-height: 44px; }
@@ -420,11 +423,11 @@
   --type-unit: 1.25cqi;
   align-items: center; justify-items: center;
   min-height: 0; height: 100%;
-  color: var(--photo-ink); background: var(--photo-paper);
+  color: var(--studio-ink, #3a2a27); background: var(--ivory, #f6f0e5);
 }
 .proof .stage .caption[data-lettering] { text-shadow: none; width: 100%; padding: 3cqi; }
-.proof .stage .caption[data-lettering] .names i { color: var(--photo-accent); }
-.proof .stage .caption[data-lettering] .kicker { color: var(--photo-accent); }
+.proof .stage .caption[data-lettering] .names i { color: var(--wine, #6b2738); }
+.proof .stage .caption[data-lettering] .kicker { color: var(--wine, #6b2738); }
 .stage[data-dragging][data-composer-align="center"]::after {
   content: ""; position: absolute; inset: 0 50% 0 auto; border-left: 1px dashed #fff9;
   opacity: .75; pointer-events: none;

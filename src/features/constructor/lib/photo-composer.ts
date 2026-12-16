@@ -19,7 +19,7 @@ export const photoCaptionCodes = ["PLAIN", "GLASS", "PAPER"] as const;
 export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;
 export const photoComposerTextLimit = 200;
 export const photoKickerLimit = 80;
-export const photoChapterIconCodes = ["INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"] as const;
+export const photoChapterIconCodes = ["NONE", "INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"] as const;
 export const photoLetteringCodes = [
   "CLASSIC", "SIGNATURE", "VOGUE", "AIR", "VOWS",
   "INK", "LACE", "DUET", "SUNDAY", "MONOGRAM",

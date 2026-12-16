@@ -1,4 +1,7 @@
 .collection {
+  --chronology-paper: var(--ivory, #f6f0e5);
+  --chronology-accent: var(--wine, #6b2738);
+  --chronology-ink: var(--studio-ink, #3a2a27);
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);

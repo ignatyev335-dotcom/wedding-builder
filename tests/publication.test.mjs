@@ -634,7 +634,7 @@ test("Photo Studio upgrades chapters on explicit publication only, never on a re
   assert.equal(publishedView(old).photoComposer.chapterIcons, undefined);
 
   let livePack = "INK";
-  for (const pack of ["RELIEF", "PORCELAIN", "ETCHING"]) {
+  for (const pack of ["RELIEF", "PORCELAIN", "ETCHING", "NONE", "INK"]) {
     setPack(pack);
     assert.equal((await readPreviewInvitation(row.id)).photoComposer.chapterIcons, pack);
     assert.equal((await publicationState()).hasUnpublishedChanges, true);

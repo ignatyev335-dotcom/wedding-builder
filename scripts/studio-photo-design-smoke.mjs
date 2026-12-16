@@ -101,26 +101,39 @@ try {
   const icons = desktop.locator('[data-decor-group="icons"]');
   await icons.waitFor();
   assert.equal(await desktop.locator("button[data-composer-palette]").count(), 10);
-  await desktop.locator('button[data-composer-palette="BLUE"]').click();
-  const blue = desktop.locator('[data-vowly-studio][data-studio-palette="BLUE"]');
-  await blue.waitFor();
-  await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
-  const palette = await blue.evaluate(studio => {
+  const palettePaint = () => desktop.locator('[data-vowly-studio]').evaluate(studio => {
     const css = getComputedStyle(studio);
     const article = studio.querySelector('article[data-invitation-theme="EDITORIAL"]');
     const activeTab = studio.querySelector('[role="tab"][aria-selected="true"]');
-    return [css.getPropertyValue("--wine").trim(), getComputedStyle(activeTab).color,
-      getComputedStyle(article).getPropertyValue("--theme-accent").trim()];
+    const previewButton = studio.querySelector('button[data-preview-toggle]');
+    return {
+      brand: [css.getPropertyValue("--wine").trim(), css.backgroundColor, getComputedStyle(activeTab).color,
+        getComputedStyle(previewButton).backgroundColor],
+      invitationAccent: getComputedStyle(article).getPropertyValue("--theme-accent").trim(),
+    };
   });
-  assert.deepEqual(palette, ["#416182", "rgb(65, 97, 130)", "#416182"]);
-  assert.equal(await desktop.locator('[data-composer-caption-style], [data-cover-caption-plate]').count(), 0);
-  assert.equal(await ownerCover(desktop).locator('[data-composer-caption="PLAIN"]').count(), 1);
-  if (shots) await desktop.screenshot({path: shots + "/studio-blue-1440.png"});
-  await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
+  const firstPaint = await palettePaint();
+  assert.equal(firstPaint.brand[0], "#6b2738");
+  for (const [code, accent] of [["BLUE", "#416182"], ["OLIVE", "#526146"], ["AMBER", "#915831"]]) {
+    await desktop.locator('button[data-composer-palette="' + code + '"]').click();
+    await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + code + '"]')).waitFor();
+    const next = await palettePaint();
+    assert.deepEqual(next.brand, firstPaint.brand, "Palette selection never recolors the editor");
+    assert.equal(next.invitationAccent, accent);
+    await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
+    const coverStyle = await desktop.locator('button[data-composer-text="DETAILS"]').evaluate(button => getComputedStyle(button).backgroundColor);
+    assert.equal(coverStyle, "rgb(245, 235, 229)", "Cover controls keep their fixed Vowly tint");
+    assert.equal(await desktop.locator('[data-composer-caption-style], [data-cover-caption-plate]').count(), 0);
+    assert.equal(await ownerCover(desktop).locator('[data-composer-caption="PLAIN"]').count(), 1);
+    if (shots && code === "BLUE") await desktop.screenshot({path: shots + "/studio-blue-1440.png"});
+    await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
+  }
   await desktop.locator('button[data-composer-palette="WINE"]').click();
   await ownerCover(desktop).and(desktop.locator('[data-composer-tone="WINE"]')).waitFor();
-  assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 5);
+  assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 6);
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
+  assert.equal(await icons.locator('[data-chapter-icons-choice="PORCELAIN"] [data-photo-icon]').first()
+    .evaluate(node => getComputedStyle(node).color), "rgb(107, 39, 56)");
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
   assert.ok(await frame(desktop).locator('svg[data-photo-icon][data-photo-pack="PORCELAIN"]').count() >= 4);
@@ -199,8 +212,55 @@ try {
   await desktop.getByRole("button", { name: "Фотостудия", exact: true }).click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').getByText(phrase, { exact: true }).waitFor();
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
+
+  await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
+  const iconlessSaved = desktop.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + id + "/content")
+    && r.request().method() === "PATCH" && r.request().postDataJSON().photoComposer?.chapterIcons === "NONE");
+  await icons.getByRole("button", { name: "Без иконок", exact: true }).click();
+  const iconlessPreview = frame(desktop).locator('article[data-photo-chapters="NONE"]');
+  await iconlessPreview.getByRole("heading", { name: "Дорогие гости" }).waitFor();
+  assert.equal(await iconlessPreview.locator("[data-emblem], [data-photo-icon]").count(), 0);
+  await noShortcutLinks(desktop);
+  assert.equal((await iconlessSaved).status(), 200);
+  await desktop.locator('[data-save-state="saved"]').waitFor();
+  await desktop.reload();
+  await desktop.locator('[data-vowly-studio="ready"]').waitFor();
+  assert.equal(await icons.getByRole("button", { name: "Без иконок", exact: true }).getAttribute("aria-pressed"), "true");
+  await iconlessPreview.waitFor();
+  await guest.reload();
+  await guest.locator('article[data-photo-chapters="PORCELAIN"]').waitFor();
+
+  await desktop.locator('[data-studio-tab="publish"]').click();
+  const iconlessPublished = desktop.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + id)
+    && r.request().method() === "PATCH" && r.request().postDataJSON().status === "PUBLISHED");
+  await desktop.getByTestId("publication-submit").click();
+  assert.equal((await iconlessPublished).status(), 200);
+  await guest.reload();
+  const iconlessGuest = guest.locator('article[data-photo-chapters="NONE"]');
+  await iconlessGuest.getByRole("heading", { name: "Дорогие гости" }).waitFor();
+  await noShortcutLinks(guest);
+  assert.equal(await iconlessGuest.locator("[data-emblem], [data-photo-icon], [data-vowly-block] > svg").count(), 0);
+  const iconlessGeometry = await iconlessGuest.evaluate(article => {
+    const center = article.getBoundingClientRect().x + article.getBoundingClientRect().width / 2;
+    return Array.from(article.querySelectorAll("[data-vowly-block] h2"), heading => {
+      const rect = heading.getBoundingClientRect();
+      const chapter = heading.closest("[data-vowly-block]");
+      const chapterRect = chapter.getBoundingClientRect();
+      const css = getComputedStyle(chapter);
+      return {
+        alignment: Math.abs(rect.x + rect.width / 2 - center),
+        space: rect.y - chapterRect.y - parseFloat(css.borderBlockStartWidth) - parseFloat(css.paddingBlockStart),
+      };
+    });
+  });
+  assert.ok(iconlessGeometry.length >= 4);
+  for (const chapter of iconlessGeometry) {
+    assert.ok(chapter.alignment < 1 && Math.abs(chapter.space) < 1, JSON.stringify(chapter));
+  }
+  assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+  if (shots) await guest.screenshot({path: shots + "/published-without-icons-390.png",fullPage:true});
   assert.deepEqual(errors, []);
-  console.log("PASS Photo Studio 21 lettering styles, saved text and scale, icon picker, mobile publication, no shortcut bar and isolated Red Window.");
+  console.log("PASS Photo Studio 21 lettering styles, saved text and scale, six icon choices, mobile publication with/without icons, no shortcut bar and isolated Red Window.");
 } finally {
   await browser.close();
 }

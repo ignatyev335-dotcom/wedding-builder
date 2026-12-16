@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, Check, ChevronDown, ChevronRight, Eye, LayoutTemplate, RotateCcw, ScanFace, Timer, Type } from "lucide-react";
-import { memo, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useId, useMemo, useState, type ReactNode } from "react";
 
 import { tieredDesignPolicy, type CalendarStyleCode, type CountdownStyleCode, type CoverLayoutCode, type FontCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
@@ -9,7 +9,6 @@ import { isAuthorDesign, isUniversalDesign, universalCalendar, universalTimer } 
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { calendarLabels as calendars, timerLabels as timers, legacyCalendars, legacyTimers,
   universalCalendars, universalTimers } from "@/features/constructor/lib/chronology-collections";
-import { photoPalettes } from "@/features/constructor/lib/photo-composer";
 import { ChronologyRail } from "./chronology-rail";
 import chronology from "./chronology-rail.module.css";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -219,13 +218,7 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
   }
 
   if (universal) {
-    const tone = photoPalettes[v.photoComposer?.palette ?? "IVORY"];
-    const previewPalette = {
-      "--chronology-paper":tone.surface,
-      "--chronology-accent":tone.accent,
-      "--chronology-ink":tone.ink,
-    } as CSSProperties;
-    return <div className={chronology.collection} data-chronology-collection data-chronology-finish="relief" style={previewPalette}>
+    return <div className={chronology.collection} data-chronology-collection data-chronology-finish="relief">
       <ChronologyRail field="calendarStyle" title="Календарь" previous="Предыдущие календари" next="Следующие календари"
         choices={universalCalendars} labels={calendars} value={calendar} render={calendarSample}
         choose={(value)=>{v.setCalendarStyle(value); if(calendarVisible) focus?.("WELCOME");}} controls={calendarControls}/>

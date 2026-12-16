@@ -199,16 +199,19 @@ export function InvitationPreview({
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
   const universalDesign = isUniversalDesign(currentTheme, draft.designPolicy);
   // A published wedding keeps its previous chapter layout until republished.
-  const icons = universalDesign ? composer?.chapterIcons ?? (isPublic ? undefined : defaultPhotoChapterIcons) : undefined;
-  const chapterRubrics = !folkCollection && !icons;
+  const chapterStyle = universalDesign ? composer?.chapterIcons ?? (isPublic ? undefined : defaultPhotoChapterIcons) : undefined;
+  const modernChapters = chapterStyle !== undefined;
+  const showDecorativeIcons = chapterStyle !== "NONE";
+  const chapterRubrics = !folkCollection && !modernChapters;
   const greetingName = personalizedGuest?.name
     ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(" & ")
     : null;
-  const ornament = (chapter: IllustratedChapter) => hasDesignedCover && (icons ? (
-    <figure data-emblem={chapter} aria-hidden="true"><PhotoChapterIcon chapter={chapter} pack={icons}/></figure>
-  ) : (
-    <ChapterEmblem theme={currentTheme} chapter={chapter} />
-  ));
+  const ornament = (chapter: IllustratedChapter) => {
+    if (!hasDesignedCover || chapterStyle === "NONE") return null;
+    return chapterStyle
+      ? <figure data-emblem={chapter} aria-hidden="true"><PhotoChapterIcon chapter={chapter} pack={chapterStyle}/></figure>
+      : <ChapterEmblem theme={currentTheme} chapter={chapter} />;
+  };
   const customFontFace = getDesignThemeFontFace(designTheme, customFont);
 
   const coordinatorPortrait = coordinatorPhoto ? (
@@ -220,7 +223,7 @@ export function InvitationPreview({
       height={112}
       unoptimized
     />
-  ) : !icons ? <Users size={28} /> : null;
+  ) : !modernChapters ? <Users size={28} /> : null;
 
   const guestCanReply = !activePostWeddingMode && platformContent.rsvpEnabled && moduleVisibility.RSVP;
   const rsvpSection = (
@@ -228,7 +231,7 @@ export function InvitationPreview({
       data-vowly-block="RSVP"
       className="wedding-module wedding-rsvp"
     >
-      <Users size={19} />
+      {showDecorativeIcons && <Users size={19} />}
       {ornament("RSVP")}
       {chapterRubrics && <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>}
       <h2>{rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}</h2>
@@ -279,7 +282,7 @@ export function InvitationPreview({
       data-invitation-theme={currentTheme}
       data-chronology-finish={universalDesign ? "relief" : undefined}
       data-composer-palette={composer?.palette}
-      data-photo-chapters={icons}
+      data-photo-chapters={chapterStyle}
       lang={language.toLowerCase()}
     >
       {customFontFace && <style>{customFontFace}</style>}
@@ -392,7 +395,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      {hasDesignedCover && !folkCollection && !icons && !activePostWeddingMode && (
+      {hasDesignedCover && !folkCollection && !modernChapters && !activePostWeddingMode && (
         <InvitationGuide
           order={blockOrder}
           prefix={chapterId}
@@ -409,7 +412,7 @@ export function InvitationPreview({
         <section className="wedding-welcome" data-vowly-block="WELCOME">
           <div className={themeStyle.salutation}>
             {ornament("WELCOME")}
-            {icons ? (
+            {modernChapters ? (
               <>
                 <h2>{greetingName || t.dearGuests}</h2>
                 <p>{invitationText.trim() ? invitationText : t.welcome}</p>
@@ -448,7 +451,7 @@ export function InvitationPreview({
       {activePostWeddingMode && (
         <section className="wedding-module post-wedding-thanks" data-vowly-block="POST_WEDDING">
           {ornament("POST_WEDDING")}
-          <ImagePlus size={19} />
+          {showDecorativeIcons && <ImagePlus size={19} />}
           {chapterRubrics && <span>Спасибо, что были рядом</span>}
           <h2>Этот день стал особенным благодаря вам</h2>
           <p>{postWeddingThankYouText}</p>
@@ -475,7 +478,7 @@ export function InvitationPreview({
           className="wedding-module wedding-countdown"
         >
           {ornament("COUNTDOWN")}
-          <CalendarDays size={19} />
+          {showDecorativeIcons && <CalendarDays size={19} />}
           {chapterRubrics && <span>{language === "EN" ? "Until we meet" : language === "ZH" ? "距离我们相聚还有" : "До нашей встречи"}</span>}
           <h2>{countdownTitle}</h2>
           <Countdown
@@ -516,7 +519,7 @@ export function InvitationPreview({
           ) : (
             <>
               {ornament("TIMELINE")}
-              <CalendarDays size={19} />
+              {showDecorativeIcons && <CalendarDays size={19} />}
               {chapterRubrics && <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>}
               <h2>{{ RU: folkCollection ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
               <div className="timeline-row">
@@ -540,7 +543,7 @@ export function InvitationPreview({
           className="wedding-module wedding-dress"
         >
           {ornament("DRESS_CODE")}
-          <Shirt size={19} />
+          {showDecorativeIcons && <Shirt size={19} />}
           {chapterRubrics && <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>}
           <h2>{{ RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language]}</h2>
           <div className="preview-palette">
@@ -570,7 +573,7 @@ export function InvitationPreview({
           data-vowly-block="MAP"
           className="wedding-module wedding-location"
         >
-          <MapPin size={19} />
+          {showDecorativeIcons && <MapPin size={19} />}
           {ornament("MAP")}
           {chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
           <h2>{venueName || "До встречи на празднике"}</h2>
@@ -592,7 +595,7 @@ export function InvitationPreview({
           className="wedding-module"
         >
           {ornament("TRANSFER")}
-          <CalendarDays size={19} />
+          {showDecorativeIcons && <CalendarDays size={19} />}
           {chapterRubrics && <span>{{ RU: "Как добраться", EN: "Getting there", ZH: "交通安排" }[language]}</span>}
           <h2>{{ RU: "Трансфер", EN: "Shuttle service", ZH: "接驳车" }[language]}</h2>
           {transferDescription?.trim() && <p>{transferDescription}</p>}
@@ -619,7 +622,7 @@ export function InvitationPreview({
           className="wedding-module wedding-wishlist"
         >
           {ornament("WISHLIST")}
-          <Gift size={19} />
+          {showDecorativeIcons && <Gift size={19} />}
           {chapterRubrics && <span>Подарки</span>}
           <h2>Ваше присутствие — уже подарок</h2>
           <p>{wishlistText}</p>
@@ -662,11 +665,11 @@ export function InvitationPreview({
           className="wedding-module wedding-coordinator"
         >
           {ornament("COORDINATOR")}
-          {!icons && coordinatorPortrait}
+          {!modernChapters && coordinatorPortrait}
           {chapterRubrics && <span>{{ RU: "По всем вопросам", EN: "Questions?", ZH: "如有疑问" }[language]}</span>}
           <h2>{coordinatorName}</h2>
           <p>{coordinatorRole?.trim() || { RU: "Координатор свадьбы", EN: "Wedding coordinator", ZH: "婚礼协调人" }[language]}</p>
-          {icons && coordinatorPortrait}
+          {modernChapters && coordinatorPortrait}
           {contactNumber && (
             <div className="coordinator-actions">
               <a href={`tel:${contactNumber}`} onClick={event => event.stopPropagation()}>

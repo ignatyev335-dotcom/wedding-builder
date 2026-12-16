@@ -81,13 +81,6 @@ export function getInvitationDesignStyle(
   } as CSSProperties;
 }
 
-/** Sample the same three wedding colors in Photo Studio's editor surfaces. */
-export function getPhotoStudioColorStyle(palette?: keyof typeof photoPalettes): ThemeCssProperties | undefined {
-  if (!palette) return undefined;
-  const { accent, surface, ink } = photoPalettes[palette];
-  return { "--studio-photo-accent": accent, "--studio-photo-surface": surface, "--studio-photo-ink": ink };
-}
-
 export function getDesignThemeFontFace(
   theme: DesignThemeOption | null,
   customFont?: CustomFontOption | null,

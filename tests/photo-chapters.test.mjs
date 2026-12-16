@@ -162,19 +162,53 @@ test("each Photo Studio pack illustrates the actual visible chapters, including 
   assert.equal(drawings.size, 60);
 });
 
-test("the chooser shows five collections of real guest icons and reflects the saved selection", () => {
-  for (const chosen of ["PORCELAIN", "ETCHING"]) {
+test("choosing no icons keeps the modern chapters without an emblem, fallback glyph or caption", () => {
+  for (const published of [true, false]) {
+    const markup = render({ pack: "NONE", published });
+    assert.ok(markup.includes('data-photo-chapters="NONE"'));
+    assert.ok(!markup.includes("data-invitation-links="));
+    assert.ok(!markup.includes("data-photo-icon="));
+    assert.ok(!markup.includes("data-emblem="));
+    for (const key of ["WELCOME", "GALLERY", "TIMELINE", "COUNTDOWN", "DRESS_CODE", "MAP", "TRANSFER", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"]) {
+      const beforeTitle = chapter(markup, key).split("<h2>")[0];
+      assert.ok(!beforeTitle.includes("<svg"), `no fallback icon in ${key}`);
+      assert.ok(!beforeTitle.includes("<span"), `no lifted caption in ${key}`);
+    }
+    assert.ok(chapter(markup, "WELCOME").includes("<h2>Дорогие гости</h2>"));
+    assert.ok(chapter(markup, "MAP").includes("data-location-actions"));
+    assert.ok(chapter(markup, "COORDINATOR").includes('href="sms:+79991234567"'));
+    assert.ok(chapter(markup, "RSVP").includes("Отправить ответ"));
+  }
+  const after = chapter(render({ pack: "NONE", postWedding: true }), "POST_WEDDING");
+  assert.ok(!after.split("<h2>")[0].includes("<svg"));
+  const folk = render({ theme: "FOLK", pack: "NONE" });
+  assert.ok(!folk.includes("data-photo-chapters="));
+  assert.ok(chapter(folk, "WELCOME").includes('data-emblem="WELCOME"'));
+});
+
+test("the chooser shows five collections of real guest icons and a separate explicit no-icon choice", () => {
+  for (const chosen of ["NONE", "PORCELAIN", "ETCHING"]) {
     const markup = renderToStaticMarkup(createElement(PhotoChapterPicker, {
       settings: { ...defaultPhotoComposer, chapterIcons: chosen },
       onChange: () => { throw new Error("rendering must not overwrite saved settings"); },
     }));
     const choices = [...markup.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-icons-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
-    assert.deepEqual(choices.map(([, , pack]) => pack), packs);
+    assert.deepEqual(choices.map(([, , pack]) => pack), ["NONE", ...packs]);
     for (const [, pressed, pack, body] of choices) {
       assert.equal(pressed, String(pack === chosen));
       const sample = [...body.matchAll(/data-photo-icon="([^"]+)" data-photo-pack="([^"]+)"/g)];
-      assert.deepEqual(sample.map(([, chapter]) => chapter), ["COUNTDOWN", "TIMELINE", "RSVP"]);
+      assert.deepEqual(sample.map(([, chapter]) => chapter), pack === "NONE" ? [] : ["COUNTDOWN", "TIMELINE", "RSVP"]);
+      if (pack === "NONE") assert.ok(body.includes("Без иконок"));
       assert.ok(sample.every(([, , selectedPack]) => selectedPack === pack));
     }
   }
+});
+
+test("the icon chooser specimens stay in the same editor colors when only the invitation palette changes", () => {
+  const chooser = palette => renderToStaticMarkup(createElement(PhotoChapterPicker, {
+    settings: { ...defaultPhotoComposer, chapterIcons: "PORCELAIN", palette },
+    onChange: () => {},
+  }));
+  assert.equal(chooser("IVORY"), chooser("BLUE"));
+  assert.equal(chooser("AMBER"), chooser("OLIVE"));
 });

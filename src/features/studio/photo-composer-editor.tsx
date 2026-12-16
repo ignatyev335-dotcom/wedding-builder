@@ -3,11 +3,11 @@
 import { AlignCenter, AlignLeft, AlignRight, ArrowUp, Check, ImagePlus, Monitor, Move, RotateCcw, Smartphone } from "lucide-react";
 import { fontCodes, tieredDesignPolicy, type FontCode } from "@/entities/wedding/model";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
-import { useStudioCoverDevice } from "./studio-cover-device";
-import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useStudioCoverDevice, type StudioCoverDevice } from "./studio-cover-device";
+import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
 import {
   coverFrameRatio, photoComposerTextLimit, photoOverlayCodes,
-  photoKickerLimit, photoLetteringCodes, photoLetterings, photoPalettes, photoTextAlignment,
+  photoKickerLimit, photoLetteringCodes, photoLetterings, photoTextAlignment,
   photoTextModes, type PhotoComposer, type PhotoLettering,
 } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -28,6 +28,19 @@ const alignments = [
 ] as const;
 const Sample = memo(PhotoLetteringSample);
 
+type ScaleGesture = {
+  device: StudioCoverDevice;
+  start: number;
+  value: number;
+  listeners: AbortController;
+  frame?: number;
+};
+
+function stopScale(gesture: ScaleGesture) {
+  gesture.listeners.abort();
+  if (gesture.frame !== undefined) cancelAnimationFrame(gesture.frame);
+}
+
 type Props = {
   slug: string;
   settings: PhotoComposer;
@@ -40,20 +53,29 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
   const { device, setDevice, feed } = useStudioCoverDevice();
   const stage = useRef<HTMLDivElement>(null);
   const source = designPortrait(v, device);
-  useEffect(() => () => feed?.set(null), [feed]);
-  const tone = photoPalettes[settings.palette];
   const hidden = settings.textMode === "HIDDEN";
   const position = settings[device];
   const lettering = settings.lettering ?? "CLASSIC";
   const scaleKey = device === "mobile" ? "scaleMobile" : "scaleDesktop";
   const scale = settings[scaleKey] ?? 1;
-  const [draftSize, setDraftSize] = useState<number | null>(null);
-  const adjusting = useRef(false);
+  const [draft, setDraft] = useState<{ device: StudioCoverDevice; value: number } | null>(null);
+  const adjusting = useRef<ScaleGesture | null>(null);
+  const scaleInput = useRef<HTMLInputElement>(null);
+  const draftSize = draft?.device === device ? draft.value : null;
   const percentage = Math.round((draftSize ?? scale) * 100);
   const first = v.partnerOneName.trim(), second = v.partnerTwoName.trim();
   const defaultKicker = weddingCopy[v.language].invitation;
   const venue = v.moduleVisibility.MAP && v.platformContent.mapEnabled && v.venueName !== "Место проведения"
     ? v.venueName : undefined;
+
+  useEffect(() => () => {
+    if (adjusting.current) {
+      stopScale(adjusting.current);
+      adjusting.current = null;
+      setDraft(null);
+    }
+    feed?.set(null);
+  }, [device, feed]);
 
   function update(patch: Partial<PhotoComposer>) {
     v.setPhotoComposer({ ...settings, ...patch });
@@ -66,22 +88,46 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
     focus("HERO");
   }
 
-  function cancelScale() {
-    if (!adjusting.current) return;
-    adjusting.current = false;
-    setDraftSize(null);
+  function saveScale(value: number) {
+    useWeddingStore.setState(state => {
+      const current = state.photoComposer ?? settings;
+      if ((current[scaleKey] ?? 1) === value) return state;
+      return { photoComposer: { ...current, lettering: current.lettering ?? lettering, [scaleKey]: value } };
+    });
+    focus("HERO");
+  }
+
+  function settleScale(gesture: ScaleGesture, commit: boolean) {
+    if (adjusting.current !== gesture) return;
+    adjusting.current = null;
+    stopScale(gesture);
+    if (commit && gesture.value !== gesture.start) saveScale(gesture.value);
+    setDraft(null);
     feed?.set(null);
   }
 
-  function finishScale(input: HTMLInputElement) {
-    if (!adjusting.current) return;
-    const next = input.valueAsNumber / 100;
-    if (next !== scale) update({ lettering, [scaleKey]: next });
-    cancelScale();
+  function beginScale(event: PointerEvent<HTMLInputElement>) {
+    if (!event.isPrimary || event.button !== 0 || adjusting.current) return;
+    const pointer = event.pointerId;
+    const gesture: ScaleGesture = { device, start: scale, value: scale, listeners: new AbortController() };
+    adjusting.current = gesture;
+    const options = { signal: gesture.listeners.signal, capture: true };
+    // Let the browser own the native thumb and track. Capturing the pointer
+    // ourselves can disrupt that control, especially with a pen or on Safari.
+    // The global release also covers letting go beyond the input's bounds.
+    window.addEventListener("pointerup", (release) => {
+      if (release.pointerId === pointer && gesture.frame === undefined) {
+        // The native control may dispatch its final input during release.
+        gesture.frame = requestAnimationFrame(() => settleScale(gesture, true));
+      }
+    }, options);
+    window.addEventListener("pointercancel", (cancel) => {
+      if (cancel.pointerId === pointer) settleScale(gesture, false);
+    }, options);
+    window.addEventListener("blur", () => settleScale(gesture, false), { signal: gesture.listeners.signal });
   }
 
-  return <section className={c.composer} data-photo-composer-editor aria-label="Настройки фотостудии"
-    style={{ "--photo-accent": tone.accent, "--photo-paper": tone.surface, "--photo-ink": tone.ink } as CSSProperties}>
+  return <section className={c.composer} data-photo-composer-editor aria-label="Настройки фотостудии">
     <div className={c.stage} ref={stage} tabIndex={-1}>
       <div className={c.toolbar}>
         <div className={c.devices} role="group" aria-label="Обложка для устройства">
@@ -122,26 +168,23 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
             </button>)}
           </div>
           <div className={c.scale}>
-            <input data-composer-scale="" type="range" min={65} max={145} step={5} value={percentage}
+            <input key={device} ref={scaleInput} data-composer-scale="" type="range" min={65} max={145} step={5} value={percentage}
               aria-label="Размер надписи" aria-valuetext={percentage + "%"}
-              onPointerDown={(event) => {
-                if (!event.isPrimary || event.button !== 0) return;
-                adjusting.current = true;
-                event.currentTarget.setPointerCapture(event.pointerId);
-              }}
+              onPointerDown={beginScale}
               onChange={(event) => {
                 const next = event.currentTarget.valueAsNumber / 100;
-                if (adjusting.current) {
-                  setDraftSize(next);
+                const gesture = adjusting.current;
+                if (gesture?.device === device) {
+                  gesture.value = next;
+                  setDraft({ device, value: next });
                   feed?.set({ device, patch: { lettering, [scaleKey]: next } });
-                } else update({ lettering, [scaleKey]: next });
+                } else saveScale(next);
               }}
-              onPointerUp={event => finishScale(event.currentTarget)}
-              onLostPointerCapture={cancelScale}
-              onPointerCancel={cancelScale}
-              onBlur={cancelScale}/>
+              onBlur={() => {
+                if (adjusting.current && adjusting.current.frame === undefined) settleScale(adjusting.current, false);
+              }}/>
             <button type="button" aria-label="Вернуть размер 100%" title="Вернуть размер 100%"
-              disabled={percentage === 100} onClick={() => update({ lettering, [scaleKey]: 1 })}>
+              disabled={percentage === 100} onClick={() => saveScale(1)}>
               {percentage}%
             </button>
           </div>
@@ -189,7 +232,13 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
     </div>
 
     {!hidden && <div className={c.field} role="group" aria-label="Стили надписи">
-      <div className={c.label}>Стиль надписи <span>{photoLetterings[lettering].label}</span></div>
+      <div className={c.label}>
+        <div>Стиль надписи</div>
+        <button type="button" className={c.jump} onClick={() => {
+          scaleInput.current?.scrollIntoView({ block: "center" });
+          scaleInput.current?.focus({ preventScroll: true });
+        }}><ArrowUp size={14} aria-hidden="true"/>К размеру</button>
+      </div>
       <div className={c.proofs}>
         {photoLetteringCodes.map(key => <button key={key} type="button" aria-pressed={lettering === key}
           data-composer-lettering-choice={key} onClick={() => selectLettering(key)}>

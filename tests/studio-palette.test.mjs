@@ -9,15 +9,14 @@ const theme = await import("../src/features/constructor/lib/design-theme-style.t
 const { photoPaletteCodes, photoPalettes, defaultPhotoComposer } =
   await import("../src/features/constructor/lib/photo-composer.ts");
 
-test("Photo Studio chrome borrows the same palette as the invitation, without recoloring authored or legacy chrome", () => {
-  assert.equal(typeof theme.getPhotoStudioColorStyle, "function");
-  assert.equal(theme.getPhotoStudioColorStyle(), undefined);
+test("the selected wedding colors populate invitation tokens, not workspace tokens", () => {
+  assert.equal(theme.getInvitationDesignStyle(null, null), undefined);
   for (const palette of photoPaletteCodes) {
-    const paper = theme.getPhotoStudioColorStyle(palette);
     const invitation = theme.getInvitationDesignStyle(null, null, { ...defaultPhotoComposer, palette });
-    assert.equal(paper["--studio-photo-accent"], invitation["--theme-accent"]);
-    assert.equal(paper["--studio-photo-surface"], invitation["--theme-bg"]);
-    assert.equal(paper["--studio-photo-ink"], invitation["--theme-ink"]);
-    assert.equal(paper["--studio-photo-accent"], photoPalettes[palette].accent);
+    const { accent, surface, ink } = photoPalettes[palette];
+    assert.equal(invitation["--theme-accent"], accent);
+    assert.equal(invitation["--theme-bg"], surface);
+    assert.equal(invitation["--theme-ink"], ink);
+    assert.ok(Object.keys(invitation).every(key => !key.startsWith("--studio") && key !== "--wine"));
   }
 });

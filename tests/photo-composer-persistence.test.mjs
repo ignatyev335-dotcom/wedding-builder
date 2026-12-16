@@ -245,7 +245,7 @@ test("cover lettering, both device scales and active headline survive save and p
 
 test("chapter icon choices survive a complete save and invalid packs cannot replace the last valid choice", async () => {
   const draft = await create();
-  for (const chapterIcons of ["INK", "RELIEF", "CUTOUT", "PORCELAIN", "ETCHING"]) {
+  for (const chapterIcons of ["INK", "RELIEF", "CUTOUT", "PORCELAIN", "ETCHING", "NONE"]) {
     const chosen = { ...composer, chapterIcons, cropMobile: { x: .3, y: .9, zoom: 2 } };
     store.getState().initialize(draft);
     store.getState().setPhotoComposer(chosen);
@@ -257,6 +257,6 @@ test("chapter icon choices survive a complete save and invalid packs cannot repl
     const response = await save({ ...editorContent(draft), photoComposer: { ...composer, chapterIcons: invalid } });
     assert.equal(response.status, 400);
     assert.equal((await response.json()).field, "photoComposer");
-    assert.equal((await getWeddingBuilderData(row.id)).photoComposer.chapterIcons, "ETCHING");
+    assert.equal((await getWeddingBuilderData(row.id)).photoComposer.chapterIcons, "NONE");
   }
 });

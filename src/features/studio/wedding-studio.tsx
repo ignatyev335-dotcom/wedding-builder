@@ -25,7 +25,6 @@ import { studioCopy, type StudioCopy } from "./studio-copy";
 import { designSectionsFor, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type GuestSection, type StudioBlock, type StudioTab } from "./sections";
 import { chapterTitles, usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
-import { getPhotoStudioColorStyle } from "@/features/constructor/lib/design-theme-style";
 import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
 import s from "./studio.module.css";
@@ -89,8 +88,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const designPolicy = useWeddingStore(state=>state.designPolicy);
   const designTheme = useWeddingStore(state=>state.currentTheme);
   const edition: DesignEdition = designPolicy !== "TEMPLATE_TIERS" ? "legacy" : designTheme === "EDITORIAL" ? "free" : "author";
-  const swatch = useWeddingStore(state => state.photoComposer?.palette ?? "IVORY");
-  const workspacePalette = edition === "free" ? swatch : undefined;
   const availableDesign = designSectionsFor(edition, isPhotoTheme(designTheme));
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
@@ -253,8 +250,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }
   return (
     <StudioCoverDeviceContext.Provider value={coverMode}>
-      <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-studio-palette={workspacePalette}
-        style={getPhotoStudioColorStyle(workspacePalette)} data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
+      <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
         {expanded ? (
           <header className={s.reviewBar} data-studio-topbar>
             <span className={s.reviewTitle}>Предпросмотр приглашения</span>

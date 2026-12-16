@@ -135,6 +135,65 @@ try {
   await page.mouse.up();
   assert.equal(await ownerCover(page).getAttribute("data-composer-y"), liveCaption);
   await page.locator('[data-save-state="saved"]').waitFor();
+
+  const scale = edit.locator("[data-composer-scale]");
+  await edit.getByRole("button", {name: "К размеру"}).click();
+  assert.equal(await scale.evaluate(input => document.activeElement === input), true);
+  await edit.getByRole("button", {name: "Компьютер", exact: true}).focus();
+  await scale.scrollIntoViewIfNeeded();
+  const names = [edit, ownerCover(page)].map(area => area.locator("[data-photo-names]"));
+  const sizes = () => Promise.all(names.map(name => name.evaluate(element => parseFloat(getComputedStyle(element).fontSize))));
+  const nextScaleSave = (key) => page.waitForResponse(response => response.url().endsWith(api + "/content") &&
+    response.request().method() === "PATCH" && typeof response.request().postDataJSON().photoComposer?.[key] === "number");
+  const track = await scale.boundingBox();
+  assert.ok(track);
+  const x = fraction => track.x + track.width * fraction;
+  const y = track.y + track.height / 2;
+  const initialScale = await scale.inputValue();
+  const initialSizes = await sizes();
+  const beforeScale = writes.length;
+  await page.mouse.move(x(.9), y);
+  await page.mouse.down();
+  const clickedScale = await scale.inputValue();
+  assert.ok(Number(clickedScale) > Number(initialScale), "clicking the track changes the thumb");
+  for (const [i, size] of (await sizes()).entries()) {
+    assert.ok(size > initialSizes[i], "clicking track enlarges actual text on both covers before release");
+  }
+  assert.equal(writes.length, beforeScale, "holding a scale change is preview only");
+  const clickSaved = nextScaleSave("scaleDesktop");
+  await page.mouse.up();
+  assert.equal((await clickSaved).status(), 200);
+  await page.locator('[data-save-state="saved"]').waitFor();
+  assert.equal(writes.length, beforeScale + 1);
+  assert.equal(await scale.inputValue(), clickedScale);
+
+  await page.mouse.move(x(.9), y);
+  await page.mouse.down();
+  await page.mouse.move(x(.15), y, {steps: 9});
+  const draggedScale = await scale.inputValue();
+  assert.ok(Number(draggedScale) < Number(initialScale));
+  for (const [i, size] of (await sizes()).entries()) {
+    assert.ok(size < initialSizes[i], "dragging track reduces actual text on both covers before release");
+  }
+  assert.equal(writes.length, beforeScale + 1, "dragging must not churn autosave");
+  const dragSaved = nextScaleSave("scaleDesktop");
+  await page.mouse.up();
+  assert.equal((await dragSaved).status(), 200);
+  await page.locator('[data-save-state="saved"]').waitFor();
+  assert.equal(writes.length, beforeScale + 2);
+
+  const keyboardSaved = nextScaleSave("scaleDesktop");
+  await scale.press("ArrowRight");
+  const desktopSize = String(Number(draggedScale) + 5);
+  assert.equal(await scale.inputValue(), desktopSize);
+  assert.equal((await keyboardSaved).status(), 200);
+  await page.locator('[data-save-state="saved"]').waitFor();
+  assert.equal(writes.length, beforeScale + 3);
+
+  await edit.getByRole("button", {name: "Телефон", exact: true}).click();
+  assert.equal(await scale.inputValue(), "100", "desktop scale is isolated from mobile");
+  await edit.getByRole("button", {name: "Компьютер", exact: true}).click();
+  assert.equal(await scale.inputValue(), desktopSize);
   await page.reload();
   await page.locator('[data-vowly-studio="ready"]').waitFor();
   await page.getByRole("group", {name: "Размер кадра"}).getByRole("button", {name: "Компьютер"}).click();
@@ -142,6 +201,7 @@ try {
   assert.equal(await ownerCover(page).getAttribute("data-composer-y"), liveCaption);
   assert.equal(await ownerCover(page).locator('[data-composer-caption="PLAIN"]').count(), 1);
   assert.equal(await readShade(), shade);
+  assert.equal(await scale.inputValue(), desktopSize);
   if (process.env.VOWLY_CHECK_CANCEL === "1") {
     const sliders = ["[data-crop-zoom]", "[data-composer-scale]"];
     for (const selector of sliders) {

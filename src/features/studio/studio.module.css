@@ -19,10 +19,6 @@
   --soft: #70665f;
   --rule: #e3dace;
   --tint: #f5ebe5;
-  --focus-ring: #94415b;
-  --control-halo: #6b273817;
-  --action-hover: #51192a;
-  --text-hover: #9c3d53;
   --gap: clamp(17px, 5vw, 28px);
   display: flex;
   flex-direction: column;
@@ -45,7 +41,7 @@
 }
 .splash span { font: 400 42px/1.2 var(--studio-serif); letter-spacing: -.07em; }
 .studio :is(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid var(--focus-ring);
+  outline: 2px solid #94415b;
   outline-offset: 3px;
 }
 .studio :is(button, a) { -webkit-tap-highlight-color: transparent; }
@@ -294,7 +290,7 @@ h2.heading { font-size: 29px; }
 .field :is(input,textarea,select):focus {
   outline: none;
   border-color: var(--wine);
-  box-shadow: 0 0 0 2px var(--control-halo);
+  box-shadow: 0 0 0 2px #6b273817;
 }
 .field :is(input,textarea)::placeholder { color: #98877b; }
 .field input::-webkit-date-and-time-value { text-align: left; }
@@ -527,7 +523,7 @@ h2.heading { font-size: 29px; }
   background: var(--ivory);
   isolation: isolate;
 }
-.paper:focus-visible, .panel:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: -2px; }
+.paper:focus-visible, .panel:focus-visible { outline: 2px solid #94415b; outline-offset: -2px; }
 .paper > :global(.wedding-site-preview) {
   min-height: 100%;
   width: 100%;
@@ -632,12 +628,12 @@ h2.heading { font-size: 29px; }
 }
 @media (hover: hover) {
   .projectsLink:hover { text-decoration: underline; text-underline-offset: .24em; }
-  .textButton:hover, .back:hover, .tabs button:hover, .link:hover, .rowText:hover, .remove:hover { color: var(--text-hover); }
+  .textButton:hover, .back:hover, .tabs button:hover, .link:hover, .rowText:hover, .remove:hover { color: #9c3d53; }
   .icon:not(:disabled):hover, .add:hover { background-color: var(--tint); }
-  .previewAction:hover, .next:hover { background: var(--action-hover); }
-  .reviewBack:hover { color: var(--text-hover); text-decoration: underline; text-underline-offset: .3em; }
+  .previewAction:hover, .next:hover { background: #51192a; }
+  .reviewBack:hover { color: #9c3d53; text-decoration: underline; text-underline-offset: .3em; }
   .theme:hover { color: var(--wine); }
-  .selection button:hover { background-color: var(--action-hover); }
+  .selection button:hover { background-color: #51192a; }
   .coverAction:hover { border-color: #ba948b; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -785,38 +781,4 @@ h2.heading { font-size: 29px; }
 .studio .canvas[data-wide="true"] .paper [data-photo-hero][data-composer-device="desktop"] {
   min-height: 0;
   aspect-ratio: 1440 / 900;
-}
-
-/* Only the configurable Photo Studio borrows the invitation's colors.
-   The workspace remains quiet: nearly-white paper, tone-on-tone accents. */
-.studio[data-studio-palette] {
-  --wine: var(--studio-photo-accent);
-  --ivory: color-mix(in srgb, var(--studio-photo-surface) 94%, white);
-  --sheet: color-mix(in srgb, var(--studio-photo-surface) 42%, white);
-  --soft: color-mix(in srgb, var(--studio-photo-ink) 70%, var(--sheet));
-  --rule: color-mix(in srgb, var(--wine) 20%, var(--sheet));
-  --tint: color-mix(in srgb, var(--wine) 8%, var(--ivory));
-  --desk: color-mix(in srgb, var(--wine) 14%, var(--ivory));
-  --focus-ring: var(--wine);
-  --control-halo: color-mix(in srgb, var(--wine) 14%, transparent);
-  --action-hover: color-mix(in srgb, var(--wine) 78%, var(--studio-photo-ink));
-  --text-hover: var(--action-hover);
-  color: var(--studio-photo-ink);
-}
-.studio[data-studio-palette] .tabs button:not([aria-current]):not(:hover) { color: var(--soft); }
-.studio[data-studio-palette] .heading { color: var(--studio-photo-ink); }
-.studio[data-studio-palette] .field > span { color: var(--soft); }
-.studio[data-studio-palette] .field :is(input:not([type="checkbox"],[type="radio"],[type="color"]), textarea, select) {
-  color: var(--studio-photo-ink);
-  background: var(--sheet);
-  border-color: var(--rule);
-}
-.studio[data-studio-palette] .field :is(input,textarea)::placeholder { color: var(--soft); }
-.studio[data-studio-palette] .field :is(input,textarea,select):focus { border-color: var(--wine); }
-@media (min-width:880px) {
-  .studio[data-studio-palette] .canvas {
-    background-image:
-      linear-gradient(34deg, transparent 36%, color-mix(in srgb, var(--wine) 8%, transparent) 36.1%, transparent 36.25%),
-      linear-gradient(126deg, var(--ivory) 5%, transparent 82%);
-  }
 }
