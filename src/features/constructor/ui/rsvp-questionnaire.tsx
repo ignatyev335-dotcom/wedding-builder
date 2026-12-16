@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactElement } from "react";
 
 import {
   alcoholPreferenceCodes,
@@ -74,6 +74,7 @@ const drinkLabelKeys = { WINE: "wine", CHAMPAGNE: "champagne", STRONG: "spirits"
 const travelLabelKeys = { TRANSFER: "transfer", OWN_CAR: "ownCar", SELF: "self" } as const;
 
 type Props = {
+  villa?: boolean;
   personalizedGuest: PersonalizedGuest | null;
   fallbackErrorText: string;
   isPublic?: boolean;
@@ -86,6 +87,47 @@ type SavedAnswers = Partial<Pick<GuestResponse,
   "allergies" | "partnerAllergies" | "attendanceChoice" | "customAnswers" |
   "alcoholPreferences" | "transportPreference" | "musicRequest"
 >> & { revision?: string };
+
+const villaCopy = {
+  RU: {
+    preview: "Пробный режим", previewTitle: "Это предпросмотр", noWrite: "Ответ не отправлен.",
+    waiting: "Ожидание сервера", sending: "Отправляем ответ", stay: "Пожалуйста, не закрывайте страницу.",
+    network: "Ошибка сети", failed: "Не удалось отправить", retry: "Повторить отправку",
+    requiredName: "Укажите имя.", requiredAnswer: "Укажите ответ.", requiredOption: "Выберите вариант ответа.",
+  },
+  EN: {
+    preview: "Trial mode", previewTitle: "This is a preview", noWrite: "No response was sent.",
+    waiting: "Waiting for the server", sending: "Sending your RSVP", stay: "Please keep this page open.",
+    network: "Connection problem", failed: "Couldn’t send your RSVP", retry: "Try sending again",
+    requiredName: "Enter a name.", requiredAnswer: "Enter your answer.", requiredOption: "Choose an option.",
+  },
+  ZH: {
+    preview: "试用模式", previewTitle: "这是预览", noWrite: "回复未发送。",
+    waiting: "正在等待服务器", sending: "正在提交回复", stay: "请不要关闭此页面。",
+    network: "网络错误", failed: "发送失败", retry: "重新发送",
+    requiredName: "请输入姓名。", requiredAnswer: "请输入答案。", requiredOption: "请选择一个选项。",
+  },
+} as const;
+
+// Reuse the same selected state and handlers. Only Villa replaces the legacy
+// toggle buttons with native radio/checkbox controls and their keyboard semantics.
+function Choice({ group, selected, label, onChoose, multiple }: {
+  group?: string;
+  selected: boolean;
+  label: string;
+  onChoose: () => void;
+  multiple?: boolean;
+}) {
+  if (!group) {
+    return <button aria-pressed={selected} className={selected ? "is-selected" : ""} type="button" onClick={onChoose}>
+      {multiple && <Check size={12} />}{label}
+    </button>;
+  }
+  return <label data-villa-choice="">
+    <input type={multiple ? "checkbox" : "radio"} name={group} required={!multiple} checked={selected} onChange={onChoose} />
+    <span>{label}</span>
+  </label>;
+}
 
 function guestPath(token: string) {
   return "/api/guests/" + encodeURIComponent(token);
@@ -130,7 +172,7 @@ export function RsvpQuestionnaire(props: Props) {
   return <QuestionnaireForm key={token ?? "common"} {...props} isPublic={isPublic} saved={token ? loaded?.answers ?? {} : {}} />;
 }
 
-function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
   const storeLanguage = useWeddingStore((state) => state.language);
   const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
@@ -141,6 +183,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   const text = (key: RsvpLabelKey, fallback: string) => rsvpText(rsvpQuestionSettings, key, fallback);
   const t = weddingCopy[language];
   const c = labels[language];
+  const v = villaCopy[language];
   const [requestedStep, setStep] = useState(1);
   const [guestName, setGuestName] = useState(personalizedGuest?.name ?? "");
   const [status, setStatus] = useState<GuestStatus | null>(saved.status && saved.status !== "PENDING" ? saved.status : null);
@@ -165,10 +208,20 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   const [isSaving, setIsSaving] = useState(false);
   const [previewDone, setPreviewDone] = useState(false);
   const [error, setError] = useState("");
+  const [invalidField, setInvalidField] = useState<string | null>(null);
+  const [networkFailure, setNetworkFailure] = useState(false);
   const busy = useRef(false);
   const requestId = useRef<string | null>(null);
   const stepHeading = useRef<HTMLDivElement>(null);
   const questionPrefix = useId() + "-answer-";
+  const groupName = (key: string) => villa ? questionPrefix + key : undefined;
+  const errorId = useId();
+  const errorProps = (id: string) => invalidField === id
+    ? { "aria-invalid": true, "aria-describedby": errorId } as const
+    : {};
+  const fieldError = (id: string, message: string) => invalidField === id
+    ? <small id={errorId} role="alert" className="rsvp-error">{message}</small> : null;
+  const clearInvalid = (id: string) => { if (invalidField === id) setInvalidField(null); };
 
   const toggleAlcohol = (value: AlcoholPreferenceCode) => {
     setAlcoholPreferences((current) => {
@@ -201,6 +254,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   const isLastStep = currentStepIndex === visibleSteps.length - 1;
   const moveTo = (newIndex: number) => {
     setStep(visibleSteps[newIndex]);
+    if (villa) setInvalidField(null);
     setError("");
     requestAnimationFrame(() => {
       const node = stepHeading.current;
@@ -237,11 +291,18 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
     const answers = activeAnswers();
     const missing = !isDeclined && customQuestions.find(question => question.required && !Object.hasOwn(answers, question.id));
     if (missing) {
-      setError(c.missing + " " + missing.title);
+      if (villa) {
+        setError("");
+        setInvalidField("custom:" + missing.id);
+      } else setError(c.missing + " " + missing.title);
       document.getElementById(questionPrefix + missing.id)?.focus();
       return;
     }
     setError("");
+    if (villa) {
+      setInvalidField(null);
+      setNetworkFailure(false);
+    }
     if (!isPublic || new URLSearchParams(window.location.search).has("editorPreview")) {
       setPreviewDone(true);
       return;
@@ -285,11 +346,13 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
       });
       const result = await response.json().catch(() => null) as { guest?: PersonalizedGuest; error?: string } | null;
       if (!response.ok || !result?.guest?.magicToken) {
+        if (villa && response.status >= 500) setNetworkFailure(true);
         setError(language === "RU" ? result?.error || fallbackErrorText || c.error : response.status === 409 ? c.conflict : c.error);
         return;
       }
       onComplete(result.guest);
     } catch {
+      if (villa) setNetworkFailure(true);
       setError(c.error);
     } finally {
       busy.current = false;
@@ -297,18 +360,49 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
     }
   };
 
+  // Native selects crop long labels to one line. Keep the actual control,
+  // focus, and picker, wrapping its display value only on Villa.
+  function displayChoice(caption: string, select: ReactElement) {
+    return villa ? <span data-villa-select="">{select}<span aria-hidden="true">{caption}</span></span> : select;
+  }
+
   function mealField(value: string, change: (value: string) => void) {
+    const mealName = (item: string) => rsvpQuestionSettings.mealOptions?.length ? item
+      : item === "Мясо" ? c.meat : item === "Рыба" ? c.fish : c.vegan;
+    const selected = menu.includes(value) ? value : "";
     return <label><span>{text("food", c.food)}</span>
-      <select value={menu.includes(value) ? value : ""} onChange={(event) => change(event.currentTarget.value)}>
-        <option value="">{c.chooseMeal}</option>
-        {menu.map(item => <option value={item} key={item}>{rsvpQuestionSettings.mealOptions?.length ? item
-          : item === "Мясо" ? c.meat : item === "Рыба" ? c.fish : c.vegan}</option>)}
-      </select>
+      {displayChoice(selected ? mealName(selected) : c.chooseMeal,
+        <select value={selected} onChange={(event) => change(event.currentTarget.value)}>
+          <option value="">{c.chooseMeal}</option>
+          {menu.map(item => <option value={item} key={item}>{mealName(item)}</option>)}
+        </select>,
+      )}
     </label>;
   }
   function allergyField(value: string, change: (value: string) => void) {
     return <label><span>{text("allergies", c.allergies)}</span><input value={value} maxLength={500}
-      placeholder={t.allergiesPlaceholder} onChange={(event) => change(event.currentTarget.value)} /></label>;
+      placeholder={villa ? c.answer : t.allergiesPlaceholder} onChange={(event) => change(event.currentTarget.value)} /></label>;
+  }
+
+  if (villa && (previewDone || isSaving || networkFailure)) {
+    return (
+      <div className="rsvp-form rsvp-questionnaire" onClick={(event) => event.stopPropagation()}>
+        <div role={networkFailure ? "alert" : "status"}>
+          <span data-villa-caption="">{previewDone ? v.preview : networkFailure ? v.network : v.waiting}</span>
+          <h3>{previewDone ? v.previewTitle : networkFailure ? v.failed : v.sending}</h3>
+          <p className={networkFailure ? "rsvp-error" : undefined}>
+            {previewDone ? v.noWrite : networkFailure ? error : v.stay}
+          </p>
+        </div>
+        {isSaving && <button type="button" disabled>{t.saving}</button>}
+        {networkFailure && <button type="button" onClick={() => void submit()}>{v.retry}</button>}
+        {!isSaving && <button type="button" data-villa-outline="" onClick={() => {
+          setPreviewDone(false);
+          setNetworkFailure(false);
+          setError("");
+        }}>{c.edit}</button>}
+      </div>
+    );
   }
 
   if (previewDone) {
@@ -329,8 +423,35 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
   );
 
   return (
-    <div className={`rsvp-form rsvp-questionnaire ${s.form}`} aria-busy={isSaving} inert={isSaving} onClick={(event) => event.stopPropagation()}>
-      {folk ? (
+    <div className={`rsvp-form rsvp-questionnaire ${s.form}`} aria-busy={isSaving} inert={isSaving}
+      onClick={(event) => event.stopPropagation()}
+      onKeyDown={villa ? (event) => {
+        if (event.key !== "Enter" || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement)) return;
+        event.preventDefault();
+        if (event.repeat) return;
+        if (event.target.type !== "text") {
+          event.target.click();
+          return;
+        }
+        if (!canContinue) {
+          const empty = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>("input[required]"))
+            .find(field => field.type === "text" ? !field.value.trim() : !field.validity.valid);
+          if (empty?.type === "text") setInvalidField(empty.autocomplete === "name" ? "name" : "companion");
+          empty?.focus();
+        } else if (isLastStep) void submit();
+        else goNext();
+      } : undefined}
+    >
+      {villa ? (
+        <div ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel + ": " + stepTitle}>
+          <span data-villa-caption="">{stepLabel}</span>
+          <h3>{step === 1 && personalizedGuest
+            ? personalizedGuest.isCouple
+              ? `${personalizedGuest.name} ${c.and} ${personalizedGuest.partnerName}`
+              : personalizedGuest.name
+            : stepTitle}</h3>
+        </div>
+      ) : folk ? (
         <div data-rsvp-step-heading="" ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel + ": " + stepTitle}>
           <span data-rsvp-step-label="" aria-hidden="true">{stepLabel}</span>
           <p className={s.stepTitle}>{stepTitle}</p>
@@ -340,7 +461,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
         <p className={s.stepTitle}>{stepTitle}</p>{progress}
       </div>}
 
-      {personalizedGuest && (
+      {personalizedGuest && !(villa && step === 1) && (
         <p className="personal-rsvp-copy">
           {personalizedGuest.isCouple
             ? `${personalizedGuest.name} ${c.and} ${personalizedGuest.partnerName}`
@@ -352,82 +473,68 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
         <div className="rsvp-step">
           {!personalizedGuest && (
             <label>
-              <span>{t.yourName}</span>
+              <span>{t.yourName}{villa && " *"}</span>
               <input
                 required maxLength={120} autoComplete="name"
                 value={guestName}
-                placeholder={t.namePlaceholder}
-                onChange={(event) => setGuestName(event.target.value)}
+                placeholder={villa ? c.answer : t.namePlaceholder}
+                {...errorProps("name")}
+                onChange={(event) => { setGuestName(event.target.value); clearInvalid("name"); }}
+                onBlur={villa ? (event) => { if (!event.target.value.trim()) setInvalidField("name"); } : undefined}
               />
+              {fieldError("name", v.requiredName)}
             </label>
           )}
           {personalizedGuest?.isCouple ? (
-            <div className="rsvp-couple-attendance">
-              <p className="rsvp-question">{text("couple", c.couple)}</p>
+            <div className="rsvp-couple-attendance" role={villa ? "group" : undefined} aria-labelledby={groupName("couple")}>
+              <p className="rsvp-question" id={groupName("couple")}>{text("couple", c.couple)}{villa && " *"}</p>
               {([
                 ["BOTH", c.both],
                 ["PRIMARY", `${c.only} ${personalizedGuest.name}`],
                 ["PARTNER", `${c.only} ${personalizedGuest.partnerName}`],
                 ["NONE", c.neither],
               ] as Array<[CoupleAttendanceCode, string]>).map(([value, label]) => (
-                <button
-                  aria-pressed={attendanceChoice === value} className={attendanceChoice === value ? "is-selected" : ""}
-                  type="button"
-                  key={value}
-                  onClick={() => {
+                <Choice
+                  key={value} group={groupName("attendance")} label={label}
+                  selected={attendanceChoice === value}
+                  onChoose={() => {
                     setAttendanceChoice(value);
                     setStatus(value === "NONE" ? "DECLINED" : "ACCEPTED");
                   }}
-                >
-                  {label}
-                </button>
+                />
               ))}
             </div>
-          ) : <div className="rsvp-status">
-            <button
-              aria-pressed={status === "ACCEPTED"} className={status === "ACCEPTED" ? "is-selected" : ""}
-              type="button"
-              onClick={() => setStatus("ACCEPTED")}
-            >
-              {text("accept", t.accepted)}
-            </button>
-            <button
-              aria-pressed={status === "DECLINED"} className={status === "DECLINED" ? "is-selected" : ""}
-              type="button"
-              onClick={() => setStatus("DECLINED")}
-            >
-              {text("decline", t.declined)}
-            </button>
-          </div>}
+          ) : <>
+            {villa && <p className="rsvp-question" id={groupName("decision")}>{text("attendance", t.attendingQuestion)} *</p>}
+            <div className="rsvp-status" role={villa ? "group" : undefined} aria-labelledby={groupName("decision")}>
+              <Choice group={groupName("attendance")} label={text("accept", t.accepted)}
+                selected={status === "ACCEPTED"} onChoose={() => setStatus("ACCEPTED")} />
+              <Choice group={groupName("attendance")} label={text("decline", t.declined)}
+                selected={status === "DECLINED"} onChoose={() => { setStatus("DECLINED"); clearInvalid("companion"); }} />
+            </div>
+          </>}
           {status === "ACCEPTED" &&
             rsvpQuestionSettings.plusOne &&
             !personalizedGuest?.isCouple && (
             <>
-              <p className="rsvp-question">{text("plusOne", c.plus)}</p>
-              <div className="rsvp-status">
-                <button
-                  aria-pressed={!hasPlusOne} className={!hasPlusOne ? "is-selected" : ""}
-                  type="button"
-                  onClick={() => setHasPlusOne(false)}
-                >
-                  {text("alone", c.alone)}
-                </button>
-                <button
-                  aria-pressed={hasPlusOne} className={hasPlusOne ? "is-selected" : ""}
-                  type="button"
-                  onClick={() => setHasPlusOne(true)}
-                >
-                  {text("together", c.together)}
-                </button>
+              <p className="rsvp-question" id={groupName("plus")}>{text("plusOne", c.plus)}</p>
+              <div className="rsvp-status" role={villa ? "group" : undefined} aria-labelledby={groupName("plus")}>
+                <Choice group={groupName("party")} label={text("alone", c.alone)}
+                  selected={!hasPlusOne} onChoose={() => { setHasPlusOne(false); clearInvalid("companion"); }} />
+                <Choice group={groupName("party")} label={text("together", c.together)}
+                  selected={hasPlusOne} onChoose={() => setHasPlusOne(true)} />
               </div>
               {hasPlusOne && (
                 <label>
-                  <span>{text("companion", c.guest)}</span>
+                  <span>{text("companion", c.guest)}{villa && " *"}</span>
                   <input
                     value={plusOneName} maxLength={160} required
                     placeholder={t.plusOnePlaceholder}
-                    onChange={(event) => setPlusOneName(event.target.value)}
+                    {...errorProps("companion")}
+                    onChange={(event) => { setPlusOneName(event.target.value); clearInvalid("companion"); }}
+                    onBlur={villa ? (event) => { if (!event.target.value.trim()) setInvalidField("companion"); } : undefined}
                   />
+                  {fieldError("companion", v.requiredName)}
                 </label>
               )}
             </>
@@ -450,15 +557,9 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
             <fieldset className="rsvp-options">
               <legend>{text("alcohol", c.drinks)}</legend>
               {alcoholPreferenceCodes.map((value) => (
-                <button
-                  key={value}
-                  aria-pressed={alcoholPreferences.includes(value)} className={alcoholPreferences.includes(value) ? "is-selected" : ""}
-                  type="button"
-                  onClick={() => toggleAlcohol(value)}
-                >
-                  <Check size={12} />
-                  {text(drinkLabelKeys[value], c[value])}
-                </button>
+                <Choice key={value} group={groupName("drinks")} multiple
+                  label={text(drinkLabelKeys[value], c[value])} selected={alcoholPreferences.includes(value)}
+                  onChoose={() => toggleAlcohol(value)} />
               ))}
             </fieldset>
           )}
@@ -491,41 +592,41 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
               <span>{text("music", c.track)}</span>
               <input
                 value={musicRequest}
-                maxLength={300} placeholder={t.trackPlaceholder}
+                maxLength={300} placeholder={villa ? c.answer : t.trackPlaceholder}
                 onChange={(event) => setMusicRequest(event.target.value)}
               />
             </label>
           )}
           {customQuestions.map((question) => (
             <label key={question.id}>
-              <span>{question.title}{question.required && <small className={s.required}> · {c.required}</small>}</span>
-              {question.type === "OPTIONS" ? (
+              <span>{question.title}{question.required && (villa ? " *" : <small className={s.required}> · {c.required}</small>)}</span>
+              {question.type === "OPTIONS" ? displayChoice(
+                question.options.includes(customAnswers[question.id]) ? customAnswers[question.id] : c.choose,
                 <select id={questionPrefix + question.id} required={question.required}
                   value={question.options.includes(customAnswers[question.id]) ? customAnswers[question.id] : ""}
-                  onChange={(event) =>
-                    setCustomAnswers((answers) => ({
-                      ...answers,
-                      [question.id]: event.target.value,
-                    }))
-                  }
+                  {...errorProps("custom:" + question.id)}
+                  onChange={(event) => {
+                    clearInvalid("custom:" + question.id);
+                    setCustomAnswers((answers) => ({ ...answers, [question.id]: event.target.value }));
+                  }}
                 >
                   <option value="">{c.choose}</option>
                   {question.options.map((option) => (
                     <option value={option} key={option}>{option}</option>
                   ))}
-                </select>
+                </select>,
               ) : (
                 <input id={questionPrefix + question.id} required={question.required}
                   value={customAnswers[question.id] ?? ""}
                   maxLength={500} placeholder={c.answer}
-                  onChange={(event) =>
-                    setCustomAnswers((answers) => ({
-                      ...answers,
-                      [question.id]: event.target.value,
-                    }))
-                  }
+                  {...errorProps("custom:" + question.id)}
+                  onChange={(event) => {
+                    clearInvalid("custom:" + question.id);
+                    setCustomAnswers((answers) => ({ ...answers, [question.id]: event.target.value }));
+                  }}
                 />
               )}
+              {fieldError("custom:" + question.id, question.type === "OPTIONS" ? v.requiredOption : v.requiredAnswer)}
             </label>
           ))}
         </div>
@@ -541,6 +642,7 @@ function QuestionnaireForm({ personalizedGuest, fallbackErrorText, isPublic, onC
           <button
             type="button"
             disabled={isSaving || !canContinue}
+            data-villa-next={villa && !isDeclined ? "" : undefined}
             onClick={() =>
               isDeclined ? void submit() : goNext()
             }

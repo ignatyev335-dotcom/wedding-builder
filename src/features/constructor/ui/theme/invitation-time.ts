@@ -14,7 +14,7 @@ export function ceremonyStart(date: string, time: string) {
   return Date.parse(date + "T" + clock + "+03:00");
 }
 
-export function afterWedding(date: string, now: number) {
+export function afterWedding(date: string, now = Date.now()) {
   const midnight = ceremonyStart(date, "00:00");
   return midnight !== 0 && now >= midnight + 86_400_000;
 }

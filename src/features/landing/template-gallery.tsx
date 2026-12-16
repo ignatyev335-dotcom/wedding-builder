@@ -13,7 +13,7 @@ function Edition({ theme }: { theme: EditorialTheme }) {
   const title = `title-${theme.slug}`;
   return (
     <article id={`style-${theme.slug}`} className={s.edition} aria-labelledby={title}
-      data-style={theme.slug} data-photo-required={isPhotoTheme(theme.code)}>
+      data-style={theme.slug} data-photo-required={theme.code !== "VILLA_TOSCANA" && isPhotoTheme(theme.code)}>
       <div className={s.print} id={theme.code === "FOLK" ? "folk-collection" : undefined} aria-hidden="true">
         <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName}
           partnerTwoName={demo.partnerTwoName} weddingDate={demo.weddingDate} venueName={demo.venueName}

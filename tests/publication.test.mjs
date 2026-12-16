@@ -721,3 +721,30 @@ test("Venue photos are public on every template only when its location block is 
   }
   assert.equal(guestView({...draft, venuePhoto:"/vowly/whisper/venue-demo.webp"}).venuePhoto, undefined);
 });
+
+test("Villa guest snapshots exclude all catalog photo slots without stripping genuine uploads", () => {
+  const match = "/vowly/villa/demo-couple.jpg";
+  const legitimate = "/wedding-uploads/villa-2027.webp";
+  const submitted = { ...draft, currentTheme:"VILLA_TOSCANA", heroImageDesktop:match,
+    heroImageMobile:"/vowly/folk/portrait.webp?preview=1", coverPhoto:legitimate,
+    venuePhoto:"https://cdn.example.test/files/demo-venue.jpg",
+    galleryPhotos:[match, legitimate, "/vowly/whisper/story-vase.webp"],
+    dressMoodboard:[legitimate, "/vowly/folk/demo/dress.svg"],
+    coordinatorName:"Координатор", coordinatorPhoto:match, postWeddingAutoEnabled:true,
+    postWeddingHeroImage:"https://cdn.example.test/demo-horizontal.jpg" };
+  const doc = guestView(submitted);
+  assert.equal(doc.heroImageDesktop,null);
+  assert.equal(doc.heroImageMobile,null);
+  assert.equal(doc.coverPhoto,legitimate);
+  assert.equal(doc.venuePhoto,undefined);
+  assert.deepEqual(doc.galleryPhotos,[legitimate]);
+  assert.deepEqual(doc.dressMoodboard,[legitimate]);
+  assert.equal(doc.coordinatorPhoto,null);
+  assert.equal(doc.postWeddingHeroImage,null);
+  const partial = publishedView({version:1,invitation:{...doc, galleryPhotos:[null,legitimate], dressMoodboard:undefined, coordinatorPhoto:123}});
+  assert.deepEqual(partial.galleryPhotos,[legitimate]);
+  assert.deepEqual(partial.dressMoodboard,[]);
+  assert.equal(partial.coordinatorPhoto,null);
+  assert.equal(submitted.heroImageDesktop,match);
+  assert.equal(guestView({...submitted,currentTheme:"FOLK"}).heroImageDesktop,match);
+});

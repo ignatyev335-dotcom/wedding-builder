@@ -18,9 +18,11 @@ import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/i
 export function PublicInvitation({
   initialData,
   personalizedGuest,
+  walletAvailable = false,
 }: {
   initialData: WeddingBuilderData;
   personalizedGuest: PersonalizedGuest | null;
+  walletAvailable?: boolean;
 }) {
   const initialize = useWeddingStore((state) => state.initialize);
   const language = useWeddingStore((state) => state.language);
@@ -124,6 +126,12 @@ export function PublicInvitation({
     return () => observer.disconnect();
   }, [previewData, ready]);
 
+  const villaAfterCover = initialData.currentTheme === "VILLA_TOSCANA" && initialData.postWeddingMode
+    ? initialData.postWeddingHeroImage : null;
+  const initialCover = coverSources(villaAfterCover ? {
+    ...initialData, heroImageDesktop: villaAfterCover, heroImageMobile: villaAfterCover,
+    coverFocusDesktop: null, coverFocusMobile: null,
+  } : initialData);
   return (
     <main
       className={`public-invitation ${invitationStyle.publicSurface} ${previewData.currentTheme === "WHISPER" ? whisperStyle.publicWrap : ""} preloader-theme-${previewData.currentTheme.toLowerCase()} ${
@@ -135,7 +143,7 @@ export function PublicInvitation({
       data-public-theme={previewData.currentTheme}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready && <div className={`public-language-switch ${invitationStyle.languages}`} role="group" aria-label="Language">
+      {ready && <div className={`public-language-switch ${invitationStyle.languages}`} role="group" aria-label="Language" data-villa-language={previewData.currentTheme === "VILLA_TOSCANA" ? "" : undefined}>
         {(["RU", "EN", "ZH"] as const).map((code) => (
           <button
             className={language === code ? "is-active" : ""}
@@ -150,7 +158,8 @@ export function PublicInvitation({
         ))}
       </div>}
       {ready ? (
-        <InvitationPreview motionCover isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} />
+        <InvitationPreview motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
+          isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : isCoverTheme(initialData.currentTheme) ? (
         <InvitationCover
           theme={initialData.currentTheme}
@@ -161,7 +170,7 @@ export function PublicInvitation({
           postWedding={initialData.postWeddingMode}
           mobileComposition={isUniversalDesign(initialData.currentTheme, initialData.designPolicy)}
           language={initialData.language}
-          {...coverSources(initialData)}
+          {...initialCover}
           coverFont={initialData.coverFont}
           coverLayout={initialData.coverLayout}
           photoComposer={initialData.photoComposer}

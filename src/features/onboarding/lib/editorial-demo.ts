@@ -213,6 +213,41 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     customQuestions: [],
   };
 
+  if (theme.code === "VILLA_TOSCANA") {
+    const moments = [
+      ["15:30", "Сбор гостей"], ["16:30", "Церемония"], ["17:30", "Аперитив"],
+      ["19:00", "Ужин"], ["21:30", "Первый танец"], ["23:00", "Последний тост"],
+    ];
+    return {
+      ...demo, designPolicy: tieredDesignPolicy, slug: "villa-toscana-demo",
+      partnerOneName: "Александра", partnerTwoName: "Константин",
+      weddingDate: "2027-08-15", ceremonyTime: "16:30", venueName: "Усадьба у озера",
+      venueAddress: "Демонстрационная площадка", countdownTitle: "До нашей встречи",
+      invitationText: "Будем счастливы собрать самых близких, сказать друг другу «да» и разделить этот день с вами.",
+      timelineEvents: moments.map(([time, title], i) => ({id: "villa-" + i, time, title})),
+      blockOrder: ["GALLERY", "COUNTDOWN", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"],
+      moduleVisibility: { ...demo.moduleVisibility, TRANSFER: true },
+      colorPalette: ["#DDD0B7", "#B6A486", "#87886C", "#675C49", "#424A37"],
+      galleryPhotos: ["/vowly/villa/villa-landscape.svg"],
+      coverPhoto: null, heroImageDesktop: null, heroImageMobile: null,
+      venuePhoto: null, mapLatitude: null, mapLongitude: null,
+      coordinatorName: "Мария", coordinatorRole: "Координатор свадьбы",
+      transferDescription: "Для гостей будет организован трансфер от места сбора.",
+      transferMeetingPoint: "У главного входа", transferTime: "14:30",
+      wishlistText: "Самый ценный подарок для нас — ваша компания. Если хотите оставить сюрприз, будем рады небольшой открытке.",
+      noFlowersEnabled: true,
+      noFlowersText: "Если хотите подарить цветы, вместо букета напишите нам пару тёплых строк.",
+      faqItems: [
+        { id:"arrival", question:"Будет ли трансфер?", answer:"Да, сбор в 14:30 у главного входа." },
+        { id:"parking", question:"Где можно припарковаться?", answer:"Парковка расположена у входа на площадку." },
+        { id:"gift", question:"Что подарить?", answer:"Лучший подарок — провести этот день вместе." },
+      ],
+      customQuestions: [
+        {id:"villa-transport",title:"Откуда вам удобно добраться?",type:"TEXT",options:[]},
+      ],
+      postWeddingPhotoUrl: "",
+    };
+  }
   // Only this public example is a complete showcase. Keep new invitations and
   // the other demo themes free of its people, sample artwork and directions.
   if (theme.code === "WHISPER") {

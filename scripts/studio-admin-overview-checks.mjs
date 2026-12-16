@@ -50,6 +50,7 @@ const designs = [
   ["Фотостудия", "in-frame"],
   ["Красное окно", "red-window"],
   ["Minimal Whisper", "minimal-whisper"],
+  ["Villa Toscana", "villa-toscana"],
 ];
 export async function assertActiveCatalog(section, mode) {
   for (const label of ["Музыка", "Шрифты", "Темы", "Палитры", "Медиа"]) {

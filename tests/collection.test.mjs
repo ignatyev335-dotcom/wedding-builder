@@ -10,10 +10,10 @@ registerHooks({resolve(specifier, context, next) {
 }});
 const { editorialThemes, getEditorialTheme, isPhotoTheme, requiresCoverPhoto } = await import("../src/features/onboarding/lib/editorial-themes.ts");
 
-test("the collection has twenty distinct slug and storage code pairs", () => {
-  assert.equal(editorialThemes.length, 20);
-  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 20);
-  assert.equal(new Set(editorialThemes.map(t => t.code)).size, 20);
+test("the collection has twenty-one distinct slug and storage code pairs", () => {
+  assert.equal(editorialThemes.length, 21);
+  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 21);
+  assert.equal(new Set(editorialThemes.map(t => t.code)).size, 21);
   assert.deepEqual(new Set(editorialThemes.map(t => t.code)), new Set(themeCodes));
   assert.deepEqual(editorialThemes.slice(0, 3).map(t => t.slug), ["letter", "in-frame", "garden-plan"]);
   for (const t of editorialThemes) {
@@ -23,12 +23,12 @@ test("the collection has twenty distinct slug and storage code pairs", () => {
   assert.equal(getEditorialTheme("not-a-theme"), undefined);
 });
 
-test("Whisper permits portraits but publishes without one", () => {
+test("Whisper and Villa permit portraits but publish without one", () => {
   const without = editorialThemes.filter(theme => !isPhotoTheme(theme.code)).map(theme => theme.slug);
   assert.deepEqual(without, ["garden-plan", "porcelain"]);
-  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 18);
+  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 19);
   assert.deepEqual(editorialThemes.filter(theme => !requiresCoverPhoto(theme.code)).map(theme => theme.slug),
-    ["garden-plan", "porcelain", "minimal-whisper"]);
+    ["garden-plan", "porcelain", "minimal-whisper", "villa-toscana"]);
 });
 
 test("every photo design has its own existing example portrait", async () => {

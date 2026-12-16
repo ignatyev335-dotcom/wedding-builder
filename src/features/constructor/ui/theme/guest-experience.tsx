@@ -202,6 +202,7 @@ type LocationProps = {
   latitude: number | null;
   longitude: number | null;
   language: LanguageCode;
+  villa?: boolean;
 };
 
 export function InteractiveYandexMap(props: LocationProps) {
@@ -216,7 +217,26 @@ function selectLocation(input: HTMLTextAreaElement) {
   input.setSelectionRange(0, input.value.length);
 }
 
-function VenueMap({ address, latitude, longitude, language }: LocationProps) {
+function VillaMapFrame({ embed, title, language }: {embed:string; title:string; language:LanguageCode}) {
+  const [status,setStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setStatus(current => current === "loading" ? "fallback" : current), 8500);
+    return () => window.clearTimeout(timeout);
+  }, []);
+  const copy = {
+    RU: ["Загружаем карту…", "Если карта не открылась, постройте маршрут или скопируйте адрес выше."],
+    EN: ["Loading the map…", "If the map doesn’t open, use directions or copy the address above."],
+    ZH: ["正在加载地图…", "如果地图无法打开，请使用路线或复制上方的地址。"],
+  }[language];
+  return <div data-villa-map-state={status}>
+    {status === "loading" && <p role="status">{copy[0]}</p>}
+    <iframe data-map-frame="" src={embed} title={title} referrerPolicy="no-referrer" allowFullScreen
+      onLoad={() => setStatus("ready")} onError={() => setStatus("fallback")}/>
+    <p data-villa-map-help="" role={status === "fallback" ? "status" : undefined}>{copy[1]}</p>
+  </div>;
+}
+
+function VenueMap({ address, latitude, longitude, language, villa = false }: LocationProps) {
   const t = labels[language];
   const [open, setOpen] = useState(false);
   const [lookup, setLookup] = useState<ReturnType<typeof singleMapPoint>>();
@@ -295,7 +315,7 @@ function VenueMap({ address, latitude, longitude, language }: LocationProps) {
           aria-label={selectLabel} value={text} onClick={(event) => selectLocation(event.currentTarget)}/>
       )}
       <div id={id} className={css.map} data-map-panel="" hidden={!open}>
-        {open && (embed ? (
+        {open && (embed ? (villa ? <VillaMapFrame key={embed} embed={embed} title={t.map + ": " + text} language={language}/> :
           <iframe data-map-frame="" src={embed} title={t.map + ": " + text}
             referrerPolicy="no-referrer" allowFullScreen/>
         ) : (

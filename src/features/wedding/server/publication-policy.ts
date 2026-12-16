@@ -6,7 +6,7 @@ import type {
 import { normalizeBlockOrder, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
-import { isCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { isCoverPhoto, isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
 import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 
@@ -30,6 +30,12 @@ type InvitationSource = Omit<WeddingBuilderData,
 export function guestView(input: InvitationSource): WeddingBuilderData {
   // Keep inactive style choices and private uploads in the owner's draft only.
   const data = effectiveDesign(input);
+  const isVilla = data.currentTheme === "VILLA_TOSCANA";
+  const isVillaMedia = (value: unknown): value is string =>
+    typeof value === "string" && Boolean(value.trim()) && !isVillaSamplePhoto(value);
+  const media = (value: string | null | undefined) => !isVilla || isVillaMedia(value) ? value : null;
+  const photos = (values: string[]) => !isVilla ? values : Array.isArray(values) ? values.filter(isVillaMedia) : [];
+  const venuePhoto = media(data.venuePhoto);
   const hidden = new Set(data.hiddenBlocks ?? []);
   const flags = data.moduleVisibility;
   const platform = data.platformContent;
@@ -65,7 +71,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     ceremonyTime: data.ceremonyTime,
     venueName: map ? data.venueName : "",
     venueAddress: map ? data.venueAddress : "",
-    ...(map && isCoverPhoto(data.venuePhoto) && { venuePhoto: data.venuePhoto }),
+    ...(map && isCoverPhoto(venuePhoto) && { venuePhoto }),
     mapLatitude: map ? data.mapLatitude : null,
     mapLongitude: map ? data.mapLongitude : null,
     currentTheme: data.currentTheme,
@@ -97,17 +103,17 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     countdownStyle: data.countdownStyle,
     timelineEvents: flags.TIMELINE && platform.timelineEnabled ? data.timelineEvents : [],
     colorPalette: data.colorPalette,
-    heroImageDesktop: data.heroImageDesktop,
-    heroImageMobile: data.heroImageMobile,
-    coverPhoto: data.coverPhoto,
-    galleryPhotos: hidden.has("GALLERY") ? [] : data.galleryPhotos,
-    dressMoodboard: flags.DRESS_CODE && platform.dressCodeEnabled ? data.dressMoodboard : [],
+    heroImageDesktop: media(data.heroImageDesktop) ?? null,
+    heroImageMobile: media(data.heroImageMobile) ?? null,
+    coverPhoto: media(data.coverPhoto) ?? null,
+    galleryPhotos: hidden.has("GALLERY") ? [] : photos(data.galleryPhotos),
+    dressMoodboard: flags.DRESS_CODE && platform.dressCodeEnabled ? photos(data.dressMoodboard) : [],
     faqItems: hidden.has("FAQ") ? [] : data.faqItems,
     giftPaymentLink: gifts ? data.giftPaymentLink : "",
     giftQrCode: gifts ? data.giftQrCode : null,
     coordinatorName: contact ? data.coordinatorName : "",
     coordinatorRole: contact ? data.coordinatorRole : "",
-    coordinatorPhoto: contact ? data.coordinatorPhoto : null,
+    coordinatorPhoto: contact ? media(data.coordinatorPhoto) ?? null : null,
     coordinatorPhone: contact ? coordinatorNumber(data.coordinatorPhone) : "",
     // Legacy links remain in drafts only, including for previously published snapshots.
     coordinatorTelegram: "", coordinatorWhatsapp: "", coordinatorMapLink: "",
@@ -124,7 +130,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     transferMeetingPoint: flags.TRANSFER ? data.transferMeetingPoint : "",
     postWeddingMode: false,
     postWeddingAutoEnabled: after,
-    postWeddingHeroImage: after ? data.postWeddingHeroImage : null,
+    postWeddingHeroImage: after ? media(data.postWeddingHeroImage) ?? null : null,
     postWeddingPhotoUrl: after ? data.postWeddingPhotoUrl : "",
     postWeddingThankYouText: after ? data.postWeddingThankYouText : "",
     rsvpQuestionSettings: data.rsvpQuestionSettings

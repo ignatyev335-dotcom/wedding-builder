@@ -22,5 +22,6 @@ export const designCues = {
   FOLK_FROST: "Иней на синем стекле",
   FOLK_LINEN: "Птицы, вышитые на льне",
   WHISPER: "Тонкая веточка на льняной бумаге",
+  VILLA_TOSCANA: "Сургучная печать и гравюра виллы",
   BLOSSOM: "Розовые лепестки",
 } as const satisfies Record<ThemeCode, string>;

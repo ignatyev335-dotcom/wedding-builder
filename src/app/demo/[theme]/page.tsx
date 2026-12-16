@@ -27,10 +27,10 @@ export default async function EditorialDemoPage({ params }: Props) {
   const folk = isFolkCollectionTheme(theme.code);
 
   return (
-    <div className={isPhotoTheme(theme.code) && !folk && theme.code !== "WHISPER" ? styles.photoDemo : undefined} data-folk-demo={folk ? "" : undefined}>
+    <div className={isPhotoTheme(theme.code) && !folk && theme.code !== "WHISPER" && theme.code !== "VILLA_TOSCANA" ? styles.photoDemo : undefined} data-folk-demo={folk ? "" : undefined}>
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> К шаблонам</Link>
-        <span className={styles.note}>Пример · {theme.name} · {theme.code === "WHISPER" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <span className={styles.note}>Пример · {theme.name} · {theme.code === "WHISPER" || theme.code === "VILLA_TOSCANA" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Выбрать стиль <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </header>
       {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Minimal Whisper">
@@ -51,6 +51,13 @@ export default async function EditorialDemoPage({ params }: Props) {
         </div>
       </aside>}
       {folk && <FolkMusicSamples/>}
+      {theme.code === "VILLA_TOSCANA" && <aside className={styles.folkCustomize} aria-label="Демонстрационные варианты Villa Toscana">
+        <div><h2>Письмо из Тосканы</h2><p>В примере оставили гравюру. В своём приглашении можно загрузить портрет.</p></div>
+        <div className={styles.folkActions}>
+          <Link href="/create?theme=villa-toscana" className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true"/></Link>
+          <Link href="/demo/villa-toscana/after-wedding" className={styles.after}>Как выглядит после свадьбы <ArrowUpRight size={15} aria-hidden="true"/></Link>
+        </div>
+      </aside>}
     </div>
   );
 }

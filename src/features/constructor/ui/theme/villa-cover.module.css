@@ -1,0 +1,360 @@
+/* Each instance measures the actual sheet (including the editor's phone),
+   rather than the browser window surrounding it. */
+.cover {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  container: villa-cover / inline-size;
+  background: var(--villa-paper, #f6f1e7);
+  color: var(--villa-ink, #302d25);
+  font: 400 15px/1.65 var(--villa-body, "Villa Inter", Arial, sans-serif);
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+.cover, .cover * { box-sizing: border-box; }
+.hero {
+  --title-size: 43px;
+  min-width: 0;
+  padding: 20px 24px 32px;
+}
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  min-height: 36px;
+  margin-bottom: 18px;
+}
+.monogram {
+  display: inline-block;
+  max-width: 100%;
+  padding-right: .16em;
+  color: var(--villa-olive, #414c38);
+  font: 400 36px/1 var(--villa-display, "Villa Noto Serif Display", Georgia, serif);
+  letter-spacing: -.16em;
+  white-space: nowrap;
+}
+.cover .monogram i, .monogram i {
+  margin: 0 3px;
+  font: italic 400 .53em/1 var(--villa-display, "Villa Noto Serif Display", Georgia, serif);
+  vertical-align: middle;
+}
+.composition {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 22px;
+}
+.frame {
+  display: block;
+  width: min(100%, 350px);
+  aspect-ratio: 4 / 5;
+  margin-inline: auto;
+  padding: 7px;
+  border: 1px solid var(--villa-copper, #ad815d);
+  border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+  background: var(--villa-ivory, #fffcf5);
+  overflow: hidden;
+  min-width: 0;
+}
+.frame[data-villa-frame="landscape"] {
+  aspect-ratio: 16 / 10;
+  border-radius: 48% 48% 0 0 / 35% 35% 0 0;
+}
+.mask {
+  position: relative;
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  overflow: hidden;
+  background: #eae1d0;
+}
+.mask picture, .mask img { display: block; width: 100%; height: 100%; }
+.mask picture { position: absolute; inset: 0; }
+.mask img { object-fit: cover; object-position: 50% 35%; }
+.frame[data-villa-frame="landscape"] img { object-position: 50% 50%; }
+.frame[data-villa-frame="engraving"] .mask {
+  background: #eae1d0 url("/vowly/villa/villa-landscape.svg") center / contain no-repeat;
+}
+.frame[data-villa-frame="engraving"] picture { visibility: hidden; }
+
+.copy { display: block; min-width: 0; }
+.eyebrow {
+  display: block;
+  color: var(--villa-sage, #6b7055);
+  font: 500 10px/1.5 var(--villa-body, "Villa Inter", Arial, sans-serif);
+  text-transform: uppercase;
+  letter-spacing: .18em;
+}
+.cover:lang(zh) .eyebrow { letter-spacing: .08em; }
+.cover .copy .names {
+  display: block;
+  width: 100%;
+  max-width: none;
+  margin: 12px 0;
+  overflow: visible;
+  font: 400 max(30px, calc(var(--title-size) * var(--villa-name-scale)))/1.13 var(--villa-display, "Villa Noto Serif Display", Georgia, serif);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  color: var(--villa-ink, #302d25);
+  word-break: normal;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+.cover .copy .names i, .cover .letter .signature i {
+  font: inherit;
+  font-style: italic;
+  margin: 0;
+  color: inherit;
+}
+.cover .copy .names:focus { outline: none; }
+.cover .copy .date {
+  display: inline-block;
+  max-width: 100%;
+  padding: 12px 0;
+  border-block: 1px solid var(--villa-line, #cfc5b0);
+  font: 400 15px/1.4 var(--villa-body, "Villa Inter", Arial, sans-serif);
+  letter-spacing: .24em;
+  font-variant-numeric: proportional-nums;
+}
+.sprig {
+  display: block;
+  width: 38px;
+  aspect-ratio: 100 / 120;
+  margin: 12px auto 0;
+  background: url("/vowly/villa/olive-sprig.svg") center / contain no-repeat;
+}
+.cover .scroll {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 30px auto 0;
+  min-height: 48px;
+  color: var(--villa-muted, #625e50);
+  font: 400 11px/1.65 var(--villa-body, "Villa Inter", Arial, sans-serif);
+  letter-spacing: .07em;
+  text-decoration: none;
+}
+.scroll::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 32px;
+  margin: 0 auto;
+  mask: url("/vowly/villa/icon-arrow.svg") center / 20px 20px no-repeat;
+  background-color: currentColor;
+  transform: rotate(90deg);
+}
+.cover a.scroll:hover { color: var(--villa-olive, #414c38); }
+@container villa-cover (max-width: 350px) {
+  .hero { --title-size: 36px; padding-inline: 16px; }
+}
+@container villa-cover (min-width: 701px) {
+  .hero {
+    --title-size: clamp(39px, 5cqi, 82px);
+    padding: 24px max(24px, calc((100% - 1120px) / 2)) 32px;
+  }
+  .top { margin-bottom: 32px; }
+  .composition { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 64px; }
+  .frame { width: 100%; max-height: 630px; }
+  .cover .copy .names { margin-block: 22px; }
+  .cover .copy .date { font-size: 18px; }
+  .sprig { width: 52px; margin-top: 22px; }
+}
+@container villa-cover (min-width: 701px) and (max-width: 900px) {
+  .composition { gap: 24px; }
+}
+
+/* The 4:5 miniature lives inside a button. It is not a nested page or CTA. */
+.cover[data-compact] { aspect-ratio: 4 / 5; }
+.cover[data-compact] .hero {
+  display: grid;
+  align-items: center;
+  height: 100%;
+  padding: 5cqi 6cqi;
+}
+.cover[data-compact] .composition { grid-template-columns: minmax(0, 1fr); gap: 5cqi; }
+.cover[data-compact] .frame { width: 66cqi; padding: 1.6cqi; aspect-ratio: 1; }
+.cover[data-compact] .eyebrow { font-size: 3cqi; }
+.cover[data-compact] .copy .names {
+  font-size: calc(11cqi * var(--villa-name-scale));
+  line-height: 1.06;
+  margin-block: 2cqi;
+}
+.cover[data-compact] .copy .date { font-size: 4cqi; display: block; width: fit-content; margin-inline: auto; padding: 1.25cqi 0; }
+
+/* An ordinary modal provides focus containment, keyboard activation and a
+   native cancel event; the letter doesn't occlude links or a no-JS page. */
+.intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: max(32px, env(safe-area-inset-top)) 24px max(16px, env(safe-area-inset-bottom));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: none;
+  color: var(--villa-ink, #302d25);
+  background: radial-gradient(ellipse at 50% 30%, #eae2d0, #c6bea5);
+  text-align: center;
+}
+.intro::backdrop { background: transparent; }
+.intro[open] { display: grid; place-items: center; grid-template-columns: minmax(0, 1fr); }
+.packet { width: min(100%, 360px); }
+.intro .eyebrow { color: var(--villa-olive, #414c38); }
+.intro .trigger, .intro .skip {
+  display: block;
+  margin-inline: auto;
+  min-height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  color: var(--villa-ink, #302d25);
+  background: transparent;
+  cursor: pointer;
+  font: 500 14px/1.35 var(--villa-body, "Villa Inter", Arial, sans-serif);
+  text-align: center;
+  text-transform: none;
+  letter-spacing: normal;
+}
+.intro .trigger { width: 100%; margin-top: 54px; }
+.envelope {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  aspect-ratio: 1.55;
+  margin: 0 auto 24px;
+  background: #d6c6a9;
+  box-shadow: 0 16px 38px #302d2530;
+  pointer-events: none;
+}
+.letter, .flap, .seal, .pocket { position: absolute; inset: 0; pointer-events: none; }
+.letter {
+  inset: 8% 8% 1px;
+  z-index: 1;
+  padding: 4cqi;
+  border: 1px solid var(--villa-copper, #ad815d);
+  background: var(--villa-ivory, #fffcf5);
+  overflow: hidden;
+}
+.letter .monogram {
+  display: block;
+  font-size: min(12cqi, 36px);
+  margin: 0 auto 3cqi;
+}
+.letter > span:nth-child(2) {
+  display: block;
+  font-size: min(3.6cqi, 10px);
+  margin: 0 0 3cqi;
+}
+.signature {
+  display: block;
+  font: 400 calc(8cqi * var(--villa-name-scale))/1.13 var(--villa-display, "Villa Noto Serif Display", Georgia, serif);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.pocket {
+  z-index: 2;
+  clip-path: polygon(0 0, 50% 60%, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(145deg, #d9cdb5, #b9a887);
+}
+.flap {
+  z-index: 3;
+  transform-origin: top center;
+  clip-path: polygon(0 0, 100% 0, 50% 65%);
+  background: linear-gradient(#f3ead7, #d1bea0);
+}
+.seal {
+  z-index: 4;
+  inset: 48% auto auto 50%;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 4px double #b1846b;
+  background: var(--villa-seal, #7f5546);
+  box-shadow: 0 3px 4px #302d2550;
+}
+.seal .monogram { color: var(--villa-ivory, #fffcf5); font-size: 19px; letter-spacing: -.1em; }
+.seal .monogram i { margin-inline: 2px; }
+.action {
+  position: relative;
+  z-index: 5;
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+  padding: 12px 20px;
+  color: var(--villa-ivory, #fffcf5);
+  background: var(--villa-olive, #414c38);
+  border: 1px solid transparent;
+}
+.action::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background-color: currentColor;
+  mask: url("/vowly/villa/icon-envelope.svg") center / contain no-repeat;
+}
+.trigger:hover .action { background: var(--villa-button-hover, #343f2d); }
+.trigger:active .action { background: var(--villa-button-pressed, #293324); }
+.postmark { display: block; margin-top: 12px; font-size: 11px; }
+.intro .skip { margin-top: 8px; padding-inline: 12px; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+/* The CTA gets the focus indicator, not a second border around the envelope. */
+.cover .intro[open] .packet .trigger:focus { outline: none; }
+.cover .scroll:focus-visible, .cover .skip:focus-visible, .cover .trigger:focus-visible .action {
+  outline: 2px solid var(--villa-olive, #414c38);
+  outline-offset: 3px;
+}
+@media (max-height: 560px) {
+  .intro { padding-block: 16px; }
+  .intro .trigger { margin-top: 18px; }
+  .envelope { width: min(100%, 52svh); margin-bottom: 12px; }
+  .postmark { margin-top: 8px; }
+  .intro .skip { margin-top: 2px; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro[data-villa-intro="opening"] {
+    --unfold: cubic-bezier(.22, 1, .36, 1);
+    animation: fade 350ms ease-out 900ms forwards;
+  }
+  .intro[data-villa-intro="opening"] .seal { animation: release 180ms ease-out forwards; }
+  .intro[data-villa-intro="opening"] .flap { animation: unfold 360ms var(--unfold) 120ms forwards; }
+  .intro[data-villa-intro="opening"] .letter { animation: draw 600ms var(--unfold) 300ms forwards; }
+  .intro[data-villa-intro="opening"] :is(.eyebrow,.action,.postmark) { animation: fade 160ms ease-out forwards; }
+  .intro[data-villa-intro="opening"] + .hero { animation: reveal 350ms ease-out 900ms both; }
+}
+@keyframes release {
+  to { transform: translate(-50%, -50%) scale(.92); opacity: 0; }
+}
+@keyframes unfold {
+  0% { transform: scaleY(1); z-index: 3; }
+  50% { transform: scaleY(0); z-index: 3; }
+  50.01% { transform: scaleY(0); z-index: 0; }
+  100% { transform: scaleY(-.65); z-index: 0; }
+}
+@keyframes draw {
+  0% { transform: translateY(0); }
+  45% { transform: translateY(-28%); }
+  100% { transform: translateY(-68%); }
+}
+@keyframes fade { to { opacity: 0; } }
+@keyframes reveal {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}

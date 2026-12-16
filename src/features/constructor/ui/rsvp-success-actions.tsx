@@ -8,6 +8,7 @@ import { canonicalInvitationLink } from "@/features/guests/guest-tools";
 
 const copy = {
   RU: {
+    confirmation: "Подтверждение", declined: "Спасибо, что сообщили о своём решении.",
     saved: "Ответ сохранён", thanks: "Спасибо! Молодожёны получили ваш ответ.",
     hint: "Чтобы изменить ответ позже, сохраните личную ссылку. Не пересылайте её другим.",
     copyLink: "Скопировать личную ссылку", copied: "Ссылка скопирована",
@@ -16,6 +17,7 @@ const copy = {
     wallet: "Добавить в Apple Wallet", walletError: "Apple Wallet временно недоступен.",
   },
   EN: {
+    confirmation: "Confirmation", declined: "Thank you for letting us know.",
     saved: "Response saved", thanks: "Thank you! The couple has received your RSVP.",
     hint: "Save your private link to change your response later. Please don’t share it with others.",
     copyLink: "Copy private link", copied: "Link copied", manual: "Copy your private link manually",
@@ -23,6 +25,7 @@ const copy = {
     calendar: "Add to calendar", wallet: "Add to Apple Wallet", walletError: "Apple Wallet is unavailable right now.",
   },
   ZH: {
+    confirmation: "确认", declined: "谢谢您告知您的决定。",
     saved: "回复已保存", thanks: "谢谢！新人已收到您的回复。",
     hint: "请保存专属链接，方便日后修改回复。请勿转发给他人。",
     copyLink: "复制专属链接", copied: "链接已复制", manual: "请手动复制专属链接",
@@ -32,6 +35,8 @@ const copy = {
 };
 
 type Props = {
+  villa?: boolean;
+  walletAvailable?: boolean;
   magicToken: string;
   slug?: string;
   language: LanguageCode;
@@ -40,7 +45,7 @@ type Props = {
   onAnother?: () => void;
 };
 
-export function RsvpSuccessActions({ magicToken, slug, language, attending, onEdit, onAnother }: Props) {
+export function RsvpSuccessActions({ villa, walletAvailable, magicToken, slug, language, attending, onEdit, onAnother }: Props) {
   const t = copy[language];
   const [copied, setCopied] = useState(false);
   const [manualLink, setManualLink] = useState("");
@@ -62,7 +67,11 @@ export function RsvpSuccessActions({ magicToken, slug, language, attending, onEd
 
   return (
     <div className="rsvp-success">
-      <div role="status"><strong>{t.saved}</strong><p>{t.thanks}</p></div>
+      <div role="status">
+        {villa && <span data-villa-caption="">{t.confirmation}</span>}
+        <strong>{t.saved}</strong>
+        <p>{villa && !attending ? t.declined : t.thanks}</p>
+      </div>
       {onAnother && slug && (
         <div className="rsvp-success-tools">
           <p>{t.hint}</p>
@@ -78,14 +87,14 @@ export function RsvpSuccessActions({ magicToken, slug, language, attending, onEd
           )}
         </div>
       )}
-      {attending && <CalendarActions magicToken={magicToken} language={language} />}
+      {attending && <CalendarActions magicToken={magicToken} language={language} walletAvailable={!villa || walletAvailable} />}
       <button type="button" onClick={onEdit}>{t.edit}</button>
       {onAnother && <button type="button" onClick={onAnother}>{t.another}</button>}
     </div>
   );
 }
 
-function CalendarActions({ magicToken, language }: Pick<Props, "magicToken" | "language">) {
+function CalendarActions({ magicToken, language, walletAvailable }: Pick<Props, "magicToken" | "language" | "walletAvailable">) {
   const t = copy[language];
   const [isLoadingWallet, setIsLoadingWallet] = useState(false);
   const [walletError, setWalletError] = useState(false);
@@ -123,18 +132,20 @@ function CalendarActions({ magicToken, language }: Pick<Props, "magicToken" | "l
         <a href={`${baseUrl}/calendar?provider=google`} target="_blank" rel="noreferrer">
           Google Calendar
         </a>
-        <button
-          type="button"
-          disabled={isLoadingWallet}
-          onClick={() => void downloadWalletPass()}
-        >
-          {isLoadingWallet ? (
-            <LoaderCircle className="spin" size={16} />
-          ) : (
-            <WalletCards size={16} />
-          )}
-          {t.wallet}
-        </button>
+        {walletAvailable && (
+          <button
+            type="button"
+            disabled={isLoadingWallet}
+            onClick={() => void downloadWalletPass()}
+          >
+            {isLoadingWallet ? (
+              <LoaderCircle className="spin" size={16} />
+            ) : (
+              <WalletCards size={16} />
+            )}
+            {t.wallet}
+          </button>
+        )}
       </div>
       {walletError && <small role="alert">{t.walletError}</small>}
     </div>

@@ -36,9 +36,10 @@ type Props = {
   canUpgrade: boolean;
   focus: (block: Block) => void;
   preview?: (block: Block) => void;
+  previewIntro?: (button: HTMLElement) => void;
 };
 
-export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview }: Props) {
+export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview, previewIntro }: Props) {
   const v = useWeddingStore();
   const [compare, setCompare] = useState<ThemeCode>();
   const [previous, setPrevious] = useState<Choice>();
@@ -75,7 +76,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
         {selectableEditorialThemes.map((item) => {
           const chosen = item.code === v.currentTheme && !legacyPhoto;
           const withPhoto = isPhotoTheme(item.code);
-          const example = withPhoto && !hasPortrait;
+          const example = withPhoto && !hasPortrait && item.code !== "VILLA_TOSCANA";
           return <div key={item.slug} className={d.tile}>
             <button type="button" className={d.theme} aria-pressed={chosen}
               data-editor-theme={item.slug} data-with-photo={withPhoto}
@@ -91,7 +92,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
                 {item.code === "EDITORIAL" ? "Бесплатный" : "Авторский"}
               </span>}
               <span className={d.kind} id={"cover-kind-" + item.slug}>
-                {example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}
+                {item.code === "VILLA_TOSCANA" ? "С фото или без" : example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}
               </span>
             </button>
             {item.code !== v.currentTheme && <button type="button" className={d.compare}
@@ -134,12 +135,14 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   const cover = section === "cover" && <>
     <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
-      {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
+      {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте авторскую гравюру в арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : edition === "free" ? "Сначала выберите кадр для каждого экрана, затем настройте надпись поверх фото."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
         Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
       </button>}
+      {selected.code === "VILLA_TOSCANA" && previewIntro && <button type="button" className={d.edit}
+        onClick={(event) => previewIntro(event.currentTarget)}><Eye size={16} aria-hidden="true"/> Посмотреть открытие конверта</button>}
     </header>
     <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools}>
       <MediaPanel scope="cover"/>
