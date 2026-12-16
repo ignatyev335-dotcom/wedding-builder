@@ -1,6 +1,6 @@
 import type { ThemeCode } from "@/entities/wedding/model";
 
-type IllustratedTheme = "BOTANICAL" | "PORCELAIN" | "WHISPER";
+type IllustratedTheme = "BOTANICAL" | "PORCELAIN" | "WHISPER" | "VILLA_TOSCANA";
 
 // Public examples only: a different fictional couple for each photo-led design.
 // The editor persists only the couple's own uploads, never this mapping.
@@ -25,5 +25,5 @@ export const demoPortraits = {
 } as const satisfies Record<Exclude<ThemeCode, IllustratedTheme>, string>;
 
 export function demoPortraitFor(theme: ThemeCode): string | null {
-  return theme === "BOTANICAL" || theme === "PORCELAIN" || theme === "WHISPER" ? null : demoPortraits[theme];
+  return theme === "BOTANICAL" || theme === "PORCELAIN" || theme === "WHISPER" || theme === "VILLA_TOSCANA" ? null : demoPortraits[theme];
 }

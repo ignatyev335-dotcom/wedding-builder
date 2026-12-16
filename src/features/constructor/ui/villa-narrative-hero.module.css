@@ -1,0 +1,611 @@
+/* Every measure is local to the printed page, not the editor viewport. */
+.cover[data-villa-opening] {
+  --vf-ink: var(--villa-ink, #302d25);
+  --vf-paper: var(--villa-paper, #f6f1e7);
+  --vf-print: var(--villa-display, "Villa Noto Serif Display", Georgia, serif);
+  --vf-body: var(--villa-body, "Villa Inter", Arial, sans-serif);
+  --vf-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.67' numOctaves='3' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' opacity='.46' filter='url(%23n)'/%3E%3C/svg%3E");
+  display: block;
+  position: relative;
+  isolation: isolate;
+  container: correspondence / inline-size;
+  background: linear-gradient(180deg, #f1e4d1, var(--vf-paper));
+  color: var(--vf-ink);
+  text-align: center;
+  font: 400 16px/1.6 var(--vf-body);
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+  hyphens: manual;
+  min-width: 0;
+  width: 100%;
+  margin: 0;
+  border: none;
+  padding: 0 0 32px;
+}
+.cover[data-villa-opening]::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: var(--vf-grain);
+  mask-image: linear-gradient(#000 75%, transparent);
+  mix-blend-mode: multiply;
+  opacity: .46;
+}
+.cover, .cover *, .cover *::before, .cover *::after { box-sizing: border-box; }
+.crest {
+  display: grid;
+  place-items: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 120/108;
+  color: inherit;
+  font: 400 1em/1 var(--vf-print);
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: -.06em;
+  pointer-events: none;
+  user-select: none;
+}
+.crest > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.crest > span {
+  position: absolute;
+  inset: 43% 0 auto;
+  transform: translateY(-42%);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: .88em;
+  gap: .24em;
+  white-space: nowrap;
+}
+.crest b { width: .046em; min-width: .5px; height: 1.15em; background: currentColor; }
+
+/* Two crops of the same view. The inner arch is a real picture surface,
+   not text or a sample couple painted into the landscape. */
+.vista {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  --sight: url("/vowly/villa/narrative/arch-mobile.webp");
+  --left: 5.2%;
+  --right: 8.6%;
+  --crown: 12%;
+}
+.vault {
+  display: block;
+  width: 100%;
+  position: relative;
+  margin-inline: auto;
+  aspect-ratio: 4/5;
+  isolation: isolate;
+  --wash: linear-gradient(180deg, #000 84%, #000d 89%, transparent 100%);
+  mask-image: var(--wash);
+}
+.mural {
+  position: absolute;
+  inset: 0;
+  background: #e8d8c0 var(--sight) center / 100% 100% no-repeat;
+}
+.cartouche {
+  position: absolute;
+  left: calc(50% + (var(--left) - var(--right)) / 2);
+  top: calc(var(--crown) + 2.4%);
+  transform: translateX(-50%);
+  color: #47371f;
+  width: clamp(46px, 21cqi, 110px);
+  font-size: clamp(10px, 4.65cqi, 25px);
+  filter: drop-shadow(0 1px 0 #fffae996);
+  z-index: 1;
+}
+.portrait {
+  position: absolute;
+  bottom: 0;
+  left: var(--left);
+  right: var(--right);
+  display: block;
+  height: 73%;
+  overflow: hidden;
+  border-radius: 50% 50% 0 0 / 41% 41% 0 0;
+}
+.vista[data-villa-frame="portrait"] .portrait:not([data-villa-print]) {
+  border-radius: 50% 50% 0 0 / 25% 25% 0 0;
+  mask-image: linear-gradient(transparent 3%, #0003 11%, #000 29%);
+}
+.portrait[data-villa-print] { overflow: visible; }
+.portrait[data-villa-print] img {
+  position: absolute;
+  left: 50%;
+  top: 43%;
+  width: var(--print-width);
+  height: var(--print-height);
+  object-fit: contain;
+  transform: translate(-50%, -50%) rotate(-2.2deg);
+  box-shadow: 0 0 0 clamp(4px, 1.8cqi, 10px) #fff9eb, 1px 9px 16px 5px #341e0e73;
+}
+.portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+.vista[data-villa-frame="engraving"] .portrait { visibility: hidden; }
+.vista[data-villa-frame="landscape"] .portrait {
+  aspect-ratio: min(1.95, var(--portrait-aspect));
+  height: auto;
+  max-height: 67%;
+  border-radius: 50% 50% 0 0 / 32% 32% 0 0;
+}
+.vista[data-villa-frame="landscape"] img { object-position: center; }
+.inscription {
+  display: block;
+  min-width: 0;
+  padding: 0 clamp(16px, 6cqi, 40px);
+  position: relative;
+}
+.cover[data-villa-opening] .inscription .names {
+  display: block;
+  width: 100%;
+  margin: 0 auto;
+  max-width: none;
+  color: inherit;
+  text-align: center;
+  font: italic 400 max(30px, calc(clamp(36px, 13cqi, 67px) * var(--pair-scale)))/1.06 var(--vf-print);
+  font-kerning: normal;
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  word-break: normal;
+  overflow-wrap: anywhere;
+  text-transform: none;
+  hyphens: manual;
+}
+.cover .inscription .names:focus { outline: none; }
+.cover .names > span { display: block; }
+.cover .inscription .names i { color: inherit; margin: 0 .16em 0 0; font: inherit; font-size: .73em; }
+.after {
+  display: block;
+  margin-bottom: 12px;
+  font: italic 400 19px/1.3 var(--vf-print);
+}
+.flourish {
+  display: block;
+  width: 64px;
+  height: 16px;
+  margin: 16px auto 8px;
+  position: relative;
+  color: #936c45;
+  background: linear-gradient(90deg, transparent, currentColor 32%, transparent 42%, transparent 58%, currentColor 68%, transparent) center / 100% 1px no-repeat;
+}
+.flourish::before {
+  content: "";
+  position: absolute;
+  inset: 2px 27px;
+  background: currentColor;
+  clip-path: polygon(50% 0, 62% 35%, 100% 50%, 62% 65%, 50% 100%, 38% 65%, 0 50%, 38% 35%);
+}
+.inscription .date, .inscription .venue {
+  display: block;
+  text-transform: uppercase;
+  font: 400 clamp(14px, 3.8cqi, 19px)/1.55 var(--vf-print);
+  font-variant-numeric: lining-nums;
+  letter-spacing: .095em;
+  text-wrap: balance;
+  color: var(--vf-ink);
+}
+.inscription .venue {
+  font: 500 11px/1.6 var(--vf-body);
+  letter-spacing: .14em;
+  margin: 5px auto 0;
+  color: #67563e;
+  max-width: 50ch;
+}
+.cover .next {
+  width: 46px;
+  height: 46px;
+  margin: 20px auto 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid #735b3d;
+  border-radius: 50%;
+  color: #493820;
+  background: #fff9ec80;
+  text-decoration: none;
+  position: relative;
+}
+.cover .next:hover { background: #fff9ec; }
+@container correspondence (max-width: 368px) {
+  .cartouche { top: calc(var(--crown) + 5%); width: 17cqi; font-size: 4cqi; }
+}
+@container correspondence (min-width: 540px) and (max-width: 700px) {
+  .vault { aspect-ratio: 1; }
+  .cartouche { width: 16cqi; font-size: 3.6cqi; }
+}
+@container correspondence (min-width: 701px) {
+  .vista {
+    --sight: url("/vowly/villa/narrative/arch.webp");
+    --left: 22.3%;
+    --right: 24.7%;
+  }
+  .vault {
+    aspect-ratio: 3 / 2;
+    width: min(100%, max(830px, 100svh));
+    mask-image: var(--wash), linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    mask-composite: intersect;
+  }
+  .vista::before, .vista::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    width: clamp(0px, calc((100% - max(830px, 100svh)) * .7), 410px);
+    aspect-ratio: 3 / 2;
+    pointer-events: none;
+    background: url("/vowly/villa/narrative-olive.webp") center / contain no-repeat;
+    filter: drop-shadow(4px 12px 6px #39230f40) drop-shadow(2px 3px 1px #39230f30);
+    z-index: 1;
+  }
+  .vista::before {
+    right: 0;
+    transform: translate(22%, -15%) rotate(158deg);
+  }
+  .vista::after {
+    left: 0;
+    top: auto;
+    bottom: 2%;
+    transform: translate(-29%, 1%) rotate(-12deg);
+  }
+  .cartouche { width: min(11%, 101px); font-size: clamp(16px, 2.25cqi, 22px); }
+
+}
+.cover[data-compact] { padding-bottom: 0; aspect-ratio: 4/5; }
+.cover[data-compact] .vault { aspect-ratio: 5/4; }
+.cover[data-compact] .cartouche { display: none; }
+.cover[data-compact] .vista .portrait { height: 86%; }
+.cover[data-compact] .inscription { padding-inline: 4cqi; }
+.cover[data-compact] .inscription .names {
+  font-size: calc(10cqi * var(--pair-scale));
+  line-height: 1.1;
+}
+.cover[data-compact] .flourish { width: 15cqi; height: 4cqi; margin: 2cqi auto; }
+.cover[data-compact] .flourish::before { inset: 0 40%; }
+.cover[data-compact] .inscription .date { font-size: 3.3cqi; }
+
+/* The invitation arrives as a single folded object. No video, canvas or JS
+   animation loop: only its individual paper layers move under the camera. */
+.intro {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  color: #392b1b;
+  background: #e7dbc8;
+  text-align: center;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.intro::backdrop { background: transparent; }
+.stage {
+  isolation: isolate;
+  position: relative;
+  min-height: 100%;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  padding: max(20px, env(safe-area-inset-top)) max(24px, 6vw) max(16px, env(safe-area-inset-bottom));
+  background:
+    var(--vf-grain),
+    linear-gradient(132deg, #64452221, transparent 26%, #fffbdb2b 59%, #80592d20),
+    radial-gradient(ellipse at 60% 35%, #fff8e9 8%, #e9ddc9 69%, #d7c6ad);
+  background-blend-mode: multiply, normal, normal;
+}
+.stage::before, .stage::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  background: url("/vowly/villa/narrative-olive.webp") center / contain no-repeat;
+  width: clamp(165px, min(49vw, 42vh), 495px);
+  aspect-ratio: 1.5;
+  filter: drop-shadow(4px 12px 6px #39230f40) drop-shadow(2px 3px 1px #39230f30);
+}
+.stage::before {
+  top: 0;
+  right: 0;
+  transform: translate(10%, -19%) rotate(165deg);
+}
+.stage::after {
+  bottom: 0;
+  left: 0;
+  transform: translate(-31%, 17%) rotate(-12deg) scale(.93);
+}
+.packet {
+  position: relative;
+  width: min(100%, 522px, 73svh);
+  z-index: 1;
+  text-align: center;
+  font: 400 14px/1.5 var(--vf-body);
+}
+.personal, .postmark {
+  display: block;
+  width: 100%;
+  text-align: center;
+  text-transform: uppercase;
+  text-wrap: balance;
+  color: #59422a;
+  letter-spacing: .19em;
+}
+.personal {
+  margin-bottom: clamp(30px, 6svh, 65px);
+  font: 400 clamp(12px, 2.1svh, 17px)/1.4 var(--vf-print);
+}
+.postmark { margin-top: 20px; font-size: 11px; }
+.cover .intro .trigger, .cover .intro .skip {
+  display: block;
+  border-radius: 0;
+  border: 0;
+  min-height: 46px;
+  min-width: 46px;
+  padding: 0;
+  margin-inline: auto;
+  color: inherit;
+  background: transparent;
+  box-shadow: none;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: normal;
+  text-align: center;
+  text-transform: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.cover .intro .trigger { width: 100%; }
+.cover .intro .skip {
+  margin-top: 8px;
+  padding-inline: 12px;
+  font-size: 13px;
+  color: #5c4931;
+  text-decoration: underline;
+  text-decoration-color: #926e4a77;
+  text-underline-offset: .29em;
+}
+.cover .intro .trigger:focus { outline: none; }
+.cover .next:focus-visible, .cover .intro .skip:focus-visible, .cover .intro .trigger:focus-visible .action {
+  outline: 2px solid #66512c;
+  outline-offset: 4px;
+}
+.action {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(34px, 6.5svh, 64px);
+  padding: 12px 27px;
+  min-height: 50px;
+  max-width: 100%;
+  color: #fffcf5;
+  border-radius: 999px;
+  border: 1px solid #3c4229;
+  box-shadow: inset 0 1px 1px #f4e3b461, 0 3px 4px #27190033;
+  background: linear-gradient(172deg, #5c6442, #3e462b);
+  font: 500 14px/1.4 var(--vf-body);
+  letter-spacing: .012em;
+}
+.action::after {
+  content: "";
+  background: currentColor;
+  width: 21px;
+  height: 18px;
+  flex: none;
+  margin-left: 14px;
+  mask: url("/vowly/villa/icon-arrow.svg") center / contain no-repeat;
+}
+.trigger:hover .action { background: #363e27; }
+.envelope {
+  display: block;
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  container-type: inline-size;
+  aspect-ratio: 1.52;
+  border-radius: 1.35% / 2%;
+  background: linear-gradient(180deg, #a6906c, #cfb48c 28%, #deccae);
+  box-shadow:
+    inset 0 0 0 1px #6c4b26a6,
+    0 1px 1px #402308b0,
+    -1px 3px 3px #2416035c,
+    -4px 10px 12px #50341253,
+    -10px 25px 31px #52391851;
+  transform: rotate(-1.6deg);
+  transform-origin: 50% 62%;
+  pointer-events: none;
+}
+.envelope > span {
+  position: absolute;
+  display: block;
+  pointer-events: none;
+}
+.envelope .letter {
+  inset: 4% 4.5% 3%;
+  z-index: 1;
+  filter: drop-shadow(1px 2px 3px #36230e4f);
+  color: #46321d;
+  isolation: isolate;
+}
+.letter::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 14px solid transparent;
+  border-image: url("/vowly/villa/narrative-paper.webp") 46 fill / 14px stretch;
+  z-index: -1;
+}
+.letter .crest {
+  width: 16cqi;
+  margin: 4.5cqi auto 1.6cqi;
+  font-size: 3.1cqi;
+}
+.letter .salutation {
+  display: block;
+  max-width: 72%;
+  margin: 0 auto;
+  font: italic 400 6.2cqi/1.14 var(--vf-print);
+  letter-spacing: -.05em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.landscape {
+  display: block;
+  position: absolute;
+  bottom: 4%;
+  left: 13%;
+  right: 13%;
+  height: 33%;
+  background: url("/vowly/villa/narrative-etching.webp") center / contain no-repeat;
+  mix-blend-mode: multiply;
+}
+.leftFold, .rightFold, .pocket {
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+}
+.leftFold, .rightFold {
+  clip-path: polygon(0 0, 53% 56%, 0 100%);
+  background: var(--vf-grain), linear-gradient(147deg,#ddc9aa, #f8edda 31%, #d2bd9a 65%);
+  background-blend-mode: multiply, normal;
+}
+.leftFold { box-shadow: inset 1px 0 #fff8ed; }
+.rightFold {
+  transform: scaleX(-1);
+  background-image: var(--vf-grain), linear-gradient(140deg, #ebd8b8, #fcf4e7 36%, #d5c09f 65%);
+  box-shadow: inset 1px 0 #fff;
+}
+.pocket { filter: drop-shadow(-.5px -1px 1px #4826076b); }
+.pocket::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 100%, 47.6% 46.5%, 50% 46%, 52.4% 46.5%, 100% 100%);
+  background: var(--vf-grain), radial-gradient(ellipse at 75% 100%,#faf3e6, #e1ccac 56%,#ceb692);
+  background-blend-mode: multiply, normal;
+  box-shadow: inset 0 -1px 1px #fffbee;
+}
+.envelope .flap {
+  inset: 0;
+  z-index: 3;
+  transform-origin: 50% 0;
+  filter: drop-shadow(-1px 2px 1px #4e300f91) drop-shadow(-3px 6px 5px #47290b35);
+}
+.flap > span {
+  display: block;
+  position: absolute;
+  inset: 0;
+  clip-path: polygon(0 1%, .4% .3%, 1.5% 0, 98.5% 0, 99.6% .3%, 100% 1%, 100% 5%, 99% 8%, 53% 60%, 51.5% 61.2%, 50% 61.6%, 48.5% 61.2%, 47% 60%, 1% 8%, 0 5%);
+  background: var(--vf-grain), linear-gradient(157deg, #f6e8cd, #fff5e3 40%, #dfc7a2 76%, #a78354);
+  background-blend-mode: multiply, normal;
+  box-shadow: inset 0 1px 1px #fffef2;
+}
+.flap .crest {
+  width: 23cqi;
+  margin: 4cqi auto 0;
+  font-size: 4.5cqi;
+  color: #503c21;
+  filter: drop-shadow(0 1px 0 #fff7d9);
+}
+.envelope .seal {
+  inset: 61% auto auto 50%;
+  z-index: 4;
+  width: 20%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%) rotate(-4deg);
+  border-radius: 52% 42% 52% 47% / 51% 49% 45% 48%;
+  background:
+    var(--vf-grain),
+    radial-gradient(ellipse at 42% 38%, transparent 42%, #84371f77 62%, #371406 94%),
+    conic-gradient(from 25deg,#4c1c06,#b76c3c 8%,#58220a 21%,#a55b2e 31%,#612308 34%,#9c481a 45%,#461704 59%,#9a4716 69%,#5f280b 73%,#e09a61 88%,#4c1c06);
+  background-blend-mode: multiply, normal, normal;
+  box-shadow:
+    inset -.7cqi -1.1cqi 1.7cqi #31140396,
+    inset .34cqi .5cqi .5cqi #f7bd83b3,
+    -.25cqi .35cqi .35cqi #351101c9,
+    -.5cqi .75cqi .8cqi #351101a0,
+    -.7cqi 1.65cqi 1.5cqi #370f0045;
+}
+.seal > span {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  inset: 8% 8.5% 9% 7%;
+  border-radius: 49% 51% 47% 50% / 52% 47% 52% 48%;
+  border: .36cqi solid #6c2a0f;
+  background:
+    var(--vf-grain),
+    radial-gradient(ellipse at 58% 37%, #995229, #6c300f 72%, #351304);
+  background-blend-mode: multiply, normal;
+  box-shadow: inset 0 .4cqi .63cqi #2d0b02c4, inset 0 -.28cqi .42cqi #d58e50c4, 0 -.32cqi .23cqi #ffcb89aa, 0 .35cqi .12cqi #361002;
+}
+.seal .crest {
+  width: 85%;
+  font-size: 3.05cqi;
+  color: #dd995f;
+  filter: drop-shadow(.11cqi .22cqi .1cqi #351202) drop-shadow(-.04cqi -.07cqi .06cqi #ffe4a8ba);
+}
+@media (max-height: 560px) {
+  .stage { padding-block: 9px; }
+  .stage::after, .stage::before { width: min(32vw, 42svh); }
+  .packet { width: min(100%, 75svh); }
+  .personal, .postmark { display: none; }
+  .action { margin-top: 15px; min-height: 44px; padding: 7px 17px; font-size: 13px; }
+  .cover .intro .skip { margin-top: 3px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .intro[data-villa-intro="opening"] {
+    animation: passage var(--passage) linear both;
+  }
+  .intro[data-villa-intro="opening"] .envelope { animation: inspect var(--passage) ease-in-out both; }
+  .intro[data-villa-intro="opening"] .seal { animation: breakWax var(--passage) ease-in-out both; }
+  .intro[data-villa-intro="opening"] .flap { animation: unfold var(--passage) ease-in-out both; }
+  .intro[data-villa-intro="opening"] .flap .crest { animation: reverseSide var(--passage) ease both; }
+  .intro[data-villa-intro="opening"] .letter { animation: extract var(--passage) ease-in-out both; }
+  .intro[data-villa-intro="opening"] :is(.action, .personal, .postmark) { animation: dissolve 180ms ease-out both; }
+  .intro[data-villa-intro="opening"] + .vista .vault { animation: arrival var(--passage) ease-out both; }
+}
+@keyframes inspect {
+  0% { transform: rotate(-1.6deg); }
+  14% { transform: scale(1.61) rotate(1deg) translateY(3%); }
+  23% { transform: scale(1.54) rotate(1deg) translateY(3%); }
+  42% { transform: translateY(18%) scale(.94); }
+  63% { transform: translateY(63%) scale(.93); }
+  88%, 100% { transform: translateY(70%); }
+}
+@keyframes breakWax {
+  0%, 12% { transform: translate(-50%,-50%) rotate(-4deg); opacity: 1; }
+  20% { transform: translate(-46%,-57%) rotate(9deg) scale(1.09); opacity: 1; }
+  29%, 100% { transform: translate(-34%,-20%) rotate(18deg) scale(1.22); opacity: 0; }
+}
+@keyframes unfold {
+  0%, 21% { transform: perspective(1150px) rotateX(0); z-index: 3; }
+  32% { transform: perspective(1150px) rotateX(90deg); z-index: 3; }
+  32.1% { transform: perspective(1150px) rotateX(90.5deg); z-index: 0; }
+  47%,100% { transform: perspective(1150px) rotateX(171deg); z-index: 0; }
+}
+@keyframes reverseSide { 0%, 31% { opacity: 1; } 32%, 100% { opacity: 0; } }
+@keyframes extract {
+  0%, 37% { transform: translateY(0); z-index: 1; }
+  53% { transform: translateY(-53%) rotate(1.6deg); z-index: 1; }
+  65% { transform: translateY(-103%) rotate(2deg); z-index: 1; }
+  65.1% { transform: translateY(-103%) rotate(2deg); z-index: 5; }
+  79% { transform: translateY(-58%) scale(1.17) rotate(-1deg); z-index: 5; }
+  90% { transform: translateY(-56%) scale(1.35); z-index: 5; }
+  100% { transform: translateY(-58%) scale(1.95); z-index: 5; }
+}
+@keyframes dissolve { to { opacity: 0; } }
+@keyframes passage { 0%, 83% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes arrival { 0%, 83% { transform: scale(1.08); } 100% { transform: scale(1); } }

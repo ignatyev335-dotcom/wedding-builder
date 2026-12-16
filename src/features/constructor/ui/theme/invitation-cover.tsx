@@ -18,6 +18,7 @@ import { Keepsake } from "./illustrations";
 import { invitationDay } from "./invitation-time";
 import css from "./cover.module.css";
 import { WhisperCover } from "./whisper";
+import { VillaNarrativeHero } from "../villa-narrative-hero";
 
 const covers = {
   CLASSIC: "letter",
@@ -57,6 +58,9 @@ type CoverProps = {
   compact?: boolean;
   motion?: boolean;
   replyTo?: string;
+  villaIntro?: boolean;
+  villaIntroKey?: string;
+  villaScrollTo?: string;
 };
 
 function nameSize(text: string, coverFont?: FontCode | null) {
@@ -71,7 +75,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName,
   coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
-  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo,
+  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo, villaIntro, villaIntroKey, villaScrollTo,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
   const slug = clean === "in-frame" || clean === "EDITORIAL" ? covers.EDITORIAL
@@ -94,6 +98,13 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
+  if (selected?.code === "VILLA_TOSCANA") {
+    return <VillaNarrativeHero first={first} second={second} dateText={dateText} date={date ? weddingDate : ""}
+      place={venueName} language={language} image={photo} mobileImage={mobilePhoto}
+      coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
+      compact={compact} postWedding={postWedding} coverLayout={coverLayout}
+      intro={villaIntro} introKey={villaIntroKey} invitationHref={villaScrollTo} rsvpHref={replyTo}/>;
+  }
   if (selected?.code === "WHISPER") {
     return <WhisperCover first={first} second={second} dateText={dateText} date={date ? weddingDate : ""}
       place={venueName} language={language} image={photo} mobileImage={mobilePhoto}

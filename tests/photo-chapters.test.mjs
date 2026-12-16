@@ -261,3 +261,23 @@ test("the Style tab offers four palette-aware proof samples and selects the stor
     assert.deepEqual(scenes, ["WELCOME", "TIMELINE", "RSVP"], "Compare the chapter sequence, not a single card");
   }
 });
+
+test("Villa uses authored staging without leaking it into Photo Studio or Red Window", () => {
+  const author = render({ theme:"VILLA_TOSCANA", guest: {id:"pair",name:"Vera",isCouple:true,partnerName:"Leo",status:"PENDING",magicToken:"not-a-real-token"}, language:"EN" });
+  assert.match(author, /data-villa-narrative=/);
+  assert.match(author, /<h1[^>]*>.*?<\/h1>/s);
+  assert.match(chapter(author, "WELCOME"), /Vera &amp; Leo/);
+  assert.match(chapter(author, "MAP"), /data-location-actions/);
+  assert.equal((author.match(/data-vowly-block="COUNTDOWN"/g) ?? []).length, 1);
+  assert.equal((author.match(/data-vowly-block="RSVP"/g) ?? []).length, 1);
+  assert.ok(!render({pack:"INK"}).includes("data-villa-narrative="));
+  assert.ok(!render({theme:"FOLK"}).includes("data-villa-narrative="));
+});
+
+test("Villa switches to the existing keepsake behavior after the wedding", () => {
+  const markup = render({ theme:"VILLA_TOSCANA", postWedding:true });
+  assert.match(markup,/data-vowly-block="POST_WEDDING"/);
+  for (const hidden of ["COUNTDOWN","RSVP","WELCOME","TIMELINE","MAP"]) {
+    assert.ok(!markup.includes(`data-vowly-block="${hidden}"`), hidden);
+  }
+});

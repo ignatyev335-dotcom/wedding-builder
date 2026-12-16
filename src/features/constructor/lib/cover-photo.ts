@@ -1,4 +1,5 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { demoPortraits } from "@/features/onboarding/lib/demo-portraits";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 
 type CoverFields = Pick<WeddingBuilderData, "heroImageDesktop" | "heroImageMobile" | "coverPhoto">;
@@ -23,6 +24,18 @@ export function isDemoCover(value: string) {
   if (value.startsWith("data:")) return false;
   const path = imagePath(value);
   return Boolean(path) && (samples.has(path) || /^\/vowly\/(?:demo-|collection\/|whisper\/)/i.test(path));
+}
+
+
+const catalogPortraitPaths = new Set<string>(Object.values(demoPortraits));
+
+/** Supplied design-pack photos are comparison material, never guest-facing media. */
+export function isVillaSamplePhoto(value: string) {
+  if (value.startsWith("data:")) return false; // The local editor saves real uploaded bytes.
+  const path = imagePath(value);
+  return isDemoCover(value) || catalogPortraitPaths.has(path) ||
+    /^\/vowly\/folk(?:-bloom|-frost|-linen)?\/demo\//i.test(path) ||
+    /\/demo-(?:couple|venue|horizontal)\.jpe?g$/i.test(path);
 }
 
 export function isCoverPhoto(value: string | null | undefined): value is string {

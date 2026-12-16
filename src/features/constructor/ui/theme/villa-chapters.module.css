@@ -1,0 +1,874 @@
+/* One edition, one set of inks. The lightbox is the only element portalled
+   outside the invitation; it shares tokens, not the editor's colour scheme. */
+.edition[data-invitation-theme],
+.lightbox {
+  --villa-paper: #f6f1e7;
+  --villa-ivory: #fffcf5;
+  --villa-ink: #302d25;
+  --villa-muted: #625e50;
+  --villa-olive: #414c38;
+  --villa-sage: #6b7055;
+  --villa-copper: #ad815d;
+  --villa-line: #cfc5b0;
+  --villa-sand: #ede5d5;
+  --villa-seal: #7f5546;
+  --villa-error: #943f35;
+  --villa-disabled: #d8d6c9;
+  --villa-on-dark: #fffcf5;
+  --villa-on-dark-muted: #d8d8ba;
+  --villa-button-hover: #343f2d;
+  --villa-button-pressed: #293324;
+  --villa-focus: var(--villa-copper);
+}
+
+.edition[data-invitation-theme]:global(.wedding-site-preview) {
+  --theme-bg: var(--villa-paper);
+  --theme-text: var(--villa-ink);
+  --theme-surface: var(--villa-ivory);
+  --theme-muted: var(--villa-muted);
+  --theme-accent: var(--villa-olive);
+  --theme-display: var(--villa-display);
+  --theme-body: var(--villa-body);
+  --chapter-rule: 1px solid var(--villa-line);
+  --chapter-button: 0px;
+  --control-radius: 0px;
+  --divider: var(--villa-line);
+  container: invite villa / inline-size;
+  counter-reset: villa-folio;
+  position: relative;
+  color: var(--villa-ink);
+  background: var(--villa-paper);
+  font: 400 15px/1.65 var(--villa-body);
+  letter-spacing: normal;
+}
+
+/* The fixed greeting, sortable list and sign-off form a continuous book.
+   Only descendants use the container queries, so the phone in the editor
+   has the same layout as a real phone even on a wide desktop monitor. */
+.edition[data-invitation-theme] > :global(.wedding-sortable-blocks) {
+  display: block;
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  margin: 0;
+}
+.edition[data-invitation-theme]:global(.wedding-site-preview) [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]),
+.edition .closing {
+  counter-increment: villa-folio;
+  display: block;
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: none;
+  min-height: 0;
+  margin: 0;
+  padding: var(--villa-height, 54px) max(var(--villa-gutter, 24px), (100% - 800px) / 2);
+  background: radial-gradient(ellipse at 50% 30%, #fffaf099, transparent 75%), var(--villa-page, #f3eadc);
+  color: var(--villa-type, var(--villa-ink));
+  text-align: center;
+  font: 400 15px/1.65 var(--villa-body);
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  border: 0;
+  border-radius: 0;
+  border-top: 0;
+  box-shadow: none;
+}
+.edition [data-vowly-block]:not([data-vowly-block="HERO"])::before,
+.edition [data-vowly-block]:not([data-vowly-block="HERO"])::after {
+  content: none;
+}
+.edition :is([data-vowly-block="WELCOME"], [data-vowly-block="MAP"], [data-vowly-block="COORDINATOR"]) {
+  --villa-page: var(--villa-ivory);
+}
+.edition [data-vowly-block="TIMELINE"],
+.edition .closing {
+  --villa-page: var(--villa-sand);
+  --villa-rubric: var(--villa-muted);
+  --villa-focus: var(--villa-seal);
+}
+.edition :is([data-vowly-block="COUNTDOWN"], [data-vowly-block="RSVP"]) {
+  --villa-page: var(--villa-olive);
+  --villa-type: var(--villa-on-dark);
+  --villa-rubric: var(--villa-on-dark-muted);
+  --villa-focus: var(--villa-on-dark);
+}
+.edition[data-invitation-theme] .rubric {
+  display: block;
+  color: var(--villa-rubric, var(--villa-sage));
+  font: 500 10px/1.5 var(--villa-body);
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  text-align: center;
+}
+.edition .rubric:not([data-villa-rubric="POST_WEDDING"])::before {
+  content: counter(villa-folio, decimal-leading-zero) " / ";
+}
+.edition[data-invitation-theme]:lang(zh) .rubric { letter-spacing: .08em; }
+
+.edition[data-invitation-theme] [data-vowly-block]:not([data-vowly-block="HERO"]) > h2,
+.edition[data-invitation-theme] [data-vowly-block="WELCOME"] h2,
+.edition .closing h2 {
+  width: 100%;
+  max-width: none;
+  margin: 12px auto 22px;
+  font: 400 clamp(32px, 3.8cqi, 52px)/1.13 var(--villa-display);
+  color: inherit;
+  text-align: center;
+  text-wrap: balance;
+  letter-spacing: -.035em;
+  overflow-wrap: anywhere;
+}
+.edition [data-vowly-block]:is([data-vowly-block="MAP"], [data-vowly-block="COORDINATOR"]) > h3,
+.edition .closing h3 {
+  margin: 0;
+  font: 400 25px/1.13 var(--villa-display);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+}
+.edition[data-invitation-theme] [data-vowly-block]:not([data-vowly-block="HERO"], [data-vowly-block="RSVP"]) > p,
+.edition[data-invitation-theme] [data-vowly-block="WELCOME"] p,
+.edition .closing p {
+  margin: 12px auto;
+  max-width: 540px;
+  color: inherit;
+  font: 400 15px/1.65 var(--villa-body);
+  letter-spacing: normal;
+  white-space: pre-line;
+  text-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+.edition[data-invitation-theme] [data-vowly-block] > p:empty { display: none; }
+.edition[data-invitation-theme] [data-vowly-block]:not([data-vowly-block="RSVP"]) :is(button, a, summary, textarea):focus-visible {
+  outline: 2px solid var(--villa-focus);
+  outline-offset: 3px;
+}
+
+/* Faint, one-time entrance on non-interactive chapters only. The shared
+   observer never removes is-revealed while a guest is reading. */
+.edition [data-vowly-block]:global(.scroll-reveal) {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .edition [data-vowly-block]:global(.scroll-reveal):not([data-vowly-block="HERO"]) {
+    transition: opacity .4s ease-out, transform .4s ease-out;
+  }
+  .edition [data-vowly-block]:global(.scroll-reveal):not([data-vowly-block="HERO"], :global(.is-revealed), :focus-within) {
+    opacity: .94;
+    transform: translateY(8px);
+  }
+}
+
+/* Letter and civil calendar: 42 equal slots even in a four-week February. */
+.edition .calendar { margin: 28px auto 0; max-width: 380px; }
+.edition .calendar time {
+  display: block;
+  border-top: 1px solid var(--villa-line);
+  padding: 20px 0 8px;
+  font: italic 400 20px/1.35 var(--villa-display);
+  color: var(--villa-ink);
+}
+.edition .calendar time::first-letter,
+.edition .month::first-letter { text-transform: uppercase; }
+.edition .sheet {
+  width: 100%;
+  max-width: 340px;
+  margin: 12px auto 0;
+  border: 1px solid var(--villa-line);
+  padding: 12px;
+  background: var(--villa-paper);
+}
+.edition .month { font: 400 28px/1.3 var(--villa-display); margin-bottom: 14px; }
+.edition .month i { font-size: 20px; color: var(--villa-sage); }
+.edition .days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  text-align: center;
+}
+.edition .days small { padding: 4px 0; font: 400 10px/1.65 var(--villa-body); color: var(--villa-muted); }
+.edition .days span { min-height: 32px; font: 400 17px/32px var(--villa-display); }
+.edition .days [data-selected-day] {
+  background: var(--villa-olive);
+  color: var(--villa-on-dark);
+  border-radius: 50%;
+  outline: 1px solid var(--villa-copper);
+  outline-offset: 2px;
+}
+
+/* Numbers are sized within their own column. Even very distant dates do
+   not steal a neighbouring column, change the baseline or wrap the units. */
+.edition .timer {
+  --villa-number: 30px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 550px;
+  margin: 25px auto;
+}
+.edition .timer > div {
+  container-type: inline-size;
+  display: grid;
+  grid-template-rows: 1.2em auto;
+  align-items: center;
+  font-size: var(--villa-number);
+  border: 1px solid #a6ad96;
+  padding: 12px 2px;
+}
+.edition .timer strong {
+  display: block;
+  font: 400 1em/1.2 var(--villa-display);
+  font-size: min(1em, calc(165cqi / var(--villa-places)));
+  font-variant-numeric: tabular-nums lining-nums;
+  white-space: nowrap;
+}
+.edition .timer small {
+  display: block;
+  margin-top: 5px;
+  font: 400 11px/1.22 var(--villa-body);
+}
+
+/* TimelineEvent has a time and title only. Without a real event kind, the
+   neutral clock is preferable to inferring a wedding ritual from a name. */
+.edition[data-invitation-theme] :global(.timeline-row) {
+  --villa-time: 56px;
+  --villa-clock: 42px;
+  --villa-space: 8px;
+  --villa-axis: calc(var(--villa-time) + var(--villa-space) + var(--villa-clock) / 2);
+  max-width: 560px;
+  margin: 20px auto;
+  text-align: left;
+}
+.edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--villa-time) var(--villa-clock) minmax(0, 1fr);
+  column-gap: var(--villa-space);
+  align-items: start;
+  padding: 16px 0;
+}
+.edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time,
+.edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  grid-row: 1;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--villa-ink);
+  letter-spacing: normal;
+  font: 400 20px/1.3 var(--villa-display);
+}
+.edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  grid-column: 1;
+  padding-top: calc((var(--villa-clock) - 1.3em) / 2);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p {
+  grid-column: 3;
+  font-size: 21px;
+  line-height: 1.13;
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  padding-top: calc((var(--villa-clock) - 1.13em) / 2);
+}
+.edition :global(.timeline-preview-event)::before {
+  content: "";
+  grid-area: 1 / 2;
+  width: var(--villa-clock);
+  height: var(--villa-clock);
+  border: 1px solid var(--villa-sage);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.edition :global(.timeline-preview-event) time::after {
+  content: "";
+  position: absolute;
+  top: calc(16px + var(--villa-clock) / 2 - 12px);
+  left: calc(var(--villa-axis) - 12px);
+  width: 24px;
+  height: 24px;
+  background: var(--villa-olive);
+  mask: url("/vowly/villa/icon-clock.svg") center / contain no-repeat;
+  pointer-events: none;
+}
+.edition :global(.timeline-preview-event):not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(16px + var(--villa-clock));
+  bottom: -16px;
+  left: calc(var(--villa-axis) - .5px);
+  border-left: 1px solid var(--villa-copper);
+  pointer-events: none;
+}
+
+/* The existing gallery buttons still open the shared gallery. In this
+   edition all thumbnails are visible in the page, so no carousel arrows. */
+.edition[data-invitation-theme] :global(.love-story-carousel) { margin: 0; }
+.edition :global(.love-story-controls) { display: none; }
+.edition[data-invitation-theme] :is(:global(.love-story-track), :global(.dress-moodboard)) {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: row;
+  grid-auto-columns: auto;
+  align-items: center;
+  gap: 12px;
+  max-width: 800px;
+  padding: 0;
+  margin: 0 auto;
+  overflow: visible;
+  scroll-snap-type: none;
+}
+.edition[data-invitation-theme] :is(:global(.love-story-track), :global(.dress-moodboard)) figure {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  aspect-ratio: 3 / 4;
+  border: 5px solid var(--villa-ivory);
+  outline: 1px solid var(--villa-line);
+  border-radius: 0;
+  background: var(--villa-sand);
+  box-shadow: none;
+  overflow: hidden;
+  scroll-snap-align: none;
+}
+.edition[data-invitation-theme] :is(:global(.love-story-track), :global(.dress-moodboard)) figure:nth-child(even) {
+  margin-top: 30px;
+  aspect-ratio: 4 / 5;
+}
+.edition[data-invitation-theme] :is(:global(.love-story-track), :global(.dress-moodboard)) figure:nth-child(odd):last-child {
+  grid-column: 1 / -1;
+  aspect-ratio: 16 / 10;
+}
+.edition[data-invitation-theme] :global(.love-story-open) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  cursor: zoom-in;
+}
+.edition[data-invitation-theme] :global(.love-story-track) figure:focus-within {
+  outline: 2px solid var(--villa-focus);
+  outline-offset: 2px;
+}
+.edition[data-invitation-theme] :is(:global(.love-story-track), :global(.dress-moodboard)) img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 0;
+}
+.edition[data-invitation-theme] [data-vowly-block="GALLERY"] > p[data-villa-gallery-hint] {
+  color: var(--villa-muted);
+  font-size: 11px;
+}
+
+.lightbox:global(.love-story-lightbox) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: 100dvh;
+  padding: calc(60px + env(safe-area-inset-top)) 12px calc(66px + env(safe-area-inset-bottom));
+  background: var(--villa-ink);
+  color: var(--villa-ivory);
+  backdrop-filter: none;
+  overscroll-behavior: contain;
+}
+.lightbox :global(.lightbox-stage) {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.lightbox :global(.lightbox-stage) img {
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  box-shadow: none;
+}
+.lightbox :global(.lightbox-stage) span {
+  position: absolute;
+  inset: auto auto -54px 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  height: 48px;
+  padding: 0;
+  background: transparent;
+  font: 400 14px/1.35 var(--villa-body, "Villa Inter", Arial, sans-serif);
+  font-variant-numeric: tabular-nums;
+}
+.lightbox:global(.love-story-lightbox) button {
+  position: absolute;
+  z-index: 1;
+  top: auto;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: var(--villa-ivory);
+  backdrop-filter: none;
+}
+.lightbox:global(.love-story-lightbox) button:focus-visible { outline: 2px solid var(--villa-ivory); outline-offset: 2px; }
+.lightbox:global(.love-story-lightbox) :global(.lightbox-previous) { left: auto; right: calc(50% + 40px); }
+.lightbox:global(.love-story-lightbox) :global(.lightbox-next) { left: calc(50% + 40px); right: auto; }
+.lightbox:global(.love-story-lightbox) :global(.lightbox-close) {
+  inset: calc(6px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) auto auto;
+  background: var(--villa-ivory);
+  color: var(--villa-ink);
+}
+.lightbox :global(.lightbox-close) svg { display: none; }
+.lightbox :global(.lightbox-close)::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: url("/vowly/villa/icon-close.svg") center / contain no-repeat;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lightbox:global(.love-story-lightbox), .lightbox :global(.lightbox-stage) img { animation: none; }
+}
+
+/* Venue photography and the original engraving occupy the same space. */
+.edition .venue {
+  display: grid;
+  place-items: center;
+  width: min(100%, 620px);
+  aspect-ratio: 2 / 1;
+  margin: 0 auto 20px;
+  background: var(--villa-paper);
+  outline: 1px solid var(--villa-line);
+  border: 6px solid var(--villa-paper);
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+.edition .venue img { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.edition .venue .engraving { width: 80%; object-fit: contain; }
+@container villa (min-width: 720px) {
+  .edition[data-invitation-theme]:global(.wedding-site-preview) [data-vowly-block="MAP"]:not([hidden]):has([data-venue-photo]) {
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1.25fr);
+    gap:0 36px;
+    align-items:center;
+  }
+  .edition [data-vowly-block="MAP"] > .venue[data-venue-photo] {
+    grid-area:1 / 2 / span 6;
+    margin:0;
+    aspect-ratio: .94;
+    transform:rotate(2deg);
+  }
+}
+.edition[data-invitation-theme] [data-location] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  width: min(100%, 440px);
+  margin: 8px auto;
+}
+.edition [data-location] [data-location-actions] { display: contents; }
+.edition [data-location] [data-map-toggle] { order: 0; --villa-symbol: url("/vowly/villa/icon-pin.svg"); }
+.edition [data-location] [data-map-toggle][aria-expanded="true"] { --villa-symbol: url("/vowly/villa/icon-close.svg"); }
+.edition [data-location] [data-map-panel] { order: 1; }
+.edition [data-location] [data-villa-map-state] { width: 100%; min-width: 0; }
+.edition [data-location] [data-map-route] { order: 2; --villa-symbol: url("/vowly/villa/icon-route.svg"); }
+.edition [data-location] [data-map-copy] { order: 3; --villa-symbol: url("/vowly/villa/icon-copy.svg"); }
+.edition [data-location] [data-map-copy]:has(:global(.lucide-check)) { --villa-symbol: url("/vowly/villa/icon-check.svg"); }
+.edition [data-location] [data-map-panel]:not([hidden]) {
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  margin-block: 4px;
+  background: var(--villa-sand);
+  border: 1px solid var(--villa-line);
+}
+.edition [data-vowly-block="MAP"] [data-location] [data-map-panel] iframe {
+  display: block;
+  width: 100%;
+  height: 180px;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+}
+.edition [data-location] [data-map-panel] [role="status"]:not(:empty) {
+  margin: 0;
+  padding: 12px;
+  color: var(--villa-ink);
+  font: 400 13px/1.65 var(--villa-body);
+}
+.edition [data-location] [data-map-status]:empty { display: none; }
+.edition [data-location] [data-map-status]:not(:empty),
+.edition [data-location] [data-map-manual] {
+  order: 4;
+  margin: 0;
+  border-radius: 0;
+  border-color: var(--villa-sage);
+  color: var(--villa-ink);
+}
+.edition [data-location] [data-map-manual] { font-size: 16px; }
+
+/* All contact and navigation links retain their real hrefs and actions. */
+.edition [data-vowly-block="COORDINATOR"] a[href^="tel:"] { --villa-symbol: url("/vowly/villa/icon-phone.svg"); }
+.edition [data-vowly-block="COORDINATOR"] a[href^="sms:"] { --villa-symbol: url("/vowly/villa/icon-envelope.svg"); }
+.edition [data-vowly-block="WISHLIST"] a { --villa-symbol: url("/vowly/villa/icon-gift.svg"); }
+.edition [data-vowly-block="POST_WEDDING"] a { --villa-symbol: url("/vowly/villa/icon-camera.svg"); }
+.edition[data-invitation-theme] [data-vowly-block] [data-location-actions] > :is(button, a),
+.edition[data-invitation-theme] :is([data-vowly-block="COORDINATOR"], [data-vowly-block="WISHLIST"], [data-vowly-block="POST_WEDDING"]) a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  max-width: 100%;
+  min-width: 44px;
+  min-height: 48px;
+  height: auto;
+  margin: 0;
+  padding: 12px 20px;
+  border: 1px solid var(--villa-sage);
+  border-radius: 0;
+  color: var(--villa-olive);
+  background: transparent;
+  box-shadow: none;
+  font: 500 14px/1.35 var(--villa-body);
+  letter-spacing: normal;
+  text-align: center;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: background-color .18s ease-out;
+  transform: none;
+}
+.edition [data-vowly-block] [data-location-actions] > :is(button, a) svg,
+.edition :is([data-vowly-block="COORDINATOR"], [data-vowly-block="WISHLIST"], [data-vowly-block="POST_WEDDING"]) a svg {
+  display: none;
+}
+.edition [data-vowly-block] [data-location-actions] > :is(button, a)::before,
+.edition :is([data-vowly-block="COORDINATOR"], [data-vowly-block="WISHLIST"], [data-vowly-block="POST_WEDDING"]) a::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  flex: none;
+  background: currentColor;
+  mask: var(--villa-symbol) center / contain no-repeat;
+  pointer-events: none;
+}
+.edition[data-invitation-theme] [data-vowly-block] [data-location-actions] > [data-map-toggle],
+.edition[data-invitation-theme] [data-vowly-block="POST_WEDDING"] > a {
+  background: var(--villa-olive);
+  border-color: var(--villa-olive);
+  color: var(--villa-on-dark);
+}
+@media (hover: hover) {
+  .edition[data-invitation-theme] [data-vowly-block] [data-location-actions] > :is(button, a):hover,
+  .edition[data-invitation-theme] :is([data-vowly-block="COORDINATOR"], [data-vowly-block="WISHLIST"]) a:hover {
+    background: var(--villa-sand);
+    box-shadow: none;
+    transform: none;
+    text-decoration: none;
+  }
+  .edition[data-invitation-theme] [data-vowly-block] [data-location-actions] > [data-map-toggle]:hover,
+  .edition[data-invitation-theme] [data-vowly-block="POST_WEDDING"] > a:hover { background: var(--villa-button-hover); }
+}
+.edition[data-invitation-theme] [data-vowly-block] [data-location-actions] > :is(button, a):active,
+.edition[data-invitation-theme] :is([data-vowly-block="COORDINATOR"], [data-vowly-block="WISHLIST"]) a:active {
+  background: var(--villa-disabled);
+}
+.edition[data-invitation-theme] [data-vowly-block] [data-location-actions] > [data-map-toggle]:active,
+.edition[data-invitation-theme] [data-vowly-block="POST_WEDDING"] > a:active { background: var(--villa-button-pressed); }
+
+/* Travel and gifts use the original engraved pictograms. They have no
+   layout dependence on the previous or following section. */
+.edition [data-vowly-block="TRANSFER"] { --villa-accent: url("/vowly/villa/icon-bus.svg"); }
+.edition [data-vowly-block="WISHLIST"] { --villa-accent: url("/vowly/villa/icon-gift.svg"); }
+.edition[data-invitation-theme] :is([data-vowly-block="TRANSFER"], [data-vowly-block="WISHLIST"]):not([hidden]) > h2 {
+  margin-bottom: 12px;
+}
+.edition :is([data-vowly-block="TRANSFER"], [data-vowly-block="WISHLIST"]) > h2::after {
+  content: "";
+  display: block;
+  width: 38px;
+  height: 38px;
+  margin: 22px auto 0;
+  background: var(--villa-sage);
+  mask: var(--villa-accent) center / contain no-repeat;
+  pointer-events: none;
+}
+.edition[data-invitation-theme] [data-vowly-block="WISHLIST"]:has(a) > h2::after { content: none; }
+.edition[data-invitation-theme] [data-vowly-block="WISHLIST"] > .rubric { margin: 0; }
+.edition [data-vowly-block="WISHLIST"] > div:not(.rubric) { justify-items: center; margin: 12px auto; }
+.edition [data-vowly-block="WISHLIST"] > div a small { font: 400 12px/1.35 var(--villa-body); opacity: 1; }
+.edition [data-vowly-block="WISHLIST"] > div p { font: 400 15px/1.65 var(--villa-body); color: var(--villa-ink); }
+.edition[data-invitation-theme] :global(.no-flowers-note) {
+  max-width: 540px;
+  margin: 12px auto;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--villa-line);
+  border-radius: 0;
+  background: transparent;
+}
+.edition :global(.no-flowers-note) > span { display: none; }
+.edition[data-invitation-theme] :global(.no-flowers-note) p {
+  margin: 0;
+  color: var(--villa-ink);
+  font: italic 400 19px/1.35 var(--villa-display);
+  white-space: pre-line;
+  text-wrap: balance;
+}
+.edition[data-invitation-theme] :global(.transfer-details) {
+  max-width: 540px;
+  margin: 16px auto 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--villa-line);
+  gap: 16px;
+}
+.edition :global(.transfer-details) > span { padding: 0; background: transparent; }
+.edition :global(.transfer-details) strong { font: 400 21px/1.25 var(--villa-display); color: var(--villa-ink); }
+.edition :global(.transfer-details) small {
+  color: var(--villa-muted);
+  font: 500 10px/1.5 var(--villa-body);
+  letter-spacing: .12em;
+}
+
+.edition[data-invitation-theme] :global(.preview-palette) {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px auto;
+}
+.edition :global(.preview-palette):empty { display: none; }
+.edition[data-invitation-theme] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  display: block;
+  width: var(--villa-swatch, 52px);
+  height: var(--villa-swatch-height, 64px);
+  aspect-ratio: auto;
+  box-shadow: none;
+  border-radius: 26px 26px 0 0;
+  border: 1px solid #302d2525;
+}
+.edition[data-invitation-theme] :global(.coordinator-avatar),
+.edition .phone {
+  display: grid;
+  place-items: center;
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 10px;
+  border: 1px solid var(--villa-line);
+  border-radius: 50%;
+  object-fit: cover;
+}
+.edition .phone { width: 44px; height: 44px; pointer-events: none; }
+.edition .phone::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: var(--villa-ink);
+  mask: url("/vowly/villa/icon-phone.svg") center / contain no-repeat;
+}
+.edition :global(.coordinator-actions) { margin-top: 12px; }
+
+.edition[data-invitation-theme] [data-vowly-block="FAQ"] :global(.faq-accordion) {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+.edition[data-invitation-theme] [data-vowly-block="FAQ"] :global(.faq-accordion) details {
+  border: 0;
+  border-bottom: 1px solid var(--villa-line);
+  color: var(--villa-ink);
+}
+.edition[data-invitation-theme] [data-vowly-block="FAQ"] :global(.faq-accordion) :is(summary, button) {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  min-height: 48px;
+  margin: 0;
+  padding: 12px 0;
+  gap: 12px;
+  font: 400 14px/1.65 var(--villa-body);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  color: var(--villa-ink);
+  border: 0;
+  border-radius: 0;
+  list-style: none;
+}
+.edition [data-vowly-block="FAQ"] :is(summary, button) svg { display: none; }
+.edition [data-vowly-block="FAQ"] :is(summary, button)::after {
+  content: "";
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 10px 1px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1px 10px no-repeat;
+}
+.edition [data-vowly-block="FAQ"] :is(details[open] summary, button[aria-expanded="true"])::after {
+  background-size: 10px 1px, 0 0;
+}
+.edition[data-invitation-theme] [data-vowly-block="FAQ"] :global(.faq-accordion) details p {
+  margin: 0;
+  padding: 12px;
+  background: var(--villa-ivory);
+  color: var(--villa-ink);
+  font: 400 13px/1.65 var(--villa-body);
+  white-space: pre-line;
+}
+
+.edition .closing .engraving { display: block; width: min(100%, 520px); margin: 0 auto; height: auto; }
+.edition .initials { margin: 16px auto; line-height: 1; }
+.edition .closing h3 i { font-weight: 400; }
+.edition[data-invitation-theme] :global(.vowly-signature) {
+  margin: 0;
+  padding: 16px 24px calc(66px + env(safe-area-inset-bottom));
+  background: var(--villa-sand);
+  color: var(--villa-muted);
+  font: 400 12px/1.5 var(--villa-body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.edition :global(.vowly-signature) a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--villa-olive);
+}
+.edition .keepsake { margin: 0 auto; width: min(100%, 400px); }
+.edition .keepsake img { display: block; width: 100%; height: auto; }
+.edition [data-vowly-block="POST_WEDDING"] > small { color: var(--villa-muted); font: 400 13px/1.55 var(--villa-body); }
+
+/* In the constructor the player belongs to its own scrollport. On a
+   public invitation it follows the viewport, above the phone safe area. */
+.edition[data-invitation-theme] [data-cover-audio] {
+  position: sticky;
+  z-index: 20;
+  top: calc(100% - 66px - env(safe-area-inset-bottom));
+  width: 48px;
+  height: 48px;
+  margin: 0 18px -48px auto;
+}
+:global(.public-invitation) .edition[data-invitation-theme] [data-cover-audio] {
+  position: fixed;
+  inset: auto calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) auto;
+  margin: 0;
+}
+.edition [data-cover-audio] > button {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--villa-olive);
+  background: var(--villa-ivory);
+  border: 1px solid var(--villa-sage);
+  box-shadow: none;
+}
+.edition [data-cover-audio] button > :is(span, svg) { display: none; }
+.edition [data-cover-audio] button[aria-pressed="false"]::before {
+  content: "";
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: url("/vowly/villa/icon-music.svg") center / contain no-repeat;
+}
+.edition [data-cover-audio] button[aria-pressed="true"] { background: var(--villa-olive); color: var(--villa-ivory); }
+.edition [data-cover-audio] button[aria-pressed="true"] > svg:first-child { display: block; }
+.edition [data-cover-audio] > [role="alert"] {
+  position: absolute;
+  right: 0;
+  bottom: 56px;
+  width: min(240px, 75cqi);
+  margin: 0;
+  background: var(--villa-ivory);
+  color: var(--villa-error);
+}
+.edition:has([data-vowly-block="RSVP"] :is(input, textarea, select):focus) [data-cover-audio] { visibility: hidden; }
+
+.edition[data-invitation-theme] [data-vowly-block] > .rubric,
+.edition .closing .rubric { display:none; }
+.edition[data-invitation-theme] [data-vowly-block]:not([data-vowly-block="HERO"]) > h2,
+.edition .closing h2 {
+  font:italic 400 clamp(29px,7cqi,46px)/1.22 var(--villa-display);
+  margin:0 auto 24px;
+  text-wrap:balance;
+}
+.edition [data-vowly-block="TIMELINE"] { --villa-height:40px; --villa-page:#f1e7d6; }
+.edition [data-vowly-block="GALLERY"] { --villa-page:#eddfca; }
+.edition [data-vowly-block="MAP"] { --villa-page:#fff6e8; }
+.edition [data-vowly-block="MAP"] .venue[data-venue-photo] {
+  border:8px solid #fffaf0;
+  box-shadow:0 10px 24px -8px #55382069;
+}
+.edition[data-invitation-theme] [data-vowly-block="MAP"] [data-location] [data-location-actions] > :is(button,a) { border-radius:32px; }
+.edition[data-invitation-theme] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) {
+  margin-top:26px;
+  gap:clamp(4px,1.3cqi,12px);
+}
+.edition[data-invitation-theme] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  box-shadow:inset 0 0 0 2px #fff8e68c,0 3px 4px #6c471620;
+}
+.edition[data-invitation-theme]:global(.wedding-site-preview) [data-vowly-block]:is([data-vowly-block="WISHLIST"],[data-vowly-block="TRANSFER"],[data-vowly-block="FAQ"]):not([hidden]) {
+  width:min(92%,700px);
+  margin:32px auto;
+  padding:44px clamp(22px,6cqi,62px);
+  background:transparent;
+  border-image:url("/vowly/villa/narrative-paper.webp") 46 fill / 18px stretch;
+  filter:drop-shadow(0 6px 6px #69471930);
+}
+.edition .closing { background:linear-gradient(#f6f1e7,#e6d6bc); }
+.edition .closing .engraving { mix-blend-mode:multiply; }
+@media (prefers-reduced-motion:no-preference) {
+  @supports (animation-timeline:view()) {
+    .edition [data-vowly-block] > h2, .edition .venue, .edition .closing .engraving {
+      animation:villaRise linear both;
+      animation-timeline:view();
+      animation-range:entry 0% entry 90%;
+    }
+  }
+}
+@keyframes villaRise { from { translate:0 20px; opacity:.65; } to { translate:0; opacity:1; } }
+
+@container villa (max-width: 350px) {
+  .edition [data-vowly-block], .edition .closing { --villa-gutter: 16px; }
+  .edition .days { gap: 2px; }
+  .edition .days span { font-size: 15px; }
+  .edition .timer { --villa-number: 25px; }
+  .edition .timer small { font-size: 10px; }
+  .edition[data-invitation-theme] :global(.timeline-row) {
+    --villa-time: 49px;
+    --villa-clock: 38px;
+    --villa-space: 7px;
+  }
+  .edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time { font-size: 17px; }
+  .edition :global(.preview-palette) { --villa-swatch: 44px; --villa-swatch-height: 55px; }
+  .edition[data-invitation-theme] [data-vowly-block="COORDINATOR"] a { padding-inline: 12px; }
+}
+@container villa (min-width: 701px) {
+  .edition [data-vowly-block], .edition .closing { --villa-height: 72px; }
+  .edition .sheet { padding: 16px; }
+  .edition .days span { line-height: 36px; min-height: 36px; }
+  .edition .timer { --villa-number: clamp(26px, 4cqi, 47px); }
+  .edition[data-invitation-theme] :global(.timeline-row) {
+    --villa-time: 65px;
+    --villa-clock: 46px;
+    --villa-space: 12px;
+  }
+  .edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time { font-size: 22px; }
+  .edition[data-invitation-theme] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) p { font-size: 23px; }
+  .edition[data-invitation-theme] :global(.preview-palette) { gap: 14px; }
+}

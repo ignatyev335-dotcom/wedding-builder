@@ -99,10 +99,10 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
           <section id="templates" data-cinema-step="" className={s.chapter} aria-labelledby="cinema-templates" data-product-section="templates">
             <div className={s.words}>
               <ChapterMark index="03" title="Коллекция" />
-              <h2 id="cinema-templates">Один повод.<br /><em>Три характера.</em></h2>
+              <h2 id="cinema-templates">Один повод.<br /><em>Разные характеры.</em></h2>
               <ul className={s.templates}>
                 {selectableEditorialThemes.map((item, index) => <li key={item.slug}>
-                  <Link href={`/demo/${item.slug}`} prefetch={false} data-cinema-card={index}>
+                  <Link href={`/demo/${item.slug}`} prefetch={false} data-cinema-card={index < 3 ? index : undefined}>
                     <span>0{index + 1}</span><b>{item.name}</b><small>{index === 0 ? "Бесплатный" : "Авторский"}</small><ArrowUpRight size={16} aria-hidden />
                   </Link>
                 </li>)}

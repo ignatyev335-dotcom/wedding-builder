@@ -24,7 +24,7 @@ function chapterBounds(port: ReturnType<typeof studioScrollPort>, node: HTMLElem
 
 // Use the invitation's actual order and visibility, not a second copy of its
 // publication rules. Empty galleries, disabled modules and past weddings differ.
-export function usePreviewChapters(enabled: boolean) {
+export function usePreviewChapters(enabled: boolean, authoredLayout = false) {
   const canvas = useRef<HTMLDivElement>(null);
   const target = useRef<PreviewChapter>("HERO");
   const offset = useRef<PreviewOffset | null>(null);
@@ -127,7 +127,8 @@ export function usePreviewChapters(enabled: boolean) {
       if (pending.current !== null) cancelAnimationFrame(pending.current);
       pending.current = null;
     };
-  }, [aim, enabled]);
+  // An authored layout replaces the article instead of changing its skin.
+  }, [aim, enabled, authoredLayout]);
 
   return { canvas, aim, sections, unavailable };
 }

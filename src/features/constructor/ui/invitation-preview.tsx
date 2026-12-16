@@ -30,6 +30,7 @@ import type {
 } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
+import { isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { effectiveDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -57,6 +58,10 @@ import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { WhisperMapMotif, WhisperSprig, whisperArt } from "./theme/whisper";
 import whisperStyle from "./theme/whisper.module.css";
 import { WhisperChapterIcon, WhisperMoment } from "./theme/whisper-icons";
+import { VillaNarrativeInvitation } from "./villa-narrative-invitation";
+import { VillaColophon, VillaCountdown, VillaEmblem, VillaLandscape, VillaPhone } from "./theme/villa-chapters";
+import villaStyle from "./theme/villa-chapters.module.css";
+import { VillaProgram, VillaAlbum } from "./villa-keepsakes";
 import folkStyle from "./theme/folk-edition.module.css";
 import folkFaq from "./theme/folk-faq.module.css";
 import { folkBloomEdition } from "./theme/folk-bloom";
@@ -81,6 +86,8 @@ export function InvitationPreview({
   previewAfterWedding = false,
   rehearsalLanguage,
   motionCover = false,
+  allowVillaIntro = false,
+  walletAvailable = false,
 }: {
   /** Mount just the open guest chapter. This mode is never allowed to submit. */
   rehearsalLanguage?: LanguageCode;
@@ -88,12 +95,15 @@ export function InvitationPreview({
   previewAfterWedding?: boolean;
   isPublic?: boolean;
   motionCover?: boolean;
+  allowVillaIntro?: boolean;
+  walletAvailable?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
   onChooseCover?: () => void;
   coverPreviewFeed?: CoverPreviewFeed;
 }) {
   const draft = useWeddingStore();
+  const edition = useMemo(() => effectiveDesign(draft), [draft]);
   const {
     slug,
     partnerOneName,
@@ -121,10 +131,10 @@ export function InvitationPreview({
     countdownStyle,
     timerStyle,
     calendarStyle,
-    timelineEvents,
+    timelineEvents: timelineSource,
     colorPalette,
-    dressMoodboard,
-    faqItems,
+    dressMoodboard: dressSources,
+    faqItems: faqSource,
     heroImageDesktop,
     heroImageMobile,
     coverPhoto,
@@ -133,13 +143,13 @@ export function InvitationPreview({
     photoComposer,
     coverFocusDesktop,
     coverFocusMobile,
-    galleryPhotos,
+    galleryPhotos: gallerySources,
     wishlistText,
     wishlistItems,
     giftPaymentLink,
     coordinatorName,
     coordinatorRole,
-    coordinatorPhoto,
+    coordinatorPhoto: coordinatorSource,
     coordinatorPhone,
     photoMask,
     cardStyle,
@@ -156,7 +166,7 @@ export function InvitationPreview({
     postWeddingThankYouText,
     language: invitationLanguage,
     removeBranding,
-  } = useMemo(() => effectiveDesign(draft), [draft]);
+  } = edition;
   const language = rehearsalLanguage ?? invitationLanguage;
   const t = weddingCopy[language];
   const contactNumber = coordinatorNumber(coordinatorPhone);
@@ -197,14 +207,22 @@ export function InvitationPreview({
   const hasDesignedCover = isCoverTheme(currentTheme);
   const folk = currentTheme === "FOLK";
   const whisper = currentTheme === "WHISPER";
-  const venuePhoto = draft.venuePhoto ?? (whisper && draft.siteId === "quiz-draft" && coverPhoto ? whisperArt + "venue-demo.webp" : null);
+  const villa = currentTheme === "VILLA_TOSCANA";
+  const timelineEvents = villa ? timelineSource.filter(event => event.title.trim()) : timelineSource;
+  const faqItems = villa ? faqSource.filter(item => item.question.trim() || item.answer.trim()) : faqSource;
+  const cleanMedia = (value: string | null | undefined) => villa && value && isVillaSamplePhoto(value) ? null : value;
+  const galleryPhotos = villa ? gallerySources.filter(value => !isVillaSamplePhoto(value)) : gallerySources;
+  const dressMoodboard = villa ? dressSources.filter(value => !isVillaSamplePhoto(value)) : dressSources;
+  const coordinatorPhoto = cleanMedia(coordinatorSource);
+  const venuePhoto = cleanMedia(draft.venuePhoto) ?? (whisper && draft.siteId === "quiz-draft" && coverPhoto ? whisperArt + "venue-demo.webp" : null);
   const folkCollection = isFolkCollectionTheme(currentTheme);
   const folkEdition = folk ? folkStyle.edition : currentTheme === "FOLK_BLOOM" ? folkBloomEdition
     : currentTheme === "FOLK_FROST" ? folkFrostEdition : currentTheme === "FOLK_LINEN" ? folkLinenEdition : "";
 
   const swappedAfterWedding = Boolean(activePostWeddingMode && postWeddingHeroImage);
   const cover = coverSources({
-    heroImageDesktop: activeHeroImageDesktop, heroImageMobile: activeHeroImageMobile, coverPhoto,
+    heroImageDesktop: cleanMedia(activeHeroImageDesktop) ?? null, heroImageMobile: cleanMedia(activeHeroImageMobile) ?? null,
+    coverPhoto: cleanMedia(coverPhoto) ?? null,
     coverFocusDesktop: swappedAfterWedding ? null : coverFocusDesktop,
     coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
   }, previewMode);
@@ -216,12 +234,13 @@ export function InvitationPreview({
   // A published wedding keeps its previous chapter layout until republished.
   const chapterStyle = universalDesign ? composer?.chapterIcons ?? (isPublic ? undefined : defaultPhotoChapterIcons) : undefined;
   const modernChapters = chapterStyle !== undefined;
-  const showDecorativeIcons = !whisper && chapterStyle !== "NONE";
-  const chapterRubrics = !whisper && !folkCollection && !modernChapters;
+  const showDecorativeIcons = !villa && !whisper && chapterStyle !== "NONE";
+  const chapterRubrics = !villa && !whisper && !folkCollection && !modernChapters;
   const greetingName = personalizedGuest?.name
     ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(" & ")
     : null;
   const ornament = (chapter: IllustratedChapter) => {
+    if (villa) return <VillaEmblem chapter={chapter} language={language}/>;
     if (whisper) return chapter === "WELCOME" ? <WhisperSprig/> : <WhisperChapterIcon chapter={chapter}/>;
     if (!hasDesignedCover || chapterStyle === "NONE") return null;
     return chapterStyle
@@ -264,6 +283,7 @@ export function InvitationPreview({
         </button>
       ) : isRsvpSent && receipt ? (
         <RsvpSuccessActions
+          walletAvailable={walletAvailable}
           magicToken={receipt.magicToken}
           slug={slug}
           language={language}
@@ -289,6 +309,341 @@ export function InvitationPreview({
     </section>
   );
 
+  const invitationChapters = <>
+      {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
+        <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
+          {ornament("GALLERY")}
+          {chapterRubrics && <span>Love Story</span>}
+          <h2>{villa || whisper ? {RU:"Наша история",EN:"Our story",ZH:"我们的故事"}[language] : "Моменты нашей истории"}</h2>
+          {whisper ? <ul className={whisperStyle.story} aria-label={{RU:"Фотографии нашей истории",EN:"Our story photos",ZH:"我们的照片"}[language]}>
+            {galleryPhotos.map((photo, i) => <li key={i}><Image src={photo} alt={`${i + 1}`} fill unoptimized loading="lazy"
+              sizes="(max-width: 650px) 90vw, 320px" /></li>)}
+          </ul> : <LoveStoryGallery photos={galleryPhotos} villaLanguage={villa ? language : undefined}/>}
+          {villa && <p data-villa-gallery-hint="">{{RU:"Нажмите на фото, чтобы открыть его",EN:"Tap a photo to open it",ZH:"点击照片查看大图"}[language]}</p>}
+        </section>
+      )}
+
+      {activePostWeddingMode && (
+        <section className="wedding-module post-wedding-thanks" data-vowly-block="POST_WEDDING">
+          {ornament("POST_WEDDING")}
+          {showDecorativeIcons && <ImagePlus size={19} />}
+          {chapterRubrics && <span>Спасибо, что были рядом</span>}
+          <h2>{villa ? {RU:"Какой это был день!",EN:"What a wonderful day!",ZH:"多么美好的一天！"}[language] : "Этот день стал особенным благодаря вам"}</h2>
+          {villa && <VillaLandscape afterWedding photo={cleanMedia(postWeddingHeroImage)} language={language}/>}
+          <p>{postWeddingThankYouText}</p>
+          {postWeddingPhotoUrl ? (
+            <a
+              href={postWeddingPhotoUrl}
+              target="_blank"
+              rel="noreferrer"
+              onClick={(event) => event.stopPropagation()}
+            >
+              <ImagePlus size={19} />
+              {villa ? {RU:"Смотреть фотографии",EN:"View wedding photos",ZH:"查看婚礼照片"}[language] : "Скачать фотографии со свадьбы"}
+              <ExternalLink size={13} />
+            </a>
+          ) : (
+            <small>{villa ? {RU:"Фотографии появятся здесь чуть позже.",EN:"The photos will be here soon.",ZH:"照片即将在此发布。"}[language] : "Ссылка на готовые фотографии скоро появится"}</small>
+          )}
+        </section>
+      )}
+
+      {!activePostWeddingMode && moduleVisibility.COUNTDOWN && (
+        <section
+          data-vowly-block="COUNTDOWN"
+          className="wedding-module wedding-countdown"
+        >
+          {ornament("COUNTDOWN")}
+          {showDecorativeIcons && <CalendarDays size={19} />}
+          {chapterRubrics && <span>{language === "EN" ? "Until we meet" : language === "ZH" ? "距离我们相聚还有" : "До нашей встречи"}</span>}
+          <h2>{countdownTitle}</h2>
+          <Countdown
+            weddingDate={weddingDate}
+            ceremonyTime={ceremonyTime}
+            style={resolveCountdownStyle(currentTheme, timerStyle, countdownStyle)}
+            language={language}
+            collection={universalDesign}
+            villa={villa}
+          />
+        </section>
+      )}
+
+      {!activePostWeddingMode &&
+        platformContent.timelineEnabled &&
+        moduleVisibility.TIMELINE && (!villa || timelineEvents.length > 0) && (
+        <section
+          data-vowly-block="TIMELINE"
+          className="wedding-module"
+        >
+          {villa ? <VillaProgram events={timelineEvents} language={language}/> : folk ? (
+            <>
+              <div className={folkStyle.programHeading}>
+                {ornament("TIMELINE")}
+                <h2>{{ RU: "Программа дня", EN: "Wedding day schedule", ZH: "婚礼日程" }[language]}</h2>
+              </div>
+              <ol className={folkStyle.program} role="list">
+                {timelineEvents.map((event) => (
+                  <li className={folkStyle.moment} data-folk-moment="" key={event.id}>
+                    <time dateTime={event.time}>{event.time}</time>
+                    <p>{event.title}</p>
+                    <svg aria-hidden="true" viewBox="0 0 25 36" width="25" height="36" fill="none">
+                      <path d="M12.5 34V2m0 23C2 23 3 14 2 11c7 1 11 8 10.5 14Zm0-6c8-1 11-7 10.5-12-7 1-10 7-10.5 12ZM9 8l3.5-5L16 8m-7 20 3.5 5 3.5-5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
+                    </svg>
+                  </li>
+                ))}
+              </ol>
+            </>
+          ) : (
+            <>
+              {ornament("TIMELINE")}
+              {showDecorativeIcons && <CalendarDays size={19} />}
+              {chapterRubrics && <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>}
+              <h2>{{ RU: folkCollection || whisper || villa ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
+              <div className="timeline-row">
+                {timelineEvents.map((event) => (
+                  <div className="timeline-preview-event" key={event.id}>
+                    {whisper && <WhisperMoment title={event.title}/>}
+                    <time dateTime={event.time}>{event.time}</time>
+                    <p>{event.title}</p>
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {!activePostWeddingMode &&
+        platformContent.dressCodeEnabled &&
+        moduleVisibility.DRESS_CODE && (
+        <section
+          data-vowly-block="DRESS_CODE"
+          className="wedding-module wedding-dress"
+        >
+          {ornament("DRESS_CODE")}
+          {showDecorativeIcons && <Shirt size={19} />}
+          {chapterRubrics && <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>}
+          <h2>{villa ? {RU:"Дресс-код",EN:"Dress code",ZH:"着装要求"}[language] : { RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language]}</h2>
+          {villa && colorPalette.length > 0 && <p>{{RU:"Будем рады, если вы выберете для праздника один из этих оттенков.",EN:"We’d love to see you in one of these shades.",ZH:"欢迎您挑选以下色调的服装参加婚礼。"}[language]}</p>}
+          <div className="preview-palette">
+            {colorPalette.map((color, index) => (
+              <i key={`${color}-${index}`} style={{ backgroundColor: color }} />
+            ))}
+          </div>
+          {dressMoodboard.length > 0 && (
+            <div className="dress-moodboard">
+              {dressMoodboard.map((photo, index) => (
+                <figure key={`${photo.slice(-16)}-${index}`}>
+                  <Image
+                    src={photo}
+                    alt={villa ? {RU:"Пример дресс-кода",EN:"Dress code example",ZH:"着装示例"}[language] + " " + (index + 1) : `Референс дресс-кода ${index + 1}`}
+                    fill
+                    unoptimized
+                  />
+                </figure>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!activePostWeddingMode && platformContent.mapEnabled && moduleVisibility.MAP && (
+        <section
+          data-vowly-block="MAP"
+          className="wedding-module wedding-location"
+        >
+          {villa && <>
+            {ornament("MAP")}
+            <h2>{{RU:"Где мы встретимся",EN:"Where we’ll meet",ZH:"我们相聚的地方"}[language]}</h2>
+            <VillaLandscape photo={venuePhoto} language={language}/>
+            {venueName && venueName !== "Место проведения" && <h3>{venueName}</h3>}
+          </>}
+          {!villa && !venuePhoto && <>
+            {showDecorativeIcons && <MapPin size={19} />}
+            {ornament("MAP")}
+          </>}
+          {chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
+          {!villa && (venuePhoto ? (
+            <figure className={themeStyle.venuePhoto} data-venue-photo="">
+              <Image src={venuePhoto} alt={{ RU:"Фото площадки", EN:"Venue photo", ZH:"场地照片" }[language]}
+                width={900} height={560} unoptimized loading="lazy" />
+            </figure>
+          ) : whisper ? <div className={whisperStyle.venueMedia}><WhisperMapMotif /></div> : null)}
+          {!villa && <h2>{venueName || "До встречи на празднике"}</h2>}
+          <p>{venueAddress || { RU: "Адрес сообщим позже", EN: "Address to follow", ZH: "地址稍后公布" }[language]}</p>
+          {(venueAddress || (mapLatitude !== null && mapLongitude !== null)) && (
+            <InteractiveYandexMap
+              address={venueAddress}
+              language={language}
+              latitude={mapLatitude}
+              longitude={mapLongitude}
+              villa={villa}
+            />
+          )}
+        </section>
+      )}
+
+      {!activePostWeddingMode && moduleVisibility.TRANSFER && (
+        <section
+          data-vowly-block="TRANSFER"
+          className="wedding-module"
+        >
+          {ornament("TRANSFER")}
+          {showDecorativeIcons && <CalendarDays size={19} />}
+          {chapterRubrics && <span>{{ RU: "Как добраться", EN: "Getting there", ZH: "交通安排" }[language]}</span>}
+          <h2>{{ RU: "Трансфер", EN: "Shuttle service", ZH: "接驳车" }[language]}</h2>
+          {transferDescription?.trim() && <p>{transferDescription}</p>}
+          {transferTime || transferMeetingPoint?.trim() ? (
+            <div className="transfer-details">
+              <span>
+                <strong>{transferTime || { RU: "Уточним", EN: "To follow", ZH: "待定" }[language]}</strong>
+                <small>{{ RU: "время сбора", EN: "pick-up time", ZH: "集合时间" }[language]}</small>
+              </span>
+              <span>
+                <strong>{transferMeetingPoint?.trim() || { RU: "Уточним", EN: "To follow", ZH: "待定" }[language]}</strong>
+                <small>{{ RU: "место сбора", EN: "meeting point", ZH: "集合地点" }[language]}</small>
+              </span>
+            </div>
+          ) : !transferDescription?.trim() && (
+            <p>{{ RU: "Время и место сбора сообщим позже.", EN: "Pick-up details will follow.", ZH: "集合时间和地点将另行通知。" }[language]}</p>
+          )}
+        </section>
+      )}
+
+      {!activePostWeddingMode && !hiddenBlocks?.includes("WISHLIST") && ((villa ? wishlistText?.trim() : wishlistText) || wishlistItems.length > 0 || noFlowersEnabled) && (
+        <section
+          data-vowly-block="WISHLIST"
+          className="wedding-module wedding-wishlist"
+        >
+          {ornament("WISHLIST")}
+          {showDecorativeIcons && <Gift size={19} />}
+          {chapterRubrics && <span>Подарки</span>}
+          <h2>{villa ? {RU:"Пожелания",EN:"Our wishes",ZH:"我们的心愿"}[language] : "Ваше присутствие — уже подарок"}</h2>
+          <p>{wishlistText}</p>
+          {noFlowersEnabled && (
+            <blockquote className="no-flowers-note">
+              <span>{{ RU: "О цветах", EN: "Flowers", ZH: "关于鲜花" }[language]}</span>
+              <p>{noFlowersText}</p>
+            </blockquote>
+          )}
+          {wishlistItems.length > 0 && (
+            <div>
+              {wishlistItems.map((item) => {
+                const url = giftDestination(item, giftPaymentLink);
+                const title = item.title || { RU: "Подарок", EN: "Gift", ZH: "礼物" }[language];
+                if (!url) return <p key={item.id}>{title}</p>;
+                return (
+                  <a key={item.id} href={url} target="_blank" rel="noopener noreferrer"
+                    onClick={(event) => event.stopPropagation()}>
+                    <Gift size={15} />
+                    <span>
+                      {title}
+                      <small>
+                        {item.type === "EXPERIENCE"
+                          ? { RU: "Подарить впечатление", EN: "Give an experience", ZH: "赠送体验" }[language]
+                          : { RU: "Открыть подарок", EN: "View gift", ZH: "查看礼物" }[language]}
+                      </small>
+                    </span>
+                    <ExternalLink size={12} />
+                  </a>
+                );
+              })}
+            </div>
+          )}
+        </section>
+      )}
+
+      {!activePostWeddingMode && !hiddenBlocks?.includes("COORDINATOR") && coordinatorName?.trim() && (
+        <section
+          data-vowly-block="COORDINATOR"
+          className="wedding-module wedding-coordinator"
+        >
+          {ornament("COORDINATOR")}
+          {villa && <h2>{{RU:"Координатор",EN:"Coordinator",ZH:"婚礼协调人"}[language]}</h2>}
+          {villa ? coordinatorPhoto ? coordinatorPortrait : <VillaPhone/> : !modernChapters && coordinatorPortrait}
+          {chapterRubrics && <span>{{ RU: "По всем вопросам", EN: "Questions?", ZH: "如有疑问" }[language]}</span>}
+          {villa ? <h3>{coordinatorName}</h3> : <h2>{coordinatorName}</h2>}
+          <p>{coordinatorRole?.trim() || { RU: "Координатор свадьбы", EN: "Wedding coordinator", ZH: "婚礼协调人" }[language]}</p>
+          {modernChapters && coordinatorPortrait}
+          {contactNumber && (
+            <div className="coordinator-actions">
+              <a href={`tel:${contactNumber}`} onClick={event => event.stopPropagation()}>
+                <Phone size={17} aria-hidden="true"/>
+                {{ RU: "Позвонить", EN: "Call", ZH: "拨打电话" }[language]}
+              </a>
+              <a href={`sms:${contactNumber}`} onClick={event => event.stopPropagation()}
+                aria-label={{ RU: "Написать SMS", EN: "Text by SMS", ZH: "发送短信" }[language]}>
+                <MessageSquareText size={17} aria-hidden="true"/>
+                {{ RU: "Написать", EN: "Text", ZH: "发送短信" }[language]}
+              </a>
+            </div>
+          )}
+        </section>
+      )}
+
+      {!activePostWeddingMode && !hiddenBlocks?.includes("FAQ") && faqItems.length > 0 && (
+        <section
+          data-vowly-block="FAQ"
+          className="wedding-module wedding-faq"
+        >
+          {ornament("FAQ")}
+          {chapterRubrics && <span>Полезно знать</span>}
+          <h2>{villa ? {RU:"Частые вопросы",EN:"Questions and answers",ZH:"常见问题"}[language] : "Частые вопросы"}</h2>
+          <div className={folk ? folkFaq.folio : "faq-accordion"} data-folk-faq={folk ? "" : undefined}>
+            {faqItems.map((item) => (
+              <details key={item.id}>
+                <summary>
+                  <span>{item.question || (villa ? {RU:"Вопрос",EN:"Question",ZH:"问题"}[language] : "Вопрос")}</span>
+                  {folk ? (
+                    <span className={folkFaq.clasp} aria-hidden="true">
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" focusable="false">
+                        <path d="M3 7Q5 6 8 8L12 11.5 16 8Q19 6 21 7L12 18Z"/>
+                      </svg>
+                    </span>
+                  ) : <ChevronDown size={16} />}
+                </summary>
+                <p>{item.answer || (villa ? {RU:"Ответ скоро появится.",EN:"An answer will follow.",ZH:"答案将稍后公布。"}[language] : "Ответ скоро появится.")}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+      )}
+
+  </>;
+  const music = selectedAudioSource && (
+        <InvitationMusic
+          key={selectedAudioSource}
+          source={selectedAudioSource}
+          title={selectedAudioName}
+          language={language}
+        />
+      );
+  const closing = villa && !activePostWeddingMode && <VillaColophon first={partnerOneName} second={partnerTwoName} date={actualDate} language={language}/>;
+  const signature = !removeBranding && (
+        <footer className="vowly-signature">
+          {whisper && <div className={whisperStyle.colophon}><span>{[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join(" & ")}</span><WhisperSprig/></div>}
+          {platformContent.footerText}
+          {!platformContent.footerText.toLowerCase().includes("vowly") && (
+            <>
+              {" "}
+              <Link href="/" onClick={(event) => event.stopPropagation()}>
+                Vowly
+              </Link>
+            </>
+          )}
+        </footer>
+      );
+
+  if (villa) {
+    return <VillaNarrativeInvitation data={edition} language={language} prefix={chapterId}
+      previewMode={previewMode} activePostWedding={activePostWeddingMode}
+      openEnvelope={allowVillaIntro && !personalizedGuest}
+      introKey={(isPublic || slug === "villa-toscana-demo") && slug ? slug : undefined}
+      rehearsalLanguage={rehearsalLanguage} personalizedGuest={personalizedGuest}
+      isPublic={isPublic} walletAvailable={walletAvailable} guestCanReply={guestCanReply}
+      chapters={invitationChapters.props.children} music={music} closing={closing} signature={signature}/>;
+  }
+
   const invitation = (
     <article
       className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${whisper ? whisperStyle.edition : ""} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
@@ -306,14 +661,7 @@ export function InvitationPreview({
       {rehearsalLanguage ? (
         <OrderedChapters order={blockOrder} prefix={chapterId}>{rsvpSection}</OrderedChapters>
       ) : <>
-      {selectedAudioSource && (
-        <InvitationMusic
-          key={selectedAudioSource}
-          source={selectedAudioSource}
-          title={selectedAudioName}
-          language={language}
-        />
-      )}
+      {music}
 
       {decorativeAsset && (
         <Image
@@ -355,6 +703,7 @@ export function InvitationPreview({
             postWedding={activePostWeddingMode}
             motion={motionCover}
             replyTo={whisper && guestCanReply ? "#" + chapterId + "RSVP" : undefined}
+
           />
           {sample && <button type="button" className={themeStyle.examplePhoto} onClick={onChooseCover}>
             Пример фото · <strong>Добавить своё</strong>
@@ -468,309 +817,11 @@ export function InvitationPreview({
       )}
 
       <OrderedChapters order={blockOrder} prefix={chapterId}>
-      {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
-        <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
-          {ornament("GALLERY")}
-          {chapterRubrics && <span>Love Story</span>}
-          <h2>{whisper ? {RU:"Наша история",EN:"Our story",ZH:"我们的故事"}[language] : "Моменты нашей истории"}</h2>
-          {whisper ? <ul className={whisperStyle.story} aria-label={{RU:"Фотографии нашей истории",EN:"Our story photos",ZH:"我们的照片"}[language]}>
-            {galleryPhotos.map((photo, i) => <li key={i}><Image src={photo} alt={`${i + 1}`} fill unoptimized loading="lazy"
-              sizes="(max-width: 650px) 90vw, 320px" /></li>)}
-          </ul> : <LoveStoryGallery photos={galleryPhotos} />}
-        </section>
-      )}
-
-      {activePostWeddingMode && (
-        <section className="wedding-module post-wedding-thanks" data-vowly-block="POST_WEDDING">
-          {ornament("POST_WEDDING")}
-          {showDecorativeIcons && <ImagePlus size={19} />}
-          {chapterRubrics && <span>Спасибо, что были рядом</span>}
-          <h2>Этот день стал особенным благодаря вам</h2>
-          <p>{postWeddingThankYouText}</p>
-          {postWeddingPhotoUrl ? (
-            <a
-              href={postWeddingPhotoUrl}
-              target="_blank"
-              rel="noreferrer"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <ImagePlus size={19} />
-              Скачать фотографии со свадьбы
-              <ExternalLink size={13} />
-            </a>
-          ) : (
-            <small>Ссылка на готовые фотографии скоро появится</small>
-          )}
-        </section>
-      )}
-
-      {!activePostWeddingMode && moduleVisibility.COUNTDOWN && (
-        <section
-          data-vowly-block="COUNTDOWN"
-          className="wedding-module wedding-countdown"
-        >
-          {ornament("COUNTDOWN")}
-          {showDecorativeIcons && <CalendarDays size={19} />}
-          {chapterRubrics && <span>{language === "EN" ? "Until we meet" : language === "ZH" ? "距离我们相聚还有" : "До нашей встречи"}</span>}
-          <h2>{countdownTitle}</h2>
-          <Countdown
-            weddingDate={weddingDate}
-            ceremonyTime={ceremonyTime}
-            style={resolveCountdownStyle(currentTheme, timerStyle, countdownStyle)}
-            language={language}
-            collection={universalDesign}
-          />
-        </section>
-      )}
-
-      {!activePostWeddingMode &&
-        platformContent.timelineEnabled &&
-        moduleVisibility.TIMELINE && (
-        <section
-          data-vowly-block="TIMELINE"
-          className="wedding-module"
-        >
-          {folk ? (
-            <>
-              <div className={folkStyle.programHeading}>
-                {ornament("TIMELINE")}
-                <h2>{{ RU: "Программа дня", EN: "Wedding day schedule", ZH: "婚礼日程" }[language]}</h2>
-              </div>
-              <ol className={folkStyle.program} role="list">
-                {timelineEvents.map((event) => (
-                  <li className={folkStyle.moment} data-folk-moment="" key={event.id}>
-                    <time dateTime={event.time}>{event.time}</time>
-                    <p>{event.title}</p>
-                    <svg aria-hidden="true" viewBox="0 0 25 36" width="25" height="36" fill="none">
-                      <path d="M12.5 34V2m0 23C2 23 3 14 2 11c7 1 11 8 10.5 14Zm0-6c8-1 11-7 10.5-12-7 1-10 7-10.5 12ZM9 8l3.5-5L16 8m-7 20 3.5 5 3.5-5" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round"/>
-                    </svg>
-                  </li>
-                ))}
-              </ol>
-            </>
-          ) : (
-            <>
-              {ornament("TIMELINE")}
-              {showDecorativeIcons && <CalendarDays size={19} />}
-              {chapterRubrics && <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>}
-              <h2>{{ RU: folkCollection || whisper ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
-              <div className="timeline-row">
-                {timelineEvents.map((event) => (
-                  <div className="timeline-preview-event" key={event.id}>
-                    {whisper && <WhisperMoment title={event.title}/>}
-                    <time dateTime={event.time}>{event.time}</time>
-                    <p>{event.title}</p>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
-        </section>
-      )}
-
-      {!activePostWeddingMode &&
-        platformContent.dressCodeEnabled &&
-        moduleVisibility.DRESS_CODE && (
-        <section
-          data-vowly-block="DRESS_CODE"
-          className="wedding-module wedding-dress"
-        >
-          {ornament("DRESS_CODE")}
-          {showDecorativeIcons && <Shirt size={19} />}
-          {chapterRubrics && <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>}
-          <h2>{{ RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language]}</h2>
-          <div className="preview-palette">
-            {colorPalette.map((color, index) => (
-              <i key={`${color}-${index}`} style={{ backgroundColor: color }} />
-            ))}
-          </div>
-          {dressMoodboard.length > 0 && (
-            <div className="dress-moodboard">
-              {dressMoodboard.map((photo, index) => (
-                <figure key={`${photo.slice(-16)}-${index}`}>
-                  <Image
-                    src={photo}
-                    alt={`Референс дресс-кода ${index + 1}`}
-                    fill
-                    unoptimized
-                  />
-                </figure>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-
-      {!activePostWeddingMode && platformContent.mapEnabled && moduleVisibility.MAP && (
-        <section
-          data-vowly-block="MAP"
-          className="wedding-module wedding-location"
-        >
-          {!venuePhoto && <>
-            {showDecorativeIcons && <MapPin size={19} />}
-            {ornament("MAP")}
-          </>}
-          {chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
-          {venuePhoto ? (
-            <figure className={themeStyle.venuePhoto} data-venue-photo="">
-              <Image src={venuePhoto} alt={{ RU:"Фото площадки", EN:"Venue photo", ZH:"场地照片" }[language]}
-                width={900} height={560} unoptimized loading="lazy" />
-            </figure>
-          ) : whisper ? <div className={whisperStyle.venueMedia}><WhisperMapMotif /></div> : null}
-          <h2>{venueName || "До встречи на празднике"}</h2>
-          <p>{venueAddress || { RU: "Адрес сообщим позже", EN: "Address to follow", ZH: "地址稍后公布" }[language]}</p>
-          {(venueAddress || (mapLatitude !== null && mapLongitude !== null)) && (
-            <InteractiveYandexMap
-              address={venueAddress}
-              language={language}
-              latitude={mapLatitude}
-              longitude={mapLongitude}
-            />
-          )}
-        </section>
-      )}
-
-      {!activePostWeddingMode && moduleVisibility.TRANSFER && (
-        <section
-          data-vowly-block="TRANSFER"
-          className="wedding-module"
-        >
-          {ornament("TRANSFER")}
-          {showDecorativeIcons && <CalendarDays size={19} />}
-          {chapterRubrics && <span>{{ RU: "Как добраться", EN: "Getting there", ZH: "交通安排" }[language]}</span>}
-          <h2>{{ RU: "Трансфер", EN: "Shuttle service", ZH: "接驳车" }[language]}</h2>
-          {transferDescription?.trim() && <p>{transferDescription}</p>}
-          {transferTime || transferMeetingPoint?.trim() ? (
-            <div className="transfer-details">
-              <span>
-                <strong>{transferTime || { RU: "Уточним", EN: "To follow", ZH: "待定" }[language]}</strong>
-                <small>{{ RU: "время сбора", EN: "pick-up time", ZH: "集合时间" }[language]}</small>
-              </span>
-              <span>
-                <strong>{transferMeetingPoint?.trim() || { RU: "Уточним", EN: "To follow", ZH: "待定" }[language]}</strong>
-                <small>{{ RU: "место сбора", EN: "meeting point", ZH: "集合地点" }[language]}</small>
-              </span>
-            </div>
-          ) : !transferDescription?.trim() && (
-            <p>{{ RU: "Время и место сбора сообщим позже.", EN: "Pick-up details will follow.", ZH: "集合时间和地点将另行通知。" }[language]}</p>
-          )}
-        </section>
-      )}
-
-      {!activePostWeddingMode && !hiddenBlocks?.includes("WISHLIST") && (wishlistText || wishlistItems.length > 0 || noFlowersEnabled) && (
-        <section
-          data-vowly-block="WISHLIST"
-          className="wedding-module wedding-wishlist"
-        >
-          {ornament("WISHLIST")}
-          {showDecorativeIcons && <Gift size={19} />}
-          {chapterRubrics && <span>Подарки</span>}
-          <h2>Ваше присутствие — уже подарок</h2>
-          <p>{wishlistText}</p>
-          {noFlowersEnabled && (
-            <blockquote className="no-flowers-note">
-              <span>{{ RU: "О цветах", EN: "Flowers", ZH: "关于鲜花" }[language]}</span>
-              <p>{noFlowersText}</p>
-            </blockquote>
-          )}
-          {wishlistItems.length > 0 && (
-            <div>
-              {wishlistItems.map((item) => {
-                const url = giftDestination(item, giftPaymentLink);
-                const title = item.title || { RU: "Подарок", EN: "Gift", ZH: "礼物" }[language];
-                if (!url) return <p key={item.id}>{title}</p>;
-                return (
-                  <a key={item.id} href={url} target="_blank" rel="noopener noreferrer"
-                    onClick={(event) => event.stopPropagation()}>
-                    <Gift size={15} />
-                    <span>
-                      {title}
-                      <small>
-                        {item.type === "EXPERIENCE"
-                          ? { RU: "Подарить впечатление", EN: "Give an experience", ZH: "赠送体验" }[language]
-                          : { RU: "Открыть подарок", EN: "View gift", ZH: "查看礼物" }[language]}
-                      </small>
-                    </span>
-                    <ExternalLink size={12} />
-                  </a>
-                );
-              })}
-            </div>
-          )}
-        </section>
-      )}
-
-      {!activePostWeddingMode && !hiddenBlocks?.includes("COORDINATOR") && coordinatorName?.trim() && (
-        <section
-          data-vowly-block="COORDINATOR"
-          className="wedding-module wedding-coordinator"
-        >
-          {ornament("COORDINATOR")}
-          {!modernChapters && coordinatorPortrait}
-          {chapterRubrics && <span>{{ RU: "По всем вопросам", EN: "Questions?", ZH: "如有疑问" }[language]}</span>}
-          <h2>{coordinatorName}</h2>
-          <p>{coordinatorRole?.trim() || { RU: "Координатор свадьбы", EN: "Wedding coordinator", ZH: "婚礼协调人" }[language]}</p>
-          {modernChapters && coordinatorPortrait}
-          {contactNumber && (
-            <div className="coordinator-actions">
-              <a href={`tel:${contactNumber}`} onClick={event => event.stopPropagation()}>
-                <Phone size={17} aria-hidden="true"/>
-                {{ RU: "Позвонить", EN: "Call", ZH: "拨打电话" }[language]}
-              </a>
-              <a href={`sms:${contactNumber}`} onClick={event => event.stopPropagation()}
-                aria-label={{ RU: "Написать SMS", EN: "Text by SMS", ZH: "发送短信" }[language]}>
-                <MessageSquareText size={17} aria-hidden="true"/>
-                {{ RU: "Написать", EN: "Text", ZH: "发送短信" }[language]}
-              </a>
-            </div>
-          )}
-        </section>
-      )}
-
-      {!activePostWeddingMode && !hiddenBlocks?.includes("FAQ") && faqItems.length > 0 && (
-        <section
-          data-vowly-block="FAQ"
-          className="wedding-module wedding-faq"
-        >
-          {ornament("FAQ")}
-          {chapterRubrics && <span>Полезно знать</span>}
-          <h2>Частые вопросы</h2>
-          <div className={folk ? folkFaq.folio : "faq-accordion"} data-folk-faq={folk ? "" : undefined}>
-            {faqItems.map((item) => (
-              <details key={item.id}>
-                <summary>
-                  <span>{item.question || "Вопрос"}</span>
-                  {folk ? (
-                    <span className={folkFaq.clasp} aria-hidden="true">
-                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" focusable="false">
-                        <path d="M3 7Q5 6 8 8L12 11.5 16 8Q19 6 21 7L12 18Z"/>
-                      </svg>
-                    </span>
-                  ) : <ChevronDown size={16} />}
-                </summary>
-                <p>{item.answer || "Ответ скоро появится."}</p>
-              </details>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {guestCanReply && rsvpSection}
+        {invitationChapters.props.children}
+        {guestCanReply && rsvpSection}
       </OrderedChapters>
-      {!removeBranding && (
-        <footer className="vowly-signature">
-          {whisper && <div className={whisperStyle.colophon}><span>{[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join(" & ")}</span><WhisperSprig/></div>}
-          {platformContent.footerText}
-          {!platformContent.footerText.toLowerCase().includes("vowly") && (
-            <>
-              {" "}
-              <Link href="/" onClick={(event) => event.stopPropagation()}>
-                Vowly
-              </Link>
-            </>
-          )}
-        </footer>
-      )}
+      {closing}
+      {signature}
       </>}
     </article>
   );
@@ -846,12 +897,45 @@ function InvitationMusic({ source, title, language }: {
   );
 }
 
-function LoveStoryGallery({ photos }: { photos: string[] }) {
+function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; villaLanguage?: LanguageCode }) {
+  const carouselWords = villaLanguage ? {
+    RU: ["Открыть фотографию", "Предыдущая фотография", "Следующая фотография", "Закрыть галерею", "Полноэкранная галерея"],
+    EN: ["Open photograph", "Previous photograph", "Next photograph", "Close gallery", "Full-screen gallery"],
+    ZH: ["打开照片", "上一张照片", "下一张照片", "关闭相册", "全屏相册"],
+  }[villaLanguage] : null;
+  const dialog = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
+  const isVillaDialog = Boolean(villaLanguage && lightboxIndex !== null);
+  useEffect(() => {
+    if (!isVillaDialog || !dialog.current) return;
+    const node = dialog.current;
+    const opener = trigger.current;
+    const focusables = () => [...node.querySelectorAll<HTMLButtonElement>("button:not([disabled])")];
+    focusables()[0]?.focus({ preventScroll: true });
+    const trap = (e: KeyboardEvent) => {
+      if (e.key !== "Tab") return;
+      const all = focusables();
+      const first = all.at(0), last = all.at(-1);
+      const active = document.activeElement;
+      if (e.shiftKey && (active === first || !node.contains(active))) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && (active === last || !node.contains(active))) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
+    document.addEventListener("keydown", trap);
+    return () => {
+      document.removeEventListener("keydown", trap);
+      if (opener?.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, [isVillaDialog]);
   const showPrevious = useCallback(() =>
     setLightboxIndex((index) =>
       index === null ? null : (index - 1 + photos.length) % photos.length,
@@ -918,6 +1002,10 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
 
   return (
     <div className="love-story-carousel">
+      {carouselWords ? <VillaAlbum photos={photos} labels={carouselWords} open={(index, button) => {
+        trigger.current = button;
+        setLightboxIndex(index);
+      }}/> : <>
       <div
         className="love-story-track"
         ref={carouselRef}
@@ -928,7 +1016,7 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
             <button
               className="love-story-open"
               type="button"
-              aria-label={`Открыть фотографию ${index + 1} на весь экран`}
+              aria-label={carouselWords ? carouselWords[0] + " " + (index + 1) : `Открыть фотографию ${index + 1} на весь экран`}
               onClick={(event) => {
                 event.stopPropagation();
                 setLightboxIndex(index);
@@ -948,7 +1036,7 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
       <div className="love-story-controls">
         <button
           type="button"
-          aria-label="Предыдущая фотография"
+          aria-label={carouselWords?.[1] ?? "Предыдущая фотография"}
           disabled={activePhoto === 0}
           onClick={(event) => {
             event.stopPropagation();
@@ -962,7 +1050,7 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
         </span>
         <button
           type="button"
-          aria-label="Следующая фотография"
+          aria-label={carouselWords?.[2] ?? "Следующая фотография"}
           disabled={activePhoto === photos.length - 1}
           onClick={(event) => {
             event.stopPropagation();
@@ -972,34 +1060,36 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
           <ChevronRight size={16} />
         </button>
       </div>
+      </>}
       {lightboxIndex !== null &&
         createPortal(
           <div
-            className="love-story-lightbox"
+            className={`love-story-lightbox ${villaLanguage ? villaStyle.lightbox : ""}`}
+            ref={villaLanguage ? dialog : undefined}
             role="dialog"
             aria-modal="true"
-            aria-label="Полноэкранная галерея Love Story"
+            aria-label={carouselWords?.[4] ?? "Полноэкранная галерея Love Story"}
             onClick={() => setLightboxIndex(null)}
           >
             <button
               className="lightbox-close"
               type="button"
-              aria-label="Закрыть галерею"
+              aria-label={carouselWords?.[3] ?? "Закрыть галерею"}
               onClick={() => setLightboxIndex(null)}
             >
               <X size={22} />
             </button>
-            <button
+            {(!villaLanguage || photos.length > 1) && <button
               className="lightbox-previous"
               type="button"
-              aria-label="Предыдущая фотография"
+              aria-label={carouselWords?.[1] ?? "Предыдущая фотография"}
               onClick={(event) => {
                 event.stopPropagation();
                 showPrevious();
               }}
             >
               <ChevronLeft size={26} />
-            </button>
+            </button>}
             <div
               className="lightbox-stage"
               onClick={(event) => event.stopPropagation()}
@@ -1024,19 +1114,19 @@ function LoveStoryGallery({ photos }: { photos: string[] }) {
                 height={1200}
                 unoptimized
               />
-              <span>{lightboxIndex + 1} / {photos.length}</span>
+              <span aria-live={villaLanguage ? "polite" : undefined}>{lightboxIndex + 1} / {photos.length}</span>
             </div>
-            <button
+            {(!villaLanguage || photos.length > 1) && <button
               className="lightbox-next"
               type="button"
-              aria-label="Следующая фотография"
+              aria-label={carouselWords?.[2] ?? "Следующая фотография"}
               onClick={(event) => {
                 event.stopPropagation();
                 showNext();
               }}
             >
               <ChevronRight size={26} />
-            </button>
+            </button>}
           </div>,
           document.body,
         )}
@@ -1050,12 +1140,14 @@ function Countdown({
   style,
   language,
   collection,
+  villa = false,
 }: {
   weddingDate: string;
   ceremonyTime: string;
   style: Exclude<CountdownStyleCode, "AUTO">;
   language: LanguageCode;
   collection: boolean;
+  villa?: boolean;
 }) {
   const target = useMemo(
     () => ceremonyStart(weddingDate, ceremonyTime),
@@ -1077,5 +1169,6 @@ function Countdown({
   const minutes = Math.floor((remaining / 60_000) % 60);
   const seconds = Math.floor((remaining / 1000) % 60);
 
+  if (villa) return <VillaCountdown values={[days, hours, minutes, seconds]} language={language}/>;
   return <CountdownArt style={style} values={[days, hours, minutes, seconds]} language={language} collection={collection} />;
 }

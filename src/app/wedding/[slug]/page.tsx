@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { notFound } from "next/navigation";
 
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
+import { afterWedding } from "@/features/constructor/ui/theme/invitation-time";
 import {
   hasValidWeddingAccess, weddingAccessCookieName,
 } from "@/features/wedding/server/private-access";
@@ -83,8 +84,11 @@ export default async function WeddingPage({
   return (
     <PublicInvitation
       key={[slug, site.publishedAt?.getTime(), guest?.id].join(":")}
+      walletAvailable={invitation.currentTheme === "VILLA_TOSCANA" && Boolean(process.env.APPLE_WALLET_SIGNER_URL)}
       initialData={{
         ...invitation, slug, language: guestLanguage(guest?.inviteLanguage, invitation.language),
+        ...(invitation.currentTheme === "VILLA_TOSCANA" && invitation.postWeddingAutoEnabled
+          ? {postWeddingMode: afterWedding(invitation.weddingDate)} : {}),
       }}
       personalizedGuest={guest ? {
         id: guest.id, name: guest.name, status: guest.status,

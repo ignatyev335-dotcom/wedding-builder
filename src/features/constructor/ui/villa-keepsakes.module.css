@@ -1,0 +1,96 @@
+.procession {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:28px 0;
+  margin:36px auto 0;
+  padding:0;
+  list-style:none;
+}
+.procession li {
+  display:grid;
+  justify-items:center;
+  align-content:start;
+  flex:1 1 124px;
+  max-width:210px;
+  min-width:0;
+  text-align:center;
+}
+.procession li img { width:42px; height:42px; object-fit:contain; }
+.procession li time {
+  display:grid;
+  justify-items:center;
+  width:100%;
+  margin:14px auto 5px;
+  font:500 19px/1.35 var(--villa-display);
+  border-top:1px solid #aa855699;
+}
+.procession li time::before {
+  content:"";
+  margin:-5px 0 10px;
+  width:9px;
+  height:9px;
+  background:#54532f;
+  border:1px solid #fffcf5;
+  box-shadow:0 0 0 1px #a37b52;
+  border-radius:50%;
+}
+.procession li span { padding:0 6px; font:400 14px/1.45 var(--villa-body); text-wrap:balance; }
+.hills {
+  margin:22px auto 0;
+  width:100%;
+  aspect-ratio:3.6;
+  background:url(/vowly/villa/narrative-etching.webp) center bottom / contain no-repeat;
+  mix-blend-mode:multiply;
+}
+@container villa (max-width: 470px) {
+  .procession li { flex-basis:33.33%; }
+  .procession li span { font-size:13px; padding:0 3px; }
+  .hills { aspect-ratio:2.9; }
+}
+@container villa (max-width: 365px) {
+  .procession li { flex-basis:50%; }
+}
+.album { margin:0 auto; max-width:720px; touch-action:pan-y pinch-zoom; }
+.stack { position:relative; aspect-ratio:1.75; isolation:isolate; }
+.album .stack button {
+  position:absolute;
+  inset:7% auto auto 31%;
+  display:block;
+  width:38%;
+  height:86%;
+  min-height:0;
+  padding:1.2% 1.2% 5%;
+  background:#fffbf2;
+  box-shadow:0 14px 28px -12px #361a0c99,0 2px 6px #40210035,inset 0 0 0 1px #a68b6326;
+  border:0;
+  border-radius:1px;
+  cursor:zoom-in;
+  z-index:2;
+  transform:rotate(3deg);
+}
+.album .stack button[data-position="-1"] { transform:translateX(-78%) rotate(-9deg) scale(.85); z-index:1; }
+.album .stack button[data-position="1"] { transform:translateX(78%) rotate(10deg) scale(.85); z-index:1; }
+.album[data-prints="2"] .stack button[data-position="0"] { transform:translateX(-48%) rotate(-6deg); }
+.album[data-prints="2"] .stack button[data-position="1"] { transform:translateX(48%) rotate(6deg); }
+.album[data-prints="1"] .stack { max-width:380px; margin:auto; aspect-ratio:1; }
+.album[data-prints="1"] .stack button { width:80%; left:10%; padding:2% 2% 8%; }
+.album .stack button img { display:block; object-fit:cover; width:100%; height:100%; border-radius:0; }
+.album .paging { display:flex; align-items:center; justify-content:center; gap:18px; margin:18px auto 0; font:italic 18px var(--villa-display); }
+.album .paging button {
+  padding:0;
+  width:44px;
+  height:44px;
+  display:grid;
+  place-items:center;
+  background:#fffaf0;
+  color:#49422e;
+  border:1px solid #bba985;
+  border-radius:50%;
+  box-shadow:0 3px 8px #50261124;
+}
+.album .paging button svg { width:20px; height:20px; max-width:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .album .stack button { transition:transform .65s cubic-bezier(.22,.75,.19,1), translate .3s; }
+  .album .stack button:is(:hover,:focus-visible) { translate:0 -6px; }
+}

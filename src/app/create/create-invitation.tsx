@@ -148,9 +148,10 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <p className={s.eyebrow}>{templateLabel(theme)} шаблон</p>
             <p className={s.styleName}>{theme.name}</p>
             {theme.code !== "EDITORIAL" && <p className={s.cue}>{designCues[theme.code]}</p>}
-            <p className={s.photoNote} data-photo-required={isPhotoTheme(theme.code)}>
+            <p className={s.photoNote} data-photo-required={theme.code !== "VILLA_TOSCANA" && isPhotoTheme(theme.code)}>
               {theme.code === "EDITORIAL"
                 ? "Фото для примера. Добавьте своё в редакторе."
+                : theme.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж. Оформление уже подобрано."
                 : isPhotoTheme(theme.code)
                   ? "Оформление не меняется. Добавьте своё фото и текст."
                   : "Оформление не меняется. Добавьте свой текст. Фото не нужно."}
@@ -219,7 +220,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             </p>
             <div className={s.choices}>
               {choices.map((item) => (
-                <label key={item.slug} className={s.choice} data-photo-required={isPhotoTheme(item.code)}>
+                <label key={item.slug} className={s.choice} data-photo-required={item.code !== "VILLA_TOSCANA" && isPhotoTheme(item.code)}>
                   <input type="radio" name="theme" value={item.slug}
                     checked={draft.theme === item.slug} onChange={() => update({ theme: item.slug })} />
                   <span className={s.cover} aria-hidden="true">
@@ -229,7 +230,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                   <span className={s.choiceLabel}>{item.name}
                     <small className={item.code === "EDITORIAL" ? s.freeLabel : undefined}>{templateLabel(item)}</small>
                     {archived === item && <small>Из архива</small>}
-                    {!isPhotoTheme(item.code) && <small>Без фото</small>}
+                    {item.code === "VILLA_TOSCANA" ? <small>С фото или без</small> : !isPhotoTheme(item.code) && <small>Без фото</small>}
                   </span>
                 </label>
               ))}

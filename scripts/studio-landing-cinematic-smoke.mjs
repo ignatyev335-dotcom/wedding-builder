@@ -13,7 +13,7 @@ const baseArgs = ["--disable-dev-shm-usage"];
 const dimensions = [[320, 680], [390, 844], [1440, 900]];
 const chapterIds = ["opening", "how", "templates", "features", "after"];
 const anchors = [...chapterIds, "faq"];
-const demoPaths = ["/demo/in-frame", "/demo/red-window", "/demo/minimal-whisper"];
+const demoPaths = ["/demo/in-frame", "/demo/red-window", "/demo/minimal-whisper", "/demo/villa-toscana"];
 
 async function gpuAvailable(page) {
   return page.evaluate(() => {
@@ -245,7 +245,7 @@ async function checkLanding(browser, [width, height], mode) {
     const templates = page.locator("#templates");
     const demoHrefs = await templates.locator('a[href^="/demo/"]').evaluateAll(links =>
       [...new Set(links.map(link => new URL(link.href).pathname))].sort());
-    assert.deepEqual(demoHrefs, [...demoPaths].sort(), "Show the three selectable invitation examples");
+    assert.deepEqual(demoHrefs, [...demoPaths].sort(), "Show the four selectable invitation examples");
     if (width === 1440 && mode === "reduce") {
       for (const path of demoPaths) {
         const response = await page.request.get(path, { maxRedirects: 0 });

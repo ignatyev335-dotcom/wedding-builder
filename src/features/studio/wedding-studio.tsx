@@ -66,6 +66,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const [guestSection, setGuestSection] = useState<GuestSection | undefined>(initialTab === "crew" ? "day" : initialGuestSection);
   const [editTarget, setEditTarget] = useState<EditTarget>();
   const [expanded, setExpanded] = useState(false);
+  const [playVillaIntro, setPlayVillaIntro] = useState(false);
   const [coverFeed] = useState(createCoverPreviewFeed);
   const [coverDevice, setCoverDevice] = useState<StudioCoverDevice>("mobile");
   const [mediaReturn, setMediaReturn] = useState<"publish" | "design" | "content">(initialGallery ? "content" : "design");
@@ -87,7 +88,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     ready && tab === "publish" && !visualPreview, initialPublication);
   const designPolicy = useWeddingStore(state=>state.designPolicy);
   const designTheme = useWeddingStore(state=>state.currentTheme);
-  const edition: DesignEdition = designPolicy !== "TEMPLATE_TIERS" ? "legacy" : designTheme === "EDITORIAL" ? "free" : "author";
+  const edition: DesignEdition = designTheme !== "VILLA_TOSCANA" && designPolicy !== "TEMPLATE_TIERS" ? "legacy" : designTheme === "EDITORIAL" ? "free" : "author";
   const availableDesign = designSectionsFor(edition, isPhotoTheme(designTheme));
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
@@ -97,7 +98,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const guests = tab === "guests";
   const group = tab === "design" ? "design" : tab === "media" ? mediaReturn : tab === "publish" ? "publish" : "content";
   const secondary = !guests && tab !== group;
-  const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests);
+  const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests, designTheme === "VILLA_TOSCANA");
   // Aim once on entering Style (including a direct link). Switching palettes
   // or finishes must not pull the reader back to the first chapter.
   const decorChapter = sections.includes("WELCOME") ? "WELCOME" : sections.find(code => code !== "HERO");
@@ -211,6 +212,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     setEditTarget(target);
     const restore = next === "design" ? (designScroll.current[nextDesign] ?? 0) : back && next === "content" ? panelScroll.current : 0;
     setExpanded(false);
+    setPlayVillaIntro(false);
     coverFeed.set(null);
     setCoverDevice("mobile");
     setTab(next);
@@ -242,6 +244,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   const closePreview = useCallback(() => {
     setExpanded(false);
+    setPlayVillaIntro(false);
     requestAnimationFrame(() => {
       if (form.current) studioScrollPort(form.current).move(editorTop.current);
       const button = opener.current?.isConnected ? opener.current : previewButton.current;
@@ -266,10 +269,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     };
   }, [go, expanded, closePreview]);
 
-  function openPreview(block?: PreviewChapter, trigger?: HTMLElement) {
+  function openPreview(block?: PreviewChapter, trigger?: HTMLElement, intro = false) {
     opener.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     editorTop.current = form.current ? studioScrollPort(form.current).position : 0;
     flushPendingEdits();
+    setPlayVillaIntro(intro);
     setExpanded(true);
     aim(block);
     requestAnimationFrame(() => canvas.current?.focus({ preventScroll: true }));
@@ -346,7 +350,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                     (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
                 </button>}
                 {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview} editTarget={editTarget} previewSections={sections}/> :
-                  tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}/> :
+                  tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}
+                    previewIntro={designTheme === "VILLA_TOSCANA" ? (button) => openPreview("HERO", button, true) : undefined}/> :
                   tab === "publish" ? (
                     <div className={panels.publication}>
                       <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
@@ -384,7 +389,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
             </p>}
             <div ref={canvas} className={s.paper} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"}
+              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"} allowVillaIntro={expanded && playVillaIntro}
                 onChooseCover={!expanded && edition === "free" && tab !== "after" ? () => openDesign("cover", true) : undefined}/>
             </div>
           </section>}

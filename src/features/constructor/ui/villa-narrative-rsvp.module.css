@@ -1,0 +1,381 @@
+/* The sheet is one physical insert, whatever the number of questions.
+   Its deckled edges are sliced separately so long forms don't stretch them. */
+.stage[data-vowly-block] {
+  --field-line: #897b64;
+  --field-error: #89382d;
+  --letter-ink: var(--villa-ink);
+  --field-face: var(--villa-body);
+  position: relative;
+  isolation: isolate;
+  container: reply / inline-size;
+  width: 100%;
+  margin: 0;
+  padding: clamp(42px, 10cqi, 94px) 0;
+  overflow: clip;
+  color: var(--letter-ink);
+  background-color: var(--villa-sand);
+  font: 400 15px/1.5 var(--field-face);
+  text-align: left;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+.letter {
+  isolation: isolate;
+  position: relative;
+  width: min(91%, 544px);
+  margin: auto;
+  padding: clamp(42px, 11cqi, 64px) clamp(22px, 7.3cqi, 58px) clamp(50px, 12cqi, 72px);
+  scroll-margin-block: 36px;
+  outline: none;
+}
+.letter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px;
+  pointer-events: none;
+  background: var(--villa-ivory) padding-box;
+  border: 18px solid transparent;
+  border-image: url("/vowly/villa/narrative-paper.webp") 46 fill / 18px stretch;
+  filter: drop-shadow(0 2px 2px #64442433) drop-shadow(1px 9px 10px #77502b25);
+}
+.letter :is(.sprig, .twig) {
+  display: block;
+  position: absolute;
+  width: clamp(86px, 27cqi, 166px);
+  height: auto;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(-2px 5px 3px #4e391d55);
+}
+.sprig { top: -17px; left: -10%; transform: rotate(-24deg); }
+.letter .twig {
+  bottom: -17px;
+  right: -9%;
+  width: clamp(76px, 24cqi, 136px);
+  transform: scaleX(-1) rotate(5deg);
+}
+.letter .heading {
+  position: relative;
+  margin: 0 auto clamp(22px, 5cqi, 36px);
+  font: italic 400 clamp(20px, 5.5cqi, 30px)/1.28 var(--villa-display);
+  text-align: center;
+  text-wrap: balance;
+  color: var(--letter-ink);
+  letter-spacing: -.025em;
+}
+.letter:lang(zh) .heading { font-style: normal; letter-spacing: normal; }
+
+/* Step labels remain visible without repeating the first attendance question. */
+.letter [role="group"][tabindex="-1"] {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #7f554644;
+  scroll-margin-block: 60px;
+  outline: none;
+}
+.letter [data-villa-caption] {
+  font: 500 12px/1.5 var(--field-face);
+  letter-spacing: .03em;
+  color: var(--villa-muted);
+}
+.letter h3, .letter :global(.rsvp-success) strong {
+  margin: 0;
+  color: var(--letter-ink);
+  font: 400 21px/1.25 var(--villa-display);
+  letter-spacing: -.015em;
+  overflow-wrap: anywhere;
+}
+.letter h3 { min-width: 0; }
+.letter :is(:global(.rsvp-form), :global(.rsvp-step), :global(.rsvp-partner-menu),
+  :global(.rsvp-success), :global(.rsvp-success-tools), :global(.rsvp-success-tools) > div) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  min-width: 0;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: inherit;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+}
+.letter :global(.rsvp-step) :global(.rsvp-partner-menu),
+.letter :global(.rsvp-success) :global(.rsvp-success-tools) {
+  padding-top: 16px;
+  border-top: 1px solid #7f554644;
+}
+.letter :global(.rsvp-partner-menu) > strong {
+  font: italic 400 21px/1.25 var(--villa-display);
+}
+.letter :is(p, legend, label) { margin: 0; padding: 0; min-width: 0; }
+.letter :is(.hint, :global(.rsvp-success) p, [role="status"], [role="alert"], :global(.personal-rsvp-copy)) {
+  margin: 0;
+  font: 400 15px/1.5 var(--field-face);
+  color: var(--letter-ink);
+  text-align: center;
+  text-wrap: pretty;
+}
+.letter label:not([data-villa-choice]) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.letter :is(label:not([data-villa-choice]) > span, legend, p:global(.rsvp-question)) {
+  color: var(--letter-ink) !important;
+  font: 600 14px/1.45 var(--field-face);
+  letter-spacing: normal;
+  text-transform: none;
+  text-align: left;
+}
+.letter p:global(.rsvp-question) { margin: 0 0 -13px !important; }
+.letter :global(.rsvp-couple-attendance) > p:global(.rsvp-question) { margin: 0 0 4px !important; }
+.letter legend { margin-bottom: 5px; }
+.letter :is(input:not([type="checkbox"], [type="radio"]), select, textarea) {
+  min-height: 46px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--field-line);
+  border-radius: 3px;
+  font: 400 16px/1.45 var(--field-face);
+  letter-spacing: normal;
+  color: var(--letter-ink);
+  background: #fffcf54f;
+  box-shadow: inset 0 1px 2px #76522d0d;
+  scroll-margin-block: 64px;
+}
+.letter input::placeholder { color: var(--villa-muted); opacity: 1; }
+.letter [data-villa-select] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.letter [data-villa-select] > * { grid-area: 1 / 1; }
+.letter [data-villa-select] select {
+  align-self: stretch;
+  color: transparent;
+  appearance: none;
+  cursor: pointer;
+}
+.letter [data-villa-select] option { color: var(--letter-ink); }
+.letter [data-villa-select] > span {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px 12px;
+  color: var(--letter-ink);
+  font: 400 16px/1.45 var(--field-face);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.letter [data-villa-select] > span::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border: solid var(--villa-olive);
+  border-width: 0 1px 1px 0;
+  transform: translate(-2px, -2px) rotate(45deg);
+}
+
+/* Retain native radio and checkbox interactions and their full label hit area. */
+.letter :is(:global(.rsvp-status), :global(.rsvp-options), :global(.rsvp-couple-attendance)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  border: 0;
+}
+.letter label[data-villa-choice],
+.letter :global(.rsvp-transport) button[aria-pressed] {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  min-height: 44px;
+  padding: 4px 0;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--letter-ink);
+  font: 400 15px/1.45 var(--field-face);
+  text-align: left;
+  cursor: pointer;
+}
+.letter label[data-villa-choice] span {
+  font: inherit;
+  text-align: left;
+  letter-spacing: normal;
+  color: inherit;
+}
+.letter label[data-villa-choice] input,
+.letter :global(.rsvp-transport) button[aria-pressed]::before {
+  flex: 0 0 auto;
+  display: block;
+  width: 20px;
+  height: 20px;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 3px;
+  border: 1px solid var(--field-line);
+  background: var(--villa-ivory);
+  appearance: none;
+  cursor: pointer;
+}
+.letter label[data-villa-choice] input[type="radio"] { border-radius: 50%; }
+.letter label[data-villa-choice] input[type="radio"]:checked {
+  background: var(--villa-olive);
+  border-color: var(--villa-olive);
+  box-shadow: inset 0 0 0 4px var(--villa-ivory);
+}
+.letter :global(.rsvp-transport) button[aria-pressed]::before { content: ""; }
+.letter :global(.rsvp-transport) button[aria-pressed] svg { display: none; }
+.letter label[data-villa-choice] input[type="checkbox"]:checked,
+.letter :global(.rsvp-transport) button[aria-pressed="true"]::before {
+  border-color: var(--villa-olive);
+  background: var(--villa-ivory) url("/vowly/villa/icon-check.svg") center / 16px no-repeat;
+}
+
+/* Compact call-to-action, not full-width bars for every secondary action. */
+.letter :is(button:not([aria-pressed]), a) {
+  min-width: 0;
+  max-width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 11px 20px;
+  margin: 0 auto;
+  color: var(--villa-ivory);
+  background: var(--villa-olive);
+  border: 1px solid var(--villa-olive);
+  border-radius: 999px;
+  font: 500 15px/1.35 var(--field-face);
+  text-align: center;
+  text-wrap: balance;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
+  cursor: pointer;
+}
+.letter :global(.rsvp-navigation) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 6px;
+}
+.letter :global(.rsvp-navigation) button:last-child {
+  flex: 1 1 11em;
+  max-width: min(100%, 340px);
+}
+.letter :global(.rsvp-navigation) button:not(:last-child) { flex: 1 0 auto; }
+.letter :global(.rsvp-navigation) button:last-child svg { display: none; }
+.letter :global(.rsvp-navigation) button:last-child::after {
+  content: "";
+  display: block;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  background: currentColor;
+  mask: url("/vowly/villa/icon-arrow.svg") center / contain no-repeat;
+}
+.letter :is([data-villa-outline], :global(.rsvp-navigation) button:first-child:not(:last-child),
+  :global(.rsvp-success-tools) :is(a, button), :global(.rsvp-success) > button + button) {
+  color: var(--villa-olive);
+  background: transparent;
+  border-color: var(--field-line);
+}
+.letter :global(.rsvp-success) :global(.rsvp-success-tools), .letter :global(.rsvp-success-tools) > div {
+  gap: 10px;
+}
+.letter :global(.rsvp-success-tools) :is(a, button) { width: min(100%, 340px); }
+.letter :global(.rsvp-success-tools) svg { flex: none; }
+.letter button:disabled {
+  color: #565745;
+  background: #dedacb;
+  border-color: #9c9788;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.letter :is([role="status"], div[role="alert"]) {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+.letter [role="status"] strong { font-size: 30px; }
+.letter [role="status"] p, .letter [role="alert"] p { margin: 0; }
+.letter p.hint { margin: -8px 0 18px; }
+.stage[data-villa-prior] :global(.rsvp-success) > [role="status"] { display: none; }
+.letter :global(.rsvp-success) > [role="status"]::before {
+  content: "";
+  display: block;
+  width: 34px;
+  height: 34px;
+  background: var(--villa-olive);
+  mask: url("/vowly/villa/icon-check.svg") center / contain no-repeat;
+}
+.stage:not([data-villa-prior]) .letter:has(:global(.rsvp-success)) .heading,
+.stage:not([data-villa-prior]) .letter:has(:global(.rsvp-form) > div:is([role="alert"], [role="status"])) .heading {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 0;
+  height: 0;
+  margin: 0;
+  overflow: hidden;
+}
+.stage[data-villa-prior] .letter .heading {
+  position: relative;
+  clip-path: none;
+  width: auto;
+  height: auto;
+  overflow: visible;
+  margin: 0 auto 24px;
+}
+.letter :is(:global(.rsvp-error), small[role="alert"]) {
+  color: var(--field-error) !important;
+  font: 500 14px/1.45 var(--field-face);
+  text-align: left;
+}
+.letter :is(input, select)[aria-invalid="true"] {
+  border-color: var(--field-error);
+  outline: 2px solid var(--field-error);
+  outline-offset: 2px;
+}
+.stage .letter :is(button, input, a, textarea, select):focus-visible {
+  outline: 2px solid var(--villa-olive);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .letter :is(a, button:enabled:not([aria-pressed])):hover { background: #33422c; color: var(--villa-ivory); }
+  .letter :is(label[data-villa-choice], button[aria-pressed]):hover { color: var(--villa-seal); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .letter :is(button, a) { transition: background-color .18s ease, color .18s ease; }
+}
+@media (forced-colors: active) {
+  .letter label[data-villa-choice] input { appearance: auto; }
+  .letter [data-villa-select] select { appearance: auto; color: CanvasText; }
+  .letter [data-villa-select] > span { display: none; }
+  .letter :global(.rsvp-transport) button[aria-pressed="true"] { outline: 2px solid Highlight; }
+  .letter::before { border-image: none; }
+}
