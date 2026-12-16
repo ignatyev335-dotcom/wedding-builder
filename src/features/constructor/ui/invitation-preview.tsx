@@ -658,6 +658,7 @@ export function InvitationPreview({
       lang={language.toLowerCase()}
     >
       {customFontFace && <style>{customFontFace}</style>}
+      {folk && <div className={folkStyle.velvet} aria-hidden="true"/>}
       {rehearsalLanguage ? (
         <OrderedChapters order={blockOrder} prefix={chapterId}>{rsvpSection}</OrderedChapters>
       ) : <>
@@ -790,7 +791,9 @@ export function InvitationPreview({
       {!activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled && (
         <section className="wedding-welcome" data-vowly-block="WELCOME">
           <div className={themeStyle.salutation}>
-            {ornament("WELCOME")}
+            {folk && (partnerOneName || partnerTwoName) ? <div className={folkStyle.seal} data-emblem="WELCOME" aria-hidden="true">
+              {[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join("·")}
+            </div> : ornament("WELCOME")}
             {modernChapters || whisper ? (
               <>
                 <h2>{greetingName || t.dearGuests}</h2>
@@ -821,6 +824,10 @@ export function InvitationPreview({
         {guestCanReply && rsvpSection}
       </OrderedChapters>
       {closing}
+      {folk && (partnerOneName || partnerTwoName) && <footer className={folkStyle.farewell}>
+        <p>{{RU:"С любовью", EN:"With love", ZH:"爱你们的"}[language]}</p>
+        <div>{[partnerOneName,partnerTwoName].filter(Boolean).join(language === "RU" ? " да " : " & ")}</div>
+      </footer>}
       {signature}
       </>}
     </article>

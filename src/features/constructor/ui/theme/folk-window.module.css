@@ -8,7 +8,7 @@
   display:grid; grid-template-areas:"strap" "form" "names"; justify-items:center; align-content:center;
   gap:0; width:100%; min-width:0; padding:24px 4px 30px;
   min-height:min(100svh,950px); position:relative; isolation:isolate; overflow:hidden;
-  background:var(--folk-paper); color:var(--folk-red); text-align:center;
+  background:transparent; color:var(--folk-red); text-align:center;
 }
 .cover::before,.cover::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:-1; }
 .cover::before {
@@ -16,7 +16,47 @@
     url("data:image/svg+xml,%3Csvg viewBox='0 0 150 150' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath d='M0 0h150v150H0z' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
   mix-blend-mode:multiply;
 }
-.cover::after { inset:7px; border:3px double #982b2c5e; }
+.cover::after { inset:7px; border:3px double #ffd58985; }
+.cover[data-compact] { background:#400811 url("/vowly/folk/velvet.webp") center / cover; }
+.cover[data-invitation-cover] :is(.strap,.inscription .title,.inscription time,.place) {
+  color:#ffe3a7;
+  text-shadow:0 2px 2px #290207,0 1px 12px #280008,0 0 18px #280008;
+}
+.cover .place { color:#fff1d3; }
+.cover:not([data-compact]) .inscription {
+  padding:12px 20px 10px;
+  max-width:650px;
+  background:radial-gradient(ellipse,#300209b3,transparent 73%);
+}
+.cover:not([data-compact]) .cameraViewport {
+  filter:drop-shadow(0 13px 10px #200004ae);
+}
+.cover[data-folk-cinematic] .cameraViewport {
+  transition:border-radius .75s ease;
+}
+.cover[data-folk-cinematic][data-folk-shutters="open"] .cameraViewport {
+  border-radius:48% 48% 8px 8px / 24% 24% 8px 8px;
+  outline:3px double #ebc786;
+  outline-offset:-4px;
+  overflow-clip-margin:0;
+}
+.cover[data-folk-cinematic] .title { transition:color .65s; }
+.cover[data-folk-shutters="open"] .inscription .title { color:#fff0c8; }
+@media (prefers-reduced-motion:reduce) {
+  .cover[data-folk-cinematic] :is(.cameraViewport,.title),.cover[data-folk-cinematic] .pane::after { transition:none; }
+}
+.cover .carving svg { filter:drop-shadow(1px 2px 1px #461608); }
+.cover[data-folk-shutters="open"] .action { background:linear-gradient(#681820,#410b12); }
+.cover[data-folk-cinematic] .pane::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  box-shadow:inset 0 0 12px #200303ad;
+  background:linear-gradient(115deg,#ffd67c59,transparent 50%);
+  opacity:.9;
+  transition:opacity 1.4s;
+}
+.cover[data-folk-shutters="open"] .pane::after { opacity:.25; }
 .strap {
   grid-area:strap; z-index:1; padding-inline:8px; color:var(--folk-dark);
   font:500 .68rem/1.5 "Vowly Studio Sans",sans-serif; letter-spacing:.19em; text-transform:uppercase;
@@ -124,7 +164,7 @@
   letter-spacing:-.02em; text-transform:uppercase; overflow-wrap:anywhere; text-wrap:balance;
 }
 .title span:empty { display:none; }
-.cover .inscription .title i { color:var(--folk-red); align-self:center; font:400 .48em/1 var(--folk-type); text-transform:none; }
+.cover .inscription .title i { color:#f9c778; align-self:center; font:400 .48em/1 var(--folk-type); text-transform:none; }
 .inscription time { display:block; margin-top:7px; font:400 clamp(19px,4vw,27px)/1.2 var(--folk-type); }
 .place { color:var(--folk-dark); font:450 clamp(14px,2.9cqi,16px)/1.48 "Vowly Studio Sans",sans-serif; text-wrap:balance; }
 .cover[data-art-layout="TOP"] { grid-template-areas:"strap" "names" "form"; }

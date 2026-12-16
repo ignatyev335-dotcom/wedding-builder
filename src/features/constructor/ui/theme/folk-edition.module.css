@@ -10,13 +10,19 @@
   --folk-content-gap:clamp(16px,3.8cqi,26px);
   --folk-body-size:clamp(16px,3.2cqi,18px);
 }
-.edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden]) {
   position:relative; border-radius:0; border:0; box-shadow:none; isolation:isolate; color:var(--theme-text);
-  padding-block:var(--folk-section-space); width:100%; max-width:none; margin:0;
+  padding:clamp(34px,6cqi,64px) clamp(17px,5cqi,54px);
+  width:min(89%,860px); max-width:none; margin:clamp(19px,4cqi,40px) auto;
+  background:var(--folk-stock,radial-gradient(ellipse at 42% 36%,#fffaf0,#f6e5c7 82%,#ebcfa1));
+  border-radius:var(--folk-edge,2px);
+  box-shadow:0 2px 0 #d9ae73,0 5px 3px #210001a1,3px 14px 26px #21000199,inset 0 0 26px #9f571824;
+  outline:3px double var(--folk-rule,#a7723987);
+  outline-offset:-9px;
 }
-.edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]):not([hidden])::before {
-  content:""; display:block; height:18px; width:100%; position:absolute; inset:0 0 auto; pointer-events:none; opacity:.72;
-  background:currentColor; mask:url("/vowly/folk/woven-border.svg") repeat-x center / 42px 18px;
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] [data-vowly-block]:is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"],[data-vowly-block="WELCOME"],[data-vowly-block="RSVP"])::before {
+  content:""; display:block; height:14px; width:56%; position:absolute; inset:12px 22% auto; pointer-events:none; opacity:.73;
+  background:var(--folk-rule,#9b312a); mask:url("/vowly/folk/woven-border.svg") repeat-x center / 32px 14px;
 }
 .edition[data-invitation-theme="FOLK"] [data-vowly-block]:not([data-vowly-block="HERO"]) h2 {
   font:400 clamp(34px,7cqi,64px)/1.12 var(--folk-type); color:inherit; letter-spacing:-.014em; text-transform:none;
@@ -62,19 +68,96 @@
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="COUNTDOWN"]:not([hidden]) { background:#efe0c7; }
 .edition[data-invitation-theme="FOLK"] :is([data-countdown-style="MINIMAL"],[data-countdown-style="TILES"],[data-countdown-style="FLIP"],[data-countdown-style="CARVED"]) strong { font-family:var(--folk-type); }
 
-/* The generic composed/print layout clears section fills. These two ink
-   fields are part of the artwork, so keep their contrast after that reset. */
-.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]):not([hidden]) {
-  background-color:#92282b !important;
-  color:#fff3dd;
+.edition :is([data-vowly-block="TIMELINE"],[data-vowly-block="WISHLIST"]) {
+  --folk-stock:linear-gradient(115deg,#681020,#9a302c 38%,#5e101d);
+  --folk-rule:#f7ce8c;
 }
-.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] [data-vowly-block="RSVP"]:not([hidden]) {
-  background-color:#efe0c7 !important;
+.edition [data-vowly-block="COUNTDOWN"] {
+  --folk-stock:linear-gradient(145deg,#edcb92,#fff4d8 42%,#eac890);
+  --folk-edge:44px 4px;
+}
+.edition [data-vowly-block="DRESS_CODE"] {
+  --folk-edge:50% 50% 3px 3px / 66px 66px 3px 3px;
+}
+.edition [data-vowly-block="GALLERY"] {
+  --folk-stock:linear-gradient(106deg,#f1d7ad,#fff6e3 60%,#efd2aa);
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="GALLERY"] :global(.love-story-track) figure {
+  border:6px solid #fff9e9;
+  border-bottom-width:20px;
+  box-shadow:0 3px 8px #30120a4a;
+  border-radius:1px;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="GALLERY"] :global(.love-story-track) {
+  padding-block:8px 14px;
+}
+.edition [data-vowly-block="MAP"] { --folk-edge:3px 3px 36px 36px; }
+.edition [data-vowly-block="COORDINATOR"] { --folk-edge:34px 3px; }
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="DRESS_CODE"]:not([hidden]):global(.wedding-module) {
+  padding-top:65px;
 }
 
 .engraving { display:block; width:min(45%,154px); margin:0 auto var(--folk-title-gap); color:inherit; }
 .engraving svg { display:block; width:100%; height:auto; }
-.edition[data-invitation-theme="FOLK"] { background:#f7ecdb; }
+.edition[data-invitation-theme="FOLK"] {
+  background:#39060d;
+  isolation:isolate;
+  overflow:clip;
+}
+:global(body):has(:global(.public-invitation) .edition[data-invitation-theme="FOLK"]):not([style*="overflow: hidden"]) {
+  overflow:clip visible;
+}
+.edition .velvet {
+  position:sticky;
+  top:0;
+  z-index:-1;
+  height:100lvh;
+  margin-bottom:-100lvh;
+  pointer-events:none;
+  background:#39060d url(/vowly/folk/velvet.webp) center / 100% 100% no-repeat;
+}
+@container invite (min-width:880px) {
+  .edition .velvet { background-image:url(/vowly/folk/velvet-wide.webp); background-size:cover; }
+}
+.edition[data-invitation-theme="FOLK"] > :global(.wedding-sortable-blocks) {
+  width:100%;
+  max-width:none;
+  padding:0;
+  gap:0;
+}
+.edition[data-invitation-theme="FOLK"] [data-vowly-block="HERO"] {background:transparent;}
+.edition .seal {
+  width:77px;
+  height:75px;
+  margin:4px auto 20px;
+  display:grid;
+  place-items:center;
+  color:#f8cc89;
+  text-shadow:0 2px 1px #42030b;
+  font:400 27px/1 var(--folk-type);
+  background:radial-gradient(ellipse at 30% 20%,#c54731,#781223 64%,#500513);
+  border-radius:46% 54% 49% 51%;
+  border:3px solid #9a2321;
+  outline:1px solid #db9262;
+  outline-offset:-10px;
+  box-shadow:inset 1px 2px 2px #ffae70,inset -2px -3px 2px #56040c,1px 2px 0 #661612,2px 6px 6px #46101d61;
+  transform:rotate(-8deg);
+}
+.edition .farewell {
+  color:#ffdf9e;
+  text-align:center;
+  padding:46px 8% 60px;
+  text-shadow:0 2px 8px #280002;
+  background:radial-gradient(ellipse,#34030a 20%,transparent 72%);
+  overflow-wrap:anywhere;
+}
+.edition .farewell p {font:400 15px/1.5 var(--folk-readable); letter-spacing:.12em;}
+.edition .farewell div {font:400 clamp(38px,7cqi,76px)/1.2 var(--folk-type);}
+.edition[data-invitation-theme="FOLK"] :global(.vowly-signature) { background:#39060d; color:#ffe5bd; }
+.edition[data-invitation-theme="FOLK"] :global(.vowly-signature) a { color:inherit; }
+@media (prefers-reduced-motion:reduce) {
+  .edition .velvet {position:absolute; inset:0; margin:0; height:auto; background-size:100% auto; background-position:top; mask-image:linear-gradient(#000 75cqi,transparent 125cqi);}
+}
 .edition[data-invitation-theme="FOLK"] [data-vowly-block="WELCOME"] > div:first-child {
   padding:0 clamp(5px,2.1cqi,20px) 17px; border-bottom:3px double #982b2c5a;
 }
