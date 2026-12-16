@@ -1,4 +1,4 @@
-import { combine, cord, curvedFlap, fold, halfFieldOfView, lens, pose, roundedPaper, sheet, wax, type CinemaMatrix } from "./cinema-geometry";
+import { blendPose, combine, cord, curvedFlap, fold, halfFieldOfView, lens, pose, roundedPaper, sheet, wax, type CinemaMatrix } from "./cinema-geometry";
 import { cinemaFrame, easeBetween } from "./cinema-timing";
 import { artFolk, artMemory, artNote, artReply, artSchedule, artWhisper, imprint, linen, printBack, studioProof } from "./cinema-textures";
 
@@ -260,7 +260,7 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
         if (!memoryImage) upload(keep,artMemory(image));
       });
     }
-    if (progress>.29 && !fanRequested) {
+    if (progress>.205 && !fanRequested) {
       fanRequested=true;
       let portrait:HTMLImageElement|undefined, frame:HTMLImageElement|undefined;
       const repaint = () => upload(framed,artFolk(portrait,frame));
@@ -268,7 +268,7 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
       load("/vowly/folk/carved-nalichnik.webp",image=>{ frame=image; repaint(); });
       load("/vowly/whisper/portrait.webp",image=>upload(whisper,artWhisper(image)));
     }
-    if (progress>.77 && !afterRequested) {
+    if (progress>.685 && !afterRequested) {
       afterRequested=true;
       if (heroImage) upload(keep,artMemory(heroImage));
       load("/vowly/landing/atelier-finale.webp",image=>{
@@ -336,62 +336,74 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
     shadow(set,-.20,-.26,3.25,2.63,.37*ending,-.39,.12);
     gl.depthMask(true);
 
-    if (frame.envelope>.002) {
-      const {open,reveal,firstCut,envelope:alpha}=frame;
+    const {open,reveal,firstCut,secondCut,lastCut}=frame;
+    // Keep the new objects almost solid during the overlap. Geometry and
+    // depth conceal the departing props; the short tail just softens their exit.
+    const materialOpacity=(weight:number)=>1-Math.pow(1-weight,4);
+    let portraitFrom:CinemaMatrix|undefined, portraitTo:CinemaMatrix|undefined;
+
+    if (envelope>.002 || (frame.p<.5 && reveal>.005)) {
       const model=combine(set,pose(-.12*firstCut,-.43*open-.32*firstCut,-.22*firstCut,
         .19+.15*firstCut,-.23+.10*open,.165-.12*open-.15*firstCut,1-.08*firstCut));
-      const outer=combine(model,pose(-.38*closeShot,-.47*closeShot,-.23*closeShot,
-        -.24*closeShot,.02*closeShot,-.29*closeShot,1-.14*closeShot));
-      const carrier=combine(outer,pose(.26-.16*reveal,-.25-.05*open,-.10,.055,.025,-.13,.97));
-      paint(body,carrier,[.88,.854,.786],cloth,alpha,5);
-      paint(plane,combine(carrier,pose(0,0,.036,0,0,0,2.96,1.82,1)),white,backing,alpha);
-      paint(body,outer,[.968,.934,.871],cloth,alpha,5);
-      if (reveal>.005) {
-        const cardPose=combine(model,pose(.09*reveal+.10*closeShot,-.07+1.48*reveal-.63*closeShot,.04+.28*reveal+.21*closeShot,
-          -.07*reveal+.10*closeShot,.12*reveal-.05*closeShot,-.048*reveal+.032*closeShot,.93+.43*closeShot));
-        postcard(cardPose,picture,Math.min(1,reveal*3.1)*alpha);
+      if (reveal>.005) portraitFrom=combine(model,pose(.09*reveal+.10*closeShot,-.07+1.48*reveal-.63*closeShot,.04+.28*reveal+.21*closeShot,
+        -.07*reveal+.10*closeShot,.12*reveal-.05*closeShot,-.048*reveal+.032*closeShot,.93+.43*closeShot));
+
+      if (envelope>.002) {
+        const outer=combine(model,pose(-.38*closeShot,-.47*closeShot,-.23*closeShot,
+          -.24*closeShot,.02*closeShot,-.29*closeShot,1-.14*closeShot));
+        const carrier=combine(outer,pose(.26-.16*reveal,-.25-.05*open,-.10,.055,.025,-.13,.97));
+        paint(body,carrier,[.88,.854,.786],cloth,envelope,5);
+        paint(plane,combine(carrier,pose(0,0,.036,0,0,0,2.96,1.82,1)),white,backing,envelope);
+        paint(body,outer,[.968,.934,.871],cloth,envelope,5);
+        paint(left,combine(outer,pose(0,0,.048)),[.936,.920,.873],cloth,envelope,5);
+        paint(right,combine(outer,pose(0,0,.052)),[.966,.951,.905],cloth,envelope,5);
+        paint(base,combine(outer,pose(0,0,.064)),[.994,.978,.921],cloth,envelope,5);
+        const lid=combine(outer,pose(0,.914,.082,-3.18*open,0,0));
+        paint(flap,lid,[1.048,1.027,.968],cloth,envelope,6);
+        paint(seal,combine(lid,pose(-.008,-.945,.042,0,0,.12,1.11)),paper,stamp,envelope,3);
+        const untied=easeBetween(.035,.48,open);
+        paint(tie,combine(outer,pose(1.17+.28*untied,0,.115+.12*untied,.16*untied,0,.06-.28*untied)),
+          [.57,.45,.295],cloth,envelope*(1-untied),3);
       }
-      paint(left,combine(outer,pose(0,0,.048)),[.936,.920,.873],cloth,alpha,5);
-      paint(right,combine(outer,pose(0,0,.052)),[.966,.951,.905],cloth,alpha,5);
-      paint(base,combine(outer,pose(0,0,.064)),[.994,.978,.921],cloth,alpha,5);
-      const lid=combine(outer,pose(0,.914,.082,-3.18*open,0,0));
-      paint(flap,lid,[1.048,1.027,.968],cloth,alpha,6);
-      paint(seal,combine(lid,pose(-.008,-.945,.042,0,0,.12,1.11)),paper,stamp,alpha,3);
-      const untied=easeBetween(.035,.48,open);
-      paint(tie,combine(outer,pose(1.17+.28*untied,0,.115+.12*untied,.16*untied,0,.06-.28*untied)),
-        [.57,.45,.295],cloth,alpha*(1-untied),3);
     }
 
-    if (frame.collection>.002) {
-      const {firstCut,secondCut,collection:alpha}=frame;
+    if (collection>.002 || (frame.p>.25 && frame.p<.50)){
       const spread=.48+.52*firstCut;
-      const stage=combine(set,pose(.06+.16*secondCut,-.01-.18*(1-firstCut)-.20*secondCut,-.18*(1-firstCut)-.15*secondCut,
-        .09,-.085,.03,(mobile?1:.89)-.09*secondCut));
+      const stage=combine(set,pose(.06+(mobile?-.27:.26)*secondCut,-.01-.18*(1-firstCut)-.24*secondCut,-.18*(1-firstCut)-.47*secondCut,
+        .09+.18*secondCut,-.085,.03-.09*secondCut,(mobile?1:.89)-.09*secondCut));
       const selected = (index:number) => Number(selectedTemplate === index);
       const left = selected(1), right = selected(2), center = selected(0);
       const red=combine(stage,pose(-1.07*spread-.055*left,-.30+.106*left,-.14+.29*left,.151,.30-.11*left,.28*spread,.91+.045*left));
       const minimal=combine(stage,pose(1.02*spread+.055*right,.22+.08*right,-.132+.28*right,.09,-.26+.14*right,-.17*spread,.90+.045*right));
-      const hero=combine(stage,pose(-.045,-.065+.15*center,.25+.134*center-.065*(left+right),.08,-.075,.068,1.085+.035*center));
+      portraitTo=combine(stage,pose(-.045,-.065+.15*center,.25+.134*center-.065*(left+right),.08,-.075,.068,1.085+.035*center));
+      const alpha=frame.p>.50?materialOpacity(collection):collection;
       postcard(red,framed,alpha,longprint);
       postcard(minimal,whisper,alpha,miniature);
-      postcard(hero,picture,alpha);
     }
 
+    const portrait=portraitFrom && portraitTo
+      ? blendPose(portraitFrom,portraitTo,1-envelope)
+      : portraitFrom ?? portraitTo;
+    if (portrait) postcard(portrait,picture,frame.p>.50?materialOpacity(frame.portraitOpacity):frame.portraitOpacity);
+
+    // Physically separate the two rigid props while they overlap.
+    const bridge=4*lastCut*(1-lastCut);
     if (frame.messages>.002) {
-      const {secondCut,lastCut,messages:alpha}=frame;
-      const step=combine(set,pose(0,-.19*(1-secondCut)-.2*lastCut,-.17*(1-secondCut)-.18*lastCut,
-        .084,-.103,-.015,1-.13*lastCut));
+      const alpha=materialOpacity(frame.messages);
+      const step=combine(set,pose(.21*(1-secondCut)+(mobile?.26:.48)*lastCut,-.19*(1-secondCut)+.035*lastCut,-.17*(1-secondCut)-.29*lastCut-.48*bridge,
+        .084 + .14*(1-secondCut),-.103-.18*lastCut,-.015-.12*lastCut,1-.13*lastCut));
       postcard(combine(step,pose(-.98,-.25,-.18,.08,.19,.26,.86)),schedule,alpha,longprint);
       postcard(combine(step,pose(-.59,.34,-.03,.12,.19,.151,.83)),note,alpha);
-      const device=combine(step,pose(.56,.062,.27,.12,-.11,-.12,1.068));
+      const device=combine(step,pose(.56,.062,.27+.19*4*secondCut*(1-secondCut),.12,-.11,-.12,1.068));
       paint(phone,device,[.113,.137,.105],cloth,alpha,3);
       paint(plane,combine(device,pose(0,0,.059,0,0,0,1.23,2.31,1)),white,answer,alpha,4);
       paint(plane,combine(device,pose(0,1.145,.061,0,0,0,.23,.04,1)),[.1,.114,.091],cloth,alpha);
     }
 
     if (frame.memory>.002) {
-      const {lastCut,memory:alpha}=frame;
-      const final=combine(set,pose(-.02,-.17*(1-lastCut),.0,.102,-.101,.065,.982));
+      const alpha=materialOpacity(frame.memory);
+      const final=combine(set,pose(-.02+(mobile?-.30:.08)*(1-lastCut),-.17*(1-lastCut),.18*(1-lastCut)+.35*bridge,
+        .102+.18*(1-lastCut)-.16*bridge,-.101,.065+.19*(1-lastCut),.982-.10*(1-lastCut)));
       const proof=combine(final,pose(-.10,.058,.06,.083,-.064,.07,.95));
       const album=combine(final,pose(.11,-.101,-.13,.041,-.015,-.10,1.07));
       paint(book,album,[.55,.542,.36],cloth,alpha,5);

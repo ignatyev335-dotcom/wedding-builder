@@ -143,3 +143,26 @@ export function curvedFlap() {
   }
   return g.done();
 }
+
+/** Interpolate two uniformly scaled rigid transforms. Re-orthogonalize the
+ * axes after blending so the paper never shears during the handoff. */
+export function blendPose(a:CinemaMatrix,b:CinemaMatrix,t:number):CinemaMatrix {
+  if (t<=0) return a;
+  if (t>=1) return b;
+  const lerp=(i:number)=>a[i]+(b[i]-a[i])*t;
+  const scaleA=Math.hypot(a[0],a[1],a[2]), scaleB=Math.hypot(b[0],b[1],b[2]);
+  const scale=scaleA+(scaleB-scaleA)*t;
+  const ux=lerp(0),uy=lerp(1),uz=lerp(2);
+  const ul=Math.hypot(ux,uy,uz)||1;
+  const x=ux/ul,y=uy/ul,z=uz/ul;
+  const vx=lerp(4),vy=lerp(5),vz=lerp(6);
+  const dot=x*vx+y*vy+z*vz;
+  const wx=vx-dot*x,wy=vy-dot*y,wz=vz-dot*z;
+  const wl=Math.hypot(wx,wy,wz)||1;
+  const r=wx/wl,s=wy/wl,q=wz/wl;
+  return new Float32Array([
+    x*scale,y*scale,z*scale,0,r*scale,s*scale,q*scale,0,
+    (y*q-z*s)*scale,(z*r-x*q)*scale,(x*s-y*r)*scale,0,
+    lerp(12),lerp(13),lerp(14),1,
+  ]);
+}

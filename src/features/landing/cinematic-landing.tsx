@@ -41,7 +41,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
   const theme = selectableEditorialThemes[0];
   const sample = makeEditorialDemo(theme);
   return (
-    <main className={s.page} id="top" data-landing-edition="cinematic" data-cinema-art-direction="atelier">
+    <main className={s.page} id="top" data-landing-edition="cinematic" data-cinema-art-direction="atelier" data-cinema-navigation="chapters">
       <ProductPreviewBridge screen="landing" />
       <a className={s.skip} href="#templates">К выбору шаблона</a>
       <header className={s.mast}>
@@ -59,7 +59,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
       <div className={s.story} data-cinema-story="">
         <CinemaStage />
         <div className={s.chapters}>
-          <section id="opening" className={`${s.chapter} ${s.hero}`} aria-labelledby="cinema-title" data-product-section="hero">
+          <section id="opening" data-cinema-step="" className={`${s.chapter} ${s.hero}`} aria-labelledby="cinema-title" data-product-section="hero">
             <div className={s.words}>
               <p className={s.eyebrow}><span /><b data-product-field="landing.badge">{copy.badge || "Студия свадебных приглашений"}</b></p>
               <h1 id="cinema-title" data-product-field="landing.title">{copy.title || <>Всё начинается <em>с приглашения.</em></>}</h1>
@@ -76,10 +76,10 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
             <button type="button" className={s.envelopeButton} data-cinema-envelope="" aria-pressed="false" disabled>
               <MailOpen size={15} strokeWidth={1.4} aria-hidden /><span className={s.envelopeClosed}>Открыть конверт</span><span className={s.envelopeOpen}>Закрыть конверт</span>
             </button>
-            <a href="#how" className={s.next}><ArrowDown size={16} aria-hidden /><span>Листайте, чтобы открыть</span></a>
+            <a href="#how" className={s.next}><ArrowDown size={16} aria-hidden /><span>Следующая глава</span></a>
           </section>
 
-          <section id="how" className={s.chapter} aria-labelledby="cinema-cover" data-product-section="how">
+          <section id="how" data-cinema-step="" className={s.chapter} aria-labelledby="cinema-cover" data-product-section="how">
             <div className={s.words}>
               <ChapterMark index="02" title="Обложка" />
               <h2 id="cinema-cover">Ваш кадр.<br /><em>Ваши имена.</em></h2>
@@ -92,7 +92,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
             <Photo kind="cover" />
           </section>
 
-          <section id="templates" className={s.chapter} aria-labelledby="cinema-templates" data-product-section="templates">
+          <section id="templates" data-cinema-step="" className={s.chapter} aria-labelledby="cinema-templates" data-product-section="templates">
             <div className={s.words}>
               <ChapterMark index="03" title="Коллекция" />
               <h2 id="cinema-templates">Один повод.<br /><em>Три характера.</em></h2>
@@ -111,7 +111,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
             </div>
           </section>
 
-          <section id="features" className={s.chapter} aria-labelledby="cinema-guests" data-product-section="features">
+          <section id="features" data-cinema-step="" className={s.chapter} aria-labelledby="cinema-guests" data-product-section="features">
             <div className={s.words}>
               <ChapterMark index="04" title="День свадьбы" />
               <h2 id="cinema-guests">Одна ссылка.<br /><em>Всё для гостей.</em></h2>
@@ -123,7 +123,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
             <div className={`${s.still} ${s.handsetStill}`} aria-hidden="true" data-cinema-static=""><div><small>ПРИГЛАШЕНИЕ</small><span>Вы будете<br />с нами?</span><i>Да, с радостью</i><i>Не смогу</i></div></div>
           </section>
 
-          <section id="after" className={s.chapter} aria-labelledby="cinema-after" data-product-section="after">
+          <section id="after" data-cinema-step="" className={s.chapter} aria-labelledby="cinema-after" data-product-section="after">
             <div className={s.words}>
               <ChapterMark index="05" title="После свадьбы" />
               <h2 id="cinema-after">День прошёл.<br /><em>Ссылка осталась.</em></h2>
@@ -142,7 +142,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
         </div>
       </div>
 
-      <div className={s.coda}>
+      <div className={s.coda} data-cinema-coda="">
         <section id="faq" className={s.faq} aria-labelledby="cinema-faq" data-product-section="faq">
           <div><p className={s.eyebrow}><span /> Перед началом</p><h2 id="cinema-faq">Частые{" "}<br />вопросы</h2></div>
           <div className={s.answers}>{questions.map(([question, answer]) => <details key={question}>

@@ -11,7 +11,8 @@ assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
 const { chromium } = createRequire(import.meta.url)("playwright");
 const baseArgs = ["--disable-dev-shm-usage"];
 const dimensions = [[320, 680], [390, 844], [1440, 900]];
-const anchors = ["how", "templates", "features", "after", "faq"];
+const chapterIds = ["opening", "how", "templates", "features", "after"];
+const anchors = [...chapterIds, "faq"];
 const demoPaths = ["/demo/in-frame", "/demo/red-window", "/demo/minimal-whisper"];
 
 async function gpuAvailable(page) {
@@ -47,26 +48,91 @@ async function assertVisibleChapter(page, id) {
   }, id);
 }
 
-async function assertStageMotion(page, stage) {
+async function chapterGesture(page, width, height, direction, inertia = false) {
+  if (width > 390) {
+    await page.mouse.move(Math.round(width * .86), Math.round(height * .55));
+    for (const delta of inertia ? [120, 100, 65, 36, 16] : [120]) {
+      await page.mouse.wheel(0, delta * direction);
+      if (inertia) await page.waitForTimeout(20); // One fading hardware gesture.
+    }
+    return;
+  }
+  // Send real browser touch events to get the same compositor scrolling and
+  // momentum as a finger flick. Never substitute scrollTo for this regression.
+  const touch = await page.context().newCDPSession(page);
+  try {
+    const x = Math.round(width * .87);
+    const start = Math.round(height * (direction > 0 ? .79 : .19));
+    const distance = Math.round(height * .60) * direction;
+    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: start, id: 0 }] });
+    for (let i = 1; i <= 6; i++) {
+      await page.waitForTimeout(17); // Timing is part of the touch gesture, not a page readiness check.
+      await touch.send("Input.dispatchTouchEvent", {
+        type: "touchMove", touchPoints: [{ x, y: start - Math.round(distance * i / 6), id: 0 }],
+      });
+    }
+    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  } finally { await touch.detach(); }
+}
+
+async function assertStageMotion(page, stage, width, height) {
   await stage.locator("canvas").waitFor();
-  await page.waitForFunction(() => document.querySelector("[data-cinema-stage]")?.dataset.cinemaState === "ready");
-  const frames = [];
-  for (const fraction of [0.08, 0.24, 0.52, 0.78, 0.24]) {
-    await page.locator("[data-cinema-story]").evaluate((node, fraction) => {
-      const { top, height } = node.getBoundingClientRect();
-      window.scrollTo({ top: top + scrollY + Math.max(0, height - innerHeight) * fraction, behavior: "instant" });
-    }, fraction);
-    await page.waitForFunction(fraction => {
-      const value = Number(document.querySelector("[data-cinema-stage]")?.dataset.cinemaProgress);
-      return Number.isFinite(value) && Math.abs(value - fraction) < 0.035;
-    }, fraction);
+  await page.waitForFunction(() => {
+    const data = document.querySelector("[data-cinema-stage]")?.dataset;
+    return data?.cinemaState === "ready" && data.cinemaPlaying === "false";
+  });
+  const sequence = [0];
+  const moves = [
+    { from: 0, to: 1, input: "forward" },
+    { from: 1, to: 2, input: "forward" },
+    { from: 2, to: 1, input: "reverse" },
+    { from: 1, to: 3, input: "anchor" },
+    { from: 3, to: 4, input: "forward" },
+  ];
+  for (const { from, to, input } of moves) {
+    await stage.evaluate(node => {
+      const timeline = [];
+      const read = () => timeline.push({
+        chapter: Number(node.dataset.cinemaChapter),
+        progress: Number(node.dataset.cinemaProgress),
+        playing: node.dataset.cinemaPlaying === "true",
+        y: window.scrollY,
+      });
+      const watcher = new MutationObserver(read);
+      watcher.observe(node, { attributes: true, attributeFilter: ["data-cinema-chapter", "data-cinema-progress", "data-cinema-playing"] });
+      window.__vowlyChapterSmoke = { timeline, watcher };
+      read();
+    });
+    if (input === "anchor") await goToNativeAnchor(page, chapterIds[to]);
+    else await chapterGesture(page, width, height, input === "forward" ? 1 : -1, from === 1 && to === 2);
+    try {
+      await page.waitForFunction(({ to, id }) => {
+        const node = document.querySelector("[data-cinema-stage]");
+        const chapter = document.getElementById(id);
+        const data = node?.dataset;
+        return chapter && Math.abs(chapter.getBoundingClientRect().top) <= 3 &&
+          data?.cinemaChapter === String(to) && data.cinemaPlaying === "false" &&
+          Math.abs(Number(data.cinemaProgress) - to / 4) <= .002;
+      }, { to, id: chapterIds[to] }, { timeout: 5000 });
+    } catch (error) {
+      const diagnostic = await stage.evaluate(node => ({
+        chapter: node.dataset.cinemaChapter, progress: node.dataset.cinemaProgress, y: scrollY,
+        steps: Array.from(document.querySelectorAll("[data-cinema-step]"), section => [section.id, section.getBoundingClientRect().top]),
+      }));
+      throw new Error(width + "px " + input + " should reach exactly " + from + "→" + to + ": " + JSON.stringify(diagnostic), { cause: error });
+    }
+
     const frame = await stage.evaluate(node => {
-      const pen = node.closest('[data-landing-edition="cinematic"]');
-      const header = pen.querySelector("header");
+      const landing = node.closest('[data-landing-edition="cinematic"]');
+      const header = landing.querySelector("header");
       const canvas = node.querySelector("canvas");
-      const reel = pen.querySelector("[data-cinema-reel]");
+      const reel = landing.querySelector("[data-cinema-reel]");
       const current = reel?.querySelector('[aria-current="location"]');
+      const { timeline, watcher } = window.__vowlyChapterSmoke;
+      watcher.disconnect();
+      delete window.__vowlyChapterSmoke;
       return {
+        y: window.scrollY, timeline,
         reelProgress: Number.parseFloat(reel?.style.getPropertyValue("--reel-progress") ?? ""),
         reelChapter: Number(current?.dataset.cinemaReelLink ?? -1),
         progress: Number(node.dataset.cinemaProgress),
@@ -77,16 +143,29 @@ async function assertStageMotion(page, stage) {
         screenHeight: innerHeight,
       };
     });
-    assert.ok(Math.abs(frame.stageTop) <= 2 && Math.abs(frame.canvasTop) <= 2,
-      "Scene and canvas must remain pinned during chapter " + fraction + "; got " + JSON.stringify(frame));
-    assert.ok(Math.abs(frame.mastTop) <= 2, "Header must remain visible during chapter " + fraction);
+    if (input !== "anchor") {
+      assert.ok(frame.timeline.every(item => item.chapter === from || item.chapter === to),
+        "One " + input + " gesture must not visit an extra chapter");
+    }
+    const low = Math.min(from, to) / 4, high = Math.max(from, to) / 4;
+    assert.ok(frame.timeline.some(item => item.chapter === to && item.playing && item.progress > low + .006 &&
+      item.progress < high - .006 && Math.abs(item.y - frame.y) <= 3),
+    "Autoplay must show a real intermediate frame at the already settled scroll position: " + input + " " + from + "→" + to);
+    assert.ok([frame.stageTop, frame.mastTop, frame.canvasTop].every(n => Math.abs(n) <= 2),
+      "Header and stage must stay pinned while chapter " + to + " plays");
     assert.ok(frame.canvasHeight >= frame.screenHeight * 0.92, "The scene must cover the screen");
-    assert.equal(frame.reelChapter, Math.round(frame.progress * 4), "Chapter indicator follows the scene");
-    assert.ok(Math.abs(frame.reelProgress / 100 - frame.progress) < 0.002, "Filmstrip progress follows scroll in either direction");
-    frames.push(frame.progress);
+    assert.equal(frame.reelChapter, to, "Reel shows the chosen chapter");
+    assert.ok(Math.abs(frame.reelProgress / 100 - frame.progress) < 0.002, "Reel describes autonomous progress");
+    sequence.push(to);
   }
-  assert.ok(frames.every(n => n >= 0 && n <= 1), "Scroll progress stays in its normalized range");
-  return frames;
+  if (width > 390) {
+    await chapterGesture(page, width, height, 1);
+    await page.waitForFunction(() => {
+      const faq = document.getElementById("faq")?.getBoundingClientRect();
+      return faq && faq.top >= -3 && faq.top < 120;
+    });
+  }
+  return sequence;
 }
 
 async function checkLanding(browser, [width, height], mode) {
@@ -117,7 +196,9 @@ async function checkLanding(browser, [width, height], mode) {
   try {
     const response = await page.goto("/");
     assert.equal(response.status(), 200);
-    assert.match(await response.text(), /data-landing-edition="cinematic"/u, "Homepage has cinematic HTML without a client render");
+    const html = await response.text();
+    assert.ok(html.includes('data-landing-edition="cinematic"'), "Homepage has cinematic HTML without a client render");
+    assert.ok(html.includes('data-cinema-navigation="chapters"'), "Landing should declare its native whole-screen chapter navigation in SSR");
     const landing = page.locator('[data-landing-edition="cinematic"]');
     assert.equal(await landing.count(), 1, "Homepage should server-render the cinematic edition");
     await landing.getByRole("heading", { level: 1 }).waitFor();
@@ -125,6 +206,7 @@ async function checkLanding(browser, [width, height], mode) {
     const story = landing.locator("[data-cinema-story]");
     assert.equal(await landing.getAttribute("data-cinema-art-direction"), "atelier");
     assert.equal(await story.locator("[data-cinema-chapter-name]").count(), 5);
+    assert.deepEqual(await story.locator("[data-cinema-step]").evaluateAll(nodes => nodes.map(node => node.id)), chapterIds);
     await stage.waitFor({ state: "attached" });
     await story.waitFor();
     const still = story.locator("[data-cinema-static]").first();
@@ -167,11 +249,17 @@ async function checkLanding(browser, [width, height], mode) {
       assert.equal(await envelope.getAttribute("aria-pressed"), "true");
       await envelope.press("Space");
       assert.equal(await envelope.getAttribute("aria-pressed"), "false");
-      motion = await assertStageMotion(page, stage);
+      motion = await assertStageMotion(page, stage, width, height);
     } else {
       await still.waitFor();
+      if (mode === "reduce") assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).scrollSnapType), "none",
+        "Reduced motion also disables whole-screen snapping");
       await page.waitForFunction(() => document.querySelector("[data-cinema-stage]")?.dataset.cinemaState === "static");
       assert.equal(await stage.locator("canvas").count(), 0, "Use only the static scene when GPU isn't allowed");
+      if (mode === "no-webgl" && width > 390) {
+        await chapterGesture(page, width, height, 1);
+        await page.waitForFunction(() => Math.abs(document.getElementById("how")?.getBoundingClientRect().top) <= 3);
+      }
     }
 
     // The browser should carry meaningful chapter URLs and keep its ordinary
@@ -181,6 +269,19 @@ async function checkLanding(browser, [width, height], mode) {
     const faq = page.locator("#faq details").first();
     await faq.locator("summary").click();
     assert.ok(await faq.evaluate(node => node.open), "FAQ works without the animation");
+    if (width > 390) {
+      const before = await page.evaluate(() => {
+        window.__faqScrollEnd = false;
+        document.addEventListener("scrollend", () => { window.__faqScrollEnd = true; }, { once: true });
+        return scrollY;
+      });
+      await chapterGesture(page, width, height, 1);
+      await page.waitForFunction(before => window.__faqScrollEnd && Math.abs(scrollY - before - 120) <= 10, before);
+    }
+    await faq.locator("summary").focus();
+    await page.keyboard.press("Tab");
+    assert.equal(await faq.locator("summary").evaluate(node => document.activeElement === node), false,
+      "Keyboard focus can move past the FAQ accordion and out of the story");
     await page.goBack();
     await page.waitForURL(url => url.pathname === "/" && url.hash === "#templates");
     await page.waitForFunction(y => {
@@ -224,10 +325,10 @@ for (const mode of ["gpu", "reduce", "no-webgl"]) {
     : ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"];
   const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH, args: [...baseArgs, ...args] });
   try {
-    for (const viewport of mode === "no-webgl" ? [dimensions[1]] : dimensions) {
+    for (const viewport of mode === "no-webgl" ? [dimensions[1], dimensions[2]] : dimensions) {
       verifiedMotion = await checkLanding(browser, viewport, mode) || verifiedMotion;
     }
   } finally { await browser.close(); }
 }
 if (process.env.VOWLY_REQUIRE_WEBGL === "1") assert.ok(verifiedMotion, "At least one SwiftShader run must exercise visible scroll motion");
-console.log("PASS cinematic landing: working navigation, viewport matrix, reduced motion and WebGL-disabled fallback");
+console.log("PASS cinematic landing: one-gesture chapters, autonomous transition, native anchors and static fallbacks");
