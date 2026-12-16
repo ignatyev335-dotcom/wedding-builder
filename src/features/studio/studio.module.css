@@ -815,6 +815,9 @@ h2.heading { font-size: 29px; }
   :global(html):has(.studio[data-native-scroll="true"]),
   :global(body):has(.studio[data-native-scroll="true"]) { overflow-x: clip; }
   :global(html):has(.studio[data-native-scroll="true"]) {
+    /* Keep document momentum and browser chrome; stop the vertical rubber
+       band at the viewport boundary so it cannot pull on the fixed bars. */
+    overscroll-behavior-y: none;
     scroll-padding-top: max(63px, calc(53px + env(safe-area-inset-top)));
   }
   .studio[data-native-scroll="true"] {

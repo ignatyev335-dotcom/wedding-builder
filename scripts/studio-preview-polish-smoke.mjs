@@ -229,6 +229,67 @@ async function projectNavigation(page) {
   assert.equal((await saved.json()).invitationText, text);
 }
 
+async function nativeSwipeEdges(page) {
+  const cdp = await page.context().newCDPSession(page);
+  const metrics = () => page.evaluate(() => {
+    const root = document.scrollingElement;
+    const bar = document.querySelector("[data-studio-topbar]");
+    return {
+      policy: getComputedStyle(root).overscrollBehaviorY,
+      position: window.scrollY, max: root.scrollHeight - root.clientHeight,
+      bar: bar.getBoundingClientRect().top,
+    };
+  });
+  async function swipe(towardEnd) {
+    const marks = towardEnd ? [650, 552, 421, 318, 221] : [221, 318, 421, 552, 650];
+    const send = (type, y) => cdp.send("Input.dispatchTouchEvent", {
+      type, touchPoints: type === "touchEnd" ? [] : [{ x: 185, y }],
+    });
+    await send("touchStart", marks[0]);
+    for (const point of marks.slice(1)) {
+      await send("touchMove", point);
+      await page.waitForTimeout(20);
+    }
+    await send("touchEnd");
+  }
+  async function check(edge, surface) {
+    await page.evaluate(edge => {
+      const root = document.scrollingElement;
+      window.scrollTo({ top: edge ? root.scrollHeight - root.clientHeight - 80 : 80, behavior: "instant" });
+    }, edge);
+    await settled(page);
+    const start = await metrics();
+    assert.equal(start.policy, "none", surface + " must disable the viewport bounce, not its native scrolling");
+    assert.ok(start.position > 0 && start.position < start.max, surface + " must still scroll as a document");
+    await swipe(edge);
+    await page.waitForFunction(edge => edge
+      ? Math.abs(window.scrollY - (document.scrollingElement.scrollHeight - document.scrollingElement.clientHeight)) < 2
+      : Math.abs(window.scrollY) < 2, edge);
+    const end = await metrics();
+    await page.waitForTimeout(300);
+    assert.deepEqual(await metrics(), end, "Scroll settles without a second movement at " + surface + " edge");
+    assert.ok(Math.abs(end.bar) < 2, "Sticky top bar stays in place at " + surface + " edge");
+    assert.equal(await (surface === "editor" ? panel(page) : paper(page)).evaluate(el => el.scrollTop), 0);
+  }
+  try {
+    await check(false, "editor");
+    await check(true, "editor");
+    await toggle(page).tap();
+    await paper(page).waitFor();
+    await settled(page);
+    await check(true, "preview");
+    await check(false, "preview");
+    await toggle(page).tap();
+    await page.locator("[data-studio-project-name]").waitFor();
+    await page.setViewportSize({ width: 880, height: 844 });
+    assert.equal((await metrics()).policy, "auto", "Desktop root is not affected");
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/demo/red-window");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.scrollingElement).overscrollBehaviorY), "auto",
+      "Guest invitation keeps browser-default scrolling");
+  } finally { await cdp.detach(); }
+}
+
 async function stickyMobileHeader(page) {
   const swipe = async () => {
     const cdp = await page.context().newCDPSession(page);
@@ -351,14 +412,16 @@ async function editing(page, width, touch) {
 }
 
 try {
-  if (!process.env.VOWLY_STICKY_ONLY && !process.env.VOWLY_NAVIGATION_ONLY) {
+  if (!process.env.VOWLY_STICKY_ONLY && !process.env.VOWLY_NAVIGATION_ONLY && !process.env.VOWLY_SCROLL_EDGES_ONLY) {
     const large = await start(1440, false);
     await desktop(large);
     await editing(large, 1440, false);
     await large.close();
   }
   const small = await start(390, true);
-  if (process.env.VOWLY_NAVIGATION_ONLY) {
+  if (process.env.VOWLY_SCROLL_EDGES_ONLY) {
+    await nativeSwipeEdges(small);
+  } else if (process.env.VOWLY_NAVIGATION_ONLY) {
     await projectNavigation(small);
   } else {
     await stickyMobileHeader(small);
@@ -366,10 +429,13 @@ try {
       await editing(small, 390, true);
       const navigation = await start(390, true);
       await projectNavigation(navigation);
+      const edges = await start(390, true);
+      await nativeSwipeEdges(edges);
     }
   }
   assert.deepEqual(errors, []);
-  if (process.env.VOWLY_NAVIGATION_ONLY) console.log("Project navigation passed at 320, 390, 880, 1121 and 1440 px");
+  if (process.env.VOWLY_SCROLL_EDGES_ONLY) console.log("Native mobile swipes settle at both edges in editor and preview; scope verified.");
+  else if (process.env.VOWLY_NAVIGATION_ONLY) console.log("Project navigation passed at 320, 390, 880, 1121 and 1440 px");
   else if (process.env.VOWLY_STICKY_ONLY) console.log("Mobile sticky editor and preview headers passed");
   else console.log("Studio preview passed: native drag, PageDown, wheel, device/expand position, 320–1440 layout, touch, cover, greeting save, RSVP.");
 } finally {
