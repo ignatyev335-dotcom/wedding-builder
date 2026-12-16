@@ -8,6 +8,7 @@ import {
   photoMaskCodes,
   type WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { withPublishedPhotoChapters } from "@/features/constructor/lib/photo-chapters";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
@@ -153,7 +154,7 @@ function coverDetails(invitation: WeddingBuilderData) {
 }
 type Cover = ReturnType<typeof coverDetails>;
 
-async function makeSnapshot(db: Database, siteId: string) {
+async function makeSnapshot(db: Database, siteId: string, operation: "publish" | "preserve" = "preserve") {
   const data = await draftProjection(db, siteId);
   if (!data) return null;
   // Never send the containing document to the guest: the team view is a separate
@@ -162,7 +163,8 @@ async function makeSnapshot(db: Database, siteId: string) {
     where: { weddingSiteId: siteId }, orderBy: { sortOrder: "asc" },
     select: { id: true, time: true, description: true, contactPerson: true },
   });
-  const doc = { version: 1, invitation: data.invitation, crew, teamVenue: data.teamVenue };
+  const invitation = operation === "publish" ? withPublishedPhotoChapters(data.invitation) : data.invitation;
+  const doc = { version: 1, invitation, crew, teamVenue: data.teamVenue };
   return {
     draftVersion: data.draftVersion,
     ...coverDetails(data.invitation),
@@ -218,13 +220,16 @@ export async function readPublicationState(siteId: string, actor: { id: string; 
     const draft = await draftProjection(tx, siteId, legacy);
     if (!draft) return null;
     const live = legacy ? draft.invitation : publishedView(current.publishedSnapshot);
+    // An older live invitation stays clean until the couple actually changes it.
+    // Once upgraded, an implicit draft default and a published default are equivalent.
+    const candidate = live?.photoComposer?.chapterIcons ? withPublishedPhotoChapters(draft.invitation) : draft.invitation;
     const previous = previousDesign(current, live && coverDetails(live));
     const { slug } = current;
     return {
       status: current.status,
       // The public route uses the current slug immediately. JSONB can reorder
       // object keys, so compare the projections structurally, not as strings.
-      hasUnpublishedChanges: published && (!live || !isDeepStrictEqual({ ...live, slug }, draft.invitation)),
+      hasUnpublishedChanges: published && (!live || !isDeepStrictEqual({ ...live, slug }, candidate)),
       publishedAt: published ? current.publishedAt?.toISOString() ?? null : null,
       draftVersion: draft.draftVersion,
       publicPath: published && live ? `/wedding/${encodeURIComponent(slug)}` : null,
@@ -247,7 +252,7 @@ export async function changePublication(
     if (!current) return { error: "NOT_FOUND" } as const;
 
     const publishing = status === "PUBLISHED";
-    const frozen = publishing ? await makeSnapshot(tx, siteId) : null;
+    const frozen = publishing ? await makeSnapshot(tx, siteId, "publish") : null;
     if (publishing && !frozen) return { error: "NOT_FOUND" } as const;
     if (frozen && expectedVersion && expectedVersion !== frozen.draftVersion) {
       return { error: "CONFLICT" } as const;

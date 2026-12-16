@@ -189,3 +189,187 @@
   .stage[data-photo-motion] .caption { animation: develop 850ms cubic-bezier(.16,.76,.26,1) both; }
   @keyframes develop { from { opacity: .1; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }
+
+/* Only explicitly chosen compositions opt into the new typography. The unit
+   is relative to the cover, not to the editor pane or the browser viewport. */
+.stage[data-composer-align="left"] { --text-edge: left; --text-origin: start; }
+.stage[data-composer-align="right"] { --text-edge: right; --text-origin: end; }
+.stage[data-composer-lettering] .content {
+  max-width: 96%;
+  padding: min(5cqi,54px) min(3cqi,42px);
+}
+.stage[data-composer-lettering][data-composer-device="desktop"] .content {
+  padding: min(2.5cqi,38px) min(3cqi,42px);
+}
+.stage[data-composer-lettering][data-composer-device="desktop"] { --type-unit: min(.49cqi,6.6px); }
+.stage .caption[data-lettering] {
+  --align: var(--text-origin, center);
+  --edge: var(--text-edge, center);
+  font-size: calc(var(--type-unit, min(1cqi,5.1px)) * var(--letter-size,1));
+  justify-items: var(--align);
+  text-align: var(--edge);
+  gap: 2.45em;
+}
+.stage .caption[data-lettering]:not([data-composer-caption="PLAIN"], [data-sample] *) {
+  padding: 4.1em 4.6em;
+}
+.stage[data-editable] .caption[data-lettering][data-composer-caption="PLAIN"] { padding: 0; }
+.stage .caption[data-lettering] :is(.kicker,.meta) {
+  text-align: var(--edge);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+.stage .caption[data-lettering] .kicker {
+  font: normal 500 2.95em/1.36 var(--sans);
+  letter-spacing: .14em;
+}
+.stage .caption[data-lettering] .names {
+  font-size: calc(12em * var(--composer-fit) * var(--name-ratio,1));
+  text-align: var(--edge);
+  text-wrap: pretty;
+  line-height: var(--name-leading,1.08);
+  letter-spacing: var(--name-spacing,-.025em);
+  text-transform: var(--name-case,none);
+  font-style: var(--name-slant,normal);
+}
+.stage .caption[data-lettering] .meta {
+  font: 400 4.85em/1.22 var(--serif);
+  justify-items: var(--align);
+  gap: .3em;
+}
+.stage .caption[data-lettering] .meta span { font-size:.72em; }
+.stage:is([data-cover-font="MARCK"],[data-cover-font="CAVEAT"],[data-cover-font="BAD_SCRIPT"]) .caption[data-lettering] {
+  --name-leading: 1.28;
+  --name-spacing: 0;
+  --name-case: none;
+  --name-slant: normal;
+}
+.stage .caption[data-lettering] .names > i {
+  display: flex;
+  align-items: center;
+  justify-content: var(--align);
+  margin: .05em 0;
+  gap: .48em;
+  font: italic 400 .58em/1 var(--serif);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.stage .caption[data-lettering] .names > i svg {
+  display: block;
+  width: 2.55em;
+  height: .96em;
+}
+.stage .caption[data-lettering] .names i::before,
+.stage .caption[data-lettering] .names i::after { content: none; }
+.stage .caption[data-lettering] .names > span { display: block; min-width: 0; }
+/* Global invitation h1 styling centers a flex column. The cover's
+   stacked composition must own that axis too, not just text-align. */
+.stage .caption[data-lettering][data-flow="stack"] .names {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: stretch;
+  justify-items: var(--align);
+}
+.stage .caption[data-lettering][data-flow="row"] .names {
+  display: flex;
+  justify-content: var(--align);
+  align-items: center;
+  gap: .2em;
+}
+.stage .caption[data-lettering][data-flow="row"] .names > i { flex: none; margin: 0; }
+.stage .caption[data-lettering][data-flow="row"] .names > i svg { width: 1.6em; }
+.stage .caption[data-lettering="CLASSIC"][data-flow="stack"] .names i::before,
+.stage .caption[data-lettering="CLASSIC"][data-flow="stack"] .names i::after {
+  content: ""; height: 1px; width: 1.35em; background: currentColor; opacity: .7;
+}
+.stage .caption[data-lettering="SIGNATURE"] .kicker,
+.stage .caption[data-lettering="DUET"] .kicker {
+  font: italic 400 4.6em/1.2 var(--serif);
+  letter-spacing: .018em; text-transform: none;
+}
+.stage .caption[data-lettering="SIGNATURE"] { --name-ratio: 1.08; gap: 1.5em; }
+.stage .caption[data-lettering="SIGNATURE"] .names i,
+.stage .caption[data-lettering="SERENADE"] .names i { margin-block: -.08em; }
+.stage .caption[data-lettering="VOGUE"] {
+  --name-ratio: .81; --name-case: uppercase; --name-spacing: .045em;
+}
+.stage .caption[data-lettering="VOGUE"] .meta,
+.stage .caption[data-lettering="SERENADE"] .meta { order: -1; }
+.stage .caption[data-lettering="VOGUE"] .kicker { order: 1; letter-spacing: .23em; }
+.stage .caption[data-lettering="VOGUE"] .names i { margin-block: .13em; }
+.stage .caption[data-lettering="AIR"] { --name-ratio: .75; --name-spacing: -.04em; gap: 3em; }
+.stage .caption[data-lettering="AIR"] .names i,
+.stage .caption[data-lettering="ALBUM"] .names i { font: 400 .63em/1 var(--sans); }
+.stage .caption[data-lettering="AIR"] .meta,
+.stage .caption[data-lettering="DUET"] .meta,
+.stage .caption[data-lettering="INK"] .meta {
+  font: 400 3.65em/1.35 var(--sans); letter-spacing: .055em;
+}
+.stage .caption[data-lettering="VOWS"] .kicker,
+.stage .caption[data-lettering="RIBBON"] .kicker {
+  font: 400 6.15em/1.22 var(--vowly-cover-font-marck);
+  text-transform: none; letter-spacing: 0;
+}
+.stage .caption[data-lettering="VOWS"] { --name-ratio: .96; gap: 2em; }
+.stage .caption[data-lettering="VOWS"] .names i,
+.stage .caption[data-lettering="RIBBON"] .names i { margin-block: .18em; }
+.stage .caption[data-lettering="INK"] { --name-ratio: .88; gap: 3.5em; }
+.stage .caption[data-lettering="INK"] .names i {
+  font-family: var(--vowly-cover-font-bad-script); font-style: normal; margin-block: .16em;
+}
+.stage .caption[data-lettering="INK"] .kicker {
+  font: 400 4.55em/1.3 var(--vowly-cover-font-oranienbaum); text-transform: none; letter-spacing: .04em;
+}
+.stage .caption[data-lettering="LACE"] {
+  --name-ratio: .83; --name-case: uppercase; --name-spacing: .1em; gap: 2.7em;
+}
+.stage .caption[data-lettering="LACE"] .names i svg { width: 3.1em; height: 1.25em; }
+.stage .caption[data-lettering="LACE"] .meta { font-style: italic; }
+.stage .caption[data-lettering="DUET"] { --name-ratio: 1.15; gap: 1.25em; }
+.stage .caption[data-lettering="SUNDAY"] { --name-ratio: .92; gap: 3.2em; }
+.stage .caption[data-lettering="SUNDAY"] .meta {
+  order: -1;
+  font: 400 6em/1.1 var(--vowly-cover-font-oranienbaum);
+  border-block: 1px solid currentColor;
+  padding-block: .2em;
+}
+.stage .caption[data-lettering="SUNDAY"] .kicker { font-size: 2.7em; }
+.stage .caption[data-lettering="MONOGRAM"] { gap: 1.9em; }
+.seal {
+  position: relative; display: grid; place-items: center;
+  font: italic 400 7.5em/1 var(--serif); letter-spacing: -.15em;
+  width: 2.55em; height: 2.55em;
+  border: 1px solid currentColor; border-radius: 50%;
+  padding-inline-end: .12em;
+}
+.seal::after { content: ""; position: absolute; inset: .08em; border: 1px solid currentColor; border-radius: 50%; opacity: .55; }
+.stage .caption[data-lettering="SERENADE"] { --name-ratio: 1.12; gap: 1.45em; }
+.stage .caption[data-lettering="SERENADE"] .meta { font-size: 5.5em; font-style: italic; }
+.stage .caption[data-lettering="SERENADE"] .kicker { order: 1; }
+.stage .caption[data-lettering="ALBUM"] { --name-case: uppercase; --name-ratio: .78; --name-spacing: .08em; gap: 3.5em; }
+.stage .caption[data-lettering="ALBUM"] .kicker { border-block: 1px solid currentColor; padding-block: .5em; }
+.stage .caption[data-lettering="ALBUM"] .meta { font: 400 5.8em/1.2 var(--vowly-cover-font-caveat); }
+.stage .caption[data-lettering="RIBBON"] { --name-ratio: .86; gap: 2.55em; }
+.stage .caption[data-lettering="RIBBON"] .names i svg { width: 3.25em; height: 1.2em; }
+.stage .caption[data-lettering="NOCTURNE"] { --name-ratio: .72; --name-case: uppercase; --name-spacing: .1em; }
+.stage .caption[data-lettering="NOCTURNE"] .kicker { font: italic 400 5.15em/1.25 var(--serif); text-transform: none; letter-spacing: 0; }
+.stage .caption[data-lettering="NOCTURNE"] .names i { margin-block: .3em; }
+.stage .caption[data-lettering="SONNET"] { --name-ratio: 1.05; --name-slant: italic; gap: 3em; }
+.stage .caption[data-lettering="SONNET"] .names i { font: 400 .66em/1 var(--vowly-cover-font-marck); }
+.stage .caption[data-lettering="SONNET"] .meta { border-top: 1px solid currentColor; padding-top: .55em; }
+
+/* Small try-on tiles share the guest's text hierarchy, not the photo. */
+.proof { display: grid; min-width: 0; width: 100%; }
+.proof .stage[data-sample] {
+  --type-unit: 1.25cqi;
+  align-items: center; justify-items: center;
+  min-height: 0; height: 100%;
+  color: var(--photo-ink); background: var(--photo-paper);
+}
+.proof .stage .caption[data-lettering] { text-shadow: none; width: 100%; padding: 3cqi; }
+.proof .stage .caption[data-lettering] .names i { color: var(--photo-accent); }
+.proof .stage .caption[data-lettering] .kicker { color: var(--photo-accent); }
+.stage[data-dragging][data-composer-align="center"]::after {
+  content: ""; position: absolute; inset: 0 50% 0 auto; border-left: 1px dashed #fff9;
+  opacity: .75; pointer-events: none;
+}

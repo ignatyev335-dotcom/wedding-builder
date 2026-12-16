@@ -1,0 +1,49 @@
+.packs {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.packs button {
+  min-height: 60px;
+  display: grid;
+  grid-template-columns: 19px minmax(0, 1fr) min(51%, 172px);
+  align-items: center;
+  gap: clamp(6px, 2.7cqi, 12px);
+  padding: 6px clamp(8px, 3cqi, 14px);
+  border: 1px solid var(--rule);
+  border-radius: 7px;
+  color: var(--studio-ink);
+  text-align: left;
+  font: 500 14px/1.35 var(--studio-sans);
+  cursor: pointer;
+}
+.packs button[aria-pressed="true"] {
+  border-color: var(--theme-accent);
+  color: var(--theme-accent);
+  background: var(--theme-bg);
+}
+.mark {
+  display: grid;
+  place-items: center;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+}
+.packs button[aria-pressed="true"] .mark {
+  color: white;
+  border-color: var(--theme-accent);
+  background: var(--theme-accent);
+}
+.packs button:focus-visible { outline: 2px solid var(--theme-accent); outline-offset: 2px; }
+@media (hover: hover) {
+  .packs button:hover { border-color: var(--theme-accent); }
+}
+.strip {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  justify-items: center;
+  gap: 5px;
+  color: var(--theme-accent);
+}
+.strip svg { width: min(100%, 44px); height: auto; }

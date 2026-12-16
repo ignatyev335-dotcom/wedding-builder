@@ -243,25 +243,25 @@
 }
 .composed[data-invitation-theme="CLASSIC"] :global(.timeline-preview-event) > * { border-bottom-style: dashed; }
 
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block]:not(.hero) {
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-vowly-block]:not(.hero) {
   text-align: left;
 }
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > :is(h2, p),
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > div:not([data-invitation-date]) {
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-vowly-block] > :is(h2, p),
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-vowly-block] > div:not([data-invitation-date]) {
   margin-left: 0;
 }
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > h2 {
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-vowly-block] > h2 {
   max-width: 14em;
   line-height: .96;
 }
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block] > span {
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-vowly-block] > span {
   display: flex;
   align-items: center;
   gap: 13px;
   font-family: ui-monospace, "Courier New", monospace;
   letter-spacing: .115em;
 }
-.composed[data-invitation-theme="EDITORIAL"] [data-vowly-block] > span::before {
+.composed[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-vowly-block] > span::before {
   content: "";
   width: 22px;
   height: 13px;
@@ -269,9 +269,9 @@
   box-shadow: inset 0 0 0 2px var(--theme-bg);
   background: currentColor;
 }
-.composed.invitation[data-invitation-theme="EDITORIAL"] :global(.preview-palette) { justify-content: start; gap: 0; }
-.composed.invitation[data-invitation-theme="EDITORIAL"] :global(.preview-palette) i { border-radius: 0; aspect-ratio: 2/3; }
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-vowly-block="RSVP"] > button { margin-left: 0; }
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) :global(.preview-palette) { justify-content: start; gap: 0; }
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) :global(.preview-palette) i { border-radius: 0; aspect-ratio: 2/3; }
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-vowly-block="RSVP"] > button { margin-left: 0; }
 
 .composed.invitation[data-invitation-theme="BOTANICAL"] [data-vowly-block] > h2 { font-style: italic; }
 .composed.invitation[data-invitation-theme="BOTANICAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] {
@@ -423,7 +423,7 @@
   max-width: 36ch;
   font: 400 clamp(22px, 5.7cqi, 30px)/1.32 var(--theme-display);
 }
-.composed.invitation[data-invitation-theme="EDITORIAL"] .salutation :is(h2, p) { margin-left: 0; }
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) .salutation :is(h2, p) { margin-left: 0; }
 .composed.invitation:global(.card-style-plain) [data-vowly-block="WELCOME"] { border-top: 0; }
 .composed.invitation:global(.card-style-plain)[data-invitation-theme="CLASSIC"] [data-vowly-block="WELCOME"] { border-top: 0; }
 .composed.invitation:global(.card-style-plain)[data-invitation-theme="CLASSIC"] [data-vowly-block="RSVP"] {
@@ -441,7 +441,7 @@
   outline-offset: -4px;
   box-shadow: inset 0 0 0 1px #20150f1f, 0 4px 12px #3625111a;
 }
-.composed[data-invitation-theme="EDITORIAL"] [data-chapter] > span::before {
+.composed[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-chapter] > span::before {
   content: "";
   border: 0;
   width: 17px;
@@ -450,7 +450,7 @@
   box-shadow: inset 0 0 0 5px currentColor;
   background-color: transparent;
 }
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-chapter]::after {
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-chapter]::after {
   content: attr(data-chapter);
   position: absolute;
   top: clamp(23px, 5cqi, 52px);
@@ -459,7 +459,7 @@
   color: var(--theme-muted);
   font-variant-numeric: lining-nums;
 }
-.composed.invitation[data-invitation-theme="EDITORIAL"] [data-chapter] > span {
+.composed.invitation[data-invitation-theme="EDITORIAL"]:where(:not([data-photo-chapters])) [data-chapter] > span {
   padding-right: 58px;
 }
 .composed.invitation[data-invitation-theme="EDITORIAL"]:global(.card-style-plain) [data-vowly-block="COUNTDOWN"] {
@@ -575,4 +575,67 @@
   color: var(--theme-accent);
   background: transparent;
   border: 1px solid currentColor;
+}
+
+/* Photo Studio stationery. Keep this on the chapter shell, not its descendants:
+   form fields, FAQ disclosures and the couple's draggable type retain their axes. */
+.invitation.composed[data-photo-chapters] [data-vowly-block]:not(.hero) {
+  text-align: center;
+  --chapter-rule: 1px solid var(--divider);
+}
+.invitation.composed[data-photo-chapters] [data-emblem] {
+  margin: 0 auto clamp(12px, 3cqi, 20px);
+  width: clamp(51px, 13cqi, 71px);
+  color: var(--theme-accent);
+  pointer-events: none;
+}
+.invitation[data-photo-chapters] [data-emblem] svg { width: 100%; height: auto; display: block; }
+.invitation[data-photo-chapters="RELIEF"] [data-emblem] svg {
+  filter: drop-shadow(0 3px 2px #37211526);
+}
+.invitation.composed[data-photo-chapters] [data-vowly-block="COUNTDOWN"] [data-emblem] {
+  color: var(--theme-bg);
+}
+.invitation.composed[data-photo-chapters] [data-vowly-block]:not(.hero) h2 {
+  margin-inline: auto;
+  max-width: 14em;
+  line-height: 1.07;
+}
+.invitation.composed[data-photo-chapters] [data-vowly-block] > span,
+.invitation.composed[data-photo-chapters] .salutation > span {
+  letter-spacing: .14em;
+  text-indent: .14em;
+  text-wrap: balance;
+}
+.invitation.composed[data-photo-chapters] :global(.love-story-carousel) {
+  width: min(100%, 480px);
+  margin-inline: auto;
+}
+.invitation.composed[data-photo-chapters] :global(.love-story-track) { grid-auto-columns: 100%; }
+.invitation.composed[data-photo-chapters] :global(.dress-moodboard) figure:nth-child(odd):last-child {
+  grid-column: 1 / -1;
+  width: calc(50% - 3.5px);
+  justify-self: center;
+}
+.invitation.composed[data-photo-chapters] :global(.no-flowers-note) {
+  max-width: 56ch;
+  margin-inline: auto;
+}
+.invitation.composed[data-photo-chapters] [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 5px;
+  text-align: center;
+}
+.invitation.composed[data-photo-chapters] :global(.timeline-preview-event) :is(time,p) {
+  justify-content: center;
+  padding: 0;
+  border: none;
+  text-wrap: balance;
+}
+.invitation.composed[data-photo-chapters] :global(.timeline-preview-event):not(:last-child)::after {
+  content: "";
+  margin-block: 9px 14px;
+  height: clamp(19px, 4cqi, 30px);
+  border-left: 1px solid var(--divider);
 }

@@ -1,11 +1,10 @@
 "use client";
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
-import { studioScrollPort } from "./studio-scroll-port";
+import { useEffect, useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 import s from "./chronology-rail.module.css";
 
-const desktopWheel = "(any-hover: hover) and (any-pointer: fine)";
+const finePointer = "(any-hover: hover) and (any-pointer: fine)";
 const narrowViewport = "(max-width: 879px)";
 type Grip = { id: number; x: number; y: number; left: number; moving: boolean };
 
@@ -33,6 +32,37 @@ export function ChronologyRail<Code extends string>({
   const suppressClick = useRef(false);
   const [edges, setEdges] = useState({start:true,end:false});
 
+  // Keep the entire native radio group and its two-row geometry from the first
+  // frame. Only the decorative SVGs are deferred; render the initial spread
+  // synchronously, including the saved choice even at the far end of a rail.
+  const [illustrated, setIllustrated] = useState(() => {
+    const first = Math.max(0, Math.min(columns - 3, choices.indexOf(value) % columns));
+    return new Set<string>(choices.filter((_, i) => i % columns >= first && i % columns < first + 3));
+  });
+  useEffect(() => {
+    const root = rail.current;
+    if (!root) return;
+    if (typeof IntersectionObserver === "undefined") {
+      const frame = requestAnimationFrame(() => setIllustrated(new Set(choices)));
+      return () => cancelAnimationFrame(frame);
+    }
+    // Buffer the next column, then retain it for the return swipe. No work
+    // on every scroll tick, and no removal of focused or checked controls.
+    const observer = new IntersectionObserver(entries => {
+      const arrived: string[] = [];
+      for (const { target, isIntersecting } of entries) {
+        if (!isIntersecting) continue;
+        observer.unobserve(target);
+        const code = target.getAttribute("data-option");
+        if (code) arrived.push(code);
+      }
+      if (arrived.length) setIllustrated(prev => arrived.every(code => prev.has(code))
+        ? prev : new Set([...prev, ...arrived]));
+    }, { root, rootMargin: "0px 150px" });
+    root.querySelectorAll("[data-option]").forEach(item => observer.observe(item));
+    return () => observer.disconnect();
+  }, [choices]);
+
   useLayoutEffect(() => {
     const row = rail.current;
     if (!row) return;
@@ -41,13 +71,9 @@ export function ChronologyRail<Code extends string>({
       const item = row.querySelector<HTMLElement>("label:has(input:checked)");
       if (item) row.scrollLeft += item.getBoundingClientRect().left - row.getBoundingClientRect().left - 6;
     }
-    const desktop = window.matchMedia(desktopWheel);
+    const desktop = window.matchMedia(finePointer);
     const narrow = window.matchMedia(narrowViewport);
-    const editor = row.closest<HTMLElement>('[data-studio-page="design"]');
     let max = 0;
-    let frame = 0;
-    let pending = 0;
-    let parentRatio = 1;
 
     function syncButtons() {
       if (!row || !narrow.matches || desktop.matches) return;
@@ -63,44 +89,14 @@ export function ChronologyRail<Code extends string>({
     measure();
     const resize = new ResizeObserver(measure);
     resize.observe(row);
-    function flush() {
-      frame = 0;
-      if (!row) return;
-      // Preserve high-resolution fractions; write at most once per frame.
-      const distance = Math.trunc(pending);
-      if (!distance) return;
-      pending -= distance;
-      const left = row.scrollLeft;
-      const target = Math.max(0, Math.min(max, left + distance));
-      if (target !== left) row.scrollLeft = target;
-      // Hand off the remainder of this very tick, not just the next wheel burst.
-      const remainder = distance - (target - left);
-      if (remainder && editor) {
-        const port = studioScrollPort(editor);
-        port.move(port.position + remainder * parentRatio);
-      }
-    }
-    function wheel(event: WheelEvent) {
-      // Keep native horizontal gestures and zoom; only remap a vertical mouse wheel.
-      if (!row || !desktop.matches || max <= 0 || grip.current?.moving ||
-          event.ctrlKey || event.metaKey || event.shiftKey || !event.cancelable) return;
-      const mode = event.deltaMode;
-      if (event.deltaX || !event.deltaY) return;
-      const unit = mode === 1 ? 18 : mode === 2 ? Math.max(1, row.clientWidth) : 1;
-      parentRatio = mode === 2 && editor ? studioScrollPort(editor).clientHeight / unit : 1;
-      event.preventDefault();
-      pending += event.deltaY * unit;
-      if (!frame) frame = requestAnimationFrame(flush);
-    }
+    // Wheel events stay native: vertical input belongs to the editor;
+    // a horizontal trackpad gesture or dragging moves the specimens.
     row.addEventListener("scroll", syncButtons, { passive: true });
-    row.addEventListener("wheel", wheel, { passive: false });
     narrow.addEventListener("change", syncButtons);
     desktop.addEventListener("change", syncButtons);
     return () => {
-      if (frame) cancelAnimationFrame(frame);
       resize.disconnect();
       row.removeEventListener("scroll", syncButtons);
-      row.removeEventListener("wheel", wheel);
       narrow.removeEventListener("change", syncButtons);
       desktop.removeEventListener("change", syncButtons);
     };
@@ -109,7 +105,7 @@ export function ChronologyRail<Code extends string>({
   function grab(event: PointerEvent<HTMLDivElement>) {
     suppressClick.current = false;
     if (event.pointerType !== "mouse" || event.button !== 0 ||
-        !window.matchMedia(desktopWheel).matches ||
+        !window.matchMedia(finePointer).matches ||
         !(event.target instanceof Element) || !event.target.closest("[data-option]")) return;
     grip.current = { id:event.pointerId,x:event.clientX,y:event.clientY,left:event.currentTarget.scrollLeft,moving:false };
   }
@@ -193,7 +189,7 @@ export function ChronologyRail<Code extends string>({
       {choices.map(code => <label key={code} className={s.option} data-option={code}>
         <input type="radio" name={id} value={code} checked={value === code} onChange={() => choose(code)}/>
         <span className={s.card}>
-          <span className={s.sample} aria-hidden="true">{render(code)}</span>
+          <span className={s.sample} aria-hidden="true">{(illustrated.has(code) || value === code) && render(code)}</span>
           <span className={s.label}>{labels[code]}</span>
           <Check className={s.selected} size={14} strokeWidth={2.5} aria-hidden="true"/>
         </span>

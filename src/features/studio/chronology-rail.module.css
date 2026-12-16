@@ -87,11 +87,19 @@
   min-width: 0;
   display: grid;
   place-items: center;
+  /* Keep the nested container queries in the specimen out of the parent
+     grid's intrinsic row sizing, including when artwork arrives mid-drag. */
+  contain: strict;
   overflow: hidden;
   padding: 5px;
   background: var(--chronology-paper, #f8f2e8);
 }
 .sample > * { min-width: 0; max-width: 100%; }
+.group[data-mixer="calendarStyle"] .sample {
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 154px; /* 144px proof plus 5px of mat on each side */
+}
 .group[data-mixer="timerStyle"] .sample { min-height: clamp(82px, 26cqi, 100px); }
 .label {
   display: grid;

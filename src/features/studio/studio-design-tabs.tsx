@@ -33,12 +33,13 @@ export function DesignTabs({ section, available, edition, onChange }: {
   return <div className={d.rail}>
     <div className={d.tabs} role="tablist" data-tab-count={available.length} aria-label="Разделы дизайна">
       {available.map(key => {
-        const [label, Icon] = labels[key];
+        const [legacyLabel, Icon] = labels[key];
+        const label = edition === "free" ? key === "decor" ? "Стиль" : key === "date" ? "Календарь" : legacyLabel : legacyLabel;
         return <button key={key} type="button" ref={node => { if (node) tabs.current[key] = node; }}
           role="tab" data-design-tab={key} id={"studio-design-tab-" + key} aria-controls={"studio-design-panel-" + key}
           aria-selected={section === key} tabIndex={section === key ? 0 : -1}
           onClick={() => onChange(key)} onKeyDown={navigate}>
-          <Icon size={17} strokeWidth={1.7} aria-hidden="true"/>{edition === "free" && key === "decor" ? "Палитра" : label}
+          <Icon size={17} strokeWidth={1.7} aria-hidden="true"/>{label}
         </button>;
       })}
     </div>

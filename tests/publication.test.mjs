@@ -606,3 +606,46 @@ test("owner publication controls no longer offer hiding the signature, but previ
     assert.equal(row.removeBranding,existing);
   }
 });
+
+test("Photo Studio upgrades chapters on explicit publication only, never on a read, legacy freeze or unrelated design", async () => {
+  const row = freshSite();
+  const free = { designPolicy: "TEMPLATE_TIERS" };
+  row.data.customContent = JSON.stringify(free);
+  row.status = "PUBLISHED"; // An old, SQL NULL publication.
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, undefined);
+  await preserveLegacyPublication(row.id);
+  assert.ok(row.publishedSnapshot);
+  const old = structuredClone(row.publishedSnapshot);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, undefined);
+  assert.equal((await publicationState()).hasUnpublishedChanges, false);
+
+  const composer = old.invitation.photoComposer;
+  const setPack = chapterIcons => {
+    row.data.customContent = JSON.stringify({ ...free, photoComposer: { ...composer, chapterIcons } });
+  };
+  setPack("INK"); // Explicitly choosing the default is an opt-in for this existing site.
+  assert.equal((await publicationState()).hasUnpublishedChanges, true);
+  assert.deepEqual(row.publishedSnapshot, old);
+  row.data.customContent = JSON.stringify(free);
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, "INK");
+  assert.equal((await publicationState()).hasUnpublishedChanges, false);
+  assert.equal(row.data.customContent, JSON.stringify(free));
+  assert.equal(publishedView(old).photoComposer.chapterIcons, undefined);
+
+  setPack("RELIEF");
+  assert.equal((await readPreviewInvitation(row.id)).photoComposer.chapterIcons, "RELIEF");
+  assert.equal((await publicationState()).hasUnpublishedChanges, true);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, "INK");
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, "RELIEF");
+  assert.equal((await publicationState()).hasUnpublishedChanges, false);
+
+  row.theme = "FOLK";
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer, undefined);
+  row.theme = "EDITORIAL";
+  row.data.customContent = JSON.stringify({ photoComposer: composer }); // Pre-tier editorial.
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, undefined);
+});

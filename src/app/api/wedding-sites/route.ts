@@ -4,7 +4,7 @@ import { ModuleType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
 import { tieredDesignPolicy } from "@/entities/wedding/model";
-import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
 import { defaultInvitationText } from "@/features/studio/invitation-copy";
@@ -136,8 +136,8 @@ export async function POST(request: Request) {
             customContent: JSON.stringify({
               designPolicy: tieredDesignPolicy,
               photoComposer: photoStudio ? {
-                ...defaultPhotoComposer,
-                palette: data.photoPalette ?? defaultPhotoComposer.palette,
+                ...newPhotoStudioComposer,
+                palette: data.photoPalette ?? newPhotoStudioComposer.palette,
               } : undefined,
               coverFont: photoStudio ? data.coverFont : undefined,
               invitationText: welcomeText,

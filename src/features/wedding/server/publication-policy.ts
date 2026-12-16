@@ -40,6 +40,8 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   // when a couple has hidden the text or switched to a different design.
   const composer = data.currentTheme === "EDITORIAL" && data.photoComposer
     ? photoComposerSchema.safeParse(data.photoComposer).data : undefined;
+  // safeParse returns a clone: a hidden headline stays in the owner's draft only.
+  if (composer && composer.textMode !== "DETAILS") delete composer.kicker;
   return {
     slug: data.slug,
     // These are inert values required by the shared renderer. No membership,

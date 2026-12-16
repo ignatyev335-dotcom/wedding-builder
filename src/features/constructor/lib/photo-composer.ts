@@ -14,12 +14,45 @@ export const photoOverlayCodes = ["SOFT", "BALANCED", "DEEP"] as const;
 export const photoCaptionCodes = ["PLAIN", "GLASS", "PAPER"] as const;
 export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;
 export const photoComposerTextLimit = 200;
+export const photoKickerLimit = 80;
+export const photoChapterIconCodes = ["INK", "CUTOUT", "RELIEF"] as const;
+export const photoLetteringCodes = [
+  "CLASSIC", "SIGNATURE", "VOGUE", "AIR", "VOWS",
+  "INK", "LACE", "DUET", "SUNDAY", "MONOGRAM",
+  "SERENADE", "ALBUM", "RIBBON", "NOCTURNE", "SONNET",
+] as const;
+export type PhotoLettering = typeof photoLetteringCodes[number];
+
+// The lettering is a single composition, not a cursor position. Switching
+// type must never move a caption over a face or change a couple's wording.
+export const photoLetterings = {
+  CLASSIC:   { label: "Классика",  font: "CORMORANT",  flow: "auto",  join: "amp" },
+  SIGNATURE: { label: "Автограф",  font: "MARCK",      flow: "stack", join: "heart" },
+  VOGUE:     { label: "Модный дом",font: "PLAYFAIR",   flow: "stack", join: "slash" },
+  AIR:       { label: "Воздух",    font: "MONTSERRAT", flow: "row",   join: "plus" },
+  VOWS:      { label: "Клятва",    font: "ORANIENBAUM",flow: "stack", join: "rings" },
+  INK:       { label: "Чернила",   font: "BAD_SCRIPT", flow: "stack", join: "and" },
+  LACE:      { label: "Кружево",   font: "CORMORANT",  flow: "stack", join: "floret" },
+  DUET:      { label: "Дуэт",      font: "CAVEAT",     flow: "row",   join: "heart" },
+  SUNDAY:    { label: "Воскресенье",font: "PLAYFAIR",  flow: "row",   join: "amp" },
+  MONOGRAM:  { label: "Вензель",   font: "CORMORANT",  flow: "row",   join: "and" },
+  SERENADE:  { label: "Серенада",  font: "MARCK",      flow: "stack", join: "sprig" },
+  ALBUM:     { label: "Альбом",    font: "ORANIENBAUM",flow: "auto",  join: "cross" },
+  RIBBON:    { label: "Лента",     font: "PLAYFAIR",   flow: "stack", join: "bow" },
+  NOCTURNE:  { label: "Ноктюрн",   font: "MONTSERRAT", flow: "stack", join: "stars" },
+  SONNET:    { label: "Сонет",     font: "CORMORANT",  flow: "auto",  join: "and" },
+} as const satisfies Record<PhotoLettering, { label: string; font: string; flow: "auto" | "stack" | "row"; join: string }>;
 
 export const photoComposerPointSchema = z.object({
   x: z.number().min(0).max(1),
   y: z.number().min(0).max(1),
 });
 export type Point = z.infer<typeof photoComposerPointSchema>;
+
+export function photoTextAlignment(position: Point | null) {
+  const x = position?.x ?? .5;
+  return x < .35 ? "left" : x > .65 ? "right" : "center";
+}
 
 // Do not add defaults to the schema: old drafts must round-trip without
 // acquiring new fields, and caption positions must stay plain points.
@@ -100,6 +133,12 @@ export const photoComposerSchema = z.object({
   mobile: photoComposerPointSchema.nullable(),
   cropMobile: coverCropSchema.optional(),
   cropDesktop: coverCropSchema.optional(),
+  chapterIcons: z.enum(photoChapterIconCodes).optional(),
+  lettering: z.enum(photoLetteringCodes).optional(),
+  // Missing: translated default. An explicit empty string removes this line.
+  kicker: z.string().max(photoKickerLimit).optional(),
+  scaleMobile: z.number().min(.65).max(1.45).optional(),
+  scaleDesktop: z.number().min(.65).max(1.45).optional(),
 });
 export type PhotoComposer = z.infer<typeof photoComposerSchema>;
 

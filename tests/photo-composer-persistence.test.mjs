@@ -47,6 +47,8 @@ const { POST } = await import("@/app/api/wedding-sites/route");
 const { PATCH } = await import("@/app/api/wedding-sites/[siteId]/content/route");
 const { getWeddingBuilderData } = await import("@/features/constructor/server/get-wedding-builder-data");
 const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
+const { defaultPhotoChapterIcons } = await import("@/features/constructor/lib/photo-chapters");
+const freshPhotoComposer = { ...defaultPhotoComposer, lettering: "CLASSIC", chapterIcons: defaultPhotoChapterIcons };
 const { useWeddingStore: store } = await import("@/features/constructor/model/wedding-store");
 const { editorContent } = await import("@/features/constructor/lib/persist-site-extras");
 const { readPreviewInvitation } = await import("@/features/wedding/server/publication");
@@ -118,8 +120,8 @@ test("the policy never crosses projects or follows a theme switch; explicit opt-
 test("new EDITORIAL projects always start with a composer; existing fixed covers never acquire one on load", async () => {
   for (const style of ["photo-studio", "in-frame"]) {
     const draft = await create("EDITORIAL", style);
-    assert.deepEqual(draft.photoComposer, defaultPhotoComposer);
-    assert.deepEqual((await readPreviewInvitation(row.id)).photoComposer, defaultPhotoComposer);
+    assert.deepEqual(draft.photoComposer, freshPhotoComposer);
+    assert.deepEqual((await readPreviewInvitation(row.id)).photoComposer, freshPhotoComposer);
     store.getState().initialize(draft);
   }
   row.data.customContent = "{}";
@@ -135,7 +137,7 @@ test("landing trial palette and cover font travel only to new photo studio proje
   const trial = { photoPalette: "BLUE", coverFont: "MARCK" };
   for (const style of ["photo-studio", "in-frame"]) {
     const draft = await create("EDITORIAL", style, trial);
-    assert.deepEqual(draft.photoComposer, { ...defaultPhotoComposer, palette: "BLUE" });
+    assert.deepEqual(draft.photoComposer, { ...freshPhotoComposer, palette: "BLUE" });
     assert.equal(draft.coverFont, "MARCK");
   }
   const other = await create("CITRUS", "photo-studio", trial);
@@ -213,4 +215,48 @@ test("autosave preserves unfamiliar settings on unrelated edits and serializes a
   await persistSiteExtras();
   assert.equal(requests[2].photoComposer, null);
   assert.equal("photoComposer" in JSON.parse(row.data.customContent), false);
+});
+
+test("cover lettering, both device scales and active headline survive save and publish but not a template switch", async () => {
+  const content = editorContent(await create());
+  const custom = {
+    ...composer, lettering: "VOWS", scaleMobile: .8, scaleDesktop: 1.3,
+    kicker: "Однажды в июле", cropMobile: { x: .3, y: .55, fit: "COVER", zoom: 1.75 },
+  };
+  for (const textMode of ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"]) {
+    const photoComposer = { ...custom, textMode };
+    const saved = await save({ ...content, photoComposer });
+    assert.equal(saved.status, 200, await saved.text());
+    assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer, photoComposer);
+    const invitation = await readPreviewInvitation(row.id);
+    for (const guest of [invitation, publishedView({ version: 1, invitation })]) {
+      assert.equal(guest.photoComposer.lettering, "VOWS");
+      assert.equal(guest.photoComposer.scaleMobile, .8);
+      assert.equal(guest.photoComposer.scaleDesktop, 1.3);
+      assert.equal(guest.photoComposer.kicker, textMode === "DETAILS" ? custom.kicker : undefined);
+      assert.equal(JSON.stringify(guest).includes(custom.kicker), textMode === "DETAILS");
+      assert.equal(guest.photoComposer.customText, textMode === "CUSTOM" ? custom.customText : "");
+    }
+  }
+  assert.equal((await save({ ...content, currentTheme: "FOLK", photoComposer: custom })).status, 200);
+  assert.equal((await readPreviewInvitation(row.id)).photoComposer, undefined);
+  assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer, custom);
+});
+
+test("chapter icon choices survive a complete save and invalid packs cannot replace the last valid choice", async () => {
+  const draft = await create();
+  for (const chapterIcons of ["INK", "RELIEF", "CUTOUT"]) {
+    const chosen = { ...composer, chapterIcons, cropMobile: { x: .3, y: .9, zoom: 2 } };
+    store.getState().initialize(draft);
+    store.getState().setPhotoComposer(chosen);
+    assert.equal((await save(editorContent(store.getState()))).status, 200);
+    assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer, chosen);
+    assert.deepEqual((await readPreviewInvitation(row.id)).photoComposer, chosen);
+  }
+  for (const invalid of ["CARVED", null, { icon: "RELIEF" }]) {
+    const response = await save({ ...editorContent(draft), photoComposer: { ...composer, chapterIcons: invalid } });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).field, "photoComposer");
+    assert.equal((await getWeddingBuilderData(row.id)).photoComposer.chapterIcons, "CUTOUT");
+  }
 });

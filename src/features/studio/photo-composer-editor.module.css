@@ -149,3 +149,75 @@
     transition: color .16s ease, background-color .16s ease, border-color .16s ease;
   }
 }
+
+.stage { scroll-margin-block-start: 84px; }
+.adjust, .align, .scale, .suggestions { display: flex; align-items: center; }
+.adjust { gap: 12px; }
+.align { background: var(--tint); border-radius: 9px; }
+.align button, .scale button {
+  min-height: 44px;
+  min-width: 44px;
+  display: grid;
+  place-items: center;
+  font: 500 13px/1 var(--studio-sans);
+  font-variant-numeric: tabular-nums;
+  color: var(--wine);
+  border-radius: 8px;
+}
+.align button[aria-pressed="true"] { color: var(--sheet); background: var(--wine); }
+.scale { flex: 1; min-width: 0; gap: 7px; }
+.scale input { width: 100%; min-width: 0; height: 44px; margin: 0; accent-color: var(--wine); cursor: ew-resize; }
+.scale button:disabled { color: var(--soft); }
+.suggestions { flex-wrap: wrap; gap: 6px; }
+.suggestions button {
+  color: var(--soft);
+  font: 450 12px/1.26 var(--studio-sans);
+  min-height: 38px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+}
+.suggestions button[aria-pressed="true"] { background: var(--tint); color: var(--wine); border-color: var(--wine); }
+.proofs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px; margin: 2px 0 7px; }
+.proofs button {
+  display: grid;
+  grid-template: minmax(94px,1fr) auto / minmax(0,1fr);
+  min-width: 0;
+  position: relative;
+  padding: 0;
+  overflow: hidden;
+  color: var(--soft);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.proofLabel {
+  display: grid;
+  place-items: center;
+  font: 450 12px/1.14 var(--studio-sans);
+  min-height: 34px;
+  padding: 4px 1px;
+  overflow-wrap: anywhere;
+}
+.proofs button[aria-pressed="true"] {
+  border-color: var(--photo-accent);
+  box-shadow: 0 0 0 1px var(--photo-accent);
+  color: var(--photo-ink);
+}
+.tick {
+  position: absolute;
+  top: 4px; right: 4px;
+  padding: 2px;
+  background: var(--photo-accent);
+  color: var(--photo-paper);
+  border-radius: 50%;
+}
+@container editor (max-width: 306px) {
+  .adjust { flex-wrap: wrap; gap: 4px; }
+  .scale { flex: 1 1 128px; }
+  .proofs { gap: 5px; }
+  .proofLabel { font-size: 11px; }
+}
+@media (hover: hover) {
+  .proofs button:hover { border-color: var(--photo-accent); }
+  .suggestions button:hover { color: var(--wine); border-color: var(--wine); }
+}

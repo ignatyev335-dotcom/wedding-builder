@@ -43,6 +43,8 @@
 }
 .tabs button:focus-visible { outline: 2px solid var(--wine); outline-offset: -2px; }
 @container design-tabs (max-width: 362px) {
+  .tabs[data-tab-count="4"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, .82fr); }
+  .tabs[data-tab-count="4"] > button { font-size: clamp(10px, 3.8cqi, 12px); white-space: nowrap; }
   .tabs[data-tab-count="5"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
   .tabs > button { min-height: 44px; }
   .tabs[data-tab-count="5"] > button { grid-column: span 2; }

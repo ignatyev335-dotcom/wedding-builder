@@ -55,7 +55,7 @@ test("comparison respects device photos, the matching face area, art-only design
   const desktop = { x: .1, y: .2, width: .3, height: .4 };
   const mobile = { x: .2, y: .1, width: .4, height: .3 };
   const draft = {
-    ...makeEditorialDemo(editorialThemes[1]), heroImageDesktop: "/wide.jpg", heroImageMobile: "/phone.jpg",
+    ...makeEditorialDemo(editorialThemes[1]), designPolicy: undefined, heroImageDesktop: "/wide.jpg", heroImageMobile: "/phone.jpg",
     coverFocusDesktop: desktop, coverFocusMobile: mobile, coverFont: "CAVEAT", coverLayout: "BELOW",
   };
   const left = designProof(draft, "EDITORIAL", "draft");

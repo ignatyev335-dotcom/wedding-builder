@@ -47,6 +47,8 @@ import {
 } from "./theme/guest-experience";
 import { giftDestination, resolveCountdownStyle } from "./theme/guest-flow";
 import { CountdownArt } from "./theme/countdown-art";
+import { defaultPhotoChapterIcons } from "@/features/constructor/lib/photo-chapters";
+import { PhotoChapterIcon } from "./theme/photo-chapter-icon";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
 import folkStyle from "./theme/folk-edition.module.css";
@@ -185,9 +187,6 @@ export function InvitationPreview({
   const folkEdition = folk ? folkStyle.edition : currentTheme === "FOLK_BLOOM" ? folkBloomEdition
     : currentTheme === "FOLK_FROST" ? folkFrostEdition : currentTheme === "FOLK_LINEN" ? folkLinenEdition : "";
 
-  const ornament = (chapter: IllustratedChapter) => hasDesignedCover && (
-    <ChapterEmblem theme={currentTheme} chapter={chapter} />
-  );
   const swappedAfterWedding = Boolean(activePostWeddingMode && postWeddingHeroImage);
   const cover = coverSources({
     heroImageDesktop: activeHeroImageDesktop, heroImageMobile: activeHeroImageMobile, coverPhoto,
@@ -196,6 +195,13 @@ export function InvitationPreview({
   }, previewMode);
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
   const universalDesign = isUniversalDesign(currentTheme, draft.designPolicy);
+  // A published wedding keeps its previous chapter layout until republished.
+  const icons = universalDesign ? composer?.chapterIcons ?? (isPublic ? undefined : defaultPhotoChapterIcons) : undefined;
+  const ornament = (chapter: IllustratedChapter) => hasDesignedCover && (icons ? (
+    <figure data-emblem={chapter} aria-hidden="true"><PhotoChapterIcon chapter={chapter} pack={icons}/></figure>
+  ) : (
+    <ChapterEmblem theme={currentTheme} chapter={chapter} />
+  ));
   const customFontFace = getDesignThemeFontFace(designTheme, customFont);
 
   const guestCanReply = !activePostWeddingMode && platformContent.rsvpEnabled && moduleVisibility.RSVP;
@@ -255,6 +261,7 @@ export function InvitationPreview({
       data-invitation-theme={currentTheme}
       data-chronology-finish={universalDesign ? "relief" : undefined}
       data-composer-palette={composer?.palette}
+      data-photo-chapters={icons}
       lang={language.toLowerCase()}
     >
       {customFontFace && <style>{customFontFace}</style>}
@@ -365,7 +372,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      {hasDesignedCover && !folkCollection && !activePostWeddingMode && (
+      {hasDesignedCover && !folkCollection && !icons && !activePostWeddingMode && (
         <InvitationGuide
           order={blockOrder}
           prefix={chapterId}

@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
-import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
 import { getEditorialTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -33,7 +33,7 @@ function FittingCover({ theme, draft, photo }: { theme: EditorialTheme; draft: C
       partnerTwoName={draft.partnerTwoName.trim() || exampleBride}
       weddingDate={draft.weddingDate || "2027-08-14"}
       composerDevice="mobile" coverFont={studio ? draft.coverFont : undefined}
-      photoComposer={studio ? { ...defaultPhotoComposer, palette: draft.photoPalette ?? defaultPhotoComposer.palette } : undefined} />
+      photoComposer={studio ? { ...newPhotoStudioComposer, palette: draft.photoPalette ?? newPhotoStudioComposer.palette } : undefined} />
   );
 }
 

@@ -22,6 +22,7 @@ const { effectiveDesign, isAuthorDesign, isUniversalDesign, universalCalendar, u
 const policy = "TEMPLATE_TIERS";
 const custom = Object.freeze({
   ...makeEditorialDemo(editorialThemes.find(({ code }) => code === "EDITORIAL")),
+  designPolicy: undefined,
   designTheme: { id: "chosen" }, customFont: { family: "Favourite" }, decorativeAsset: { id: "ribbon" },
   photoComposer: { ...defaultPhotoComposer, customText: "Свой текст", textMode: "CUSTOM" },
   coverFont: "CAVEAT", fontCode: "MARCK", coverLayout: "LEFT", photoMask: "ARCH", cardStyle: "AURORA",

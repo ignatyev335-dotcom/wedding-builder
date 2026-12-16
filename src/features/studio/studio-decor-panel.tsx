@@ -9,6 +9,7 @@ import { getDesignThemeFontFace } from "@/features/constructor/lib/design-theme-
 import { defaultPhotoComposer, photoPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { PhotoChapterPicker } from "./photo-chapter-picker";
 import studio from "./studio.module.css";
 import s from "./studio-decor-panel.module.css";
 
@@ -69,8 +70,9 @@ export function StudioDecorPanel() {
     .map(name => [...name.trim()][0]).filter(Boolean).join(" & ") || "А & М";
   return (
     <div className={s.panel} data-studio-decor>
-      <h1 className={studio.heading}>Палитра</h1>
+      <h1 className={studio.heading}>Стиль приглашения</h1>
       <PhotoPaletteControl settings={composer} monogram={monogram}/>
+      <PhotoChapterPicker settings={composer} onChange={v.setPhotoComposer}/>
     </div>
   );
 }

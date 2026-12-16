@@ -1,5 +1,5 @@
-import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
-import type { BuilderModule, WeddingBuilderData } from "@/entities/wedding/model";
+import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
+import { tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
@@ -146,7 +146,12 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     heroImageDesktop: editorialImage,
     heroImageMobile: editorialImage,
     coverPhoto: editorialImage,
-    ...(theme.code === "EDITORIAL" ? { photoComposer: defaultPhotoComposer } : {}),
+    ...(theme.code === "EDITORIAL" ? {
+      designPolicy: tieredDesignPolicy,
+      photoComposer: { ...newPhotoStudioComposer, desktop: { x: .5, y: 1 }, scaleDesktop: .8 },
+      calendarStyle: "ARCH",
+      timerStyle: "MINIMAL",
+    } : {}),
     galleryPhotos: [],
     dressMoodboard: [],
     faqItems: [

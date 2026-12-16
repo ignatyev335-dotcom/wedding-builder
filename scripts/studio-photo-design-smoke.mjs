@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
+  origin.href === origin.origin + "/" && process.env.VOWLY_DISPOSABLE_DB === "1",
+  "Only run against a disposable local database");
+const shots = process.env.VOWLY_SCREEN_DIR;
+if (shots) await mkdir(shots, { recursive: true });
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH,
+  args: ["--no-sandbox", "--disable-dev-shm-usage"] });
+const errors = [];
+
+async function builder(width, touch) {
+  const page = await browser.newPage({ baseURL: origin.origin, locale: "ru-RU", reducedMotion: "reduce",
+    viewport: { width, height: 900 }, hasTouch: touch, isMobile: touch });
+  page.setDefaultTimeout(45000);
+  await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
+  await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
+  page.on("pageerror", error => errors.push(error.message));
+  await page.goto("/create?theme=in-frame");
+  await page.locator('[data-create-ready="true"]').waitFor();
+  await page.getByLabel("Имя жениха", { exact: true }).fill("Михаил");
+  await page.getByLabel("Имя невесты", { exact: true }).fill("София");
+  await page.locator('[name="weddingDate"]').fill((new Date().getFullYear() + 2) + "-09-19");
+  await page.locator('[name="acceptedTerms"]').check();
+  await page.getByTestId("create-invitation").click();
+  await page.waitForURL(/\/builder\//);
+  await page.locator('[data-vowly-studio="ready"]').waitFor();
+  return page;
+}
+
+const frame = page => page.locator("#studio-preview");
+const article = page => page.locator('article[data-invitation-theme="EDITORIAL"]');
+const ownerCover = page => frame(page).locator('[data-photo-composer]');
+const labels = ["Шаблоны", "Обложка", "Календарь", "Стиль"];
+const phrase = "Вместе начинается наша история";
+
+async function photoFixture(page) {
+  const data = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    Object.assign(canvas, { width: 1440, height: 900 });
+    const ctx = canvas.getContext("2d");
+    const sky = ctx.createLinearGradient(0, 0, 1440, 900);
+    sky.addColorStop(0, "#806264"); sky.addColorStop(1, "#25302b");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, 1440, 900);
+    ctx.fillStyle = "#e9c6a9"; ctx.beginPath(); ctx.arc(625, 307, 135, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#755248"; ctx.beginPath(); ctx.arc(902, 360, 123, 0, Math.PI * 2); ctx.fill();
+    return canvas.toDataURL("image/png").split(",")[1];
+  });
+  return { name: "synthetic-cover.png", mimeType: "image/png", buffer: Buffer.from(data, "base64") };
+}
+
+async function noShortcutLinks(page) {
+  assert.equal(await article(page).count(), 1);
+  assert.equal(await article(page).getByRole("navigation", { name: "К разделам приглашения" }).count(), 0);
+}
+
+try {
+  const desktop = await builder(1440, false);
+  await desktop.locator('[data-studio-tab="design"]').click();
+  const tabs = desktop.getByRole("tablist", { name: "Разделы дизайна" });
+  assert.deepEqual(await tabs.getByRole("tab").allTextContents(), labels);
+  await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
+  await desktop.getByTestId("cover-photo-input").setInputFiles(await photoFixture(desktop));
+  await desktop.getByText("Обложка сохранена.", { exact: true }).waitFor();
+  const typography = desktop.locator("[data-photo-composer-editor]");
+  await typography.waitFor();
+  const options = typography.locator("[data-composer-lettering-choice]");
+  assert.equal(await options.count(), 15);
+  const preset = typography.locator('[data-composer-lettering-choice="VOWS"]');
+  const value = await preset.getAttribute("data-composer-lettering-choice");
+  await preset.click();
+  await typography.locator("[data-composer-font]").selectOption("MARCK");
+  const kicker = typography.locator("[data-composer-kicker]");
+  await kicker.fill(phrase);
+  await kicker.blur();
+  await ownerCover(desktop).getByText(phrase, { exact: true }).waitFor();
+  const grab = typography.locator("[data-composer-handle]");
+  await grab.scrollIntoViewIfNeeded();
+  const editorFrame = typography.locator("[data-composer-stage]");
+  const proof = await editorFrame.boundingBox();
+  const pointer = await grab.boundingBox();
+  assert.ok(proof && pointer);
+  await desktop.mouse.move(pointer.x + pointer.width / 2, pointer.y + pointer.height / 2);
+  await desktop.mouse.down();
+  await desktop.mouse.move(proof.x + proof.width * .15, pointer.y + pointer.height / 2 - 28, { steps: 10 });
+  await desktop.mouse.up();
+  await frame(desktop).locator('[data-photo-composer][data-composer-align="left"]').waitFor();
+  const scale = typography.locator("[data-composer-scale]");
+  await scale.focus();
+  await scale.press("ArrowRight");
+  const size = await scale.inputValue();
+  assert.notEqual(size, "100");
+  await desktop.locator('[data-save-state="saved"]').waitFor();
+  if (shots) await desktop.screenshot({path: shots + "/studio-cover-1440.png"});
+
+  await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
+  const icons = desktop.locator('[data-decor-group="icons"]');
+  await icons.waitFor();
+  assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 3);
+  assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
+  await icons.locator('[data-chapter-icons-choice="RELIEF"]').click();
+  await frame(desktop).locator('[data-photo-chapters="RELIEF"]').waitFor();
+  assert.ok(await frame(desktop).locator('svg[data-photo-icon][data-photo-pack="RELIEF"]').count() >= 4);
+  await noShortcutLinks(desktop);
+  await desktop.locator('[data-save-state="saved"]').waitFor();
+  await desktop.reload();
+  await desktop.locator('[data-vowly-studio="ready"]').waitFor();
+  await desktop.locator('[data-chapter-icons-choice="RELIEF"][aria-pressed="true"]').waitFor();
+  await ownerCover(desktop).getByText(phrase, { exact: true }).waitFor();
+  assert.equal(await ownerCover(desktop).getAttribute("data-composer-lettering"), value);
+  assert.equal(await ownerCover(desktop).getAttribute("data-cover-font"), "MARCK");
+  assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
+  await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
+  assert.equal(await scale.inputValue(), size);
+
+  await desktop.locator('[data-studio-tab="publish"]').click();
+  const id = new URL(desktop.url()).pathname.split("/").at(-1);
+  const published = desktop.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + id)
+    && r.request().method() === "PATCH" && r.request().postDataJSON().status === "PUBLISHED");
+  await desktop.getByTestId("publication-submit").click();
+  assert.equal((await published).status(), 200);
+  const path = await desktop.getByRole("link", { name: "Открыть опубликованное приглашение" }).getAttribute("href");
+  const guest = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
+    locale: "ru-RU" });
+  await guest.route("**/*", route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
+  guest.on("pageerror", error => errors.push(error.message));
+  await guest.goto(path);
+  await guest.locator('[data-invitation-ready="true"]').waitFor();
+  await guest.locator('article[data-photo-chapters="RELIEF"]').getByText(phrase, { exact: true }).waitFor();
+  await noShortcutLinks(guest);
+  assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-composer-lettering"), value);
+  assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-cover-font"), "MARCK");
+  assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-composer-align"), "left");
+  await guest.evaluate(() => document.fonts.ready);
+  const x = await guest.locator("[data-photo-composer]").evaluate(stage => {
+    const edges = [...stage.querySelectorAll("[data-photo-kicker], [data-photo-names] > span, [data-photo-meta]")]
+      .map(node => node.getBoundingClientRect().left);
+    return Math.max(...edges) - Math.min(...edges);
+  });
+  assert.ok(x < 2, "Names, headline and metadata must actually share one left edge: " + x);
+  assert.ok(await guest.locator("[data-photo-icon][data-photo-pack=RELIEF]").count() >= 4);
+  assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
+  if (shots) await guest.screenshot({path: shots + "/published-photo-390.png",fullPage:true});
+
+  await desktop.locator('[data-studio-tab="design"]').click();
+  await tabs.getByRole("tab", { name: "Шаблоны", exact: true }).click();
+  await desktop.getByRole("button", { name: "Красное окно", exact: true }).click();
+  await frame(desktop).locator('[data-invitation-theme="FOLK"]').waitFor();
+  assert.equal(await frame(desktop).locator('[data-photo-chapters]').count(), 0);
+  assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["Шаблоны", "Обложка"]);
+  await desktop.locator('[data-save-state="saved"]').waitFor();
+  await guest.reload();
+  await guest.locator('article[data-photo-chapters="RELIEF"]').getByText(phrase, { exact: true }).waitFor();
+  await noShortcutLinks(guest);
+  await desktop.getByRole("button", { name: "Фотостудия", exact: true }).click();
+  await frame(desktop).locator('[data-photo-chapters="RELIEF"]').getByText(phrase, { exact: true }).waitFor();
+  assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
+  assert.deepEqual(errors, []);
+  console.log("PASS Photo Studio 15 lettering styles, saved text and scale, icon picker, mobile publication, no shortcut bar and isolated Red Window.");
+} finally {
+  await browser.close();
+}

@@ -1,7 +1,7 @@
 "use client";
 
 import { CalendarDays, Check, ChevronDown, ChevronRight, Eye, LayoutTemplate, RotateCcw, ScanFace, Timer, Type } from "lucide-react";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { memo, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
 
 import { tieredDesignPolicy, type CalendarStyleCode, type CountdownStyleCode, type CoverLayoutCode, type FontCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
@@ -21,6 +21,12 @@ import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { designProof } from "./design-proof";
 import s from "./style-mixer.module.css";
+
+// These decorative proofs do not change on selection, autosave or rail paging.
+const CalendarProof = memo(WeddingDateCard);
+const TimerProof = memo(CountdownArt);
+const exampleTime = [28, 8, 30, 5] as const;
+const exampleDate = new Date("2028-07-14T12:00:00Z");
 
 const fonts = {
   AUTO: "По шаблону", CORMORANT: "Cormorant", ORANIENBAUM: "Oranienbaum", PLAYFAIR: "Playfair",
@@ -174,15 +180,15 @@ function CoverStyles({ focus, preview, openMedia }: Pick<Props, "focus" | "previ
 function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "preview" | "openContent">) {
   const v = useWeddingStore();
   const [now] = useState(() => Date.now());
+  const date = useMemo(() => invitationDay(v.weddingDate), [v.weddingDate]);
   if (isAuthorDesign(v.currentTheme, v.designPolicy)) return null;
   const universal = isUniversalDesign(v.currentTheme, v.designPolicy);
   const calendar = universal ? universalCalendar(v.calendarStyle) : v.calendarStyle ?? "AUTO";
   const timer = universal ? universalTimer(v.timerStyle) : v.timerStyle ?? v.countdownStyle;
-  const date = invitationDay(v.weddingDate);
   const after = v.postWeddingMode || (v.postWeddingAutoEnabled && afterWedding(v.weddingDate, now));
   const calendarVisible = Boolean(date) && !after && v.platformContent.greetingEnabled && !v.hiddenBlocks?.includes("WELCOME");
   const timerVisible = !after && v.moduleVisibility.COUNTDOWN;
-  const sampleDate = date ?? new Date("2028-07-14T12:00:00Z");
+  const sampleDate = date ?? exampleDate;
   const calendarAuto = resolveCalendarStyle(v.currentTheme);
   const timerAuto = resolveCountdownStyle(v.currentTheme, "AUTO");
 
@@ -203,12 +209,12 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
 
   function calendarSample(style: CalendarStyleCode) {
     return <span className={s.calendarSpecimen}>
-      <WeddingDateCard date={sampleDate} time="" language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
+      <CalendarProof date={sampleDate} time="" language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
     </span>;
   }
   function timerSample(style: CountdownStyleCode) {
     return <span className={s.timerSpecimen}>
-      <CountdownArt style={style === "AUTO" ? timerAuto : style} values={[28,8,30,5]} language={v.language} collection={universal} compact/>
+      <TimerProof style={style === "AUTO" ? timerAuto : style} values={exampleTime} language={v.language} collection={universal} compact/>
     </span>;
   }
 

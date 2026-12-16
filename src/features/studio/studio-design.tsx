@@ -6,7 +6,8 @@ import {
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
-import { defaultPhotoComposer, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
@@ -59,7 +60,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     // The old «В кадре» shares its code with the studio. Only an explicit pick
     // opts it in. Undo can restore the old cover, including the missing marker.
     const next = code !== "EDITORIAL" ? v.photoComposer
-      : undo ? previous?.composer : v.photoComposer ?? defaultPhotoComposer;
+      : undo ? previous?.composer : v.photoComposer ?? newPhotoStudioComposer;
     if (code !== v.currentTheme || next !== v.photoComposer) {
       setPrevious({ code: v.currentTheme, composer: v.photoComposer });
       if (code !== v.currentTheme) v.setCurrentTheme(code);
@@ -116,7 +117,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
           setPrevious(undefined);
           useWeddingStore.setState({
             designPolicy: "TEMPLATE_TIERS",
-            ...(v.currentTheme === "EDITORIAL" && !v.photoComposer && {photoComposer:defaultPhotoComposer}),
+            ...(v.currentTheme === "EDITORIAL" && !v.photoComposer && {photoComposer:newPhotoStudioComposer}),
           });
           focus("HERO");
         }}>Применить новый режим</button>
@@ -143,7 +144,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools}>
       <MediaPanel scope="cover"/>
     </section>
-    {edition === "legacy" && composer && <section className={d.coverText} aria-label="Расположение надписи">
+    {edition !== "author" && composer && <section className={d.coverText} aria-label="Расположение надписи">
       <h2>Надпись на фото</h2>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
     </section>}
@@ -154,7 +155,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     <header className={d.chapter}>
       <h1 className={s.heading}>Календарь и таймер</h1>
       <p>Выберите календарь и таймер. Их можно сочетать как угодно.</p>
-      {edition === "free" && <p className={d.mouseNote}>Листайте колесом над образцами или тяните плитки в сторону.</p>}
+      {edition === "free" && <p className={d.mouseNote}>Чтобы листать варианты вбок, зажмите плитку и тяните. Колесо листает страницу вверх и вниз.</p>}
     </header>
     <StyleMixer area="date" focus={focus} preview={preview} openContent={() => go("content")}/>
   </>;

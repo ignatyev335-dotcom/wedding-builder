@@ -7,7 +7,8 @@ import { coverTopInset } from "@/features/constructor/lib/cover-layout";
 import { isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import {
-  cropFit, cropPosition, cropZoom, photoPalettes, type PhotoComposer, type Point,
+  cropFit, cropPosition, cropZoom, photoLetterings, photoPalettes, photoTextAlignment,
+  type PhotoComposer, type PhotoLettering, type Point,
 } from "@/features/constructor/lib/photo-composer";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { CoverPlacement } from "./cover-placement";
@@ -66,7 +67,9 @@ function MoveHandle({ language, preview, commit }: {
     if (!start || e.pointerId !== start.id) return null;
     const dx = e.clientX - start.left, dy = e.clientY - start.top;
     if (Math.hypot(dx, dy) < 3) return null;
-    return { x: cap(start.x + dx / start.dx), y: cap(start.y + dy / start.dy) };
+    const x = cap(start.x + dx / start.dx);
+    // Magnetic centre while dragging only; arrow keys remain precise.
+    return { x: Math.abs(x - .5) < .045 ? .5 : x, y: cap(start.y + dy / start.dy) };
   }
   function cancel(e: PointerEvent<HTMLButtonElement>) {
     if (drag.current?.id !== e.pointerId) return;
@@ -100,6 +103,86 @@ function MoveHandle({ language, preview, commit }: {
   </button>;
 }
 
+type Couple = { first: string; second: string; language: LanguageCode };
+type Join = (typeof photoLetterings)[PhotoLettering]["join"];
+
+function LinkMark({ kind, language }: { kind: Join; language: LanguageCode }) {
+  const mark = kind === "and" ? ({ RU: "и", EN: "and", ZH: "与" })[language]
+    : kind === "amp" ? "&" : kind === "plus" ? "+" : kind === "cross" ? "×" : null;
+  return <i aria-hidden="true" data-join={kind}>
+    {mark ?? <svg viewBox="0 0 64 24" fill="none" stroke="currentColor"
+      strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round">
+      {kind === "heart" && <path d="M1 14Q13 17 20 10C25 4 25 3 28 3C32 3 33 8 33 8C36 1 43 2 43 7C43 12 35 17 32 21C30 17 21 12 23 6M39 14Q46 8 52 13T63 13"/>}
+      {kind === "slash" && <path d="M25 21 39 3"/>}
+      {kind === "rings" && <>
+        <circle cx="27" cy="12" r="9"/><circle cx="37" cy="12" r="9"/>
+        <path d="M2 12H13M51 12H62"/>
+      </>}
+      {kind === "floret" && <path d="M1 12H19M45 12H63M32 12C15 -2 15 26 32 12C49 -2 49 26 32 12C22 -2 42 -2 32 12C22 26 42 26 32 12ZM12 12L15 9L18 12L15 15Z M46 12L49 9L52 12L49 15Z"/>}
+      {kind === "sprig" && <path d="M2 19Q28 19 61 5M12 18Q10 10 5 9Q5 16 12 18M22 16Q19 8 13 7Q14 14 22 16M32 14Q32 6 24 3Q24 10 32 14M43 11Q43 4 51 2Q49 9 43 11M20 17Q24 22 31 21Q26 16 20 17M36 13Q41 19 48 17Q43 12 36 13M51 8Q58 13 62 10Q58 7 51 8"/>}
+      {kind === "bow" && <path d="M1 17C15 24 19 9 31 12C16 9 16 1 23 3C28 4 32 12 32 12C38 1 47 1 44 6C42 10 32 12 32 12C44 9 49 23 63 17M32 12Q29 19 24 21M32 12Q35 20 41 21"/>}
+      {kind === "stars" && <path d="M32 1Q32 12 22 12Q32 12 32 23Q32 12 42 12Q32 12 32 1ZM13 7V15M9 11H17M50 10V18M46 14H54"/>}
+    </svg>}
+  </i>;
+}
+
+function Pair({ first, second, language, lettering }: Couple & { lettering?: PhotoLettering }) {
+  return <>
+    {first && <span dir="auto">{first}</span>}
+    {first && second && (lettering
+      ? <LinkMark kind={photoLetterings[lettering].join} language={language}/>
+      : <i aria-hidden="true">&amp;</i>)}
+    {second && <span dir="auto">{second}</span>}
+  </>;
+}
+
+function Monogram({ first, second }: Pick<Couple, "first" | "second">) {
+  return <span aria-hidden="true" className={css.seal}>{Array.from(first)[0]}{Array.from(second)[0]}</span>;
+}
+
+// Scale a whole composition in frame-relative units. A long double name
+// takes two lines instead of stranding its connector on a third line.
+function typeset(lettering: PhotoLettering, first: string, second: string,
+  device: "mobile" | "desktop", override?: FontCode | null, custom?: string, scale = 1) {
+  const { font: preset, flow } = photoLetterings[lettering];
+  const font = override ?? preset;
+  const width = (word: string) => Array.from(word).reduce((sum, ch) =>
+    sum + (/[ЖМШЩЫЮW]/i.test(ch) ? 1.32 : /[\sіli]/.test(ch) ? .55 : 1), 0);
+  const a = width(first), b = width(second);
+  const row = !custom && (flow === "row" || flow === "auto" && device === "desktop")
+    && a + b <= (device === "mobile" ? 19 : 23);
+  const wide = font === "MONTSERRAT" || font === "PLAYFAIR" || lettering === "LACE" || lettering === "ALBUM";
+  const length = row ? a + b + 2.4 : Math.max(a, b, 1);
+  const capacity = (device === "mobile" ? 11 : 19) * (wide ? .82 : 1);
+  const fit = custom ? Math.sqrt(30 / Math.max(1, custom.length)) : capacity / length;
+  return {
+    font, flow: row ? "row" : "stack",
+    style: {
+      ...getCoverFontStyle(font),
+      "--composer-fit": Math.min(1, Math.max(.26, fit)),
+      "--letter-size": scale,
+    } as CSSProperties,
+  };
+}
+
+// A quiet paper proof of the same type rules and ornaments as the actual
+// cover. No duplicate pictures, device listeners or date formatters per tile.
+export function PhotoLetteringSample({ lettering, first, second }: {
+  lettering: PhotoLettering; first: string; second: string;
+}) {
+  const type = typeset(lettering, first, second, "mobile");
+  return <span className={css.proof} aria-hidden="true">
+    <span className={css.stage} data-sample="" data-cover-font={type.font} style={type.style}>
+      <span className={css.caption} data-lettering={lettering} data-flow={type.flow}>
+        {lettering === "MONOGRAM" && <Monogram first={first} second={second}/>}
+        <span className={css.kicker}>Наша свадьба</span>
+        <span className={css.names}><Pair first={first} second={second} language="RU" lettering={lettering}/></span>
+        <span className={css.meta}><time>14 июля</time></span>
+      </span>
+    </span>
+  </span>;
+}
+
 /** One composition for the edit surface, the invitation preview and the guest. */
 export function PhotoComposerCover({
   slug, first, second, weddingDate, ceremonyTime, venueName, language = "RU", settings,
@@ -128,6 +211,10 @@ export function PhotoComposerCover({
   const custom = postWedding ? "" : settings.customText.trim();
   const mode = postWedding && settings.textMode !== "HIDDEN" ? "DETAILS" : settings.textMode;
   const visible = mode !== "HIDDEN" && (mode !== "CUSTOM" || !!custom || !!onPositionChange);
+  const lettering = draft ? settings.lettering ?? "CLASSIC" : settings.lettering;
+  const type = lettering && typeset(lettering, first, second, target, coverFont,
+    mode === "CUSTOM" ? custom : undefined, target === "mobile" ? settings.scaleMobile : settings.scaleDesktop);
+  const kicker = postWedding ? thanks[language] : settings.kicker?.trim() ?? weddingCopy[language].invitation;
   const day = invitationDay(weddingDate);
   const date = day && new Intl.DateTimeFormat(locales[language], {
     day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
@@ -142,6 +229,7 @@ export function PhotoComposerCover({
     "--composer-surface": palette.surface, "--composer-ink": palette.ink,
     "--composer-accent": palette.accent, "--composer-gradient": palette.gradient,
     "--composer-fit": Math.max(.31, Math.min(1, scale)),
+    ...type?.style,
     "--composer-crop": crop && cropPosition(crop),
     "--composer-crop-fit": crop && cropFit(crop),
     "--composer-crop-zoom": crop && cropZoom(crop),
@@ -152,7 +240,8 @@ export function PhotoComposerCover({
     "--composer-y": point && cap(point.y) * 100 + "%",
   } as CSSProperties;
   return <Wrap className={css.stage} data-invitation-cover={slug} data-photo-hero="" data-photo-variant="EDITORIAL"
-    data-photo-compact={compact} data-cover-layout={layout} data-cover-font={coverFont}
+    data-photo-compact={compact} data-cover-layout={layout} data-cover-font={type?.font ?? coverFont}
+    data-composer-lettering={lettering} data-composer-align={lettering && photoTextAlignment(point)}
     data-photo-motion={motion && !compact && !onPositionChange || undefined}
     data-photo-composer="" data-composer-stage="" data-composer-device={target}
     data-composer-tone={settings.palette} data-composer-shade={settings.overlay}
@@ -173,16 +262,14 @@ export function PhotoComposerCover({
     </>}
     <span className={css.shade} data-photo-shade="" aria-hidden="true" />
     <Wrap data-photo-content="" className={visible ? css.content : undefined} hidden={!visible}>
-      {visible && <Wrap data-composer-caption={settings.caption} className={css.caption}>
-          {mode === "DETAILS" && <span className={css.kicker} data-photo-kicker="">
-            {postWedding ? thanks[language] : weddingCopy[language].invitation}
-          </span>}
+      {visible && <Wrap data-composer-caption={settings.caption} className={css.caption}
+        data-lettering={lettering} data-flow={type?.flow}>
+          {lettering === "MONOGRAM" && mode !== "CUSTOM" && (first || second) &&
+            <Monogram first={first} second={second}/>}
+          {mode === "DETAILS" && kicker && <span className={css.kicker} data-photo-kicker="">{kicker}</span>}
           <Heading className={css.names} data-photo-names="" dir="auto">
-            {mode === "CUSTOM" ? (custom || "Ваша надпись") : <>
-              {first && <span dir="auto">{first}</span>}
-              {first && second && <i aria-hidden="true">&amp;</i>}
-              {second && <span dir="auto">{second}</span>}
-            </>}
+            {mode === "CUSTOM" ? (custom || "Ваша надпись")
+              : <Pair first={first} second={second} language={language} lettering={lettering}/>}
           </Heading>
           {mode === "DETAILS" && !postWedding && (date || venueName) &&
             <span className={css.meta} data-photo-meta="">
