@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Landing } from "@/features/landing/landing";
+import { CinematicLanding } from "@/features/landing/cinematic-landing";
 import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/platform-visual/config";
 
 export const dynamic = "force-dynamic";
@@ -14,5 +14,5 @@ export default async function HomePage() {
   const copy = Object.fromEntries(Object.entries(visual.landing).filter(([field, value]) =>
     typeof value === "string" && value !== defaults[field as keyof typeof defaults],
   ));
-  return <Landing copy={copy} />;
+  return <CinematicLanding copy={copy} />;
 }

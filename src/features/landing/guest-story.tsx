@@ -12,7 +12,7 @@ import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { displayDate } from "./try-on";
 import s from "./guest-story.module.css";
 
-type Props = { slug: string; date: string; events: TimelineEvent[]; venue: string; palette: string[] };
+type Props = { slug: string; date: string; events: TimelineEvent[]; venue: string; palette: string[]; embedded?: boolean };
 const steps = [
   ["day", "Программа", "Покажите, во сколько встречаемся и как добраться. Карта, календарь и таймер, дресс-код, музыка, подарки и контакты координатора: оставьте только нужные разделы."],
   ["share", "Ссылка", "Отправьте одну ссылку всем или сделайте именные приглашения. QR-код можно напечатать, а для закрытой свадьбы включить PIN. Гостям не нужен аккаунт."],
@@ -75,14 +75,14 @@ function Reply() {
   );
 }
 
-export function GuestStory({ slug, ...agenda }: Props) {
+export function GuestStory({ slug, embedded, ...agenda }: Props) {
   const [selected, setSelected] = useState<(typeof steps)[number][0]>("day");
   const [origin, setOrigin] = useState("");
   const href = "/demo/" + slug;
   const step = steps.find(([id]) => id === selected) ?? steps[0];
 
   return (
-    <section className={s.features} id="features" aria-labelledby="guest-title" data-product-section="features">
+    <section className={s.features} id={embedded ? undefined : "features"} aria-labelledby="guest-title" data-product-section={embedded ? undefined : "features"}>
       <div className={s.spread}>
         <div className={s.words}>
           <p className={s.eyebrow}>Гость и пара</p>

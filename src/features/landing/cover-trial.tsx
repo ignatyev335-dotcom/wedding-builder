@@ -21,9 +21,9 @@ const fonts = [
 ] as const;
 const subscribe = () => () => {};
 
-type Props = { theme: EditorialTheme; photo: string | null; first: string; second: string; date: string };
+type Props = { theme: EditorialTheme; photo: string | null; first: string; second: string; date: string; embedded?: boolean };
 
-export function CoverTrial({ theme, photo, first, second, date }: Props) {
+export function CoverTrial({ theme, photo, first, second, date, embedded }: Props) {
   const router = useRouter();
   const [one, setOne] = useState("");
   const [two, setTwo] = useState("");
@@ -57,7 +57,7 @@ export function CoverTrial({ theme, photo, first, second, date }: Props) {
   }
 
   return (
-    <section className={s.trial} id="how" aria-labelledby="trial-title" data-product-section="how">
+    <section className={s.trial} id={embedded ? undefined : "how"} aria-labelledby="trial-title" data-product-section={embedded ? undefined : "how"}>
       <div className={s.intro}>
         <h2 id="trial-title">Ваши имена на обложке</h2>
         <p>Выберите шрифт и оттенок для всего приглашения. В редакторе добавьте своё фото и перетащите надпись пальцем в любую точку кадра.</p>

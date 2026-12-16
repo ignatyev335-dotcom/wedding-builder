@@ -16,10 +16,7 @@ try {
     await page.goto(origin.href);
     const primary = page.locator('[data-product-section="hero"] a[href^="/create"]').first();
     await primary.waitFor();
-    assert.equal(await primary.evaluate(node => getComputedStyle(node).backgroundColor),
-      "rgb(82, 97, 68)", "Homepage primary button is olive");
-    assert.equal(await page.locator('[data-landing-edition="editorial"]').evaluate(node => getComputedStyle(node).backgroundColor),
-      "rgb(245, 242, 233)", "Homepage is linen");
+    assert.equal(await page.locator('[data-landing-edition="cinematic"]').count(), 1);
     await page.locator(".cookie-banner").waitFor();
     const available = await primary.evaluate(el => {
       const r=el.getBoundingClientRect();
@@ -30,6 +27,7 @@ try {
     const fitting = page.locator("#how");
     assert.ok(await fitting.evaluate(el => el.compareDocumentPosition(document.querySelector("#templates")) & Node.DOCUMENT_POSITION_FOLLOWING),
       "the functional fitting should be before the long catalog");
+    await fitting.getByRole("button", {name: "Примерить обложку"}).click();
     await fitting.getByLabel("Первое имя", {exact:true}).fill("Лада");
     await fitting.getByLabel("Второе имя", {exact:true}).fill("Глеб");
     await fitting.getByLabel("Дата свадьбы", {exact:true}).fill("2031-07-14");

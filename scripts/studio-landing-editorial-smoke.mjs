@@ -4,13 +4,13 @@ assert.ok(url.protocol === "https:" || ["localhost", "127.0.0.1"].includes(url.h
 const res = await fetch(url);
 assert.equal(res.status, 200);
 const html = await res.text();
-assert.ok(html.includes('data-landing-edition="editorial"'), "expect the new homepage");
-for (const id of ["how","features","templates","folk-collection","after","faq"]) {
+assert.ok(html.includes('data-landing-edition="cinematic"'), "expect the new homepage");
+for (const id of ["how","features","templates","after","faq"]) {
   assert.ok(html.includes('id="' + id + '"'), "missing " + id);
 }
 assert.match(html, /\/demo\/red-window\/after-wedding/);
 assert.match(html, /\/dashboard/);
-assert.match(html, /Вопросы по вашему сценарию/);
+assert.match(html, /Частые/);
 console.log("PASS homepage HTML: editor, guest walkthrough, catalog, dashboard, and after-wedding");
 
 if (process.env.VOWLY_LANDING_BROWSER === "1") {
@@ -45,6 +45,7 @@ if (process.env.VOWLY_LANDING_BROWSER === "1") {
         await page.screenshot({path: process.env.VOWLY_SCREEN_DIR + "/home-" + width + ".png"});
       }
       const features = page.locator("#features");
+      await features.getByRole("button", { name: "Попробовать анкету гостя", exact: true }).click();
       await features.getByRole("button", { name: "Ссылка", exact: true }).click();
       assert.equal(await features.locator("#guest-example svg").count(), 1);
       await features.getByRole("button", { name: "Ответы", exact: true }).click();
