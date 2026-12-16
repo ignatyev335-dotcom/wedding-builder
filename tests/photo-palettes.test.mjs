@@ -21,15 +21,3 @@ test("ten distinct Photo Studio palettes preserve plain JSON and maintain readab
     assert.ok((luminance(tone.surface) + .05) / (luminance(tone.accent) + .05) >= 4.5, palette);
   }
 });
-
-test("every stationery has a distinct companion stock readable with the couple’s ink", () => {
-  const papers = new Set();
-  for (const palette of photoPaletteCodes) {
-    const { surface, silk, ink } = photoPalettes[palette];
-    assert.match(silk, /^#[0-9a-f]{6}$/i, palette);
-    assert.notEqual(silk, surface, palette);
-    assert.ok((luminance(silk) + .05) / (luminance(ink) + .05) >= 7, palette);
-    papers.add(silk);
-  }
-  assert.equal(papers.size, photoPaletteCodes.length);
-});

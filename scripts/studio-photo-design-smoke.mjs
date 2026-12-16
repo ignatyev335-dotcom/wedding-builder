@@ -144,6 +144,25 @@ try {
     const next = await palettePaint();
     assert.deepEqual(next.brand, firstPaint.brand, "Palette selection never recolors the editor");
     assert.equal(next.invitationAccent, accent);
+    if (code === "OLIVE") {
+      const greenPaint = await desktop.evaluate(() => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        return [...document.querySelectorAll(
+          '#studio-preview [data-vowly-block="TIMELINE"], [data-finish-proof-panel="TIMELINE"], [data-finish-proof-panel="RSVP"]'
+        )].map(node => {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = getComputedStyle(node).backgroundColor;
+          ctx.fillRect(0, 0, 1, 1);
+          return [...ctx.getImageData(0, 0, 1, 1).data];
+        });
+      });
+      assert.equal(greenPaint.length, 9);
+      for (const [red, green, blue, alpha] of greenPaint) {
+        assert.ok(alpha === 255 && green >= red && red >= blue, "Olive chapters and previews must use green shades, got " + [red, green, blue, alpha]);
+      }
+    }
     await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
     const coverStyle = await desktop.locator('button[data-composer-text="DETAILS"]').evaluate(button => getComputedStyle(button).backgroundColor);
     assert.equal(coverStyle, "rgb(245, 235, 229)", "Cover controls keep their fixed Vowly tint");
@@ -189,6 +208,48 @@ try {
   assert.equal(rhythmProofs.size, 4, "Finishes use different material/color treatments");
   if (shots) await finishPicker.screenshot({path: shots + "/section-rhythm-picker-1440.png"});
 
+  const paletteOptions = desktop.locator("button[data-composer-palette]");
+  const codes = await paletteOptions.evaluateAll(options => options.map(node => node.dataset.composerPalette));
+  for (const palette of codes) {
+    await paletteOptions.and(desktop.locator('[data-composer-palette="' + palette + '"]')).click();
+    await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + palette + '"]')).waitFor();
+    for (const finish of ["LINE", "LACE", "RELIEF", "PAPER"]) {
+      await chooseFinish(finish);
+      const proof = await desktop.evaluate(finish => {
+        const sample = document.querySelector('[data-chapter-finish-sample="' + finish + '"]');
+        const live = document.querySelector("#studio-preview article[data-chapter-finish]");
+        const css = getComputedStyle(live);
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = 1;
+        const ctx = canvas.getContext("2d", { willReadFrequently: true });
+        function rgb(color) {
+          ctx.clearRect(0, 0, 1, 1);
+          ctx.fillStyle = color.trim();
+          ctx.fillRect(0, 0, 1, 1);
+          return Array.from(ctx.getImageData(0, 0, 1, 1).data).slice(0, 3);
+        }
+        return ["WELCOME", "TIMELINE", "RSVP"].map((role, i) => {
+          const expected = rgb(i === 0 ?
+            "color-mix(in srgb, " + css.getPropertyValue("--theme-bg") + " 47%, white)" : i === 1 ?
+            "color-mix(in srgb, " + css.getPropertyValue("--theme-bg") + (finish === "LINE" ? " 79.12%, " : " 71%, ") + css.getPropertyValue("--theme-accent") + ")" :
+            "color-mix(in srgb, " + css.getPropertyValue("--theme-accent") + " 69%, " + css.getPropertyValue("--theme-text") + ")");
+          const miniature = sample.querySelector('[data-finish-proof-panel="' + role + '"]');
+          const rendered = live.querySelector('[data-vowly-block="' + role + '"]');
+          return { expected, real: rgb(getComputedStyle(rendered).backgroundColor),
+            sample: rgb(getComputedStyle(miniature).backgroundColor), sampleInk: rgb(getComputedStyle(miniature).color) };
+        });
+      }, finish);
+      for (const {expected, real, sample, sampleInk} of proof) {
+        assert.deepEqual(sample, real, palette + "/" + finish + " miniature paints the same as the invitation");
+        assert.ok(real.every((value, i) => Math.abs(value - expected[i]) <= 1), JSON.stringify({palette,finish,expected,real}));
+        const luminance = rgb => rgb.map(x => x / 255).map(x => x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4)
+          .reduce((sum, x, i) => sum + x * [.2126, .7152, .0722][i], 0);
+        const light = [luminance(sample), luminance(sampleInk)].sort((a,b) => a-b);
+        assert.ok((light[1] + .05) / (light[0] + .05) >= 4.5, JSON.stringify({palette,finish,sample,sampleInk}));
+      }
+    }
+  }
+
   assert.ok(await frame(desktop).locator('svg[data-photo-icon][data-photo-pack="PORCELAIN"]').count() >= 4);
   await noShortcutLinks(desktop);
   await desktop.locator('[data-save-state="saved"]').waitFor();
@@ -205,6 +266,11 @@ try {
   await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
   assert.equal(await scale.inputValue(), size);
 
+  await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
+  await paletteOptions.and(desktop.locator('[data-composer-palette="OLIVE"]')).click();
+  await ownerCover(desktop).and(desktop.locator('[data-composer-tone="OLIVE"]')).waitFor();
+  await desktop.locator('[data-save-state="saved"]').waitFor();
+  const liveOlive = await chapterSwatches();
   await desktop.locator('[data-studio-tab="publish"]').click();
   const id = new URL(desktop.url()).pathname.split("/").at(-1);
   const published = desktop.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + id)
@@ -233,6 +299,11 @@ try {
   assert.ok(await guest.locator("[data-photo-icon][data-photo-pack=PORCELAIN]").count() >= 4);
   const guestArticle = guest.locator('article[data-photo-chapters="PORCELAIN"][data-chapter-finish="PAPER"]');
   await guestArticle.waitFor();
+  const oliveGuest = await guestArticle.evaluate(article => ["WELCOME", "COUNTDOWN", "TIMELINE", "MAP", "RSVP"].map(role => {
+    const css = getComputedStyle(article.querySelector('[data-vowly-block="' + role + '"]'));
+    return [role, css.backgroundColor, css.backgroundImage];
+  }));
+  assert.deepEqual(oliveGuest, liveOlive, "Olive retains identical paints in desktop preview and the mobile guest invitation");
   const ceremony = guestArticle.locator("[data-invitation-date] > [data-ceremony-stamp]");
   await ceremony.getByText("Начало церемонии", { exact: true }).waitFor();
   assert.equal(await ceremony.locator('time[datetime="17:00"]').textContent(), "17:00");

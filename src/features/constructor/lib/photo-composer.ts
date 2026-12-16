@@ -1,18 +1,16 @@
 import { z } from "zod";
 
-// The silk is the second stock of a stationery set, not a second choice
-// for the couple or a saved setting. The photo and UI keep their original ink.
 export const photoPalettes = {
-  IVORY: { label: "Слоновая кость", accent: "#795443", surface: "#faf3e9", silk: "#d9e2d4", ink: "#3d2c26", gradient: "#3b2219" },
-  OLIVE: { label: "Олива", accent: "#526146", surface: "#f0f2e7", silk: "#eed7c5", ink: "#263126", gradient: "#283524" },
-  ROSE: { label: "Пыльная роза", accent: "#884665", surface: "#faf0f3", silk: "#e5dfc8", ink: "#422638", gradient: "#512539" },
-  INK: { label: "Чернила", accent: "#555565", surface: "#efeff4", silk: "#dfd6ce", ink: "#262635", gradient: "#232333" },
-  AMBER: { label: "Янтарь", accent: "#915831", surface: "#fbefd9", silk: "#d3e2d8", ink: "#402c1f", gradient: "#52301b" },
-  BLUE: { label: "Сумерки", accent: "#416182", surface: "#eef3f8", silk: "#eddbd0", ink: "#25354a", gradient: "#263c5a" },
-  CLAY: { label: "Терракота", accent: "#933d31", surface: "#fcf0e9", silk: "#d8dece", ink: "#47251f", gradient: "#51251d" },
-  EUCALYPTUS: { label: "Эвкалипт", accent: "#36675d", surface: "#eaf4ef", silk: "#ead5ca", ink: "#1d332d", gradient: "#1f3b35" },
-  LILAC: { label: "Сирень", accent: "#695182", surface: "#f5eef9", silk: "#efddc9", ink: "#352640", gradient: "#3d2952" },
-  WINE: { label: "Винный бархат", accent: "#782943", surface: "#faebee", silk: "#e9d7c0", ink: "#401a28", gradient: "#48182a" },
+  IVORY: { label: "Слоновая кость", accent: "#795443", surface: "#faf3e9", ink: "#3d2c26", gradient: "#3b2219" },
+  OLIVE: { label: "Олива", accent: "#526146", surface: "#f0f2e7", ink: "#263126", gradient: "#283524" },
+  ROSE: { label: "Пыльная роза", accent: "#884665", surface: "#faf0f3", ink: "#422638", gradient: "#512539" },
+  INK: { label: "Чернила", accent: "#555565", surface: "#efeff4", ink: "#262635", gradient: "#232333" },
+  AMBER: { label: "Янтарь", accent: "#915831", surface: "#fbefd9", ink: "#402c1f", gradient: "#52301b" },
+  BLUE: { label: "Сумерки", accent: "#416182", surface: "#eef3f8", ink: "#25354a", gradient: "#263c5a" },
+  CLAY: { label: "Терракота", accent: "#933d31", surface: "#fcf0e9", ink: "#47251f", gradient: "#51251d" },
+  EUCALYPTUS: { label: "Эвкалипт", accent: "#36675d", surface: "#eaf4ef", ink: "#1d332d", gradient: "#1f3b35" },
+  LILAC: { label: "Сирень", accent: "#695182", surface: "#f5eef9", ink: "#352640", gradient: "#3d2952" },
+  WINE: { label: "Винный бархат", accent: "#782943", surface: "#faebee", ink: "#401a28", gradient: "#48182a" },
 } as const;
 
 export const photoPaletteCodes = ["IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE", "CLAY", "EUCALYPTUS", "LILAC", "WINE"] as const;

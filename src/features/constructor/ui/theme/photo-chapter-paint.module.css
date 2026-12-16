@@ -1,0 +1,13 @@
+/* The invitation and the style swatches share one set of tinted paper stocks.
+   Mix the selected colors, not a second palette. Material comes from the trim
+   and light, while the section role determines how deep the stock is. */
+.paint {
+  --finish-paper: color-mix(in srgb, var(--theme-bg) 47%, white);
+  --finish-stock: color-mix(in srgb, var(--theme-bg) 71%, var(--theme-accent));
+  --finish-program: var(--finish-stock);
+  --finish-ribbon: color-mix(in srgb, var(--theme-accent) 69%, var(--theme-text));
+  --finish-shadow: color-mix(in srgb, var(--theme-text) 28%, transparent);
+}
+.paint:is([data-chapter-finish="LINE"], [data-chapter-finish-sample="LINE"]) {
+  --finish-program: color-mix(in srgb, var(--finish-stock) 72%, var(--theme-bg));
+}

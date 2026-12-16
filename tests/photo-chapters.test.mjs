@@ -237,7 +237,7 @@ test("chapter finishes dress the same modern guest and editor sections, independ
   }
 });
 
-test("the Style tab offers four neutral proof samples and selects the stored finish", () => {
+test("the Style tab offers four palette-aware proof samples and selects the stored finish", () => {
   function chooser(palette) {
     render({ pack: "NONE", finish: "RELIEF" });
     globalThis.__chapterDraft.photoComposer.palette = palette;
@@ -247,7 +247,11 @@ test("the Style tab offers four neutral proof samples and selects the stored fin
     return group;
   }
   const warm = chooser("AMBER");
-  assert.equal(warm, chooser("BLUE"));
+  const cool = chooser("BLUE");
+  const proofColors = markup => markup.match(/ style="(--theme-bg:[^"]+)"/)?.[1];
+  assert.equal(proofColors(warm), "--theme-bg:#fbefd9;--theme-accent:#915831;--theme-text:#402c1f");
+  assert.equal(proofColors(cool), "--theme-bg:#eef3f8;--theme-accent:#416182;--theme-text:#25354a");
+  assert.equal(warm.replace(proofColors(warm), ""), cool.replace(proofColors(cool), ""));
   const choices = [...warm.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-finish-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
   assert.deepEqual(choices.map(([, pressed, finish]) => [finish, pressed]),
     [["LINE", "false"], ["PAPER", "false"], ["RELIEF", "true"], ["LACE", "false"]]);

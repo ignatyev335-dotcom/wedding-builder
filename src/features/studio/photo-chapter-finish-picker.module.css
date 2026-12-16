@@ -28,10 +28,11 @@
 .choices strong { font: 550 14px/1.35 var(--studio-sans); }
 .choices small { color: #715954; font: 400 12px/1.3 var(--studio-sans); }
 .proof {
-  --front: #fbf1e4;
-  --middle: #efdbca;
-  --closing: #805052;
-  --line: #9e6d65;
+  composes: paint from "../constructor/ui/theme/photo-chapter-paint.module.css";
+  --line: color-mix(in srgb, var(--theme-accent) 62%, var(--finish-paper));
+  --trim: color-mix(in srgb, var(--theme-accent) 33%, var(--finish-paper));
+  --edge: color-mix(in srgb, var(--theme-accent) 75%, var(--theme-bg));
+  --light: color-mix(in srgb, var(--finish-paper) 75%, white);
   position: relative;
   display: grid;
   align-content: center;
@@ -43,8 +44,8 @@
   padding: 8px 4px;
   margin-bottom: 4px;
   border-radius: 4px;
-  background: #e9dccf;
-  color: #4a2d2b;
+  background: var(--theme-bg);
+  color: var(--theme-text);
 }
 .sheet {
   position: relative;
@@ -54,12 +55,12 @@
   gap: 2px;
   width: 90%;
   min-height: 27px;
-  background: var(--front);
+  background: var(--finish-paper);
   font: 600 clamp(10px, 3.2cqi, 13px)/1.07 var(--studio-serif, Georgia, serif);
   overflow-wrap: anywhere;
 }
-.sheet[data-finish-proof-panel="TIMELINE"] { background: var(--middle); }
-.sheet[data-finish-proof-panel="RSVP"] { background: var(--closing); color: #fff7eb; }
+.sheet[data-finish-proof-panel="TIMELINE"] { background: var(--finish-program); }
+.sheet[data-finish-proof-panel="RSVP"] { background: var(--finish-ribbon); color: var(--finish-paper); }
 .sheet i { width: 36%; border-bottom: 1px solid currentColor; opacity: .46; }
 .check {
   position: absolute;
@@ -73,19 +74,18 @@
   border-radius: 50%;
   z-index: 1;
 }
-.proof[data-chapter-finish-sample="LINE"] { --closing: #87545a; background: #faf3e8; }
 .proof[data-chapter-finish-sample="LINE"] .sheet {
   width: 100%;
   border-block-start: 1px solid var(--line);
 }
 .proof[data-chapter-finish-sample="PAPER"] .sheet {
   width: 86%;
-  border: 1px solid #b88f81;
-  box-shadow: 0 2px #e4d1bf, 1px 3px #b99483, 2px 6px 6px #48241a3d;
+  border: 1px solid var(--line);
+  box-shadow: 0 2px var(--trim), 1px 3px var(--line), 2px 6px 6px var(--finish-shadow);
 }
 .proof[data-chapter-finish-sample="PAPER"] .sheet[data-finish-proof-panel="TIMELINE"] {
   width: 93%;
-  border-inline: 3px solid #a4776b;
+  border-inline: 3px solid var(--edge);
 }
 .proof[data-chapter-finish-sample="PAPER"] .sheet::after {
   content: "";
@@ -94,23 +94,22 @@
   width: 8px;
   height: 8px;
   clip-path: polygon(0 100%, 100% 0, 100% 100%);
-  background: linear-gradient(140deg, #9e6d60, #e1b4a0, #9f7467);
+  background: linear-gradient(140deg, var(--finish-shadow), var(--light), var(--line));
 }
-.proof[data-chapter-finish-sample="RELIEF"] { --closing: #663b45; background: #e4cec3; }
+
 .proof[data-chapter-finish-sample="RELIEF"] .sheet {
   border-radius: 13px 13px 5px 5px;
-  border: 1px solid #9a6d61;
-  box-shadow: inset 0 1px #fff8f1, inset 0 -2px #9a6d61a8, inset 0 0 0 3px #d8b8a5, 0 3px 6px #69382941;
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px var(--light), inset 0 -2px var(--finish-shadow), inset 0 0 0 3px var(--trim), 0 3px 6px var(--finish-shadow);
 }
 .proof[data-chapter-finish-sample="RELIEF"] .sheet[data-finish-proof-panel="TIMELINE"] {
   width: 83%;
   border-radius: 3px;
-  box-shadow: inset 0 0 0 3px #e1c2af, inset 0 0 8px #69382941;
+  box-shadow: inset 0 0 0 3px var(--trim), inset 0 0 8px var(--finish-shadow);
 }
 .proof[data-chapter-finish-sample="RELIEF"] .sheet[data-finish-proof-panel="RSVP"] {
-  box-shadow: inset 0 0 0 2px #bd9788, inset 0 0 0 3px #93645e, 0 3px 6px #69382941;
+  box-shadow: inset 0 0 0 2px var(--line), inset 0 0 0 3px var(--edge), 0 3px 6px var(--finish-shadow);
 }
-.proof[data-chapter-finish-sample="LACE"] { --middle: #f0dfd0; --closing: #694847; background: #faf3e8; }
 .proof[data-chapter-finish-sample="LACE"] .sheet {
   width: 100%; padding-block-start: 4px;
 }
@@ -120,6 +119,6 @@
   inset: 0 0 auto;
   height: 5px;
   background:
-    radial-gradient(ellipse at 50% 50%, #fcf4e8 0 1px, #9d665b 1.4px 2px, transparent 2.4px) center / 8px 5px repeat-x,
-    linear-gradient(#e9c4aa, #bf8d78) center / 100% 4px no-repeat;
+    radial-gradient(ellipse at 50% 50%, var(--finish-paper) 0 1px, var(--line) 1.4px 2px, transparent 2.4px) center / 8px 5px repeat-x,
+    linear-gradient(var(--trim), var(--edge)) center / 100% 4px no-repeat;
 }
