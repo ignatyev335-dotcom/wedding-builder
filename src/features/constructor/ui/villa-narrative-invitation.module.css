@@ -14,10 +14,40 @@
   --theme-text: var(--villa-ink);
   isolation: isolate;
   container: invite / inline-size;
-  background-color: var(--villa-paper);
+  background:#e3c69d;
+  overflow:clip;
   color: var(--villa-ink);
   font: 400 15px/1.65 var(--villa-body);
   overflow-wrap: anywhere;
+}
+/* Avoid a non-scrolling body trapping the table on public pages. Studio
+   previews keep their own scroll container. */
+:global(body):has(:global(.public-invitation) .book[data-villa-narrative]):not([style*="overflow: hidden"]) {
+  overflow:clip visible;
+}
+.book[data-villa-narrative]::before {
+  content:"";
+  display:block;
+  position:sticky;
+  top:0;
+  height:100lvh;
+  margin-bottom:-100lvh;
+  z-index:-1;
+  pointer-events:none;
+  background:linear-gradient(#ffedd844,#ffedd844),url(/vowly/villa/table.webp) center / 100% 100% no-repeat;
+}
+@container invite (min-width:700px) {
+  .book[data-villa-narrative]::before { background-size:cover,cover; background-position:center,50% 22%; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .book[data-villa-narrative]::before {
+    position:absolute;
+    inset:0;
+    height:auto;
+    margin:0;
+    background:linear-gradient(transparent 65%,#e3c69d) top / 100% 125cqi no-repeat,
+      url(/vowly/villa/table.webp) top / 100% auto no-repeat;
+  }
 }
 .book[data-villa-narrative] > .scenes { width:100%; max-width:none; min-width:0; margin:0; padding:0; display:block; }
 .book .scenes > div[data-villa-pilot-slot] { counter-reset:none; }

@@ -111,7 +111,7 @@ export function VillaNarrativeInvitation({data, language, prefix, previewMode, a
             </div> : null;
           })}
         </div>
-        {(closing || signature) && <div data-invitation-theme="VILLA_TOSCANA"
+        {(closing || signature) && <div data-invitation-theme="VILLA_TOSCANA" data-villa-finale=""
           className={`${legacy.edition} ${mechanics.composed} ${mechanics.invitation} wedding-site-preview`}>
           {closing}{signature}
         </div>}

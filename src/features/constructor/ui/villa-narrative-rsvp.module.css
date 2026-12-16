@@ -13,7 +13,7 @@
   padding: clamp(42px, 10cqi, 94px) 0;
   overflow: clip;
   color: var(--letter-ink);
-  background-color: var(--villa-sand);
+  background:transparent;
   font: 400 15px/1.5 var(--field-face);
   text-align: left;
   letter-spacing: normal;
@@ -22,7 +22,7 @@
 .letter {
   isolation: isolate;
   position: relative;
-  width: min(91%, 544px);
+  width: min(88%, 544px);
   margin: auto;
   padding: clamp(42px, 11cqi, 64px) clamp(22px, 7.3cqi, 58px) clamp(50px, 12cqi, 72px);
   scroll-margin-block: 36px;

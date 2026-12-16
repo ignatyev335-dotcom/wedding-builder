@@ -13,7 +13,7 @@
 
 .welcome {
   padding: clamp(54px, 9cqi, 92px) clamp(22px, 7cqi, 60px) clamp(22px, 4cqi, 42px);
-  background: radial-gradient(ellipse at 38% 38%, #fffaf0, transparent 70%);
+  background:transparent;
 }
 
 .letter,
@@ -115,7 +115,7 @@
 
 .dates {
   container: villa-dates / inline-size;
-  background: radial-gradient(ellipse at 60% 48%, #dac6a454, transparent 68%);
+  background:transparent;
 }
 .spread {
   position: relative;
@@ -300,6 +300,12 @@
   margin: 8cqi auto 10cqi;
 }
 
+.dates .calendar { transform:rotate(-2deg); }
+.dates .arch { transform:rotate(3deg); box-shadow:0 2px 3px #31201266, 5px 16px 22px #44200655; }
+@container villa-dates (max-width:629px) {
+  .dates[data-villa-date-spread="paired"] .calendar { width:92%; justify-self:start; }
+  .dates[data-villa-date-spread="paired"] .arch { margin-top:-38px; justify-self:end; width:80%; }
+}
 @container villa-dates (min-width: 630px) {
   .dates[data-villa-date-spread="paired"] .spread {
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);

@@ -124,8 +124,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
         }}>Применить новый режим</button>
       </div>}
       {edition === "author" && <div className={d.editionNote} data-author-edition>
-        <strong>Готовый авторский дизайн</strong>
-        <span>Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми.</span>
+        <strong>{selected.code === "VILLA_TOSCANA" ? "Villa Toscana · Авторское приглашение" : "Готовый авторский дизайн"}</strong>
+        <span>{selected.code === "VILLA_TOSCANA"
+          ? "В «Содержании» укажите имена, дату и место встречи. Инициалы на печати и календарь обновятся сами. В «Обложке» можно добавить портрет или оставить вид на Тоскану."
+          : "Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми."}</span>
       </div>}
       {compare && <CompareDesigns selected={selected} candidate={compare} choices={selectableEditorialThemes.filter(({ code }) => code !== selected.code)}
         dismiss={() => setCompare(undefined)}

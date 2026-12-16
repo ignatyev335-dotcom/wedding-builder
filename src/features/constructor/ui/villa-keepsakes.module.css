@@ -16,7 +16,7 @@
   min-width:0;
   text-align:center;
 }
-.procession li img { width:42px; height:42px; object-fit:contain; }
+.procession li img { width:42px; height:42px; object-fit:contain; filter:brightness(0) invert(93%) sepia(25%); }
 .procession li time {
   display:grid;
   justify-items:center;
@@ -41,7 +41,8 @@
   width:100%;
   aspect-ratio:3.6;
   background:url(/vowly/villa/narrative-etching.webp) center bottom / contain no-repeat;
-  mix-blend-mode:multiply;
+  mix-blend-mode:screen;
+  filter:invert(1) sepia(1);
 }
 @container villa (max-width: 470px) {
   .procession li { flex-basis:33.33%; }

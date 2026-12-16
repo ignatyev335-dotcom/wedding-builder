@@ -37,7 +37,7 @@
   counter-reset: villa-folio;
   position: relative;
   color: var(--villa-ink);
-  background: var(--villa-paper);
+  background:transparent;
   font: 400 15px/1.65 var(--villa-body);
   letter-spacing: normal;
 }
@@ -58,12 +58,12 @@
   display: block;
   position: relative;
   box-sizing: border-box;
-  width: 100%;
-  max-width: none;
-  min-height: 0;
-  margin: 0;
-  padding: var(--villa-height, 54px) max(var(--villa-gutter, 24px), (100% - 800px) / 2);
-  background: radial-gradient(ellipse at 50% 30%, #fffaf099, transparent 75%), var(--villa-page, #f3eadc);
+  width:min(88%,830px);
+  max-width:none;
+  min-height:0;
+  margin:0 auto;
+  padding:clamp(38px,6cqi,64px) clamp(18px,5cqi,46px);
+  background:var(--villa-page,#fff9ec);
   color: var(--villa-type, var(--villa-ink));
   text-align: center;
   font: 400 15px/1.65 var(--villa-body);
@@ -72,7 +72,7 @@
   border: 0;
   border-radius: 0;
   border-top: 0;
-  box-shadow: none;
+  box-shadow:0 2px 3px #44200666, 4px 13px 22px #44200647;
 }
 .edition [data-vowly-block]:not([data-vowly-block="HERO"])::before,
 .edition [data-vowly-block]:not([data-vowly-block="HERO"])::after {
@@ -807,8 +807,65 @@
   margin:0 auto 24px;
   text-wrap:balance;
 }
-.edition [data-vowly-block="TIMELINE"] { --villa-height:40px; --villa-page:#f1e7d6; }
-.edition [data-vowly-block="GALLERY"] { --villa-page:#eddfca; }
+.edition[data-villa-pilot-slot] { padding-block:clamp(24px,5cqi,52px); }
+.edition[data-invitation-theme][data-villa-pilot-slot="TIMELINE"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"]:not([hidden]) {
+  --villa-page:radial-gradient(ellipse at top,#596142,#303822);
+  --villa-type:#fff9e6;
+  border:1px solid #d3b984;
+  outline:1px solid #dbbd84;
+  outline-offset:-9px;
+  transform:rotate(-1deg);
+  border-radius:50% 50% 2px 2px / 64px 64px 2px 2px;
+  padding-top:76px;
+}
+.edition[data-villa-pilot-slot="TIMELINE"] [data-vowly-block="TIMELINE"] > h2 {color:#fff9e6;}
+.edition [data-vowly-block="GALLERY"] { --villa-page:#f8eed9; }
+.edition[data-invitation-theme][data-villa-pilot-slot="GALLERY"]:global(.wedding-site-preview) [data-vowly-block="GALLERY"]:not([hidden]) {
+  width:min(91%,830px);
+  transform:none;
+  border-image:url(/vowly/villa/narrative-paper.webp) 46 fill / 18px stretch;
+  background:transparent;
+  box-shadow:none;
+  isolation:isolate;
+}
+.edition[data-villa-pilot-slot="GALLERY"] [data-vowly-block="GALLERY"]::before {
+  content:"";
+  position:absolute;
+  inset:1% 2%;
+  background:#eaddbc;
+  box-shadow:3px 11px 15px #44200666;
+  transform:rotate(-4deg);
+  z-index:-1;
+  pointer-events:none;
+}
+.edition[data-invitation-theme][data-villa-pilot-slot="DRESS_CODE"]:global(.wedding-site-preview) [data-vowly-block="DRESS_CODE"]:not([hidden]) {
+  border-radius:50% 50% 0 0 / 90px 90px 0 0;
+  padding-top:84px;
+  outline:1px solid #b89765;
+  outline-offset:-10px;
+  width:min(88%,600px);
+}
+.edition[data-invitation-theme][data-villa-pilot-slot="COORDINATOR"]:global(.wedding-site-preview) [data-vowly-block="COORDINATOR"]:not([hidden]) {
+  width:min(85%,480px);
+  outline:1px solid #b89765;
+  outline-offset:-10px;
+  transform:rotate(1.6deg);
+}
+.edition[data-villa-pilot-slot="MAP"] [data-venue-photo] { transform:rotate(3deg); margin:-62px auto 34px; aspect-ratio:1.55; }
+@container villa (max-width:719px) {
+  .edition[data-invitation-theme][data-villa-pilot-slot="MAP"]:global(.wedding-site-preview) [data-vowly-block="MAP"]:has([data-venue-photo]):not([hidden]) {
+    display:flex;
+    flex-direction:column;
+    margin-top:42px;
+  }
+  .edition[data-villa-pilot-slot="MAP"] [data-venue-photo] { order:-1; }
+}
+@container villa (min-width:720px) {
+  .edition[data-villa-pilot-slot="MAP"] [data-venue-photo] { margin:auto; aspect-ratio:.96; }
+}
+.edition[data-villa-finale] { padding-top:36px; }
+.edition[data-villa-finale] .closing { width:100%; padding-top:80px; border-radius:50% 50% 0 0 / 60px 60px 0 0; }
+.edition[data-villa-finale] :global(.vowly-signature) { background:#e6d6bc; }
 .edition [data-vowly-block="MAP"] { --villa-page:#fff6e8; }
 .edition [data-vowly-block="MAP"] .venue[data-venue-photo] {
   border:8px solid #fffaf0;
@@ -820,11 +877,25 @@
   gap:clamp(4px,1.3cqi,12px);
 }
 .edition[data-invitation-theme] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
-  box-shadow:inset 0 0 0 2px #fff8e68c,0 3px 4px #6c471620;
+  width:clamp(35px,10.5cqi,64px);
+  height:clamp(66px,19cqi,105px);
+  flex:none;
+  border-radius:1px;
+  border:0;
+  transform:rotate(-4deg);
+  background-image:
+    radial-gradient(circle at 50% 10px,#9c7340 1px,#e6d3ac 2px,#7b633f 3px,transparent 4px),
+    repeating-linear-gradient(90deg,#ffffff22 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(0deg,#3b21121a 0 1px,transparent 1px 3px);
+  box-shadow:inset 0 2px 3px #fff8e68c,2px 5px 5px #6c471649;
+}
+.edition[data-invitation-theme] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i:nth-child(even) {
+  transform:rotate(5deg) translateY(6px);
 }
 .edition[data-invitation-theme]:global(.wedding-site-preview) [data-vowly-block]:is([data-vowly-block="WISHLIST"],[data-vowly-block="TRANSFER"],[data-vowly-block="FAQ"]):not([hidden]) {
-  width:min(92%,700px);
-  margin:32px auto;
+  width:min(86%,650px);
+  margin:0 auto;
+  box-shadow:none;
   padding:44px clamp(22px,6cqi,62px);
   background:transparent;
   border-image:url("/vowly/villa/narrative-paper.webp") 46 fill / 18px stretch;
