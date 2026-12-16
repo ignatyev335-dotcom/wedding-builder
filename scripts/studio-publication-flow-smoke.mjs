@@ -171,6 +171,76 @@ async function checkSharing(owner, site) {
   await layout(owner, "clean-1440");
 }
 
+async function checkAccess(owner, guest, site, text) {
+  await owner.evaluate(() => sessionStorage.removeItem("qa-no-share"));
+  await owner.reload();
+  await stage(owner, site, "clean");
+  const panel = pane(owner);
+  const toggle = panel.getByRole("switch", { name: "Закрытая свадьба" });
+  const pin = panel.getByLabel("PIN-код для гостей");
+  const apply = panel.getByRole("button", { name: "Сохранить PIN", exact: true });
+  const copy = panel.getByRole("button", { name: /скопировать ссылку/i });
+  const share = panel.getByTestId("publication-share");
+  const isWrite = request => request.method() === "PATCH" && request.url().endsWith(site.api + "/content");
+  let writes = 0;
+  const count = request => { if (isWrite(request)) writes++; };
+  const stillLocal = async expected => {
+    // Observe beyond the editor's 650 ms debounce. An incomplete PIN used to trigger a 400.
+    await owner.waitForTimeout(1000);
+    assert.equal(writes, expected, "typing or blurring a PIN never writes to the site");
+    assert.ok(await copy.isDisabled() && await share.isDisabled(), "confirm the new access before sharing");
+    assert.equal(await owner.locator('[data-save-state="error"]').count(), 0);
+    await stage(owner, site, "clean");
+  };
+  const commit = async (control, expected) => {
+    const saved = owner.waitForResponse(r => isWrite(r.request()));
+    await control.click();
+    assert.equal((await saved).status(), 200);
+    assert.equal(writes, expected, "each access change is one atomic save");
+    await panel.getByText(control === toggle ? "Вход по ссылке снова открыт без PIN." : "PIN сохранён.", { exact: true }).waitFor();
+    assert.ok(await copy.isEnabled() && await share.isEnabled());
+    await stage(owner, site, "clean");
+  };
+  const gate = async () => {
+    await guest.goto(site.href);
+    await guest.locator(".private-wedding-gate").waitFor();
+    assert.equal(await welcome(guest).count(), 0);
+  };
+
+  owner.on("request", count);
+  try {
+    await panel.getByText("Доступ по ссылке", { exact: true }).click();
+    await toggle.click();
+    for (const value of ["", "20", "2098"]) {
+      await pin.fill(value);
+      await pin.blur();
+      await stillLocal(0);
+      assert.equal(await apply.isDisabled(), value.length < 4);
+      assert.match(await panel.locator("#access-hint").innerText(), /PIN не нужен/);
+      assert.doesNotMatch(await panel.locator(".publish-result").innerText(), /PIN передайте/i);
+      await checkGuest(guest, site, text);
+    }
+    await apply.scrollIntoViewIfNeeded();
+    await layout(owner, "pin-pending-320");
+    await commit(apply, 1);
+    await gate();
+    await guest.getByLabel("PIN-код").fill("2098");
+    await guest.getByRole("button", { name: "Открыть приглашение", exact: true }).click();
+    await guest.locator('main[data-invitation-ready="true"]').waitFor();
+    assert.equal(await welcome(guest).textContent(), text);
+
+    // A changed PIN invalidates the first guest session immediately, not on republish.
+    await pin.fill("1948");
+    await pin.blur();
+    await stillLocal(1);
+    await checkGuest(guest, site, text);
+    await commit(apply, 2);
+    await gate();
+    await commit(toggle, 3);
+    await checkGuest(guest, site, text);
+  } finally { owner.off("request", count); }
+}
+
 async function editGreeting(owner, site, text, revert = false) {
   await tab(owner, "content").click();
   await owner.locator('[data-studio-block="WELCOME"] button[aria-expanded]').click();
@@ -259,6 +329,7 @@ try {
   await checkGuest(guest, site, newText);
   assert.deepEqual(await responses(), before, "republishing preserves the full answer and personal link");
 
+  await checkAccess(owner, guest, site, newText);
   await owner.goto("/dashboard?project=" + site.id);
   await owner.getByText("Настройки приглашения", { exact: true }).click();
   await owner.getByRole("button", { name: "Снять с публикации", exact: true }).click();
@@ -273,7 +344,7 @@ try {
   await checkGuest(guest, site, newText);
   assert.deepEqual(await responses(), before, "restoring the invitation preserves RSVP data");
   assert.deepEqual(errors, []);
-  console.log("PASS publication: photo recovery, draft preview, share, QR, clean edits, unpublished changes, stable guest link and RSVP, archive and restore (320/390/1440).");
+  console.log("PASS publication: photo recovery, draft preview, share, QR, clean edits, explicit PIN access and rotation, unpublished changes, stable guest link and RSVP, archive and restore (320/390/1440).");
 } finally {
   await browser.close();
 }

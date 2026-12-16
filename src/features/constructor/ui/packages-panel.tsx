@@ -34,8 +34,6 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
     setTelegramProfile,
     isPrivate,
     pinCode,
-    setPrivateSite,
-    setPinCode,
   } = useWeddingStore();
 
   const [isConnecting, setIsConnecting] = useState(false);
@@ -63,7 +61,17 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const stage = !published ? archived ? "archived" : "draft"
     : dirty ? "dirty" : statusFailed ? "offline" : statusFresh ? "clean" : "checking";
   const [pinLength] = useState(() => pinCode.length === 6 ? 6 : 4);
-  const pinValid = pinCode.length === 4 || (pinLength === 6 && pinCode.length === 6);
+  const [confirmedAccess, setConfirmedAccess] = useState(() => ({ enabled: isPrivate, pin: pinCode }));
+  const [accessChoice, setAccessChoice] = useState<boolean | null>(null);
+  const [pinDraft, setPinDraft] = useState(pinCode);
+  const [accessSaving, setAccessSaving] = useState(false);
+  const [accessError, setAccessError] = useState("");
+  const [accessNotice, setAccessNotice] = useState("");
+  const accessLock = useRef(false);
+  const requestedPrivate = accessChoice ?? confirmedAccess.enabled;
+  const pinValid = /^\d{4}$/.test(pinDraft) || (pinLength === 6 && /^\d{6}$/.test(pinDraft));
+  const accessDirty = requestedPrivate !== confirmedAccess.enabled || (requestedPrivate && pinDraft !== confirmedAccess.pin);
+  const accessBlocksPublish = accessSaving || accessDirty || Boolean(accessError) || (requestedPrivate && !pinValid);
 
   useEffect(() => {
     if (previewOnly) return;
@@ -79,13 +87,49 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
     };
   }, [previewOnly]);
 
-  const saveSettings = () => {
-    setPublishSuccess("");
-    setPublishError("");
-    void persistSiteExtras().catch((error: unknown) => {
-      setPublishError(error instanceof Error ? error.message : "Настройки доступа не сохранились.");
-    });
-  };
+  async function saveAccess(enabled: boolean) {
+    if (!siteId || siteId === "quiz-draft" || accessLock.current || (enabled && !pinValid)) return;
+    accessLock.current = true;
+    setAccessSaving(true);
+    setAccessError("");
+    setAccessNotice("");
+    const next = { enabled, pin: enabled ? pinDraft : confirmedAccess.pin };
+    // An incomplete PIN stays in this form. Only the complete combination
+    // enters the shared autosave queue, using its normal version checks.
+    useWeddingStore.setState({ isPrivate: enabled, pinCode: next.pin });
+    try {
+      await persistSiteExtras();
+      if (useWeddingStore.getState().siteId !== siteId) return;
+      setConfirmedAccess(next);
+      setAccessChoice(null);
+      setPinDraft(next.pin);
+      setAccessNotice(enabled ? "PIN сохранён." : "Вход по ссылке снова открыт без PIN.");
+    } catch {
+      setAccessError("Не удалось подтвердить, что настройки доступа изменились. Повторите сохранение перед отправкой ссылки.");
+    } finally {
+      accessLock.current = false;
+      setAccessSaving(false);
+    }
+  }
+
+  function cancelAccessEdits() {
+    setAccessChoice(null);
+    setPinDraft(confirmedAccess.pin);
+    setAccessNotice("");
+  }
+
+  function togglePrivacy() {
+    if (accessSaving) return;
+    setAccessNotice("");
+    if (requestedPrivate && !confirmedAccess.enabled && !accessError) {
+      cancelAccessEdits();
+    } else if (requestedPrivate) {
+      setAccessChoice(false);
+      void saveAccess(false);
+    } else {
+      setAccessChoice(true);
+    }
+  }
 
   const publicPath = result?.publicPath;
   const publishedUrl = published && publicPath && typeof window !== "undefined"
@@ -266,14 +310,14 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
 
         {canPublish && <div className={p.actionRow}>
           <button type="button" className={s.next + " " + p.publish} data-testid="publication-submit"
-            disabled={previewOnly || isPublishing || showPhoto || (isPrivate && !pinValid)}
+            disabled={previewOnly || isPublishing || showPhoto || accessBlocksPublish}
             onClick={() => void publishSite()}>
             {isPublishing ? <LoaderCircle size={17} className="spin" aria-hidden /> : <Send size={17} aria-hidden />}
             <span data-product-field="constructor.publishButtonText">
               {isPublishing ? "Публикуем…" : published ? "Обновить приглашение" : archived ? "Опубликовать снова" : label || "Опубликовать приглашение"}
             </span>
           </button>
-          {isPrivate && !pinValid && <p className={p.error}>Введите PIN в настройках доступа ниже или отключите его.</p>}
+          {accessBlocksPublish && !accessSaving && <p className={p.error}>Сохраните настройки доступа ниже или отмените правки PIN.</p>}
         </div>}
         {stage === "offline" && <button type="button" className={p.subtle} onClick={refresh}>Проверить ещё раз</button>}
         {publishSuccess && <p role="status" className={p.success}><Check size={16} aria-hidden />{publishSuccess}</p>}
@@ -303,11 +347,11 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
               <span>{publishedUrl}</span><ArrowUpRight size={17} aria-hidden />
             </a>
             <div className={p.shareActions}>
-              <button type="button" className={p.sharePrimary} onClick={() => void copyPublishedUrl()}>
+              <button type="button" className={p.sharePrimary} disabled={accessBlocksPublish} onClick={() => void copyPublishedUrl()}>
                 <Copy size={16} aria-hidden /> Скопировать ссылку
               </button>
               {typeof navigator !== "undefined" && typeof navigator.share === "function" && (
-                <button type="button" className={p.subtle} data-testid="publication-share" onClick={() => void sharePublishedUrl()}>
+                <button type="button" className={p.subtle} data-testid="publication-share" disabled={accessBlocksPublish} onClick={() => void sharePublishedUrl()}>
                   <Share2 size={16} aria-hidden /> Поделиться
                 </button>
               )}
@@ -315,8 +359,9 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
             {manualCopy && <label className={s.field}><span>Скопируйте адрес вручную</span>
               <input ref={manualLink} value={publishedUrl} readOnly onFocus={event => event.currentTarget.select()} />
             </label>}
+            {accessBlocksPublish && <p className={p.linkNote}>Подтвердите настройки доступа перед отправкой ссылки.</p>}
             {linkFeedback && <p role="status" className={p.linkNote}>{linkFeedback}</p>}
-            {isPrivate && <p className={p.linkNote}>PIN передайте гостям отдельно от ссылки.</p>}
+            {confirmedAccess.enabled && !accessError && <p className={p.linkNote}>PIN передайте гостям отдельно от ссылки.</p>}
           </div>
           <details className={p.qrDetails} data-testid="publication-qr" onToggle={event => setQrOpen(event.currentTarget.open)}>
             <summary><QrCode size={17} aria-hidden /> QR-код для печати <ChevronDown size={16} aria-hidden /></summary>
@@ -331,31 +376,47 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
           <div>
             <strong>Закрытая свадьба</strong>
             <p id="access-hint">
-              {isPrivate ? "Отправьте PIN-код отдельно от ссылки." : "Вход по ссылке без PIN-кода."}
-              {published && " Доступ меняется сразу после сохранения."}
+              {accessSaving ? "Сохраняем настройки доступа…"
+                : accessError ? "Состояние доступа не подтверждено."
+                : confirmedAccess.enabled ? "Для входа нужен сохранённый PIN."
+                : "Сейчас для входа по ссылке PIN не нужен."}
             </p>
           </div>
           <button type="button" role="switch" className={s.toggle}
-            aria-label="Закрытая свадьба" aria-checked={isPrivate} aria-describedby="access-hint"
-            onClick={() => {
-              setPrivateSite(!isPrivate);
-              if (isPrivate) saveSettings();
-            }}>
+            aria-label="Закрытая свадьба" aria-checked={requestedPrivate} aria-describedby="access-hint"
+            disabled={accessSaving || previewOnly} onClick={togglePrivacy}>
             <span />
           </button>
         </div>
-        {isPrivate && (
-          <label className={s.field + " " + p.pin}>
-            <span>PIN-код для гостей</span>
-            <input inputMode="numeric" maxLength={pinLength} value={pinCode}
-              autoComplete="off" placeholder={"•".repeat(pinLength)}
-              aria-invalid={Boolean(pinCode) && !pinValid}
-              onChange={(event) => setPinCode(event.target.value.replace(/\D/g, "").slice(0, pinLength))}
-              onBlur={() => { if (pinValid) saveSettings(); }}
-            />
-            {!pinValid && <small role="status">{pinLength === 6 ? "Введите 4 или 6 цифр." : "Введите 4 цифры."}</small>}
-          </label>
+        {requestedPrivate && (
+          <form className={p.pinForm} onSubmit={event => {
+            event.preventDefault();
+            if (accessDirty || accessError) void saveAccess(true);
+          }}>
+            <label className={s.field + " " + p.pin}>
+              <span>PIN-код для гостей</span>
+              <input inputMode="numeric" maxLength={pinLength} value={pinDraft}
+                autoComplete="off" placeholder={"•".repeat(pinLength)} disabled={accessSaving}
+                aria-invalid={Boolean(pinDraft) && !pinValid}
+                onChange={event => { setPinDraft(event.target.value.replace(/\D/g, "").slice(0, pinLength)); setAccessNotice(""); }}
+              />
+              {!pinValid && <small>{pinLength === 6 ? "Введите 4 или 6 цифр." : "Введите 4 цифры."}</small>}
+            </label>
+            {(accessDirty || accessError) && <>
+              {!confirmedAccess.enabled && !accessError && <p className={p.linkNote}>PIN начнёт действовать после сохранения.</p>}
+              <div className={p.shareActions}>
+                <button type="submit" className={p.sharePrimary} disabled={!pinValid || accessSaving}>Сохранить PIN</button>
+                {!accessError && <button type="button" className={p.subtle} disabled={accessSaving} onClick={cancelAccessEdits}>Отмена</button>}
+              </div>
+            </>}
+          </form>
         )}
+        {accessError && <>
+          <p className={p.error} role="alert">{accessError}</p>
+          {!requestedPrivate && <button type="button" className={p.subtle} disabled={accessSaving}
+            onClick={() => void saveAccess(false)}>Повторить сохранение</button>}
+        </>}
+        {accessNotice && <p role="status" className={p.success}><Check size={16} aria-hidden />{accessNotice}</p>}
       </details>
 
       {showTelegram && (
