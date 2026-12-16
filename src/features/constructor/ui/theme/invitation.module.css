@@ -705,6 +705,7 @@
   position: absolute;
   inset: auto 0 0 auto;
   width: clamp(19px, 5cqi, 34px);
+  height: auto;
   aspect-ratio: 1;
   margin: 0;
   pointer-events: none;
@@ -729,6 +730,10 @@
   content: "";
   position: absolute;
   inset: var(--relief-rim);
+  width: auto;
+  height: auto;
+  transform: none;
+  background: none;
   pointer-events: none;
   border: 1px solid var(--finish-edge);
   border-radius: calc(var(--relief-radius) - 8px) calc(var(--relief-radius) - 8px)
@@ -757,7 +762,10 @@
   content: "";
   position: absolute;
   inset: 9px clamp(15px, 4cqi, 56px) auto;
+  width: auto;
   height: 22px;
+  border: 0;
+  transform: none;
   pointer-events: none;
   background:
     radial-gradient(ellipse at 50% 50%, var(--lace-paper) 0 1.9px, var(--lace-cord) 2.4px 3.4px, transparent 3.9px) center / 19px 8px repeat-x,
