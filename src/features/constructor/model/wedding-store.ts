@@ -97,6 +97,7 @@ type WeddingStore = WeddingBuilderData & {
   prependGuest: (guest: GuestResponse) => void;
   updateGuest: (guest: GuestResponse) => void;
   setCoverPhoto: (coverPhoto: string | null) => void;
+  setVenuePhoto: (venuePhoto: string | null) => void;
   setHeroImageDesktop: (image: string | null) => void;
   setHeroImageMobile: (image: string | null) => void;
   addGalleryPhotos: (photos: string[]) => void;
@@ -215,6 +216,7 @@ const initialState: WeddingBuilderData = {
   heroImageDesktop: null,
   heroImageMobile: null,
   coverPhoto: null,
+  venuePhoto: null,
   galleryPhotos: [],
   dressMoodboard: [],
   faqItems: [],
@@ -286,6 +288,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       photoComposer: undefined,
       coverFocusDesktop: null,
       coverFocusMobile: null,
+      venuePhoto: null,
       calendarStyle: "AUTO",
       timerStyle: undefined,
       ...data,
@@ -453,6 +456,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       guests: state.guests.map((item) => (item.id === guest.id ? guest : item)),
     })),
   setCoverPhoto: (coverPhoto) => set({ coverPhoto }),
+  setVenuePhoto: (venuePhoto) => set({ venuePhoto }),
   setHeroImageDesktop: (heroImageDesktop) => set({ heroImageDesktop }),
   setHeroImageMobile: (heroImageMobile) => set({ heroImageMobile }),
   addGalleryPhotos: (photos) =>

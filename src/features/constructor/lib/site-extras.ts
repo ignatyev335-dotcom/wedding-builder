@@ -39,6 +39,7 @@ export type SiteExtras = {
   designPolicy?: typeof tieredDesignPolicy;
   hiddenBlocks: ExtraBlockCode[];
   coverPhoto: string | null;
+  venuePhoto?: string | null;
   galleryPhotos: string[];
   invitationText: string;
   wishlistText: string;
@@ -74,6 +75,7 @@ export type SiteExtras = {
 export const defaultSiteExtras: SiteExtras = {
   hiddenBlocks: [],
   coverPhoto: null,
+  venuePhoto: null,
   galleryPhotos: [],
   invitationText: "",
   wishlistText: "Лучший подарок для нас — вклад в нашу семейную мечту.",
@@ -151,6 +153,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
         : [],
       coverPhoto:
         typeof parsed.coverPhoto === "string" ? parsed.coverPhoto : null,
+      venuePhoto: typeof parsed.venuePhoto === "string" ? parsed.venuePhoto : null,
       galleryPhotos: Array.isArray(parsed.galleryPhotos)
         ? parsed.galleryPhotos.filter(
             (photo): photo is string => typeof photo === "string",

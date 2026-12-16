@@ -14,7 +14,7 @@ import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioBlock, type StudioTab,
 } from "./sections";
-import { Coordinates, CoordinatorTools, DressTools, Gifts, PlaceAddress, ReadyTexts } from "./studio-content-tools";
+import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
 import { useSectionDrag } from "./use-section-drag";
 import { defaultNoFlowersText, legacyNoFlowersText } from "./invitation-copy";
@@ -121,6 +121,7 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
         <PlaceAddress value={v.venueAddress} change={v.setVenueAddress}
           pick={(suggestion) => v.setVenueAddress(suggestion.address,suggestion)}/>
         <Coordinates v={v}/>
+        {v.currentTheme === "WHISPER" && <Photos v={v} venue/>}
       </>;
     case "COUNTDOWN":
       return <>

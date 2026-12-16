@@ -11,7 +11,7 @@ import {
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { withPublishedPhotoChapters } from "@/features/constructor/lib/photo-chapters";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import {
   parseCustomQuestions, parseFaqItems, parseImageList, parseSiteExtras,
@@ -207,13 +207,13 @@ function previousDesign(current: Pick<PublicSite, "status" | "publishedSnapshot"
   }
   return last ? {
     theme: last.theme,
-    photoFreeLegacy: isPhotoTheme(last.theme) && !last.hasPhoto,
+    photoFreeLegacy: requiresCoverPhoto(last.theme) && !last.hasPhoto,
   } : null;
 }
 
 function needsCover(candidate: Cover, previous: ReturnType<typeof previousDesign>) {
   const grandfathered = previous?.photoFreeLegacy && previous.theme === candidate.theme;
-  return isPhotoTheme(candidate.theme) && !candidate.hasPhoto && !grandfathered;
+  return requiresCoverPhoto(candidate.theme) && !candidate.hasPhoto && !grandfathered;
 }
 
 // Compare the allowlisted guest fields *before and after* a content write,

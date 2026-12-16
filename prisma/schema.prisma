@@ -65,6 +65,7 @@ enum ThemeCode {
   FOLK_BLOOM
   FOLK_FROST
   FOLK_LINEN
+  WHISPER
 }
 
 enum ModuleType {

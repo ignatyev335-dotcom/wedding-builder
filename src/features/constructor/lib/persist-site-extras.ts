@@ -24,6 +24,7 @@ export function editorContent(state: WeddingBuilderData) {
     heroImageDesktop: state.heroImageDesktop,
     heroImageMobile: state.heroImageMobile,
     galleryPhotos: state.galleryPhotos,
+    venuePhoto: state.venuePhoto,
     dressMoodboard: state.dressMoodboard,
     faqItems: state.faqItems,
     giftPaymentLink: state.giftPaymentLink,
@@ -110,7 +111,7 @@ function comparableDraft(content: Content) {
 
 const bulkyFields = [
   "coverPhoto", "heroImageDesktop", "heroImageMobile", "galleryPhotos",
-  "dressMoodboard", "giftQrCode", "coordinatorPhoto", "postWeddingHeroImage",
+  "dressMoodboard", "giftQrCode", "coordinatorPhoto", "venuePhoto", "postWeddingHeroImage",
   "customMusicDataUrl", "crewTimings",
 ] as const satisfies readonly (keyof Content)[];
 

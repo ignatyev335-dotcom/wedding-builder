@@ -27,12 +27,17 @@ export default async function EditorialDemoPage({ params }: Props) {
   const folk = isFolkCollectionTheme(theme.code);
 
   return (
-    <div className={isPhotoTheme(theme.code) && !folk ? styles.photoDemo : undefined} data-folk-demo={folk ? "" : undefined}>
+    <div className={isPhotoTheme(theme.code) && !folk && theme.code !== "WHISPER" ? styles.photoDemo : undefined} data-folk-demo={folk ? "" : undefined}>
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> К шаблонам</Link>
-        <span className={styles.note}>Пример · {theme.name} · {isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <span className={styles.note}>Пример · {theme.name} · {theme.code === "WHISPER" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Выбрать стиль <ArrowUpRight size={16} aria-hidden="true" /></Link>
       </header>
+      {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Minimal Whisper">
+        <Link aria-current="page" href="/demo/minimal-whisper">Без фото</Link>
+        <Link href="/demo/minimal-whisper/photo">Большое фото</Link>
+        <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>
+      </nav>}
       <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />
       {folk && <aside className={styles.folkCustomize} data-folk-customize="" aria-labelledby="folk-customize-title">
         <div>

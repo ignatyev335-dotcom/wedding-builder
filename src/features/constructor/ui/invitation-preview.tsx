@@ -53,6 +53,8 @@ import { defaultPhotoChapterFinish } from "@/features/constructor/lib/photo-comp
 import { PhotoChapterIcon } from "./theme/photo-chapter-icon";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
+import { WhisperMapMotif, WhisperSprig, whisperArt } from "./theme/whisper";
+import whisperStyle from "./theme/whisper.module.css";
 import folkStyle from "./theme/folk-edition.module.css";
 import folkFaq from "./theme/folk-faq.module.css";
 import { folkBloomEdition } from "./theme/folk-bloom";
@@ -190,6 +192,8 @@ export function InvitationPreview({
     : "Дата вашей свадьбы";
   const hasDesignedCover = isCoverTheme(currentTheme);
   const folk = currentTheme === "FOLK";
+  const whisper = currentTheme === "WHISPER";
+  const whisperVenuePhoto = draft.venuePhoto ?? (whisper && draft.siteId === "quiz-draft" && coverPhoto ? whisperArt + "venue-demo.webp" : null);
   const folkCollection = isFolkCollectionTheme(currentTheme);
   const folkEdition = folk ? folkStyle.edition : currentTheme === "FOLK_BLOOM" ? folkBloomEdition
     : currentTheme === "FOLK_FROST" ? folkFrostEdition : currentTheme === "FOLK_LINEN" ? folkLinenEdition : "";
@@ -205,12 +209,13 @@ export function InvitationPreview({
   // A published wedding keeps its previous chapter layout until republished.
   const chapterStyle = universalDesign ? composer?.chapterIcons ?? (isPublic ? undefined : defaultPhotoChapterIcons) : undefined;
   const modernChapters = chapterStyle !== undefined;
-  const showDecorativeIcons = chapterStyle !== "NONE";
-  const chapterRubrics = !folkCollection && !modernChapters;
+  const showDecorativeIcons = !whisper && chapterStyle !== "NONE";
+  const chapterRubrics = !whisper && !folkCollection && !modernChapters;
   const greetingName = personalizedGuest?.name
     ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(" & ")
     : null;
   const ornament = (chapter: IllustratedChapter) => {
+    if (whisper) return chapter === "TIMELINE" ? null : <WhisperSprig/>;
     if (!hasDesignedCover || chapterStyle === "NONE") return null;
     return chapterStyle
       ? <figure data-emblem={chapter} aria-hidden="true"><PhotoChapterIcon chapter={chapter} pack={chapterStyle}/></figure>
@@ -279,7 +284,7 @@ export function InvitationPreview({
 
   const invitation = (
     <article
-      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${whisper ? whisperStyle.edition : ""} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
         designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getInvitationDesignStyle(designTheme, customFont, composer)}
@@ -314,8 +319,16 @@ export function InvitationPreview({
         />
       )}
 
+      {whisper && !activePostWeddingMode && (
+        <nav className={whisperStyle.weddingNav} aria-label={{RU:"Разделы приглашения",EN:"Wedding navigation",ZH:"邀请导航"}[language]}>
+          <a href={"#" + chapterId + "HERO"}>{{RU:"Приглашение",EN:"Invitation",ZH:"邀请"}[language]}</a>
+          {platformContent.timelineEnabled && moduleVisibility.TIMELINE && <a href={"#" + chapterId + "TIMELINE"}>{{RU:"Программа",EN:"Schedule",ZH:"安排"}[language]}</a>}
+          {platformContent.mapEnabled && moduleVisibility.MAP && <a href={"#" + chapterId + "MAP"}>{{RU:"Для гостей",EN:"Venue",ZH:"地点"}[language]}</a>}
+          {faqItems.length > 0 && !hiddenBlocks?.includes("FAQ") && <a href={"#" + chapterId + "FAQ"}>FAQ</a>}
+        </nav>
+      )}
       {hasDesignedCover ? (
-        <section data-vowly-block="HERO" className={`wedding-hero ${themeStyle.hero}`}>
+        <section id={whisper ? chapterId + "HERO" : undefined} data-vowly-block="HERO" className={`wedding-hero ${themeStyle.hero}`}>
           <InvitationCover
             coverPreviewFeed={coverPreviewFeed}
             plainCaption={universalDesign && !isPublic}
@@ -334,6 +347,7 @@ export function InvitationPreview({
             composerDevice={previewMode}
             postWedding={activePostWeddingMode}
             motion={motionCover}
+            replyTo={whisper && guestCanReply ? "#" + chapterId + "RSVP" : undefined}
           />
         </section>
       ) : (
@@ -401,7 +415,7 @@ export function InvitationPreview({
         </section>
       )}
 
-      {hasDesignedCover && !folkCollection && !modernChapters && !activePostWeddingMode && (
+      {hasDesignedCover && !folkCollection && !modernChapters && !whisper && !activePostWeddingMode && (
         <InvitationGuide
           order={blockOrder}
           prefix={chapterId}
@@ -418,7 +432,7 @@ export function InvitationPreview({
         <section className="wedding-welcome" data-vowly-block="WELCOME">
           <div className={themeStyle.salutation}>
             {ornament("WELCOME")}
-            {modernChapters ? (
+            {modernChapters || whisper ? (
               <>
                 <h2>{greetingName || t.dearGuests}</h2>
                 <p>{invitationText.trim() ? invitationText : t.welcome}</p>
@@ -450,8 +464,11 @@ export function InvitationPreview({
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
           {ornament("GALLERY")}
           {chapterRubrics && <span>Love Story</span>}
-          <h2>Моменты нашей истории</h2>
-          <LoveStoryGallery photos={galleryPhotos} />
+          <h2>{whisper ? {RU:"Наша история",EN:"Our story",ZH:"我们的故事"}[language] : "Моменты нашей истории"}</h2>
+          {whisper ? <ul className={whisperStyle.story} aria-label={{RU:"Фотографии нашей истории",EN:"Our story photos",ZH:"我们的照片"}[language]}>
+            {galleryPhotos.map((photo, i) => <li key={i}><Image src={photo} alt={`${i + 1}`} fill unoptimized loading="lazy"
+              sizes="(max-width: 650px) 90vw, 320px" /></li>)}
+          </ul> : <LoveStoryGallery photos={galleryPhotos} />}
         </section>
       )}
 
@@ -528,11 +545,11 @@ export function InvitationPreview({
               {ornament("TIMELINE")}
               {showDecorativeIcons && <CalendarDays size={19} />}
               {chapterRubrics && <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>}
-              <h2>{{ RU: folkCollection ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
+              <h2>{{ RU: folkCollection || whisper ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
               <div className="timeline-row">
                 {timelineEvents.map((event) => (
                   <div className="timeline-preview-event" key={event.id}>
-                    <time>{event.time}</time>
+                    <time dateTime={event.time}>{event.time}</time>
                     <p>{event.title}</p>
                   </div>
                 ))}
@@ -583,6 +600,10 @@ export function InvitationPreview({
           {showDecorativeIcons && <MapPin size={19} />}
           {ornament("MAP")}
           {chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
+          {whisper && <div className={whisperStyle.venueMedia}>
+            {whisperVenuePhoto ? <Image src={whisperVenuePhoto}
+              width={372} height={180} alt="" unoptimized loading="lazy" /> : <WhisperMapMotif />}
+          </div>}
           <h2>{venueName || "До встречи на празднике"}</h2>
           <p>{venueAddress || { RU: "Адрес сообщим позже", EN: "Address to follow", ZH: "地址稍后公布" }[language]}</p>
           {(venueAddress || (mapLatitude !== null && mapLongitude !== null)) && (

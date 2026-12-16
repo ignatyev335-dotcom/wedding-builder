@@ -21,6 +21,7 @@ export const editorialThemes = [
   { slug: "lacquer-roses", code: "FOLK_BLOOM", name: "Розы на лаке", note: "Садовые розы, золотые усики и глубокий красный лак", color: "#80283f", background: "#2b111b", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
   { slug: "silver-frost", code: "FOLK_FROST", name: "Иней и серебро", note: "Северное окно, морозные ветви и синий бархат", color: "#274766", background: "#eaf1f4", music: asDemoTrack(folkSoundtracks.silver) },
   { slug: "linen-vow", code: "FOLK_LINEN", name: "Льняный обет", note: "Льняной свадебный рушник с мареновой вышивкой и птицами", color: "#772d30", background: "#faf3e6", music: asDemoTrack(folkSoundtracks.thread) },
+  { slug: "minimal-whisper", code: "WHISPER", name: "Minimal Whisper", note: "Льняная бумага, веточки и тонкие засечки; обложка с фото или без", color: "#6c7359", background: "#f8f6f0", music: { title: "Тишина", url: "" } },
 ] as const satisfies readonly { slug: string; code: ThemeCode; name: string; note: string; color: string; background: string; music: { title: string; url: string } }[];
 
 /** The two illustrated designs have no portrait, even if a separate gallery is attached. */
@@ -28,11 +29,16 @@ export function isPhotoTheme(theme: ThemeCode): boolean {
   return theme !== "BOTANICAL" && theme !== "PORCELAIN";
 }
 
+/** A portrait can be uploaded to Whisper, but its stationery is complete without one. */
+export function requiresCoverPhoto(theme: ThemeCode): boolean {
+  return isPhotoTheme(theme) && theme !== "WHISPER";
+}
+
 export type EditorialTheme = (typeof editorialThemes)[number];
 
 // The chooser is deliberately smaller than the registry: archived designs
 // must still render for saved invitations, drafts, and direct demo links.
-const selectableCodes = ["EDITORIAL", "FOLK"] as const satisfies readonly EditorialTheme["code"][];
+const selectableCodes = ["EDITORIAL", "FOLK", "WHISPER"] as const satisfies readonly EditorialTheme["code"][];
 export const selectableEditorialThemes: readonly EditorialTheme[] = selectableCodes.map(
   (code) => editorialThemes.find((theme) => theme.code === code)!,
 );

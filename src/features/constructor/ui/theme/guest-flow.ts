@@ -46,6 +46,7 @@ export function resolveCalendarStyle(theme: ThemeCode, style: CalendarStyleCode 
     case "FOLK_FROST": return "ORBIT";
     case "FOLK_LINEN": return "STRIP";
     case "CINEMA": return "FILM";
+    case "WHISPER":
     case "EDITORIAL": return "DATE";
     default: return "MONTH";
   }
@@ -63,6 +64,7 @@ export function resolveCountdownStyle(
     case "FOLK": return "CARVED";
     case "FOLK_BLOOM": return "DIAL";
     case "FOLK_FROST": return "CRYSTAL";
+    case "WHISPER":
     case "FOLK_LINEN": return "MINIMAL";
     case "CINEMA": return "FILM";
     case "PEARL": return "CRYSTAL";

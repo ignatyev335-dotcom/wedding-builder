@@ -6,7 +6,7 @@ import {
 import { useEffect, useRef, useState } from "react";
 
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
 import { openSavedView, persistSiteExtras, type EditorSaveStatus } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { QrCodeCard } from "@/features/constructor/ui/qr-code-card";
@@ -50,7 +50,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const manualLink = useRef<HTMLInputElement>(null);
   const publishing = useRef(false);
 
-  const ownCoverMissing = useWeddingStore(state => isPhotoTheme(state.currentTheme) && !hasCoverPhoto(state));
+  const ownCoverMissing = useWeddingStore(state => requiresCoverPhoto(state.currentTheme) && !hasCoverPhoto(state));
   const waitingForSave = savePhase === "saving" || savePhase === "dirty";
   const { result, failed: statusFailed, refresh, confirm } = publication;
   const currentStatus = result?.status ?? status;

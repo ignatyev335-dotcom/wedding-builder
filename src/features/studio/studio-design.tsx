@@ -134,7 +134,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   const cover = section === "cover" && <>
     <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
-      {isPhotoTheme(selected.code) && <p>{edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
+      {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : edition === "free" ? "Сначала выберите кадр для каждого экрана, затем настройте надпись поверх фото."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
@@ -144,6 +144,15 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools}>
       <MediaPanel scope="cover"/>
     </section>
+    {selected.code === "WHISPER" && hasPortrait && <section className={d.coverText} aria-label="Композиция Minimal Whisper">
+      <h2>Композиция обложки</h2>
+      <div className={d.whisperChoices}>
+        <button type="button" className={d.edit} aria-pressed={v.coverLayout !== "BELOW"}
+          onClick={() => { v.setCoverLayout("AUTO"); focus("HERO"); }}>Большое фото</button>
+        <button type="button" className={d.edit} aria-pressed={v.coverLayout === "BELOW"}
+          onClick={() => { v.setCoverLayout("BELOW"); focus("HERO"); }}>Фото в арке</button>
+      </div>
+    </section>}
     {edition !== "author" && composer && <section className={d.coverText} aria-label="Расположение надписи">
       <h2>Надпись на фото</h2>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>

@@ -14,7 +14,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21 → 22, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21/22 → 23, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: 120000,
 }, async t => {
@@ -70,6 +70,7 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21 → 22, preserved data, wr
     await client.$executeRaw`CREATE DATABASE release19`;
     await client.$executeRaw`CREATE DATABASE release20`;
     await client.$executeRaw`CREATE DATABASE release21`;
+    await client.$executeRaw`CREATE DATABASE release22`;
   });
   const expectedAudio = [
     ["honey", "Медовый свет", 40],
@@ -84,10 +85,10 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21 → 22, preserved data, wr
     guests: await client.guest.findMany({where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22]) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
-    const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN"})[n] ?? "BOHO";
+    const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN", 22: "FOLK_LINEN"})[n] ?? "BOHO";
     const snapshot = {version: 1, title: "Keep me", invitation: {currentTheme: previousTheme}};
     const prior = await connect(db, async client => {
       await client.user.create({data: {id: "owner"}});
@@ -156,7 +157,7 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21 → 22, preserved data, wr
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 22);
+    assert.equal(await count(db), 23);
     await connect(db, async client => {
       assert.equal(await client.crewWorkspace.count(), n === 21 ? 1 : 0, "No existing projects are backfilled");
       assert.equal(await client.crewWorkspaceMember.count(), n === 21 ? 1 : 0, "No memberships are backfilled");
@@ -188,8 +189,8 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21 → 22, preserved data, wr
           .map(({id, title, artist, fileUrl, isActive, sortOrder}) => ({id, title, artist, fileUrl, isActive, sortOrder}));
         assert.deepEqual(added, expectedAudio.filter(t => !oldIds.has(t.id)));
       }
-      assert.equal(Object.keys(ThemeCode).length, 19);
-      assert.deepEqual(Object.values(ThemeCode).slice(-4), ["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"]);
+      assert.equal(Object.keys(ThemeCode).length, 20);
+      assert.deepEqual(Object.values(ThemeCode).slice(-5), ["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN", "WHISPER"]);
       for (const theme of Object.values(ThemeCode)) {
         const site = await client.weddingSite.create({data: {slug: "new-" + theme, userId: "owner", theme}});
         const saved = await client.weddingSite.findUniqueOrThrow({where: {id: site.id}});

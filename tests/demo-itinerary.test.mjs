@@ -19,12 +19,13 @@ test("all demonstrations have an ordered wedding programme and the cover announc
   }
 });
 
-test("the shared picker offers exactly Photo Studio and Red Window, in that order", async () => {
+test("the shared picker keeps Photo Studio and Red Window first and offers Minimal Whisper", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
     ["EDITORIAL", "in-frame", "Фотостудия"],
     ["FOLK", "red-window", "Красное окно"],
+    ["WHISPER", "minimal-whisper", "Minimal Whisper"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -34,7 +35,7 @@ test("archiving a picker entry preserves the original design on direct links and
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
   const { blankDraft } = await import("@/app/create/draft");
   assert.equal(blankDraft().theme, "in-frame");
-  assert.equal(editorialThemes.length, 19);
+  assert.equal(editorialThemes.length, 20);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

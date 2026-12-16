@@ -103,7 +103,7 @@ test("author templates own all visual tokens, timer, calendar and soundtrack wit
     assert.equal(author.photoMask, "RECTANGLE");
     assert.equal(author.cardStyle, "PLAIN");
     assert.equal(author.photoComposer, undefined);
-    assert.equal(author.coverLayout, "AUTO");
+    assert.equal(author.coverLayout, code === "WHISPER" ? undefined : "AUTO");
     assert.equal(author.calendarStyle, "AUTO");
     assert.equal(author.timerStyle, "AUTO");
     assert.equal(author.musicTrackUrl, music.url);
@@ -141,4 +141,13 @@ test("comparison uses the target template and preserves the matching device port
     assert.equal(free.photo, "/wide.jpg");
     assert.equal(free.coverFocusDesktop, draft.coverFocusDesktop);
   }
+});
+
+
+test("Minimal Whisper owns its palette while preserving the explicit arched composition", () => {
+  const author = effectiveDesign({...custom, currentTheme:"WHISPER", designPolicy:policy, coverLayout:"BELOW"});
+  assert.equal(author.coverLayout,"BELOW");
+  assert.equal(author.photoComposer,undefined);
+  assert.equal(author.designTheme,null);
+  assert.equal(resolveCountdownStyle("WHISPER",author.timerStyle),"MINIMAL");
 });

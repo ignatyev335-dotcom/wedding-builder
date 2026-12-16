@@ -73,7 +73,8 @@ export function effectiveDesign<T extends DesignFields>(
     ...base,
     coverFont: null,
     // Preserve the template composition unless a marked face area needs safe placement.
-    coverLayout: data.coverFocusDesktop || data.coverFocusMobile ? "AUTO" : undefined,
+    coverLayout: theme === "WHISPER" ? data.coverLayout === "BELOW" ? "BELOW" : undefined
+      : data.coverFocusDesktop || data.coverFocusMobile ? "AUTO" : undefined,
     photoComposer: undefined,
     calendarStyle: "AUTO",
     timerStyle: "AUTO",

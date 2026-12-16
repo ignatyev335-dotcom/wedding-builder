@@ -20,6 +20,7 @@ export const themeCodes = [
   "FOLK_BLOOM",
   "FOLK_FROST",
   "FOLK_LINEN",
+  "WHISPER",
 ] as const;
 export type ThemeCode = (typeof themeCodes)[number];
 
@@ -412,6 +413,7 @@ export type WeddingBuilderData = {
   heroImageMobile: string | null;
   coverPhoto: string | null;
   galleryPhotos: string[];
+  venuePhoto?: string | null;
   dressMoodboard: string[];
   faqItems: FaqItem[];
   giftPaymentLink: string;

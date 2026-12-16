@@ -22,7 +22,7 @@ const samples = new Set([
 export function isDemoCover(value: string) {
   if (value.startsWith("data:")) return false;
   const path = imagePath(value);
-  return Boolean(path) && (samples.has(path) || /^\/vowly\/(?:demo-|collection\/)/i.test(path));
+  return Boolean(path) && (samples.has(path) || /^\/vowly\/(?:demo-|collection\/|whisper\/)/i.test(path));
 }
 
 export function isCoverPhoto(value: string | null | undefined): value is string {

@@ -8,12 +8,12 @@ registerHooks({resolve(specifier, context, next) {
     ? { url:new URL(specifier.slice(2) + ".ts",src).href,shortCircuit:true }
     : next(specifier,context);
 }});
-const { editorialThemes, getEditorialTheme, isPhotoTheme } = await import("../src/features/onboarding/lib/editorial-themes.ts");
+const { editorialThemes, getEditorialTheme, isPhotoTheme, requiresCoverPhoto } = await import("../src/features/onboarding/lib/editorial-themes.ts");
 
-test("the collection has nineteen distinct slug and storage code pairs", () => {
-  assert.equal(editorialThemes.length, 19);
-  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 19);
-  assert.equal(new Set(editorialThemes.map(t => t.code)).size, 19);
+test("the collection has twenty distinct slug and storage code pairs", () => {
+  assert.equal(editorialThemes.length, 20);
+  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 20);
+  assert.equal(new Set(editorialThemes.map(t => t.code)).size, 20);
   assert.deepEqual(new Set(editorialThemes.map(t => t.code)), new Set(themeCodes));
   assert.deepEqual(editorialThemes.slice(0, 3).map(t => t.slug), ["letter", "in-frame", "garden-plan"]);
   for (const t of editorialThemes) {
@@ -23,21 +23,24 @@ test("the collection has nineteen distinct slug and storage code pairs", () => {
   assert.equal(getEditorialTheme("not-a-theme"), undefined);
 });
 
-test("only Garden Plan and Porcelain are face-free", () => {
+test("Whisper permits portraits but publishes without one", () => {
   const without = editorialThemes.filter(theme => !isPhotoTheme(theme.code)).map(theme => theme.slug);
   assert.deepEqual(without, ["garden-plan", "porcelain"]);
-  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 17);
+  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 18);
+  assert.deepEqual(editorialThemes.filter(theme => !requiresCoverPhoto(theme.code)).map(theme => theme.slug),
+    ["garden-plan", "porcelain", "minimal-whisper"]);
 });
 
 test("every photo design has its own existing example portrait", async () => {
   const { demoPortraitFor } = await import("../src/features/onboarding/lib/demo-portraits.ts");
   const { readFile } = await import("node:fs/promises");
   const { createHash } = await import("node:crypto");
-  const files = editorialThemes.filter((item) => isPhotoTheme(item.code))
+  const files = editorialThemes.filter((item) => requiresCoverPhoto(item.code))
     .map((item) => demoPortraitFor(item.code));
   assert.equal(new Set(files).size, 17);
   assert.equal(demoPortraitFor("BOTANICAL"), null);
   assert.equal(demoPortraitFor("PORCELAIN"), null);
+  assert.equal(demoPortraitFor("WHISPER"), null);
   const bytes = await Promise.all(files.map((file) => readFile(new URL("../public" + file, import.meta.url))));
   const hashes = bytes.map((value) => createHash("sha256").update(value).digest("hex"));
   assert.equal(new Set(hashes).size, 17);

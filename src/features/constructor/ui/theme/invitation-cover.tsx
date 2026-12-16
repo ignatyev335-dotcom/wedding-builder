@@ -17,6 +17,7 @@ import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { Keepsake } from "./illustrations";
 import { invitationDay } from "./invitation-time";
 import css from "./cover.module.css";
+import { WhisperCover } from "./whisper";
 
 const covers = {
   CLASSIC: "letter",
@@ -56,6 +57,7 @@ type CoverProps = {
   mobileComposition?: boolean;
   compact?: boolean;
   motion?: boolean;
+  replyTo?: string;
 };
 
 function nameSize(text: string, coverFont?: FontCode | null) {
@@ -70,7 +72,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
   coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
-  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition,
+  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
   const slug = clean === "in-frame" || clean === "EDITORIAL" ? covers.EDITORIAL
@@ -93,6 +95,12 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
+  if (selected?.code === "WHISPER") {
+    return <WhisperCover first={first} second={second} dateText={dateText} date={date ? weddingDate : ""}
+      place={venueName} language={language} image={photo} mobileImage={mobilePhoto}
+      focusDesktop={coverFocusDesktop} focusMobile={coverFocusMobile} framed={coverLayout === "BELOW"}
+      compact={compact} postWedding={postWedding} replyTo={replyTo}/>;
+  }
   const FolkCover = selected?.code === "FOLK" ? FolkWindow : selected?.code === "FOLK_BLOOM" ? FolkBloom
     : selected?.code === "FOLK_FROST" ? FolkFrost : selected?.code === "FOLK_LINEN" ? FolkLinen : undefined;
   if (FolkCover) {

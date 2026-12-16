@@ -215,6 +215,34 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
 
   // Only this public example is a complete showcase. Keep new invitations and
   // the other demo themes free of its people, sample artwork and directions.
+  if (theme.code === "WHISPER") {
+    const art = "/vowly/whisper/";
+    const moments = [
+      ["16:00", "Сбор гостей"], ["16:30", "Церемония"], ["17:00", "Фотосессия"],
+      ["18:30", "Ужин"], ["21:00", "Танцы"], ["23:30", "Финал вечера"],
+    ];
+    return {
+      ...demo, designPolicy: tieredDesignPolicy, partnerOneName: "Анна", partnerTwoName: "Максим",
+      weddingDate: "2027-09-14", ceremonyTime: "16:30", venueName: "Усадьба «Борки»",
+      venueAddress: "Московская область, деревня Борки", countdownTitle: "До нашей встречи",
+      invitationText: "Мы счастливы поделиться с вами важным для нас днём и приглашаем вас стать частью нашей истории.",
+      timelineEvents: moments.map(([time, title], i) => ({id: "whisper-" + i, time, title})),
+      blockOrder: ["COUNTDOWN", "TIMELINE", "GALLERY", "MAP", "DRESS_CODE", "TRANSFER", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"],
+      moduleVisibility: { ...demo.moduleVisibility, TRANSFER: true },
+      colorPalette: ["#c2b5a1", "#ab9f86", "#8a8b71", "#e7e2d9"],
+      galleryPhotos: ["story-vase.webp", "story-linen.webp", "story-ceramic.webp"].map(name => art + name),
+      coordinatorName: "Екатерина", coordinatorRole: "Координатор свадьбы",
+      transferDescription: "Для вашего удобства организуем трансфер от метро «Белорусская».",
+      transferMeetingPoint: "Метро «Белорусская»", transferTime: "14:30",
+      wishlistText: "Самый ценный подарок для нас — ваша компания. Если хотите оставить сюрприз, будем рады небольшой открытке.",
+      faqItems: [
+        { id:"arrival", question:"Будет ли трансфер?", answer:"Да, сбор в 14:30 у метро «Белорусская»." },
+        { id:"parking", question:"Где будет парковка?", answer:"Места для гостей будут у въезда в усадьбу." },
+        { id:"children", question:"Можно ли с детьми?", answer:"Да, добавьте их имена в ответе на приглашение." },
+        { id:"gift", question:"Что подарить?", answer:"Возьмите с собой хорошее настроение. Мы будем рады открытке с пожеланием." },
+      ],
+    };
+  }
   if (theme.code !== "FOLK") return demo;
   const art = "/vowly/folk/demo/";
   return {

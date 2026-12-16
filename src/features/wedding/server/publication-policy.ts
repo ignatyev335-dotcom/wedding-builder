@@ -64,6 +64,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     ceremonyTime: data.ceremonyTime,
     venueName: map ? data.venueName : "",
     venueAddress: map ? data.venueAddress : "",
+    ...(map && data.currentTheme === "WHISPER" && { venuePhoto: data.venuePhoto ?? null }),
     mapLatitude: map ? data.mapLatitude : null,
     mapLongitude: map ? data.mapLongitude : null,
     currentTheme: data.currentTheme,

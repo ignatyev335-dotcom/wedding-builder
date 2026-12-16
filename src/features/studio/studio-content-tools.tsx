@@ -181,11 +181,12 @@ export function Gifts({ v }: { v: Store }) {
   </Fold>;
 }
 
-function Photos({ v, dress = false }: { v: Store; dress?: boolean }) {
+export function Photos({ v, dress = false, venue = false }: { v: Store; dress?: boolean; venue?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const photos = dress ? v.dressMoodboard : v.coordinatorPhoto ? [v.coordinatorPhoto] : [];
-  const label = dress ? "Загрузить примеры" : "Фото координатора";
+  const single = venue ? v.venuePhoto : v.coordinatorPhoto;
+  const photos = dress ? v.dressMoodboard : single ? [single] : [];
+  const label = dress ? "Загрузить примеры" : venue ? "Добавить фото площадки" : "Фото координатора";
   async function upload(input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
     input.value = "";
@@ -206,6 +207,7 @@ function Photos({ v, dress = false }: { v: Store; dress?: boolean }) {
         return prepared;
       }, selected => {
         if (dress) v.addDressMoodboardPhotos(selected);
+        else if (venue) v.setVenuePhoto(selected[0]);
         else v.setCoordinatorField("coordinatorPhoto",selected[0]);
       });
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Не удалось загрузить фото."); }
@@ -213,9 +215,9 @@ function Photos({ v, dress = false }: { v: Store; dress?: boolean }) {
   }
   return <div className={t.body}>
     {!!photos.length && <div className={t.images}>{photos.map((photo,index) => <figure key={index}>
-      <Image src={photo} alt={dress ? "Пример образа " + (index + 1) : "Фото координатора"} fill unoptimized/>
+      <Image src={photo} alt={dress ? "Пример образа " + (index + 1) : venue ? "Фото площадки" : "Фото координатора"} fill unoptimized/>
       <button type="button" aria-label={"Удалить фото " + (index + 1)} disabled={busy}
-        onClick={() => dress ? v.removeDressMoodboardPhoto(index) : v.setCoordinatorField("coordinatorPhoto",null)}><Trash2 size={16}/></button>
+        onClick={() => dress ? v.removeDressMoodboardPhoto(index) : venue ? v.setVenuePhoto(null) : v.setCoordinatorField("coordinatorPhoto",null)}><Trash2 size={16}/></button>
     </figure>)}</div>}
     {photos.length < (dress ? 4 : 1) && <label className={t.upload}><ImagePlus size={17} aria-hidden="true"/>
       <span>{busy ? "Загружаем…" : label}</span><input type="file" accept={photoMimeTypes} multiple={dress} disabled={busy}

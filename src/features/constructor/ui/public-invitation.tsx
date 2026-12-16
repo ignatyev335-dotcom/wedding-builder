@@ -12,6 +12,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getInvitationDesignStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import invitationStyle from "./theme/invitation.module.css";
+import whisperStyle from "./theme/whisper.module.css";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
 
 export function PublicInvitation({
@@ -125,7 +126,7 @@ export function PublicInvitation({
 
   return (
     <main
-      className={`public-invitation ${invitationStyle.publicSurface} preloader-theme-${previewData.currentTheme.toLowerCase()} ${
+      className={`public-invitation ${invitationStyle.publicSurface} ${previewData.currentTheme === "WHISPER" ? whisperStyle.publicWrap : ""} preloader-theme-${previewData.currentTheme.toLowerCase()} ${
         previewData.designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getInvitationDesignStyle(previewData.designTheme, previewData.customFont,

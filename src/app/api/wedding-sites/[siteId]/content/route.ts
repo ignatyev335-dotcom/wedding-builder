@@ -63,6 +63,7 @@ const contentSchema = z.object({
   coverPhoto: cover,
   heroImageDesktop: cover,
   heroImageMobile: cover,
+  venuePhoto: cover,
   galleryPhotos: z.array(z.string().max(4_000_000)).max(30).optional(),
   dressMoodboard: z.array(z.string().max(4_000_000)).max(4).optional(),
   faqItems: z
@@ -217,6 +218,7 @@ export async function PATCH(
       colorPalette: "Выберите от трёх до пяти цветов.",
       photoComposer: "Проверьте оформление и расположение текста на обложке.",
       customQuestions: "Проверьте вопросы и варианты ответов анкеты.",
+      venuePhoto: "Для площадки выберите собственное фото размером до 3 МБ после обработки.",
       coverPhoto: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
       heroImageDesktop: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
       heroImageMobile: "Для мобильной обложки выберите собственное фото размером до 3 МБ после обработки.",
