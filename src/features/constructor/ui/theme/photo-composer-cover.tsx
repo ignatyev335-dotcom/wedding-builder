@@ -7,7 +7,7 @@ import { coverTopInset } from "@/features/constructor/lib/cover-layout";
 import { isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import {
-  cropFit, cropPosition, cropZoom, photoLetterings, photoPalettes, photoTextAlignment,
+  coverFrameRatio, cropFit, cropPosition, cropZoom, photoLetterings, photoPalettes, photoTextAlignment,
   type PhotoComposer, type PhotoLettering, type Point,
 } from "@/features/constructor/lib/photo-composer";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
@@ -23,6 +23,7 @@ type Props = {
   coverFocusDesktop?: CoverFocus | null; coverFocusMobile?: CoverFocus | null;
   coverFont?: FontCode | null; settings: PhotoComposer;
   compact?: boolean; postWedding?: boolean; motion?: boolean; plainCaption?: boolean;
+  mobileComposition?: boolean;
   device?: "mobile" | "desktop"; onPositionChange?: (point: Point) => void;
   onPositionPreview?: (point: Point | null) => void; previewFeed?: CoverPreviewFeed;
 };
@@ -56,7 +57,8 @@ function geometry(button: HTMLButtonElement) {
   const frame = button.closest<HTMLElement>("[data-composer-stage]")!;
   const area = frame.getBoundingClientRect();
   const box = button.closest<HTMLElement>("[data-photo-content]")!.getBoundingClientRect();
-  const inset = parseFloat(getComputedStyle(frame).getPropertyValue("--composer-inset")) * area.height / frame.offsetHeight;
+  // Read the resolved pixel inset, not a CSS custom property that may be a percentage.
+  const inset = parseFloat(getComputedStyle(frame).paddingBlockStart) * area.height / frame.offsetHeight;
   const dx = Math.max(1, area.width - box.width);
   const dy = Math.max(1, area.height - box.height - inset);
   return { dx, dy, x: (box.left - area.left) / dx, y: (box.top - area.top - inset) / dy };
@@ -205,7 +207,7 @@ export function PhotoLetteringSample({ lettering, first, second }: {
 export function PhotoComposerCover({
   slug, first, second, weddingDate, ceremonyTime, venueName, language = "RU", settings: saved,
   photo, mobilePhoto, coverFocusDesktop, coverFocusMobile, coverFont, device, onPositionChange, onPositionPreview, previewFeed,
-  compact = false, postWedding = false, motion = false, plainCaption = false,
+  compact = false, postWedding = false, motion = false, plainCaption = false, mobileComposition = false,
 }: Props) {
   const phone = useSyncExternalStore(subscribe, mobile, server);
   const target = device ?? (phone ? "mobile" : "desktop");
@@ -227,6 +229,8 @@ export function PhotoComposerCover({
   // A legacy one-sided crop still uses CoverPlacement on the other device.
   const mobileCrop = !device && crops?.cropDesktop ? crops.cropMobile : undefined;
   const crop = target === "mobile" && !mobileCrop ? crops?.cropMobile : crops?.cropDesktop;
+  const mobileArtboard = mobileComposition && device !== "desktop" && !!crops?.cropMobile && !compact;
+  const fixedPhone = mobileArtboard && target === "mobile";
   const alternate = !device && mobilePhoto && mobilePhoto !== image ? mobilePhoto : null;
   const layout = image && isDemoCover(image) && !focus && !alternate ? "BOTTOM" : "AUTO";
   const custom = postWedding ? "" : settings.customText.trim();
@@ -250,7 +254,8 @@ export function PhotoComposerCover({
     : (coverFont === "MONTSERRAT" ? 7 : 9) / Math.max(1, first.length, second.length);
   const style = {
     ...getCoverFontStyle(coverFont),
-    "--composer-inset": compact || onPositionChange ? "0px" : coverTopInset + "px",
+    "--composer-inset": fixedPhone ? "17.5%" : compact || onPositionChange ? "0px" : coverTopInset + "px",
+    "--phone-frame-ratio": mobileArtboard ? coverFrameRatio.mobile : undefined,
     "--composer-surface": palette.surface, "--composer-ink": palette.ink,
     "--composer-accent": palette.accent, "--composer-gradient": palette.gradient,
     "--composer-fit": Math.max(.31, Math.min(1, scale)),
@@ -269,6 +274,7 @@ export function PhotoComposerCover({
     data-composer-lettering={lettering} data-composer-align={lettering && photoTextAlignment(point)}
     data-photo-motion={motion && !compact && !onPositionChange || undefined}
     data-photo-composer="" data-composer-stage="" data-composer-device={target}
+    data-phone-composition={fixedPhone ? "phone" : mobileArtboard ? "responsive" : undefined}
     data-composer-tone={settings.palette} data-composer-shade={settings.overlay}
     data-composer-x={point?.x} data-composer-y={point?.y} data-dragging={draft ? "" : undefined}
     data-cover-crop={crop ? "" : undefined}

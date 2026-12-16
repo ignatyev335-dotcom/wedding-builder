@@ -24,7 +24,7 @@ const stubs = new Map([
   ["@/lib/auth/session", "export const getCurrentUser=async()=>({id:'owner'}), isSiteOwnerOrAdmin=async()=>true, setSessionCookie=()=>{}"],
   ["@/lib/prisma", "export const prisma={ $transaction:cb=>cb(globalThis.__editorDB), get weddingSite(){ return globalThis.__editorDB.weddingSite; } }"],
   ["@/features/notifications/server/send-wedding-welcome-email", "export const sendWeddingWelcomeEmail=async()=>{}"],
-  ["@/features/wedding/server/publication", "export const preserveLegacyPublication=async()=>{}"],
+  ["@/features/wedding/server/publication", "export const preserveLegacyPublication=async()=>{}, savedGuestView=async()=>null, syncLiveInvitation=async()=>{}"],
 ]);
 registerHooks({
   resolve(s, context, next) {

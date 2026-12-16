@@ -54,10 +54,14 @@ assert.ok(guest.raw.includes('data-cover-portrait="true"'),"published cover incl
 console.log("PASS missing-photo guard rejects before publish; owned photo public only after publish");
 const patch2=await req(path+"/content",{method:"PATCH",owner:true,body:{...after.json,designThemeId:null,decorativeAssetId:null,partnerOneName:"Инна"}});
 assert.ok(patch2.res.ok,patch2.raw);
-const unchanged=await req(guestPath);
-assert.ok(unchanged.raw.includes("Мира"),"draft changes not on published page until update");
-assert.ok(!unchanged.raw.includes("Инна"),"unpublished draft body was not served");
-console.log("PASS names/date/module save and published snapshot stays unchanged after draft edits");
+const changed=await req(guestPath);
+assert.equal(changed.res.status,200);
+assert.ok(changed.raw.includes("Инна"),"saved edits are served on the same live link immediately");
+assert.ok(!changed.raw.includes("Мира"),"the guest no longer sees the previous name");
+const liveState=await req(path+"/publication-state",{owner:true});
+assert.equal(liveState.json.hasUnpublishedChanges,false);
+assert.equal(liveState.json.publishedAt,publishing.json.publishedAt);
+console.log("PASS names/date/module save and automatic updates to the existing guest link");
 const reply= {name:"Гость Тест",requestId:randomUUID(),status:"ACCEPTED"};
 const replypath="/api/wedding/"+created.json.slug+"/rsvp";
 const answered=await req(replypath,{method:"POST",body:reply});
@@ -85,8 +89,6 @@ const ics=await req(personalPath+"/calendar");
 assert.ok(ics.res.ok,ics.raw);
 assert.ok(ics.raw.includes("BEGIN:VCALENDAR"));
 assert.ok(!ics.raw.includes(personal.magicToken),"calendar should not transfer private tokens");
-const publish2=await req(path,{method:"PATCH",owner:true,body:{status:"PUBLISHED",draftVersion:list.json.draftVersion}});
-assert.ok(publish2.res.ok,publish2.raw);
 const live2=await req(guestPath);
 assert.ok(live2.raw.includes("Инна")&&live2.raw.includes("Егор"));
 assert.ok(!live2.raw.includes("Личная Гостья"));
@@ -95,7 +97,7 @@ const archive=await req(path,{method:"PATCH",owner:true,body:{status:"ARCHIVED"}
 assert.ok(archive.res.ok,archive.raw);
 assert.equal((await req(guestPath)).res.status,404);
 assert.equal((await req(personalPath+"/calendar")).res.status,404);
-console.log("PASS stale save rejected, personal RSVP and calendar work, republish preserves answers, archive hides site and calendar");
+console.log("PASS stale save rejected, personal RSVP and calendar work, live edits preserve answers, archive hides site and calendar");
 
 for (const theme of ["BOTANICAL","PORCELAIN"]) {
   const built=await req("/api/wedding-sites",{method:"POST",owner:true,body:{...draftSample,theme,templateStyle:theme}});

@@ -25,7 +25,6 @@ type Props = {
   label?: string; previewOnly?: boolean; savePhase?: EditorSaveStatus["phase"]; onPreview?: () => void;
   publication: ReturnType<typeof usePublicationState>; botUsername: string;
 };
-const publishedDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
 export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
   const {
@@ -60,7 +59,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const statusFresh = !waitingForSave && result && (!draftVersion || result.draftVersion >= draftVersion);
   const dirty = Boolean(statusFresh && result?.status === "PUBLISHED" && result.hasUnpublishedChanges);
   const stage = !published ? archived ? "archived" : "draft"
-    : dirty ? "dirty" : statusFailed ? "offline" : statusFresh ? "clean" : "checking";
+    : statusFailed ? "offline" : dirty ? "dirty" : statusFresh ? "clean" : "checking";
   const [pinLength] = useState(() => pinCode.length === 6 ? 6 : 4);
   const [confirmedAccess, setConfirmedAccess] = useState(() => ({ enabled: isPrivate, pin: pinCode }));
   const [accessChoice, setAccessChoice] = useState<boolean | null>(null);
@@ -121,7 +120,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const publicPath = result?.publicPath;
   const publishedUrl = published && publicPath && typeof window !== "undefined"
     ? new URL(publicPath, window.location.origin).href : "";
-  const draftPath = !previewOnly && slug ? "/wedding/" + encodeURIComponent(slug) + "?preview=1" : "";
+  const draftPath = !published && !previewOnly && slug ? "/wedding/" + encodeURIComponent(slug) + "?preview=1" : "";
 
   const connectTelegram = async () => {
     setIsConnecting(true);
@@ -210,7 +209,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
       return;
     }
 
-    if (publishing.current) return;
+    if (published || publishing.current) return;
     publishing.current = true;
     setIsPublishing(true);
     setPhotoRequired(false);
@@ -241,9 +240,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
         publishedAt: payload.publishedAt ?? null, draftVersion: draftVersion ?? "",
         publicPath: slug ? "/wedding/" + encodeURIComponent(slug) : null,
       });
-      setPublishSuccess(published
-        ? "Приглашение обновлено."
-        : "Приглашение опубликовано.");
+      setPublishSuccess("Приглашение опубликовано.");
     } catch (error) {
       setPublishError(error instanceof Error ? error.message : "Не удалось опубликовать приглашение.");
     } finally {
@@ -256,18 +253,21 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const showPhoto = !previewOnly && (photoRequired ||
     (statusFresh && typeof result?.coverRequired === "boolean" ? result.coverRequired
       : !published && !archived && ownCoverMissing));
-  const canPublish = stage === "draft" || stage === "archived" || stage === "dirty";
+  const canPublish = !published;
   const labelByStage = {
-    draft: ["Черновик", "Гости ещё не видят приглашение. После публикации у него появится рабочая ссылка."],
-    archived: ["Снято с публикации", "Ссылка закрыта. Черновик и ответы гостей на месте."],
-    clean: ["Гости видят приглашение", "На сайте актуальная версия. Можете отправить ссылку."],
-    dirty: ["Есть неопубликованные изменения", result?.publicPath
-      ? "Гости пока видят прошлую версию. После обновления ссылка останется прежней."
-      : "Гостевую версию не удалось открыть. Опубликуйте приглашение ещё раз."],
-    checking: ["Проверяем гостевую версию", waitingForSave ? "Сначала сохраняем черновик." : "Сверяем черновик с тем, что видят гости."],
-    offline: ["Не удалось сверить версии", "Черновик не публиковался автоматически. Проверьте соединение и повторите."],
+    draft: ["Черновик", "Гости ещё не видят приглашение. После публикации ссылка откроется, а сохранённые правки будут видны сразу."],
+    archived: ["Снято с публикации", "Ссылка закрыта. Настройки и ответы гостей на месте."],
+    clean: ["Приглашение открыто гостям", "После сохранения правки сразу видны по этой же ссылке."],
+    dirty: !publicPath
+      ? ["Ссылка пока недоступна", "Снимите приглашение с публикации в личном кабинете, затем опубликуйте его заново."]
+      : result?.coverRequired
+        ? ["Гости пока видят прежнюю версию", "Добавьте фото на обложку. Правки появятся у гостей автоматически после сохранения."]
+        : ["Гости пока видят прежнюю версию", "Прежние правки появятся у гостей при следующем изменении приглашения."],
+    checking: waitingForSave
+      ? ["Сохраняем правки", "После сохранения они появятся у гостей по той же ссылке."]
+      : ["Проверяем гостевую ссылку", "Подтверждаем, что приглашение доступно гостям."],
+    offline: ["Не удалось проверить ссылку", "Проверьте соединение и повторите проверку."],
   } as const;
-  const lastPublished = result?.publishedAt ? new Date(result.publishedAt) : null;
 
   return (
     <>
@@ -283,9 +283,6 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
             <strong>{labelByStage[stage][0]}</strong>
           </div>
           <p>{labelByStage[stage][1]}</p>
-          {published && lastPublished && Number.isFinite(lastPublished.getTime()) && (
-            <small>Последняя публикация: {publishedDate.format(lastPublished)}</small>
-          )}
         </div>
 
         {showPhoto && <button type="button" className={p.blocker} data-testid="publish-add-photo"
@@ -301,7 +298,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
             onClick={() => void publishSite()}>
             {isPublishing ? <LoaderCircle size={17} className="spin" aria-hidden /> : <Send size={17} aria-hidden />}
             <span data-product-field="constructor.publishButtonText">
-              {isPublishing ? "Публикуем…" : published ? "Обновить приглашение" : archived ? "Опубликовать снова" : label || "Опубликовать приглашение"}
+              {isPublishing ? "Публикуем…" : archived ? "Опубликовать снова" : label || "Опубликовать приглашение"}
             </span>
           </button>
           {accessBlocksPublish && !accessSaving && <p className={p.error}>Сохраните настройки доступа ниже или отмените правки PIN.</p>}
@@ -309,18 +306,18 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
         {stage === "offline" && <button type="button" className={p.subtle} onClick={refresh}>Проверить ещё раз</button>}
         {publishSuccess && <p role="status" className={p.success}><Check size={16} aria-hidden />{publishSuccess}</p>}
         {publishError && <p role="alert" className={p.error}>{publishError}</p>}
-        {draftPath ? <a className={p.preview} href={draftPath} target="_blank" rel="noopener noreferrer"
+        {!published && (draftPath ? <a className={p.preview} href={draftPath} target="_blank" rel="noopener noreferrer"
           data-testid="publication-preview" onClick={event => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
             event.preventDefault();
             void openSavedView(event.currentTarget.href);
           }}>
           <Eye size={17} aria-hidden />
-          {published ? "Проверить черновик" : "Посмотреть как гость"}
+          Посмотреть как гость
           <ArrowUpRight size={15} aria-hidden />
         </a> : <button className={p.preview} type="button" data-testid="publication-preview" onClick={onPreview}>
           <Eye size={17} aria-hidden /> Посмотреть как гость
-        </button>}
+        </button>)}
       </section>
 
       {publishedUrl && (

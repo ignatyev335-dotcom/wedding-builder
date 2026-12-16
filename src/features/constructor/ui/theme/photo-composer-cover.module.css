@@ -27,6 +27,33 @@
 .stage, .stage * { box-sizing: border-box; }
 .stage:is([data-photo-compact="true"], [data-editable]) { height: 100%; min-height: 0; }
 .stage[data-photo-compact="true"]:not([data-editable]) { aspect-ratio: 4 / 5; }
+/* The phone scene is the same artboard where the crop and text are edited.
+   The browser chrome and editor toolbars are outside it, not resizing it.
+   Clip rather than scroll: a focus/scrollIntoView on the drag handle must
+   not scroll the frame itself and shift the zoomed image under the text. */
+.stage[data-phone-composition="phone"] {
+  --type-unit: 1cqi;
+  aspect-ratio: var(--phone-frame-ratio);
+  height: auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  padding-block-start: var(--composer-inset);
+  overflow: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+/* The server does not know the viewport; hold the same phone frame even
+   before its client-side picture source and typography are selected. */
+@media (max-width: 767px) {
+  .stage[data-phone-composition="responsive"] {
+    aspect-ratio: var(--phone-frame-ratio);
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+    overflow: clip;
+  }
+}
 .stage[data-composer-shade="BALANCED"] { --composer-opacity: .66; }
 .stage[data-composer-shade="DEEP"] { --composer-opacity: .85; }
 .stage:not([data-composer-x])[data-cover-placement="TOP"] { --anchor-y: 0%; }
@@ -426,6 +453,26 @@
 }
 .stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .caption[data-names-focus] .names {
   font-size: calc(11.9em * var(--composer-fit) * max(.92, var(--name-ratio, 1)));
+}
+
+/* The editing handle may be larger than its caption but never sizes it.
+   Do not let guest-only h1 rules affect the shared typography. */
+.stage[data-phone-composition="phone"] .content { padding: 5cqi 3cqi; }
+.stage[data-phone-composition="phone"] .caption { min-width: 0; min-height: 0; }
+.stage[data-phone-composition="phone"] .caption[data-composer-caption="PLAIN"] { padding: 0; }
+.stage[data-phone-composition="phone"] .caption[data-flow="stack"] .names { row-gap: .08em; }
+.stage[data-phone-composition="phone"] .caption:not([data-lettering]) { gap: 2.8cqi; }
+.stage[data-phone-composition="phone"] .caption:not([data-lettering]) .kicker { font-size: 2.5cqi; }
+.stage[data-phone-composition="phone"] .caption:not([data-lettering]) .meta { font-size: 4.8cqi; }
+.stage[data-phone-composition="phone"] .caption:not([data-lettering]) .names {
+  display: block;
+  font-size: calc(12cqi * var(--composer-fit));
+}
+.stage[data-phone-composition="phone"] .handle {
+  inset: 50% auto auto 50%;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
 }
 
 /* Small try-on tiles share the guest's text hierarchy, not the photo. */

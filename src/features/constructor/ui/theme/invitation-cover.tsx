@@ -53,6 +53,7 @@ type CoverProps = {
   mobilePhoto?: string | null;
   language?: LanguageCode;
   postWedding?: boolean;
+  mobileComposition?: boolean;
   compact?: boolean;
   motion?: boolean;
 };
@@ -69,7 +70,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
   coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
-  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption,
+  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
   const slug = clean === "in-frame" || clean === "EDITORIAL" ? covers.EDITORIAL
@@ -105,6 +106,7 @@ export function InvitationCover({
       language={language} ceremonyTime={ceremonyTime} venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile} coverFont={coverFont}
       settings={photoComposer} previewFeed={coverPreviewFeed} device={composerDevice} plainCaption={plainCaption}
+      mobileComposition={mobileComposition}
       compact={compact} postWedding={postWedding} motion={motion} />;
   }
   if (selected && portrait) {

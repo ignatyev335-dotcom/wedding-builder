@@ -121,14 +121,36 @@ try {
   await outsider.getByRole("heading",{name:"Создайте первое приглашение"}).waitFor();
   assert.doesNotMatch(await outsider.content(),/Тестовый гость|Майя|79990000001/);
   assert.equal((await outsider.request.get(api+"/guests/export")).status(),403);
-  const saved = await call(owner,"GET",api,undefined,200);
-  await call(owner,"PATCH",api+"/content",{...saved,designThemeId:null,decorativeAssetId:null,
-    invitationText:"Новость для гостей только в черновике"},200);
-  await owner.reload();
-  await selected.waitFor();
-  assert.equal(await url.getAttribute("data-publication-stage"),"dirty");
-  assert.equal(await url.getByRole("link",{name:"Обновить публикацию"}).getAttribute("href"),"/builder/"+a.id+"?tab=publish");
-  assert.equal(await url.getByRole("link",{name:"Открыть сайт",exact:true}).getAttribute("href"),"/wedding/"+a.slug);
+  async function save(patch) {
+    const saved = await call(owner,"GET",api,undefined,200);
+    return call(owner,"PATCH",api+"/content",{...saved,designThemeId:null,decorativeAssetId:null,...patch},200);
+  }
+  async function reloadLive(stage, note) {
+    await owner.reload();
+    await selected.waitFor();
+    assert.equal(await url.getAttribute("data-publication-stage"),stage);
+    assert.match(await url.innerText(),note);
+    assert.equal(await url.getByRole("link",{name:"Обновить публикацию",exact:true}).count(),0);
+    assert.equal(await url.getByRole("link",{name:"Открыть сайт",exact:true}).getAttribute("href"),"/wedding/"+a.slug);
+    await url.getByRole("button",{name:"Скопировать ссылку",exact:true}).click();
+    assert.equal(await owner.evaluate(() => navigator.clipboard.readText()),origin.origin+"/wedding/"+a.slug);
+  }
+  async function seeGuest(text) {
+    assert.equal((await outsider.goto("/wedding/"+a.slug)).status(),200);
+    await outsider.locator('main[data-invitation-ready="true"]').waitFor();
+    assert.match(await outsider.locator('[data-vowly-block="WELCOME"]').innerText(),text);
+  }
+  await save({invitationText:"Новость сразу на сайте"});
+  await reloadLive("clean",/Правки появляются на сайте после сохранения/);
+  await seeGuest(/Новость сразу на сайте/);
+  await save({currentTheme:"EDITORIAL",heroImageDesktop:null,heroImageMobile:null,coverPhoto:null,
+    invitationText:"Эту новость удерживает обложка"});
+  await reloadLive("dirty",/Гости видят прежнюю версию.+Добавьте фото/);
+  assert.equal(await url.getByRole("link",{name:"Добавить фото",exact:true}).getAttribute("href"),"/builder/"+a.id+"?tab=design&section=cover");
+  await seeGuest(/Новость сразу на сайте/);
+  await save({currentTheme:"BOTANICAL"});
+  await reloadLive("clean",/Правки появляются на сайте после сохранения/);
+  await seeGuest(/Эту новость удерживает обложка/);
   await url.getByText("Настройки приглашения",{exact:true}).click();
   await url.getByRole("button",{name:"Снять с публикации"}).click();
   const archived = owner.waitForResponse(r => r.url().endsWith(api) && r.request().method()==="PATCH");
@@ -141,7 +163,7 @@ try {
   assert.equal(await url.getByRole("link",{name:"Опубликовать снова"}).getAttribute("href"),"/builder/"+a.id+"?tab=publish");
   assert.match(await guests.innerText(),/Придут\s*1/);
   assert.deepEqual(errors,[]);
-  console.log("Account: discovery, owner workspace, mobile first action, draft/live changes, guest/export privacy, clipboard, owner navigation, filters and archive passed.");
+  console.log("Account: discovery, owner workspace, mobile first action, saved public edits and cover-blocked edits, guest/export privacy, clipboard, owner navigation, filters and archive passed.");
 } finally {
   await browser.close();
 }

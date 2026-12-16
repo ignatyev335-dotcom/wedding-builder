@@ -146,6 +146,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
           weddingDate={v.weddingDate} ceremonyTime={v.ceremonyTime} venueName={venue}
           language={v.language} coverFont={v.coverFont} {...source} device={device}
           plainCaption={v.designPolicy === tieredDesignPolicy}
+          mobileComposition={v.designPolicy === tieredDesignPolicy}
           settings={draftSize === null ? settings : { ...settings, lettering, [scaleKey]: draftSize }}
           onPositionPreview={point => feed?.set(point ? { device, patch: { lettering, [device]: point } } : null)}
           onPositionChange={(point) => update({ lettering, [device]: point })}/>

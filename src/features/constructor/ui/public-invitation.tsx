@@ -7,6 +7,7 @@ import type {
   WeddingBuilderData,
 } from "@/entities/wedding/model";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
+import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getInvitationDesignStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
@@ -158,6 +159,7 @@ export function PublicInvitation({
           ceremonyTime={initialData.ceremonyTime}
             venueName={initialData.moduleVisibility.MAP && initialData.platformContent.mapEnabled && initialData.venueName !== "Место проведения" ? initialData.venueName : undefined}
           postWedding={initialData.postWeddingMode}
+          mobileComposition={isUniversalDesign(initialData.currentTheme, initialData.designPolicy)}
           language={initialData.language}
           {...coverSources(initialData)}
           coverFont={initialData.coverFont}

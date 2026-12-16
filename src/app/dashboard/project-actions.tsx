@@ -19,8 +19,8 @@ type Props = {
 
 const publicationCopy = {
   draft: ["К публикации", "Пока приглашение видите только вы."],
-  clean: ["Скопировать ссылку", ""],
-  dirty: ["Обновить публикацию", "Правки ещё в черновике. По ссылке гости видят прежнюю версию."],
+  clean: ["Скопировать ссылку", "Правки появляются на сайте после сохранения."],
+  dirty: ["Скопировать ссылку", "По ссылке пока прежняя версия. Правки появятся, когда вы измените само приглашение."],
   archived: ["Опубликовать снова", "Гостевые ссылки закрыты. Черновик и ответы сохранены."],
   unverified: ["Проверить публикацию", "Не удалось подтвердить, что ссылка открывается у гостей."],
 };
@@ -42,7 +42,7 @@ export function ProjectActions({ siteId, slug, stage, coverRequired, publishedFi
   const needsPhoto = coverRequired && stage !== "clean";
   const [action, explanation] = publicationCopy[stage];
   const note = needsPhoto
-    ? live ? "Гости видят прежнюю версию. Для публикации правок добавьте фото."
+    ? live ? "Гости видят прежнюю версию. Добавьте фото, чтобы правки появились на сайте."
       : "Для публикации добавьте своё фото или выберите дизайн без фотографии."
     : explanation;
 
@@ -92,18 +92,18 @@ export function ProjectActions({ siteId, slug, stage, coverRequired, publishedFi
   if (hidden) return <p className={s.sharing} role="status">Приглашение скрыто от гостей.</p>;
 
   const clipboard = (
-    <button type="button" className={stage === "clean" ? s.primary : s.textAction} onClick={copyLink}
+    <button type="button" className={s.primary} onClick={copyLink}
       disabled={disabled} aria-live="polite">
       {copy === "done" ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
-      {copy === "done" ? "Скопировано" : "Скопировать ссылку"}
+      {copy === "done" ? "Скопировано" : action}
     </button>
   );
 
   return (
     <section className={s.sharing} id="sharing" data-publication-stage={stage} aria-label="Ссылка и доступ">
-      {note && <p className={s.stageNote}>{note}</p>}
+      {needsPhoto && <p className={s.stageNote}>{note}</p>}
       <div className={s.actionRow}>
-        {stage === "clean" ? clipboard : (
+        {live ? clipboard : (
           <Link className={s.primary} href={needsPhoto ? builder + "?tab=design&section=cover" : publishUrl} prefetch={false}>
             {needsPhoto ? "Добавить фото" : action} <ArrowRight size={17} aria-hidden />
           </Link>
@@ -116,13 +116,16 @@ export function ProjectActions({ siteId, slug, stage, coverRequired, publishedFi
         <a className={s.textAction} href={live ? path : path + "?preview=1"} target="_blank" rel="noopener noreferrer">
           {live ? "Открыть сайт" : "Предпросмотр"} <ArrowUpRight size={15} aria-hidden />
         </a>
-        {stage === "dirty" && clipboard}
-        {(stage === "clean" || needsPhoto) && (
+        {live && needsPhoto && (
+          <Link className={s.textAction} href={builder + "?tab=design&section=cover"} prefetch={false}>Добавить фото</Link>
+        )}
+        {(live || needsPhoto) && (
           <Link className={s.textAction} href={publishUrl} prefetch={false}>
             {live ? "Публикация и PIN" : "К публикации"}
           </Link>
         )}
       </div>
+      {!needsPhoto && <p className={s.stageNote}>{note}</p>}
       {live && copy === "manual" && (
         <label className={s.manualLink}>
           Выделите и скопируйте ссылку

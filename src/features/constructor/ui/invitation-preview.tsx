@@ -319,6 +319,7 @@ export function InvitationPreview({
           <InvitationCover
             coverPreviewFeed={coverPreviewFeed}
             plainCaption={universalDesign && !isPublic}
+            mobileComposition={universalDesign}
             theme={currentTheme}
             partnerOneName={partnerOneName}
             partnerTwoName={partnerTwoName}

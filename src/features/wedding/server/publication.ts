@@ -216,6 +216,38 @@ function needsCover(candidate: Cover, previous: ReturnType<typeof previousDesign
   return isPhotoTheme(candidate.theme) && !candidate.hasPhoto && !grandfathered;
 }
 
+// Compare the allowlisted guest fields *before and after* a content write,
+// never the PATCH payload: a PIN or crew edit sends most of the form too.
+export async function savedGuestView(tx: Database, siteId: string) {
+  const draft = await draftProjection(tx, siteId);
+  if (!draft) throw new Error("Не удалось подготовить приглашение для гостей.");
+  return withPublishedPhotoStudio(draft.invitation);
+}
+
+// Run only in the owner's content transaction, after its version check, site
+// row lock and module writes. A concurrent unpublish must never be undone.
+export async function syncLiveInvitation(tx: Database, site: PublicSite, before: WeddingBuilderData | null) {
+  const snapshot = site.publishedSnapshot;
+  if (site.status !== "PUBLISHED" || !snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)) return;
+  const live = publishedView(snapshot);
+  if (!live) return; // A corrupt/future publication requires explicit recovery.
+
+  const invitation = await savedGuestView(tx, site.id);
+  // A pre-existing, unsent version must not go live on private-only saves.
+  if (isDeepStrictEqual(before, invitation) || isDeepStrictEqual(live, invitation)) return;
+  // Keep the last complete page while a required cover is being replaced.
+  // The next complete save automatically includes any intervening edits.
+  if (needsCover(coverDetails(invitation), previousDesign(site, coverDetails(live)))) return;
+
+  // Only replace the guest projection. Do not copy new private team notes
+  // to old crew links or change the publication date, slug, PIN or team key.
+  await tx.weddingSite.update({
+    where: { id: site.id, status: "PUBLISHED" },
+    data: { publishedSnapshot: JSON.parse(JSON.stringify({ ...snapshot, invitation })) as Prisma.InputJsonValue },
+    select: { id: true },
+  });
+}
+
 // The status, guest projection and version must all describe the same revision,
 // even if autosave or another tab publishes while this read is in progress.
 export async function readPublicationState(siteId: string, actor: { id: string; role: string }) {

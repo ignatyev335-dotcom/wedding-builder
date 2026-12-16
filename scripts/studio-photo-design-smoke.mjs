@@ -257,6 +257,10 @@ try {
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-photo-390.png",fullPage:true});
 
+  const subsequentPublications = [];
+  desktop.on("request", r => {
+    if (r.method() === "PATCH" && r.url().endsWith("/api/wedding-sites/" + id)) subsequentPublications.push(r);
+  });
   await desktop.locator('[data-studio-tab="design"]').click();
   await tabs.getByRole("tab", { name: "Шаблоны", exact: true }).click();
   await desktop.getByRole("button", { name: "Красное окно", exact: true }).click();
@@ -266,8 +270,9 @@ try {
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["Шаблоны", "Обложка"]);
   await desktop.locator('[data-save-state="saved"]').waitFor();
   await guest.reload();
-  await guest.locator('article[data-photo-chapters="PORCELAIN"]').getByText(phrase, { exact: true }).waitFor();
-  await noShortcutLinks(guest);
+  const liveAuthor = guest.locator('article[data-invitation-theme="FOLK"]');
+  await liveAuthor.waitFor();
+  assert.equal(await liveAuthor.getAttribute("data-chapter-finish"), null);
   await desktop.getByRole("button", { name: "Фотостудия", exact: true }).click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').getByText(phrase, { exact: true }).waitFor();
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
@@ -287,14 +292,10 @@ try {
   await desktop.locator('[data-vowly-studio="ready"]').waitFor();
   assert.equal(await icons.getByRole("button", { name: "Без иконок", exact: true }).getAttribute("aria-pressed"), "true");
   await iconlessPreview.waitFor();
-  await guest.reload();
-  await guest.locator('article[data-photo-chapters="PORCELAIN"]').waitFor();
-
   await desktop.locator('[data-studio-tab="publish"]').click();
-  const iconlessPublished = desktop.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + id)
-    && r.request().method() === "PATCH" && r.request().postDataJSON().status === "PUBLISHED");
-  await desktop.getByTestId("publication-submit").click();
-  assert.equal((await iconlessPublished).status(), 200);
+  await desktop.locator('[data-publication-stage="clean"]').waitFor();
+  assert.equal(await desktop.getByTestId("publication-submit").count(), 0);
+  assert.deepEqual(subsequentPublications, [], "Template and icon saves never submit a new publication");
   await guest.reload();
   const iconlessGuest = guest.locator('article[data-photo-chapters="NONE"][data-chapter-finish="LINE"]');
   await iconlessGuest.getByRole("heading", { name: "Дорогие гости" }).waitFor();
@@ -320,7 +321,7 @@ try {
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-without-icons-390.png",fullPage:true});
   assert.deepEqual(errors, []);
-  console.log("PASS Photo Studio 21 lettering styles, saved text and scale, six icon choices, mobile publication with/without icons, no shortcut bar and isolated Red Window.");
+  console.log("PASS Photo Studio 21 lettering styles, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
 } finally {
   await browser.close();
 }

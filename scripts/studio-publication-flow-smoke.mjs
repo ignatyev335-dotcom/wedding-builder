@@ -91,7 +91,7 @@ async function stage(page, site, expected, coverRequired = false) {
     assert.equal(await pane(page).getByTestId("publication-qr").count(), 0);
     assert.equal(await pane(page).getByTestId("publication-share").count(), 0);
   }
-  if (expected === "clean") assert.equal(await submit(page).count(), 0);
+  if (live) assert.equal(await submit(page).count(), 0, "A live link never asks the owner to publish again");
   else if (coverRequired) assert.ok(!await submit(page).count() || await submit(page).isDisabled());
   else assert.ok(await submit(page).isEnabled(), "Optional details must not block publication");
   return state;
@@ -244,7 +244,8 @@ async function checkAccess(owner, guest, site, text) {
 
 async function editGreeting(owner, site, text, revert = false) {
   await tab(owner, "content").click();
-  await owner.locator('[data-studio-block="WELCOME"] button[aria-expanded]').click();
+  const toggle = owner.locator('[data-studio-block="WELCOME"] button[aria-expanded]');
+  if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
   const field = owner.getByLabel("Обращение к гостям");
   const save = owner.waitForResponse(r => r.url().endsWith(site.api + "/content")
     && r.request().method() === "PATCH" && r.request().postDataJSON().invitationText === text);
@@ -303,16 +304,41 @@ async function full() {
   await layout(photo, "photo-required-320");
   await photo.getByTestId("publish-add-photo").click();
   await photo.locator('[data-studio-page="design"]').waitFor();
-  await photo.getByTestId("cover-photo-input").setInputFiles({
+  const photoFile = {
     name: "cover.png", mimeType: "image/png",
     buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==", "base64"),
-  });
-  await photo.getByText("Обложка сохранена.", { exact: true }).waitFor();
-  await tab(photo, "publish").click();
+  };
+  const uploadCover = async () => {
+    await photo.getByTestId("cover-photo-input").setInputFiles(photoFile);
+    await photo.getByText("Обложка сохранена.", { exact: true }).waitFor();
+    await tab(photo, "publish").click();
+  };
+  await uploadCover();
   await stage(photo, photoSite, "draft");
   assert.equal(await photo.getByTestId("publish-add-photo").count(), 0);
-  await publish(photo, photoSite);
+  const photoLive = await publish(photo, photoSite);
   await layout(photo, "clean-320");
+  const photoGuest = await pageAt(390);
+  await photoGuest.goto(photoSite.href);
+  await photoGuest.locator('main[data-invitation-ready="true"]').waitFor();
+  const oldPhotoGreeting = await welcome(photoGuest).textContent();
+
+  // An incomplete photo template must never replace a valid live invitation.
+  await tab(photo, "design").click();
+  await photo.getByRole("tab", { name: "Обложка", exact: true }).click();
+  const removal = photo.waitForResponse(r => r.url().endsWith(photoSite.api + "/content") && r.request().method() === "PATCH");
+  await photo.getByRole("button", { name: "Удалить основное фото", exact: true }).click();
+  assert.equal((await removal).status(), 200);
+  await editGreeting(photo, photoSite, newText);
+  await stage(photo, photoSite, "dirty", true);
+  await checkGuest(photoGuest, photoSite, oldPhotoGreeting);
+  await photoGuest.locator("[data-cover-portrait] img").waitFor();
+  await photo.getByTestId("publish-add-photo").click();
+  await uploadCover();
+  const restored = await stage(photo, photoSite, "clean");
+  assert.equal(restored.publishedAt, photoLive.publishedAt);
+  await checkGuest(photoGuest, photoSite, newText);
+  await photoGuest.context().close();
   await photo.context().close();
 
   const owner = await pageAt(390);
@@ -357,19 +383,21 @@ async function full() {
   const privateEdit = await stage(owner, site, "clean");
   assert.notEqual(privateEdit.draftVersion, unchanged.draftVersion);
 
+  const publishCalls = [];
+  owner.on("request", r => {
+    if (r.method() === "PATCH" && r.url().endsWith(site.api)) publishCalls.push(r);
+  });
   await editGreeting(owner, site, newText);
-  await stage(owner, site, "dirty");
-  await layout(owner, "dirty-1440");
+  await stage(owner, site, "clean");
+  await layout(owner, "autosave-1440");
   await owner.setViewportSize({ width: 320, height: 844 });
   await owner.reload();
-  const dirty = await stage(owner, site, "dirty");
-  assert.equal(dirty.publishedAt, live.publishedAt);
-  await layout(owner, "dirty-320");
-  await preview(owner, site, newText);
-  await checkGuest(guest, site, original);
-  await publish(owner, site);
+  const updated = await stage(owner, site, "clean");
+  assert.equal(updated.publishedAt, live.publishedAt);
+  await layout(owner, "autosave-320");
   await checkGuest(guest, site, newText);
-  assert.deepEqual(await responses(), before, "republishing preserves the full answer and personal link");
+  assert.equal(publishCalls.length, 0, "Autosave updates the existing guest link without a publication request");
+  assert.deepEqual(await responses(), before, "Live edits preserve the full answer and personal link");
 
   await checkAccess(owner, guest, site, newText);
   await owner.goto("/dashboard?project=" + site.id);
@@ -381,16 +409,32 @@ async function full() {
   await owner.goto("/builder/" + site.id + "?tab=publish");
   await stage(owner, site, "archived");
   await layout(owner, "archived-320");
+  await editGreeting(owner, site, newText + " — архивная правка");
+  await stage(owner, site, "archived");
   assert.equal((await get(guest, site.path)).status(), 404);
   await publish(owner, site);
-  await checkGuest(guest, site, newText);
+  await checkGuest(guest, site, newText + " — архивная правка");
   assert.deepEqual(await responses(), before, "restoring the invitation preserves RSVP data");
   assert.deepEqual(errors, []);
-  console.log("PASS publication: photo recovery, draft preview, share, QR, clean edits, explicit PIN access and rotation, unpublished changes, stable guest link and RSVP, archive and restore (320/390/1440).");
+  console.log("PASS publication: photo recovery, draft preview, share, QR, clean edits, explicit PIN access and rotation, live saved edits, stable guest link and RSVP, archive and restore (320/390/1440).");
 }
 
 try {
-  if (process.env.VOWLY_PUBLICATION_FIRST_PAINT_ONLY) {
+  if (process.env.VOWLY_PUBLICATION_AUTO_ONLY) {
+    const owner = await pageAt(390);
+    const guest = await pageAt(390);
+    const site = await create(owner, "garden-plan");
+    await tab(owner, "publish").click();
+    await stage(owner, site, "draft");
+    const initial = await publish(owner, site);
+    await editGreeting(owner, site, newText);
+    const state = await (await get(owner, site.api + "/publication-state")).json();
+    assert.equal(state.hasUnpublishedChanges, false, "Saved content should already be public");
+    assert.equal(state.publishedAt, initial.publishedAt);
+    await stage(owner, site, "clean");
+    await checkGuest(guest, site, newText);
+    console.log("PASS: saved edits update the same guest link without republishing.");
+  } else if (process.env.VOWLY_PUBLICATION_FIRST_PAINT_ONLY) {
     const owner = await pageAt(390);
     const site = await create(owner, "garden-plan");
     await tab(owner, "publish").click();

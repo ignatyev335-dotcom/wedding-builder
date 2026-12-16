@@ -6,7 +6,7 @@ import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
 import { crewTimingDelta } from "@/features/crew/crew-timing-delta";
-import { preserveLegacyPublication } from "@/features/wedding/server/publication";
+import { preserveLegacyPublication, savedGuestView, syncLiveInvitation } from "@/features/wedding/server/publication";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
@@ -270,9 +270,10 @@ export async function PATCH(
   const updatedAt = await prisma.$transaction(async (tx) => {
     const prior = await tx.weddingData.findUnique({
       where: { weddingSiteId: siteId },
-      select: { updatedAt: true, customContent: true },
+      select: { updatedAt: true, customContent: true, weddingSite: { select: { status: true } } },
     });
     if (!prior || prior.updatedAt.toISOString() !== draftVersion) return null;
+    const before = prior.weddingSite?.status === "PUBLISHED" ? await savedGuestView(tx, siteId) : null;
 
     // Retain original quiz settings and omitted media (already stored in the
     // site's document); null or [] in the patch is an explicit removal.
@@ -380,16 +381,18 @@ export async function PATCH(
         decorativeAssetId,
       },
       select: {
-        id: true,
+        id: true, status: true, publishedSnapshot: true,
         modules: { select: { type: true, isEnabled: true, sortOrder: true } },
       },
     });
 
     await updateModuleVisibility(tx, siteId, site.modules, moduleVisibility);
+    await syncLiveInvitation(tx, site, before);
     return nextVersion;
   }).catch((error: unknown) => {
     if (error instanceof CrewTimingIdConflict ||
-        (error && typeof error === "object" && "code" in error && error.code === "P2025")) return null;
+        (error && typeof error === "object" && "code" in error &&
+          (error.code === "P2025" || error.code === "P2034"))) return null;
     throw error;
   });
 
