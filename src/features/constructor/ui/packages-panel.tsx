@@ -271,12 +271,11 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
 
   return (
     <>
-      <header className={p.heading}>
-        <p className={p.eyebrow}>Свадебное приглашение</p>
-        <h1 className={s.heading}>Публикация</h1>
-      </header>
-
       <section className={p.controls} aria-label="Публикация приглашения" data-publication-stage={stage}>
+        <header className={p.heading}>
+          <p className={p.eyebrow}>Свадебное приглашение</p>
+          <h1 className={s.heading}>Публикация</h1>
+        </header>
         <div className={p.state} data-state={stage} role="status">
           <div className={p.stateLabel}>
             <span className={p.dot} aria-hidden />

@@ -2,7 +2,7 @@
   flex: none;
   padding: clamp(8px, 2vw, 14px) var(--gap);
   min-width: 0;
-  background: var(--sheet);
+  background: var(--ivory);
   border-bottom: 1px solid var(--rule);
   container: design-tabs / inline-size;
 }
@@ -11,12 +11,13 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   min-width: 0;
-  width: min(100%, 700px);
+  width: min(100%, calc(700px - 2 * var(--gap)));
   margin-inline: auto;
   padding: 4px;
   border: 1px solid var(--rule);
   border-radius: 12px;
-  background: var(--tint);
+  background: var(--sheet);
+  box-shadow: var(--workspace-lift);
 }
 .tabs[data-tab-count="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .tabs[data-tab-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -38,13 +39,12 @@
   color: var(--wine);
   font-weight: 650;
   border-color: var(--rule);
-  background: var(--sheet);
-  box-shadow: 0 2px 6px #303b2915;
+  background: var(--tint);
 }
 .tabs button:focus-visible { outline: 2px solid var(--wine); outline-offset: -2px; }
 @container design-tabs (max-width: 362px) {
   .tabs[data-tab-count="4"] { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.18fr) minmax(0, .82fr); }
-  .tabs[data-tab-count="4"] > button { font-size: clamp(10px, 3.8cqi, 12px); white-space: nowrap; }
+  .tabs[data-tab-count="4"] > button { font-size: clamp(11px, 3.8cqi, 12px); white-space: nowrap; }
   .tabs[data-tab-count="5"] { grid-template-columns: repeat(6,minmax(0,1fr)); }
   .tabs > button { min-height: 44px; }
   .tabs[data-tab-count="5"] > button { grid-column: span 2; }

@@ -76,7 +76,7 @@
   border: 1px solid var(--rule);
   border-radius: var(--studio-radius);
   background: var(--studio-paper);
-  padding: 13px 15px 0;
+  padding: 16px var(--workspace-pad) 0;
   min-width: 0;
 }
 .optionHeading {
@@ -104,11 +104,19 @@
 .controls {
   justify-items: start;
   gap: 10px;
-  padding: clamp(13px, 3cqi, 21px);
+  padding: clamp(17px, 4.8cqi, 28px) var(--workspace-pad);
   border: 1px solid var(--rule);
   border-radius: var(--studio-radius);
   background: var(--studio-paper);
 }
+.controls, .share, .options { box-shadow: var(--workspace-lift); }
+.controls .heading {
+  width: 100%;
+  border-bottom: 1px solid var(--rule);
+  padding-bottom: 15px;
+  margin-bottom: 5px;
+}
+.heading h1 { font-size: clamp(30px, 7.4cqi, 40px); line-height: 1.12; }
 .state, .actionRow, .blocker { width: 100%; min-width: 0; }
 .state { display: grid; gap: 5px; overflow-wrap: anywhere; }
 .stateLabel, .shareHeader, .preview, .subtle, .blocker, .sharePrimary {
@@ -146,7 +154,7 @@
 }
 .blocker span { min-width: 0; flex: 1; }
 .blocker small { display: block; font-size: 12px; margin-top: 2px; }
-.share { padding: 13px 15px 0; }
+.share { padding: 16px var(--workspace-pad) 0; }
 .shareHeader { color: var(--wine); }
 .shareHeader h2 { margin: 0; font: 500 18px/1.3 var(--studio-serif); }
 .shareActions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
@@ -157,7 +165,7 @@
   color: white;
   border-radius: var(--studio-radius);
 }
-.sharePrimary:hover { background: #582332; }
+.sharePrimary:hover { background: var(--vowly-brand-olive-dark); }
 @media (max-width: 390px) {
   .shareActions > * { width: 100%; justify-content: center; }
 }

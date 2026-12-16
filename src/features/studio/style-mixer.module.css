@@ -9,7 +9,9 @@
 .picker {
   min-width: 0;
   border: 1px solid var(--rule);
-  border-radius: 10px;
+  border-radius: var(--workspace-radius);
+  background: var(--sheet);
+  box-shadow: var(--workspace-lift);
 }
 .row {
   display: flex;

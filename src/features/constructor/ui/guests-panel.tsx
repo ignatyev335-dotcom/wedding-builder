@@ -530,7 +530,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       {error && <p role="alert" className={s.error}>{error}</p>}
       {notice && <p role="status" className={s.notice}>{notice}</p>}
 
-      <section id="guest-list" aria-label="Список гостей" hidden={activeSection !== "list"}>
+      <section className={s.deskSheet} id="guest-list" aria-label="Список гостей" hidden={activeSection !== "list"}>
         {activeSection === "list" && <>
           <div className={s.sectionHead}>
             <div>
@@ -597,7 +597,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         </>}
       </section>
 
-      <section id="guest-add" aria-label="Добавить гостя" hidden={activeSection !== "add"}>
+      <section className={s.deskSheet} id="guest-add" aria-label="Добавить гостя" hidden={activeSection !== "add"}>
         <div className={s.sectionHead}>
           <div>
             <h2>Добавить гостей</h2>
@@ -664,7 +664,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         </form>
       </section>
 
-      <section id="guest-rsvp" aria-label="Анкета гостей" hidden={activeSection !== "rsvp"}>
+      <section className={s.deskSheet} id="guest-rsvp" aria-label="Анкета гостей" hidden={activeSection !== "rsvp"}>
         <div className={s.rsvpIntro}>
           <div><h2>Настройте анкету гостей</h2>
             <p className={s.caption}>Сначала гость подтверждает участие. При отказе анкета закончится сразу.
@@ -817,7 +817,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
           </div>
         </div>
       </section>
-      <section id="guest-day" aria-label="День свадьбы" hidden={activeSection !== "day"}>
+      <section className={s.deskSheet} id="guest-day" aria-label="День свадьбы" hidden={activeSection !== "day"}>
         {activeSection === "day" && <CrewEditor/>}
       </section>
     </div>

@@ -19,6 +19,10 @@
   --soft: var(--vowly-brand-muted);
   --rule: var(--vowly-brand-rule);
   --tint: var(--vowly-brand-tint);
+  --workspace-pad: clamp(14px, 3.8cqi, 25px);
+  --workspace-radius: 14px;
+  --workspace-copy: #50584a;
+  --workspace-lift: 0 1px 2px #30352d08, 0 8px 22px #30352d09;
   --gap: clamp(17px, 5vw, 28px);
   display: flex;
   flex-direction: column;
@@ -190,13 +194,12 @@
   inset: -1px 15% auto;
 }
 /* Accordion clicks preserve the tapped row explicitly. */
-.panel[data-studio-page="content"] { overflow-anchor: none; background-color: var(--ivory); }
+.panel[data-studio-page="content"] { overflow-anchor: none; }
 @media (min-width: 880px) {
-  .work:has(.panel[data-studio-page="content"]) .canvas {
-    --desk: color-mix(in srgb, var(--vowly-brand-mat) 92%, var(--wine));
-  }
+  .work .canvas { --desk: color-mix(in srgb, var(--vowly-brand-mat) 92%, var(--wine)); }
 }
 .panel {
+  background-color: var(--ivory);
   display: block;
   flex: 1;
   min-height: 0;

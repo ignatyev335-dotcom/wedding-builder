@@ -219,7 +219,7 @@
 .builtin summary > span { display: grid; gap: 3px; }
 .builtin summary strong { font-weight: 580; }
 .builtin summary small {
-  color: var(--studio-muted); font: 400 12px/1.35 var(--studio-sans);
+  color: var(--studio-muted); font: 400 13px/1.4 var(--studio-sans);
 }
 .builtin[data-enabled="false"] summary strong { color: var(--studio-muted); }
 .builtin details[open] summary { color: var(--wine); }
@@ -323,7 +323,17 @@
 
 /* Guest desk: a single row of predictable destinations, with list tools and
    form instructions kept next to the thing they control. */
-.panel .header { margin: 0 0 19px; }
+.panel .header, .deskSheet {
+  padding: clamp(17px, 4.8cqi, 28px) var(--workspace-pad);
+  border: 1px solid var(--rule);
+  border-radius: var(--workspace-radius);
+  background: var(--sheet);
+  box-shadow: var(--workspace-lift);
+}
+.panel .header { margin: 0 0 17px; }
+.panel .header h1 { font-size: clamp(30px, 7.4cqi, 40px); line-height: 1.12; }
+.deskSheet { min-width: 0; }
+.deskSheet > header:first-child, .deskSheet .rsvpIntro { padding-top: 0; }
 .header .kicker {
   margin: 0 0 7px;
   color: var(--wine);
@@ -342,8 +352,9 @@
   margin: 0 0 18px;
   padding: 4px;
   border: 1px solid var(--rule);
-  border-radius: 12px;
+  border-radius: var(--workspace-radius);
   background: var(--sheet);
+  box-shadow: var(--workspace-lift);
 }
 .panel .nav button {
   display: flex;
@@ -378,7 +389,7 @@
   min-height: 47px;
   border: 1px solid var(--rule);
   border-radius: 10px;
-  background: var(--ivory);
+  background: var(--tint);
 }
 .publication > svg { color: var(--wine); }
 .publication p { margin: 5px 0; }
@@ -451,10 +462,8 @@
 }
 .empty p { margin: 0; max-width: 46ch; }
 .createForm {
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--sheet);
-  padding: clamp(12px, 3cqi, 25px);
+  border-top: 1px solid var(--rule);
+  padding: 14px 0 0;
 }
 .panel .mode { gap: 6px; margin-bottom: 15px; }
 .panel .mode label {
@@ -463,10 +472,10 @@
   border: 1px solid var(--rule);
   border-radius: 7px;
 }
-.panel .mode label:has(input:checked) { color: var(--wine); border-color: #d7bcbd; background: var(--tint); }
+.panel .mode label:has(input:checked) { color: var(--wine); border-color: var(--rule); background: var(--tint); }
 @container guest-desk (max-width: 540px) {
   .panel .nav { gap: 2px; }
-  .panel .nav button { flex-direction: column; gap: 4px; font-size: 11px; }
+  .panel .nav button { flex-direction: column; gap: 4px; font-size: 12px; min-height: 55px; }
   .panel .nav button svg { width: 15px; height: 15px; }
   .panel .publication { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; }
   .panel .publication .link { grid-column: 2; justify-self: start; min-height: 44px; padding: 0; }

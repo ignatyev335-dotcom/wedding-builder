@@ -11,6 +11,11 @@
   min-width: 0;
   max-width: 100%;
   overflow-wrap: anywhere;
+  padding: clamp(17px, 4.8cqi, 28px) var(--workspace-pad);
+  border: 1px solid var(--rule);
+  border-radius: var(--workspace-radius);
+  background: var(--sheet);
+  box-shadow: var(--workspace-lift);
 }
 .tools :is(input, textarea, select, audio) {
   min-width: 0;
@@ -47,7 +52,7 @@
   border: 1px solid var(--rule);
   border-radius: 6px;
 }
-.publication { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.publication { display: flex; flex-direction: column; gap: clamp(17px, 4.5cqi, 24px); min-width: 0; }
 .tools :global(.switch) { flex-shrink: 0; }
 .guests { width: min(100%, 1040px); min-width: 0; margin: 0 auto; padding: 28px var(--gap) 60px; }
 @media (max-width: 520px) {

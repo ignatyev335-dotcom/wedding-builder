@@ -2,9 +2,9 @@
 .shell .panel {
   --studio-ink: var(--vowly-brand-ink);
   --studio-paper: var(--vowly-brand-paper);
-  --studio-muted: var(--vowly-brand-muted);
+  --studio-muted: var(--workspace-copy);
   --studio-border: var(--vowly-brand-rule);
-  --studio-radius: 12px;
+  --studio-radius: var(--workspace-radius);
 }
 
 /* Common controls for retained panels. Do not select the guest-facing preview or MediaPanel. */

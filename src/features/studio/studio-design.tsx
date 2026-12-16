@@ -171,8 +171,8 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
 
   const panels = {
     templates, cover, date,
-    decor: section === "decor" && <StudioDecorPanel/>,
-    music: section === "music" && <Music activeTab="music"/>,
+    decor: section === "decor" && <div className={d.toolSheet}><StudioDecorPanel/></div>,
+    music: section === "music" && <div className={d.toolSheet}><Music activeTab="music"/></div>,
   };
 
   return <>
