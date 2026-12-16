@@ -100,8 +100,8 @@ try {
   await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
   const icons = desktop.locator('[data-decor-group="icons"]');
   await icons.waitFor();
-  assert.equal(await desktop.locator("[data-composer-palette]").count(), 10);
-  await desktop.locator('[data-composer-palette="WINE"]').click();
+  assert.equal(await desktop.locator("button[data-composer-palette]").count(), 10);
+  await desktop.locator('button[data-composer-palette="WINE"]').click();
   await ownerCover(desktop).and(desktop.locator('[data-composer-tone="WINE"]')).waitFor();
   assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 5);
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
