@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronDown, Copy, Link2, PencilLine, UserRoundPlus, UsersRound } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Copy, Link2, PencilLine, UserRoundPlus, UsersRound } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
 import { crewRoleLabels, crewStatusLabels, type CrewMember, type CrewMemberDetails, type CrewMemberRole,
@@ -74,6 +74,7 @@ type PeopleProps = {
   members: CrewMember[];
   details: CrewMemberDetails[] | null;
   tasks: CrewTask[];
+  showTasks: (memberId: string) => void;
   busy: boolean;
   loading: boolean;
   invite: (name: string, role: CrewMemberRole, jobTitle: string, responsibility: string) => Promise<boolean>;
@@ -83,7 +84,7 @@ type PeopleProps = {
   dismiss: () => void;
 };
 
-export function CrewPeople({ role, actorId, members, details, tasks, busy, loading, invite, update, revoke, invitation, dismiss }: PeopleProps) {
+export function CrewPeople({ role, actorId, members, details, tasks, showTasks, busy, loading, invite, update, revoke, invitation, dismiss }: PeopleProps) {
   const title = useId();
   const linkField = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<ProfileDraft>(blankProfile);
@@ -112,8 +113,8 @@ export function CrewPeople({ role, actorId, members, details, tasks, busy, loadi
   return <section className={s.people} aria-labelledby={title} aria-busy={loading}>
     <header className={s.sectionHeading}>
       <div>
-        <h2 id={title}>Команда</h2>
-        <p>Кто за что отвечает и какие задачи у каждого на день свадьбы.</p>
+        <h2 id={title}>Состав команды</h2>
+        <p>Обязанности и задачи на день свадьбы.</p>
       </div>
       {manage && !showInvite && <button type="button" className={s.primary} disabled={busy}
         onClick={() => {setShowInvite(true); setEditing(null); setConfirm(null);}}>
@@ -208,10 +209,15 @@ export function CrewPeople({ role, actorId, members, details, tasks, busy, loadi
               <small data-state={task.status}>{crewStatusLabels[task.status]}</small>
             </li>)}</ul>
           </details> : <p className={s.noAssignment}>Задачи пока не назначены</p>}
-          {canManage && !draft && confirm !== member.id &&
-            <button type="button" className={s.minor} disabled={busy} onClick={() => setConfirm(member.id)}>Закрыть доступ</button>}
+          {!draft && confirm !== member.id && (assigned.length > 0 || canManage) && <div className={s.memberFooter}>
+            {assigned.length > 0 && <button type="button" className={s.minor} data-crew-member-plan=""
+              aria-label={"Задачи в плане: " + member.name} disabled={busy || Boolean(editing) || showInvite}
+              onClick={() => showTasks(member.id)}>Задачи в плане <ArrowUpRight size={16} aria-hidden="true" /></button>}
+            {canManage && <button type="button" className={s.revoke} disabled={busy}
+              onClick={() => setConfirm(member.id)}>Закрыть доступ</button>}
+          </div>}
           {canManage && confirm === member.id && <div className={s.confirm}>
-            <p>Персональная ссылка этого участника перестанет работать.</p>
+            <p>Персональная ссылка перестанет работать. {assigned.length > finished && "Открытым задачам понадобится новый ответственный."}</p>
             <button type="button" className={s.danger} data-crew-action="revoke" disabled={busy}
               onClick={async () => { if (await revoke(member.id)) setConfirm(null); }}>Закрыть доступ</button>
             <button type="button" className={s.minor} disabled={busy} onClick={() => setConfirm(null)}>Отмена</button>

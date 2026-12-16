@@ -88,6 +88,13 @@ try {
   const taskId=board.tasks[0].id;
   assert.equal(board.tasks[0].description,task);
   assert.equal(board.tasks[0].time,"09:10");
+  assert.equal(await organizer.getByRole("link",{name:"Мои приглашения",exact:true}).count(),0);
+  const queue=organizer.getByRole("button",{name:"Без ответственного",exact:true});
+  await queue.click();
+  assert.equal(await queue.getAttribute("aria-pressed"),"true");
+  await organizer.locator("[data-crew-jump]").click();
+  assert.equal(await organizer.evaluate(()=>document.activeElement?.getAttribute("data-crew-task")),taskId);
+  await organizer.getByRole("button",{name:"Все задачи",exact:true}).click();
   // These writes use the browser UI, exercising actual user-agent Origin and
   // no-referrer behavior rather than manufacturing the headers in the test.
   await organizer.locator('[data-crew-panel="team"]').click();
@@ -131,12 +138,23 @@ try {
   await person.locator("summary").click();
   await person.getByText(task,{exact:true}).waitFor();
   if(shots) await organizer.screenshot({path:shots+"/organizer-profiles.png"});
-  await organizer.locator('[data-crew-panel="plan"]').click();
+  await person.locator("[data-crew-member-plan]").click();
+  await organizer.locator("[data-crew-person-filter]").waitFor();
+  assert.equal(await organizer.locator("[data-crew-task]").count(),1);
+  assert.equal(await queue.count(),0,"assigned tasks leave the queue");
+  await organizer.locator("[data-crew-new-task]").click();
+  const nextTask=organizer.locator('[data-crew-task-form="new"]');
+  assert.equal(await nextTask.getByLabel("Ответственный",{exact:true}).inputValue(),memberId);
+  await nextTask.getByRole("button",{name:"Отмена",exact:true}).click();
+  await organizer.locator("[data-crew-person-filter]").click();
 
   await member.goto(memberUrl.href);
   await member.locator("[data-crew-workspace]").waitFor();
   await member.getByText(task,{exact:true}).first().waitFor();
   assert.equal(new URL(member.url()).hash,"");
+  assert.equal(await member.getByRole("link",{name:"Мои приглашения",exact:true}).count(),0);
+  assert.equal(await member.getByRole("button",{name:"Мои задачи",exact:true}).getAttribute("aria-pressed"),"true");
+  assert.equal(await member.locator("[data-crew-new-task]").count(),0);
   let memberBoard=await json(await call(member,{token:memberToken}),200);
   assert.equal(memberBoard.role,"MEMBER");
   assert.equal(memberBoard.tasks[0].assigneeId,memberId);
@@ -155,6 +173,16 @@ try {
   await memberTask.locator('[data-crew-action="comment"]').click();
   await memberTask.getByText(comment,{exact:true}).waitFor();
 
+  assert.equal(await member.locator("[data-crew-jump]").count(),0,"completed work isn't suggested as next");
+  assert.equal(await member.getByRole("progressbar").getAttribute("value"),"1");
+  for (const page of [organizer,member]) {
+    const fits=await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1 &&
+      [...document.querySelectorAll("[data-crew-workspace] :is(button,input,textarea,select,summary,a)")].every(control=>{
+        const {left,right,height,width}=control.getBoundingClientRect();
+        return !width || (left>=0 && right<=document.documentElement.clientWidth+1 && height>=44);
+      }));
+    assert.equal(fits,true,"controls stay inside the viewport with 44px touch targets");
+  }
   if(shots) await member.screenshot({path:shots+"/team-mobile.png"});
 
   await organizer.bringToFront();
@@ -181,5 +209,5 @@ try {
   }})).status(),409,"an old board cannot overwrite the couple's later edits");
   await json(await call(owner,{method:"PATCH",staff:true,data:{memberId:memberId}}),200);
   denied(await call(member,{token:memberToken}));
-  console.log("PASS owner handoff, professional roles and assigned tasks, two-way automatic sync, member status/comment, metadata preserved, stale edit blocked, revocation");
+  console.log("PASS owner handoff, assignment queue, next task, roster → filtered plan, preselected assignee, mobile touch targets, professional roles and assigned tasks, two-way automatic sync, member status/comment, metadata preserved, stale edit blocked, revocation");
 } finally { await browser.close(); }

@@ -1,6 +1,6 @@
 "use client";
 
-import { MessageSquare, PencilLine, Trash2 } from "lucide-react";
+import { MessageSquare, PencilLine, Trash2, UserRound } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import {
@@ -15,6 +15,7 @@ const formatCommentTime = new Intl.DateTimeFormat("ru-RU", {
 type Mutate = (change: CrewMutation) => Promise<boolean>;
 type TaskRowProps = {
   task: CrewTask;
+  next: boolean;
   assignee?: string;
   comment: string;
   onCommentChange: (text: string) => void;
@@ -26,7 +27,7 @@ type TaskRowProps = {
   mutate: Mutate;
 };
 
-export function CrewTaskRow({ task, assignee, comment, onCommentChange: setComment, canEdit, canSetStatus, busy, editLocked, edit, mutate }: TaskRowProps) {
+export function CrewTaskRow({ task, next, assignee, comment, onCommentChange: setComment, canEdit, canSetStatus, busy, editLocked, edit, mutate }: TaskRowProps) {
   const discussion = useId();
   const statusId = useId();
   const [discuss, setDiscuss] = useState(Boolean(comment));
@@ -35,38 +36,49 @@ export function CrewTaskRow({ task, assignee, comment, onCommentChange: setComme
   const deleting = deleteSnapshot !== null && deleteSnapshot === JSON.stringify(task);
   const heading = task.description.trim() || "Задача без описания";
   const commentLimit = task.comments.length >= 50;
-  return <article className={s.task} data-crew-task={task.id} data-crew-task-status={task.status}>
-    <time className={s.clock} dateTime={task.time || undefined}>{task.time || "—"}</time>
+  return <article className={s.task} data-crew-task={task.id} data-crew-task-status={task.status}
+    tabIndex={-1} data-crew-next={next ? "" : undefined} aria-labelledby={statusId + "-title"}>
+    <div className={s.clock}>
+      {task.time ? <time dateTime={task.time}>{task.time}</time> : <span aria-label="Без времени">—</span>}
+      <i aria-hidden="true" />
+    </div>
     <div className={s.taskHeading}>
-      <h3>{heading}</h3>
+      <h3 id={statusId + "-title"}>{heading}</h3>
       <dl className={s.taskMeta}>
-        <div><dt>Ответственный</dt><dd>{assignee || (task.assigneeId ? "Бывший участник" : "Не назначен")}</dd></div>
+        <div><dt><UserRound size={14} aria-hidden="true" /><span className={s.srOnly}>Ответственный</span></dt>
+          <dd>{assignee || (task.assigneeId ? "Бывший участник" : "Не назначен")}</dd></div>
         {task.contactPerson && <div><dt>Контакт</dt><dd>{task.contactPerson}</dd></div>}
       </dl>
     </div>
-    <div className={s.taskTools}>
-      {canSetStatus ? <label className={s.statusField} htmlFor={statusId}>
-        <span className={s.srOnly}>Статус задачи: {heading}</span>
-        <select id={statusId} data-crew-action="status" data-status={task.status}
-          value={task.status} disabled={busy}
-          onChange={event => {
-            const status = event.currentTarget.value as CrewStatus;
-            if (status !== task.status) void mutate({ action: "status", taskId: task.id, status });
-          }}>
-          {Object.entries(crewStatusLabels).map(([code, label]) => <option value={code} key={code}>{label}</option>)}
-        </select>
-      </label> : <span className={s.badge} data-status={task.status}>{crewStatusLabels[task.status]}</span>}
-      <button type="button" className={s.minor} data-crew-comments="" aria-controls={discussion}
-        aria-expanded={discuss} onClick={() => setDiscuss(value => !value)}>
-        <MessageSquare size={16} aria-hidden="true" /> Обсуждение{task.comments.length ? " (" + task.comments.length + ")" : ""}
-      </button>
-      {canEdit && <>
-        <button type="button" className={s.minor} data-crew-action="edit" onClick={edit} disabled={busy || editLocked}>
-          <PencilLine size={16} aria-hidden="true" /> Изменить
+    <div className={s.actions}>
+      <div className={s.statusControl}>
+        {canSetStatus ? <label className={s.statusField} htmlFor={statusId}>
+          <span className={s.srOnly}>Статус задачи: {heading}</span>
+          <select id={statusId} data-crew-action="status" data-status={task.status}
+            value={task.status} disabled={busy}
+            onChange={event => {
+              const status = event.currentTarget.value as CrewStatus;
+              if (status !== task.status) void mutate({ action: "status", taskId: task.id, status });
+            }}>
+            {Object.entries(crewStatusLabels).map(([code, label]) => <option value={code} key={code}>{label}</option>)}
+          </select>
+        </label> : <span className={s.badge} data-status={task.status}>{crewStatusLabels[task.status]}</span>}
+      </div>
+      <div className={s.taskTools}>
+        <button type="button" className={s.discuss} data-crew-comments="" aria-controls={discussion} title="Обсуждение"
+          aria-expanded={discuss} onClick={() => setDiscuss(value => !value)}>
+          <MessageSquare size={17} aria-hidden="true" />
+          <span className={s.commentLabel}>Обсуждение</span>{task.comments.length > 0 && <span>{task.comments.length}</span>}
         </button>
-        {!deleting && <button type="button" className={s.icon} aria-label={"Удалить задачу: " + heading}
-          disabled={busy || editLocked} onClick={() => setDeleteSnapshot(JSON.stringify(task))}><Trash2 size={17} aria-hidden="true" /></button>}
-      </>}
+        {canEdit && <>
+          <button type="button" className={s.icon} data-crew-action="edit" onClick={edit} disabled={busy || editLocked}
+            title="Изменить задачу" aria-label={"Изменить задачу: " + heading}>
+            <PencilLine size={17} aria-hidden="true" />
+          </button>
+          {!deleting && <button type="button" className={s.icon} aria-label={"Удалить задачу: " + heading} title="Удалить задачу"
+            disabled={busy || editLocked} onClick={() => setDeleteSnapshot(JSON.stringify(task))}><Trash2 size={17} aria-hidden="true" /></button>}
+        </>}
+      </div>
     </div>
     {deleting && canEdit && <div className={s.confirm}>
       <p>Удалить задачу вместе с обсуждением?</p>

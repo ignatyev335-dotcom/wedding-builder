@@ -1,23 +1,50 @@
 "use client";
 
-import { ArrowUpRight, Check, ChevronDown, Copy, EyeOff } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Copy, EyeOff, Pencil } from "lucide-react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 
-import s from "../create/workspace.module.css";
+import s from "./dashboard.module.css";
 
-type Props = { siteId: string; slug: string; published: boolean };
+export type PublicationStage = "draft" | "clean" | "dirty" | "archived" | "unverified";
 
-export function ProjectActions({ siteId, slug, published }: Props) {
+type Props = {
+  siteId: string;
+  slug: string;
+  stage: PublicationStage;
+  coverRequired: boolean;
+  publishedFilter: boolean;
+};
+
+const publicationCopy = {
+  draft: ["К публикации", "Пока приглашение видите только вы."],
+  clean: ["Скопировать ссылку", ""],
+  dirty: ["Обновить публикацию", "Правки ещё в черновике. По ссылке гости видят прежнюю версию."],
+  archived: ["Опубликовать снова", "Гостевые ссылки закрыты. Черновик и ответы сохранены."],
+  unverified: ["Проверить публикацию", "Не удалось подтвердить, что ссылка открывается у гостей."],
+};
+
+export function ProjectActions({ siteId, slug, stage, coverRequired, publishedFilter }: Props) {
   const router = useRouter();
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
   const [confirm, setConfirm] = useState(false);
   const [working, setWorking] = useState(false);
   const [pending, transition] = useTransition();
-  const [message, setMessage] = useState("");
+  const [hidden, setHidden] = useState(false);
   const [error, setError] = useState("");
+  const id = encodeURIComponent(siteId);
   const path = "/wedding/" + encodeURIComponent(slug);
-  const disabled = working || pending;
+  const builder = "/builder/" + id;
+  const publishUrl = builder + "?tab=publish";
+  const disabled = working || pending || hidden;
+  const live = stage === "clean" || stage === "dirty";
+  const needsPhoto = coverRequired && stage !== "clean";
+  const [action, explanation] = publicationCopy[stage];
+  const note = needsPhoto
+    ? live ? "Гости видят прежнюю версию. Для публикации правок добавьте фото."
+      : "Для публикации добавьте своё фото или выберите дизайн без фотографии."
+    : explanation;
 
   useEffect(() => {
     if (copy !== "done") return;
@@ -38,9 +65,8 @@ export function ProjectActions({ siteId, slug, published }: Props) {
     if (disabled) return;
     setWorking(true);
     setError("");
-    setMessage("");
     try {
-      const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId), {
+      const response = await fetch("/api/wedding-sites/" + id, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ status: "ARCHIVED" }),
@@ -50,10 +76,12 @@ export function ProjectActions({ siteId, slug, published }: Props) {
         setError(result.error ?? "Не удалось обновить настройки. Попробуйте ещё раз.");
         return;
       }
-      setConfirm(false);
-      setCopy("idle");
-      setMessage("Приглашение скрыто от гостей.");
-      transition(() => router.refresh());
+      setHidden(true);
+      transition(() => {
+        // Keep the couple on this invitation instead of selecting the next live project.
+        if (publishedFilter) router.replace("/dashboard?state=archived&project=" + id, { scroll: false });
+        else router.refresh();
+      });
     } catch {
       setError("Нет ответа от сервера. Обновите страницу, чтобы проверить настройки.");
     } finally {
@@ -61,49 +89,67 @@ export function ProjectActions({ siteId, slug, published }: Props) {
     }
   }
 
+  if (hidden) return <p className={s.sharing} role="status">Приглашение скрыто от гостей.</p>;
+
+  const clipboard = (
+    <button type="button" className={stage === "clean" ? s.primary : s.textAction} onClick={copyLink}
+      disabled={disabled} aria-live="polite">
+      {copy === "done" ? <Check size={16} aria-hidden /> : <Copy size={16} aria-hidden />}
+      {copy === "done" ? "Скопировано" : "Скопировать ссылку"}
+    </button>
+  );
+
   return (
-    <div className={s.projectTools}>
+    <section className={s.sharing} id="sharing" data-publication-stage={stage} aria-label="Ссылка и доступ">
+      {note && <p className={s.stageNote}>{note}</p>}
+      <div className={s.actionRow}>
+        {stage === "clean" ? clipboard : (
+          <Link className={s.primary} href={needsPhoto ? builder + "?tab=design&section=cover" : publishUrl} prefetch={false}>
+            {needsPhoto ? "Добавить фото" : action} <ArrowRight size={17} aria-hidden />
+          </Link>
+        )}
+        <Link className={s.edit} href={builder} prefetch={false}>
+          <Pencil size={15} aria-hidden /> Редактировать
+        </Link>
+      </div>
       <div className={s.linkRow}>
-        <a className={s.navLink} href={published ? path : path + "?preview=1"} target="_blank" rel="noopener noreferrer">
-          {published ? "Открыть сайт" : "Предпросмотр"} <ArrowUpRight size={16} />
+        <a className={s.textAction} href={live ? path : path + "?preview=1"} target="_blank" rel="noopener noreferrer">
+          {live ? "Открыть сайт" : "Предпросмотр"} <ArrowUpRight size={15} aria-hidden />
         </a>
-        {published && (
-          <button type="button" className={s.navLink} onClick={copyLink} aria-live="polite">
-            {copy === "done" ? <Check size={15} /> : <Copy size={15} />}
-            {copy === "done" ? "Скопировано" : "Скопировать ссылку"}
-          </button>
+        {stage === "dirty" && clipboard}
+        {(stage === "clean" || needsPhoto) && (
+          <Link className={s.textAction} href={publishUrl} prefetch={false}>
+            {live ? "Публикация и PIN" : "К публикации"}
+          </Link>
         )}
       </div>
-      {published && copy === "manual" && (
-        <label className={s.minor}>
+      {live && copy === "manual" && (
+        <label className={s.manualLink}>
           Выделите и скопируйте ссылку
-          <input className={s.manualLink} readOnly value={window.location.origin + path}
-            onFocus={(event) => event.currentTarget.select()} />
+          <input readOnly value={window.location.origin + path} onFocus={(event) => event.currentTarget.select()} />
         </label>
       )}
-      {published && (
-        <details className={s.options}>
-          <summary>Настройки приглашения <ChevronDown size={16} /></summary>
-          <div className={s.extra}>
-            <a className={s.minor} href={path} target="_blank" rel="noopener noreferrer">{path}</a>
-            {confirm ? (
-              <div className={s.confirm}>
-                <p>Гостевые ссылки перестанут открываться. Ответы и черновик сохранятся.</p>
-                <button type="button" className={s.navLink} disabled={disabled} onClick={() => void archive()}>
-                  Скрыть от гостей
-                </button>
-                <button type="button" className={s.navLink} disabled={disabled} onClick={() => setConfirm(false)}>Отмена</button>
-              </div>
-            ) : (
-              <button type="button" disabled={disabled} className={s.navLink} onClick={() => setConfirm(true)}>
-                <EyeOff size={16} /> Снять с публикации
+      {(live || stage === "unverified") && (
+        <details className={s.settings} onToggle={(event) => {
+          if (!event.currentTarget.open) { setConfirm(false); setError(""); }
+        }}>
+          <summary>Настройки приглашения <ChevronDown size={16} aria-hidden /></summary>
+          {confirm ? (
+            <div className={s.confirm}>
+              <p>Гостевые ссылки перестанут открываться. Ответы и черновик сохранятся.</p>
+              <button type="button" className={s.danger} disabled={disabled} onClick={() => void archive()}>
+                {disabled ? "Скрываем…" : "Скрыть от гостей"}
               </button>
-            )}
-          </div>
+              <button type="button" className={s.textAction} disabled={disabled} onClick={() => setConfirm(false)}>Отмена</button>
+            </div>
+          ) : (
+            <button type="button" disabled={disabled} className={s.textAction} onClick={() => setConfirm(true)}>
+              <EyeOff size={16} aria-hidden /> Снять с публикации
+            </button>
+          )}
         </details>
       )}
       {error && <p className={s.error} role="alert">{error}</p>}
-      {message && <p className={s.minor} role="status">{message}</p>}
-    </div>
+    </section>
   );
 }

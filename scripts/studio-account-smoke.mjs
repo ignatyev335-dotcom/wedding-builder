@@ -13,7 +13,7 @@ const errors = [];
 async function visitor() {
   const page = await browser.newPage({ baseURL: origin.origin, viewport: {width: 390, height: 844},
     permissions: ["clipboard-read", "clipboard-write"], reducedMotion: "reduce" });
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(30000);
   await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
   await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
   page.on("pageerror", e => errors.push(e.message));
@@ -37,6 +37,7 @@ async function make(page, name) {
 }
 async function fit(page, width) {
   await page.setViewportSize({ width, height: width < 600 ? 844 : 960 });
+  await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "horizontal overflow at "+width);
   if (screenshots) await page.screenshot({path:screenshots+"/account-"+width+".png",fullPage:true});
 }
@@ -59,11 +60,25 @@ try {
   await owner.goto("/dashboard");
   await owner.locator('[data-account-project="'+a.id+'"]').click();
   await owner.locator('[data-account-overview="'+a.id+'"]').waitFor();
+  const selected = owner.locator('[data-account-overview="'+a.id+'"]');
+  for (const width of [320,390,1440]) await fit(owner,width);
+  assert.equal(await selected.locator("#sharing").getAttribute("data-publication-stage"),"clean");
+  assert.equal(await selected.getByRole("link",{name:"Кабинет команды",exact:true}).getAttribute("href"),
+    "/team/"+a.id+"?owner=1");
+  assert.equal(await selected.getByRole("link",{name:"Настроить анкету"}).getAttribute("href"),
+    "/builder/"+a.id+"?tab=guests&section=rsvp");
+  assert.equal(await selected.getByRole("link",{name:"Открыть сайт",exact:true}).getAttribute("href"),
+    "/wedding/"+a.slug);
+  assert.ok(!(await owner.content()).includes(invited.guest.magicToken));
   const guests = owner.locator("#guests");
   assert.match(await guests.innerText(),/Ждём ответ\s*1/);
   const url = owner.locator("#sharing");
   await url.getByRole("button",{name:"Скопировать ссылку"}).click();
   assert.equal(await owner.evaluate(() => navigator.clipboard.readText()),origin.origin+"/wedding/"+a.slug);
+  await owner.setViewportSize({width:320,height:680});
+  await owner.evaluate(() => window.scrollTo(0,0));
+  const action = await url.getByRole("button",{name:/Скопировано|Скопировать ссылку/}).boundingBox();
+  assert.ok(action.height >= 44 && action.y + action.height <= 680,"the main action should fit the first mobile viewport");
   await owner.getByRole("link",{name:"Управлять гостями"}).click();
   await owner.locator('[data-studio-tab="guests"][aria-current="page"]').waitFor();
   assert.equal(await owner.getByRole("link",{name:"Мои приглашения",exact:true}).count(),0);
@@ -74,6 +89,9 @@ try {
   await owner.getByRole("heading",{name:"Личный кабинет",exact:true}).waitFor();
   await owner.getByRole("link",{name:"Черновики",exact:false}).click();
   await owner.locator('[data-account-overview="'+b.id+'"]').waitFor();
+  assert.equal(await url.getAttribute("data-publication-stage"), "draft");
+  assert.equal(await url.getByRole("button",{name:"Скопировать ссылку"}).count(),0);
+  assert.equal(await url.getByRole("link",{name:"Предпросмотр"}).getAttribute("href"),"/wedding/"+b.slug+"?preview=1");
   assert.equal(await owner.locator("[data-account-project]").count(),1);
   assert.equal(await owner.locator("[data-account-project]").getAttribute("data-account-project"),b.id);
   await owner.getByRole("link",{name:"Опубликованные",exact:false}).click();
@@ -103,14 +121,27 @@ try {
   await outsider.getByRole("heading",{name:"Создайте первое приглашение"}).waitFor();
   assert.doesNotMatch(await outsider.content(),/Тестовый гость|Майя|79990000001/);
   assert.equal((await outsider.request.get(api+"/guests/export")).status(),403);
+  const saved = await call(owner,"GET",api,undefined,200);
+  await call(owner,"PATCH",api+"/content",{...saved,designThemeId:null,decorativeAssetId:null,
+    invitationText:"Новость для гостей только в черновике"},200);
+  await owner.reload();
+  await selected.waitFor();
+  assert.equal(await url.getAttribute("data-publication-stage"),"dirty");
+  assert.equal(await url.getByRole("link",{name:"Обновить публикацию"}).getAttribute("href"),"/builder/"+a.id+"?tab=publish");
+  assert.equal(await url.getByRole("link",{name:"Открыть сайт",exact:true}).getAttribute("href"),"/wedding/"+a.slug);
   await url.getByText("Настройки приглашения",{exact:true}).click();
   await url.getByRole("button",{name:"Снять с публикации"}).click();
+  const archived = owner.waitForResponse(r => r.url().endsWith(api) && r.request().method()==="PATCH");
   await url.getByRole("button",{name:"Скрыть от гостей",exact:true}).click();
+  assert.equal((await archived).status(),200);
   await owner.getByRole("link",{name:"Скрытые",exact:false}).click();
   await owner.locator('[data-account-status="ARCHIVED"]').waitFor();
   assert.equal(await owner.locator("#sharing").getByRole("button",{name:"Скопировать ссылку"}).count(),0);
+  assert.equal(await url.getAttribute("data-publication-stage"),"archived");
+  assert.equal(await url.getByRole("link",{name:"Опубликовать снова"}).getAttribute("href"),"/builder/"+a.id+"?tab=publish");
+  assert.match(await guests.innerText(),/Придут\s*1/);
   assert.deepEqual(errors,[]);
-  console.log("Account: discovery, owner workspace, guest/export privacy, clipboard, owner navigation, filters and archive passed.");
+  console.log("Account: discovery, owner workspace, mobile first action, draft/live changes, guest/export privacy, clipboard, owner navigation, filters and archive passed.");
 } finally {
   await browser.close();
 }

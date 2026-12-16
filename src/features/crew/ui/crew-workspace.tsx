@@ -1,14 +1,16 @@
 "use client";
 
-import { CalendarClock, CalendarDays, LockKeyhole, Plus, UsersRound } from "lucide-react";
+import { ArrowLeft, CalendarClock, CalendarDays, LockKeyhole, UsersRound } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
 import { watchCrewSync } from "./crew-live-sync";
 import { CrewPeople } from "./crew-people";
+import { crewPlan, type CrewPlanScope } from "./crew-plan";
+import { CrewPlanTools } from "./crew-plan-tools";
 import { CrewTaskEditor, CrewTaskRow, type CrewTaskDraft } from "./crew-task";
 import { captureCrewInvite, CrewRequestError, forgetCrewInvite, invalidCrewInvite, invitationUrl, requestCrew } from "./crew-workspace-access";
 import {
-  crewRoleLabels, crewStatusLabels, type CrewBoard, type CrewMemberDetails,
+  crewRoleLabels, type CrewBoard, type CrewMemberDetails,
   type CrewMemberRole, type CrewProfile, type CrewMutation, type CrewStatus, type CrewTask,
 } from "./crew-workspace-types";
 import s from "./crew-workspace.module.css";
@@ -45,7 +47,9 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<Message>(null);
   const [pane, setPane] = useState<Pane>("plan");
-  const [scope, setScope] = useState<"all" | "mine">("all");
+  const [scope, setScope] = useState<CrewPlanScope>("all");
+  const planNav = useRef<HTMLButtonElement>(null);
+  const taskList = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"all" | CrewStatus>("all");
   const [draft, setDraft] = useState<CrewTaskDraft | null>(null);
   const [roster, setRoster] = useState<CrewMemberDetails[] | null>(null);
@@ -180,6 +184,30 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     return () => { sync.stop(); live.current = null; };
   }, [connected, loadBoard, manage, pane, refreshRoster, view?.memberId]);
 
+  useEffect(() => {
+    if (!message || message.error) return;
+    const timeout = window.setTimeout(() => setMessage(null), 3000);
+    return () => window.clearTimeout(timeout);
+  }, [message]);
+
+  function selectScope(next: CrewPlanScope) {
+    setScope(next);
+    setStatus("all");
+  }
+
+  function showMember(memberId: string) {
+    selectScope(memberId === view?.memberId ? "mine" : { memberId });
+    setPane("plan");
+    planNav.current?.focus({ preventScroll: true });
+    planNav.current?.scrollIntoView({ block: "start" });
+  }
+
+  function jumpToTask() {
+    const row = taskList.current?.querySelector<HTMLElement>("[data-crew-next]");
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: "center", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+  }
+
   function show(next: Pane) {
     setPane(next);
   }
@@ -301,7 +329,11 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       const { time, description, contactPerson, assigneeId } = task;
       const base = { time, description, contactPerson, assigneeId };
       setDraft({ ...base, taskId: task.id, base });
-    } else setDraft({ time: "", description: "", contactPerson: "", assigneeId: null });
+    } else {
+      const memberId = typeof scope === "object" ? scope.memberId : scope === "mine" ? view?.memberId : null;
+      const assigneeId = view?.members.find(member => member.id === memberId)?.id ?? null;
+      setDraft({ time: "", description: "", contactPerson: "", assigneeId });
+    }
     setMessage(null);
   }
 
@@ -326,9 +358,9 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
   }
 
   const total = view?.tasks ?? [];
-  const visible = total.filter(task => (scope === "all" || task.assigneeId === view?.memberId) &&
-      (status === "all" || task.status === status))
-    .sort((a, b) => (a.time || "99:99").localeCompare(b.time || "99:99"));
+  const plan = crewPlan(total, view?.memberId ?? null, scope, status);
+  const { visible } = plan;
+  const selectedMember = typeof scope === "object" ? view?.members.find(member => member.id === scope.memberId) : undefined;
   const names = new Map(view?.members.map(member => [member.id, [member.name, member.jobTitle].filter(Boolean).join(" · ")]));
   const actor = view?.members.find(member => member.id === view.memberId);
   function commentDraft(id: string, value: string) {
@@ -339,34 +371,37 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       return next;
     });
   }
-  const done = total.filter(task => task.status === "DONE").length;
+  const roleTitle = view ? actor?.jobTitle || crewRoleLabels[view.role] : "";
 
   return <main className={s.workspace} data-crew-workspace="" data-crew-workspace-role={view?.role}>
     <div className={s.paper}>
-      <header className={s.header}>
+      <header>
         <div className={s.brand}>
           <span className={s.wordmark}>Vowly</span>
+          {view?.role === "OWNER" && <a className={s.back} href={`/dashboard?project=${encodeURIComponent(siteId)}`}>
+            <ArrowLeft size={15} aria-hidden="true" /> Мои приглашения
+          </a>}
           {view && <span role="status" data-crew-sync={delayed ? "retry" : "live"}>
-            {delayed ? "Нет связи. Повторяем подключение…" : "Обновляется автоматически"}
+            {delayed ? "Нет связи. Подключаемся…" : "Обновляется автоматически"}
           </span>}
-          <span className={s.private}><LockKeyhole size={14} aria-hidden="true" /> Закрытый кабинет</span>
         </div>
         <div className={s.title}>
-          <div>
-            <h1>Кабинет команды</h1>
-            {view && <p data-crew-project="">{view.projectName || "Свадебный проект"}</p>}
+          <div className={s.project}>
+            <span className={s.private}><LockKeyhole size={13} aria-hidden="true" /> Кабинет команды</span>
+            <h1 data-crew-project="">{view?.projectName || "Свадебный проект"}</h1>
           </div>
           {view && <div className={s.actor}>
-            <span>{actor?.jobTitle || crewRoleLabels[view.role]}</span><strong>{view.name}</strong>
+            <strong>{view.name}</strong>
+            {view.name !== roleTitle && <span>{roleTitle}</span>}
           </div>}
         </div>
       </header>
 
       {view && <nav className={s.nav} aria-label="Разделы команды">
-        <button type="button" data-crew-panel="plan" aria-current={pane === "plan" ? "page" : undefined}
-          onClick={() => show("plan")}><CalendarDays size={18} aria-hidden="true" /> План дня</button>
+        <button type="button" ref={planNav} data-crew-panel="plan" aria-current={pane === "plan" ? "page" : undefined}
+          onClick={() => show("plan")}><CalendarDays size={17} aria-hidden="true" /> План дня</button>
         <button type="button" data-crew-panel="team" aria-current={pane === "team" ? "page" : undefined}
-          onClick={() => show("team")}><UsersRound size={18} aria-hidden="true" /> Команда</button>
+          onClick={() => show("team")}><UsersRound size={17} aria-hidden="true" /> Команда <span aria-hidden="true">{view.members.length}</span></button>
       </nav>}
 
       {message && <p className={`${s.message} ${message.error ? s.error : ""}`}
@@ -378,59 +413,38 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
         {!loading && !denied && <button type="button" className={s.secondary} disabled={busy} onClick={reload}>Попробовать ещё раз</button>}
       </div> : pane === "team" ? <CrewPeople role={view.role} actorId={view.memberId}
         members={view.members} details={roster} busy={busy} loading={rosterLoading}
-        tasks={total}
+        tasks={total} showTasks={showMember}
         invite={(name, role, jobTitle, responsibility) => changeMember("invite", { name, role, jobTitle, responsibility })}
         update={(memberId, name, jobTitle, responsibility, previous) => changeMember("update", { memberId, name, jobTitle, responsibility, previous })}
         revoke={memberId => changeMember("revoke", { memberId })}
         invitation={link} dismiss={() => setLink(null)} />
       : <section className={s.plan} aria-labelledby="crew-plan-title" aria-busy={busy}>
-        <header className={s.sectionHeading}>
-          <div>
-            <h2 id="crew-plan-title">Рабочий тайминг</h2>
-            <p>{total.length > 0 ? `Выполнено: ${done} из ${total.length}` : "Задачи и ответственные в день свадьбы."}</p>
-          </div>
-          <div className={s.planActions}>
-            {manage && <button type="button" className={s.primary} data-crew-new-task=""
-              disabled={busy || total.length >= taskLimit || Boolean(draft)} onClick={() => edit()}>
-              <Plus size={18} aria-hidden="true" /> Новая задача
-            </button>}
-          </div>
-        </header>
-
         {actor?.responsibility && <aside className={s.personalBrief}>
           <strong>Ваша зона ответственности</strong>
           <p>{actor.responsibility}</p>
         </aside>}
-
-        {total.length > 0 && <div className={s.filters}>
-          {view.memberId && <div className={s.scope} role="group" aria-label="Ответственные">
-            <button type="button" aria-pressed={scope === "all"} onClick={() => setScope("all")}>Все задачи</button>
-            <button type="button" aria-pressed={scope === "mine"} onClick={() => setScope("mine")}>Мои задачи</button>
-          </div>}
-          <label className={s.field}><span className={s.srOnly}>Фильтр по статусу</span>
-            <select value={status} aria-label="Фильтр по статусу" onChange={event => setStatus(event.currentTarget.value as typeof status)}>
-              <option value="all">Все статусы</option>
-              {Object.entries(crewStatusLabels).map(([code, label]) => <option value={code} key={code}>{label}</option>)}
-            </select>
-          </label>
-        </div>}
+        <CrewPlanTools plan={plan} total={total.length} scope={scope} memberName={selectedMember?.name}
+          status={status} setStatus={setStatus} personal={Boolean(view.memberId)} select={selectScope} jump={jumpToTask}
+          create={manage ? () => edit() : undefined} createDisabled={busy || total.length >= taskLimit || Boolean(draft)} />
 
         {draft && manage && <CrewTaskEditor key={draft.taskId ?? "new"} draft={draft} members={view.members}
           issue={editingIssue}
           busy={busy} setDraft={setDraft} close={() => setDraft(null)} submit={save} />}
 
-        {visible.length ? <div className={s.taskList} data-crew-task-list="">
-          {visible.map(task => <CrewTaskRow key={task.id} task={task}
+        {visible.length ? <div ref={taskList} className={s.taskList} data-crew-task-list="">
+          {visible.map(task => <CrewTaskRow key={task.id} task={task} next={task === plan.next}
             comment={comments.get(task.id) ?? ""} onCommentChange={value => commentDraft(task.id, value)}
             assignee={task.assigneeId ? names.get(task.assigneeId) : undefined}
             canEdit={manage} canSetStatus={manage || Boolean(view.memberId && task.assigneeId === view.memberId)}
             busy={busy} editLocked={Boolean(draft)} edit={() => edit(task)} mutate={mutate} />)}
         </div> : !draft && <div className={s.empty}>
           <CalendarClock size={23} aria-hidden="true" />
-          <h3>{total.length ? "Задач не найдено" : "Тайминг пока пуст"}</h3>
-          <p>{total.length ? "Попробуйте изменить фильтры." : manage
+          <h3>{total.length ? scope === "unassigned" ? "Все задачи распределены" : "Задач не найдено" : "Тайминг пока пуст"}</h3>
+          <p>{total.length ? scope === "unassigned" ? "У каждой открытой задачи есть ответственный." : "Попробуйте изменить фильтры." : manage
             ? "Добавьте время, задачу и человека, который за неё отвечает."
             : "Организатор ещё не добавил рабочие задачи."}</p>
+          {total.length > 0 && <button type="button" className={s.secondary}
+            onClick={() => selectScope("all")}>Показать все задачи</button>}
         </div>}
         {[...comments].filter(([id]) => !total.some(task => task.id === id)).map(([id, value]) => (
           <div className={s.comments} key={id}>
