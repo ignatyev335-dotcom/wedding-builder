@@ -783,3 +783,28 @@ h2.heading { font-size: 29px; }
   min-height: 0;
   aspect-ratio: 1440 / 900;
 }
+
+/* The device changes the frame, not the editorial spelling or chapter order. */
+.viewbar { justify-content: space-between; gap: 7px; }
+.previewDevices {
+  display: inline-flex; gap: 2px; min-width: 0;
+  padding: 2px; background: var(--tint); border: 1px solid var(--rule); border-radius: 999px;
+}
+.previewDevices button {
+  min-height: 38px; min-width: 0; gap: 4px; padding: 2px clamp(4px, 1.35vw, 11px);
+  border-radius: 999px; color: var(--studio-ink, var(--soft));
+  white-space: nowrap; font: 550 clamp(11px, 3.1vw, 13px)/1.2 var(--studio-sans);
+}
+.previewDevices button[aria-pressed="true"] { color: var(--sheet); background: var(--wine); }
+.previewDevices svg { flex: none; }
+.canvas[data-preview-device="desktop"] .paper > :global(.wedding-site-preview) {
+  width: var(--studio-proof-width, 100%);
+  zoom: var(--studio-proof-zoom, 1);
+}
+@media (max-width: 879px) {
+  .viewbar .resumeEditing { padding-inline: clamp(7px, 2.5vw, 14px); }
+  .previewDevices button { min-height: 43px; }
+}
+@media (max-width: 350px) {
+  .previewDevices svg { display: none; }
+}

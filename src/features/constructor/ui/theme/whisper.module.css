@@ -6,7 +6,7 @@
   --whisper-sage: #6c7359;
   --whisper-line: #dad6c8;
   --whisper-display: "Vowly Cormorant", Georgia, serif;
-  --whisper-body: var(--font-montserrat, "Vowly UI", Arial, sans-serif);
+  --whisper-body: var(--vowly-cover-font-montserrat, "Vowly UI", Arial, sans-serif);
 }
 .cover {
   display: grid;
@@ -63,19 +63,20 @@
   display: block;
   margin-inline: auto;
 }
-.names {
+/* Overrides the legacy public hero's Playfair, margins and heavy ampersand. */
+.cover .typeset .names {
   display: grid;
   min-width: 0;
   max-width: 100%;
   margin: 12px 0 0;
   justify-items: center;
   color: var(--whisper-ink);
-  font: 400 clamp(44px, 6.7cqi, 90px)/.87 var(--whisper-display);
+  font: 400 clamp(44px, 6.3cqi, 82px)/.91 var(--whisper-display);
   letter-spacing: -.037em;
   overflow-wrap: anywhere;
 }
 .names span { max-width: 100%; }
-.names i { font-size: .58em; line-height: 1.18; font-weight: 400; }
+.cover .typeset .names i { font-size: .61em; line-height: 1.14; font-weight: 400; }
 .rule { display: block; width: 43px; margin: clamp(18px, 2.4cqi, 32px) 0 13px; border-top: 1px solid #aeb19a; }
 .typeset :is(time,.place) { max-width: 100%; font-size: clamp(13px, 1.45cqi, 18px); font-variant-numeric: lining-nums; }
 .place { color: var(--whisper-muted); margin-top: 4px; }
@@ -135,7 +136,7 @@ a.coverAction:focus-visible { outline: 2px solid var(--whisper-sage); outline-of
   box-shadow: none;
 }
 .cover[data-whisper-compact] .portrait { display: none; }
-.cover[data-whisper-compact] .names { font-size: clamp(12px, 15cqi, 39px); margin-top: 3px; }
+.cover[data-whisper-compact] .typeset .names { font-size: clamp(12px, 15cqi, 39px); margin-top: 3px; }
 .cover[data-whisper-compact] .sprig { width: clamp(22px, 32cqi, 50px); }
 .cover[data-whisper-compact] .rule { margin: 6px 0; width: 16%; }
 .cover[data-whisper-compact] time { font-size: clamp(6px, 5.2cqi, 12px); }
@@ -213,4 +214,41 @@ a.coverAction:focus-visible { outline: 2px solid var(--whisper-sage); outline-of
     position: relative; inset: auto; margin: 3px 12px 0 auto; width: max-content;
     border-radius: 0; box-shadow: none;
   }
+}
+
+/* Pencil-thin botanical engraving and the slim line pictograms of the pack. */
+.lineIcon {
+  display: block; width: clamp(23px, 3.2cqi, 32px); height: auto;
+  margin: 0 auto 13px; color: #777a62;
+}
+/* Common templates hide legacy section SVGs. This hand-drawn set is intentional. */
+.edition[data-invitation-theme="WHISPER"] [data-vowly-block] > :is(svg.sprig, svg.lineIcon) { display:block; }
+.edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event) .lineIcon {
+  margin-bottom: 4px; width: 25px; height: 25px;
+}
+.edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event) {
+  position: relative; border: 0; padding-block-start: 9px;
+}
+@container invite (min-width: 720px) {
+  .edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event):not(:last-child)::after {
+    content: ""; height: 1px; background: var(--whisper-line);
+    position: absolute; width: calc(100% - 32px); top: 21px; left: calc(50% + 24px);
+  }
+}
+.frameSprig {
+  width: clamp(100px, 18cqi, 244px); height: auto; position: absolute; z-index: 2;
+  bottom: 3%; left: 3%; transform: rotate(-24deg); color: #85896c; opacity: .7;
+  pointer-events: none;
+}
+.cover[data-whisper-cover="frame"]:not([data-whisper-compact])::before {
+  content: ""; position: absolute; z-index: -1;
+  inset: clamp(9px, 2cqi, 30px) max(10px, 3cqi);
+  border: 1px solid #e6e1d3; background: #f9f7f0;
+  box-shadow: -2px 6px 20px #51443126;
+}
+.colophon { display:grid; justify-items:center; gap:4px; margin-block-end: 10px; }
+.colophon span { font:400 1.45rem/1.1 var(--whisper-display); letter-spacing:.14em; }
+.colophon .sprig { width:42px; }
+@container whisper (max-width: 650px) {
+  .frameSprig { top: 10px; bottom: auto; left: 6%; width: 90px; opacity: .62; }
 }

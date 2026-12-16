@@ -7,6 +7,7 @@ import { Keepsake, Pavilion } from "./illustrations";
 import css from "./experience.module.css";
 import { CalendarArt } from "./calendar-art";
 import art from "./calendar-art.module.css";
+import { WhisperCalendar } from "./whisper-calendar";
 
 const locales = { RU: "ru-RU", EN: "en-GB", ZH: "zh-CN" };
 const labels = {
@@ -111,19 +112,28 @@ export function WeddingDateCard({
   compact?: boolean;
   editionStamp?: boolean;
 }) {
-  const style = resolveCalendarStyle(theme, calendarStyle);
   const stamp = date.toISOString().slice(0, 10);
   const t = labels[language];
   const day = date.getUTCDate();
   const composition = editionStamp && theme === "EDITORIAL";
+  const stationery = theme === "WHISPER" && !compact;
   // A modern colophon prints only a valid local wall time. It does not infer a
   // timezone or repeat the default time for a missing/malformed saved value.
-  const clock = composition
+  const clock = composition || stationery
     ? /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time) ? time.slice(0, 5) : ""
     : time.slice(0, 5);
   const month = new Intl.DateTimeFormat(locales[language], {
     month: "long", year: "numeric", timeZone: "UTC",
   }).format(date).replace(/\sг\.$/, "");
+  const full = compact ? "" : new Intl.DateTimeFormat(locales[language], {
+    dateStyle: "full", timeZone: "UTC",
+  }).format(date);
+  // This author edition has its own printed calendar, not a mixer preset.
+  if (stationery) {
+    return <WhisperCalendar date={date} stamp={stamp} month={month} week={t.week}
+      title={`${t.calendar}: ${full}`} clock={clock} ceremonyLabel={t.ceremonyAt}/>;
+  }
+  const style = resolveCalendarStyle(theme, calendarStyle);
   const marker = compact ? { "data-sample-day": stamp } : { "data-selected-day": stamp };
   // The mixer renders this same artwork inside a label. Its spans are
   // decorative, not a second guest calendar or another selected date.
@@ -187,9 +197,6 @@ export function WeddingDateCard({
   if (compact) {
     return <span className={art.sample} data-calendar-sample={style} aria-hidden="true">{artwork}</span>;
   }
-  const full = new Intl.DateTimeFormat(locales[language], {
-    dateStyle: "full", timeZone: "UTC",
-  }).format(date);
   return (
     <div className={css.dateCard} data-invitation-date={stamp} data-calendar-style={style}>
       <time dateTime={stamp} className={css.srOnly}>{t.calendar}: {full}</time>

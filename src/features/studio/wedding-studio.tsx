@@ -2,7 +2,7 @@
 
 import {
   ArrowLeft, Check, CloudAlert, FolderClosed,
-  Eye, LoaderCircle, Palette, Rows3, Send, UsersRound,
+  Eye, LoaderCircle, Monitor, Palette, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -115,6 +115,30 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       aim("HERO");
     },
   }), [aim, coverDevice, coverFeed, edition]);
+
+  // A desktop proof should keep desktop composition even on a narrow phone.
+  // Zoom only the invitation; the surrounding device controls stay full size.
+  useEffect(() => {
+    const paper = canvas.current;
+    if (!ready || guests || !paper || coverDevice !== "desktop") return;
+    let lastWidth = 0;
+    function fit() {
+      if (!paper?.clientWidth || paper.clientWidth === lastWidth) return;
+      const available = paper.clientWidth;
+      lastWidth = available;
+      paper.style.setProperty("--studio-proof-width", available < 900 ? "900px" : "100%");
+      paper.style.setProperty("--studio-proof-zoom", String(Math.min(1, available / 900)));
+      aim();
+    }
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(paper);
+    return () => {
+      observer.disconnect();
+      paper.style.removeProperty("--studio-proof-width");
+      paper.style.removeProperty("--studio-proof-zoom");
+    };
+  }, [aim, canvas, coverDevice, guests, ready]);
 
   useEffect(() => {
     let wasMoving = false;
@@ -341,12 +365,21 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
           {!guests && <section id="studio-preview" className={s.canvas} data-wide={coverDevice === "desktop"}
             data-preview-device={coverDevice} aria-label="Предпросмотр приглашения">
-            {expanded && <div className={s.viewbar} data-preview-toolbar>
-              <button type="button" className={s.resumeEditing} data-preview-toggle
+            <div className={s.viewbar} data-preview-toolbar>
+              <div className={s.previewDevices} role="group" aria-label="Устройство предпросмотра">
+                {([["mobile", "Телефон", Smartphone], ["desktop", "Компьютер", Monitor]] as const).map(([device, label, Icon]) =>
+                  <button type="button" key={device} aria-pressed={coverDevice === device} onClick={() => {
+                    if (coverDevice === device) return;
+                    coverFeed.set(null);
+                    setCoverDevice(device);
+                    aim();
+                  }}><Icon size={15} aria-hidden="true"/>{label}</button>)}
+              </div>
+              {expanded && <button type="button" className={s.resumeEditing} data-preview-toggle
                 aria-expanded="true" aria-controls="studio-preview" onClick={closePreview}>
                 <ArrowLeft size={17} aria-hidden="true"/> К правкам
-              </button>
-            </div>}
+              </button>}
+            </div>
             {unavailable && <p className={s.missing} role="status">
               Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
             </p>}

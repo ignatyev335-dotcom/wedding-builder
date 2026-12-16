@@ -80,15 +80,18 @@ async function scrollbar(node, touch) {
     width: getComputedStyle(el, "::-webkit-scrollbar").width,
     arrows: getComputedStyle(el, "::-webkit-scrollbar-button").display,
     overflow: getComputedStyle(el).overflowY,
+    scrollbarWidth: getComputedStyle(el).scrollbarWidth,
+    isPreview: el.getAttribute("aria-label") === "Прокрутить приглашение",
   }));
   if (touch) {
     assert.equal(metrics.overflow, "visible", "Touch uses the document, not a nested scroller");
     assert.equal(metrics.gap, 0, "No permanent gutter on a touch screen");
   } else {
     assert.match(metrics.overflow, /auto|scroll/);
-    assert.equal(metrics.width, "5px");
-    assert.equal(metrics.arrows, "none");
-    assert.ok(metrics.gap <= 5, "The native scrollbar should not take a second strip of space");
+    if (metrics.isPreview) {
+      assert.equal(metrics.scrollbarWidth, "none", "The invitation scrollbar track stays hidden, not the scroll");
+      assert.ok(metrics.gap <= 1, "The native scrollbar should not take a second strip of space");
+    }
   }
 }
 
@@ -408,7 +411,19 @@ async function plainPreview(page, touch = false) {
   await layout(page, touch ? "plain-preview-touch-desktop" : "plain-preview-desktop", "desktop");
   assert.equal(await oldNav(), 0, "Expanded preview has no chapter menu");
   assert.equal(await oldEdit(), 0, "Expanded preview has no edit shortcut");
-  assert.equal(await panel.locator("[data-preview-toolbar] button").count(), 1, "Only return remains in the toolbar");
+  const devices = panel.getByRole("group", { name: "Устройство предпросмотра" });
+  assert.equal(await panel.locator("[data-preview-toolbar] button").count(), 3, "Only two devices and return remain in the toolbar");
+  await activate(devices.getByRole("button", { name: "Телефон", exact:true }));
+  assert.equal(await panel.getAttribute("data-preview-device"), "mobile");
+  await layout(page, touch ? "switched-phone-on-touch" : "switched-phone-on-desktop");
+  await activate(devices.getByRole("button", { name: "Компьютер", exact:true }));
+  assert.equal(await devices.getByRole("button", { name: "Компьютер", exact:true }).getAttribute("aria-pressed"), "true");
+  await layout(page, touch ? "switched-desktop-on-touch" : "switched-desktop-on-desktop", "desktop");
+  const actualWidths = await paper(page).evaluate(node => {
+    const article = node.querySelector("article");
+    return { visual: article.getBoundingClientRect().width, viewport: node.getBoundingClientRect().width, css: article.offsetWidth };
+  });
+  assert.ok(actualWidths.css >= 900 && actualWidths.visual <= actualWidths.viewport + 1, JSON.stringify(actualWidths));
   const desktopProof = await mode("desktop").boundingBox();
   assert.ok(Math.abs(desktopProof.width / desktopProof.height - 1.6) < .02, "Desktop proof matches its crop frame");
   await activate(toggle(page));

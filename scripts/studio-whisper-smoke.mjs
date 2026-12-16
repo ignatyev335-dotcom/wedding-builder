@@ -47,6 +47,14 @@ try {
         "People and real text use separate zones: " + JSON.stringify({mode,width,geometry}));
       await invitation(page).locator('[data-vowly-block="TIMELINE"]').getByText("Церемония", {exact:true}).waitFor();
       assert.equal(await invitation(page).locator('[data-vowly-block="GALLERY"] img').count(),3);
+      assert.deepEqual(await invitation(page).locator('[data-vowly-block="TIMELINE"] [data-whisper-icon]')
+        .evaluateAll(icons => icons.map(icon => icon.dataset.whisperIcon)), ["arrival","rings","camera","dinner","dance","spark"]);
+      for (const selector of ['[data-vowly-block="MAP"] [data-whisper-icon="map"]', '[data-vowly-block="DRESS_CODE"] [data-whisper-icon="dress"]',
+        '[data-vowly-block="WISHLIST"] [data-whisper-icon="gift"]', '[data-whisper-calendar]']) {
+        await invitation(page).locator(selector).waitFor();
+      }
+      assert.equal(await invitation(page).locator('[data-whisper-calendar] [data-selected-day="2027-09-14"]').count(), 1);
+      assert.equal(await invitation(page).locator('[data-calendar-style="DATE"]').count(),0);
       if (shots) await page.screenshot({path:shots+"/whisper-"+mode+"-"+width+".png",fullPage:width === 390 && mode === "stationery"});
       if (!suffix && width === 390) {
         const faq = invitation(page).getByText("Будет ли трансфер?",{exact:true});
@@ -71,6 +79,17 @@ try {
   await owner.getByTestId("create-invitation").click();
   await owner.waitForURL(/\/builder\//);
   await owner.locator('[data-vowly-studio="ready"]').waitFor();
+  await owner.locator('[data-preview-toggle]').click();
+  const device = owner.getByRole("group", { name: "Устройство предпросмотра" });
+  await device.getByRole("button", {name:"Компьютер", exact:true}).click();
+  await owner.locator('#studio-preview[data-preview-device="desktop"]').waitFor();
+  await owner.waitForFunction(() => {
+    const article = document.querySelector('#studio-preview article');
+    return article && article.offsetWidth >= 900 && article.getBoundingClientRect().width <= innerWidth+1;
+  });
+  await device.getByRole("button", {name:"Телефон", exact:true}).click();
+  await owner.locator('#studio-preview[data-preview-device="mobile"]').waitFor();
+  await owner.getByRole("button",{name:"К правкам",exact:true}).click();
   await owner.locator('[data-studio-tab="publish"]').click();
   await owner.getByTestId("publication-submit").click();
   const publishedLink = owner.getByRole("link",{name:"Открыть опубликованное приглашение"});
@@ -102,6 +121,18 @@ try {
   await invitation(guest).locator('[data-vowly-block="MAP"] img').waitFor();
   const url = await invitation(guest).locator('[data-vowly-block="MAP"] img').getAttribute("src");
   assert.ok(url?.startsWith("data:image/"),"The published place uses the uploaded photo");
+  await owner.setViewportSize({width:1440,height:940});
+  const proof = owner.locator('#studio-preview');
+  await device.getByRole("button",{name:"Компьютер",exact:true}).waitFor();
+  await device.getByRole("button",{name:"Телефон",exact:true}).click();
+  const phoneWidth = (await proof.getByRole("region").boundingBox()).width;
+  await device.getByRole("button",{name:"Компьютер",exact:true}).click();
+  await owner.waitForFunction(phone => document.querySelector('#studio-preview [role="region"]').getBoundingClientRect().width > phone + 100, phoneWidth);
+  await owner.locator('[data-preview-toggle]').click();
+  await owner.getByRole("button",{name:"К правкам",exact:true}).waitFor();
+  assert.equal(await device.getByRole("button",{name:"Компьютер",exact:true}).getAttribute("aria-pressed"),"true");
+  await device.getByRole("button",{name:"Телефон",exact:true}).click();
+  assert.equal(await proof.getAttribute("data-preview-device"),"mobile");
   assert.deepEqual(errors,[]);
   console.log("PASS Minimal Whisper: all three covers at 320/390/768/1440, working RSVP/FAQ, no-photo publish, persisted portrait frame and live venue upload");
 } finally {

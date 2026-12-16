@@ -55,6 +55,7 @@ import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/
 import themeStyle from "./theme/invitation.module.css";
 import { WhisperMapMotif, WhisperSprig, whisperArt } from "./theme/whisper";
 import whisperStyle from "./theme/whisper.module.css";
+import { WhisperChapterIcon, WhisperMoment } from "./theme/whisper-icons";
 import folkStyle from "./theme/folk-edition.module.css";
 import folkFaq from "./theme/folk-faq.module.css";
 import { folkBloomEdition } from "./theme/folk-bloom";
@@ -215,7 +216,7 @@ export function InvitationPreview({
     ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(" & ")
     : null;
   const ornament = (chapter: IllustratedChapter) => {
-    if (whisper) return chapter === "TIMELINE" ? null : <WhisperSprig/>;
+    if (whisper) return chapter === "WELCOME" ? <WhisperSprig/> : <WhisperChapterIcon chapter={chapter}/>;
     if (!hasDesignedCover || chapterStyle === "NONE") return null;
     return chapterStyle
       ? <figure data-emblem={chapter} aria-hidden="true"><PhotoChapterIcon chapter={chapter} pack={chapterStyle}/></figure>
@@ -549,6 +550,7 @@ export function InvitationPreview({
               <div className="timeline-row">
                 {timelineEvents.map((event) => (
                   <div className="timeline-preview-event" key={event.id}>
+                    {whisper && <WhisperMoment title={event.title}/>}
                     <time dateTime={event.time}>{event.time}</time>
                     <p>{event.title}</p>
                   </div>
@@ -746,6 +748,7 @@ export function InvitationPreview({
       </OrderedChapters>
       {!removeBranding && (
         <footer className="vowly-signature">
+          {whisper && <div className={whisperStyle.colophon}><span>{[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join(" & ")}</span><WhisperSprig/></div>}
           {platformContent.footerText}
           {!platformContent.footerText.toLowerCase().includes("vowly") && (
             <>

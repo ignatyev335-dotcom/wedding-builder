@@ -1,0 +1,77 @@
+.calendar {
+  container-type: inline-size;
+  width: min(100%, 352px);
+  margin: clamp(24px, 4cqi, 42px) auto 0;
+  text-align: center;
+  color: var(--whisper-ink);
+  font-family: var(--whisper-body);
+}
+
+.month {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 5cqi;
+  font: 500 clamp(23px, 9.5cqi, 34px)/1.2 var(--whisper-display);
+  text-transform: capitalize;
+}
+
+.month::before, .month::after {
+  content: "";
+  height: 1px;
+  background: var(--whisper-line);
+}
+
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  margin-top: 5cqi;
+  font: 500 clamp(16px, 6.1cqi, 21px)/1 var(--whisper-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.days > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 11cqi;
+}
+
+.days .weekday {
+  height: auto;
+  padding-bottom: 2.5cqi;
+  color: var(--whisper-muted);
+  font: 500 clamp(10px, 3.3cqi, 12px)/1.4 var(--whisper-body);
+  text-transform: uppercase;
+  letter-spacing: .09em;
+}
+
+.days [data-selected-day] { font-weight: 600; }
+.days svg {
+  position: absolute;
+  width: 12.5cqi;
+  height: 12.5cqi;
+  color: var(--whisper-sage);
+}
+
+.ceremony {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 4px 5cqi;
+  border-top: 1px solid var(--whisper-line);
+  margin-top: 4cqi;
+  padding-top: 4cqi;
+  color: var(--whisper-muted);
+  font: 500 clamp(10px, 3.5cqi, 12px)/1.4 var(--whisper-body);
+  text-transform: uppercase;
+  letter-spacing: .08em;
+}
+
+.ceremony time {
+  color: var(--whisper-ink);
+  font: 500 clamp(23px, 8.6cqi, 30px)/1 var(--whisper-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: 0;
+}

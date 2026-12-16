@@ -49,6 +49,7 @@ export function WhisperCover({first, second, dateText, date, place, language, im
       {mobileImage && mobileImage !== src && <source media="(max-width: 650px)" srcSet={mobileImage}/>}
       <Image src={src} alt="" width={700} height={880} unoptimized loading={compact ? "lazy" : "eager"} />
     </picture>}
+    {!compact && framed && src && <WhisperSprig className={s.frameSprig}/>}
     <Wrap className={s.typeset}>
       <WhisperSprig/>
       <Heading className={s.names}><span dir="auto">{first}</span><i>&amp;</i><span dir="auto">{second}</span></Heading>
