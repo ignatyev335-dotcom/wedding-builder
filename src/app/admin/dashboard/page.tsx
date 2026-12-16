@@ -1,8 +1,13 @@
-import { ArrowRight, ArrowUpRight, BookOpen, Boxes, CalendarDays, CircleDollarSign, HeartHandshake, PanelsTopLeft, Users } from "lucide-react";
+import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { AdminWorkspace, WorkspaceHeading } from "@/features/admin/ui/admin-workspace";
+import { AdminOverview } from "@/features/admin/ui/admin-overview";
+import { AdminTrafficPanel } from "@/features/admin/ui/admin-traffic-panel";
+import { getAdminOverviewLinks, getAdminOverviewPeriod } from "@/features/admin/lib/overview-navigation";
+import { getAdminProductMetrics } from "@/features/admin/server/product-metrics";
+import { getAdminServiceHealth } from "@/features/admin/server/service-health";
 import { workspaceHref, workspaceSections } from "@/features/admin/ui/workspace-nav";
 import s from "@/features/admin/ui/workspace.module.css";
 import { AuditLogPanel } from "@/features/admin/ui/audit-log-panel";
@@ -31,10 +36,12 @@ export const metadata = { title: "Управление Vowly", robots: { index: 
 const statusLabels = { DRAFT: "Черновик", PUBLISHED: "Опубликован", ARCHIVED: "Архив" } as const;
 
 export default async function AdminDashboardPage({ searchParams }: {
-  searchParams: Promise<{ section?: string | string[] }>;
+  searchParams: Promise<{ section?: string | string[]; period?: string | string[] }>;
 }) {
   if (!await getCurrentAdmin()) redirect("/admin");
-  const { section } = await searchParams;
+  const { section, period: rawPeriod } = await searchParams;
+  const period = getAdminOverviewPeriod(rawPeriod);
+  const overviewLinks = getAdminOverviewLinks("live");
   const active = workspaceSections.find(entry => entry.id === section)?.id ?? "overview";
   const overview = active === "overview";
   const analytics = active === "analytics";
@@ -42,6 +49,9 @@ export default async function AdminDashboardPage({ searchParams }: {
   const finance = active === "monetization";
   const integrations = active === "settings";
   const [
+    productMetrics,
+    serviceHealth,
+    recentSites,
     usersCount,
     sitesCount,
     publishedCount,
@@ -66,13 +76,25 @@ export default async function AdminDashboardPage({ searchParams }: {
     templateCount,
     themeCount,
   ] = await Promise.all([
-    overview || analytics ? prisma.user.count() : 0,
-    overview || analytics ? prisma.weddingSite.count() : 0,
-    overview || analytics ? prisma.weddingSite.count({ where: { status: "PUBLISHED" } }) : 0,
-    overview || analytics ? prisma.guest.count() : 0,
-    overview || analytics ? prisma.order.count() : 0,
-    overview || analytics ? prisma.order.count({ where: { status: "PAID" } }) : 0,
-    overview || active === "projects" ? prisma.weddingSite.findMany({
+    overview ? getAdminProductMetrics().catch(() => null) : null,
+    overview ? getAdminServiceHealth().catch(() => null) : null,
+    overview ? prisma.weddingSite.findMany({
+      orderBy: { createdAt: "desc" },
+      select: {
+        id: true,
+        status: true,
+        data: { select: { partnerOneName: true, partnerTwoName: true } },
+        _count: { select: { guests: true } },
+      },
+      take: 5,
+    }).catch(() => null) : null,
+    analytics ? prisma.user.count() : 0,
+    analytics ? prisma.weddingSite.count() : 0,
+    analytics ? prisma.weddingSite.count({ where: { status: "PUBLISHED" } }) : 0,
+    analytics ? prisma.guest.count() : 0,
+    analytics ? prisma.order.count() : 0,
+    analytics ? prisma.order.count({ where: { status: "PAID" } }) : 0,
+    active === "projects" ? prisma.weddingSite.findMany({
       orderBy: { createdAt: "desc" },
       include: {
         user: { select: { email: true, name: true } },
@@ -85,7 +107,7 @@ export default async function AdminDashboardPage({ searchParams }: {
         },
         _count: { select: { guests: true } },
       },
-      take: overview ? 5 : 100,
+      take: 100,
     }) : [],
     integrations ? prisma.systemSetting.findMany({ orderBy: { updatedAt: "desc" } }) : [],
     catalog ? prisma.audioTrack.findMany({
@@ -233,67 +255,29 @@ export default async function AdminDashboardPage({ searchParams }: {
     };
   });
 
-  const share = sitesCount ? Math.round((publishedCount / sitesCount) * 100) : 0;
-  const date = new Intl.DateTimeFormat("ru-RU", { dateStyle: "long", timeZone: "Europe/Moscow" }).format(new Date());
-
   return (
     <AdminWorkspace active={active}>
       {overview && <>
-        <WorkspaceHeading index="01 / Рабочий стол" title="Обзор Vowly" description="Приглашения, гости и заказы по данным платформы.">
-          <div className={s.date}><CalendarDays size={16} aria-hidden="true"/>{date}</div>
-        </WorkspaceHeading>
-
-        <div className={s.overviewGrid}>
-          <section className={s.publication} aria-labelledby="publication-title">
-            <div>
-              <span className={s.folio}>Публикации</span>
-              <h2 id="publication-title">Свадебные<br/>сайты</h2>
-              <p>{number(publishedCount)} опубликовано из {number(sitesCount)} созданных.</p>
-              <Link href={workspaceHref("projects")} prefetch={false}>
-                К приглашениям <ArrowRight size={16} aria-hidden="true"/>
-              </Link>
-            </div>
-            <div className={s.seal} aria-label={sitesCount ? `Доля опубликованных: ${share}%` : "Сайтов пока нет"}>
-              <svg aria-hidden="true" viewBox="0 0 120 120">
-                <circle cx="60" cy="60" r="52" stroke="currentColor" strokeOpacity=".20" strokeDasharray="1 3" fill="none"/>
-                <circle cx="60" cy="60" r="48" stroke="currentColor" strokeOpacity=".18" fill="none"/>
-                {share > 0 && <circle cx="60" cy="60" r="48" pathLength="100" stroke="currentColor" strokeWidth="2" strokeDasharray={`${share} 100`} transform="rotate(-90 60 60)" fill="none"/>}
-              </svg>
-              <div><strong>{sitesCount ? <>{share}<small>%</small></> : "·"}</strong><span>{sitesCount ? "опубликовано" : "нет сайтов"}</span></div>
-            </div>
-          </section>
-          <section className={s.metrics} aria-label="Сводка по платформе">
-            <Metric icon={Users} label="Профили" value={usersCount} detail="С анонимными профилями" />
-            <Metric icon={HeartHandshake} label="Записи гостей" value={guestsCount} detail="С ожидающими ответа" />
-            <Metric icon={CircleDollarSign} label="Оплаченные заказы" value={paidOrdersCount} detail={`Всего заказов: ${number(ordersCount)}`} />
-          </section>
-        </div>
-
-        <div className={s.bottomGrid}>
-          <section className={s.paper} aria-labelledby="projects-title">
-            <header><div><span className={s.folio}>Приглашения</span><h2 id="projects-title">Последние проекты</h2></div>
-              <Link href={workspaceHref("projects")} prefetch={false}>Все проекты <ArrowRight size={15} aria-hidden="true"/></Link>
-            </header>
-            {sites.length === 0 && <p className={s.empty}>Новые приглашения появятся здесь после создания.</p>}
-            {sites.map(site => (
-              <Link className={s.ledgerRow} href={`/admin/visual-editor?siteId=${encodeURIComponent(site.id)}`} prefetch={false} key={site.id}>
-                <span className={s.ledgerIcon}><BookOpen size={16} aria-hidden="true"/></span>
-                <span className={s.ledgerLabel}>
-                  <strong>{site.data?.partnerOneName ?? "Пара"} &amp; {site.data?.partnerTwoName ?? "Vowly"}</strong>
-                  <small>{number(site._count.guests)} записей гостей</small>
-                </span>
-                <span className={s.status} data-state={site.status}>{statusLabels[site.status]}</span>
-                <ArrowUpRight size={15} aria-hidden="true"/>
-              </Link>
-            ))}
-          </section>
-          <section className={s.paper} aria-labelledby="tools-title">
-            <header><div><span className={s.folio}>Быстрый доступ</span><h2 id="tools-title">Рабочие инструменты</h2></div></header>
-            <QuickLink href="/admin/visual-editor" icon={PanelsTopLeft} title="Редактор приглашений" detail="Правки черновика и предпросмотр" />
-            <QuickLink href={workspaceHref("catalog")} icon={Boxes} title="Каталог студии" detail="Тексты, музыка, шрифты и медиа" />
-            <QuickLink href={workspaceHref("product")} icon={ArrowUpRight} title="Витрина продукта" detail="Главная и экраны конструктора" />
-          </section>
-        </div>
+        <AdminOverview {...overviewLinks} period={period} mode="live"
+          metrics={productMetrics} health={serviceHealth} refreshHref={overviewLinks.periodHref[period]} />
+        <section className={s.paper} aria-labelledby="projects-title">
+          <header><div><span className={s.folio}>Приглашения</span><h2 id="projects-title">Последние проекты</h2></div>
+            <Link href={workspaceHref("projects")} prefetch={false}>Все проекты <ArrowRight size={15} aria-hidden="true"/></Link>
+          </header>
+          {recentSites === null && <p className={s.empty}>Список проектов сейчас недоступен. Обновите страницу позже.</p>}
+          {recentSites?.length === 0 && <p className={s.empty}>Новые приглашения появятся здесь после создания.</p>}
+          {recentSites?.map(site => (
+            <Link className={s.ledgerRow} href={`/admin/visual-editor?siteId=${encodeURIComponent(site.id)}`} prefetch={false} key={site.id}>
+              <span className={s.ledgerIcon}><BookOpen size={16} aria-hidden="true"/></span>
+              <span className={s.ledgerLabel}>
+                <strong>{site.data?.partnerOneName ?? "Пара"} &amp; {site.data?.partnerTwoName ?? "Vowly"}</strong>
+                <small>{number(site._count.guests)} записей гостей</small>
+              </span>
+              <span className={s.status} data-state={site.status}>{statusLabels[site.status]}</span>
+              <ArrowUpRight size={15} aria-hidden="true"/>
+            </Link>
+          ))}
+        </section>
       </>}
       {active === "product" && <>
         <WorkspaceHeading index="06 / Управление" title="Рабочая витрина" description="Измените доступные тексты, проверьте результат в предпросмотре и сохраните настройки." />
@@ -334,6 +318,7 @@ export default async function AdminDashboardPage({ searchParams }: {
 
       {active === "analytics" && <>
         <WorkspaceHeading index="04 / Управление" title="Аналитика" description="Данные на момент открытия страницы. Обновите её, чтобы увидеть изменения." />
+        <AdminTrafficPanel />
         <ProductAnalyticsPanel
           usersCount={usersCount}
           sitesCount={sitesCount}
@@ -413,21 +398,3 @@ export default async function AdminDashboardPage({ searchParams }: {
 }
 
 function number(value: number) { return new Intl.NumberFormat("ru-RU").format(value); }
-
-function Metric({ icon: Icon, label, value, detail }: {
-  icon: typeof Users; label: string; value: number; detail: string;
-}) {
-  return <article>
-    <div><Icon size={17} aria-hidden="true"/><h3>{label}</h3></div>
-    <strong>{number(value)}</strong><small>{detail}</small>
-  </article>;
-}
-
-function QuickLink({ href, icon: Icon, title, detail }: {
-  href: string; icon: typeof Users; title: string; detail: string;
-}) {
-  return <Link href={href} className={s.quickLink} prefetch={false}>
-    <Icon size={17} aria-hidden="true"/><span><strong>{title}</strong><small>{detail}</small></span>
-    <ArrowRight size={15} aria-hidden="true"/>
-  </Link>;
-}

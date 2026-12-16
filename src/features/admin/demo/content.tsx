@@ -1,9 +1,12 @@
 "use client";
 
-import { Activity, ArrowRight, BookOpen, FlaskConical, HeartHandshake, PanelsTopLeft, RotateCcw, Users } from "lucide-react";
+import { Activity, ArrowRight, BookOpen, FlaskConical, RotateCcw } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
+import { AdminOverview } from "../ui/admin-overview";
+import { getAdminOverviewLinks, type AdminOverviewPeriod } from "../lib/overview-navigation";
+import { createProductMetricDays, productMetricsTimeZone, type AdminProductMetrics } from "../lib/product-metrics";
 import { demoHref, type WorkspaceSection } from "../ui/workspace-nav";
 import s from "../ui/workspace.module.css";
 import { DemoCatalog, DemoCommerce } from "./catalog";
@@ -29,13 +32,20 @@ export function DemoNotice() {
   );
 }
 
-export function DemoContent(props: { active: WorkspaceSection | "editor"; projectId?: string }) {
+type DemoContentProps = {
+  active: WorkspaceSection | "editor";
+  projectId?: string;
+  period: AdminOverviewPeriod;
+  sampleAsOf: string;
+};
+
+export function DemoContent(props: DemoContentProps) {
   // The reset revision is part of the demo's client store, not an admin session.
   const revision = useDemoResetRevision();
   return <DemoSection key={revision} {...props} />;
 }
 
-function DemoSection({ active, projectId }: { active: WorkspaceSection | "editor"; projectId?: string }) {
+function DemoSection({ active, projectId, period, sampleAsOf }: DemoContentProps) {
   switch (active) {
     case "projects": return <DemoProjects />;
     case "users": return <DemoClients />;
@@ -46,85 +56,57 @@ function DemoSection({ active, projectId }: { active: WorkspaceSection | "editor
     case "email": return <DemoEmail />;
     case "settings": return <DemoSettings />;
     case "logs": return <DemoLog />;
-    case "analytics": return <DemoOverview analytics />;
-    default: return <DemoOverview />;
+    case "analytics": return <DemoOverview analytics period={period} sampleAsOf={sampleAsOf} />;
+    default: return <DemoOverview period={period} sampleAsOf={sampleAsOf} />;
   }
 }
 
-function DemoOverview({ analytics = false }: { analytics?: boolean }) {
+function DemoOverview({ analytics = false, period, sampleAsOf }: {
+  analytics?: boolean; period: AdminOverviewPeriod; sampleAsOf: string;
+}) {
   const [projects] = useDemoState("projects", demoProjects);
   const [clients] = useDemoState("clients", demoClients);
-  const [actions] = useDemoState("actions", emptyActions);
   const live = projects.filter(project => project.status === "PUBLISHED").length;
   const drafts = projects.filter(project => project.status === "DRAFT").length;
-  const archived = projects.length - live - drafts;
-  const guests = projects.reduce((total, project) => total + project.guestsCount, 0);
-  const share = projects.length ? Math.round(live / projects.length * 100) : 0;
-  return (
-    <>
-      <div className={s.overviewGrid}>
-        <section className={s.publication} aria-labelledby="sample-projects-title">
-          <div>
-            <span className={s.folio}>Демо-проекты</span>
-            <h2 id="sample-projects-title">Свадебные<br/>сайты</h2>
-            <p>{live} опубликовано из {projects.length} созданных.</p>
-            <Link href={demoHref("projects")} prefetch={false}>К приглашениям <ArrowRight size={16} aria-hidden="true"/></Link>
-          </div>
-          <div className={s.seal} aria-label={`Доля опубликованных: ${share}%`}>
-            <svg viewBox="0 0 120 120" aria-hidden="true">
-              <circle cx="60" cy="60" r="52" stroke="currentColor" strokeOpacity=".24" strokeDasharray="1 3" fill="none"/>
-              <circle cx="60" cy="60" r="48" stroke="currentColor" strokeOpacity=".2" fill="none"/>
-              {share > 0 && <circle cx="60" cy="60" r="48" pathLength="100" stroke="currentColor" strokeWidth="2" strokeDasharray={`${share} 100`} transform="rotate(-90 60 60)" fill="none"/>}
-            </svg>
-            <div><strong>{share}<small>%</small></strong><span>опубликовано</span></div>
-          </div>
-        </section>
-        <section className={s.metrics} aria-label="Сводка по тестовым данным">
-          {([
-            [Users, "Клиенты", clients.length, "Вымышленные профили"],
-            [HeartHandshake, "Записи гостей", guests, "По всем тестовым проектам"],
-            [Activity, "Действия", actions.length, "Записи локального журнала"],
-          ] as const).map(([Icon, name, value, hint]) => (
-            <article key={name}><div><Icon size={17} aria-hidden="true"/><h3>{name}</h3></div><strong>{value}</strong><small>{hint}</small></article>
-          ))}
-        </section>
-      </div>
-      {analytics ? (
-        <section className={s.paper} aria-label="Статусы тестовых проектов">
-          <header><h2>Статусы приглашений</h2></header>
-          {([["Опубликованы",live],["Черновики",drafts],["В архиве",archived]] as const).map(([label,count]) => (
-            <div className={s.quickLink} key={label}>
-              <BookOpen size={16} aria-hidden="true"/><strong>{label}</strong><strong>{count}</strong>
-            </div>
-          ))}
-        </section>
-      ) : (
-        <div className={s.bottomGrid}>
-          <section className={s.paper}>
-            <header><div><span className={s.folio}>Приглашения</span><h2>Тестовые проекты</h2></div>
-              <Link href={demoHref("projects")} prefetch={false}>Все проекты <ArrowRight size={15} aria-hidden="true"/></Link></header>
-            {projects.length === 0 && <p className={s.empty}>Нет проектов. Создай черновик или сбрось демо.</p>}
-            {projects.slice(0,5).map(project => (
-              <Link className={s.quickLink} key={project.id} href={`${demoHref("editor")}&project=${encodeURIComponent(project.id)}`} prefetch={false}>
-                <BookOpen size={16} aria-hidden="true"/>
-                <span><strong>{project.partnerOneName} и {project.partnerTwoName}</strong><small>{project.guestsCount} записей гостей</small></span>
-                <ArrowRight size={15} aria-hidden="true"/>
-              </Link>
-            ))}
-          </section>
-          <section className={s.paper}>
-            <header><div><span className={s.folio}>Быстрый доступ</span><h2>Что попробовать</h2></div></header>
-            <Link href={demoHref("editor")} className={s.quickLink} prefetch={false}>
-              <PanelsTopLeft size={17} aria-hidden="true"/><span><strong>Редактор приглашений</strong><small>Измени детали и проверь предпросмотр</small></span><ArrowRight size={15} aria-hidden="true"/>
-            </Link>
-            <Link href={demoHref("catalog")} className={s.quickLink} prefetch={false}>
-              <BookOpen size={17} aria-hidden="true"/><span><strong>Материалы студии</strong><small>Попробуй добавить свою заготовку</small></span><ArrowRight size={15} aria-hidden="true"/>
-            </Link>
-          </section>
-        </div>
-      )}
-    </>
-  );
+
+  // Example history only: the demo's browser-local fixtures have no analytics event log.
+  const daily = createProductMetricDays(new Date(sampleAsOf));
+  const sampleDays = [2, 6, 14, 23, 38, 53, 65, 78, 89];
+  const sampleBucket = (index: number) => daily[89 - sampleDays[index % sampleDays.length]];
+  clients.forEach((_, index) => { sampleBucket(index).accounts++; });
+  let replies = 0;
+  projects.forEach((project, index) => {
+    sampleBucket(index).sites++;
+    const sampleReplies = project.status === "PUBLISHED" ? Math.floor(project.guestsCount / 2) : 0;
+    sampleBucket(Math.max(0, index - 1)).replies += sampleReplies;
+    replies += sampleReplies;
+  });
+  const metrics: AdminProductMetrics = {
+    asOf: sampleAsOf, timeZone: productMetricsTimeZone, daily,
+    totals: { accounts: clients.length, anonymousProfiles: 0, sites: projects.length, published: live, drafts,
+      archived: projects.length - live - drafts, replies },
+    templates: [],
+  };
+  const links = getAdminOverviewLinks("demo");
+  const periodHref = analytics
+    ? { 7: `${demoHref("analytics")}&period=7`, 30: `${demoHref("analytics")}&period=30`, 90: `${demoHref("analytics")}&period=90` }
+    : links.periodHref;
+
+  return <>
+    <AdminOverview mode="demo" heading={analytics ? "Аналитика" : undefined} period={period}
+      periodHref={periodHref} health={null} metrics={metrics} quickLinks={analytics ? undefined : links.quickLinks} />
+    {!analytics && <section className={s.paper} aria-labelledby="sample-projects-title">
+      <header><div><span className={s.folio}>Приглашения</span><h2 id="sample-projects-title">Тестовые проекты</h2></div>
+        <Link href={demoHref("projects")} prefetch={false}>Все проекты <ArrowRight size={15} aria-hidden="true"/></Link></header>
+      {projects.length === 0 && <p className={s.empty}>Нет проектов. Создай черновик или сбрось демо.</p>}
+      {projects.slice(0, 5).map(project => (
+        <Link className={s.quickLink} key={project.id} href={`${demoHref("editor")}&project=${encodeURIComponent(project.id)}`} prefetch={false}>
+          <BookOpen size={16} aria-hidden="true"/><span><strong>{project.partnerOneName} и {project.partnerTwoName}</strong>
+            <small>{project.guestsCount} записей гостей</small></span><ArrowRight size={15} aria-hidden="true"/>
+        </Link>
+      ))}
+    </section>}
+  </>;
 }
 
 function DemoLog() {

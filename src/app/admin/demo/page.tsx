@@ -1,7 +1,9 @@
 import { AdminWorkspace, WorkspaceHeading } from "@/features/admin/ui/admin-workspace";
+import { getAdminOverviewPeriod } from "@/features/admin/lib/overview-navigation";
 import { workspaceSections } from "@/features/admin/ui/workspace-nav";
 import { DemoContent, DemoNotice } from "@/features/admin/demo/content";
 
+export const dynamic = "force-dynamic";
 export const metadata = { title: "Тестовая админка Vowly", robots: { index: false, follow: false } };
 
 const descriptions = {
@@ -19,20 +21,20 @@ const descriptions = {
 } as const;
 
 export default async function AdminDemoPage({ searchParams }: {
-  searchParams: Promise<{ section?: string | string[]; project?: string | string[] }>;
+  searchParams: Promise<{ section?: string | string[]; project?: string | string[]; period?: string | string[] }>;
 }) {
-  const { section, project } = await searchParams;
+  const { section, project, period } = await searchParams;
   const entry = workspaceSections.find(item => item.id === section);
   const active = section === "editor" ? "editor" : entry?.id ?? "overview";
   const projectId = project === undefined ? undefined
     : typeof project === "string" && /^[a-z0-9-]{1,48}$/.test(project) ? project : "";
   return (
     <AdminWorkspace active={active} demo>
-      <WorkspaceHeading index="Vowly / Демо" title={active === "editor" ? "Редактор приглашений" : entry?.label ?? "Обзор Vowly"}
-        description={descriptions[active]} />
+      {active !== "overview" && active !== "analytics" && <WorkspaceHeading index="Vowly / Демо" title={active === "editor" ? "Редактор приглашений" : entry?.label ?? "Обзор Vowly"}
+        description={descriptions[active]} />}
       <DemoNotice />
       <DemoContent key={active + (active === "editor" && projectId !== undefined ? ":" + projectId : "")}
-        active={active} projectId={projectId} />
+        active={active} projectId={projectId} period={getAdminOverviewPeriod(period)} sampleAsOf={new Date().toISOString()} />
     </AdminWorkspace>
   );
 }

@@ -8,12 +8,8 @@ import s from "./workspace.module.css";
 
 export function AdminBrand({ href = "/admin/dashboard" }: { href?: string }) {
   return (
-    <Link href={href} className={s.brand}>
-      <svg aria-hidden="true" viewBox="0 0 42 42" width="38" height="38" fill="none">
-        <path d="M4 21 21 4l17 17-17 17L4 21Z" stroke="currentColor" />
-        <path d="M12 14h6m6 0h6M14 14l7 16 7-16m-9 10 2-5 2 5" stroke="currentColor" strokeLinejoin="round" />
-        <path d="M21 0v7m0 28v7M0 21h7m28 0h7" stroke="currentColor" />
-      </svg>
+    <Link href={href} className={s.brand} prefetch={false}>
+      <PanelsTopLeft size={30} strokeWidth={1.6} aria-hidden="true" />
       <span><strong>Vowly</strong><small>Панель управления</small></span>
     </Link>
   );

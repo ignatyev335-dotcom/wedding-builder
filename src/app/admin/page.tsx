@@ -19,14 +19,13 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <section className={s.loginCover}>
         <AdminBrand href="/" />
         <svg viewBox="0 0 360 360" focusable="false" aria-hidden="true" className={s.loginSeal}>
-          <g stroke="currentColor" fill="none">
-            <circle cx="180" cy="180" r="152" strokeDasharray="1 5" />
-            <circle cx="180" cy="180" r="144" />
-            <path d="M180 48 312 180 180 312 48 180Z M180 70 290 180 180 290 70 180Z"/>
-            <path d="M112 125h51m34 0h51m-122 0 54 118 54-118m-70 79 16-39 16 39" strokeWidth="2"/>
-            <path d="M180 10v72m0 196v72M10 180h72m196 0h72" />
+          <g fill="none" stroke="currentColor">
+            <rect x="34" y="52" width="292" height="246" rx="20" opacity=".68" />
+            <path d="M34 99h292M105 99v199M128 161h172m-172 37h172m-172 37h172m-172 37h172" opacity=".35" />
+            <path d="M63 81h9m11 0h9m11 0h9M54 129h31m-31 31h31m-31 31h22" strokeWidth="3" strokeLinecap="round" />
+            <path d="M129 242l37-21 35 8 38-41 32 7 28-45" strokeWidth="3" strokeLinejoin="round" />
           </g>
-          <circle cx="180" cy="48" r="6" fill="currentColor" /><circle cx="180" cy="312" r="6" fill="currentColor" />
+          <circle cx="299" cy="150" r="6" fill="currentColor" />
         </svg>
         <div>{protectedLogin
           ? <><LockKeyhole size={15} aria-hidden="true"/> Закрытая зона Vowly</>

@@ -1,6 +1,7 @@
 // Password-free demo only: no production credentials, real records or writes.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
+import { checkAdminOverview } from "./studio-admin-overview-checks.mjs";
 
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
 assert.ok(origin.origin + "/" === origin.href && origin.protocol === "http:"
@@ -129,6 +130,8 @@ async function invitationAndClients(page) {
   await button(rows.filter({ hasText: "Таисия и Михаил" }), "Опубликовать в демо").click();
   const totals = await visit(page, "analytics");
   await totals.getByText("2 опубликовано из 3 созданных.", { exact: true }).waitFor();
+  await checkAdminOverview(page, "demo", { analytics: true });
+  await totals.getByText("2 опубликовано из 3 созданных.", { exact: true }).waitFor();
   const clients = await visit(page, "users");
   const plan = clients.getByRole("combobox", { name: "Тариф: Варвара" });
   assert.equal(await plan.inputValue(), "PREMIUM");
@@ -224,12 +227,17 @@ try {
   const page = await newVisitor(1440);
   await stillAnonymous(page);
   await enter(page);
+  await checkAdminOverview(page, "demo");
+  assert.deepEqual(violations, [], "Demo graphs must not contact the protected dashboard or external counters");
   await page.evaluate(key => localStorage.setItem(key, "preserve"), externalKey);
   await invitationAndClients(page);
   const original = await editSettings(page);
   await catalogAndPromos(page);
-  const phone = await newVisitor(320);
+  const phone = await newVisitor(390);
   await enter(phone);
+  await checkAdminOverview(phone, "demo");
+  await phone.setViewportSize({ width: 320, height: 844 });
+  await checkAdminOverview(phone, "demo");
   await fits(phone, "overview");
   for (const id of Object.keys(labels).filter(id => id !== "overview")) {
     const section = await visit(phone, id);
@@ -245,7 +253,7 @@ try {
   assert.equal(await fresh.getByLabel("Главный заголовок", { exact: true }).inputValue(), original);
   assert.deepEqual(violations, [], "The demo must not send data or call real services");
   assert.deepEqual(errors, []);
-  console.log("PASS password-free entry, protected admin, browser-local workflows, isolation, mobile navigation, reset and exit");
+  console.log("PASS password-free entry, protected admin, 7/30/90-day demo graphs, browser-local workflows, isolation, 320/390px navigation, reset and exit");
 } finally {
   await browser.close();
 }
