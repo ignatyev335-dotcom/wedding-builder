@@ -1,6 +1,6 @@
-import { combine, cord, fold, halfFieldOfView, lens, pose, roundedPaper, sheet, wax, type CinemaMatrix } from "./cinema-geometry";
+import { combine, cord, curvedFlap, fold, halfFieldOfView, lens, pose, roundedPaper, sheet, wax, type CinemaMatrix } from "./cinema-geometry";
 import { cinemaFrame, easeBetween } from "./cinema-timing";
-import { artFolk, artMemory, artNote, artPhoto, artReply, artSchedule, artWhisper, imprint, linen } from "./cinema-textures";
+import { artFolk, artMemory, artNote, artReply, artSchedule, artWhisper, imprint, linen, printBack, studioProof } from "./cinema-textures";
 
 export type CinemaRenderer = {
   draw(progress: number, morph: number, pointerX: number, pointerY: number): void;
@@ -46,28 +46,43 @@ float grain(vec2 p){
 }
 void main(){
   if(uKind > .5 && uKind < 2.5){
-    float r = length((vUV-.5)*2.0);
-    float shape = 1.0-smoothstep(.04,1.0,r);
-    gl_FragColor = vec4(uTint, uAlpha * shape * shape);
+    vec2 p = (vUV-.5)*2.0;
+    float wave = length(p);
+    vec2 bounds = abs(p)-vec2(.65,.55);
+    float box = length(max(bounds,0.)) + min(max(bounds.x,bounds.y),0.);
+    float shape = 1.0-smoothstep(-.16,.27,box);
+    if(uKind > 1.5) shape = pow(1.0-smoothstep(.03,1.0,wave),1.85);
+    gl_FragColor = vec4(uTint,uAlpha*shape);
     return;
   }
   vec3 n = normalize(vNormal);
-  vec3 key = normalize(vec3(-.57,.72,1.0));
-  float diffuse = max(dot(n,key),0.0);
-  float bounce = max(dot(n,normalize(vec3(.71,-.25,.44))),0.0);
+  if(!gl_FrontFacing) n=-n;
+  vec3 key = normalize(vec3(.65,.76,1.09));
   vec3 base = texture2D(uMap,vUV).rgb * uTint;
-  float wash = (vWorld.x-1.10)*.75 + (vWorld.y-.45)*.55;
-  float falloff = .90 + .13 * exp(-wash*wash) + .043*vWorld.y;
-  float fiber = sin(vUV.x*523.0+sin(vUV.y*191.0))*sin(vUV.y*498.0);
-  float texture = (grain(floor(vUV*500.0))-.5)*.022;
-  if(uKind > 4.5) texture += .016*fiber;
-  vec3 shade = base * (.62 + .37*diffuse + .068*bounce) * falloff + texture;
-  if(uKind > 2.5 && uKind < 3.5){
-    vec3 halfVector = normalize(key + vec3(0.,0.,1.));
-    shade += vec3(.145,.076,.032)*pow(max(dot(n,halfVector),0.),29.);
+  vec3 halfVector = normalize(key+vec3(0.,0.,1.));
+  float keyLight = max(dot(n,key),0.);
+  float bounce = max(dot(n,normalize(vec3(-.77,-.41,.4))),0.);
+  float falloff = 1.02+.11*smoothstep(-1.4,1.8,vWorld.x+vWorld.y*.95);
+  float fiber = sin(vUV.x*453.0+sin(vUV.y*195.0))*sin(vUV.y*398.0);
+  float freckle = (grain(floor(vUV*624.0))-.5)*.019;
+  vec3 shade = base * (.45 + .57*keyLight + .16*bounce) * falloff * vec3(1.03,1.,.945);
+  if(uKind > 4.5 && uKind < 6.5){
+    float weave = .024*fiber + .012*cos(vUV.y*1040.+vUV.x*7.);
+    float gloss = pow(max(dot(n,halfVector),0.),16.);
+    shade += vec3(.108,.077,.044)*gloss + weave;
+    if(uKind>5.5) {
+      // Light reflected from the inner liner. The edge remains darker than
+      // the centre, so the open envelope appears hollow rather than flat.
+      float crease = abs(vUV.x-.5)*1.35;
+      shade *= .85+.15*smoothstep(.1,.45,crease);
+    }
   }
-  if(uKind > 3.5 && uKind < 4.5) shade = mix(shade,base,.46);
-  gl_FragColor = vec4(shade, uAlpha);
+  if(uKind > 2.5 && uKind < 3.5){
+    float rim = .07 + .18*pow(1.-abs(n.z),2.);
+    shade += vec3(.31,.22,.11)*pow(max(dot(n,halfVector),0.),17.)+rim*base;
+  }
+  if(uKind > 3.5 && uKind < 4.5) shade = mix(shade,base,.66);
+  gl_FragColor = vec4(shade+freckle,uAlpha);
 }`;
 
 function makeProgram(gl:WebGLRenderingContext) {
@@ -106,9 +121,9 @@ function makeProgram(gl:WebGLRenderingContext) {
 type Mesh = { buffer: WebGLBuffer; size: number };
 type RGB = readonly [number,number,number];
 const white:RGB = [1,1,1];
-const paper:RGB = [1.01,1.01,1.005];
-const dusk:RGB = [.71,.65,.49];
-const dark:RGB = [.023,.028,.021];
+const paper:RGB = [1.06,1.02,.96];
+const dusk:RGB = [.91,.78,.51];
+const dark:RGB = [.023,.028,.017];
 const maxRatio = 2_300_000;
 
 export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
@@ -208,19 +223,24 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
 
   const plane=mesh(sheet());
   const body=mesh(roundedPaper(3,1.86,.070,.032,.009));
-  const card=mesh(roundedPaper(1.51,1.94,.035,.036,.006));
+  const card=mesh(roundedPaper(1.51,1.94,.068,.040,.012));
+  const miniature=mesh(roundedPaper(1.35,2.09,.042,.068,.009));
+  const longprint=mesh(roundedPaper(1.62,1.88,.055,.024,.01));
+  const book=mesh(roundedPaper(2.45,2.34,.10,.045,.02));
   const memory=mesh(roundedPaper(2.42,2.38,.043,.039,.008));
   const phone=mesh(roundedPaper(1.43,2.56,.116,.16,.024));
   const left=mesh(fold([[-1.486,-.916],[.14,-.255],[-1.486,.917]],.014,-.085));
   const right=mesh(fold([[1.486,-.916],[1.486,.917],[-.14,-.255]],.014,-.085));
   const base=mesh(fold([[-1.49,-.918],[1.49,-.918],[.21,.145],[-.21,.145]],.018,-.43));
-  const flap=mesh(fold([[-1.487,0],[-.24,-.902],[0,-1.06],[.24,-.902],[1.487,0]],.018,-.47));
+  const flap=mesh(curvedFlap());
   const seal=mesh(wax());
   const tie=mesh(cord());
 
+
   const cloth=map(linen());
   const stamp=map(imprint());
-  const picture=map(artPhoto(undefined));
+  const picture=map(studioProof(undefined));
+  const backing=map(printBack());
   const framed=map(artFolk(undefined,undefined));
   const whisper=map(artWhisper(undefined));
   const answer=map(artReply());
@@ -236,7 +256,7 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
       heroRequested=true;
       load("/vowly/landing/cover-2027.webp",image=>{
         heroImage=image;
-        upload(picture,artPhoto(image));
+        upload(picture,studioProof(image));
         if (!memoryImage) upload(keep,artMemory(image));
       });
     }
@@ -251,20 +271,20 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
     if (progress>.77 && !afterRequested) {
       afterRequested=true;
       if (heroImage) upload(keep,artMemory(heroImage));
-      load("/vowly/editorial-couple.webp",image=>{
+      load("/vowly/landing/atelier-finale.webp",image=>{
         memoryImage=image;
         upload(keep,artMemory(image));
       });
     }
   }
 
-  function shadow(root:CinemaMatrix,x:number,y:number,width:number,height:number,alpha:number,z=-.38) {
-    paint(plane,combine(root,pose(x,y,z,0,0,0,width,height,1)),dark,cloth,alpha,1);
+  function shadow(root:CinemaMatrix,x:number,y:number,w:number,h:number,alpha:number,z=-.38,angle=0) {
+    paint(plane,combine(root,pose(x,y,z,0,0,angle,w,h,1)),dark,cloth,alpha,1);
   }
   function postcard(root:CinemaMatrix,texture:WebGLTexture,alpha:number,shape=card) {
-    const big = shape===memory;
-    paint(shape,root,paper,cloth,alpha);
-    paint(plane,combine(root,pose(0,0,big?.022:.018,0,0,0,big?2.36:1.46,big?2.32:1.89,1)),white,texture,alpha);
+    const [w,h,z]=shape===memory?[2.36,2.32,.022]:shape===miniature?[1.27,2.01,.022]:shape===longprint?[1.56,1.82,.029]:[1.44,1.88,.035];
+    paint(shape,root,paper,cloth,alpha,5);
+    paint(plane,combine(root,pose(0,0,z,0,0,0,w,h,1)),white,texture,alpha);
   }
 
   function resize(w:number,h:number,pixelRatio:number) {
@@ -286,46 +306,59 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
     const mobile=width<=820;
     const aspect=width/height;
     const flight=frame.p*Math.PI*2;
-    const distance=6.28-.37*Math.sin(frame.p*Math.PI)+.20*frame.lastCut-.12*frame.open*frame.envelope;
+    const dolly=frame.reveal*frame.envelope;
+    const distance=6.38-.42*Math.sin(frame.p*Math.PI)+.22*frame.lastCut-.20*dolly-.28*frame.portraitClose*frame.envelope;
     const viewHeight=2*distance*Math.tan(halfFieldOfView);
     const viewWidth=viewHeight*aspect;
-    const x=mobile?-.024:Math.min(viewWidth*.183,1.96);
+    const x=mobile?-.024+.10*frame.messages-.10*dolly:Math.min(viewWidth*.183,1.96);
     const openFit=frame.open*frame.envelope;
-    const y=mobile?-viewHeight*.217:-viewHeight*.031-.082*openFit;
-    const scale=mobile?Math.min(.91,viewWidth*.232):Math.min(1.00,viewWidth*.151)*(1-.105*openFit);
+    const compact=1-easeBetween(325,390,width);
+    const y=mobile?-viewHeight*(.134+.037*compact+.033*openFit):-viewHeight*.028-.088*openFit;
+    const scale=mobile?Math.min(.91,viewWidth*(.232-.004*compact)):Math.min(1.045,viewWidth*.151)*(1-.105*openFit);
     const px=Number.isFinite(pointerX)?Math.max(-1,Math.min(1,pointerX)):0;
     const py=Number.isFinite(pointerY)?Math.max(-1,Math.min(1,pointerY)):0;
 
     // One dolly path, with a small continuous pan, tilt and roll through the cuts.
-    const camera=pose(.067*Math.sin(flight),.028*Math.sin(flight*1.5),0,
-      -.025*Math.sin(flight*.75),.057*Math.sin(flight),.012*Math.sin(flight));
+    const camera=pose(.103*Math.sin(flight),.045*Math.sin(flight*1.5),0,
+      -.036*Math.sin(flight*.75),.068*Math.sin(flight),.025*Math.sin(flight));
     gl.uniformMatrix4fv(uniforms.lens,false,combine(lens(distance,aspect),camera));
     const set=pose(x,y,0,py*.068,px*.09,0,scale);
     gl.depthMask(false);
-    paint(plane,combine(set,pose(-.22,.19,-1.1,0,0,0,6.65,5.25,1)),dusk,cloth,.25,2);
-    shadow(set,.22,-.71,4.27,1.96,.67*frame.envelope,-.58);
-    shadow(set,.22,-.77,4.79,1.56,.49*(frame.collection+frame.messages+frame.memory),-.58);
+    // Transparent compositing: a practical light plus directional contact
+    // shadows on the real linen backdrop, no opaque competing background.
+    paint(plane,combine(set,pose(.22,.39,-1.1,0,0,-.17,6.25,5.32,1)),dusk,cloth,.14,2);
+    const {envelope,collection,messages,memory:ending}=frame;
+    const closeShot=frame.portraitClose;
+    shadow(set,-.36-.18*closeShot,-.43-.45*frame.open,4.26,2.83,.48*envelope,-.43,.17);
+    shadow(set,-.16-.24*closeShot,-.15-.43*frame.open-.2*closeShot,3.54,2.44,.50*envelope,-.26,.17);
+    shadow(set,-.15,-.13,2.78,3.14,.42*envelope*closeShot,-.32,-.07);
+    shadow(set,-.45,-.29,4.15,2.80,.43*(collection+messages),-.40,.15);
+    shadow(set,-.20,-.26,3.25,2.63,.37*ending,-.39,.12);
     gl.depthMask(true);
 
     if (frame.envelope>.002) {
       const {open,reveal,firstCut,envelope:alpha}=frame;
       const model=combine(set,pose(-.12*firstCut,-.43*open-.32*firstCut,-.22*firstCut,
         .19+.15*firstCut,-.23+.10*open,.165-.12*open-.15*firstCut,1-.08*firstCut));
-      const carrier=combine(model,pose(.15,-.17-.05*open,-.095,.055,.01,-.084,.97));
-      paint(body,carrier,[.88,.854,.786],cloth,alpha*(1-.5*reveal),5);
-      paint(body,model,[.98,.965,.919],cloth,alpha,5);
+      const outer=combine(model,pose(-.38*closeShot,-.47*closeShot,-.23*closeShot,
+        -.24*closeShot,.02*closeShot,-.29*closeShot,1-.14*closeShot));
+      const carrier=combine(outer,pose(.26-.16*reveal,-.25-.05*open,-.10,.055,.025,-.13,.97));
+      paint(body,carrier,[.88,.854,.786],cloth,alpha,5);
+      paint(plane,combine(carrier,pose(0,0,.036,0,0,0,2.96,1.82,1)),white,backing,alpha);
+      paint(body,outer,[.968,.934,.871],cloth,alpha,5);
       if (reveal>.005) {
-        const cardPose=combine(model,pose(.09*reveal,-.07+1.48*reveal,.04+.28*reveal,-.07*reveal,.12*reveal,-.048*reveal,.93));
+        const cardPose=combine(model,pose(.09*reveal+.10*closeShot,-.07+1.48*reveal-.63*closeShot,.04+.28*reveal+.21*closeShot,
+          -.07*reveal+.10*closeShot,.12*reveal-.05*closeShot,-.048*reveal+.032*closeShot,.93+.43*closeShot));
         postcard(cardPose,picture,Math.min(1,reveal*3.1)*alpha);
       }
-      paint(left,combine(model,pose(0,0,.048)),[.936,.920,.873],cloth,alpha,5);
-      paint(right,combine(model,pose(0,0,.052)),[.966,.951,.905],cloth,alpha,5);
-      paint(base,combine(model,pose(0,0,.064)),[.994,.978,.921],cloth,alpha,5);
-      const lid=combine(model,pose(0,.914,.082,-3.18*open,0,0));
-      paint(flap,lid,[1.026,1.012,.977],cloth,alpha,5);
-      paint(seal,combine(lid,pose(-.008,-.963,.021)),paper,stamp,alpha,3);
+      paint(left,combine(outer,pose(0,0,.048)),[.936,.920,.873],cloth,alpha,5);
+      paint(right,combine(outer,pose(0,0,.052)),[.966,.951,.905],cloth,alpha,5);
+      paint(base,combine(outer,pose(0,0,.064)),[.994,.978,.921],cloth,alpha,5);
+      const lid=combine(outer,pose(0,.914,.082,-3.18*open,0,0));
+      paint(flap,lid,[1.048,1.027,.968],cloth,alpha,6);
+      paint(seal,combine(lid,pose(-.008,-.945,.042,0,0,.12,1.11)),paper,stamp,alpha,3);
       const untied=easeBetween(.035,.48,open);
-      paint(tie,combine(model,pose(1.17+.28*untied,0,.115+.12*untied,.16*untied,0,.06-.28*untied)),
+      paint(tie,combine(outer,pose(1.17+.28*untied,0,.115+.12*untied,.16*untied,0,.06-.28*untied)),
         [.57,.45,.295],cloth,alpha*(1-untied),3);
     }
 
@@ -336,19 +369,22 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
         .09,-.085,.03,(mobile?1:.89)-.09*secondCut));
       const selected = (index:number) => Number(selectedTemplate === index);
       const left = selected(1), right = selected(2), center = selected(0);
-      postcard(combine(stage,pose(-1.03*spread-.085*left,-.065+.075*left,-.14+.24*left,.06,.24-.12*left,.21*spread,.88+.045*left)),framed,alpha);
-      postcard(combine(stage,pose(1.04*spread+.085*right,-.01+.075*right,-.092+.24*right,.07,-.24+.12*right,-.215*spread,.88+.045*right)),whisper,alpha);
-      postcard(combine(stage,pose(0,.115+.052*center,.20+.134*center-.035*(left+right),.025,.02,-.029,1.035+.035*center)),picture,alpha);
+      const red=combine(stage,pose(-1.07*spread-.055*left,-.30+.106*left,-.14+.29*left,.151,.30-.11*left,.28*spread,.91+.045*left));
+      const minimal=combine(stage,pose(1.02*spread+.055*right,.22+.08*right,-.132+.28*right,.09,-.26+.14*right,-.17*spread,.90+.045*right));
+      const hero=combine(stage,pose(-.045,-.065+.15*center,.25+.134*center-.065*(left+right),.08,-.075,.068,1.085+.035*center));
+      postcard(red,framed,alpha,longprint);
+      postcard(minimal,whisper,alpha,miniature);
+      postcard(hero,picture,alpha);
     }
 
     if (frame.messages>.002) {
       const {secondCut,lastCut,messages:alpha}=frame;
       const step=combine(set,pose(0,-.19*(1-secondCut)-.2*lastCut,-.17*(1-secondCut)-.18*lastCut,
         .084,-.103,-.015,1-.13*lastCut));
-      postcard(combine(step,pose(-.91,-.22,-.14,.04,.16,.196,.86)),schedule,alpha);
-      postcard(combine(step,pose(-.39,.31,-.02,.08,.15,.105,.76)),note,alpha);
-      const device=combine(step,pose(.52,.051,.23,.012,.02,-.083,1.01));
-      paint(phone,device,[.118,.137,.107],cloth,alpha);
+      postcard(combine(step,pose(-.98,-.25,-.18,.08,.19,.26,.86)),schedule,alpha,longprint);
+      postcard(combine(step,pose(-.59,.34,-.03,.12,.19,.151,.83)),note,alpha);
+      const device=combine(step,pose(.56,.062,.27,.12,-.11,-.12,1.068));
+      paint(phone,device,[.113,.137,.105],cloth,alpha,3);
       paint(plane,combine(device,pose(0,0,.059,0,0,0,1.23,2.31,1)),white,answer,alpha,4);
       paint(plane,combine(device,pose(0,1.145,.061,0,0,0,.23,.04,1)),[.1,.114,.091],cloth,alpha);
     }
@@ -356,8 +392,11 @@ export function createCinema(canvas:HTMLCanvasElement): CinemaRenderer|null {
     if (frame.memory>.002) {
       const {lastCut,memory:alpha}=frame;
       const final=combine(set,pose(-.02,-.17*(1-lastCut),.0,.102,-.101,.065,.982));
-      postcard(combine(final,pose(.525,-.122,-.2,.09,.04,-.26,1.04)),note,alpha);
-      postcard(combine(final,pose(-.10,.058,.06,.032,.018,.036,.965)),keep,alpha,memory);
+      const proof=combine(final,pose(-.10,.058,.06,.083,-.064,.07,.95));
+      const album=combine(final,pose(.11,-.101,-.13,.041,-.015,-.10,1.07));
+      paint(book,album,[.55,.542,.36],cloth,alpha,5);
+      postcard(combine(final,pose(.67,-.26,-.038,.09,-.03,-.29,.91)),note,alpha,miniature);
+      postcard(proof,keep,alpha,memory);
     }
   }
 

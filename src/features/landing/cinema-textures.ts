@@ -1,4 +1,3 @@
-const ivory = "#f4ead7";
 const ink = "#2f3527";
 const rule = "#aca183";
 type Picture = HTMLImageElement | undefined;
@@ -99,19 +98,6 @@ export function imprint() {
   });
 }
 
-export function artPhoto(image:Picture) {
-  return makeTexture(512,512,ctx=>{
-    box(ctx,ivory,0,0,512,512);
-    cover(ctx,image,19,19,474,474,.32);
-    const v=ctx.createLinearGradient(0,260,0,493);
-    v.addColorStop(0,"rgba(30,26,18,0)");v.addColorStop(1,"rgba(28,26,19,.78)");
-    ctx.fillStyle=v;ctx.fillRect(19,249,474,244);
-    frame(ctx,"rgba(255,235,195,.58)",30,30,452,452);
-    serif(ctx,"Анна и Иван",256,429,50,"#fff3dc");
-    caps(ctx,"14.08.2027",256,462,14,"#fff3dc",4);
-  });
-}
-
 export function artFolk(photo:Picture, nalichnik:Picture) {
   return makeTexture(512,512,ctx=>{
     box(ctx,"#501713",0,0,512,512);
@@ -194,5 +180,32 @@ export function artMemory(image:Picture) {
     frame(ctx,"rgba(233,215,179,.75)",27,27,458,390);
     serif(ctx,"Спасибо, что были рядом",256,463,29);
     caps(ctx,"АННА И ИВАН",256,491,10,"#6f6f57",2);
+  });
+}
+
+export function printBack() {
+  return makeTexture(512,512,ctx=>{
+    box(ctx,"#d1bf97",0,0,512,512);
+    frame(ctx,"#a39975",14,16,484,480);
+    frame(ctx,"#c4b38d",18,20,476,472);
+    const shadow=ctx.createRadialGradient(241,235,20,235,254,182);
+    shadow.addColorStop(0,"#dfceab"); shadow.addColorStop(1,"rgba(204,186,146,0)");
+    ctx.fillStyle=shadow;ctx.fillRect(0,0,512,512);
+    serif(ctx,"А & И",256,247,57,"#8c8260",true);
+    caps(ctx,"14 АВГУСТА",256,287,14,"#7f785a",4);
+  });
+}
+
+export function studioProof(image:Picture) {
+  return makeTexture(512,512,ctx=>{
+    box(ctx,"#e8dcc4",0,0,512,512);
+    box(ctx,"#b6a486",12,11,490,491);
+    box(ctx,"#f7edd6",16,15,480,481);
+    cover(ctx,image,32,31,448,388,.29);
+    const bevel=ctx.createLinearGradient(0,32,0,84);
+    bevel.addColorStop(0,"rgba(21,27,17,.29)"); bevel.addColorStop(1,"rgba(21,27,17,0)");
+    ctx.fillStyle=bevel;ctx.fillRect(32,31,448,53);
+    serif(ctx,"Анна и Иван",256,457,36,"#343c2d",true);
+    caps(ctx,"14  /  VIII  /  2027",256,481,11,"#525644",3);
   });
 }

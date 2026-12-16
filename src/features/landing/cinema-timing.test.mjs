@@ -13,6 +13,9 @@ test("scroll anchors isolate the envelope, collection, replies and memory scenes
   assert.equal(cinemaFrame(0,0).reveal,0);
   assert.equal(cinemaFrame(0,1).reveal,1);
   assert.equal(cinemaFrame(.25,0).open,1);
+  assert.equal(cinemaFrame(0,1).portraitClose,0, "Manual opening keeps the establish shot");
+  assert.ok(cinemaFrame(.18,0).portraitClose > 0);
+  assert.equal(cinemaFrame(.25,0).portraitClose,1, "The next chapter gets a full portrait dolly");
 });
 
 test("forward and backward scrubbing produce the same frame and crossfade mass", () => {

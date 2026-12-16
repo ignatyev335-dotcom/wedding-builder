@@ -64,7 +64,11 @@ async function assertStageMotion(page, stage) {
       const pen = node.closest('[data-landing-edition="cinematic"]');
       const header = pen.querySelector("header");
       const canvas = node.querySelector("canvas");
+      const reel = pen.querySelector("[data-cinema-reel]");
+      const current = reel?.querySelector('[aria-current="location"]');
       return {
+        reelProgress: Number.parseFloat(reel?.style.getPropertyValue("--reel-progress") ?? ""),
+        reelChapter: Number(current?.dataset.cinemaReelLink ?? -1),
         progress: Number(node.dataset.cinemaProgress),
         stageTop: node.getBoundingClientRect().top,
         mastTop: header.getBoundingClientRect().top,
@@ -77,6 +81,8 @@ async function assertStageMotion(page, stage) {
       "Scene and canvas must remain pinned during chapter " + fraction + "; got " + JSON.stringify(frame));
     assert.ok(Math.abs(frame.mastTop) <= 2, "Header must remain visible during chapter " + fraction);
     assert.ok(frame.canvasHeight >= frame.screenHeight * 0.92, "The scene must cover the screen");
+    assert.equal(frame.reelChapter, Math.round(frame.progress * 4), "Chapter indicator follows the scene");
+    assert.ok(Math.abs(frame.reelProgress / 100 - frame.progress) < 0.002, "Filmstrip progress follows scroll in either direction");
     frames.push(frame.progress);
   }
   assert.ok(frames.every(n => n >= 0 && n <= 1), "Scroll progress stays in its normalized range");
@@ -117,6 +123,8 @@ async function checkLanding(browser, [width, height], mode) {
     await landing.getByRole("heading", { level: 1 }).waitFor();
     const stage = landing.locator("[data-cinema-stage]");
     const story = landing.locator("[data-cinema-story]");
+    assert.equal(await landing.getAttribute("data-cinema-art-direction"), "atelier");
+    assert.equal(await story.locator("[data-cinema-chapter-name]").count(), 5);
     await stage.waitFor({ state: "attached" });
     await story.waitFor();
     const still = story.locator("[data-cinema-static]").first();

@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, MailOpen, Plus } from "lucide-react";
 
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
@@ -33,7 +33,7 @@ function ChapterMark({ index, title }: { index: string; title: string }) {
 
 function Photo({ kind }: { kind: "cover" | "after" }) {
   return <div className={`${s.still} ${kind === "after" ? s.photoAfter : s.photoCover}`} aria-hidden="true" data-cinema-static="">
-    <div className={s.print}><Image src={kind === "cover" ? "/vowly/landing/cover-2027.webp" : "/vowly/folk/portrait.webp"} alt="" fill sizes="(max-width: 820px) 65vw, 36vw" /></div>
+    <div className={s.print}><Image src={kind === "cover" ? "/vowly/landing/cover-2027.webp" : "/vowly/landing/atelier-finale.webp"} alt="" fill sizes="(max-width: 820px) 65vw, 36vw" /></div>
   </div>;
 }
 
@@ -41,7 +41,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
   const theme = selectableEditorialThemes[0];
   const sample = makeEditorialDemo(theme);
   return (
-    <main className={s.page} id="top" data-landing-edition="cinematic">
+    <main className={s.page} id="top" data-landing-edition="cinematic" data-cinema-art-direction="atelier">
       <ProductPreviewBridge screen="landing" />
       <a className={s.skip} href="#templates">К выбору шаблона</a>
       <header className={s.mast}>
@@ -62,8 +62,8 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
           <section id="opening" className={`${s.chapter} ${s.hero}`} aria-labelledby="cinema-title" data-product-section="hero">
             <div className={s.words}>
               <p className={s.eyebrow}><span /><b data-product-field="landing.badge">{copy.badge || "Студия свадебных приглашений"}</b></p>
-              <h1 id="cinema-title" data-product-field="landing.title">{copy.title || <>Свадьба начинается <em>с приглашения.</em></>}</h1>
-              <p className={s.lead} data-product-field="landing.subtitle">{copy.subtitle || "Сделайте свадебный сайт со своим фото. Отправьте гостям одну ссылку и узнайте, кто придёт."}</p>
+              <h1 id="cinema-title" data-product-field="landing.title">{copy.title || <>Всё начинается <em>с приглашения.</em></>}</h1>
+              <p className={s.lead} data-product-field="landing.subtitle">{copy.subtitle || "Соберите свадебный сайт со своим фото, программой и анкетой. Гостям понадобится только ссылка."}</p>
               <div className={s.actions}>
                 <Link href="/create" className={s.primary}><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span><ArrowRight size={18} aria-hidden /></Link>
                 <a className={s.lineLink} href="#templates"><span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть шаблоны"}</span><ArrowDown size={16} aria-hidden /></a>
@@ -74,9 +74,9 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
               <Image src="/vowly/landing/cinematic-envelope.webp" alt="" fill sizes="100vw" preload />
             </div>
             <button type="button" className={s.envelopeButton} data-cinema-envelope="" aria-pressed="false" disabled>
-              <span className={s.envelopeClosed}>Открыть конверт</span><span className={s.envelopeOpen}>Закрыть конверт</span>
+              <MailOpen size={15} strokeWidth={1.4} aria-hidden /><span className={s.envelopeClosed}>Открыть конверт</span><span className={s.envelopeOpen}>Закрыть конверт</span>
             </button>
-            <a href="#how" className={s.next}><ArrowDown size={17} aria-hidden /><span>Листайте, чтобы открыть</span></a>
+            <a href="#how" className={s.next}><ArrowDown size={16} aria-hidden /><span>Листайте, чтобы открыть</span></a>
           </section>
 
           <section id="how" className={s.chapter} aria-labelledby="cinema-cover" data-product-section="how">
@@ -134,8 +134,10 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
           </section>
         </div>
         <div className={s.indexLayer}>
-          <nav className={s.index} aria-label="Главы фильма" data-product-section="stats">
-            {chapters.map(([n, name, href]) => <a href={href} key={href} title={name}><span>{n}</span><span className={s.sr}>{name}</span></a>)}
+          <nav className={s.index} aria-label="Главы фильма" data-product-section="stats" data-cinema-reel="">
+            {chapters.map(([n, name, href], i) => <a href={href} key={href} title={name} data-cinema-reel-link={i}>
+              <span aria-hidden="true">{n}</span><span data-cinema-chapter-name="">{name}</span>
+            </a>)}
           </nav>
         </div>
       </div>

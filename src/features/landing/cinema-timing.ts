@@ -14,6 +14,7 @@ export function cinemaFrame(progress: number, morph: number) {
   return {
     p, open,
     reveal: easeBetween(.38, 1, open),
+    portraitClose: easeBetween(.11, .248, p),
     firstCut, secondCut, lastCut,
     envelope: 1 - firstCut,
     collection: firstCut * (1 - secondCut),

@@ -17,6 +17,8 @@ export function CinemaStage() {
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     const button = story.querySelector<HTMLButtonElement>("[data-cinema-envelope]");
     const cardLinks = Array.from(story.querySelectorAll<HTMLAnchorElement>("[data-cinema-card]"));
+    const reel = story.querySelector<HTMLElement>("[data-cinema-reel]");
+    const reelLinks = Array.from(story.querySelectorAll<HTMLAnchorElement>("[data-cinema-reel-link]"));
     let stop = () => {};
 
     function start() {
@@ -31,7 +33,7 @@ export function CinemaStage() {
       let frame = 0;
       let opened = false;
       let flap = 0, x = 0, y = 0, px = 0, py = 0;
-      let height = 0, travel = 1, startY = 0;
+      let height = 0, travel = 1, startY = 0, currentChapter = -1;
       let active = true;
       let draw: ((progress: number, morph: number, pointerX: number, pointerY: number) => void) | undefined;
       let resize: ((width: number,height: number,pixelRatio: number) => void) | undefined;
@@ -58,7 +60,14 @@ export function CinemaStage() {
         const more = Math.abs(flap - target) + Math.abs(x - px) + Math.abs(y - py) > .005;
         if (!more) { flap = target; x = px; y = py; }
         host.dataset.cinemaProgress = progress.toFixed(5);
-        host.dataset.cinemaChapter = String(Math.round(progress * 4));
+        reel?.style.setProperty("--reel-progress", Math.round(progress * 1000) / 10 + "%");
+        const chapter = Math.round(progress * 4);
+        if (chapter !== currentChapter) {
+          reelLinks[currentChapter]?.removeAttribute("aria-current");
+          reelLinks[chapter]?.setAttribute("aria-current", "location");
+          currentChapter = chapter;
+          host.dataset.cinemaChapter = String(chapter);
+        }
         try { draw(progress, flap, x, y); } catch { fail(); return; }
         if (more) schedule();
       }
@@ -142,6 +151,8 @@ export function CinemaStage() {
         button?.removeEventListener("click", toggle);
         button?.setAttribute("disabled", "");
         button?.setAttribute("aria-pressed", "false");
+        reelLinks[currentChapter]?.removeAttribute("aria-current");
+        reel?.style.removeProperty("--reel-progress");
         story.removeAttribute("data-envelope-open");
         canvas.removeEventListener("webglcontextlost", fail);
         canvas.removeEventListener("cinemaasset", redrawn);

@@ -122,3 +122,24 @@ export function cord() {
   }
   return g.done();
 }
+
+/** Open, slightly arched envelope flap; real surface curvature makes a
+ * highlight move from the crease to the edge as it rotates. */
+export function curvedFlap() {
+  const g=vertices(3,2,-.44);
+  const a=Array.from({length:11},(_,v)=>{
+    const t=v/10;
+    const width=1.485*(1-t)*(.93+.07*Math.cos(t*Math.PI*.5))+.01*t;
+    return Array.from({length:9},(_,i):P3=>{
+      const q=i/4-1;
+      const y=-1.071*t + .058*t*q*q;
+      const z=.078*Math.sin(t*Math.PI)*(1-.58*q*q)-.024*t*q;
+      return [q*width,y,z];
+    });
+  });
+  for (let j=0;j<a.length-1;j++) for(let i=0;i<8;i++){
+    const [v,w,x,y]=[a[j][i],a[j][i+1],a[j+1][i+1],a[j+1][i]];
+    g.triangle(v,x,w); g.triangle(v,y,x);
+  }
+  return g.done();
+}
