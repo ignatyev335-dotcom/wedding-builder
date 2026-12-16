@@ -7,9 +7,11 @@ type Target = { userId: string } | { siteId: string };
 export function deleteWithoutOrders(target: Target) {
   return prisma.$transaction(async tx => {
     if ("userId" in target) {
-      const owner = await tx.$queryRaw<{ id: string }[]>`
-        SELECT id FROM "User" WHERE id = ${target.userId} FOR UPDATE`;
-      if (!owner.length) return "missing";
+      const [owner] = await tx.$queryRaw<{ role: string }[]>`
+        SELECT role::text AS role FROM "User" WHERE id = ${target.userId} FOR UPDATE`;
+      if (!owner) return "missing";
+      // Guard the target role under the same lock as deletion.
+      if (owner.role !== "USER") return "protected";
       await tx.$queryRaw`
         SELECT id FROM "WeddingSite" WHERE "userId" = ${target.userId} ORDER BY id FOR UPDATE`;
     } else {

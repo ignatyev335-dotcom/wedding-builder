@@ -89,3 +89,16 @@ test("the public demo never claims a health measurement or links to a hosting ac
   assert.match(html, /В демо измерения отключены/);
   assert.doesNotMatch(html, /vercel.com|21 мс|\/admin\/dashboard|\/api\//);
 });
+
+test("template overview groups retired and unfamiliar designs without exposing internal labels", async () => {
+  const html = await render({
+    metrics: {
+      ...metrics,
+      templates: [{ theme: "TEST_LEGACY_CODE", sites: 1 }, { theme: "CLASSIC", sites: 1 }, { theme: "EDITORIAL", sites: 1 }],
+    },
+  });
+  assert.match(html, /Другие оформления<\/span><b>2<\/b>/);
+  assert.match(html, /Фотостудия/);
+  assert.doesNotMatch(html, /TEST_LEGACY_CODE|<span>Письмо<\/span>/);
+  assert.match(html, /id="admin-dynamics"/);
+});

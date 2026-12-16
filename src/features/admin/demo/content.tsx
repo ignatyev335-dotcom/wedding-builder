@@ -9,8 +9,8 @@ import { getAdminOverviewLinks, type AdminOverviewPeriod } from "../lib/overview
 import { createProductMetricDays, productMetricsTimeZone, type AdminProductMetrics } from "../lib/product-metrics";
 import { demoHref, type WorkspaceSection } from "../ui/workspace-nav";
 import s from "../ui/workspace.module.css";
-import { DemoCatalog, DemoCommerce } from "./catalog";
-import { DemoEmail, DemoProduct, DemoSettings } from "./product";
+import { DemoCatalog } from "./catalog";
+import { DemoProduct } from "./product";
 import { DemoClients, DemoEditor, DemoProjects, demoClients, demoProjects } from "./projects";
 import { emptyActions, resetDemoState, useDemoResetRevision, useDemoState } from "./state";
 
@@ -35,6 +35,7 @@ export function DemoNotice() {
 type DemoContentProps = {
   active: WorkspaceSection | "editor";
   projectId?: string;
+  ownerId?: string;
   period: AdminOverviewPeriod;
   sampleAsOf: string;
 };
@@ -45,24 +46,20 @@ export function DemoContent(props: DemoContentProps) {
   return <DemoSection key={revision} {...props} />;
 }
 
-function DemoSection({ active, projectId, period, sampleAsOf }: DemoContentProps) {
+function DemoSection({ active, projectId, ownerId, period, sampleAsOf }: DemoContentProps) {
   switch (active) {
-    case "projects": return <DemoProjects />;
+    case "projects": return <DemoProjects ownerId={ownerId} />;
     case "users": return <DemoClients />;
     case "editor": return <DemoEditor projectId={projectId} />;
     case "catalog": return <DemoCatalog />;
     case "product": return <DemoProduct />;
-    case "monetization": return <DemoCommerce />;
-    case "email": return <DemoEmail />;
-    case "settings": return <DemoSettings />;
     case "logs": return <DemoLog />;
-    case "analytics": return <DemoOverview analytics period={period} sampleAsOf={sampleAsOf} />;
     default: return <DemoOverview period={period} sampleAsOf={sampleAsOf} />;
   }
 }
 
-function DemoOverview({ analytics = false, period, sampleAsOf }: {
-  analytics?: boolean; period: AdminOverviewPeriod; sampleAsOf: string;
+function DemoOverview({ period, sampleAsOf }: {
+  period: AdminOverviewPeriod; sampleAsOf: string;
 }) {
   const [projects] = useDemoState("projects", demoProjects);
   const [clients] = useDemoState("clients", demoClients);
@@ -87,15 +84,9 @@ function DemoOverview({ analytics = false, period, sampleAsOf }: {
       archived: projects.length - live - drafts, replies },
     templates: [],
   };
-  const links = getAdminOverviewLinks("demo");
-  const periodHref = analytics
-    ? { 7: `${demoHref("analytics")}&period=7`, 30: `${demoHref("analytics")}&period=30`, 90: `${demoHref("analytics")}&period=90` }
-    : links.periodHref;
-
   return <>
-    <AdminOverview mode="demo" heading={analytics ? "Аналитика" : undefined} period={period}
-      periodHref={periodHref} health={null} metrics={metrics} quickLinks={analytics ? undefined : links.quickLinks} />
-    {!analytics && <section className={s.paper} aria-labelledby="sample-projects-title">
+    <AdminOverview {...getAdminOverviewLinks("demo")} mode="demo" period={period} health={null} metrics={metrics} />
+    <section className={s.paper} aria-labelledby="sample-projects-title">
       <header><div><span className={s.folio}>Приглашения</span><h2 id="sample-projects-title">Тестовые проекты</h2></div>
         <Link href={demoHref("projects")} prefetch={false}>Все проекты <ArrowRight size={15} aria-hidden="true"/></Link></header>
       {projects.length === 0 && <p className={s.empty}>Нет проектов. Создай черновик или сбрось демо.</p>}
@@ -105,17 +96,17 @@ function DemoOverview({ analytics = false, period, sampleAsOf }: {
             <small>{project.guestsCount} записей гостей</small></span><ArrowRight size={15} aria-hidden="true"/>
         </Link>
       ))}
-    </section>}
+    </section>
   </>;
 }
 
 function DemoLog() {
   const [actions] = useDemoState("actions", emptyActions);
+  const visible = actions.filter(item => !/^(?:Измен[её]н тариф|Тариф для|.*: тариф |Промокод |Тестовая функция|Измен[её]н шаблон письма|Telegram:|Почта:|Карты:|Метрика:)/i.test(item.description));
   const formatter = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Moscow" });
   return (
     <section className={s.paper} aria-label="Записи журнала">
-      <header><h2>Последние действия</h2></header>
-      {actions.length ? actions.map(item => (
+      {visible.length ? visible.map(item => (
         <div key={item.id} className={s.quickLink}>
           <Activity size={16} aria-hidden="true"/>
           <span><strong>{item.description}</strong><small><time dateTime={item.at}>{formatter.format(new Date(item.at))} МСК</time></small></span>

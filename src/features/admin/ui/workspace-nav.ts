@@ -1,20 +1,16 @@
-import { Activity, Aperture, BookOpen, Boxes, CircleDollarSign, ClipboardList, House, Mail, Plug, Users } from "lucide-react";
+import { BookOpen, Boxes, ClipboardList, FileText, House, Users } from "lucide-react";
 
 export const workspaceGroups = [
   { label: "Рабочий стол", sections: [
     { id: "overview", label: "Обзор", icon: House },
     { id: "projects", label: "Приглашения", icon: BookOpen },
     { id: "users", label: "Клиенты", icon: Users },
-    { id: "analytics", label: "Аналитика", icon: Activity },
   ] },
   { label: "Наполнение", sections: [
     { id: "catalog", label: "Каталог", icon: Boxes },
-    { id: "product", label: "Продукт", icon: Aperture },
-    { id: "monetization", label: "Тарифы и промокоды", icon: CircleDollarSign },
-    { id: "email", label: "Письма", icon: Mail },
+    { id: "product", label: "Тексты сервиса", icon: FileText },
   ] },
   { label: "Платформа", sections: [
-    { id: "settings", label: "Интеграции", icon: Plug },
     { id: "logs", label: "Журнал действий", icon: ClipboardList },
   ] },
 ] as const;

@@ -1,7 +1,6 @@
 import {
-  Activity, ArrowRight, ArrowUpRight, Boxes, ChevronDown, CircleDollarSign,
-  ClipboardList, Database, Eye, FlaskConical, LayoutDashboard, MailCheck, PanelsTopLeft,
-  Plug, RefreshCw, SlidersHorizontal, Users,
+  ArrowRight, ArrowUpRight, Boxes, ChevronDown, ClipboardList, Database, Eye,
+  FileText, FlaskConical, LayoutDashboard, MailCheck, PanelsTopLeft, RefreshCw, Users,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -10,7 +9,7 @@ import {
   type AdminMetricsDay, type AdminMetricsDays, type AdminProductMetrics,
 } from "@/features/admin/lib/product-metrics";
 import type { AdminServiceHealth } from "@/features/admin/server/service-health";
-import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import s from "./admin-overview.module.css";
 
 export type AdminOverviewProps = {
@@ -106,7 +105,7 @@ function Bars({ days, metric }: { days: AdminMetricsDay[]; metric: (typeof serie
 
 function Dynamics({ metrics, period, periodHref, mode }: Pick<AdminOverviewProps, "period" | "periodHref" | "mode"> & { metrics: AdminProductMetrics }) {
   const days = productMetricsDays(metrics, period);
-  return <section className={s.panel + " " + s.trend} aria-label="Динамика">
+  return <section id="admin-dynamics" className={s.panel + " " + s.trend} aria-label="Динамика">
     <div className={s.head}>
       <h2>Динамика</h2>
       <nav className={s.period} aria-label="Период графика">
@@ -170,11 +169,14 @@ function Status({ totals }: { totals: AdminProductMetrics["totals"] }) {
 
 function TemplateRank({ metrics }: { metrics: AdminProductMetrics }) {
   const total = metrics.totals.sites;
-  const ranked = metrics.templates.slice(0, 4).map(({ theme, sites }) => ({
-    name: editorialThemes.find(item => item.code === theme)?.name ?? theme, value: sites,
-  }));
-  const remaining = total - ranked.reduce((n, row) => n + row.value, 0);
-  if (remaining > 0) ranked.push({ name: "Остальные", value: remaining });
+  const ranked: { name: string; value: number }[] = [];
+  let other = 0;
+  for (const { theme, sites } of metrics.templates) {
+    const current = selectableEditorialThemes.find(item => item.code === theme);
+    if (current) ranked.push({ name: current.name, value: sites });
+    else other += sites;
+  }
+  if (other) ranked.push({ name: "Другие оформления", value: other });
   return <section className={s.panel} aria-label="Шаблоны">
     <h2>Шаблоны</h2>
     <p className={s.note}>Во всех приглашениях, включая архив</p>
@@ -214,8 +216,8 @@ function Health({ health, mode }: Pick<AdminOverviewProps, "health" | "mode">) {
 }
 
 const tools = {
-  projects: PanelsTopLeft, users: Users, analytics: Activity, editor: LayoutDashboard,
-  catalog: Boxes, product: SlidersHorizontal, monetization: CircleDollarSign, settings: Plug, logs: ClipboardList,
+  projects: PanelsTopLeft, users: Users, editor: LayoutDashboard,
+  catalog: Boxes, product: FileText, logs: ClipboardList,
 };
 function Actions({ links }: {links: NonNullable<AdminOverviewProps["quickLinks"]>}) {
   return <section className={s.panel} aria-label="Быстрые действия">

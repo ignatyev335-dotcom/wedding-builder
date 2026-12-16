@@ -1,7 +1,7 @@
 // Password-free demo only: no production credentials, real records or writes.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { checkAdminOverview } from "./studio-admin-overview-checks.mjs";
+import { assertActiveCatalog, assertAdminNavigation, assertNoClientPlans, assertRetiredAdminRoutes, checkAdminOverview } from "./studio-admin-overview-checks.mjs";
 
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
 assert.ok(origin.origin + "/" === origin.href && origin.protocol === "http:"
@@ -60,9 +60,8 @@ async function enter(page) {
 }
 
 const labels = {
-  overview: "Обзор", projects: "Приглашения", users: "Клиенты", analytics: "Аналитика",
-  catalog: "Каталог", product: "Продукт", monetization: "Тарифы и промокоды", email: "Письма",
-  settings: "Интеграции", logs: "Журнал действий", editor: "Редактор приглашений",
+  overview: "Обзор", projects: "Приглашения", users: "Клиенты",
+  catalog: "Каталог", product: "Тексты сервиса", logs: "Журнал действий", editor: "Редактор приглашений",
 };
 
 function button(scope, name) {
@@ -108,40 +107,60 @@ async function invitationAndClients(page) {
   await rows.getByRole("link", { name: "Редактор", exact: true }).click();
   await page.waitForURL(url => url.pathname === "/admin/demo" && url.searchParams.get("project") === "p1");
   const editor = page.locator("[data-demo-editor]");
-  const firstName = editor.getByLabel("Первое имя", { exact: true });
-  assert.equal(await firstName.inputValue(), "Варвара");
-  await firstName.fill("Александра");
+  const groom = editor.getByLabel("Имя жениха", { exact: true });
+  const bride = editor.getByLabel("Имя невесты", { exact: true });
+  assert.equal(await groom.inputValue(), "Степан");
+  assert.equal(await bride.inputValue(), "Варвара");
+  await groom.fill("Кирилл");
+  await bride.fill("Александра");
   await button(editor, "Сохранить черновик").click();
   await saved(page, "Александра");
   await page.reload();
   const preview = editor.locator("#demo-preview");
-  await preview.getByRole("heading", { name: "Александра и Степан" }).waitFor();
+  await preview.getByRole("heading", { name: "Кирилл и Александра" }).waitFor();
   await button(editor, "Сравнить с публикацией").click();
-  await preview.getByRole("heading", { name: "Варвара и Степан" }).waitFor();
+  await preview.getByRole("heading", { name: "Степан и Варвара" }).waitFor();
   await editor.getByRole("link", { name: "К приглашениям" }).click();
   await search.fill("Александра");
   assert.equal(await rows.count(), 1);
   await button(rows, "Обновить публикацию").click();
   await rows.getByRole("link", { name: "Редактор", exact: true }).click();
   await button(editor, "Сравнить с публикацией").click();
-  await preview.getByRole("heading", { name: "Александра и Степан" }).waitFor();
+  await preview.getByRole("heading", { name: "Кирилл и Александра" }).waitFor();
 
   await visit(page, "projects");
-  await button(rows.filter({ hasText: "Таисия и Михаил" }), "Опубликовать в демо").click();
-  const totals = await visit(page, "analytics");
-  await totals.getByText("2 опубликовано из 3 созданных.", { exact: true }).waitFor();
-  await checkAdminOverview(page, "demo", { analytics: true });
+  await button(rows.filter({ hasText: "Михаил и Таисия" }), "Опубликовать в демо").click();
+  const totals = await visit(page, "overview");
   await totals.getByText("2 опубликовано из 3 созданных.", { exact: true }).waitFor();
   const clients = await visit(page, "users");
-  const plan = clients.getByRole("combobox", { name: "Тариф: Варвара" });
-  assert.equal(await plan.inputValue(), "PREMIUM");
-  await plan.selectOption("FREE");
-  await visit(page, "overview");
+  await assertNoClientPlans(clients);
+  assert.equal(await clients.getByRole("button", { name: /Удалить/iu }).count(), 0, "Demo Clients must not delete");
+  const searchClients = clients.getByRole("searchbox", { name: "Поиск клиентов", exact: true });
+  await searchClients.fill("varvara@example.test");
+  await clients.getByText("varvara@example.test", { exact: true }).waitFor();
+  assert.equal(await clients.getByText("mikhail@example.test", { exact: true }).count(), 0);
+  await clients.getByRole("link", { name: "К приглашениям", exact: true }).click();
+  await page.waitForURL(url => url.pathname === "/admin/demo" && url.searchParams.get("section") === "projects"
+    && url.searchParams.get("owner") === "c1");
+  await rows.filter({ hasText: "Кирилл и Александра" }).waitFor();
+  assert.equal(await rows.count(), 1, "Filtered demo must not show other clients' projects");
+  await rows.getByRole("link", { name: "Редактор", exact: true }).click();
+  await page.waitForURL(url => url.pathname === "/admin/demo" && url.searchParams.get("project") === "p1");
+  assert.equal(await bride.inputValue(), "Александра");
   await visit(page, "users");
-  assert.equal(await plan.inputValue(), "FREE");
+  const clientLinks = clients.getByRole("link", { name: "К приглашениям", exact: true });
+  assert.equal(await clientLinks.count(), 3);
+  await clientLinks.last().click();
+  await page.waitForURL(url => url.pathname === "/admin/demo" && url.searchParams.has("owner"));
+  await page.getByRole("link", { name: "Все приглашения", exact: true }).click();
+  await page.waitForURL(url => url.pathname === "/admin/demo" && url.searchParams.get("section") === "projects"
+    && !url.searchParams.has("owner"));
+  await rows.filter({ hasText: "Кирилл и Александра" }).waitFor();
+  await rows.filter({ hasText: "Михаил и Таисия" }).waitFor();
+  assert.equal(await rows.count(), 3, "Resetting demo client filter restores all synthetic projects");
 }
 
-async function editSettings(page) {
+async function editProduct(page) {
   const product = await visit(page, "product");
   const title = product.getByLabel("Главный заголовок", { exact: true });
   const seed = await title.inputValue();
@@ -154,27 +173,12 @@ async function editSettings(page) {
   await page.waitForFunction(value => [...document.querySelectorAll("input,textarea")].some(el => el.value === value), headline);
   assert.equal(await title.inputValue(), headline);
 
-  const mail = await visit(page, "email");
-  const subject = "Ждём вас в июне";
-  await mail.getByLabel("Тема письма", { exact: true }).fill(subject);
-  await mail.getByLabel("Текст письма", { exact: true }).fill("Начало в 18:00. Встретимся в саду.");
-  await button(mail, "Сохранить шаблон").click();
-  await saved(page, subject);
-  const settings = await visit(page, "settings");
-  assert.equal(await settings.locator('input[type="password"]').count(), 0);
-  const telegram = settings.getByRole("checkbox", { name: /Telegram/ });
-  await telegram.check();
-  await button(settings, "Показать пример").click();
-  await settings.getByText(/В чате организатора/).waitFor();
-  await visit(page, "email");
-  assert.equal(await mail.getByLabel("Тема письма", { exact: true }).inputValue(), subject);
-  await visit(page, "settings");
-  assert.ok(await telegram.isChecked());
   return seed;
 }
 
-async function catalogAndPromos(page) {
+async function editCatalog(page) {
   const catalog = await visit(page, "catalog");
+  await assertActiveCatalog(catalog, "demo");
   const text = "Свадьба у озера";
   await catalog.getByLabel("Название", { exact: true }).fill(text);
   await catalog.getByLabel("Текст приглашения", { exact: true }).fill("Соберёмся все у озера.");
@@ -182,25 +186,11 @@ async function catalogAndPromos(page) {
   await saved(page, text);
   const row = catalog.locator("article").filter({ hasText: text });
   await button(row, "Отключить").click();
-  for (const tab of ["Музыка", "Шрифты", "Темы", "Медиа", "Тексты"]) {
+  for (const tab of ["Дизайны", "Тексты"]) {
     await button(catalog, tab).click();
     await fits(page, tab);
   }
   await button(row, "Включить").waitFor();
-  const commerce = await visit(page, "monetization");
-  const code = "JUNE25";
-  await commerce.getByLabel("Промокод", { exact: true }).fill(code);
-  await commerce.getByLabel("Скидка, %", { exact: true }).fill("25");
-  await button(commerce, "Создать промокод").click();
-  await saved(page, code);
-  const promo = commerce.locator("article").filter({ hasText: code });
-  await commerce.getByLabel("Код для проверки", { exact: true }).fill(code);
-  await commerce.getByLabel("Сумма, ₽", { exact: true }).fill("2000");
-  await button(commerce, "Проверить скидку").click();
-  await commerce.getByText(/Скидка 25%: 500\s*₽. Итог: 1\s?500\s*₽/u).waitFor();
-  await button(promo, "Отключить").click();
-  await button(commerce, "Проверить скидку").click();
-  await commerce.getByText("Промокод отключён.", { exact: true }).waitFor();
 }
 
 async function resetAndExit(page) {
@@ -227,23 +217,30 @@ try {
   const page = await newVisitor(1440);
   await stillAnonymous(page);
   await enter(page);
+  await assertAdminNavigation(page, "/admin/demo");
+  await assertRetiredAdminRoutes(page, "/admin/demo");
   await checkAdminOverview(page, "demo");
   assert.deepEqual(violations, [], "Demo graphs must not contact the protected dashboard or external counters");
   await page.evaluate(key => localStorage.setItem(key, "preserve"), externalKey);
   await invitationAndClients(page);
-  const original = await editSettings(page);
-  await catalogAndPromos(page);
+  const original = await editProduct(page);
+  await editCatalog(page);
   const phone = await newVisitor(390);
   await enter(phone);
+  await assertAdminNavigation(phone, "/admin/demo");
   await checkAdminOverview(phone, "demo");
+  await assertActiveCatalog(await visit(phone, "catalog"), "demo");
+  await visit(phone, "overview");
   await phone.setViewportSize({ width: 320, height: 844 });
+  await assertAdminNavigation(phone, "/admin/demo");
   await checkAdminOverview(phone, "demo");
   await fits(phone, "overview");
   for (const id of Object.keys(labels).filter(id => id !== "overview")) {
     const section = await visit(phone, id);
     if (id === "product") assert.equal(await section.getByLabel("Главный заголовок", { exact: true }).inputValue(), original);
-    if (id === "users") assert.equal(await section.getByRole("combobox", { name: "Тариф: Варвара" }).inputValue(), "PREMIUM");
-    if (id === "editor") assert.equal(await section.getByLabel("Первое имя", { exact: true }).inputValue(), "Варвара");
+    if (id === "users") await assertNoClientPlans(section);
+    if (id === "catalog") await assertActiveCatalog(section, "demo");
+    if (id === "editor") assert.equal(await section.getByLabel("Имя невесты", { exact: true }).inputValue(), "Варвара");
   }
   await phone.context().close();
   await saved(page, headline);
@@ -253,7 +250,7 @@ try {
   assert.equal(await fresh.getByLabel("Главный заголовок", { exact: true }).inputValue(), original);
   assert.deepEqual(violations, [], "The demo must not send data or call real services");
   assert.deepEqual(errors, []);
-  console.log("PASS password-free entry, protected admin, 7/30/90-day demo graphs, browser-local workflows, isolation, 320/390px navigation, reset and exit");
+  console.log("PASS demo legacy redirects, active admin navigation/catalog at 320/390/1440, local draft vs. published snapshot, clients, dashboard, isolation, reset and exit");
 } finally {
   await browser.close();
 }

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { checkAdminOverview } from "./studio-admin-overview-checks.mjs";
+import { assertActiveCatalog, assertAdminNavigation, assertNoClientPlans, assertRetiredAdminRoutes, checkAdminOverview, retiredSections } from "./studio-admin-overview-checks.mjs";
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" && process.env.VOWLY_DISPOSABLE_DB === "1");
 const email = process.env.ADMIN_EMAIL;
@@ -10,18 +10,31 @@ const password = process.env.ADMIN_PASSWORD;
 assert.ok(email?.endsWith("@example.test") && password);
 const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH, args: ["--disable-gpu", "--disable-dev-shm-usage"] });
+const legacyApis = [
+  /\/api\/admin\/(?:settings(?:\/test)?|cms|email-templates|monetization|promocodes|metrika\/summary)\/?$/u,
+  /\/api\/admin\/users\/[^/]+\/plan\/?$/u,
+];
 try {
-  const page = await browser.newPage({ baseURL: origin.origin, viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const adminContext = await browser.newContext({ baseURL: origin.origin, viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
+  const page = await adminContext.newPage();
+  page.setDefaultTimeout(7500);
   const errors = [];
-  await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
+  const unexpectedRequests = [];
+  await page.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin.origin || legacyApis.some(pattern => pattern.test(url.pathname))) {
+      unexpectedRequests.push(route.request().method() + " " + url.pathname);
+      return route.abort();
+    }
+    return route.continue();
+  });
   page.on("pageerror", e => errors.push(e.message));
-  for (const resource of ["/admin/dashboard?section=projects", "/admin/visual-editor"]) {
+  for (const resource of ["/admin/dashboard?section=projects", "/admin/visual-editor",
+    ...retiredSections.map(section => "/admin/dashboard?section=" + section)]) {
     const response = await page.request.get(resource, { maxRedirects: 0 });
     assert.equal(response.status(), 307);
     assert.equal(response.headers().location, "/admin");
   }
-  const reportPath = "/api/admin/metrika/summary";
-  assert.equal((await page.request.get(reportPath)).status(), 403, "Traffic reports require an admin session");
   const owner = await browser.newPage({ baseURL: origin.origin });
   await owner.goto("/create?theme=red-window");
   const fixture = await owner.evaluate(async () => {
@@ -47,11 +60,21 @@ try {
     return { id: created.id, slug: created.slug, path };
   });
   assert.ok(fixture.id && fixture.slug);
+  const secondOwner = await browser.newContext({ baseURL: origin.origin });
+  const second = await secondOwner.request.post("/api/wedding-sites", {
+    data: {
+      partnerOneName: "Григорий", partnerTwoName: "Полина", ceremonyTime: "16:00",
+      weddingDate: (new Date().getFullYear() + 2) + "-07-15",
+      theme: "FOLK", templateStyle: "red-window", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
+    },
+  });
+  assert.ok(second.ok(), "Second anonymous owner fixture: " + second.status());
+  await secondOwner.close();
   await page.goto("/admin?mode=protected");
   await page.getByLabel("Почта администратора").fill(email);
   await page.getByLabel("Пароль").fill("incorrect-password");
   await page.getByRole("button", { name: "Войти", exact: true }).click();
-  await page.getByRole("alert").waitFor();
+  await page.locator("form").getByRole("alert").filter({ hasText: /почту и пароль/u }).waitFor();
   await page.getByLabel("Пароль").fill(password);
   await page.getByRole("button", { name: "Войти", exact: true }).click();
   await page.waitForURL("**/admin/dashboard");
@@ -59,9 +82,20 @@ try {
   await shell.waitFor();
   const recent = shell.getByRole("link", { name: /Леонид & Анна/ });
   assert.equal(await recent.getAttribute("href"), "/admin/visual-editor?siteId=" + fixture.id);
+  assert.equal((await page.request.get("/api/admin/metrika/summary", { maxRedirects: 0 })).status(), 404,
+    "Retired traffic reports must no longer be reachable even while logged in");
+  for (const api of ["settings", "settings/test", "cms", "email-templates", "monetization", "promocodes", "users/retired-fixture/plan"]) {
+    assert.ok([404, 405].includes((await page.request.get("/api/admin/" + api, { maxRedirects: 0 })).status()), api);
+  }
+  await assertRetiredAdminRoutes(page, "/admin/dashboard");
+  await assertAdminNavigation(page, "/admin/dashboard");
   const nav = shell.getByRole("navigation", { name: "Разделы админки" });
   const shots = process.env.VOWLY_SCREEN_DIR;
-  if (shots) { await mkdir(shots, { recursive: true }); await page.screenshot({path: join(shots,"admin-desktop.png")}); }
+  if (shots) {
+    await mkdir(shots, { recursive: true });
+    await page.evaluate(() => scrollTo(0, 0));
+    await page.screenshot({ path: join(shots, "admin-desktop.png") });
+  }
   const writes = [];
   const recordWrite = request => {
     if (!["GET", "HEAD"].includes(request.method())) writes.push([request.method(), new URL(request.url()).pathname]);
@@ -70,9 +104,7 @@ try {
   await checkAdminOverview(page, "live");
   assert.deepEqual(writes, [], "Reading reports must not mutate projects or guest records");
   page.off("request", recordWrite);
-  // Fail one local request, then retry against the disposable database with no counter configured.
-  await page.route("**" + reportPath, route => route.fulfill({ status: 503, json: { error: "fixture-private-error" } }), { times: 1 });
-  for (const [label, section] of [["Приглашения","projects"],["Клиенты","users"],["Каталог","catalog"],["Продукт","product"],["Тарифы и промокоды","monetization"],["Письма","email"],["Аналитика","analytics"],["Интеграции","settings"],["Журнал действий","logs"]]) {
+  for (const [label, section] of [["Приглашения","projects"],["Клиенты","users"],["Каталог","catalog"],["Тексты сервиса","product"],["Журнал действий","logs"]]) {
     const link = nav.getByRole("link", { name: label, exact: true });
     await link.click();
     await page.waitForURL("**/admin/dashboard?section=" + section);
@@ -80,22 +112,38 @@ try {
     assert.equal(await link.getAttribute("aria-current"), "page");
     assert.equal(await page.locator("[data-admin-section]").getAttribute("data-admin-section"), section);
     assert.equal(await page.locator('.admin-tab-input').count(), 0);
-    if (section === "projects") await page.getByRole("searchbox").fill("不存在");
-    if (section === "catalog") await page.getByRole("button", { name: /Музыка/ }).click();
-    if (section === "analytics") {
-      const traffic = shell.getByRole("region", { name: "Посещаемость" });
-      await traffic.getByText(/Не удалось получить отчёт/u).waitFor();
-      assert.doesNotMatch(await traffic.innerText(), /fixture-private-error/u);
-      await traffic.getByRole("button", { name: "Повторить" }).click();
-      await traffic.getByText(/Отчёт не подключён/u).waitFor();
-      assert.equal(await traffic.getByText("Посетители", { exact: true }).count(), 0, "No invented visitor counts");
-      assert.equal(await traffic.getByRole("link", { name: "Интеграции" }).getAttribute("href"), "/admin/dashboard?section=settings");
+    const content = page.locator('[data-admin-section="' + section + '"]');
+    if (section === "projects") {
+      await content.getByRole("searchbox").fill("不存在");
+      await content.getByText(/Ничего не найдено/u).waitFor();
     }
+    if (section === "users") {
+      await assertNoClientPlans(content);
+      await content.getByRole("searchbox", { name: "Поиск клиентов", exact: true }).waitFor();
+      const ownerLinks = content.getByRole("link", { name: "К приглашениям", exact: true });
+      await content.getByRole("button", { name: "С аккаунтом", exact: true }).click();
+      assert.equal(await ownerLinks.count(), 0, "Orders or registrations aren't created by anonymous drafts");
+      await content.getByRole("button", { name: "Без аккаунта", exact: true }).click();
+      assert.equal(await ownerLinks.count(), 2, "Two anonymous owners are present in the client directory");
+      await ownerLinks.first().click();
+      await page.waitForURL(url => url.searchParams.get("section") === "projects" && url.searchParams.has("owner"));
+      const projects = page.locator('[data-admin-section="projects"]');
+      await projects.getByText(/Леонид & Анна|Григорий & Полина/u).waitFor();
+      assert.equal(await projects.getByText(/Леонид & Анна|Григорий & Полина/u).count(), 1, "Filtered list excludes the other owner's project");
+      const all = page.getByRole("link", { name: "Все приглашения", exact: true });
+      await all.click();
+      await page.waitForURL(url => url.searchParams.get("section") === "projects" && !url.searchParams.has("owner"));
+      await projects.getByText("Леонид & Анна", { exact: true }).waitFor();
+      await projects.getByText("Григорий & Полина", { exact: true }).waitFor();
+    }
+    if (section === "catalog") await assertActiveCatalog(content, "live");
+    if (section === "product") await content.getByRole("navigation", { name: "Экраны продукта" }).waitFor();
   }
   await page.reload();
   await page.locator('[data-admin-section="logs"]').waitFor();
   await page.setViewportSize({ width: 320, height: 820 });
-  for (const [label, section] of [["Обзор","overview"],["Приглашения","projects"],["Каталог","catalog"],["Продукт","product"],["Интеграции","settings"]]) {
+  await assertAdminNavigation(page, "/admin/dashboard");
+  for (const [label, section] of [["Обзор","overview"],["Приглашения","projects"],["Клиенты","users"],["Каталог","catalog"],["Тексты сервиса","product"]]) {
     await page.getByText("Разделы", { exact: true }).click();
     await nav.getByRole("link", { name: label, exact: true }).click();
     await page.locator('[data-admin-section="'+section+'"]').waitFor();
@@ -104,31 +152,70 @@ try {
     if (section === "overview") {
       await checkAdminOverview(page, "live");
       await page.setViewportSize({ width: 390, height: 844 });
+      await assertAdminNavigation(page, "/admin/dashboard");
       await checkAdminOverview(page, "live");
+      await page.goto("/admin/dashboard?section=catalog");
+      await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
+      await page.goto("/admin/dashboard");
       await page.setViewportSize({ width: 320, height: 820 });
     }
+    if (section === "catalog") await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
   }
   await page.getByText("Разделы", { exact: true }).click();
   await nav.getByRole("link",{name:"Редактор приглашений",exact:true}).click();
   await page.waitForURL("**/admin/visual-editor");
   await page.getByRole("heading",{name:"Редактор приглашений"}).waitFor();
-  await page.getByLabel("Жених", {exact:true}).fill("Илья");
+  await page.goto("/admin/visual-editor?siteId=" + encodeURIComponent(fixture.id));
+  await page.getByRole("button", { name: "Оформление", exact: true }).click();
+  const styling = page.getByRole("region", { name: "Оформление приглашения", exact: true });
+  await styling.getByText("Текущий шаблон", { exact: true }).waitFor();
+  await styling.getByRole("heading", { name: "Красное окно", exact: true }).waitFor();
+  for (const legacy of ["Тема", "Шрифт", "Карточки"]) {
+    assert.equal(await styling.getByRole("combobox", { name: legacy, exact: true }).count(), 0, "Retired appearance control: " + legacy);
+  }
+  await page.getByRole("button", { name: "Содержание", exact: true }).click();
+  const groom = page.getByLabel("Имя жениха", { exact: true });
+  const bride = page.getByLabel("Имя невесты", { exact: true });
+  assert.equal(await groom.inputValue(), "Леонид");
+  assert.equal(await bride.inputValue(), "Анна");
+  await groom.fill("Илья");
+  await bride.fill("Марина");
   await page.getByRole("button", {name:"Сохранить черновик",exact:true}).click();
   await page.getByText("Черновик сохранён.", {exact:false}).waitFor();
   await page.reload();
-  await page.getByLabel("Жених", {exact:true}).waitFor();
-  assert.equal(await page.getByLabel("Жених", {exact:true}).inputValue(), "Илья");
+  assert.equal(await groom.inputValue(), "Илья");
+  assert.equal(await bride.inputValue(), "Марина");
   const guest = await browser.newPage({ baseURL: origin.origin });
   await guest.goto("/wedding/" + fixture.slug);
   await guest.locator('[data-invitation-ready="true"]').waitFor();
   const cover = await guest.locator("[data-invitation-cover]").innerText();
   assert.match(cover, /Леонид/iu);
-  assert.doesNotMatch(cover, /Илья/iu);
+  assert.match(cover, /Анна/iu);
+  assert.doesNotMatch(cover, /Илья|Марина/iu);
   await guest.close();
   await owner.close();
 
+  const signedInDemo = await adminContext.newPage();
+  await signedInDemo.route("**/*", route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin.origin || route.request().method() !== "GET" || url.pathname.startsWith("/api/")
+      || url.pathname === "/admin/dashboard" || url.pathname === "/admin/visual-editor") {
+      unexpectedRequests.push("Demo attempted " + route.request().method() + " " + url.pathname);
+      return route.abort();
+    }
+    return route.continue();
+  });
+  await signedInDemo.goto("/admin/demo");
+  await signedInDemo.locator('[data-admin-overview="demo"]').waitFor({ timeout: 7500 });
+  const sample = signedInDemo.getByRole("link", { name: /Степан и Варвара/u });
+  await sample.waitFor({ timeout: 7500 });
+  assert.equal(await signedInDemo.getByText(/Леонид|Илья|Марина|Григорий|Полина/u).count(), 0,
+    "Demo should not load protected wedding projects even for signed-in administrators");
+  await signedInDemo.close();
+
   await page.getByRole("button",{name:"Выйти",exact:true}).click();
   await page.waitForURL("**/admin");
+  assert.deepEqual(unexpectedRequests, [], "Admin must not contact retired or external services");
   assert.deepEqual(errors, []);
-  console.log("Admin login, live 7/30/90-day graphs, unavailable traffic, deep links, catalog, project search, 320/390px layout, visual editor and logout passed");
+  console.log("PASS protected admin, legacy redirects, live graphs, active navigation/catalog at 320/390/1440, client projects, safe draft edits and logout");
 } finally { await browser.close(); }

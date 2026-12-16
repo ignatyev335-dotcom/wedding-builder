@@ -7,12 +7,14 @@ import { notFound, redirect } from "next/navigation";
 import {
   contentBlockCodes,
   optionalModules,
+  tieredDesignPolicy,
   type BuilderModule,
   type CardStyleCode,
   type ContentBlockCode,
   type FontCode,
 } from "@/entities/wedding/model";
 import { VisualEditorClient } from "@/features/admin/ui/visual-editor-client";
+import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { parseSiteExtras } from "@/features/constructor/lib/site-extras";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
@@ -48,7 +50,7 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
   const selectedSite = targetId ? await prisma.$transaction(tx => tx.weddingSite.findUnique({
     where: { id: targetId },
     select: {
-      ...summary, status: true, designThemeId: true,
+      ...summary, status: true, theme: true, designThemeId: true,
       modules: { select: { type: true, isEnabled: true } },
       data: { select: {
         ...summary.data.select, updatedAt: true, customContent: true,
@@ -74,11 +76,20 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
   }
 
   if (!sites.some(site => site.id === selectedSite.id)) sites.unshift(selectedSite);
-  const designThemes = await prisma.designTheme.findMany({
-    orderBy: { createdAt: "desc" },
-    select: { id: true, name: true },
-  });
   const extras = parseSiteExtras(selectedSite.data.customContent);
+  const appearance = extras.designPolicy === tieredDesignPolicy
+    ? {
+      kind: "template" as const,
+      name: editorialThemes.find(theme => theme.code === selectedSite.theme)?.name ?? "Шаблон приглашения",
+      customizable: selectedSite.theme === "EDITORIAL",
+    }
+    : {
+      kind: "legacy" as const,
+      designThemes: await prisma.designTheme.findMany({
+        orderBy: { createdAt: "desc" },
+        select: { id: true, name: true },
+      }),
+    };
   const published = selectedSite.status === "PUBLISHED";
   const enabledModules = new Set(
     selectedSite.modules
@@ -89,10 +100,10 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
   return (
     <AdminWorkspace active="editor">
       <WorkspaceHeading index="Приглашения / Редактор" title="Редактор приглашений"
-        description="Здесь меняется черновик. Опубликованная версия не обновляется автоматически.">
-        <a className={styles.editorLink} href={`/wedding/${selectedSite.slug}${published ? "" : "?preview=1"}`}
+        description="Правки здесь не меняют приглашение, которое уже видят гости.">
+        <a className={styles.editorLink} href={`/wedding/${encodeURIComponent(selectedSite.slug)}${published ? "" : "?preview=1"}`}
           target="_blank" rel="noreferrer">
-          {published ? "Открыть сайт" : "Открыть предпросмотр"} <ArrowUpRight size={16} aria-hidden="true"/>
+          {published ? "Открыть версию для гостей" : "Открыть черновик отдельно"} <ArrowUpRight size={16} aria-hidden="true"/>
         </a>
       </WorkspaceHeading>
 
@@ -136,7 +147,7 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
             optionalModules.map((module) => [module, enabledModules.has(module)]),
           ) as Record<BuilderModule, boolean>,
         }}
-        designThemes={designThemes}
+        appearance={appearance}
         allBlocks={[...contentBlockCodes]}
       />
     </AdminWorkspace>

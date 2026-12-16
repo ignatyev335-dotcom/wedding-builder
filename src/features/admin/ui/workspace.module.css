@@ -143,12 +143,9 @@
 /* These tools keep their data contracts, but inherit the new workspace system. */
 .workspace .main :global(.admin-panel),
 .workspace .main :global(.admin-sites),
-.workspace .main :global(.catalog-workspace-panel),
-.workspace .main :global(.visual-editor-sidebar),
 .workspace .main :global(.product-editor-sidebar),
 .workspace .main :global(.product-editor-card),
-.workspace .main :global(.product-editor-preview),
-.workspace .main :global(.visual-editor-preview) {
+.workspace .main :global(.product-editor-preview) {
   min-width: 0;
   margin: 0;
   border-radius: 0;
@@ -181,58 +178,30 @@
 .workspace .main :global(.admin-table article small) { color: var(--muted); font-size: 11px; }
 .workspace .main :global(.admin-site-actions) { flex-wrap: wrap; }
 .workspace .main :global(.admin-primary-button),
-.workspace .main :global(.product-editor-save button),
-.workspace .main :global(.visual-editor-actions button) { color: #ffffff; background: var(--green); border-radius: 7px; }
+.workspace .main :global(.product-editor-save button) { color: #ffffff; background: var(--green); border-radius: 7px; }
 .workspace .main :global(.admin-secondary-button),
 .workspace .main :global(.admin-preset-row button),
 .workspace .main :global(.admin-site-actions button) { border-radius: 7px; min-height: 36px; }
 .workspace .main :global(.admin-template-list article),
-.workspace .main :global(.catalog-workspace-panel label),
-.workspace .main :global(.visual-field :is(input, select, textarea)),
-.workspace .main :global(.admin-email-form :is(input, textarea)),
-.workspace .main :global(.visual-panel),
-.workspace .main :global(.visual-subpanel),
-.workspace .main :global(.visual-current-block) { border-radius: 7px; }
-.workspace .main :global(.catalog-workspace) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
-.workspace .main :global(.catalog-workspace-nav) {
-  position: static; display: flex; flex-wrap: wrap; gap: 5px;
-  padding: 6px; background: var(--sheet); border: 1px solid var(--line); border-radius: 0; box-shadow: none;
-}
-.workspace .main :global(.catalog-workspace-summary) { display: none; }
-.workspace .main :global(.catalog-workspace-nav button) {
-  width: auto; min-height: 40px; padding: 6px 12px; border-radius: 2px; box-shadow: none;
-}
-.workspace .main :global(.catalog-workspace-nav button.is-active) { color: #ffffff; background: var(--green); }
-.workspace .main :global(.catalog-workspace-nav button.is-active small) { color: #e2eaff; }
-.workspace .main :global(.catalog-workspace-nav button small) { display: none; }
-.workspace .main :global(.catalog-workspace-panel) { padding: 0; border: 0; background: none; }
-.workspace .main :global(.visual-editor-shell),
+.workspace .main :global(.visual-field :is(input, select, textarea)) { border-radius: 7px; }
 .workspace .main :global(.product-editor) {
   display: grid; gap: 13px; grid-template-columns: minmax(260px,.78fr) minmax(0,1.22fr);
   width: 100%; margin: 0; align-items: start;
 }
-.workspace .main :global(.visual-editor-preview),
 .workspace .main :global(.product-editor-preview) {
   background: #e9eef6;
   background-image: linear-gradient(#6e84a124 1px, transparent 1px), linear-gradient(90deg, #6e84a124 1px, transparent 1px);
   background-size: 22px 22px;
 }
-.workspace .main :global(.visual-editor-title p) { margin: 0; font-size: 13px; line-height: 1.4; }
-.workspace .main :global(.visual-preview-toolbar),
 .workspace .main :global(.product-editor-preview-bar) { flex-wrap: wrap; }
-.workspace .main :global(.visual-editor-actions),
 .workspace .main :global(.product-editor-save) { background: var(--sheet); border-top: 1px solid var(--line); }
-.workspace .main :global(.visual-current-block) { background: #edf2fb; }
-.workspace .main :global(.visual-editor-preview iframe) { max-width: 100%; }
 .workspace .main :global(.product-editor-preview iframe) { max-width: 100%; }
 
 @media (max-width: 1020px) {
   .workspace { grid-template-columns: 183px minmax(0,1fr); }
   .rail { padding-inline: 9px; }
   .bottomGrid { grid-template-columns: minmax(0, 1fr); }
-  .workspace .main :global(.product-editor),
-  .workspace .main :global(.visual-editor-shell) { grid-template-columns: minmax(0,1fr); }
-  .workspace .main :global(.visual-editor-sidebar) { max-height: none; }
+  .workspace .main :global(.product-editor) { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 740px) {
   .workspace { display: block; }
@@ -256,25 +225,17 @@
 }
 @media (max-width: 540px) {
   .bottomGrid { gap: 13px; }
-  .workspace .main :global(.visual-editor-sidebar),
-  .workspace .main :global(.visual-editor-preview),
   .workspace .main :global(.product-editor-sidebar),
   .workspace .main :global(.product-editor-preview) { padding: 10px; min-width: 0; }
-  .workspace .main :global(.product-editor-preview-frame),
-  .workspace .main :global(.visual-preview-frame) { max-width: 100%; min-width: 0; }
+  .workspace .main :global(.product-editor-preview-frame) { max-width: 100%; min-width: 0; }
   .workspace .main :global(input:not([type="checkbox"],[type="radio"],[type="color"],[type="range"])),
   .workspace .main :global(select), .workspace .main :global(textarea) { max-width: 100%; font-size: 16px; }
 }
-.previewJump { display: none; }
 .workspace .main :global(.admin-project-tools > a) {
   display: inline-flex; gap: 5px; align-items: center; justify-self: start;
   min-height: 34px; padding: 3px 7px; color: var(--green); font-size: 12px; font-weight: 650;
 }
 .workspace .main :global(.admin-project-tools > a:hover) { background: #edf2fb; }
-@media (max-width: 1020px) {
-  .previewJump { display: inline-flex; color: var(--green); font-size: 13px; font-weight: 650; justify-self: start; padding-block: 7px; }
-  .workspace .main :global(.visual-editor-preview) { grid-template-rows: auto auto minmax(0, 1fr); }
-}
 @media (max-width: 900px) {
   .workspace .main :global(.admin-table-head) { display: none; }
   .workspace .main :global(.admin-table article) {
@@ -311,3 +272,17 @@
 .demoNotice p { flex: 1 0 100%; margin: 0; color: var(--green); font-size: 12px; }
 .demoNotice button { display: inline-flex; gap: 6px; align-items: center; }
 .demoNotice button svg { margin-top: 0; }
+
+.auditRow {
+  min-height: 60px; padding-block: 9px;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 5px 12px;
+  align-items: center; border-bottom: 1px solid var(--line); font-size: 13px;
+}
+.auditRow:last-child { border-bottom: 0; }
+.auditRow svg { color: var(--green); }
+.auditRow :is(small, time) { color: var(--muted); font-size: 12px; }
+.auditRow time { font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-width: 550px) {
+  .auditRow { grid-template-columns: auto minmax(0, 1fr); }
+  .auditRow time { grid-column: 2; }
+}

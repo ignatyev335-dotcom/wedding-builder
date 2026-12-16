@@ -2,6 +2,78 @@ import assert from "node:assert/strict";
 
 const series = ["Приглашения", "Аккаунты", "Ответы гостей"];
 const count = text => Number(text.replace(/\s/gu, ""));
+const activeSections = ["overview", "projects", "users", "editor", "catalog", "product", "logs"];
+export const retiredSections = ["analytics", "monetization", "settings", "email"];
+
+export async function assertRetiredAdminRoutes(page, base) {
+  for (const id of retiredSections) {
+    const response = await page.request.get(base + "?section=" + id, { maxRedirects: 0 });
+    assert.ok(response.status() === 307 || response.status() === 308, id + " must redirect to the dashboard");
+    const location = new URL(response.headers().location, response.url());
+    assert.equal(location.pathname, base, "Legacy URL must stay in the same admin mode");
+    assert.equal(location.search, "", "Legacy URL must not keep obsolete section");
+    assert.equal(location.hash, id === "analytics" ? "#admin-dynamics" : "");
+    assert.equal(location.origin, new URL(response.url()).origin);
+  }
+  await page.goto(base + "?section=analytics");
+  await page.waitForURL(url => url.pathname === base && !url.search);
+  await page.getByRole("region", { name: "Динамика", exact: true }).waitFor();
+}
+
+function workspaceTarget(href, base) {
+  const url = new URL(href);
+  if (base === "/admin/dashboard" && url.pathname === "/admin/visual-editor") return "editor";
+  assert.equal(url.pathname, base);
+  return url.searchParams.get("section") ?? "overview";
+}
+
+export async function assertAdminNavigation(page, base) {
+  const nav = page.getByRole("navigation", { name: "Разделы админки" });
+  let mobileMenu;
+  if (!(await nav.isVisible())) {
+    mobileMenu = page.getByText("Разделы", { exact: true });
+    await mobileMenu.click();
+  }
+  const hrefs = await nav.getByRole("link").evaluateAll(links => links.map(link => link.href));
+  assert.deepEqual(hrefs.map(href => workspaceTarget(href, base)).sort(), activeSections.slice().sort(),
+    "Show only active admin sections in the navigation");
+  if (mobileMenu) await mobileMenu.click();
+}
+
+export async function assertNoClientPlans(section) {
+  assert.equal(await section.getByRole("combobox").count(), 0, "No subscription plan controls in Clients");
+  assert.equal(await section.getByRole("button", { name: /тариф|подписк|промокод|скидк/iu }).count(), 0,
+    "Clients should not offer billing actions");
+}
+
+const designs = [
+  ["Фотостудия", "in-frame"],
+  ["Красное окно", "red-window"],
+  ["Minimal Whisper", "minimal-whisper"],
+];
+export async function assertActiveCatalog(section, mode) {
+  for (const label of ["Музыка", "Шрифты", "Темы", "Палитры", "Медиа"]) {
+    assert.equal(await section.getByRole("button", { name: label, exact: true }).count(), 0, "Retired catalog tab: " + label);
+  }
+  const designTab = section.getByRole("button", { name: "Дизайны", exact: true });
+  await designTab.click();
+  const collection = section.getByRole("region", { name: "Дизайны приглашений" });
+  await collection.waitFor();
+  const designNames = await collection.getByRole("heading", { level: 3 }).allTextContents();
+  assert.deepEqual(designNames, designs.map(([name]) => name), "Only designs available to couples should be listed");
+  for (const [title, slug] of designs) {
+    await section.getByRole("heading", { name: title, exact: true }).waitFor();
+    const example = section.getByRole("link", { name: "Открыть пример: " + title, exact: true });
+    if (mode === "live") assert.equal(await example.getAttribute("href"), "/demo/" + slug);
+    else assert.equal(await example.count(), 0, "Do not leave the isolated demo");
+  }
+  assert.ok(await section.evaluate(async () => {
+    await document.fonts.ready;
+    return document.documentElement.scrollWidth <= innerWidth;
+  }), "Design cards must fit without page-level horizontal overflow");
+  await section.getByRole("button", { name: "Тексты", exact: true }).click();
+  await section.getByLabel("Текст приглашения", { exact: true }).waitFor();
+}
 
 async function checkDayTable(chart, days) {
   const disclosure = chart.locator("summary").filter({ hasText: "По дням" });
@@ -26,13 +98,12 @@ async function checkDayTable(chart, days) {
   return totals;
 }
 
-export async function checkAdminOverview(page, mode, { analytics = false } = {}) {
+export async function checkAdminOverview(page, mode) {
   const dashboard = page.locator('[data-admin-overview="' + mode + '"]');
   await dashboard.waitFor({ timeout: 7500 });
   const area = name => dashboard.getByRole("region", { name, exact: true });
   const base = mode === "demo" ? "/admin/demo" : "/admin/dashboard";
-  const heading = analytics ? /^Аналитика/u : /^Обзор Vowly/u;
-  await dashboard.getByRole("heading", { name: heading, level: 1 }).waitFor();
+  await dashboard.getByRole("heading", { name: /^Обзор Vowly/u, level: 1 }).waitFor();
   const health = area("Состояние сервиса");
   if (mode === "demo") {
     await health.getByText("В демо измерения отключены").waitFor();
@@ -41,17 +112,10 @@ export async function checkAdminOverview(page, mode, { analytics = false } = {})
     await health.getByText("Доступна", { exact: true }).waitFor();
     assert.match(await health.innerText(), /\d\s*мс/u);
   }
-  if (!analytics) {
-    const links = await area("Быстрые действия").getByRole("link").evaluateAll(links => links.map(link => link.href));
-    const targets = links.map(href => {
-      const url = new URL(href);
-      assert.equal(url.origin, new URL(page.url()).origin);
-      if (mode === "live" && url.pathname === "/admin/visual-editor") return "editor";
-      assert.equal(url.pathname, base);
-      return url.searchParams.get("section");
-    });
-    for (const id of ["projects", "users", "analytics", "editor", "settings", "logs"]) assert.ok(targets.includes(id), id);
-  }
+  const links = await area("Быстрые действия").getByRole("link").evaluateAll(links => links.map(link => link.href));
+  for (const href of links) assert.equal(new URL(href).origin, new URL(page.url()).origin);
+  assert.deepEqual(links.map(href => workspaceTarget(href, base)).sort(),
+    activeSections.filter(section => section !== "overview").sort(), "Show only active quick actions");
 
   const chart = area("Динамика");
   const periods = chart.getByRole("navigation", { name: "Период графика" });
@@ -63,7 +127,7 @@ export async function checkAdminOverview(page, mode, { analytics = false } = {})
     const name = days + " дней";
     await periods.getByRole("link", { name, exact: true }).click();
     await page.waitForURL(url => url.pathname === base && url.searchParams.get("period") === String(days)
-      && (url.searchParams.get("section") ?? "overview") === (analytics ? "analytics" : "overview"));
+      && !url.searchParams.has("section"));
     await current.filter({ hasText: name }).waitFor();
     assert.equal(await area("Сводка по платформе").innerText(), allTime, "Period must not change lifetime totals");
     const totals = await checkDayTable(chart, days);

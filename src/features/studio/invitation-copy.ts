@@ -1,4 +1,5 @@
 import type { InvitationTemplateOption } from "@/entities/wedding/model";
+import { isRetiredInvitationSample } from "@/features/studio/invitation-retired-samples";
 
 export const defaultNoFlowersText = "Будем благодарны, если вы придёте без цветов. Вместо букета просто обнимите нас покрепче при встрече.";
 export const legacyNoFlowersText = "Пожалуйста, не дарите нам цветы: мы улетаем в путешествие. Будем рады, если вы замените их бутылочкой любимого вина или книгой.";
@@ -219,14 +220,6 @@ const library: InvitationTemplateOption[] = [
   },
 ];
 
-// Old admin demo rows are still present on some installations. Match the
-// unedited copy, never a title or a database id belonging to the couple.
-const retiredSamples = [
-  "{partnerOne} и {partnerTwo} с радостью приглашают вас разделить с нами самый нежный день нашей истории. Нам очень хочется обнять вас, танцевать вместе и сохранить этот вечер в памяти навсегда.",
-  "Дорогие гости! Приглашаем вас на торжество в честь свадьбы {partnerOne} и {partnerTwo}. Для нас будет большой радостью провести этот день рядом с вами.",
-  "Мы решили сказать друг другу «да» и будем счастливы, если вы будете рядом. {partnerOne} и {partnerTwo} ждут вас на празднике, где будет много любви, света и красивых моментов.",
-];
-
 const aliases: Record<string, string[]> = {
   classic: ["classic", "классика", "classic_text"], warm: ["warm", "теплые", "тёплые", "heartfelt", "soul"],
   modern: ["modern", "современные", "fresh", "new", "editorial"], funny: ["funny", "humor", "humour", "с юмором", "шутливые"],
@@ -234,10 +227,10 @@ const aliases: Record<string, string[]> = {
 };
 
 export function invitationChoices(catalog: InvitationTemplateOption[], mood: string) {
-  const seen = new Set(retiredSamples);
+  const seen = new Set<string>();
   return [...library, ...catalog].filter(item => {
     const content = item?.content?.trim();
-    if (!content || seen.has(content)) return false;
+    if (!content || seen.has(content) || isRetiredInvitationSample(content)) return false;
     seen.add(content);
     return mood === "all" || aliases[mood]?.includes((item.category || "classic").trim().toLowerCase());
   });

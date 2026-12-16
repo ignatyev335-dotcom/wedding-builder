@@ -24,7 +24,7 @@ test("admin deletion retains order history on both sides of the relationship", {
   skip: !process.env.VOWLY_TEST_PG_BIN && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
 }, async t => {
   const db = globalThis.__orderDb = isolatedDatabase(t);
-  const users = await import("../src/app/api/admin/users/[userId]/plan/route.ts");
+  const users = await import("../src/app/api/admin/users/[userId]/route.ts");
   const sites = await import("../src/app/api/admin/sites/[siteId]/route.ts");
   const { setAdminSessionCookie } = await import("../src/lib/auth/admin-session.ts");
   process.env.ADMIN_SESSION_SECRET = randomUUID();
@@ -68,15 +68,15 @@ test("admin deletion retains order history on both sides of the relationship", {
     assert.deepEqual(await db.order.findUnique({ where: { id: order.id } }), order);
   });
 
-  await t.test("plan changes still affect existing projects without modifying orders", async () => {
-    const site = await newSite();
-    const order = await db.order.create({ data: orderData(site, "PAID") });
-    const result = await users.PATCH(new Request("https://example.test/plan", {
-      method: "PATCH", body: JSON.stringify({ plan: "VIP" }),
-    }), { params: Promise.resolve({ userId: site.userId }) });
-    assert.equal(result.status, 200);
-    assert.equal((await db.weddingSite.findUnique({ where: { id: site.id } })).isPremium, true);
-    assert.deepEqual(await db.order.findUnique({ where: { id: order.id } }), order);
+  await t.test("administrator accounts cannot be deleted even without orders", async () => {
+    const staff = await db.user.create({ data: { role: "ADMIN", provider: "EMAIL", email: "another@example.test" } });
+    for (const id of [admin.id, staff.id]) {
+      const denied = await deleteUser(id);
+      assert.equal(denied.status, 403);
+      assert.equal((await denied.json()).code, "PROTECTED_ACCOUNT");
+      assert.equal((await db.user.findUnique({ where: { id } })).role, "ADMIN");
+      assert.equal(await db.adminAuditLog.count({ where: { action: "user.delete", targetId: id } }), 0);
+    }
   });
 
   await t.test("ordinary test users and projects remain deletable; deactivated staff cannot delete", async () => {
