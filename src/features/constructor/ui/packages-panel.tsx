@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import {
-  ArrowUpRight, Check, ChevronDown, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle, LockKeyhole, QrCode, Send, Share2,
+  ArrowUpRight, Check, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle, LockKeyhole, Send, Share2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -44,7 +44,6 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const [publishSuccess, setPublishSuccess] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
   const [botUsername, setBotUsername] = useState("");
-  const [qrOpen, setQrOpen] = useState(false);
   const [linkFeedback, setLinkFeedback] = useState("");
   const [manualCopy, setManualCopy] = useState(false);
   const manualLink = useRef<HTMLInputElement>(null);
@@ -363,15 +362,14 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
             {linkFeedback && <p role="status" className={p.linkNote}>{linkFeedback}</p>}
             {confirmedAccess.enabled && !accessError && <p className={p.linkNote}>PIN передайте гостям отдельно от ссылки.</p>}
           </div>
-          <details className={p.qrDetails} data-testid="publication-qr" onToggle={event => setQrOpen(event.currentTarget.open)}>
-            <summary><QrCode size={17} aria-hidden /> QR-код для печати <ChevronDown size={16} aria-hidden /></summary>
-            {qrOpen && <QrCodeCard siteUrl={publishedUrl} />}
-          </details>
+          <div data-testid="publication-qr">
+            <QrCodeCard siteUrl={publishedUrl} />
+          </div>
         </section>
       )}
 
-      <details className={p.options}>
-        <summary><LockKeyhole size={17} aria-hidden /> Доступ по ссылке <ChevronDown size={17} aria-hidden /></summary>
+      <section className={p.options} aria-label="Доступ по ссылке">
+        <h2 className={p.optionHeading}><LockKeyhole size={17} aria-hidden /> Доступ по ссылке</h2>
         <div className={p.setting}>
           <div>
             <strong>Закрытая свадьба</strong>
@@ -417,11 +415,11 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
             onClick={() => void saveAccess(false)}>Повторить сохранение</button>}
         </>}
         {accessNotice && <p role="status" className={p.success}><Check size={16} aria-hidden />{accessNotice}</p>}
-      </details>
+      </section>
 
       {showTelegram && (
-        <details className={p.options}>
-          <summary>Уведомления <ChevronDown size={17} aria-hidden /></summary>
+        <section className={p.options} aria-label="Уведомления">
+          <h2 className={p.optionHeading}>Уведомления</h2>
           <div className={p.setting + " " + p.telegram}>
             <div>
               <strong>{telegramProfile?.name ?? "Уведомления в Telegram"}</strong>
@@ -438,7 +436,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
             </p>
           )}
           {telegramError && <p role="alert" className={p.error}>{telegramError}</p>}
-        </details>
+        </section>
       )}
     </>
   );

@@ -79,9 +79,12 @@ async function stage(page, site, expected, coverRequired = false) {
   assert.equal(Boolean(state.publishedAt), live);
   assert.equal(await pane(page).getByRole("switch", { name: /подпись/i, includeHidden: true }).count(), 0);
   assert.equal(await pane(page).getByText(/подпись Vowly/i).count(), 0);
+  assert.equal(await pane(page).locator("details, summary").count(), 0, "publication has no hidden submenus");
+  assert.ok(await pane(page).getByRole("switch",{name:"Закрытая свадьба",exact:true}).isVisible());
   if (live) {
     await link(page).waitFor();
     assert.equal(await link(page).getAttribute("href"), site.href);
+    assert.ok(await pane(page).getByTestId("publication-qr").locator("canvas").isVisible(), "QR is visible immediately");
   } else {
     assert.equal(await link(page).count(), 0);
     assert.equal(await pane(page).getByTestId("publication-qr").count(), 0);
@@ -147,13 +150,11 @@ async function answer(guest) {
 async function checkSharing(owner, site) {
   const panel = pane(owner);
   const qr = panel.getByTestId("publication-qr");
-  assert.equal(await qr.evaluate(el => el.open), false, "QR is initially folded");
+  await qr.locator("canvas").waitFor();
   await panel.getByRole("button", { name: /скопировать ссылку/i }).click();
   assert.equal(await owner.evaluate(() => window.qaCopied), site.href);
   await panel.getByTestId("publication-share").click();
   assert.equal(await owner.evaluate(() => window.qaShared), site.href);
-  await qr.locator("summary").click();
-  await qr.locator("canvas").waitFor();
   assert.ok(await qr.locator("canvas").evaluate(el => el.width >= 512 && el.width === el.height));
   const downloading = owner.waitForEvent("download");
   await qr.getByRole("button", { name: /скачать QR/i }).click();
@@ -167,7 +168,7 @@ async function checkSharing(owner, site) {
   await stage(owner, site, "clean");
   assert.equal(await panel.getByTestId("publication-share").count(), 0);
   assert.ok(await panel.getByRole("button", { name: /скопировать ссылку/i }).isVisible());
-  assert.equal(await qr.evaluate(el => el.open), false);
+  assert.ok(await qr.locator("canvas").isVisible());
   await layout(owner, "clean-1440");
 }
 
@@ -209,7 +210,6 @@ async function checkAccess(owner, guest, site, text) {
 
   owner.on("request", count);
   try {
-    await panel.getByText("Доступ по ссылке", { exact: true }).click();
     await toggle.click();
     for (const value of ["", "20", "2098"]) {
       await pin.fill(value);
@@ -256,9 +256,12 @@ async function editGreeting(owner, site, text, revert = false) {
 
 try {
   const photo = await pageAt(320);
+  await photo.route("**/api/runtime-config", route => route.fulfill({ json: { telegramBotUsername: "vowly_fixture_bot" } }));
   const photoSite = await create(photo, "in-frame");
   await tab(photo, "publish").click();
   await stage(photo, photoSite, "draft", true);
+  await pane(photo).getByRole("button", { name: "Подключить", exact: true }).waitFor();
+  assert.ok(await pane(photo).getByRole("heading",{name:"Уведомления",exact:true}).isVisible());
   await layout(photo, "photo-required-320");
   await photo.getByTestId("publish-add-photo").click();
   await photo.locator('[data-studio-page="design"]').waitFor();
