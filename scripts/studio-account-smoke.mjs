@@ -41,6 +41,11 @@ async function fit(page, width) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "horizontal overflow at "+width);
   if (screenshots) await page.screenshot({path:screenshots+"/account-"+width+".png",fullPage:true});
 }
+async function openProjects(page) {
+  const list = page.locator("#projects");
+  if (!(await list.isVisible())) await page.locator('a[href="#projects"]').filter({ visible: true }).click();
+  await list.waitFor();
+}
 try {
   const owner = await visitor();
   await owner.goto("/");
@@ -58,6 +63,7 @@ try {
   const invited = await call(owner,"POST",api+"/guests",{name:"Тестовый гость",phone:"+79990000001"},201);
   await call(owner,"PATCH",api,{status:"PUBLISHED"},200);
   await owner.goto("/dashboard");
+  await openProjects(owner);
   await owner.locator('[data-account-project="'+a.id+'"]').click();
   await owner.locator('[data-account-overview="'+a.id+'"]').waitFor();
   const selected = owner.locator('[data-account-overview="'+a.id+'"]');
@@ -87,6 +93,7 @@ try {
   await owner.waitForURL(/\/dashboard\?project=/);
   assert.equal(new URL(owner.url()).searchParams.get("project"), a.id);
   await owner.getByRole("heading",{name:"Личный кабинет",exact:true}).waitFor();
+  await openProjects(owner);
   await owner.getByRole("link",{name:"Черновики",exact:false}).click();
   await owner.locator('[data-account-overview="'+b.id+'"]').waitFor();
   assert.equal(await url.getAttribute("data-publication-stage"), "draft");
@@ -156,6 +163,7 @@ try {
   const archived = owner.waitForResponse(r => r.url().endsWith(api) && r.request().method()==="PATCH");
   await url.getByRole("button",{name:"Скрыть от гостей",exact:true}).click();
   assert.equal((await archived).status(),200);
+  await openProjects(owner);
   await owner.getByRole("link",{name:"Скрытые",exact:false}).click();
   await owner.locator('[data-account-status="ARCHIVED"]').waitFor();
   assert.equal(await owner.locator("#sharing").getByRole("button",{name:"Скопировать ссылку"}).count(),0);
