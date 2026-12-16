@@ -91,7 +91,7 @@
   aspect-ratio: 4 / 5;
   isolation: isolate;
   overflow: hidden;
-  background: #e9e3df;
+  background: var(--vowly-brand-mat);
 }
 .print > [data-invitation-cover] { height: 100%; }
 .edition h4 {
@@ -104,7 +104,7 @@
   margin-block: 5px 4px;
   flex: 1;
   font-size: clamp(.825rem, .68rem + 1.3cqi, 1rem);
-  color: #67545c;
+  color: var(--vowly-brand-muted);
   text-wrap: balance;
 }
 .actions {

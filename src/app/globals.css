@@ -2,6 +2,18 @@
 @import "./design-system.css";
 
 :root {
+  /* Product chrome only. Invitation artwork owns its --theme-* colors. */
+  --vowly-brand-linen: #f5f2e9;
+  --vowly-brand-paper: #fffdf8;
+  --vowly-brand-olive: #526144;
+  --vowly-brand-olive-dark: #3d4b35;
+  --vowly-brand-olive-deep: #303b29;
+  --vowly-brand-ink: #30352d;
+  --vowly-brand-muted: #64695b;
+  --vowly-brand-rule: #d7d9ca;
+  --vowly-brand-tint: #e9ebdf;
+  --vowly-brand-mat: #e7e5db;
+
   --font-sans: "Segoe UI", Arial, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;
   --font-oranienbaum: Oranienbaum, Georgia, serif;

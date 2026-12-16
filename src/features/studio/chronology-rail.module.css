@@ -1,7 +1,7 @@
 .collection {
-  --chronology-paper: var(--ivory, #f6f0e5);
-  --chronology-accent: var(--wine, #6b2738);
-  --chronology-ink: var(--studio-ink, #3a2a27);
+  --chronology-paper: var(--ivory, var(--vowly-brand-linen));
+  --chronology-accent: var(--wine, var(--vowly-brand-olive));
+  --chronology-ink: var(--studio-ink, var(--vowly-brand-ink));
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -24,7 +24,7 @@
 }
 .header h2 {
   margin: 0;
-  color: #49232a;
+  color: var(--vowly-brand-ink);
   font: 520 23px/1.1 var(--studio-serif);
 }
 .header p {
@@ -84,7 +84,7 @@
   border-radius: 9px;
   overflow: hidden;
   background: #f9f4ed;
-  color: var(--studio-ink, #3a2a27);
+  color: var(--studio-ink, var(--vowly-brand-ink));
 }
 .sample {
   min-width: 0;
@@ -171,7 +171,7 @@
   background: linear-gradient(180deg, #fffdfa, var(--sheet));
 }
 .option input:checked + .card {
-  box-shadow: inset 0 1px 0 #fff9, 0 2px 0 -1px var(--wine), 0 6px 12px -5px #6b273866;
+  box-shadow: inset 0 1px 0 #fff9, 0 2px 0 -1px var(--wine), 0 6px 12px -5px #52614466;
 }
 .option input:checked + .card .label { background: linear-gradient(180deg, #fbf2ee, var(--tint)); }
 .buttons button { background: linear-gradient(145deg, #fffdf9, #f5ebe3); box-shadow: 0 2px 4px #40271f14; }

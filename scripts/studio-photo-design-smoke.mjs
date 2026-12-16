@@ -137,7 +137,9 @@ try {
     };
   });
   const firstPaint = await palettePaint();
-  assert.equal(firstPaint.brand[0], "#6b2738");
+  assert.equal(firstPaint.brand[0], "#526144");
+  assert.equal(firstPaint.brand[1], "rgb(245, 242, 233)");
+  assert.equal(firstPaint.brand[3], "rgb(82, 97, 68)");
   for (const [code, accent] of [["BLUE", "#416182"], ["OLIVE", "#526146"], ["AMBER", "#915831"]]) {
     await desktop.locator('button[data-composer-palette="' + code + '"]').click();
     await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + code + '"]')).waitFor();
@@ -165,7 +167,7 @@ try {
     }
     await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
     const coverStyle = await desktop.locator('button[data-composer-text="DETAILS"]').evaluate(button => getComputedStyle(button).backgroundColor);
-    assert.equal(coverStyle, "rgb(245, 235, 229)", "Cover controls keep their fixed Vowly tint");
+    assert.equal(coverStyle, "rgb(233, 235, 223)", "Cover controls keep their fixed Vowly tint");
     assert.equal(await desktop.locator('[data-composer-caption-style], [data-cover-caption-plate]').count(), 0);
     assert.equal(await ownerCover(desktop).locator('[data-composer-caption="PLAIN"]').count(), 1);
     if (shots && code === "BLUE") await desktop.screenshot({path: shots + "/studio-blue-1440.png"});
@@ -176,7 +178,7 @@ try {
   assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 6);
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
   assert.equal(await icons.locator('[data-chapter-icons-choice="PORCELAIN"] [data-photo-icon]').first()
-    .evaluate(node => getComputedStyle(node).color), "rgb(107, 39, 56)");
+    .evaluate(node => getComputedStyle(node).color), "rgb(82, 97, 68)");
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
   const finishPicker = desktop.locator('[data-decor-group="chapter-finish"]');

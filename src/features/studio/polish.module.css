@@ -1,9 +1,9 @@
 /* The Studio palette stays in the editor column. Invitation art has its own language. */
 .shell .panel {
-  --studio-ink: #3a2a27;
-  --studio-paper: #fffefa;
-  --studio-muted: #675a53;
-  --studio-border: #ded3c6;
+  --studio-ink: var(--vowly-brand-ink);
+  --studio-paper: var(--vowly-brand-paper);
+  --studio-muted: var(--vowly-brand-muted);
+  --studio-border: var(--vowly-brand-rule);
   --studio-radius: 12px;
 }
 
@@ -15,7 +15,7 @@
   min-width: 0;
 }
 .shell .panel :global(.constructor-field > span:first-child) {
-  color: #685850;
+  color: var(--vowly-brand-muted);
   font: 500 13px/1.35 var(--studio-sans);
 }
 .shell .panel :global(.constructor-field) :is(input:not([type="checkbox"],[type="radio"],[type="color"]), textarea, select),
@@ -35,7 +35,7 @@
 .shell .panel:not([data-studio-page="media"]) :is(input:not([type="checkbox"],[type="color"],[type="radio"]), select, textarea):focus {
   outline: 0;
   border-color: var(--wine);
-  box-shadow: 0 0 0 3px #6b273817;
+  box-shadow: 0 0 0 3px #52614417;
 }
 .shell .panel :global(.switch) {
   --track: #cec3b8;
@@ -126,7 +126,7 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0,1fr));
   border: none;
-  background: #f1e9de;
+  background: var(--vowly-brand-tint);
   border-radius: 28px;
   padding: 3px;
   gap: 2px;

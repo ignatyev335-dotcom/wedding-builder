@@ -13,12 +13,12 @@
 .studio, .splash {
   --studio-serif: "Vowly Cormorant", "Vowly Studio Prata", Georgia, serif;
   --studio-sans: "Vowly Studio Golos", Arial, sans-serif;
-  --wine: #6b2738;
-  --ivory: #f6f0e5;
-  --sheet: #fffcf6;
-  --soft: #70665f;
-  --rule: #e3dace;
-  --tint: #f5ebe5;
+  --wine: var(--vowly-brand-olive);
+  --ivory: var(--vowly-brand-linen);
+  --sheet: var(--vowly-brand-paper);
+  --soft: var(--vowly-brand-muted);
+  --rule: var(--vowly-brand-rule);
+  --tint: var(--vowly-brand-tint);
   --gap: clamp(17px, 5vw, 28px);
   display: flex;
   flex-direction: column;
@@ -26,8 +26,8 @@
   height: 100vh;
   height: 100dvh;
   min-width: 0;
-  color: #322824;
-  background: var(--sheet);
+  color: var(--vowly-brand-ink);
+  background: var(--ivory);
   font: 400 15px/1.5 var(--studio-sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -41,7 +41,7 @@
 }
 .splash span { font: 400 42px/1.2 var(--studio-serif); letter-spacing: -.07em; }
 .studio :is(button, a, input, textarea, select):focus-visible {
-  outline: 2px solid #94415b;
+  outline: 2px solid var(--vowly-brand-olive);
   outline-offset: 3px;
 }
 .studio :is(button, a) { -webkit-tap-highlight-color: transparent; }
@@ -57,7 +57,7 @@
     "work work" minmax(0, 1fr)
     "tabs tabs" auto / minmax(0, 1fr) auto;
   --bar-padding: clamp(14px, 4vw, 25px);
-  --desk: #eae5e2;
+  --desk: var(--vowly-brand-mat);
 }
 .studio[data-full="true"] {
   grid-template: "review" auto "alert" auto "work" minmax(0, 1fr) / minmax(0, 1fr);
@@ -216,7 +216,7 @@
 .heading {
   margin: 0;
   font: 400 clamp(32px, 8vw, 37px)/1.08 var(--studio-serif);
-  color: #49232a;
+  color: var(--vowly-brand-ink);
   letter-spacing: -.037em;
   text-align: left;
 }
@@ -271,7 +271,7 @@ h2.heading { font-size: 29px; }
 .date { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); }
 .event { grid-template-columns: minmax(88px, .75fr) minmax(0, 1.25fr) auto; gap: 6px; align-items: end; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; text-align: left; }
-.field > span { font: 500 13px/1.3 var(--studio-sans); color: #685850; }
+.field > span { font: 500 13px/1.3 var(--studio-sans); color: var(--vowly-brand-muted); }
 .field :is(input,textarea,select) {
   display: block;
   width: 100%;
@@ -279,10 +279,10 @@ h2.heading { font-size: 29px; }
   max-width: 100%;
   min-height: 47px;
   border-radius: 9px;
-  border: 1px solid #dcd1c4;
+  border: 1px solid var(--vowly-brand-rule);
   font: 400 16px/1.4 var(--studio-sans);
   color: #302723;
-  background: #fffefa;
+  background: var(--vowly-brand-paper);
   padding: 10px 12px;
   text-align: left;
   transition: border-color .16s ease, box-shadow .16s ease;
@@ -290,7 +290,7 @@ h2.heading { font-size: 29px; }
 .field :is(input,textarea,select):focus {
   outline: none;
   border-color: var(--wine);
-  box-shadow: 0 0 0 2px #6b273817;
+  box-shadow: 0 0 0 2px #52614417;
 }
 .field :is(input,textarea)::placeholder { color: #98877b; }
 .field input::-webkit-date-and-time-value { text-align: left; }
@@ -374,7 +374,7 @@ h2.heading { font-size: 29px; }
   font: 500 14px/1.3 var(--studio-sans);
 }
 .add:disabled { opacity: .5; }
-.savedView { border-radius: 7px; background: var(--tint); border-color: #ead9d4; color: var(--wine); }
+.savedView { border-radius: 7px; background: var(--tint); border-color: var(--vowly-brand-rule); color: var(--wine); }
 .next { background: var(--wine); color: #fff; margin-top: 8px; }
 /* Style picker: the current choice and photo action travel with a long collection. */
 .coverAction, .selection, .filters {
@@ -386,8 +386,8 @@ h2.heading { font-size: 29px; }
 .coverAction {
   width: 100%;
   color: var(--wine);
-  background: #f7ede8;
-  border: 1px solid #ead3ca;
+  background: var(--vowly-brand-tint);
+  border: 1px solid var(--vowly-brand-rule);
   padding: 13px 15px;
   text-align: left;
   border-radius: 10px;
@@ -396,7 +396,7 @@ h2.heading { font-size: 29px; }
 .coverAction > span { flex: 1; font-weight: 550; font-size: 14px; }
 .coverAction small { display: block; color: var(--soft); font-size: 13px; font-weight: 400; margin-top: 3px; }
 .heading + .caption { margin-top: -7px; }
-.filters { background: #f1e9de; gap: 2px; padding: 3px; border-radius: 30px; }
+.filters { background: var(--vowly-brand-tint); gap: 2px; padding: 3px; border-radius: 30px; }
 .filters button {
   flex: 1 1 auto;
   border-radius: 30px;
@@ -422,7 +422,7 @@ h2.heading { font-size: 29px; }
 }
 .selection > div { min-width: 0; }
 .selection strong, .selection small { display: block; }
-.selection strong { color: #48282c; font: 550 15px/1.3 var(--studio-sans); overflow-wrap: anywhere; }
+.selection strong { color: var(--vowly-brand-ink); font: 550 15px/1.3 var(--studio-sans); overflow-wrap: anywhere; }
 .selection small { color: var(--soft); font-size: 12px; }
 .selection > small { flex: none; }
 .selection button {
@@ -506,7 +506,7 @@ h2.heading { font-size: 29px; }
   border-radius: 9px;
   font: 500 13px/1.45 var(--studio-sans);
   color: var(--sheet);
-  background: #49232a;
+  background: var(--vowly-brand-ink);
   text-align: center;
   pointer-events: none;
 }
@@ -521,7 +521,7 @@ h2.heading { font-size: 29px; }
   background: var(--ivory);
   isolation: isolate;
 }
-.paper:focus-visible, .panel:focus-visible { outline: 2px solid #94415b; outline-offset: -2px; }
+.paper:focus-visible, .panel:focus-visible { outline: 2px solid var(--vowly-brand-olive); outline-offset: -2px; }
 .paper > :global(.wedding-site-preview) {
   min-height: 100%;
   width: 100%;
@@ -585,9 +585,9 @@ h2.heading { font-size: 29px; }
     padding: 0 clamp(14px, 2.45vw, 48px) clamp(16px, 2vw, 38px);
     background-color: var(--desk);
     background-image:
-      linear-gradient(34deg, #55322905 36%, #51322b12 36.1%, transparent 36.25%),
+      linear-gradient(34deg, #303b2905 36%, #303b2912 36.1%, transparent 36.25%),
       linear-gradient(-34deg, #fff5 36%, #fff8 36.1%, transparent 36.25%),
-      linear-gradient(126deg, #f8f2ed 5%, transparent 82%);
+      linear-gradient(126deg, var(--vowly-brand-linen) 5%, transparent 82%);
   }
   .viewbar {
     order: 0;
@@ -626,12 +626,12 @@ h2.heading { font-size: 29px; }
 }
 @media (hover: hover) {
   .projectsLink:hover { text-decoration: underline; text-underline-offset: .24em; }
-  .textButton:hover, .back:hover, .tabs button:hover, .link:hover, .rowText:hover, .remove:hover { color: #9c3d53; }
+  .textButton:hover, .back:hover, .tabs button:hover, .link:hover, .rowText:hover, .remove:hover { color: var(--vowly-brand-olive-dark); }
   .icon:not(:disabled):hover, .add:hover { background-color: var(--tint); }
-  .previewAction:hover, .next:hover { background: #51192a; }
-  .reviewBack:hover { color: #9c3d53; text-decoration: underline; text-underline-offset: .3em; }
+  .previewAction:hover, .next:hover { background: var(--vowly-brand-olive-dark); }
+  .reviewBack:hover { color: var(--vowly-brand-olive-dark); text-decoration: underline; text-underline-offset: .3em; }
   .theme:hover { color: var(--wine); }
-  .selection button:hover { background-color: #51192a; }
+  .selection button:hover { background-color: var(--vowly-brand-olive-dark); }
   .coverAction:hover { border-color: #ba948b; }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -666,10 +666,10 @@ h2.heading { font-size: 29px; }
    scroll region; only the track is hidden. Retain the editor's visible track. */
 .studio .panel {
   scrollbar-width: thin;
-  scrollbar-color: #8f76693c transparent;
+  scrollbar-color: #64695b3c transparent;
 }
-.studio .panel:hover { scrollbar-color: #8f766965 transparent; }
-.studio .panel:focus-visible { scrollbar-color: #8f7669c0 transparent; }
+.studio .panel:hover { scrollbar-color: #64695b65 transparent; }
+.studio .panel:focus-visible { scrollbar-color: #64695bc0 transparent; }
 .studio .paper { scrollbar-width: none; }
 .studio .paper::-webkit-scrollbar { display: none; }
 @media (forced-colors: active) {
@@ -685,9 +685,9 @@ h2.heading { font-size: 29px; }
     .studio .panel::-webkit-scrollbar { width: 5px; height: 5px; }
     .studio .panel::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
     .studio .panel::-webkit-scrollbar-track { background: transparent; }
-    .studio .panel::-webkit-scrollbar-thumb { background: #8f76693c; border-radius: 12px; }
+    .studio .panel::-webkit-scrollbar-thumb { background: #64695b3c; border-radius: 12px; }
     .studio .panel::-webkit-scrollbar-thumb:hover,
-    .studio .panel:focus-visible::-webkit-scrollbar-thumb { background: #8f766998; }
+    .studio .panel:focus-visible::-webkit-scrollbar-thumb { background: #64695b98; }
   }
 }
 @media (pointer: coarse) and (forced-colors: none) {

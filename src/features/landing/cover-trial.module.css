@@ -29,8 +29,8 @@
 }
 .cover {
   aspect-ratio: 4 / 5;
-  background: #e2d7cd;
-  box-shadow: 0 3px 4px #4124320d, 0 12px 30px -13px #41243252;
+  background: var(--vowly-brand-mat);
+  box-shadow: 0 3px 4px #303b290d, 0 12px 30px -13px #303b2952;
 }
 .cover > [data-invitation-cover] { height: 100%; }
 .print a {
@@ -72,7 +72,7 @@
   background: transparent;
   cursor: text;
 }
-.personal input::placeholder { color: #806b70; }
+.personal input::placeholder { color: var(--vowly-brand-muted); }
 .personal input:focus-visible { outline-offset: 1px; }
 .personal label:last-child { grid-column: 1 / -1; }
 .personal input[type="date"] { cursor: pointer; }
@@ -97,7 +97,7 @@
   display: block;
   width: min(76%, 30px);
   aspect-ratio: 1;
-  border: 1px solid #44172a26;
+  border: 1px solid #52614426;
   border-radius: 50%;
 }
 .palettes button:is([aria-pressed="true"], :hover) span { outline: 1.5px solid var(--ink); outline-offset: 3px; }
@@ -111,12 +111,12 @@
   margin-top: 26px;
   padding: 13px;
   color: var(--paper);
-  background: var(--ink);
+  background: var(--vowly-brand-olive);
   font-size: clamp(.88rem, 1.18vw, 1rem);
   font-weight: 500;
   line-height: 1.32;
 }
-.next:hover { background: #431227; }
+.next:hover { background: var(--vowly-brand-olive-dark); }
 .controls .hint {
   color: var(--muted);
   font-size: .82rem;

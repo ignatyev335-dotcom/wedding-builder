@@ -16,6 +16,10 @@ try {
     await page.goto(origin.href);
     const primary = page.locator('[data-product-section="hero"] a[href^="/create"]').first();
     await primary.waitFor();
+    assert.equal(await primary.evaluate(node => getComputedStyle(node).backgroundColor),
+      "rgb(82, 97, 68)", "Homepage primary button is olive");
+    assert.equal(await page.locator('[data-landing-edition="editorial"]').evaluate(node => getComputedStyle(node).backgroundColor),
+      "rgb(245, 242, 233)", "Homepage is linen");
     await page.locator(".cookie-banner").waitFor();
     const available = await primary.evaluate(el => {
       const r=el.getBoundingClientRect();

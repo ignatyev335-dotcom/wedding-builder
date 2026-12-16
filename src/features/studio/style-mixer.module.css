@@ -3,7 +3,7 @@
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
-  color: var(--studio-ink, #3a2a27);
+  color: var(--studio-ink, var(--vowly-brand-ink));
   font: 400 14px/1.35 var(--studio-sans);
 }
 .picker {
@@ -201,7 +201,7 @@
   .picker[data-mixer="coverLayout"] .choices { grid-template-columns: repeat(auto-fit, minmax(75px, 1fr)); }
 }
 @media (hover: hover) {
-  .row:hover, .media:hover, .action:hover { color: #9c3d53; }
+  .row:hover, .media:hover, .action:hover { color: var(--vowly-brand-olive-dark); }
   .option:hover .card { border-color: var(--wine); }
 }
 @media (min-width: 880px) {

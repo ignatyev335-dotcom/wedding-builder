@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px 10px;
-  color: #3a2a27;
+  color: var(--vowly-brand-ink);
 }
 .choices button {
   display: grid;
@@ -12,16 +12,16 @@
   gap: 3px;
   min-width: 0;
   padding: 6px 6px 8px;
-  border: 1px solid #e3dace;
+  border: 1px solid var(--vowly-brand-rule);
   border-radius: 7px;
-  background: #fffefa;
+  background: var(--vowly-brand-paper);
   text-align: left;
   cursor: pointer;
 }
-.choices button[aria-pressed="true"] { border-color: #6b2738; background: #f7ede8; }
-.choices button:focus-visible { outline: 2px solid #6b2738; outline-offset: 3px; }
+.choices button[aria-pressed="true"] { border-color: var(--vowly-brand-olive); background: var(--vowly-brand-tint); }
+.choices button:focus-visible { outline: 2px solid var(--vowly-brand-olive); outline-offset: 3px; }
 @media (hover: hover) {
-  .choices button:hover { border-color: #6b2738; }
+  .choices button:hover { border-color: var(--vowly-brand-olive); }
 }
 .choices strong,
 .choices small { padding-inline: 3px; overflow-wrap: anywhere; }
@@ -69,7 +69,7 @@
   height: 17px;
   display: grid;
   place-items: center;
-  background: #6b2738;
+  background: var(--vowly-brand-olive);
   color: #fff;
   border-radius: 50%;
   z-index: 1;

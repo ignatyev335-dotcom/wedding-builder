@@ -1,6 +1,6 @@
 .dialog {
-  --ink: #6b2738;
-  --line: #e3dace;
+  --ink: var(--vowly-brand-olive);
+  --line: var(--vowly-brand-rule);
   --edge: clamp(14px, 4vw, 23px);
   --ui: "Vowly Studio Golos", Arial, sans-serif;
   position: fixed;
@@ -13,8 +13,8 @@
   overflow: hidden;
   border: 0;
   border-radius: 20px;
-  background: #fffcf6;
-  color: #322824;
+  background: var(--vowly-brand-paper);
+  color: var(--vowly-brand-ink);
   box-shadow: 0 25px 100px #1f0f1247;
   overscroll-behavior: contain;
 }
@@ -37,7 +37,7 @@
   font: 500 14px/1.3 var(--ui);
 }
 .header :is(button, select):focus-visible, .footer button:focus-visible {
-  outline: 2px solid #94415b;
+  outline: 2px solid var(--vowly-brand-olive);
   outline-offset: 2px;
 }
 .language { position: relative; }
@@ -57,9 +57,9 @@
   min-width: 0;
   padding: 3px;
   border-radius: 9px;
-  color: #685850;
+  color: var(--vowly-brand-muted);
 }
-.examples button[aria-pressed="true"] { background: var(--ink); color: #fffcf6; }
+.examples button[aria-pressed="true"] { background: var(--ink); color: var(--vowly-brand-paper); }
 .footer {
   justify-content: space-between;
   padding-block: 4px max(4px, env(safe-area-inset-bottom));

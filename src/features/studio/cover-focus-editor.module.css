@@ -3,13 +3,13 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 9px;
   min-width: 0;
-  color: var(--wine, #6b2738);
+  color: var(--wine, var(--vowly-brand-olive));
 }
 
 .sources {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  background: var(--tint, #f5ebe5);
+  background: var(--tint, var(--vowly-brand-tint));
   border-radius: 8px;
   padding: 3px;
 }
@@ -33,7 +33,7 @@
 
 .editor .sources button[aria-pressed="true"] {
   color: white;
-  background: var(--wine, #6b2738);
+  background: var(--wine, var(--vowly-brand-olive));
 }
 
 .mat {

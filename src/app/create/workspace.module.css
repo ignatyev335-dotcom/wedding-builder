@@ -6,12 +6,12 @@
 }
 
 .page {
-  --studio-cream: #f6f0e5;
-  --studio-paper: #fffcf6;
-  --studio-ink: #321f21;
-  --studio-dim: #705f58;
-  --studio-wine: #6b2738;
-  --studio-rule: #d7cabc;
+  --studio-cream: var(--vowly-brand-linen);
+  --studio-paper: var(--vowly-brand-paper);
+  --studio-ink: var(--vowly-brand-ink);
+  --studio-dim: var(--vowly-brand-muted);
+  --studio-wine: var(--vowly-brand-olive);
+  --studio-rule: var(--vowly-brand-rule);
   --studio-display: "Vowly Cormorant", Georgia, serif;
   --studio-gutter: clamp(18px, 5vw, 72px);
   --studio-width: 1200px;
@@ -100,7 +100,7 @@
   text-align: center;
 }
 .primary:disabled { opacity: .7; }
-.primary:hover:not(:disabled) { background: #511929; }
+.primary:hover:not(:disabled) { background: var(--vowly-brand-olive-dark); }
 .error { color: #96262a; font-size: .9rem; }
 .minor { color: var(--studio-dim); font-size: .875rem; }
 .create {
@@ -170,7 +170,7 @@
   min-height: 48px;
   border: 1px solid #c8baac;
   border-radius: 6px;
-  background: #fffefa;
+  background: var(--vowly-brand-paper);
   padding: 10px 12px;
   font-size: 16px;
   font-weight: 400;

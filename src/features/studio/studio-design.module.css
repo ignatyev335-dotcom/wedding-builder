@@ -21,7 +21,7 @@
 }
 .coverText h2 {
   margin: 0;
-  color: #49232a;
+  color: var(--vowly-brand-ink);
   font: 500 23px/1.15 var(--studio-serif);
 }
 .thumb {
@@ -79,7 +79,7 @@
 .selection > div { flex: 1; min-width: 0; }
 .selection small, .selection strong { display: block; }
 .selection small { color: var(--soft); font-size: 12px; }
-.selection strong { color: #48282c; font: 550 15px/1.28 var(--studio-sans); overflow-wrap: anywhere; }
+.selection strong { color: var(--vowly-brand-ink); font: 550 15px/1.28 var(--studio-sans); overflow-wrap: anywhere; }
 .action { flex: none; width: 44px; border-radius: 50%; }
 .edit { margin-left: 4px; padding-inline: 12px; font-size: 13px; }
 .designs {
@@ -95,7 +95,7 @@
   flex-direction: column;
   text-align: left;
   gap: 3px;
-  color: var(--studio-ink, #3a2a27);
+  color: var(--studio-ink, var(--vowly-brand-ink));
   scroll-margin-top: 102px;
   border-radius: 5px;
 }
@@ -126,7 +126,7 @@
   max-height: 94dvh;
   overflow-y: auto;
   overscroll-behavior: contain;
-  color: var(--studio-ink, #3a2a27);
+  color: var(--studio-ink, var(--vowly-brand-ink));
   background: var(--sheet);
   border: none;
   border-radius: 14px;
@@ -166,7 +166,7 @@
 @media (hover: hover) {
   .theme:hover { color: var(--wine); }
   .action:hover, .mobileView:hover, .compare:hover::before { background: var(--tint); }
-  .edit:hover { background: #51192a; }
+  .edit:hover { background: var(--vowly-brand-olive-dark); }
 }
 @media (prefers-reduced-motion: no-preference) {
   .thumb, .action, .compare::before, .edit {
@@ -183,15 +183,15 @@
   padding: 12px 14px 12px 16px;
   color: #473429;
   border-inline-start: 2px solid var(--wine);
-  background: #f5ede6;
+  background: var(--tint);
   font: 400 13px/1.5 var(--studio-sans);
 }
-.editionNote strong { color: #48282c; font-weight: 650; }
+.editionNote strong { color: var(--vowly-brand-ink); font-weight: 650; }
 .editionNote button { justify-self: start; padding-inline: 8px; }
 .tier {
   align-self: flex-start;
   display: block;
-  background: #f0e2dc;
+  background: var(--tint);
   border-radius: 20px;
   padding: 2px 8px;
   color: var(--wine);

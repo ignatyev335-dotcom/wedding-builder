@@ -26,7 +26,7 @@
   margin: 0;
   font: 400 clamp(32px, 8vw, 37px)/1.08 var(--studio-serif);
   letter-spacing: -.037em;
-  color: #49232a;
+  color: var(--vowly-brand-ink);
 }
 .questionnaire h2 { font-size: 29px; }
 .header span, .subheading span, .meta, .caption, .publication,
@@ -173,7 +173,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 6px;
-  color: #685850;
+  color: var(--vowly-brand-muted);
   font: 500 13px/1.4 var(--studio-sans);
 }
 .wide { grid-column: 1 / -1; }
@@ -269,7 +269,7 @@
 @media (hover: hover) {
   .panel :is(.nav button, .identity, .link, .suggestions button, .remove):not(:disabled):hover { color: var(--wine); }
   .panel :is(.copy, .tool, .tags button, .seats button:not([aria-pressed="true"])):not(:disabled):hover { background: var(--tint); }
-  .panel .primary:not(:disabled):hover { background: #512030; }
+  .panel .primary:not(:disabled):hover { background: var(--vowly-brand-olive-dark); }
 }
 @container guest-desk (max-width: 730px) {
   .questionnaire { grid-template-columns: minmax(0, 1fr); }
@@ -360,7 +360,7 @@
   text-align: center;
 }
 .panel .nav button[aria-current] {
-  border-color: #dfcbc9;
+  border-color: var(--vowly-brand-rule);
   background: var(--tint);
 }
 .panel .nav button[aria-current]::after { content: none; }
@@ -394,7 +394,7 @@
 .sectionHead h2 {
   margin: 0;
   font: 500 26px/1.12 var(--studio-serif);
-  color: #49232a;
+  color: var(--vowly-brand-ink);
 }
 .sectionHead p {
   margin: 5px 0 0;
@@ -445,7 +445,7 @@
   background: var(--tint);
 }
 .empty h3 {
-  color: #49232a;
+  color: var(--vowly-brand-ink);
   font: 500 23px/1.2 var(--studio-serif);
   margin: 1px 0 0;
 }

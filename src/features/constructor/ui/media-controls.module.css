@@ -1,9 +1,9 @@
 .media {
   --ink: #3a2825;
-  --accent: var(--wine, #6b2738);
-  --muted: var(--soft, #70665f);
-  --line: var(--rule, #e3dace);
-  --paper: var(--sheet, #fffcf6);
+  --accent: var(--wine, var(--vowly-brand-olive));
+  --muted: var(--soft, var(--vowly-brand-muted));
+  --line: var(--rule, var(--vowly-brand-rule));
+  --paper: var(--sheet, var(--vowly-brand-paper));
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-width: 0;
@@ -51,7 +51,7 @@
 .media .drop {
   flex-direction: column;
   min-height: 133px;
-  background: var(--ivory, #f6f0e5);
+  background: var(--ivory, var(--vowly-brand-linen));
   border: 1px dashed #bb988f;
 }
 .media :is(.pick, .drop) strong {
