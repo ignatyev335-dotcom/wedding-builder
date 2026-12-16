@@ -25,6 +25,7 @@ export function CinemaStage() {
     const coda = story.parentElement?.querySelector<HTMLElement>("[data-cinema-coda]");
     const snap = window.matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 560px)");
     let lastWheel = -Infinity, wheelDelta = 0, wheelUsed = false;
+    let lastMagnitude = 0, lastDirection = 0, wheelLockedUntil = 0;
 
     function wheel(event: WheelEvent) {
       // A mouse-wheel notch often travels only 100–120px. Native mandatory
@@ -33,18 +34,30 @@ export function CinemaStage() {
       if (!snap.matches || event.defaultPrevented || !event.cancelable || event.ctrlKey || event.metaKey ||
           event.shiftKey || Math.abs(event.deltaX) >= Math.abs(event.deltaY) ||
           !(event.target instanceof Element) || event.target.closest("dialog[open], input, select, textarea")) return;
-      const now = performance.now();
-      if (now - lastWheel > 165) { wheelDelta = 0; wheelUsed = false; }
+      const now = event.timeStamp || performance.now();
+      const direction = Math.sign(event.deltaY);
+      const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+      const magnitude = Math.abs(pixels);
+      const gap = now - lastWheel;
+      // Trackpads send a diminishing coasting tail. Keep its ownership even
+      // when a slow frame increases the time between input events.
+      const coasting = wheelUsed && direction === lastDirection &&
+        magnitude < lastMagnitude * .94 && gap < 1200;
+      if (gap > 165 && now >= wheelLockedUntil && !coasting) {
+        wheelDelta = 0;
+        wheelUsed = false;
+      }
       const insideReel = (story?.getBoundingClientRect().bottom ?? 0) > innerHeight / 2;
       if (!insideReel && !wheelUsed) return;
       if (!insideReel) {
         lastWheel = now;
+        lastDirection = direction;
+        lastMagnitude = magnitude;
         event.preventDefault();
         return;
       }
       const bounds = chapters.map(chapter => chapter.getBoundingClientRect());
       const current = chapterAt(0, bounds.map(bound => bound.top));
-      const direction = Math.sign(event.deltaY);
       const screen = bounds[current];
       // A short viewport, text zoom, or long custom copy can make a chapter
       // taller than the screen. Its own content must remain normally scrollable.
@@ -53,16 +66,67 @@ export function CinemaStage() {
       const next = current + direction;
       if (next < 0 && !wheelUsed) return;
       lastWheel = now;
+      lastDirection = direction;
+      lastMagnitude = magnitude;
       event.preventDefault();
       if (wheelUsed) return;
-      const pixels = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
       wheelDelta = Math.sign(wheelDelta) === direction ? wheelDelta + pixels : pixels;
       if (Math.abs(wheelDelta) < 30) return;
       wheelUsed = true;
+      wheelLockedUntil = now + 640;
       (chapters[next] ?? coda)?.scrollIntoView({ behavior: "smooth", block: "start" });
     }
+    // Keep ordinary browser touch behavior outside the reel and on links
+    // tapped without a drag. A deliberate vertical flick on a full-screen
+    // chapter has one destination, even when the OS adds fling momentum.
+    type DeckGesture = { id: number; index: number; x: number; y: number; claimed: boolean };
+    let gesture: DeckGesture | undefined;
+    function deckStart(event: TouchEvent) {
+      gesture = undefined;
+      if (!snap.matches || event.touches.length !== 1 || !(event.target instanceof Element) ||
+          !event.target.closest("[data-cinema-step]") ||
+          event.target.closest("dialog[open], input, select, textarea")) return;
+      const bounds = chapters.map(chapter => chapter.getBoundingClientRect());
+      const index = chapterAt(0, bounds.map(bound => bound.top));
+      if (bounds[index].height > innerHeight + 20) return;
+      const touch = event.touches[0];
+      gesture = { id: touch.identifier, index, x: touch.clientX, y: touch.clientY, claimed: false };
+    }
+    function deckMove(event: TouchEvent) {
+      if (!gesture || event.touches.length !== 1) { gesture = undefined; return; }
+      const touch = event.touches[0];
+      if (touch.identifier !== gesture.id) return;
+      const x = Math.abs(touch.clientX - gesture.x), y = gesture.y - touch.clientY;
+      if (!gesture.claimed && x > 8 && x > Math.abs(y)) { gesture = undefined; return; }
+      if (!gesture.claimed && (Math.abs(y) < 6 || (gesture.index === 0 && y < 0))) return;
+      if (event.cancelable) {
+        event.preventDefault();
+        gesture.claimed = true;
+      }
+    }
+    function deckEnd(event: TouchEvent) {
+      const current = gesture;
+      gesture = undefined;
+      if (!current || event.touches.length) return;
+      const touch = Array.from(event.changedTouches).find(value => value.identifier === current.id);
+      if (!touch) return;
+      const y = current.y - touch.clientY, x = touch.clientX - current.x;
+      if (current.claimed && event.cancelable) event.preventDefault();
+      if (Math.abs(y) < 28 || Math.abs(y) < Math.abs(x) * 1.12) return;
+      const next = current.index + Math.sign(y);
+      if (next < 0) return;
+      // scrollIntoView prevents the browser's remaining momentum from moving
+      // beyond this destination if the OS took over before a move was cancelable.
+      (chapters[next] ?? coda)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    function deckCancel() { gesture = undefined; }
+
     const page = story.parentElement;
     page?.addEventListener("wheel", wheel, { passive: false });
+    page?.addEventListener("touchstart", deckStart, { passive: true });
+    page?.addEventListener("touchmove", deckMove, { passive: false });
+    page?.addEventListener("touchend", deckEnd, { passive: false });
+    page?.addEventListener("touchcancel", deckCancel, { passive: true });
     let stop = () => {};
 
     function start() {
@@ -294,6 +358,10 @@ export function CinemaStage() {
     media.addEventListener("change", start);
     return () => {
       page?.removeEventListener("wheel", wheel);
+      page?.removeEventListener("touchstart", deckStart);
+      page?.removeEventListener("touchmove", deckMove);
+      page?.removeEventListener("touchend", deckEnd);
+      page?.removeEventListener("touchcancel", deckCancel);
       media.removeEventListener("change", start);
       stop();
     };

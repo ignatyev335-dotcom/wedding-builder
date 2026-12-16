@@ -50,11 +50,25 @@ async function assertVisibleChapter(page, id) {
 
 async function chapterGesture(page, width, height, direction, inertia = false) {
   if (width > 390) {
-    await page.mouse.move(Math.round(width * .86), Math.round(height * .55));
-    for (const delta of inertia ? [120, 100, 65, 36, 16] : [120]) {
-      await page.mouse.wheel(0, delta * direction);
-      if (inertia) await page.waitForTimeout(20); // One fading hardware gesture.
+    const x = Math.round(width * .86), y = Math.round(height * .55);
+    await page.mouse.move(x, y);
+    if (!inertia) {
+      await page.mouse.wheel(0, 120 * direction);
+      return;
     }
+    // A real wheel sequence with hardware-like event timestamps. Do not let
+    // renderer response time turn each falling delta into a separate gesture.
+    const mouse = await page.context().newCDPSession(page);
+    const started = Date.now();
+    const packets = [];
+    try {
+      for (const [i, delta] of [120, 100, 65, 36, 16].entries()) {
+        if (i) await page.waitForTimeout(20);
+        packets.push(mouse.send("Input.dispatchMouseEvent", { type: "mouseWheel", x, y,
+          deltaX: 0, deltaY: delta * direction, timestamp: (started + i * 20) / 1000 }));
+      }
+      await Promise.all(packets);
+    } finally { await mouse.detach(); }
     return;
   }
   // Send real browser touch events to get the same compositor scrolling and
@@ -64,14 +78,21 @@ async function chapterGesture(page, width, height, direction, inertia = false) {
     const x = Math.round(width * .87);
     const start = Math.round(height * (direction > 0 ? .79 : .19));
     const distance = Math.round(height * .60) * direction;
-    await touch.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x, y: start, id: 0 }] });
+    const started = Date.now();
+    const packets = [touch.send("Input.dispatchTouchEvent", {
+      type: "touchStart", touchPoints: [{ x, y: start, id: 0 }], timestamp: started / 1000,
+    })];
     for (let i = 1; i <= 6; i++) {
-      await page.waitForTimeout(17); // Timing is part of the touch gesture, not a page readiness check.
-      await touch.send("Input.dispatchTouchEvent", {
+      await page.waitForTimeout(17); // Timing is part of the gesture, not a page readiness check.
+      packets.push(touch.send("Input.dispatchTouchEvent", {
         type: "touchMove", touchPoints: [{ x, y: start - Math.round(distance * i / 6), id: 0 }],
-      });
+        timestamp: (started + i * 17) / 1000,
+      }));
     }
-    await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+    const finish = touch.send("Input.dispatchTouchEvent", {
+      type: "touchEnd", touchPoints: [], timestamp: (started + 7 * 17) / 1000,
+    });
+    await Promise.all([...packets, finish]);
   } finally { await touch.detach(); }
 }
 
