@@ -53,6 +53,7 @@ import { defaultPhotoChapterFinish } from "@/features/constructor/lib/photo-comp
 import { PhotoChapterIcon } from "./theme/photo-chapter-icon";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
+import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { WhisperMapMotif, WhisperSprig, whisperArt } from "./theme/whisper";
 import whisperStyle from "./theme/whisper.module.css";
 import { WhisperChapterIcon, WhisperMoment } from "./theme/whisper-icons";
@@ -74,6 +75,7 @@ const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
 export function InvitationPreview({
   personalizedGuest = null,
   previewMode,
+  onChooseCover,
   coverPreviewFeed,
   isPublic = false,
   previewAfterWedding = false,
@@ -88,6 +90,7 @@ export function InvitationPreview({
   motionCover?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
+  onChooseCover?: () => void;
   coverPreviewFeed?: CoverPreviewFeed;
 }) {
   const draft = useWeddingStore();
@@ -206,6 +209,9 @@ export function InvitationPreview({
     coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
   }, previewMode);
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
+  // The example exists only in the editing pane, never in the store or guest preview.
+  const sample = onChooseCover && !isPublic && !activePostWeddingMode && currentTheme === "EDITORIAL" && !cover.photo
+    ? demoPortraitFor(currentTheme) : null;
   const universalDesign = isUniversalDesign(currentTheme, draft.designPolicy);
   // A published wedding keeps its previous chapter layout until republished.
   const chapterStyle = universalDesign ? composer?.chapterIcons ?? (isPublic ? undefined : defaultPhotoChapterIcons) : undefined;
@@ -341,6 +347,7 @@ export function InvitationPreview({
             venueName={moduleVisibility.MAP && platformContent.mapEnabled && venueName !== "Место проведения" ? venueName : undefined}
             language={language}
             {...cover}
+            photo={cover.photo || sample}
             coverFont={coverFont}
             coverLayout={coverLayout}
             photoComposer={composer}
@@ -349,6 +356,9 @@ export function InvitationPreview({
             motion={motionCover}
             replyTo={whisper && guestCanReply ? "#" + chapterId + "RSVP" : undefined}
           />
+          {sample && <button type="button" className={themeStyle.examplePhoto} onClick={onChooseCover}>
+            Пример фото · <strong>Добавить своё</strong>
+          </button>}
         </section>
       ) : (
         <section

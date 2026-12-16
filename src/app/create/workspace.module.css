@@ -413,10 +413,26 @@
   max-width: 1010px;
 }
 .startHeading { grid-area: heading; display: grid; gap: 12px; }
-.startHeading .title { max-width: 12ch; font-size: clamp(47px, 6vw, 78px); line-height: .96; }
+.startHeading .title { max-width: 14ch; font-size: clamp(44px, 5vw, 62px); line-height: 1; text-wrap: balance; }
 .startHeading .minor { max-width: 44ch; }
 .eyebrow { color: var(--studio-wine); font-size: .73rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-.startForm { grid-area: form; }
+.startForm { grid-area: form; align-self: stretch; align-content: center; padding: 24px; }
+.create :is(.startForm, .fitting) {
+  border: 1px solid var(--studio-rule);
+  border-radius: 16px;
+  background: var(--studio-paper);
+  box-shadow: 0 1px 2px #30352d08, 0 8px 22px #30352d09;
+}
+.create :is(.field input, .primary) { border-radius: 12px; min-height: 48px; }
+.create :is(.hint,.photoNote,.check,.field,.fittingActions button,.demo) { font-size: 14px; }
+.create :is(p, label) { hyphens: none; text-wrap: pretty; }
+.page:has(.create) .bar { max-width: 1010px; }
+@media (min-width:851px) {
+  .create .fitting { align-self:stretch; grid-template-rows:auto 1fr; padding:24px; }
+  .fittingPortrait { align-self:start; }
+  .fittingNotes { display:flex; flex-direction:column; }
+  .fittingNotes .fittingActions { margin-top:auto; padding-top:8px; }
+}
 .fitting {
   grid-area: fitting;
   display: grid;
@@ -449,6 +465,7 @@
 }
 .fittingActions .demo { justify-content: flex-start; text-align: left; }
 .stylePicker { grid-area: collection; border-block: 1px solid var(--studio-rule); scroll-margin-top: 12px; }
+.stylePicker:not([open]) { display:none; }
 .pickerSummary {
   display: flex; justify-content: space-between; align-items: center; gap: 12px;
   color: var(--studio-wine); font-size: .95rem; min-height: 51px; list-style: none;
@@ -479,6 +496,7 @@
 .dialogBar h2 { font: 500 23px/1.1 var(--studio-display); }
 .dialogBar button { min-width: 44px; min-height: 44px; display: grid; place-items: center; }
 @media (max-width: 850px) {
+  .page:has(.create) .bar { max-width: 630px; }
   .create { grid-template-columns: minmax(0,1fr); grid-template-areas: "heading" "fitting" "form" "collection"; max-width: 630px; gap: 16px; }
   .startHeading .title { font-size: clamp(40px, 10.1vw, 56px); }
   .fitting { grid-template-columns: minmax(95px, 33%) minmax(0,1fr); align-items: center; gap: 13px; padding: 11px; }
@@ -488,6 +506,9 @@
   .fittingActions .demo { font-size: .78rem; }
 }
 @media (max-width: 420px) {
+  .startForm { padding: 16px; }
+  .startForm .primary { padding-inline: 8px; gap: 8px; font-size: 15px; }
+  .fittingActions .demo, .create .fittingActions button { font-size: 13px; }
   .startHeading { gap: 8px; }
   .startHeading .minor { font-size: .83rem; }
   .fittingNotes .eyebrow { font-size: .62rem; }

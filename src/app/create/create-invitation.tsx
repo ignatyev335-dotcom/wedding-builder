@@ -150,13 +150,13 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             {theme.code !== "EDITORIAL" && <p className={s.cue}>{designCues[theme.code]}</p>}
             <p className={s.photoNote} data-photo-required={isPhotoTheme(theme.code)}>
               {theme.code === "EDITORIAL"
-                ? "В редакторе добавьте своё фото и выберите палитру, календарь и таймер."
+                ? "Фото для примера. Добавьте своё в редакторе."
                 : isPhotoTheme(theme.code)
                   ? "Оформление не меняется. Добавьте своё фото и текст."
                   : "Оформление не меняется. Добавьте свой текст. Фото не нужно."}
             </p>
             <div className={s.fittingActions}>
-              <button type="button" onClick={() => {
+              <button type="button" aria-controls="template-picker" onClick={() => {
                 if (!picker.current) return;
                 picker.current.open = true;
                 picker.current.querySelector("summary")?.focus({ preventScroll: true });
@@ -207,7 +207,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             {!signedIn && <p>Без аккаунта доступ к редактору останется только в этом браузере. Не удаляйте cookie.</p>}
           </div>
         </fieldset>
-        <details ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>
+        <details id="template-picker" ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>
           <summary className={s.pickerSummary}>
             <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите шаблон"}</span>
             <ChevronDown size={18} aria-hidden />

@@ -1,7 +1,7 @@
 ﻿"use client";
 
 import {
-  ArrowUpRight, Check, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle, LockKeyhole, Send, Share2,
+  ArrowUpRight, Bell, Check, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle, LockKeyhole, Send, Share2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -403,7 +403,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
 
       {showTelegram && (
         <section className={p.options} aria-label="Уведомления">
-          <h2 className={p.optionHeading}>Уведомления</h2>
+          <h2 className={p.optionHeading}><Bell size={17} aria-hidden /> Уведомления</h2>
           <div className={p.setting + " " + p.telegram}>
             <div>
               <strong>{telegramProfile?.name ?? "Уведомления в Telegram"}</strong>

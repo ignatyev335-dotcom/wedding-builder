@@ -85,6 +85,14 @@
   --theme-muted: #3d5d50;
 }
 
+.composed.invitation .hero .examplePhoto {
+  position:absolute; z-index:12; top:16px; left:50%; transform:translateX(-50%);
+  width:max-content; max-width:calc(100% - 32px); padding:10px 16px; min-height:44px;
+  border:1px solid #fff9; border-radius:12px; background:#fffdf6f5; color:#34442f;
+  font:400 14px/1.45 var(--studio-sans,Arial),sans-serif; letter-spacing:normal;
+  box-shadow:0 3px 14px #221b1424; text-align:center; cursor:pointer;
+}
+.examplePhoto strong { font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .composed.invitation .hero {
   position: relative;
   display: block;

@@ -31,7 +31,7 @@
   white-space: normal;
 }
 .publish span { min-width: 0; }
-.publish:disabled { opacity: .65; }
+.controls .publish:disabled { background:var(--tint); color:var(--workspace-copy); border-color:var(--rule); opacity:1; }
 .error, .success {
   margin: 10px 0 0;
   font: 450 14px/1.45 var(--studio-sans);
@@ -76,7 +76,7 @@
   border: 1px solid var(--rule);
   border-radius: var(--studio-radius);
   background: var(--studio-paper);
-  padding: 16px var(--workspace-pad) 0;
+  padding: var(--workspace-pad) var(--workspace-pad) 0;
   min-width: 0;
 }
 .optionHeading {
@@ -85,12 +85,14 @@
   gap: 8px;
   margin: 0;
   color: var(--wine);
-  font: 500 18px/1.3 var(--studio-serif);
+  font: 550 22px/1.3 var(--studio-sans);
+  letter-spacing: -.025em;
 }
 .options .setting { padding-top: 10px; }
 .telegram { flex-wrap: wrap; }
 .telegram > div { flex-basis: 155px; }
 .telegram > button, .botHint a { min-height: 44px; }
+.options .telegram > button { border:1px solid var(--rule); border-radius:12px; padding:0 16px; background:var(--tint); }
 .botHint a { display: inline-flex; align-items: center; color: var(--wine); text-decoration: underline; }
 .options > p { margin: 0 0 14px; }
 /* A publication is a state and a handoff, not another settings form. */
@@ -104,19 +106,19 @@
 .controls {
   justify-items: start;
   gap: 10px;
-  padding: clamp(17px, 4.8cqi, 28px) var(--workspace-pad);
+  padding: var(--workspace-pad);
   border: 1px solid var(--rule);
   border-radius: var(--studio-radius);
   background: var(--studio-paper);
 }
-.controls, .share, .options { box-shadow: var(--workspace-lift); }
+.controls, .share, .options { box-shadow: var(--workspace-lift); border-radius:var(--workspace-radius); }
 .controls .heading {
   width: 100%;
   border-bottom: 1px solid var(--rule);
   padding-bottom: 15px;
   margin-bottom: 5px;
 }
-.heading h1 { font-size: clamp(30px, 7.4cqi, 40px); line-height: 1.12; }
+.heading h1 { font-size: 32px; line-height: 1.12; }
 .state, .actionRow, .blocker { width: 100%; min-width: 0; }
 .state { display: grid; gap: 5px; overflow-wrap: anywhere; }
 .stateLabel, .shareHeader, .preview, .subtle, .blocker, .sharePrimary {
@@ -126,7 +128,7 @@
 }
 .stateLabel strong {
   color: var(--studio-ink);
-  font: 500 clamp(20px, 5cqi, 28px)/1.22 var(--studio-serif);
+  font: 550 18px/1.35 var(--studio-sans);
   letter-spacing: -.025em;
 }
 .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #827568; }
@@ -135,7 +137,8 @@
 .state p, .state small, .linkNote { margin: 0; color: var(--studio-muted); font: 400 13px/1.45 var(--studio-sans); }
 .state small { margin-top: 2px; font-size: 12px; }
 .actionRow { margin-top: 4px; }
-.actionRow .publish { width: 100%; min-height: 48px; }
+.actionRow .publish { width: 100%; min-height: 48px; border-radius:12px; }
+.controls .state p, .options .setting p, .controls .blocker small { font-size:14px; hyphens:none; }
 .preview, .subtle, .blocker, .sharePrimary {
   min-height: 44px;
   color: var(--wine);

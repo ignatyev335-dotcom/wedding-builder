@@ -52,7 +52,7 @@
   border: 1px solid var(--rule);
   border-radius: 6px;
 }
-.publication { display: flex; flex-direction: column; gap: clamp(17px, 4.5cqi, 24px); min-width: 0; }
+.publication { display: flex; flex-direction: column; gap: 20px; min-width: 0; hyphens:none; }
 .tools :global(.switch) { flex-shrink: 0; }
 .guests { width: min(100%, 1040px); min-width: 0; margin: 0 auto; padding: 28px var(--gap) 60px; }
 @media (max-width: 520px) {

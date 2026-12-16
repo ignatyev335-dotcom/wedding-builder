@@ -384,7 +384,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
             </p>}
             <div ref={canvas} className={s.paper} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"}/>
+              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"}
+                onChooseCover={!expanded && edition === "free" && tab !== "after" ? () => openDesign("cover", true) : undefined}/>
             </div>
           </section>}
         </div>
