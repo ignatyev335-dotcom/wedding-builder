@@ -22,7 +22,7 @@ export const editorialThemes = [
   { slug: "silver-frost", code: "FOLK_FROST", name: "Иней и серебро", note: "Северное окно, морозные ветви и синий бархат", color: "#274766", background: "#eaf1f4", music: asDemoTrack(folkSoundtracks.silver) },
   { slug: "linen-vow", code: "FOLK_LINEN", name: "Льняный обет", note: "Льняной свадебный рушник с мареновой вышивкой и птицами", color: "#772d30", background: "#faf3e6", music: asDemoTrack(folkSoundtracks.thread) },
   { slug: "minimal-whisper", code: "WHISPER", name: "Minimal Whisper", note: "Льняная бумага, веточки и тонкие засечки; обложка с фото или без", color: "#6c7359", background: "#f8f6f0", music: { title: "Тишина", url: "" } },
-  { slug: "villa-toscana", code: "VILLA_TOSCANA", name: "Villa Toscana", note: "Сургуч, арочный портрет и гравюра тосканской виллы", color: "#414C38", background: "#F6F1E7", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
+  { slug: "villa-toscana", code: "VILLA_TOSCANA", name: "Villa Toscana", note: "Сургуч, каменный свод и тосканский пейзаж", color: "#414C38", background: "#F6F1E7", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
 ] as const satisfies readonly { slug: string; code: ThemeCode; name: string; note: string; color: string; background: string; music: { title: string; url: string } }[];
 
 /** The two illustrated designs have no portrait, even if a separate gallery is attached. */

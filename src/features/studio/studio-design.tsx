@@ -135,7 +135,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   const cover = section === "cover" && <>
     <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
-      {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте авторскую гравюру в арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
+      {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : edition === "free" ? "Сначала выберите кадр для каждого экрана, затем настройте надпись поверх фото."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>

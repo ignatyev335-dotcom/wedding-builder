@@ -1,0 +1,41 @@
+.book[data-villa-narrative] {
+  --villa-paper: #f6f1e7;
+  --villa-ivory: #fffcf5;
+  --villa-sand: #ede5d5;
+  --villa-copper: #ad815d;
+  --villa-olive: #414c38;
+  --villa-sage: #6b7055;
+  --villa-ink: #302d25;
+  --villa-muted: #625e50;
+  --villa-line: #cfc5b0;
+  --villa-seal: #7f5546;
+  --theme-bg: var(--villa-paper);
+  --theme-accent: var(--villa-olive);
+  --theme-text: var(--villa-ink);
+  isolation: isolate;
+  container: invite / inline-size;
+  background-color: var(--villa-paper);
+  color: var(--villa-ink);
+  font: 400 15px/1.65 var(--villa-body);
+  overflow-wrap: anywhere;
+}
+.book[data-villa-narrative] > .scenes { width:100%; max-width:none; min-width:0; margin:0; padding:0; display:block; }
+.book .scenes > div[data-villa-pilot-slot] { counter-reset:none; }
+.book [data-vowly-block] { scroll-margin-block-start:18px; }
+.notice { padding:16px; margin:0; color:var(--villa-muted); text-align:center; }
+.music { position:sticky; top:calc(100% - 64px); z-index:12; width:0; height:0; margin-inline-start:auto; }
+.music [data-cover-audio] { position:absolute; inset:auto 14px auto auto; margin:0; max-width:none; }
+:global(.public-invitation) .music {
+  position:fixed; inset:auto max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) auto;
+  width:44px; height:44px;
+}
+:global(.public-invitation) .music [data-cover-audio] { inset:0; }
+.book[data-villa-narrative] .music button { width:44px; height:44px; padding:0; display:grid;
+  place-items:center; background:var(--villa-ivory); color:var(--villa-olive);
+  border:1px solid var(--villa-sage); box-shadow:0 2px 12px #302d2530; }
+.book[data-villa-narrative] .music button[aria-pressed="true"] { background:var(--villa-olive); color:var(--villa-ivory); }
+.music button > :is(span, svg:nth-of-type(2)) {display:none;}
+.music [role="alert"] { position:absolute; right:0; bottom:54px; margin:0; }
+.book:has([data-vowly-block="RSVP"] :focus-within) .music { visibility:hidden; }
+/* Each legacy slot has its own styling context; don't restart its old folio numbering. */
+.book[data-villa-narrative] [data-villa-pilot-slot] [data-villa-rubric]::before { content:none; }

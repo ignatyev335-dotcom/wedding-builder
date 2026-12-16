@@ -52,7 +52,7 @@ export default async function EditorialDemoPage({ params }: Props) {
       </aside>}
       {folk && <FolkMusicSamples/>}
       {theme.code === "VILLA_TOSCANA" && <aside className={styles.folkCustomize} aria-label="Демонстрационные варианты Villa Toscana">
-        <div><h2>Письмо из Тосканы</h2><p>В примере оставили гравюру. В своём приглашении можно загрузить портрет.</p></div>
+        <div><h2>Письмо из Тосканы</h2><p>В примере в каменной арке открыт вид на Тоскану. В своём приглашении можно загрузить портрет.</p></div>
         <div className={styles.folkActions}>
           <Link href="/create?theme=villa-toscana" className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true"/></Link>
           <Link href="/demo/villa-toscana/after-wedding" className={styles.after}>Как выглядит после свадьбы <ArrowUpRight size={15} aria-hidden="true"/></Link>

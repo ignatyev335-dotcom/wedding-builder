@@ -1,0 +1,313 @@
+/* Two pieces of stationery on a shared table, not a row of mixer presets.
+   All dimensions follow the actual invitation width, including editor previews. */
+.welcome,
+.dates {
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  color: var(--villa-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.welcome {
+  padding: clamp(54px, 9cqi, 92px) clamp(22px, 7cqi, 60px) clamp(22px, 4cqi, 42px);
+  background: radial-gradient(ellipse at 38% 38%, #fffaf0, transparent 70%);
+}
+
+.letter,
+.calendar {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  margin-inline: auto;
+  min-width: 0;
+  width: 100%;
+}
+
+/* Stretch only the paper's blank body; leave its four real torn edges intact.
+   Keeping this layer separate from the type lets an extra paragraph grow freely. */
+.letter::before,
+.calendar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6px;
+  pointer-events: none;
+  background: var(--villa-ivory) padding-box;
+  border: 18px solid transparent;
+  border-image: url("/vowly/villa/narrative-paper.webp") 46 fill / 18px stretch;
+  filter: drop-shadow(0 2px 2px #64442433) drop-shadow(1px 9px 10px #77502b25);
+}
+.letter::before { transform: rotate(-1.1deg); }
+.letter { max-width: 552px; padding-block: clamp(36px, 7cqi, 62px) clamp(17px, 3cqi, 30px); }
+
+.letterBranch,
+.calendarBranch {
+  display: block;
+  position: absolute;
+  pointer-events: none;
+  user-select: none;
+  height: auto;
+  max-width: none;
+  filter: drop-shadow(0 3px 1px #432f1945) drop-shadow(1px 7px 6px #4e391532);
+}
+.letterBranch {
+  width: min(38cqi, 166px);
+  top: -8cqi;
+  right: -5cqi;
+  transform: rotate(188deg);
+}
+
+.letter .hand,
+.calendar .hand {
+  text-align: center;
+  font: italic 400 clamp(27px, 8.6cqi, 40px)/1.28 var(--villa-display);
+  letter-spacing: -.035em;
+  color: var(--villa-ink);
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  margin: 0 auto;
+  padding-inline: 5%;
+}
+.letter .hand:lang(zh),
+.calendar .hand:lang(zh) {
+  font-style: normal;
+  letter-spacing: normal;
+}
+.letter .hand {
+  width: 94%;
+  padding: 3cqi 8% 0;
+  font-size: clamp(29px, 10.1cqi, 50px);
+}
+.letter .hand[data-long] { font-size: clamp(23px, 7.8cqi, 36px); }
+.letter .hand::after {
+  content: "";
+  display: block;
+  width: min(38%, 98px);
+  height: 7px;
+  margin: clamp(13px, 4cqi, 21px) auto;
+  background:
+    radial-gradient(closest-side, #99744e 75%, transparent) center / 6px 6px no-repeat,
+    linear-gradient(90deg, transparent, var(--villa-copper) 40%, transparent 42% 58%, var(--villa-copper) 60%, transparent) center / 100% 1px no-repeat;
+}
+.letter p {
+  margin: 0 auto;
+  width: 83%;
+  max-width: 34ch;
+  font: 400 clamp(15px, 4.3cqi, 18px)/1.65 var(--villa-body);
+  letter-spacing: normal;
+  text-wrap: balance;
+  white-space: pre-line;
+  text-align: center;
+  color: var(--villa-ink);
+}
+.letter .etching {
+  width: 96%;
+  height: auto;
+  display: block;
+  margin: clamp(15px, 5cqi, 26px) auto 0;
+  mix-blend-mode: multiply;
+  opacity: .8;
+  filter: saturate(.56);
+}
+
+.dates {
+  container: villa-dates / inline-size;
+  background: radial-gradient(ellipse at 60% 48%, #dac6a454, transparent 68%);
+}
+.spread {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: end;
+  justify-items: center;
+  gap: clamp(22px, 6cqi, 32px);
+  margin: 0 auto;
+  padding: clamp(35px, 6cqi, 56px) clamp(19px, 6cqi, 46px) clamp(48px, 8cqi, 82px);
+  max-width: 796px;
+}
+.calendar {
+  box-sizing: border-box;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  max-width: 380px;
+  padding: clamp(24px, 5.5cqi, 34px) 0;
+  padding-block-end: clamp(32px, 9cqi, 42px);
+}
+.calendarBranch {
+  width: 22cqi;
+  bottom: -8.5cqi;
+  left: -5cqi;
+  transform: rotate(15deg);
+}
+.calendar .hand {
+  font-size: clamp(21px, 7.5cqi, 30px);
+  padding-inline: 4%;
+}
+.calendar [data-invitation-date] {
+  margin: 0 auto;
+  width: 87%;
+  max-width: 340px;
+}
+/* The visible highlight carries the day; assistive technology gets a
+   complete localised date rather than forty-two loose numbers. */
+.calendar time {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+.calendar [data-invitation-date] > div > div:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  margin: 5cqi auto 4cqi;
+  color: var(--villa-ink);
+  font: 500 clamp(12px, 4cqi, 16px)/1.45 var(--villa-body);
+  text-transform: uppercase;
+  letter-spacing: .075em;
+}
+.calendar [data-invitation-date] i { font-style: normal; }
+.calendar [data-invitation-date] > div > div:first-child::before,
+.calendar [data-invitation-date] > div > div:first-child::after {
+  content: "";
+  min-width: 8px;
+  max-width: 52px;
+  flex: 1;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--villa-copper));
+}
+.calendar [data-invitation-date] > div > div:first-child::after { transform: scaleX(-1); }
+.calendar [data-month-grid] {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+  row-gap: 1cqi;
+  font: 400 clamp(14px, 5.1cqi, 19px)/1 var(--villa-display);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.calendar [data-month-grid] small {
+  display: block;
+  width: 100%;
+  padding-block: 0 2.5cqi;
+  margin-bottom: 1.5cqi;
+  font: 500 clamp(10px, 3.4cqi, 12px)/1.1 var(--villa-body);
+  text-transform: uppercase;
+  color: var(--villa-muted);
+  border-bottom: 1px solid #70513332;
+}
+.calendar [data-month-grid] span {
+  display: grid;
+  place-items: center;
+  width: 9.1cqi;
+  height: 9.1cqi;
+  line-height: 1;
+}
+/* Preserve the underlying 42 civil slots; collapse only rows with no dates. */
+.calendar [data-month-grid]:not(:has(span:nth-of-type(36):not(:empty))) span:nth-of-type(n+36),
+.calendar [data-month-grid]:not(:has(span:nth-of-type(29):not(:empty))) span:nth-of-type(n+29) {
+  display: none;
+}
+.calendar [data-selected-day] {
+  background: var(--villa-olive);
+  color: var(--villa-ivory);
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px #241e1850, 0 0 0 1px #f4e7d2, 0 0 0 2px var(--villa-copper);
+}
+
+.arch[data-vowly-block] {
+  box-sizing: border-box;
+  position: relative;
+  width: min(100%, 280px);
+  text-align: center;
+  container-type: inline-size;
+  border-radius: 50% 50% 4px 4px / min(45cqi, 140px) min(45cqi, 140px) 4px 4px;
+  background:
+    linear-gradient(135deg, #f8ebbb1e, transparent 58%, #251f1230),
+    var(--villa-olive);
+  color: var(--villa-ivory);
+  box-shadow: inset 0 1px 1px #fff3cc69, inset 0 -2px 2px #16161038,
+    0 2px 2px #3a301435, 1px 9px 15px #4d38162b;
+}
+.arch::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1px solid #edd7a65c;
+  border-radius: inherit;
+  pointer-events: none;
+}
+.arch .star {
+  display: block;
+  color: #ead4a6;
+  width: 9.5cqi;
+  height: auto;
+  margin: 13cqi auto 3cqi;
+}
+.arch h2 {
+  width: 73%;
+  text-align: center;
+  margin: 0 auto 7cqi;
+  color: var(--villa-ivory);
+  font: 400 clamp(20px, 8.6cqi, 27px)/1.22 var(--villa-display);
+  text-wrap: balance;
+  letter-spacing: -.02em;
+  overflow-wrap: anywhere;
+}
+.arch h2[data-long] { font-size: clamp(17px, 7.6cqi, 22px); }
+.arch [data-countdown-art] {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: 82%;
+  row-gap: 7cqi;
+  margin: 0 auto;
+  font-size: clamp(35px, 15.5cqi, 49px);
+}
+.arch [data-countdown-unit] {
+  display: grid;
+  align-items: center;
+  container-type: inline-size;
+  grid-template-rows: 1.06em auto;
+}
+.arch [data-countdown-value] {
+  display: block;
+  font: 400 1em/1.05 var(--villa-display);
+  font-size: min(1em, calc(161cqi / var(--villa-places)));
+  letter-spacing: -.018em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.arch small {
+  margin-top: 5px;
+  color: var(--villa-ivory);
+  font: 400 clamp(13px, 13cqi, 16px)/1.2 var(--villa-body);
+}
+.arch .laurel {
+  display: block;
+  width: 42cqi;
+  height: auto;
+  color: #ead4a6;
+  margin: 8cqi auto 10cqi;
+}
+
+@container villa-dates (min-width: 630px) {
+  .dates[data-villa-date-spread="paired"] .spread {
+    grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
+    gap: clamp(20px, 3.4cqi, 32px);
+  }
+  .dates[data-villa-date-spread="paired"] .arch { width: 100%; }
+}
+
+@media (forced-colors: active) {
+  .calendar [data-selected-day], .arch { outline: 2px solid currentColor; }
+}

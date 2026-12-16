@@ -151,7 +151,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <p className={s.photoNote} data-photo-required={theme.code !== "VILLA_TOSCANA" && isPhotoTheme(theme.code)}>
               {theme.code === "EDITORIAL"
                 ? "В редакторе добавьте своё фото и выберите палитру, календарь и таймер."
-                : theme.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте гравюру. Оформление уже подобрано."
+                : theme.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж. Оформление уже подобрано."
                 : isPhotoTheme(theme.code)
                   ? "Оформление не меняется. Добавьте своё фото и текст."
                   : "Оформление не меняется. Добавьте свой текст. Фото не нужно."}

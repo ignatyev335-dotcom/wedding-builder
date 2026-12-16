@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 
 import type {
   PersonalizedGuest,
@@ -11,6 +11,7 @@ import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getInvitationDesignStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
+import { VillaNarrativeOpening } from "./villa-narrative-invitation";
 import invitationStyle from "./theme/invitation.module.css";
 import whisperStyle from "./theme/whisper.module.css";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
@@ -29,6 +30,7 @@ export function PublicInvitation({
   const setLanguage = useWeddingStore((state) => state.setLanguage);
   const [previewData, setPreviewData] = useState(initialData);
   const [ready, setReady] = useState(false);
+  const initialHeroId = useId();
   const rootRef = useRef<HTMLElement>(null);
   useEffect(() => {
     initialize(previewData);
@@ -160,6 +162,9 @@ export function PublicInvitation({
       {ready ? (
         <InvitationPreview motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
+      ) : initialData.currentTheme === "VILLA_TOSCANA" ? (
+        <VillaNarrativeOpening data={initialData} language={initialData.language} id={initialHeroId}
+          postWedding={initialData.postWeddingMode}/>
       ) : isCoverTheme(initialData.currentTheme) ? (
         <InvitationCover
           theme={initialData.currentTheme}

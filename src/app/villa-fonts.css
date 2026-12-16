@@ -158,3 +158,9 @@
   position:absolute; inset-inline:0; inset-block-start:12px; z-index:1; pointer-events:none; text-align:center;
 }
 [data-invitation-theme='VILLA_TOSCANA'] [data-villa-map-help] {font-size:12px; margin:4px 0; color:#625E50;}
+[data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] {
+  padding: 3px;
+  border-radius: 6px;
+  background: #fffcf5ee;
+  box-shadow: 0 2px 10px #302d2534;
+}

@@ -18,7 +18,7 @@ import { Keepsake } from "./illustrations";
 import { invitationDay } from "./invitation-time";
 import css from "./cover.module.css";
 import { WhisperCover } from "./whisper";
-import { VillaCover } from "./villa-cover";
+import { VillaNarrativeHero } from "../villa-narrative-hero";
 
 const covers = {
   CLASSIC: "letter",
@@ -99,8 +99,8 @@ export function InvitationCover({
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
   if (selected?.code === "VILLA_TOSCANA") {
-    return <VillaCover first={first} second={second} dateText={dateText} date={date ? weddingDate : ""}
-      language={language} image={photo} mobileImage={mobilePhoto}
+    return <VillaNarrativeHero first={first} second={second} dateText={dateText} date={date ? weddingDate : ""}
+      place={venueName} language={language} image={photo} mobileImage={mobilePhoto}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       compact={compact} postWedding={postWedding} coverLayout={coverLayout}
       intro={villaIntro} introKey={villaIntroKey} invitationHref={villaScrollTo} rsvpHref={replyTo}/>;

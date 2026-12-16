@@ -98,7 +98,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const guests = tab === "guests";
   const group = tab === "design" ? "design" : tab === "media" ? mediaReturn : tab === "publish" ? "publish" : "content";
   const secondary = !guests && tab !== group;
-  const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests);
+  const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests, designTheme === "VILLA_TOSCANA");
   // Aim once on entering Style (including a direct link). Switching palettes
   // or finishes must not pull the reader back to the first chapter.
   const decorChapter = sections.includes("WELCOME") ? "WELCOME" : sections.find(code => code !== "HERO");

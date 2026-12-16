@@ -225,7 +225,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       venueAddress: "Демонстрационная площадка", countdownTitle: "До нашей встречи",
       invitationText: "Будем счастливы собрать самых близких, сказать друг другу «да» и разделить этот день с вами.",
       timelineEvents: moments.map(([time, title], i) => ({id: "villa-" + i, time, title})),
-      blockOrder: ["GALLERY", "COUNTDOWN", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"],
+      blockOrder: ["COUNTDOWN", "TIMELINE", "GALLERY", "MAP", "TRANSFER", "DRESS_CODE", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"],
       moduleVisibility: { ...demo.moduleVisibility, TRANSFER: true },
       colorPalette: ["#DDD0B7", "#B6A486", "#87886C", "#675C49", "#424A37"],
       galleryPhotos: ["/vowly/villa/villa-landscape.svg"],

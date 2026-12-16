@@ -57,9 +57,9 @@ import themeStyle from "./theme/invitation.module.css";
 import { WhisperMapMotif, WhisperSprig, whisperArt } from "./theme/whisper";
 import whisperStyle from "./theme/whisper.module.css";
 import { WhisperChapterIcon, WhisperMoment } from "./theme/whisper-icons";
-import { VillaCalendar, VillaColophon, VillaCountdown, VillaEmblem, VillaLandscape, VillaPhone } from "./theme/villa-chapters";
+import { VillaNarrativeInvitation } from "./villa-narrative-invitation";
+import { VillaColophon, VillaCountdown, VillaEmblem, VillaLandscape, VillaPhone } from "./theme/villa-chapters";
 import villaStyle from "./theme/villa-chapters.module.css";
-import villaRsvp from "./theme/villa-rsvp.module.css";
 import folkStyle from "./theme/folk-edition.module.css";
 import folkFaq from "./theme/folk-faq.module.css";
 import { folkBloomEdition } from "./theme/folk-bloom";
@@ -99,6 +99,7 @@ export function InvitationPreview({
   coverPreviewFeed?: CoverPreviewFeed;
 }) {
   const draft = useWeddingStore();
+  const edition = useMemo(() => effectiveDesign(draft), [draft]);
   const {
     slug,
     partnerOneName,
@@ -161,7 +162,7 @@ export function InvitationPreview({
     postWeddingThankYouText,
     language: invitationLanguage,
     removeBranding,
-  } = useMemo(() => effectiveDesign(draft), [draft]);
+  } = edition;
   const language = rehearsalLanguage ?? invitationLanguage;
   const t = weddingCopy[language];
   const contactNumber = coordinatorNumber(coordinatorPhone);
@@ -256,7 +257,7 @@ export function InvitationPreview({
   const rsvpSection = (
     <section
       data-vowly-block="RSVP"
-      className={`wedding-module wedding-rsvp ${villa ? villaRsvp.skin : ""}`}
+      className="wedding-module wedding-rsvp"
     >
       {showDecorativeIcons && <Users size={19} />}
       {ornament("RSVP")}
@@ -275,7 +276,6 @@ export function InvitationPreview({
         </button>
       ) : isRsvpSent && receipt ? (
         <RsvpSuccessActions
-          villa={villa}
           walletAvailable={walletAvailable}
           magicToken={receipt.magicToken}
           slug={slug}
@@ -289,7 +289,6 @@ export function InvitationPreview({
         />
       ) : (
         <RsvpQuestionnaire
-          villa={villa}
           isPublic={isPublic && !rehearsalLanguage}
           languageOverride={rehearsalLanguage}
           personalizedGuest={receipt ?? personalizedGuest}
@@ -303,185 +302,7 @@ export function InvitationPreview({
     </section>
   );
 
-  const invitation = (
-    <article
-      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${whisper ? whisperStyle.edition : ""} ${villa ? villaStyle.edition : ""} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
-        designTheme ? "has-dynamic-theme" : ""
-      }`}
-      style={getInvitationDesignStyle(designTheme, customFont, composer)}
-      data-invitation-theme={currentTheme}
-      data-chronology-finish={universalDesign ? "relief" : undefined}
-      data-composer-palette={composer?.palette}
-      data-photo-chapters={chapterStyle}
-      data-chapter-finish={modernChapters ? composer?.chapterFinish ?? defaultPhotoChapterFinish : undefined}
-      lang={villa ? {RU:"ru", EN:"en", ZH:"zh-CN"}[language] : language.toLowerCase()}
-    >
-      {customFontFace && <style>{customFontFace}</style>}
-      {rehearsalLanguage ? (
-        <OrderedChapters order={blockOrder} prefix={chapterId}>{rsvpSection}</OrderedChapters>
-      ) : <>
-      {selectedAudioSource && (
-        <InvitationMusic
-          key={selectedAudioSource}
-          source={selectedAudioSource}
-          title={selectedAudioName}
-          language={language}
-        />
-      )}
-
-      {decorativeAsset && (
-        <Image
-          className={`wedding-decorative-asset asset-${decorativeAsset.type.toLowerCase()}`}
-          src={decorativeAsset.url}
-          width={112}
-          height={112}
-          unoptimized
-          alt=""
-        />
-      )}
-
-      {whisper && !activePostWeddingMode && (
-        <nav className={whisperStyle.weddingNav} aria-label={{RU:"Разделы приглашения",EN:"Wedding navigation",ZH:"邀请导航"}[language]}>
-          <a href={"#" + chapterId + "HERO"}>{{RU:"Приглашение",EN:"Invitation",ZH:"邀请"}[language]}</a>
-          {platformContent.timelineEnabled && moduleVisibility.TIMELINE && <a href={"#" + chapterId + "TIMELINE"}>{{RU:"Программа",EN:"Schedule",ZH:"安排"}[language]}</a>}
-          {platformContent.mapEnabled && moduleVisibility.MAP && <a href={"#" + chapterId + "MAP"}>{{RU:"Для гостей",EN:"Venue",ZH:"地点"}[language]}</a>}
-          {faqItems.length > 0 && !hiddenBlocks?.includes("FAQ") && <a href={"#" + chapterId + "FAQ"}>FAQ</a>}
-        </nav>
-      )}
-      {hasDesignedCover ? (
-        <section id={whisper || villa ? chapterId + "HERO" : undefined} data-vowly-block="HERO" className={`wedding-hero ${themeStyle.hero}`}>
-          <InvitationCover
-            coverPreviewFeed={coverPreviewFeed}
-            plainCaption={universalDesign && !isPublic}
-            mobileComposition={universalDesign}
-            theme={currentTheme}
-            partnerOneName={partnerOneName}
-            partnerTwoName={partnerTwoName}
-            weddingDate={weddingDate}
-            venueName={moduleVisibility.MAP && platformContent.mapEnabled && venueName !== "Место проведения" ? venueName : undefined}
-            language={language}
-            {...cover}
-            coverFont={coverFont}
-            coverLayout={coverLayout}
-            photoComposer={composer}
-            composerDevice={previewMode}
-            postWedding={activePostWeddingMode}
-            motion={motionCover}
-            replyTo={whisper && guestCanReply ? "#" + chapterId + "RSVP" : undefined}
-            villaIntro={villa && allowVillaIntro && !personalizedGuest}
-            villaIntroKey={villa && (isPublic || slug === "villa-toscana-demo") && slug ? slug : undefined}
-            villaScrollTo={villa && !activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled
-              ? "#" + chapterId + "WELCOME" : undefined}
-          />
-        </section>
-      ) : (
-        <section
-          data-vowly-block="HERO"
-          className={`wedding-hero break-words hyphens-auto overflow-hidden ${
-            activeHeroImageDesktop || activeHeroImageMobile || coverPhoto ? "has-cover" : ""
-          }`}
-        >
-          {(activeHeroImageDesktop || activeHeroImageMobile || coverPhoto) && (
-            <>
-              {previewMode ? (
-                <Image
-                  className="wedding-cover"
-                  src={
-                    previewMode === "mobile"
-                      ? activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!
-                      : activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!
-                  }
-                  alt=""
-                  fill
-                  priority
-                  unoptimized
-                />
-              ) : (
-                <>
-                  <Image
-                    className="wedding-cover hidden md:block"
-                    src={activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!}
-                    alt=""
-                    fill
-                    priority
-                    unoptimized
-                  />
-                  <Image
-                    className="wedding-cover block md:hidden"
-                    src={activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!}
-                    alt=""
-                    fill
-                    priority
-                    unoptimized
-                  />
-                </>
-              )}
-              <div className="wedding-cover-overlay" />
-            </>
-          )}
-          <span className="wedding-kicker">
-            {activePostWeddingMode ? "Этот день останется с нами" : t.invitation}
-          </span>
-          <div className="boho-sun" aria-hidden="true" />
-          <h1 className="wedding-couple-names flex max-w-full flex-col items-center overflow-hidden break-words px-2 text-center leading-none tracking-tight">
-            <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
-              {partnerOneName}
-            </span>
-            <i className="text-2xl md:text-3xl" aria-hidden="true">
-              &amp;
-            </i>
-            <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
-              {partnerTwoName}
-            </span>
-          </h1>
-          <p>{activePostWeddingMode ? "Спасибо, что были с нами!" : formattedDate}</p>
-          <span className="wedding-scroll-line" />
-        </section>
-      )}
-
-      {hasDesignedCover && !folkCollection && !modernChapters && !whisper && !villa && !activePostWeddingMode && (
-        <InvitationGuide
-          order={blockOrder}
-          prefix={chapterId}
-          language={language}
-          visible={{
-            TIMELINE: platformContent.timelineEnabled && moduleVisibility.TIMELINE,
-            MAP: platformContent.mapEnabled && moduleVisibility.MAP,
-            RSVP: platformContent.rsvpEnabled && moduleVisibility.RSVP,
-          }}
-        />
-      )}
-
-      {!activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled && (
-        <section id={villa ? chapterId + "WELCOME" : undefined} className="wedding-welcome" data-vowly-block="WELCOME">
-          <div className={themeStyle.salutation}>
-            {ornament("WELCOME")}
-            {modernChapters || whisper || villa ? (
-              <>
-                <h2>{greetingName || t.dearGuests}</h2>
-                <p>{invitationText.trim() ? invitationText : t.welcome}</p>
-              </>
-            ) : (
-              <>
-                {greetingName ? <span className={folk ? folkStyle.salute : undefined}>{greetingName}</span>
-                  : chapterRubrics && <span>{t.dearGuests}</span>}
-                <h2>{t.welcome}</h2>
-                <p>{invitationText}</p>
-              </>
-            )}
-          </div>
-          {hasDesignedCover && actualDate && (villa ? <VillaCalendar date={actualDate} language={language}/> :
-            <WeddingDateCard
-              date={actualDate}
-              language={language}
-              theme={currentTheme}
-              calendarStyle={calendarStyle}
-            />
-          )}
-        </section>
-      )}
-
-      <OrderedChapters order={blockOrder} prefix={chapterId}>
+  const invitationChapters = <>
       {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
           {ornament("GALLERY")}
@@ -780,10 +601,17 @@ export function InvitationPreview({
         </section>
       )}
 
-      {guestCanReply && rsvpSection}
-      </OrderedChapters>
-      {villa && !activePostWeddingMode && <VillaColophon first={partnerOneName} second={partnerTwoName} date={actualDate} language={language}/>}
-      {!removeBranding && (
+  </>;
+  const music = selectedAudioSource && (
+        <InvitationMusic
+          key={selectedAudioSource}
+          source={selectedAudioSource}
+          title={selectedAudioName}
+          language={language}
+        />
+      );
+  const closing = villa && !activePostWeddingMode && <VillaColophon first={partnerOneName} second={partnerTwoName} date={actualDate} language={language}/>;
+  const signature = !removeBranding && (
         <footer className="vowly-signature">
           {whisper && <div className={whisperStyle.colophon}><span>{[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join(" & ")}</span><WhisperSprig/></div>}
           {platformContent.footerText}
@@ -796,7 +624,192 @@ export function InvitationPreview({
             </>
           )}
         </footer>
+      );
+
+  if (villa) {
+    return <VillaNarrativeInvitation data={edition} language={language} prefix={chapterId}
+      previewMode={previewMode} activePostWedding={activePostWeddingMode}
+      openEnvelope={allowVillaIntro && !personalizedGuest}
+      introKey={(isPublic || slug === "villa-toscana-demo") && slug ? slug : undefined}
+      rehearsalLanguage={rehearsalLanguage} personalizedGuest={personalizedGuest}
+      isPublic={isPublic} walletAvailable={walletAvailable} guestCanReply={guestCanReply}
+      chapters={invitationChapters.props.children} music={music} closing={closing} signature={signature}/>;
+  }
+
+  const invitation = (
+    <article
+      className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${whisper ? whisperStyle.edition : ""} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
+        designTheme ? "has-dynamic-theme" : ""
+      }`}
+      style={getInvitationDesignStyle(designTheme, customFont, composer)}
+      data-invitation-theme={currentTheme}
+      data-chronology-finish={universalDesign ? "relief" : undefined}
+      data-composer-palette={composer?.palette}
+      data-photo-chapters={chapterStyle}
+      data-chapter-finish={modernChapters ? composer?.chapterFinish ?? defaultPhotoChapterFinish : undefined}
+      lang={language.toLowerCase()}
+    >
+      {customFontFace && <style>{customFontFace}</style>}
+      {rehearsalLanguage ? (
+        <OrderedChapters order={blockOrder} prefix={chapterId}>{rsvpSection}</OrderedChapters>
+      ) : <>
+      {music}
+
+      {decorativeAsset && (
+        <Image
+          className={`wedding-decorative-asset asset-${decorativeAsset.type.toLowerCase()}`}
+          src={decorativeAsset.url}
+          width={112}
+          height={112}
+          unoptimized
+          alt=""
+        />
       )}
+
+      {whisper && !activePostWeddingMode && (
+        <nav className={whisperStyle.weddingNav} aria-label={{RU:"Разделы приглашения",EN:"Wedding navigation",ZH:"邀请导航"}[language]}>
+          <a href={"#" + chapterId + "HERO"}>{{RU:"Приглашение",EN:"Invitation",ZH:"邀请"}[language]}</a>
+          {platformContent.timelineEnabled && moduleVisibility.TIMELINE && <a href={"#" + chapterId + "TIMELINE"}>{{RU:"Программа",EN:"Schedule",ZH:"安排"}[language]}</a>}
+          {platformContent.mapEnabled && moduleVisibility.MAP && <a href={"#" + chapterId + "MAP"}>{{RU:"Для гостей",EN:"Venue",ZH:"地点"}[language]}</a>}
+          {faqItems.length > 0 && !hiddenBlocks?.includes("FAQ") && <a href={"#" + chapterId + "FAQ"}>FAQ</a>}
+        </nav>
+      )}
+      {hasDesignedCover ? (
+        <section id={whisper ? chapterId + "HERO" : undefined} data-vowly-block="HERO" className={`wedding-hero ${themeStyle.hero}`}>
+          <InvitationCover
+            coverPreviewFeed={coverPreviewFeed}
+            plainCaption={universalDesign && !isPublic}
+            mobileComposition={universalDesign}
+            theme={currentTheme}
+            partnerOneName={partnerOneName}
+            partnerTwoName={partnerTwoName}
+            weddingDate={weddingDate}
+            venueName={moduleVisibility.MAP && platformContent.mapEnabled && venueName !== "Место проведения" ? venueName : undefined}
+            language={language}
+            {...cover}
+            coverFont={coverFont}
+            coverLayout={coverLayout}
+            photoComposer={composer}
+            composerDevice={previewMode}
+            postWedding={activePostWeddingMode}
+            motion={motionCover}
+            replyTo={whisper && guestCanReply ? "#" + chapterId + "RSVP" : undefined}
+
+          />
+        </section>
+      ) : (
+        <section
+          data-vowly-block="HERO"
+          className={`wedding-hero break-words hyphens-auto overflow-hidden ${
+            activeHeroImageDesktop || activeHeroImageMobile || coverPhoto ? "has-cover" : ""
+          }`}
+        >
+          {(activeHeroImageDesktop || activeHeroImageMobile || coverPhoto) && (
+            <>
+              {previewMode ? (
+                <Image
+                  className="wedding-cover"
+                  src={
+                    previewMode === "mobile"
+                      ? activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!
+                      : activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!
+                  }
+                  alt=""
+                  fill
+                  priority
+                  unoptimized
+                />
+              ) : (
+                <>
+                  <Image
+                    className="wedding-cover hidden md:block"
+                    src={activeHeroImageDesktop ?? activeHeroImageMobile ?? coverPhoto!}
+                    alt=""
+                    fill
+                    priority
+                    unoptimized
+                  />
+                  <Image
+                    className="wedding-cover block md:hidden"
+                    src={activeHeroImageMobile ?? activeHeroImageDesktop ?? coverPhoto!}
+                    alt=""
+                    fill
+                    priority
+                    unoptimized
+                  />
+                </>
+              )}
+              <div className="wedding-cover-overlay" />
+            </>
+          )}
+          <span className="wedding-kicker">
+            {activePostWeddingMode ? "Этот день останется с нами" : t.invitation}
+          </span>
+          <div className="boho-sun" aria-hidden="true" />
+          <h1 className="wedding-couple-names flex max-w-full flex-col items-center overflow-hidden break-words px-2 text-center leading-none tracking-tight">
+            <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
+              {partnerOneName}
+            </span>
+            <i className="text-2xl md:text-3xl" aria-hidden="true">
+              &amp;
+            </i>
+            <span className="wedding-couple-name text-3xl sm:text-5xl md:text-6xl lg:text-7xl">
+              {partnerTwoName}
+            </span>
+          </h1>
+          <p>{activePostWeddingMode ? "Спасибо, что были с нами!" : formattedDate}</p>
+          <span className="wedding-scroll-line" />
+        </section>
+      )}
+
+      {hasDesignedCover && !folkCollection && !modernChapters && !whisper && !activePostWeddingMode && (
+        <InvitationGuide
+          order={blockOrder}
+          prefix={chapterId}
+          language={language}
+          visible={{
+            TIMELINE: platformContent.timelineEnabled && moduleVisibility.TIMELINE,
+            MAP: platformContent.mapEnabled && moduleVisibility.MAP,
+            RSVP: platformContent.rsvpEnabled && moduleVisibility.RSVP,
+          }}
+        />
+      )}
+
+      {!activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled && (
+        <section className="wedding-welcome" data-vowly-block="WELCOME">
+          <div className={themeStyle.salutation}>
+            {ornament("WELCOME")}
+            {modernChapters || whisper ? (
+              <>
+                <h2>{greetingName || t.dearGuests}</h2>
+                <p>{invitationText.trim() ? invitationText : t.welcome}</p>
+              </>
+            ) : (
+              <>
+                {greetingName ? <span className={folk ? folkStyle.salute : undefined}>{greetingName}</span>
+                  : chapterRubrics && <span>{t.dearGuests}</span>}
+                <h2>{t.welcome}</h2>
+                <p>{invitationText}</p>
+              </>
+            )}
+          </div>
+          {hasDesignedCover && actualDate && (
+            <WeddingDateCard
+              date={actualDate}
+              language={language}
+              theme={currentTheme}
+              calendarStyle={calendarStyle}
+            />
+          )}
+        </section>
+      )}
+
+      <OrderedChapters order={blockOrder} prefix={chapterId}>
+        {invitationChapters.props.children}
+        {guestCanReply && rsvpSection}
+      </OrderedChapters>
+      {closing}
+      {signature}
       </>}
     </article>
   );

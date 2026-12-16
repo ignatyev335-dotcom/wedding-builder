@@ -18,6 +18,7 @@ registerHooks({
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
     if (["./invitation-time", "./photo-composer", "./studio-cover-device", "./design-proof"].includes(name))
       return next(name + ".ts", context);
+    if (name === "../villa-narrative-hero") return next(name + ".tsx", context);
     if (context.parentURL?.startsWith(themeDir.href) && name.startsWith("./") && !name.endsWith(".module.css"))
       return next(name + ".tsx", context);
     if (name === "next/image") return { shortCircuit: true,
@@ -27,7 +28,7 @@ registerHooks({
   load(url, context, next) {
     if (url.endsWith(".module.css"))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx"))
+    if (!(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx"))
       return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
