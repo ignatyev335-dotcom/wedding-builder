@@ -159,6 +159,76 @@ async function desktop(page) {
   }
 }
 
+async function projectNavigation(page) {
+  const builder = new URL(page.url());
+  const projects = page.getByRole("link", { name: "Мои приглашения", exact: true });
+  const title = page.locator("[data-studio-project-name]");
+  for (const width of [320, 390, 880, 1121, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    assert.equal(await title.textContent(), "Глеб и Мила");
+    assert.equal(await page.getByRole("link", { name: "Личный кабинет", exact: true }).count(), 0);
+    const exit = await projects.boundingBox();
+    const preview = await toggle(page).boundingBox();
+    const identity = await title.boundingBox();
+    assert.ok(exit && preview && identity && identity.width >= 70 && exit.height >= 44 && preview.height >= 44, "Distinct named controls remain finger-sized");
+    assert.ok(identity.x + identity.width <= exit.x && exit.x + exit.width <= preview.x + 1
+      && preview.x + preview.width <= width, "Project title, exit and preview do not overlap at " + width);
+    if (shots) await page.screenshot({ path: shots + "/project-navigation-" + width + ".png" });
+    if (width >= 880) {
+      const tabs = await page.getByRole("navigation", { name: "Редактор приглашения" }).boundingBox();
+      assert.ok(tabs.x >= identity.x + identity.width && tabs.x + tabs.width <= exit.x + 1
+        && tabs.height <= 75 && preview.y < 20, "Desktop top bar holds a single row at " + width
+          + ": " + JSON.stringify({ identity, tabs, exit, preview }));
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await toggle(page).tap();
+  const back = page.getByRole("button", { name: "К правкам", exact: true });
+  await back.waitFor();
+  assert.equal(await projects.count(), 0, "No project exit in the preview");
+  await back.tap();
+  await projects.waitFor();
+  assert.equal(new URL(page.url()).pathname, builder.pathname);
+  await page.locator('[data-studio-tab="guests"]').tap();
+  await back.waitFor();
+  assert.equal(await projects.count(), 0, "No competing exit in guest settings");
+  await back.tap();
+  await projects.waitFor();
+  assert.equal(new URL(page.url()).pathname, builder.pathname);
+  const id = builder.pathname.split("/").at(-1);
+  const api = "/api/wedding-sites/" + id;
+  const text = "До встречи под старой липой, дорогие друзья!";
+  const welcome = page.getByLabel("Обращение к гостям");
+  if (!(await welcome.isVisible())) await page.locator('[data-studio-block="WELCOME"] button[aria-expanded]').tap();
+  const contentRoute = "**" + api + "/content";
+  let release;
+  let entered;
+  const inFlight = new Promise(resolve => { entered = resolve; });
+  const held = new Promise(resolve => { release = resolve; });
+  await page.route(contentRoute, async route => {
+    if (route.request().method() !== "PATCH") return route.continue();
+    entered();
+    await held;
+    await route.continue().catch(() => undefined);
+  });
+  try {
+    await welcome.fill(text);
+    await projects.tap();
+    await Promise.race([inFlight, page.waitForURL(/\/dashboard/).then(() => assert.fail("Navigated away before saving"))]);
+    assert.equal(new URL(page.url()).pathname, builder.pathname, "Stay in the editor until the pending changes are acknowledged");
+    release();
+    await page.waitForURL(/\/dashboard\?project=/);
+  } finally {
+    release();
+    await page.unroute(contentRoute);
+  }
+  assert.equal(new URL(page.url()).searchParams.get("project"), id);
+  await page.locator('[data-account-overview="' + id + '"]').waitFor();
+  const saved = await page.request.get(api);
+  assert.equal(saved.status(), 200);
+  assert.equal((await saved.json()).invitationText, text);
+}
+
 async function stickyMobileHeader(page) {
   const swipe = async () => {
     const cdp = await page.context().newCDPSession(page);
@@ -174,7 +244,7 @@ async function stickyMobileHeader(page) {
     } finally { await cdp.detach(); }
   };
   const top = node => node.evaluate(el => el.getBoundingClientRect().top);
-  const identity = page.getByRole("link", { name: "Личный кабинет", exact: true });
+  const identity = page.locator("[data-studio-project-name]");
   const buttonTop = await top(toggle(page));
   const identityTop = await top(identity);
   await swipe();
@@ -281,17 +351,26 @@ async function editing(page, width, touch) {
 }
 
 try {
-  if (!process.env.VOWLY_STICKY_ONLY) {
+  if (!process.env.VOWLY_STICKY_ONLY && !process.env.VOWLY_NAVIGATION_ONLY) {
     const large = await start(1440, false);
     await desktop(large);
     await editing(large, 1440, false);
     await large.close();
   }
   const small = await start(390, true);
-  await stickyMobileHeader(small);
-  if (!process.env.VOWLY_STICKY_ONLY) await editing(small, 390, true);
+  if (process.env.VOWLY_NAVIGATION_ONLY) {
+    await projectNavigation(small);
+  } else {
+    await stickyMobileHeader(small);
+    if (!process.env.VOWLY_STICKY_ONLY) {
+      await editing(small, 390, true);
+      const navigation = await start(390, true);
+      await projectNavigation(navigation);
+    }
+  }
   assert.deepEqual(errors, []);
-  if (process.env.VOWLY_STICKY_ONLY) console.log("Mobile sticky editor and preview headers passed");
+  if (process.env.VOWLY_NAVIGATION_ONLY) console.log("Project navigation passed at 320, 390, 880, 1121 and 1440 px");
+  else if (process.env.VOWLY_STICKY_ONLY) console.log("Mobile sticky editor and preview headers passed");
   else console.log("Studio preview passed: native drag, PageDown, wheel, device/expand position, 320–1440 layout, touch, cover, greeting save, RSVP.");
 } finally {
   await browser.close();

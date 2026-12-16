@@ -66,7 +66,11 @@ try {
   assert.equal(await owner.evaluate(() => navigator.clipboard.readText()),origin.origin+"/wedding/"+a.slug);
   await owner.getByRole("link",{name:"Управлять гостями"}).click();
   await owner.locator('[data-studio-tab="guests"][aria-current="page"]').waitFor();
-  await owner.getByRole("link",{name:"Личный кабинет",exact:true}).click();
+  assert.equal(await owner.getByRole("link",{name:"Мои приглашения",exact:true}).count(),0);
+  await owner.getByRole("button",{name:"К правкам",exact:true}).click();
+  await owner.getByRole("link",{name:"Мои приглашения",exact:true}).click();
+  await owner.waitForURL(/\/dashboard\?project=/);
+  assert.equal(new URL(owner.url()).searchParams.get("project"), a.id);
   await owner.getByRole("heading",{name:"Личный кабинет",exact:true}).waitFor();
   await owner.getByRole("link",{name:"Черновики",exact:false}).click();
   await owner.locator('[data-account-overview="'+b.id+'"]').waitFor();

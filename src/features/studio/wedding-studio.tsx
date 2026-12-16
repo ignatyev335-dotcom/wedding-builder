@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowLeft, Check, ChevronDown, ChevronLeft, CloudAlert,
+  ArrowLeft, Check, ChevronDown, CloudAlert, FolderClosed,
   Eye, Layers2, LoaderCircle, Monitor, Palette, PencilLine, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -241,16 +241,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       ) : <>
         <div className={s.topBar} data-studio-topbar>
           <header className={s.identity}>
-            <a className={s.accountBack} href={accountHref}
-              onClick={(event) => {
-                if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey) return;
-                event.preventDefault();
-                void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
-              }}>
-              <ChevronLeft size={17} aria-hidden /> Личный кабинет
-            </a>
             <div className={s.project}>
-              <span className={s.names}>{names || "Приглашение"}</span>
+              <span className={s.names} data-studio-project-name title={names || undefined}>{names || "Приглашение"}</span>
               {(tab !== "publish" || problem || sync.phase === "saving") && (
                 <span className={s.status} data-save-state={sync.phase} role="status">
                 {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
@@ -263,12 +255,21 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
           </header>
           <div className={s.actions}>
             {guests ? <button type="button" className={s.reviewBack}
-              onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17}/> К правкам</button> :
+              onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17} aria-hidden /> К правкам</button> : <>
+              {!secondary && !visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Мои приглашения"
+                onClick={event => {
+                  if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
+                }}>
+                <FolderClosed size={15} aria-hidden /> <span className={s.projectsLong}>Мои приглашения</span><span className={s.projectsShort}>Приглашения</span>
+              </a>}
               <button className={s.previewAction} type="button" data-preview-toggle ref={previewButton}
                 aria-expanded="false" aria-controls="studio-preview" onClick={() => openPreview()}>
-                <Eye size={17}/>
+                <Eye size={17} aria-hidden />
                 <span data-product-field="constructor.previewButtonText">{labels?.previewButtonText || "Просмотр"}</span>
-              </button>}
+              </button>
+            </>}
           </div>
         </div>
         <nav className={s.tabs} aria-label="Редактор приглашения">

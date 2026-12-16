@@ -73,10 +73,10 @@
   padding-block: max(8px, env(safe-area-inset-top)) 8px;
   border-bottom: 1px solid var(--rule);
 }
-.identity { grid-area: identity; padding-inline: calc(var(--bar-padding) - 6px) 7px; }
+.identity { grid-area: identity; padding-inline: var(--bar-padding) 6px; }
 .actions { grid-area: actions; justify-content: flex-end; padding-right: var(--bar-padding); }
 .reviewBar { grid-area: review; justify-content: space-between; padding-inline: var(--bar-padding); }
-.accountBack, .previewAction, .reviewBack, .back, .savedView, .textButton, .remove, .add, .next, .viewbar button {
+.projectsLink, .previewAction, .reviewBack, .back, .savedView, .textButton, .remove, .add, .next, .viewbar button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -85,17 +85,23 @@
   line-height: 1.25;
 }
 .identity svg, .actions svg, .link > svg, .rowText > svg, .mini > svg { flex: 0 0 auto; }
-.accountBack {
+.projectsLink {
   flex: none;
-  gap: 2px;
-  color: var(--wine);
-  font: 550 clamp(.71rem, 2.8vw, .9rem)/1.15 var(--studio-sans);
   min-height: 44px;
+  padding-inline: 5px;
+  gap: 5px;
+  color: var(--wine);
+  font: 520 clamp(.69rem, 2.85vw, .81rem)/1.2 var(--studio-sans);
   white-space: nowrap;
 }
-.accountBack:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+.projectsShort { display: none; }
 .project { display: grid; min-width: 0; gap: 3px; }
-.names { display: none; }
+.names {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font: 550 clamp(.78rem, 3.2vw, .97rem)/1.2 var(--studio-sans);
+}
 .status {
   display: flex;
   align-items: center;
@@ -562,14 +568,6 @@ h2.heading { font-size: 29px; }
   min-height: min(76cqh, 490px);
 }
 @media (min-width: 520px) {
-  .project { padding-left: 16px; border-left: 1px solid var(--rule); }
-  .names {
-    display: block;
-    font: 500 14px/1.25 var(--studio-sans);
-    text-overflow: ellipsis;
-    overflow: hidden;
-    white-space: nowrap;
-  }
   .reviewBar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); }
   .reviewBar .previewAction { justify-self: end; }
   .reviewBar .reviewBack { justify-self: start; }
@@ -580,9 +578,9 @@ h2.heading { font-size: 29px; }
       "identity tabs actions" auto
       "alert alert alert" auto
       "work work work" minmax(0, 1fr)
-      / minmax(0, 1fr) auto minmax(0, 1fr);
+      / minmax(0, 1fr) max-content minmax(var(--topbar-actions-width), 1fr);
   }
-  .studio { --gap: clamp(25px, 2.45vw, 42px); --bar-padding: clamp(20px, 2.6vw, 48px); }
+  .studio { --topbar-actions-width: 340px; --gap: clamp(25px, 2.45vw, 42px); --bar-padding: clamp(20px, 2.6vw, 48px); }
   .identity, .actions, .reviewBar { min-height: 72px; }
   .previewAction { padding-inline: 20px; max-width: 100%; }
   .tabs {
@@ -601,6 +599,7 @@ h2.heading { font-size: 29px; }
     padding: 0 1px;
     font-size: 14px;
     letter-spacing: -.01em;
+    white-space: nowrap;
   }
   .tabs button[aria-current]::after { inset: auto 0 -1px; }
   .editor {
@@ -652,9 +651,10 @@ h2.heading { font-size: 29px; }
   .studio[data-full="true"] .viewbar { max-width: min(100%, 920px); padding-inline: 18px; }
 }
 @media (min-width: 880px) and (max-width: 1120px) {
-  .names { display: none; }
-  .project { padding-left: 0; border: 0; }
+  .studio { --topbar-actions-width: 316px; }
   .identity { gap: 9px; }
+  .actions { gap: 8px; }
+  .previewAction { padding-inline: 14px; }
   .tabs { gap: 18px; }
   .tabs button svg { display: none; }
   .viewbar { font-size: 13px; }
@@ -672,6 +672,7 @@ h2.heading { font-size: 29px; }
   .viewbar { padding-block: 2px; }
 }
 @media (hover: hover) {
+  .projectsLink:hover { text-decoration: underline; text-underline-offset: .24em; }
   .textButton:hover, .back:hover, .tabs button:hover, .link:hover, .rowText:hover, .remove:hover { color: #9c3d53; }
   .icon:not(:disabled):hover, .devices button:not([aria-pressed="true"]):hover, .add:hover { background-color: var(--tint); }
   .previewAction:hover, .next:hover { background: #51192a; }
@@ -694,7 +695,9 @@ h2.heading { font-size: 29px; }
 @keyframes studio-chosen { from { transform: scale(.65); opacity: .3; }
 }
 @media (max-width: 365px) {
-  .identity { gap: 7px; }
+  .actions { gap: 7px; }
+  .projectsLink svg, .projectsLong { display: none; }
+  .projectsShort { display: inline; }
   .previewAction { padding: 8px 11px; font-size: 13px; }
   .status { font-size: 11px; }
   .status svg, .status i { display: none; }
