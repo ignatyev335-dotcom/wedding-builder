@@ -1,12 +1,12 @@
 "use client";
 
 import {
-  ArrowLeft, Check, ChevronDown, CloudAlert, FolderClosed,
-  Eye, Layers2, LoaderCircle, Monitor, Palette, PencilLine, Rows3, Send, Smartphone, UsersRound,
+  ArrowLeft, Check, CloudAlert, FolderClosed,
+  Eye, LoaderCircle, Palette, Rows3, Send, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ContentBlockCode, WeddingBuilderData } from "@/entities/wedding/model";
 import {
@@ -25,6 +25,7 @@ import { studioCopy, type StudioCopy } from "./studio-copy";
 import { designSectionsFor, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type GuestSection, type StudioBlock, type StudioTab } from "./sections";
 import { chapterTitles, usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
+import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
 import s from "./studio.module.css";
 import panels from "./panels.module.css";
 import polish from "./polish.module.css";
@@ -64,7 +65,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const [guestSection, setGuestSection] = useState<GuestSection | undefined>(initialTab === "crew" ? "day" : initialGuestSection);
   const [editTarget, setEditTarget] = useState<EditTarget>();
   const [expanded, setExpanded] = useState(false);
-  const [wide, setWide] = useState(false);
+  const [coverDevice, setCoverDevice] = useState<StudioCoverDevice>("mobile");
   const [mediaReturn, setMediaReturn] = useState<"publish" | "design" | "content">(initialGallery ? "content" : "design");
   const [sync, setSync] = useState<EditorSaveStatus>({ phase: "idle", message: "Открываем…" });
   const form = useRef<HTMLDivElement>(null);
@@ -94,7 +95,15 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const guests = tab === "guests";
   const group = tab === "design" ? "design" : tab === "media" ? mediaReturn : tab === "publish" ? "publish" : "content";
   const secondary = !guests && tab !== group;
-  const { canvas, aim, chapter, sections, unavailable } = usePreviewChapters(ready && !guests);
+  const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests);
+  const coverMode = useMemo(() => ({
+    device: coverDevice,
+    setDevice(next: StudioCoverDevice) {
+      if (next === coverDevice) return;
+      setCoverDevice(next);
+      aim("HERO");
+    },
+  }), [aim, coverDevice]);
 
   useEffect(() => {
     useWeddingStore.getState().initialize(initialData);
@@ -123,7 +132,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     const splitView = window.matchMedia("(min-width: 880px)");
     function resize() {
       if (splitView.matches) return;
-      setWide(false);
       if (!expanded) canvas.current?.querySelectorAll("audio").forEach((track) => track.pause());
     }
     resize();
@@ -160,6 +168,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     const restore = next === "design" ? (designScroll.current[nextDesign] ?? 0) : back && next === "content" ? panelScroll.current : 0;
     if (tab === "after" && next !== "after") useWeddingStore.getState().setPostWeddingMode(false);
     setExpanded(false);
+    setCoverDevice("mobile");
     setTab(next);
     if (next === "design") setDesign(nextDesign);
     const nextGuestSection = requested === "crew" ? "day" : next === "guests" && section === "RSVP" ? "rsvp" : guestSection;
@@ -222,132 +231,111 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     requestAnimationFrame(() => canvas.current?.focus({ preventScroll: true }));
   }
 
-  function editChapter() {
-    if (chapter === "POST_WEDDING") go("after");
-    else if (chapter === "HERO" && isPhotoTheme(designTheme)) openDesign("cover", true);
-    else if (chapter === "RSVP") go("guests", "RSVP");
-    else go("content", undefined, { block: chapter });
-  }
-
   if (!ready) {
     return <main className={s.splash} role="status"><span>Vowly</span>Открываем приглашение…</main>;
   }
   return (
-    <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
-      {expanded ? (
-        <header className={s.reviewBar} data-studio-topbar>
-          <span className={s.reviewTitle}>Предпросмотр приглашения</span>
-        </header>
-      ) : <>
-        <div className={s.topBar} data-studio-topbar>
-          <header className={s.identity}>
-            <div className={s.project}>
-              <span className={s.names} data-studio-project-name title={names || undefined}>{names || "Приглашение"}</span>
-              {(tab !== "publish" || problem || sync.phase === "saving") && (
-                <span className={s.status} data-save-state={sync.phase} role="status">
-                {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
-                  sync.phase === "saved" ? <Check size={16}/> : <i />}
-                {problem ? "Не сохранено" : sync.phase === "idle" && sync.message === "Проект открыт"
-                  ? (published ? "Опубликовано" : "Черновик") : sync.message}
-                </span>
-              )}
-            </div>
+    <StudioCoverDeviceContext.Provider value={coverMode}>
+      <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
+        {expanded ? (
+          <header className={s.reviewBar} data-studio-topbar>
+            <span className={s.reviewTitle}>Предпросмотр приглашения</span>
           </header>
-          <div className={s.actions}>
-            {guests ? <button type="button" className={s.reviewBack}
-              onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17} aria-hidden /> К правкам</button> : <>
-              {!secondary && !visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Мои приглашения"
-                onClick={event => {
-                  if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                  event.preventDefault();
-                  void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
-                }}>
-                <FolderClosed size={15} aria-hidden /> <span className={s.projectsLong}>Мои приглашения</span><span className={s.projectsShort}>Приглашения</span>
-              </a>}
-              <button className={s.previewAction} type="button" data-preview-toggle ref={previewButton}
-                aria-expanded="false" aria-controls="studio-preview" onClick={() => openPreview()}>
-                <Eye size={17} aria-hidden />
-                <span data-product-field="constructor.previewButtonText">{labels?.previewButtonText || "Просмотр"}</span>
-              </button>
-            </>}
-          </div>
-        </div>
-        <nav className={s.tabs} aria-label="Редактор приглашения">
-          {nav.map(([key, title, Icon]) => (
-            <button key={key} type="button" data-studio-tab={key} aria-current={key === (guests ? "guests" : group) ? "page" : undefined}
-              onClick={() => go(key)}><Icon aria-hidden="true" size={19}/>{title}</button>
-          ))}
-        </nav>
-      </>}
-
-      {problem && <div role="alert" className={s.alert}>
-        <span>{sync.message}</span>
-        {sync.phase === "conflict"
-          ? <button type="button" onClick={() => window.location.reload()}>Перезагрузить</button>
-          : <button type="button" onClick={flushPendingEdits}>Повторить</button>}
-      </div>}
-
-      <div className={s.work}>
-        <section className={s.editor} aria-label="Настройки приглашения">
-          {tab === "design" && !expanded && <DesignTabs section={design} available={availableDesign} edition={edition} onChange={openDesign}/>}
-          <div className={`${s.panel} ${polish.panel}`} data-studio-page={tab} ref={form} tabIndex={-1} onBlur={(event) => {
-            if (event.target.matches("input:not([type=file]), textarea, select")) flushPendingEdits();
-          }}>
-            <div className={guests ? panels.guests : s.inner} data-studio-inner={tab}>
-              {secondary && !guests && <button type="button" className={s.back} onClick={() => go(tab === "media" ? mediaReturn : group)}>
-                <ArrowLeft size={17}/> {tab === "media" && mediaReturn === "publish" ? "К публикации" :
-                  (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
-              </button>}
-              {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview} editTarget={editTarget} previewSections={sections}/> :
-                tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} openSection={openDesign} go={go} focus={aim} preview={openPreview}/> :
-                tab === "publish" ? (
-                  <div className={panels.publication}>
-                    <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
-                      savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} botUsername={telegramBot} />
-                  </div>
-                ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}/> : (
-                  <div className={panels.tools} data-studio-tool={tab}>
-                    {tab === "media" ? <>
-                      <MediaPanel scope={detail === "GALLERY" ? "gallery" : "all"}/>
-                    </> : <Extras key={tab} activeTab={tab}/>}
-                  </div>
+        ) : <>
+          <div className={s.topBar} data-studio-topbar>
+            <header className={s.identity}>
+              <div className={s.project}>
+                <span className={s.names} data-studio-project-name title={names || undefined}>{names || "Приглашение"}</span>
+                {(tab !== "publish" || problem || sync.phase === "saving") && (
+                  <span className={s.status} data-save-state={sync.phase} role="status">
+                  {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
+                    sync.phase === "saved" ? <Check size={16}/> : <i />}
+                  {problem ? "Не сохранено" : sync.phase === "idle" && sync.message === "Проект открыт"
+                    ? (published ? "Опубликовано" : "Черновик") : sync.message}
+                  </span>
                 )}
+              </div>
+            </header>
+            <div className={s.actions}>
+              {guests ? <button type="button" className={s.reviewBack}
+                onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17} aria-hidden /> К правкам</button> : <>
+                {!secondary && !visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Мои приглашения"
+                  onClick={event => {
+                    if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
+                  }}>
+                  <FolderClosed size={15} aria-hidden /> <span className={s.projectsLong}>Мои приглашения</span><span className={s.projectsShort}>Приглашения</span>
+                </a>}
+                <button className={s.previewAction} type="button" data-preview-toggle ref={previewButton}
+                  aria-expanded="false" aria-controls="studio-preview" onClick={() => openPreview()}>
+                  <Eye size={17} aria-hidden />
+                  <span data-product-field="constructor.previewButtonText">{labels?.previewButtonText || "Просмотр"}</span>
+                </button>
+              </>}
             </div>
           </div>
-        </section>
+          <nav className={s.tabs} aria-label="Редактор приглашения">
+            {nav.map(([key, title, Icon]) => (
+              <button key={key} type="button" data-studio-tab={key} aria-current={key === (guests ? "guests" : group) ? "page" : undefined}
+                onClick={() => go(key)}><Icon aria-hidden="true" size={19}/>{title}</button>
+            ))}
+          </nav>
+        </>}
 
-        {!guests && <section id="studio-preview" className={s.canvas} data-wide={wide} aria-label="Предпросмотр приглашения">
-          <div className={s.viewbar} data-preview-toolbar>
-            <label className={s.jump} title="Перейти к разделу">
-              <Layers2 size={16} aria-hidden="true"/>
-              <span className={s.jumpCopy} aria-hidden="true">
-                <small>Раздел</small><span>{chapterTitles[chapter]}</span>
-              </span>
-              <ChevronDown size={15} aria-hidden="true"/>
-              <select aria-label="Раздел приглашения" value={chapter}
-                onChange={(event) => aim(event.target.value as PreviewChapter)}>
-                {sections.map((key) => <option key={key} value={key}>{chapterTitles[key]}</option>)}
-              </select>
-            </label>
-            <div className={s.devices} role="group" aria-label="Устройство">
-              <button type="button" aria-label="Телефон" title="Телефон" aria-pressed={!wide} onClick={() => setWide(false)}><Smartphone size={17} aria-hidden="true"/><span>Телефон</span></button>
-              <button type="button" aria-label="Компьютер" title="Компьютер" aria-pressed={wide} onClick={() => setWide(true)}><Monitor size={18} aria-hidden="true"/><span>Компьютер</span></button>
+        {problem && <div role="alert" className={s.alert}>
+          <span>{sync.message}</span>
+          {sync.phase === "conflict"
+            ? <button type="button" onClick={() => window.location.reload()}>Перезагрузить</button>
+            : <button type="button" onClick={flushPendingEdits}>Повторить</button>}
+        </div>}
+
+        <div className={s.work}>
+          <section className={s.editor} aria-label="Настройки приглашения">
+            {tab === "design" && !expanded && <DesignTabs section={design} available={availableDesign} edition={edition} onChange={openDesign}/>}
+            <div className={`${s.panel} ${polish.panel}`} data-studio-page={tab} ref={form} tabIndex={-1} onBlur={(event) => {
+              if (event.target.matches("input:not([type=file]), textarea, select")) flushPendingEdits();
+            }}>
+              <div className={guests ? panels.guests : s.inner} data-studio-inner={tab}>
+                {secondary && !guests && <button type="button" className={s.back} onClick={() => go(tab === "media" ? mediaReturn : group)}>
+                  <ArrowLeft size={17}/> {tab === "media" && mediaReturn === "publish" ? "К публикации" :
+                    (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
+                </button>}
+                {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview} editTarget={editTarget} previewSections={sections}/> :
+                  tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}/> :
+                  tab === "publish" ? (
+                    <div className={panels.publication}>
+                      <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
+                        savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} botUsername={telegramBot} />
+                    </div>
+                  ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}/> : (
+                    <div className={panels.tools} data-studio-tool={tab}>
+                      {tab === "media" ? <>
+                        <MediaPanel scope={detail === "GALLERY" ? "gallery" : "all"}/>
+                      </> : <Extras key={tab} activeTab={tab}/>}
+                    </div>
+                  )}
+              </div>
             </div>
-            <button type="button" className={s.editChapter} aria-label={"Изменить раздел: " + chapterTitles[chapter]}
-              onClick={editChapter}><PencilLine size={16} aria-hidden="true"/><span>Изменить блок</span></button>
-            {expanded && <button type="button" className={s.resumeEditing} data-preview-toggle
-              aria-expanded="true" aria-controls="studio-preview" onClick={closePreview}>
-              <ArrowLeft size={17} aria-hidden="true"/> К правкам
-            </button>}
-          </div>
-          {unavailable && <p className={s.missing} role="status">
-            Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
-          </p>}
-          <div ref={canvas} className={s.paper} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-            <InvitationPreview previewMode={wide ? "desktop" : "mobile"}/>
-          </div>
-        </section>}
-      </div>
-    </main>
+          </section>
+
+          {!guests && <section id="studio-preview" className={s.canvas} data-wide={coverDevice === "desktop"}
+            data-preview-device={coverDevice} aria-label="Предпросмотр приглашения">
+            {expanded && <div className={s.viewbar} data-preview-toolbar>
+              <button type="button" className={s.resumeEditing} data-preview-toggle
+                aria-expanded="true" aria-controls="studio-preview" onClick={closePreview}>
+                <ArrowLeft size={17} aria-hidden="true"/> К правкам
+              </button>
+            </div>}
+            {unavailable && <p className={s.missing} role="status">
+              Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
+            </p>}
+            <div ref={canvas} className={s.paper} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
+              <InvitationPreview previewMode={coverDevice}/>
+            </div>
+          </section>}
+        </div>
+      </main>
+    </StudioCoverDeviceContext.Provider>
   );
 }

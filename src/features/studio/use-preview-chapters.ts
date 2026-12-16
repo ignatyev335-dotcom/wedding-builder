@@ -30,7 +30,6 @@ export function usePreviewChapters(enabled: boolean) {
   const offset = useRef<PreviewOffset | null>(null);
   const pending = useRef<number | null>(null);
   const directedTop = useRef<number | null>(null);
-  const [chapter, setChapter] = useState<PreviewChapter>("HERO");
   const [sections, setSections] = useState<PreviewChapter[]>(["HERO"]);
   const [unavailable, setUnavailable] = useState<PreviewChapter>();
 
@@ -51,7 +50,6 @@ export function usePreviewChapters(enabled: boolean) {
         return;
       }
       setUnavailable(undefined);
-      setChapter(code);
       const port = studioScrollPort(area);
       const {top, height} = chapterBounds(port, section.node, code);
       port.move(previewScrollTop(restorePreviewOffset(offset.current, top, height), port.scrollHeight, port.clientHeight));
@@ -80,7 +78,6 @@ export function usePreviewChapters(enabled: boolean) {
       const {top, height} = chapterBounds(port, active.node, active.code);
       target.current = active.code;
       offset.current = capturePreviewOffset(port.position, top, height);
-      setChapter(active.code);
       setUnavailable(undefined);
     }
 
@@ -132,5 +129,5 @@ export function usePreviewChapters(enabled: boolean) {
     };
   }, [aim, enabled]);
 
-  return { canvas, aim, chapter, sections, unavailable };
+  return { canvas, aim, sections, unavailable };
 }

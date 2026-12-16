@@ -30,11 +30,12 @@ try {
     assert.match(await fitting.textContent(), /Лада/);
     await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
     const choices = page.locator('[data-create-style-picker] input[name="theme"]');
-    assert.equal(await choices.count(), 8);
-    assert.equal(await choices.first().inputValue(), "in-frame");
-    await page.locator('label:has(input[name="theme"][value="porcelain"])').click();
-    assert.equal(await fitting.getAttribute("data-current-fitting"), "porcelain");
-    assert.equal(await fitting.locator("picture").count(), 0);
+    assert.deepEqual(await choices.evaluateAll(items => items.map(el => el.value)), ["in-frame", "red-window"]);
+    assert.ok(await choices.first().evaluate(input => input.closest("label").getBoundingClientRect().top ===
+      input.closest("label").nextElementSibling.getBoundingClientRect().top), "both choices fit on one row");
+    await page.locator('label:has(input[name="theme"][value="red-window"])').click();
+    assert.equal(await fitting.getAttribute("data-current-fitting"), "red-window");
+    assert.equal(await fitting.locator('[data-invitation-cover="red-window"]').count(), 1);
     assert.equal(await names.inputValue(), "Лада");
     await page.getByRole("button", {name:"К именам и дате",exact:true}).click();
     assert.equal(await page.locator('[data-create-style-picker]').getAttribute("open"), null);
@@ -48,7 +49,7 @@ try {
     await page.goto(new URL("/create?theme=vowly-midnight", origin).href);
     await page.locator('[data-create-ready="true"]').waitFor();
     assert.equal(await fitting.getAttribute("data-current-fitting"), "midnight");
-    assert.equal(await choices.count(), 9, "a legacy link adds only the requested style");
+    assert.equal(await choices.count(), 3, "a legacy link adds only the requested style");
     assert.equal(await choices.last().inputValue(), "midnight");
     assert.equal(await choices.last().isChecked(), true);
     await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
@@ -59,4 +60,4 @@ try {
     await page.close();
   }
 } finally { await browser.close(); }
-console.log("PASS first-screen form, live fitting, 8 picker styles, legacy links, focus return and larger preview");
+console.log("PASS first-screen form, live fitting, two picker styles, legacy links, focus return and larger preview");

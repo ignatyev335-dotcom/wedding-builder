@@ -25,33 +25,37 @@ try {
 
   await page.locator('[data-preview-toggle]').click();
   await page.locator('[data-vowly-studio][data-full="true"]').waitFor();
-  const sections = page.getByLabel("Раздел приглашения", {exact:true});
-  assert.equal(await sections.inputValue(),"COUNTDOWN","preview should remember the section just edited");
+  assert.equal(await page.getByLabel("Раздел приглашения", {exact:true}).count(),0);
+  assert.equal(await page.getByRole("button",{name:/^Изменить раздел:/}).count(),0);
   const calendar = page.locator('#studio-preview [data-vowly-block="COUNTDOWN"]');
   assert.equal(await calendar.locator("[data-countdown-style]").getAttribute("data-countdown-style"), "FLIP");
-  await page.getByRole("button",{name:/^Изменить раздел: .*отсч/i}).click();
-  await page.locator('[data-studio-page="content"]').waitFor();
-  const title = page.getByLabel("Заголовок",{exact:true}).filter({visible:true}).first();
-  await title.waitFor();
-  assert.ok(await title.isEditable());
-
-  await page.locator('[data-studio-tab="design"]').click();
+  await page.waitForFunction(() => {
+    const paper = document.querySelector('#studio-preview [role="region"]');
+    const countdown = paper?.querySelector('[data-vowly-block="COUNTDOWN"]');
+    if (!countdown) return false;
+    const rect = countdown.getBoundingClientRect();
+    const view = paper.getBoundingClientRect();
+    return rect.top < view.bottom && rect.bottom > view.top;
+  });
+  await page.getByRole("button",{name:"К правкам",exact:true}).click();
+  await page.locator('[data-design-tab="date"][aria-selected="true"]').waitFor();
   await page.locator('[data-design-tab="templates"]').click();
   const writes = [];
   page.on("request", r => {
     if(r.method()==="PATCH" && r.url().endsWith("/content")) writes.push(r.url());
   });
-  const selected = page.locator('[data-editor-theme="garden-plan"]');
-  assert.equal(await selected.getAttribute("aria-pressed"),"true");
-  await page.getByRole("button",{name:/Сравнить «Фарфор»/}).click();
+  const selected = page.locator('[data-design-panel="templates"] [role="status"]').filter({hasText:"План сада"});
+  await selected.waitFor();
+  assert.equal(await page.locator('[data-editor-theme]').count(),2);
+  await page.getByRole("button",{name:/Сравнить «Красное окно»/}).click();
   const comparison = page.getByRole("dialog",{name:"Сравнить обложки"});
   await comparison.waitFor();
   assert.equal(await comparison.locator("figure").count(),2);
   assert.match(await comparison.textContent(),/План сада/);
-  assert.match(await comparison.textContent(),/Фарфор/);
+  assert.match(await comparison.textContent(),/Красное окно/);
   await page.keyboard.press("Escape");
   await comparison.waitFor({state:"detached"});
-  assert.equal(await selected.getAttribute("aria-pressed"),"true");
+  await selected.waitFor();
   assert.deepEqual(writes,[]);
 } finally { await browser.close(); }
-console.log("PASS preview sticks to the adjusted chapter, returns to its edit field; cancelling comparison never writes");
+console.log("PASS plain preview shows the adjusted countdown and returns to Date; comparing an archival design never writes");

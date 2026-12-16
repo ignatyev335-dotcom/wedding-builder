@@ -264,7 +264,7 @@ export function CoordinatorTools({ v }: { v: Store }) {
       </label>
       <p id={hint} className={invalid ? t.error : s.caption} role="status">
         {invalid ? "Проверьте номер с кодом страны. Пока кнопки связи скрыты."
-          : "По этому номеру гости смогут позвонить или отправить SMS."}
+          : "По этому номеру гости смогут связаться с координатором."}
       </p>
     </div>
     <label className={s.field}><span>Должность</span>

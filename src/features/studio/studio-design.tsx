@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowRight, Check, Columns2, Eye, SlidersHorizontal, Undo2,
+  ArrowRight, Check, Columns2, Eye, Undo2,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -11,7 +11,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
-  editorialThemes, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes,
+  editorialThemes, isPhotoTheme, selectableEditorialThemes,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
@@ -33,14 +33,12 @@ type Props = {
   available: readonly DesignSection[];
   edition: DesignEdition;
   canUpgrade: boolean;
-  openSection: (section: DesignSection, focusTab?: boolean) => void;
   focus: (block: Block) => void;
   preview?: (block: Block) => void;
 };
 
-export function DesignEditor({ go, section, available, edition, canUpgrade, openSection, focus, preview }: Props) {
+export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview }: Props) {
   const v = useWeddingStore();
-  const [filter, setFilter] = useState<"all" | "photo" | "art" | "folk">("all");
   const [compare, setCompare] = useState<ThemeCode>();
   const [previous, setPrevious] = useState<Choice>();
   const coverPhoto = useRef<HTMLElement>(null);
@@ -50,21 +48,8 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, open
   const selectedName = legacyPhoto ? "В кадре" : selected.name;
   const previousName = previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
-  // Keep the exact old design visible to its owner, never as a choice on new invitations.
-  const designs = edition === "legacy" ? selectableEditorialThemes : [
-    editorialThemes.find(({code})=>code === "EDITORIAL")!, editorialThemes.find(({code})=>code === "FOLK")!,
-    ...selectableEditorialThemes.filter(({code})=>code !== "EDITORIAL" && code !== "FOLK"),
-  ];
-  const collection = designs.some(({code}) => code === selected.code) ? designs : [selected, ...designs];
-  const photoCount = collection.filter(({code}) => isPhotoTheme(code)).length;
-  const filters = [
-    ["all", "Все", collection.length],
-    ["photo", "С фото", photoCount],
-    ["art", "Без фото", collection.length - photoCount],
-    ["folk", "Русские", collection.filter(({code}) => isFolkCollectionTheme(code)).length],
-  ] as const;
-  const visible = collection.filter(({code}) => filter === "all" || (filter === "folk"
-    ? isFolkCollectionTheme(code) : isPhotoTheme(code) === (filter === "photo")));
+  // An archived design remains the current project, not a third picker card.
+  const archived = legacyPhoto || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const openMedia = () => {
     coverPhoto.current?.focus({ preventScroll:true });
@@ -84,48 +69,9 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, open
   }
 
   const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
-      <header className={d.chapter}>
-        <h1 className={s.heading}>Шаблоны</h1>
-        <p>{edition === "legacy" ? "Меняйте шаблон или сравните два рядом. Тексты, фото и настройки останутся."
-          : "Фотостудия бесплатная: свои фото, палитра и оформление даты. Авторские шаблоны уже собраны и не требуют настройки стиля."}</p>
-      </header>
-      {edition === "legacy" && canUpgrade && <div className={d.editionNote}>
-        <strong>Новый режим дизайна</strong>
-        <span>Гибкая Фотостудия и готовые авторские шаблоны. Тексты и фото останутся. Настройки стиля, которые не подходят к выбранному шаблону, перестанут применяться.</span>
-        <button type="button" className={s.textButton} onClick={() => {
-          setPrevious(undefined);
-          useWeddingStore.setState({
-            designPolicy: "TEMPLATE_TIERS",
-            ...(v.currentTheme === "EDITORIAL" && !v.photoComposer && {photoComposer:defaultPhotoComposer}),
-          });
-          focus("HERO");
-        }}>Применить новый режим</button>
-      </div>}
-      {edition === "author" && <div className={d.editionNote} data-author-edition>
-        <strong>Готовый авторский дизайн</strong>
-        <span>Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми.</span>
-      </div>}
-      <div className={s.filters} role="group" aria-label="Фильтры шаблонов">
-        {filters.map(([id, label, count]) => (
-          <button type="button" key={id} aria-pressed={filter === id} data-photo-filter={id}
-            onClick={() => setFilter(id)}>{label} <span>{count}</span></button>
-        ))}
-      </div>
-      <div className={d.selection}>
-        <div role="status" aria-atomic="true">
-          <small>Выбрано</small>
-          <strong>{selectedName}</strong>
-        </div>
-        {previous && <button className={d.action} type="button"
-          aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
-          onClick={() => choose(previous.code, true)}><Undo2 size={18}/></button>}
-        {preview && <button type="button" className={d.mobileView} aria-label="Посмотреть приглашение" onClick={() => preview("HERO")}><Eye size={18}/></button>}
-        {available.includes("cover") && <button type="button" className={d.edit} onClick={() => openSection("cover",true)}>
-          <SlidersHorizontal size={15}/>{edition === "author" ? "Фото обложки" : "Настроить"}
-        </button>}
-      </div>
+      <h1 className={s.heading}>Шаблоны</h1>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
-        {visible.map((item) => {
+        {selectableEditorialThemes.map((item) => {
           const chosen = item.code === v.currentTheme && !legacyPhoto;
           const withPhoto = isPhotoTheme(item.code);
           const example = withPhoto && !hasPortrait;
@@ -153,7 +99,33 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, open
           </div>;
         })}
       </div>
-      {compare && <CompareDesigns selected={selected} candidate={compare} choices={visible.filter(({ code }) => code !== selected.code)}
+      <div className={d.selection}>
+        <div role="status" aria-atomic="true">
+          <small>{archived ? "Текущий шаблон · из архива" : "Выбрано"}</small>
+          <strong>{selectedName}</strong>
+        </div>
+        {previous && <button className={d.action} type="button"
+          aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
+          onClick={() => choose(previous.code, true)}><Undo2 size={18}/></button>}
+        {preview && <button type="button" className={d.mobileView} aria-label="Посмотреть приглашение" onClick={() => preview("HERO")}><Eye size={18}/></button>}
+      </div>
+      {edition === "legacy" && canUpgrade && <div className={d.editionNote}>
+        <strong>Новый режим дизайна</strong>
+        <span>Тексты и фото останутся. Настройки оформления, которые не подходят к шаблону, перестанут применяться.</span>
+        <button type="button" className={s.textButton} onClick={() => {
+          setPrevious(undefined);
+          useWeddingStore.setState({
+            designPolicy: "TEMPLATE_TIERS",
+            ...(v.currentTheme === "EDITORIAL" && !v.photoComposer && {photoComposer:defaultPhotoComposer}),
+          });
+          focus("HERO");
+        }}>Применить новый режим</button>
+      </div>}
+      {edition === "author" && <div className={d.editionNote} data-author-edition>
+        <strong>Готовый авторский дизайн</strong>
+        <span>Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми.</span>
+      </div>}
+      {compare && <CompareDesigns selected={selected} candidate={compare} choices={selectableEditorialThemes.filter(({ code }) => code !== selected.code)}
         dismiss={() => setCompare(undefined)}
         change={setCompare} apply={() => { choose(compare); setCompare(undefined); }}/>}
     </div>;
@@ -199,6 +171,5 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, open
       className={key === section ? d.panel : undefined}>
       {panels[key]}
     </section>)}
-    <button className={s.next} type="button" onClick={() => go("publish")}>К публикации <ArrowRight size={18}/></button>
   </>;
 }

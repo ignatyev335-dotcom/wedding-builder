@@ -17,7 +17,7 @@ try {
     const page = await browser.newPage({ viewport, reducedMotion: "reduce" });
     await page.goto(origin.href, { waitUntil: "domcontentloaded" });
     const covers = page.locator('article[data-photo-required="true"]');
-    assert.equal(await covers.count(), 6);
+    assert.equal(await covers.count(), 2);
     const photos = new Map();
     const portraits = new Set();
     for (const cover of await covers.all()) {
@@ -40,10 +40,16 @@ try {
       assert.ok(!portraits.has(pixels), slug + ": couple's picture reused");
       portraits.add(pixels);
     }
-    assert.equal(new Set(photos.values()).size, 6);
+    assert.equal(new Set(photos.values()).size, 2);
     const illustrations = page.locator('article[data-photo-required="false"]');
-    assert.equal(await illustrations.count(), 2);
-    assert.equal(await illustrations.locator('picture[data-cover-portrait=true]').count(), 0);
+    assert.equal(await illustrations.count(), 0);
+    for (const slug of ["garden-plan", "porcelain"]) {
+      await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
+      await page.locator('[data-invitation-ready="true"]').waitFor();
+      const art = page.locator('[data-invitation-cover="' + slug + '"]');
+      assert.equal(await art.count(), 1, "an archived illustrated example still renders");
+      assert.equal(await art.locator('picture[data-cover-portrait=true]').count(), 0);
+    }
     for (const [slug, source] of photos) {
       await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
       await page.locator('[data-invitation-ready="true"]').waitFor();
@@ -77,7 +83,7 @@ try {
       }
     }
     await page.close();
-    console.log("PASS", viewport.width, "6 unique full-resolution photos, 2 illustrated cards, legacy crop behavior");
+    console.log("PASS", viewport.width, "2 unique full-resolution photos, 2 archived illustrated demos, legacy crop behavior");
   }
 } finally {
   await browser.close();

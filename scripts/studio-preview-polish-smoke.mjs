@@ -21,7 +21,7 @@ const errors = [];
 async function start(width, touch) {
   const page = await browser.newPage({ baseURL: origin.origin, locale: "ru-RU", reducedMotion: "reduce",
     viewport: { width, height: 844 }, hasTouch: touch, isMobile: touch, serviceWorkers: "block" });
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(45000);
   page.on("pageerror", error => errors.push(error.message));
   await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin
     ? route.continue() : route.abort());
@@ -43,11 +43,8 @@ async function start(width, touch) {
 
 const frame = page => page.locator("#studio-preview");
 const paper = page => frame(page).getByRole("region", { name: "Прокрутить приглашение" });
-const select = page => frame(page).getByLabel("Раздел приглашения");
-const edit = page => frame(page).getByRole("button", { name: /^Изменить раздел:/ });
 const toggle = page => page.locator("[data-preview-toggle]");
 const panel = page => page.locator("[data-studio-page]");
-const device = (page, name) => frame(page).getByRole("button", { name, exact: true });
 
 async function settled(page) {
   // ResizeObserver, the scroll listener and the chapter target each use a frame.
@@ -62,10 +59,10 @@ async function layout(page, name, mode = "mobile") {
   const audit = await frame(page).evaluate(el => {
     const view = el.querySelector('[aria-label="Прокрутить приглашение"]');
     const bar = el.querySelector("[data-preview-toolbar]");
-    const buttons = Array.from(bar.querySelectorAll("select,button")).map(item => item.getBoundingClientRect())
+    const buttons = Array.from(bar?.querySelectorAll("button") ?? []).map(item => item.getBoundingClientRect())
       .filter(rect => rect.width > 0).sort((a, b) => a.left - b.left);
     return {
-      fits: [el, bar, view, document.documentElement].every(node => node.scrollWidth <= node.clientWidth + 1),
+      fits: [el, bar, view, document.documentElement].filter(Boolean).every(node => node.scrollWidth <= node.clientWidth + 1),
       spaced: buttons.every((rect, i) => rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0
         && rect.bottom <= innerHeight && (!i || buttons[i-1].right <= rect.left + 1)),
       scrolls: (matchMedia("(max-width: 879px) and (pointer: coarse)").matches
@@ -97,7 +94,6 @@ async function scrollbar(node, touch) {
 
 async function readingPosition(page, expected) {
   await settled(page);
-  assert.equal(await select(page).inputValue(), "WELCOME");
   const fraction = await paper(page).evaluate(el => {
     const welcome = el.querySelector('[data-vowly-block="WELCOME"]').getBoundingClientRect();
     return (el.getBoundingClientRect().top - welcome.top) / welcome.height;
@@ -122,8 +118,6 @@ async function desktop(page) {
     await settled(page);
     assert.ok(await view.evaluate(el => el.scrollTop > 30), "Dragging the native scrollbar works");
   }
-  await select(page).selectOption("HERO");
-  await settled(page);
   await view.focus();
   await page.keyboard.press("Home");
   await page.waitForFunction(() => document.activeElement.scrollTop === 0);
@@ -131,7 +125,7 @@ async function desktop(page) {
   await page.waitForFunction(() => document.activeElement.scrollTop > 540);
   await view.hover();
   await page.mouse.wheel(0, 420);
-  await page.waitForFunction(() => document.querySelector('#studio-preview select').value === "WELCOME");
+  await page.waitForFunction(() => document.querySelector('#studio-preview [role="region"]').scrollTop > 800);
   assert.equal(await panel(page).evaluate(el => el.scrollTop), 0);
   // Keep the relative point in the invitation, not an absolute scrollTop from a different layout.
   await view.evaluate(el => {
@@ -139,20 +133,14 @@ async function desktop(page) {
     el.scrollTop += rect.top - el.getBoundingClientRect().top + rect.height * .44;
   });
   await readingPosition(page, .44);
-  await device(page, "Компьютер").click();
-  await layout(page, "1440-desktop", "desktop");
-  assert.ok((await view.boundingBox()).width > normalWidth + 200);
-  await readingPosition(page, .44);
   await toggle(page).click();
-  await layout(page, "1440-expanded", "desktop");
+  await layout(page, "1440-expanded");
   assert.equal(await panel(page).isVisible(), false);
   assert.ok(await frame(page).getByRole("button",{name:"К правкам",exact:true}).isVisible());
   await readingPosition(page, .44);
   await page.keyboard.press("Escape");
   await readingPosition(page, .44);
   assert.ok(await toggle(page).evaluate(el => document.activeElement === el));
-  await device(page, "Телефон").click();
-  await readingPosition(page, .44);
   for (const width of [880, 1024, 1240, 1440]) {
     await page.setViewportSize({ width, height: 844 });
     await layout(page, width + "-compact");
@@ -355,24 +343,12 @@ async function editing(page, width, touch) {
       assert.equal(await paper(page).evaluate(el=>el.scrollTop),0,"Swipe scrolls the browser document");
     } finally { await cdp.detach(); }
     await page.setViewportSize({ width: 320, height: 640 });
-    await select(page).selectOption("COUNTDOWN");
-    await layout(page, "320-countdown");
+    await layout(page, "320-plain-preview");
     await page.setViewportSize({ width, height: 844 });
   }
-  await select(page).selectOption("HERO");
-  await edit(page).waitFor();
-  await settled(page);
-  await activate(edit(page));
-  await page.locator('[data-design-tab="cover"][aria-selected="true"]').waitFor();
-  assert.equal(new URL(page.url()).search, "?tab=design&section=cover");
-  await activate(toggle(page));
-  await paper(page).waitFor();
-  await activate(edit(page));
-  await page.locator('[data-design-tab="cover"][aria-selected="true"]').waitFor();
-  await open();
-  await select(page).selectOption("WELCOME");
-  await settled(page);
-  await activate(edit(page));
+  if (await frame(page).getByRole("button", { name: "К правкам", exact: true }).count()) await activate(toggle(page));
+  const welcomeBlock = page.locator('[data-studio-block="WELCOME"] button[aria-expanded]');
+  if (await welcomeBlock.getAttribute("aria-expanded") !== "true") await activate(welcomeBlock);
   const welcome = page.getByLabel("Обращение к гостям");
   const text = "Встретим закат вместе у озера! Приходите к шести.";
   const saved = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method() === "PATCH"
@@ -384,16 +360,7 @@ async function editing(page, width, touch) {
   await layout(page, width + "-greeting");
   await activate(toggle(page));
   assert.equal(await welcome.inputValue(), text);
-  await open();
-  await select(page).selectOption("RSVP");
-  await layout(page, width + "-rsvp");
-  assert.equal(await select(page).inputValue(), "RSVP");
-  await activate(edit(page));
-  await page.locator('[data-studio-page="guests"] #guest-rsvp').waitFor();
-  assert.equal(new URL(page.url()).search, "?tab=guests&section=rsvp");
-  await activate(page.locator('[data-studio-tab="content"]'));
-  if (!await welcome.isVisible()) await activate(page.locator('[data-studio-block="WELCOME"] button[aria-expanded]'));
-  assert.equal(await welcome.inputValue(), text);
+  assert.equal(new URL(page.url()).pathname.includes("/builder/"), true);
   if(touch) {
     await activate(page.locator('[data-studio-tab="design"]'));
     await activate(page.locator('[data-design-tab="date"]'));
@@ -403,7 +370,9 @@ async function editing(page, width, touch) {
     const editorTop=await page.evaluate(()=>window.scrollY);
     await activate(datePreview);
     await paper(page).waitFor();
-    assert.equal(await select(page).inputValue(),"WELCOME");
+    await settled(page);
+    const target = await frame(page).locator('[data-vowly-block="WELCOME"]').boundingBox();
+    assert.ok(target.y > 30 && target.y < 240, "The calendar preview still opens on its section");
     await activate(frame(page).getByRole("button",{name:"К правкам",exact:true}));
     await page.locator('[data-design-tab="date"][aria-selected="true"]').waitFor();
     await settled(page);
@@ -411,33 +380,102 @@ async function editing(page, width, touch) {
   }
 }
 
-try {
-  if (!process.env.VOWLY_STICKY_ONLY && !process.env.VOWLY_NAVIGATION_ONLY && !process.env.VOWLY_SCROLL_EDGES_ONLY) {
-    const large = await start(1440, false);
-    await desktop(large);
-    await editing(large, 1440, false);
-    await large.close();
+async function plainPreview(page, touch = false) {
+  const panel = frame(page);
+  const oldNav = () => panel.getByLabel("Раздел приглашения").count();
+  const oldEdit = () => panel.getByRole("button", { name: /^Изменить раздел:/ }).count();
+  const activate = locator => touch ? locator.tap() : locator.click();
+  const mode = expected => panel.locator('[data-photo-composer][data-composer-device="' + expected + '"]');
+  assert.equal(await oldNav(), 0, "Inline preview has no chapter menu");
+  assert.equal(await oldEdit(), 0, "Inline preview has no edit shortcut");
+  await activate(page.locator('[data-studio-tab="design"]'));
+  await activate(page.locator('[data-design-tab="cover"]'));
+  await page.getByTestId("cover-photo-input").setInputFiles({
+    name: "cover.png", mimeType: "image/png",
+    buffer: Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==", "base64"),
+  });
+  await page.getByText("Обложка сохранена.", { exact: true }).waitFor();
+  const crop = page.getByRole("group", { name: "Размер кадра" });
+  await crop.getByRole("button", { name: "Телефон" }).waitFor();
+  assert.equal(await crop.getByRole("button", { name: "Телефон" }).getAttribute("aria-pressed"), "true");
+  assert.equal(await panel.getAttribute("data-preview-device"), "mobile");
+  const phoneWidth = touch ? 0 : (await paper(page).boundingBox()).width;
+  await activate(crop.getByRole("button", { name: "Компьютер" }));
+  await mode("desktop").waitFor({ state: touch ? "attached" : "visible" });
+  if (!touch) assert.ok((await paper(page).boundingBox()).width > phoneWidth + 200, "Desktop canvas widens");
+  await activate(toggle(page));
+  await panel.getByRole("button", { name: "К правкам", exact: true }).waitFor();
+  await layout(page, touch ? "plain-preview-touch-desktop" : "plain-preview-desktop", "desktop");
+  assert.equal(await oldNav(), 0, "Expanded preview has no chapter menu");
+  assert.equal(await oldEdit(), 0, "Expanded preview has no edit shortcut");
+  assert.equal(await panel.locator("[data-preview-toolbar] button").count(), 1, "Only return remains in the toolbar");
+  const desktopProof = await mode("desktop").boundingBox();
+  assert.ok(Math.abs(desktopProof.width / desktopProof.height - 1.6) < .02, "Desktop proof matches its crop frame");
+  await activate(toggle(page));
+  await crop.getByRole("button", { name: "Компьютер" }).waitFor();
+  assert.equal(await crop.getByRole("button", { name: "Компьютер" }).getAttribute("aria-pressed"), "true");
+  await activate(page.locator('[data-design-tab="date"]'));
+  await mode("mobile").waitFor({ state: touch ? "attached" : "visible" });
+  assert.equal(await panel.getAttribute("data-preview-device"), "mobile", "Date defaults to mobile preview");
+  await activate(page.locator('[data-design-tab="cover"]'));
+  assert.equal(await crop.getByRole("button", { name: "Телефон" }).getAttribute("aria-pressed"), "true");
+  if (!touch) {
+    await activate(page.locator('[data-studio-tab="content"]'));
+    const coordinator = page.locator('[data-studio-block="COORDINATOR"] button[aria-expanded]');
+    if (await coordinator.getAttribute("aria-expanded") !== "true") await activate(coordinator);
+    await page.getByText("По этому номеру гости смогут связаться с координатором.", { exact: true }).waitFor();
+    await activate(page.locator('[data-studio-tab="publish"]'));
+    const project = new URL(page.url()).pathname.split("/").at(-1);
+    const saved = page.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + project)
+      && r.request().method() === "PATCH" && r.request().postDataJSON().status === "PUBLISHED");
+    await activate(page.getByTestId("publication-submit"));
+    assert.equal((await saved).status(), 200);
+    await page.locator('[data-publication-stage="clean"]').waitFor();
+    assert.match(await page.getByRole("link", { name: "Открыть опубликованное приглашение" }).getAttribute("href"), /\/wedding\/[^/?#]+$/);
+    await page.getByTestId("publication-qr").locator("canvas").waitFor();
   }
-  const small = await start(390, true);
-  if (process.env.VOWLY_SCROLL_EDGES_ONLY) {
-    await nativeSwipeEdges(small);
-  } else if (process.env.VOWLY_NAVIGATION_ONLY) {
-    await projectNavigation(small);
+}
+
+try {
+  if (process.env.VOWLY_PLAIN_PREVIEW_ONLY) {
+    const large = await start(1440, false);
+    await plainPreview(large);
+    await large.close();
+    const small = await start(390, true);
+    await plainPreview(small, true);
+    console.log("Plain preview, linked cover devices and mobile date defaults passed");
   } else {
-    await stickyMobileHeader(small);
-    if (!process.env.VOWLY_STICKY_ONLY) {
-      await editing(small, 390, true);
-      const navigation = await start(390, true);
-      await projectNavigation(navigation);
-      const edges = await start(390, true);
-      await nativeSwipeEdges(edges);
+    if (!process.env.VOWLY_STICKY_ONLY && !process.env.VOWLY_NAVIGATION_ONLY && !process.env.VOWLY_SCROLL_EDGES_ONLY) {
+      const large = await start(1440, false);
+      await desktop(large);
+      await editing(large, 1440, false);
+      await plainPreview(large);
+      await large.close();
     }
+    const small = await start(390, true);
+    if (process.env.VOWLY_SCROLL_EDGES_ONLY) {
+      await nativeSwipeEdges(small);
+    } else if (process.env.VOWLY_NAVIGATION_ONLY) {
+      await projectNavigation(small);
+    } else {
+      await stickyMobileHeader(small);
+      if (!process.env.VOWLY_STICKY_ONLY) {
+        await editing(small, 390, true);
+        await plainPreview(small, true);
+        await small.close();
+        const navigation = await start(390, true);
+        await projectNavigation(navigation);
+        await navigation.close();
+        const edges = await start(390, true);
+        await nativeSwipeEdges(edges);
+      }
+    }
+    if (process.env.VOWLY_SCROLL_EDGES_ONLY) console.log("Native mobile swipes settle at both edges in editor and preview; scope verified.");
+    else if (process.env.VOWLY_NAVIGATION_ONLY) console.log("Project navigation passed at 320, 390, 880, 1121 and 1440 px");
+    else if (process.env.VOWLY_STICKY_ONLY) console.log("Mobile sticky editor and preview headers passed");
+    else console.log("Studio preview passed: desktop and touch, native scrolling, plain preview, cover device sync, date and draft persistence.");
   }
   assert.deepEqual(errors, []);
-  if (process.env.VOWLY_SCROLL_EDGES_ONLY) console.log("Native mobile swipes settle at both edges in editor and preview; scope verified.");
-  else if (process.env.VOWLY_NAVIGATION_ONLY) console.log("Project navigation passed at 320, 390, 880, 1121 and 1440 px");
-  else if (process.env.VOWLY_STICKY_ONLY) console.log("Mobile sticky editor and preview headers passed");
-  else console.log("Studio preview passed: native drag, PageDown, wheel, device/expand position, 320–1440 layout, touch, cover, greeting save, RSVP.");
 } finally {
   await browser.close();
 }

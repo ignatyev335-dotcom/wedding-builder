@@ -36,13 +36,13 @@ export default async function EditorialDemoPage({ params }: Props) {
       <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />
       {folk && <aside className={styles.folkCustomize} data-folk-customize="" aria-labelledby="folk-customize-title">
         <div>
-          <h2 id="folk-customize-title">Настройте под себя</h2>
-          <p>{theme.code === "FOLK" ? "Оставьте резное окно" : "Сохраните оформление"} и поменяйте то, что хочется: шрифт имён, расположение текста, календарь и таймер. Их можно выбирать независимо друг от друга.</p>
+          <h2 id="folk-customize-title">Добавьте своё фото</h2>
+          <p>Укажите имена и дату, загрузите снимок и напишите приглашение. Палитра, календарь и таймер уже подобраны под этот шаблон.</p>
         </div>
         <div className={styles.folkActions}>
           <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true" /></Link>
           {theme.code === "FOLK" && <Link href="/demo/red-window/after-wedding" className={styles.after}>Как выглядит после свадьбы <ArrowUpRight size={15} aria-hidden="true" /></Link>}
-          <Link href="/#folk-collection" className={styles.after}>Все стили русской коллекции <ArrowUpRight size={15} aria-hidden="true" /></Link>
+          <Link href="/#templates" className={styles.after}>Другие шаблоны <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </div>
       </aside>}
       {folk && <FolkMusicSamples/>}

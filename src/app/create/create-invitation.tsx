@@ -1,8 +1,8 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, ChevronLeft, ChevronRight, Maximize2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, ChevronDown, Maximize2, X } from "lucide-react";
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
@@ -23,9 +23,6 @@ const serverRender = () => false;
 const exampleGroom = "Михаил";
 const exampleBride = "Анна";
 
-// Feature the two ways to start here without reordering the public catalogue.
-const pickerPriority = ({ code }: EditorialTheme) => code === "EDITORIAL" ? 0 : code === "FOLK" ? 1 : 2;
-const pickerThemes = [...catalogThemes].sort((a, b) => pickerPriority(a) - pickerPriority(b));
 const templateLabel = ({ code }: EditorialTheme) => code === "EDITORIAL" ? "Бесплатный" : "Авторский";
 
 function FittingCover({ theme, draft, photo }: { theme: EditorialTheme; draft: CreationDraft; photo: string | null }) {
@@ -51,25 +48,14 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const ready = useSyncExternalStore(subscribe, hydrated, serverRender);
   const inactive = !ready || busy;
   const lock = useRef(false);
-  const rail = useRef<HTMLDivElement>(null);
   const picker = useRef<HTMLDetailsElement>(null);
   const firstNameField = useRef<HTMLInputElement>(null);
   const enlarged = useRef<HTMLDialogElement>(null);
-  const theme = getEditorialTheme(draft.theme) ?? pickerThemes[0];
+  const theme = getEditorialTheme(draft.theme) ?? catalogThemes[0];
   // Keep the one style from an old link selectable without advertising the archive.
-  const requested = pickerThemes.includes(theme) ? getEditorialTheme(initialTheme) : theme;
-  const archived = requested && !pickerThemes.includes(requested) ? requested : null;
-  const choices = archived ? [...pickerThemes, archived] : pickerThemes;
-  const index = choices.indexOf(theme);
-
-  // The covers form a single mobile strip. Start at the chosen template,
-  // and keep keyboard selections in view without scrolling the whole page.
-  useLayoutEffect(() => {
-    const list = rail.current;
-    const current = list?.querySelector<HTMLInputElement>("input:checked")?.parentElement;
-    if (!list || !current || list.scrollWidth <= list.clientWidth) return;
-    list.scrollLeft = current.offsetLeft - (list.clientWidth - current.offsetWidth) / 2;
-  }, [theme.slug]);
+  const requested = catalogThemes.includes(theme) ? getEditorialTheme(initialTheme) : theme;
+  const archived = requested && !catalogThemes.includes(requested) ? requested : null;
+  const choices = archived ? [...catalogThemes, archived] : catalogThemes;
 
   function update(patch: Partial<CreationDraft>) {
     setError("");
@@ -175,10 +161,6 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                 picker.current.open = true;
                 picker.current.querySelector("summary")?.focus({ preventScroll: true });
                 picker.current.scrollIntoView({ block: "start" });
-                const selected = rail.current?.querySelector("input:checked")?.parentElement;
-                if (rail.current && selected && rail.current.scrollWidth > rail.current.clientWidth) {
-                  rail.current.scrollLeft = selected.offsetLeft - (rail.current.clientWidth - selected.offsetWidth) / 2;
-                }
               }}>Сменить шаблон</button>
 
               <a className={s.demo} href={"/demo/" + theme.slug} target="_blank" rel="noopener noreferrer">
@@ -226,27 +208,16 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           </div>
         </fieldset>
         <details ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>
-          <summary className={s.pickerSummary}>Все {choices.length} шаблонов <ChevronDown size={18} aria-hidden /></summary>
+          <summary className={s.pickerSummary}>
+            <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите шаблон"}</span>
+            <ChevronDown size={18} aria-hidden />
+          </summary>
           <fieldset disabled={inactive} className={s.templates}>
             <legend className={s.sr}>{copy.styleTitle || "Выберите шаблон"}</legend>
-            <div className={s.collectionHeading}>
-              <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите шаблон"}</span>
-              <div className={s.pager}>
-                <button type="button" aria-label="Предыдущий шаблон"
-                  onClick={() => update({ theme: choices[(index + choices.length - 1) % choices.length].slug })}>
-                  <ChevronLeft size={17} />
-                </button>
-                <span aria-live="polite">{index + 1} из {choices.length}</span>
-                <button type="button" aria-label="Следующий шаблон"
-                  onClick={() => update({ theme: choices[(index + 1) % choices.length].slug })}>
-                  <ChevronRight size={17} />
-                </button>
-              </div>
-            </div>
             <p className={s.pickerNote} data-product-field="quiz.styleDescription">
               {copy.styleDescription || "В Фотостудии вы выбираете палитру, календарь и таймер. У авторских шаблонов оформление не меняется."}
             </p>
-            <div className={s.choices} ref={rail}>
+            <div className={s.choices}>
               {choices.map((item) => (
                 <label key={item.slug} className={s.choice} data-photo-required={isPhotoTheme(item.code)}>
                   <input type="radio" name="theme" value={item.slug}

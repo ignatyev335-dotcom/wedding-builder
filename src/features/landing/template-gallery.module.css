@@ -6,8 +6,8 @@
   color: var(--ink);
   scroll-margin-top: 6px;
 }
-.gallery :where(h2, h3, h4, h5, p) { margin: 0; }
-.gallery :where(h2, h3, h4, h5) {
+.gallery :where(h2, h3, h4, p) { margin: 0; }
+.gallery :where(h2, h3, h4) {
   font: 400 1rem/1.03 var(--display);
   letter-spacing: -.038em;
   text-wrap: balance;
@@ -26,32 +26,15 @@
 .intro h2 { font-size: clamp(2.3rem, 11vw, 5.2rem); }
 .intro p { font-size: clamp(.94rem, 1.25vw, 1.08rem); max-width: 42ch; }
 
-.tools, .tools nav, .tools a {
+.tools {
   display: flex;
   align-items: center;
-}
-.tools {
+  min-height: 48px;
   margin-block-start: clamp(18px, 2.8vw, 42px);
   justify-content: space-between;
   gap: 6px;
   border-bottom: 1px solid var(--line);
   font-size: clamp(.875rem, 1.25vw, 1.03rem);
-}
-.tools nav {
-  flex-wrap: wrap;
-  column-gap: clamp(13px, 3.2vw, 46px);
-}
-.tools a {
-  min-height: 48px;
-  gap: .28em;
-  border-block: 2px solid transparent;
-  color: var(--text);
-}
-.tools a > span {
-  align-self: flex-start;
-  margin-top: .55em;
-  font-size: .73em;
-  font-variant-numeric: tabular-nums;
 }
 .size {
   display: none;
@@ -76,22 +59,10 @@
 .size input:checked + svg, .size input:not(:checked) ~ svg + svg { display: none; }
 .size:has(:focus-visible), .gallery a:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 
-/* Normal fragments still jump to the right collection without :has().
-   With it, each collection is directly linkable and survives browser Back. */
-@supports selector(:has(:target)) {
+@supports selector(:has(:checked)) {
   .size { display: flex; }
-  .gallery:has(.portraits:target) .illustrations,
-  .gallery:has(.illustrations:target) .portraits { display: none; }
-  .gallery:not(:has(.portraits:target, .illustrations:target)) .all,
-  .gallery:has(.portraits:target) .withPhoto,
-  .gallery:has(.illustrations:target) .withoutPhoto {
-    border-bottom-color: var(--ink);
-    color: var(--ink);
-    font-weight: 560;
-  }
 }
-.portraits, .illustrations, .edition { scroll-margin-top: 68px; }
-.illustrations:not(:target) { margin-top: clamp(50px, 6vw, 82px); }
+.pair, .edition { scroll-margin-top: 68px; }
 .description {
   display: flex;
   align-items: baseline;
@@ -123,7 +94,7 @@
   background: #e9e3df;
 }
 .print > [data-invitation-cover] { height: 100%; }
-.edition :is(h4,h5) {
+.edition h4 {
   margin-block-start: clamp(12px, 4.6cqi, 19px);
   font-size: clamp(1.25rem, .8rem + 5.2cqi, 2.45rem);
   line-height: 1.02;
@@ -184,7 +155,6 @@
   .intro { grid-template-columns: 1.85fr 1fr; gap: var(--gutter); }
   .intro h2 { font-size: clamp(2.7rem, 5.35vw, 5.2rem); }
   .intro p { justify-self: end; padding-block-end: .3em; }
-  .folk .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pair {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -195,13 +165,11 @@
   .pair .description { display: grid; gap: 15px; }
   .pair .description p { max-width: 27ch; }
   .pair .grid { grid-column: span 2; }
-  .gallery:has(.size input:checked) .pair,
-  .gallery:has(.size input:checked) .folk .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-start: 0; }
+  .gallery:has(.size input:checked) .pair { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-block-start: 0; }
   .gallery:has(.size input:checked) .pair .description { display: flex; grid-column: 1 / -1; }
   .gallery:has(.size input:checked) .pair .description p { max-width: 48ch; }
 }
 @media (hover: hover) {
-  .tools a:hover { border-bottom-color: var(--line); }
   .size:hover span, .example:hover { text-decoration: underline; text-underline-offset: .27em; }
   .actions .choose:hover { color: var(--paper); background: var(--ink); }
 }
@@ -209,11 +177,3 @@
   .example svg { transition: transform .2s ease-out; }
   .example:hover svg { transform: translate(2px, -2px); }
 }
-
-.folk { margin:clamp(30px,5vw,70px) 0 0; scroll-margin-top:16px; }
-.folkTitle {
-  display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 24px;
-  padding:clamp(12px,2vw,22px) 0; border-top:3px double #8e3b326b;
-}
-.folkTitle h4 { flex:none; font-size:clamp(1.7rem,5vw,2.7rem); color:#762f39; }
-.folkTitle p { margin:0; max-width:42ch; }

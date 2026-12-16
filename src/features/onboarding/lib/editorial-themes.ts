@@ -30,11 +30,9 @@ export function isPhotoTheme(theme: ThemeCode): boolean {
 
 export type EditorialTheme = (typeof editorialThemes)[number];
 
-// Keep the full registry above for saved projects and old links. Only these
-// distinct compositions are offered when choosing a new invitation.
-const selectableCodes = [
-  "EDITORIAL", "CITRUS", "FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN", "BOTANICAL", "PORCELAIN",
-] as const satisfies readonly EditorialTheme["code"][];
+// The chooser is deliberately smaller than the registry: archived designs
+// must still render for saved invitations, drafts, and direct demo links.
+const selectableCodes = ["EDITORIAL", "FOLK"] as const satisfies readonly EditorialTheme["code"][];
 export const selectableEditorialThemes: readonly EditorialTheme[] = selectableCodes.map(
   (code) => editorialThemes.find((theme) => theme.code === code)!,
 );

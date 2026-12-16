@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
+import { useStudioCoverDevice } from "./studio-cover-device";
 import Image from "next/image";
 import { useId, useRef, useState, type PointerEvent } from "react";
 import {
@@ -212,7 +213,7 @@ export function CoverCropEditor({ desktop, mobile, values, disabled, onChange }:
   values: { cropMobile?: CoverCrop; cropDesktop?: CoverCrop; palette?: Palette };
   disabled: boolean; onChange: (device: Device, p: CoverCrop) => void;
 }) {
-  const [device, setDevice] = useState<Device>("mobile");
+  const { device, setDevice } = useStudioCoverDevice();
   const photo = device === "mobile" ? mobile || desktop : desktop || mobile;
   if (!photo) return null;
   return <div className={s.editor} role="group" aria-label="Кадр первого экрана">

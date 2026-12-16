@@ -487,41 +487,14 @@ h2.heading { font-size: 29px; }
   display: flex;
   order: 1;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   width: 100%;
   flex: none;
   min-width: 0;
-  gap: 9px;
   background: var(--sheet);
   border-top: 1px solid var(--rule);
   padding: 5px var(--bar-padding) calc(5px + env(safe-area-inset-bottom));
-  font: 500 14px/1.3 var(--studio-sans);
-  color: #55453f;
 }
-.jump, .editChapter {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  position: relative;
-  gap: 8px;
-  color: var(--wine);
-  border-radius: 6px;
-}
-.jump { min-width: 0; }
-.jump svg { flex: none; }
-.jump span { text-overflow: ellipsis; overflow: hidden; white-space: nowrap; }
-.jump select {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  cursor: pointer;
-  font: 400 16px/1.35 var(--studio-sans);
-}
-.jump:focus-within { outline: 2px solid #94415b; outline-offset: 3px; }
-.editChapter { flex: none; background: none; }
-.devices { display: none; }
 .missing {
   position: absolute;
   z-index: 1;
@@ -619,26 +592,14 @@ h2.heading { font-size: 29px; }
       linear-gradient(126deg, #f8f2ed 5%, transparent 82%);
   }
   .viewbar {
-    display: grid;
     order: 0;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    min-height: 70px;
-    font-size: 14px;
+    min-height: 66px;
     background: none;
     border-top: 0;
     padding: 6px 0;
+    max-width: min(100%, 1050px);
   }
-  .jump { justify-self: start; max-width: 100%; }
-  .editChapter { justify-self: end; }
-  .devices {
-    display: flex;
-    gap: 2px;
-    padding: 3px;
-    background: #d7ceca;
-    border-radius: 40px;
-  }
-  .devices button { border-radius: 24px; width: 46px; height: 38px; color: #584c47; background: transparent; }
-  .devices button[aria-pressed="true"] { color: var(--wine); background: var(--sheet); box-shadow: 0 1px 5px #3b26131f; }
+  .studio:not([data-full="true"]) .canvas { padding-top: clamp(14px, 2vw, 24px); }
   .paper {
     width: min(100%, 404px);
     border-radius: 16px;
@@ -646,9 +607,6 @@ h2.heading { font-size: 29px; }
   }
   .missing { bottom: 52px; }
   .canvas[data-wide="true"] .paper { width: 100%; border-radius: 7px; }
-  .studio[data-full="true"] .canvas[data-wide="true"] { padding: 0; }
-  .studio[data-full="true"] .canvas[data-wide="true"] .paper { border-radius: 0; }
-  .studio[data-full="true"] .viewbar { max-width: min(100%, 920px); padding-inline: 18px; }
 }
 @media (min-width: 880px) and (max-width: 1120px) {
   .studio { --topbar-actions-width: 316px; }
@@ -657,9 +615,6 @@ h2.heading { font-size: 29px; }
   .previewAction { padding-inline: 14px; }
   .tabs { gap: 18px; }
   .tabs button svg { display: none; }
-  .viewbar { font-size: 13px; }
-  .jump { gap: 5px; }
-  .jump svg:first-child { display: none; }
 }
 @media (max-width: 390px) {
   .reviewBar:has(.previewAction) .reviewTitle { display: none; }
@@ -674,9 +629,9 @@ h2.heading { font-size: 29px; }
 @media (hover: hover) {
   .projectsLink:hover { text-decoration: underline; text-underline-offset: .24em; }
   .textButton:hover, .back:hover, .tabs button:hover, .link:hover, .rowText:hover, .remove:hover { color: #9c3d53; }
-  .icon:not(:disabled):hover, .devices button:not([aria-pressed="true"]):hover, .add:hover { background-color: var(--tint); }
+  .icon:not(:disabled):hover, .add:hover { background-color: var(--tint); }
   .previewAction:hover, .next:hover { background: #51192a; }
-  .jump:hover, .editChapter:hover, .reviewBack:hover { color: #9c3d53; text-decoration: underline; text-underline-offset: .3em; }
+  .reviewBack:hover { color: #9c3d53; text-decoration: underline; text-underline-offset: .3em; }
   .theme:hover { color: var(--wine); }
   .selection button:hover { background-color: #51192a; }
   .coverAction:hover { border-color: #ba948b; }
@@ -701,8 +656,6 @@ h2.heading { font-size: 29px; }
   .previewAction { padding: 8px 11px; font-size: 13px; }
   .status { font-size: 11px; }
   .status svg, .status i { display: none; }
-  .viewbar { font-size: 13px; }
-  .jump svg:first-child { display: none; }
   .event { grid-template-columns: minmax(85px, .75fr) minmax(0, 1fr) auto; gap: 4px; }
   .field input, .field textarea { padding-inline: 6px; }
   .event .icon { width: 33px; }
@@ -721,32 +674,6 @@ h2.heading { font-size: 29px; }
 .studio :is(.paper, .panel):focus-visible { scrollbar-color: #8f7669c0 transparent; }
 @media (forced-colors: active) {
   .studio :is(.paper, .panel) { scrollbar-color: auto !important; scrollbar-width: auto; }
-}
-.viewbar :is(.jump, .editChapter) {
-  padding-inline: 8px;
-  min-height: 44px;
-}
-.viewbar .jump {
-  border: 1px solid var(--rule);
-  background: var(--sheet);
-}
-.jumpCopy { display: grid; min-width: 0; gap: 1px; }
-.jumpCopy small {
-  color: #71635b;
-  font: 500 10px/1.1 var(--studio-sans);
-  letter-spacing: .04em;
-}
-.jumpCopy span { min-width: 0; }
-.viewbar .editChapter { white-space: nowrap; padding-inline: 6px; }
-.devices button span { display: none; }
-@media (min-width: 1240px) {
-  .devices button { width: auto; min-width: 46px; padding-inline: 11px; }
-  .devices button span { display: inline; }
-}
-@media (max-width: 350px) {
-  .viewbar { gap: 5px; }
-  .viewbar .jump { gap: 4px; padding-inline: 6px; }
-  .viewbar .editChapter { gap: 4px; }
 }
 @supports selector(::-webkit-scrollbar) {
   @media (forced-colors: none) and (pointer: fine) {
@@ -786,27 +713,12 @@ h2.heading { font-size: 29px; }
 }
 .viewbar .resumeEditing svg { flex: none; }
 @media (max-width: 879px) {
-  .studio[data-full="true"] .viewbar .editChapter {
-    width: 44px;
-    min-width: 44px;
-    padding: 0;
-    border-radius: 50%;
-    background: var(--tint);
-  }
-  .studio[data-full="true"] .viewbar .editChapter span { display: none; }
-  .studio[data-full="true"] .viewbar .jump { margin-inline-end: auto; }
   .reviewBar { display: flex; }
 }
 @media (min-width: 880px) {
   .editor { flex-basis: clamp(410px, 36vw, 530px); }
   .paper { width: min(100%, 460px); }
   .studio[data-full="true"] .reviewBar { display: none; }
-  .studio[data-full="true"] .viewbar {
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
-    max-width: min(100%, 1050px);
-    gap: clamp(9px, 1.25vw, 17px);
-  }
-  .studio[data-full="true"] .viewbar .resumeEditing { justify-self: end; }
 }
 
 /* The iPhone browser can react to document scroll, not a second scroller
@@ -863,4 +775,10 @@ h2.heading { font-size: 29px; }
     position: fixed;
     z-index: 21;
   }
+}
+
+/* Use the same desktop frame as the crop editor, even in a narrow preview. */
+.studio .canvas[data-wide="true"] .paper [data-photo-hero][data-composer-device="desktop"] {
+  min-height: 0;
+  aspect-ratio: 1440 / 900;
 }

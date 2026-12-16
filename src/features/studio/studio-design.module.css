@@ -65,7 +65,7 @@
   grid-template-columns: minmax(0, 1fr);
   row-gap: 13px;
 }
-.gallery h2 { margin: 0; }
+.gallery h1 { margin: 0 0 4px; }
 .selection {
   display: flex;
   align-items: center;
@@ -156,9 +156,6 @@
 .samples input { flex: none; width: 18px; height: 18px; accent-color: var(--wine); cursor: pointer; }
 .samples small { margin-top: 2px; font-weight: 400; }
 
-@container editor (min-width: 510px) {
-  .designs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; }
-}
 @container editor (max-width: 330px) {
   .selection strong { font-size: 13px; }
   .kind { font-size: 12px; }

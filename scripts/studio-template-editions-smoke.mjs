@@ -31,8 +31,11 @@ try {
     await pageDesign.click();
     assert.deepEqual(await tabs(),["templates","cover","date","decor"],"Free Design has no Music or legacy extra menu");
     const cards=page.locator('[data-design-panel="templates"] [data-editor-theme]');
-    assert.equal(await cards.first().getAttribute("data-editor-theme"),"in-frame");
-    assert.equal(await cards.nth(1).getAttribute("data-editor-theme"),"red-window");
+    assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.dataset.editorTheme)), ["in-frame","red-window"]);
+    const designPanel=page.locator('[data-studio-page="design"]');
+    assert.equal(await designPanel.locator("[data-photo-filter]").count(),0);
+    const removedActions=designPanel.getByRole("button",{name:/^(Настроить|Фото обложки|К публикации)$/});
+    assert.equal(await removedActions.count(),0);
     assert.equal(await page.locator('[data-editor-theme][data-template-tier="free"]').count(),1);
     if(shots) await page.screenshot({path:shots+"/catalog-"+width+".png"});
     await tab("cover").click();
@@ -55,6 +58,7 @@ try {
     await tab("templates").click();
     await page.locator('[data-editor-theme="red-window"]').click();
     assert.deepEqual(await tabs(),["templates","cover"],"Red Window only exposes content/photo, not global styles");
+    assert.equal(await removedActions.count(),0);
     await canvas.locator('[data-calendar-style="CARVED"]').waitFor({state:"attached"});
     await canvas.locator('[data-countdown-style="CARVED"]').waitFor({state:"attached"});
     assert.equal(await canvas.locator('[data-calendar-style="LETTER"],[data-countdown-style="PEARL"]').count(),0);

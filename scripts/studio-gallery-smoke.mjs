@@ -26,18 +26,22 @@ try {
     const gallery = page.locator('#templates[data-product-section="designs"]');
     const cards = gallery.locator("article:visible");
     const large = gallery.getByRole("checkbox", { name: "Крупные обложки" });
-    assert.equal(await cards.count(), 8);
-    assert.equal(await cards.first().getAttribute("data-style"), "in-frame");
+    const slugs = ["in-frame", "red-window"];
+    assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), slugs);
     assert.equal(await cards.first().locator("h4").textContent(), "Фотостудия");
     assert.equal(await cards.first().locator("[data-photo-composer]").count(), 1);
-    assert.deepEqual(await gallery.locator("#folk-collection article").evaluateAll(items =>
-      items.map(item => item.dataset.style)), ["red-window", "lacquer-roses", "silver-frost", "linen-vow"]);
+    assert.equal(await gallery.locator('nav, #without-photo').count(), 0, "no obsolete filters or empty illustrations section");
+    for (const slug of slugs) {
+      const card = gallery.locator('article[data-style="' + slug + '"]');
+      assert.equal(await card.locator('a[href="/demo/' + slug + '"]').count(), 1);
+      assert.equal(await card.locator('a[href="/create?theme=' + slug + '"]').count(), 1);
+    }
     assert.equal(await large.count(), 1, "readable size toggle must be available before hydration");
 
     const labels = await cards.evaluateAll((items) => items.map((card) =>
       card.querySelector("p")?.textContent?.trim()));
     assert.ok(labels.every((cue) => cue && cue.length <= 25), "short cover descriptions");
-    assert.equal(new Set(labels).size, 8, "each cover has its own style cue");
+    assert.equal(new Set(labels).size, slugs.length, "each cover has its own style cue");
 
     async function checkLayout() {
       const bad = await cards.evaluateAll((items) => items.filter((card) => {
@@ -64,20 +68,13 @@ try {
     await large.check();
     assert.ok((await cover.boundingBox()).width > normalWidth * 1.25, "larger view enlarges the actual previews");
     await checkLayout();
-    for (const [anchor, count] of [["without-photo", 2], ["with-photo", 6], ["templates", 8]]) {
-      await gallery.locator('a[href="#' + anchor + '"]').click();
-      await page.waitForURL((url) => url.hash === "#" + anchor);
-      assert.equal(await cards.count(), count);
-      assert.equal(await gallery.locator("article:visible picture").count(), count === 2 ? 0 : 6);
-      assert.equal(await large.isChecked(), true, "preserve scale across filters");
-      await checkLayout();
-    }
     await large.uncheck();
     assert.equal((await cover.boundingBox()).width, normalWidth);
-    await page.goBack();
-    assert.equal(await cards.count(), 6, "Back restores the selected collection");
+    await page.goto(new URL("/dashboard", origin).href);
+    assert.deepEqual(await page.locator("a[data-style]").evaluateAll(items => items.map(item => item.dataset.style)),
+      slugs, "empty dashboard has only the same two choices");
     await page.close();
-    console.log("PASS gallery", width, "size, 8/6/2 filters, Back, cover links, named targets, mobile fit");
+    console.log("PASS gallery", width, "two landing and dashboard choices, size toggle, cover links, named targets, mobile fit");
   }
 } finally {
   await browser.close();

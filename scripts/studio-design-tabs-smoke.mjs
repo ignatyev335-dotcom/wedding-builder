@@ -33,7 +33,8 @@ try {
     const selected = id => tabs.locator('[data-design-tab="'+id+'"][aria-selected="true"]');
     await selected("templates").waitFor();
     const pane = page.getByRole("tabpanel");
-    assert.equal(await pane.locator("[data-editor-theme]").count(),8);
+    assert.deepEqual(await pane.locator("[data-editor-theme]").evaluateAll(items=>items.map(item=>item.dataset.editorTheme)),
+      ["in-frame", "red-window"], "legacy editor shares the current two-card catalog");
     assert.equal(await pane.locator("[data-mixer]").count(),0);
     const navTop = (await tabs.boundingBox()).y;
     if (shots) await page.screenshot({path:shots+"/templates-"+width+".png"});

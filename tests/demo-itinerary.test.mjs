@@ -19,25 +19,36 @@ test("all demonstrations have an ordered wedding programme and the cover announc
   }
 });
 
-test("the public catalog shows one photo studio, five signature photo themes and two illustrations", async () => {
-  const { selectableEditorialThemes, isPhotoTheme } = await import("@/features/onboarding/lib/editorial-themes");
+test("the shared picker offers exactly Photo Studio and Red Window, in that order", async () => {
+  const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
-  assert.deepEqual(catalogThemes.map(({ code }) => code), [
-    "EDITORIAL", "CITRUS", "FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN", "BOTANICAL", "PORCELAIN",
+  assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
+    ["EDITORIAL", "in-frame", "Фотостудия"],
+    ["FOLK", "red-window", "Красное окно"],
   ]);
-  assert.deepEqual(selectableEditorialThemes, catalogThemes);
-  assert.equal(catalogThemes[0].slug, "in-frame");
-  assert.equal(catalogThemes[0].name, "Фотостудия");
-  assert.equal(catalogThemes.filter(({code})=>isPhotoTheme(code)).length, 6);
+  assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
 });
 
-test("the Russian collection adds three independent photo themes, not aliases of Red Window", async () => {
+test("archiving a picker entry preserves the original design on direct links and saved drafts", async () => {
+  const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
+  const { blankDraft } = await import("@/app/create/draft");
+  assert.equal(blankDraft().theme, "in-frame");
+  assert.equal(editorialThemes.length, 19);
+  for (const theme of editorialThemes) {
+    for (const link of [theme.slug, "vowly-" + theme.slug]) {
+      assert.equal(getEditorialTheme(link), theme);
+      assert.equal(blankDraft(link).theme, theme.slug);
+    }
+    assert.equal(makeEditorialDemo(theme).currentTheme, theme.code);
+  }
+});
+
+test("archived Russian designs remain independent, not aliases of Red Window", async () => {
   const { isPhotoTheme, isFolkCollectionTheme } = await import("@/features/onboarding/lib/editorial-themes");
   const { themeCodes } = await import("@/entities/wedding/model");
-  const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   const expected = ["red-window","lacquer-roses","silver-frost","linen-vow"];
-  const collection = catalogThemes.filter(({code})=>isFolkCollectionTheme(code));
+  const collection = editorialThemes.filter(({code})=>isFolkCollectionTheme(code));
   assert.deepEqual(collection.map(({slug})=>slug),expected);
   const pages=collection.map(makeEditorialDemo);
   for(const entry of collection) assert.ok(themeCodes.includes(entry.code)&&isPhotoTheme(entry.code));

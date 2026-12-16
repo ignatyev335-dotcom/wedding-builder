@@ -1,7 +1,8 @@
 "use client";
 
 import { ArrowUp, ImagePlus, Monitor, Move, RotateCcw, Smartphone } from "lucide-react";
-import { useRef, useState, type CSSProperties } from "react";
+import { useStudioCoverDevice } from "./studio-cover-device";
+import { useRef, type CSSProperties } from "react";
 import {
   coverFrameRatio, photoCaptionCodes, photoComposerTextLimit, photoOverlayCodes,
   photoPalettes, photoTextModes, type PhotoComposer,
@@ -25,7 +26,7 @@ type Props = {
 
 export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props) {
   const v = useWeddingStore();
-  const [device, setDevice] = useState<"mobile" | "desktop">("mobile");
+  const { device, setDevice } = useStudioCoverDevice();
   const stage = useRef<HTMLDivElement>(null);
   const source = designPortrait(v, device);
   const tone = photoPalettes[settings.palette];
