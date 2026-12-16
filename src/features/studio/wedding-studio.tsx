@@ -25,6 +25,7 @@ import { studioCopy, type StudioCopy } from "./studio-copy";
 import { designSectionsFor, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type GuestSection, type StudioBlock, type StudioTab } from "./sections";
 import { chapterTitles, usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
+import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
 import s from "./studio.module.css";
 import panels from "./panels.module.css";
@@ -65,6 +66,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const [guestSection, setGuestSection] = useState<GuestSection | undefined>(initialTab === "crew" ? "day" : initialGuestSection);
   const [editTarget, setEditTarget] = useState<EditTarget>();
   const [expanded, setExpanded] = useState(false);
+  const [coverFeed] = useState(createCoverPreviewFeed);
   const [coverDevice, setCoverDevice] = useState<StudioCoverDevice>("mobile");
   const [mediaReturn, setMediaReturn] = useState<"publish" | "design" | "content">(initialGallery ? "content" : "design");
   const [sync, setSync] = useState<EditorSaveStatus>({ phase: "idle", message: "Открываем…" });
@@ -98,12 +100,23 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests);
   const coverMode = useMemo(() => ({
     device: coverDevice,
+    feed: edition === "free" ? coverFeed : undefined,
     setDevice(next: StudioCoverDevice) {
       if (next === coverDevice) return;
+      coverFeed.set(null);
       setCoverDevice(next);
       aim("HERO");
     },
-  }), [aim, coverDevice]);
+  }), [aim, coverDevice, coverFeed, edition]);
+
+  useEffect(() => {
+    let wasMoving = false;
+    return coverFeed.subscribe(() => {
+      const moving = !!coverFeed.getSnapshot();
+      if (moving && !wasMoving) aim("HERO");
+      wasMoving = moving;
+    });
+  }, [aim, coverFeed]);
 
   useEffect(() => {
     useWeddingStore.getState().initialize(initialData);
@@ -168,6 +181,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     const restore = next === "design" ? (designScroll.current[nextDesign] ?? 0) : back && next === "content" ? panelScroll.current : 0;
     if (tab === "after" && next !== "after") useWeddingStore.getState().setPostWeddingMode(false);
     setExpanded(false);
+    coverFeed.set(null);
     setCoverDevice("mobile");
     setTab(next);
     if (next === "design") setDesign(nextDesign);
@@ -184,7 +198,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     else if (section) aim(section);
     else if (next === "design" && nextDesign === "date") aim(sections.includes("WELCOME") ? "WELCOME" : sections.includes("COUNTDOWN") ? "COUNTDOWN" : undefined);
     else if ((next === "design" && ["cover","templates"].includes(nextDesign)) || next === "publish" || next === "media" || next === "after") aim("HERO");
-  }, [aim, availableDesign, design, detail, expanded, group, guests, guestSection, initialData.siteId, mediaReturn, secondary, sections, tab, visualPreview]);
+  }, [aim, availableDesign, coverFeed, design, detail, expanded, group, guests, guestSection, initialData.siteId, mediaReturn, secondary, sections, tab, visualPreview]);
 
   function openGuestSection(section: GuestSection) {
     setGuestSection(section);
@@ -331,7 +345,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
             </p>}
             <div ref={canvas} className={s.paper} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-              <InvitationPreview previewMode={coverDevice}/>
+              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed}/>
             </div>
           </section>}
         </div>

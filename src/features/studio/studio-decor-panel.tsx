@@ -34,7 +34,7 @@ export function PhotoPaletteControl({ settings, monogram }: { settings: PhotoCom
   const setComposer = useWeddingStore((v) => v.setPhotoComposer);
   return (
     <section className={s.group} data-decor-group="palette" role="group" aria-label="Палитра приглашения">
-      {!monogram && <h2>Палитра приглашения <span>{photoPalettes[settings.palette].label}</span></h2>}
+      <h2>Палитра приглашения <span>{photoPalettes[settings.palette].label}</span></h2>
       <div className={monogram ? s.proofs : s.swatches}>
         {photoPaletteCodes.map((code) => {
           const { label, ink, accent, surface } = photoPalettes[code];

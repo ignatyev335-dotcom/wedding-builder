@@ -1,6 +1,7 @@
 import { memo, useId } from "react";
 import type { PhotoChapterIcons } from "@/features/constructor/lib/photo-chapters";
 import type { IllustratedChapter } from "./chapters";
+import { EtchedChapter, PorcelainChapter } from "./photo-chapter-stationery";
 
 // Ink illustrations and their cut-paper counterparts are drawn separately.
 // Both fit the same 64-unit square so a change of finish never moves the copy.
@@ -69,7 +70,8 @@ export const PhotoChapterIcon = memo(function PhotoChapterIcon({ chapter, pack }
 }) {
   return <svg viewBox="0 0 64 64" width="64" height="64" data-photo-icon={chapter} data-photo-pack={pack}
     fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-    {pack === "RELIEF" ? <Enamel chapter={chapter}/> : pack === "CUTOUT"
+    {pack === "PORCELAIN" ? <PorcelainChapter chapter={chapter}/> : pack === "ETCHING"
+      ? <EtchedChapter chapter={chapter}/> : pack === "RELIEF" ? <Enamel chapter={chapter}/> : pack === "CUTOUT"
       ? <path d={cutout[chapter]} fill="currentColor" fillRule="evenodd"/>
       : <path d={ink[chapter]} stroke="currentColor" strokeWidth="1.8"/>}
   </svg>;

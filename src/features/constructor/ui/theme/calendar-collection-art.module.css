@@ -1,0 +1,22 @@
+.calendar {
+  --cal-paper: var(--theme-bg, #f8f2eb);
+  --cal-accent: var(--theme-accent, #7d3540);
+  --cal-ink: var(--theme-text, #462126);
+  --cal-face: color-mix(in srgb, var(--cal-paper) 86%, white);
+  --cal-shade: color-mix(in srgb, var(--cal-paper) 78%, var(--cal-accent));
+  --cal-rule: color-mix(in srgb, var(--cal-paper) 45%, var(--cal-accent));
+  --cal-foil: color-mix(in srgb, var(--cal-accent) 72%, #b49575);
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+  color: var(--cal-ink);
+  font-family: "Vowly UI", "Segoe UI", Arial, sans-serif;
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 400;
+  font-style: normal;
+}
+.calendar[data-calendar-layout="weave"] { width: 86%; }
+.serif { font-family: "Vowly Cormorant", Georgia, serif; }

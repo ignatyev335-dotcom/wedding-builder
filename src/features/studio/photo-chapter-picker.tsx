@@ -8,7 +8,9 @@ import { PhotoChapterIcon } from "@/features/constructor/ui/theme/photo-chapter-
 import decor from "./studio-decor-panel.module.css";
 import s from "./photo-chapter-picker.module.css";
 
-const labels = { INK: "Тушь", CUTOUT: "Силуэт", RELIEF: "Эмаль" } satisfies Record<PhotoChapterIcons, string>;
+const labels = {
+  INK: "Тушь", CUTOUT: "Силуэт", RELIEF: "Эмаль", PORCELAIN: "Фарфор", ETCHING: "Гравюра",
+} satisfies Record<PhotoChapterIcons, string>;
 const samples = ["COUNTDOWN", "TIMELINE", "RSVP"] as const;
 
 export function PhotoChapterPicker({ settings, onChange }: {

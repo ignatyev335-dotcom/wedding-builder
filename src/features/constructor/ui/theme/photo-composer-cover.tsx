@@ -12,6 +12,7 @@ import {
 } from "@/features/constructor/lib/photo-composer";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { CoverPlacement } from "./cover-placement";
+import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { invitationDay } from "./invitation-time";
 import css from "./photo-composer-cover.module.css";
 
@@ -23,11 +24,14 @@ type Props = {
   coverFont?: FontCode | null; settings: PhotoComposer;
   compact?: boolean; postWedding?: boolean; motion?: boolean;
   device?: "mobile" | "desktop"; onPositionChange?: (point: Point) => void;
+  onPositionPreview?: (point: Point | null) => void; previewFeed?: CoverPreviewFeed;
 };
 
 const media = "(max-width: 767px)";
 const mobile = () => window.matchMedia(media).matches;
 const server = () => false;
+const noDraft = () => null;
+const noSubscription = () => () => {};
 function subscribe(change: () => void) {
   const match = window.matchMedia(media);
   match.addEventListener("change", change);
@@ -122,6 +126,15 @@ function LinkMark({ kind, language }: { kind: Join; language: LanguageCode }) {
       {kind === "sprig" && <path d="M2 19Q28 19 61 5M12 18Q10 10 5 9Q5 16 12 18M22 16Q19 8 13 7Q14 14 22 16M32 14Q32 6 24 3Q24 10 32 14M43 11Q43 4 51 2Q49 9 43 11M20 17Q24 22 31 21Q26 16 20 17M36 13Q41 19 48 17Q43 12 36 13M51 8Q58 13 62 10Q58 7 51 8"/>}
       {kind === "bow" && <path d="M1 17C15 24 19 9 31 12C16 9 16 1 23 3C28 4 32 12 32 12C38 1 47 1 44 6C42 10 32 12 32 12C44 9 49 23 63 17M32 12Q29 19 24 21M32 12Q35 20 41 21"/>}
       {kind === "stars" && <path d="M32 1Q32 12 22 12Q32 12 32 23Q32 12 42 12Q32 12 32 1ZM13 7V15M9 11H17M50 10V18M46 14H54"/>}
+      {kind === "cameo" && <>
+        <ellipse cx="32" cy="12" rx="8.5" ry="10.5"/><ellipse cx="32" cy="12" rx="5.6" ry="7.5"/>
+        <path d="M1 12H20M44 12H63"/><circle cx="32" cy="12" r="1.5" fill="currentColor" stroke="none"/>
+      </>}
+      {kind === "postmark" && <path d="M2 7Q10 1 19 7T37 7T55 7M7 12Q15 6 24 12T42 12T60 12M5 18Q13 12 22 18T40 18T58 18"/>}
+      {kind === "rosette" && <path d="M32 2L34.6 8.4L41.5 6L38.1 12L41.5 18L34.6 15.6L32 22L29.4 15.6L22.5 18L25.9 12L22.5 6L29.4 8.4ZM1 10H16M1 14H16M48 10H63M48 14H63"/>}
+      {kind === "bouquet" && <path d="M3 19C13 20 21 18 32 22C43 18 51 20 61 19M32 22L20 9M32 22V10M32 22L44 9M20 9C13 9 14 2 17 2L20 5L23 2C26 2 27 9 20 9ZM32 10C25 10 26 3 29 2L32 5L35 2C38 3 39 10 32 10ZM44 9C37 9 38 2 41 2L44 5L47 2C50 2 51 9 44 9Z"/>}
+      {kind === "dawn" && <path d="M1 19H63M19 19A13 13 0 0 1 45 19M32 1V3M18 5L20 8M46 5L44 8M8 11L13 13M56 11L51 13"/>}
+      {kind === "quill" && <path d="M5 21C16 20 23 19 32 12M32 12C41 4 50 0 60 2C54 6 50 12 43 14C39 16 34 15 32 12ZM34 15L42 9M47 13L50 9M10 19L13 22"/>}
     </svg>}
   </i>;
 }
@@ -185,12 +198,15 @@ export function PhotoLetteringSample({ lettering, first, second }: {
 
 /** One composition for the edit surface, the invitation preview and the guest. */
 export function PhotoComposerCover({
-  slug, first, second, weddingDate, ceremonyTime, venueName, language = "RU", settings,
-  photo, mobilePhoto, coverFocusDesktop, coverFocusMobile, coverFont, device, onPositionChange,
+  slug, first, second, weddingDate, ceremonyTime, venueName, language = "RU", settings: saved,
+  photo, mobilePhoto, coverFocusDesktop, coverFocusMobile, coverFont, device, onPositionChange, onPositionPreview, previewFeed,
   compact = false, postWedding = false, motion = false,
 }: Props) {
   const phone = useSyncExternalStore(subscribe, mobile, server);
   const target = device ?? (phone ? "mobile" : "desktop");
+  const live = useSyncExternalStore(previewFeed?.subscribe ?? noSubscription,
+    previewFeed?.getSnapshot ?? noDraft, noDraft);
+  const settings = live?.device === target ? { ...saved, ...live.patch } : saved;
   const [draft, setDraft] = useState<Point | null>(null);
   const [upright, setUpright] = useState(false);
   const point = draft ?? settings[target];
@@ -262,7 +278,7 @@ export function PhotoComposerCover({
     </>}
     <span className={css.shade} data-photo-shade="" aria-hidden="true" />
     <Wrap data-photo-content="" className={visible ? css.content : undefined} hidden={!visible}>
-      {visible && <Wrap data-composer-caption={settings.caption} className={css.caption}
+      {visible && <Wrap data-composer-caption={image || !lettering ? settings.caption : "PLAIN"} className={css.caption}
         data-lettering={lettering} data-flow={type?.flow}>
           {lettering === "MONOGRAM" && mode !== "CUSTOM" && (first || second) &&
             <Monogram first={first} second={second}/>}
@@ -276,7 +292,7 @@ export function PhotoComposerCover({
               {date && <time dateTime={weddingDate}>{date}{ceremonyTime && " · " + ceremonyTime.slice(0, 5)}</time>}
               {venueName && <span data-photo-venue="" data-cover-venue="" dir="auto">{venueName}</span>}
             </span>}
-          {onPositionChange && <MoveHandle language={language} preview={setDraft} commit={onPositionChange} />}
+          {onPositionChange && <MoveHandle language={language} preview={point => { setDraft(point); onPositionPreview?.(point); }} commit={onPositionChange} />}
       </Wrap>}
     </Wrap>
   </Wrap>;

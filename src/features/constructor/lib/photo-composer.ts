@@ -7,19 +7,24 @@ export const photoPalettes = {
   INK: { label: "Чернила", accent: "#555565", surface: "#efeff4", ink: "#262635", gradient: "#232333" },
   AMBER: { label: "Янтарь", accent: "#915831", surface: "#fbefd9", ink: "#402c1f", gradient: "#52301b" },
   BLUE: { label: "Сумерки", accent: "#416182", surface: "#eef3f8", ink: "#25354a", gradient: "#263c5a" },
+  CLAY: { label: "Терракота", accent: "#933d31", surface: "#fcf0e9", ink: "#47251f", gradient: "#51251d" },
+  EUCALYPTUS: { label: "Эвкалипт", accent: "#36675d", surface: "#eaf4ef", ink: "#1d332d", gradient: "#1f3b35" },
+  LILAC: { label: "Сирень", accent: "#695182", surface: "#f5eef9", ink: "#352640", gradient: "#3d2952" },
+  WINE: { label: "Винный бархат", accent: "#782943", surface: "#faebee", ink: "#401a28", gradient: "#48182a" },
 } as const;
 
-export const photoPaletteCodes = ["IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE"] as const;
+export const photoPaletteCodes = ["IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE", "CLAY", "EUCALYPTUS", "LILAC", "WINE"] as const;
 export const photoOverlayCodes = ["SOFT", "BALANCED", "DEEP"] as const;
 export const photoCaptionCodes = ["PLAIN", "GLASS", "PAPER"] as const;
 export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;
 export const photoComposerTextLimit = 200;
 export const photoKickerLimit = 80;
-export const photoChapterIconCodes = ["INK", "CUTOUT", "RELIEF"] as const;
+export const photoChapterIconCodes = ["INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"] as const;
 export const photoLetteringCodes = [
   "CLASSIC", "SIGNATURE", "VOGUE", "AIR", "VOWS",
   "INK", "LACE", "DUET", "SUNDAY", "MONOGRAM",
   "SERENADE", "ALBUM", "RIBBON", "NOCTURNE", "SONNET",
+  "CAMEO", "POSTCARD", "LETTERPRESS", "BOUQUET", "SOLSTICE", "VERSE",
 ] as const;
 export type PhotoLettering = typeof photoLetteringCodes[number];
 
@@ -41,6 +46,12 @@ export const photoLetterings = {
   RIBBON:    { label: "Лента",     font: "PLAYFAIR",   flow: "stack", join: "bow" },
   NOCTURNE:  { label: "Ноктюрн",   font: "MONTSERRAT", flow: "stack", join: "stars" },
   SONNET:    { label: "Сонет",     font: "CORMORANT",  flow: "auto",  join: "and" },
+  CAMEO:     { label: "Камея",     font: "CORMORANT",  flow: "stack", join: "cameo" },
+  POSTCARD:  { label: "Открытка",  font: "MONTSERRAT", flow: "row",   join: "postmark" },
+  LETTERPRESS: { label: "Тиснение",font: "ORANIENBAUM",flow: "auto",  join: "rosette" },
+  BOUQUET:   { label: "Букет",     font: "BAD_SCRIPT", flow: "stack", join: "bouquet" },
+  SOLSTICE:  { label: "Солнцестояние",font: "PLAYFAIR",flow: "stack", join: "dawn" },
+  VERSE:     { label: "Стихи",     font: "CAVEAT",     flow: "row",   join: "quill" },
 } as const satisfies Record<PhotoLettering, { label: string; font: string; flow: "auto" | "stack" | "row"; join: string }>;
 
 export const photoComposerPointSchema = z.object({

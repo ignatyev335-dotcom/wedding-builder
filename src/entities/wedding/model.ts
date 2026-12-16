@@ -136,6 +136,7 @@ export type FontCode = (typeof fontCodes)[number];
 export const countdownStyleCodes = [
   "AUTO", "MINIMAL", "TILES", "FLIP", "CRYSTAL", "FILM", "CARVED", "DIAL",
   "LETTER", "BOTANICAL", "ARCH", "RIBBON", "VOWS", "SEAL", "PETALS", "PEARL",
+  "HOURGLASS", "CONSTELLATION", "LACE", "PENDANTS", "LEDGER", "PAVILION", "TOAST", "MONOGRAM",
 ] as const;
 export type CountdownStyleCode = (typeof countdownStyleCodes)[number];
 
@@ -145,7 +146,7 @@ export type CoverLayoutCode = (typeof coverLayoutCodes)[number];
 export const calendarStyleCodes = [
   "AUTO", "MONTH", "DATE", "STRIP", "FILM", "CARVED", "TICKET", "ORBIT",
   "LETTER", "BOTANICAL", "ARCH", "RIBBON", "VOWS", "SEAL", "PETALS", "ALMANAC", "PLATE",
-  "PORCELAIN", "VELLUM", "GARLAND",
+  "PORCELAIN", "VELLUM", "GARLAND", "FOLIO", "GATE", "POSTCARD", "SIGNATURE", "TAPESTRY",
 ] as const;
 export type CalendarStyleCode = (typeof calendarStyleCodes)[number];
 

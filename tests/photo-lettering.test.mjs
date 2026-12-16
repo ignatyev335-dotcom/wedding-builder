@@ -2,24 +2,31 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import * as photo from "../src/features/constructor/lib/photo-composer.ts";
 
-test("fifteen named cover compositions round-trip without changing legacy points or crops", () => {
+test("twenty-one named cover compositions round-trip without changing legacy points or crops", () => {
   const old = {
     ...photo.defaultPhotoComposer, desktop: { x: .2, y: 1 },
     cropDesktop: { x: .4, y: .5, zoom: 1.8, fit: "COVER" },
   };
   assert.deepEqual(photo.photoComposerSchema.parse(old), old);
-  assert.equal(photo.photoLetteringCodes?.length, 15);
-  assert.equal(new Set(photo.photoLetteringCodes).size, 15);
-  const labels = new Set(), fonts = new Set();
+  assert.equal(photo.photoLetteringCodes?.length, 21);
+  assert.equal(new Set(photo.photoLetteringCodes).size, 21);
+  const labels = new Set(), fonts = new Set(), signatures = new Set();
   for (const lettering of photo.photoLetteringCodes) {
     const style = photo.photoLetterings[lettering];
     labels.add(style.label);
     fonts.add(style.font);
+    signatures.add([style.font, style.flow, style.join].join("/"));
     const next = { ...old, lettering, scaleMobile: .65, scaleDesktop: 1.45, kicker: "" };
     assert.deepEqual(photo.photoComposerSchema.parse(JSON.parse(JSON.stringify(next))), next);
   }
-  assert.equal(labels.size, 15);
+  assert.equal(labels.size, 21);
   assert.equal(fonts.size, 7);
+  assert.equal(signatures.size, 21);
+  const oldStyles = ["CLASSIC", "SIGNATURE", "VOGUE", "AIR", "VOWS", "INK", "LACE", "DUET", "SUNDAY", "MONOGRAM", "SERENADE", "ALBUM", "RIBBON", "NOCTURNE", "SONNET"];
+  assert.deepEqual(photo.photoLetteringCodes.slice(0, 15), oldStyles);
+  const newStyles = ["CAMEO", "POSTCARD", "LETTERPRESS", "BOUQUET", "SOLSTICE", "VERSE"];
+  assert.deepEqual(photo.photoLetteringCodes.slice(15), newStyles);
+  assert.equal(new Set(newStyles.map(key => photo.photoLetterings[key].join)).size, 6);
 });
 
 test("unknown styles, overlong headlines and out-of-range scales are rejected, not silently discarded", () => {

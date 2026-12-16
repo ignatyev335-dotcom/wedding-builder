@@ -2,6 +2,10 @@ import { memo, type CSSProperties } from "react";
 import type { CountdownStyleCode, LanguageCode } from "@/entities/wedding/model";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import s from "./countdown-atelier.module.css";
+import {
+  clockDecoration, collectionClockClass, CollectionClockCell, CollectionClockFrame, isCollectionClock,
+  type CollectionClockStyle,
+} from "./countdown-collection-art";
 
 type Style = Exclude<CountdownStyleCode, "AUTO">;
 const stationery = {
@@ -9,15 +13,15 @@ const stationery = {
   RIBBON: "satin", SEAL: "sigil", PETALS: "petals", VOWS: "vows",
   PEARL: "pearl", TILES: "placecards", CRYSTAL: "etched", DIAL: "ticks",
 } as const satisfies Partial<Record<Style, string>>;
-type AtelierStyle = keyof typeof stationery;
+type AtelierStyle = keyof typeof stationery | CollectionClockStyle;
 
 export function isAtelierStyle(style: Style): style is AtelierStyle {
-  return Object.hasOwn(stationery, style);
+  return Object.hasOwn(stationery, style) || isCollectionClock(style);
 }
 
 const units = ["days", "hours", "minutes", "seconds"] as const;
 
-const Ornament = memo(function Ornament({ style }: { style: AtelierStyle }) {
+const Ornament = memo(function Ornament({ style }: { style: keyof typeof stationery }) {
   // Unlike the readings, these marks can vary freely. Each stays in its own row
   // so nothing intersects a digit or label, even in a thumbnail.
   const path = {
@@ -49,15 +53,17 @@ export function AtelierCountdown({ style, values, language, compact }: {
   const Container = compact ? "span" : "div";
   const strings = values.map(value => String(value).padStart(2, "0"));
   const places = Math.max(...strings.map(value => value.length));
+  const embellished = isCollectionClock(style);
   return (
-    <Container className={s.atelier} style={{ "--countdown-places": places } as CSSProperties}
+    <Container className={embellished ? s.atelier + " " + collectionClockClass : s.atelier} style={{ "--countdown-places": places } as CSSProperties}
       data-countdown-edition="atelier" data-countdown-art={style}
-      data-countdown-style={compact ? undefined : style} data-countdown-finish={stationery[style]}
+      data-countdown-style={compact ? undefined : style} data-countdown-finish={embellished ? clockDecoration(style) : stationery[style]}
       data-countdown-sample={compact || undefined}
       aria-hidden={compact || undefined} role={compact ? undefined : "timer"} lang={language.toLowerCase()}>
-      <Ornament style={style}/>
+      {embellished ? <CollectionClockFrame style={style}/> : <Ornament style={style}/>}
       <span className={s.readings} data-countdown-grid="aligned">
         {units.map((unit, i) => <span className={s.reading} key={unit} data-countdown-unit={unit}>
+          {embellished && <CollectionClockCell style={style}/>}
           <strong className={s.figure} data-countdown-value={unit} suppressHydrationWarning>{strings[i]}</strong>
           <small className={s.label} data-countdown-label={unit}>{weddingCopy[language][unit]}</small>
         </span>)}

@@ -39,6 +39,7 @@ import {
 } from "@/features/constructor/lib/design-theme-style";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
 import { RsvpSuccessActions } from "@/features/constructor/ui/rsvp-success-actions";
+import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { InvitationCover, isCoverTheme } from "./theme/invitation-cover";
 import collectionStyle from "./theme/collection.module.css";
 import { afterWedding, ceremonyStart, invitationDay } from "./theme/invitation-time";
@@ -69,6 +70,7 @@ const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
 export function InvitationPreview({
   personalizedGuest = null,
   previewMode,
+  coverPreviewFeed,
   isPublic = false,
   rehearsalLanguage,
   motionCover = false,
@@ -79,6 +81,7 @@ export function InvitationPreview({
   motionCover?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
+  coverPreviewFeed?: CoverPreviewFeed;
 }) {
   const draft = useWeddingStore();
   const {
@@ -291,6 +294,7 @@ export function InvitationPreview({
       {hasDesignedCover ? (
         <section data-vowly-block="HERO" className={`wedding-hero ${themeStyle.hero}`}>
           <InvitationCover
+            coverPreviewFeed={coverPreviewFeed}
             theme={currentTheme}
             partnerOneName={partnerOneName}
             partnerTwoName={partnerTwoName}

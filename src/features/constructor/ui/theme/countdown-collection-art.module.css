@@ -1,0 +1,130 @@
+/* Lightweight stationery outside a shared four-column grid. Artwork is never
+   hit-testable and creates no timers, SVG filters or animation work. */
+.collection[data-countdown-edition="atelier"] {
+  --clock-face: color-mix(in srgb, var(--paper) 89%, white);
+  --clock-shadow: color-mix(in srgb, var(--paper) 84%, var(--accent));
+  --clock-rule: color-mix(in srgb, var(--paper) 46%, var(--accent));
+  --clock-foil: color-mix(in srgb, var(--accent) 72%, #a88b67);
+  --clock-glint: color-mix(in srgb, var(--paper) 53%, #d7bc91);
+  position: relative;
+  isolation: isolate;
+  align-content: center;
+  row-gap: 0;
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  padding: clamp(14px, 4%, 22px) clamp(9px, 4%, 23px);
+}
+.collection .frame, .collection .flourish, .collection .cell {
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  position: absolute;
+  margin: 0;
+}
+.collection .frame { z-index: -1; inset: 0; width: 100%; height: 100%; }
+.collection .cell {
+  z-index: -1;
+  inset: 0 auto auto 50%;
+  transform: translateX(-50%);
+  width: min(94%, 79px);
+  height: calc(100% - var(--cap-space, 0px));
+}
+/* Etched glass sits in a separate row so its outline stays clear of the
+   numbers. The pendant has a broad central face for its reading. */
+.collection:is([data-countdown-finish="hourglass"], [data-countdown-finish="toast"]) [data-countdown-unit] {
+  row-gap: 3px;
+}
+.collection:is([data-countdown-finish="hourglass"], [data-countdown-finish="toast"]) .cell {
+  position: static;
+  inset: auto;
+  z-index: auto;
+  transform: none;
+  width: min(60%, 46px);
+  height: clamp(24px, 42cqi, 45px);
+}
+.collection[data-countdown-finish="toast"] .cell { order: 1; width: min(47%, 38px); }
+.collection[data-countdown-finish="toast"] [data-countdown-label] { order: 2; }
+.collection[data-countdown-finish="pendants"] [data-countdown-unit] {
+  --cap-space: clamp(13px, 19cqi, 21px);
+  isolation: isolate;
+  grid-template-rows: 1fr auto;
+  padding-block: clamp(16px, 30cqi, 32px) 0;
+}
+.collection[data-countdown-finish="pendants"] [data-countdown-value] {
+  font-size: min(52px, 68cqi, 128cqi / var(--countdown-places));
+  padding-bottom: clamp(12px, 17cqi, 24px);
+}
+.collection[data-countdown-finish="pendants"] .cell { width: min(89%, 78px); }
+.collection[data-countdown-finish="constellation"] {
+  --ink: var(--paper);
+  --caption: color-mix(in srgb, var(--paper) 86%, var(--clock-night));
+  --clock-night: color-mix(in srgb, var(--accent) 64%, var(--theme-text, #462126));
+  --clock-foil: var(--clock-glint);
+  background: var(--clock-night);
+  border-radius: 2px 2px 17px 17px;
+  padding-bottom: 5px;
+}
+.collection[data-countdown-finish="constellation"] .frame {
+  z-index: 0;
+  position: static;
+  order: 2;
+  width: 100%;
+  height: clamp(14px, 5cqi, 26px);
+  margin-top: 6px;
+}
+.collection[data-countdown-finish="lace"] {
+  padding-inline: clamp(17px, 7%, 36px);
+  padding-block: clamp(21px, 7%, 40px);
+}
+.collection[data-countdown-finish="ledger"] {
+  padding-block: clamp(18px, 6%, 34px);
+}
+.collection[data-countdown-finish="ledger"] [data-countdown-unit] { min-width: 0; }
+.collection[data-countdown-finish="pavilion"] {
+  background: var(--clock-face);
+  padding-bottom: clamp(7px, 3%, 14px);
+  border-bottom: 3px double var(--clock-foil);
+}
+.collection[data-countdown-finish="pavilion"] .frame {
+  position: static;
+  width: 100%;
+  height: clamp(23px, 10cqi, 48px);
+  margin: -4px 0 clamp(4px, 1.5cqi, 8px);
+}
+.collection[data-countdown-finish="monogram"] {
+  background: var(--clock-face);
+  padding-inline: clamp(26px, 10%, 50px);
+  border-block: 1px solid var(--clock-rule);
+}
+.collection .flourish {
+  inset-block: 0;
+  margin-block: auto;
+  width: min(12%, 51px);
+  height: 80%;
+}
+.collection .flourish[data-clock-edge="start"] { inset-inline-start: 1%; }
+.collection .flourish[data-clock-edge="end"] { inset-inline-end: 1%; }
+
+/* Compact proofs retain the actual artwork but reserve a single small paint
+   box in the rail. All their readings are representative, never moving. */
+.collection[data-countdown-sample][data-countdown-edition] {
+  --cap-space: 0px;
+  padding: 6px 4px;
+  min-height: 48px;
+}
+.collection[data-countdown-sample][data-countdown-finish="constellation"] .frame { height: 12px; margin-top: 3px; }
+.collection[data-countdown-sample][data-countdown-finish="lace"] { padding-inline: 9px; }
+.collection[data-countdown-sample][data-countdown-finish="pavilion"] .frame { height: 19px; margin: -1px 0 2px; }
+.collection[data-countdown-sample][data-countdown-finish="monogram"] { padding-inline: 12px; }
+.collection[data-countdown-sample]:is([data-countdown-finish="hourglass"], [data-countdown-finish="toast"]) .cell {
+  width: min(55%, 24px);
+  height: 18px;
+}
+.collection[data-countdown-sample][data-countdown-finish="pendants"] [data-countdown-unit] {
+  --cap-space: 0px;
+  padding-top: 11px;
+}
+.collection[data-countdown-sample][data-countdown-finish="pendants"] [data-countdown-value] {
+  padding-bottom: 8px;
+}

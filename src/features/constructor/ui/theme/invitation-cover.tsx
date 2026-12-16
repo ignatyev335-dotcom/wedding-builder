@@ -1,3 +1,4 @@
+import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 
@@ -45,6 +46,7 @@ type CoverProps = {
   coverFont?: FontCode | null;
   coverLayout?: CoverLayoutCode;
   photoComposer?: PhotoComposer;
+  coverPreviewFeed?: CoverPreviewFeed;
   composerDevice?: "mobile" | "desktop";
   photo?: string | null;
   mobilePhoto?: string | null;
@@ -66,7 +68,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
   coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
-  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice,
+  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
   const slug = clean === "in-frame" || clean === "EDITORIAL" ? covers.EDITORIAL
@@ -101,7 +103,7 @@ export function InvitationCover({
     return <PhotoComposerCover slug={selected.slug} first={first} second={second} weddingDate={weddingDate}
       language={language} ceremonyTime={ceremonyTime} venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile} coverFont={coverFont}
-      settings={photoComposer} device={composerDevice} compact={compact} postWedding={postWedding} motion={motion} />;
+      settings={photoComposer} previewFeed={coverPreviewFeed} device={composerDevice} compact={compact} postWedding={postWedding} motion={motion} />;
   }
   if (selected && portrait) {
     return <PhotoHero code={selected.code} slug={selected.slug} first={first} second={second}

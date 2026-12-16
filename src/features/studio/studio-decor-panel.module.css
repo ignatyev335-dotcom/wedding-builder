@@ -160,3 +160,9 @@
 @media (hover: hover) {
   .tile[aria-pressed="false"]:hover, .line[aria-pressed="false"]:hover { border-color: var(--soft); }
 }
+
+@container (min-width: 430px) {
+  .proofs { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 9px; }
+  .proofs button { text-align: center; }
+  .proofs .paper { min-height: 76px; }
+}

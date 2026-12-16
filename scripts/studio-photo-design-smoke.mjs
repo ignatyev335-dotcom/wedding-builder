@@ -69,7 +69,7 @@ try {
   const typography = desktop.locator("[data-photo-composer-editor]");
   await typography.waitFor();
   const options = typography.locator("[data-composer-lettering-choice]");
-  assert.equal(await options.count(), 15);
+  assert.equal(await options.count(), 21);
   const preset = typography.locator('[data-composer-lettering-choice="VOWS"]');
   const value = await preset.getAttribute("data-composer-lettering-choice");
   await preset.click();
@@ -100,19 +100,23 @@ try {
   await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
   const icons = desktop.locator('[data-decor-group="icons"]');
   await icons.waitFor();
-  assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 3);
+  assert.equal(await desktop.locator("[data-composer-palette]").count(), 10);
+  await desktop.locator('[data-composer-palette="WINE"]').click();
+  await ownerCover(desktop).and(desktop.locator('[data-composer-tone="WINE"]')).waitFor();
+  assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 5);
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
-  await icons.locator('[data-chapter-icons-choice="RELIEF"]').click();
-  await frame(desktop).locator('[data-photo-chapters="RELIEF"]').waitFor();
-  assert.ok(await frame(desktop).locator('svg[data-photo-icon][data-photo-pack="RELIEF"]').count() >= 4);
+  await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
+  await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
+  assert.ok(await frame(desktop).locator('svg[data-photo-icon][data-photo-pack="PORCELAIN"]').count() >= 4);
   await noShortcutLinks(desktop);
   await desktop.locator('[data-save-state="saved"]').waitFor();
   await desktop.reload();
   await desktop.locator('[data-vowly-studio="ready"]').waitFor();
-  await desktop.locator('[data-chapter-icons-choice="RELIEF"][aria-pressed="true"]').waitFor();
+  await desktop.locator('[data-chapter-icons-choice="PORCELAIN"][aria-pressed="true"]').waitFor();
   await ownerCover(desktop).getByText(phrase, { exact: true }).waitFor();
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-lettering"), value);
   assert.equal(await ownerCover(desktop).getAttribute("data-cover-font"), "MARCK");
+  assert.equal(await ownerCover(desktop).getAttribute("data-composer-tone"), "WINE");
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
   await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
   assert.equal(await scale.inputValue(), size);
@@ -130,7 +134,7 @@ try {
   guest.on("pageerror", error => errors.push(error.message));
   await guest.goto(path);
   await guest.locator('[data-invitation-ready="true"]').waitFor();
-  await guest.locator('article[data-photo-chapters="RELIEF"]').getByText(phrase, { exact: true }).waitFor();
+  await guest.locator('article[data-photo-chapters="PORCELAIN"]').getByText(phrase, { exact: true }).waitFor();
   await noShortcutLinks(guest);
   assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-composer-lettering"), value);
   assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-cover-font"), "MARCK");
@@ -142,7 +146,7 @@ try {
     return Math.max(...edges) - Math.min(...edges);
   });
   assert.ok(x < 2, "Names, headline and metadata must actually share one left edge: " + x);
-  assert.ok(await guest.locator("[data-photo-icon][data-photo-pack=RELIEF]").count() >= 4);
+  assert.ok(await guest.locator("[data-photo-icon][data-photo-pack=PORCELAIN]").count() >= 4);
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-photo-390.png",fullPage:true});
 
@@ -154,13 +158,13 @@ try {
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["Шаблоны", "Обложка"]);
   await desktop.locator('[data-save-state="saved"]').waitFor();
   await guest.reload();
-  await guest.locator('article[data-photo-chapters="RELIEF"]').getByText(phrase, { exact: true }).waitFor();
+  await guest.locator('article[data-photo-chapters="PORCELAIN"]').getByText(phrase, { exact: true }).waitFor();
   await noShortcutLinks(guest);
   await desktop.getByRole("button", { name: "Фотостудия", exact: true }).click();
-  await frame(desktop).locator('[data-photo-chapters="RELIEF"]').getByText(phrase, { exact: true }).waitFor();
+  await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').getByText(phrase, { exact: true }).waitFor();
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
   assert.deepEqual(errors, []);
-  console.log("PASS Photo Studio 15 lettering styles, saved text and scale, icon picker, mobile publication, no shortcut bar and isolated Red Window.");
+  console.log("PASS Photo Studio 21 lettering styles, saved text and scale, icon picker, mobile publication, no shortcut bar and isolated Red Window.");
 } finally {
   await browser.close();
 }

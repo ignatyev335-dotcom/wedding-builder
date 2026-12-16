@@ -3,7 +3,7 @@
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
 import { useStudioCoverDevice } from "./studio-cover-device";
 import Image from "next/image";
-import { useId, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import {
   centeredCrop, coverFrameRatio, cropFit, cropOverflow, cropPosition, cropZoom,
   moveCoverCrop, photoPalettes, wholePhotoCrop, type CoverCrop, type Point,
@@ -37,6 +37,8 @@ function Frame({ photo, device, value, palette, disabled, update }: {
   photo: string; device: Device; value?: CoverCrop; palette: Palette;
   disabled: boolean; update: (p: CoverCrop) => void;
 }) {
+  const { feed } = useStudioCoverDevice();
+  useEffect(() => () => feed?.set(null), [feed]);
   const img = useRef<HTMLImageElement>(null);
   const gesture = useRef<Gesture | null>(null);
   const zooming = useRef(false);
@@ -52,6 +54,11 @@ function Frame({ photo, device, value, palette, disabled, update }: {
   const whole = contained && cropZoom(preview) === 1;
   const colors = photoPalettes[palette];
   const locked = disabled || failed;
+
+  function previewCrop(next: CoverCrop | null) {
+    setDraft(next);
+    feed?.set(next ? { device, patch: { [device === "mobile" ? "cropMobile" : "cropDesktop"]: next } } : null);
+  }
 
   function overflow(crop: CoverCrop) {
     const source = img.current;
@@ -69,18 +76,26 @@ function Frame({ photo, device, value, palette, disabled, update }: {
     if (!extra.x) next.x = .5;
     if (!extra.y) next.y = .5;
     if (!zooming.current) return update(next);
-    // Keep motion local to this frame. Commit one edit, not one per pixel.
+    // Mirror motion without committing a draft edit on each pointer event.
     pendingZoom.current = next;
-    setDraft(next);
+    previewCrop(next);
+  }
+
+  function clearZoom() {
+    zooming.current = false;
+    pendingZoom.current = null;
+    previewCrop(null);
   }
 
   function finishZoom() {
     if (!zooming.current) return;
-    zooming.current = false;
     const next = pendingZoom.current;
-    pendingZoom.current = null;
-    setDraft(null);
     if (next && !locked && next.zoom !== cropZoom(current)) update(next);
+    clearZoom();
+  }
+
+  function cancelZoom() {
+    if (zooming.current) clearZoom();
   }
 
   function begin(event: FramePointer) {
@@ -102,7 +117,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
   function cancel(event: FramePointer) {
     if (!gesture.current?.pointers.has(event.pointerId)) return;
     gesture.current = null;
-    setDraft(null);
+    previewCrop(null);
   }
 
   function move(event: FramePointer, release: boolean) {
@@ -117,7 +132,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       pointers.delete(event.pointerId);
       if (!pointers.size) {
         gesture.current = null;
-        setDraft(null);
+        previewCrop(null);
         if (!locked && (next.x !== current.x || next.y !== current.y || cropZoom(next) !== cropZoom(current))) {
           update(next);
         }
@@ -127,7 +142,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       active.start = sample(pointers);
       active.origin = next;
     }
-    setDraft(next);
+    previewCrop(next);
   }
 
   return <>
@@ -157,7 +172,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
           zoomTo(percent + (event.key === "ArrowRight" || event.key === "ArrowUp" ? 5 : -5));
         }}
         onChange={event => { if (!gesture.current) zoomTo(event.currentTarget.valueAsNumber); }}
-        onPointerUp={finishZoom} onPointerCancel={finishZoom} onLostPointerCapture={finishZoom}
+        onPointerUp={finishZoom} onPointerCancel={cancelZoom} onLostPointerCapture={cancelZoom}
         onKeyUp={finishZoom} onBlur={finishZoom} />
       <button type="button" data-crop-zoom-step="1" aria-label="Увеличить фото"
         disabled={locked || percent >= 300} onClick={() => zoomTo(percent + 10)}>

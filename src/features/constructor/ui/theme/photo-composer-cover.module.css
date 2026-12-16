@@ -358,6 +358,62 @@
 .stage .caption[data-lettering="SONNET"] .names i { font: 400 .66em/1 var(--vowly-cover-font-marck); }
 .stage .caption[data-lettering="SONNET"] .meta { border-top: 1px solid currentColor; padding-top: .55em; }
 
+/* Second type collection: engraved jewelry, mail and letterpress,
+   handwritten bouquet, sunlit title and a quiet line of verse. */
+.stage .caption[data-lettering="CAMEO"] { --name-ratio: .91; gap: 1.65em; }
+.stage .caption[data-lettering="CAMEO"] .names {
+  border: 1px solid currentColor;
+  border-radius: .24em .24em .06em .06em;
+  padding: .18em .28em .15em;
+  box-shadow: inset 0 0 0 .035em color-mix(in srgb, currentColor 50%, transparent);
+}
+.stage .caption[data-lettering="CAMEO"] .kicker {
+  font: normal 500 2.8em/1.35 var(--sans); letter-spacing: .19em;
+}
+.stage .caption[data-lettering="CAMEO"] .meta { font: italic 400 4.65em/1.2 var(--serif); }
+.stage .caption[data-lettering="POSTCARD"] { --name-ratio: .81; gap: 2.65em; }
+.stage .caption[data-lettering="POSTCARD"] .names > i { font-size: .68em; }
+.stage .caption[data-lettering="POSTCARD"] .kicker { text-transform: none; letter-spacing: .08em; }
+.stage .caption[data-lettering="POSTCARD"] .meta {
+  order: -1;
+  font: 500 3.2em/1.3 var(--sans);
+  font-variant-numeric: tabular-nums;
+  border: 1px dashed currentColor;
+  border-radius: .06em;
+  padding: .37em .58em;
+}
+.stage .caption[data-lettering="LETTERPRESS"] {
+  --name-case: uppercase; --name-ratio: .88; --name-spacing: .075em; gap: 2em;
+}
+.stage .caption[data-lettering="LETTERPRESS"] .kicker {
+  font: 400 3.8em/1.25 var(--vowly-cover-font-oranienbaum); letter-spacing: .14em;
+}
+.stage .caption[data-lettering="LETTERPRESS"] .meta {
+  font: 500 3.35em/1.34 var(--sans); letter-spacing: .09em;
+  border-block-start: 3px double currentColor; padding-block-start: .55em;
+}
+.stage .caption[data-lettering="BOUQUET"] { --name-ratio: .96; gap: 1.77em; }
+.stage .caption[data-lettering="BOUQUET"] .names > i svg { width: 3.02em; height: 1.1em; }
+.stage .caption[data-lettering="BOUQUET"] .kicker {
+  font: italic 400 4.72em/1.24 var(--serif); text-transform: none; letter-spacing: .012em;
+}
+.stage .caption[data-lettering="BOUQUET"] .meta { font-size: 4.3em; }
+.stage .caption[data-lettering="SOLSTICE"] { --name-ratio: .92; gap: 1.45em; }
+.stage .caption[data-lettering="SOLSTICE"] .names > i svg { width: 3.45em; height: 1.02em; }
+.stage .caption[data-lettering="SOLSTICE"] .kicker {
+  order: 1; text-transform: none; letter-spacing: .08em;
+}
+.stage .caption[data-lettering="SOLSTICE"] .meta { order: -1; font-style: italic; }
+.stage .caption[data-lettering="VERSE"] { --name-ratio: 1.03; gap: 2.05em; }
+.stage .caption[data-lettering="VERSE"] .kicker {
+  font: italic 400 4.5em/1.21 var(--serif); text-transform: none; letter-spacing: 0;
+  border-inline-start: 1px solid currentColor; padding-inline-start: .38em;
+}
+.stage .caption[data-lettering="VERSE"] .meta {
+  font: 400 4.15em/1.25 var(--vowly-cover-font-oranienbaum);
+  letter-spacing: .03em;
+}
+
 /* Small try-on tiles share the guest's text hierarchy, not the photo. */
 .proof { display: grid; min-width: 0; width: 100%; }
 .proof .stage[data-sample] {

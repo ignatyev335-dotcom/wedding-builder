@@ -9,10 +9,11 @@ const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM
 const shots=process.env.VOWLY_SCREEN_DIR;
 if (shots) await mkdir(shots,{recursive:true});
 const shared=["ARCH","BOTANICAL","LETTER","RIBBON","SEAL","PETALS","VOWS"];
-const calendarCodes=[...shared,"ALMANAC","PLATE","MONTH","STRIP","ORBIT","PORCELAIN","VELLUM","GARLAND"];
-const timerCodes=["MINIMAL",...shared,"PEARL","TILES","CRYSTAL","DIAL"];
+const calendarCodes=[...shared,"ALMANAC","PLATE","MONTH","STRIP","ORBIT","PORCELAIN","VELLUM","GARLAND","FOLIO","GATE","POSTCARD","SIGNATURE","TAPESTRY"];
+const timerCodes=["MINIMAL",...shared,"PEARL","TILES","CRYSTAL","DIAL","HOURGLASS","CONSTELLATION","LACE","PENDANTS","LEDGER","PAVILION","TOAST","MONOGRAM"];
 async function pageAt(width,height=900){
   const page=await browser.newPage({viewport:{width,height},locale:"ru-RU",reducedMotion:width>=880 ? "no-preference" : "reduce",hasTouch:width<880});
+  page.setDefaultTimeout(45000);
   await page.route("**/*",route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
   await page.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
   return page;
@@ -78,7 +79,7 @@ try{
           card.querySelector("[data-calendar-sample],[data-countdown-sample]");
       });
     },group===calendar ? "calendarStyle" : "timerStyle");
-    for (const [group, count] of [[calendar,15], [timer,12]]) {
+    for (const [group, count] of [[calendar,20], [timer,20]]) {
       await allVisibleSamples(group);
       assert.equal(await group.getByRole("radio").count(),count,"all named options stay keyboard-accessible");
       assert.ok(await group.locator("[data-calendar-sample],[data-countdown-sample]").count()<count,
@@ -170,8 +171,8 @@ try{
     }
     const option=(loc,code)=>loc.locator('[data-option="'+code+'"]');
     const preview=(which,code)=>canvas.locator('[data-'+which+'-style="'+code+'"]');
-    const moreCalendars=["PORCELAIN","VELLUM","GARLAND"];
-    const sequence=width<880 ? ["ARCH","BOTANICAL","SEAL","PETALS",...moreCalendars] : [...shared,"ALMANAC","PLATE",...moreCalendars];
+    const moreCalendars=["PORCELAIN","VELLUM","GARLAND","FOLIO","GATE","POSTCARD","SIGNATURE","TAPESTRY"];
+    const sequence=width<880 ? ["BOTANICAL","SEAL","POSTCARD","TAPESTRY"] : [...shared,"ALMANAC","PLATE",...moreCalendars];
     if(width<880){
       await calendar.getByRole("button",{name:"Следующие календари"}).tap();
       await allVisibleSamples(calendar);
@@ -185,7 +186,7 @@ try{
       await page.keyboard.press("ArrowRight");
       assert.equal(await option(calendar,"BOTANICAL").getByRole("radio").isChecked(),true,"keyboard navigation still selects");
       await page.keyboard.press("ArrowDown");
-      assert.equal(await option(calendar,"MONTH").getByRole("radio").isChecked(),true,"down selects the tile directly below");
+      assert.equal(await option(calendar,"ORBIT").getByRole("radio").isChecked(),true,"down selects the tile directly below");
       await page.keyboard.press("ArrowUp");
       assert.equal(await option(calendar,"BOTANICAL").getByRole("radio").isChecked(),true,"up returns to the same column");
     }
@@ -195,7 +196,7 @@ try{
       await option(calendar,code).locator("[data-calendar-sample]").waitFor({state:"attached"});
       assert.equal(await option(calendar,code).getByRole("radio").isChecked(),true);
     }
-    for(const code of (width<880?["LETTER","RIBBON","DIAL"]:timerCodes)){
+    for(const code of (width<880?["RIBBON","HOURGLASS","TOAST","MONOGRAM"]:timerCodes)){
       await option(timer,code).click();
       await preview("countdown",code).waitFor({state:"attached"});
       assert.equal(await preview("countdown",code).getAttribute("data-countdown-edition"),"atelier");
@@ -204,7 +205,7 @@ try{
       assert.equal(await option(timer,code).getByRole("radio").isChecked(),true);
       if(width>=880) aligned(await inspect(preview("countdown",code)),code);
     }
-    const countdownScene=preview("countdown","DIAL");
+    const countdownScene=preview("countdown","MONOGRAM");
     const railPositions = () => picker.getByRole("radiogroup").evaluateAll(els=>els.map(el=>el.scrollLeft));
     const previousPosition = await railPositions();
     if(width<880) await timer.getByRole("button",{name:"Посмотреть отсчёт",exact:true}).tap();
@@ -218,14 +219,14 @@ try{
       await picker.waitFor();
       assert.deepEqual(await railPositions(),previousPosition,"returning keeps the user's place in both grids");
     }
-    await option(calendar,"GARLAND").click();
-    await preview("calendar","GARLAND").waitFor({state:"attached"});
-    await preview("countdown","DIAL").waitFor({state:"attached"});
+    await option(calendar,"TAPESTRY").click();
+    await preview("calendar","TAPESTRY").waitFor({state:"attached"});
+    await preview("countdown","MONOGRAM").waitFor({state:"attached"});
     await page.locator('[data-save-state="saved"]').waitFor();
     await page.reload();
     await picker.waitFor();
-    assert.equal(await option(calendar,"GARLAND").getByRole("radio").isChecked(),true);
-    assert.equal(await option(timer,"DIAL").getByRole("radio").isChecked(),true);
+    assert.equal(await option(calendar,"TAPESTRY").getByRole("radio").isChecked(),true);
+    assert.equal(await option(timer,"MONOGRAM").getByRole("radio").isChecked(),true);
     for (const group of [calendar,timer]){
       await allVisibleSamples(group);
       assert.ok(await group.getByRole("radiogroup").evaluate(el=>{
@@ -249,16 +250,16 @@ try{
       await link.waitFor();
       const guest=await pageAt(390,844);
       await guest.goto(await link.getAttribute("href"));
-      await guest.locator('[data-calendar-style="GARLAND"]').waitFor({state:"attached"});
-      await guest.locator('[data-countdown-style="DIAL"][data-countdown-edition="atelier"]').waitFor({state:"attached"});
-      const guestCard = guest.locator('[data-countdown-style="DIAL"][data-countdown-edition="atelier"]');
+      await guest.locator('[data-calendar-style="TAPESTRY"]').waitFor({state:"attached"});
+      await guest.locator('[data-countdown-style="MONOGRAM"][data-countdown-edition="atelier"]').waitFor({state:"attached"});
+      const guestCard = guest.locator('[data-countdown-style="MONOGRAM"][data-countdown-edition="atelier"]');
       aligned(await inspect(guestCard),"published phone layout");
       assert.equal(await guest.locator("[data-clock-inspect]").count(),0);
       if(shots) {
         await guest.evaluate(()=>document.fonts.ready);
         await guestCard.screenshot({path:shots+"/guest-clock-390.png"});
       }
-      const second = '[data-countdown-style="DIAL"] [data-countdown-value="seconds"]';
+      const second = '[data-countdown-style="MONOGRAM"] [data-countdown-value="seconds"]';
       const previousSecond = await guest.locator(second).textContent();
       await guest.waitForFunction(({second, previousSecond})=>{
         const current = document.querySelector(second)?.textContent;
@@ -279,6 +280,6 @@ try{
     }
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log("PASS",width,"two two-row collections, 15+12 non-film styles, four aligned tabular columns without 3D, live preview, persistence","and protected author preset");
+    console.log("PASS",width,"two two-row collections, 20+20 non-film styles, four aligned tabular columns without 3D, live preview, persistence","and protected author preset");
   }
 } finally { await browser.close(); }

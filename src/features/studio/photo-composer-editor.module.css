@@ -221,3 +221,7 @@
   .proofs button:hover { border-color: var(--photo-accent); }
   .suggestions button:hover { color: var(--wine); border-color: var(--wine); }
 }
+
+.finish { display: grid; gap: 12px; padding-block-start: 16px; border-top: 1px solid #e6dcd0; }
+.finish h3 { margin: 0; color: var(--photo-ink); font-size: 1rem; }
+.finish .note { margin-block: -6px 4px; }

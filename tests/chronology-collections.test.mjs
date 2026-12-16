@@ -13,14 +13,16 @@ const { calendarStyleCodes, countdownStyleCodes } = await import("@/entities/wed
 const { parseSiteExtras } = await import("@/features/constructor/lib/site-extras");
 const { universalCalendar, universalTimer } = await import("@/features/constructor/lib/design-editions");
 
-const newCalendars = ["PORCELAIN", "VELLUM", "GARLAND"];
+const additionalCalendars = ["FOLIO", "GATE", "POSTCARD", "SIGNATURE", "TAPESTRY"];
+const newCalendars = ["PORCELAIN", "VELLUM", "GARLAND", ...additionalCalendars];
+const newTimers = ["HOURGLASS", "CONSTELLATION", "LACE", "PENDANTS", "LEDGER", "PAVILION", "TOAST", "MONOGRAM"];
 const paired = ["LETTER","BOTANICAL","ARCH","RIBBON","VOWS","SEAL","PETALS"];
-test("the Photo Studio collections offer 15 calendars and 12 timers, excluding film and reserved art", async () => {
+test("the Photo Studio collections offer 20 calendars and 20 timers, excluding film and reserved art", async () => {
   const { universalCalendars, universalTimers, calendarLabels, timerLabels } =
     await import("@/features/constructor/lib/chronology-collections");
   for (const [choices, codes, labels, distinct, count] of [
-    [universalCalendars,calendarStyleCodes,calendarLabels,["ALMANAC", ...newCalendars],15],
-    [universalTimers,countdownStyleCodes,timerLabels,["PEARL"],12],
+    [universalCalendars,calendarStyleCodes,calendarLabels,["ALMANAC", ...newCalendars],20],
+    [universalTimers,countdownStyleCodes,timerLabels,["PEARL", ...newTimers],20],
   ]) {
     assert.equal(choices.length,count);
     assert.equal(new Set(choices).size,count);
@@ -36,7 +38,7 @@ test("the Photo Studio collections offer 15 calendars and 12 timers, excluding f
 
 test("each new calendar and timer survives saved JSON without becoming Auto",()=> {
   for (const calendarStyle of [...paired,"ALMANAC","PLATE", ...newCalendars]) {
-    for (const timerStyle of [...paired,"PEARL"]) {
+    for (const timerStyle of [...paired,"PEARL", ...newTimers]) {
       const loaded = parseSiteExtras(JSON.stringify({calendarStyle,timerStyle}));
       assert.equal(loaded.calendarStyle,calendarStyle);
       assert.equal(loaded.timerStyle,timerStyle);

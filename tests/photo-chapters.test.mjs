@@ -40,6 +40,9 @@ const { InvitationPreview } = await import("@/features/constructor/ui/invitation
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
 const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
+const { PhotoChapterPicker } = await import("@/features/studio/photo-chapter-picker");
+
+const packs = ["INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"];
 
 function render({ theme = "EDITORIAL", pack, free = true, published = true, postWedding = false } = {}) {
   const demo = makeEditorialDemo(editorialThemes.find(({ code }) => code === theme));
@@ -61,7 +64,7 @@ test("an existing free draft previews the new edition without changing an older 
   const preview = render({ published: false });
   assert.ok(!preview.includes("data-invitation-links="));
   assert.ok(preview.includes('data-photo-chapters="INK"'));
-  for (const edition of [{ free: false, pack: "INK" }, { theme: "FOLK", pack: "CUTOUT" }, { theme: "CLASSIC", pack: "RELIEF" }]) {
+  for (const edition of [{ free: false, pack: "PORCELAIN" }, { theme: "FOLK", pack: "ETCHING" }, { theme: "CLASSIC", pack: "RELIEF" }]) {
     const other = render(edition);
     assert.ok(!other.includes("data-photo-chapters="));
     assert.ok(!other.includes("data-photo-icon="));
@@ -71,7 +74,7 @@ test("an existing free draft previews the new edition without changing an older 
 
 test("each Photo Studio pack illustrates the actual visible chapters, including post-wedding, with local paint", () => {
   const drawings = new Set();
-  for (const pack of ["INK", "CUTOUT", "RELIEF"]) {
+  for (const pack of packs) {
     const before = render({ pack });
     const after = render({ pack, postWedding: true });
     assert.ok(!before.includes("data-invitation-links="));
@@ -98,5 +101,22 @@ test("each Photo Studio pack illustrates the actual visible chapters, including 
       drawings.add([...icon.matchAll(/ d="([^"]+)"/g)].map(([, path]) => path).join(" "));
     }
   }
-  assert.equal(drawings.size, 36);
+  assert.equal(drawings.size, 60);
+});
+
+test("the chooser shows five collections of real guest icons and reflects the saved selection", () => {
+  for (const chosen of ["PORCELAIN", "ETCHING"]) {
+    const markup = renderToStaticMarkup(createElement(PhotoChapterPicker, {
+      settings: { ...defaultPhotoComposer, chapterIcons: chosen },
+      onChange: () => { throw new Error("rendering must not overwrite saved settings"); },
+    }));
+    const choices = [...markup.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-icons-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
+    assert.deepEqual(choices.map(([, , pack]) => pack), packs);
+    for (const [, pressed, pack, body] of choices) {
+      assert.equal(pressed, String(pack === chosen));
+      const sample = [...body.matchAll(/data-photo-icon="([^"]+)" data-photo-pack="([^"]+)"/g)];
+      assert.deepEqual(sample.map(([, chapter]) => chapter), ["COUNTDOWN", "TIMELINE", "RSVP"]);
+      assert.ok(sample.every(([, , selectedPack]) => selectedPack === pack));
+    }
+  }
 });

@@ -135,7 +135,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
       {isPhotoTheme(selected.code) && <p>{edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
-        : edition === "free" ? "Загрузите фото и выберите, как его кадрировать для телефона и компьютера."
+        : edition === "free" ? "Сначала выберите кадр для каждого экрана, затем настройте надпись поверх фото."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
         Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
