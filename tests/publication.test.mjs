@@ -676,3 +676,35 @@ test("Photo Studio drops the decorative caption plate only on explicit publicati
   assert.equal((await patch("PUBLISHED", version)).status, 200);
   assert.equal((await readPublishedInvitation(row)).photoComposer.caption, "GLASS");
 });
+
+test("Photo Studio section finishes preserve an existing live design and only publish the selected finish", async () => {
+  const row = freshSite();
+  const free = { designPolicy: "TEMPLATE_TIERS" };
+  row.data.customContent = JSON.stringify(free);
+  const base = (await readPreviewInvitation(row.id)).photoComposer;
+  const setFinish = chapterFinish => {
+    row.data.customContent = JSON.stringify({ ...free, photoComposer: { ...base, chapterIcons: "NONE", chapterFinish } });
+  };
+  setFinish();
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterFinish, undefined);
+  const publishedLine = structuredClone(row.publishedSnapshot);
+  setFinish("PAPER");
+  assert.equal((await readPreviewInvitation(row.id)).photoComposer.chapterFinish, "PAPER");
+  assert.equal((await publicationState()).hasUnpublishedChanges, true);
+  assert.deepEqual(row.publishedSnapshot, publishedLine);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterFinish, undefined);
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterFinish, "PAPER");
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, "NONE");
+  assert.equal((await publicationState()).hasUnpublishedChanges, false);
+  setFinish("LINE");
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.chapterFinish, undefined);
+  assert.equal((await publicationState()).hasUnpublishedChanges, false);
+  setFinish("LACE");
+  row.theme = "FOLK";
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer, undefined);
+  assert.equal(JSON.parse(row.data.customContent).photoComposer.chapterFinish, "LACE");
+});

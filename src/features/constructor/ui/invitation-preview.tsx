@@ -49,6 +49,7 @@ import {
 import { giftDestination, resolveCountdownStyle } from "./theme/guest-flow";
 import { CountdownArt } from "./theme/countdown-art";
 import { defaultPhotoChapterIcons } from "@/features/constructor/lib/photo-chapters";
+import { defaultPhotoChapterFinish } from "@/features/constructor/lib/photo-composer";
 import { PhotoChapterIcon } from "./theme/photo-chapter-icon";
 import { chapterSurface, ChapterEmblem, type IllustratedChapter } from "./theme/chapters";
 import themeStyle from "./theme/invitation.module.css";
@@ -283,6 +284,7 @@ export function InvitationPreview({
       data-chronology-finish={universalDesign ? "relief" : undefined}
       data-composer-palette={composer?.palette}
       data-photo-chapters={chapterStyle}
+      data-chapter-finish={modernChapters ? composer?.chapterFinish ?? defaultPhotoChapterFinish : undefined}
       lang={language.toLowerCase()}
     >
       {customFontFace && <style>{customFontFace}</style>}
@@ -433,6 +435,7 @@ export function InvitationPreview({
               language={language}
               theme={currentTheme}
               calendarStyle={calendarStyle}
+              editionStamp={modernChapters}
             />
           )}
         </section>

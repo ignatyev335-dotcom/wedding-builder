@@ -260,3 +260,23 @@ test("chapter icon choices survive a complete save and invalid packs cannot repl
     assert.equal((await getWeddingBuilderData(row.id)).photoComposer.chapterIcons, "NONE");
   }
 });
+
+test("chapter finishes survive an owner save independently of icons and palette", async () => {
+  const draft = await create();
+  for (const chapterFinish of ["LINE", "PAPER", "RELIEF", "LACE"]) {
+    const chosen = { ...composer, chapterIcons: "NONE", chapterFinish, palette: "OLIVE" };
+    store.getState().initialize(draft);
+    store.getState().setPhotoComposer(chosen);
+    assert.equal((await save(editorContent(store.getState()))).status, 200);
+    assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer, chosen);
+    if (chapterFinish !== "LINE") {
+      assert.deepEqual((await readPreviewInvitation(row.id)).photoComposer, chosen);
+    }
+  }
+  for (const invalid of ["NOPE", null]) {
+    const response = await save({ ...editorContent(draft), photoComposer: { ...composer, chapterFinish: invalid } });
+    assert.equal(response.status, 400);
+    assert.equal((await response.json()).field, "photoComposer");
+    assert.equal((await getWeddingBuilderData(row.id)).photoComposer.chapterFinish, "LACE");
+  }
+});

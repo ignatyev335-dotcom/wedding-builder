@@ -42,6 +42,11 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     ? photoComposerSchema.safeParse(data.photoComposer).data : undefined;
   // safeParse returns a clone: a hidden headline stays in the owner's draft only.
   if (composer && composer.textMode !== "DETAILS") delete composer.kicker;
+  // The straight divider is the historic default; choosing it explicitly
+  // with no other edits should not imply a different guest page.
+  if (composer && (data.designPolicy !== tieredDesignPolicy || composer.chapterFinish === "LINE")) {
+    delete composer.chapterFinish;
+  }
   return {
     slug: data.slug,
     // These are inert values required by the shared renderer. No membership,

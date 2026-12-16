@@ -20,6 +20,9 @@ export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;
 export const photoComposerTextLimit = 200;
 export const photoKickerLimit = 80;
 export const photoChapterIconCodes = ["NONE", "INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"] as const;
+export const photoChapterFinishCodes = ["LINE", "PAPER", "RELIEF", "LACE"] as const;
+export type PhotoChapterFinish = typeof photoChapterFinishCodes[number];
+export const defaultPhotoChapterFinish: PhotoChapterFinish = "LINE";
 export const photoLetteringCodes = [
   "CLASSIC", "SIGNATURE", "VOGUE", "AIR", "VOWS",
   "INK", "LACE", "DUET", "SUNDAY", "MONOGRAM",
@@ -145,6 +148,7 @@ export const photoComposerSchema = z.object({
   cropMobile: coverCropSchema.optional(),
   cropDesktop: coverCropSchema.optional(),
   chapterIcons: z.enum(photoChapterIconCodes).optional(),
+  chapterFinish: z.enum(photoChapterFinishCodes).optional(),
   lettering: z.enum(photoLetteringCodes).optional(),
   // Missing: translated default. An explicit empty string removes this line.
   kicker: z.string().max(photoKickerLimit).optional(),

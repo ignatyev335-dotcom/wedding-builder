@@ -41,15 +41,16 @@ const { editorialThemes } = await import("@/features/onboarding/lib/editorial-th
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
 const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
 const { PhotoChapterPicker } = await import("@/features/studio/photo-chapter-picker");
+const { StudioDecorPanel } = await import("@/features/studio/studio-decor-panel");
 
 const packs = ["INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"];
 
-function render({ theme = "EDITORIAL", pack, free = true, published = true, postWedding = false, guest, language = "RU" } = {}) {
+function render({ theme = "EDITORIAL", pack, finish, free = true, published = true, postWedding = false, guest, language = "RU" } = {}) {
   const demo = makeEditorialDemo(editorialThemes.find(({ code }) => code === theme));
   globalThis.__chapterDraft = {
     ...demo, siteId: guest ? "synthetic-wedding" : demo.siteId,
     designPolicy: free ? "TEMPLATE_TIERS" : undefined, postWeddingMode: postWedding, postWeddingAutoEnabled: false,
-    photoComposer: { ...defaultPhotoComposer, chapterIcons: pack },
+    photoComposer: { ...defaultPhotoComposer, chapterIcons: pack, chapterFinish: finish },
     moduleVisibility: { ...demo.moduleVisibility, TRANSFER: true },
     hiddenBlocks: [], galleryPhotos: ["/portrait.jpg"], coordinatorName: "Ева", coordinatorPhone: "+79991234567", language,
     faqItems: [{ id: "q", question: "Где встречаемся?", answer: "У пруда" }],
@@ -211,4 +212,44 @@ test("the icon chooser specimens stay in the same editor colors when only the in
   }));
   assert.equal(chooser("IVORY"), chooser("BLUE"));
   assert.equal(chooser("AMBER"), chooser("OLIVE"));
+});
+
+test("chapter finishes dress the same modern guest and editor sections, independently of chapter icons", () => {
+  for (const [finish, stored] of [["LINE", undefined], ["PAPER", "PAPER"], ["RELIEF", "RELIEF"], ["LACE", "LACE"]]) {
+    for (const published of [true, false]) {
+      for (const pack of ["NONE", "PORCELAIN"]) {
+        const markup = render({ pack, finish: stored, published });
+        assert.ok(markup.includes(`data-chapter-finish="${finish}"`), `missing ${finish} in renderer`);
+        assert.ok(markup.includes(`data-photo-chapters="${pack}"`));
+        assert.equal(markup.includes('data-photo-icon="WELCOME"'), pack !== "NONE");
+        assert.ok(chapter(markup, "WELCOME").includes("<h2>Дорогие гости</h2>"));
+        assert.ok(chapter(markup, "MAP").includes("data-location-actions"));
+        assert.ok(chapter(markup, "RSVP").includes("Отправить ответ"));
+        const order = [...markup.matchAll(/data-vowly-block="([^"]+)"/g)].map(([, key]) => key);
+        assert.equal(new Set(order).size, order.length);
+        assert.ok(order.indexOf("WELCOME") < order.indexOf("TIMELINE"));
+      }
+    }
+  }
+  for (const legacy of [render({ finish: "PAPER" }), render({ finish: "RELIEF", pack: "INK", free: false }),
+    render({ finish: "LACE", pack: "NONE", theme: "FOLK" })]) {
+    assert.ok(!legacy.includes("data-chapter-finish="));
+  }
+});
+
+test("the Style tab offers four neutral proof samples and selects the stored finish", () => {
+  function chooser(palette) {
+    render({ pack: "NONE", finish: "RELIEF" });
+    globalThis.__chapterDraft.photoComposer.palette = palette;
+    const markup = renderToStaticMarkup(createElement(StudioDecorPanel));
+    const group = markup.match(/<section[^>]*data-decor-group="chapter-finish"[^>]*>(.*?)<\/section>/s)?.[1];
+    assert.ok(group);
+    return group;
+  }
+  const warm = chooser("AMBER");
+  assert.equal(warm, chooser("BLUE"));
+  const choices = [...warm.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-finish-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
+  assert.deepEqual(choices.map(([, pressed, finish]) => [finish, pressed]),
+    [["LINE", "false"], ["PAPER", "false"], ["RELIEF", "true"], ["LACE", "false"]]);
+  for (const [, , finish, body] of choices) assert.ok(body.includes(`data-chapter-finish-sample="${finish}"`));
 });

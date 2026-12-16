@@ -518,8 +518,6 @@ h2.heading { font-size: 29px; }
   width: 100%;
   overflow-y: auto;
   overscroll-behavior: contain;
-  scrollbar-color: #b7a89c transparent;
-  scrollbar-width: thin;
   background: var(--ivory);
   isolation: isolate;
 }
@@ -664,34 +662,37 @@ h2.heading { font-size: 29px; }
   .studio :is(.thumb, .paper, .toggle span, .toggle::before, .status svg) { transition: none; animation: none; }
 }
 
-/* Preview chrome stays outside the invitation. Keep native wheel, touch,
-   keyboard and dragging; the track should not read as part of the design. */
-.studio :is(.paper, .panel) {
+/* Keep the invitation itself clean. It is still a native, focusable
+   scroll region; only the track is hidden. Retain the editor's visible track. */
+.studio .panel {
   scrollbar-width: thin;
   scrollbar-color: #8f76693c transparent;
 }
-.studio :is(.paper, .panel):hover { scrollbar-color: #8f766965 transparent; }
-.studio :is(.paper, .panel):focus-visible { scrollbar-color: #8f7669c0 transparent; }
+.studio .panel:hover { scrollbar-color: #8f766965 transparent; }
+.studio .panel:focus-visible { scrollbar-color: #8f7669c0 transparent; }
+.studio .paper { scrollbar-width: none; }
+.studio .paper::-webkit-scrollbar { display: none; }
 @media (forced-colors: active) {
   .studio :is(.paper, .panel) { scrollbar-color: auto !important; scrollbar-width: auto; }
+  .studio .paper::-webkit-scrollbar { display: revert; }
 }
 @supports selector(::-webkit-scrollbar) {
   @media (forced-colors: none) and (pointer: fine) {
-    .studio :is(.paper, .panel, .paper:hover, .panel:hover, .paper:focus-visible, .panel:focus-visible) {
+    .studio :is(.panel, .panel:hover, .panel:focus-visible) {
       scrollbar-width: auto;
       scrollbar-color: auto;
     }
-    .studio :is(.paper, .panel)::-webkit-scrollbar { width: 5px; height: 5px; }
-    .studio :is(.paper, .panel)::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
-    .studio :is(.paper, .panel)::-webkit-scrollbar-track { background: transparent; }
-    .studio :is(.paper, .panel)::-webkit-scrollbar-thumb { background: #8f76693c; border-radius: 12px; }
-    .studio :is(.paper, .panel)::-webkit-scrollbar-thumb:hover,
-    .studio :is(.paper, .panel):focus-visible::-webkit-scrollbar-thumb { background: #8f766998; }
+    .studio .panel::-webkit-scrollbar { width: 5px; height: 5px; }
+    .studio .panel::-webkit-scrollbar-button { display: none; width: 0; height: 0; }
+    .studio .panel::-webkit-scrollbar-track { background: transparent; }
+    .studio .panel::-webkit-scrollbar-thumb { background: #8f76693c; border-radius: 12px; }
+    .studio .panel::-webkit-scrollbar-thumb:hover,
+    .studio .panel:focus-visible::-webkit-scrollbar-thumb { background: #8f766998; }
   }
 }
 @media (pointer: coarse) and (forced-colors: none) {
-  .studio :is(.paper, .panel) { scrollbar-width: none; }
-  .studio :is(.paper, .panel)::-webkit-scrollbar { display: none; }
+  .studio .panel { scrollbar-width: none; }
+  .studio .panel::-webkit-scrollbar { display: none; }
 }
 
 /* One unmistakable way back from the expanded preview. */

@@ -60,6 +60,20 @@ async function noShortcutLinks(page) {
 
 try {
   const desktop = await builder(1440, false);
+  const inviteScroll = frame(desktop).getByRole("region", {name: "Прокрутить приглашение"});
+  assert.equal(await inviteScroll.evaluate(el => getComputedStyle(el).scrollbarWidth), "none",
+    "The invitation's right-hand track is hidden, not the editor's scroll");
+  await desktop.emulateMedia({ forcedColors: "active" });
+  assert.equal(await inviteScroll.evaluate(el => getComputedStyle(el).scrollbarWidth), "auto");
+  await desktop.emulateMedia({ forcedColors: "none" });
+  await inviteScroll.hover();
+  await desktop.mouse.wheel(0, 266);
+  await desktop.waitForFunction(() => document.querySelector('#studio-preview [role="region"]').scrollTop > 90);
+  await inviteScroll.evaluate(el => el.scrollTop = 0);
+  await inviteScroll.focus();
+  await inviteScroll.press("PageDown");
+  await desktop.waitForFunction(() => document.querySelector('#studio-preview [role="region"]').scrollTop > 90);
+  await inviteScroll.evaluate(el => el.scrollTop = 0);
   await desktop.locator('[data-studio-tab="design"]').click();
   const tabs = desktop.getByRole("tablist", { name: "Разделы дизайна" });
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), labels);
@@ -70,6 +84,16 @@ try {
   await typography.waitFor();
   const options = typography.locator("[data-composer-lettering-choice]");
   assert.equal(await options.count(), 21);
+  await typography.locator('[data-composer-lettering-choice="AIR"]').click();
+  const liveNames = ownerCover(desktop).locator("[data-photo-names]");
+  await ownerCover(desktop).and(desktop.locator('[data-composer-lettering="AIR"]')).waitFor();
+  await desktop.evaluate(() => document.fonts.ready);
+  const detailsSize = await liveNames.evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+  await typography.locator('[data-composer-text="NAMES"]').click();
+  await ownerCover(desktop).locator("[data-photo-kicker]").waitFor({ state: "detached" });
+  const namesOnlySize = await liveNames.evaluate(node => parseFloat(getComputedStyle(node).fontSize));
+  assert.ok(namesOnlySize > detailsSize, "Air should use the extra space for readable names: " + JSON.stringify({detailsSize,namesOnlySize}));
+  await typography.locator('[data-composer-text="DETAILS"]').click();
   const preset = typography.locator('[data-composer-lettering-choice="VOWS"]');
   const value = await preset.getAttribute("data-composer-lettering-choice");
   await preset.click();
@@ -136,12 +160,24 @@ try {
     .evaluate(node => getComputedStyle(node).color), "rgb(107, 39, 56)");
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
+  const finishPicker = desktop.locator('[data-decor-group="chapter-finish"]');
+  assert.equal(await finishPicker.locator("button[data-chapter-finish-choice]").count(), 4);
+  const chooseFinish = async code => {
+    const option = finishPicker.locator('[data-chapter-finish-choice="' + code + '"]');
+    await option.click();
+    assert.equal(await option.getAttribute("aria-pressed"), "true");
+    return frame(desktop).locator('[data-chapter-finish="' + code + '"]').waitFor();
+  };
+  for (const code of ["LINE", "LACE", "RELIEF", "PAPER"]) await chooseFinish(code);
+
   assert.ok(await frame(desktop).locator('svg[data-photo-icon][data-photo-pack="PORCELAIN"]').count() >= 4);
   await noShortcutLinks(desktop);
   await desktop.locator('[data-save-state="saved"]').waitFor();
   await desktop.reload();
   await desktop.locator('[data-vowly-studio="ready"]').waitFor();
   await desktop.locator('[data-chapter-icons-choice="PORCELAIN"][aria-pressed="true"]').waitFor();
+  await finishPicker.locator('[data-chapter-finish-choice="PAPER"][aria-pressed="true"]').waitFor();
+  await frame(desktop).locator('[data-chapter-finish="PAPER"]').waitFor();
   await ownerCover(desktop).getByText(phrase, { exact: true }).waitFor();
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-lettering"), value);
   assert.equal(await ownerCover(desktop).getAttribute("data-cover-font"), "MARCK");
@@ -176,7 +212,11 @@ try {
   });
   assert.ok(x < 2, "Names, headline and metadata must actually share one left edge: " + x);
   assert.ok(await guest.locator("[data-photo-icon][data-photo-pack=PORCELAIN]").count() >= 4);
-  const guestArticle = guest.locator('article[data-photo-chapters="PORCELAIN"]');
+  const guestArticle = guest.locator('article[data-photo-chapters="PORCELAIN"][data-chapter-finish="PAPER"]');
+  await guestArticle.waitFor();
+  const ceremony = guestArticle.locator("[data-invitation-date] > [data-ceremony-stamp]");
+  await ceremony.getByText("Начало церемонии", { exact: true }).waitFor();
+  assert.equal(await ceremony.locator('time[datetime="17:00"]').textContent(), "17:00");
   assert.equal(await guestArticle.locator('[data-vowly-block="WELCOME"] h2').textContent(), "Дорогие гости");
   const chapterLayout = await guestArticle.evaluate(article => Array.from(article.querySelectorAll("[data-vowly-block]"))
     .filter(chapter => chapter.querySelector("[data-photo-icon]") && chapter.querySelector("h2"))
@@ -202,7 +242,7 @@ try {
   await tabs.getByRole("tab", { name: "Шаблоны", exact: true }).click();
   await desktop.getByRole("button", { name: "Красное окно", exact: true }).click();
   await frame(desktop).locator('[data-invitation-theme="FOLK"]').waitFor();
-  assert.equal(await frame(desktop).locator('[data-photo-chapters]').count(), 0);
+  assert.equal(await frame(desktop).locator('[data-photo-chapters], [data-chapter-finish]').count(), 0);
   assert.equal(await desktop.locator("[data-studio-palette]").count(), 0);
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["Шаблоны", "Обложка"]);
   await desktop.locator('[data-save-state="saved"]').waitFor();
@@ -214,6 +254,7 @@ try {
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
 
   await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
+  await chooseFinish("LINE");
   const iconlessSaved = desktop.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + id + "/content")
     && r.request().method() === "PATCH" && r.request().postDataJSON().photoComposer?.chapterIcons === "NONE");
   await icons.getByRole("button", { name: "Без иконок", exact: true }).click();
@@ -236,7 +277,7 @@ try {
   await desktop.getByTestId("publication-submit").click();
   assert.equal((await iconlessPublished).status(), 200);
   await guest.reload();
-  const iconlessGuest = guest.locator('article[data-photo-chapters="NONE"]');
+  const iconlessGuest = guest.locator('article[data-photo-chapters="NONE"][data-chapter-finish="LINE"]');
   await iconlessGuest.getByRole("heading", { name: "Дорогие гости" }).waitFor();
   await noShortcutLinks(guest);
   assert.equal(await iconlessGuest.locator("[data-emblem], [data-photo-icon], [data-vowly-block] > svg").count(), 0);

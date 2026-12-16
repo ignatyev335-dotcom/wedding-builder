@@ -229,6 +229,7 @@
 .stage .caption[data-lettering] .names {
   font-size: calc(12em * var(--composer-fit) * var(--name-ratio,1));
   text-align: var(--edge);
+  overflow: visible;
   text-wrap: pretty;
   line-height: var(--name-leading,1.08);
   letter-spacing: var(--name-spacing,-.025em);
@@ -275,6 +276,7 @@
 }
 .stage .caption[data-lettering][data-flow="row"] .names {
   display: flex;
+  flex-direction: row;
   justify-content: var(--align);
   align-items: center;
   gap: .2em;
@@ -415,6 +417,15 @@
 .stage .caption[data-lettering="VERSE"] .meta {
   font: 400 4.15em/1.25 var(--vowly-cover-font-oranienbaum);
   letter-spacing: .03em;
+}
+
+/* When the names are the whole title, give them a deliberate display size.
+   The selected font and ornament still carry the character of each style. */
+.stage[data-composer-lettering] .caption[data-lettering][data-names-focus] .names {
+  font-size: calc(13.8em * var(--composer-fit) * max(.92, var(--name-ratio, 1)));
+}
+.stage[data-auto-safe][data-mini-column]:not([data-cover-overlay]) .caption[data-names-focus] .names {
+  font-size: calc(11.9em * var(--composer-fit) * max(.92, var(--name-ratio, 1)));
 }
 
 /* Small try-on tiles share the guest's text hierarchy, not the photo. */

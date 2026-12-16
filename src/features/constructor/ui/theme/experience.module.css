@@ -120,6 +120,59 @@
   letter-spacing: -.02em;
   font-variant-numeric: lining-nums;
 }
+/* A calendar colophon, not another pill/card. Balance the date artwork and
+   the time on the same centre line, borrowing its paper and ink colours. */
+.editionStamp {
+  --colophon-ink: var(--theme-text, #462126);
+  --colophon-rule: color-mix(in srgb, currentColor 32%, transparent);
+  display: grid;
+  grid-template-columns: minmax(6px, 1fr) minmax(0, max-content) minmax(6px, 1fr);
+  align-items: center;
+  column-gap: clamp(6px, 2.7cqi, 15px);
+  width: min(94%, 280px);
+  margin: clamp(10px, 3.5cqi, 17px) auto 0;
+  color: var(--colophon-ink);
+}
+.editionStamp::before, .editionStamp::after {
+  content: "";
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--colophon-rule));
+}
+.editionStamp::after { transform: scaleX(-1); }
+.stampText {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 2px clamp(6px, 2cqi, 10px);
+  font: 500 clamp(11px, 2.8cqi, 13px)/1.25 var(--theme-body, "Vowly UI", sans-serif);
+  text-align: center;
+}
+.stampText > span { opacity: .84; }
+.stampText time {
+  color: inherit;
+  font: 500 clamp(22px, 6.1cqi, 29px)/1.06 var(--theme-display, "Vowly Cormorant", Georgia, serif);
+  font-variant-numeric: lining-nums tabular-nums;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+.dateCard:is([data-calendar-style="MONTH"], [data-calendar-style="STRIP"], [data-calendar-style="FOLIO"],
+  [data-calendar-style="GATE"], [data-calendar-style="POSTCARD"]) .editionStamp {
+  width: min(97%, 295px);
+}
+.dateCard:is([data-calendar-style="VOWS"], [data-calendar-style="SEAL"], [data-calendar-style="ORBIT"],
+  [data-calendar-style="TAPESTRY"]) .editionStamp {
+  width: min(90%, 242px);
+  margin-block-start: clamp(8px, 3cqi, 14px);
+}
+.dateCard[data-calendar-style="DATE"] .editionStamp {
+  --colophon-ink: var(--theme-bg);
+  width: min(100%, 248px);
+  grid-template-columns: minmax(2px, 1fr) minmax(0, max-content) minmax(2px, 1fr);
+  column-gap: clamp(4px, 1.8cqi, 11px);
+}
+.dateCard[data-calendar-style="DATE"]:has(> .editionStamp) { transform: none; }
+.dateCard[data-calendar-style="DATE"] .stampText > span { opacity: 1; }
 [data-invitation-theme="BOTANICAL"] .calendar {
   background: var(--theme-surface);
   border-radius: 48% 48% 4px 4px / 20% 20% 4px 4px;

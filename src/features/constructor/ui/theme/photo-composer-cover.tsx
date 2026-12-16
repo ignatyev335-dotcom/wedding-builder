@@ -156,17 +156,22 @@ function Monogram({ first, second }: Pick<Couple, "first" | "second">) {
 // Scale a whole composition in frame-relative units. A long double name
 // takes two lines instead of stranding its connector on a third line.
 function typeset(lettering: PhotoLettering, first: string, second: string,
-  device: "mobile" | "desktop", override?: FontCode | null, custom?: string, scale = 1) {
+  device: "mobile" | "desktop", override?: FontCode | null, custom?: string, scale = 1, namesFocus = false) {
   const { font: preset, flow } = photoLetterings[lettering];
   const font = override ?? preset;
   const width = (word: string) => Array.from(word).reduce((sum, ch) =>
     sum + (/[ЖМШЩЫЮW]/i.test(ch) ? 1.32 : /[\sіli]/.test(ch) ? .55 : 1), 0);
   const a = width(first), b = width(second);
-  const row = !custom && (flow === "row" || flow === "auto" && device === "desktop")
-    && a + b <= (device === "mobile" ? 19 : 23);
+  const phone = device === "mobile";
+  // A short duet still reads well on one line. A longer pair gets room to
+  // breathe instead of reducing both names just to keep the line intact.
+  const rowLimit = namesFocus ? (phone ? 9 : 17) : (phone ? 19 : 23);
+  const row = !custom && (flow === "row" || flow === "auto" && !phone) && a + b <= rowLimit;
   const wide = font === "MONTSERRAT" || font === "PLAYFAIR" || lettering === "LACE" || lettering === "ALBUM";
   const length = row ? a + b + 2.4 : Math.max(a, b, 1);
-  const capacity = (device === "mobile" ? 11 : 19) * (wide ? .82 : 1);
+  const capacity = namesFocus
+    ? (phone ? (row ? 9.5 : 12.5) : (row ? 17 : 19)) * (wide ? .9 : 1)
+    : (phone ? 11 : 19) * (wide ? .82 : 1);
   const fit = custom ? Math.sqrt(30 / Math.max(1, custom.length)) : capacity / length;
   return {
     font, flow: row ? "row" : "stack",
@@ -231,8 +236,9 @@ export function PhotoComposerCover({
   // The new editor previews its photo without an extra layer. Older
   // invitations still use the finish in their immutable snapshot.
   const caption = plainCaption || (!image && lettering) ? "PLAIN" : settings.caption;
+  const namesFocus = mode === "NAMES" && caption === "PLAIN" && Boolean(lettering);
   const type = lettering && typeset(lettering, first, second, target, coverFont,
-    mode === "CUSTOM" ? custom : undefined, target === "mobile" ? settings.scaleMobile : settings.scaleDesktop);
+    mode === "CUSTOM" ? custom : undefined, target === "mobile" ? settings.scaleMobile : settings.scaleDesktop, namesFocus);
   const kicker = postWedding ? thanks[language] : settings.kicker?.trim() ?? weddingCopy[language].invitation;
   const day = invitationDay(weddingDate);
   const date = day && new Intl.DateTimeFormat(locales[language], {
@@ -282,7 +288,7 @@ export function PhotoComposerCover({
     <span className={css.shade} data-photo-shade="" aria-hidden="true" />
     <Wrap data-photo-content="" className={visible ? css.content : undefined} hidden={!visible}>
       {visible && <Wrap data-composer-caption={caption} className={css.caption}
-        data-lettering={lettering} data-flow={type?.flow}>
+        data-lettering={lettering} data-names-focus={namesFocus ? "" : undefined} data-flow={type?.flow}>
           {lettering === "MONOGRAM" && mode !== "CUSTOM" && (first || second) &&
             <Monogram first={first} second={second}/>}
           {mode === "DETAILS" && kicker && <span className={css.kicker} data-photo-kicker="">{kicker}</span>}

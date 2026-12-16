@@ -653,3 +653,115 @@
   height: clamp(19px, 4cqi, 30px);
   border-left: 1px solid var(--divider);
 }
+
+/* Finish variants wrap the chapter as stationery. They don't paint the
+   hero, furniture inside the chapter, or any of the authored templates. */
+.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) {
+  --finish-gutter: clamp(12px, 4cqi, 34px);
+  --finish-gap: clamp(22px, 4.8cqi, 52px);
+  --finish-edge: color-mix(in srgb, var(--theme-accent) 39%, var(--theme-bg));
+  --finish-backing: color-mix(in srgb, var(--theme-accent) 20%, var(--theme-bg));
+  --finish-interior: color-mix(in srgb, var(--theme-bg) 77%, white);
+  --finish-highlight: color-mix(in srgb, var(--theme-bg) 71%, white);
+  --finish-shadow: color-mix(in srgb, var(--theme-accent) 33%, transparent);
+}
+.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) > :global(.wedding-sortable-blocks) {
+  gap: var(--finish-gap);
+  margin-block-end: 10px;
+}
+.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block]:not(.hero) {
+  width: min(calc(100% - 2 * var(--finish-gutter)), 980px);
+  padding-block: clamp(38px, 7.6cqi, 82px);
+  border: 1px solid var(--finish-edge);
+  background: var(--finish-interior);
+}
+.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block="WELCOME"] {
+  margin-block: var(--finish-gap);
+}
+.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block="RSVP"] {
+  --finish-interior: color-mix(in srgb, var(--theme-accent) 7%, var(--theme-bg));
+}
+.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block="COUNTDOWN"] {
+  --finish-interior: color-mix(in srgb, var(--theme-accent) 88%, var(--theme-text));
+  --finish-edge: color-mix(in srgb, var(--theme-bg) 39%, var(--theme-accent));
+  --finish-backing: color-mix(in srgb, var(--theme-bg) 25%, var(--theme-accent));
+  --finish-highlight: color-mix(in srgb, var(--theme-bg) 49%, var(--theme-accent));
+  --finish-shadow: color-mix(in srgb, var(--theme-text) 46%, transparent);
+}
+
+.invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block]:not(.hero) {
+  border-radius: 2px 4px 13px 3px;
+  box-shadow:
+    inset 0 1px 0 var(--finish-highlight),
+    0 3px 2px -1px var(--finish-shadow),
+    1px 6px 0 -2px var(--finish-backing),
+    1px 7px 0 -2px var(--finish-edge),
+    -1px 11px 0 -4px var(--theme-bg),
+    -1px 12px 0 -4px var(--finish-edge),
+    2px 16px 21px -12px var(--finish-shadow);
+}
+.invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block]:not(.hero)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: clamp(19px, 5cqi, 34px);
+  aspect-ratio: 1;
+  margin: 0;
+  pointer-events: none;
+  clip-path: polygon(0 100%, 100% 0, 100% 100%);
+  background: linear-gradient(140deg, var(--finish-shadow), var(--finish-highlight) 53%, var(--finish-edge));
+  border-end-end-radius: 11px;
+}
+
+.invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block]:not(.hero) {
+  --relief-radius: clamp(20px, 7cqi, 66px);
+  --relief-rim: clamp(9px, 2.8cqi, 16px);
+  border-radius: var(--relief-radius) var(--relief-radius) calc(var(--relief-radius) / 2) calc(var(--relief-radius) / 2);
+  box-shadow:
+    inset 0 2px 1px var(--finish-highlight),
+    inset 0 -2px 1px var(--finish-shadow),
+    inset 0 0 0 5px var(--finish-backing),
+    inset 0 0 0 6px var(--finish-highlight),
+    inset 0 3px 19px var(--finish-shadow),
+    0 7px 15px -9px var(--finish-shadow);
+}
+.invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block]:not(.hero)::before {
+  content: "";
+  position: absolute;
+  inset: var(--relief-rim);
+  pointer-events: none;
+  border: 1px solid var(--finish-edge);
+  border-radius: calc(var(--relief-radius) - 8px) calc(var(--relief-radius) - 8px)
+    calc(var(--relief-radius) / 2 - 5px) calc(var(--relief-radius) / 2 - 5px);
+  box-shadow: inset 0 1px 0 var(--finish-shadow), 0 1px 0 var(--finish-highlight);
+}
+
+.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero) {
+  --lace-paper: var(--theme-bg);
+  --lace-fibre: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-bg));
+  --lace-cord: color-mix(in srgb, var(--theme-accent) 77%, var(--theme-bg));
+  --lace-gilt: color-mix(in srgb, var(--theme-accent) 14%, var(--theme-bg));
+  border-block: 0;
+  padding-block: calc(var(--photo-chapter-padding) + 10px);
+}
+.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block="COUNTDOWN"] {
+  --lace-paper: var(--theme-accent);
+  --lace-fibre: color-mix(in srgb, var(--theme-accent) 36%, var(--theme-bg));
+  --lace-cord: var(--theme-bg);
+  --lace-gilt: color-mix(in srgb, var(--theme-accent) 62%, var(--theme-bg));
+}
+.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block="RSVP"] {
+  --lace-paper: var(--theme-surface);
+}
+.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero)::before {
+  content: "";
+  position: absolute;
+  inset: 9px clamp(15px, 4cqi, 56px) auto;
+  height: 22px;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 50%, var(--lace-paper) 0 1.9px, var(--lace-cord) 2.4px 3.4px, transparent 3.9px) center / 19px 8px repeat-x,
+    radial-gradient(ellipse at 50% 47%, var(--lace-gilt) 52%, var(--lace-fibre) 63%, transparent 68%) center / 19px 18px repeat-x,
+    linear-gradient(180deg, var(--lace-fibre), var(--lace-gilt) 34%, var(--lace-fibre) 80%, var(--lace-cord)) center / 100% 10px no-repeat;
+  filter: drop-shadow(0 2px 1px #57392a32);
+}

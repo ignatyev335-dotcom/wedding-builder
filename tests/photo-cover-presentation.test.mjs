@@ -88,3 +88,21 @@ test("the cover editor offers only three gradient choices when a photo exists an
     assert.equal((markup.match(/data-composer-overlay=/g) ?? []).length, heroImageDesktop ? 3 : 0);
   }
 });
+
+test("names-only gets its own headline layout instead of cramming a full pair into the details row", () => {
+  const choice = { ...defaultPhotoComposer, lettering: "AIR", cropMobile: crop, scaleMobile: 1.45 };
+  const render = (textMode, names = {}, extra = {}) => renderToStaticMarkup(createElement(PhotoComposerCover, {
+    ...scene, ...names, plainCaption: true, settings: { ...choice, textMode, ...extra },
+  }));
+  const details = render("DETAILS", {first: "Михаил", second: "София"});
+  const namesOnly = render("NAMES", {first: "Михаил", second: "София"});
+  assert.match(details, /data-flow="row"/);
+  assert.match(namesOnly, /data-names-focus="" data-flow="stack"/);
+  assert.match(namesOnly, /--letter-size:1.45/);
+  assert.doesNotMatch(namesOnly, /data-photo-kicker|data-photo-meta|<time/);
+  assert.match(namesOnly, /Михаил/);
+  assert.match(namesOnly, /София/);
+  assert.match(render("NAMES", {first: "Лев", second: "Яна"}), /data-names-focus="" data-flow="row"/);
+  assert.doesNotMatch(render("NAMES", {}, {lettering: undefined}), /data-names-focus/);
+  assert.doesNotMatch(render("CUSTOM", {}, {customText: "Солнечный август"}), /data-names-focus/);
+});

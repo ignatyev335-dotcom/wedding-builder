@@ -10,6 +10,7 @@ import { defaultPhotoComposer, photoPaletteCodes, photoPalettes, type PhotoCompo
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { PhotoChapterPicker } from "./photo-chapter-picker";
+import { PhotoChapterFinishPicker } from "./photo-chapter-finish-picker";
 import studio from "./studio.module.css";
 import s from "./studio-decor-panel.module.css";
 
@@ -72,6 +73,7 @@ export function StudioDecorPanel() {
     <div className={s.panel} data-studio-decor>
       <h1 className={studio.heading}>Стиль приглашения</h1>
       <PhotoPaletteControl settings={composer} monogram={monogram}/>
+      <PhotoChapterFinishPicker settings={composer} onChange={v.setPhotoComposer}/>
       <PhotoChapterPicker settings={composer} onChange={v.setPhotoComposer}/>
     </div>
   );
