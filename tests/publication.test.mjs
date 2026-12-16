@@ -653,3 +653,26 @@ test("Photo Studio upgrades chapters on explicit publication only, never on a re
   assert.equal((await patch("PUBLISHED", version)).status, 200);
   assert.equal((await readPublishedInvitation(row)).photoComposer.chapterIcons, undefined);
 });
+
+test("Photo Studio drops the decorative caption plate only on explicit publication", async () => {
+  const row = freshSite();
+  const free = { designPolicy: "TEMPLATE_TIERS" };
+  row.data.customContent = JSON.stringify(free);
+  const projected = await readPreviewInvitation(row.id);
+  const photoComposer = { ...projected.photoComposer, caption: "GLASS", chapterIcons: "INK" };
+  row.data.customContent = JSON.stringify({ ...free, photoComposer });
+  row.status = "PUBLISHED"; // Simulate an existing pre-snapshot invitation.
+  assert.equal((await readPublishedInvitation(row)).photoComposer.caption, "GLASS");
+  await preserveLegacyPublication(row.id);
+  const before = structuredClone(row.publishedSnapshot);
+  assert.equal(publishedView(before).photoComposer.caption, "GLASS");
+  assert.equal((await publicationState()).hasUnpublishedChanges, true);
+  assert.deepEqual(row.publishedSnapshot, before);
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.caption, "PLAIN");
+  assert.equal((await publicationState()).hasUnpublishedChanges, false);
+  assert.deepEqual(JSON.parse(row.data.customContent).photoComposer, photoComposer);
+  row.data.customContent = JSON.stringify({ photoComposer }); // Legacy layout is still reproducible.
+  assert.equal((await patch("PUBLISHED", version)).status, 200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.caption, "GLASS");
+});

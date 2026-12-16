@@ -1,4 +1,4 @@
-/* The Studio palette stays in the editor column. Invitation art has its own language. */
+/* Separate editor paint tokens from the invitation renderer. */
 .shell .panel {
   --studio-ink: #3a2a27;
   --studio-paper: #fffefa;
@@ -35,7 +35,7 @@
 .shell .panel:not([data-studio-page="media"]) :is(input:not([type="checkbox"],[type="color"],[type="radio"]), select, textarea):focus {
   outline: 0;
   border-color: var(--wine);
-  box-shadow: 0 0 0 3px #6b273817;
+  box-shadow: 0 0 0 3px var(--control-halo, #6b273817);
 }
 .shell .panel :global(.switch) {
   --track: #cec3b8;
@@ -175,3 +175,11 @@
 .shell .panel :global(.crew-editor-row > input:nth-of-type(3)) { grid-column: 2 / -1; }
 .shell .panel :global(.style-panel-tabs button) { min-height: 44px; white-space: normal; }
 .shell .panel :global(.style-panel-tabs button.is-active) { border: 1px solid var(--rule); box-shadow: none; }
+
+.shell[data-studio-palette] .panel {
+  --studio-ink: var(--studio-photo-ink);
+  --studio-paper: var(--sheet);
+  --studio-muted: var(--soft);
+  --studio-border: var(--rule);
+}
+.shell[data-studio-palette] .panel :global(.constructor-field > span:first-child) { color: var(--soft); }

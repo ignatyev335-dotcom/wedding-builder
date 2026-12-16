@@ -22,7 +22,7 @@ type Props = {
   photo?: string | null; mobilePhoto?: string | null;
   coverFocusDesktop?: CoverFocus | null; coverFocusMobile?: CoverFocus | null;
   coverFont?: FontCode | null; settings: PhotoComposer;
-  compact?: boolean; postWedding?: boolean; motion?: boolean;
+  compact?: boolean; postWedding?: boolean; motion?: boolean; plainCaption?: boolean;
   device?: "mobile" | "desktop"; onPositionChange?: (point: Point) => void;
   onPositionPreview?: (point: Point | null) => void; previewFeed?: CoverPreviewFeed;
 };
@@ -200,7 +200,7 @@ export function PhotoLetteringSample({ lettering, first, second }: {
 export function PhotoComposerCover({
   slug, first, second, weddingDate, ceremonyTime, venueName, language = "RU", settings: saved,
   photo, mobilePhoto, coverFocusDesktop, coverFocusMobile, coverFont, device, onPositionChange, onPositionPreview, previewFeed,
-  compact = false, postWedding = false, motion = false,
+  compact = false, postWedding = false, motion = false, plainCaption = false,
 }: Props) {
   const phone = useSyncExternalStore(subscribe, mobile, server);
   const target = device ?? (phone ? "mobile" : "desktop");
@@ -228,6 +228,9 @@ export function PhotoComposerCover({
   const mode = postWedding && settings.textMode !== "HIDDEN" ? "DETAILS" : settings.textMode;
   const visible = mode !== "HIDDEN" && (mode !== "CUSTOM" || !!custom || !!onPositionChange);
   const lettering = draft ? settings.lettering ?? "CLASSIC" : settings.lettering;
+  // The new editor previews its photo without an extra layer. Older
+  // invitations still use the finish in their immutable snapshot.
+  const caption = plainCaption || (!image && lettering) ? "PLAIN" : settings.caption;
   const type = lettering && typeset(lettering, first, second, target, coverFont,
     mode === "CUSTOM" ? custom : undefined, target === "mobile" ? settings.scaleMobile : settings.scaleDesktop);
   const kicker = postWedding ? thanks[language] : settings.kicker?.trim() ?? weddingCopy[language].invitation;
@@ -278,7 +281,7 @@ export function PhotoComposerCover({
     </>}
     <span className={css.shade} data-photo-shade="" aria-hidden="true" />
     <Wrap data-photo-content="" className={visible ? css.content : undefined} hidden={!visible}>
-      {visible && <Wrap data-composer-caption={image || !lettering ? settings.caption : "PLAIN"} className={css.caption}
+      {visible && <Wrap data-composer-caption={caption} className={css.caption}
         data-lettering={lettering} data-flow={type?.flow}>
           {lettering === "MONOGRAM" && mode !== "CUSTOM" && (first || second) &&
             <Monogram first={first} second={second}/>}

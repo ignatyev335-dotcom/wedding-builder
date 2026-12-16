@@ -113,23 +113,6 @@
   border-color: var(--photo-accent);
   box-shadow: inset 0 0 0 .5px var(--photo-accent);
 }
-.example {
-  display: grid;
-  place-items: center;
-  margin: 0 auto 6px;
-  width: min(100%, 83px);
-  height: 45px;
-  border-radius: 4px;
-  background: linear-gradient(131deg, var(--photo-ink), var(--photo-accent) 70%, var(--photo-paper));
-  color: white;
-  font: 500 23px/1 var(--studio-serif);
-}
-.example span { padding: 2px 9px 5px; border-radius: 3px; }
-[data-composer-caption-style="GLASS"] .example span {
-  background: #ffffff21;
-  box-shadow: inset 0 0 0 1px #ffffff5e;
-}
-[data-composer-caption-style="PAPER"] .example span { background: var(--photo-paper); color: var(--photo-ink); }
 @container editor (max-width: 335px) {
   .heading > div button { padding-inline: 11px; font-size: 13px; }
   .devices button { padding-inline: 6px; gap: 4px; }
@@ -222,6 +205,6 @@
   .suggestions button:hover { color: var(--wine); border-color: var(--wine); }
 }
 
-.finish { display: grid; gap: 12px; padding-block-start: 16px; border-top: 1px solid #e6dcd0; }
+.finish { display: grid; gap: 12px; padding-block-start: 16px; border-top: 1px solid var(--rule); }
 .finish h3 { margin: 0; color: var(--photo-ink); font-size: 1rem; }
 .finish .note { margin-block: -6px 4px; }

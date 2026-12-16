@@ -12,7 +12,7 @@ const root = new URL("../src/", import.meta.url);
 registerHooks({
   resolve(name, context, next) {
     if (name === "@/features/constructor/model/wedding-store") {
-      return { shortCircuit: true, url: "data:text/javascript,export const useWeddingStore=()=>globalThis.__chapterDraft" };
+      return { shortCircuit: true, url: "data:text/javascript,export const useWeddingStore=(select=(value)=>value)=>select(globalThis.__chapterDraft)" };
     }
     if (name.endsWith(".module.css")) return { shortCircuit: true, url: "data:text/javascript,export default {}" };
     if (name === "next/link" || name === "next/image") {
@@ -44,18 +44,76 @@ const { PhotoChapterPicker } = await import("@/features/studio/photo-chapter-pic
 
 const packs = ["INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"];
 
-function render({ theme = "EDITORIAL", pack, free = true, published = true, postWedding = false } = {}) {
+function render({ theme = "EDITORIAL", pack, free = true, published = true, postWedding = false, guest, language = "RU" } = {}) {
   const demo = makeEditorialDemo(editorialThemes.find(({ code }) => code === theme));
   globalThis.__chapterDraft = {
-    ...demo, designPolicy: free ? "TEMPLATE_TIERS" : undefined, postWeddingMode: postWedding, postWeddingAutoEnabled: false,
+    ...demo, siteId: guest ? "synthetic-wedding" : demo.siteId,
+    designPolicy: free ? "TEMPLATE_TIERS" : undefined, postWeddingMode: postWedding, postWeddingAutoEnabled: false,
     photoComposer: { ...defaultPhotoComposer, chapterIcons: pack },
     moduleVisibility: { ...demo.moduleVisibility, TRANSFER: true },
-    hiddenBlocks: [], galleryPhotos: ["/portrait.jpg"], coordinatorName: "Ева", coordinatorPhone: "+79991234567",
+    hiddenBlocks: [], galleryPhotos: ["/portrait.jpg"], coordinatorName: "Ева", coordinatorPhone: "+79991234567", language,
     faqItems: [{ id: "q", question: "Где встречаемся?", answer: "У пруда" }],
-    wishlistText: "Будем рады видеть вас",
+    wishlistText: "Будем рады видеть вас", noFlowersEnabled: true,
   };
-  return renderToStaticMarkup(createElement(InvitationPreview, { isPublic: published }));
+  return renderToStaticMarkup(createElement(InvitationPreview, { isPublic: published, personalizedGuest: guest }));
 }
+
+function chapter(markup, key) {
+  const contents = markup.match(new RegExp(`<section[^>]*data-vowly-block="${key}"[^>]*>(.*?)</section>`, "s"))?.[1];
+  assert.ok(contents, `missing ${key}`);
+  return contents;
+}
+
+test("modern Photo Studio uses real chapter headings instead of repeated miniature captions", () => {
+  const chapters = {
+    GALLERY: ["Love Story", "Моменты нашей истории"],
+    TIMELINE: ["Наш день", "Программа"],
+    COUNTDOWN: ["До нашей встречи", "До свадьбы осталось"],
+    DRESS_CODE: ["Дресс-код", "Цвета нашей свадьбы"],
+    MAP: ["Место проведения", "Царицыно"],
+    TRANSFER: ["Как добраться", "Трансфер"],
+    WISHLIST: ["Подарки", "Ваше присутствие — уже подарок"],
+    COORDINATOR: ["По всем вопросам", "Ева"],
+    FAQ: ["Полезно знать", "Частые вопросы"],
+    RSVP: ["Ответ на приглашение", "Вы будете с нами?"],
+  };
+  for (const markup of [render({ pack: "PORCELAIN" }), render({ published: false })]) {
+    for (const [key, [rubric, title]] of Object.entries(chapters)) {
+      const contents = chapter(markup, key);
+      assert.ok(!contents.includes(`>${rubric}<`), `skip redundant ${key} label`);
+      assert.ok(contents.includes(`<h2>${title}</h2>`), `accessible ${key} heading`);
+    }
+    assert.ok(chapter(markup, "WELCOME").includes("<h2>Дорогие гости</h2>"));
+    assert.ok(chapter(markup, "WELCOME").includes("Следующий важный кадр хочется"));
+    assert.ok(chapter(markup, "MAP").includes("Москва, Дольская улица, 1"));
+    assert.ok(chapter(markup, "MAP").includes("data-location-actions"));
+    assert.ok(chapter(markup, "TRANSFER").includes("время сбора"));
+    assert.ok(chapter(markup, "WISHLIST").includes("О цветах"));
+    assert.ok(chapter(markup, "COORDINATOR").includes("Координатор свадьбы"));
+    assert.ok(chapter(markup, "FAQ").includes("Где встречаемся?"));
+    assert.ok(chapter(markup, "RSVP").includes("Отправить ответ"));
+  }
+  const after = chapter(render({ pack: "ETCHING", postWedding: true }), "POST_WEDDING");
+  assert.ok(!after.includes(">Спасибо, что были рядом<"));
+  assert.ok(after.includes("<h2>Этот день стал особенным благодаря вам</h2>"));
+});
+
+test("modern greetings retain personalized names and the guest's language as a heading", () => {
+  const guest = { id: "guest", name: "Vera", isCouple: true, partnerName: "Leo", status: "PENDING", magicToken: "fixture" };
+  const personal = chapter(render({ pack: "INK", guest, language: "EN" }), "WELCOME");
+  assert.ok(personal.includes("<h2>Vera &amp; Leo</h2>"));
+  assert.ok(!personal.includes(">Dear guests<"));
+  assert.ok(chapter(render({ pack: "INK", language: "ZH" }), "WELCOME").includes("<h2>亲爱的来宾</h2>"));
+});
+
+test("legacy live and authored chapters keep their existing greeting and presentation", () => {
+  const legacy = render();
+  assert.ok(chapter(legacy, "WELCOME").includes("<span>Дорогие гости</span>"));
+  assert.ok(chapter(legacy, "TIMELINE").includes("<span>Наш день</span>"));
+  const folk = render({ theme: "FOLK", pack: "PORCELAIN" });
+  assert.ok(chapter(folk, "WELCOME").includes("<h2>Будем счастливы разделить этот день с вами</h2>"));
+  assert.ok(chapter(folk, "TIMELINE").includes("<h2>Программа дня</h2>"));
+});
 
 test("an existing free draft previews the new edition without changing an older live invitation", () => {
   const live = render();

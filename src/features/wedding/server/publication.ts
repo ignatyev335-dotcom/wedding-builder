@@ -8,6 +8,7 @@ import {
   photoMaskCodes,
   type WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { withPublishedPhotoChapters } from "@/features/constructor/lib/photo-chapters";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -154,6 +155,17 @@ function coverDetails(invitation: WeddingBuilderData) {
 }
 type Cover = ReturnType<typeof coverDetails>;
 
+function withPublishedPhotoStudio(invitation: WeddingBuilderData) {
+  const composed = withPublishedPhotoChapters(invitation);
+  const { currentTheme, designPolicy, photoComposer } = composed;
+  if (!isUniversalDesign(currentTheme, designPolicy) || !photoComposer || photoComposer.caption === "PLAIN") {
+    return composed;
+  }
+  // Old snapshots are immutable. Drop the plate only in the proposed new
+  // publication, while keeping the legacy value dormant in the owner's draft.
+  return { ...composed, photoComposer: { ...photoComposer, caption: "PLAIN" as const } };
+}
+
 async function makeSnapshot(db: Database, siteId: string, operation: "publish" | "preserve" = "preserve") {
   const data = await draftProjection(db, siteId);
   if (!data) return null;
@@ -163,7 +175,7 @@ async function makeSnapshot(db: Database, siteId: string, operation: "publish" |
     where: { weddingSiteId: siteId }, orderBy: { sortOrder: "asc" },
     select: { id: true, time: true, description: true, contactPerson: true },
   });
-  const invitation = operation === "publish" ? withPublishedPhotoChapters(data.invitation) : data.invitation;
+  const invitation = operation === "publish" ? withPublishedPhotoStudio(data.invitation) : data.invitation;
   const doc = { version: 1, invitation, crew, teamVenue: data.teamVenue };
   return {
     draftVersion: data.draftVersion,
@@ -222,7 +234,7 @@ export async function readPublicationState(siteId: string, actor: { id: string; 
     const live = legacy ? draft.invitation : publishedView(current.publishedSnapshot);
     // An older live invitation stays clean until the couple actually changes it.
     // Once upgraded, an implicit draft default and a published default are equivalent.
-    const candidate = live?.photoComposer?.chapterIcons ? withPublishedPhotoChapters(draft.invitation) : draft.invitation;
+    const candidate = live?.photoComposer?.chapterIcons ? withPublishedPhotoStudio(draft.invitation) : draft.invitation;
     const previous = previousDesign(current, live && coverDetails(live));
     const { slug } = current;
     return {

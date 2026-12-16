@@ -101,6 +101,22 @@ try {
   const icons = desktop.locator('[data-decor-group="icons"]');
   await icons.waitFor();
   assert.equal(await desktop.locator("button[data-composer-palette]").count(), 10);
+  await desktop.locator('button[data-composer-palette="BLUE"]').click();
+  const blue = desktop.locator('[data-vowly-studio][data-studio-palette="BLUE"]');
+  await blue.waitFor();
+  await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
+  const palette = await blue.evaluate(studio => {
+    const css = getComputedStyle(studio);
+    const article = studio.querySelector('article[data-invitation-theme="EDITORIAL"]');
+    const activeTab = studio.querySelector('[role="tab"][aria-selected="true"]');
+    return [css.getPropertyValue("--wine").trim(), getComputedStyle(activeTab).color,
+      getComputedStyle(article).getPropertyValue("--theme-accent").trim()];
+  });
+  assert.deepEqual(palette, ["#416182", "rgb(65, 97, 130)", "#416182"]);
+  assert.equal(await desktop.locator('[data-composer-caption-style], [data-cover-caption-plate]').count(), 0);
+  assert.equal(await ownerCover(desktop).locator('[data-composer-caption="PLAIN"]').count(), 1);
+  if (shots) await desktop.screenshot({path: shots + "/studio-blue-1440.png"});
+  await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
   await desktop.locator('button[data-composer-palette="WINE"]').click();
   await ownerCover(desktop).and(desktop.locator('[data-composer-tone="WINE"]')).waitFor();
   assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 5);
@@ -147,6 +163,25 @@ try {
   });
   assert.ok(x < 2, "Names, headline and metadata must actually share one left edge: " + x);
   assert.ok(await guest.locator("[data-photo-icon][data-photo-pack=PORCELAIN]").count() >= 4);
+  const guestArticle = guest.locator('article[data-photo-chapters="PORCELAIN"]');
+  assert.equal(await guestArticle.locator('[data-vowly-block="WELCOME"] h2').textContent(), "Дорогие гости");
+  const chapterLayout = await guestArticle.evaluate(article => Array.from(article.querySelectorAll("[data-vowly-block]"))
+    .filter(chapter => chapter.querySelector("[data-photo-icon]") && chapter.querySelector("h2"))
+    .map(chapter => {
+      const icon = chapter.querySelector("[data-photo-icon]").getBoundingClientRect();
+      const heading = chapter.querySelector("h2");
+      const title = heading.getBoundingClientRect();
+      return { section: chapter.getAttribute("data-vowly-block"), heading: getComputedStyle(heading).textAlign,
+        alignment: Math.abs(icon.x + icon.width / 2 - title.x - title.width / 2),
+        gap: title.top - icon.bottom,
+        strayLabels: chapter.querySelectorAll(":scope > span").length };
+    }));
+  assert.ok(chapterLayout.length >= 4);
+  for (const row of chapterLayout) {
+    assert.equal(row.heading, "center", JSON.stringify(row));
+    assert.ok(row.alignment < 2 && row.gap >= 12, JSON.stringify(row));
+    if (["MAP", "TIMELINE", "RSVP"].includes(row.section)) assert.equal(row.strayLabels, 0, JSON.stringify(row));
+  }
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-photo-390.png",fullPage:true});
 
@@ -155,6 +190,7 @@ try {
   await desktop.getByRole("button", { name: "Красное окно", exact: true }).click();
   await frame(desktop).locator('[data-invitation-theme="FOLK"]').waitFor();
   assert.equal(await frame(desktop).locator('[data-photo-chapters]').count(), 0);
+  assert.equal(await desktop.locator("[data-studio-palette]").count(), 0);
   assert.deepEqual(await tabs.getByRole("tab").allTextContents(), ["Шаблоны", "Обложка"]);
   await desktop.locator('[data-save-state="saved"]').waitFor();
   await guest.reload();

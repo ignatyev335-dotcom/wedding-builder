@@ -6,7 +6,7 @@ import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { useStudioCoverDevice } from "./studio-cover-device";
 import { memo, useEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  coverFrameRatio, photoCaptionCodes, photoComposerTextLimit, photoOverlayCodes,
+  coverFrameRatio, photoComposerTextLimit, photoOverlayCodes,
   photoKickerLimit, photoLetteringCodes, photoLetterings, photoPalettes, photoTextAlignment,
   photoTextModes, type PhotoComposer, type PhotoLettering,
 } from "@/features/constructor/lib/photo-composer";
@@ -17,7 +17,6 @@ import s from "./studio.module.css";
 import c from "./photo-composer-editor.module.css";
 
 const overlays = { SOFT: "Лёгкий", BALANCED: "Средний", DEEP: "Глубокий" };
-const captions = { PLAIN: "На фото", GLASS: "Стекло", PAPER: "Бумага" };
 const texts = { DETAILS: "Имена и детали", NAMES: "Только имена", CUSTOM: "Свой текст", HIDDEN: "Без текста" };
 
 const fonts: Record<FontCode, string> = {
@@ -100,6 +99,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
         <PhotoComposerCover key={device} slug={slug} first={first} second={second}
           weddingDate={v.weddingDate} ceremonyTime={v.ceremonyTime} venueName={venue}
           language={v.language} coverFont={v.coverFont} {...source} device={device}
+          plainCaption={v.designPolicy === tieredDesignPolicy}
           settings={draftSize === null ? settings : { ...settings, lettering, [scaleKey]: draftSize }}
           onPositionPreview={point => feed?.set(point ? { device, patch: { lettering, [device]: point } } : null)}
           onPositionChange={(point) => update({ lettering, [device]: point })}/>
@@ -210,9 +210,9 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
       </label>}
     </div>}
 
-    {source.photo && <section className={c.finish} aria-label="Слои на обложке">
-      <h3>Слои на обложке</h3>
-      <p className={c.note}>Градиент следует за текстом. Подложка применяется только к надписи на фото.</p>
+    {source.photo && <section className={c.finish} aria-label="Затемнение фото">
+      <h3>Затемнение фото</h3>
+      <p className={c.note}>Градиент следует за текстом и помогает ему читаться на снимке.</p>
       <div className={c.field} role="group" aria-label="Градиент на фото">
         <div className={c.label}>Градиент на фото</div>
         <div className={c.options}>
@@ -220,15 +220,6 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
             aria-pressed={settings.overlay === key} onClick={() => update({ overlay: key })}>{overlays[key]}</button>)}
         </div>
       </div>
-      {!hidden && <div className={c.field} role="group" aria-label="Оформление надписи">
-        <div className={c.label}>Подложка надписи</div>
-        <div className={c.options}>
-          {photoCaptionCodes.map((key) => <button key={key} type="button" data-composer-caption-style={key}
-            aria-pressed={settings.caption === key} onClick={() => update({ caption: key })}>
-            <span className={c.example} aria-hidden="true"><span>Аа</span></span>{captions[key]}
-          </button>)}
-        </div>
-      </div>}
     </section>}
   </section>;
 }

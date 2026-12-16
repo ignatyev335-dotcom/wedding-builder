@@ -54,10 +54,38 @@ try {
   const page = await builder(1440, false);
   await page.locator('[data-studio-tab="design"]').click();
   await page.getByRole("tab", {name: "Обложка", exact: true}).click();
-  const formatting = page.locator('[data-composer-caption-style="GLASS"]');
-  assert.equal(await formatting.count(), 0, "glass should not be offered without a photo");
+  const formatting = page.locator("[data-composer-caption-style]");
+  const gradients = page.locator("button[data-composer-overlay]");
+  assert.equal(await formatting.count(), 0, "no obsolete caption controls");
+  assert.equal(await gradients.count(), 0, "no photo gradient until there is a photo");
   await page.getByTestId("cover-photo-input").setInputFiles(await photoFixture(page));
   await page.getByText("Обложка сохранена.", {exact: true}).waitFor();
+
+  // Model a modern draft last edited before we removed the paper and glass
+  // choice. The archived value may stay in JSON, but both editor views must
+  // use the new plain caption without needing an unrelated save.
+  const api = "/api/wedding-sites/" + new URL(page.url()).pathname.split("/").at(-1);
+  const oldDraft = await page.evaluate(async path => {
+    const data = await (await fetch(path, {cache: "no-store"})).json();
+    const response = await fetch(path + "/content", { method: "PATCH",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({ ...data, designThemeId: null, decorativeAssetId: null,
+        photoComposer: { ...data.photoComposer, caption: "PAPER" },
+      }) });
+    return { status: response.status, text: await response.text() };
+  }, api);
+  assert.equal(oldDraft.status, 200, oldDraft.text);
+  await page.reload();
+  await page.locator('[data-vowly-studio="ready"]').waitFor();
+  const edit = page.locator("[data-photo-composer-editor]");
+  await edit.waitFor();
+  assert.equal(await formatting.count(), 0);
+  assert.equal(await page.getByText("Подложка надписи", {exact: true}).count(), 0);
+  assert.equal(await gradients.count(), 3);
+  assert.equal(await edit.locator('[data-composer-caption="PLAIN"]').count(), 1);
+  assert.equal(await ownerCover(page).locator('[data-composer-caption="PLAIN"]').count(), 1);
+  await gradients.filter({hasText: "Глубокий"}).click();
+  await ownerCover(page).and(page.locator('[data-composer-shade="DEEP"]')).waitFor();
   await page.getByRole("group", {name: "Размер кадра"}).getByRole("button", {name: "Компьютер"}).click();
   await ownerCover(page).and(page.locator('[data-composer-device="desktop"]')).waitFor();
   await page.locator('[data-crop-fit="COVER"]').click();
@@ -83,31 +111,26 @@ try {
   await page.mouse.up();
   assert.equal(await imagePosition(), liveCrop);
   await page.locator('[data-save-state="saved"]').waitFor();
-  const edit = page.locator("[data-photo-composer-editor]");
-  await formatting.click();
-  await ownerCover(page).locator('[data-composer-caption="GLASS"]').waitFor();
-  assert.equal(await page.locator('[data-composer-caption="GLASS"]').count(), 2);
-  await page.locator('[data-composer-caption-style="PAPER"]').click();
-  await ownerCover(page).locator('[data-composer-caption="PAPER"]').waitFor();
-  await page.locator('[data-save-state="saved"]').waitFor();
   const count = writes.length;
   const handle = edit.locator("[data-composer-handle]");
   await handle.scrollIntoViewIfNeeded();
   const point = await handle.boundingBox();
   const area = await edit.locator("[data-composer-stage]").boundingBox();
   const start = await ownerCover(page).getAttribute("data-composer-y");
+  const readShade = () => ownerCover(page).locator("[data-photo-shade]").evaluate(node => getComputedStyle(node).backgroundImage);
+  const startShade = await readShade();
   assert.ok(point && area);
   await page.mouse.move(point.x + point.width / 2, point.y + point.height / 2);
   await page.mouse.down();
   await page.mouse.move(area.x + area.width * .26, point.y - 44, {steps: 10});
-  await page.waitForFunction(old => {
+  await page.waitForFunction(([old, shade]) => {
     const stage = document.querySelector("#studio-preview [data-composer-stage]");
     return stage.getAttribute("data-composer-y") !== old &&
-      getComputedStyle(stage.querySelector("[data-photo-shade]")).backgroundImage !== "none";
-  }, start, {timeout: 3000});
+      getComputedStyle(stage.querySelector("[data-photo-shade]")).backgroundImage !== shade;
+  }, [start, startShade], {timeout: 3000});
   assert.equal(writes.length, count, "moving caption must not write");
   const liveCaption = await ownerCover(page).getAttribute("data-composer-y");
-  const shade = await ownerCover(page).locator("[data-photo-shade]").evaluate(node => getComputedStyle(node).backgroundImage);
+  const shade = await readShade();
   assert.match(shade, / at [0-9.]+% [0-9.]+%/);
   await page.mouse.up();
   assert.equal(await ownerCover(page).getAttribute("data-composer-y"), liveCaption);
@@ -117,7 +140,8 @@ try {
   await page.getByRole("group", {name: "Размер кадра"}).getByRole("button", {name: "Компьютер"}).click();
   assert.equal(await imagePosition(), liveCrop);
   assert.equal(await ownerCover(page).getAttribute("data-composer-y"), liveCaption);
-  assert.equal(await ownerCover(page).locator('[data-composer-caption="PAPER"]').count(), 1);
+  assert.equal(await ownerCover(page).locator('[data-composer-caption="PLAIN"]').count(), 1);
+  assert.equal(await readShade(), shade);
   if (process.env.VOWLY_CHECK_CANCEL === "1") {
     const sliders = ["[data-crop-zoom]", "[data-composer-scale]"];
     for (const selector of sliders) {
@@ -137,7 +161,7 @@ try {
     }
   }
   assert.deepEqual(errors, []);
-  console.log("Desktop photo and caption move before mouseup with no draft writes, then persist.");
+  console.log("Desktop photo, plain caption and its gradient move before mouseup with no draft writes, then persist.");
 } finally {
   await browser.close();
 }

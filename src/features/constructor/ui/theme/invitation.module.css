@@ -579,12 +579,19 @@
 
 /* Photo Studio stationery. Keep this on the chapter shell, not its descendants:
    form fields, FAQ disclosures and the couple's draggable type retain their axes. */
+.invitation.composed[data-photo-chapters] {
+  --photo-chapter-padding: clamp(44px, 8cqi, 87px);
+  --photo-emblem-gap: clamp(14px, 4cqi, 24px);
+  --photo-heading-gap: clamp(15px, 4.3cqi, 30px);
+  --photo-detail-gap: clamp(24px, 5cqi, 40px);
+}
 .invitation.composed[data-photo-chapters] [data-vowly-block]:not(.hero) {
+  padding-block: var(--photo-chapter-padding);
   text-align: center;
   --chapter-rule: 1px solid var(--divider);
 }
 .invitation.composed[data-photo-chapters] [data-emblem] {
-  margin: 0 auto clamp(12px, 3cqi, 20px);
+  margin: 0 auto var(--photo-emblem-gap);
   width: clamp(51px, 13cqi, 71px);
   color: var(--theme-accent);
   pointer-events: none;
@@ -596,22 +603,29 @@
 .invitation.composed[data-photo-chapters] [data-vowly-block="COUNTDOWN"] [data-emblem] {
   color: var(--theme-bg);
 }
-.invitation.composed[data-photo-chapters] [data-vowly-block]:not(.hero) h2 {
-  margin-inline: auto;
+.invitation.composed[data-photo-chapters] [data-vowly-block] > h2,
+.invitation.composed[data-photo-chapters] .salutation > h2 {
+  margin: 0 auto var(--photo-heading-gap);
   max-width: 14em;
   line-height: 1.07;
 }
-.invitation.composed[data-photo-chapters] [data-vowly-block] > span,
-.invitation.composed[data-photo-chapters] .salutation > span {
-  letter-spacing: .14em;
-  text-indent: .14em;
-  text-wrap: balance;
+.invitation.composed[data-photo-chapters] [data-vowly-block] > h2 + :where(div, button) {
+  margin-block-start: 0;
+}
+.invitation.composed[data-photo-chapters] [data-vowly-block="WELCOME"] > [data-invitation-date] {
+  margin-block-start: var(--photo-detail-gap);
+}
+.invitation.composed[data-photo-chapters] [data-vowly-block="COORDINATOR"] :global(.coordinator-avatar) {
+  margin: var(--photo-heading-gap) auto 0;
 }
 .invitation.composed[data-photo-chapters] :global(.love-story-carousel) {
   width: min(100%, 480px);
   margin-inline: auto;
 }
-.invitation.composed[data-photo-chapters] :global(.love-story-track) { grid-auto-columns: 100%; }
+.invitation.composed[data-photo-chapters] :global(.love-story-track) {
+  margin-block-start: 0;
+  grid-auto-columns: 100%;
+}
 .invitation.composed[data-photo-chapters] :global(.dress-moodboard) figure:nth-child(odd):last-child {
   grid-column: 1 / -1;
   width: calc(50% - 3.5px);
