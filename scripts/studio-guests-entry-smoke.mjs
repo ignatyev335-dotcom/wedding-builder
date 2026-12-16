@@ -92,7 +92,18 @@ try {
       const releasePopulated = await holdGuestRequest(page);
       try {
         await Promise.all([request(), page.goto(builder + "?tab=guests")]);
-        assert.equal(await selected("list"), "page", "A populated project opens directly on List");
+        assert.equal(await selected("add"), "page", "A populated project opens directly on Add");
+        assert.equal(await page.locator("#guest-list").isVisible(), false, "Populated list never flashes either");
+        assert.deepEqual(await page.locator("[data-guest-nav] button").evaluateAll(buttons =>
+          buttons.map(button => button.getAttribute("aria-controls"))),
+          ["guest-add", "guest-list", "guest-rsvp", "guest-day"]);
+        assert.ok(await section("add").evaluate(button =>
+          button.getBoundingClientRect().left < document.querySelector('[aria-controls="guest-list"]').getBoundingClientRect().left));
+        const refreshed = loaded();
+        releasePopulated();
+        await refreshed;
+        assert.equal(await selected("add"), "page", "Fetching existing guests does not switch away from Add");
+        await section("list").click();
         await page.getByText("Тестовый гость", { exact: true }).waitFor();
       } finally { releasePopulated(); }
 

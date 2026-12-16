@@ -36,7 +36,7 @@ try {
   const { guest } = response.data;
 
   const showGuestPanel = async () => {
-    await page.goto("/builder/" + id + "?tab=guests");
+    await page.goto("/builder/" + id + "?tab=guests&section=list");
     await page.locator("[data-vowly-studio=ready]").waitFor();
     await page.locator("[data-guest-copy-link]").waitFor();
   };

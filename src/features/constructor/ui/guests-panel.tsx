@@ -292,9 +292,6 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   const [guestForm, setGuestForm] = useState<GuestFormState>({ ...emptyGuestForm, inviteLanguage: language });
   const [bulkGuests, setBulkGuests] = useState("");
   const [batch, setBatch] = useState(false);
-  // The protected builder loader already provided a guest snapshot. Start from it,
-  // not the background fetch status, and never let a refresh change the tab.
-  const [defaultSection] = useState<GuestSection>(() => guests.length ? "list" : api ? "add" : "rsvp");
   const panel = useRef<HTMLDivElement>(null);
   const sectionChanges = useRef(0);
   const [filter, setFilter] = useState<GuestFilter>("ALL");
@@ -307,7 +304,9 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   const [refresh, setRefresh] = useState(0);
   const [notice, setNotice] = useState("");
   const [sampleOpen, setSampleOpen] = useState(false);
-  const activeSection = section ?? defaultSection;
+  // Adding is the starting action on saved invitations, regardless of guest count.
+  // Explicit navigation wins; the unsaved rehearsal starts on the questionnaire.
+  const activeSection: GuestSection = section ?? (api ? "add" : "rsvp");
   const isLoading = guestLoadState === "loading" || mutating;
 
   function openSection(next: GuestSection) {
@@ -505,7 +504,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         </div>
       </header>
       <nav className={s.nav} aria-label="Разделы гостей" data-guest-nav>
-        {([["list", "Список", List], ["add", "Добавить", UserRoundPlus], ["rsvp", "Анкета", ClipboardList],
+        {([["add", "Добавить", UserRoundPlus], ["list", "Список", List], ["rsvp", "Анкета", ClipboardList],
           ["day", "День свадьбы", CalendarDays]] as const).map(([id, title, Icon]) => (
           <button type="button" key={id} aria-controls={"guest-" + id}
             aria-current={activeSection === id ? "page" : undefined}
