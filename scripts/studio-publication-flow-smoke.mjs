@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 
+// Start the disposable server with NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=vowly_fixture_bot.
 // Only run against a throwaway, migrated PostgreSQL instance and a local Next server.
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
@@ -254,9 +255,46 @@ async function editGreeting(owner, site, text, revert = false) {
   await tab(owner, "publish").click();
 }
 
-try {
+async function checkFirstPublicationPaint(owner, site) {
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let reads = 0;
+  const path = "**" + site.api + "/publication-state";
+  const delay = async route => { reads++; await gate; await route.continue().catch(() => undefined); };
+  await owner.route(path, delay);
+  // Until the server's recheck finishes, test the actual initial panel, not the
+  // result of a normal fast request that can race the assertion on loopback.
+  try {
+    await owner.goto("/builder/" + site.id + "?tab=content");
+    await owner.locator('[data-vowly-studio="ready"]').waitFor();
+    const recheck = owner.waitForResponse(r => r.url().endsWith(site.api + "/publication-state") && r.ok());
+    recheck.catch(() => undefined);
+    await tab(owner, "publish").tap();
+    await pane(owner).getByRole("heading", { name: "Публикация", exact: true }).waitFor();
+    await owner.evaluate(() => document.fonts.ready);
+    assert.ok(await link(owner).isVisible(), "A published link must already be visible before the delayed recheck");
+    assert.ok(await pane(owner).getByTestId("publication-qr").locator("canvas").isVisible(), "QR must render with the initial publication panel");
+    assert.ok(await pane(owner).getByRole("heading", { name: "Уведомления", exact: true }).isVisible(),
+      "Configured Telegram must not appear in a later layout pass");
+    const access = pane(owner).getByRole("heading", { name: "Доступ по ссылке", exact: true });
+    const before = (await access.boundingBox()).y;
+    await owner.waitForFunction(() => document.querySelector('[data-publication-stage="clean"]'));
+    release();
+    await recheck;
+    await stage(owner, site, "clean");
+    await owner.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+    assert.ok(Math.abs((await access.boundingBox()).y - before) < 1, "The access panel does not move after revalidation");
+  } finally {
+    release();
+    await owner.unroute(path, delay);
+  }
+  assert.ok(reads > 0, "The editor still verifies the publication after opening the tab");
+}
+
+
+async function full() {
   const photo = await pageAt(320);
-  await photo.route("**/api/runtime-config", route => route.fulfill({ json: { telegramBotUsername: "vowly_fixture_bot" } }));
+
   const photoSite = await create(photo, "in-frame");
   await tab(photo, "publish").click();
   await stage(photo, photoSite, "draft", true);
@@ -291,6 +329,7 @@ try {
   assert.equal((await get(guest, site.api + "/publication-state")).status(), 403);
   const live = await publish(owner, site);
   await layout(owner, "clean-390");
+  await checkFirstPublicationPaint(owner, site);
   await checkSharing(owner, site);
   await checkGuest(guest, site, original);
   await answer(guest);
@@ -348,6 +387,19 @@ try {
   assert.deepEqual(await responses(), before, "restoring the invitation preserves RSVP data");
   assert.deepEqual(errors, []);
   console.log("PASS publication: photo recovery, draft preview, share, QR, clean edits, explicit PIN access and rotation, unpublished changes, stable guest link and RSVP, archive and restore (320/390/1440).");
+}
+
+try {
+  if (process.env.VOWLY_PUBLICATION_FIRST_PAINT_ONLY) {
+    const owner = await pageAt(390);
+    const site = await create(owner, "garden-plan");
+    await tab(owner, "publish").click();
+    await stage(owner, site, "draft");
+    await publish(owner, site);
+    await checkFirstPublicationPaint(owner, site);
+    assert.deepEqual(errors, []);
+    console.log("PASS: publication renders the link, QR and configured Telegram before the delayed recheck.");
+  } else { await full(); }
 } finally {
   await browser.close();
 }

@@ -6,6 +6,8 @@ import { getProductVisualConfig } from "@/features/platform-visual/config";
 import { studioCopy } from "@/features/studio/studio-copy";
 import { WeddingStudio } from "@/features/studio/wedding-studio";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
+import { getRuntimeSetting } from "@/lib/runtime-settings";
+import { readPublicationState } from "@/features/wedding/server/publication";
 
 export const metadata = {
   title: "Редактор приглашения · Vowly",
@@ -26,12 +28,19 @@ export default async function BuilderPage({ params, searchParams }: Props) {
 
   // Keep the API loader as the single source of truth for draft revisions and
   // check ownership before reading private RSVP or team data.
-  const [data, visual] = await Promise.all([getWeddingBuilderData(siteId), getProductVisualConfig().catch(() => null)]);
+  // Give the publication panel its first complete view on slow connections.
+  // Read only the owner-scoped summary, never the underlying guest snapshot.
+  const [data, visual, publication, telegramBot] = await Promise.all([
+    getWeddingBuilderData(siteId),
+    getProductVisualConfig().catch(() => null),
+    readPublicationState(siteId, user).catch(() => null),
+    getRuntimeSetting("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME").catch(() => null),
+  ]);
   if (!data) notFound();
 
   return <WeddingStudio key={siteId} initialData={data} initialTab={page}
     initialDesign={studioDesignSection(section,page)}
     initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
     initialGallery={page === "media" && section === "gallery"}
-    copy={studioCopy(visual?.constructor)} />;
+    copy={studioCopy(visual?.constructor)} initialPublication={publication} telegramBot={telegramBot ?? ""} />;
 }

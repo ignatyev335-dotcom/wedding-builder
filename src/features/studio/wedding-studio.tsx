@@ -16,6 +16,7 @@ import {
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
+import { usePublicationState, type PublicationState } from "@/features/constructor/ui/use-publication-state";
 import { ContentEditor } from "./studio-content";
 import { DesignEditor } from "./studio-design";
 import { DesignTabs } from "./studio-design-tabs";
@@ -40,9 +41,9 @@ const nav = [
 type EditorTab = Exclude<StudioTab, "styles" | "music" | "crew">;
 function mainTab(tab: StudioTab): EditorTab { return tab === "crew" ? "guests" : tab === "styles" || tab === "music" ? "design" : tab; }
 type EditTarget = { block: StudioBlock | "HERO" };
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean; initialPublication?: PublicationState | null; telegramBot?: string };
 
-export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false }: Props) {
+export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false, initialPublication, telegramBot = "" }: Props) {
   const router = useRouter();
   const [previewLabels, setPreviewLabels] = useState(copy);
   const labels = visualPreview ? previewLabels : copy;
@@ -76,6 +77,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const previousTask = useRef<{ tab: StudioTab; detail?: ContentBlockCode | "HERO" }>({ tab: "content" });
   const ready = useWeddingStore((state) => state.initializedSiteId === initialData.siteId);
   const published = useWeddingStore((state) => state.status === "PUBLISHED");
+  const draftVersion = useWeddingStore((state) => state.draftVersion);
+  // Keep the last confirmed state while switching panels. The first render of
+  // Publish can use it without waiting for another client-side request.
+  const publication = usePublicationState(initialData.siteId, draftVersion,
+    ready && tab === "publish" && !visualPreview, initialPublication);
   const designPolicy = useWeddingStore(state=>state.designPolicy);
   const designTheme = useWeddingStore(state=>state.currentTheme);
   const edition: DesignEdition = designPolicy !== "TEMPLATE_TIERS" ? "legacy" : designTheme === "EDITORIAL" ? "free" : "author";
@@ -296,7 +302,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                 tab === "publish" ? (
                   <div className={panels.publication}>
                     <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
-                      savePhase={sync.phase} onPreview={() => openPreview()} />
+                      savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} botUsername={telegramBot} />
                   </div>
                 ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}/> : (
                   <div className={panels.tools} data-studio-tool={tab}>

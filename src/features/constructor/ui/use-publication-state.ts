@@ -22,8 +22,13 @@ function isPublicationState(value: unknown): value is PublicationState {
     && (data.publicPath === null || (typeof data.publicPath === "string" && /^\/wedding\/[^/?#]+$/.test(data.publicPath)));
 }
 
-export function usePublicationState(siteId: string | undefined, draftVersion: string | undefined, enabled: boolean) {
-  const [stored, setStored] = useState<{ id: string; data: PublicationState | null; failed: boolean } | null>(null);
+export function usePublicationState(
+  siteId: string | undefined, draftVersion: string | undefined, enabled: boolean,
+  initial: PublicationState | null = null,
+) {
+  const [stored, setStored] = useState<{ id: string; data: PublicationState | null; failed: boolean } | null>(
+    () => siteId && initial ? { id: siteId, data: initial, failed: false } : null,
+  );
   const [tick, setTick] = useState(0);
   const generation = useRef(0);
   const current = stored?.id === siteId ? stored : null;

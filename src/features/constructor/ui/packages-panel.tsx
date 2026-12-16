@@ -12,7 +12,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { QrCodeCard } from "@/features/constructor/ui/qr-code-card";
 import s from "@/features/studio/studio.module.css";
 import p from "./publication.module.css";
-import { usePublicationState } from "./use-publication-state";
+import type { usePublicationState } from "./use-publication-state";
 
 type PublishResponse = {
   code?: string;
@@ -21,10 +21,13 @@ type PublishResponse = {
   publishedAt?: string | null;
 };
 
-type Props = { label?: string; previewOnly?: boolean; savePhase?: EditorSaveStatus["phase"]; onPreview?: () => void };
+type Props = {
+  label?: string; previewOnly?: boolean; savePhase?: EditorSaveStatus["phase"]; onPreview?: () => void;
+  publication: ReturnType<typeof usePublicationState>; botUsername: string;
+};
 const publishedDate = new Intl.DateTimeFormat("ru-RU", { day: "numeric", month: "long", hour: "2-digit", minute: "2-digit" });
 
-export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview }: Props = {}) {
+export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
   const {
     siteId,
     slug,
@@ -43,7 +46,6 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const [photoRequired, setPhotoRequired] = useState(false);
   const [publishSuccess, setPublishSuccess] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
-  const [botUsername, setBotUsername] = useState("");
   const [linkFeedback, setLinkFeedback] = useState("");
   const [manualCopy, setManualCopy] = useState(false);
   const manualLink = useRef<HTMLInputElement>(null);
@@ -51,7 +53,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
 
   const ownCoverMissing = useWeddingStore(state => isPhotoTheme(state.currentTheme) && !hasCoverPhoto(state));
   const waitingForSave = savePhase === "saving" || savePhase === "dirty";
-  const { result, failed: statusFailed, refresh, confirm } = usePublicationState(siteId, draftVersion, !previewOnly);
+  const { result, failed: statusFailed, refresh, confirm } = publication;
   const currentStatus = result?.status ?? status;
   const published = currentStatus === "PUBLISHED";
   const archived = currentStatus === "ARCHIVED";
@@ -71,20 +73,6 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const pinValid = /^\d{4}$/.test(pinDraft) || (pinLength === 6 && /^\d{6}$/.test(pinDraft));
   const accessDirty = requestedPrivate !== confirmedAccess.enabled || (requestedPrivate && pinDraft !== confirmedAccess.pin);
   const accessBlocksPublish = accessSaving || accessDirty || Boolean(accessError) || (requestedPrivate && !pinValid);
-
-  useEffect(() => {
-    if (previewOnly) return;
-    let isMounted = true;
-    void fetch("/api/runtime-config", { cache: "no-store" })
-      .then((response) => response.json())
-      .then((config: { telegramBotUsername?: string | null }) => {
-        if (isMounted) setBotUsername(config.telegramBotUsername ?? "");
-      })
-      .catch(() => undefined);
-    return () => {
-      isMounted = false;
-    };
-  }, [previewOnly]);
 
   async function saveAccess(enabled: boolean) {
     if (!siteId || siteId === "quiz-draft" || accessLock.current || (enabled && !pinValid)) return;
