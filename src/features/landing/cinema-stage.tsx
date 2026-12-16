@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { chapterAt, playChapter, seekChapter, type ChapterClip } from "./cinema-chapters";
+import { filmUrls, mountChapterFilm, stageFilmOpacity } from "./cinema-film";
 import s from "./cinema.module.css";
 
 const clamp = (n: number) => Math.max(0, Math.min(1, n));
@@ -15,7 +16,7 @@ export function CinemaStage() {
     const story = host?.closest<HTMLElement>("[data-cinema-story]");
     if (!host || !story) return;
     const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
     const chapters = Array.from(story.querySelectorAll<HTMLElement>("[data-cinema-step]"));
     if (!chapters.length) return;
     const button = story.querySelector<HTMLButtonElement>("[data-cinema-envelope]");
@@ -137,6 +138,8 @@ export function CinemaStage() {
         return;
       }
       host.dataset.cinemaState = "loading";
+      const film = mountChapterFilm(host);
+      let warmTimer = 0;
       let aborted = false;
       let frame = 0;
       let opened = false;
@@ -181,10 +184,21 @@ export function CinemaStage() {
         host.dataset.cinemaProgress = progress.toFixed(5);
         host.dataset.cinemaPlaying = String(motion.playing);
         reel?.style.setProperty("--reel-progress", Math.round(progress * 1000) / 10 + "%");
-        try { draw(progress, flap, x, y); } catch { fail(); return; }
+        film?.show(progress);
+        host.style.setProperty("--live-reel-alpha", (1 - stageFilmOpacity(progress)).toFixed(3));
+        // A pre-rendered shot replaces the first two GPU set-ups. Keep the
+        // live renderer ready for its existing third through fifth chapters.
+        if (stageFilmOpacity(progress) < .999 || host.dataset.cinemaState !== "ready") {
+          try { draw(progress, flap, x, y); } catch { fail(); return; }
+        }
         if (host.dataset.cinemaState !== "ready") {
           host.dataset.cinemaState = "ready";
           button?.removeAttribute("disabled");
+          if (!connection?.effectiveType || connection.effectiveType === "4g") {
+            warmTimer = window.setTimeout(() => {
+              if (!aborted && active && currentChapter <= 1 && !document.hidden) film?.warm();
+            }, 950);
+          }
         }
         if (more || motion.playing) schedule();
       }
@@ -194,6 +208,9 @@ export function CinemaStage() {
       function setChapter(chapter: number, animate: boolean) {
         if (!host || chapter === currentChapter) return;
         keepEnvelopeOpen = animate && currentChapter === 0 && opened && chapter > 0;
+        const was = currentChapter;
+        // Don't play hidden establishing shots while jumping into the catalog.
+        film?.go(chapter === 0 ? "closed" : "open", animate && was >= 0 && was <= 1 && chapter <= 1);
         if (chapter !== 0 || currentChapter > 0) setEnvelope(false);
         reelLinks[currentChapter]?.removeAttribute("aria-current");
         reelLinks[chapter]?.setAttribute("aria-current", "location");
@@ -201,6 +218,9 @@ export function CinemaStage() {
         host.dataset.cinemaChapter = String(chapter);
         if (animate) {
           clip = seekChapter(progress, chapter, chapters.length, performance.now());
+          if (film && was >= 0 && was <= 1 && chapter <= 1 && clip.duration > 0) {
+            clip = { ...clip, duration: Math.max(850, 1720 * Math.abs(clip.to - clip.from) * (chapters.length - 1)) };
+          }
           host.dataset.cinemaPlaying = String(clip.duration > 0);
         } else {
           clip = undefined;
@@ -253,6 +273,7 @@ export function CinemaStage() {
       function toggle() {
         if (currentChapter > 0) return;
         setEnvelope(!opened);
+        film?.go(opened ? "ajar" : "closed", true);
         schedule();
       }
       function point(event: PointerEvent) {
@@ -308,6 +329,9 @@ export function CinemaStage() {
         cancelAnimationFrame(begin);
         cancelAnimationFrame(frame);
         window.clearTimeout(settleTimer);
+        window.clearTimeout(warmTimer);
+        film?.dispose();
+        host.style.removeProperty("--live-reel-alpha");
         listeners.forEach(unlisten => unlisten());
         observer.disconnect();
         visibility.disconnect();
@@ -367,5 +391,15 @@ export function CinemaStage() {
     };
   }, []);
 
-  return <div ref={stage} className={s.stage} aria-hidden="true" data-cinema-stage="" data-cinema-state="static" />;
+  return <div ref={stage} className={s.stage} aria-hidden="true" data-cinema-stage="" data-cinema-state="static">
+    <div className={s.film} data-cinema-film="" data-film-shot="closed" data-film-motion="still" data-film-visible="true">
+      <div className={s.filmPoster} style={{
+        "--film-closed": `url("${filmUrls.closed}")`,
+        "--film-ajar": `url("${filmUrls.ajar}")`,
+        "--film-open": `url("${filmUrls.open}")`,
+      } as React.CSSProperties} />
+      <video playsInline muted preload="none" disablePictureInPicture data-film-track="forward" />
+      <video playsInline muted preload="none" disablePictureInPicture data-film-track="reverse" />
+    </div>
+  </div>;
 }

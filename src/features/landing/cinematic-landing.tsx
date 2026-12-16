@@ -8,6 +8,7 @@ import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
 import { CinemaDialog } from "./cinema-dialog";
 import { CinemaStage } from "./cinema-stage";
+import { filmUrls } from "./cinema-film";
 import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
@@ -32,8 +33,11 @@ function ChapterMark({ index, title }: { index: string; title: string }) {
 }
 
 function Photo({ kind }: { kind: "cover" | "after" }) {
-  return <div className={`${s.still} ${kind === "after" ? s.photoAfter : s.photoCover}`} aria-hidden="true" data-cinema-static="">
-    <div className={s.print}><Image src={kind === "cover" ? "/vowly/landing/cover-2027.webp" : "/vowly/landing/atelier-finale.webp"} alt="" fill sizes="(max-width: 820px) 65vw, 36vw" /></div>
+  if (kind === "cover") return <div className={`${s.still} ${s.coverStill}`} aria-hidden="true" data-cinema-static="">
+    <Image src={filmUrls.open} alt="" fill sizes="(max-width: 820px) 96vw, 65vw" unoptimized />
+  </div>;
+  return <div className={`${s.still} ${s.photoAfter}`} aria-hidden="true" data-cinema-static="">
+    <div className={s.print}><Image src="/vowly/landing/atelier-finale.webp" alt="" fill sizes="(max-width: 820px) 65vw, 36vw" /></div>
   </div>;
 }
 
@@ -41,7 +45,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
   const theme = selectableEditorialThemes[0];
   const sample = makeEditorialDemo(theme);
   return (
-    <main className={s.page} id="top" data-landing-edition="cinematic" data-cinema-art-direction="atelier" data-cinema-navigation="chapters">
+    <main className={s.page} id="top" data-landing-edition="cinematic" data-cinema-art-direction="atelier" data-cinema-film-direction="engravure" data-cinema-navigation="chapters">
       <ProductPreviewBridge screen="landing" />
       <a className={s.skip} href="#templates">К выбору шаблона</a>
       <header className={s.mast}>
@@ -71,7 +75,7 @@ export function CinematicLanding({ copy = {} }: { copy?: Copy }) {
               <p className={s.sideNote}>Бесплатный шаблон · Без регистрации</p>
             </div>
             <div className={`${s.still} ${s.envelopeStill}`} aria-hidden="true" data-cinema-static="">
-              <Image src="/vowly/landing/cinematic-envelope.webp" alt="" fill sizes="100vw" preload />
+              <Image src={filmUrls.closed} alt="" fill sizes="(max-width: 820px) 96vw, 65vw" preload unoptimized />
             </div>
             <button type="button" className={s.envelopeButton} data-cinema-envelope="" aria-pressed="false" disabled>
               <MailOpen size={15} strokeWidth={1.4} aria-hidden /><span className={s.envelopeClosed}>Открыть конверт</span><span className={s.envelopeOpen}>Закрыть конверт</span>
