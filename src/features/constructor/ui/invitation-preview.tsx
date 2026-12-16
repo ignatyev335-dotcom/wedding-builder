@@ -596,8 +596,10 @@ export function InvitationPreview({
           data-vowly-block="MAP"
           className="wedding-module wedding-location"
         >
-          {showDecorativeIcons && <MapPin size={19} />}
-          {ornament("MAP")}
+          {!venuePhoto && <>
+            {showDecorativeIcons && <MapPin size={19} />}
+            {ornament("MAP")}
+          </>}
           {chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
           {venuePhoto ? (
             <figure className={themeStyle.venuePhoto} data-venue-photo="">

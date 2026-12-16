@@ -574,37 +574,40 @@ h2.heading { font-size: 29px; }
   }
   .tabs button[aria-current]::after { inset: auto 0 -1px; }
   .editor {
-    flex: 0 0 clamp(428px, 37vw, 540px);
+    flex: 0 0 clamp(435px, 46vw, 650px);
     border-right: 1px solid var(--rule);
   }
   .studio[data-guests="true"] .editor { flex: 1; border: 0; }
   .inner { padding-top: 30px; gap: 21px; }
   .mini { display: none; }
   .canvas {
+    --proof-max: 460px;
     display: flex;
-    padding: 0 clamp(14px, 2.45vw, 48px) clamp(16px, 2vw, 38px);
-    background-color: var(--desk);
-    background-image:
-      linear-gradient(34deg, #303b2905 36%, #303b2912 36.1%, transparent 36.25%),
-      linear-gradient(-34deg, #fff5 36%, #fff8 36.1%, transparent 36.25%),
-      linear-gradient(126deg, var(--vowly-brand-linen) 5%, transparent 82%);
+    padding: 0 clamp(14px, 2.45vw, 48px) clamp(18px, 2.3vw, 40px);
+    background:
+      radial-gradient(ellipse at 50% 7%, var(--sheet), transparent 78%),
+      var(--desk);
   }
+  .canvas[data-wide="true"] { --proof-max: 920px; }
+  .studio[data-full="true"] .canvas[data-wide="true"] { --proof-max: 1120px; }
   .viewbar {
     order: 0;
     min-height: 66px;
     background: none;
     border-top: 0;
     padding: 6px 0;
-    max-width: min(100%, 1050px);
   }
   .studio:not([data-full="true"]) .canvas { padding-top: clamp(14px, 2vw, 24px); }
+  .canvas :is(.viewbar, .paper) { width: min(100%, var(--proof-max)); }
   .paper {
-    width: min(100%, 404px);
     border-radius: 16px;
-    box-shadow: 0 22px 60px #4f332421, 0 2px 6px #4c331513;
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--wine) 18%, transparent),
+      0 3px 8px #30352d12,
+      0 18px 48px #30352d1c;
   }
   .missing { bottom: 52px; }
-  .canvas[data-wide="true"] .paper { width: 100%; border-radius: 7px; }
+  .canvas[data-wide="true"] .paper { border-radius: 10px; }
 }
 @media (min-width: 880px) and (max-width: 1120px) {
   .studio { --topbar-actions-width: 316px; }
@@ -717,8 +720,6 @@ h2.heading { font-size: 29px; }
   .reviewBar { display: flex; }
 }
 @media (min-width: 880px) {
-  .editor { flex-basis: clamp(410px, 36vw, 530px); }
-  .paper { width: min(100%, 460px); }
   .studio[data-full="true"] .reviewBar { display: none; }
 }
 

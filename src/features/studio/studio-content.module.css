@@ -121,6 +121,7 @@
 }
 @media (min-width: 880px) {
   .content { gap: 19px; }
+  .sections .rowLabel small { white-space: normal; overflow-wrap: anywhere; line-height: 1.4; }
   .preview { display: none; }
 }
 

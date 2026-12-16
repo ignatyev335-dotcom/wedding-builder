@@ -8,6 +8,7 @@ const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM
 const themes = ["letter","in-frame","garden-plan","white-space","sunwoven","afterform","rose-noir","midnight","porcelain",
   "alpine","silk-ribbon","pearl-vows","citrus-villa","velvet-evening","blossom-letter","red-window",
   "lacquer-roses","silver-frost","linen-vow","minimal-whisper"];
+const venueMark = '[data-vowly-block="MAP"] > :is(svg, [data-emblem])';
 const hours = /(?:^|\D)(?:[01]\d|2[0-3]):[0-5]\d(?:\D|$)/;
 async function pageAt(width) {
   const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", viewport:{width,height:844}, reducedMotion:"reduce"});
@@ -44,13 +45,34 @@ try {
   await owner.getByTestId("create-invitation").click();
   await owner.waitForURL(/\/builder\//);
   await owner.locator('[data-vowly-studio="ready"]').waitFor();
+  const preview = owner.locator("#studio-preview");
+  const frame = preview.getByRole("region", {name:"Прокрутить приглашение"});
+  const editor = owner.getByRole("region", {name:"Настройки приглашения"});
+  for (const width of [880, 1024, 1440, 1920]) {
+    await owner.setViewportSize({width,height:844});
+    const area = await editor.boundingBox();
+    assert.ok(area.width >= Math.min(650,width * .44) - 1, width + " keeps room for editing");
+    await preview.getByRole("button",{name:"Компьютер",exact:true}).click();
+    assert.ok((await frame.boundingBox()).width <= 920, width + " side preview stays bounded");
+    await preview.getByRole("button",{name:"Телефон",exact:true}).click();
+    for (const tab of ["design","guests","publish","content"]) {
+      await owner.locator('[data-studio-tab="' + tab + '"]').click();
+      const panel = owner.locator("[data-studio-page]");
+      await panel.waitFor();
+      assert.ok(await panel.evaluate(el => el.scrollWidth <= el.clientWidth + 1), width + " " + tab + " has no horizontal clipping");
+    }
+  }
+  await owner.setViewportSize({width:1440,height:844});
   const map = owner.locator('[data-studio-block="MAP"]');
   await map.getByRole("button",{name:"Место встречи",exact:true}).click();
   assert.equal(await map.locator('[name="ceremonyTime"]').count(),0);
+  assert.ok(await preview.locator(venueMark).count() > 0, "venue marker exists without a photo");
   const photoSaved = owner.waitForResponse(r => r.ok() && r.request().method()==="PATCH" && r.url().endsWith("/content") && Boolean(r.request().postDataJSON().venuePhoto));
   await map.getByLabel("Добавить фото площадки").setInputFiles("public/vowly/whisper/venue-demo.webp");
   await photoSaved;
   await map.getByRole("img", {name:"Фото площадки"}).waitFor();
+  await preview.locator("[data-venue-photo] img").waitFor();
+  assert.equal(await preview.locator(venueMark).count(),0,"venue photo replaces the decorative mark in editor");
   const program = owner.locator('[data-studio-block="TIMELINE"]');
   await program.locator("button[aria-expanded]").click();
   const time = program.getByLabel("Время церемонии",{exact:true});
@@ -68,6 +90,7 @@ try {
   const guest = await pageAt(390);
   await guest.goto(await link.getAttribute("href"));
   await guest.locator('article[data-invitation-theme="EDITORIAL"] [data-venue-photo] img').waitFor();
+  assert.equal(await guest.locator(venueMark).count(),0,"venue photo replaces the decorative mark for guests");
   const venuePhoto = guest.locator('article [data-venue-photo] img');
   assert.match(await venuePhoto.getAttribute("src"), /^data:image\/jpeg/);
   assert.doesNotMatch((await guest.locator('article [data-vowly-block="HERO"]').textContent()) ?? "",hours);
@@ -80,6 +103,7 @@ try {
   await owner.locator('[data-save-state="saved"]').waitFor();
   await guest.reload();
   await guest.locator('article[data-invitation-theme="FOLK"] [data-venue-photo] img').waitFor();
+  assert.equal(await guest.locator(venueMark).count(),0,"venue photo also replaces the Red Window emblem");
   await owner.locator('[data-studio-tab="content"]').click();
   if (await map.getAttribute("data-open") !== "true") await map.getByRole("button",{name:"Место встречи",exact:true}).click();
   const removed = owner.waitForResponse(r => r.ok() && r.request().method()==="PATCH" && r.url().endsWith("/content") && r.request().postDataJSON().venuePhoto===null);
@@ -88,6 +112,7 @@ try {
   await guest.reload();
   await guest.locator('[data-invitation-ready="true"]').waitFor();
   assert.equal(await guest.locator('article [data-venue-photo]').count(),0);
+  assert.ok(await guest.locator(venueMark).count() > 0,"removing the venue photo restores the emblem");
   console.log("PASS date and no start time outside schedule in 20 templates on desktop and mobile, public venue photo survives template switch and can be removed");
 } finally {
   await browser.close();
