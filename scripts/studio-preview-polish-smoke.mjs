@@ -1,0 +1,221 @@
+import assert from "node:assert/strict";
+import { mkdir } from "node:fs/promises";
+import { createRequire } from "node:module";
+
+// Use a local production build with a disposable, migrated PostgreSQL instance.
+// Playwright normally hides scrollbars, which would mask this regression.
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
+  && origin.href === origin.origin + "/" && process.env.VOWLY_DISPOSABLE_DB === "1",
+  "Only run against a disposable loopback database");
+const shots = process.env.VOWLY_SCREEN_DIR;
+if (shots) await mkdir(shots, { recursive: true });
+const { chromium } = createRequire(import.meta.url)("playwright");
+const browser = await chromium.launch({
+  executablePath: process.env.VOWLY_CHROMIUM_PATH,
+  ignoreDefaultArgs: ["--hide-scrollbars"],
+  args: ["--no-sandbox", "--disable-dev-shm-usage"],
+});
+const errors = [];
+
+async function start(width, touch) {
+  const page = await browser.newPage({ baseURL: origin.origin, locale: "ru-RU", reducedMotion: "reduce",
+    viewport: { width, height: 844 }, hasTouch: touch, isMobile: touch, serviceWorkers: "block" });
+  page.setDefaultTimeout(20000);
+  page.on("pageerror", error => errors.push(error.message));
+  await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin
+    ? route.continue() : route.abort());
+  await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
+  await page.goto("/create?theme=in-frame");
+  await page.locator('[data-create-ready="true"]').waitFor();
+  await page.getByLabel("Имя жениха", { exact: true }).fill("Глеб");
+  await page.getByLabel("Имя невесты", { exact: true }).fill("Мила");
+  await page.locator('[name="weddingDate"]').fill((new Date().getFullYear() + 2) + "-07-15");
+  await page.locator('[name="acceptedTerms"]').check();
+  const created = page.waitForResponse(r => r.url().endsWith("/api/wedding-sites") && r.request().method() === "POST");
+  await page.getByTestId("create-invitation").click();
+  assert.equal((await created).status(), 201);
+  await page.waitForURL(/\/builder\//);
+  await page.locator('[data-vowly-studio="ready"]').waitFor();
+  await page.evaluate(() => document.fonts.ready);
+  return page;
+}
+
+const frame = page => page.locator("#studio-preview");
+const paper = page => frame(page).getByRole("region", { name: "Прокрутить приглашение" });
+const select = page => frame(page).getByLabel("Раздел приглашения");
+const edit = page => frame(page).getByRole("button", { name: /^Изменить раздел:/ });
+const toggle = page => page.locator("[data-preview-toggle]");
+const panel = page => page.locator("[data-studio-page]");
+const device = (page, name) => frame(page).getByRole("button", { name, exact: true });
+
+async function settled(page) {
+  // ResizeObserver, the scroll listener and the chapter target each use a frame.
+  await page.evaluate(async () => {
+    for (let i = 0; i < 4; i++) await new Promise(resolve => requestAnimationFrame(resolve));
+  });
+}
+
+async function layout(page, name, mode = "mobile") {
+  await frame(page).locator('[data-photo-composer][data-composer-device="' + mode + '"]').waitFor();
+  await settled(page);
+  const audit = await frame(page).evaluate(el => {
+    const view = el.querySelector('[aria-label="Прокрутить приглашение"]');
+    const bar = el.querySelector("[data-preview-toolbar]");
+    const buttons = Array.from(bar.querySelectorAll("select,button")).map(item => item.getBoundingClientRect())
+      .filter(rect => rect.width > 0).sort((a, b) => a.left - b.left);
+    return {
+      fits: [el, bar, view, document.documentElement].every(node => node.scrollWidth <= node.clientWidth + 1),
+      spaced: buttons.every((rect, i) => rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0
+        && rect.bottom <= innerHeight && (!i || buttons[i-1].right <= rect.left + 1)),
+      scrolls: view.scrollHeight > view.clientHeight && view.tabIndex === 0,
+    };
+  });
+  assert.deepEqual(audit, { fits: true, spaced: true, scrolls: true }, name);
+  if (shots) await page.screenshot({ path: shots + "/" + name + ".png" });
+}
+
+async function scrollbar(node, touch) {
+  const metrics = await node.evaluate(el => ({
+    gap: el.offsetWidth - el.clientWidth,
+    width: getComputedStyle(el, "::-webkit-scrollbar").width,
+    arrows: getComputedStyle(el, "::-webkit-scrollbar-button").display,
+    overflow: getComputedStyle(el).overflowY,
+  }));
+  assert.match(metrics.overflow, /auto|scroll/);
+  if (touch) assert.equal(metrics.gap, 0, "No permanent gutter on a touch screen");
+  else {
+    assert.equal(metrics.width, "5px");
+    assert.equal(metrics.arrows, "none");
+    assert.ok(metrics.gap <= 5, "The native scrollbar should not take a second strip of space");
+  }
+}
+
+async function readingPosition(page, expected) {
+  await settled(page);
+  assert.equal(await select(page).inputValue(), "WELCOME");
+  const fraction = await paper(page).evaluate(el => {
+    const welcome = el.querySelector('[data-vowly-block="WELCOME"]').getBoundingClientRect();
+    return (el.getBoundingClientRect().top - welcome.top) / welcome.height;
+  });
+  assert.ok(Math.abs(fraction - expected) < .04, "Reading position moved: " + expected + " → " + fraction);
+}
+
+async function desktop(page) {
+  await layout(page, "1440-cover");
+  await scrollbar(panel(page), false);
+  await scrollbar(paper(page), false);
+  const view = paper(page);
+  const normalWidth = (await view.boundingBox()).width;
+  assert.ok(normalWidth < 500);
+  // Drag the actual thumb on classic-scrollbar systems; overlay systems have no gutter.
+  const box = await view.boundingBox();
+  if (await view.evaluate(el => el.offsetWidth > el.clientWidth)) {
+    await page.mouse.move(box.x + box.width - 2, box.y + 20);
+    await page.mouse.down();
+    await page.mouse.move(box.x + box.width - 2, box.y + 94, { steps: 8 });
+    await page.mouse.up();
+    await settled(page);
+    assert.ok(await view.evaluate(el => el.scrollTop > 30), "Dragging the native scrollbar works");
+  }
+  await select(page).selectOption("HERO");
+  await settled(page);
+  await view.focus();
+  await page.keyboard.press("Home");
+  await page.waitForFunction(() => document.activeElement.scrollTop === 0);
+  await page.keyboard.press("PageDown");
+  await page.waitForFunction(() => document.activeElement.scrollTop > 540);
+  await view.hover();
+  await page.mouse.wheel(0, 420);
+  await page.waitForFunction(() => document.querySelector('#studio-preview select').value === "WELCOME");
+  assert.equal(await panel(page).evaluate(el => el.scrollTop), 0);
+  // Keep the relative point in the invitation, not an absolute scrollTop from a different layout.
+  await view.evaluate(el => {
+    const rect = el.querySelector('[data-vowly-block="WELCOME"]').getBoundingClientRect();
+    el.scrollTop += rect.top - el.getBoundingClientRect().top + rect.height * .44;
+  });
+  await readingPosition(page, .44);
+  await device(page, "Компьютер").click();
+  await layout(page, "1440-desktop", "desktop");
+  assert.ok((await view.boundingBox()).width > normalWidth + 200);
+  await readingPosition(page, .44);
+  await toggle(page).click();
+  await layout(page, "1440-expanded", "desktop");
+  assert.equal(await panel(page).isVisible(), false);
+  await readingPosition(page, .44);
+  await page.keyboard.press("Escape");
+  await readingPosition(page, .44);
+  assert.ok(await toggle(page).evaluate(el => document.activeElement === el));
+  await device(page, "Телефон").click();
+  await readingPosition(page, .44);
+  for (const width of [880, 1024, 1240, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    await layout(page, width + "-compact");
+  }
+}
+
+async function editing(page, width, touch) {
+  const activate = locator => touch ? locator.tap() : locator.click();
+  const open = async () => {
+    if (!await frame(page).isVisible()) await activate(toggle(page));
+    await paper(page).waitFor();
+  };
+  if (touch) {
+    await scrollbar(panel(page), true);
+    await open();
+    await scrollbar(paper(page), true);
+    await layout(page, "390-cover");
+    await page.setViewportSize({ width: 320, height: 640 });
+    await select(page).selectOption("COUNTDOWN");
+    await layout(page, "320-countdown");
+    await page.setViewportSize({ width, height: 844 });
+  }
+  await select(page).selectOption("HERO");
+  await edit(page).waitFor();
+  await settled(page);
+  await activate(edit(page));
+  await page.locator('[data-design-tab="cover"][aria-selected="true"]').waitFor();
+  assert.equal(new URL(page.url()).search, "?tab=design&section=cover");
+  await activate(toggle(page));
+  await paper(page).waitFor();
+  await activate(edit(page));
+  await page.locator('[data-design-tab="cover"][aria-selected="true"]').waitFor();
+  await open();
+  await select(page).selectOption("WELCOME");
+  await settled(page);
+  await activate(edit(page));
+  const welcome = page.getByLabel("Обращение к гостям");
+  const text = "Встретим закат вместе у озера! Приходите к шести.";
+  const saved = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method() === "PATCH"
+    && r.request().postDataJSON().invitationText === text);
+  await welcome.fill(text);
+  await activate(toggle(page));
+  assert.equal((await saved).status(), 200);
+  await frame(page).getByText(text, { exact: true }).waitFor();
+  await layout(page, width + "-greeting");
+  await activate(toggle(page));
+  assert.equal(await welcome.inputValue(), text);
+  await open();
+  await select(page).selectOption("RSVP");
+  await layout(page, width + "-rsvp");
+  assert.equal(await select(page).inputValue(), "RSVP");
+  await activate(edit(page));
+  await page.locator('[data-studio-page="guests"] #guest-rsvp').waitFor();
+  assert.equal(new URL(page.url()).search, "?tab=guests&section=rsvp");
+  await activate(page.locator('[data-studio-tab="content"]'));
+  if (!await welcome.isVisible()) await activate(page.locator('[data-studio-block="WELCOME"] button[aria-expanded]'));
+  assert.equal(await welcome.inputValue(), text);
+}
+
+try {
+  const large = await start(1440, false);
+  await desktop(large);
+  await editing(large, 1440, false);
+  await large.close();
+  const small = await start(390, true);
+  await editing(small, 390, true);
+  assert.deepEqual(errors, []);
+  console.log("Studio preview passed: native drag, PageDown, wheel, device/expand position, 320–1440 layout, touch, cover, greeting save, RSVP.");
+} finally {
+  await browser.close();
+}

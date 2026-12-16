@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { blockTitles, type StudioBlock } from "./sections";
+import { capturePreviewOffset, previewScrollTop, restorePreviewOffset, type PreviewOffset } from "./preview-scroll";
 
 export type PreviewChapter = StudioBlock | "HERO" | "POST_WEDDING";
 export const chapterTitles: Record<PreviewChapter, string> = {
@@ -15,11 +16,17 @@ function chaptersIn(area: HTMLElement) {
     .filter(({ code }) => Object.hasOwn(chapterTitles, code));
 }
 
+function chapterBounds(area: HTMLElement, node: HTMLElement, code: PreviewChapter) {
+  const rect = node.getBoundingClientRect();
+  return { top: code === "HERO" ? 0 : rect.top - area.getBoundingClientRect().top + area.scrollTop, height: rect.height };
+}
+
 // Use the invitation's actual order and visibility, not a second copy of its
 // publication rules. Empty galleries, disabled modules and past weddings differ.
 export function usePreviewChapters(enabled: boolean) {
   const canvas = useRef<HTMLDivElement>(null);
   const target = useRef<PreviewChapter>("HERO");
+  const offset = useRef<PreviewOffset | null>(null);
   const pending = useRef<number | null>(null);
   const directedTop = useRef<number | null>(null);
   const [chapter, setChapter] = useState<PreviewChapter>("HERO");
@@ -27,7 +34,10 @@ export function usePreviewChapters(enabled: boolean) {
   const [unavailable, setUnavailable] = useState<PreviewChapter>();
 
   const aim = useCallback((block?: PreviewChapter) => {
-    if (block) target.current = block;
+    if (block) {
+      target.current = block;
+      offset.current = null;
+    }
     if (pending.current !== null) cancelAnimationFrame(pending.current);
     pending.current = requestAnimationFrame(() => {
       pending.current = null;
@@ -41,9 +51,11 @@ export function usePreviewChapters(enabled: boolean) {
       }
       setUnavailable(undefined);
       setChapter(code);
-      const top = code === "HERO" ? 0
-        : section.node.getBoundingClientRect().top - area.getBoundingClientRect().top + area.scrollTop;
-      area.scrollTo({ top, behavior: "instant" });
+      const {top, height} = chapterBounds(area, section.node, code);
+      area.scrollTo({
+        top: previewScrollTop(restorePreviewOffset(offset.current, top, height), area.scrollHeight, area.clientHeight),
+        behavior: "instant",
+      });
       // Two short final sections can share the same clamped scroll position.
       // Keep the explicit selection until the reader actually scrolls away.
       directedTop.current = area.scrollTop;
@@ -54,8 +66,10 @@ export function usePreviewChapters(enabled: boolean) {
     const area = canvas.current;
     if (!enabled || !area) return;
     let rows = chaptersIn(area);
-    let width = 0;
+    let size = "";
+    let reading: number | null = null;
     function track() {
+      reading = null;
       if (!area?.clientHeight || !rows.length || pending.current !== null) return;
       if (directedTop.current === area.scrollTop && rows.some(({ code }) => code === target.current)) return;
       directedTop.current = null;
@@ -63,18 +77,28 @@ export function usePreviewChapters(enabled: boolean) {
       const atEnd = area.scrollTop > 0 && area.scrollHeight - area.clientHeight - area.scrollTop < 2;
       const active = atEnd ? rows[rows.length - 1]
         : rows.reduce((last, item) => item.node.getBoundingClientRect().top <= line ? item : last);
+      const {top, height} = chapterBounds(area, active.node, active.code);
       target.current = active.code;
+      offset.current = capturePreviewOffset(area.scrollTop, top, height);
       setChapter(active.code);
       setUnavailable(undefined);
+    }
+
+    function scheduleTrack() {
+      if (reading === null) reading = requestAnimationFrame(track);
     }
 
     function refresh() {
       if (!area) return;
       rows = chaptersIn(area);
-      setSections(rows.map(({ code }) => code));
+      const order = rows.map(({ code }) => code);
+      setSections(previous => previous.length === order.length && previous.every((code, i) => code === order[i]) ? previous : order);
       if (rows.some(({ code }) => code === target.current)) aim();
-      else if (area.clientHeight) track();
-      else target.current = "HERO";
+      else if (area.clientHeight) scheduleTrack();
+      else {
+        target.current = "HERO";
+        offset.current = null;
+      }
     }
     // Observe the two containers with chapter children only. A timer tick,
     // typing into a field or playing music should never reposition the reader.
@@ -83,17 +107,19 @@ export function usePreviewChapters(enabled: boolean) {
       structure.observe(host, { childList: true });
     }
     const resize = new ResizeObserver(() => {
-      if (width === area.clientWidth) return;
-      width = area.clientWidth;
-      if (width) aim();
+      const next = area.clientWidth + ":" + area.clientHeight;
+      if (size === next) return;
+      size = next;
+      if (area.clientWidth && area.clientHeight) aim();
     });
     resize.observe(area);
-    area.addEventListener("scroll", track, { passive: true });
+    area.addEventListener("scroll", scheduleTrack, { passive: true });
     refresh();
     return () => {
       structure.disconnect();
       resize.disconnect();
-      area.removeEventListener("scroll", track);
+      area.removeEventListener("scroll", scheduleTrack);
+      if (reading !== null) cancelAnimationFrame(reading);
       if (pending.current !== null) cancelAnimationFrame(pending.current);
       pending.current = null;
     };

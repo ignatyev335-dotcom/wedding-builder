@@ -134,7 +134,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     const requestedArea = area ?? (requested === "styles" || requested === "music"
       ? studioDesignSection(undefined,requested) : design);
     const nextDesign = availableDesign.includes(requestedArea) ? requestedArea : "templates";
-    if (next === "design" && tab === "design" && nextDesign === design) return;
+    if (next === "design" && tab === "design" && nextDesign === design && !expanded) return;
     setDetail(section);
     flushPendingEdits();
     if (tab === "design") designScroll.current[design] = form.current?.scrollTop ?? 0;
@@ -167,7 +167,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     else if (section) aim(section);
     else if (next === "design" && nextDesign === "date") aim(sections.includes("WELCOME") ? "WELCOME" : sections.includes("COUNTDOWN") ? "COUNTDOWN" : undefined);
     else if ((next === "design" && ["cover","templates"].includes(nextDesign)) || next === "publish" || next === "media" || next === "after") aim("HERO");
-  }, [aim, availableDesign, design, detail, group, guests, guestSection, initialData.siteId, mediaReturn, secondary, sections, tab, visualPreview]);
+  }, [aim, availableDesign, design, detail, expanded, group, guests, guestSection, initialData.siteId, mediaReturn, secondary, sections, tab, visualPreview]);
 
   function openGuestSection(section: GuestSection) {
     setGuestSection(section);
@@ -216,6 +216,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   function editChapter() {
     if (chapter === "POST_WEDDING") go("after");
+    else if (chapter === "HERO" && isPhotoTheme(designTheme)) openDesign("cover", true);
+    else if (chapter === "RSVP") go("guests", "RSVP");
     else go("content", undefined, { block: chapter });
   }
 
@@ -230,7 +232,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             aria-expanded="true" aria-controls="studio-preview" onClick={closePreview}>
             <ArrowLeft size={17}/> К правкам
           </button>
-          <span className={s.reviewTitle}>Просмотр</span>
+          <span className={s.reviewTitle}>Предпросмотр приглашения</span>
           {tab !== "publish" && <button type="button" className={s.previewAction}
             onClick={() => go("publish")}>К публикации <ArrowRight size={16}/></button>}
         </header>
@@ -310,10 +312,12 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
         </section>
 
         {!guests && <section id="studio-preview" className={s.canvas} data-wide={wide} aria-label="Предпросмотр приглашения">
-          <div className={s.viewbar}>
-            <label className={s.jump}>
+          <div className={s.viewbar} data-preview-toolbar>
+            <label className={s.jump} title="Перейти к разделу">
               <Layers2 size={16} aria-hidden="true"/>
-              <span aria-hidden="true">{chapterTitles[chapter]}</span>
+              <span className={s.jumpCopy} aria-hidden="true">
+                <small>Раздел</small><span>{chapterTitles[chapter]}</span>
+              </span>
               <ChevronDown size={15} aria-hidden="true"/>
               <select aria-label="Раздел приглашения" value={chapter}
                 onChange={(event) => aim(event.target.value as PreviewChapter)}>
@@ -321,11 +325,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               </select>
             </label>
             <div className={s.devices} role="group" aria-label="Устройство">
-              <button type="button" aria-label="Телефон" title="Телефон" aria-pressed={!wide} onClick={() => setWide(false)}><Smartphone size={17}/></button>
-              <button type="button" aria-label="Компьютер" title="Компьютер" aria-pressed={wide} onClick={() => setWide(true)}><Monitor size={18}/></button>
+              <button type="button" aria-label="Телефон" title="Телефон" aria-pressed={!wide} onClick={() => setWide(false)}><Smartphone size={17} aria-hidden="true"/><span>Телефон</span></button>
+              <button type="button" aria-label="Компьютер" title="Компьютер" aria-pressed={wide} onClick={() => setWide(true)}><Monitor size={18} aria-hidden="true"/><span>Компьютер</span></button>
             </div>
             <button type="button" className={s.editChapter} aria-label={"Изменить раздел: " + chapterTitles[chapter]}
-              onClick={editChapter}><PencilLine size={16}/> Изменить</button>
+              onClick={editChapter}><PencilLine size={16} aria-hidden="true"/> Изменить блок</button>
           </div>
           {unavailable && <p className={s.missing} role="status">
             Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
