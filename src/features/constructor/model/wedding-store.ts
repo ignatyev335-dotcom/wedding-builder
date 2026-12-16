@@ -153,7 +153,6 @@ type WeddingStore = WeddingBuilderData & {
     value: string,
   ) => void;
   removeWishlistItem: (id: string) => void;
-  setPostWeddingMode: (postWeddingMode: boolean) => void;
   setPostWeddingAutoEnabled: (postWeddingAutoEnabled: boolean) => void;
   setPostWeddingHeroImage: (postWeddingHeroImage: string | null) => void;
   setPostWeddingPhotoUrl: (postWeddingPhotoUrl: string) => void;
@@ -590,7 +589,6 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
     set((state) => ({
       wishlistItems: state.wishlistItems.filter((item) => item.id !== id),
     })),
-  setPostWeddingMode: (postWeddingMode) => set({ postWeddingMode }),
   setPostWeddingAutoEnabled: (postWeddingAutoEnabled) =>
     set({ postWeddingAutoEnabled }),
   setPostWeddingHeroImage: (postWeddingHeroImage) =>

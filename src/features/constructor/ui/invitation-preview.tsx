@@ -73,11 +73,14 @@ export function InvitationPreview({
   previewMode,
   coverPreviewFeed,
   isPublic = false,
+  previewAfterWedding = false,
   rehearsalLanguage,
   motionCover = false,
 }: {
   /** Mount just the open guest chapter. This mode is never allowed to submit. */
   rehearsalLanguage?: LanguageCode;
+  /** Studio-only view. A preview never changes the draft or the published schedule. */
+  previewAfterWedding?: boolean;
   isPublic?: boolean;
   motionCover?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
@@ -166,11 +169,11 @@ export function InvitationPreview({
   }, []);
 
   const activePostWeddingMode = useMemo(() => {
-    if (postWeddingMode) return true;
+    if (postWeddingMode || (!isPublic && previewAfterWedding)) return true;
     if (!postWeddingAutoEnabled || !weddingDate) return false;
 
     return afterWedding(weddingDate, now);
-  }, [now, postWeddingAutoEnabled, postWeddingMode, weddingDate]);
+  }, [isPublic, now, postWeddingAutoEnabled, postWeddingMode, previewAfterWedding, weddingDate]);
 
   const activeHeroImageDesktop =
     activePostWeddingMode && postWeddingHeroImage

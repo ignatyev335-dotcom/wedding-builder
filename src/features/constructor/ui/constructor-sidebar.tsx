@@ -1,9 +1,6 @@
 "use client";
 
-import {
-  Heart,
-  Images,
-} from "lucide-react";
+import { Eye, Heart } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import type { AudioTrackOption } from "@/entities/wedding/model";
@@ -14,9 +11,12 @@ import studio from "@/features/studio/studio.module.css";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 import { MusicPanel } from "@/features/constructor/ui/music-panel";
 
-type ConstructorTab = "music" | "after";
+type SidebarProps =
+  | { activeTab: "music" }
+  | { activeTab: "after"; onPreview: (button: HTMLButtonElement) => void };
 
-export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab }) {
+export function ConstructorSidebar(props: SidebarProps) {
+  const { activeTab } = props;
   const [catalogTracks, setCatalogTracks] = useState<AudioTrackOption[]>([]);
   const [catalogLoading, setCatalogLoading] = useState(true);
   const [catalogError, setCatalogError] = useState("");
@@ -24,8 +24,8 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
   const [photoError, setPhotoError] = useState("");
   const {
     siteId,
-    postWeddingMode, postWeddingAutoEnabled, postWeddingHeroImage, postWeddingPhotoUrl, postWeddingThankYouText,
-    setPostWeddingMode, setPostWeddingAutoEnabled, setPostWeddingHeroImage, setPostWeddingPhotoUrl, setPostWeddingThankYouText,
+    postWeddingAutoEnabled, postWeddingHeroImage, postWeddingPhotoUrl, postWeddingThankYouText,
+    setPostWeddingAutoEnabled, setPostWeddingHeroImage, setPostWeddingPhotoUrl, setPostWeddingThankYouText,
   } = useWeddingStore();
 
   useEffect(() => {
@@ -81,9 +81,8 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
         {activeTab === "after" && (
           <>
             <EditorHeading
-
               title="Сайт после свадьбы"
-              description="Заранее подготовьте благодарственную версию: после даты свадьбы гости увидят теплый текст, Love Story и ссылку на готовые фотографии."
+              description="Подготовьте обложку, слова благодарности и ссылку на фотографии. Гости откроют их по прежней ссылке на приглашение."
             />
             <section className="post-wedding-control-card">
               <div className="post-wedding-control-main">
@@ -92,7 +91,7 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
                 </span>
                 <strong>Включить после свадьбы</strong>
                 <small>
-                  Сайт сам переключится в 00:00 на следующий день после мероприятия. В праздник ничего вручную делать не придется.
+                  Гости увидят эту версию с 00:00 по Москве на следующий день после свадьбы.
                 </small>
               </div>
               <button
@@ -106,27 +105,13 @@ export function ConstructorSidebar({ activeTab }: { activeTab: ConstructorTab })
                 <i />
               </button>
             </section>
-            <section className="post-wedding-control-card is-soft">
-              <div className="post-wedding-control-main">
-                <span>
-                  <Images size={17} /> Предпросмотр
-                </span>
-                <strong>Показать режим в превью</strong>
-                <small>
-                  Только для проверки в конструкторе. После перезагрузки режим не включится сам.
-                </small>
-              </div>
-              <button
-                className={`switch ${postWeddingMode ? "is-on" : ""}`}
-                type="button"
-                role="switch"
-                aria-label="Показать режим после свадьбы в предпросмотре"
-                aria-checked={postWeddingMode}
-                onClick={() => setPostWeddingMode(!postWeddingMode)}
-              >
-                <i />
+            <div className="post-wedding-control-main">
+              <button type="button" className={studio.next} aria-controls="studio-preview"
+                onClick={event => props.onPreview(event.currentTarget)}>
+                <Eye size={18} aria-hidden="true" /> Посмотреть превью
               </button>
-            </section>
+              <small>Просмотр не меняет то, что видят гости.</small>
+            </div>
             <div className="post-wedding-settings">
               <label className="constructor-field">
                 <span>Обложка после свадьбы</span>

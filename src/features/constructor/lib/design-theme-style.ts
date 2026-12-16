@@ -64,7 +64,7 @@ export function getInvitationDesignStyle(
 ): CSSProperties | undefined {
   const style = getDesignThemeStyle(theme, font);
   if (!composer) return style;
-  const { accent, surface, ink } = photoPalettes[composer.palette];
+  const { accent, surface, silk, ink } = photoPalettes[composer.palette];
   return {
     ...style,
     color: ink,
@@ -72,6 +72,7 @@ export function getInvitationDesignStyle(
     backgroundColor: surface,
     backgroundImage: "none",
     "--theme-bg": surface,
+    "--chapter-silk": silk,
     "--theme-surface": `color-mix(in srgb, ${surface} 90%, ${accent})`,
     "--theme-text": ink,
     "--theme-ink": ink,

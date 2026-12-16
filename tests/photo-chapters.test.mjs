@@ -251,5 +251,9 @@ test("the Style tab offers four neutral proof samples and selects the stored fin
   const choices = [...warm.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-finish-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
   assert.deepEqual(choices.map(([, pressed, finish]) => [finish, pressed]),
     [["LINE", "false"], ["PAPER", "false"], ["RELIEF", "true"], ["LACE", "false"]]);
-  for (const [, , finish, body] of choices) assert.ok(body.includes(`data-chapter-finish-sample="${finish}"`));
+  for (const [, , finish, body] of choices) {
+    assert.ok(body.includes(`data-chapter-finish-sample="${finish}"`));
+    const scenes = [...body.matchAll(/data-finish-proof-panel="([^"]+)"/g)].map(([, scene]) => scene);
+    assert.deepEqual(scenes, ["WELCOME", "TIMELINE", "RSVP"], "Compare the chapter sequence, not a single card");
+  }
 });

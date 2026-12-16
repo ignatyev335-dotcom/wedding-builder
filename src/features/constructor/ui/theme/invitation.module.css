@@ -654,122 +654,330 @@
   border-left: 1px solid var(--divider);
 }
 
-/* Finish variants wrap the chapter as stationery. They don't paint the
-   hero, furniture inside the chapter, or any of the authored templates. */
-.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) {
+/* Finish variants wrap the chapters but never the photograph. The stock
+   follows the content, not nth-child: the couple can reorder or hide a page. */
+.invitation.composed[data-chapter-finish] {
+  --finish-paper: color-mix(in srgb, var(--theme-bg) 47%, white);
+  --finish-silk: var(--chapter-silk, var(--theme-surface));
+  --finish-ribbon: color-mix(in srgb, var(--theme-accent) 69%, var(--theme-text));
+  --finish-shadow: color-mix(in srgb, var(--theme-text) 28%, transparent);
+  --finish-front: var(--finish-paper);
+  --finish-trim: var(--theme-accent);
   --finish-gutter: clamp(12px, 4cqi, 34px);
-  --finish-gap: clamp(22px, 4.8cqi, 52px);
-  --finish-edge: color-mix(in srgb, var(--theme-accent) 39%, var(--theme-bg));
-  --finish-backing: color-mix(in srgb, var(--theme-accent) 20%, var(--theme-bg));
-  --finish-interior: color-mix(in srgb, var(--theme-bg) 77%, white);
-  --finish-highlight: color-mix(in srgb, var(--theme-bg) 71%, white);
-  --finish-shadow: color-mix(in srgb, var(--theme-accent) 33%, transparent);
+  --finish-gap: clamp(24px, 5cqi, 50px);
 }
+.invitation.composed[data-chapter-finish] [data-vowly-block]:not(.hero) {
+  --finish-edge: color-mix(in srgb, var(--finish-trim) 42%, var(--finish-front));
+  --finish-thread: color-mix(in srgb, var(--finish-trim) 73%, var(--finish-front));
+  --finish-light: color-mix(in srgb, var(--finish-front) 65%, white);
+  --finish-lining: color-mix(in srgb, var(--finish-trim) 17%, var(--finish-front));
+  background: var(--finish-front);
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+/* Reset the little global corner/rotated separator before setting the trim. */
+.invitation.composed[data-chapter-finish] [data-vowly-block]:not(.hero)::before,
+.invitation.composed[data-chapter-finish] [data-vowly-block]:not(.hero)::after {
+  content: none;
+  position: absolute;
+  inset: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  pointer-events: none;
+  border: none;
+  transform: none;
+  background: none;
+}
+
+.invitation.composed[data-chapter-finish] [data-vowly-block="GALLERY"] {
+  --finish-front: color-mix(in srgb, var(--theme-accent) 13%, var(--theme-bg));
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="TIMELINE"] {
+  --finish-front: var(--finish-silk);
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="MAP"] {
+  --finish-front: color-mix(in srgb, var(--finish-silk) 25%, var(--finish-paper));
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="TRANSFER"] {
+  --finish-front: var(--theme-surface);
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="WISHLIST"] {
+  --finish-front: color-mix(in srgb, var(--finish-silk) 62%, var(--finish-paper));
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="COORDINATOR"] {
+  --finish-front: color-mix(in srgb, var(--theme-accent) 21%, var(--theme-bg));
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="FAQ"] {
+  --finish-front: var(--theme-bg);
+}
+.invitation.composed[data-chapter-finish] :is([data-vowly-block="COORDINATOR"], [data-vowly-block="TRANSFER"], [data-vowly-block="WISHLIST"]) {
+  --theme-muted: color-mix(in srgb, var(--theme-text) 90%, var(--theme-bg));
+}
+.invitation.composed[data-chapter-finish] :global(.no-flowers-note) > span,
+.invitation.composed[data-chapter-finish] :global(.transfer-details) small {
+  color: var(--finish-ribbon);
+  font: 550 clamp(12px, 3cqi, 14px)/1.45 var(--theme-body);
+  letter-spacing: .075em;
+}
+.invitation.composed[data-chapter-finish] :global(.coordinator-actions) a[href^="sms:"] {
+  color: var(--finish-ribbon);
+}
+.invitation.composed[data-chapter-finish] :global(.timeline-preview-event) time {
+  color: var(--finish-ribbon);
+  gap: .45em;
+}
+.invitation.composed[data-chapter-finish] :global(.timeline-preview-event) time::before,
+.invitation.composed[data-chapter-finish] :global(.timeline-preview-event) time::after {
+  content: "";
+  width: 1.15em;
+  border-top: 1px solid var(--finish-edge);
+}
+.invitation.composed[data-chapter-finish] :global(.timeline-preview-event):not(:last-child)::after {
+  width: 6px;
+  border: 0;
+  background:
+    radial-gradient(circle, var(--finish-thread) 0 2px, var(--finish-front) 2.5px 4px, transparent 4.5px),
+    linear-gradient(var(--finish-edge), var(--finish-edge)) center / 1px 100% no-repeat;
+}
+
+/* Two reverse-ink moments: anticipation, then the reply/thank-you. Keep
+   actual form fields and any follow-up tools on their own light insert. */
+.invitation.composed[data-chapter-finish] :is([data-vowly-block="COUNTDOWN"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]) {
+  --finish-trim: var(--theme-bg);
+  --finish-front: var(--finish-ribbon);
+  color: var(--finish-paper);
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="COUNTDOWN"] {
+  --finish-front: color-mix(in srgb, var(--theme-accent) 94%, var(--theme-text));
+}
+.invitation.composed[data-chapter-finish] :is([data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]) > :is(h2, p, small, [data-emblem]) {
+  color: var(--finish-paper);
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="RSVP"] > button,
+.invitation.composed[data-chapter-finish] [data-vowly-block="POST_WEDDING"] > a {
+  background: var(--finish-paper);
+  color: var(--finish-ribbon);
+  font: 550 16px/1.35 var(--theme-body);
+  padding: 13px clamp(13px, 5cqi, 26px);
+  min-height: 48px;
+  max-width: 100%;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="RSVP"] > button:focus-visible,
+.invitation.composed[data-chapter-finish] [data-vowly-block="POST_WEDDING"] > a:focus-visible {
+  outline-color: var(--finish-paper);
+}
+.invitation.composed[data-chapter-finish] [data-vowly-block="RSVP"] :is(:global(.rsvp-form), :global(.rsvp-success)) {
+  width: min(100%, 560px);
+  margin-inline: auto;
+  padding: clamp(14px, 4.5cqi, 32px);
+  border-radius: min(14px, var(--chapter-button));
+  background: var(--finish-paper);
+  color: var(--theme-text);
+  box-shadow: 0 3px 16px var(--finish-shadow);
+}
+.invitation.composed[data-chapter-finish] :global(.rsvp-form) input::placeholder {
+  color: var(--theme-muted);
+  opacity: 1;
+}
+.invitation.composed[data-chapter-finish] :global(.rsvp-success-tools) > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+}
+
+/* Line — full-width sheets, a hairline with a tiny centred cut. */
+.invitation.composed[data-chapter-finish="LINE"] [data-vowly-block="TIMELINE"] {
+  --finish-front: color-mix(in srgb, var(--finish-silk) 72%, var(--theme-bg));
+}
+.invitation.composed[data-chapter-finish="LINE"] [data-vowly-block]:not(.hero)::before {
+  content: "";
+  inset: 14px 0 auto;
+  height: 7px;
+  margin: auto;
+  width: min(44%, 230px);
+  color: var(--finish-thread);
+  background: currentColor;
+  clip-path: polygon(0 43%, 45% 43%, 49% 49%, 50% 0, 51% 49%, 55% 43%, 100% 43%, 100% 57%, 55% 57%, 51% 51%, 50% 100%, 49% 51%, 45% 57%, 0 57%);
+}
+
+/* Paper — held photographs, bound programme, and the envelope flap
+   at the opening and closing. The edges never obscure a guest action. */
 .invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) > :global(.wedding-sortable-blocks) {
   gap: var(--finish-gap);
-  margin-block-end: 10px;
+  margin-block-end: 16px;
 }
 .invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block]:not(.hero) {
   width: min(calc(100% - 2 * var(--finish-gutter)), 980px);
-  padding-block: clamp(38px, 7.6cqi, 82px);
   border: 1px solid var(--finish-edge);
-  background: var(--finish-interior);
 }
 .invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block="WELCOME"] {
   margin-block: var(--finish-gap);
 }
-.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block="RSVP"] {
-  --finish-interior: color-mix(in srgb, var(--theme-accent) 7%, var(--theme-bg));
-}
-.invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block="COUNTDOWN"] {
-  --finish-interior: color-mix(in srgb, var(--theme-accent) 88%, var(--theme-text));
-  --finish-edge: color-mix(in srgb, var(--theme-bg) 39%, var(--theme-accent));
-  --finish-backing: color-mix(in srgb, var(--theme-bg) 25%, var(--theme-accent));
-  --finish-highlight: color-mix(in srgb, var(--theme-bg) 49%, var(--theme-accent));
-  --finish-shadow: color-mix(in srgb, var(--theme-text) 46%, transparent);
-}
-
 .invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block]:not(.hero) {
-  border-radius: 2px 4px 13px 3px;
+  border-radius: 2px 3px 14px 3px;
   box-shadow:
-    inset 0 1px 0 var(--finish-highlight),
-    0 3px 2px -1px var(--finish-shadow),
-    1px 6px 0 -2px var(--finish-backing),
-    1px 7px 0 -2px var(--finish-edge),
-    -1px 11px 0 -4px var(--theme-bg),
-    -1px 12px 0 -4px var(--finish-edge),
-    2px 16px 21px -12px var(--finish-shadow);
+    inset 0 1px var(--finish-light), 0 3px 3px -1px var(--finish-shadow),
+    1px 6px 0 -2px var(--finish-lining), 1px 7px 0 -2px var(--finish-edge),
+    -1px 10px 0 -4px var(--theme-bg), -1px 11px 0 -4px var(--finish-edge),
+    3px 17px 18px -12px var(--finish-shadow);
 }
 .invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block]:not(.hero)::after {
   content: "";
-  position: absolute;
   inset: auto 0 0 auto;
-  width: clamp(19px, 5cqi, 34px);
-  height: auto;
+  width: clamp(20px, 5cqi, 34px);
   aspect-ratio: 1;
-  margin: 0;
-  pointer-events: none;
   clip-path: polygon(0 100%, 100% 0, 100% 100%);
-  background: linear-gradient(140deg, var(--finish-shadow), var(--finish-highlight) 53%, var(--finish-edge));
-  border-end-end-radius: 11px;
+  background: linear-gradient(140deg, var(--finish-shadow), var(--finish-light) 53%, var(--finish-edge));
+  border-end-end-radius: 12px;
+}
+.invitation.composed[data-chapter-finish="PAPER"] :is([data-vowly-block="WELCOME"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero)::before {
+  content: "";
+  inset: 0 0 auto;
+  height: clamp(26px, 7cqi, 54px);
+  background:
+    linear-gradient(to bottom left, var(--finish-lining) 48%, var(--finish-edge) 49% 50%, transparent 51%) top left / 50% 100%,
+    linear-gradient(to bottom right, var(--finish-lining) 48%, var(--finish-edge) 49% 50%, transparent 51%) top right / 50% 100%;
+  background-repeat: no-repeat;
+}
+.invitation.composed[data-chapter-finish="PAPER"] :is([data-vowly-block="DRESS_CODE"], [data-vowly-block="GALLERY"]):not(.hero)::before {
+  content: "";
+  inset: 7px 7px auto;
+  height: clamp(26px, 7cqi, 50px);
+  background:
+    linear-gradient(135deg, transparent 28%, var(--finish-thread) 29% 42%, transparent 44%) top left / auto,
+    linear-gradient(225deg, transparent 28%, var(--finish-thread) 29% 42%, transparent 44%) top right / auto;
+  background-size: clamp(26px, 7cqi, 50px) 100%;
+  background-repeat: no-repeat;
+}
+.invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block="TIMELINE"]:not(.hero) {
+  --finish-gutter: clamp(7px, 2cqi, 20px);
+  background-image:
+    linear-gradient(90deg, var(--finish-thread) 3px, transparent 3px 6px, var(--finish-edge) 6px 7px, transparent 7px),
+    linear-gradient(-90deg, var(--finish-thread) 3px, transparent 3px 6px, var(--finish-edge) 6px 7px, transparent 7px);
+}
+.invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block="TIMELINE"]:not(.hero)::before {
+  content: "";
+  inset: 0 0 auto;
+  margin: auto;
+  width: clamp(23px, 6cqi, 39px);
+  height: clamp(27px, 7cqi, 46px);
+  background: var(--finish-ribbon);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
 }
 
+.invitation.composed[data-chapter-finish="PAPER"] :global(.timeline-preview-event) time {
+  gap: .6em;
+}
+.invitation.composed[data-chapter-finish="PAPER"] :global(.timeline-preview-event) time::before,
+.invitation.composed[data-chapter-finish="PAPER"] :global(.timeline-preview-event) time::after {
+  border-top-style: dashed;
+}
+.invitation.composed[data-chapter-finish="PAPER"] :global(.preview-palette) i {
+  border-radius: 0;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
+  border: none;
+  aspect-ratio: .79;
+}
+
+/* Relief — domed frontispiece, chamfered programme and a deep
+   concave border for the reply. Vary the mould, not just its paint. */
 .invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block]:not(.hero) {
-  --relief-radius: clamp(20px, 7cqi, 66px);
   --relief-rim: clamp(9px, 2.8cqi, 16px);
-  border-radius: var(--relief-radius) var(--relief-radius) calc(var(--relief-radius) / 2) calc(var(--relief-radius) / 2);
+  --relief-radius: clamp(20px, 7cqi, 54px);
+  --relief-top: var(--relief-radius);
+  --relief-bottom: calc(var(--relief-radius) / 2);
+  border-radius: var(--relief-top) var(--relief-top) var(--relief-bottom) var(--relief-bottom);
+  background-image: linear-gradient(145deg, #fff2, transparent 26% 74%, #0000000a);
   box-shadow:
-    inset 0 2px 1px var(--finish-highlight),
+    inset 0 2px 1px var(--finish-light),
     inset 0 -2px 1px var(--finish-shadow),
-    inset 0 0 0 5px var(--finish-backing),
-    inset 0 0 0 6px var(--finish-highlight),
-    inset 0 3px 19px var(--finish-shadow),
+    inset 0 0 0 5px var(--finish-lining),
+    inset 0 0 0 6px var(--finish-light),
+    inset 0 3px 20px var(--finish-shadow),
     0 7px 15px -9px var(--finish-shadow);
 }
 .invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block]:not(.hero)::before {
   content: "";
-  position: absolute;
   inset: var(--relief-rim);
-  width: auto;
-  height: auto;
-  transform: none;
-  background: none;
-  pointer-events: none;
   border: 1px solid var(--finish-edge);
-  border-radius: calc(var(--relief-radius) - 8px) calc(var(--relief-radius) - 8px)
-    calc(var(--relief-radius) / 2 - 5px) calc(var(--relief-radius) / 2 - 5px);
-  box-shadow: inset 0 1px 0 var(--finish-shadow), 0 1px 0 var(--finish-highlight);
+  border-radius: inherit;
+  box-shadow: inset 0 1px 1px var(--finish-shadow), 0 1px var(--finish-light);
+}
+.invitation.composed[data-chapter-finish="RELIEF"] :is([data-vowly-block="WELCOME"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero) {
+  --dome: clamp(60px, 16cqi, 143px);
+  padding-top: calc(var(--dome) * .78);
+  border-radius: 50% 50% var(--relief-bottom) var(--relief-bottom) / var(--dome) var(--dome) var(--relief-bottom) var(--relief-bottom);
+}
+.invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block="TIMELINE"]:not(.hero) {
+  --relief-radius: 5px;
+  --finish-gutter: clamp(17px, 6cqi, 74px);
+  background-image:
+    radial-gradient(circle at 0 0, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px),
+    radial-gradient(circle at 100% 0, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px),
+    radial-gradient(circle at 0 100%, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px),
+    radial-gradient(circle at 100% 100%, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px);
+}
+.invitation.composed[data-chapter-finish="RELIEF"] :is([data-vowly-block="GALLERY"], [data-vowly-block="WISHLIST"], [data-vowly-block="MAP"]):not(.hero) {
+  --relief-top: calc(var(--relief-radius) / 2);
+  --relief-bottom: var(--relief-radius);
 }
 
+.invitation.composed[data-chapter-finish="RELIEF"] :global(.timeline-preview-event) time {
+  min-width: 4.3em;
+  padding-inline: .5em;
+  border-radius: 50%;
+  box-shadow: inset 0 1px 2px var(--finish-shadow), 0 1px var(--finish-light);
+  text-shadow: 0 1px var(--finish-light);
+}
+.invitation.composed[data-chapter-finish="RELIEF"] :global(.timeline-preview-event) time::before,
+.invitation.composed[data-chapter-finish="RELIEF"] :global(.timeline-preview-event) time::after {
+  content: none;
+}
+.invitation.composed[data-chapter-finish="RELIEF"] :global(.preview-palette) i {
+  box-shadow: inset 0 1px 4px #fff9, inset 0 -3px 4px #0003, 0 3px 3px var(--finish-shadow);
+}
+
+/* Lace — the repeat is drawn as a continuous, symmetric loop. A mask
+   lets the same openwork thread reverse on the two dark fabrics. */
 .invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero) {
-  --lace-paper: var(--theme-bg);
-  --lace-fibre: color-mix(in srgb, var(--theme-accent) 28%, var(--theme-bg));
-  --lace-cord: color-mix(in srgb, var(--theme-accent) 77%, var(--theme-bg));
-  --lace-gilt: color-mix(in srgb, var(--theme-accent) 14%, var(--theme-bg));
-  border-block: 0;
+  --lace:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 26'%3E%3Cg fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M0 1h48M0 5h48M0 5c11 0 8 18 24 18S37 5 48 5M0 8c9 0 6 18 24 18S39 8 48 8M24 19Q9 15 14 9q5-4 10 10Q39 15 34 9q-5-4-10 10ZM24 19Q16 5 24 5q8 0 0 14Z'/%3E%3Ccircle cx='0' cy='13' r='2.5'/%3E%3Ccircle cx='48' cy='13' r='2.5'/%3E%3C/g%3E%3Cpath d='M0 3h48' stroke='black' stroke-dasharray='1 2'/%3E%3C/svg%3E");
   padding-block: calc(var(--photo-chapter-padding) + 10px);
 }
-.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block="COUNTDOWN"] {
-  --lace-paper: var(--theme-accent);
-  --lace-fibre: color-mix(in srgb, var(--theme-accent) 36%, var(--theme-bg));
-  --lace-cord: var(--theme-bg);
-  --lace-gilt: color-mix(in srgb, var(--theme-accent) 62%, var(--theme-bg));
-}
-.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block="RSVP"] {
-  --lace-paper: var(--theme-surface);
-}
-.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero)::before {
+.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero)::before,
+.invitation.composed[data-chapter-finish="LACE"] :is([data-vowly-block="COUNTDOWN"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero)::after {
   content: "";
-  position: absolute;
-  inset: 9px clamp(15px, 4cqi, 56px) auto;
-  width: auto;
-  height: 22px;
-  border: 0;
-  transform: none;
-  pointer-events: none;
+  inset: 0 0 auto;
+  height: 26px;
+  background: linear-gradient(var(--finish-trim), var(--finish-thread) 24%, var(--finish-edge) 48%, var(--finish-trim) 92%);
+  mask: var(--lace) center / 48px 26px repeat-x;
+}
+.invitation.composed[data-chapter-finish="LACE"] :is([data-vowly-block="COUNTDOWN"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero)::after {
+  inset: auto 0 0;
+  transform: scaleY(-1);
+}
+.invitation.composed[data-chapter-finish="LACE"] :is([data-vowly-block="TIMELINE"], [data-vowly-block="MAP"], [data-vowly-block="TRANSFER"], [data-vowly-block="FAQ"]):not(.hero)::before {
+  inset: 11px 9% auto;
+  height: 10px;
+  mask: none;
   background:
-    radial-gradient(ellipse at 50% 50%, var(--lace-paper) 0 1.9px, var(--lace-cord) 2.4px 3.4px, transparent 3.9px) center / 19px 8px repeat-x,
-    radial-gradient(ellipse at 50% 47%, var(--lace-gilt) 52%, var(--lace-fibre) 63%, transparent 68%) center / 19px 18px repeat-x,
-    linear-gradient(180deg, var(--lace-fibre), var(--lace-gilt) 34%, var(--lace-fibre) 80%, var(--lace-cord)) center / 100% 10px no-repeat;
-  filter: drop-shadow(0 2px 1px #57392a32);
+    radial-gradient(ellipse at center, var(--finish-front) 1.5px, var(--finish-thread) 2px 3px, transparent 3.5px) center / 14px 10px repeat-x,
+    linear-gradient(var(--finish-edge), var(--finish-edge)) center / 100% 1px no-repeat;
+}
+
+.invitation.composed[data-chapter-finish="LACE"] :global(.timeline-preview-event) time::before,
+.invitation.composed[data-chapter-finish="LACE"] :global(.timeline-preview-event) time::after {
+  height: .42em;
+  width: .42em;
+  border: 1px solid var(--finish-thread);
+  border-radius: 90% 0;
+}
+.invitation.composed[data-chapter-finish="LACE"] :global(.timeline-preview-event) time::after {
+  transform: scaleX(-1);
+}
+.invitation.composed[data-chapter-finish="LACE"] :global(.preview-palette) i {
+  outline: 1px dashed var(--finish-thread);
+  outline-offset: 1px;
 }

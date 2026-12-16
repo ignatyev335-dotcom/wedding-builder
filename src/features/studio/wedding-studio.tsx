@@ -98,6 +98,13 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const group = tab === "design" ? "design" : tab === "media" ? mediaReturn : tab === "publish" ? "publish" : "content";
   const secondary = !guests && tab !== group;
   const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests);
+  // Aim once on entering Style (including a direct link). Switching palettes
+  // or finishes must not pull the reader back to the first chapter.
+  const decorChapter = sections.includes("WELCOME") ? "WELCOME" : sections.find(code => code !== "HERO");
+  useEffect(() => {
+    if (tab === "design" && design === "decor" && edition === "free" && decorChapter) aim(decorChapter);
+  }, [aim, decorChapter, design, edition, tab]);
+
   const coverMode = useMemo(() => ({
     device: coverDevice,
     feed: edition === "free" ? coverFeed : undefined,
@@ -179,7 +186,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     const target = edit ?? (back && next === "content" && openBlock.current ? { block: openBlock.current } : undefined);
     setEditTarget(target);
     const restore = next === "design" ? (designScroll.current[nextDesign] ?? 0) : back && next === "content" ? panelScroll.current : 0;
-    if (tab === "after" && next !== "after") useWeddingStore.getState().setPostWeddingMode(false);
     setExpanded(false);
     coverFeed.set(null);
     setCoverDevice("mobile");
@@ -236,8 +242,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     };
   }, [go, expanded, closePreview]);
 
-  function openPreview(block?: PreviewChapter) {
-    opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+  function openPreview(block?: PreviewChapter, trigger?: HTMLElement) {
+    opener.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     editorTop.current = form.current ? studioScrollPort(form.current).position : 0;
     flushPendingEdits();
     setExpanded(true);
@@ -253,7 +259,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
         {expanded ? (
           <header className={s.reviewBar} data-studio-topbar>
-            <span className={s.reviewTitle}>Предпросмотр приглашения</span>
+            <span className={s.reviewTitle}>{tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>
           </header>
         ) : <>
           <div className={s.topBar} data-studio-topbar>
@@ -326,7 +332,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                     <div className={panels.tools} data-studio-tool={tab}>
                       {tab === "media" ? <>
                         <MediaPanel scope={detail === "GALLERY" ? "gallery" : "all"}/>
-                      </> : <Extras key={tab} activeTab={tab}/>}
+                      </> : <Extras key={tab} activeTab={tab} onPreview={button => openPreview("HERO", button)}/>}
                     </div>
                   )}
               </div>
@@ -345,7 +351,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
             </p>}
             <div ref={canvas} className={s.paper} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed}/>
+              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"}/>
             </div>
           </section>}
         </div>

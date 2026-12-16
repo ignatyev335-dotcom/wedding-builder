@@ -168,7 +168,26 @@ try {
     assert.equal(await option.getAttribute("aria-pressed"), "true");
     return frame(desktop).locator('[data-chapter-finish="' + code + '"]').waitFor();
   };
-  for (const code of ["LINE", "LACE", "RELIEF", "PAPER"]) await chooseFinish(code);
+  const chapterSwatches = () => frame(desktop).locator("article[data-chapter-finish]").evaluate(article => {
+    const roles = ["WELCOME", "COUNTDOWN", "TIMELINE", "MAP", "RSVP"];
+    return roles.map(role => {
+      const chapter = article.querySelector('[data-vowly-block="' + role + '"]');
+      const css = getComputedStyle(chapter);
+      return [role, css.backgroundColor, css.backgroundImage];
+    });
+  });
+  const rhythmProofs = new Set();
+  for (const code of ["LINE", "LACE", "RELIEF", "PAPER"]) {
+    await chooseFinish(code);
+    const swatches = await chapterSwatches();
+    const fills = swatches.map(([, color, texture]) => color + "|" + texture);
+    assert.ok(new Set(fills).size >= 3, JSON.stringify({code, swatches}));
+    assert.notEqual(fills[2], fills[3], "Program and venue have different roles");
+    assert.notEqual(fills[0], fills[4], "The reply is a distinct closing beat");
+    rhythmProofs.add(fills.join("/"));
+  }
+  assert.equal(rhythmProofs.size, 4, "Finishes use different material/color treatments");
+  if (shots) await finishPicker.screenshot({path: shots + "/section-rhythm-picker-1440.png"});
 
   assert.ok(await frame(desktop).locator('svg[data-photo-icon][data-photo-pack="PORCELAIN"]').count() >= 4);
   await noShortcutLinks(desktop);
