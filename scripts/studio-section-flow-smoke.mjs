@@ -8,8 +8,8 @@ const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMI
 const shots = process.env.VOWLY_SCREEN_DIR;
 if (shots) await mkdir(shots,{recursive:true});
 try {
-  for (const width of [320, 390, 1440]) {
-    const page = await browser.newPage({ viewport:{width,height:width < 400 ? 844 : 900}, hasTouch:width < 400, reducedMotion:"reduce" });
+  for (const width of [320, 390, 1024, 1440]) {
+    const page = await browser.newPage({ viewport:{width,height:width < 400 ? 844 : 900}, hasTouch:width < 400, isMobile:width < 400, locale:"ru-RU", reducedMotion:"reduce" });
     await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent","accepted"));
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -29,6 +29,27 @@ try {
     await page.waitForURL(/\/builder\//);
     const editor = page.locator('[data-studio-page="content"]');
     await editor.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    const geometry = await editor.evaluate(panel => {
+      const field = panel.querySelector('input[name="partnerOneName"]');
+      const list = panel.querySelector("[data-section-list]");
+      const rows = [...list.querySelectorAll("button[aria-expanded]")];
+      return {
+        readableField: parseFloat(getComputedStyle(field).fontSize) >= 16,
+        listHasNoClipping: panel.scrollWidth <= panel.clientWidth + 1,
+        rowsAlign: rows.every(row => Math.abs(row.getBoundingClientRect().left - rows[0].getBoundingClientRect().left) < 1),
+        closedRowsUseRulesNotCards: rows.every(row => parseFloat(getComputedStyle(row.closest("[data-studio-block]")).borderRadius) === 0),
+        textAndTargets: rows.every(row => {
+          const label = row.querySelector("span");
+          const hint = row.querySelector("small");
+          return [14,15,16].includes(parseFloat(getComputedStyle(label).fontSize)) &&
+            parseFloat(getComputedStyle(hint).fontSize) >= 13 && row.getBoundingClientRect().height >= 44 &&
+            label.scrollWidth <= label.clientWidth + 1 && getComputedStyle(hint).whiteSpace === "normal";
+        }),
+      };
+    });
+    assert.deepEqual(geometry, {readableField:true, listHasNoClipping:true, rowsAlign:true, closedRowsUseRulesNotCards:true, textAndTargets:true});
+    if (shots) await page.screenshot({path:shots+"/index-"+width+".png"});
     const inputs = await editor.locator("input").evaluateAll(nodes => nodes.map(n=>n.name));
     assert.deepEqual(inputs, ["partnerOneName","partnerTwoName","weddingDate"], "only basic fields above sections");
     assert.equal(await editor.getByLabel("Имя жениха", {exact:true}).inputValue(), "Глеб");
@@ -47,8 +68,12 @@ try {
     assert.ok(Math.abs((await map.boundingBox()).y - top) <= 3, "switching sections must not reposition the clicked row");
     assert.equal(await welcome.getAttribute("aria-expanded"), "false");
     assert.equal(await map.getAttribute("aria-expanded"), "true");
-    const bg = await map.evaluate(el => getComputedStyle(el.parentElement).backgroundColor);
-    assert.notEqual(bg,"rgba(0, 0, 0, 0)","expanded section has an explicit visual marker");
+    const markerSurface = await map.evaluate(el => {
+      const section = el.closest("[data-studio-block]");
+      const other = section.parentElement.querySelector('[data-studio-block="WELCOME"]');
+      return { open: getComputedStyle(section).backgroundColor, closed: getComputedStyle(other).backgroundColor };
+    });
+    assert.notEqual(markerSurface.open, markerSurface.closed, "expanded section has an explicit visual marker");
     const marker = await map.evaluate(el => {
       const css = getComputedStyle(el.parentElement, "::before");
       return { width: css.width, radius: css.borderTopLeftRadius, color: css.backgroundColor };

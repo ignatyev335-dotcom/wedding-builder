@@ -190,7 +190,12 @@
   inset: -1px 15% auto;
 }
 /* Accordion clicks preserve the tapped row explicitly. */
-.panel[data-studio-page="content"] { overflow-anchor: none; }
+.panel[data-studio-page="content"] { overflow-anchor: none; background-color: var(--ivory); }
+@media (min-width: 880px) {
+  .work:has(.panel[data-studio-page="content"]) .canvas {
+    --desk: color-mix(in srgb, var(--vowly-brand-mat) 92%, var(--wine));
+  }
+}
 .panel {
   display: block;
   flex: 1;

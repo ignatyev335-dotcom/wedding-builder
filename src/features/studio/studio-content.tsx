@@ -275,20 +275,19 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   }
 
   return <div className={c.content} ref={panel}>
-    <div className={c.title}>
-      <h1 className={s.heading}>Ваша свадьба</h1>
-    </div>
-
-    <div className={s.fields}>
-      <div className={s.split}>
-        <Line label="Имя жениха" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}
-          limit={60} placeholder="Михаил" onFocus={() => focus("HERO")}/>
-        <Line label="Имя невесты" name="partnerTwoName" value={v.partnerTwoName} change={(value) => v.setNames(v.partnerOneName, value)}
-          limit={60} placeholder="Анна" onFocus={() => focus("HERO")}/>
+    <section className={c.details} aria-labelledby={prefix + "details-title"}>
+      <h1 className={s.heading} id={prefix + "details-title"}>Ваша свадьба</h1>
+      <div className={s.fields}>
+        <div className={s.split}>
+          <Line label="Имя жениха" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}
+            limit={60} placeholder="Михаил" onFocus={() => focus("HERO")}/>
+          <Line label="Имя невесты" name="partnerTwoName" value={v.partnerTwoName} change={(value) => v.setNames(v.partnerOneName, value)}
+            limit={60} placeholder="Анна" onFocus={() => focus("HERO")}/>
+        </div>
+        <Line label="Дата свадьбы" type="date" name="weddingDate" value={v.weddingDate}
+          change={v.setWeddingDate} onFocus={() => focus("HERO")}/>
       </div>
-      <Line label="Дата свадьбы" type="date" name="weddingDate" value={v.weddingDate}
-        change={v.setWeddingDate} onFocus={() => focus("HERO")}/>
-    </div>
+    </section>
 
     <section className={c.sections} data-section-list="" data-sorting={sort}>
       <div className={c.toolbar}>
@@ -359,7 +358,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
       </div>
     </section>
 
-    <div className={s.list}>
+    <div className={c.after}>
       <Route click={() => go("after")} icon={<Heart size={17}/>}>После свадьбы</Route>
     </div>
     <button type="button" className={s.next} onClick={() => go("design")}>Перейти к дизайну <ArrowRight size={18}/></button>
