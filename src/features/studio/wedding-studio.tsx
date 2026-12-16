@@ -229,46 +229,48 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   return (
     <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
       {expanded ? (
-        <header className={s.reviewBar}>
+        <header className={s.reviewBar} data-studio-topbar>
           <span className={s.reviewTitle}>Предпросмотр приглашения</span>
         </header>
       ) : <>
-        <header className={s.identity}>
-          <a className={s.accountBack} href={accountHref}
-            onClick={(event) => {
-              if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey) return;
-              event.preventDefault();
-              void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
-            }}>
-            <ChevronLeft size={17} aria-hidden /> Личный кабинет
-          </a>
-          <div className={s.project}>
-            <span className={s.names}>{names || "Приглашение"}</span>
-            {(tab !== "publish" || problem || sync.phase === "saving") && (
-              <span className={s.status} data-save-state={sync.phase} role="status">
-              {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
-                sync.phase === "saved" ? <Check size={16}/> : <i />}
-              {problem ? "Не сохранено" : sync.phase === "idle" && sync.message === "Проект открыт"
-                ? (published ? "Опубликовано" : "Черновик") : sync.message}
-              </span>
-            )}
+        <div className={s.topBar} data-studio-topbar>
+          <header className={s.identity}>
+            <a className={s.accountBack} href={accountHref}
+              onClick={(event) => {
+                if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey) return;
+                event.preventDefault();
+                void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
+              }}>
+              <ChevronLeft size={17} aria-hidden /> Личный кабинет
+            </a>
+            <div className={s.project}>
+              <span className={s.names}>{names || "Приглашение"}</span>
+              {(tab !== "publish" || problem || sync.phase === "saving") && (
+                <span className={s.status} data-save-state={sync.phase} role="status">
+                {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
+                  sync.phase === "saved" ? <Check size={16}/> : <i />}
+                {problem ? "Не сохранено" : sync.phase === "idle" && sync.message === "Проект открыт"
+                  ? (published ? "Опубликовано" : "Черновик") : sync.message}
+                </span>
+              )}
+            </div>
+          </header>
+          <div className={s.actions}>
+            {guests ? <button type="button" className={s.reviewBack}
+              onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17}/> К правкам</button> :
+              <button className={s.previewAction} type="button" data-preview-toggle ref={previewButton}
+                aria-expanded="false" aria-controls="studio-preview" onClick={() => openPreview()}>
+                <Eye size={17}/>
+                <span data-product-field="constructor.previewButtonText">{labels?.previewButtonText || "Просмотр"}</span>
+              </button>}
           </div>
-        </header>
+        </div>
         <nav className={s.tabs} aria-label="Редактор приглашения">
           {nav.map(([key, title, Icon]) => (
             <button key={key} type="button" data-studio-tab={key} aria-current={key === (guests ? "guests" : group) ? "page" : undefined}
               onClick={() => go(key)}><Icon aria-hidden="true" size={19}/>{title}</button>
           ))}
         </nav>
-        <div className={s.actions}>
-          {guests ? <button type="button" className={s.reviewBack}
-            onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17}/> К правкам</button> :
-            <button className={s.previewAction} type="button" data-preview-toggle ref={previewButton}
-              aria-expanded="false" aria-controls="studio-preview" onClick={() => openPreview()}>
-              <Eye size={17}/>
-              <span data-product-field="constructor.previewButtonText">{labels?.previewButtonText || "Просмотр"}</span>
-            </button>}
-        </div>
       </>}
 
       {problem && <div role="alert" className={s.alert}>

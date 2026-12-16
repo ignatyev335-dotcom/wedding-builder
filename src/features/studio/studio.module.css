@@ -62,6 +62,7 @@
 .studio[data-full="true"] {
   grid-template: "review" auto "alert" auto "work" minmax(0, 1fr) / minmax(0, 1fr);
 }
+.topBar { display: contents; }
 .identity, .actions, .reviewBar {
   background-color: var(--sheet);
   display: flex;
@@ -810,14 +811,30 @@ h2.heading { font-size: 29px; }
 @media (max-width: 879px) and (pointer: coarse) {
   :global(html):has(.studio[data-native-scroll="true"]),
   :global(body):has(.studio[data-native-scroll="true"]) { overflow-x: clip; }
+  :global(html):has(.studio[data-native-scroll="true"]) {
+    scroll-padding-top: max(63px, calc(53px + env(safe-area-inset-top)));
+  }
   .studio[data-native-scroll="true"] {
     height: auto;
     min-height: 100svh;
     overflow-anchor: none;
-    grid-template: "identity actions" auto "alert alert" auto "work work" 1fr / minmax(0, 1fr) auto;
+    grid-template: "topbar" auto "alert" auto "work" 1fr / minmax(0, 1fr);
   }
   .studio[data-native-scroll="true"][data-full="true"] {
     grid-template: "review" auto "alert" auto "work" 1fr / minmax(0, 1fr);
+  }
+  .studio[data-native-scroll="true"] .topBar {
+    display: grid;
+    grid-area: topbar;
+    grid-template: "identity actions" auto / minmax(0, 1fr) auto;
+  }
+  .studio[data-native-scroll="true"] :is(.topBar, .reviewBar) {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .studio[data-native-scroll="true"] :is(.identity, .actions, .reviewBar) {
+    padding-top: max(8px, env(safe-area-inset-top));
   }
   .studio[data-native-scroll="true"] :is(.panel, .paper) {
     overflow: visible;

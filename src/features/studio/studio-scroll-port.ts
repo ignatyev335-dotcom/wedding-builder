@@ -10,12 +10,15 @@ export function usesStudioDocumentScroll(area: HTMLElement) {
 export function studioScrollPort(area: HTMLElement) {
   if (usesStudioDocumentScroll(area)) {
     const root = document.scrollingElement ?? document.documentElement;
-    const toolbar = area.closest("[data-vowly-studio]")?.querySelector<HTMLElement>(
+    const studio = area.closest("[data-vowly-studio]");
+    const topbar = studio?.querySelector<HTMLElement>("[data-studio-topbar]");
+    const top = Math.max(0, Math.min(window.innerHeight, topbar?.getBoundingClientRect().bottom ?? 0));
+    const toolbar = studio?.querySelector<HTMLElement>(
       '[data-preview-toolbar], nav[aria-label="Редактор приглашения"]',
     );
     const bottom = toolbar ? Math.min(window.innerHeight, toolbar.getBoundingClientRect().top) : window.innerHeight;
     return {
-      top: 0, bottom: Math.max(0, bottom), position: root.scrollTop,
+      top, bottom: Math.max(top, bottom), position: root.scrollTop,
       scrollHeight: root.scrollHeight, clientHeight: root.clientHeight, isDocument: true,
       move: (top: number) => window.scrollTo({ top, behavior: "instant" }),
     };

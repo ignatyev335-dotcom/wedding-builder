@@ -159,6 +159,42 @@ async function desktop(page) {
   }
 }
 
+async function stickyMobileHeader(page) {
+  const swipe = async () => {
+    const cdp = await page.context().newCDPSession(page);
+    const before = await page.evaluate(() => window.scrollY);
+    try {
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: [{ x: 185, y: 565 }] });
+      for (const y of [535, 490, 445, 390, 335, 280]) {
+        await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: [{ x: 185, y }] });
+        await page.waitForTimeout(24);
+      }
+      await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+      await page.waitForFunction(top => window.scrollY > top + 60, before);
+    } finally { await cdp.detach(); }
+  };
+  const top = node => node.evaluate(el => el.getBoundingClientRect().top);
+  const identity = page.getByRole("link", { name: "Личный кабинет", exact: true });
+  const buttonTop = await top(toggle(page));
+  const identityTop = await top(identity);
+  await swipe();
+  assert.ok(Math.abs(await top(toggle(page)) - buttonTop) < 2, "Preview action stays at the top after swiping the editor");
+  assert.ok(Math.abs(await top(identity) - identityTop) < 2, "Project header stays with the preview action");
+  assert.equal(await panel(page).evaluate(el => el.scrollTop), 0, "Editor swipe still uses the document");
+  await toggle(page).tap();
+  const heading = page.getByText("Предпросмотр приглашения", { exact: true });
+  await heading.waitFor();
+  await settled(page);
+  const headingTop = await top(heading);
+  await swipe();
+  assert.ok(Math.abs(await top(heading) - headingTop) < 2, "Preview heading stays at the top after swiping");
+  assert.equal(await paper(page).evaluate(el => el.scrollTop), 0, "Preview swipe still uses the document");
+  await toggle(page).tap();
+  await identity.waitFor();
+  await settled(page);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+}
+
 async function editing(page, width, touch) {
   const activate = locator => touch ? locator.tap() : locator.click();
   const open = async () => {
@@ -245,14 +281,18 @@ async function editing(page, width, touch) {
 }
 
 try {
-  const large = await start(1440, false);
-  await desktop(large);
-  await editing(large, 1440, false);
-  await large.close();
+  if (!process.env.VOWLY_STICKY_ONLY) {
+    const large = await start(1440, false);
+    await desktop(large);
+    await editing(large, 1440, false);
+    await large.close();
+  }
   const small = await start(390, true);
-  await editing(small, 390, true);
+  await stickyMobileHeader(small);
+  if (!process.env.VOWLY_STICKY_ONLY) await editing(small, 390, true);
   assert.deepEqual(errors, []);
-  console.log("Studio preview passed: native drag, PageDown, wheel, device/expand position, 320–1440 layout, touch, cover, greeting save, RSVP.");
+  if (process.env.VOWLY_STICKY_ONLY) console.log("Mobile sticky editor and preview headers passed");
+  else console.log("Studio preview passed: native drag, PageDown, wheel, device/expand position, 320–1440 layout, touch, cover, greeting save, RSVP.");
 } finally {
   await browser.close();
 }
