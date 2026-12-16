@@ -186,7 +186,7 @@ export function Photos({ v, dress = false, venue = false }: { v: Store; dress?: 
   const [error, setError] = useState("");
   const single = venue ? v.venuePhoto : v.coordinatorPhoto;
   const photos = dress ? v.dressMoodboard : single ? [single] : [];
-  const label = dress ? "Загрузить примеры" : venue ? "Добавить фото площадки" : "Фото координатора";
+  const label = dress ? "Загрузить примеры" : venue ? single ? "Заменить фото площадки" : "Добавить фото площадки" : "Фото координатора";
   async function upload(input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
     input.value = "";
@@ -216,10 +216,10 @@ export function Photos({ v, dress = false, venue = false }: { v: Store; dress?: 
   return <div className={t.body}>
     {!!photos.length && <div className={t.images}>{photos.map((photo,index) => <figure key={index}>
       <Image src={photo} alt={dress ? "Пример образа " + (index + 1) : venue ? "Фото площадки" : "Фото координатора"} fill unoptimized/>
-      <button type="button" aria-label={"Удалить фото " + (index + 1)} disabled={busy}
+      <button type="button" aria-label={venue ? "Удалить фото площадки" : "Удалить фото " + (index + 1)} disabled={busy}
         onClick={() => dress ? v.removeDressMoodboardPhoto(index) : venue ? v.setVenuePhoto(null) : v.setCoordinatorField("coordinatorPhoto",null)}><Trash2 size={16}/></button>
     </figure>)}</div>}
-    {photos.length < (dress ? 4 : 1) && <label className={t.upload}><ImagePlus size={17} aria-hidden="true"/>
+    {(venue || photos.length < (dress ? 4 : 1)) && <label className={t.upload}><ImagePlus size={17} aria-hidden="true"/>
       <span>{busy ? "Загружаем…" : label}</span><input type="file" accept={photoMimeTypes} multiple={dress} disabled={busy}
         onChange={event => void upload(event.currentTarget)}/></label>}
     {error && <p role="alert" className={t.error}>{error}</p>}

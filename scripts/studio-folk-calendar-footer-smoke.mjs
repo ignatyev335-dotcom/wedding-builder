@@ -18,28 +18,27 @@ try {
   await page.goto(new URL("/demo/red-window", origin).href);
   await page.locator('[data-invitation-ready="true"]').waitFor();
   const date = page.locator('[data-invitation-date][data-calendar-style="CARVED"]');
-  const clock = date.locator("[data-folk-calendar-clock]");
   for (const width of [320, 390, 768, 1440]) {
     await page.setViewportSize({ width, height: 850 });
     await date.scrollIntoViewIfNeeded();
-    assert.equal(await clock.count(), 1, "The carved calendar should own a themed clock footer");
-    assert.equal(await clock.innerText(), "НАЧАЛО\n18:00");
-    assert.equal(await clock.locator("time").getAttribute("datetime"), "18:00");
+    const stamp = await date.getAttribute("data-invitation-date");
+    assert.match(stamp, /^\d{4}-\d{2}-\d{2}$/);
+    assert.equal(await date.locator("[data-selected-day]").getAttribute("data-selected-day"), stamp);
+    assert.equal(await date.locator("time").getAttribute("datetime"), stamp);
+    assert.equal(await date.locator("[data-folk-calendar-clock]").count(), 0);
+    const cover = page.locator('[data-vowly-block="HERO"]');
+    assert.equal(await cover.locator('time[datetime="' + stamp + '"]').count(), 1);
+    assert.doesNotMatch(await cover.innerText(), /18:00/);
+    const programme = page.locator('[data-vowly-block="TIMELINE"]');
+    assert.equal(await programme.locator('time[datetime="18:00"]').textContent(), "18:00");
     const geometry = await date.evaluate(async el => {
       await document.fonts.ready;
       const frame = el.querySelector('[data-calendar-art="CARVED"]').getBoundingClientRect();
-      const clock = el.querySelector("[data-folk-calendar-clock]");
-      const footer = clock.getBoundingClientRect();
-      const time = clock.querySelector("time").getBoundingClientRect();
-      const styles = getComputedStyle(clock);
+      const bounds = el.getBoundingClientRect();
       return {
-        centered: Math.abs(footer.x + footer.width / 2 - (frame.x + frame.width / 2)) <= 1,
-        attached: footer.top <= frame.bottom + 5 && footer.top >= frame.bottom - 16,
-        narrow: footer.width < frame.width * 0.8 && footer.width > 84,
-        legible: time.height >= 23 && time.left > footer.left && time.right < footer.right,
-        lettered: getComputedStyle(clock.querySelector("time")).fontFamily.includes("Triodion"),
-        framed: styles.backgroundColor !== "rgba(0, 0, 0, 0)" && parseFloat(styles.borderTopWidth) > 0,
-        noOverflow: document.documentElement.scrollWidth <= innerWidth,
+        centered: Math.abs(bounds.x + bounds.width / 2 - (frame.x + frame.width / 2)) <= 1,
+        framed: frame.left >= 0 && frame.right <= innerWidth && frame.height > 100,
+        noOverflow: document.documentElement.scrollWidth <= innerWidth + 1,
       };
     });
     for (const [check, ok] of Object.entries(geometry)) assert.ok(ok, width + "px: " + check);
@@ -47,8 +46,8 @@ try {
   }
   await page.goto(new URL("/demo/silver-frost", origin).href);
   await page.locator('[data-invitation-ready="true"]').waitFor();
-  assert.equal(await page.locator("[data-folk-calendar-clock]").count(), 0, "Other designs keep their original clock");
-  console.log("Carved clock verified at 320, 390, 768 and 1440px; Frost is unchanged");
+  assert.equal(await page.locator('[data-invitation-date] time[datetime*=":"], [data-folk-calendar-clock]').count(), 0);
+  console.log("Date-only calendars verified at 320, 390, 768 and 1440px; Red Window time remains in the programme");
 } finally {
   await browser.close();
 }

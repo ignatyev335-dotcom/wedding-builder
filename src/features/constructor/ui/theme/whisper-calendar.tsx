@@ -8,11 +8,9 @@ type WhisperCalendarProps = {
   month: string;
   week: readonly string[];
   title: string;
-  clock: string;
-  ceremonyLabel: string;
 };
 
-export function WhisperCalendar({ date, stamp, month, week, title, clock, ceremonyLabel }: WhisperCalendarProps) {
+export function WhisperCalendar({ date, stamp, month, week, title }: WhisperCalendarProps) {
   const day = date.getUTCDate();
   return (
     <div className={s.calendar} data-whisper-calendar="" data-invitation-date={stamp} data-calendar-style="WHISPER">
@@ -35,11 +33,6 @@ export function WhisperCalendar({ date, stamp, month, week, title, clock, ceremo
           ))}
         </div>
       </div>
-      {clock && (
-        <div className={s.ceremony}>
-          <span>{ceremonyLabel}</span>{" "}<time dateTime={clock}>{clock}</time>
-        </div>
-      )}
     </div>
   );
 }

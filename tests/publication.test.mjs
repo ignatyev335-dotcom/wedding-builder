@@ -708,3 +708,16 @@ test("Photo Studio section finishes preserve an existing live design and only pu
   assert.equal((await readPublishedInvitation(row)).photoComposer, undefined);
   assert.equal(JSON.parse(row.data.customContent).photoComposer.chapterFinish, "LACE");
 });
+
+test("Venue photos are public on every template only when its location block is visible", () => {
+  const venuePhoto = "/images/test-venue.webp";
+  for (const currentTheme of ["EDITORIAL", "FOLK", "WHISPER", "MINIMAL", "CINEMA"]) {
+    const site = {...draft, currentTheme, venuePhoto};
+    assert.equal(guestView(site).venuePhoto, venuePhoto, currentTheme);
+    assert.equal(guestView({...site, moduleVisibility:{...site.moduleVisibility, MAP:false}}).venuePhoto, undefined);
+    assert.equal(guestView({...site, platformContent:{...site.platformContent, mapEnabled:false}}).venuePhoto, undefined);
+    const saved = {version:1, invitation:guestView(site)};
+    assert.equal(publishedView(saved).venuePhoto, venuePhoto);
+  }
+  assert.equal(guestView({...draft, venuePhoto:"/vowly/whisper/venue-demo.webp"}).venuePhoto, undefined);
+});

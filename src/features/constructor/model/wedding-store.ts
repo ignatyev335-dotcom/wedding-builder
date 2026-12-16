@@ -69,6 +69,7 @@ type WeddingStore = WeddingBuilderData & {
   setCountdownTitle: (countdownTitle: string) => void;
   setCountdownStyle: (countdownStyle: CountdownStyleCode) => void;
   addTimelineEvent: () => void;
+  setProgramEventTime: (id: string, value: string) => void;
   updateTimelineEvent: (
     id: string,
     field: "time" | "title",
@@ -388,6 +389,15 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
         },
       ],
     })),
+  setProgramEventTime: (id, value) =>
+    set((state) => {
+      if (!state.timelineEvents.some(event => event.id === id)) return state;
+      const isCeremony = id === "ceremony" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(value);
+      return {
+        ...(isCeremony && { ceremonyTime: value, ceremonyBeforeClear: null }),
+        timelineEvents: state.timelineEvents.map(event => event.id === id ? { ...event, time: value } : event),
+      };
+    }),
   updateTimelineEvent: (id, field, value) =>
     set((state) => ({
       timelineEvents: state.timelineEvents.map((event) =>

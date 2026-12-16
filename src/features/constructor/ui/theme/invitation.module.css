@@ -975,3 +975,15 @@
   outline: 1px dashed var(--finish-thread);
   outline-offset: 1px;
 }
+
+/* Venue photos are optional content, not a template-specific cover. */
+.invitation [data-vowly-block="MAP"] .venuePhoto {
+  width: min(100%, 660px);
+  margin: 0 auto clamp(16px, 4cqi, 25px);
+  padding: clamp(4px, 1cqi, 7px);
+  border: 1px solid var(--divider, #c9c4b8);
+  background: var(--theme-bg);
+}
+.invitation [data-vowly-block="MAP"] .venuePhoto img {
+  display:block; width:100%; height:auto; max-height:430px; object-fit:contain; object-position:center;
+}

@@ -403,3 +403,18 @@ test("a text edit keeps legacy oversize music in the draft but out of the reques
     assert.equal(store.getState().customMusicDataUrl.length, 4_800_023);
   } finally { stop(); }
 });
+
+test("editing ceremony in the programme updates the countdown but ordinary events do not", () => {
+  reset();
+  const initial = store.getState();
+  const other = initial.timelineEvents.find(event => event.id !== "ceremony");
+  assert.ok(other);
+  initial.setProgramEventTime(other.id, "15:30");
+  assert.equal(store.getState().ceremonyTime, initial.ceremonyTime);
+  initial.setProgramEventTime("ceremony", "");
+  assert.equal(store.getState().ceremonyTime, initial.ceremonyTime);
+  initial.setProgramEventTime("ceremony", "16:35");
+  const content = save.editorContent(store.getState());
+  assert.equal(content.ceremonyTime, "16:35");
+  assert.equal(content.timelineEvents.find(event => event.id === "ceremony").time, "16:35");
+});

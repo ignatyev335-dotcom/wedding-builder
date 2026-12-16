@@ -12,7 +12,6 @@ type AtelierBProps = {
   second: string;
   dateText: string;
   weekday: string;
-  ceremonyTime?: string;
   weddingDate?: string;
   compact: boolean;
   coverFont?: FontCode | null;
@@ -61,7 +60,7 @@ function Edelweiss() {
 }
 
 export function AtelierB({
-  theme, first, second, dateText, weekday, weddingDate, ceremonyTime, compact, photo, mobilePhoto, language, postWedding,
+  theme, first, second, dateText, weekday, weddingDate, compact, photo, mobilePhoto, language, postWedding,
   coverFont, coverLayout,
 }: AtelierBProps) {
   const slug = theme === "CINEMA" || theme === "midnight" ? "midnight"
@@ -75,7 +74,6 @@ export function AtelierB({
   const target = slug === "midnight" ? 6.45 : alpine ? 5.61 : coverFont === "MONTSERRAT" ? 5.55 : 6.8;
   const floor = Math.min(0.37, 19 / length);
   const props = { ...getCoverFontStyle(coverFont), "--fit": Math.max(floor, Math.min(1, target / length)) } as CSSProperties;
-  const day = [weekday, !compact && !postWedding && ceremonyTime?.slice(0, 5)].filter(Boolean).join(" · ");
 
   return (
     <Wrapper
@@ -116,7 +114,7 @@ export function AtelierB({
           </Heading>
           <span className={css.date}>
             <time dateTime={weekday ? weddingDate : undefined}>{dateText}</time>
-            {day && <span className={css.day}>{day}</span>}
+            {weekday && <span className={css.day}>{weekday}</span>}
           </span>
         </Wrapper>
       </Wrapper>

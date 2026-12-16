@@ -42,7 +42,8 @@ try {
     await map.evaluate(el => el.scrollIntoView({block:"center"}));
     const top = (await map.boundingBox()).y;
     await map.click();
-    await page.getByLabel("Время церемонии", {exact:true}).waitFor();
+    await page.getByLabel("Добавить фото площадки", {exact:true}).waitFor({state:"attached"});
+    assert.equal(await page.getByLabel("Время церемонии", {exact:true}).count(),0);
     assert.ok(Math.abs((await map.boundingBox()).y - top) <= 3, "switching sections must not reposition the clicked row");
     assert.equal(await welcome.getAttribute("aria-expanded"), "false");
     assert.equal(await map.getAttribute("aria-expanded"), "true");
@@ -57,7 +58,8 @@ try {
     assert.notEqual(marker.color, "rgba(0, 0, 0, 0)", "straight colored rail");
     await page.getByLabel("Название площадки",{exact:true}).fill("Тестовая усадьба");
     await page.getByLabel("Адрес",{exact:true}).fill("Тестовая, 12");
-    const save = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method()==="PATCH");
+    await row("TIMELINE").click();
+    const save = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method()==="PATCH" && r.request().postDataJSON().ceremonyTime === "17:45");
     await page.getByLabel("Время церемонии",{exact:true}).fill("17:45");
     assert.ok((await save).ok());
     if (shots) await page.screenshot({path:shots+"/sections-"+width+".png"});
@@ -67,9 +69,10 @@ try {
     assert.equal(await page.getByTestId("gallery-photo-input").count(), 0);
     if (shots) await page.screenshot({path:shots+"/design-"+width+".png"});
     await page.locator('[data-studio-tab="content"]').click();
-    await row("MAP").click();
+    if (await row("MAP").getAttribute("aria-expanded") !== "true") await row("MAP").click();
     assert.equal(await page.getByLabel("Название площадки",{exact:true}).inputValue(),"Тестовая усадьба");
     assert.equal(await page.getByLabel("Адрес",{exact:true}).inputValue(),"Тестовая, 12");
+    await row("TIMELINE").click();
     assert.equal(await page.getByLabel("Время церемонии",{exact:true}).inputValue(),"17:45");
     await row("GALLERY").click();
     assert.equal(await row("GALLERY").getAttribute("aria-label"), "Love Story");

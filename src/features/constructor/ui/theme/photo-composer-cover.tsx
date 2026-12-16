@@ -18,7 +18,7 @@ import css from "./photo-composer-cover.module.css";
 
 type Props = {
   slug: string; first: string; second: string; weddingDate: string;
-  ceremonyTime?: string; venueName?: string; language?: LanguageCode;
+  venueName?: string; language?: LanguageCode;
   photo?: string | null; mobilePhoto?: string | null;
   coverFocusDesktop?: CoverFocus | null; coverFocusMobile?: CoverFocus | null;
   coverFont?: FontCode | null; settings: PhotoComposer;
@@ -205,7 +205,7 @@ export function PhotoLetteringSample({ lettering, first, second }: {
 
 /** One composition for the edit surface, the invitation preview and the guest. */
 export function PhotoComposerCover({
-  slug, first, second, weddingDate, ceremonyTime, venueName, language = "RU", settings: saved,
+  slug, first, second, weddingDate, venueName, language = "RU", settings: saved,
   photo, mobilePhoto, coverFocusDesktop, coverFocusMobile, coverFont, device, onPositionChange, onPositionPreview, previewFeed,
   compact = false, postWedding = false, motion = false, plainCaption = false, mobileComposition = false,
 }: Props) {
@@ -304,7 +304,7 @@ export function PhotoComposerCover({
           </Heading>
           {mode === "DETAILS" && !postWedding && (date || venueName) &&
             <span className={css.meta} data-photo-meta="">
-              {date && <time dateTime={weddingDate}>{date}{ceremonyTime && " · " + ceremonyTime.slice(0, 5)}</time>}
+              {date && <time dateTime={weddingDate}>{date}</time>}
               {venueName && <span data-photo-venue="" data-cover-venue="" dir="auto">{venueName}</span>}
             </span>}
           {onPositionChange && <MoveHandle language={language} preview={point => { setDraft(point); onPositionPreview?.(point); }} commit={onPositionChange} />}

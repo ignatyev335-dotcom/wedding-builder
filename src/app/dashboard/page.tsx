@@ -203,7 +203,7 @@ function CoverPrint({ site }: { site: Project }) {
           <InvitationCover compact theme={site.theme}
             partnerOneName={data?.partnerOneName ?? ""} partnerTwoName={data?.partnerTwoName ?? ""}
             weddingDate={data?.weddingDate.toISOString().slice(0,10) ?? ""}
-            ceremonyTime={data?.ceremonyTime ?? undefined} venueName={data?.venueName ?? undefined}
+            venueName={data?.venueName ?? undefined}
             photo={photo} coverLayout={extras.coverLayout} coverFont={extras.coverFont}
             coverFocusMobile={extras.coverFocusMobile} coverFocusDesktop={extras.coverFocusDesktop}
             photoComposer={extras.photoComposer} composerDevice="mobile" postWedding={extras.postWeddingMode} />

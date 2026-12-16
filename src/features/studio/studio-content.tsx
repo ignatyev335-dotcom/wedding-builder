@@ -113,15 +113,13 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
       </Route>;
     case "MAP":
       return <>
-        <Line label="Время церемонии" type="time" name="ceremonyTime" value={v.ceremonyTime}
-          change={v.setCeremonyTime}/>
         <Line label="Название площадки" value={v.venueName} name="venueName" limit={160}
           selectDefault={v.venueName === "Место проведения"} change={v.setVenueName}
           placeholder="Ресторан, усадьба или парк"/>
         <PlaceAddress value={v.venueAddress} change={v.setVenueAddress}
           pick={(suggestion) => v.setVenueAddress(suggestion.address,suggestion)}/>
         <Coordinates v={v}/>
-        {v.currentTheme === "WHISPER" && <Photos v={v} venue/>}
+        <Photos v={v} venue/>
       </>;
     case "COUNTDOWN":
       return <>
@@ -130,19 +128,19 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
     case "TIMELINE":
       return <>
         {!v.timelineEvents.length && <p className={s.caption}>Добавьте, например, сбор гостей или церемонию.</p>}
+        {!v.timelineEvents.some(event => event.id === "ceremony") && v.moduleVisibility.COUNTDOWN && (
+          <Line label="Время церемонии для таймера" type="time" name="ceremonyTime" value={v.ceremonyTime}
+            change={v.setCeremonyTime}/>
+        )}
         {v.timelineEvents.map((event, index) => (
           <div className={c.event} key={event.id}>
-            <Line type="time" label={"Время " + (index + 1)} value={event.time}
-              change={(time) => v.updateTimelineEvent(event.id, "time", time)}/>
+            <Line type="time" label={event.id === "ceremony" ? "Время церемонии" : "Время " + (index + 1)}
+              name={event.id === "ceremony" ? "ceremonyTime" : undefined} value={event.time}
+              change={(time) => v.setProgramEventTime(event.id, time)}/>
             <Line label={"Событие " + (index + 1)} value={event.title} limit={240}
               change={(title) => v.updateTimelineEvent(event.id, "title", title)}/>
             <button type="button" className={s.icon} aria-label={"Удалить событие " + (index + 1)}
               onClick={() => v.removeTimelineEvent(event.id)}><Trash2 size={16}/></button>
-            {event.id === "ceremony" && v.ceremonyTime && event.time !== v.ceremonyTime &&
-              <button type="button" className={s.textButton}
-                onClick={() => v.updateTimelineEvent(event.id, "time", v.ceremonyTime)}>
-                Взять время с обложки · {v.ceremonyTime}
-              </button>}
           </div>
         ))}
         <button type="button" className={s.add} disabled={v.timelineEvents.length >= 100} onClick={(event) => {

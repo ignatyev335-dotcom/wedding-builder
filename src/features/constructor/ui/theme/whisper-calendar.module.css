@@ -28,6 +28,8 @@
   margin-top: 5cqi;
   font: 500 clamp(16px, 6.1cqi, 21px)/1 var(--whisper-display);
   font-variant-numeric: lining-nums tabular-nums;
+  padding-bottom: 4cqi;
+  border-bottom: 1px solid var(--whisper-line);
 }
 
 .days > span {
@@ -52,26 +54,4 @@
   width: 12.5cqi;
   height: 12.5cqi;
   color: var(--whisper-sage);
-}
-
-.ceremony {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 5cqi;
-  border-top: 1px solid var(--whisper-line);
-  margin-top: 4cqi;
-  padding-top: 4cqi;
-  color: var(--whisper-muted);
-  font: 500 clamp(10px, 3.5cqi, 12px)/1.4 var(--whisper-body);
-  text-transform: uppercase;
-  letter-spacing: .08em;
-}
-
-.ceremony time {
-  color: var(--whisper-ink);
-  font: 500 clamp(23px, 8.6cqi, 30px)/1 var(--whisper-display);
-  font-variant-numeric: lining-nums;
-  letter-spacing: 0;
 }

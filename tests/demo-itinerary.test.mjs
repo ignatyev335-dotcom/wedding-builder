@@ -10,7 +10,7 @@ registerHooks({resolve(specifier, context, next) {
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
 
-test("all demonstrations have an ordered wedding programme and the cover announces the ceremony, not arrival", () => {
+test("all demonstrations have an ordered programme and the countdown targets the ceremony, not arrival", () => {
   for (const theme of editorialThemes) {
     const demo = makeEditorialDemo(theme);
     const times = demo.timelineEvents.map(entry => entry.time);

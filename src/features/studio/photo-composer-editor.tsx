@@ -143,7 +143,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
       </div>
       <div className={c.frame} data-composer-preview={device} data-current-cover={slug} style={{ aspectRatio: coverFrameRatio[device] }}>
         <PhotoComposerCover key={device} slug={slug} first={first} second={second}
-          weddingDate={v.weddingDate} ceremonyTime={v.ceremonyTime} venueName={venue}
+          weddingDate={v.weddingDate} venueName={venue}
           language={v.language} coverFont={v.coverFont} {...source} device={device}
           plainCaption={v.designPolicy === tieredDesignPolicy}
           mobileComposition={v.designPolicy === tieredDesignPolicy}

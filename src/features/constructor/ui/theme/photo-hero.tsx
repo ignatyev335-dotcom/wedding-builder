@@ -20,7 +20,7 @@ type Props = {
   coverFont?: FontCode | null;
   coverLayout?: CoverLayoutCode;
   photo?: string | null; mobilePhoto?: string | null;
-  dateText: string; day?: string; weddingDate?: string; ceremonyTime?: string;
+  dateText: string; day?: string; weddingDate?: string;
   venueName?: string; language: LanguageCode; postWedding: boolean; compact: boolean; motion?: boolean;
 };
 
@@ -33,7 +33,7 @@ function longestName(first: string, second: string) {
 export function PhotoHero({
   code, slug, first, second, photo, mobilePhoto, dateText, day, weddingDate,
   coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
-  ceremonyTime, venueName, language, postWedding, compact, motion = false,
+  venueName, language, postWedding, compact, motion = false,
 }: Props) {
   const Heading = compact ? "span" : "h1";
   const Wrap = compact ? "span" : "div";
@@ -48,7 +48,6 @@ export function PhotoHero({
     "--photo-fit": Math.max(.68, Math.min(1, 13 / length)),
   } as CSSProperties;
   const variant = classics[code] || modern[code] || editorial[code] || "";
-  const time = day && !postWedding ? ceremonyTime?.slice(0, 5) : "";
   return (
     <Wrap className={[base.hero,variant,compact && base.compact,!image && base.blank].filter(Boolean).join(" ")}
       data-invitation-cover={slug} data-photo-hero="" data-photo-variant={code}
@@ -79,7 +78,7 @@ export function PhotoHero({
           {second && <span dir="auto">{second}</span>}
         </Heading>
         <span className={base.meta} data-photo-meta="">
-          <time dateTime={day ? weddingDate : undefined}>{dateText}{!compact && time ? ` · ${time}` : ""}</time>
+          <time dateTime={day ? weddingDate : undefined}>{dateText}</time>
           {venueName && !postWedding && <span data-photo-venue="" data-cover-venue="" dir="auto">{venueName}</span>}
         </span>
       </Wrap>

@@ -6,6 +6,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import ts from "typescript";
 
+const themeDir = new URL("../src/features/constructor/ui/theme/", import.meta.url);
 registerHooks({
   resolve(name, context, next) {
     if (name === "@/features/constructor/model/wedding-store")
@@ -15,17 +16,19 @@ registerHooks({
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".tsx", import.meta.url).href };
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
-    if (name === "./cover-placement") return next(name + ".tsx", context);
     if (["./invitation-time", "./photo-composer", "./studio-cover-device", "./design-proof"].includes(name))
       return next(name + ".ts", context);
+    if (context.parentURL?.startsWith(themeDir.href) && name.startsWith("./") && !name.endsWith(".module.css"))
+      return next(name + ".tsx", context);
     if (name === "next/image") return { shortCircuit: true,
       url: "data:text/javascript,export default function Image() { return null; }" };
     return next(name, context);
   },
   load(url, context, next) {
-    if (/\/(photo-(composer-cover|composer-editor|hero)|studio)\.module\.css$/.test(url))
+    if (url.endsWith(".module.css"))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!/\/(photo-composer-(cover|editor)|cover-placement)\.tsx$/.test(url)) return next(url, context);
+    if (!(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx"))
+      return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -34,13 +37,37 @@ registerHooks({
 });
 
 const { PhotoComposerCover } = await import("../src/features/constructor/ui/theme/photo-composer-cover.tsx");
+const { InvitationCover } = await import("../src/features/constructor/ui/theme/invitation-cover.tsx");
 const { PhotoComposerEditor } = await import("../src/features/studio/photo-composer-editor.tsx");
 const { defaultPhotoComposer, wholePhotoCrop } = await import("@/features/constructor/lib/photo-composer");
 const { designProof } = await import("@/features/studio/design-proof");
+const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const photo = "/my-test-cover.jpg";
 const crop = { ...wholePhotoCrop, zoom: 1.8 };
 const scene = { slug: "in-frame", first: "Мария", second: "Глеб", weddingDate: "2030-07-14",
   device: "mobile", photo };
+
+test("the cover shows the date, never a ceremony start time, including Photo Studio details and fallback covers", () => {
+  for (const theme of [...editorialThemes.map(({ code }) => code), "old-unknown"]) {
+    for (const language of ["RU", "EN", "ZH"]) {
+      for (const image of [photo, null]) {
+        const html = renderToStaticMarkup(createElement(InvitationCover, {
+          theme, language, partnerOneName: scene.first, partnerTwoName: scene.second,
+          weddingDate: scene.weddingDate, ceremonyTime: "17:42", photo: image,
+        }));
+        assert.match(html, /<time\b[^>]*\bdateTime="2030-07-14"/, theme + "/" + language);
+        assert.doesNotMatch(html, /17:42|dateTime="\d{2}:\d{2}"/, theme + "/" + language);
+      }
+    }
+  }
+  const details = renderToStaticMarkup(createElement(PhotoComposerCover, {
+    ...scene, settings: { ...defaultPhotoComposer, textMode: "DETAILS" },
+    ceremonyTime: "17:42", venueName: "Сад",
+  }));
+  assert.match(details, /<time dateTime="2030-07-14">14 июля 2030<\/time>/);
+  assert.doesNotMatch(details, /17:42/);
+  assert.match(details, /data-photo-venue=.*>Сад<\/span>/);
+});
 
 test("modern photo cover draws text directly on the photo without disturbing its crop, gradient or caption coordinates", () => {
   for (const caption of ["PLAIN", "PAPER", "GLASS"]) {

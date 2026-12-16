@@ -101,48 +101,23 @@ test("Vellum's vertical wedding week uses UTC dates even over a year boundary", 
   assert.equal(html.match(/data-selected-day/g).length, 1);
 });
 
-const { universalCalendars } = await import("../src/features/constructor/lib/chronology-collections.ts");
-const ceremonyStamp = (overrides = {}) => renderToStaticMarkup(createElement(WeddingDateCard, {
-  date: new Date("2032-02-29T23:30:00Z"),
-  time: "17:00", language: "RU", theme: "EDITORIAL", calendarStyle: "ARCH",
-  editionStamp: true,
-  ...overrides,
-}));
-
-test("the Photo Studio calendar footer keeps one exact ceremony time across the collection", () => {
-  for (const style of [...universalCalendars, "AUTO"]) {
-    for (const [language, label, time] of [
-      ["RU", "Начало церемонии", "17:00"],
-      ["EN", "Ceremony begins", "05:09"],
-      ["ZH", "仪式开始", "23:59"],
-    ]) {
-      const guest = ceremonyStamp({ calendarStyle: style, language, time });
-      assert.match(guest, /<time dateTime="2032-02-29"/, style);
-      assert.equal((guest.match(/data-ceremony-stamp=/g) ?? []).length, 1, style);
-      const footer = guest.slice(guest.indexOf("data-ceremony-stamp"));
-      assert.match(footer, new RegExp(label + "</span> <time dateTime=\"" + time + "\">" + time + "</time>"), style);
-      assert.doesNotMatch(footer, /aria-hidden="true"|<button|<a[ >]/, style);
-      assert.equal((guest.match(new RegExp('dateTime="' + time + '"', "g")) ?? []).length, 1);
+const { calendarStyleCodes, themeCodes } = await import("../src/entities/wedding/model.ts");
+test("calendars show the date and never the ceremony time across styles, themes and languages", () => {
+  const combinations = [
+    ...calendarStyleCodes.map(style => ["EDITORIAL", style]),
+    ...themeCodes.map(theme => [theme, "AUTO"]),
+  ];
+  for (const [theme, calendarStyle] of combinations) {
+    for (const language of ["RU", "EN", "ZH"]) {
+      const guest = renderToStaticMarkup(createElement(WeddingDateCard, {
+        date: new Date("2032-02-29T23:30:00Z"), language, calendarStyle, theme,
+        // Legacy inputs must not reintroduce a duplicate guest-facing clock.
+        time: "17:42", editionStamp: true,
+      }));
+      const context = theme + "/" + calendarStyle + "/" + language;
+      assert.match(guest, /<time dateTime="2032-02-29"/, context);
+      assert.equal((guest.match(/data-selected-day="2032-02-29"/g) ?? []).length, 1, context);
+      assert.doesNotMatch(guest, /17:42|dateTime="\d{2}:\d{2}"|data-ceremony-stamp|data-folk-calendar-clock/, context);
     }
-  }
-});
-
-test("ceremony colophon does not leak into picker proofs, authored styles or unmarked snapshots", () => {
-  assert.doesNotMatch(ceremonyStamp({ compact: true }), /data-ceremony-stamp|dateTime="17:00"/);
-  assert.doesNotMatch(ceremonyStamp({ editionStamp: false }), /data-ceremony-stamp/);
-  assert.match(ceremonyStamp({ editionStamp: false }), />Начало <time dateTime="17:00">17:00/);
-  for (const theme of ["FOLK", "FOLK_BLOOM", "MODERN"]) {
-    const original = ceremonyStamp({ theme, calendarStyle: "AUTO", editionStamp: false });
-    assert.equal(ceremonyStamp({ theme, calendarStyle: "AUTO" }), original);
-    assert.doesNotMatch(original, /data-ceremony-stamp/);
-  }
-  assert.match(ceremonyStamp({ theme: "FOLK", calendarStyle: "AUTO" }), /data-folk-calendar-clock/);
-});
-
-test("only a real time is printed, including midnight or stored second precision", () => {
-  assert.match(ceremonyStamp({ time: "00:00" }), /data-ceremony-stamp.*dateTime="00:00">00:00/);
-  assert.match(ceremonyStamp({ time: "17:00:00" }), /data-ceremony-stamp.*dateTime="17:00">17:00/);
-  for (const time of ["", "  ", "днём", "29:00", "13:72", "17:00abc", "17:00:99"]) {
-    assert.doesNotMatch(ceremonyStamp({ time }), /data-ceremony-stamp|Начало церемонии/, time);
   }
 });

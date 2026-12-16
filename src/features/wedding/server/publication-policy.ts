@@ -6,6 +6,7 @@ import type {
 import { normalizeBlockOrder, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 
@@ -64,7 +65,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     ceremonyTime: data.ceremonyTime,
     venueName: map ? data.venueName : "",
     venueAddress: map ? data.venueAddress : "",
-    ...(map && data.currentTheme === "WHISPER" && { venuePhoto: data.venuePhoto ?? null }),
+    ...(map && isCoverPhoto(data.venuePhoto) && { venuePhoto: data.venuePhoto }),
     mapLatitude: map ? data.mapLatitude : null,
     mapLongitude: map ? data.mapLongitude : null,
     currentTheme: data.currentTheme,

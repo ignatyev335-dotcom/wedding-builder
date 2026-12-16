@@ -26,42 +26,6 @@
 }
 .carved { filter: drop-shadow(0 .13em 0 #69201826); }
 
-/* The small plaque is a continuation of Red Window's carved casing. */
-.carvedClock {
-  display: grid;
-  justify-items: center;
-  gap: 2px;
-  position: relative;
-  width: fit-content;
-  max-width: 100%;
-  margin: -2px auto 0;
-  padding: 6px clamp(23px, 6cqi, 38px) 7px;
-  background: #84232a linear-gradient(105deg, #84232a, #982b2c 46%, #84232a);
-  border: 3px double #f3cb93;
-  border-radius: 2px;
-  color: #fff3dc;
-  box-shadow: 0 0 0 1px #982b2c, 0 3px 0 #69201826;
-}
-.carvedClock > span {
-  font: 600 11px/1.35 "Vowly UI", "Segoe UI", Arial, sans-serif;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-}
-.carvedClock time {
-  font: 400 clamp(27px, 6cqi, 33px)/1 "Vowly Triodion", "Vowly Cormorant", Georgia, serif;
-  font-variant-numeric: lining-nums tabular-nums;
-}
-.carvedClock::before, .carvedClock::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  width: 5px;
-  height: 5px;
-  border: 1px solid #f3cb93;
-  transform: translateY(-50%) rotate(45deg);
-}
-.carvedClock::before { left: 8px; }
-.carvedClock::after { right: 8px; }
 .ticket {
   color: var(--theme-accent);
   filter: drop-shadow(.11em .2em .08em #28170c23);

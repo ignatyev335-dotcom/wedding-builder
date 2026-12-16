@@ -306,9 +306,13 @@ try {
     return [role, css.backgroundColor, css.backgroundImage];
   }));
   assert.deepEqual(oliveGuest, liveOlive, "Olive retains identical paints in desktop preview and the mobile guest invitation");
-  const ceremony = guestArticle.locator("[data-invitation-date] > [data-ceremony-stamp]");
-  await ceremony.getByText("Начало церемонии", { exact: true }).waitFor();
-  assert.equal(await ceremony.locator('time[datetime="17:00"]').textContent(), "17:00");
+  const weddingCalendar = guestArticle.locator("[data-invitation-date]");
+  const stamp = await weddingCalendar.getAttribute("data-invitation-date");
+  assert.equal(await weddingCalendar.locator('time[datetime="' + stamp + '"]').count(), 1);
+  assert.equal(await weddingCalendar.locator('time[datetime*=":"], [data-ceremony-stamp]').count(), 0);
+  const weddingCover = guestArticle.locator("[data-photo-composer] [data-photo-meta]");
+  assert.equal(await weddingCover.locator('time[datetime="' + stamp + '"]').count(), 1);
+  assert.doesNotMatch(await weddingCover.innerText(), /\b\d{2}:\d{2}\b/);
   assert.equal(await guestArticle.locator('[data-vowly-block="WELCOME"] h2').textContent(), "Дорогие гости");
   const chapterLayout = await guestArticle.evaluate(article => Array.from(article.querySelectorAll("[data-vowly-block]"))
     .filter(chapter => chapter.querySelector("[data-photo-icon]") && chapter.querySelector("h2"))

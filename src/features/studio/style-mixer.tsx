@@ -208,7 +208,7 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
 
   function calendarSample(style: CalendarStyleCode) {
     return <span className={s.calendarSpecimen}>
-      <CalendarProof date={sampleDate} time="" language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
+      <CalendarProof date={sampleDate} language={v.language} theme={v.currentTheme} calendarStyle={style} compact/>
     </span>;
   }
   function timerSample(style: CountdownStyleCode) {

@@ -40,7 +40,6 @@ type CoverProps = {
   partnerOneName: string;
   partnerTwoName: string;
   weddingDate: string;
-  ceremonyTime?: string;
   venueName?: string;
   coverFocusDesktop?: CoverFocus | null;
   coverFocusMobile?: CoverFocus | null;
@@ -70,7 +69,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 
 /** Shared by the gallery, the live editor, the demo and the public link. */
 export function InvitationCover({
-  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", ceremonyTime, venueName,
+  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName,
   coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
   photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo,
 }: CoverProps) {
@@ -111,7 +110,7 @@ export function InvitationCover({
   }
   if (selected?.code === "EDITORIAL" && photoComposer) {
     return <PhotoComposerCover slug={selected.slug} first={first} second={second} weddingDate={weddingDate}
-      language={language} ceremonyTime={ceremonyTime} venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
+      language={language} venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile} coverFont={coverFont}
       settings={photoComposer} previewFeed={coverPreviewFeed} device={composerDevice} plainCaption={plainCaption}
       mobileComposition={mobileComposition}
@@ -119,7 +118,7 @@ export function InvitationCover({
   }
   if (selected && portrait) {
     return <PhotoHero code={selected.code} slug={selected.slug} first={first} second={second}
-      dateText={dateText} day={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
+      dateText={dateText} day={weekday} weddingDate={weddingDate}
       venueName={venueName} photo={photo} mobilePhoto={mobilePhoto}
       coverLayout={coverLayout} coverFont={coverFont}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
@@ -127,7 +126,7 @@ export function InvitationCover({
   }
   if (selected?.code === "PORCELAIN") {
     return <AtelierB coverLayout={coverLayout} coverFont={coverFont} theme="PORCELAIN" first={first} second={second}
-      dateText={dateText} weekday={weekday} weddingDate={weddingDate} ceremonyTime={ceremonyTime}
+      dateText={dateText} weekday={weekday} weddingDate={weddingDate}
       language={language} postWedding={postWedding} compact={compact} />;
   }
   const style = {
@@ -183,7 +182,7 @@ export function InvitationCover({
             <span dir="auto">{second}</span>
           </Heading>
           <span className={css.date}>
-            {weekday && <span>{weekday}{ceremonyTime && !postWedding && !compact ? " · " + ceremonyTime.slice(0, 5) : ""}</span>}
+            {weekday && <span>{weekday}</span>}
             <time dateTime={date ? weddingDate : undefined}>{dateText}</time>
           </span>
         </Wrapper>

@@ -61,7 +61,8 @@ try {
     const map = await section("MAP");
     assert.equal(await page.locator('input[name="venueName"]').count(),1);
     assert.equal(await page.locator('input[name="venueAddress"]').count(),1);
-    assert.equal(await map.getByLabel("Время церемонии", {exact:true}).count(),1);
+    assert.equal(await map.getByLabel("Время церемонии", {exact:true}).count(),0);
+    assert.equal(await map.getByLabel("Добавить фото площадки", {exact:true}).count(),1);
     await panel.getByLabel("Адрес",{exact:true}).fill("Тестовая");
     await panel.getByRole("button",{name:"Москва, Тестовая улица, 7",exact:true}).click();
     assert.equal(await panel.getByLabel("Адрес",{exact:true}).inputValue(),"Москва, Тестовая улица, 7");

@@ -17,7 +17,7 @@ const labels = {
     search: "Найти адрес в Яндекс Картах", locating: "Ищем место на карте…",
     fallback: "Точное место не определено. Проверьте адрес в Яндекс Картах.",
     coordinates: "Скопировать координаты", pointCopied: "Координаты скопированы", selectPoint: "Выделите координаты и скопируйте их",
-    copy: "Скопировать адрес", copied: "Адрес скопирован", select: "Выделите адрес и скопируйте его", start: "Начало", ceremonyAt: "Начало церемонии",
+    copy: "Скопировать адрес", copied: "Адрес скопирован", select: "Выделите адрес и скопируйте его",
     calendar: "Дата свадьбы", week: ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"],
   },
   EN: {
@@ -26,7 +26,7 @@ const labels = {
     search: "Find address on Yandex Maps", locating: "Finding the venue…",
     fallback: "We couldn’t pinpoint the venue. Check the address on Yandex Maps.",
     coordinates: "Copy coordinates", pointCopied: "Coordinates copied", selectPoint: "Select and copy the coordinates",
-    copy: "Copy address", copied: "Address copied", select: "Select and copy the address", start: "Starts", ceremonyAt: "Ceremony begins",
+    copy: "Copy address", copied: "Address copied", select: "Select and copy the address",
     calendar: "Wedding day", week: ["M", "T", "W", "T", "F", "S", "S"],
   },
   ZH: {
@@ -35,7 +35,7 @@ const labels = {
     search: "在 Yandex 地图中查找地址", locating: "正在查找地点…",
     fallback: "无法确定准确位置，请在 Yandex 地图中核对地址。",
     coordinates: "复制坐标", pointCopied: "坐标已复制", selectPoint: "请选择并复制坐标",
-    copy: "复制地址", copied: "地址已复制", select: "请选择并复制地址", start: "开始时间", ceremonyAt: "仪式开始",
+    copy: "复制地址", copied: "地址已复制", select: "请选择并复制地址",
     calendar: "婚礼日期", week: ["一", "二", "三", "四", "五", "六", "日"],
   },
 };
@@ -102,26 +102,18 @@ export function InvitationGuide({ language, prefix, visible, order }: {
 }
 
 export function WeddingDateCard({
-  date, time, language, theme, calendarStyle, compact = false, editionStamp = false,
+  date, language, theme, calendarStyle, compact = false,
 }: {
   date: Date;
-  time: string;
   language: LanguageCode;
   theme: ThemeCode;
   calendarStyle?: CalendarStyleCode;
   compact?: boolean;
-  editionStamp?: boolean;
 }) {
   const stamp = date.toISOString().slice(0, 10);
   const t = labels[language];
   const day = date.getUTCDate();
-  const composition = editionStamp && theme === "EDITORIAL";
   const stationery = theme === "WHISPER" && !compact;
-  // A modern colophon prints only a valid local wall time. It does not infer a
-  // timezone or repeat the default time for a missing/malformed saved value.
-  const clock = composition || stationery
-    ? /^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(time) ? time.slice(0, 5) : ""
-    : time.slice(0, 5);
   const month = new Intl.DateTimeFormat(locales[language], {
     month: "long", year: "numeric", timeZone: "UTC",
   }).format(date).replace(/\sг\.$/, "");
@@ -131,7 +123,7 @@ export function WeddingDateCard({
   // This author edition has its own printed calendar, not a mixer preset.
   if (stationery) {
     return <WhisperCalendar date={date} stamp={stamp} month={month} week={t.week}
-      title={`${t.calendar}: ${full}`} clock={clock} ceremonyLabel={t.ceremonyAt}/>;
+      title={`${t.calendar}: ${full}`}/>;
   }
   const style = resolveCalendarStyle(theme, calendarStyle);
   const marker = compact ? { "data-sample-day": stamp } : { "data-selected-day": stamp };
@@ -201,16 +193,6 @@ export function WeddingDateCard({
     <div className={css.dateCard} data-invitation-date={stamp} data-calendar-style={style}>
       <time dateTime={stamp} className={css.srOnly}>{t.calendar}: {full}</time>
       {artwork}
-      {clock && (composition ? (
-        <span className={css.editionStamp} data-ceremony-stamp="">
-          <span className={css.stampText}><span>{t.ceremonyAt}</span>{" "}<time dateTime={clock}>{clock}</time></span>
-        </span>
-      ) : theme === "FOLK" && style === "CARVED" ? (
-        <span className={art.carvedClock} data-folk-calendar-clock="">
-          <span>{t.start}</span>
-          <time dateTime={clock}>{clock}</time>
-        </span>
-      ) : <span className={css.clock}>{t.start} <time dateTime={clock}>{clock}</time></span>)}
     </div>
   );
 }

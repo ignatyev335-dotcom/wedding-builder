@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { isDemoCover } from "@/features/constructor/lib/cover-photo";
+import { isCoverPhoto, isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
@@ -63,7 +63,7 @@ const contentSchema = z.object({
   coverPhoto: cover,
   heroImageDesktop: cover,
   heroImageMobile: cover,
-  venuePhoto: cover,
+  venuePhoto: cover.refine(photo => photo == null || isCoverPhoto(photo)),
   galleryPhotos: z.array(z.string().max(4_000_000)).max(30).optional(),
   dressMoodboard: z.array(z.string().max(4_000_000)).max(4).optional(),
   faqItems: z

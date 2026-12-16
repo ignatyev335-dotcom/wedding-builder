@@ -157,7 +157,6 @@ export function PublicInvitation({
           partnerOneName={initialData.partnerOneName}
           partnerTwoName={initialData.partnerTwoName}
           weddingDate={initialData.weddingDate}
-          ceremonyTime={initialData.ceremonyTime}
             venueName={initialData.moduleVisibility.MAP && initialData.platformContent.mapEnabled && initialData.venueName !== "Место проведения" ? initialData.venueName : undefined}
           postWedding={initialData.postWeddingMode}
           mobileComposition={isUniversalDesign(initialData.currentTheme, initialData.designPolicy)}
@@ -170,7 +169,7 @@ export function PublicInvitation({
       ) : (
         <section className="wedding-hero">
           <h1>{initialData.partnerOneName} и {initialData.partnerTwoName}</h1>
-          <p>{initialData.weddingDate}{initialData.ceremonyTime ? ` · ${initialData.ceremonyTime}` : ""}</p>
+          <p>{initialData.weddingDate}</p>
           {initialData.moduleVisibility.MAP && <p>{initialData.venueName}</p>}
         </section>
       )}

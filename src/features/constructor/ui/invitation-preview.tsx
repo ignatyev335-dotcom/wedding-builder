@@ -194,7 +194,7 @@ export function InvitationPreview({
   const hasDesignedCover = isCoverTheme(currentTheme);
   const folk = currentTheme === "FOLK";
   const whisper = currentTheme === "WHISPER";
-  const whisperVenuePhoto = draft.venuePhoto ?? (whisper && draft.siteId === "quiz-draft" && coverPhoto ? whisperArt + "venue-demo.webp" : null);
+  const venuePhoto = draft.venuePhoto ?? (whisper && draft.siteId === "quiz-draft" && coverPhoto ? whisperArt + "venue-demo.webp" : null);
   const folkCollection = isFolkCollectionTheme(currentTheme);
   const folkEdition = folk ? folkStyle.edition : currentTheme === "FOLK_BLOOM" ? folkBloomEdition
     : currentTheme === "FOLK_FROST" ? folkFrostEdition : currentTheme === "FOLK_LINEN" ? folkLinenEdition : "";
@@ -338,7 +338,6 @@ export function InvitationPreview({
             partnerOneName={partnerOneName}
             partnerTwoName={partnerTwoName}
             weddingDate={weddingDate}
-            ceremonyTime={ceremonyTime}
             venueName={moduleVisibility.MAP && platformContent.mapEnabled && venueName !== "Место проведения" ? venueName : undefined}
             language={language}
             {...cover}
@@ -450,11 +449,9 @@ export function InvitationPreview({
           {hasDesignedCover && actualDate && (
             <WeddingDateCard
               date={actualDate}
-              time={ceremonyTime}
               language={language}
               theme={currentTheme}
               calendarStyle={calendarStyle}
-              editionStamp={modernChapters}
             />
           )}
         </section>
@@ -602,10 +599,12 @@ export function InvitationPreview({
           {showDecorativeIcons && <MapPin size={19} />}
           {ornament("MAP")}
           {chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
-          {whisper && <div className={whisperStyle.venueMedia}>
-            {whisperVenuePhoto ? <Image src={whisperVenuePhoto}
-              width={372} height={180} alt="" unoptimized loading="lazy" /> : <WhisperMapMotif />}
-          </div>}
+          {venuePhoto ? (
+            <figure className={themeStyle.venuePhoto} data-venue-photo="">
+              <Image src={venuePhoto} alt={{ RU:"Фото площадки", EN:"Venue photo", ZH:"场地照片" }[language]}
+                width={900} height={560} unoptimized loading="lazy" />
+            </figure>
+          ) : whisper ? <div className={whisperStyle.venueMedia}><WhisperMapMotif /></div> : null}
           <h2>{venueName || "До встречи на празднике"}</h2>
           <p>{venueAddress || { RU: "Адрес сообщим позже", EN: "Address to follow", ZH: "地址稍后公布" }[language]}</p>
           {(venueAddress || (mapLatitude !== null && mapLongitude !== null)) && (
