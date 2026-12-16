@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowLeft, ArrowRight, Check, ChevronDown, ChevronLeft, CloudAlert,
+  ArrowLeft, Check, ChevronDown, ChevronLeft, CloudAlert,
   Eye, Layers2, LoaderCircle, Monitor, Palette, PencilLine, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -23,6 +23,7 @@ import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { studioCopy, type StudioCopy } from "./studio-copy";
 import { designSectionsFor, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type GuestSection, type StudioBlock, type StudioTab } from "./sections";
 import { chapterTitles, usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
+import { studioScrollPort } from "./studio-scroll-port";
 import s from "./studio.module.css";
 import panels from "./panels.module.css";
 import polish from "./polish.module.css";
@@ -137,9 +138,10 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     if (next === "design" && tab === "design" && nextDesign === design && !expanded) return;
     setDetail(section);
     flushPendingEdits();
-    if (tab === "design") designScroll.current[design] = form.current?.scrollTop ?? 0;
+    const previousTop = expanded ? editorTop.current : form.current ? studioScrollPort(form.current).position : 0;
+    if (tab === "design") designScroll.current[design] = previousTop;
     if (tab === "content") {
-      panelScroll.current = form.current?.scrollTop ?? 0;
+      panelScroll.current = previousTop;
       const current = form.current?.querySelector<HTMLElement>('[data-studio-block][data-open="true"]');
       openBlock.current = current?.dataset.studioBlock as StudioBlock | undefined;
     }
@@ -160,7 +162,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       next === "guests" ? nextGuestSection : undefined;
     if (!visualPreview) window.history.replaceState(null, "", studioDestination(initialData.siteId, next, routeDetail));
     if (!target) requestAnimationFrame(() => {
-      form.current?.scrollTo({ top: restore, behavior: "instant" });
+      if (form.current) studioScrollPort(form.current).move(restore);
       if (tab !== "design" || next !== "design") form.current?.focus({ preventScroll: true });
     });
     if (target) aim(target.block);
@@ -182,7 +184,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const closePreview = useCallback(() => {
     setExpanded(false);
     requestAnimationFrame(() => {
-      form.current?.scrollTo({ top: editorTop.current, behavior: "instant" });
+      if (form.current) studioScrollPort(form.current).move(editorTop.current);
       const button = opener.current?.isConnected ? opener.current : previewButton.current;
       button?.focus({ preventScroll: true });
     });
@@ -207,7 +209,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   function openPreview(block?: PreviewChapter) {
     opener.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    editorTop.current = form.current?.scrollTop ?? 0;
+    editorTop.current = form.current ? studioScrollPort(form.current).position : 0;
     flushPendingEdits();
     setExpanded(true);
     aim(block);
@@ -225,16 +227,10 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     return <main className={s.splash} role="status"><span>Vowly</span>Открываем приглашение…</main>;
   }
   return (
-    <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-full={expanded} data-guests={guests}>
+    <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
       {expanded ? (
         <header className={s.reviewBar}>
-          <button type="button" className={s.reviewBack} data-preview-toggle
-            aria-expanded="true" aria-controls="studio-preview" onClick={closePreview}>
-            <ArrowLeft size={17}/> К правкам
-          </button>
           <span className={s.reviewTitle}>Предпросмотр приглашения</span>
-          {tab !== "publish" && <button type="button" className={s.previewAction}
-            onClick={() => go("publish")}>К публикации <ArrowRight size={16}/></button>}
         </header>
       ) : <>
         <header className={s.identity}>
@@ -329,7 +325,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               <button type="button" aria-label="Компьютер" title="Компьютер" aria-pressed={wide} onClick={() => setWide(true)}><Monitor size={18} aria-hidden="true"/><span>Компьютер</span></button>
             </div>
             <button type="button" className={s.editChapter} aria-label={"Изменить раздел: " + chapterTitles[chapter]}
-              onClick={editChapter}><PencilLine size={16} aria-hidden="true"/> Изменить блок</button>
+              onClick={editChapter}><PencilLine size={16} aria-hidden="true"/><span>Изменить блок</span></button>
+            {expanded && <button type="button" className={s.resumeEditing} data-preview-toggle
+              aria-expanded="true" aria-controls="studio-preview" onClick={closePreview}>
+              <ArrowLeft size={17} aria-hidden="true"/> К правкам
+            </button>}
           </div>
           {unavailable && <p className={s.missing} role="status">
             Раздел «{chapterTitles[unavailable]}» пока не виден гостям.

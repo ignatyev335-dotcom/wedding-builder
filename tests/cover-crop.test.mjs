@@ -73,3 +73,39 @@ test("pending image loads and hidden frames have no panning overflow", () => {
     }
   }
 });
+
+const frame = { width: 200, height: 400, naturalWidth: 200, naturalHeight: 400 };
+const at = (x, y) => ({ x, y });
+const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-8, a + " != " + b);
+
+test("pinching out keeps the touched photo point between the fingers, including when the midpoint moves", () => {
+  const next = photo.moveCoverCrop(whole, frame, at(50, 120), at(60, 100), 2);
+  assert.equal(next.fit, "CONTAIN");
+  assert.equal(next.zoom, 2);
+  near(next.x, .2);
+  near(next.y, .35);
+  const panned = photo.moveCoverCrop(next, frame, at(60, 100), at(50, 144));
+  near(panned.x, .25);
+  near(panned.y, .24);
+  assert.equal(panned.zoom, 2);
+});
+
+test("letterbox axes remain centered until the image fills that axis", () => {
+  const landscape = { width: 400, height: 300, naturalWidth: 800, naturalHeight: 400 };
+  const zoom = scale => photo.moveCoverCrop(whole, landscape, at(150, 140), at(130, 150), scale);
+  assert.equal(zoom(1.25).y, .5);
+  near(zoom(2).x, .425);
+  near(zoom(2).y, .3);
+  assert.deepEqual(photo.moveCoverCrop(zoom(2), landscape, at(130, 150), at(150, 140), .5), whole);
+});
+
+test("panning and pinching never expose a blank crop edge or exceed the saved zoom bounds", () => {
+  const zoomed = photo.moveCoverCrop(whole, frame, at(100, 200), at(-1000, 1000), 9);
+  assert.deepEqual(zoomed, { x: 1, y: 0, fit: "CONTAIN", zoom: 3 });
+  assert.deepEqual(photo.moveCoverCrop(zoomed, frame, at(0, 0), at(0, 0), 0), whole);
+  const legacy = { x: .25, y: .5 };
+  const wide = { ...frame, naturalWidth: 400 };
+  assert.deepEqual(photo.moveCoverCrop(legacy, wide, at(100, 200), at(50, 200)), center);
+  assert.deepEqual(photo.moveCoverCrop(legacy, wide, at(100, 200), at(100, 200)), legacy);
+  assert.deepEqual(photo.moveCoverCrop(whole, { ...frame, naturalWidth: 0 }, at(0, 0), at(20, 20), 2), whole);
+});

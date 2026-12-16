@@ -2,6 +2,7 @@
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
+import { studioScrollPort } from "./studio-scroll-port";
 import s from "./chronology-rail.module.css";
 
 const desktopWheel = "(any-hover: hover) and (any-pointer: fine)";
@@ -25,6 +26,7 @@ export function ChronologyRail<Code extends string>({
   field, title, previous, next, choices, labels, value, render, choose, controls,
 }: RailProps<Code>) {
   const id = useId();
+  const columns = Math.ceil(choices.length / 2);
   const rail = useRef<HTMLDivElement>(null);
   const initiallyAligned = useRef(false);
   const grip = useRef<Grip | null>(null);
@@ -73,7 +75,10 @@ export function ChronologyRail<Code extends string>({
       if (target !== left) row.scrollLeft = target;
       // Hand off the remainder of this very tick, not just the next wheel burst.
       const remainder = distance - (target - left);
-      if (remainder && editor) editor.scrollTop += remainder * parentRatio;
+      if (remainder && editor) {
+        const port = studioScrollPort(editor);
+        port.move(port.position + remainder * parentRatio);
+      }
     }
     function wheel(event: WheelEvent) {
       // Keep native horizontal gestures and zoom; only remap a vertical mouse wheel.
@@ -82,7 +87,7 @@ export function ChronologyRail<Code extends string>({
       const mode = event.deltaMode;
       if (event.deltaX || !event.deltaY) return;
       const unit = mode === 1 ? 18 : mode === 2 ? Math.max(1, row.clientWidth) : 1;
-      parentRatio = mode === 2 && editor ? editor.clientHeight / unit : 1;
+      parentRatio = mode === 2 && editor ? studioScrollPort(editor).clientHeight / unit : 1;
       event.preventDefault();
       pending += event.deltaY * unit;
       if (!frame) frame = requestAnimationFrame(flush);
@@ -137,14 +142,20 @@ export function ChronologyRail<Code extends string>({
     const row = rail.current;
     if (!row) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    row.scrollBy({ left: Math.max(105, row.clientWidth - 80) * direction, behavior: reduced ? "instant" : "smooth" });
+    const [first, second] = row.querySelectorAll<HTMLElement>("[data-option]");
+    if (!second) return;
+    // Page by complete columns, even on a narrow phone or after rotation.
+    const pitch = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    if (pitch <= 0) return;
+    const visible = Math.max(1, Math.floor((row.clientWidth + 1) / pitch));
+    row.scrollBy({ left: pitch * visible * direction, behavior: reduced ? "instant" : "smooth" });
   }
 
   return <section className={s.group} data-mixer={field} aria-labelledby={id + "-title"}>
     <header className={s.header}>
       <div>
         <h2 id={id + "-title"}>{title}</h2>
-        <p>{choices.includes(value) ? labels[value] : "Сохранённый вариант"}</p>
+        <p>{choices.includes(value) ? labels[value] : "Сохранённый вариант"} · {choices.length} вариантов</p>
       </div>
       <div className={s.buttons}>
         <button type="button" aria-label={previous} aria-controls={id + "-list"} disabled={edges.start} onClick={() => page(-1)}>
@@ -156,6 +167,21 @@ export function ChronologyRail<Code extends string>({
       </div>
     </header>
     <div ref={rail} className={s.rail} id={id + "-list"} role="radiogroup" aria-labelledby={id + "-title"}
+      style={{ gridTemplateColumns: `repeat(${columns}, var(--tile-width))` }}
+      onKeyDown={event => {
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
+            (event.key !== "ArrowUp" && event.key !== "ArrowDown")) return;
+        // Radios retain native Tab and horizontal navigation. Vertical arrows
+        // move within the column, including the unpaired last calendar.
+        const items = Array.from(event.currentTarget.querySelectorAll<HTMLInputElement>("input"));
+        const index = items.findIndex(item => item === event.target);
+        if (index < 0) return;
+        event.preventDefault();
+        const target = items[index < columns ? index + columns : index - columns];
+        if (!target) return;
+        target.focus();
+        target.click();
+      }}
       onPointerDown={grab} onPointerMove={pull} onPointerUp={release} onPointerCancel={release}
       onLostPointerCapture={release} onPointerLeave={(event)=>{ if (!grip.current?.moving) release(event); }}
       onClickCapture={event=>{

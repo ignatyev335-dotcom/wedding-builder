@@ -5,13 +5,31 @@ import Image from "next/image";
 import { useId, useRef, useState, type PointerEvent } from "react";
 import {
   centeredCrop, coverFrameRatio, cropFit, cropOverflow, cropPosition, cropZoom,
-  photoPalettes, wholePhotoCrop, type CoverCrop, type Point,
+  moveCoverCrop, photoPalettes, wholePhotoCrop, type CoverCrop, type Point,
 } from "@/features/constructor/lib/photo-composer";
 import s from "./cover-crop-editor.module.css";
 
 type Device = keyof typeof coverFrameRatio;
 type Palette = keyof typeof photoPalettes;
-type Gesture = { id: number; left: number; top: number; point: CoverCrop; overflow: Point };
+type FramePointer = PointerEvent<HTMLButtonElement>;
+type Gesture = {
+  bounds: { left: number; top: number; width: number; height: number; naturalWidth: number; naturalHeight: number };
+  pointers: Map<number, Point>;
+  touch: boolean;
+  start: { center: Point; distance: number };
+  origin: CoverCrop;
+  latest: CoverCrop;
+};
+
+function sample(pointers: Map<number, Point>) {
+  const [a, b] = pointers.values();
+  if (!b) return { center: a, distance: 0 };
+  return {
+    center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    distance: Math.hypot(a.x - b.x, a.y - b.y),
+  };
+}
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 function Frame({ photo, device, value, palette, disabled, update }: {
@@ -30,7 +48,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
   const position = cropPosition(preview);
   const percent = Math.round(cropZoom(preview) * 100);
   const contained = cropFit(preview) === "contain";
-  const whole = contained && percent === 100;
+  const whole = contained && cropZoom(preview) === 1;
   const colors = photoPalettes[palette];
   const locked = disabled || failed;
 
@@ -64,22 +82,51 @@ function Frame({ photo, device, value, palette, disabled, update }: {
     if (next && !locked && next.zoom !== cropZoom(current)) update(next);
   }
 
-  function cancel(event: PointerEvent<HTMLButtonElement>) {
-    if (gesture.current?.id !== event.pointerId) return;
+  function begin(event: FramePointer) {
+    const source = img.current;
+    const active = gesture.current;
+    const touch = event.pointerType === "touch";
+    if (locked || zooming.current || !source?.naturalWidth || !source.naturalHeight || event.button !== 0) return;
+    if (active ? !touch || !active.touch || active.pointers.size >= 2 : !event.isPrimary) return;
+    const { left, top, width, height } = event.currentTarget.getBoundingClientRect();
+    const bounds = active?.bounds ?? { left, top, width, height,
+      naturalWidth: source.naturalWidth, naturalHeight: source.naturalHeight };
+    const pointers = active?.pointers ?? new Map<number, Point>();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+    const origin = active?.latest ?? current;
+    gesture.current = { bounds, pointers, touch, start: sample(pointers), origin, latest: origin };
+  }
+
+  function cancel(event: FramePointer) {
+    if (!gesture.current?.pointers.has(event.pointerId)) return;
     gesture.current = null;
     setDraft(null);
   }
 
-  function move(event: PointerEvent<HTMLButtonElement>, commit: boolean) {
-    const start = gesture.current;
-    if (start?.id !== event.pointerId) return;
-    const delta = { x: event.clientX - start.left, y: event.clientY - start.top };
-    const axis = (key: keyof Point) => start.overflow[key] > 1
-      ? clamp(start.point[key] - delta[key] / start.overflow[key]) : start.point[key];
-    const next = { ...start.point, x: axis("x"), y: axis("y") };
-    if (!commit) return setDraft(next);
-    cancel(event);
-    if (!locked && (next.x !== current.x || next.y !== current.y)) update(next);
+  function move(event: FramePointer, release: boolean) {
+    const active = gesture.current;
+    if (!active?.pointers.has(event.pointerId)) return;
+    const { pointers, bounds, origin, start } = active;
+    pointers.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+    const { center, distance } = sample(pointers);
+    const next = moveCoverCrop(origin, bounds, start.center, center, start.distance ? distance / start.distance : 1);
+    active.latest = next;
+    if (release) {
+      pointers.delete(event.pointerId);
+      if (!pointers.size) {
+        gesture.current = null;
+        setDraft(null);
+        if (!locked && (next.x !== current.x || next.y !== current.y || cropZoom(next) !== cropZoom(current))) {
+          update(next);
+        }
+        return;
+      }
+      // Continue panning with the remaining finger without jumping or saving twice.
+      active.start = sample(pointers);
+      active.origin = next;
+    }
+    setDraft(next);
   }
 
   return <>
@@ -94,15 +141,21 @@ function Frame({ photo, device, value, palette, disabled, update }: {
         disabled={locked || percent <= 100} onClick={() => zoomTo(percent - 10)}>
         <Minus size={20} aria-hidden="true" />
       </button>
-      <input type="range" min={100} max={300} step={5} value={percent}
+      <input type="range" min={100} max={300} step={1} value={percent}
         disabled={locked} data-crop-zoom="" aria-label="Масштаб фото" aria-valuetext={percent + "%"}
         onPointerDown={(event) => {
-          if (!event.isPrimary || event.button !== 0) return;
+          if (!event.isPrimary || event.button !== 0 || gesture.current) return;
           zooming.current = true;
           event.currentTarget.setPointerCapture(event.pointerId);
         }}
-        onKeyDown={() => { zooming.current = true; }}
-        onChange={event => zoomTo(event.currentTarget.valueAsNumber)}
+        onKeyDown={event => {
+          if (gesture.current) return;
+          zooming.current = true;
+          if (!["ArrowRight", "ArrowUp", "ArrowLeft", "ArrowDown"].includes(event.key)) return;
+          event.preventDefault();
+          zoomTo(percent + (event.key === "ArrowRight" || event.key === "ArrowUp" ? 5 : -5));
+        }}
+        onChange={event => { if (!gesture.current) zoomTo(event.currentTarget.valueAsNumber); }}
         onPointerUp={finishZoom} onPointerCancel={finishZoom} onLostPointerCapture={finishZoom}
         onKeyUp={finishZoom} onBlur={finishZoom} />
       <button type="button" data-crop-zoom-step="1" aria-label="Увеличить фото"
@@ -113,17 +166,12 @@ function Frame({ photo, device, value, palette, disabled, update }: {
     </div>
     <button className={s.frame} type="button" disabled={locked}
       data-cover-crop-frame={device} data-whole={whole}
-      aria-label="Подвинуть фото внутри рамки" aria-describedby={hint}
+      aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
         aspectRatio: coverFrameRatio[device],
         background: `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
-      onPointerDown={(event) => {
-        if (!event.isPrimary || event.button !== 0 || gesture.current || zooming.current || whole) return;
-        event.currentTarget.setPointerCapture(event.pointerId);
-        gesture.current = { id: event.pointerId, left: event.clientX, top: event.clientY,
-          point: current, overflow: overflow(current) };
-      }}
+      onPointerDown={begin}
       onPointerMove={event => move(event, false)} onPointerUp={event => move(event, true)}
       onPointerCancel={cancel} onLostPointerCapture={cancel}
       onKeyDown={(event) => {
@@ -145,9 +193,11 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       {!whole && !failed && <span className={s.grip} aria-hidden="true"><Move size={17} /></span>}
     </button>
     <div className={s.note}>
-      <p id={hint}>{failed ? "Фото не открылось. Загрузите его ещё раз."
-        : whole ? "Виден весь снимок. Приблизьте его, чтобы выбрать фрагмент."
-        : "Подвиньте фото пальцем, мышью или стрелками. Края могут обрезаться."}</p>
+      <p id={hint}>{failed ? "Фото не открылось. Загрузите его ещё раз." : <>
+        <span className={s.touchHint}>Меняйте масштаб двумя пальцами, двигайте фото одним.</span>
+        <span className={s.mouseHint}>{whole ? "Виден весь снимок. Приблизьте его, чтобы выбрать фрагмент."
+          : "Подвиньте фото мышью или стрелками. Края могут обрезаться."}</span>
+      </>}</p>
       {!failed && <button type="button" className={s.command} data-crop-reset=""
         disabled={disabled || (value?.x === .5 && value.y === .5 && percent === 100)}
         onClick={() => update(value ? { ...value, ...centeredCrop, zoom: 1 } : centeredCrop)}>

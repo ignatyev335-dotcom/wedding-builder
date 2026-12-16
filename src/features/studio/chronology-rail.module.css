@@ -42,11 +42,12 @@
 .buttons button:disabled { opacity: .42; }
 .rail {
   display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: clamp(113px, 42%, 162px);
+  /* Two complete columns on phones, more as the editor grows. */
+  --tile-width: clamp(130px, 50% - 5px, 204px);
+  grid-template-rows: repeat(2, 1fr);
   align-items: stretch;
   min-width: 0;
-  gap: 8px;
+  gap: 11px 10px;
   padding: 5px 5px 8px;
   margin-inline: -5px;
   overflow: auto hidden;
@@ -75,7 +76,7 @@
 .card {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: 93px minmax(22px, auto);
+  grid-template-rows: 1fr minmax(32px, auto);
   border: 1px solid var(--rule);
   border-radius: 9px;
   overflow: hidden;
@@ -91,20 +92,21 @@
   background: var(--chronology-paper, #f8f2e8);
 }
 .sample > * { min-width: 0; max-width: 100%; }
+.group[data-mixer="timerStyle"] .sample { min-height: clamp(82px, 26cqi, 100px); }
 .label {
   display: grid;
   place-items: center;
-  padding: 5px 3px;
+  padding: 6px 21px;
   text-align: center;
   background: var(--sheet);
-  font: 500 12px/1.2 var(--studio-sans);
+  font: 500 13px/1.25 var(--studio-sans);
 }
 .selected {
   display: none;
   position: absolute;
-  inset: 4px 4px auto auto;
+  inset: auto 5px 8px auto;
   box-sizing: content-box;
-  padding: 3px;
+  padding: 2px;
   border-radius: 50%;
   color: white;
   background: var(--wine);
@@ -183,5 +185,4 @@
   .rail::-webkit-scrollbar-thumb:hover { background:#84645e; }
   .option input { cursor: grab; }
   .rail[data-rail-dragging] .option input, .rail[data-rail-dragging] { cursor: grabbing; }
-  @media (min-width:880px) { .card { grid-template-rows: 101px minmax(22px, auto); } }
 }

@@ -64,6 +64,32 @@ export function cropOverflow(
   return { x: overflow(frameWidth, imageWidth), y: overflow(frameHeight, imageHeight) };
 }
 
+// Points are pixel coordinates inside the frame. Track the image point under
+// the fingers, not the image centre, when the pinch changes scale and position.
+export function moveCoverCrop(
+  value: CoverCrop,
+  frame: { width: number; height: number; naturalWidth: number; naturalHeight: number },
+  from: Point, to: Point, scale = 1,
+): CoverCrop {
+  const { width, height, naturalWidth, naturalHeight } = frame;
+  if (![width, height, naturalWidth, naturalHeight].every(n => Number.isFinite(n) && n > 0) ||
+      ![scale, from.x, from.y, to.x, to.y].every(Number.isFinite)) return value;
+  const start = cropZoom(value);
+  const zoom = scale === 1 ? start : Math.min(3, Math.max(1, Math.round(start * scale * 100) / 100));
+  if (zoom === start && from.x === to.x && from.y === to.y) return value;
+  const next = zoom === start ? value : { ...value, zoom };
+  const before = cropOverflow(width, height, naturalWidth, naturalHeight, value);
+  const after = cropOverflow(width, height, naturalWidth, naturalHeight, next);
+  function axis(key: keyof Point, size: number) {
+    if (!after[key]) return zoom === start ? value[key] : .5;
+    if (zoom === start && from[key] === to[key]) return value[key];
+    const anchor = from[key] - size / 2 + (value[key] - .5) * before[key];
+    const offset = anchor * (zoom / start) - (to[key] - size / 2);
+    return Math.max(0, Math.min(1, .5 + offset / after[key]));
+  }
+  return { ...next, x: axis("x", width), y: axis("y", height) };
+}
+
 export const photoComposerSchema = z.object({
   palette: z.enum(photoPaletteCodes),
   overlay: z.enum(photoOverlayCodes),

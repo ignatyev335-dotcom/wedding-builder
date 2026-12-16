@@ -68,7 +68,9 @@ async function layout(page, name, mode = "mobile") {
       fits: [el, bar, view, document.documentElement].every(node => node.scrollWidth <= node.clientWidth + 1),
       spaced: buttons.every((rect, i) => rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0
         && rect.bottom <= innerHeight && (!i || buttons[i-1].right <= rect.left + 1)),
-      scrolls: view.scrollHeight > view.clientHeight && view.tabIndex === 0,
+      scrolls: (matchMedia("(max-width: 879px) and (pointer: coarse)").matches
+        ? document.documentElement.scrollHeight > innerHeight && getComputedStyle(view).overflowY === "visible"
+        : view.scrollHeight > view.clientHeight) && view.tabIndex === 0,
     };
   });
   assert.deepEqual(audit, { fits: true, spaced: true, scrolls: true }, name);
@@ -82,9 +84,11 @@ async function scrollbar(node, touch) {
     arrows: getComputedStyle(el, "::-webkit-scrollbar-button").display,
     overflow: getComputedStyle(el).overflowY,
   }));
-  assert.match(metrics.overflow, /auto|scroll/);
-  if (touch) assert.equal(metrics.gap, 0, "No permanent gutter on a touch screen");
-  else {
+  if (touch) {
+    assert.equal(metrics.overflow, "visible", "Touch uses the document, not a nested scroller");
+    assert.equal(metrics.gap, 0, "No permanent gutter on a touch screen");
+  } else {
+    assert.match(metrics.overflow, /auto|scroll/);
     assert.equal(metrics.width, "5px");
     assert.equal(metrics.arrows, "none");
     assert.ok(metrics.gap <= 5, "The native scrollbar should not take a second strip of space");
@@ -107,7 +111,7 @@ async function desktop(page) {
   await scrollbar(paper(page), false);
   const view = paper(page);
   const normalWidth = (await view.boundingBox()).width;
-  assert.ok(normalWidth < 500);
+  assert.ok(normalWidth >= 450 && normalWidth < 500, "The phone proof is wider on desktop");
   // Drag the actual thumb on classic-scrollbar systems; overlay systems have no gutter.
   const box = await view.boundingBox();
   if (await view.evaluate(el => el.offsetWidth > el.clientWidth)) {
@@ -142,6 +146,7 @@ async function desktop(page) {
   await toggle(page).click();
   await layout(page, "1440-expanded", "desktop");
   assert.equal(await panel(page).isVisible(), false);
+  assert.ok(await frame(page).getByRole("button",{name:"К правкам",exact:true}).isVisible());
   await readingPosition(page, .44);
   await page.keyboard.press("Escape");
   await readingPosition(page, .44);
@@ -165,6 +170,23 @@ async function editing(page, width, touch) {
     await open();
     await scrollbar(paper(page), true);
     await layout(page, "390-cover");
+    assert.ok(Math.abs((await paper(page).boundingBox()).width - 390) < 1, "Full phone width");
+    const backBox = await frame(page).getByRole("button",{name:"К правкам",exact:true}).boundingBox();
+    assert.ok(backBox.x + backBox.width >= 370 && backBox.y >= 770, "Back is in the right thumb zone");
+    const cdp = await page.context().newCDPSession(page);
+    const touchAt = (type,y) => cdp.send("Input.dispatchTouchEvent",{
+      type, touchPoints:type==="touchEnd" ? [] : [{x:185,y}],
+    });
+    try {
+      await touchAt("touchStart",580);
+      for(const y of [540,490,450,400,350]) {
+        await touchAt("touchMove",y);
+        await page.waitForTimeout(24);
+      }
+      await touchAt("touchEnd");
+      await page.waitForFunction(()=>window.scrollY > 50);
+      assert.equal(await paper(page).evaluate(el=>el.scrollTop),0,"Swipe scrolls the browser document");
+    } finally { await cdp.detach(); }
     await page.setViewportSize({ width: 320, height: 640 });
     await select(page).selectOption("COUNTDOWN");
     await layout(page, "320-countdown");
@@ -205,6 +227,21 @@ async function editing(page, width, touch) {
   await activate(page.locator('[data-studio-tab="content"]'));
   if (!await welcome.isVisible()) await activate(page.locator('[data-studio-block="WELCOME"] button[aria-expanded]'));
   assert.equal(await welcome.inputValue(), text);
+  if(touch) {
+    await activate(page.locator('[data-studio-tab="design"]'));
+    await activate(page.locator('[data-design-tab="date"]'));
+    const datePreview=page.locator('[data-style-preview="WELCOME"]');
+    await datePreview.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+    await settled(page);
+    const editorTop=await page.evaluate(()=>window.scrollY);
+    await activate(datePreview);
+    await paper(page).waitFor();
+    assert.equal(await select(page).inputValue(),"WELCOME");
+    await activate(frame(page).getByRole("button",{name:"К правкам",exact:true}));
+    await page.locator('[data-design-tab="date"][aria-selected="true"]').waitFor();
+    await settled(page);
+    assert.ok(Math.abs(await page.evaluate(()=>window.scrollY)-editorTop)<15,"Return to the same calendar position");
+  }
 }
 
 try {

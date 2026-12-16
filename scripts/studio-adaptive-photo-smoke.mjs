@@ -10,7 +10,7 @@ const shots=process.env.VOWLY_SCREEN_DIR;
 if (shots) await mkdir(shots,{recursive:true});
 
 async function client(width,height,touch=false) {
-  const page=await browser.newPage({viewport:{width,height},hasTouch:touch,reducedMotion:"reduce",locale:"ru-RU"});
+  const page=await browser.newPage({viewport:{width,height},hasTouch:touch,isMobile:touch,reducedMotion:"reduce",locale:"ru-RU"});
   await page.route("**/*",route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
   await page.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
   return page;
@@ -31,6 +31,22 @@ async function photo(page,width,height) {
   return {name:"synthetic-"+width+"-"+height+".png",mimeType:"image/png",buffer:Buffer.from(encoded.split(",")[1],"base64")};
 }
 
+async function touchCrop(page, crop, from, to, { focus = .5, pan = 0, cancel = false } = {}) {
+  await crop.locator("img").evaluate(img=>img.decode());
+  await crop.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+  const box=await crop.boundingBox();
+  const x=Math.round(box.x + box.width*focus), y=Math.round(box.y + box.height/2);
+  const cdp=await page.context().newCDPSession(page);
+  const points=(d,dx=0)=>d ? [{id:1,x:x-d,y},{id:2,x:x+d,y}] : [{id:1,x:x+dx,y}];
+  const send=(type,touchPoints)=>cdp.send("Input.dispatchTouchEvent",{type,touchPoints});
+  try {
+    await send("touchStart",points(from));
+    await send("touchMove",points(to,pan));
+    await send(cancel ? "touchCancel" : "touchEnd",[]);
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  } finally { await cdp.detach(); }
+}
+
 const draftPayload=page=>page.evaluate(async()=>{
   const id=location.pathname.split("/").at(-1);
   const r=await fetch("/api/wedding-sites/"+id,{cache:"no-store"});
@@ -39,7 +55,7 @@ const draftPayload=page=>page.evaluate(async()=>{
 });
 
 try {
-  for (const [width,height,photoW,photoH] of [[1440,900,1600,800],[320,720,750,1280]]) {
+  for (const [width,height,photoW,photoH] of [[320,720,750,1280],[1440,900,1600,800]]) {
     const owner=await client(width,height,width<880);
     const errors=[];
     owner.on("pageerror",error=>errors.push(error.message));
@@ -65,6 +81,34 @@ try {
     assert.equal(await crop.getAttribute("data-cover-crop-frame"),"mobile");
     assert.equal(await fit(),"contain");
     const mobileSource = await crop.locator("img").getAttribute("src");
+    const touch = width < 880;
+    assert.equal(await step(1).isVisible(), !touch);
+    assert.equal(await step(-1).isVisible(), !touch);
+    assert.ok(await pct.isVisible(),"zoom also has a single-pointer, keyboard-accessible control");
+    if (touch) {
+      assert.equal(await crop.evaluate(el=>getComputedStyle(el).touchAction),"none");
+      await touchCrop(owner,crop,20,40,{focus:.4});
+      assert.equal(await pct.inputValue(),"200","pinch starts from a fully visible photo");
+      await saved();
+      const pinch = (await draftPayload(owner)).photoComposer;
+      assert.ok(Math.abs(pinch.cropMobile.x-.4)<.02,"off-centre pinch keeps the touched point");
+      assert.equal(pinch.cropMobile.zoom,2);
+      assert.equal(pinch.cropDesktop.zoom,1,"the other device is untouched");
+      if (shots) await owner.screenshot({path:shots+"/pinch-phone-"+width+".png"});
+      await touchCrop(owner,crop,0,0,{pan:18});
+      await saved();
+      const pan=(await draftPayload(owner)).photoComposer;
+      assert.ok(pan.cropMobile.x<pinch.cropMobile.x-.08,"dragging right moves the image right");
+      assert.equal(pan.cropMobile.zoom,2);
+      await touchCrop(owner,crop,20,40,{cancel:true});
+      assert.equal(await pct.inputValue(),"200","an interrupted pinch discards its draft");
+      await touchCrop(owner,crop,40,20);
+      assert.equal(await pct.inputValue(),"100");
+      await saved();
+      assert.deepEqual((await draftPayload(owner)).photoComposer.cropMobile,{x:.5,y:.5,fit:"CONTAIN",zoom:1});
+      assert.equal(await owner.evaluate(()=>visualViewport.scale),1,"pinch adjusts the image, not the page");
+      console.log("PASS",width,"anchored two-finger pinch, one-finger pan, cancellation, zoom-out and separate frames");
+    }
     await chooseDevice("desktop");
     assert.equal(await crop.getAttribute("data-cover-crop-frame"),"desktop");
     assert.equal(await fit(),"contain");
@@ -72,10 +116,14 @@ try {
     if (shots) await owner.screenshot({path:shots+"/whole-desktop-from-"+width+".png"});
     await owner.getByRole("button",{name:"Заполнить экран",exact:true}).click();
     assert.equal(await fit(),"cover");
-    await step(1).click();
-    await step(1).click();
-    assert.equal(await pct.inputValue(),"120");
-    await step(-1).click();
+    if (touch) {
+      await touchCrop(owner,crop,50,55);
+    } else {
+      await step(1).click();
+      await step(1).click();
+      assert.equal(await pct.inputValue(),"120");
+      await step(-1).click();
+    }
     assert.equal(await pct.inputValue(),"110");
     await pct.focus();
     await owner.keyboard.press("ArrowRight");
@@ -94,12 +142,13 @@ try {
     assert.equal(await pct.inputValue(),"100");
     if (shots) await owner.screenshot({path:shots+"/whole-phone-from-"+width+".png"});
     await owner.reload();
+    await owner.locator('[data-vowly-studio="ready"]').waitFor();
     await crop.waitFor();
     await chooseDevice("desktop");
     assert.equal(await pct.inputValue(),"115","desktop framing survives reload");
     assert.equal(await fit(),"cover");
     await owner.locator('[data-studio-tab="publish"]').click();
-    await owner.getByRole("button",{name:"Опубликовать приглашение",exact:true}).click();
+    await owner.getByTestId("publication-submit").click();
     const link=owner.locator(".publish-result > a");
     await link.waitFor();
     const url=await link.getAttribute("href");

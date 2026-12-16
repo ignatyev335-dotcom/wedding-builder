@@ -762,3 +762,82 @@ h2.heading { font-size: 29px; }
   .studio :is(.paper, .panel) { scrollbar-width: none; }
   .studio :is(.paper, .panel)::-webkit-scrollbar { display: none; }
 }
+
+/* One unmistakable way back from the expanded preview. */
+.viewbar .resumeEditing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  white-space: nowrap;
+  font: 550 14px/1.3 var(--studio-sans);
+}
+.viewbar .resumeEditing {
+  flex: none;
+  padding-inline: 14px;
+  color: var(--sheet);
+  background: var(--wine);
+  border-radius: 30px;
+}
+.viewbar .resumeEditing svg { flex: none; }
+@media (max-width: 879px) {
+  .studio[data-full="true"] .viewbar .editChapter {
+    width: 44px;
+    min-width: 44px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--tint);
+  }
+  .studio[data-full="true"] .viewbar .editChapter span { display: none; }
+  .studio[data-full="true"] .viewbar .jump { margin-inline-end: auto; }
+  .reviewBar { display: flex; }
+}
+@media (min-width: 880px) {
+  .editor { flex-basis: clamp(410px, 36vw, 530px); }
+  .paper { width: min(100%, 460px); }
+  .studio[data-full="true"] .reviewBar { display: none; }
+  .studio[data-full="true"] .viewbar {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto;
+    max-width: min(100%, 1050px);
+    gap: clamp(9px, 1.25vw, 17px);
+  }
+  .studio[data-full="true"] .viewbar .resumeEditing { justify-self: end; }
+}
+
+/* The iPhone browser can react to document scroll, not a second scroller
+   filling its viewport. Keep navigation fixed in the thumb zone. */
+@media (max-width: 879px) and (pointer: coarse) {
+  :global(html):has(.studio[data-native-scroll="true"]),
+  :global(body):has(.studio[data-native-scroll="true"]) { overflow-x: clip; }
+  .studio[data-native-scroll="true"] {
+    height: auto;
+    min-height: 100svh;
+    overflow-anchor: none;
+    grid-template: "identity actions" auto "alert alert" auto "work work" 1fr / minmax(0, 1fr) auto;
+  }
+  .studio[data-native-scroll="true"][data-full="true"] {
+    grid-template: "review" auto "alert" auto "work" 1fr / minmax(0, 1fr);
+  }
+  .studio[data-native-scroll="true"] :is(.panel, .paper) {
+    overflow: visible;
+    overscroll-behavior: auto;
+  }
+  .studio[data-native-scroll="true"] .inner { padding-bottom: 20px; }
+  .studio[data-native-scroll="true"] .work { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .studio[data-native-scroll="true"][data-full="true"] .work { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+  .studio[data-native-scroll="true"] :is(.tabs, .viewbar) {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 20;
+  }
+  .studio[data-native-scroll="true"] .paper { container-type: inline-size; }
+  .studio[data-native-scroll="true"] .paper [data-photo-hero] { min-height: calc(100svh - 120px); }
+  .studio[data-native-scroll="true"] .paper [data-photo-hero]:not(:has([data-cover-portrait])):not([data-cover-layout]) {
+    min-height: min(76svh, 490px);
+  }
+  .studio[data-native-scroll="true"] .missing {
+    position: fixed;
+    z-index: 21;
+  }
+}

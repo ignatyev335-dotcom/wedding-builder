@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from "react";
 import type { ContentBlockCode } from "@/entities/wedding/model";
 import c from "./studio-content.module.css";
+import { studioScrollPort } from "./studio-scroll-port";
 
 type Session = {
   code: ContentBlockCode;
@@ -25,8 +26,9 @@ type Session = {
 function slot(d: Session) {
   const panel = d.panel.getBoundingClientRect();
   const list = d.list.getBoundingClientRect();
-  if (d.x < list.left || d.x > list.right || d.y < Math.max(panel.top, list.top) ||
-      d.y > Math.min(panel.bottom, list.bottom)) return;
+  const viewport = studioScrollPort(d.panel);
+  if (d.x < list.left || d.x > list.right || d.y < Math.max(panel.top, list.top, viewport.top) ||
+      d.y > Math.min(panel.bottom, list.bottom, viewport.bottom)) return;
   const from = d.order.indexOf(d.code);
   const rows = [...d.list.querySelectorAll<HTMLElement>("[data-movable]")];
   const first = rows[0]?.getBoundingClientRect();
@@ -92,12 +94,15 @@ export function useSectionDrag(order: ContentBlockCode[], move: (from: ContentBl
   function scroll(d: Session) {
     if (current.current !== d) return;
     const bounds = d.panel.getBoundingClientRect();
-    if (d.x >= bounds.left && d.x <= bounds.right && d.y >= bounds.top && d.y <= bounds.bottom) {
-      const nearTop = Math.max(0, 52 - (d.y - bounds.top));
-      const nearBottom = Math.max(0, 52 - (bounds.bottom - d.y));
-      const previous = d.panel.scrollTop;
-      d.panel.scrollTop += Math.round((nearBottom - nearTop) * .28);
-      if (previous !== d.panel.scrollTop) updateSlot(d);
+    const viewport = studioScrollPort(d.panel);
+    if (d.x >= bounds.left && d.x <= bounds.right && d.y >= viewport.top && d.y <= viewport.bottom) {
+      const nearTop = Math.max(0, 52 - (d.y - viewport.top));
+      const nearBottom = Math.max(0, 52 - (viewport.bottom - d.y));
+      const delta = Math.round((nearBottom - nearTop) * .28);
+      if (delta) {
+        viewport.move(viewport.position + delta);
+        if (viewport.position !== studioScrollPort(d.panel).position) updateSlot(d);
+      }
     }
     d.frame = requestAnimationFrame(() => scroll(d));
   }

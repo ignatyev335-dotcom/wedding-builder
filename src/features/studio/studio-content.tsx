@@ -21,6 +21,8 @@ import { defaultNoFlowersText, legacyNoFlowersText } from "./invitation-copy";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
 
+import { studioScrollPort } from "./studio-scroll-port";
+
 type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void; focus: (block: StudioBlock | "HERO") => void };
 type Store = ReturnType<typeof useWeddingStore.getState>;
 type Target = { block: StudioBlock | "HERO" };
@@ -84,12 +86,14 @@ function reveal(node: HTMLElement, align: "start" | "center" | "nearest" = "star
   const area = node.closest<HTMLElement>('[data-studio-page="content"]');
   if (!area) return;
   const box = node.getBoundingClientRect();
-  const top = box.top - area.getBoundingClientRect().top;
+  const port = studioScrollPort(area);
+  const height = port.bottom - port.top;
+  const top = box.top - port.top;
   const bottom = top + box.height;
-  const offset = align === "center" ? top - (area.clientHeight - box.height) / 2
-    : align === "nearest" ? (top < 60 ? top - 60 : Math.max(0, bottom - area.clientHeight + 10))
+  const offset = align === "center" ? top - (height - box.height) / 2
+    : align === "nearest" ? (top < 60 ? top - 60 : Math.max(0, bottom - height + 10))
     : top - 12;
-  area.scrollTop += offset;
+  port.move(port.position + offset);
 }
 
 function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
@@ -231,7 +235,10 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
     // Keep the clicked row in place if opening it collapses a larger form above.
     if (tapped?.node.isConnected) {
       const area = root.closest<HTMLElement>('[data-studio-page="content"]');
-      if (area) area.scrollTop += tapped.node.getBoundingClientRect().top - tapped.top;
+      if (area) {
+        const port = studioScrollPort(area);
+        port.move(port.position + tapped.node.getBoundingClientRect().top - tapped.top);
+      }
       return;
     }
     if (!editTarget || editTarget === local.source || !selected) return;

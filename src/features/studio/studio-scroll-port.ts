@@ -1,0 +1,29 @@
+"use client";
+
+export const touchDocumentQuery = "(max-width: 879px) and (pointer: coarse)";
+
+export function usesStudioDocumentScroll(area: HTMLElement) {
+  return Boolean(area.closest('[data-vowly-studio][data-native-scroll="true"]')) &&
+    window.matchMedia(touchDocumentQuery).matches;
+}
+
+export function studioScrollPort(area: HTMLElement) {
+  if (usesStudioDocumentScroll(area)) {
+    const root = document.scrollingElement ?? document.documentElement;
+    const toolbar = area.closest("[data-vowly-studio]")?.querySelector<HTMLElement>(
+      '[data-preview-toolbar], nav[aria-label="Редактор приглашения"]',
+    );
+    const bottom = toolbar ? Math.min(window.innerHeight, toolbar.getBoundingClientRect().top) : window.innerHeight;
+    return {
+      top: 0, bottom: Math.max(0, bottom), position: root.scrollTop,
+      scrollHeight: root.scrollHeight, clientHeight: root.clientHeight, isDocument: true,
+      move: (top: number) => window.scrollTo({ top, behavior: "instant" }),
+    };
+  }
+  const rect = area.getBoundingClientRect();
+  return {
+    top: rect.top, bottom: rect.top + area.clientHeight, position: area.scrollTop,
+    scrollHeight: area.scrollHeight, clientHeight: area.clientHeight, isDocument: false,
+    move: (top: number) => area.scrollTo({ top, behavior: "instant" }),
+  };
+}

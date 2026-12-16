@@ -41,7 +41,8 @@
   touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: 0 0 0 1px #6b423d40, 0 8px 26px #4127241b;
 }
-.editor .frame[data-whole="true"] { touch-action: pan-y; cursor: default; }
+.editor .frame:disabled { touch-action: auto; }
+.editor .frame[data-whole="true"] { cursor: default; }
 .editor .frame[data-whole="false"]:enabled { cursor: grab; }
 .editor .frame[data-whole="false"]:enabled:active { cursor: grabbing; }
 .frame[data-cover-crop-frame="desktop"] { width: min(100%, 490px); }
@@ -54,6 +55,13 @@
 .note { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
 .note p { flex: 1 1 155px; margin: 0; }
 .editor .command { padding: 6px 10px; font-size: 13px; }
+.touchHint { display: none; }
+@media (pointer: coarse) {
+  .zoom { grid-template-columns: minmax(0, 1fr) 4.5ch; }
+  .editor .zoom button, .mouseHint { display: none; }
+  .touchHint { display: inline; }
+  .editor .frame { -webkit-touch-callout: none; }
+}
 @media (hover: hover) {
   .editor .zoom button:enabled:hover, .editor .command:enabled:hover { background: var(--tint); }
 }

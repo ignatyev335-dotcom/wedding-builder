@@ -35,7 +35,7 @@ try{
     await main("design").click();
     await design("date").click();
     const picker=page.locator("[data-chronology-collection]");
-    await picker.waitFor({timeout:3000});
+    await picker.waitFor();
     assert.equal(await picker.getAttribute("data-chronology-finish"),"relief");
     const calendar=picker.locator('[data-mixer="calendarStyle"]');
     const timer=picker.locator('[data-mixer="timerStyle"]');
@@ -67,6 +67,27 @@ try{
     assert.equal(await canvas.locator("[data-clock-inspect]").count(),0);
     assert.deepEqual(await options(calendar),calendarCodes);
     assert.deepEqual(await options(timer),timerCodes);
+    for (const [group, count] of [[calendar,15], [timer,12]]) {
+      const tiles = await group.getByRole("radiogroup").evaluate(el=>{
+        const cards = [...el.querySelectorAll("[data-option]")];
+        const boxes = cards.map(card => card.getBoundingClientRect());
+        const samples = cards.map(card=>card.querySelector("[data-calendar-sample],[data-countdown-sample]").getBoundingClientRect());
+        return {
+          rows: new Set(boxes.map(box=>Math.round(box.top))).size,
+          columns: new Set(boxes.map(box=>Math.round(box.left))).size,
+          tileWidth: Math.min(...boxes.map(box=>box.width)),
+          sampleWidth: Math.min(...samples.map(box=>box.width)),
+          noVerticalOverflow: el.scrollHeight <= el.clientHeight + 1,
+          contained: samples.every((sample,i)=>sample.left>=boxes[i].left && sample.right<=boxes[i].right &&
+            sample.top>=boxes[i].top && sample.bottom<=boxes[i].bottom),
+        };
+      });
+      assert.equal(tiles.rows,2,"both collections have two rows at "+width);
+      assert.equal(tiles.columns,Math.ceil(count/2),"rows use the same column boundaries");
+      assert.ok(tiles.tileWidth >= (width>=880 ? 175 : 130),JSON.stringify(tiles));
+      assert.ok(tiles.sampleWidth >= (group===calendar ? 109 : 118),JSON.stringify(tiles));
+      assert.ok(tiles.noVerticalOverflow && tiles.contained,JSON.stringify(tiles));
+    }
     assert.equal(await picker.locator("details, summary").count(),0,"both collections are visible without separate sub-tabs or disclosures");
     assert.equal(await picker.getByText("Кинолента",{exact:true}).count(),0);
     if(width===1440){
@@ -78,8 +99,8 @@ try{
       const editor=page.locator('[data-studio-page="design"]');
       const left=()=>rail.evaluate(el=>el.scrollLeft);
       const top=()=>editor.evaluate(el=>el.scrollTop);
-      const before=await top();
       await rail.hover();
+      const before=await top();
       await page.mouse.wheel(0,360);
       await page.waitForFunction(()=>document.querySelector('[data-mixer="calendarStyle"] [role=radiogroup]').scrollLeft>80,
         null,{timeout:2500});
@@ -134,12 +155,20 @@ try{
     const moreCalendars=["PORCELAIN","VELLUM","GARLAND"];
     const sequence=width<880 ? ["ARCH","BOTANICAL","SEAL","PETALS",...moreCalendars] : [...shared,"ALMANAC","PLATE",...moreCalendars];
     if(width<880){
-      await calendar.getByRole("button",{name:"Следующие календари"}).click();
-      assert.ok(await calendar.getByRole("radiogroup").evaluate(el=>el.scrollLeft>0),"touch helper can reveal more samples");
+      await calendar.getByRole("button",{name:"Следующие календари"}).tap();
+      const offset=await calendar.getByRole("radiogroup").evaluate(el=>{
+        const cells=el.querySelectorAll("[data-option]");
+        return cells[2].getBoundingClientRect().left-el.getBoundingClientRect().left;
+      });
+      assert.ok(Math.abs(offset-5)<=1,"touch helper reveals the next two complete columns");
     } else {
       await option(calendar,"ARCH").getByRole("radio").focus();
       await page.keyboard.press("ArrowRight");
       assert.equal(await option(calendar,"BOTANICAL").getByRole("radio").isChecked(),true,"keyboard navigation still selects");
+      await page.keyboard.press("ArrowDown");
+      assert.equal(await option(calendar,"MONTH").getByRole("radio").isChecked(),true,"down selects the tile directly below");
+      await page.keyboard.press("ArrowUp");
+      assert.equal(await option(calendar,"BOTANICAL").getByRole("radio").isChecked(),true,"up returns to the same column");
     }
     for(const code of sequence){
       await option(calendar,code).click();
@@ -156,13 +185,19 @@ try{
       if(width>=880) aligned(await inspect(preview("countdown",code)),code);
     }
     const countdownScene=preview("countdown","DIAL");
+    const railPositions = () => picker.getByRole("radiogroup").evaluateAll(els=>els.map(el=>el.scrollLeft));
+    const previousPosition = await railPositions();
     if(width<880) await timer.getByRole("button",{name:"Посмотреть отсчёт",exact:true}).tap();
     aligned(await inspect(countdownScene),"mobile/desktop preview");
     if(shots) {
       await page.evaluate(()=>document.fonts.ready);
       await countdownScene.screenshot({path:shots+"/clock-"+width+".png"});
     }
-    if(width<880) await page.getByRole("button",{name:"К правкам",exact:true}).tap();
+    if(width<880) {
+      await page.getByRole("button",{name:"К правкам",exact:true}).tap();
+      await picker.waitFor();
+      assert.deepEqual(await railPositions(),previousPosition,"returning keeps the user's place in both grids");
+    }
     await option(calendar,"GARLAND").click();
     await preview("calendar","GARLAND").waitFor({state:"attached"});
     await preview("countdown","DIAL").waitFor({state:"attached"});
@@ -215,6 +250,6 @@ try{
     }
     assert.deepEqual(errors,[]);
     await page.close();
-    console.log("PASS",width,"two unified collections, 15+12 non-film styles, four aligned tabular columns without 3D, live preview, persistence","and protected author preset");
+    console.log("PASS",width,"two two-row collections, 15+12 non-film styles, four aligned tabular columns without 3D, live preview, persistence","and protected author preset");
   }
 } finally { await browser.close(); }

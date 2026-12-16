@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 import { blockTitles, type StudioBlock } from "./sections";
 import { capturePreviewOffset, previewScrollTop, restorePreviewOffset, type PreviewOffset } from "./preview-scroll";
+import { studioScrollPort, usesStudioDocumentScroll } from "./studio-scroll-port";
 
 export type PreviewChapter = StudioBlock | "HERO" | "POST_WEDDING";
 export const chapterTitles: Record<PreviewChapter, string> = {
@@ -16,9 +17,9 @@ function chaptersIn(area: HTMLElement) {
     .filter(({ code }) => Object.hasOwn(chapterTitles, code));
 }
 
-function chapterBounds(area: HTMLElement, node: HTMLElement, code: PreviewChapter) {
+function chapterBounds(port: ReturnType<typeof studioScrollPort>, node: HTMLElement, code: PreviewChapter) {
   const rect = node.getBoundingClientRect();
-  return { top: code === "HERO" ? 0 : rect.top - area.getBoundingClientRect().top + area.scrollTop, height: rect.height };
+  return { top: code === "HERO" ? 0 : rect.top - port.top + port.position, height: rect.height };
 }
 
 // Use the invitation's actual order and visibility, not a second copy of its
@@ -51,14 +52,12 @@ export function usePreviewChapters(enabled: boolean) {
       }
       setUnavailable(undefined);
       setChapter(code);
-      const {top, height} = chapterBounds(area, section.node, code);
-      area.scrollTo({
-        top: previewScrollTop(restorePreviewOffset(offset.current, top, height), area.scrollHeight, area.clientHeight),
-        behavior: "instant",
-      });
+      const port = studioScrollPort(area);
+      const {top, height} = chapterBounds(port, section.node, code);
+      port.move(previewScrollTop(restorePreviewOffset(offset.current, top, height), port.scrollHeight, port.clientHeight));
       // Two short final sections can share the same clamped scroll position.
       // Keep the explicit selection until the reader actually scrolls away.
-      directedTop.current = area.scrollTop;
+      directedTop.current = studioScrollPort(area).position;
     });
   }, []);
 
@@ -71,15 +70,16 @@ export function usePreviewChapters(enabled: boolean) {
     function track() {
       reading = null;
       if (!area?.clientHeight || !rows.length || pending.current !== null) return;
-      if (directedTop.current === area.scrollTop && rows.some(({ code }) => code === target.current)) return;
+      const port = studioScrollPort(area);
+      if (directedTop.current === port.position && rows.some(({ code }) => code === target.current)) return;
       directedTop.current = null;
-      const line = area.getBoundingClientRect().top + Math.min(area.clientHeight * .25, 100);
-      const atEnd = area.scrollTop > 0 && area.scrollHeight - area.clientHeight - area.scrollTop < 2;
+      const line = port.top + Math.min((port.bottom - port.top) * .25, 100);
+      const atEnd = port.position > 0 && port.scrollHeight - port.clientHeight - port.position < 2;
       const active = atEnd ? rows[rows.length - 1]
         : rows.reduce((last, item) => item.node.getBoundingClientRect().top <= line ? item : last);
-      const {top, height} = chapterBounds(area, active.node, active.code);
+      const {top, height} = chapterBounds(port, active.node, active.code);
       target.current = active.code;
-      offset.current = capturePreviewOffset(area.scrollTop, top, height);
+      offset.current = capturePreviewOffset(port.position, top, height);
       setChapter(active.code);
       setUnavailable(undefined);
     }
@@ -107,18 +107,25 @@ export function usePreviewChapters(enabled: boolean) {
       structure.observe(host, { childList: true });
     }
     const resize = new ResizeObserver(() => {
-      const next = area.clientWidth + ":" + area.clientHeight;
+      // Safari's chrome changes the viewport height while swiping. Do not
+      // fight that gesture by repositioning the document on every change.
+      const native = usesStudioDocumentScroll(area);
+      const next = native ? "page:" + area.clientWidth : area.clientWidth + ":" + area.clientHeight;
       if (size === next) return;
       size = next;
       if (area.clientWidth && area.clientHeight) aim();
     });
     resize.observe(area);
-    area.addEventListener("scroll", scheduleTrack, { passive: true });
+    const trackElement = () => { if (!usesStudioDocumentScroll(area)) scheduleTrack(); };
+    const trackDocument = () => { if (usesStudioDocumentScroll(area)) scheduleTrack(); };
+    area.addEventListener("scroll", trackElement, { passive: true });
+    window.addEventListener("scroll", trackDocument, { passive: true });
     refresh();
     return () => {
       structure.disconnect();
       resize.disconnect();
-      area.removeEventListener("scroll", scheduleTrack);
+      area.removeEventListener("scroll", trackElement);
+      window.removeEventListener("scroll", trackDocument);
       if (reading !== null) cancelAnimationFrame(reading);
       if (pending.current !== null) cancelAnimationFrame(pending.current);
       pending.current = null;

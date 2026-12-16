@@ -216,6 +216,7 @@
   --theme-muted: var(--chronology-accent);
   --theme-surface: color-mix(in srgb, var(--chronology-paper) 94%, var(--chronology-accent));
 }
-[data-chronology-collection] .calendarSpecimen { width:min(100%, 83px); }
+[data-chronology-collection] .calendarSpecimen { width: min(100%, 144px); }
+[data-chronology-collection] .timerSpecimen { width: 100%; }
 [data-chronology-collection] [data-calendar-sample="DATE"] > span::before,
 [data-chronology-collection] [data-calendar-sample="DATE"] > span::after { display:none; }
