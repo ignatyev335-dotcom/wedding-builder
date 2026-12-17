@@ -389,6 +389,7 @@ h2.heading { font-size: 29px; }
 .inset { padding: 6px 0 20px; }
 .inset .pair { min-height: 36px; font-size: 14px; }
 .inset .pair + .pair { margin-top: -12px; }
+.faq textarea[rows="2"] { min-height: 48px; field-sizing: content; }
 .faq { border-bottom: 1px solid var(--rule); padding-bottom: 5px; }
 .palette { display: flex; width: 100%; gap: 8px; }
 .palette label { flex: 1; position: relative; border-radius: 6px; border: 1px solid #352b261c; height: 55px; }

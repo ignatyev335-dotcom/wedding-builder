@@ -544,7 +544,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
           )}
           {guests.length > 0 && <div className={s.tools}>
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-              aria-label="Поиск по гостям" placeholder="Имя или телефон" />
+              aria-label="Поиск по гостям" placeholder="Поиск гостей" />
             <button type="button" className={s.tool} disabled={!api || isLoading}
               aria-label="Обновить список" title="Обновить список"
               onClick={refreshGuestList}>
@@ -678,7 +678,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                     <div className={s.builtinFields}>
                       {fields.map(([field, label]) => <label key={field}>
                         <span>{label}</span>
-                        <input value={rsvpQuestionSettings.labels?.[field] ?? defaultPrompts[field]}
+                        <textarea rows={2} value={rsvpQuestionSettings.labels?.[field] ?? defaultPrompts[field]}
                           maxLength={rsvpLabelLimit}
                           onBlur={event => {
                             if (event.currentTarget.value.trim()) return;
@@ -734,7 +734,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                     onClick={() => moveQuestion(index, 1)}><ArrowDown size={16} aria-hidden /></button>
                 </div>
                 <div className={s.questionHead}>
-                  <input id={"guest-question-" + question.id} aria-label="Текст вопроса" value={question.title}
+                  <textarea rows={2} id={"guest-question-" + question.id} aria-label="Текст вопроса" value={question.title}
                     maxLength={240} onChange={(event) => updateQuestion(question.id, { title: event.target.value })}/>
                   <select value={question.type} aria-label="Тип ответа"
                     onChange={(event) => updateQuestion(question.id, {

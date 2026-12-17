@@ -134,8 +134,12 @@ try {
     const addQuestions = editor.getByText("Добавить 3 готовых вопроса");
     await addQuestions.click();
     assert.equal(await addQuestions.count(), 0);
-    assert.equal(await editor.locator('[data-studio-block="FAQ"] textarea').count(), 3);
+    const faq = editor.locator('[data-studio-block="FAQ"]');
+    assert.equal(await faq.locator('textarea[rows="2"]').count(), 3);
+    assert.equal(await faq.locator('textarea[rows="4"]').count(), 3);
     await editor.getByText("Добавить свой вопрос").click();
+    await faq.locator("textarea:focus").waitFor();
+    assert.equal(await editor.getByLabel("Вопрос 4", {exact:true}).evaluate(el => el === document.activeElement), true);
     assert.equal(await editor.getByLabel("Вопрос 4", {exact:true}).inputValue(), "");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
     assert.deepEqual(errors,[]);

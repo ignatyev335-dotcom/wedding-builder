@@ -120,12 +120,13 @@ function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
   </div>;
 }
 
-function Note({ label, value, change, limit, placeholder }: {
+function Note({ label, value, change, limit, placeholder, rows = 4 }: {
+  rows?: number;
   label: string; value: string; change: (value: string) => void; limit: number; placeholder?: string;
 }) {
   return <label className={s.field}>
     <span>{label}</span>
-    <textarea rows={4} maxLength={limit} value={value} placeholder={placeholder}
+    <textarea rows={rows} maxLength={limit} value={value} placeholder={placeholder}
       onChange={(event) => change(event.currentTarget.value)}/>
   </label>;
 }
@@ -147,7 +148,7 @@ function Route({ children, click, icon }: { children: ReactNode; click: () => vo
 // keystroke replaces the example without touching previously entered rows.
 function selectNewEntry(button: HTMLButtonElement, selector: string) {
   requestAnimationFrame(() => {
-    const field = button.previousElementSibling?.querySelector<HTMLInputElement>(selector);
+    const field = button.previousElementSibling?.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector);
     if (!field) return;
     field.focus({ preventScroll: true });
     field.select();
@@ -264,14 +265,14 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
           <Plus size={16}/> Добавить 3 готовых вопроса
         </button>}
         {v.faqItems.map((item, index) => <div className={s.faq} key={item.id}>
-          <Line label={"Вопрос " + (index + 1)} value={item.question} limit={240}
+          <Note rows={2} label={"Вопрос " + (index + 1)} value={item.question} limit={240}
             change={(value) => v.updateFaqItem(item.id, "question", value)}/>
           <Note label="Ответ" value={item.answer} limit={1000} change={(value) => v.updateFaqItem(item.id, "answer", value)}/>
           <button type="button" className={s.remove} onClick={() => v.removeFaqItem(item.id)}><Trash2 size={14}/>Удалить вопрос</button>
         </div>)}
         <button type="button" className={s.add} onClick={(event) => {
           v.addFaqItem();
-          selectNewEntry(event.currentTarget, "input");
+          selectNewEntry(event.currentTarget, "textarea");
         }} disabled={v.faqItems.length >= 12}>
           <Plus size={16}/> Добавить свой вопрос
         </button>
@@ -429,7 +430,7 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
                 {!active && <p className={c.note}>Включите раздел, когда будете готовы показать его гостям.</p>}
                 <BlockForm code={code} state={v} go={go}/>
                 {!note && <button className={c.preview} data-block-preview={code} type="button"
-                  onClick={() => preview(code)}><Eye size={16}/> Посмотреть в приглашении</button>}
+                  onClick={() => preview(code)}><Eye size={16}/> В приглашении</button>}
               </div>}
             </div>
           );

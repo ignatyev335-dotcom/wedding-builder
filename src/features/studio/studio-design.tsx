@@ -1,5 +1,6 @@
 "use client";
 
+import { studioScrollPort } from "./studio-scroll-port";
 import {
   ArrowRight, Check, Columns2, Eye, Undo2,
 } from "lucide-react";
@@ -64,7 +65,8 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     setTool(next);
     requestAnimationFrame(() => {
       toolSwitch.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll:true });
-      toolSwitch.current?.scrollIntoView({ block:"start", behavior:"instant" });
+      const panel = toolSwitch.current?.closest<HTMLElement>("[data-studio-page]");
+      if (panel && window.matchMedia("(max-width:879px)").matches) studioScrollPort(panel).move(0);
     });
   };
   const openMedia = () => {
@@ -96,8 +98,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
       <h1 className={s.visuallyHidden}>Шаблоны</h1>
       {edition !== "legacy" && <p className={d.catalogNote}>
-        В шаблоне «Кадр» вы выбираете палитру и музыку, а публикация бесплатна.
-        Примерьте премиум-шаблоны с авторскими иллюстрациями и анимацией бесплатно на своих данных.
+        «Кадр» можно опубликовать бесплатно. Премиум-шаблоны можно примерить до оплаты.
       </p>}
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {

@@ -145,7 +145,11 @@ async function exercise(viewport, portrait) {
   await owner.waitForURL(/\/builder\//);
   await owner.locator("[data-vowly-studio=ready]").waitFor();
   const api = "/api/wedding-sites/" + new URL(owner.url()).pathname.split("/").at(-1);
-  const draft = async () => (await owner.request.get(api)).json();
+  const draft = () => owner.evaluate(async path => {
+    const response = await fetch(path, { cache: "no-store" });
+    if (!response.ok) throw new Error("Cannot read saved cover: " + response.status);
+    return response.json();
+  }, api);
   const waitSave = action => {
     const save = owner.waitForResponse(r => r.url().endsWith("/content") && r.request().method() === "PATCH");
     return action().then(() => save).then(response => assert.ok(response.ok()));

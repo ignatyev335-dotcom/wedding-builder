@@ -79,7 +79,7 @@
 .filters { display: flex; flex-wrap: wrap; gap: 6px; }
 .music .filters button {
   padding: 6px 11px;
-  min-height: 36px;
+  min-height: 44px;
   border: 1px solid var(--rule);
   border-radius: 20px;
 }
@@ -87,6 +87,10 @@
   border-color: var(--wine);
   background: var(--wine);
   color: var(--sheet);
+}
+@media (max-width: 879px) {
+  .music .filters button { flex: 1 0 auto; padding-inline: 8px; border-radius: 24px; }
+  .name :is(strong,small) { text-wrap: balance; }
 }
 .music .library { list-style: none; border-top: 1px solid var(--rule); }
 .library > li { padding: 9px 0; border-bottom: 1px solid var(--rule); }

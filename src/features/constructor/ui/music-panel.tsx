@@ -185,7 +185,7 @@ export function MusicPanel() {
               <ListenButton active={playing === track.fileUrl} title={track.title} onClick={() => listen(track.fileUrl)} />
               <div className={s.name}>
                 <strong>{track.title}</strong>
-                <small>{track.artist}</small>
+                <small>{track.artist?.replace(/ · (?=\d+:\d{2}$)/, "\u00a0·\u00a0")}</small>
               </div>
               <button type="button" className={s.select} aria-pressed={chosen} disabled={busy}
                 aria-label={(chosen ? "Убрать трек: " : "Выбрать трек: ") + track.title}

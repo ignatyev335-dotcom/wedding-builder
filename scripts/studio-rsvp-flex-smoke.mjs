@@ -47,10 +47,17 @@ try {
   const owner=await visitor(320);
   await owner.goto("/create");
   const site=await call(owner,"POST","/api/wedding-sites",{
-    theme:"BOTANICAL",templateStyle:"garden-plan",partnerOneName:"Олеся",partnerTwoName:"Лев",
+    theme:"EDITORIAL",templateStyle:"in-frame",partnerOneName:"Олеся",partnerTwoName:"Лев",
     weddingDate:(new Date().getFullYear()+2)+"-06-11",ceremonyTime:"16:00",modules:["RSVP"],acceptedTerms:true,
   },201);
   const api="/api/wedding-sites/"+site.id;
+  await owner.goto("/builder/"+site.id);
+  await owner.locator("[data-vowly-studio=ready]").waitFor();
+  const file=owner.waitForEvent("filechooser");
+  await owner.getByRole("button",{name:"Добавить фото",exact:true}).first().click();
+  await (await file).setFiles("public/vowly/landing/cover-2027.webp");
+  await owner.getByText("Обложка сохранена.",{exact:true}).waitFor();
+  await owner.locator("[data-save-state=saved]").waitFor();
   await owner.goto("/dashboard");
   await owner.getByRole("link",{name:"Настроить анкету"}).click();
   await owner.getByRole("heading",{name:"Настройте анкету гостей"}).waitFor();
