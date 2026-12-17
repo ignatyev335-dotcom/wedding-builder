@@ -75,7 +75,7 @@
   grid-template-columns: minmax(0, 1fr);
   row-gap: 16px;
 }
-.gallery h1 { margin: 0 0 4px; }
+.collectionHeading p { margin: 6px 0 4px; font: 400 14px/1.45 var(--studio-sans); color: var(--workspace-copy); text-wrap: pretty; }
 .selection {
   display: flex;
   align-items: center;
@@ -111,7 +111,11 @@
 .theme[aria-pressed=true] { color: var(--wine); }
 .theme[aria-pressed=true] .thumb { outline: 2px solid currentColor; outline-offset: 3px; }
 .themeTitle, .kind { overflow-wrap: anywhere; max-width: 100%; }
-.themeTitle { margin-top: 6px; font: 550 14px/1.28 var(--studio-sans); text-wrap: balance; }
+.themeTitle { margin-top: 7px; font: 550 clamp(19px, 5.4cqi, 26px)/1.15 var(--studio-serif); text-wrap: balance; }
+@media (prefers-reduced-motion:no-preference) {
+  .thumb { transition: transform .24s ease, box-shadow .24s ease; }
+  .theme[aria-pressed=true] .thumb { transform:translateY(-2px); box-shadow:0 6px 16px #39281529; }
+}
 .kind { color: var(--workspace-copy); font: 400 13px/1.35 var(--studio-sans); }
 .compare {
   position: absolute;

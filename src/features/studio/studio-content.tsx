@@ -2,7 +2,8 @@
 
 import {
   ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight,
-  Eye, GripVertical, Heart, ImagePlus, Plus, Trash2, UsersRound,
+  Bus, CalendarDays, Camera, Clock3, Eye, Gift, GripVertical, Heart, ImagePlus, Images,
+  Mail, MapPin, MessagesSquare, Palette, Phone, Plus, Trash2, UsersRound, X,
 } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
@@ -10,6 +11,10 @@ import type {
   ContentBlockCode,
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
+import { invitationDay } from "@/features/constructor/ui/theme/invitation-time";
+import { editorialThemes, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
+import { designProof } from "./design-proof";
 import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioBlock, type StudioTab,
@@ -27,11 +32,63 @@ type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void;
 type Store = ReturnType<typeof useWeddingStore.getState>;
 type Target = { block: StudioBlock | "HERO" };
 type EditorProps = View & {
+  editCover?: () => void;
   preview: (block?: Target["block"]) => void;
   editTarget?: Target;
   previewSections?: readonly string[];
 };
 type Selection = Target["block"] | "SORT" | null;
+
+const chapterIcons = {
+  WELCOME: Mail, GALLERY: Images, COUNTDOWN: Clock3, TIMELINE: CalendarDays,
+  DRESS_CODE: Palette, MAP: MapPin, TRANSFER: Bus, WISHLIST: Gift,
+  COORDINATOR: Phone, FAQ: MessagesSquare, RSVP: UsersRound,
+} satisfies Record<StudioBlock, typeof Mail>;
+
+const weekday = new Intl.DateTimeFormat("ru-RU", { weekday: "long", timeZone: "UTC" });
+
+function CoverPrint({ v, preview, editCover }: Pick<EditorProps, "preview" | "editCover"> & { v: Store }) {
+  const [enlarged, setEnlarged] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const draft = designProof(v, v.currentTheme, "draft");
+  const sample = !draft.photo && !draft.postWedding && requiresCoverPhoto(v.currentTheme);
+  const proof = sample ? designProof(v, v.currentTheme, "catalog") : draft;
+  const theme = editorialThemes.find(item => item.code === v.currentTheme);
+  const day = invitationDay(v.weddingDate);
+  const title = v.currentTheme === "EDITORIAL" && !v.photoComposer ? "В кадре" : theme?.name;
+  const example = sample && Boolean(proof.photo);
+  return <div className={c.atelier}>
+    <div className={c.caption}>
+      <span>{day ? weekday.format(day) + " · " + day.getUTCFullYear() : "Приглашение"}</span>
+      <h1>{day ? <time dateTime={v.weddingDate}>{day.toLocaleDateString("ru-RU", {
+        day: "numeric", month: "long", timeZone: "UTC",
+      })}</time> : "Ваша свадьба"}</h1>
+      <small>{title}{example && " · Пример фото"}</small>
+      {editCover && !draft.postWedding && <button type="button" onClick={editCover}>
+        <Camera size={16} aria-hidden/>{draft.photo ? "Изменить фото" : "Добавить фото"}
+      </button>}
+    </div>
+    <button className={c.print} type="button" aria-label={example ? "Увеличить пример" : "Посмотреть обложку"}
+      onClick={() => {
+        if (!example) return preview("HERO");
+        setEnlarged(true);
+        dialog.current?.showModal();
+      }}>
+      <span aria-hidden="true"><InvitationCover compact {...proof}/></span>
+    </button>
+    <dialog ref={dialog} className={c.proof} aria-label="Пример обложки" onClose={() => setEnlarged(false)}>
+      <header>Пример обложки
+        <button type="button" aria-label="Закрыть пример" onClick={() => dialog.current?.close()}><X size={20}/></button>
+      </header>
+      {enlarged && <InvitationCover compact {...proof}/>}
+      <p>Фото для примера. Гости увидят только ваш снимок.</p>
+      {editCover && <button className={s.next} type="button" onClick={() => {
+        dialog.current?.close();
+        editCover();
+      }}><Camera size={17} aria-hidden/> Добавить своё фото</button>}
+    </dialog>
+  </div>;
+}
 
 function Line({ label, value, change, limit, type = "text", name, placeholder, onFocus, selectDefault }: {
   label: string; value: string; change: (value: string) => void; limit?: number; type?: string;
@@ -211,7 +268,7 @@ function SortArrows({ code, state: v, move }: {
   </div>;
 }
 
-export function ContentEditor({ go, focus, preview, editTarget, previewSections }: EditorProps) {
+export function ContentEditor({ go, focus, preview, editCover, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
@@ -275,8 +332,8 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   }
 
   return <div className={c.content} ref={panel}>
-    <section className={c.details} aria-labelledby={prefix + "details-title"}>
-      <h1 className={s.heading} id={prefix + "details-title"}>Ваша свадьба</h1>
+    <section className={c.details} aria-label="Ваша свадьба">
+      <CoverPrint v={v} preview={preview} editCover={editCover}/>
       <div className={s.fields}>
         <div className={s.split}>
           <Line label="Имя жениха" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}
@@ -303,6 +360,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
         {(["WELCOME", ...v.blockOrder] as StudioBlock[]).map((code) => {
           const active = blockEnabled(v, code);
           const title = blockTitles[code];
+          const Icon = chapterIcons[code];
           const shown = code === selected;
           const note = sectionNote(v, code, previewSections);
           const id = prefix + code;
@@ -327,6 +385,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                   <button type="button" className={s.rowText} aria-expanded={shown} aria-label={title}
                     aria-controls={shown ? id : undefined} aria-describedby={id + "-summary"}
                     onClick={(event) => select(shown ? null : code, event.currentTarget)}>
+                    <Icon size={20} strokeWidth={1.5} className={c.chapterIcon} aria-hidden/>
                     <span className={c.rowLabel}>{title}
                       <small id={id + "-summary"}>
                         {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">

@@ -66,6 +66,17 @@ try {
       width+" project name, folder and preview should not overlap");
     assert.ok(folder.height >= 44 && action.height >= 44, width+" header touch targets");
     const go = code => page.locator('[data-studio-tab="' + code + '"]').click();
+    const print = panel.getByRole("button", { name: "Увеличить пример", exact: true });
+    assert.equal(await print.isVisible(), touch);
+    if (touch) {
+      await print.click();
+      const sample = page.getByRole("dialog", { name: "Пример обложки" });
+      await sample.waitFor();
+      assert.match(await sample.innerText(), /Александр/);
+      await sample.getByRole("button", { name: "Добавить своё фото" }).click();
+      await page.getByTestId("cover-photo-input").waitFor({ state: "attached" });
+      await page.locator('[data-design-tab="templates"]').click();
+    }
     await go("design");
     const available = await page.locator("[data-design-tab]").evaluateAll(nodes => nodes.map(node => node.dataset.designTab));
     for (const id of available) {
@@ -76,6 +87,12 @@ try {
     await go("guests");
     const guestNav = page.getByRole("navigation",{name:"Разделы гостей"});
     assert.equal(await guestNav.locator("[aria-current]").textContent(),"Добавить");
+    await panel.getByLabel("Имя гостя", { exact:true }).fill("Анна");
+    await panel.getByLabel("Пригласить пару по одной ссылке").check();
+    await panel.getByLabel("Имя второго гостя", { exact:true }).fill("Лев");
+    await panel.getByText("Анна & Лев", { exact:true }).waitFor();
+    await panel.getByLabel("Пригласить пару по одной ссылке").uncheck();
+    assert.equal(await panel.getByText("Анна & Лев", { exact:true }).count(),0);
     for (const label of ["Добавить","Список","Анкета","День свадьбы"]) {
       const button = guestNav.getByRole("button",{name:label,exact:true});
       await button.click();

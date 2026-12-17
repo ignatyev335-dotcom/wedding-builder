@@ -605,15 +605,15 @@ h2.heading { font-size: 29px; }
   .studio[data-guests="true"] .editor { flex: 1; border: 0; }
   .inner { padding-top: 24px; gap: 20px; }
   .studio[data-full="false"] .viewbar { justify-content:center; }
-  .studio .work .canvas { background:color-mix(in srgb, var(--sheet) 50%, var(--desk)); }
+  .studio .work .canvas {
+    background: linear-gradient(120deg, #f8f5eede, #eee9dcab),
+      var(--desk) url("/vowly/whisper/story-linen.webp") center / cover;
+  }
   .mini { display: none; }
   .canvas {
     --proof-max: 460px;
     display: flex;
     padding: 0 clamp(14px, 2.45vw, 48px) clamp(18px, 2.3vw, 40px);
-    background:
-      radial-gradient(ellipse at 50% 7%, var(--sheet), transparent 78%),
-      var(--desk);
   }
   .canvas[data-wide="true"] { --proof-max: 920px; }
   .studio[data-full="true"] .canvas[data-wide="true"] { --proof-max: 1120px; }

@@ -209,10 +209,10 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       {!whole && !failed && <span className={s.grip} aria-hidden="true"><Move size={17} /></span>}
     </button>
     <div className={s.note}>
-      <p id={hint}>{failed ? "Фото не открылось. Загрузите его ещё раз." : <>
+      <p id={hint}>{failed ? "Фото не открылось. Загрузите его ещё раз."
+        : whole ? "Виден весь снимок. Чтобы убрать поля, выберите «Заполнить экран» или увеличьте фото." : <>
         <span className={s.touchHint}>Меняйте масштаб двумя пальцами, двигайте фото одним.</span>
-        <span className={s.mouseHint}>{whole ? "Виден весь снимок. Приблизьте его, чтобы выбрать фрагмент."
-          : "Подвиньте фото мышью или стрелками. Края могут обрезаться."}</span>
+        <span className={s.mouseHint}>Подвиньте фото мышью или стрелками. Края могут обрезаться.</span>
       </>}</p>
       {!failed && <button type="button" className={s.command} data-crop-reset=""
         disabled={disabled || (value?.x === .5 && value.y === .5 && percent === 100)}

@@ -71,7 +71,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   }
 
   const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
-      <h1 className={s.heading}>Шаблоны</h1>
+      <header className={d.collectionHeading}>
+        <h1 className={s.heading}>Шаблоны</h1>
+        <p>Выберите оформление. Имена, дата и тексты сохранятся.</p>
+      </header>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
           const chosen = item.code === v.currentTheme && !legacyPhoto;
@@ -138,7 +141,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
       {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
-        : edition === "free" ? "Сначала выберите кадр для каждого экрана, затем настройте надпись поверх фото."
+        : edition === "free" ? hasPortrait ? "Настройте кадр и положение имён для телефона и компьютера." : "Выберите любимый снимок. Ниже можно будет настроить кадр и надпись."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
         Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>

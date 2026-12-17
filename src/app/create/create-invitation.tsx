@@ -133,9 +133,9 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         if (!preview && !inactive) void create(draft);
       }}>
         <header className={s.startHeading} data-product-section="basis">
-          <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Черновик приглашения"}</p>
+          <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Свадебное приглашение"}</p>
           <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || "Начните с ваших имён"}</h1>
-          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Посмотрите обложку со своими именами и датой. Остальное можно добавить в редакторе."}</p>
+          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Впишите имена и дату, и они сразу появятся на обложке."}</p>
         </header>
 
         <aside className={s.fitting} aria-label="Пример приглашения" data-current-fitting={theme.slug}>
@@ -151,10 +151,11 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <p className={s.photoNote} data-photo-required={theme.code !== "VILLA_TOSCANA" && isPhotoTheme(theme.code)}>
               {theme.code === "EDITORIAL"
                 ? "Фото для примера. Добавьте своё в редакторе."
-                : theme.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж. Оформление уже подобрано."
+                : theme.code === "VILLA_TOSCANA" ? "Ваш портрет или пейзаж Тосканы."
+                : theme.code === "WHISPER" ? "С вашим фото или без него."
                 : isPhotoTheme(theme.code)
-                  ? "Оформление не меняется. Добавьте своё фото и текст."
-                  : "Оформление не меняется. Добавьте свой текст. Фото не нужно."}
+                  ? "Своё фото добавите в редакторе."
+                  : "Для этой обложки фото не нужно."}
             </p>
             <div className={s.fittingActions}>
               <button type="button" aria-controls="template-picker" onClick={() => {

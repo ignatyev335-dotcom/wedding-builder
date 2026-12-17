@@ -30,7 +30,8 @@ try {
     assert.match(await fitting.textContent(), /Лада/);
     await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
     const choices = page.locator('[data-create-style-picker] input[name="theme"]');
-    assert.deepEqual(await choices.evaluateAll(items => items.map(el => el.value)), ["in-frame", "red-window"]);
+    const catalog = ["in-frame", "red-window", "minimal-whisper", "villa-toscana"];
+    assert.deepEqual(await choices.evaluateAll(items => items.map(el => el.value)), catalog);
     assert.ok(await choices.first().evaluate(input => input.closest("label").getBoundingClientRect().top ===
       input.closest("label").nextElementSibling.getBoundingClientRect().top), "both choices fit on one row");
     await page.locator('label:has(input[name="theme"][value="red-window"])').click();
@@ -49,7 +50,7 @@ try {
     await page.goto(new URL("/create?theme=vowly-midnight", origin).href);
     await page.locator('[data-create-ready="true"]').waitFor();
     assert.equal(await fitting.getAttribute("data-current-fitting"), "midnight");
-    assert.equal(await choices.count(), 3, "a legacy link adds only the requested style");
+    assert.equal(await choices.count(), catalog.length + 1, "a legacy link adds only the requested style");
     assert.equal(await choices.last().inputValue(), "midnight");
     assert.equal(await choices.last().isChecked(), true);
     await page.getByRole("button", {name:"Сменить шаблон",exact:true}).click();
@@ -60,4 +61,4 @@ try {
     await page.close();
   }
 } finally { await browser.close(); }
-console.log("PASS first-screen form, live fitting, two picker styles, legacy links, focus return and larger preview");
+console.log("PASS first-screen form, live fitting, catalog styles, legacy links, focus return and larger preview");

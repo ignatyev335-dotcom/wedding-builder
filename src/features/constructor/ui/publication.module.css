@@ -113,12 +113,23 @@
 }
 .controls, .share, .options { box-shadow: var(--workspace-lift); border-radius:var(--workspace-radius); }
 .controls .heading {
-  width: 100%;
-  border-bottom: 1px solid var(--rule);
-  padding-bottom: 15px;
+  width: calc(100% + 2 * var(--workspace-pad));
+  margin: calc(-1 * var(--workspace-pad)) calc(-1 * var(--workspace-pad)) 0;
+  padding: 26px var(--workspace-pad);
+  border-radius: var(--workspace-radius) var(--workspace-radius) 0 0;
+  background: linear-gradient(90deg,#1d2116 0%, #1d2116cc 37%, transparent 76%),
+    #1d2116 url("/vowly/landing/cinematic-envelope.webp") right 51% / 74% auto no-repeat;
   margin-bottom: 5px;
 }
-.heading h1 { font-size: 32px; line-height: 1.12; }
+.heading .eyebrow { color:#eee0c1; font-size:10px; letter-spacing:.09em; }
+.heading h1 { font-size: 32px; line-height: 1.12; color:#fffaf0; }
+@container editor (max-width: 345px) {
+  .controls .heading {
+    background-image: linear-gradient(90deg, #1d2116 48%, #1d2116b0 62%, transparent 85%),
+      url("/vowly/landing/cinematic-envelope.webp");
+  }
+  .heading .eyebrow { max-width: 15ch; }
+}
 .state, .actionRow, .blocker { width: 100%; min-width: 0; }
 .state { display: grid; gap: 5px; overflow-wrap: anywhere; }
 .stateLabel, .shareHeader, .preview, .subtle, .blocker, .sharePrimary {

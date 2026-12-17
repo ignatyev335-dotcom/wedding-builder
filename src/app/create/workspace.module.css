@@ -521,13 +521,29 @@
   .fittingActions button { font-size: .76rem; }
 }
 .create .field input { font-size:16px; min-width:0; }
+.create .fitting {
+  background: linear-gradient(100deg, #151c10c4, #1d230fab), #2d321e url("/vowly/landing/atelier-desk.webp") center / cover;
+  color: #fffaf0;
+}
+.fitting .fittingPortrait {
+  padding:4px;
+  background:#fffaf1;
+  transform:rotate(-3deg);
+  box-shadow:0 8px 18px #13180966;
+}
+.fitting .styleName, .fitting .fittingActions :is(a,button) { color: #fffaf0; }
+.fitting .eyebrow, .fitting .cue { color:#e8d9bc; }
+.fitting .photoNote { color:#f8f5ee; }
+@media (min-width:851px) {
+  .create .fitting { padding:30px; gap:26px; }
+}
 .startHeading .title { text-wrap:balance; max-width:17ch; }
 @media (max-width:560px) {
   .create .fitting { gap:5px 12px; padding:14px; }
   .fittingNotes { display:contents; }
   .fittingNotes > :not(.fittingActions) { grid-column:2; margin:0; }
   .fitting .fittingPortrait { grid-area:1/1/span 4/2; align-self:center; }
-  .fittingActions { grid-column:1/-1; display:flex; justify-content:space-between; gap:4px; border-top:1px solid var(--studio-rule); }
+  .fittingActions { grid-column:1/-1; display:flex; justify-content:space-between; gap:4px; border-top:1px solid #fff4d64d; }
   .create .fittingActions :is(a,button) { font-size:13px; min-height:44px; }
   .create .fittingNotes .eyebrow { font-size:11px; letter-spacing:.08em; }
 }

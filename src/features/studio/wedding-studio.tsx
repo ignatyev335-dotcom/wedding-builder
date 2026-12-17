@@ -347,7 +347,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   <ArrowLeft size={17}/> {tab === "media" && mediaReturn === "publish" ? "К публикации" :
                     (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
                 </button>}
-                {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview} editTarget={editTarget} previewSections={sections}/> :
+                {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview}
+                  editCover={availableDesign.includes("cover") ? () => openDesign("cover", true) : undefined}
+                  editTarget={editTarget} previewSections={sections}/> :
                   tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}
                     previewIntro={designTheme === "VILLA_TOSCANA" ? (button) => openPreview("HERO", button, true) : undefined}/> :
                   tab === "publish" ? (

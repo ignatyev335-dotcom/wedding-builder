@@ -292,6 +292,8 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   const [guestForm, setGuestForm] = useState<GuestFormState>({ ...emptyGuestForm, inviteLanguage: language });
   const [bulkGuests, setBulkGuests] = useState("");
   const [batch, setBatch] = useState(false);
+  const addressee = [guestForm.name.trim(), guestForm.isCouple && guestForm.partnerName.trim()]
+    .filter(Boolean).join(" & ");
   const panel = useRef<HTMLDivElement>(null);
   const sectionChanges = useRef(0);
   const [filter, setFilter] = useState<GuestFilter>("ALL");
@@ -595,11 +597,9 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       </section>
 
       <section className={s.deskSheet} id="guest-add" aria-label="Добавить гостя" hidden={activeSection !== "add"}>
-        <div className={s.sectionHead}>
-          <div>
-            <h2>Добавить гостей</h2>
-            <p>По одному или готовым списком. Для пары можно сделать одно приглашение.</p>
-          </div>
+        <div className={s.address}>
+          <h2>{batch ? "Добавить списком" : addressee ? "Обращение в приглашении" : "Личное приглашение"}</h2>
+          <p>{batch ? "Список гостей" : addressee || "Кого пригласим?"}</p>
         </div>
         <form className={s.createForm} onSubmit={(event) => { event.preventDefault(); void createGuests(); }}>
           <div className={s.mode} role="group" aria-label="Способ добавления">
