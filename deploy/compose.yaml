@@ -1,0 +1,59 @@
+name: parazovet
+x-app: &app
+  image: parazovet:${RELEASE:?Set RELEASE}
+  environment:
+    POSTGRES_PRISMA_URL: postgresql://studio:${DB_PASSWORD:?Set hex DB_PASSWORD}@db:5432/wedding_builder?schema=public&connection_limit=5
+    POSTGRES_URL_NON_POOLING: postgresql://studio:${DB_PASSWORD}@db:5432/wedding_builder?schema=public
+services:
+  db:
+    image: postgres:17-bookworm
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: studio
+      POSTGRES_DB: wedding_builder
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "studio", "-d", "wedding_builder"]
+      interval: 5s
+      timeout: 4s
+      retries: 20
+  migrate:
+    <<: *app
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    <<: *app
+    restart: unless-stopped
+    env_file: .env.app
+    volumes:
+      - uploads:/app/public/uploads
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/create').then(r=>process.exit(r.ok?0:1))"]
+      interval: 30s
+      start_period: 15s
+      timeout: 10s
+      retries: 3
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      web:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - certs:/data
+      - uploads:/srv/uploads:ro
+volumes:
+  data:
+  uploads:
+  certs:
