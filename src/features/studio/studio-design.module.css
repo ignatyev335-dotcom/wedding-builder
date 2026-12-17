@@ -26,6 +26,14 @@
 .chapter > button { justify-self: start; margin: 4px 0 0; }
 .coverTools { scroll-margin-block-start: 10px; }
 .coverTools:focus { outline: none; }
+.tools, .nextTool { display:none; }
+@media (max-width:879px) {
+  .coverTools[data-inactive], .coverText[data-inactive] { display:none; }
+  .tools { display:flex; background:var(--tint); padding:4px; border-radius:14px; margin-top:5px; scroll-margin-block-start:78px; }
+  .tools button, .nextTool { min-height:44px; flex:1; border-radius:11px; font-size:15px; font-weight:550; }
+  .tools button[aria-pressed="true"] { background:var(--sheet); color:var(--wine); box-shadow:0 2px 6px #30261416; }
+  .nextTool { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:16px; background:var(--wine); color:white; }
+}
 .coverText {
   gap: 14px;
 }

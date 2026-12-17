@@ -1,7 +1,8 @@
 "use client";
 
 import { CalendarDays, Check, ChevronDown, ChevronRight, Eye, LayoutTemplate, RotateCcw, ScanFace, Timer, Type } from "lucide-react";
-import { memo, useId, useMemo, useState, type ReactNode } from "react";
+import { memo, useId, useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { photoPalettes } from "@/features/constructor/lib/photo-composer";
 
 import { tieredDesignPolicy, type CalendarStyleCode, type CountdownStyleCode, type CoverLayoutCode, type FontCode } from "@/entities/wedding/model";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
@@ -218,7 +219,9 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
   }
 
   if (universal) {
-    return <div className={chronology.collection} data-chronology-collection data-chronology-finish="relief">
+    const tone = photoPalettes[v.photoComposer?.palette ?? "IVORY"];
+    return <div className={chronology.collection} data-chronology-collection data-chronology-finish="relief"
+      style={{ "--chronology-accent":tone.accent, "--chronology-ink":tone.ink, "--chronology-paper":tone.surface } as CSSProperties}>
       <ChronologyRail field="calendarStyle" title="Календарь" previous="Предыдущие календари" next="Следующие календари"
         choices={universalCalendars} labels={calendars} value={calendar} render={calendarSample}
         choose={(value)=>{v.setCalendarStyle(value); if(calendarVisible) focus?.("WELCOME");}} controls={calendarControls}/>

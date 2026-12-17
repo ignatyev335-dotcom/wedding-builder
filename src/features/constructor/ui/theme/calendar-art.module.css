@@ -114,6 +114,12 @@
   overflow: visible;
 }
 [data-chronology-finish="relief"] .printExtra { display: initial; }
+[data-chronology-finish="relief"] .stationery[data-calendar-art="BOTANICAL"] {
+  filter:drop-shadow(0 1px 1px #2113183d) drop-shadow(1px 6px 6px #21131821);
+}
+[data-chronology-finish="relief"] .stationery[data-calendar-art="ARCH"] .fanlight {
+  filter:drop-shadow(0 1.5px .8px #170f0e70);
+}
 [data-chronology-finish="relief"] .stationery:is([data-calendar-art="LETTER"], [data-calendar-art="ARCH"],
   [data-calendar-art="PETALS"], [data-calendar-art="ALMANAC"]) {
   filter: drop-shadow(0 1px 1px #2113182e) drop-shadow(1px 5px 5px #21131823);
@@ -131,7 +137,7 @@
 [data-chronology-finish="relief"] .raisedWax { fill: var(--print-wax); }
 [data-chronology-finish="relief"] .binding { stroke: var(--print-foil); stroke-width: 3px; }
 [data-chronology-finish="relief"] .fanlight path { stroke: var(--theme-bg); stroke: color-mix(in srgb, var(--theme-bg) 91%, var(--theme-accent)); }
-[data-chronology-finish="relief"] .printLeaf { filter: drop-shadow(.8px 1.2px .65px var(--print-shadow)); }
+[data-chronology-finish="relief"] .printLeaf { filter: drop-shadow(1px 2px 1px var(--print-shadow)); }
 [data-chronology-finish="relief"] .emboss { filter: drop-shadow(0 1px 1px var(--print-shadow)); }
 [data-chronology-finish="relief"] .cutPaper { stroke: var(--print-paper-edge); stroke-width: 3px; }
 [data-chronology-finish="relief"] .laidPaper { filter: drop-shadow(1px 2px 1px var(--print-shadow)); }

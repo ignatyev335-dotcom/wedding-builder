@@ -28,6 +28,7 @@ export const photoLetteringCodes = [
   "INK", "LACE", "DUET", "SUNDAY", "MONOGRAM",
   "SERENADE", "ALBUM", "RIBBON", "NOCTURNE", "SONNET",
   "CAMEO", "POSTCARD", "LETTERPRESS", "BOUQUET", "SOLSTICE", "VERSE",
+  "AXIS", "PORTICO", "MUSE", "GALLERY", "OPERA", "FILM", "FOLIO", "MOON", "PROMISE",
 ] as const;
 export type PhotoLettering = typeof photoLetteringCodes[number];
 
@@ -55,7 +56,24 @@ export const photoLetterings = {
   BOUQUET:   { label: "Букет",     font: "BAD_SCRIPT", flow: "stack", join: "bouquet" },
   SOLSTICE:  { label: "Солнцестояние",font: "PLAYFAIR",flow: "stack", join: "dawn" },
   VERSE:     { label: "Стихи",     font: "CAVEAT",     flow: "row",   join: "quill" },
+  AXIS:      { label: "Ось",       font: "MONTSERRAT", flow: "stack", join: "slash" },
+  PORTICO:   { label: "Арка",      font: "ORANIENBAUM",flow: "stack", join: "amp" },
+  MUSE:      { label: "Муза",      font: "CORMORANT",  flow: "stack", join: "and" },
+  GALLERY:   { label: "Галерея",   font: "PLAYFAIR",   flow: "row",   join: "cross" },
+  OPERA:     { label: "Опера",     font: "PLAYFAIR",   flow: "stack", join: "amp" },
+  FILM:      { label: "Кино",      font: "MONTSERRAT", flow: "row",   join: "slash" },
+  FOLIO:     { label: "Фолиант",   font: "ORANIENBAUM",flow: "row",   join: "and" },
+  MOON:      { label: "Лунный свет",font:"CORMORANT",  flow: "stack", join: "stars" },
+  PROMISE:   { label: "Обещание",  font: "MARCK",      flow: "stack", join: "amp" },
 } as const satisfies Record<PhotoLettering, { label: string; font: string; flow: "auto" | "stack" | "row"; join: string }>;
+
+export const letteringGroups = {
+  "Лаконично": ["AXIS", "GALLERY", "FILM", "AIR", "NOCTURNE", "CLASSIC"],
+  "Романтика": ["MUSE", "PROMISE", "SIGNATURE", "SERENADE", "BOUQUET", "VOWS"],
+  "Классика": ["PORTICO", "OPERA", "FOLIO", "SUNDAY", "MONOGRAM", "SONNET"],
+  "Альбом": ["INK", "DUET", "VERSE", "ALBUM", "RIBBON", "POSTCARD"],
+  "Детали": ["MOON", "SOLSTICE", "VOGUE", "CAMEO", "LACE", "LETTERPRESS"],
+} as const satisfies Record<string, readonly PhotoLettering[]>;
 
 export const photoComposerPointSchema = z.object({
   x: z.number().min(0).max(1),

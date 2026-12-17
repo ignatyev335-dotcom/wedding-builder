@@ -201,6 +201,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
         const next = clamp(current[axis] + shift * direction);
         if (next !== current[axis]) update({ ...current, [axis]: next });
       }}>
+      {contained && !failed && <span className={s.wash} style={{ backgroundImage: `url(${JSON.stringify(photo)})` }}/>}
       <Image ref={img} src={photo} alt="Ваше фото внутри рамки первого экрана" fill unoptimized draggable={false}
         onError={() => setFailed(true)} style={{
           objectFit: cropFit(preview), objectPosition: position,
@@ -210,7 +211,10 @@ function Frame({ photo, device, value, palette, disabled, update }: {
     </button>
     <div className={s.note}>
       <p id={hint}>{failed ? "Фото не открылось. Загрузите его ещё раз."
-        : whole ? "Виден весь снимок. Чтобы убрать поля, выберите «Заполнить экран» или увеличьте фото." : <>
+        : whole ? <>
+          <span className={s.touchHint}>Разведите пальцы на фото или нажмите «+». Чтобы убрать поля, выберите «Заполнить экран».</span>
+          <span className={s.mouseHint}>Виден весь снимок. Чтобы убрать поля, выберите «Заполнить экран».</span>
+        </> : <>
         <span className={s.touchHint}>Меняйте масштаб двумя пальцами, двигайте фото одним.</span>
         <span className={s.mouseHint}>Подвиньте фото мышью или стрелками. Края могут обрезаться.</span>
       </>}</p>

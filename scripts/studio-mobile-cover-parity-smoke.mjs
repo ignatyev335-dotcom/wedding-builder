@@ -153,16 +153,18 @@ async function exercise(viewport, portrait) {
   await owner.getByTestId("cover-photo-input").setInputFiles(await makePhoto(owner, portrait));
   await owner.getByText("Обложка сохранена.", { exact: true }).waitFor();
   const editor = owner.locator("[data-photo-composer-editor]");
-  await waitSave(() => editor.locator('[data-composer-lettering-choice="VOWS"]').tap());
-  const scale = editor.locator("[data-composer-scale]");
-  await waitSave(() => scale.press("ArrowRight"));
-  assert.equal(await scale.inputValue(), "105");
 
   const crop = owner.locator('[data-cover-crop-frame="mobile"]');
   await waitSave(() => owner.locator('[data-crop-fit="COVER"]').tap());
   await crop.locator("img").evaluate(img => img.decode());
   const fingers = (x, y, spread) => [{ id: 1, x: x - spread, y }, { id: 2, x: x + spread, y }];
   await waitSave(() => touchOn(owner, crop, (x, y) => [fingers(x, y, 21), fingers(x + 13, y - 22, 32)]));
+  const framing = await measure(crop);
+  await owner.locator('[data-cover-tool="text"]').tap();
+  await editor.locator('[data-lettering-group="Романтика"]').tap();
+  await waitSave(() => editor.locator('[data-composer-lettering-choice="VOWS"]').tap());
+  await waitSave(() => editor.locator('[data-size-step="1"]').tap());
+  assert.equal(await editor.locator("[data-composer-scale]").inputValue(), "105");
   const composition = editor.locator("[data-composer-stage]");
   await waitSave(() => touchOn(owner, composition.locator("[data-composer-handle]"), (x, y) => [
     [{ x, y }], [{ x: x - 20, y: y - 68 }], [{ x: x - 35, y: y - 126 }],
@@ -171,7 +173,6 @@ async function exercise(viewport, portrait) {
   assert.ok(config.photoComposer.cropMobile.zoom > 1, "The touch gesture actually zoomed the photo");
   assert.ok(config.photoComposer.cropMobile.x !== .5 || config.photoComposer.cropMobile.y !== .5, "The touch gesture panned the photo");
   assert.ok(config.photoComposer.mobile.x < .43 && config.photoComposer.mobile.y < .8, "Actual touch moved the text left and up");
-  const framing = await measure(crop);
   const editing = await measure(composition);
   photoParity(framing, editing, "Crop control and editable composition");
 

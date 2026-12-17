@@ -1,5 +1,4 @@
 .packs {
-  /* The specimen cards are editor controls, not another invitation preview. */
   --theme-accent: var(--vowly-brand-olive);
   --theme-bg: var(--vowly-brand-tint);
   --pack-rule: var(--vowly-brand-rule);
@@ -8,14 +7,14 @@
   min-width: 0;
 }
 .packs button {
-  min-height: 60px;
+  min-height: 72px;
   display: grid;
-  grid-template-columns: 19px minmax(0, 1fr) min(51%, 172px);
+  grid-template-columns: 19px minmax(0, 1fr) min(54%, 210px);
   align-items: center;
   gap: clamp(6px, 2.7cqi, 12px);
   padding: 6px clamp(8px, 3cqi, 14px);
   border: 1px solid var(--pack-rule);
-  border-radius: 7px;
+  border-radius: 12px;
   color: var(--vowly-brand-ink);
   background: var(--vowly-brand-paper);
   text-align: left;
@@ -54,4 +53,8 @@
   gap: 5px;
   color: var(--theme-accent);
 }
-.strip svg { width: min(100%, 44px); height: auto; }
+.strip svg { width: min(100%, 56px); height: auto; }
+@container (max-width:290px) {
+  .packs button:not([data-chapter-icons-choice="NONE"]) { grid-template-columns:19px minmax(0, 1fr); padding:10px; }
+  .strip { grid-column:1 / -1; }
+}

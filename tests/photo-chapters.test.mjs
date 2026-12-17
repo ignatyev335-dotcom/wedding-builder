@@ -39,7 +39,7 @@ registerHooks({
 const { InvitationPreview } = await import("@/features/constructor/ui/invitation-preview");
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
-const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
+const { defaultPhotoComposer, photoPalettes } = await import("@/features/constructor/lib/photo-composer");
 const { PhotoChapterPicker } = await import("@/features/studio/photo-chapter-picker");
 const { StudioDecorPanel } = await import("@/features/studio/studio-decor-panel");
 
@@ -205,13 +205,18 @@ test("the chooser shows five collections of real guest icons and a separate expl
   }
 });
 
-test("the icon chooser specimens stay in the same editor colors when only the invitation palette changes", () => {
+test("the icon drawings follow the invitation palette without changing the controls or selection", () => {
   const chooser = palette => renderToStaticMarkup(createElement(PhotoChapterPicker, {
     settings: { ...defaultPhotoComposer, chapterIcons: "PORCELAIN", palette },
     onChange: () => {},
   }));
-  assert.equal(chooser("IVORY"), chooser("BLUE"));
-  assert.equal(chooser("AMBER"), chooser("OLIVE"));
+  const controls = html => html.match(/<button[^>]+>/g);
+  for (const [palette, tone] of Object.entries(photoPalettes)) {
+    const markup = chooser(palette);
+    assert.ok(markup.includes("--theme-accent:" + tone.accent));
+    assert.ok(markup.includes("--theme-bg:" + tone.surface));
+    assert.deepEqual(controls(markup), controls(chooser("IVORY")));
+  }
 });
 
 test("chapter finishes dress the same modern guest and editor sections, independently of chapter icons", () => {

@@ -61,6 +61,11 @@
 .stage:not([data-composer-x])[data-cover-placement="RIGHT"] { --anchor-x: 100%; --anchor-y: 50%; }
 
 .photo, .shade { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.wash {
+  position:absolute; inset:-8%; pointer-events:none; opacity:.65;
+  background:center / cover var(--portrait); filter:blur(clamp(16px,4cqi,40px));
+}
+@media (max-width:767px) { .wash { background-image:var(--portrait-phone); } }
 .stage .photo img {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: var(--cover-position, 50% 32%);
@@ -446,6 +451,43 @@
   letter-spacing: .03em;
 }
 
+.stage .caption[data-lettering="AXIS"] {
+  --name-case: uppercase; --name-ratio:.69; --name-spacing:.06em;
+}
+.stage .caption[data-lettering="AXIS"] .names i { margin-block:.32em; }
+.stage .caption[data-lettering="AXIS"] .meta { font:500 3.6em/1.3 var(--sans); letter-spacing:.08em; }
+.stage .caption[data-lettering="PORTICO"] .names {
+  --name-ratio:.86; padding: .8em .16em .28em;
+  border:1px solid; border-radius:50% 50% 0 0 / 30% 30% 0 0;
+  box-shadow:inset 0 0 0 .075em #fffae633;
+}
+.stage .caption[data-lettering="PORTICO"] .kicker { order:1; }
+.stage .caption[data-lettering="MUSE"] { --name-ratio:1.04; gap:1.4em; }
+.stage .caption[data-lettering="MUSE"] .names > span:last-child {
+  font:400 .94em/1.3 var(--vowly-cover-font-marck);
+}
+.stage .caption[data-lettering="MUSE"] .names i { font: italic 400 .45em/1 var(--serif); }
+.stage .caption[data-lettering="GALLERY"] { --name-ratio:.84; --name-spacing:-.05em; }
+.stage .caption[data-lettering="GALLERY"] .names { border-block:1px solid; padding-block:.32em; }
+.stage .caption[data-lettering="GALLERY"] .meta { font:500 3.5em/1.25 var(--sans); text-transform:uppercase; }
+.stage .caption[data-lettering="OPERA"] { --name-ratio:.87; --name-slant:italic; gap:3em; }
+.stage .caption[data-lettering="OPERA"] .names i { font:400 .84em/1 var(--serif); opacity:.82; }
+.stage .caption[data-lettering="OPERA"] .meta { order:-1; border-bottom:1px solid; padding:0 .8em .32em; }
+.stage .caption[data-lettering="FILM"] { --name-ratio:.72; --name-spacing:-.06em; }
+.stage .caption[data-lettering="FILM"] .names { font-weight:650; }
+.stage .caption[data-lettering="FILM"] .meta {
+  font:500 3.8em/1.3 ui-monospace,monospace; text-transform:uppercase;
+  background:#12130e88; padding:.25em .6em; color:white;
+}
+.stage .caption[data-lettering="FOLIO"] { --name-ratio:.9; gap:3.2em; }
+.stage .caption[data-lettering="FOLIO"] .names i { font:400 .63em/1 var(--vowly-cover-font-marck); }
+.stage .caption[data-lettering="FOLIO"] .kicker { border-block:3px double; padding-block:.52em; }
+.stage .caption[data-lettering="MOON"] { --name-slant:italic; --name-ratio:1.13; }
+.stage .caption[data-lettering="MOON"] .names i svg { width:3.5em; height:1.3em; }
+.stage .caption[data-lettering="MOON"] .kicker { order:1; letter-spacing:.24em; }
+.stage .caption[data-lettering="PROMISE"] { --name-ratio:1.08; gap:1.8em; }
+.stage .caption[data-lettering="PROMISE"] .names i { font:400 .62em/1 var(--serif); }
+.stage .caption[data-lettering="PROMISE"] .meta { font:500 3.6em/1.25 var(--sans); letter-spacing:.12em; }
 /* When the names are the whole title, give them a deliberate display size.
    The selected font and ornament still carry the character of each style. */
 .stage[data-composer-lettering] .caption[data-lettering][data-names-focus] .names {
@@ -475,17 +517,16 @@
   transform: translate(-50%, -50%);
 }
 
-/* Small try-on tiles share the guest's text hierarchy, not the photo. */
 .proof { display: grid; min-width: 0; width: 100%; }
 .proof .stage[data-sample] {
-  --type-unit: 1.25cqi;
+  --type-unit: 1cqi;
   align-items: center; justify-items: center;
   min-height: 0; height: 100%;
-  color: var(--studio-ink, #3a2a27); background: var(--ivory, #f6f0e5);
+  color: var(--sample-text, #fffaf0); background: var(--sample-bg, #3b392d);
+  --composer-surface:currentColor;
 }
-.proof .stage .caption[data-lettering] { text-shadow: none; width: 100%; padding: 3cqi; }
-.proof .stage .caption[data-lettering] .names i { color: var(--wine, #6b2738); }
-.proof .stage .caption[data-lettering] .kicker { color: var(--wine, #6b2738); }
+.specimenPhoto { object-fit:cover; object-position:50% 40%; opacity:.53; }
+.proof .stage .caption[data-lettering] { width: 100%; padding: 4cqi; text-shadow:inherit; }
 .stage[data-dragging][data-composer-align="center"]::after {
   content: ""; position: absolute; inset: 0 50% 0 auto; border-left: 1px dashed #fff9;
   opacity: .75; pointer-events: none;

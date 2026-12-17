@@ -984,6 +984,20 @@
   outline-offset: 1px;
 }
 
+.invitation.composed[data-chapter-finish] [data-vowly-block="COUNTDOWN"]:not(.hero) {
+  background-image:
+    radial-gradient(ellipse at 12% 0%, #fff8e817, transparent 62%),
+    linear-gradient(147deg,transparent 48%,#15100926);
+}
+.invitation.composed[data-chapter-finish="LINE"] :is([data-vowly-block="WELCOME"],[data-vowly-block="TIMELINE"]):not(.hero) {
+  background-image:linear-gradient(140deg, var(--finish-light), transparent 55%, color-mix(in srgb,var(--finish-lining) 40%,transparent));
+}
+.invitation.composed[data-chapter-finish="PAPER"] :is([data-vowly-block="WELCOME"],[data-vowly-block="GALLERY"]):not(.hero) {
+  background-image:
+    repeating-linear-gradient(5deg,transparent 0 3px,#997e5307 3px 4px),
+    linear-gradient(132deg, #fff5,transparent 67%, #4434210e);
+}
+
 /* Venue photos are optional content, not a template-specific cover. */
 .invitation [data-vowly-block="MAP"] .venuePhoto {
   width: min(100%, 660px);

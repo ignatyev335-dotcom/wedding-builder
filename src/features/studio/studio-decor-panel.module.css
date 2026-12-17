@@ -10,6 +10,17 @@
   --paper: color-mix(in srgb, var(--sample-paper) 35%, var(--sheet));
 }
 .panel > h1 { margin-bottom: 20px; }
+.disclosure { display:none; }
+.detail { min-width:0; border-top:1px solid var(--rule); padding-top:21px; margin-top:22px; }
+@media (max-width:879px) {
+  .detail { margin:0; padding:0; }
+  .disclosure { display:flex; text-align:left; width:100%; align-items:center; gap:9px; min-height:58px; font-size:15px; font-weight:550; }
+  .disclosure span { margin-left:auto; text-align:right; color:var(--wine); font-size:13px; font-weight:450; }
+  .disclosure svg { flex:none; }
+  .disclosure[aria-expanded=true] svg { transform:rotate(180deg); }
+  .disclosure[aria-expanded=false] + .choices, .choices .group > h2 { display:none; }
+  .choices { padding:8px 0 20px; }
+}
 .group { gap: 12px; }
 .group + .group { border-top: 1px solid var(--rule); padding-top: 21px; margin-top: 22px; }
 .group h2 {

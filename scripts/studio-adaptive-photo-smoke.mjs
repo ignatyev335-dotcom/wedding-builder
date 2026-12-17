@@ -82,9 +82,9 @@ try {
     assert.equal(await fit(),"contain");
     const mobileSource = await crop.locator("img").getAttribute("src");
     const touch = width < 880;
-    assert.equal(await step(1).isVisible(), !touch);
-    assert.equal(await step(-1).isVisible(), !touch);
-    assert.ok(await pct.isVisible(),"zoom also has a single-pointer, keyboard-accessible control");
+    assert.ok(await step(1).isVisible());
+    assert.ok(await step(-1).isVisible());
+    assert.equal(await pct.isVisible(), !touch);
     if (touch) {
       assert.equal(await crop.evaluate(el=>getComputedStyle(el).touchAction),"none");
       await touchCrop(owner,crop,20,40,{focus:.4});
@@ -125,15 +125,19 @@ try {
       await step(-1).click();
     }
     assert.equal(await pct.inputValue(),"110");
-    await pct.focus();
-    await owner.keyboard.press("ArrowRight");
-    await pct.blur();
-    assert.equal(await pct.inputValue(),"115");
+    if (touch) await step(1).tap();
+    else {
+      await pct.focus();
+      await owner.keyboard.press("ArrowRight");
+      await pct.blur();
+    }
+    const expected = touch ? 120 : 115;
+    assert.equal(await pct.inputValue(),String(expected));
     await crop.focus();
     await owner.keyboard.press("ArrowLeft");
     await saved();
     const before = (await draftPayload(owner)).photoComposer;
-    assert.equal(before.cropDesktop.zoom,1.15);
+    assert.equal(before.cropDesktop.zoom,expected/100);
     assert.ok(before.cropDesktop.x > .5,"pan moves the zoomed frame");
     assert.equal(before.cropMobile.fit,"CONTAIN");
     assert.equal(before.cropMobile.zoom,1);
@@ -145,7 +149,7 @@ try {
     await owner.locator('[data-vowly-studio="ready"]').waitFor();
     await crop.waitFor();
     await chooseDevice("desktop");
-    assert.equal(await pct.inputValue(),"115","desktop framing survives reload");
+    assert.equal(await pct.inputValue(),String(expected),"desktop framing survives reload");
     assert.equal(await fit(),"cover");
     await owner.locator('[data-studio-tab="publish"]').click();
     await owner.getByTestId("publication-submit").click();
@@ -167,7 +171,7 @@ try {
       const photo=el.querySelector("img");
       return [getComputedStyle(el).transform,getComputedStyle(photo).transform].map(t=>t==="none"?1:new DOMMatrix(t).a);
     });
-    assert.ok(renderedScale.some(scale=>Math.abs(scale-1.15)<.01),"guest reproduces the zoom");
+    assert.ok(renderedScale.some(scale=>Math.abs(scale-expected/100)<.01),"guest reproduces the zoom");
     if (shots) await visitor.screenshot({path:shots+"/guest-wide-"+width+".png"});
     await visitor.close();
     if (width===1440) {

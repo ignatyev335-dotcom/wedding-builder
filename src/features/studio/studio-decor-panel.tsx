@@ -1,16 +1,18 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { useEffect, useState, type CSSProperties } from "react";
+import { Check, ChevronDown } from "lucide-react";
+import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "react";
 
 import type { CardStyleCode, CustomFontOption, DesignThemeOption, PhotoMaskCode } from "@/entities/wedding/model";
 import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { getDesignThemeFontFace } from "@/features/constructor/lib/design-theme-style";
-import { defaultPhotoComposer, photoPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { defaultPhotoChapterFinish, defaultPhotoComposer, photoPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { defaultPhotoChapterIcons } from "@/features/constructor/lib/photo-chapters";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
-import { PhotoChapterPicker } from "./photo-chapter-picker";
-import { PhotoChapterFinishPicker } from "./photo-chapter-finish-picker";
+import { iconLabels, PhotoChapterPicker } from "./photo-chapter-picker";
+import { PhotoLooks, type LookSnapshot } from "./photo-looks";
+import { finishes, PhotoChapterFinishPicker } from "./photo-chapter-finish-picker";
 import studio from "./studio.module.css";
 import s from "./studio-decor-panel.module.css";
 
@@ -61,7 +63,18 @@ export function PhotoPaletteControl({ settings, monogram }: { settings: PhotoCom
   );
 }
 
-export function StudioDecorPanel() {
+function Detail({ title, value, children }: { title:string; value:string; children:ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return <div className={s.detail}>
+    <button className={s.disclosure} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
+      {title}<span>{value}</span><ChevronDown size={17} aria-hidden="true"/>
+    </button>
+    <div id={id} className={s.choices}>{children}</div>
+  </div>;
+}
+
+export function StudioDecorPanel({ previous, remember }: { previous?:LookSnapshot; remember:(look?:LookSnapshot) => void }) {
   const v = useWeddingStore();
   if (isAuthorDesign(v.currentTheme, v.designPolicy)) return null;
   if (!isUniversalDesign(v.currentTheme, v.designPolicy)) return <LegacyDecorPanel v={v}/>;
@@ -72,9 +85,16 @@ export function StudioDecorPanel() {
   return (
     <div className={s.panel} data-studio-decor>
       <h1 className={studio.heading}>Стиль приглашения</h1>
-      <PhotoPaletteControl settings={composer} monogram={monogram}/>
-      <PhotoChapterFinishPicker settings={composer} onChange={v.setPhotoComposer}/>
-      <PhotoChapterPicker settings={composer} onChange={v.setPhotoComposer}/>
+      <PhotoLooks previous={previous} remember={remember}/>
+      <Detail title="Палитра" value={photoPalettes[composer.palette].label}>
+        <PhotoPaletteControl settings={composer} monogram={monogram}/>
+      </Detail>
+      <Detail title="Разделы" value={finishes[composer.chapterFinish ?? defaultPhotoChapterFinish][0]}>
+        <PhotoChapterFinishPicker settings={composer} onChange={v.setPhotoComposer}/>
+      </Detail>
+      <Detail title="Иконки" value={iconLabels[composer.chapterIcons ?? defaultPhotoChapterIcons]}>
+        <PhotoChapterPicker settings={composer} onChange={v.setPhotoComposer}/>
+      </Detail>
     </div>
   );
 }

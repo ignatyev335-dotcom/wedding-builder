@@ -4,14 +4,15 @@ import { AlignCenter, AlignLeft, AlignRight, ArrowUp, Check, ImagePlus, Monitor,
 import { fontCodes, tieredDesignPolicy, type FontCode } from "@/entities/wedding/model";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { useStudioCoverDevice, type StudioCoverDevice } from "./studio-cover-device";
-import { memo, useEffect, useRef, useState, type PointerEvent } from "react";
+import { memo, useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { Minus, Plus } from "lucide-react";
 import {
   coverFrameRatio, photoComposerTextLimit, photoOverlayCodes,
-  photoKickerLimit, photoLetteringCodes, photoLetterings, photoTextAlignment,
+  photoKickerLimit, letteringGroups, photoLetterings, photoPalettes, photoTextAlignment,
   photoTextModes, type PhotoComposer, type PhotoLettering,
 } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { PhotoComposerCover, PhotoLetteringSample } from "@/features/constructor/ui/theme/photo-composer-cover";
+import { coverDate, PhotoComposerCover, PhotoLetteringSample } from "@/features/constructor/ui/theme/photo-composer-cover";
 import { designPortrait } from "./design-proof";
 import s from "./studio.module.css";
 import c from "./photo-composer-editor.module.css";
@@ -27,6 +28,7 @@ const alignments = [
   ["left", 0, "К левому краю", AlignLeft], ["center", .5, "По центру", AlignCenter], ["right", 1, "К правому краю", AlignRight],
 ] as const;
 const Sample = memo(PhotoLetteringSample);
+const groups = Object.entries(letteringGroups);
 
 type ScaleGesture = {
   device: StudioCoverDevice;
@@ -56,11 +58,12 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
   const hidden = settings.textMode === "HIDDEN";
   const position = settings[device];
   const lettering = settings.lettering ?? "CLASSIC";
+  const [group, setGroup] = useState(() => groups.find(([, codes]) => codes.some(key => key === lettering)) ?? groups[0]);
+  const sampleDate = coverDate(v.weddingDate, v.language);
   const scaleKey = device === "mobile" ? "scaleMobile" : "scaleDesktop";
   const scale = settings[scaleKey] ?? 1;
   const [draft, setDraft] = useState<{ device: StudioCoverDevice; value: number } | null>(null);
   const adjusting = useRef<ScaleGesture | null>(null);
-  const scaleInput = useRef<HTMLInputElement>(null);
   const draftSize = draft?.device === device ? draft.value : null;
   const percentage = Math.round((draftSize ?? scale) * 100);
   const first = v.partnerOneName.trim(), second = v.partnerTwoName.trim();
@@ -158,7 +161,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
       {!hidden && <>
         <p className={c.hint}>
           <Move size={16} aria-hidden="true"/>
-          <span>Перетащите надпись. У края текст выровняется по нему. Размер и положение у каждого экрана свои.</span>
+          <span>Перетащите надпись на фото. Для каждого экрана можно выбрать свой размер и положение.</span>
         </p>
         <div className={c.adjust}>
           <div className={c.align} role="group" aria-label="Расположение надписи">
@@ -169,7 +172,9 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
             </button>)}
           </div>
           <div className={c.scale}>
-            <input key={device} ref={scaleInput} data-composer-scale="" type="range" min={65} max={145} step={5} value={percentage}
+            <button type="button" aria-label="Уменьшить надпись" data-size-step="-1" disabled={percentage <= 65}
+              onClick={() => saveScale(Math.max(65, percentage - 5) / 100)}><Minus size={18}/></button>
+            <input key={device} data-composer-scale="" type="range" min={65} max={145} step={5} value={percentage}
               aria-label="Размер надписи" aria-valuetext={percentage + "%"}
               onPointerDown={beginScale}
               onChange={(event) => {
@@ -188,6 +193,8 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
               disabled={percentage === 100} onClick={() => saveScale(1)}>
               {percentage}%
             </button>
+            <button type="button" aria-label="Увеличить надпись" data-size-step="1" disabled={percentage >= 145}
+              onClick={() => saveScale(Math.min(145, percentage + 5) / 100)}><Plus size={18}/></button>
           </div>
         </div>
       </>}
@@ -236,14 +243,20 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
       <div className={c.label}>
         <div>Стиль надписи</div>
         <button type="button" className={c.jump} onClick={() => {
-          scaleInput.current?.scrollIntoView({ block: "center" });
-          scaleInput.current?.focus({ preventScroll: true });
+          stage.current?.focus({ preventScroll: true });
+          stage.current?.scrollIntoView({ block: "start" });
         }}><ArrowUp size={14} aria-hidden="true"/>К размеру</button>
       </div>
-      <div className={c.proofs}>
-        {photoLetteringCodes.map(key => <button key={key} type="button" aria-pressed={lettering === key}
+      <div className={c.groups} role="group" aria-label="Коллекции надписей">
+        {groups.map(item => <button key={item[0]} type="button" data-lettering-group={item[0]}
+          aria-pressed={group === item} onClick={() => setGroup(item)}>{item[0]}</button>)}
+      </div>
+      <div className={c.proofs} style={{ "--sample-bg": source.photo ? "#14130e" : photoPalettes[settings.palette].gradient } as CSSProperties}>
+        {group[1].map(key => <button key={key} type="button" aria-pressed={lettering === key}
           data-composer-lettering-choice={key} onClick={() => selectLettering(key)}>
-          <Sample lettering={key} first={first || "Иван"} second={second || "Анна"}/>
+          <Sample lettering={key} first={first} second={second} language={v.language} date={sampleDate}
+            photo={source.photo} namesOnly={settings.textMode === "NAMES"} kicker={settings.kicker ?? defaultKicker}
+            custom={settings.textMode === "CUSTOM" ? settings.customText.trim() || "Ваша надпись" : undefined}/>
           <span className={c.proofLabel}>{photoLetterings[key].label}</span>
           {lettering === key && <Check size={16} strokeWidth={2.5} className={c.tick} aria-hidden="true"/>}
         </button>)}

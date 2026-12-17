@@ -47,6 +47,7 @@
 .editor .frame[data-whole="false"]:enabled:active { cursor: grabbing; }
 .frame[data-cover-crop-frame="desktop"] { width: min(100%, 490px); }
 .frame img { pointer-events: none; }
+.wash { position:absolute; inset:-8%; background:center / cover; filter:blur(16px); opacity:.65; pointer-events:none; }
 .editor :is(button,input):focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
 .grip {
   position: absolute; inset: auto 8px 8px auto; display: flex; padding: 7px; color: white; background: #1c100dc9;
@@ -57,10 +58,14 @@
 .editor .command { padding: 6px 10px; font-size: 13px; }
 .touchHint { display: none; }
 @media (pointer: coarse) {
-  .zoom { grid-template-columns: minmax(0, 1fr) 4.5ch; }
-  .editor .zoom button, .mouseHint { display: none; }
+  .editor .zoom { grid-template-columns:44px 68px 44px; justify-content:center; gap:6px; }
+  .zoom output { grid-area:1/2; text-align:center; }
+  .zoom input, .mouseHint { display:none; }
+  .editor .zoom button { background:var(--tint); touch-action:manipulation; }
+  .editor .zoom button:disabled { opacity:.5; }
   .touchHint { display: inline; }
-  .editor .frame { -webkit-touch-callout: none; }
+  .editor .frame { -webkit-touch-callout: none; grid-row:4; }
+  .editor .frame[data-cover-crop-frame="mobile"] { width:min(88%,24svh); }
 }
 @media (hover: hover) {
   .editor .zoom button:enabled:hover, .editor .command:enabled:hover { background: var(--tint); }

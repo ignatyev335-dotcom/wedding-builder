@@ -17,6 +17,7 @@ import {
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
 import { PhotoComposerEditor } from "./photo-composer-editor";
+import type { LookSnapshot } from "./photo-looks";
 import { type DesignEdition, type DesignSection, type StudioTab } from "./sections";
 import { StyleMixer } from "./style-mixer";
 import d from "./studio-design.module.css";
@@ -29,6 +30,7 @@ const Music = dynamic(() => import("@/features/constructor/ui/constructor-sideba
 type Choice = { code: ThemeCode; composer?: PhotoComposer };
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
 type Props = {
+  openLooks: () => void;
   go: (tab: StudioTab) => void;
   section: DesignSection;
   available: readonly DesignSection[];
@@ -39,11 +41,14 @@ type Props = {
   previewIntro?: (button: HTMLElement) => void;
 };
 
-export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview, previewIntro }: Props) {
+export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview, previewIntro, openLooks }: Props) {
   const v = useWeddingStore();
   const [compare, setCompare] = useState<ThemeCode>();
   const [previous, setPrevious] = useState<Choice>();
+  const [beforeLooks, rememberLook] = useState<LookSnapshot>();
   const coverPhoto = useRef<HTMLElement>(null);
+  const [tool, setTool] = useState<"photo" | "text">("photo");
+  const toolSwitch = useRef<HTMLDivElement>(null);
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   const legacyPhoto = edition === "legacy" && v.currentTheme === "EDITORIAL" && !composer;
@@ -53,7 +58,16 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   // An archived design remains the current project, not a third picker card.
   const archived = legacyPhoto || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
+  const split = edition === "free" && !!composer;
+  const changeTool = (next: typeof tool) => {
+    setTool(next);
+    requestAnimationFrame(() => {
+      toolSwitch.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll:true });
+      toolSwitch.current?.scrollIntoView({ block:"start", behavior:"instant" });
+    });
+  };
   const openMedia = () => {
+    if (split && window.matchMedia("(max-width:879px)").matches) return changeTool("photo");
     coverPhoto.current?.focus({ preventScroll:true });
     coverPhoto.current?.scrollIntoView({ block:"start", behavior:"instant" });
   };
@@ -141,16 +155,21 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
       {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
-        : edition === "free" ? hasPortrait ? "Настройте кадр и положение имён для телефона и компьютера." : "Выберите любимый снимок. Ниже можно будет настроить кадр и надпись."
+        : edition === "free" ? hasPortrait ? "Выберите кадр и добавьте надпись." : "Выберите любимый снимок и добавьте ваши имена."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
         Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
       </button>}
       {selected.code === "VILLA_TOSCANA" && previewIntro && <button type="button" className={d.edit}
         onClick={(event) => previewIntro(event.currentTarget)}><Eye size={16} aria-hidden="true"/> Посмотреть открытие конверта</button>}
+      {split && <div ref={toolSwitch} role="group" aria-label="Что настроить на обложке" className={d.tools}>
+        <button type="button" data-cover-tool="photo" aria-pressed={tool === "photo"} onClick={() => changeTool("photo")}>Фото</button>
+        <button type="button" data-cover-tool="text" aria-pressed={tool === "text"} onClick={() => changeTool("text")}>Надпись</button>
+      </div>}
     </header>
-    <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools}>
+    <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools} data-inactive={split && tool !== "photo" || undefined}>
       <MediaPanel scope="cover"/>
+      {split && hasPortrait && <button className={d.nextTool} type="button" onClick={() => changeTool("text")}>Настроить надпись <ArrowRight size={17}/></button>}
     </section>
     {selected.code === "WHISPER" && hasPortrait && <section className={d.coverText} aria-label="Композиция Minimal Whisper">
       <h2>Композиция обложки</h2>
@@ -161,9 +180,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
           onClick={() => { v.setCoverLayout("BELOW"); focus("HERO"); }}>Фото в арке</button>
       </div>
     </section>}
-    {edition !== "author" && composer && <section className={d.coverText} aria-label="Расположение надписи">
+    {edition !== "author" && composer && <section className={d.coverText} aria-label="Расположение надписи" data-inactive={split && tool !== "text" || undefined}>
       <h2>Надпись на фото</h2>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
+      {split && available.includes("decor") && <button type="button" className={d.edit} onClick={openLooks}>Выбрать готовый образ <ArrowRight size={17}/></button>}
     </section>}
     {edition === "legacy" && <StyleMixer area="cover" focus={focus} preview={preview} openMedia={openMedia}/>}
   </>;
@@ -179,7 +199,9 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
 
   const panels = {
     templates, cover, date,
-    decor: section === "decor" && <div className={d.toolSheet}><StudioDecorPanel/></div>,
+    decor: section === "decor" && <div className={d.toolSheet}>
+      <StudioDecorPanel previous={beforeLooks} remember={rememberLook}/>
+    </div>,
     music: section === "music" && <div className={d.toolSheet}><Music activeTab="music"/></div>,
   };
 

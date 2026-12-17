@@ -39,6 +39,12 @@ function subscribe(change: () => void) {
   return () => match.removeEventListener("change", change);
 }
 const locales = { RU: "ru-RU", EN: "en-GB", ZH: "zh-CN" };
+export function coverDate(weddingDate: string, language: LanguageCode) {
+  const day = invitationDay(weddingDate);
+  return day ? new Intl.DateTimeFormat(locales[language], {
+    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
+  }).format(day).replace(/\sг\.$/, "") : undefined;
+}
 const thanks = { RU: "Спасибо, что были с нами", EN: "Thank you for joining us", ZH: "感谢您的到来" };
 const dragLabel = {
   RU: "Переместить надпись пальцем или стрелками клавиатуры",
@@ -185,19 +191,20 @@ function typeset(lettering: PhotoLettering, first: string, second: string,
   };
 }
 
-// A quiet paper proof of the same type rules and ornaments as the actual
-// cover. No duplicate pictures, device listeners or date formatters per tile.
-export function PhotoLetteringSample({ lettering, first, second }: {
-  lettering: PhotoLettering; first: string; second: string;
+// Keep the proof light: one typeset caption, no editor or gesture listeners.
+export function PhotoLetteringSample({ lettering, first, second, language, date, kicker, namesOnly, custom, photo }: Couple & {
+  lettering: PhotoLettering; date?: string; kicker?: string; namesOnly?: boolean; custom?: string;
+  photo?: string | null;
 }) {
-  const type = typeset(lettering, first, second, "mobile");
+  const type = typeset(lettering, first, second, "mobile", null, custom, 1, namesOnly);
   return <span className={css.proof} aria-hidden="true">
-    <span className={css.stage} data-sample="" data-cover-font={type.font} style={type.style}>
-      <span className={css.caption} data-lettering={lettering} data-flow={type.flow}>
-        {lettering === "MONOGRAM" && <Monogram first={first} second={second}/>}
-        <span className={css.kicker}>Наша свадьба</span>
-        <span className={css.names}><Pair first={first} second={second} language="RU" lettering={lettering}/></span>
-        <span className={css.meta}><time>14 июля</time></span>
+    <span className={css.stage} data-sample="" data-composer-lettering={lettering} data-cover-font={type.font} style={type.style}>
+      {photo && <Image src={photo} alt="" fill unoptimized className={css.specimenPhoto}/>}
+      <span className={css.caption} data-lettering={lettering} data-flow={type.flow} data-names-focus={namesOnly || undefined}>
+        {lettering === "MONOGRAM" && !custom && <Monogram first={first} second={second}/>}
+        {!namesOnly && !custom && kicker && <span className={css.kicker}>{kicker}</span>}
+        <span className={css.names}>{custom || <Pair first={first} second={second} language={language} lettering={lettering}/>}</span>
+        {!namesOnly && !custom && date && <span className={css.meta}><time>{date}</time></span>}
       </span>
     </span>
   </span>;
@@ -232,6 +239,8 @@ export function PhotoComposerCover({
   const mobileArtboard = mobileComposition && device !== "desktop" && !!crops?.cropMobile && !compact;
   const fixedPhone = mobileArtboard && target === "mobile";
   const alternate = !device && mobilePhoto && mobilePhoto !== image ? mobilePhoto : null;
+  const wash = (url: string, value: typeof crop) =>
+    value?.fit === "CONTAIN" ? `url(${JSON.stringify(url)})` : "none";
   const layout = image && isDemoCover(image) && !focus && !alternate ? "BOTTOM" : "AUTO";
   const custom = postWedding ? "" : settings.customText.trim();
   const mode = postWedding && settings.textMode !== "HIDDEN" ? "DETAILS" : settings.textMode;
@@ -244,10 +253,7 @@ export function PhotoComposerCover({
   const type = lettering && typeset(lettering, first, second, target, coverFont,
     mode === "CUSTOM" ? custom : undefined, target === "mobile" ? settings.scaleMobile : settings.scaleDesktop, namesFocus);
   const kicker = postWedding ? thanks[language] : settings.kicker?.trim() ?? weddingCopy[language].invitation;
-  const day = invitationDay(weddingDate);
-  const date = day && new Intl.DateTimeFormat(locales[language], {
-    day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
-  }).format(day).replace(/\sг\.$/, "");
+  const date = coverDate(weddingDate, language);
   const Wrap = compact ? "span" : "div";
   const Heading = compact || onPositionChange ? "span" : "h1";
   const scale = mode === "CUSTOM" ? Math.sqrt(31 / Math.max(1, custom.length))
@@ -283,6 +289,11 @@ export function PhotoComposerCover({
     data-text-flow={mode === "CUSTOM" && custom.split("\n").length > 6 ? "" : undefined}
     data-editable={onPositionChange ? "" : undefined} lang={locales[language]} style={style}>
     {image && <>
+      {mobileComposition && !compact && (crop?.fit === "CONTAIN" || mobileCrop?.fit === "CONTAIN") &&
+        <span className={css.wash} aria-hidden="true" style={{
+          "--portrait": wash(image, crop),
+          "--portrait-phone": wash(alternate || image, mobileCrop ?? crop),
+        } as CSSProperties}/>}
       {!crop && <CoverPlacement layout={layout} compact={compact || !!onPositionChange} focus={focus} mobileFocus={coverFocusMobile} />}
       <picture data-cover-portrait="true" data-responsive-crop={mobileCrop ? "" : undefined} className={css.photo}>
         {alternate && <source media={media} srcSet={alternate} />}

@@ -6,7 +6,7 @@ import { defaultPhotoChapterFinish, photoChapterFinishCodes, photoPalettes, type
 import decor from "./studio-decor-panel.module.css";
 import s from "./photo-chapter-finish-picker.module.css";
 
-const finishes = {
+export const finishes = {
   LINE: ["Линия", "Светлые листы и тонкие линии"],
   PAPER: ["Письмо", "Слои бумаги и тональные вкладки"],
   RELIEF: ["Барельеф", "Мягкий свет и глубокие рамки"],

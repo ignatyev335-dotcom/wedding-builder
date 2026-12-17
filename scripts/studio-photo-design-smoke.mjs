@@ -83,7 +83,14 @@ try {
   const typography = desktop.locator("[data-photo-composer-editor]");
   await typography.waitFor();
   const options = typography.locator("[data-composer-lettering-choice]");
-  assert.equal(await options.count(), 21);
+  assert.equal(await options.count(), 6);
+  const styles = new Set();
+  for (const group of await typography.locator("[data-lettering-group]").all()) {
+    await group.click();
+    for (const style of await options.all()) styles.add(await style.getAttribute("data-composer-lettering-choice"));
+  }
+  assert.equal(styles.size, 30);
+  await typography.locator('[data-lettering-group="Лаконично"]').click();
   await typography.locator('[data-composer-lettering-choice="AIR"]').click();
   const liveNames = ownerCover(desktop).locator("[data-photo-names]");
   await ownerCover(desktop).and(desktop.locator('[data-composer-lettering="AIR"]')).waitFor();
@@ -94,6 +101,7 @@ try {
   const namesOnlySize = await liveNames.evaluate(node => parseFloat(getComputedStyle(node).fontSize));
   assert.ok(namesOnlySize > detailsSize, "Air should use the extra space for readable names: " + JSON.stringify({detailsSize,namesOnlySize}));
   await typography.locator('[data-composer-text="DETAILS"]').click();
+  await typography.locator('[data-lettering-group="Романтика"]').click();
   const preset = typography.locator('[data-composer-lettering-choice="VOWS"]');
   const value = await preset.getAttribute("data-composer-lettering-choice");
   await preset.click();
@@ -137,6 +145,18 @@ try {
     };
   });
   const firstPaint = await palettePaint();
+  const looks = desktop.locator("[data-studio-look]");
+  assert.equal(await looks.count(), 6);
+  for (const look of await looks.all()) {
+    const palette = await look.getAttribute("data-studio-look");
+    await look.click();
+    assert.equal(await look.getAttribute("aria-pressed"), "true");
+    await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + palette + '"]')).waitFor();
+    await ownerCover(desktop).and(desktop.locator('[data-composer-align="left"]')).waitFor();
+  }
+  await desktop.locator("[data-undo-look]").click();
+  await ownerCover(desktop).and(desktop.locator('[data-composer-lettering="VOWS"][data-cover-font="MARCK"]')).waitFor();
+  assert.deepEqual(await palettePaint(), firstPaint);
   assert.equal(firstPaint.brand[0], "#526144");
   assert.equal(firstPaint.brand[1], "rgb(245, 242, 233)");
   assert.equal(firstPaint.brand[3], "rgb(82, 97, 68)");
@@ -178,7 +198,9 @@ try {
   assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 6);
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
   assert.equal(await icons.locator('[data-chapter-icons-choice="PORCELAIN"] [data-photo-icon]').first()
-    .evaluate(node => getComputedStyle(node).color), "rgb(82, 97, 68)");
+    .evaluate(node => getComputedStyle(node).color), "rgb(120, 41, 67)");
+  assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').evaluate(node => getComputedStyle(node).color),
+    "rgb(82, 97, 68)", "Only the illustrations follow the palette, not editor selections");
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
   const finishPicker = desktop.locator('[data-decor-group="chapter-finish"]');
@@ -398,7 +420,7 @@ try {
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-without-icons-390.png",fullPage:true});
   assert.deepEqual(errors, []);
-  console.log("PASS Photo Studio 21 lettering styles, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
+  console.log("PASS Photo Studio 30 lettering styles, six looks and undo, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
 } finally {
   await browser.close();
 }
