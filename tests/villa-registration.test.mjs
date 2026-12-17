@@ -14,16 +14,17 @@ const {getEditorialTheme,selectableEditorialThemes,isPhotoTheme,requiresCoverPho
 const {makeEditorialDemo}=await import("@/features/onboarding/lib/editorial-demo");
 const {effectiveDesign}=await import("@/features/constructor/lib/design-editions");
 
-test("Villa Toscana is a fourth, stable, selectable author theme with optional portraits",()=>{
+test("Villa Toscana keeps its code and optional portraits outside the new project picker",()=>{
   const villa=getEditorialTheme("villa-toscana");
   assert.equal(villa?.code,"VILLA_TOSCANA");
-  assert.deepEqual(selectableEditorialThemes.map(({code})=>code),["EDITORIAL","FOLK","WHISPER","VILLA_TOSCANA","FIREBIRD"]);
+  assert.equal(selectableEditorialThemes.includes(villa),false);
   assert.ok(themeCodes.includes(villa.code));
   assert.equal(isPhotoTheme(villa.code),true);
   assert.equal(requiresCoverPhoto(villa.code),false);
   const payload=projectPayload({...blankDraft(villa.slug),partnerOneName:"Александра",partnerTwoName:"Константин",acceptedTerms:true,weddingDate:"2027-08-15"});
   assert.ok(payload.success);
-  assert.equal(payload.data.theme,"VILLA_TOSCANA");
+  assert.equal(payload.data.theme,"EDITORIAL");
+  assert.equal(makeEditorialDemo(villa).currentTheme,"VILLA_TOSCANA");
 });
 test("Villa Toscana never uses the supplied demonstration photos as part of the production design",()=>{
   const villa=getEditorialTheme("villa-toscana");

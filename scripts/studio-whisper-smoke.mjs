@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { mkdir } from "node:fs/promises";
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
+const demoOnly = process.argv.includes("--demo-only");
 assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
-  process.env.VOWLY_DISPOSABLE_DB === "1", "Use a disposable local database");
+  (demoOnly || process.env.VOWLY_DISPOSABLE_DB === "1"), "Use --demo-only or a disposable local database");
 const base = "/demo/minimal-whisper";
 const shots = process.env.VOWLY_SCREEN_DIR;
 if (shots) await mkdir(shots, {recursive:true});
@@ -11,8 +12,15 @@ const { chromium } = createRequire(import.meta.url)("playwright");
 const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH,args:["--no-sandbox"]});
 const errors = [];
 async function newPage(width, height) {
-  const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", viewport:{width,height}, reducedMotion:"reduce"});
-  await page.route("**/*",route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
+  const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", viewport:{width,height}, reducedMotion:"reduce", serviceWorkers:"block"});
+  await page.route("**/*", route => {
+    const request = route.request();
+    const url = new URL(request.url());
+    if (url.origin !== origin.origin) return route.abort();
+    if (demoOnly && (request.method() !== "GET" || ![base, base+"/photo", base+"/frame"].includes(url.pathname)
+      && !/^\/(?:_next\/static|vowly|fonts)\//.test(url.pathname))) return route.abort();
+    return route.continue();
+  });
   await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent","accepted"));
   page.on("pageerror",error => errors.push(error.message));
   return page;
@@ -27,6 +35,7 @@ try {
       assert.equal((await page.goto(base+suffix)).status(), 200);
       const cover = shape(page,mode);
       await cover.waitFor();
+      await page.evaluate(() => document.fonts.ready);
       assert.equal((await cover.locator("h1").textContent()).trim(),"Анна&Максим");
       assert.equal(await cover.locator("time").getAttribute("datetime"),"2027-09-14");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),true, suffix+" overflow at "+width);
@@ -39,6 +48,8 @@ try {
         const image = node.querySelector("picture")?.getBoundingClientRect();
         return image ? { imgR: image.right, imgL:image.left, imgB: image.bottom, textL: heading.left, textR: heading.right, textT: heading.top } : null;
       });
+      assert.equal(await cover.locator("h1").evaluate(n => n.scrollWidth <= n.clientWidth + 1), true, "Names fit");
+      if (geometry) assert.ok(geometry.imgL > 0 && geometry.imgR < width, "Inset portrait");
       if (geometry) assert.ok(geometry.imgR <= geometry.textL + 1 || geometry.imgL >= geometry.textR - 1 || geometry.imgB <= geometry.textT+1,
         "People and real text use separate zones: " + JSON.stringify({mode,width,geometry}));
       await invitation(page).locator('[data-vowly-block="TIMELINE"]').getByText("Церемония", {exact:true}).waitFor();
@@ -74,6 +85,17 @@ try {
     }
     await page.close();
   }
+  if (demoOnly) {
+    assert.deepEqual(errors, []);
+    console.log("PASS Minimal Whisper: demo covers, chapters, FAQ and RSVP without writes");
+  } else {
+    await verifyPublishing();
+  }
+} finally {
+  await browser.close();
+}
+
+async function verifyPublishing() {
   const owner = await newPage(390,844);
   await owner.goto("/create?theme=minimal-whisper");
   await owner.locator('[data-create-ready="true"]').waitFor();
@@ -141,6 +163,4 @@ try {
   assert.equal(await proof.getAttribute("data-preview-device"),"mobile");
   assert.deepEqual(errors,[]);
   console.log("PASS Minimal Whisper: all three covers at 320/390/768/1440, working RSVP/FAQ, no-photo publish, persisted portrait frame and live venue upload");
-} finally {
-  await browser.close();
 }

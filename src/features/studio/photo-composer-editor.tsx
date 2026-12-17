@@ -131,7 +131,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
     window.addEventListener("blur", () => settleScale(gesture, false), { signal: gesture.listeners.signal });
   }
 
-  return <section className={c.composer} data-photo-composer-editor aria-label="Настройки фотостудии">
+  return <section className={c.composer} data-photo-composer-editor aria-label="Настройки шаблона «Кадр»">
     <div className={c.field} role="group" aria-label="Текст на фото">
       <h2>Текст на фото</h2>
       <div className={c.options} data-pair>

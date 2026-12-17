@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 
 import { tieredDesignPolicy } from "@/entities/wedding/model";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
+import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
 import { defaultInvitationText } from "@/features/studio/invitation-copy";
@@ -57,6 +58,10 @@ export async function POST(request: Request) {
         { error: parsed.error.issues[0]?.message ?? "Некорректные данные." },
         { status: 400 },
       );
+    }
+
+    if (!selectableEditorialThemes.some(({ code }) => code === parsed.data.theme)) {
+      return NextResponse.json({ error: "Выберите дизайн из текущего каталога." }, { status: 400 });
     }
 
     const user = await getCurrentUser();

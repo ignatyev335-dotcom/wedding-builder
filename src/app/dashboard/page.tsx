@@ -1,5 +1,5 @@
 import {
-  ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, FolderOpen, LockKeyhole, NotebookPen, PanelLeft, Plus, Sprout, UserRound, UsersRound,
+  ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, FolderOpen, LockKeyhole, PanelLeft, Plus, UserRound, UsersRound,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -9,7 +9,7 @@ import { LogoutButton } from "@/features/auth/ui/logout-button";
 import { parseSiteExtras } from "@/features/constructor/lib/site-extras";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, isPhotoTheme, requiresCoverPhoto, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { readPublicationState } from "@/features/wedding/server/publication";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -123,7 +123,7 @@ function GuestReport({ site, builder }: { site: Project; builder: string }) {
           <div className={s.emptyIcon}><UsersRound size={20} aria-hidden /></div>
           <div>
             <h3>Список пока пуст</h3>
-            <p className={s.note}>Добавьте гостей, чтобы подготовить персональные ссылки. Ответы по общей ссылке тоже появятся здесь.</p>
+            <p className={s.note}>Добавьте гостей или отправьте общую ссылку. Ответы появятся здесь.</p>
           </div>
         </div>
       )}
@@ -178,7 +178,7 @@ function TeamBrief({ site, builder }: { site: Project; builder: string }) {
       <div className={s.sectionHeading}>
         <div>
           <h2 id="team-heading">День свадьбы</h2>
-          <p className={s.sectionMeta}>Рабочий план и команда</p>
+          <p className={s.sectionMeta}>План доступен только вам и команде</p>
         </div>
         <span className={s.privacyMark} aria-hidden="true">
           <LockKeyhole size={15} aria-hidden />
@@ -188,9 +188,6 @@ function TeamBrief({ site, builder }: { site: Project; builder: string }) {
         <div><dt>Задач в плане</dt><dd>{count}</dd></div>
         <div><dt>Активных доступов</dt><dd>{members}</dd></div>
       </dl>
-      {!count && !members && (
-        <p className={s.note}>Составьте тайминг сами или передайте план организатору.</p>
-      )}
       <div className={s.tools}>
         <Link className={s.outline} href={"/team/" + encodeURIComponent(site.id) + "?owner=1"} prefetch={false}>
           Кабинет команды <ArrowUpRight size={15} aria-hidden />
@@ -199,7 +196,6 @@ function TeamBrief({ site, builder }: { site: Project; builder: string }) {
           {count ? "Изменить тайминг" : "Составить тайминг"}
         </Link>
       </div>
-      <p className={s.explainer}>Гости не видят рабочий план и комментарии.</p>
     </section>
   );
 }
@@ -283,7 +279,6 @@ function ProjectList({ sites, visible, filter, chosen, guest }: {
       <div className={shell.railHeading}>
         <span className={shell.railIcon}><FolderOpen size={19} strokeWidth={1.6} aria-hidden /></span>
         <div><h2 id="files-title">Проекты</h2></div>
-        <span className={shell.fileCount} aria-label={`Всего приглашений: ${sites.length}`}>{sites.length}</span>
       </div>
       <a className={shell.returnToProject} href="#overview">Вернуться к приглашению <ArrowRight size={14} aria-hidden /></a>
       <nav className={shell.filters} aria-label="Фильтр приглашений">
@@ -308,7 +303,7 @@ function ProjectList({ sites, visible, filter, chosen, guest }: {
       ))}</ul> : <p className={shell.fileEmpty}>Здесь пока нет приглашений.</p>}
       {guest && <div className={shell.access}>
         <LockKeyhole size={15} aria-hidden />
-        <p>Пока проекты доступны только в этом браузере. Войдите или зарегистрируйтесь, чтобы открывать их с любого устройства.</p>
+        <p>Войдите, чтобы открывать приглашения с других устройств.</p>
       </div>}
     </aside>
   );
@@ -318,19 +313,18 @@ function FirstProject({ guest }: { guest: boolean }) {
   return (
     <section className={shell.empty} aria-labelledby="first-project-title">
       <div className={shell.welcome}>
-        <span className={shell.welcomeMark} aria-hidden="true"><NotebookPen size={26} strokeWidth={1.3} /></span>
         <h2 id="first-project-title">Создайте первое приглашение</h2>
-        <p>Укажите имена и дату. Оформление, ссылку и ответы гостей можно будет открыть здесь.</p>
+        <p>Начните с имён и даты свадьбы. Здесь вы сможете менять приглашение и следить за ответами гостей.</p>
         <Link href="/create" className={shell.primary}>Создать приглашение <ArrowRight size={17} aria-hidden /></Link>
         {guest && <p className={shell.accessInline}><LockKeyhole size={14} aria-hidden /> Можно начать без регистрации</p>}
       </div>
       <div className={shell.catalog}>
-        <div className={shell.catalogHead}><h3>С чего начать</h3><span>Шаблонов: {selectableEditorialThemes.length}</span></div>
+        <h3 className={shell.catalogHead}>Начать с шаблона</h3>
         <div className={shell.catalogGrid}>
           {selectableEditorialThemes.map((theme) => {
             const demo = makeEditorialDemo(theme);
             return <Link key={theme.slug} className={shell.catalogCard} href={"/create?theme=" + theme.slug} prefetch={false}
-              data-style={theme.slug} data-photo-required={theme.code !== "VILLA_TOSCANA" && isPhotoTheme(theme.code)}>
+              data-style={theme.slug} data-photo-required={requiresCoverPhoto(theme.code)}>
               <span className={shell.catalogCover} aria-hidden="true">
                 <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName} partnerTwoName={demo.partnerTwoName}
                   weddingDate={demo.weddingDate} photo={demo.coverPhoto} photoComposer={demo.photoComposer} />
@@ -380,11 +374,11 @@ export default async function DashboardPage({ searchParams }: {
       <div className={shell.inner}>
         <div className={shell.heading}>
           <div>
-            <p className={shell.kicker}><Sprout size={15} strokeWidth={1.6} aria-hidden /> {guest ? "Только в этом браузере" : "Студия пары"}</p>
             <h1>Мои <i>приглашения</i></h1>
+            {guest && sites.length > 0 && <p className={shell.kicker}><LockKeyhole size={13} aria-hidden /> Только в этом браузере</p>}
           </div>
           {sites.length > 0 && <div className={shell.headingTools}>
-            <a className={shell.switcher} href="#projects"><PanelLeft size={16} aria-hidden /> Приглашения</a>
+            <a className={shell.switcher} href="#projects"><PanelLeft size={16} aria-hidden /> Проекты ({sites.length})</a>
             <Link className={shell.topCreate} href="/create" aria-label="Новое приглашение">
               <Plus size={16} aria-hidden /><span>Создать<span className={shell.desktopWord}> приглашение</span></span>
             </Link>

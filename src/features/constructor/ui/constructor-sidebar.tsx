@@ -1,25 +1,17 @@
 "use client";
 
 import { Eye, Heart } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
-import type { AudioTrackOption } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { flushPendingEdits, registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import styles from "./editor-controls.module.css";
 import studio from "@/features/studio/studio.module.css";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
-import { MusicPanel } from "@/features/constructor/ui/music-panel";
 
-type SidebarProps =
-  | { activeTab: "music" }
-  | { activeTab: "after"; onPreview: (button: HTMLButtonElement) => void };
+type SidebarProps = { activeTab: "after"; onPreview: (button: HTMLButtonElement) => void };
 
 export function ConstructorSidebar(props: SidebarProps) {
-  const { activeTab } = props;
-  const [catalogTracks, setCatalogTracks] = useState<AudioTrackOption[]>([]);
-  const [catalogLoading, setCatalogLoading] = useState(true);
-  const [catalogError, setCatalogError] = useState("");
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const {
@@ -27,34 +19,6 @@ export function ConstructorSidebar(props: SidebarProps) {
     postWeddingAutoEnabled, postWeddingHeroImage, postWeddingPhotoUrl, postWeddingThankYouText,
     setPostWeddingAutoEnabled, setPostWeddingHeroImage, setPostWeddingPhotoUrl, setPostWeddingThankYouText,
   } = useWeddingStore();
-
-  useEffect(() => {
-    if (activeTab !== "music") return;
-    let active = true;
-
-    void fetch("/api/catalog", { cache: "no-store" })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Не удалось загрузить библиотеку.");
-        return (await response.json()) as {
-          tracks: AudioTrackOption[];
-        };
-      })
-      .then((catalog) => {
-        if (!active) return;
-        setCatalogTracks(catalog.tracks);
-        setCatalogError("");
-      })
-      .catch(() => {
-        if (active) setCatalogError("Библиотека временно недоступна.");
-      })
-      .finally(() => {
-        if (active) setCatalogLoading(false);
-      });
-
-    return () => {
-      active = false;
-    };
-  }, [activeTab]);
 
   const uploadAfterPhoto = async (input: HTMLInputElement) => {
     const file = input.files?.[0];
@@ -74,12 +38,6 @@ export function ConstructorSidebar(props: SidebarProps) {
 
   return (
     <div className={styles.root}>
-        {activeTab === "music" && (
-          <MusicPanel tracks={catalogTracks} loading={catalogLoading} catalogError={catalogError} />
-        )}
-
-        {activeTab === "after" && (
-          <>
             <EditorHeading
               title="Сайт после свадьбы"
               description="Подготовьте обложку, слова благодарности и ссылку на фотографии. Гости откроют их по прежней ссылке на приглашение."
@@ -164,10 +122,6 @@ export function ConstructorSidebar(props: SidebarProps) {
                 </small>
               </label>
             </div>
-          </>
-        )}
-
-
     </div>
   );
 }

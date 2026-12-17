@@ -455,7 +455,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   } : undefined}
                   editTarget={editTarget} previewSections={sections}/> :
                   tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}
-                    tool={coverTool} setTool={setCoverTool}
+                    tool={coverTool} setTool={setCoverTool} onChooseTemplate={() => setDesign("templates")}
                     previewIntro={designTheme === "VILLA_TOSCANA" ? (button) => openPreview("HERO", button, true) : undefined}/> :
                   tab === "publish" ? (
                     <div className={panels.publication}>

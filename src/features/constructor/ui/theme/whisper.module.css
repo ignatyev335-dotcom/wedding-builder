@@ -1,61 +1,212 @@
-.cover, .edition[data-invitation-theme="WHISPER"] {
-  --whisper-paper: #f8f6f0;
-  --whisper-ivory: #f1eee5;
-  --whisper-ink: #292a25;
-  --whisper-muted: #595b50;
-  --whisper-sage: #6c7359;
-  --whisper-line: #dad6c8;
+.cover, article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) {
+  --whisper-paper: #fcfaf4;
+  --whisper-ivory: #f5eee5;
+  --whisper-ink: #413f36;
+  --whisper-muted: #605e54;
+  --whisper-sage: #58674f;
+  --whisper-rose: #965e51;
+  --whisper-line: #d7cebc;
   --whisper-display: "Vowly Cormorant", Georgia, serif;
   --whisper-body: var(--vowly-cover-font-montserrat, "Vowly UI", Arial, sans-serif);
+  --whisper-script: var(--vowly-cover-font-bad-script, cursive);
+  --whisper-bouquet: url("./whisper-sweet-pea.svg");
+  --whisper-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.72' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='.105'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' d='M0 0h170v170H0z'/%3E%3C/svg%3E");
 }
+
 .cover {
   display: grid;
   position: relative;
   isolation: isolate;
-  align-items: stretch;
+  place-items: center;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   min-width: 0;
   width: 100%;
   container: whisper / inline-size;
-  background: var(--whisper-paper);
+  overflow: hidden;
   color: var(--whisper-ink);
   text-align: center;
   font: 400 1rem/1.53 var(--whisper-body);
+  background:
+    var(--whisper-grain),
+    radial-gradient(ellipse at 2% 94%, #ebc6b357, transparent 42%),
+    radial-gradient(ellipse at 100% 2%, #dadcbd61, transparent 48%),
+    var(--whisper-paper);
 }
-.cover[data-whisper-cover="stationery"] {
-  justify-items: center;
-  background: linear-gradient(112deg, #d5ccc0 14%, #e5dfd4 52%, #dad3c6 87%);
+.cover, .cover * { box-sizing: border-box; }
+.cover::before, .cover::after, .print::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--whisper-bouquet) center / contain no-repeat;
+  width: min(36%, 494px);
+  aspect-ratio: 5 / 7;
 }
-.cover[data-whisper-cover="stationery"]::before, .cover[data-whisper-cover="stationery"]::after {
-  content: ""; pointer-events: none; position: absolute; inset-block: 0;
-  width: min(41%, 380px); background-size: cover; background-repeat: no-repeat;
+.cover::before { left: -2%; bottom: -7%; transform: rotate(4deg); }
+.cover::after { top: -11%; right: -2%; transform: rotate(183deg); width: min(30%, 414px); }
+.cover[data-whisper-cover="stationery"] .typeset {
+  grid-column: 1 / -1;
+  width: min(60%, 570px);
+  min-height: clamp(590px, 56cqi, 780px);
 }
-.cover[data-whisper-cover="stationery"]::before {
-  left: 0; background-image: url("/vowly/whisper/linen-left.webp");
-  background-position: left center; mask-image: linear-gradient(90deg, black 68%, transparent);
-}
-.cover[data-whisper-cover="stationery"]::after {
-  right: 0; background-image: url("/vowly/whisper/linen-right.webp");
-  background-position: right center; mask-image: linear-gradient(-90deg, black 68%, transparent);
-}
-
 .typeset {
+  position: relative;
   z-index: 1;
+  container-type: inline-size;
   display: flex;
+  width: min(89%, 525px);
   min-width: 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: clamp(24px, 5cqi, 66px);
+  padding-block: clamp(46px, 6cqi, 84px);
   overflow-wrap: anywhere;
 }
-.cover[data-whisper-cover="stationery"] .typeset {
-  width: min(52%, 545px);
-  min-height: min(62cqi, 650px);
-  margin: clamp(22px, 3.4cqi, 48px) 0;
-  border: 1px solid #fff9;
-  background: radial-gradient(ellipse at 32% 26%, #fffcf8 0, var(--whisper-paper) 72%, #f0ece1);
-  box-shadow: -2px 6px 19px #51443142, inset 0 0 22px #fff7;
+.caption {
+  text-transform: uppercase;
+  letter-spacing: .3em;
+  font: 500 clamp(9px, 2.45cqi, 12px)/1.7 var(--whisper-body);
+  color: var(--whisper-sage);
+  text-wrap: balance;
+  margin-bottom: clamp(30px, 11cqi, 65px);
 }
+.cover .typeset .names {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  justify-items: center;
+  color: var(--whisper-ink);
+  font: 400 clamp(27px, var(--whisper-size), 118px)/.98 var(--whisper-display);
+  letter-spacing: -.042em;
+  text-transform: none;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.names span { max-width: 100%; }
+.cover .typeset .names i {
+  display: flex;
+  align-items: center;
+  gap: .38em;
+  margin: .09em 0 -.03em;
+  color: var(--whisper-rose);
+  font: italic 400 clamp(34px, 11.6cqi, 64px)/1 var(--whisper-display);
+}
+.names i::before, .names i::after {
+  content: "";
+  width: 1.14em;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #b99578);
+}
+.names i::after { transform: scaleX(-1); }
+.typeset time {
+  max-width: 100%;
+  margin-top: clamp(32px, 10.5cqi, 60px);
+  font: 400 clamp(23px, 6.8cqi, 32px)/1.25 var(--whisper-display);
+  font-variant-numeric: lining-nums;
+  letter-spacing: .05em;
+}
+.place {
+  max-width: 92%;
+  color: var(--whisper-muted);
+  font: 400 clamp(12px, 3.5cqi, 15px)/1.6 var(--whisper-body);
+  margin-top: 6px;
+  letter-spacing: .055em;
+}
+.typeset .coverAction {
+  margin-top: clamp(22px, 8cqi, 44px);
+  display: grid;
+  place-items: center;
+  max-width: 98%;
+  min-height: 44px;
+  color: var(--whisper-rose);
+  font: 400 clamp(18px, 5cqi, 24px)/1.65 var(--whisper-script);
+  text-decoration: none;
+  text-wrap: balance;
+  transform: rotate(-3deg);
+}
+.typeset a.coverAction::after {
+  content: "";
+  width: 68%;
+  height: 7px;
+  border-top: 1px solid #b78a70;
+  border-radius: 50%;
+  transform: rotate(-1deg);
+  transition: width .25s ease;
+}
+.typeset a.coverAction:hover::after { width: 100%; }
+.print {
+  position: relative;
+  display: block;
+  width: min(78%, 475px);
+  margin: clamp(52px, 6cqi, 92px) 0;
+  aspect-ratio: 4 / 5;
+  padding: 10px;
+  background: #fffdf8;
+  box-shadow: 0 14px 36px #64533c20, 0 2px 6px #64533c12;
+}
+.portrait, .portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+  object-position: var(--whisper-focus);
+}
+.cover[data-whisper-cover="photo"] .print { grid-area: 1 / 2; justify-self: start; }
+.cover[data-whisper-cover="photo"] .typeset { justify-self: end; margin-right: 5%; }
+.cover[data-whisper-cover="photo"]::before { width: 18%; bottom: -10%; left: -5%; }
+.cover[data-whisper-cover="photo"]::after { width: 20%; z-index: -1; }
+.print::after { width: 56%; bottom: -12%; left: -15%; mask-image: linear-gradient(90deg, transparent, black 12%); }
+.cover[data-whisper-cover="frame"] .print {
+  justify-self: end;
+  width: min(74%, 415px);
+  aspect-ratio: 3 / 4;
+  border-radius: 50% 50% 0 0 / 37.5% 37.5% 0 0;
+  padding: 7px;
+  background: transparent;
+  border: 1px solid #b79e7b;
+  box-shadow: none;
+}
+.cover[data-whisper-cover="frame"] .typeset { justify-self: start; margin-left: 4%; }
+.cover[data-whisper-cover="frame"]::before { display: none; }
+.cover[data-whisper-cover="frame"]::after { width: 19%; }
+.cover[data-whisper-cover="frame"] .print::after { width: 75%; left: -20%; }
+@container whisper (max-width: 700px) {
+  .cover[data-whisper-cover] .typeset, .cover[data-whisper-cover] .print {
+    grid-column: 1 / -1;
+    justify-self: center;
+    margin-inline: 0;
+  }
+  .cover[data-whisper-cover] .typeset { width: min(88%, 424px); }
+  .cover[data-whisper-cover="stationery"] .typeset { min-height: clamp(550px, 162cqi, 746px); }
+  .cover[data-whisper-cover="stationery"]::before { width: 53%; left: -10%; bottom: -2%; }
+  .cover[data-whisper-cover="stationery"]::after { width: 47%; right: -9%; top: -3%; }
+  .cover[data-whisper-cover] .print { width: min(63%, 300px); margin-block: 34px 0; padding: 6px; }
+  .cover[data-whisper-cover="frame"] .print { width: min(56%, 268px); }
+  .print + .typeset { padding-block: 25px 38px; }
+  .print + .typeset .caption { display: none; }
+  .print + .typeset time { margin-top: 20px; }
+  .print + .typeset .coverAction { margin-top: 16px; }
+  .cover[data-whisper-cover="photo"]::before { display: none; }
+  .cover[data-whisper-cover]:has(.print)::after { width: 34%; right: -6%; top: -4%; }
+  .portrait img { object-position: var(--whisper-focus-mobile); }
+}
+.cover[data-whisper-compact] { aspect-ratio: 4 / 5; min-height: 0; }
+.cover[data-whisper-compact][data-whisper-cover] .typeset {
+  min-height: 0; padding-block: 0;
+  width: 78%; margin: 0; grid-column: 1 / -1;
+}
+.cover[data-whisper-compact] .typeset .names { font-size: min(var(--whisper-size), 19cqi); }
+.cover[data-whisper-compact] .typeset .names i { font-size: 10cqi; }
+.cover[data-whisper-compact] .caption { font-size: 3.35cqi; margin-bottom: 10cqi; }
+.cover[data-whisper-compact] .typeset time { font-size: 6cqi; margin-top: 10cqi; }
+.cover[data-whisper-compact][data-whisper-cover] .print {
+  width: 36%; padding: 1%; margin: 6% 0 0; grid-column: 1 / -1; justify-self: center;
+}
+.cover[data-whisper-compact] .print + .typeset .names { font-size: min(var(--whisper-size), 14cqi); }
+.cover[data-whisper-compact] .print + .typeset time { margin-top: 4cqi; }
+
 .sprig {
   width: clamp(78px, 11cqi, 139px);
   height: auto;
@@ -63,86 +214,8 @@
   display: block;
   margin-inline: auto;
 }
-/* Overrides the legacy public hero's Playfair, margins and heavy ampersand. */
-.cover .typeset .names {
-  display: grid;
-  min-width: 0;
-  max-width: 100%;
-  margin: 12px 0 0;
-  justify-items: center;
-  color: var(--whisper-ink);
-  font: 400 clamp(44px, 6.3cqi, 82px)/.91 var(--whisper-display);
-  letter-spacing: -.037em;
-  overflow-wrap: anywhere;
-}
-.names span { max-width: 100%; }
-.cover .typeset .names i { font-size: .61em; line-height: 1.14; font-weight: 400; }
-.rule { display: block; width: 43px; margin: clamp(18px, 2.4cqi, 32px) 0 13px; border-top: 1px solid #aeb19a; }
-.typeset :is(time,.place) { max-width: 100%; font-size: clamp(13px, 1.45cqi, 18px); font-variant-numeric: lining-nums; }
-.place { color: var(--whisper-muted); margin-top: 4px; }
-.coverAction {
-  margin-top: clamp(18px, 2.9cqi, 35px);
-  display: inline-grid;
-  place-items: center;
-  max-width: 100%;
-  min-height: 46px;
-  padding: 10px clamp(12px, 2.1cqi, 27px);
-  background: transparent;
-  border: 1px solid #9a9d84;
-  color: var(--whisper-ink);
-  font: 550 clamp(9px, 1.03cqi, 12px)/1.4 var(--whisper-body);
-  text-transform: uppercase;
-  letter-spacing: .16em;
-  text-decoration: none;
-  text-wrap: balance;
-}
-a.coverAction:hover { background: #e8e9dc; }
-a.coverAction:focus-visible { outline: 2px solid var(--whisper-sage); outline-offset: 3px; }
-.cover[data-whisper-cover="photo"] { grid-template-columns: minmax(0, 43%) minmax(0, 57%); }
-.cover[data-whisper-cover="photo"] .typeset { grid-area: 1 / 1; min-height: min(59cqi, 765px); }
-.portrait { position: relative; display: block; overflow: hidden; min-width: 0; min-height: 0; background: var(--whisper-ivory); }
-.portrait img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--whisper-focus); }
-.cover[data-whisper-cover="photo"] .portrait { grid-area: 1 / 2; }
-.cover[data-whisper-cover="photo"] .portrait::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: linear-gradient(90deg, var(--whisper-paper), transparent 30%);
-}
-.cover[data-whisper-cover="frame"] { grid-template-columns: minmax(0, 49%) minmax(0, 51%); align-items: center; }
-.cover[data-whisper-cover="frame"] .portrait {
-  aspect-ratio: 3 / 4.1; justify-self: end; width: min(79%, 455px); margin-block: clamp(30px, 6cqi, 86px);
-  border-radius: 50% 50% 0 0 / 33% 33% 0 0; border: 6px solid var(--whisper-paper);
-  outline: 1px solid #a6a991; outline-offset: 1px;
-}
-.cover[data-whisper-cover="frame"] .typeset { min-height: min(59cqi, 700px); }
-@container whisper (max-width: 650px) {
-  .cover[data-whisper-cover="stationery"] .typeset {
-    width: calc(100% - 34px); min-height: 530px; margin-block: 17px;
-  }
-  .cover[data-whisper-cover="stationery"] .typeset, .typeset { padding-inline: 16px; }
-  .cover[data-whisper-cover="photo"] :is(.portrait,.typeset) { grid-column: 1 / -1; }
-  .cover[data-whisper-cover="photo"] .portrait { grid-row: 1; aspect-ratio: 1 / 1.04; }
-  .cover[data-whisper-cover="photo"] .typeset { grid-row: 2; min-height: 0; padding-block: 0 37px; margin-block-start: -24px; }
-  .cover[data-whisper-cover="photo"] .portrait::after { background: linear-gradient(0deg, var(--whisper-paper), transparent 33%); }
-  .cover[data-whisper-cover="frame"] :is(.portrait,.typeset) { grid-column: 1 / -1; }
-  .cover[data-whisper-cover="frame"] .portrait { justify-self: center; width: min(66%, 250px); margin-block: 28px 0; }
-  .cover[data-whisper-cover="frame"] .typeset { min-height: 0; padding-top: 20px; }
-  .portrait img { object-position: var(--whisper-focus-mobile); }
-}
-.cover[data-whisper-compact] { aspect-ratio: 4 / 5; min-height: 0; overflow: hidden; }
-.cover[data-whisper-compact] .typeset {
-  min-height: 0; margin: 0; padding: 9px 5px;
-  grid-area: 1 / 1 / -1 / -1; width: 100%;
-  background: color-mix(in srgb, var(--whisper-paper) 85%, transparent);
-  box-shadow: none;
-}
-.cover[data-whisper-compact] .portrait { display: none; }
-.cover[data-whisper-compact] .typeset .names { font-size: clamp(12px, 15cqi, 39px); margin-top: 3px; }
-.cover[data-whisper-compact] .sprig { width: clamp(22px, 32cqi, 50px); }
-.cover[data-whisper-compact] .rule { margin: 6px 0; width: 16%; }
-.cover[data-whisper-compact] time { font-size: clamp(6px, 5.2cqi, 12px); }
-.cover[data-whisper-compact] .coverAction { display: none; }
 
-.edition[data-invitation-theme="WHISPER"] {
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) {
   --theme-bg: var(--whisper-paper);
   --theme-surface: var(--whisper-ivory);
   --theme-text: var(--whisper-ink);
@@ -151,103 +224,264 @@ a.coverAction:focus-visible { outline: 2px solid var(--whisper-sage); outline-of
   --theme-display: var(--whisper-display);
   --theme-body: var(--whisper-body);
   --divider: var(--whisper-line);
-  --control-radius: 0px;
-  --chapter-button: 0px;
+  --control-radius: 2px;
+  --chapter-button: 2px;
+  --chapter-rule: none;
   color: var(--whisper-ink);
-  background: var(--whisper-paper);
+  background: var(--whisper-grain), var(--whisper-paper);
+  font-family: var(--whisper-body);
 }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block]:not([data-vowly-block="HERO"]) {
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) > :global(.wedding-sortable-blocks) { width: 100%; max-width: none; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section[data-vowly-block]:not([data-vowly-block="HERO"]) {
   width: 100%;
   margin: 0 auto;
-  padding: clamp(32px, 6cqi, 78px) clamp(17px, 7cqi, 100px);
-  background: var(--whisper-paper);
+  padding: clamp(52px, 7.5cqi, 110px) max(6.5cqi, (100% - 990px) / 2);
+  background: transparent;
   border: 0;
-  border-top: 1px solid var(--whisper-line);
   border-radius: 0;
   box-shadow: none;
   text-align: center;
+  overflow-wrap: anywhere;
 }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block]:not([data-vowly-block="HERO"])::after,
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block]:not([data-vowly-block="HERO"])::before { content: none; }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block] h2 { color: var(--whisper-ink); font: 400 clamp(34px, 5.4cqi, 60px)/1 var(--whisper-display); letter-spacing: -.026em; }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block] p { color: var(--whisper-muted); font: 400 clamp(14px, 1.7cqi, 16px)/1.62 var(--whisper-body); }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block="WELCOME"] > div:first-child { margin-inline: auto; }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block] .sprig { width: clamp(50px, 9.3cqi, 90px); margin-block: 0 14px; }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block="COUNTDOWN"] { background: #eeece2; }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block="COUNTDOWN"] [data-countdown-art] { color: var(--whisper-ink); }
-.edition[data-invitation-theme="WHISPER"] :global(.timeline-row) {
-  width: min(100%, 950px);
-  margin-inline: auto;
-  display: grid;
-  gap: 18px;
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block]:not([data-vowly-block="HERO"])::after,
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block]:not([data-vowly-block="HERO"])::before { content: none; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block] h2 {
+  margin: 0 auto clamp(19px, 3cqi, 34px);
+  color: var(--whisper-ink);
+  font: 400 clamp(37px, 6cqi, 66px)/1.04 var(--whisper-display);
+  letter-spacing: -.033em;
+  hyphens: none;
+  text-wrap: balance;
 }
-.edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event) {
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  padding-top: 12px; border-top: 1px solid var(--whisper-line);
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block] p {
+  color: var(--whisper-muted);
+  font: 400 clamp(14px, 1.7cqi, 16px)/1.74 var(--whisper-body);
+  text-wrap: pretty;
+  hyphens: manual;
 }
-.edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event) :is(time,p) { border: 0; padding: 0; justify-content: center; }
-.edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event) time { color: var(--whisper-ink); font: 500 1.46rem/1.1 var(--whisper-display); }
-.weddingNav { display: flex; justify-content: center; gap: 12px 24px; flex-wrap: wrap; padding: 12px; font: 550 10px/1.4 var(--whisper-body); letter-spacing: .1em; text-transform: uppercase; }
-.weddingNav a { text-decoration: none; color: var(--whisper-ink); padding: 6px; }
-.weddingNav a:hover { text-decoration: underline; text-underline-offset: 4px; }
-@container invite (max-width: 480px) {
-  .weddingNav { padding: 4px; gap: 0; justify-content: space-evenly; letter-spacing: .04em; }
-  .weddingNav a { display: grid; place-items: center; min-height: 44px; min-width: 44px; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="WELCOME"] > div:first-child {
+  max-width: 486px; margin: auto;
 }
-@container invite (max-width: 369px) {
-  .weddingNav:has(a:nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 11px; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="WELCOME"] p {
+  font: 400 clamp(23px, 3.1cqi, 31px)/1.35 var(--whisper-display);
+  text-wrap: balance;
 }
-.venueMedia { display: block; width: min(100%, 590px); margin: 0 auto 20px; }
-.venueMedia img, .mapMotif { display: block; width: 100%; max-height: 230px; object-fit: cover; }
-.story {
-  width: min(100%, 1000px); margin: 0 auto;
-  display: grid; gap: 12px; padding: 0; list-style: none;
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="WELCOME"] h2 {
+  font-style: italic;
+  color: var(--whisper-rose);
 }
-.story li { position: relative; overflow: hidden; background: #e7e2d4; aspect-ratio: 1.4; }
-.story img { object-fit: cover; }
-@container (min-width: 660px) {
-  .edition[data-invitation-theme="WHISPER"] :global(.timeline-row) { grid-template-columns: repeat(auto-fit, minmax(111px, 1fr)); }
-  .story { grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block] .sprig {
+  width: clamp(58px, 8cqi, 80px); margin-block: 0 16px;
 }
-.edition[data-invitation-theme="WHISPER"] :global(.faq-accordion) details { border: 1px solid var(--whisper-line); padding-inline: 12px; margin-block: 7px; }
-.edition[data-invitation-theme="WHISPER"] :global(.faq-accordion) summary { color: var(--whisper-ink); text-align: left; }
-.edition[data-invitation-theme="WHISPER"] :global(.faq-accordion) p { text-align: left; }
-.edition[data-invitation-theme="WHISPER"] :is([data-location-actions], [data-vowly-block="RSVP"]) :is(a, button) { border-radius: 0; }
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block="RSVP"] > button { border: 1px solid var(--whisper-sage); background: transparent; color: var(--whisper-ink); }
-.edition[data-invitation-theme="WHISPER"] :global(.vowly-signature) { background: var(--whisper-ivory); color: var(--whisper-muted); }
-/* Pencil-thin botanical engraving and the slim line pictograms of the pack. */
-.lineIcon {
-  display: block; width: clamp(23px, 3.2cqi, 32px); height: auto;
-  margin: 0 auto 13px; color: #777a62;
-}
-/* Common templates hide legacy section SVGs. This hand-drawn set is intentional. */
-.edition[data-invitation-theme="WHISPER"] [data-vowly-block] > :is(svg.sprig, svg.lineIcon) { display:block; }
-.edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event) .lineIcon {
-  margin-bottom: 4px; width: 25px; height: 25px;
-}
-.edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event) {
-  position: relative; border: 0; padding-block-start: 9px;
-}
-@container invite (min-width: 720px) {
-  .edition[data-invitation-theme="WHISPER"] :global(.timeline-preview-event):not(:last-child)::after {
-    content: ""; height: 1px; background: var(--whisper-line);
-    position: absolute; width: calc(100% - 32px); top: 21px; left: calc(50% + 24px);
+@container invite (min-width: 820px) {
+  article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section[data-vowly-block="WELCOME"]:has([data-whisper-calendar]) {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: 7cqi;
   }
+  article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="WELCOME"] [data-whisper-calendar] { margin: auto; }
 }
-.frameSprig {
-  width: clamp(100px, 18cqi, 244px); height: auto; position: absolute; z-index: 2;
-  bottom: 3%; left: 3%; transform: rotate(-24deg); color: #85896c; opacity: .7;
-  pointer-events: none;
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section[data-vowly-block="COUNTDOWN"]:not([hidden]) {
+  padding-block: clamp(42px, 5cqi, 76px);
+  background: linear-gradient(112deg, #cdd7c258, #e3e1cf70 60%, #efe0ce69);
 }
-.cover[data-whisper-cover="frame"]:not([data-whisper-compact])::before {
-  content: ""; position: absolute; z-index: -1;
-  inset: clamp(9px, 2cqi, 30px) max(10px, 3cqi);
-  border: 1px solid #e6e1d3; background: #f9f7f0;
-  box-shadow: -2px 6px 20px #51443126;
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="COUNTDOWN"] h2 {
+  font: 400 clamp(24px, 3.1cqi, 36px)/1.5 var(--whisper-script);
+  color: var(--whisper-sage);
 }
-.colophon { display:grid; justify-items:center; gap:4px; margin-block-end: 10px; }
-.colophon span { font:400 1.45rem/1.1 var(--whisper-display); letter-spacing:.14em; }
-.colophon .sprig { width:42px; }
-@container whisper (max-width: 650px) {
-  .frameSprig { top: 10px; bottom: auto; left: 6%; width: 90px; opacity: .62; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-countdown-art] { color: var(--whisper-ink); }
+.lineIcon { width: 32px; height: auto; color: var(--whisper-sage); margin: 0 auto 15px; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block] > svg.lineIcon { display: block; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block]:is([data-vowly-block="TIMELINE"],[data-vowly-block="GALLERY"],[data-vowly-block="COUNTDOWN"],[data-vowly-block="FAQ"]) > svg.lineIcon { display: none; }
+
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.timeline-row) {
+  width: 100%;
+  max-width: 470px;
+  margin: 32px auto 0;
+  display: grid;
+  gap: 0;
 }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) {
+  display: grid;
+  grid-template-columns: 3em 44px minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: clamp(9px, 3cqi, 25px);
+  align-items: center;
+  position: relative;
+  padding-block: 15px;
+  border: 0;
+  font-size: clamp(23px, 5cqi, 30px);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) .lineIcon {
+  margin: auto; width: 29px; height: 29px;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) :is(time,p) {
+  margin: 0; border: 0; padding: 0; min-width: 0; text-align: left; hyphens: manual;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event) time {
+  grid-area: 1 / 1;
+  color: var(--whisper-rose);
+  font: 400 1em/1.1 var(--whisper-display);
+  font-variant-numeric: lining-nums;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event)::after,
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event)::before {
+  content: "";
+  position: absolute;
+  left: calc(3em + clamp(9px, 3cqi, 25px) + 22px);
+  width: 1px;
+  height: calc(50% - 20px);
+  background: var(--whisper-line);
+  top: 0;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event)::after { top: auto; bottom: 0; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event):last-child::after,
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] :global(.timeline-preview-event):first-child::before { content: none; }
+@container invite (min-width: 820px) {
+  article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section[data-vowly-block="TIMELINE"]:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 1.18fr;
+    align-items: center;
+    gap: 5cqi;
+  }
+  article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] h2 { max-width: 7em; }
+  article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="TIMELINE"] h2::after {
+    content: "";
+    display: block;
+    margin: .55em auto 0;
+    width: 2.6em;
+    height: 1.7em;
+    background: var(--whisper-bouquet) 0 70% / cover;
+    mask-image: radial-gradient(ellipse, black 18%, transparent 76%);
+    transform: rotate(-15deg);
+  }
+  article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.timeline-row) { margin-top: 0; }
+}
+.weddingNav {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font: 500 13px/1.5 var(--whisper-body);
+}
+.weddingNav:not(:focus-within) {
+  position: absolute;
+  clip-path: inset(50%);
+  width: 1px; height: 1px;
+  overflow: hidden;
+}
+.weddingNav a { color: var(--whisper-ink); padding: 12px; }
+
+.story {
+  width: 100%; margin: 0 auto; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(10px, 2cqi, 25px);
+  align-items: center;
+}
+.story li { position: relative; overflow: hidden; background: var(--whisper-ivory); aspect-ratio: 4 / 5; }
+.story li:last-child:nth-child(odd) { grid-column: span 2; aspect-ratio: 1.55; }
+.story img { object-fit: cover; }
+@container invite (min-width: 650px) {
+  .story:has(li:nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .story:has(li:nth-child(3)) li:last-child { grid-column: auto; aspect-ratio: 4 / 5; }
+  .story li:nth-child(3n + 2) { aspect-ratio: 2 / 3; }
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section[data-vowly-block="GALLERY"]:not([hidden]) {
+  background: linear-gradient(180deg, transparent, #eadbcc61 40%, transparent);
+  padding-top: 20px;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="GALLERY"] h2 { font-style: italic; }
+.venueMedia { display: block; width: min(100%, 538px); margin: 0 auto 15px; }
+.mapMotif { display: block; width: 100%; mask-image: radial-gradient(ellipse, black 44%, transparent 73%); }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="MAP"] figure[data-venue-photo] {
+  margin: 0 auto 36px;
+  max-width: 720px;
+  transform: none;
+  box-shadow: 0 8px 24px #59422a16;
+  border: none;
+  border-radius: 0;
+  padding: 8px;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :is([data-location-actions],:global(.coordinator-actions)) :is(a,button) {
+  border-radius: 2px;
+  font: 500 14px/1.5 var(--whisper-body);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section[data-vowly-block="DRESS_CODE"]:not([hidden]) {
+  background: #e6e9dc61;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  border: 0; border-radius: 58% 42% 52% 48% / 44% 61% 39% 56%;
+  transform: rotate(-24deg);
+  background-image: var(--whisper-grain), radial-gradient(ellipse at 38% 42%, #fff5, transparent 70%);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.preview-palette) i:nth-child(even) { rotate: 95deg; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.dress-moodboard) { max-width: 680px; margin: 34px auto 0; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.dress-moodboard) figure { border: none; border-radius: 0; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.transfer-details) {
+  max-width: 500px;
+  display: grid;
+  grid-template-columns: 2fr 3fr;
+  gap: 0;
+  align-items: center;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.transfer-details) > span {
+  display: flex; flex-direction: column-reverse; gap: 7px;
+  background: transparent; padding: 8px; border: 0; border-radius: 0;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.transfer-details) > span + span { border-left: 1px solid var(--whisper-line); }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.transfer-details) strong {
+  font: 400 clamp(22px, 3cqi, 30px)/1.08 var(--whisper-display);
+  color: var(--whisper-ink); font-variant-numeric: lining-nums;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.transfer-details) small {
+  color: var(--whisper-muted); font: 400 12px/1.5 var(--whisper-body);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section:is([data-vowly-block="WISHLIST"],[data-vowly-block="POST_WEDDING"]):not([hidden]) {
+  background: radial-gradient(ellipse, #efd1be54, transparent 71%);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :is([data-vowly-block="WISHLIST"],[data-vowly-block="POST_WEDDING"]) h2 {
+  font-style: italic;
+  max-width: 13em;
+  color: var(--whisper-rose);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="COORDINATOR"] h2 { margin-bottom: 8px; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.faq-accordion) details {
+  background: transparent; border: none; border-radius: 0;
+  border-bottom: 1px solid var(--whisper-line); padding: 0; margin: 0;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.faq-accordion) summary {
+  color: var(--whisper-ink); text-align: left; padding-block: 17px;
+  font: 400 clamp(22px, 2.8cqi, 28px)/1.17 var(--whisper-display);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.faq-accordion) p { text-align: left; padding-bottom: 20px; }
+
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) section[data-vowly-block="RSVP"]:not([hidden]) {
+  background: var(--whisper-bouquet) left bottom / min(24%, 300px) auto no-repeat, linear-gradient(115deg, #f3ddd056, #ede8d652);
+  padding-block: clamp(65px, 9cqi, 130px);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="RSVP"] h2 { max-width: 12em; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) [data-vowly-block="RSVP"] > button:not([data-edit-chapter]) {
+  padding: 16px 30px;
+  color: var(--whisper-paper);
+  background: var(--whisper-sage);
+  border-radius: 2px;
+  font: 500 15px/1.45 var(--whisper-body);
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.rsvp-form) {
+  background: var(--whisper-grain), var(--whisper-paper);
+  box-shadow: 0 10px 38px #5043310c;
+  border: 0;
+  border-radius: 0;
+  padding: clamp(14px, 4cqi, 36px);
+  overflow-wrap: anywhere;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.rsvp-progress) i { height: 2px; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.rsvp-form) :is(input:not([type="checkbox"],[type="radio"]), select, textarea) {
+  border-width: 0 0 1px; border-color: #9c9887;
+  padding-inline: 5px;
+}
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.rsvp-form) button { min-width: 0; overflow-wrap: anywhere; }
+article.edition[data-invitation-theme="WHISPER"]:global(.wedding-site-preview) :global(.vowly-signature) { background: transparent; color: var(--whisper-muted); }
+.colophon { display: grid; justify-items: center; gap: 6px; margin-block-end: 14px; }
+.colophon span { font: italic 400 2rem/1.1 var(--whisper-display); letter-spacing: .06em; }
+.colophon .sprig { width: 52px; }

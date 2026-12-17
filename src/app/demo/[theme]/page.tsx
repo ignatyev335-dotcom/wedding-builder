@@ -6,7 +6,7 @@ import { notFound } from "next/navigation";
 
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, getEditorialTheme, isFolkCollectionTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, getEditorialTheme, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "./page.module.css";
 import { FolkMusicSamples } from "./folk-music-samples";
 
@@ -25,13 +25,16 @@ export default async function EditorialDemoPage({ params }: Props) {
   const theme = getEditorialTheme((await params).theme.replace(/^vowly-/, ""));
   if (!theme) notFound();
   const folk = isFolkCollectionTheme(theme.code);
+  const selectable = selectableEditorialThemes.includes(theme);
 
   return (
     <div data-folk-demo={folk ? "" : undefined}>
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> К шаблонам</Link>
-        <span className={styles.note}>Пример · {theme.name} · {theme.code === "WHISPER" || theme.code === "VILLA_TOSCANA" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
-        <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Выбрать стиль <ArrowUpRight size={16} aria-hidden="true" /></Link>
+        <span className={styles.note}>Пример · {theme.name} · {!selectable ? "Архив" : theme.code === "WHISPER" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <Link href={selectable ? `/create?theme=${theme.slug}` : "/create"} className={styles.use}>
+          {selectable ? "Выбрать стиль" : "Выбрать другой стиль"} <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
       </header>
       {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Minimal Whisper">
         <Link aria-current="page" href="/demo/minimal-whisper">Без фото</Link>
@@ -41,20 +44,19 @@ export default async function EditorialDemoPage({ params }: Props) {
       <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />
       {folk && <aside className={styles.folkCustomize} data-folk-customize="" aria-labelledby="folk-customize-title">
         <div>
-          <h2 id="folk-customize-title">Добавьте своё фото</h2>
-          <p>Укажите имена и дату, загрузите снимок и напишите приглашение. Палитра, календарь и таймер уже подобраны под этот шаблон.</p>
+          <h2 id="folk-customize-title">{theme.name}</h2>
+          <p>Шаблон из архива. Ранее созданные приглашения можно редактировать в личном кабинете.</p>
         </div>
         <div className={styles.folkActions}>
-          <Link href={`/create?theme=${theme.slug}`} className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true" /></Link>
           {theme.code === "FOLK" && <Link href="/demo/red-window/after-wedding" className={styles.after}>Как выглядит после свадьбы <ArrowUpRight size={15} aria-hidden="true" /></Link>}
           <Link href="/#templates" className={styles.after}>Другие шаблоны <ArrowUpRight size={15} aria-hidden="true" /></Link>
         </div>
       </aside>}
       {folk && <FolkMusicSamples/>}
       {theme.code === "VILLA_TOSCANA" && <aside className={styles.villaCustomize} aria-label="Демонстрационные варианты Villa Toscana">
-        <div><h2>Письмо из Тосканы</h2><p>Добавьте свой портрет или оставьте вид на холмы Тосканы.</p></div>
+        <div><h2>Письмо из Тосканы</h2><p>Шаблон из архива. Ранее созданные приглашения можно редактировать в личном кабинете.</p></div>
         <div className={styles.folkActions}>
-          <Link href="/create?theme=villa-toscana" className={styles.use}>Создать своё приглашение <ArrowUpRight size={16} aria-hidden="true"/></Link>
+          <Link href="/#templates" className={styles.use}>Другие шаблоны <ArrowUpRight size={16} aria-hidden="true"/></Link>
           <Link href="/demo/villa-toscana/after-wedding" className={styles.after}>Как выглядит после свадьбы <ArrowUpRight size={15} aria-hidden="true"/></Link>
         </div>
       </aside>}

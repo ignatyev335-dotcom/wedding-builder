@@ -180,7 +180,7 @@ test("a new project starts with only the confirmed ceremony, never illustrative 
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
       partnerOneName: "Рита", partnerTwoName: "Марк", weddingDate: "2030-07-14",
-      ceremonyTime: "10:15", theme: "BOTANICAL", templateStyle: "BOTANICAL", modules: [],
+      ceremonyTime: "10:15", theme: "EDITORIAL", templateStyle: "EDITORIAL", modules: [],
       acceptedTerms: true, needsTransfer: true,
     }),
   }));

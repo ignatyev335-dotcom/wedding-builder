@@ -31,7 +31,7 @@ const call = async (page, method, uri, data, status) => {
 const date = new Date().getFullYear() + 2 + "-07-14";
 async function make(page, name) {
   return call(page,"POST","/api/wedding-sites",{
-    theme: "BOTANICAL", templateStyle: "garden-plan", partnerOneName: name, partnerTwoName: "Сергей",
+    theme: "WHISPER", templateStyle: "WHISPER", partnerOneName: name, partnerTwoName: "Сергей",
     weddingDate: date, ceremonyTime: "16:00", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
   },201);
 }
@@ -56,6 +56,11 @@ try {
   await owner.getByRole("link",{name:"Личный кабинет",exact:true}).first().click();
   await owner.getByRole("heading",{name:"Мои приглашения",level:1,exact:true}).waitFor();
   await owner.getByRole("heading",{name:"Создайте первое приглашение"}).waitFor();
+  const themes = owner.locator('a[data-style][href^="/create?theme="]');
+  assert.deepEqual(await themes.evaluateAll(items => items.map(item => item.dataset.style)),
+    ["in-frame","minimal-whisper","firebird"]);
+  assert.equal(await owner.getByRole("link",{name:"Кадр",exact:true}).getAttribute("href"),"/create?theme=in-frame");
+  assert.equal(await themes.nth(1).getAttribute("data-photo-required"),"false");
   await fit(owner,320);
   const a = await make(owner, "Майя");
   const b = await make(owner, "Варвара");
@@ -80,10 +85,10 @@ try {
   assert.match(await guests.innerText(),/Ждём ответ\s*1/);
   const url = owner.locator("#sharing");
   await url.getByRole("button",{name:"Скопировать ссылку"}).click();
-  assert.equal(await owner.evaluate(() => navigator.clipboard.readText()),origin.origin+"/wedding/"+a.slug);
+  await owner.waitForFunction(url => navigator.clipboard.readText().then(text => text === url), origin.origin+"/wedding/"+a.slug);
   await owner.setViewportSize({width:320,height:680});
   await owner.evaluate(() => window.scrollTo(0,0));
-  const action = await url.getByRole("button",{name:/Скопировано|Скопировать ссылку/}).boundingBox();
+  const action = await url.getByRole("link",{name:"Редактировать",exact:true}).boundingBox();
   assert.ok(action.height >= 44 && action.y + action.height <= 680,"the main action should fit the first mobile viewport");
   await owner.getByRole("link",{name:"Управлять гостями"}).click();
   await owner.locator('[data-studio-tab="guests"][aria-current="page"]').waitFor();
@@ -136,11 +141,11 @@ try {
     await owner.reload();
     await selected.waitFor();
     assert.equal(await url.getAttribute("data-publication-stage"),stage);
-    assert.match(await url.innerText(),note);
+    if (note) assert.match(await url.innerText(),note);
     assert.equal(await url.getByRole("link",{name:"Обновить публикацию",exact:true}).count(),0);
     assert.equal(await url.getByRole("link",{name:"Открыть сайт",exact:true}).getAttribute("href"),"/wedding/"+a.slug);
     await url.getByRole("button",{name:"Скопировать ссылку",exact:true}).click();
-    assert.equal(await owner.evaluate(() => navigator.clipboard.readText()),origin.origin+"/wedding/"+a.slug);
+    await owner.waitForFunction(url => navigator.clipboard.readText().then(text => text === url), origin.origin+"/wedding/"+a.slug);
   }
   async function seeGuest(text) {
     assert.equal((await outsider.goto("/wedding/"+a.slug)).status(),200);
@@ -148,15 +153,15 @@ try {
     assert.match(await outsider.locator('[data-vowly-block="WELCOME"]').innerText(),text);
   }
   await save({invitationText:"Новость сразу на сайте"});
-  await reloadLive("clean",/Правки появляются на сайте после сохранения/);
+  await reloadLive("clean");
   await seeGuest(/Новость сразу на сайте/);
   await save({currentTheme:"EDITORIAL",heroImageDesktop:null,heroImageMobile:null,coverPhoto:null,
     invitationText:"Эту новость удерживает обложка"});
-  await reloadLive("dirty",/Гости видят прежнюю версию.+Добавьте фото/);
+  await reloadLive("dirty",/Гости видят прежнюю версию/);
   assert.equal(await url.getByRole("link",{name:"Добавить фото",exact:true}).getAttribute("href"),"/builder/"+a.id+"?tab=design&section=cover");
   await seeGuest(/Новость сразу на сайте/);
-  await save({currentTheme:"BOTANICAL"});
-  await reloadLive("clean",/Правки появляются на сайте после сохранения/);
+  await save({currentTheme:"WHISPER"});
+  await reloadLive("clean");
   await seeGuest(/Эту новость удерживает обложка/);
   await url.getByText("Настройки приглашения",{exact:true}).click();
   await url.getByRole("button",{name:"Снять с публикации"}).click();

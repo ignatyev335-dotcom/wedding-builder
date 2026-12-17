@@ -309,6 +309,22 @@ test("publish captures the checked draft, then only explicit re-publication upda
   assert.equal(await readPublishedInvitation(row),null);
 });
 
+test("retired templates keep their design when publishing and republishing edits", async () => {
+  for (const theme of ["FOLK", "VILLA_TOSCANA"]) {
+    const row = freshSite();
+    row.theme = theme;
+    row.data.customContent = JSON.stringify({ designPolicy: "TEMPLATE_TIERS" });
+    if (theme === "VILLA_TOSCANA") row.heroImageDesktop = null;
+    assert.equal((await patch("PUBLISHED")).status, 200);
+    assert.equal((await readPublishedInvitation(row)).currentTheme, theme);
+    row.data.partnerOneName = "Сергей";
+    assert.equal((await patch("PUBLISHED")).status, 200);
+    const live = await readPublishedInvitation(row);
+    assert.equal(live.currentTheme, theme);
+    assert.equal(live.partnerOneName, "Сергей");
+  }
+});
+
 test("legacy snapshots retain their own styling until explicit publication of the new template policy", async () => {
   const row = freshSite();
   row.theme = "FOLK";

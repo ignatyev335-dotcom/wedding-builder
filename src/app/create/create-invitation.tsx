@@ -42,7 +42,9 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   copy: Partial<Omit<ProductVisualConfig["quiz"], "sections">>; preview: boolean;
   initialTheme: CreationDraft["theme"]; signedIn: boolean; resume: boolean;
 }) {
-  const [draft, setDraft] = useState(() => blankDraft(initialTheme));
+  const [draft, setDraft] = useState(() => preview
+    ? { ...blankDraft(), theme: initialTheme }
+    : blankDraft(initialTheme));
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(resume);
   const ready = useSyncExternalStore(subscribe, hydrated, serverRender);
@@ -51,11 +53,10 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const picker = useRef<HTMLDetailsElement>(null);
   const firstNameField = useRef<HTMLInputElement>(null);
   const enlarged = useRef<HTMLDialogElement>(null);
-  const theme = getEditorialTheme(draft.theme) ?? catalogThemes[0];
-  // Keep the one style from an old link selectable without advertising the archive.
-  const requested = catalogThemes.includes(theme) ? getEditorialTheme(initialTheme) : theme;
+  const requested = preview ? getEditorialTheme(initialTheme) : undefined;
   const archived = requested && !catalogThemes.includes(requested) ? requested : null;
   const choices = archived ? [...catalogThemes, archived] : catalogThemes;
+  const theme = choices.find((item) => item.slug === draft.theme) ?? catalogThemes[0];
 
   function update(patch: Partial<CreationDraft>) {
     setError("");
@@ -149,10 +150,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <p className={s.styleName}>{theme.name}</p>
             <p className={s.cue}>{theme.code === "EDITORIAL" ? "Своя палитра и музыка. Публикация бесплатна." : designCues[theme.code]}</p>
             <p className={s.photoNote} data-photo-required={requiresCoverPhoto(theme.code)}>
-              {theme.code === "EDITORIAL"
-                ? "Фото для примера. Добавьте своё в редакторе."
-                : theme.code === "VILLA_TOSCANA" ? "Ваш портрет или пейзаж Тосканы."
-                : theme.code === "WHISPER" ? "С вашим фото или без него."
+              {theme.code === "WHISPER" ? "С вашим фото или без него."
                 : isPhotoTheme(theme.code)
                   ? "Своё фото добавите в редакторе."
                   : "Для этой обложки фото не нужно."}
@@ -216,7 +214,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <fieldset disabled={inactive} className={s.templates}>
             <legend className={s.sr}>{copy.styleTitle || "Выберите шаблон"}</legend>
             <p className={s.pickerNote} data-product-field="quiz.styleDescription">
-              {copy.styleDescription || "В бесплатной «Фотостудии» вы выбираете палитру и музыку. У премиум-шаблонов свои иллюстрации и анимация. Примерка бесплатна, имена и дата сохранятся."}
+              {copy.styleDescription || "«Кадр» и два премиум-шаблона можно примерить бесплатно. Имена и дата сохранятся."}
             </p>
             <div className={s.choices}>
               {choices.map((item) => (

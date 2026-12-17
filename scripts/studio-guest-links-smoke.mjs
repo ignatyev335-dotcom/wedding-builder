@@ -11,7 +11,7 @@ try {
   const organizer = await browser.newContext({ baseURL: origin.origin, viewport: { width: 390, height: 844 }, reducedMotion: "reduce" });
   await organizer.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
   const page = await organizer.newPage();
-  await page.goto("/create?theme=garden-plan");
+  await page.goto("/create?theme=in-frame");
   await page.locator('[data-create-ready="true"]').waitFor();
   await page.locator('input[name="partnerOneName"]').fill("Лада");
   await page.locator('input[name="partnerTwoName"]').fill("Юрий");
@@ -25,6 +25,11 @@ try {
   const id = new URL(page.url()).pathname.split("/").at(-1);
   assert.ok(id);
   const api = "/api/wedding-sites/" + id;
+  const file = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: "Добавить фото", exact: true }).click();
+  await (await file).setFiles("public/vowly/landing/cover-2027.webp");
+  await page.getByText("Обложка сохранена.", { exact: true }).waitFor();
+  await page.locator("[data-save-state=saved]").waitFor();
   const { slug } = await page.evaluate(async path => (await fetch(path)).json(), api);
   assert.ok(slug);
   const response = await page.evaluate(async path => {

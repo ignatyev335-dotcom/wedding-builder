@@ -9,10 +9,11 @@ import type { ThemeCode } from "@/entities/wedding/model";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { MusicPanel } from "@/features/constructor/ui/music-panel";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
-  editorialThemes, isPhotoTheme, selectableEditorialThemes,
+  editorialThemes, isPhotoTheme, requiresCoverPhoto, selectableEditorialThemes,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
@@ -25,7 +26,6 @@ import s from "./studio.module.css";
 
 const panelLoading = () => <p role="status" className={s.caption}>Открываем настройки…</p>;
 const StudioDecorPanel = dynamic(() => import("./studio-decor-panel").then(m=>m.StudioDecorPanel), {loading:panelLoading});
-const Music = dynamic(() => import("@/features/constructor/ui/constructor-sidebar").then(m=>m.ConstructorSidebar), {loading:panelLoading});
 
 type Choice = { code: ThemeCode; composer?: PhotoComposer };
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
@@ -37,12 +37,13 @@ type Props = {
   available: readonly DesignSection[];
   edition: DesignEdition;
   canUpgrade: boolean;
+  onChooseTemplate: () => void;
   focus: (block: Block) => void;
   preview?: (block: Block) => void;
   previewIntro?: (button: HTMLElement) => void;
 };
 
-export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview, previewIntro, tool, setTool }: Props) {
+export function DesignEditor({ go, section, available, edition, canUpgrade, onChooseTemplate, focus, preview, previewIntro, tool, setTool }: Props) {
   const v = useWeddingStore();
   const [compare, setCompare] = useState<ThemeCode>();
   const [previous, setPrevious] = useState<Choice>();
@@ -55,7 +56,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   const selectedName = legacyPhoto ? "В кадре" : selected.name;
   const previousName = previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
-  // An archived design remains the current project, not a third picker card.
+  // Archived projects retain their current design outside the picker and comparison.
   const archived = legacyPhoto || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer;
@@ -77,6 +78,8 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     const next = code !== "EDITORIAL" ? v.photoComposer
       : undo ? previous?.composer : v.photoComposer ?? newPhotoStudioComposer;
     if (code !== v.currentTheme || next !== v.photoComposer) {
+      // Do not reopen an old hidden date/music tab when leaving an author theme.
+      onChooseTemplate();
       setPrevious({ code: v.currentTheme, composer: v.photoComposer });
       if (code !== v.currentTheme) v.setCurrentTheme(code);
       if (next !== v.photoComposer) {
@@ -93,14 +96,13 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
       <h1 className={s.visuallyHidden}>Шаблоны</h1>
       {edition !== "legacy" && <p className={d.catalogNote}>
-        В «Фотостудии» вы выбираете палитру и музыку, а публикация бесплатна.
+        В шаблоне «Кадр» вы выбираете палитру и музыку, а публикация бесплатна.
         Примерьте премиум-шаблоны с авторскими иллюстрациями и анимацией бесплатно на своих данных.
       </p>}
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
           const chosen = item.code === v.currentTheme && !legacyPhoto;
           const withPhoto = isPhotoTheme(item.code);
-          const example = withPhoto && !hasPortrait && item.code !== "VILLA_TOSCANA";
           return <div key={item.slug} className={d.tile}>
             <button type="button" className={d.theme} aria-pressed={chosen}
               data-editor-theme={item.slug} data-with-photo={withPhoto}
@@ -116,10 +118,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
                 {item.code === "EDITORIAL" ? "Бесплатный" : "Премиум"}
               </span>}
               <span className={d.kind} id={"cover-kind-" + item.slug}>
-                {item.code === "VILLA_TOSCANA" || item.code === "WHISPER" ? "С фото или без" : example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}
+                {!withPhoto ? "Без фото" : !requiresCoverPhoto(item.code) ? "С фото или без" : hasPortrait ? "Ваше фото" : "Фото для примера"}
               </span>
             </button>
-            {item.code !== v.currentTheme && <button type="button" className={d.compare}
+            {!archived && !chosen && <button type="button" className={d.compare}
               aria-label={"Сравнить «" + item.name + "» с текущим шаблоном"} title="Сравнить с текущим шаблоном"
               onClick={() => setCompare(item.code)}><Columns2 size={17}/></button>}
           </div>;
@@ -148,19 +150,15 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
         }}>Применить новый режим</button>
       </div>}
       {edition === "author" && <div className={d.editionNote} data-author-edition>
-        <strong>{selected.code === "VILLA_TOSCANA" ? "Villa Toscana · Авторское приглашение" : "Готовый авторский дизайн"}</strong>
+        <strong>Готовый авторский дизайн</strong>
         <span>{selected.code === "FIREBIRD"
           ? "За расписными створками появится ваш портрет. Добавьте фото на обложку, а имена и детали дня укажите в «Содержании»."
-          : selected.code === "FOLK"
-          ? "Резные ставни откроют ваш портрет. Добавьте фото в «Обложке»."
           : selected.code === "WHISPER"
           ? "Льняная бумага и тонкая веточка. Приглашение без музыки. В «Обложке» можно добавить портрет или оставить имена и дату."
-          : selected.code === "VILLA_TOSCANA"
-          ? "В «Содержании» укажите имена, дату и место встречи. Инициалы на печати и календарь обновятся сами. В «Обложке» можно добавить портрет или оставить вид на Тоскану."
           : "Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми."}</span>
         {selected.music.url && <span>Музыка приглашения: «{selected.music.title}». Гость может выключить её вверху страницы.</span>}
       </div>}
-      {compare && <CompareDesigns selected={selected} candidate={compare} choices={selectableEditorialThemes.filter(({ code }) => code !== selected.code)}
+      {!archived && compare && <CompareDesigns selected={selected} candidate={compare} choices={selectableEditorialThemes.filter(({ code }) => code !== selected.code)}
         dismiss={() => setCompare(undefined)}
         change={setCompare} apply={() => { choose(compare); setCompare(undefined); }}/>}
     </div>;
@@ -176,7 +174,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
       {isPhotoTheme(selected.code) && <p>{selected.code === "FIREBIRD" ? "Добавьте ваш портрет. Нажмите «Просмотр», чтобы открыть расписную шкатулку глазами гостей." : selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
-        Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
+        Перейти на «Кадр» <ArrowRight size={17} aria-hidden="true"/>
       </button>}
       {selected.code === "VILLA_TOSCANA" && previewIntro && <button type="button" className={d.edit}
         onClick={(event) => previewIntro(event.currentTarget)}><Eye size={16} aria-hidden="true"/> Посмотреть открытие конверта</button>}
@@ -212,7 +210,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     decor: section === "decor" && <div className={d.toolSheet}>
       <StudioDecorPanel previous={beforeLooks} remember={rememberLook}/>
     </div>,
-    music: section === "music" && <div className={d.toolSheet}><Music activeTab="music"/></div>,
+    music: section === "music" && <div className={d.toolSheet}><MusicPanel/></div>,
   };
 
   return <>

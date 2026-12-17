@@ -29,9 +29,17 @@ try {
     const canvas=page.locator("#studio-preview");
     const pageDesign=page.locator('[data-studio-tab="design"]');
     await pageDesign.click();
-    assert.deepEqual(await tabs(),["templates","cover","date","decor","music"],"Photo Studio includes music");
+    await tab("templates").click();
+    assert.deepEqual(await tabs(),["templates","cover","date","decor","music"],"Кадр includes music");
     const cards=page.locator('[data-design-panel="templates"] [data-editor-theme]');
-    assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.dataset.editorTheme)), ["in-frame","red-window","minimal-whisper","villa-toscana","firebird"]);
+    await selectedTemplate(page,"in-frame");
+    assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>[
+      item.dataset.editorTheme, item.getAttribute("aria-label"), item.dataset.templateTier,
+    ])), [
+      ["in-frame", "Кадр", "free"],
+      ["minimal-whisper", "Minimal Whisper", "author"],
+      ["firebird", "Жар-птица", "author"],
+    ]);
     const designPanel=page.locator('[data-studio-page="design"]');
     assert.equal(await designPanel.locator("[data-photo-filter]").count(),0);
     const removedActions=designPanel.getByRole("button",{name:/^(Настроить|Фото обложки|К публикации)$/});
@@ -57,18 +65,28 @@ try {
     await canvas.locator('[data-calendar-style="HERBARIUM"]').waitFor({state:"attached"});
     await canvas.locator('[data-countdown-style="DEW"]').waitFor({state:"attached"});
     await tab("templates").click();
-    await page.locator('[data-editor-theme="red-window"]').click();
-    assert.deepEqual(await tabs(),["templates","cover"],"Red Window only exposes content/photo, not global styles");
+    await designPanel.getByRole("button",{name:"Сравнить «Minimal Whisper» с текущим шаблоном"}).click();
+    const comparison = page.getByRole("dialog",{name:"Сравнить обложки"});
+    await comparison.waitFor();
+    for (const candidate of ["Minimal Whisper", "Жар-птица"]) {
+      assert.deepEqual(await comparison.locator("figcaption strong").allTextContents(), ["Кадр", candidate]);
+      await comparison.getByRole("button",{name:"Следующий вариант"}).click();
+    }
+    await comparison.getByRole("button",{name:"Выбрать «Minimal Whisper»"}).click();
+    await selectedTemplate(page,"minimal-whisper");
+    assert.deepEqual(await tabs(),["templates","cover"],"Minimal Whisper only exposes content/photo, not global styles");
     assert.equal(await removedActions.count(),0);
-    await canvas.locator('[data-calendar-style="CARVED"]').waitFor({state:"attached"});
-    await canvas.locator('[data-countdown-style="CARVED"]').waitFor({state:"attached"});
+    const whisper = canvas.locator('[data-invitation-theme="WHISPER"]');
+    await whisper.locator('[data-whisper-cover="stationery"]').waitFor({state:"attached"});
+    await whisper.locator('[data-whisper-calendar] [data-selected-day="2031-07-14"]').waitFor({state:"attached"});
+    await whisper.locator('[data-countdown-style="MINIMAL"]').waitFor({state:"attached"});
     assert.equal(await canvas.locator('[data-calendar-style="HERBARIUM"],[data-countdown-style="DEW"]').count(),0);
     if(shots) await page.screenshot({path:shots+"/author-"+width+".png"});
     await page.locator('[data-save-state="saved"]').waitFor();
     await page.goto(project+"?tab=design&section=date");
     await page.locator('[data-vowly-studio=ready]').waitFor();
     assert.deepEqual(await tabs(),["templates","cover"],"Old or guessed URLs cannot expose author style controls");
-    await selectedTemplate(page,"red-window");
+    await selectedTemplate(page,"minimal-whisper");
     const guest = width === 1440 ? await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"}) : null;
     let guestUrl;
     if (guest) {
@@ -85,15 +103,16 @@ try {
       await publicLink.waitFor();
       guestUrl=await publicLink.getAttribute("href");
       await guest.goto(guestUrl);
-      await guest.locator('[data-calendar-style="CARVED"]').waitFor({state:"attached"});
-      assert.equal(await guest.locator('[data-countdown-style="CARVED"]').count(),1);
-      const audio=guest.locator("main audio");
-      assert.equal(await audio.count(),1);
+      const invitation = guest.locator('[data-invitation-theme="WHISPER"]');
+      await invitation.locator('[data-whisper-cover="photo"]').waitFor();
+      assert.equal(await invitation.locator('[data-whisper-calendar] [data-selected-day="2031-07-14"]').count(),1);
+      assert.equal(await invitation.locator('[data-countdown-style="MINIMAL"]').count(),1);
       assert.equal(await guest.locator(".public-language-switch").count(),0);
       await pageDesign.click();
       await tab("templates").click();
     }
     await page.locator('[data-editor-theme="firebird"]').click();
+    await selectedTemplate(page,"firebird");
     assert.deepEqual(await tabs(),["templates","cover"]);
     const firebird = canvas.locator('[data-invitation-theme="FIREBIRD"]');
     await firebird.locator('[data-calendar-style="FIREBIRD"]').waitFor({state:"attached"});
@@ -107,6 +126,7 @@ try {
       await book.locator('[data-doors] button').click();
       await book.locator('[data-doors=open] [data-cover-portrait] img').waitFor();
       assert.equal(await book.locator('[data-selected-day="2031-07-14"]').innerText(),"14");
+      assert.equal(await guest.locator("main audio").count(),1);
       assert.match(await guest.locator("main audio").getAttribute("src"),/firebird-dawn\.mp3$/);
       await guest.waitForFunction(()=>document.querySelector("main audio")?.currentTime > 0);
       for(const size of [320,390,1440]) {
@@ -116,6 +136,7 @@ try {
       }
     }
     await page.locator('[data-editor-theme="in-frame"]').click();
+    await selectedTemplate(page,"in-frame");
     await tab("date").click();
     await canvas.locator('[data-calendar-style="HERBARIUM"]').waitFor({state:"attached"});
     await canvas.locator('[data-countdown-style="DEW"]').waitFor({state:"attached"});
@@ -126,7 +147,8 @@ try {
       await page.locator('[data-save-state="saved"]').waitFor();
       // Published projects share saved content edits without publishing a second time.
       await guest.goto(guestUrl);
-      assert.equal(await guest.locator('[data-calendar-style="CARVED"]').count(),0);
+      await guest.locator('[data-invitation-theme="EDITORIAL"]').waitFor();
+      assert.equal(await guest.locator('[data-whisper-calendar],[data-calendar-style="FIREBIRD"]').count(),0);
       await guest.locator('[data-calendar-style="HERBARIUM"]').waitFor({state:"attached"});
       assert.equal(await guest.locator('[data-countdown-style="DEW"]').count(),1);
       assert.equal(await guest.locator("main audio").count(),0);

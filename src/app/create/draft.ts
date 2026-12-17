@@ -5,9 +5,13 @@ import { photoPaletteCodes } from "@/features/constructor/lib/photo-composer";
 import { editorialThemes, getEditorialTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 
+function selectableTheme(value: unknown) {
+  const theme = typeof value === "string" ? getEditorialTheme(value) : undefined;
+  return theme && selectableEditorialThemes.includes(theme) ? theme : undefined;
+}
+
 export function normalizeTheme(value: unknown) {
-  const slug = typeof value === "string" ? value.replace(/^vowly-/, "") : "";
-  return getEditorialTheme(slug)?.slug ?? selectableEditorialThemes[0].slug;
+  return selectableTheme(value)?.slug ?? selectableEditorialThemes[0].slug;
 }
 
 const defaultCeremonyTime = "17:00";
@@ -40,11 +44,14 @@ export function blankDraft(theme?: unknown): CreationDraft {
 }
 
 export function projectPayload(draft: CreationDraft) {
-  const theme = getEditorialTheme(draft.theme);
+  const theme = selectableTheme(draft.theme);
+  if (!theme) {
+    return { success: false, error: new z.ZodError([{ code: "custom", path: ["theme"], message: "Выберите шаблон из коллекции." }]) } as const;
+  }
   const { photoPalette, coverFont, ...content } = draft;
-  const studio = theme?.code === "EDITORIAL";
+  const studio = theme.code === "EDITORIAL";
   return quizSchema.safeParse({
-    ...content, theme: theme?.code, templateStyle: studio ? "photo-studio" : theme?.code,
+    ...content, theme: theme.code, templateStyle: studio ? "photo-studio" : theme.code,
     ...(studio ? { photoPalette, coverFont } : {}),
     modules: ["RSVP", "DRESS_CODE", "TIMELINE", "MAP", "COUNTDOWN", ...(draft.needsTransfer ? ["TRANSFER"] : [])],
   });
@@ -67,11 +74,14 @@ export function readHandoff(storage: Tab, now = Date.now()) {
     storage.removeItem(key);
     const { data } = handoff.safeParse(JSON.parse(raw));
     if (!data || now < data.submittedAt || now - data.submittedAt > 30 * 60 * 1000) return null;
-    // The time is now edited in the builder. Don't strand an older draft on a hidden field.
-    if (!quizSchema.shape.ceremonyTime.safeParse(data.draft.ceremonyTime).success) {
-      return { draft: { ...data.draft, ceremonyTime: defaultCeremonyTime }, submit: false };
+    const { draft } = data;
+    const theme = normalizeTheme(draft.theme);
+    // Keep the couple's details but require review after replacing a retired design.
+    const validTime = quizSchema.shape.ceremonyTime.safeParse(draft.ceremonyTime).success;
+    if (theme !== draft.theme || !validTime) {
+      return { draft: { ...draft, theme, ceremonyTime: validTime ? draft.ceremonyTime : defaultCeremonyTime }, submit: false };
     }
-    return { draft: data.draft, submit: data.submit && projectPayload(data.draft).success };
+    return { draft, submit: data.submit && projectPayload(draft).success };
   } catch {
     return null;
   }

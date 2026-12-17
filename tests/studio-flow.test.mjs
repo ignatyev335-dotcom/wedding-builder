@@ -48,12 +48,10 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
   assert.equal(studioDestination(project, "content", "music"), base);
 });
 
-test("All current and legacy theme slugs select the matching API template", async () => {
-  const { editorialThemes, isPhotoTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 22);
-  assert.deepEqual(editorialThemes.filter(({ code }) => !isPhotoTheme(code)).map(({ slug }) => slug).sort(),
-    ["garden-plan", "porcelain"]);
-  for (const {slug, code} of editorialThemes) {
+test("all three current slugs select the matching API template", async () => {
+  const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame", "minimal-whisper", "firebird"]);
+  for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
@@ -73,7 +71,19 @@ test("All current and legacy theme slugs select the matching API template", asyn
   assert.equal(normalizeTheme(["in-frame", "letter"]), "in-frame");
 });
 
-test("a photo-studio fitting keeps its palette and font without leaking them into other templates", () => {
+test("retired links and handoffs keep the names but never submit the retired design", () => {
+  for (const theme of ["red-window", "villa-toscana"]) {
+    assert.equal(blankDraft(theme).theme, "in-frame");
+    assert.equal(normalizeTheme("vowly-" + theme), "in-frame");
+    const draft = { ...complete, theme };
+    assert.equal(projectPayload(draft).success, false);
+    const storage = tab();
+    saveHandoff(storage, draft, true, 1000);
+    assert.deepEqual(readHandoff(storage, 1100), { draft: complete, submit: false });
+  }
+});
+
+test("a Kadr fitting keeps its palette and font without leaking them into other templates", () => {
   const draft = { ...complete, photoPalette: "OLIVE", coverFont: "MARCK" };
   const storage = tab();
   saveHandoff(storage, draft, false, 1000);
@@ -85,7 +95,7 @@ test("a photo-studio fitting keeps its palette and font without leaking them int
   assert.equal(result.data.templateStyle, "photo-studio");
   assert.equal(result.data.photoPalette, "OLIVE");
   assert.equal(result.data.coverFont, "MARCK");
-  for (const theme of ["letter", "red-window", "citrus-villa", "porcelain"]) {
+  for (const theme of ["minimal-whisper", "firebird"]) {
     const switched = projectPayload({ ...draft, theme });
     assert.equal(switched.success, true);
     assert.equal(switched.data.photoPalette, undefined);

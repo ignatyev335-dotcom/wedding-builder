@@ -44,22 +44,71 @@ try {
   await (await file).setFiles("public/vowly/landing/cover-2027.webp");
   await page.getByText("Обложка сохранена.", {exact:true}).waitFor();
   await page.locator("[data-cover-crop-frame] [data-photo-names]").getByText("Михаил",{exact:true}).waitFor();
-  await area("music").tap();
   const panel = page.getByTestId("studio-music");
-  await panel.locator("li audio").first().waitFor({state:"attached"});
-  assert.equal(await panel.locator("li").count(),2);
-  for (const title of ["Всё начинается с нас", "Вальс у озера"]) {
-    await panel.getByRole("button",{name:"Послушать: "+title}).tap();
-    await page.waitForFunction(()=>[...document.querySelectorAll("li audio")].some(a=>!a.paused && a.currentTime > 0));
-    await panel.getByRole("button",{name:"Пауза: "+title}).tap();
+  const player = panel.locator("audio");
+  const dew = panel.locator('[data-track-id="vowly-suite-dew"]');
+  const builtIns = panel.locator('[data-track-id^="vowly-suite-"], [data-track-id^="vowly-journal-"]');
+  const premature = [];
+  const monitor = request => {
+    const url = new URL(request.url());
+    if (/\.mp3$/i.test(url.pathname) || (url.pathname === "/api/catalog" && url.searchParams.get("scope") !== "music")) {
+      premature.push(url.pathname);
+    }
+  };
+  page.on("request", monitor);
+  const gate = Promise.withResolvers();
+  await page.route("**/api/catalog?scope=music*", async route => {
+    await gate.promise;
+    await route.continue();
+  }, { times: 1 });
+  const response = page.waitForResponse(r => r.url().includes("/api/catalog?scope=music"));
+  await area("music").tap();
+  try {
+    await panel.waitFor();
+    assert.equal(await builtIns.count(), 20, "Static collection renders before the catalog responds");
+    assert.equal(await player.count(), 1);
+    assert.equal(await player.getAttribute("src"), null);
+    assert.equal(await player.getAttribute("preload"), "none");
+  } finally {
+    gate.resolve();
   }
-  await panel.locator("button[aria-pressed=false]").first().tap();
-  await panel.locator("button[aria-pressed=true]").waitFor();
+  const catalog = await (await response).json();
+  assert.deepEqual(Object.keys(catalog), ["tracks"]);
+  assert.equal(catalog.tracks.find(track => track.id === "vowly-suite-dew")?.title, "Капли на стекле");
+  await page.locator('[data-testid="studio-music"][data-catalog="ready"]').waitFor();
+  assert.equal(await builtIns.count(), 20);
+  assert.equal(await panel.locator("li").count(), catalog.tracks.length);
+  assert.equal(await dew.locator("strong").innerText(), "Капли на стекле");
+  page.off("request", monitor);
+  assert.deepEqual(premature, [], "No MP3 or full catalog before Play");
+  for (const title of ["Всё начинается с нас", "Вальс у озера", "Капли на стекле"]) {
+    await panel.getByRole("button",{name:"Послушать: "+title}).tap();
+    await page.waitForFunction(() => {
+      const audio = document.querySelector('[data-testid="studio-music"] audio');
+      return audio && !audio.paused && audio.currentTime > 0;
+    });
+    await panel.getByRole("button",{name:"Пауза: "+title}).tap();
+    assert.ok(await player.evaluate(audio => audio.paused));
+    assert.equal(await player.count(), 1);
+  }
+  assert.equal(await panel.locator('li[data-selected="true"]').count(), 0, "Listening is not selection");
+  await panel.getByRole("button",{name:"Нежные", exact:true}).tap();
+  assert.equal(await builtIns.count(), 5);
+  await dew.getByRole("button",{name:"Выбрать трек: Капли на стекле"}).tap();
+  await dew.locator('button[aria-pressed="true"]').waitFor();
+  await panel.getByRole("button",{name:"Камерные", exact:true}).tap();
+  assert.equal(await dew.count(), 0);
+  await panel.getByRole("button",{name:"Убрать музыку из приглашения"}).waitFor();
   await saved();
   await page.reload();
-  await panel.locator("button[aria-pressed=true]").waitFor();
+  await dew.getByRole("button",{name:"Убрать трек: Капли на стекле"}).waitFor();
+  assert.equal(await player.getAttribute("src"), null);
+  await panel.getByRole("button",{name:"Убрать музыку из приглашения"}).tap();
+  await panel.getByText("Без музыки",{exact:true}).waitFor();
+  await saved();
   await page.getByTestId("music-file").setInputFiles("public/vowly/audio/letter.mp3");
   await panel.getByText("letter.mp3",{exact:true}).waitFor();
+  assert.equal(await player.count(), 1, "The uploaded MP3 shares the preview player");
   await saved();
   await page.reload();
   await panel.getByText("letter.mp3",{exact:true}).waitFor();

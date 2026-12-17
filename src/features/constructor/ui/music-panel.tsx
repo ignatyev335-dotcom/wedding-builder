@@ -1,47 +1,91 @@
 "use client";
 
 import { Check, Music2, Pause, Play, Trash2, Upload } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { AudioTrackOption } from "@/entities/wedding/model";
 import { effectiveDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { musicLimitMB, prepareMusicUpload, readMusicUpload } from "@/features/constructor/lib/music-upload";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
+import { weddingTracks } from "@/features/constructor/lib/wedding-tracks";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { isFolkCollectionTheme } from "@/features/onboarding/lib/editorial-themes";
 import { folkTrackDetails } from "@/features/onboarding/lib/folk-soundtracks";
 import s from "./music-panel.module.css";
 
-type Props = { tracks: AudioTrackOption[]; loading: boolean; catalogError: string };
+const originals = new Map(weddingTracks.map(track => [track.id, track]));
+const moods = [...new Set(weddingTracks.map(track => track.mood))];
 
-const retiredTracks = new Set([
-  "vowly-original-letter", "vowly-original-film", "vowly-original-garden",
-  "vowly-folk-honey", "vowly-folk-silver", "vowly-folk-thread",
-]);
-const arrangements: Record<string, string> = {
-  "vowly-journal-promise": "Фортепиано и виолончель · 1:10",
-  "vowly-journal-waltz": "Камерный вальс · 1:10",
-};
+function describe(track: AudioTrackOption) {
+  const original = originals.get(track.id);
+  if (!original) return { ...track, mood: "", artist: folkTrackDetails(track.id)?.character ?? track.artist };
+  return {
+    ...track,
+    mood: original.mood,
+    artist: track.artist && track.artist !== "Vowly Studio" ? track.artist : original.artist,
+  };
+}
 
-export function MusicPanel({ tracks, loading, catalogError }: Props) {
+function ListenButton({ active, title, onClick }: { active: boolean; title: string; onClick: () => void }) {
+  return (
+    <button className={s.listen} type="button" data-playing={active}
+      aria-label={(active ? "Пауза: " : "Послушать: ") + title} onClick={onClick}>
+      {active ? <Pause size={16} aria-hidden /> : <Play size={16} aria-hidden />}
+    </button>
+  );
+}
+
+export function MusicPanel() {
   const store = useWeddingStore();
   const { siteId, currentTheme, setMusicTrack, setCustomMusic } = store;
   const { musicTrack, musicTrackTitle, musicTrackUrl, customMusicName, customMusicDataUrl } = effectiveDesign(store);
+  const legacy = !isUniversalDesign(currentTheme, store.designPolicy);
+  const [catalog, setCatalog] = useState<AudioTrackOption[]>();
+  const [catalogError, setCatalogError] = useState(false);
+  const [mood, setMood] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const [preview, setPreview] = useState<string>();
   const [playing, setPlaying] = useState<string>();
-  const player = useRef<HTMLAudioElement | null>(null);
-  const folk = isFolkCollectionTheme(currentTheme);
-  const rankedTracks = isUniversalDesign(currentTheme, store.designPolicy)
-    ? tracks.filter(track => !retiredTracks.has(track.id))
-    : folk ? [...tracks].sort((a,b) => Number(Boolean(folkTrackDetails(b.id))) - Number(Boolean(folkTrackDetails(a.id)))) : tracks;
-  const missing = !loading && musicTrack && !rankedTracks.some(track => track.id === musicTrack);
+  const player = useRef<HTMLAudioElement>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const { signal } = controller;
+    void fetch("/api/catalog?scope=music" + (legacy ? "&legacy=1" : ""), { signal, cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error();
+        const { tracks } = await response.json();
+        if (!Array.isArray(tracks)) throw new Error();
+        if (!signal.aborted) {
+          const audio = player.current;
+          const url = audio?.getAttribute("src");
+          if (url && !url.startsWith("data:") && !tracks.some(track => track.fileUrl === url)) audio?.pause();
+          setCatalog(tracks);
+          setCatalogError(false);
+        }
+      })
+      .catch(() => { if (!signal.aborted) setCatalogError(true); });
+    return () => controller.abort();
+  }, [legacy]);
+
+  useEffect(() => {
+    const audio = player.current;
+    return () => {
+      audio?.pause();
+    };
+  }, []);
+
+  const tracks = (catalog ?? weddingTracks).map(describe);
+  if (isFolkCollectionTheme(currentTheme)) {
+    tracks.sort((a, b) => Number(Boolean(folkTrackDetails(b.id))) - Number(Boolean(folkTrackDetails(a.id))));
+  }
+  const visible = mood ? tracks.filter(track => track.mood === mood) : tracks;
+  const selected = tracks.find(track => track.id === musicTrack);
+  const selectedUrl = customMusicDataUrl || selected?.fileUrl || musicTrackUrl;
+  const selectedTitle = customMusicDataUrl ? customMusicName || "Ваш MP3" : selected?.title || musicTrackTitle || "Ваш трек";
 
   function stopPreview() {
     player.current?.pause();
-    player.current = null;
-    setPreview(undefined);
     setPlaying(undefined);
   }
 
@@ -63,15 +107,18 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
     }
   }
 
-  function listen(id: string, audio: HTMLAudioElement | null) {
+  function listen(url: string) {
+    const audio = player.current;
     if (!audio) return;
-    if (!audio.paused) { audio.pause(); return; }
+    const sameTrack = audio.getAttribute("src") === url;
+    if (sameTrack && !audio.paused) { stopPreview(); return; }
     setError("");
-    player.current?.pause();
-    player.current = audio;
-    setPreview(id);
-    void audio.play().catch(() => {
-      if (player.current === audio) setError("Не удалось воспроизвести трек. Попробуйте ещё раз.");
+    if (!sameTrack) audio.src = url;
+    setPlaying(url);
+    void audio.play().catch(reason => {
+      if (reason.name === "AbortError" || audio.getAttribute("src") !== url) return;
+      setPlaying(undefined);
+      setError("Не удалось воспроизвести трек. Попробуйте ещё раз.");
     });
   }
 
@@ -82,61 +129,26 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
   }
 
   return (
-    <section className={s.music} aria-busy={busy} data-testid="studio-music">
-      <header aria-live="polite">
-        <Music2 size={19} aria-hidden />
-        <div>
-          <strong>{customMusicDataUrl ? "Выбран ваш MP3" : musicTrackUrl ? "Выбрано: " + (musicTrackTitle || "Музыка приглашения") : "Без музыки"}</strong>
-          <p>{customMusicDataUrl || musicTrackUrl
-            ? "Мелодия начнётся при открытии или касании обложки. Пауза всегда под рукой."
-            : "Послушайте и выберите мелодию или загрузите свой MP3."}</p>
+    <section className={s.music} aria-busy={busy} data-testid="studio-music"
+      data-catalog={catalogError ? "error" : catalog ? "ready" : "pending"}>
+      <div className={s.chosen + " custom-music-preview"}>
+        {selectedUrl ? <ListenButton active={playing === selectedUrl} title="выбранная музыка"
+          onClick={() => listen(selectedUrl)} /> : <Music2 size={20} aria-hidden />}
+        <div className={s.name} aria-live="polite">
+          {selectedUrl || musicTrack ? (
+            <><small>В приглашении</small><strong>{selectedTitle}</strong></>
+          ) : (
+            <><strong>Без музыки</strong><small>Можно послушать до выбора</small></>
+          )}
         </div>
-      </header>
-
-      {loading && <p role="status">Загружаем музыку…</p>}
-      {catalogError && <p role="status">{catalogError} Можно загрузить свой MP3.</p>}
-
-      {rankedTracks.length > 0 && (
-        <ul className={s.library} aria-label="Музыка из коллекции">
-          {rankedTracks.map((track) => {
-            const selected = musicTrack === track.id;
-            const active = playing === track.id;
-            const soundtrack = folkTrackDetails(track.id);
-            return (
-              <li key={track.id} data-selected={selected}>
-                <button className={s.listen} type="button" aria-label={(active ? "Пауза: " : "Послушать: ") + track.title}
-                  onClick={(event) => listen(track.id, event.currentTarget.parentElement?.querySelector("audio") ?? null)}>
-                  {active ? <Pause size={17} /> : <Play size={17} />}
-                </button>
-                <div className={s.name}>
-                  <strong>{track.title}</strong>
-                  <small>{soundtrack?.character ?? arrangements[track.id] ?? track.artist}</small>
-                </div>
-                <button type="button" className={s.select} aria-pressed={selected} disabled={busy}
-                  aria-label={(selected ? "Убрать трек: " : "Выбрать трек: ") + track.title}
-                  onClick={() => choose(selected ? null : track)}>
-                  {selected && <Check size={16} aria-hidden />}
-                  {selected ? "Убрать" : "Выбрать"}
-                </button>
-                <audio hidden={preview !== track.id} controls preload="none" src={track.fileUrl}
-                  aria-label={"Прослушивание: " + track.title}
-                  onPlay={() => setPlaying(track.id)}
-                  onPause={() => setPlaying(current => current === track.id ? undefined : current)} />
-              </li>
-            );
-          })}
-        </ul>
-      )}
-
-      {(customMusicDataUrl || missing) && (
-        <div className={s.chosen + " custom-music-preview"}>
-          <strong>{customMusicName || musicTrackTitle || "Ваш трек"}</strong>
+        {(selectedUrl || musicTrack) && (
           <button type="button" disabled={busy} aria-label="Убрать музыку из приглашения"
-            onClick={() => choose(null)}><Trash2 size={16} /> Убрать</button>
-          {(customMusicDataUrl || musicTrackUrl) && <audio controls preload="none"
-            src={customMusicDataUrl || musicTrackUrl || undefined} aria-label="Ваша музыка" onPlay={stopPreview} />}
-        </div>
-      )}
+            onClick={() => choose(null)}><Trash2 size={16} aria-hidden /> Убрать</button>
+        )}
+        <audio ref={player} hidden preload="none" src={customMusicDataUrl?.startsWith("data:audio/") ? customMusicDataUrl : undefined}
+          onPause={event => { if (event.currentTarget.paused) setPlaying(undefined); }}
+          onEnded={() => setPlaying(undefined)} />
+      </div>
 
       <div className={s.local}>
         <label className={s.upload + " custom-music-upload"} aria-disabled={busy}>
@@ -151,8 +163,40 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
             }} />
         </label>
         {error && <p className={s.error} role="alert">{error}</p>}
-        <p>Загружайте только музыку, которую вы вправе использовать.</p>
+        <p>Используйте музыку, на которую у вас есть права.</p>
       </div>
+
+      {catalogError && <p role="status">Не удалось обновить список. Показана встроенная подборка.</p>}
+      <div className={s.filters} role="group" aria-label="Характер музыки">
+        {["", ...moods].map(value => (
+          <button type="button" key={value} aria-pressed={mood === value}
+            onClick={() => { stopPreview(); setMood(value); }}>
+            {value || "Все"}{!value && <span> {tracks.length}</span>}
+          </button>
+        ))}
+      </div>
+
+      {visible.length === 0 && <p role="status">В этой подборке пока нет треков.</p>}
+      <ul className={s.library} aria-label="Музыка из коллекции">
+        {visible.map(track => {
+          const chosen = musicTrack === track.id;
+          return (
+            <li key={track.id} data-track-id={track.id} data-selected={chosen}>
+              <ListenButton active={playing === track.fileUrl} title={track.title} onClick={() => listen(track.fileUrl)} />
+              <div className={s.name}>
+                <strong>{track.title}</strong>
+                <small>{track.artist}</small>
+              </div>
+              <button type="button" className={s.select} aria-pressed={chosen} disabled={busy}
+                aria-label={(chosen ? "Убрать трек: " : "Выбрать трек: ") + track.title}
+                onClick={() => choose(chosen ? null : track)}>
+                {chosen && <Check size={15} aria-hidden />}
+                {chosen ? "Убрать" : "Выбрать"}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
     </section>
   );
 }

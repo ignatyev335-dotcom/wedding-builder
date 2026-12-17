@@ -13,7 +13,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified prefixes 13 through 26 to 27, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified prefixes 13 through 27 to 28, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: process.platform === "win32" ? 300000 : 120000,
 }, async t => {
@@ -63,7 +63,22 @@ test("PostgreSQL: verified prefixes 13 through 26 to 27, preserved data, wrong-t
     await client.$executeRaw`CREATE DATABASE release24`;
     await client.$executeRaw`CREATE DATABASE release25`;
     await client.$executeRaw`CREATE DATABASE release26`;
+    await client.$executeRaw`CREATE DATABASE release27`;
   });
+  const suiteAudio = [
+    ["dew", "Капли на стекле"], ["canal", "Двое на набережной"],
+    ["valley", "Навстречу рассвету"], ["ribbon", "Шёлковая лента"],
+    ["june", "Июнь в саду"], ["hush", "Пока спит город"],
+    ["lanterns", "Огни на воде"], ["horizon", "Край неба"],
+    ["pears", "Грушевый цвет"], ["keepsake", "Маленькая тайна"],
+    ["terrace", "Ужин на террасе"], ["waves", "У самого моря"],
+    ["candle", "В свете свечей"], ["stairs", "Босиком по лестнице"],
+    ["air", "Лёгкое дыхание"], ["skyline", "С высоты"],
+    ["honey", "Тёплый ветер"], ["snow", "Белое кружево"],
+  ].map(([slug, title], i) => ({
+    id: "vowly-suite-" + slug, title, artist: "Vowly Studio",
+    fileUrl: "/vowly/audio/suite-" + slug + ".mp3", isActive: true, sortOrder: i + 3,
+  }));
   const expectedAudio = [
     ["honey", "Медовый свет", 40],
     ["silver", "Серебро на снегу", 50],
@@ -75,13 +90,14 @@ test("PostgreSQL: verified prefixes 13 through 26 to 27, preserved data, wrong-t
   expectedAudio.unshift(
     { id:"vowly-journal-promise", title:"Всё начинается с нас", artist:"Vowly Studio", fileUrl:"/vowly/audio/journal-promise.mp3", isActive:true, sortOrder:1 },
     { id:"vowly-journal-waltz", title:"Вальс у озера", artist:"Vowly Studio", fileUrl:"/vowly/audio/journal-waltz.mp3", isActive:true, sortOrder:2 },
+    ...suiteAudio,
   );
   const existingRows = async client => ({
     site: await client.weddingSite.findUniqueOrThrow({where: {id: "existing"}}),
     guests: await client.guest.findMany({where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]) {
+  for (let n = 13; n <= 27; n++) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
     const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN", 22: "FOLK_LINEN"})[n] ?? "BOHO";
@@ -119,6 +135,9 @@ test("PostgreSQL: verified prefixes 13 through 26 to 27, preserved data, wrong-t
         if (n === 18) await client.audioTrack.create({data: {
           ...expectedAudio.find(t => t.id === "vowly-folk-honey"), title: "Keep my recording", fileUrl: "/custom.mp3", isActive: false, sortOrder: 91,
         }});
+        if (n === 27) await client.audioTrack.create({data: {
+          ...suiteAudio[0], title: "Keep my suite recording", artist: "QA", fileUrl: "/private.mp3", isActive: false, sortOrder: 92,
+        }});
         await client.weddingSite.update({
           where: {id: "existing"}, data: {musicTrackId: "vowly-original-letter", premiumMusic: true},
         });
@@ -153,7 +172,7 @@ test("PostgreSQL: verified prefixes 13 through 26 to 27, preserved data, wrong-t
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 27);
+    assert.equal(await count(db), 28);
     await connect(db, async client => {
       assert.equal(await client.studioVisit.count(), 0, "No visits invented for existing projects");
       assert.equal(await client.crewWorkspace.count(), n === 21 ? 1 : 0, "No existing projects are backfilled");

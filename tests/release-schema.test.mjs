@@ -51,7 +51,7 @@ const stateAt = count => ({
 });
 const before = stateAt(13);
 const prior = stateAt(16);
-const after = stateAt(27);
+const after = stateAt(28);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -79,8 +79,8 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13 through 26 can advance to 27", () => {
-  assert.equal(manifest.length, 27);
+test("only exact, fully applied migration prefixes 13 through 27 can advance to 28", () => {
+  assert.equal(manifest.length, 28);
   const digestAt = n => createHash("sha256")
     .update(JSON.stringify(manifest.slice(0, n).map(({name, checksum}) => [name, checksum]))).digest("hex");
   assert.equal(digestAt(18), "15926dee9ded028c78505be3b05e6f3c7a99cc3346de84d946a2e8ffba0cad73");
@@ -89,6 +89,7 @@ test("only exact, fully applied migration prefixes 13 through 26 can advance to 
   assert.equal(digestAt(21), "59cda2f570e84b567ac4282f3b6ada3e8868638f142dcbf9253aa0d03109a58c");
   assert.equal(digestAt(24), "7af73d62426cc82cc72033196d42c9d254222b5c21ad4f7882fc021614776c3e");
   assert.equal(digestAt(25), "320b0229b7636498152737e1fe3db452a00f47cc7c1674d68352978c6c0a4043");
+  assert.equal(digestAt(27), "3a49816eedda2714a4304867394176f9b313e73599f26a439f550e202aba88e0");
   assert.deepEqual(manifest.slice(13).map(row => row.name), [
     "20261213150000_safe_publication",
     "20261213151000_original_vowly_soundtracks",
@@ -104,10 +105,11 @@ test("only exact, fully applied migration prefixes 13 through 26 can advance to 
     "20261217120000_journal_soundtracks",
     "20261217160000_add_firebird",
     "20261217190000_studio_visits",
+    "20261217210000_suite_soundtracks",
   ]);
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]) {
+  for (let n = 13; n <= 28; n++) {
     const state = stateAt(n);
-    const plan = n === 27 ? "current" : "pending";
+    const plan = n === 28 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);
@@ -117,10 +119,10 @@ test("only exact, fully applied migration prefixes 13 through 26 can advance to 
     }
   }
   assert.throws(() => releasePlan([...manifest, {name:"unexpected"}], before));
-  for (const index of [0, 13, 14, 15, 16, 17, 18, 19, 20, 21]) {
+  for (const index of manifest.keys()) {
     const edited = structuredClone(manifest);
     edited[index].checksum = "edited";
-    assert.throws(() => releasePlan(edited, prior));
+    assert.throws(() => releasePlan(edited, prior), /differ from the approved release/);
   }
   for (const rows of [[], applied.slice(0, 12), [...before.rows, applied.at(-1)],
     [...prior.rows, applied[0]], [...applied, {...applied[0], name:"extra"}]]) {
@@ -129,7 +131,7 @@ test("only exact, fully applied migration prefixes 13 through 26 can advance to 
 });
 
 test("reject drift in the ordered ThemeCode labels, even if the migration history is complete", () => {
-  for (const state of [before, stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), stateAt(20), stateAt(21), after]) {
+  for (const state of [before, stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), stateAt(20), stateAt(21), stateAt(27), after]) {
     const wrongOrder = [...state.themes];
     const last = wrongOrder.length - 1;
     [wrongOrder[last - 1], wrongOrder[last]] = [wrongOrder[last], wrongOrder[last - 1]];
@@ -146,7 +148,7 @@ test("reject drift in the ordered ThemeCode labels, even if the migration histor
 test("partial DDL, wrong types, missing base tables and different pooled/direct targets block release",()=>{
   assert.throws(()=>releasePlan(manifest,{...before,baseline:false}));
   assert.throws(()=>releasePlan(manifest,{...before,columns:[releaseColumns[0]]}));
-  for (const state of [stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), after]) {
+  for (const state of [stateAt(14), stateAt(15), prior, stateAt(17), stateAt(18), stateAt(19), stateAt(27), after]) {
     assert.throws(() => releasePlan(manifest, {...state, columns: []}));
     assert.throws(() => releasePlan(manifest, {...state, columns: releaseColumns.slice(1)}));
   }
@@ -193,6 +195,25 @@ test("folk audio is a single additive insert and leaves even colliding admin tra
   ]) {
     assert.ok(sql.includes(`('vowly-folk-${slug}', '${title}', 'Vowly Studio', '/vowly/audio/folk-${slug}.mp3', TRUE, ${order}, CURRENT_TIMESTAMP)`));
   }
+});
+
+test("suite audio adds exactly 18 recordings after journal without replacing existing IDs", () => {
+  const file = new URL("../prisma/migrations/" + manifest[27].name + "/migration.sql", import.meta.url);
+  const sql = readFileSync(file, "utf8").replace(/^--.*$/gm, "").trim().replace(/\s+/g, " ");
+  const rows = [
+    ["dew", "Капли на стекле"], ["canal", "Двое на набережной"],
+    ["valley", "Навстречу рассвету"], ["ribbon", "Шёлковая лента"],
+    ["june", "Июнь в саду"], ["hush", "Пока спит город"],
+    ["lanterns", "Огни на воде"], ["horizon", "Край неба"],
+    ["pears", "Грушевый цвет"], ["keepsake", "Маленькая тайна"],
+    ["terrace", "Ужин на террасе"], ["waves", "У самого моря"],
+    ["candle", "В свете свечей"], ["stairs", "Босиком по лестнице"],
+    ["air", "Лёгкое дыхание"], ["skyline", "С высоты"],
+    ["honey", "Тёплый ветер"], ["snow", "Белое кружево"],
+  ].map(([slug, title], i) =>
+    `('vowly-suite-${slug}', '${title}', 'Vowly Studio', '/vowly/audio/suite-${slug}.mp3', ${i + 3}, CURRENT_TIMESTAMP)`);
+  assert.equal(sql, 'INSERT INTO "AudioTrack" ("id", "title", "artist", "fileUrl", "sortOrder", "updatedAt") VALUES '
+    + rows.join(", ") + ' ON CONFLICT ("id") DO NOTHING;');
 });
 
 test("the release uses the actual reviewed SQL files, never a fixture or destructive command",()=>{

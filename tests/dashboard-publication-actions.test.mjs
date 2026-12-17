@@ -11,7 +11,7 @@ registerHooks({
   resolve(name, context, next) {
     if (context.parentURL === component.href) {
       if (name === "./dashboard.module.css") {
-        return { shortCircuit: true, url: "data:text/javascript,export default {sharing:'sharing',primary:'primary',textAction:'textAction'}" };
+        return { shortCircuit: true, url: "data:text/javascript,export default {sharing:'sharing',primary:'primary',copy:'copy',textAction:'textAction'}" };
       }
       if (name === "next/navigation") return { shortCircuit: true, url: "data:text/javascript,export const useRouter=()=>({})" };
       if (name === "next/link") {
@@ -37,21 +37,24 @@ function sharing(stage, coverRequired = false) {
     siteId: "test-site", slug: "test-wedding", stage, coverRequired, publishedFilter: false,
   }));
 }
-const primaryCopy = /<button[^>]+class="primary"[^>]*>.*?Скопировать ссылку<\/button>/s;
+function assertEditFirst(html) {
+  assert.match(html, /<a class="primary" href="\/builder\/test-site">.*?Редактировать<\/a>/s);
+  assert.equal(html.match(/class="primary"/g)?.length, 1);
+  assert.match(html, /href="\/wedding\/test-wedding\?preview=1"/);
+  assert.ok(html.indexOf("Редактировать") < html.indexOf("Предпросмотр"));
+}
 
-test("copying the current guest link is the primary action for every verified live invitation", () => {
-  for (const [stage, coverRequired, hint] of [
-    ["clean", false, /Правки появляются на сайте после сохранения/],
-    ["dirty", false, /появятся, когда вы измените само приглашение/],
-    ["dirty", true, /Гости видят прежнюю версию.+Добавьте фото/],
-  ]) {
+test("edit comes first and the guest link has its own secondary action for live invitations", () => {
+  for (const [stage, coverRequired] of [["clean", false], ["dirty", false], ["dirty", true]]) {
     const html = sharing(stage, coverRequired);
-    assert.match(html, primaryCopy);
-    assert.match(html, hint);
+    assertEditFirst(html);
+    assert.match(html, /<button[^>]+class="copy"[^>]*>.*?Скопировать ссылку<\/span><\/button>/s);
+    assert.ok(html.indexOf("Предпросмотр") < html.indexOf("Ссылка для гостей"));
+    if (stage === "dirty") assert.match(html, /Гости видят прежнюю версию/);
     assert.match(html, /href="\/wedding\/test-wedding"/);
     assert.match(html, /Публикация и PIN/);
     assert.match(html, /Снять с публикации/);
-    assert.doesNotMatch(html, /Обновить публикацию|href="[^"]+preview=1"/);
+    assert.doesNotMatch(html, /Обновить публикацию/);
     if (coverRequired) assert.match(html, /href="\/builder\/test-site\?tab=design&amp;section=cover"[^>]*>Добавить фото/);
     else assert.doesNotMatch(html, /tab=design/);
   }
@@ -62,9 +65,9 @@ test("no guest copy action until first or repeated explicit publication is verif
     ["draft", "К публикации"], ["archived", "Опубликовать снова"], ["unverified", "Проверить публикацию"],
   ]) {
     const html = sharing(stage);
-    assert.match(html, new RegExp('class="primary" href="/builder/test-site\\?tab=publish">' + cta));
-    assert.match(html, /href="\/wedding\/test-wedding\?preview=1"/);
+    assertEditFirst(html);
+    assert.match(html, new RegExp('class="textAction" href="/builder/test-site\\?tab=publish">' + cta));
     assert.doesNotMatch(html, /Скопировать ссылку/);
   }
-  assert.match(sharing("draft", true), /class="primary" href="\/builder\/test-site\?tab=design&amp;section=cover">Добавить фото/);
+  assert.match(sharing("draft", true), /href="\/builder\/test-site\?tab=design&amp;section=cover">Добавить фото/);
 });

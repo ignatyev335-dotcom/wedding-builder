@@ -19,29 +19,24 @@ test("all demonstrations have an ordered programme and the countdown targets the
   }
 });
 
-test("the shared picker keeps Photo Studio and Red Window first and offers Minimal Whisper", async () => {
+test("the shared picker offers exactly Kadr, Minimal Whisper and Firebird in order", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
-    ["EDITORIAL", "in-frame", "Фотостудия"],
-    ["FOLK", "red-window", "Красное окно"],
+    ["EDITORIAL", "in-frame", "Кадр"],
     ["WHISPER", "minimal-whisper", "Minimal Whisper"],
-    ["VILLA_TOSCANA", "villa-toscana", "Villa Toscana"],
     ["FIREBIRD", "firebird", "Жар-птица"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
 });
 
-test("archiving a picker entry preserves the original design on direct links and saved drafts", async () => {
+test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  const { blankDraft } = await import("@/app/create/draft");
-  assert.equal(blankDraft().theme, "in-frame");
   assert.equal(editorialThemes.length, 22);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);
-      assert.equal(blankDraft(link).theme, theme.slug);
     }
     assert.equal(makeEditorialDemo(theme).currentTheme, theme.code);
   }

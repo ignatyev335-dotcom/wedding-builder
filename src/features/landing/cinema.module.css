@@ -58,26 +58,18 @@
 .gallery,.guests,.spread { display:grid; align-content:center; min-height:100svh; }
 .heading { display:grid; justify-items:center; text-align:center; gap:16px; }
 .page .heading .label::after { content:""; width:46px; height:1px; background:currentColor; opacity:.72; }
-.page .collectionNote { max-width:68ch; color:#465b5c; }
-.prints { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(16px,2vw,40px); margin-top:clamp(32px,3vw,60px); }
-.edition { display:flex; flex-direction:column; }
+.page .collectionNote { max-width:54ch; color:#465b5c; }
+.prints { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2vw,36px); width:min(100%,1200px); margin:clamp(32px,3vw,60px) auto 0; }
+.edition { display:flex; flex-direction:column; min-width:0; }
 .page .caption { padding-top:12px; color:#465b5c; font-size:14px; line-height:1.45; text-wrap:pretty; }
 .edition[data-style="firebird"] .print::before { background:linear-gradient(#050f0be6,transparent 28% 57%,#051512f5); }
-@media(max-width:980px) {
-  .prints .edition:last-child:nth-child(odd) { grid-column:1/-1; }
-  .prints .edition:last-child:nth-child(odd) .print { aspect-ratio:1.75; }
-}
-.print { display:block; position:relative; aspect-ratio:.716; overflow:hidden; background:#344c49; color:white!important; }
-.print::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(#12110d55, transparent 28% 46%,#171411a8); }
+.print { display:block; position:relative; aspect-ratio:4/5; overflow:hidden; background:#344c49; color:white!important; }
+.print::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(#12110d99, transparent 28% 55%,#171411c4); }
 .print span,.print strong { position:absolute; left:8%; z-index:2; }
 .print span { top:7%; text-transform:uppercase; font:500 11px/1.4 var(--studio-sans); letter-spacing:.12em; }
-.print strong { bottom:7%; font:400 clamp(21px,2.1vw,39px)/1.14 var(--display); letter-spacing:-.04em; }
+.print strong { bottom:7%; right:6%; font:400 clamp(21px,2.45vw,35px)/1.14 var(--display); letter-spacing:-.04em; }
 .links { margin-top:auto; border-bottom:1px solid var(--line); }
 .page .links a { font-size:14px; }
-@media (max-width:1150px) {
-  .page .links a { gap:3px!important; font-size:13px; }
-  .links a:first-child svg { display:none; }
-}
 .spread,.guests,.faq { display:grid; grid-template-columns:1fr 1fr; gap:9vw; align-items:center; }
 .page :is(.spread,.guests,.after) h2 { margin:28px 0; }
 .page :is(.spread,.guests,.after) h2+p { margin-bottom:30px; }
@@ -112,8 +104,11 @@
   .page .hero h1 { font-size:7.6vw; }
   .heroImage::after { background:linear-gradient(90deg,#0d1b20b5,#0d191e8c 51%,transparent 76%); }
   .page .primary { padding:0 21px; gap:14px!important; }
-  .prints { gap:22px 15px; grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .print strong { font-size:4vw; }
+}
+@media (max-width:700px) {
+  .prints { grid-template-columns:minmax(0,1fr); max-width:420px; gap:32px; }
+  .print { aspect-ratio:1; }
+  .print strong { font-size:clamp(26px,7.6vw,35px); }
 }
 @media (max-width:740px) {
   .page { --margin:clamp(18px,5.5vw,32px); }
@@ -134,7 +129,6 @@
   .actions .primary { width:100%; min-height:54px!important; }
   .actions .lineLink { border:none; }
   .print span { font-size:10px; }
-  .print strong { font-size:clamp(18px,4.6vw,32px); }
   .page .collectionNote { font-size:15px; }
   .page .caption { font-size:13px; }
   .spread,.guests,.faq { grid-template-columns:100%; gap:40px; }
@@ -165,8 +159,6 @@
   .gallery[data-in] .edition { animation:place .85s cubic-bezier(.18,.75,.22,1) both; }
   .edition:nth-child(2) { animation-delay:.1s!important; }
   .edition:nth-child(3) { animation-delay:.2s!important; }
-  .edition:nth-child(4) { animation-delay:.3s!important; }
-  .edition:nth-child(5) { animation-delay:.4s!important; }
   .print img { transition:transform .65s; }
   .print:hover img { transform:scale(1.035); }
   .primary,.account,.page a svg { transition:transform .25s, background-color .25s,color .25s; }

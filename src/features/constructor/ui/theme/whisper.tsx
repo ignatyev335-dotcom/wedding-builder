@@ -30,6 +30,17 @@ export function WhisperMapMotif() {
   </svg>;
 }
 
+// Estimate the widest unbreakable name before web fonts load, including wide Cyrillic capitals.
+function nameScale(first: string, second: string) {
+  const widths = [first, second].flatMap(name => name.split(/[\s-]+/).map(word =>
+    Array.from(word).reduce((sum, char) => sum + (
+      /[ЖШЩЮМФЫW\u3400-\u9fff]/u.test(char) ? 1.04 :
+      /[А-ЯЁA-Zжшщюмфыmw]/u.test(char) ? .77 : .51
+    ), 0)
+  ));
+  return Math.min(22, 94 / Math.max(1, ...widths));
+}
+
 export function WhisperCover({first, second, dateText, date, place, language, image, mobileImage,
   compact, postWedding, framed, focusDesktop, focusMobile, replyTo}: {
   first: string; second: string; dateText: string; date: string; place?: string; language: LanguageCode;
@@ -42,22 +53,34 @@ export function WhisperCover({first, second, dateText, date, place, language, im
   const mode = !src ? "stationery" : framed ? "frame" : "photo";
   const positioning = (focus?: CoverFocus | null) => focus ? `${(focus.x + focus.width / 2) * 100}% ${(focus.y + focus.height / 2) * 100}%` : "50% 42%";
   const label = {RU:"Будем рады видеть вас",EN:"We’d love to see you",ZH:"诚挚邀请您"}[language];
+  const caption = postWedding
+    ? {RU:"Наша свадьба", EN:"Our wedding", ZH:"我们的婚礼"}[language]
+    : {RU:"Приглашение на свадьбу", EN:"Wedding invitation", ZH:"婚礼邀请函"}[language];
   return <Wrap data-invitation-cover="minimal-whisper" data-whisper-cover={mode} className={s.cover}
     data-whisper-compact={compact || undefined}
-    style={{"--whisper-focus":positioning(focusDesktop),"--whisper-focus-mobile":positioning(focusMobile ?? focusDesktop)} as CSSProperties}>
-    {src && <picture className={s.portrait}>
-      {mobileImage && mobileImage !== src && <source media="(max-width: 650px)" srcSet={mobileImage}/>}
-      <Image src={src} alt="" width={700} height={880} unoptimized loading={compact ? "lazy" : "eager"} />
-    </picture>}
-    {!compact && framed && src && <WhisperSprig className={s.frameSprig}/>}
+    style={{
+      "--whisper-focus": positioning(focusDesktop),
+      "--whisper-focus-mobile": positioning(focusMobile ?? focusDesktop),
+      "--whisper-size": nameScale(first, second) + "cqi",
+    } as CSSProperties}>
+    {src && <Wrap className={s.print}>
+      <picture className={s.portrait}>
+        {mobileImage && mobileImage !== src && <source media="(max-width: 650px)" srcSet={mobileImage}/>}
+        <Image src={src} alt="" width={700} height={880} unoptimized loading={compact ? "lazy" : "eager"} />
+      </picture>
+    </Wrap>}
     <Wrap className={s.typeset}>
-      <WhisperSprig/>
-      <Heading className={s.names}><span dir="auto">{first}</span><i>&amp;</i><span dir="auto">{second}</span></Heading>
-      <span className={s.rule} aria-hidden="true"/>
+      <span className={s.caption}>{caption}</span>
+      <Heading className={s.names}>
+        <span dir="auto">{first}</span>
+        {first && second && <i>&amp;</i>}
+        <span dir="auto">{second}</span>
+      </Heading>
       <time dateTime={date || undefined}>{dateText}</time>
       {place && !compact && <span className={s.place}>{place}</span>}
-      {postWedding && !compact ? <span className={s.place}>{{RU:"Спасибо, что были с нами",EN:"Thank you for joining us",ZH:"感谢您的到来"}[language]}</span>
-        : replyTo && !compact ? <a className={s.coverAction} href={replyTo}>{label}</a> : <span className={s.coverAction}>{label}</span>}
+      {!compact && (postWedding
+        ? <span className={s.coverAction}>{{RU:"Спасибо, что были с нами",EN:"Thank you for joining us",ZH:"感谢您的到来"}[language]}</span>
+        : replyTo ? <a className={s.coverAction} href={replyTo}>{label}</a> : <span className={s.coverAction}>{label}</span>)}
     </Wrap>
   </Wrap>;
 }

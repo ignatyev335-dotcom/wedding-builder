@@ -11,14 +11,12 @@ import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 const prints = {
-  EDITORIAL: { image: "landing/cover-2027", caption: "Свои фото и музыка. Бесплатная публикация." },
-  FOLK: { image: "folk/portrait", caption: "Резные ставни открывают ваш портрет." },
-  WHISPER: { image: "whisper/portrait", caption: "Тонкая веточка на льняной бумаге. Без музыки." },
-  VILLA_TOSCANA: { image: "villa/portrait", caption: "Конверт с вашими инициалами на сургуче." },
+  EDITORIAL: { image: "landing/cover-2027", caption: "Ваше фото, любимая песня и своя палитра." },
+  WHISPER: { image: "whisper/portrait", caption: "Веточка на льняной бумаге. Без музыки." },
   FIREBIRD: { image: "firebird/casket", caption: "Расписная шкатулка и свадебный наигрыш." },
 } as const;
 const questions = [
-  ["Сколько стоит приглашение?", "«Фотостудия» бесплатна, включая публикацию и сбор ответов гостей. Примерка всех премиум-шаблонов тоже бесплатна. " +
+  ["Сколько стоит приглашение?", "«Кадр» бесплатен, включая публикацию и сбор ответов гостей. Оба премиум-шаблона можно примерить бесплатно. " +
     (process.env.VOWLY_PREMIUM_MODE === "preview"
       ? "Для публикации премиум-шаблона нужен отдельный доступ. Покупка пока недоступна."
       : "Сейчас вы можете опубликовать приглашение в любом стиле без оплаты.")],
@@ -59,14 +57,14 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <div className={s.heading}>
         <p className={s.label}>Коллекция Vowly</p>
         <h2>Выберите <em>ваш стиль</em></h2>
-        <p className={s.collectionNote}>«Фотостудия» и четыре премиум-шаблона с авторскими иллюстрациями и анимацией. Примерьте любой из них со своими именами бесплатно.</p>
+        <p className={s.collectionNote}>Примерьте любой из трёх шаблонов со своими именами и датой.</p>
       </div>
       <div className={s.prints}>
         {selectableEditorialThemes.map(item => {
           const print = prints[item.code as keyof typeof prints];
           return <article key={item.slug} className={s.edition} data-style={item.slug}>
           <Link className={s.print} href={"/demo/"+item.slug} aria-label={"Посмотреть пример · "+item.name} prefetch={false}>
-            <Image fill src={"/vowly/"+(print ?? prints.EDITORIAL).image+".webp"} alt="" sizes="(max-width:720px) 46vw, 23vw"/>
+            <Image fill src={"/vowly/"+(print ?? prints.EDITORIAL).image+".webp"} alt="" sizes="(max-width:700px) min(89vw, 420px), min(29vw, 380px)"/>
             <span>{item.code === "EDITORIAL" ? "Бесплатно" : "Премиум"}</span>
             <strong>{item.name}</strong>
           </Link>
@@ -96,8 +94,8 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <CinemaDialog kind="guest" label="Открыть анкету гостя" data={{ slug:theme.slug,date:sample.weddingDate,events:sample.timelineEvents,venue:sample.venueName,palette:sample.colorPalette }}/>
       </div>
       <div className={s.album}>
-        <Image src="/vowly/villa/courtyard.webp" alt="" width={740} height={493}/>
-        <Image src="/vowly/villa/table.webp" alt="" width={360} height={450}/>
+        <Image src="/vowly/firebird/estate.webp" alt="" width={506} height={506}/>
+        <Image src="/vowly/firebird/dance.webp" alt="" width={506} height={506}/>
       </div>
     </section>
     <section className={s.after} id="after" data-product-section="after">
@@ -106,7 +104,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <p className={s.label}>После свадьбы</p>
         <h2>Сохраните<br/><em>этот день</em></h2>
         <p>По той же ссылке оставьте гостям фотографии и несколько слов благодарности.</p>
-        <Link className={s.lineLink} href="/demo/red-window/after-wedding" prefetch={false}>Открыть пример <ArrowUpRight size={16}/></Link>
+        <Link className={s.lineLink} href="/demo/firebird/after-wedding" prefetch={false}>Открыть пример <ArrowUpRight size={16}/></Link>
       </div>
     </section>
     <section id="faq" className={s.faq} data-product-section="faq">

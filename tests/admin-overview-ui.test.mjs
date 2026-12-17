@@ -36,7 +36,7 @@ const daily = Array.from({ length: 90 }, (_, i) => ({
 const metrics = {
   asOf, timeZone: "Europe/Moscow", daily,
   totals: { anonymousProfiles: 6, sites: 3, published: 2, drafts: 1, archived: 0, accounts: 1, replies: 5 },
-  templates: [{theme:"FOLK", sites:2}, {theme:"EDITORIAL", sites:1}],
+  templates: [{theme:"WHISPER", sites:1}, {theme:"EDITORIAL", sites:1}, {theme:"FIREBIRD", sites:1}],
 };
 const health = { checkedAt: asOf, hosting: "vercel", database: "ok", latencyMs: 21, connections: 8 };
 async function render(overrides = {}) {
@@ -55,8 +55,9 @@ test("dashboard keeps snapshot totals distinct from dated activity, including ed
   assert.match(html, /Анонимных профилей: 6/);
   assert.match(html, /2 опубликовано из 3 созданных\./);
   assert.match(html, /67%/);
-  assert.match(html, /Красное окно/);
-  assert.match(html, /Фотостудия/);
+  assert.match(html, /Minimal Whisper/);
+  assert.match(html, /Кадр/);
+  assert.match(html, /Жар-птица/);
   assert.match(html, /01:30/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /href="\?section=projects"/);
@@ -94,11 +95,11 @@ test("template overview groups retired and unfamiliar designs without exposing i
   const html = await render({
     metrics: {
       ...metrics,
-      templates: [{ theme: "TEST_LEGACY_CODE", sites: 1 }, { theme: "CLASSIC", sites: 1 }, { theme: "EDITORIAL", sites: 1 }],
+      templates: ["TEST_LEGACY_CODE", "CLASSIC", "FOLK", "VILLA_TOSCANA", "EDITORIAL"].map(theme => ({ theme, sites: 1 })),
     },
   });
-  assert.match(html, /Другие оформления<\/span><b>2<\/b>/);
-  assert.match(html, /Фотостудия/);
-  assert.doesNotMatch(html, /TEST_LEGACY_CODE|<span>Письмо<\/span>/);
+  assert.match(html, /Другие оформления<\/span><b>4<\/b>/);
+  assert.match(html, /Кадр/);
+  assert.doesNotMatch(html, /TEST_LEGACY_CODE|<span>Письмо<\/span>|Красное окно|Villa Toscana/);
   assert.match(html, /id="admin-dynamics"/);
 });

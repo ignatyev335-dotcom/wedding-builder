@@ -45,7 +45,7 @@ async function api(page, method, path, input, status) {
 const date = new Date().getUTCFullYear() + 2 + "-07-14";
 async function make(page, first, second) {
   return api(page, "POST", "/api/wedding-sites", {
-    theme: "BOTANICAL", templateStyle: "garden-plan", partnerOneName: first, partnerTwoName: second,
+    theme: "WHISPER", templateStyle: "WHISPER", partnerOneName: first, partnerTwoName: second,
     weddingDate: date, ceremonyTime: "16:00", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
   }, 201);
 }
@@ -124,7 +124,25 @@ async function choose(page, id) {
 async function checkStage(page, id, stage) {
   const view = page.locator(selected(id));
   await view.waitFor();
-  assert.equal(await view.locator("#sharing").getAttribute("data-publication-stage"),stage,stage+" is shown for the selected project");
+  const actions = view.locator("#sharing");
+  assert.equal(await actions.getAttribute("data-publication-stage"),stage,stage+" is shown for the selected project");
+  const edit = actions.getByRole("link",{name:"Редактировать",exact:true});
+  const preview = actions.getByRole("link",{name:"Предпросмотр",exact:true});
+  assert.equal(await edit.getAttribute("href"),"/builder/"+id);
+  assert.equal(await actions.locator("a,button").first().innerText(),"Редактировать");
+  const first = await edit.boundingBox(), second = await preview.boundingBox();
+  assert.ok(first.height >= 44 && second.height >= 44 && first.x + first.width <= second.x &&
+    Math.abs(first.y-second.y) < 1, "Edit stays left of preview, including on phones");
+  assert.notEqual(await edit.evaluate(link => getComputedStyle(link).backgroundColor),
+    await preview.evaluate(link => getComputedStyle(link).backgroundColor), "Edit has a distinct fill");
+  assert.equal(await actions.locator('a[href$="?tab=publish"]').count(),1);
+  if (stage === "clean") {
+    const guest = actions.getByRole("link",{name:"Открыть сайт",exact:true});
+    assert.equal(await guest.locator("..").getByRole("button",{name:"Скопировать ссылку"}).count(),1);
+    assert.equal(await preview.getAttribute("href"),(await guest.getAttribute("href"))+"?preview=1");
+  } else {
+    assert.equal(await actions.getByRole("button",{name:"Скопировать ссылку"}).count(),0);
+  }
   return view;
 }
 
@@ -239,9 +257,9 @@ try {
     const atelier = await mobile.locator(marker).getAttribute("data-account-layout") === "atelier-ledger";
     if (atelier) assert.equal(await rail(mobile).isVisible(),false,"Start mobile with the wedding, not the chooser");
     await layout(mobile,"published-"+width);
-    const action = await mobileView.locator("#sharing").getByRole("button",{name:"Скопировать ссылку",exact:true}).boundingBox();
+    const action = await mobileView.locator("#sharing").getByRole("link",{name:"Редактировать",exact:true}).boundingBox();
     layoutProof(action && action.height>=44 && action.y+action.height<=height,
-      "Publication primary action must stay in the first phone viewport at "+width);
+      "Edit must stay in the first phone viewport at "+width);
     await openChooser(mobile);
     const row = rail(mobile).locator(project(draft.id));
     await row.waitFor();

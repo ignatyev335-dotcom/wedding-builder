@@ -25,7 +25,11 @@ try {
     assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
     await page.locator(".cookie-banner button").click();
     const fitting = page.locator("#how");
-    assert.equal(await page.locator("#templates [data-style]").count(), 5);
+    const themes = ["in-frame", "minimal-whisper", "firebird"];
+    const cards = page.locator("#templates [data-style]");
+    assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), themes);
+    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Кадр", "Minimal Whisper", "Жар-птица"]);
+    assert.equal(await page.locator("#after a").getAttribute("href"), "/demo/firebird/after-wedding");
     await fitting.locator("[data-cinema-film]").click();
     await fitting.locator("[data-film-shot=open]").waitFor();
     await fitting.locator("[data-cinema-film]").click();
@@ -46,6 +50,7 @@ try {
     assert.equal(new URL(page.url()).pathname,"/create");
     assert.equal(new URL(page.url()).searchParams.get("theme"),"in-frame");
     await page.locator("[data-current-fitting]").locator(tuned).waitFor();
+    assert.deepEqual(await page.locator('#template-picker input[name="theme"]').evaluateAll(items => items.map(item => item.value)), themes);
     assert.equal(await page.locator('input[name="acceptedTerms"]').isChecked(),false);
     assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);
     assert.deepEqual(unexpected,[],"preview and transfer must not create invitations");
