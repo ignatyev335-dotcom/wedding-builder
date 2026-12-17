@@ -1,0 +1,10 @@
+[Unit]
+Description=Check Parazovet main for updates
+
+[Timer]
+OnBootSec=45s
+OnUnitInactiveSec=2min
+AccuracySec=10s
+
+[Install]
+WantedBy=timers.target

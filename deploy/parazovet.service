@@ -1,0 +1,9 @@
+[Unit]
+Description=Check and activate verified Parazovet release
+After=docker.service network-online.target
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/parazovet/update.sh
+TimeoutStartSec=20min
