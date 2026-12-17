@@ -12,9 +12,17 @@ export const photoPalettes = {
   EUCALYPTUS: { label: "Эвкалипт", accent: "#36675d", surface: "#eaf4ef", ink: "#1d332d", gradient: "#1f3b35" },
   LILAC: { label: "Сирень", accent: "#695182", surface: "#f5eef9", ink: "#352640", gradient: "#3d2952" },
   WINE: { label: "Винный бархат", accent: "#782943", surface: "#faebee", ink: "#401a28", gradient: "#48182a" },
+  PORCELAIN: { label: "Фарфор", accent: "#55585c", surface: "#f8f7f5", ink: "#28292b", gradient: "#212225" },
+  LINEN: { label: "Лён", accent: "#776452", surface: "#f7f3ed", ink: "#342d28", gradient: "#332821" },
+  BLUSH: { label: "Чайная роза", accent: "#885f60", surface: "#faf4f3", ink: "#402f31", gradient: "#392329" },
+  FOG: { label: "Туман", accent: "#556978", surface: "#f2f5f6", ink: "#2d3940", gradient: "#192934" },
+  MAUVE: { label: "Мальва", accent: "#6e5967", surface: "#f5f1f3", ink: "#342a32", gradient: "#32232f" },
+  MERLOT: { label: "Мерло", accent: "#6a3942", surface: "#f8f1ee", ink: "#361e24", gradient: "#34161d" },
 } as const;
 
-export const photoPaletteCodes = ["LAKE", "IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE", "CLAY", "EUCALYPTUS", "LILAC", "WINE"] as const;
+// Keep the full set readable for saved invitations; offer the studio edit to new work.
+export const studioPaletteCodes = ["LAKE", "LINEN", "OLIVE", "BLUSH", "FOG", "PORCELAIN", "MAUVE", "MERLOT"] as const;
+export const photoPaletteCodes = ["LAKE", "IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE", "CLAY", "EUCALYPTUS", "LILAC", "WINE", "PORCELAIN", "LINEN", "BLUSH", "FOG", "MAUVE", "MERLOT"] as const;
 export const photoOverlayCodes = ["NONE", "SOFT", "BALANCED", "DEEP"] as const;
 export const photoCaptionCodes = ["PLAIN", "GLASS", "PAPER"] as const;
 export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;

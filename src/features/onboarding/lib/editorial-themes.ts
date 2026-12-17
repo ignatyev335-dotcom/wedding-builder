@@ -3,7 +3,7 @@ import { asDemoTrack, folkSoundtracks } from "@/features/onboarding/lib/folk-sou
 
 export const editorialThemes = [
   { slug: "letter", code: "CLASSIC", name: "Письмо", note: "Бумага, типографика и сургучная печать", color: "#782642", background: "#fff7f0", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
-  { slug: "in-frame", code: "EDITORIAL", name: "Фотостудия", note: "Ваша фотография, своя надпись и одна палитра для всего приглашения", color: "#795443", background: "#faf3e9", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
+  { slug: "in-frame", code: "EDITORIAL", name: "Фотостудия", note: "Ваша фотография, своя надпись и одна палитра для всего приглашения", color: "#795443", background: "#faf3e9", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
   { slug: "garden-plan", code: "BOTANICAL", name: "План сада", note: "Иллюстрированный маршрут в ботанических тонах", color: "#285b4e", background: "#f0f5eb", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
   { slug: "white-space", code: "MINIMAL", name: "Белое поле", note: "Швейцарская типографика, киноварь и широкие поля", color: "#a33224", background: "#f4f1eb", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
   { slug: "sunwoven", code: "BOHO", name: "Тёплый лён", note: "Тканая фактура, песок и выцветшие на солнце краски", color: "#88462e", background: "#f1e2c9", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },

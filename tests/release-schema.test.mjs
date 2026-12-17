@@ -45,12 +45,12 @@ const stateAt = count => ({
   rows: applied.slice(0, count),
   columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : []), ...(count >= 22 ? profileColumns : [])],
   crewRelations: count >= 21 ? workspaceRelations : [],
-  themes: labelsAt[count] ?? originalThemes,
+  themes: labelsAt[Math.min(count, 24)] ?? originalThemes,
   schema: "public", version: 170000, baseline: true,
 });
 const before = stateAt(13);
 const prior = stateAt(16);
-const after = stateAt(24);
+const after = stateAt(25);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -78,14 +78,15 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13 through 23 can advance to 24", () => {
-  assert.equal(manifest.length, 24);
+test("only exact, fully applied migration prefixes 13 through 24 can advance to 25", () => {
+  assert.equal(manifest.length, 25);
   const digestAt = n => createHash("sha256")
     .update(JSON.stringify(manifest.slice(0, n).map(({name, checksum}) => [name, checksum]))).digest("hex");
   assert.equal(digestAt(18), "15926dee9ded028c78505be3b05e6f3c7a99cc3346de84d946a2e8ffba0cad73");
   assert.equal(digestAt(19), "0dee9be86a76b213efb613ecd2051e6d92e1fbbb8f55e89adee46e1f1e32084b");
   assert.equal(digestAt(20), "b71ed4db536521ed83eb9fdd43ae034fadb8009689c03c519a8fad51ec77875f");
   assert.equal(digestAt(21), "59cda2f570e84b567ac4282f3b6ada3e8868638f142dcbf9253aa0d03109a58c");
+  assert.equal(digestAt(24), "7af73d62426cc82cc72033196d42c9d254222b5c21ad4f7882fc021614776c3e");
   assert.deepEqual(manifest.slice(13).map(row => row.name), [
     "20261213150000_safe_publication",
     "20261213151000_original_vowly_soundtracks",
@@ -98,10 +99,11 @@ test("only exact, fully applied migration prefixes 13 through 23 can advance to 
     "20261215234300_crew_member_profiles",
     "20261216133500_add_minimal_whisper",
     "20261216195000_add_villa_toscana",
+    "20261217120000_journal_soundtracks",
   ]);
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]) {
     const state = stateAt(n);
-    const plan = n === 24 ? "current" : "pending";
+    const plan = n === 25 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);

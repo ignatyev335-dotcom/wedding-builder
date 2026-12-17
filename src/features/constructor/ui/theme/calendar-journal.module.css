@@ -1,0 +1,12 @@
+.calendar {
+  display:block; width:min(100%,360px); height:auto; margin-inline:auto; overflow:visible;
+  font-family:var(--studio-sans, var(--theme-body)); font-variant-numeric:tabular-nums;
+  filter:drop-shadow(0 1px 1px #20160a22) drop-shadow(0 7px 7px #20160a1a);
+  color:var(--theme-accent); letter-spacing:0;
+}
+.calendar .month, .calendar .display {
+  font-family:var(--vowly-serif, Georgia, serif);
+  font-weight:400; font-style:italic; letter-spacing:-.045em;
+}
+.calendar .month { font-size:32px; text-transform:capitalize; }
+.calendar .year { font-size:16px; letter-spacing:.2em; }

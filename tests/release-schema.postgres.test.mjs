@@ -13,7 +13,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21/22/23 → 24, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified prefixes 13 through 24 to 25, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: process.platform === "win32" ? 300000 : 120000,
 }, async t => {
@@ -59,6 +59,8 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21/22/23 → 24, preserved da
     await client.$executeRaw`CREATE DATABASE release20`;
     await client.$executeRaw`CREATE DATABASE release21`;
     await client.$executeRaw`CREATE DATABASE release22`;
+    await client.$executeRaw`CREATE DATABASE release23`;
+    await client.$executeRaw`CREATE DATABASE release24`;
   });
   const expectedAudio = [
     ["honey", "Медовый свет", 40],
@@ -68,12 +70,16 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21/22/23 → 24, preserved da
     id: "vowly-folk-" + slug, title, artist: "Vowly Studio",
     fileUrl: "/vowly/audio/folk-" + slug + ".mp3", isActive: true, sortOrder,
   }));
+  expectedAudio.unshift(
+    { id:"vowly-journal-promise", title:"Всё начинается с нас", artist:"Vowly Studio", fileUrl:"/vowly/audio/journal-promise.mp3", isActive:true, sortOrder:1 },
+    { id:"vowly-journal-waltz", title:"Вальс у озера", artist:"Vowly Studio", fileUrl:"/vowly/audio/journal-waltz.mp3", isActive:true, sortOrder:2 },
+  );
   const existingRows = async client => ({
     site: await client.weddingSite.findUniqueOrThrow({where: {id: "existing"}}),
     guests: await client.guest.findMany({where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
     const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN", 22: "FOLK_LINEN"})[n] ?? "BOHO";
@@ -109,7 +115,7 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21/22/23 → 24, preserved da
       if (n >= 18) {
         // Simulate an existing, intentionally disabled admin track with the same ID.
         if (n === 18) await client.audioTrack.create({data: {
-          ...expectedAudio[0], title: "Keep my recording", fileUrl: "/custom.mp3", isActive: false, sortOrder: 91,
+          ...expectedAudio.find(t => t.id === "vowly-folk-honey"), title: "Keep my recording", fileUrl: "/custom.mp3", isActive: false, sortOrder: 91,
         }});
         await client.weddingSite.update({
           where: {id: "existing"}, data: {musicTrackId: "vowly-original-letter", premiumMusic: true},
@@ -145,7 +151,7 @@ test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21/22/23 → 24, preserved da
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 24);
+    assert.equal(await count(db), 25);
     await connect(db, async client => {
       assert.equal(await client.crewWorkspace.count(), n === 21 ? 1 : 0, "No existing projects are backfilled");
       assert.equal(await client.crewWorkspaceMember.count(), n === 21 ? 1 : 0, "No memberships are backfilled");

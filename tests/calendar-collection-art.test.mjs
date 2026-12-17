@@ -9,13 +9,13 @@ import ts from "typescript";
 registerHooks({
   resolve(name, context, next) {
     if (name === "./guest-flow") return next(name + ".ts", context);
-    if (name === "./calendar-collection-art") return next(name + ".tsx", context);
+    if (name === "./calendar-collection-art" || name === "./calendar-journal") return next(name + ".tsx", context);
     return next(name, context);
   },
   load(url, context, next) {
-    if (/\/calendar-(art|collection-art)\.module\.css$/.test(url))
+    if (/\/calendar-(art|collection-art|journal)\.module\.css$/.test(url))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!/\/calendar-(art|collection-art)\.tsx$/.test(url)) return next(url, context);
+    if (!/\/calendar-(art|collection-art|journal)\.tsx$/.test(url)) return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -23,6 +23,20 @@ registerHooks({
   },
 });
 const { CalendarArt } = await import("../src/features/constructor/ui/theme/calendar-art.tsx");
+
+test("Journal calendar proofs use the actual wedding day on leap days and six-row months", () => {
+  for (const stamp of ["2032-02-29", "2030-09-30", "2026-03-29"]) {
+    for (const style of ["VERANDA","HERBARIUM","KNOT","DUET","CAMEO","PLEDGE"]) {
+      const render = compact => renderToStaticMarkup(createElement(CalendarArt, {
+        style, date: new Date(stamp), locale:"ru-RU", week:["Пн","Вт","Ср","Чт","Пт","Сб","Вс"], compact,
+      }));
+      const live = render(false);
+      assert.equal(render(true).replace("data-sample-day","data-selected-day"), live);
+      assert.deepEqual([...live.matchAll(/data-selected-day="([^"]+)"/g)].map(m=>m[1]),[stamp]);
+      assert.doesNotMatch(live, /NaN|undefined/);
+    }
+  }
+});
 
 test("five new calendar arrangements show the exact selected UTC day in compact and published formats", () => {
   const layouts = [

@@ -218,11 +218,6 @@
 }
 .tier[data-tier="free"] { background: #e8ebdf; color: #3a523b; }
 
-.chapter .mouseNote { display:none; }
-@media (min-width:880px) and (hover: hover) and (pointer: fine) {
-  .chapter .mouseNote { display:block; font-size:13px; }
-}
-
 .whisperChoices { display:flex; flex-wrap:wrap; gap:9px; }
 .whisperChoices button[aria-pressed="false"] { background:none; color:var(--wine); border:1px solid var(--rule); }
 @media (max-width:879px) {

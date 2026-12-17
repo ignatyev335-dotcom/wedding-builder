@@ -798,210 +798,113 @@
   grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
 }
 
-/* Line — full-width sheets, a hairline with a tiny centred cut. */
+/* Engraving. A fine plate edge and a centred registration mark. */
+.invitation.composed[data-chapter-finish="LINE"] [data-vowly-block]:not(.hero) {
+  background-image: linear-gradient(140deg, #fff1, transparent 55%, color-mix(in srgb,var(--finish-lining) 40%,transparent));
+}
 .invitation.composed[data-chapter-finish="LINE"] [data-vowly-block]:not(.hero)::before {
   content: "";
-  inset: 14px 0 auto;
-  height: 7px;
+  inset: clamp(8px,2.5cqi,16px);
+  border: 4px double var(--finish-edge);
+}
+.invitation.composed[data-chapter-finish="LINE"] [data-vowly-block]:not(.hero)::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  inset: calc(clamp(8px,2.5cqi,16px) - 3px) 0 auto;
   margin: auto;
-  width: min(44%, 230px);
-  color: var(--finish-thread);
-  background: currentColor;
-  clip-path: polygon(0 43%, 45% 43%, 49% 49%, 50% 0, 51% 49%, 55% 43%, 100% 43%, 100% 57%, 55% 57%, 51% 51%, 50% 100%, 49% 51%, 45% 57%, 0 57%);
+  transform: rotate(45deg);
+  border: 1px solid var(--finish-thread);
+  background: var(--finish-front);
+  box-shadow: 0 0 0 3px var(--finish-front);
+}
+.invitation.composed[data-chapter-finish="LINE"] [data-vowly-block] > h2 {
+  font-variant-caps: small-caps;
+  letter-spacing: .015em;
 }
 
-/* Paper — held photographs, bound programme, and the envelope flap
-   at the opening and closing. The edges never obscure a guest action. */
 .invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) > :global(.wedding-sortable-blocks) {
   gap: var(--finish-gap);
   margin-block-end: 16px;
 }
 .invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block]:not(.hero) {
   width: min(calc(100% - 2 * var(--finish-gutter)), 980px);
-  border: 1px solid var(--finish-edge);
+  border: 1px solid var(--finish-lining);
 }
 .invitation.composed:is([data-chapter-finish="PAPER"], [data-chapter-finish="RELIEF"]) [data-vowly-block="WELCOME"] {
   margin-block: var(--finish-gap);
 }
+
+/* Album. The offset sheet sits underneath rather than over the form. */
 .invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block]:not(.hero) {
-  border-radius: 2px 3px 14px 3px;
-  box-shadow:
-    inset 0 1px var(--finish-light), 0 3px 3px -1px var(--finish-shadow),
-    1px 6px 0 -2px var(--finish-lining), 1px 7px 0 -2px var(--finish-edge),
-    -1px 10px 0 -4px var(--theme-bg), -1px 11px 0 -4px var(--finish-edge),
-    3px 17px 18px -12px var(--finish-shadow);
-}
-.invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block]:not(.hero)::after {
-  content: "";
-  inset: auto 0 0 auto;
-  width: clamp(20px, 5cqi, 34px);
-  aspect-ratio: 1;
-  clip-path: polygon(0 100%, 100% 0, 100% 100%);
-  background: linear-gradient(140deg, var(--finish-shadow), var(--finish-light) 53%, var(--finish-edge));
-  border-end-end-radius: 12px;
-}
-.invitation.composed[data-chapter-finish="PAPER"] :is([data-vowly-block="WELCOME"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero)::before {
-  content: "";
-  inset: 0 0 auto;
-  height: clamp(26px, 7cqi, 54px);
-  background:
-    linear-gradient(to bottom left, var(--finish-lining) 48%, var(--finish-edge) 49% 50%, transparent 51%) top left / 50% 100%,
-    linear-gradient(to bottom right, var(--finish-lining) 48%, var(--finish-edge) 49% 50%, transparent 51%) top right / 50% 100%;
-  background-repeat: no-repeat;
-}
-.invitation.composed[data-chapter-finish="PAPER"] :is([data-vowly-block="DRESS_CODE"], [data-vowly-block="GALLERY"]):not(.hero)::before {
-  content: "";
-  inset: 7px 7px auto;
-  height: clamp(26px, 7cqi, 50px);
-  background:
-    linear-gradient(135deg, transparent 28%, var(--finish-thread) 29% 42%, transparent 44%) top left / auto,
-    linear-gradient(225deg, transparent 28%, var(--finish-thread) 29% 42%, transparent 44%) top right / auto;
-  background-size: clamp(26px, 7cqi, 50px) 100%;
-  background-repeat: no-repeat;
-}
-.invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block="TIMELINE"]:not(.hero) {
-  --finish-gutter: clamp(7px, 2cqi, 20px);
   background-image:
-    linear-gradient(90deg, var(--finish-thread) 3px, transparent 3px 6px, var(--finish-edge) 6px 7px, transparent 7px),
-    linear-gradient(-90deg, var(--finish-thread) 3px, transparent 3px 6px, var(--finish-edge) 6px 7px, transparent 7px);
+    repeating-linear-gradient(5deg,transparent 0 3px,#997e5307 3px 4px),
+    linear-gradient(132deg, #fff2,transparent 67%, #4434210e);
+  box-shadow: 2px 3px 6px #38251016, 4px 5px var(--finish-paper), 5px 6px var(--finish-lining),
+    6px 12px 20px -7px var(--finish-shadow);
 }
-.invitation.composed[data-chapter-finish="PAPER"] [data-vowly-block="TIMELINE"]:not(.hero)::before {
+.invitation.composed[data-chapter-finish="PAPER"] :is([data-vowly-block="WELCOME"],[data-vowly-block="GALLERY"],[data-vowly-block="RSVP"]):not(.hero)::before {
   content: "";
-  inset: 0 0 auto;
-  margin: auto;
-  width: clamp(23px, 6cqi, 39px);
-  height: clamp(27px, 7cqi, 46px);
-  background: var(--finish-ribbon);
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+  inset: -1px 0 auto;
+  width: min(94px,26%);
+  height: 20px;
+  margin-inline: auto;
+  transform: rotate(-3deg);
+  background: repeating-linear-gradient(90deg,#fffa 0 1px,transparent 1px 3px),var(--finish-lining);
+  opacity: .7;
 }
-
 .invitation.composed[data-chapter-finish="PAPER"] :global(.timeline-preview-event) time {
-  gap: .6em;
-}
-.invitation.composed[data-chapter-finish="PAPER"] :global(.timeline-preview-event) time::before,
-.invitation.composed[data-chapter-finish="PAPER"] :global(.timeline-preview-event) time::after {
-  border-top-style: dashed;
-}
-.invitation.composed[data-chapter-finish="PAPER"] :global(.preview-palette) i {
-  border-radius: 0;
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%);
-  border: none;
-  aspect-ratio: .79;
+  padding: .3em .65em;
+  background: var(--finish-paper);
+  box-shadow: 1px 2px 3px #31241820;
+  transform: rotate(-2deg);
 }
 
-/* Relief — domed frontispiece, chamfered programme and a deep
-   concave border for the reply. Vary the mould, not just its paint. */
+.invitation.composed[data-chapter-finish="RELIEF"] {
+  --vault: min(23cqi,140px);
+  --chapter-button: 40px;
+  --photo-chapter-padding: clamp(58px,12cqi,108px);
+}
 .invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block]:not(.hero) {
-  --relief-rim: clamp(9px, 2.8cqi, 16px);
-  --relief-radius: clamp(20px, 7cqi, 54px);
-  --relief-top: var(--relief-radius);
-  --relief-bottom: calc(var(--relief-radius) / 2);
-  border-radius: var(--relief-top) var(--relief-top) var(--relief-bottom) var(--relief-bottom);
-  background-image: linear-gradient(145deg, #fff2, transparent 26% 74%, #0000000a);
-  box-shadow:
-    inset 0 2px 1px var(--finish-light),
-    inset 0 -2px 1px var(--finish-shadow),
-    inset 0 0 0 5px var(--finish-lining),
-    inset 0 0 0 6px var(--finish-light),
-    inset 0 3px 20px var(--finish-shadow),
-    0 7px 15px -9px var(--finish-shadow);
+  border-radius: var(--vault) 12px;
+  background-image: radial-gradient(ellipse at 2% 2%,#fff3, transparent 60%),
+    radial-gradient(ellipse at 95% 100%,var(--finish-lining), transparent 58%);
+  box-shadow: inset 2px 3px 5px #fff3, inset -2px -3px 5px #1f120a0a, 0 10px 24px -12px var(--finish-shadow);
+}
+.invitation.composed[data-chapter-finish="RELIEF"] :is([data-vowly-block="TIMELINE"],[data-vowly-block="COUNTDOWN"],[data-vowly-block="GALLERY"],[data-vowly-block="WISHLIST"]):not(.hero) {
+  border-radius: 12px var(--vault);
 }
 .invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block]:not(.hero)::before {
   content: "";
-  inset: var(--relief-rim);
+  inset: 7px;
   border: 1px solid var(--finish-edge);
   border-radius: inherit;
-  box-shadow: inset 0 1px 1px var(--finish-shadow), 0 1px var(--finish-light);
+  opacity: .56;
 }
-.invitation.composed[data-chapter-finish="RELIEF"] :is([data-vowly-block="WELCOME"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero) {
-  --dome: clamp(60px, 16cqi, 143px);
-  padding-top: calc(var(--dome) * .78);
-  border-radius: 50% 50% var(--relief-bottom) var(--relief-bottom) / var(--dome) var(--dome) var(--relief-bottom) var(--relief-bottom);
-}
-.invitation.composed[data-chapter-finish="RELIEF"] [data-vowly-block="TIMELINE"]:not(.hero) {
-  --relief-radius: 5px;
-  --finish-gutter: clamp(17px, 6cqi, 74px);
-  background-image:
-    radial-gradient(circle at 0 0, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px),
-    radial-gradient(circle at 100% 0, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px),
-    radial-gradient(circle at 0 100%, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px),
-    radial-gradient(circle at 100% 100%, var(--finish-lining) 19px, var(--finish-thread) 20px, transparent 21px);
-}
-.invitation.composed[data-chapter-finish="RELIEF"] :is([data-vowly-block="GALLERY"], [data-vowly-block="WISHLIST"], [data-vowly-block="MAP"]):not(.hero) {
-  --relief-top: calc(var(--relief-radius) / 2);
-  --relief-bottom: var(--relief-radius);
-}
+.invitation.composed[data-chapter-finish="RELIEF"] :global(.preview-palette) i { border-radius: 60% 5%; }
 
-.invitation.composed[data-chapter-finish="RELIEF"] :global(.timeline-preview-event) time {
-  min-width: 4.3em;
-  padding-inline: .5em;
-  border-radius: 50%;
-  box-shadow: inset 0 1px 2px var(--finish-shadow), 0 1px var(--finish-light);
-  text-shadow: 0 1px var(--finish-light);
-}
-.invitation.composed[data-chapter-finish="RELIEF"] :global(.timeline-preview-event) time::before,
-.invitation.composed[data-chapter-finish="RELIEF"] :global(.timeline-preview-event) time::after {
-  content: none;
-}
-.invitation.composed[data-chapter-finish="RELIEF"] :global(.preview-palette) i {
-  box-shadow: inset 0 1px 4px #fff9, inset 0 -3px 4px #0003, 0 3px 3px var(--finish-shadow);
-}
-
-/* Lace — the repeat is drawn as a continuous, symmetric loop. A mask
-   lets the same openwork thread reverse on the two dark fabrics. */
+/* Silk. The folds sit at the margins, away from the copy. */
 .invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero) {
-  --lace:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 26'%3E%3Cg fill='none' stroke='black' stroke-width='1.3'%3E%3Cpath d='M0 1h48M0 5h48M0 5c11 0 8 18 24 18S37 5 48 5M0 8c9 0 6 18 24 18S39 8 48 8M24 19Q9 15 14 9q5-4 10 10Q39 15 34 9q-5-4-10 10ZM24 19Q16 5 24 5q8 0 0 14Z'/%3E%3Ccircle cx='0' cy='13' r='2.5'/%3E%3Ccircle cx='48' cy='13' r='2.5'/%3E%3C/g%3E%3Cpath d='M0 3h48' stroke='black' stroke-dasharray='1 2'/%3E%3C/svg%3E");
-  padding-block: calc(var(--photo-chapter-padding) + 10px);
+  background-image: linear-gradient(122deg,#fff1, var(--finish-lining) 9%, #fff2 17%, transparent 28% 72%,
+    #fff1 81%, var(--finish-lining) 92%, transparent 98%);
+  box-shadow: inset 0 1px #fff4, inset 0 -12px 24px -24px var(--finish-shadow);
 }
-.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero)::before,
-.invitation.composed[data-chapter-finish="LACE"] :is([data-vowly-block="COUNTDOWN"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero)::after {
+.invitation.composed[data-chapter-finish="LACE"] [data-vowly-block]:not(.hero)::before {
   content: "";
-  inset: 0 0 auto;
-  height: 26px;
-  background: linear-gradient(var(--finish-trim), var(--finish-thread) 24%, var(--finish-edge) 48%, var(--finish-trim) 92%);
-  mask: var(--lace) center / 48px 26px repeat-x;
-}
-.invitation.composed[data-chapter-finish="LACE"] :is([data-vowly-block="COUNTDOWN"], [data-vowly-block="RSVP"], [data-vowly-block="POST_WEDDING"]):not(.hero)::after {
-  inset: auto 0 0;
-  transform: scaleY(-1);
-}
-.invitation.composed[data-chapter-finish="LACE"] :is([data-vowly-block="TIMELINE"], [data-vowly-block="MAP"], [data-vowly-block="TRANSFER"], [data-vowly-block="FAQ"]):not(.hero)::before {
-  inset: 11px 9% auto;
-  height: 10px;
-  mask: none;
+  inset: 13px 0 auto;
+  width: min(46%,240px);
+  height: 11px;
+  margin-inline: auto;
   background:
-    radial-gradient(ellipse at center, var(--finish-front) 1.5px, var(--finish-thread) 2px 3px, transparent 3.5px) center / 14px 10px repeat-x,
-    linear-gradient(var(--finish-edge), var(--finish-edge)) center / 100% 1px no-repeat;
+    radial-gradient(ellipse 6px 4px at 50% 50%,var(--finish-front) 65%,var(--finish-thread) 78%,transparent 100%),
+    linear-gradient(90deg,transparent,var(--finish-thread),transparent) center / 100% 1px no-repeat;
 }
-
-.invitation.composed[data-chapter-finish="LACE"] :global(.timeline-preview-event) time::before,
-.invitation.composed[data-chapter-finish="LACE"] :global(.timeline-preview-event) time::after {
-  height: .42em;
-  width: .42em;
-  border: 1px solid var(--finish-thread);
-  border-radius: 90% 0;
-}
-.invitation.composed[data-chapter-finish="LACE"] :global(.timeline-preview-event) time::after {
-  transform: scaleX(-1);
-}
-.invitation.composed[data-chapter-finish="LACE"] :global(.preview-palette) i {
-  outline: 1px dashed var(--finish-thread);
-  outline-offset: 1px;
-}
+.invitation.composed[data-chapter-finish="LACE"] :is([data-vowly-block] > h2, .salutation > h2) { font-style: italic; }
 
 .invitation.composed[data-chapter-finish] [data-vowly-block="COUNTDOWN"]:not(.hero) {
   background-image:
     radial-gradient(ellipse at 12% 0%, #fff8e817, transparent 62%),
     linear-gradient(147deg,transparent 48%,#15100926);
-}
-.invitation.composed[data-chapter-finish="LINE"] :is([data-vowly-block="WELCOME"],[data-vowly-block="TIMELINE"]):not(.hero) {
-  background-image:linear-gradient(140deg, var(--finish-light), transparent 55%, color-mix(in srgb,var(--finish-lining) 40%,transparent));
-}
-.invitation.composed[data-chapter-finish="PAPER"] :is([data-vowly-block="WELCOME"],[data-vowly-block="GALLERY"]):not(.hero) {
-  background-image:
-    repeating-linear-gradient(5deg,transparent 0 3px,#997e5307 3px 4px),
-    linear-gradient(132deg, #fff5,transparent 67%, #4434210e);
 }
 
 /* Venue photos are optional content, not a template-specific cover. */

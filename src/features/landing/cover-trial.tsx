@@ -7,7 +7,7 @@ import { useState, useSyncExternalStore } from "react";
 
 import { blankDraft, saveHandoff } from "@/app/create/draft";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
-import { defaultPhotoComposer, photoPaletteCodes, photoPalettes } from "@/features/constructor/lib/photo-composer";
+import { defaultPhotoComposer, studioPaletteCodes, photoPalettes } from "@/features/constructor/lib/photo-composer";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { creationSeed } from "./try-on";
@@ -91,7 +91,7 @@ export function CoverTrial({ theme, photo, first, second, date, embedded }: Prop
           <fieldset>
             <legend>Палитра · {photoPalettes[palette].label}</legend>
             <div className={s.palettes}>
-              {photoPaletteCodes.map((code) => {
+              {studioPaletteCodes.map((code) => {
                 const { label, surface, accent } = photoPalettes[code];
                 return (
                   <button key={code} type="button" aria-label={label} title={label} aria-pressed={palette === code}

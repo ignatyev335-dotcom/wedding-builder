@@ -6,7 +6,7 @@ import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "
 import type { CardStyleCode, CustomFontOption, DesignThemeOption, PhotoMaskCode } from "@/entities/wedding/model";
 import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { getDesignThemeFontFace } from "@/features/constructor/lib/design-theme-style";
-import { defaultPhotoChapterFinish, defaultPhotoComposer, photoPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { defaultPhotoChapterFinish, defaultPhotoComposer, photoPaletteCodes, studioPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { defaultPhotoChapterIcons } from "@/features/constructor/lib/photo-chapters";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
@@ -39,7 +39,7 @@ export function PhotoPaletteControl({ settings, monogram }: { settings: PhotoCom
     <section className={s.group} data-decor-group="palette" role="group" aria-label="Палитра приглашения">
       <h2>Палитра приглашения <span>{photoPalettes[settings.palette].label}</span></h2>
       <div className={monogram ? s.proofs : s.swatches}>
-        {photoPaletteCodes.map((code) => {
+        {(monogram ? studioPaletteCodes : photoPaletteCodes).map((code) => {
           const { label, ink, accent, surface } = photoPalettes[code];
           const chosen = settings.palette === code;
           return (
@@ -64,7 +64,7 @@ export function PhotoPaletteControl({ settings, monogram }: { settings: PhotoCom
 }
 
 function Detail({ title, value, children }: { title:string; value:string; children:ReactNode }) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(title === "Палитра");
   const id = useId();
   return <div className={s.detail}>
     <button className={s.disclosure} type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
@@ -84,12 +84,11 @@ export function StudioDecorPanel({ previous, remember }: { previous?:LookSnapsho
     .map(name => [...name.trim()][0]).filter(Boolean).join(" & ") || "А & М";
   return (
     <div className={s.panel} data-studio-decor>
-      <h1 className={studio.heading}>Стиль приглашения</h1>
       <PhotoLooks previous={previous} remember={remember}/>
       <Detail title="Палитра" value={photoPalettes[composer.palette].label}>
         <PhotoPaletteControl settings={composer} monogram={monogram}/>
       </Detail>
-      <Detail title="Разделы" value={finishes[composer.chapterFinish ?? defaultPhotoChapterFinish][0]}>
+      <Detail title="Разделы" value={finishes[composer.chapterFinish ?? defaultPhotoChapterFinish]}>
         <PhotoChapterFinishPicker settings={composer} onChange={v.setPhotoComposer}/>
       </Detail>
       <Detail title="Иконки" value={iconLabels[composer.chapterIcons ?? defaultPhotoChapterIcons]}>

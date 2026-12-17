@@ -3,18 +3,15 @@ import type { CalendarStyleCode, CountdownStyleCode } from "@/entities/wedding/m
 // The gallery is a curated list, not the set of supported saved values.
 // Older invitations and author editions can still use their original art.
 export const universalCalendars: readonly CalendarStyleCode[] = [
-  "ARCH", "BOTANICAL", "LETTER", "RIBBON", "SEAL", "PETALS",
-  "VOWS", "ALMANAC", "PLATE", "MONTH", "STRIP", "ORBIT",
-  "PORCELAIN", "VELLUM", "GARLAND", "FOLIO", "GATE", "POSTCARD", "SIGNATURE", "TAPESTRY",
+  "VERANDA", "HERBARIUM", "DUET", "KNOT", "CAMEO", "PLEDGE",
 ];
 
 export const universalTimers: readonly CountdownStyleCode[] = [
-  "MINIMAL", "ARCH", "BOTANICAL", "LETTER", "RIBBON", "SEAL",
-  "PETALS", "VOWS", "PEARL", "TILES", "CRYSTAL", "DIAL",
-  "HOURGLASS", "CONSTELLATION", "LACE", "PENDANTS", "LEDGER", "PAVILION", "TOAST", "MONOGRAM",
+  "SONATA", "CLOISTER", "DEW", "CADENCE", "SILHOUETTE", "VINTAGE",
 ];
 
 export const calendarLabels: Record<CalendarStyleCode, string> = {
+  VERANDA:"Веранда", HERBARIUM:"Гербарий", DUET:"Дуэт", KNOT:"Бант", CAMEO:"Камея", PLEDGE:"Обещание",
   AUTO:"По шаблону", MONTH:"Месяц", DATE:"Крупная дата", STRIP:"Неделя",
   FILM:"Кинолента", CARVED:"Резной", TICKET:"Билет", ORBIT:"Орбита",
   LETTER:"Письмо", BOTANICAL:"Ветвь", ARCH:"Арка", RIBBON:"Лента",
@@ -23,6 +20,7 @@ export const calendarLabels: Record<CalendarStyleCode, string> = {
   FOLIO:"Разворот", GATE:"Садовые ворота", POSTCARD:"Открытка", SIGNATURE:"Автограф", TAPESTRY:"Гобелен",
 };
 export const timerLabels: Record<CountdownStyleCode, string> = {
+  SONATA:"Соната", CLOISTER:"Аркада", DEW:"Роса", CADENCE:"Ритм", SILHOUETTE:"Силуэт", VINTAGE:"Винтаж",
   AUTO:"По шаблону", MINIMAL:"Минимализм", TILES:"Карточки", FLIP:"Табло",
   CRYSTAL:"Кристалл", FILM:"Кинолента", CARVED:"Резной", DIAL:"Циферблаты",
   LETTER:"Письмо", BOTANICAL:"Ветвь", ARCH:"Арка", RIBBON:"Лента",

@@ -220,12 +220,12 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
 
   if (universal) {
     const tone = photoPalettes[v.photoComposer?.palette ?? "IVORY"];
-    return <div className={chronology.collection} data-chronology-collection data-chronology-finish="relief"
+    return <div className={chronology.collection} data-chronology-collection
       style={{ "--chronology-accent":tone.accent, "--chronology-ink":tone.ink, "--chronology-paper":tone.surface } as CSSProperties}>
-      <ChronologyRail field="calendarStyle" title="Календарь" previous="Предыдущие календари" next="Следующие календари"
+      <ChronologyRail field="calendarStyle" title="Календарь"
         choices={universalCalendars} labels={calendars} value={calendar} render={calendarSample}
         choose={(value)=>{v.setCalendarStyle(value); if(calendarVisible) focus?.("WELCOME");}} controls={calendarControls}/>
-      <ChronologyRail field="timerStyle" title="Таймер" previous="Предыдущие таймеры" next="Следующие таймеры"
+      <ChronologyRail field="timerStyle" title="Таймер"
         choices={universalTimers} labels={timers} value={timer} render={timerSample}
         choose={(value)=>{v.setTimerStyle(value); if(timerVisible) focus?.("COUNTDOWN");}} controls={timerControls}/>
     </div>;

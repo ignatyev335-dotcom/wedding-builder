@@ -2,6 +2,7 @@ import { useId, type CSSProperties } from "react";
 
 import type { CalendarStyleCode } from "@/entities/wedding/model";
 import { monthGrid, weekStrip } from "./guest-flow";
+import { JournalCalendar, isJournalCalendar, type JournalCalendarCode } from "./calendar-journal";
 import { CollectionCalendarArt, isCollectionCalendar, type CollectionCalendarCode } from "./calendar-collection-art";
 import s from "./calendar-art.module.css";
 
@@ -65,7 +66,7 @@ function CarvedFrame() {
   );
 }
 
-type Stationery = Exclude<Artwork["style"], "FILM" | "CARVED" | "TICKET" | "ORBIT" | CollectionCalendarCode>;
+type Stationery = Exclude<Artwork["style"], "FILM" | "CARVED" | "TICKET" | "ORBIT" | CollectionCalendarCode | JournalCalendarCode>;
 type DayMarker = { "data-sample-day": string } | { "data-selected-day": string };
 const paper = "var(--theme-bg)";
 const ink = "currentColor";
@@ -509,6 +510,7 @@ function StationeryDrawing({ style, date, locale, month, week, marker, weekday }
 
 export function CalendarArt({ style, date, locale, month, week, compact }: Artwork) {
   const id = "cal-" + useId();
+  if (isJournalCalendar(style)) return <JournalCalendar style={style} date={date} locale={locale} week={week} compact={compact}/>;
   if (isCollectionCalendar(style)) return <CollectionCalendarArt style={style} date={date} locale={locale} week={week} compact={compact}/>;
   const stamp = date.toISOString().slice(0, 10);
   const marker = compact ? { "data-sample-day": stamp } : { "data-selected-day": stamp };

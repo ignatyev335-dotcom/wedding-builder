@@ -10,6 +10,8 @@ export const journalStyle = {
   chapterIcons: defaultPhotoChapterIcons,
 } as const;
 
+export const journalDate = { calendarStyle: "VERANDA", timerStyle: "SONATA" } as const;
+
 export const newPhotoStudioComposer = {
   ...defaultPhotoComposer,
   ...journalStyle,

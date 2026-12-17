@@ -408,8 +408,8 @@ def measure(source, data=None):
     return float(stats["input_i"]), float(stats["input_tp"])
 
 
-def render(key, out, proof):
-    compose, title = PIECES[key]
+def render(key, out, proof, pieces=PIECES, prefix="folk"):
+    compose, title = pieces[key]
     print(f"Scoring {title}...", flush=True)
     master = compose()
     raw = ["-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "pipe:0"]
@@ -417,7 +417,7 @@ def render(key, out, proof):
     gain = min(-16.75-lufs, -1.65-peak)
     master *= 10**(gain/20)
     out.mkdir(parents=True, exist_ok=True)
-    path = out / f"folk-{key}.mp3"
+    path = out / f"{prefix}-{key}.mp3"
     cmd = FFMPEG + ["-v","error"] + raw + [
         "-c:a", "libmp3lame", "-b:a", "96k", "-compression_level", "0", "-write_xing", "1",
         "-metadata", f"title={title}", "-metadata", "artist=Vowly", "-id3v2_version", "3", str(path),
@@ -434,7 +434,8 @@ def render(key, out, proof):
     assert np.isfinite(audio).all() and np.max(np.abs(audio)) < .97
     assert edge < .015 and np.max(np.abs(audio[-1]-audio[0])) < .018
     assert -18 <= lufs <= -16 and peak <= -1.0
-    assert 60 <= duration <= 78 and 500000 <= path.stat().st_size <= 785000
+    assert 60 <= duration <= 78
+    assert abs(path.stat().st_size - duration*96000/8) < 4096  # CBR plus tags and padding
     if proof:
         proof.mkdir(parents=True,exist_ok=True)
         wavfile.write(proof/(path.stem+".wav"), SR, master)

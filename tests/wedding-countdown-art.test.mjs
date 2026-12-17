@@ -10,13 +10,13 @@ registerHooks({
   resolve(name, context, next) {
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
-    if (["./countdown-atelier", "./countdown-collection-art"].includes(name)) return next(name + ".tsx", context);
+    if (["./countdown-journal", "./countdown-atelier", "./countdown-collection-art"].includes(name)) return next(name + ".tsx", context);
     return next(name, context);
   },
   load(url, context, next) {
-    if (/\/countdown-(art|atelier|collection-art)\.module\.css$/.test(url))
+    if (/\/countdown-(art|atelier|collection-art|journal)\.module\.css$/.test(url))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!/\/countdown-(art|atelier|collection-art)\.tsx$/.test(url)) return next(url, context);
+    if (!/\/countdown-(art|atelier|collection-art|journal)\.tsx$/.test(url)) return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
     });
@@ -48,7 +48,7 @@ test("each wedding timer uses its own engraving, also visible on the picker with
 
 test("ornaments never replace or truncate actual values and translated units", () => {
   const units = ["days", "hours", "minutes", "seconds"];
-  for (const style of [...styles, "CARVED", "FILM", "FLIP"]) {
+  for (const style of [...styles,"SONATA","CLOISTER","DEW","CADENCE","SILHOUETTE","VINTAGE", "CARVED", "FILM", "FLIP"]) {
     for (const language of ["RU", "EN", "ZH"]) {
       for (const values of [[1234567, 23, 59, 9], [0, 0, 0, 0]]) {
         const html = render(style, { language, values });

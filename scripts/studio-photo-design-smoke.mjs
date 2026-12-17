@@ -132,7 +132,7 @@ try {
   await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
   const icons = desktop.locator('[data-decor-group="icons"]');
   await icons.waitFor();
-  assert.equal(await desktop.locator("button[data-composer-palette]").count(), 11);
+  assert.equal(await desktop.locator("button[data-composer-palette]").count(), 8);
   const palettePaint = () => desktop.locator('[data-vowly-studio]').evaluate(studio => {
     const css = getComputedStyle(studio);
     const article = studio.querySelector('article[data-invitation-theme="EDITORIAL"]');
@@ -146,7 +146,7 @@ try {
   });
   const firstPaint = await palettePaint();
   const looks = desktop.locator("[data-studio-look]");
-  assert.equal(await looks.count(), 7);
+  assert.equal(await looks.count(), 1);
   for (const look of await looks.all()) {
     const palette = await look.getAttribute("data-studio-look");
     await look.click();
@@ -160,7 +160,7 @@ try {
   assert.equal(firstPaint.brand[0], "#234549");
   assert.equal(firstPaint.brand[1], "rgb(247, 246, 242)");
   assert.equal(firstPaint.brand[3], "rgb(35, 69, 73)");
-  for (const [code, accent] of [["BLUE", "#416182"], ["OLIVE", "#526146"], ["AMBER", "#915831"]]) {
+  for (const [code, accent] of [["FOG", "#556978"], ["OLIVE", "#526146"], ["LINEN", "#776452"]]) {
     await desktop.locator('button[data-composer-palette="' + code + '"]').click();
     await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + code + '"]')).waitFor();
     const next = await palettePaint();
@@ -190,15 +190,15 @@ try {
     assert.equal(coverStyle, "rgb(229, 238, 236)", "Cover controls keep their fixed Vowly tint");
     assert.equal(await desktop.locator('[data-composer-caption-style], [data-cover-caption-plate]').count(), 0);
     assert.equal(await ownerCover(desktop).locator('[data-composer-caption="PLAIN"]').count(), 1);
-    if (shots && code === "BLUE") await desktop.screenshot({path: shots + "/studio-blue-1440.png"});
+    if (shots && code === "FOG") await desktop.screenshot({path: shots + "/studio-blue-1440.png"});
     await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
   }
-  await desktop.locator('button[data-composer-palette="WINE"]').click();
-  await ownerCover(desktop).and(desktop.locator('[data-composer-tone="WINE"]')).waitFor();
+  await desktop.locator('button[data-composer-palette="MERLOT"]').click();
+  await ownerCover(desktop).and(desktop.locator('[data-composer-tone="MERLOT"]')).waitFor();
   assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 6);
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
   assert.equal(await icons.locator('[data-chapter-icons-choice="PORCELAIN"] [data-photo-icon]').first()
-    .evaluate(node => getComputedStyle(node).color), "rgb(120, 41, 67)");
+    .evaluate(node => getComputedStyle(node).color), "rgb(106, 57, 66)");
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').evaluate(node => getComputedStyle(node).color),
     "rgb(35, 69, 73)", "Only the illustrations follow the palette, not editor selections");
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
@@ -285,7 +285,7 @@ try {
   await ownerCover(desktop).getByText(phrase, { exact: true }).waitFor();
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-lettering"), value);
   assert.equal(await ownerCover(desktop).getAttribute("data-cover-font"), "MARCK");
-  assert.equal(await ownerCover(desktop).getAttribute("data-composer-tone"), "WINE");
+  assert.equal(await ownerCover(desktop).getAttribute("data-composer-tone"), "MERLOT");
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
   await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
   assert.equal(await scale.inputValue(), size);
@@ -420,7 +420,7 @@ try {
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-without-icons-390.png",fullPage:true});
   assert.deepEqual(errors, []);
-  console.log("PASS Photo Studio 31 lettering styles, seven looks and undo, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
+  console.log("PASS Photo Studio 31 lettering styles, Journal and undo, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
 } finally {
   await browser.close();
 }

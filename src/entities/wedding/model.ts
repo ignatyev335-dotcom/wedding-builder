@@ -139,6 +139,7 @@ export const countdownStyleCodes = [
   "AUTO", "MINIMAL", "TILES", "FLIP", "CRYSTAL", "FILM", "CARVED", "DIAL",
   "LETTER", "BOTANICAL", "ARCH", "RIBBON", "VOWS", "SEAL", "PETALS", "PEARL",
   "HOURGLASS", "CONSTELLATION", "LACE", "PENDANTS", "LEDGER", "PAVILION", "TOAST", "MONOGRAM",
+  "SONATA", "CLOISTER", "DEW", "CADENCE", "SILHOUETTE", "VINTAGE",
 ] as const;
 export type CountdownStyleCode = (typeof countdownStyleCodes)[number];
 
@@ -149,6 +150,7 @@ export const calendarStyleCodes = [
   "AUTO", "MONTH", "DATE", "STRIP", "FILM", "CARVED", "TICKET", "ORBIT",
   "LETTER", "BOTANICAL", "ARCH", "RIBBON", "VOWS", "SEAL", "PETALS", "ALMANAC", "PLATE",
   "PORCELAIN", "VELLUM", "GARLAND", "FOLIO", "GATE", "POSTCARD", "SIGNATURE", "TAPESTRY",
+  "VERANDA", "HERBARIUM", "DUET", "KNOT", "CAMEO", "PLEDGE",
 ] as const;
 export type CalendarStyleCode = (typeof calendarStyleCodes)[number];
 

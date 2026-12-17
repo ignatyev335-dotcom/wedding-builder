@@ -4,6 +4,7 @@ import type { CountdownStyleCode, LanguageCode } from "@/entities/wedding/model"
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { AtelierCountdown, isAtelierStyle } from "./countdown-atelier";
 import { isCollectionClock } from "./countdown-collection-art";
+import { JournalCountdown, isJournalTimer } from "./countdown-journal";
 import s from "./countdown-art.module.css";
 
 type Style = Exclude<CountdownStyleCode, "AUTO">;
@@ -296,6 +297,7 @@ const ornaments: Partial<Record<Style, ReactElement>> = {
 export function CountdownArt({
   style, values = [128, 8, 30, 5], language = "RU", compact = false, collection = false,
 }: CountdownArtProps) {
+  if (isJournalTimer(style)) return <JournalCountdown style={style} values={values} language={language} compact={compact}/>;
   if (isAtelierStyle(style) && (collection || isCollectionClock(style)))
     return <AtelierCountdown style={style} values={values} language={language} compact={compact}/>;
   return <ClassicCountdownArt style={style} values={values} language={language} compact={compact}/>;

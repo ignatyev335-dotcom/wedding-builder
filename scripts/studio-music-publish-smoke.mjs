@@ -46,6 +46,13 @@ try {
   await page.locator("[data-cover-crop-frame] [data-photo-names]").getByText("Михаил",{exact:true}).waitFor();
   await area("music").tap();
   const panel = page.getByTestId("studio-music");
+  await panel.locator("li audio").first().waitFor({state:"attached"});
+  assert.equal(await panel.locator("li").count(),2);
+  for (const title of ["Всё начинается с нас", "Вальс у озера"]) {
+    await panel.getByRole("button",{name:"Послушать: "+title}).tap();
+    await page.waitForFunction(()=>[...document.querySelectorAll("li audio")].some(a=>!a.paused && a.currentTime > 0));
+    await panel.getByRole("button",{name:"Пауза: "+title}).tap();
+  }
   await panel.locator("button[aria-pressed=false]").first().tap();
   await panel.locator("button[aria-pressed=true]").waitFor();
   await saved();

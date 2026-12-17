@@ -20,6 +20,13 @@ const { effectiveDesign, isAuthorDesign, isUniversalDesign, universalCalendar, u
   await import("@/features/constructor/lib/design-editions");
 
 const policy = "TEMPLATE_TIERS";
+test("the public Photo Studio demo plays the new score with the same date pair as the preset", () => {
+  const demo = effectiveDesign(makeEditorialDemo(editorialThemes.find(({ code }) => code === "EDITORIAL")));
+  assert.equal(demo.musicTrackUrl, "/vowly/audio/journal-promise.mp3");
+  assert.equal(demo.calendarStyle, "VERANDA");
+  assert.equal(demo.timerStyle, "SONATA");
+});
+
 const custom = Object.freeze({
   ...makeEditorialDemo(editorialThemes.find(({ code }) => code === "EDITORIAL")),
   designPolicy: undefined,

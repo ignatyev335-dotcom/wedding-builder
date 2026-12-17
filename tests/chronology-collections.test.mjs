@@ -17,16 +17,16 @@ const additionalCalendars = ["FOLIO", "GATE", "POSTCARD", "SIGNATURE", "TAPESTRY
 const newCalendars = ["PORCELAIN", "VELLUM", "GARLAND", ...additionalCalendars];
 const newTimers = ["HOURGLASS", "CONSTELLATION", "LACE", "PENDANTS", "LEDGER", "PAVILION", "TOAST", "MONOGRAM"];
 const paired = ["LETTER","BOTANICAL","ARCH","RIBBON","VOWS","SEAL","PETALS"];
-test("the Photo Studio collections offer 20 calendars and 20 timers, excluding film and reserved art", async () => {
+test("the Photo Studio collections offer six new calendars and six new timers, excluding film and reserved art", async () => {
   const { universalCalendars, universalTimers, calendarLabels, timerLabels } =
     await import("@/features/constructor/lib/chronology-collections");
   for (const [choices, codes, labels, distinct, count] of [
-    [universalCalendars,calendarStyleCodes,calendarLabels,["ALMANAC", ...newCalendars],20],
-    [universalTimers,countdownStyleCodes,timerLabels,["PEARL", ...newTimers],20],
+    [universalCalendars,calendarStyleCodes,calendarLabels,["VERANDA","HERBARIUM","DUET","KNOT","CAMEO","PLEDGE"],6],
+    [universalTimers,countdownStyleCodes,timerLabels,["SONATA","CLOISTER","DEW","CADENCE","SILHOUETTE","VINTAGE"],6],
   ]) {
     assert.equal(choices.length,count);
     assert.equal(new Set(choices).size,count);
-    for (const code of [...paired,...distinct]) assert.ok(choices.includes(code),code);
+    for (const code of distinct) assert.ok(choices.includes(code),code);
     for (const code of ["AUTO","CARVED","FILM","FLIP","TICKET","DATE"]) assert.ok(!choices.includes(code),code);
     for (const code of choices) assert.ok(codes.includes(code) && labels[code],code);
   }
@@ -36,9 +36,10 @@ test("the Photo Studio collections offer 20 calendars and 20 timers, excluding f
   assert.equal(universalTimer("FILM"),"FILM","already styled invitations must not change");
 });
 
-test("each new calendar and timer survives saved JSON without becoming Auto",()=> {
-  for (const calendarStyle of [...paired,"ALMANAC","PLATE", ...newCalendars]) {
-    for (const timerStyle of [...paired,"PEARL", ...newTimers]) {
+test("each new calendar and timer survives saved JSON without becoming Auto",async ()=> {
+  const { universalCalendars, universalTimers } = await import("@/features/constructor/lib/chronology-collections");
+  for (const calendarStyle of [...universalCalendars,...paired,"ALMANAC","PLATE", ...newCalendars]) {
+    for (const timerStyle of [...universalTimers,...paired,"PEARL", ...newTimers]) {
       const loaded = parseSiteExtras(JSON.stringify({calendarStyle,timerStyle}));
       assert.equal(loaded.calendarStyle,calendarStyle);
       assert.equal(loaded.timerStyle,timerStyle);

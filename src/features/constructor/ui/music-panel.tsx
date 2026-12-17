@@ -4,7 +4,7 @@ import { Check, Pause, Play, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
 import type { AudioTrackOption } from "@/entities/wedding/model";
-import { effectiveDesign } from "@/features/constructor/lib/design-editions";
+import { effectiveDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { musicLimitMB, prepareMusicUpload, readMusicUpload } from "@/features/constructor/lib/music-upload";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -13,6 +13,15 @@ import { folkTrackDetails } from "@/features/onboarding/lib/folk-soundtracks";
 import s from "./music-panel.module.css";
 
 type Props = { tracks: AudioTrackOption[]; loading: boolean; catalogError: string };
+
+const retiredTracks = new Set([
+  "vowly-original-letter", "vowly-original-film", "vowly-original-garden",
+  "vowly-folk-honey", "vowly-folk-silver", "vowly-folk-thread",
+]);
+const arrangements: Record<string, string> = {
+  "vowly-journal-promise": "Фортепиано и виолончель · 1:10",
+  "vowly-journal-waltz": "Камерный вальс · 1:10",
+};
 
 export function MusicPanel({ tracks, loading, catalogError }: Props) {
   const store = useWeddingStore();
@@ -23,9 +32,11 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
   const [preview, setPreview] = useState<string>();
   const [playing, setPlaying] = useState<string>();
   const player = useRef<HTMLAudioElement | null>(null);
-  const missing = !loading && musicTrack && !tracks.some(track => track.id === musicTrack);
   const folk = isFolkCollectionTheme(currentTheme);
-  const rankedTracks = folk ? [...tracks].sort((a,b) => Number(Boolean(folkTrackDetails(b.id))) - Number(Boolean(folkTrackDetails(a.id)))) : tracks;
+  const rankedTracks = isUniversalDesign(currentTheme, store.designPolicy)
+    ? tracks.filter(track => !retiredTracks.has(track.id))
+    : folk ? [...tracks].sort((a,b) => Number(Boolean(folkTrackDetails(b.id))) - Number(Boolean(folkTrackDetails(a.id)))) : tracks;
+  const missing = !loading && musicTrack && !rankedTracks.some(track => track.id === musicTrack);
 
   function stopPreview() {
     player.current?.pause();
@@ -99,7 +110,7 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
                 </button>
                 <div className={s.name}>
                   <strong>{track.title}</strong>
-                  {soundtrack ? <small>{soundtrack.character}</small> : track.artist && <small>{track.artist}</small>}
+                  <small>{soundtrack?.character ?? arrangements[track.id] ?? track.artist}</small>
                 </div>
                 <button type="button" className={s.select} aria-pressed={selected} disabled={busy}
                   aria-label={(selected ? "Убрать трек: " : "Выбрать трек: ") + track.title}

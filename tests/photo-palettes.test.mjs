@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-const { defaultPhotoComposer, photoPaletteCodes, photoPalettes, photoComposerSchema } =
+const { defaultPhotoComposer, studioPaletteCodes, photoPaletteCodes, photoPalettes, photoComposerSchema } =
   await import("../src/features/constructor/lib/photo-composer.ts");
 
 function luminance(hex) {
@@ -10,8 +10,10 @@ function luminance(hex) {
   return values.reduce((sum, component, i) => sum + component * [.2126, .7152, .0722][i], 0);
 }
 
-test("eleven distinct Photo Studio palettes preserve plain JSON and maintain readable ink on paper", () => {
-  assert.equal(photoPaletteCodes.length, 11);
+test("current and archived Photo Studio palettes preserve plain JSON and maintain readable ink on paper", () => {
+  assert.equal(new Set(studioPaletteCodes).size, 8);
+  assert.ok(studioPaletteCodes.every(code => photoPaletteCodes.includes(code)));
+  assert.equal(photoPaletteCodes.length, 17);
   assert.deepEqual(Object.keys(photoPalettes), [...photoPaletteCodes]);
   assert.equal(new Set(Object.values(photoPalettes).map(tone => tone.accent)).size, photoPaletteCodes.length);
   for (const palette of photoPaletteCodes) {

@@ -1,4 +1,4 @@
-import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
+import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
@@ -148,9 +148,8 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     coverPhoto: editorialImage,
     ...(theme.code === "EDITORIAL" ? {
       designPolicy: tieredDesignPolicy,
-      photoComposer: newPhotoStudioComposer,
-      calendarStyle: "ARCH",
-      timerStyle: "MINIMAL",
+      photoComposer: { ...newPhotoStudioComposer, soundtrack: true },
+      ...journalDate,
     } : {}),
     galleryPhotos: [],
     dressMoodboard: [],

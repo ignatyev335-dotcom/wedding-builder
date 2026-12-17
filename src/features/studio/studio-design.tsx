@@ -7,7 +7,7 @@ import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
-import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
+import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
@@ -80,7 +80,13 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     if (code !== v.currentTheme || next !== v.photoComposer) {
       setPrevious({ code: v.currentTheme, composer: v.photoComposer });
       if (code !== v.currentTheme) v.setCurrentTheme(code);
-      if (next !== v.photoComposer) v.setPhotoComposer(next);
+      if (next !== v.photoComposer) {
+        v.setPhotoComposer(next);
+        if (edition === "author" && !undo && !v.photoComposer) {
+          if (!v.calendarStyle || v.calendarStyle === "AUTO") v.setCalendarStyle(journalDate.calendarStyle);
+          if (!v.timerStyle || v.timerStyle === "AUTO") v.setTimerStyle(journalDate.timerStyle);
+        }
+      }
     }
     focus("HERO");
   }
@@ -183,17 +189,16 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     </section>}
     {edition !== "author" && composer && <section className={d.coverText} aria-label="Оформление обложки" data-inactive={split && tool !== "text" || undefined}>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
-      {split && available.includes("decor") && <button type="button" className={d.edit} onClick={openLooks}>Выбрать готовый образ <ArrowRight size={17}/></button>}
+      {split && available.includes("decor") && <button type="button" className={d.edit} onClick={openLooks}>К стилю приглашения <ArrowRight size={17}/></button>}
     </section>}
     {edition === "legacy" && <StyleMixer area="cover" focus={focus} preview={preview} openMedia={openMedia}/>}
   </>;
 
   const date = section === "date" && <>
-    <header className={d.chapter}>
+    {edition === "legacy" && <header className={d.chapter}>
       <h1 className={s.heading}>Календарь и таймер</h1>
       <p>Выберите календарь и таймер. Их можно сочетать как угодно.</p>
-      {edition === "free" && <p className={d.mouseNote}>Чтобы листать варианты вбок, зажмите плитку и тяните. Колесо листает страницу вверх и вниз.</p>}
-    </header>
+    </header>}
     <StyleMixer area="date" focus={focus} preview={preview} openContent={() => go("content")}/>
   </>;
 
