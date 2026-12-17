@@ -132,7 +132,7 @@ export function PublicInvitation({
     ? initialData.postWeddingHeroImage : null;
   const initialCover = coverSources(afterCover ? {
     ...initialData, heroImageDesktop: afterCover, heroImageMobile: afterCover,
-    coverFocusDesktop: null, coverFocusMobile: null,
+    coverFocusDesktop: null, coverFocusMobile: null, casketCrop: undefined, casketMobileCrop: undefined,
   } : initialData);
   return (
     <main

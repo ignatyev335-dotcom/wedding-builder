@@ -3,134 +3,179 @@
   src: url("/vowly/firebird/Ponomar-Regular.ttf") format("truetype");
   font-display: swap;
 }
-
 .cover {
-  --gold: #f3cb83;
-  --metal: linear-gradient(132deg,#81511b,#f9cc77 18%,#ab641e 42%,#fbe7ad 58%,#87501f 86%,#fed583);
-  container: casket / inline-size;
-  isolation:isolate; display:block; position:relative; width:100%;
-  color:#fff1cf; text-align:center; font-family:"Firebird", Georgia, serif;
-  background:radial-gradient(ellipse at 50% 50%, #1c4438, #061c19 62%, #07120f);
-  overflow:clip; hyphens:none;
+  --gold:#ffe19d;
+  --metal:linear-gradient(126deg,#783412,#e7a944 16%,#fff0a9 23%,#915522 40%,#fde4a3 58%,#92511b 86%,#ffda80);
+  --oak:repeating-linear-gradient(90deg,#2c0f06,#742b0d 5px,#3a120a 7px,#b36821 8px,#381308 9px);
+  display:block; container:casket / inline-size; position:relative; isolation:isolate; overflow:clip;
+  width:100%; text-align:center; color:#ffedc8; hyphens:none; font-family:"Firebird",Georgia,serif;
+  background:#240f0a;
 }
-[data-firebird-demo] > .cover { padding-block-start:52px; }
-.cover:not([data-compact])::before, .cover:not([data-compact])::after {
-  content:""; position:absolute; inset:0 auto 0 -7%; width:42%; z-index:-1;
-  background:url("/vowly/firebird/garland.webp") center / cover;
-  mask-image:linear-gradient(to right,#000,transparent 97%); opacity:.49;
+.cover:not([data-compact])::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(#130606c9,transparent 58%,#240e0614 88%,#220b08b5),
+    radial-gradient(ellipse at 50% 30%,#220905cf,transparent 66%),
+    url("/vowly/firebird/chamber.webp") center bottom / 100% 100% no-repeat;
 }
-.cover:not([data-compact])::after { left:auto; right:-7%; transform:scale(-1); }
-.dedication { display:grid; justify-items:center; gap:9px; padding:76px 5% 0; }
-.kicker, .dedication time {
+.cover:not([data-compact])::after {
+  content:""; position:absolute; z-index:-1; inset:0;
+  background:radial-gradient(ellipse at 36% 75%,transparent 34%,#21070470 100%);
+}
+.dedication { display:grid; justify-items:center; gap:7px; padding:69px 4% 0; text-shadow:0 2px 6px #100303; }
+.kicker,.dedication time {
   display:flex; align-items:center; gap:14px; color:var(--gold);
-  font:500 clamp(11px,2.7cqi,13px)/1.4 var(--studio-sans,Arial); letter-spacing:.18em; text-transform:uppercase;
+  font:400 clamp(18px,4.9cqi,26px)/1.25 "Firebird",Georgia,serif; letter-spacing:.025em;
 }
-.dedication time { font:400 clamp(18px,4.7cqi,24px)/1.25 "Firebird", Georgia, serif; text-transform:none; letter-spacing:.035em; }
-.dedication time::before, .dedication time::after {
-  content:""; width:clamp(34px,10cqi,80px); height:7px;
+.dedication time::before,.dedication time::after {
+  content:""; width:clamp(34px,10cqi,86px); height:7px;
   background:var(--metal); clip-path:polygon(0 47%,87% 38%,94% 0,100% 50%,94% 100%,87% 62%,0 53%);
 }
 .dedication time::after { transform:scaleX(-1); }
 .cover .names {
   display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:0 .2em;
-  font:400 calc(clamp(38px,11cqi,78px) * var(--fit))/1.18 "Firebird",Georgia,serif;
+  font:400 calc(clamp(38px,11cqi,76px) * var(--fit))/1.18 "Firebird",Georgia,serif;
   max-width:100%; min-width:0; color:#ffedc9; margin:0; text-align:center; letter-spacing:0;
-  overflow-wrap:anywhere; text-shadow:0 2px #8a4621,0 6px 12px #0008;
+  overflow-wrap:anywhere; text-shadow:0 2px #8a4621,0 6px 12px #100603;
 }
 .names i { font:inherit; font-size:.65em; color:var(--gold); }
 .stage {
-  display:block; perspective:1250px; perspective-origin:center 46%;
-  width:min(78cqi,clamp(210px,42svh,405px)); margin:clamp(20px,4cqi,34px) auto clamp(56px,8cqi,86px);
+  display:block; perspective:1350px; perspective-origin:center 46%;
+  width:min(73cqi,clamp(191px,calc((100svh - 386px) / 1.5),425px)); margin:clamp(22px,3cqi,34px) auto clamp(82px,10cqi,102px);
 }
 .box {
-  display:block; position:relative; width:100%; aspect-ratio:2/3; transform-style:preserve-3d;
-  transform:rotateX(3deg); transition:transform 1.25s cubic-bezier(.16,.76,.19,1);
-  box-shadow:0 32px 48px -16px #000e,0 10px 0 -2px #441c0b,0 12px 0 -2px #a87334;
-  background:var(--metal); border-radius:5px;
+  --depth:clamp(11px,3.8cqi,21px);
+  position:relative; display:block; width:100%; aspect-ratio:2/3; transform-style:preserve-3d;
+  transform:rotateX(4deg) translateZ(-12px); transition:transform 1.65s cubic-bezier(.27,.75,.22,1);
+  border-radius:5px; background:var(--metal);
+  box-shadow:0 45px 40px -20px #0e0201,0 16px 0 -3px #371406,0 11px 0 #793413,0 7px 0 1px #e6a959,0 0 0 4px #5b230f,0 0 0 6px #c2823b;
 }
-.inner { display:block; position:absolute; inset:1.55% 2.3%; overflow:hidden; background:#0b241c; }
+.inner { display:block; position:absolute; inset:3%; overflow:hidden; background:#27120c; transform:translateZ(1px); }
 .inner::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 19px #210e04be; outline:1px solid #fff3ccad; outline-offset:-6px; }
-.portrait, .landscape, .portrait img { display:block; position:absolute; inset:0; width:100%; height:100%; }
-.portrait img { object-fit:cover; object-position:var(--focus); }
-.landscape { background:url("/vowly/firebird/river.webp") center / cover; }
-.inner > span, .inner picture { transform:scale(1.13); filter:brightness(.38); transition:transform 1.65s, filter 1.3s; }
+.portrait,.landscape,.portrait img { display:block; position:absolute; inset:0; width:100%; height:100%; }
+.portrait img {
+  object-fit:var(--fill); object-position:var(--focus); transform-origin:var(--focus); transform:scale(var(--zoom));
+}
+.portrait::before { content:""; position:absolute; inset:-10%; background:var(--wash,none) center/cover; filter:blur(16px) brightness(.66); }
+.landscape { background:url("/vowly/firebird/orchard.webp") center / cover; }
+.inner > * { filter:brightness(.18); transition:filter 1.38s .19s; }
+.inner::before {
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none; transition:transform 1.2s .26s;
+  background:linear-gradient(98deg,#1b0300c7 5%,transparent 60%); transform-origin:left;
+}
+/* Six surfaces share one local hinge. Neither face is a mirrored copy of the other. */
 .wing {
-  position:absolute; inset:0 50% 0 0; background:url("/vowly/firebird/doors.webp") left / 200% 100% no-repeat;
-  transform-origin:left; transform:translateZ(2px); transform-style:preserve-3d;
-  box-shadow:inset -2px 0 3px #261004,0 0 6px #0007;
-  transition:transform 1.32s cubic-bezier(.5,.05,.22,1);
+  position:absolute; inset:0 50% 0 0; transform-origin:left; transform:translateZ(4px);
+  transform-style:preserve-3d; transition:transform 1.45s cubic-bezier(.37,0,.17,1);
 }
-.wing + .wing { inset:0 0 0 50%; transform-origin:right; background-position:right; }
-.inlay {
-  position:absolute; inset:0; transform:rotateY(180deg) translateZ(2px); backface-visibility:hidden;
-  border:3px double #f5cd7a; outline:2px solid #6f3913; outline-offset:1px;
-  background:linear-gradient(100deg,#17080373,transparent 58%,#12080299),url("/vowly/firebird/garland.webp") center / cover;
-  box-shadow:inset 0 0 0 4px #4e2913,inset 0 0 0 6px #b17a2f,inset 0 0 24px #040b08;
+.wing + .wing { inset:0 0 0 50%; transform-origin:right; }
+.face,.inlay,.wing::before,.wing::after,.edge {
+  position:absolute; inset:0; backface-visibility:hidden; pointer-events:none;
 }
-.wing + .wing .inlay { transform:rotateY(180deg) translateZ(2px) rotateZ(180deg); }
-.inlay::before,.inlay::after {
-  content:""; position:absolute; right:-6px; top:12%; height:12%; width:12px;
-  border:1px solid #713910; border-radius:4px; background:var(--metal);
+.face {
+  transform:translateZ(var(--depth)); background:url("/vowly/firebird/casket.webp") left / 200% 100%;
+  border-radius:4px; box-shadow:inset -2px 0 4px #140603,0 1px 5px #1e0604b8;
 }
-.inlay::after { top:auto; bottom:12%; }
-.wing::before, .wing::after { content:""; position:absolute; inset:0; pointer-events:none; }
-.wing::after {
-  backface-visibility:hidden;
+.wing + .wing .face { background-position:right; }
+.face::after {
+  content:""; position:absolute; inset:0;
   background:linear-gradient(112deg,transparent 32%,#fff5ce80 43%,#fffff11a 55%,transparent 66%) 125% / 350% 100%;
-  mix-blend-mode:screen; animation:gleam 7s ease-in-out infinite;
+  mix-blend-mode:screen; animation:gleam 8s ease-in-out infinite;
 }
-.wing::before { box-shadow:inset 0 1px 3px #ffc55b99,inset 0 -2px 4px #0f1308; }
-.seal {
+.wing::before,.wing::after {
+  content:""; width:var(--depth); background:linear-gradient(#fff4,#18070299),var(--oak);
+  inset:0 auto 0 0; transform-origin:left; transform:rotateY(-90deg);
+  box-shadow:inset 0 0 0 1px #381306,inset 0 0 0 3px #ca893d;
+}
+.wing::after { inset:0 0 0 auto; transform-origin:right; transform:rotateY(90deg); }
+.edge { height:var(--depth); background:var(--metal); transform-origin:top; transform:rotateX(90deg); }
+.edge + .edge { top:auto; transform-origin:bottom; transform:rotateX(-90deg); }
+.inlay {
+  transform:rotateY(180deg); background:linear-gradient(90deg,#2c0601b3,#761c0b21),url("/vowly/firebird/garland.webp") center / cover;
+  border:3px double #f5cd7a; box-shadow:inset 0 0 0 4px #4e2913,inset 0 0 0 6px #b17a2f,inset 0 0 24px #040b08;
+}
+.wing + .wing .inlay { transform:rotateY(180deg) rotateZ(180deg); }
+.hinge {
+  position:absolute; top:11%; left:-4%; width:8%; height:13%; border:1px solid #4f210e;
+  transform:translateZ(calc(var(--depth) + 1px)); border-radius:5px;
+  background:repeating-linear-gradient(#0000 0 22%,#562707 23% 24%,#f8ce85 25%),linear-gradient(90deg,#803804,#ffe8a4,#a35816);
+  box-shadow:-2px 3px 4px #130604c2;
+}
+.hinge + .hinge { top:76%; }
+.wing + .wing .hinge { right:-4%; left:auto; }
+.cover .seal {
   position:absolute; display:grid; place-items:center; inset:0;
-  width:100%; height:100%; transform:translateZ(4px);
+  width:100%; height:100%; transform:translateZ(calc(var(--depth) + 8px));
   background:none; border:none; padding:0; cursor:pointer; touch-action:manipulation;
 }
 .seal span {
-  display:grid; justify-items:center; align-content:center; border-radius:50%;
-  width:29%; min-width:77px; aspect-ratio:1; color:#ffe7ab;
-  background:radial-gradient(circle at 30% 23%,#cf4525,#8b190e 53%,#591207 78%);
-  box-shadow:0 0 0 2px #fcda8e,0 0 0 5px #70411f,0 0 0 6px #edba58,0 8px 18px 4px #170801b0, inset 0 1px 6px #ffc668;
-  outline:1px dashed #e6b96b; outline-offset:-6px;
-  transition:transform .28s,opacity .28s;
+  position:absolute; top:54%; display:grid; justify-items:center; align-content:center;
+  width:36%; aspect-ratio:1; transform:translateY(-50%); transition:transform .28s,opacity .28s;
+  filter:drop-shadow(2px 7px 4px #210700);
 }
-.seal svg { width:42%; }
-.seal em { font:400 clamp(14px,4.1cqi,19px)/1.2 "Firebird", Georgia, serif; }
+.seal span::before {
+  content:""; position:absolute; width:53%; aspect-ratio:1; transform:rotate(45deg);
+  background:radial-gradient(#9b2710,#511109); border:4px double #ffdb83; border-radius:28% 5%;
+  box-shadow:0 0 0 2px #391103,inset 0 0 6px #190802; place-self:center;
+}
+.seal img { position:relative; width:100%; height:auto; transform:rotate(8deg); }
+.seal em {
+  position:absolute; top:calc(100% + 28px); padding:3px 14px; border-bottom:1px solid #ffe7ab82;
+  color:#ffe7ab; white-space:nowrap; font:400 clamp(20px,5cqi,25px)/1.15 "Firebird",Georgia,serif; text-shadow:0 2px 3px #170804;
+}
 .seal:focus-visible { outline:3px solid #ffe4a0; outline-offset:8px; }
-.sparks { position:absolute; inset:0; pointer-events:none; transform:translateZ(5px); }
+.sparks { position:absolute; inset:0; pointer-events:none; transform:translateZ(38px); }
 .sparks i {
   position:absolute; left:50%; top:50%; width:6px; height:12px; opacity:0;
   background:#ffe099; clip-path:polygon(50% 0,64% 38%,100% 50%,64% 62%,50% 100%,36% 62%,0 50%,36% 38%);
 }
-.cover[data-doors="open"] .box { transform:translateZ(60px); }
-.cover[data-doors="open"] .inner > * { transform:none; filter:brightness(1); }
-.cover[data-doors="open"] .wing { transform:translateZ(2px) rotateY(-126deg); transition-delay:.12s; }
-.cover[data-doors="open"] .wing + .wing { transform:translateZ(2px) rotateY(126deg); transition-delay:.19s; }
-.cover[data-doors="open"] .seal { inset:auto auto -23px 50%; transform:translate3d(-50%,0,5px); width:48px; height:48px; }
-.cover[data-doors="open"] .seal span { min-width:44px; outline:0; box-shadow:0 0 0 2px #fad48c,0 3px 6px #17080180; animation:appear 1.5s both; }
-.cover[data-doors="open"] .seal em { display:none; }
-.cover[data-doors="open"] .sparks i { animation:spark 1.16s var(--delay) ease-out both; }
+.cover[data-doors=open] .box { transform:translateZ(84px); }
+.cover[data-doors=open] .inner > * { filter:none; }
+.cover[data-doors=open] .inner::before { transform:scaleX(.04); }
+.cover[data-doors=open] .wing { transform:translateZ(4px) rotateY(-123deg); transition-delay:.24s; }
+.cover[data-doors=open] .wing + .wing { transform:translateZ(4px) rotateY(123deg); transition-delay:.32s; }
+.cover[data-doors=open] .seal { inset:auto auto -36px 50%; transform:translate3d(-50%,0,26px); width:54px; height:54px; }
+.lift { position:absolute; top:54%; left:32%; width:36%; height:auto; opacity:0; pointer-events:none; transform:translateZ(40px); }
+.cover[data-doors=open] .lift { animation:lift .62s both; }
+@keyframes lift {
+  from { opacity:1; transform:translate3d(0,-50%,40px) rotate(8deg); }
+  to { opacity:0; transform:translate3d(26%,-152%,150px) rotate(40deg); }
+}
+.cover[data-doors=open] .seal span { width:48px; animation:returnKey 1.86s both; }
+.cover[data-doors=open] .seal em { display:none; }
+.cover[data-doors=open] .sparks i { animation:spark 1.3s var(--delay) ease-out both; }
 @keyframes gleam { 0%,62% { background-position:125%; } 90%,100% { background-position:-25%; } }
-@keyframes appear { 0%,65% { opacity:0; } 100% {opacity:1;} }
+@keyframes returnKey { 0%,70% {opacity:0;} 100% {opacity:1;} }
 @keyframes spark {
   0% { transform:rotate(var(--theta)) translateY(-30px); opacity:0; }
   22% { opacity:1; }
   100% { transform:rotate(var(--theta)) translateY(-180px) scale(.5); opacity:0; }
 }
-@media (hover:hover) { .seal:hover span { transform:scale(1.06); } }
-@media (max-width:767px) { .portrait img { object-position:var(--phone-focus); } }
+@media (hover:hover) { .seal:hover span { transform:translateY(-54%) scale(1.05); } }
+@media (max-width:767px) {
+  .portrait::before { background-image:var(--phone-wash,var(--wash,none)); }
+  .portrait img { object-position:var(--phone-focus); transform-origin:var(--phone-focus); object-fit:var(--phone-fill); transform:scale(var(--phone-zoom)); }
+}
 @media(prefers-reduced-motion:reduce) {
   .cover *, .cover *::after { animation:none!important; transition:none!important; }
 }
 .cover[data-compact] { aspect-ratio:4/5; }
-.thumbnail { position:absolute; inset:0; background:url("/vowly/firebird/doors.webp") center/100% 100%; }
-.thumbnail .portrait { inset:8% 19% 23%; width:auto; height:auto; border-radius:50% 50% 8px 8px; overflow:hidden; box-shadow:0 0 0 1.1cqi #d3a250,0 0 0 2cqi #4d1b09,0 10px 30px #030602; }
+.thumbnail { position:absolute; inset:0; background:url("/vowly/firebird/casket.webp") center/100% 100%; }
+.thumbnail .portrait { inset:5% auto auto 50%; transform:translateX(-50%); width:56%; height:auto; aspect-ratio:2/3; border-radius:50% 50% 8px 8px; overflow:hidden; box-shadow:0 0 0 1.1cqi #d3a250,0 0 0 2cqi #4d1b09,0 10px 30px #030602; }
 .cover[data-compact] .dedication {
   position:absolute; inset:auto 0 0; padding:20% 4% 5%; z-index:1; gap:1.2cqi;
-  background:linear-gradient(transparent,#051a16 51%,#061611);
+  background:linear-gradient(transparent,#270902 51%,#130608);
 }
 .cover[data-compact] .names { font-size:calc(10cqi * var(--fit)); }
 .cover[data-compact] time { font-size:5.7cqi; gap:2cqi; }
-.cover[data-compact] time::before, .cover[data-compact] time::after { width:10cqi; }
+.cover[data-compact] time::before,.cover[data-compact] time::after { width:10cqi; }
+@container casket (max-width:640px) {
+  .stage { width:min(73cqi,clamp(189px,39svh,356px)); margin-top:30px; }
+}
 @container casket (max-width:520px) {
   .cover:not([data-compact]) .names { font-size:calc(10.3cqi * var(--fit)); }
+}
+@container casket (min-width:740px) {
+  .stage { margin:42px auto 95px; }
+  .dedication { padding-top:60px; }
+  .seal em { top:calc(100% + 21px); }
 }

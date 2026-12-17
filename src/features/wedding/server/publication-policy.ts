@@ -87,6 +87,9 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
       ...composer,
       customText: composer.textMode === "CUSTOM" ? composer.customText : "",
     },
+    ...(data.currentTheme === "FIREBIRD" && {
+      casketCrop: data.casketCrop, casketMobileCrop: data.casketMobileCrop,
+    }),
     coverFocusDesktop: data.coverFocusDesktop,
     coverFocusMobile: data.coverFocusMobile,
     calendarStyle: data.calendarStyle,

@@ -18,6 +18,8 @@ export function designPortrait(data: WeddingBuilderData, device: "mobile" | "des
     heroImageDesktop: replacement || upload(data.heroImageDesktop),
     heroImageMobile: replacement || upload(data.heroImageMobile),
     coverPhoto: upload(data.coverPhoto),
+    casketCrop: replacement ? undefined : data.casketCrop,
+    casketMobileCrop: replacement ? undefined : data.casketMobileCrop,
     coverFocusDesktop: replacement ? null : data.coverFocusDesktop,
     coverFocusMobile: replacement ? null : data.coverFocusMobile,
   }, device);
@@ -40,6 +42,7 @@ export function designProof(data: WeddingBuilderData, code: ThemeCode, surface: 
     language: data.language,
     postWedding: source.postWedding,
     photo: own || sample,
+    casketCrop: own && code === "FIREBIRD" ? source.casketCrop : undefined,
     coverFocusDesktop: own ? source.coverFocusDesktop : null,
     coverFont: design.coverFont,
     coverLayout: sample ? undefined : design.coverLayout,

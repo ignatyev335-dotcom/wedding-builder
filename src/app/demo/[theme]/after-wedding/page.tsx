@@ -14,16 +14,16 @@ export async function generateMetadata({params}: {params: Promise<{theme: string
     robots: { index: false, follow: true } };
 }
 export function generateStaticParams() {
-  return [{ theme: "red-window" }, {theme: "villa-toscana"}];
+  return [{ theme: "red-window" }, {theme: "villa-toscana"}, {theme:"firebird"}];
 }
 export default async function AfterWeddingDemo({params}: {params: Promise<{theme: string}>}) {
   const { theme } = await params;
-  if (theme !== "red-window" && theme !== "villa-toscana") notFound();
+  if (theme !== "red-window" && theme !== "villa-toscana" && theme !== "firebird") notFound();
   const folk = getEditorialTheme(theme);
   if (!folk) notFound();
   const data = makeEditorialDemo(folk);
   return (
-    <>
+    <div className={theme === "firebird" ? styles.photoDemo : undefined}>
       <header className={`${styles.bar} ${theme === "red-window" ? styles.folkBar : ""}`}>
         <Link href={`/demo/${theme}`} className={styles.back}><ArrowLeft size={16} aria-hidden="true"/> До свадьбы</Link>
         <span className={styles.note}>Пример · {folk.name} · После свадьбы</span>
@@ -31,11 +31,13 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
       </header>
       <PublicInvitation personalizedGuest={null} initialData={{
         ...data,
-        siteId: theme === "villa-toscana" ? "quiz-draft" : "demo-folk-after",
+        siteId: theme !== "red-window" ? "quiz-draft" : "demo-folk-after",
         postWeddingMode: true,
-        postWeddingHeroImage: data.coverPhoto,
-        postWeddingThankYouText: "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",
+        postWeddingHeroImage: theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
+        postWeddingThankYouText: theme === "firebird"
+          ? "Теперь в нашей книге есть ваши рецепты, а в альбоме тот самый вечер. Спасибо за танцы до темноты и за каждое объятие!"
+          : "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",
       }} />
-    </>
+    </div>
   );
 }

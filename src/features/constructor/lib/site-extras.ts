@@ -25,7 +25,7 @@ import {
 } from "@/entities/wedding/model";
 import { defaultNoFlowersText } from "@/features/studio/invitation-copy";
 import { sanitizeMealOptions, sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
-import { photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { coverCropSchema, type CoverCrop, photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 
 const defaultRsvpQuestionSettings: RsvpQuestionSettings = {
   plusOne: true,
@@ -58,6 +58,8 @@ export type SiteExtras = {
   coverFont: FontCode | null;
   coverLayout?: CoverLayoutCode;
   photoComposer?: PhotoComposer;
+  casketCrop?: CoverCrop;
+  casketMobileCrop?: CoverCrop;
   coverFocusDesktop: CoverFocus | null;
   coverFocusMobile: CoverFocus | null;
   calendarStyle: CalendarStyleCode;
@@ -225,6 +227,8 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
       coverFont: fontCodes.includes(parsed.coverFont as FontCode) ? parsed.coverFont! : null,
       coverLayout: coverLayoutCodes.includes(parsed.coverLayout as CoverLayoutCode) ? parsed.coverLayout : undefined,
       photoComposer: parsed.photoComposer ? photoComposerSchema.safeParse(parsed.photoComposer).data : undefined,
+      casketCrop: coverCropSchema.safeParse(parsed.casketCrop).data,
+      casketMobileCrop: coverCropSchema.safeParse(parsed.casketMobileCrop).data,
       coverFocusDesktop: cleanCoverFocus(parsed.coverFocusDesktop),
       coverFocusMobile: cleanCoverFocus(parsed.coverFocusMobile),
       calendarStyle: calendarStyleCodes.includes(parsed.calendarStyle as CalendarStyleCode) ? parsed.calendarStyle! : "AUTO",

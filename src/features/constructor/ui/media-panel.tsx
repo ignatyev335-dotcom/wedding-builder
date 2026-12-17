@@ -1,6 +1,7 @@
 "use client";
 
-import { CoverCropEditor } from "@/features/studio/cover-crop-editor";
+import { useStudioCoverDevice } from "@/features/studio/studio-cover-device";
+import { CasketCropEditor, CoverCropEditor } from "@/features/studio/cover-crop-editor";
 import { CoverFocusEditor } from "@/features/studio/cover-focus-editor";
 import {
   ArrowLeft, ArrowRight, Check, GripVertical, ImagePlus, Images, LoaderCircle,
@@ -63,6 +64,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [dragged, setDragged] = useState<number | null>(null);
+  const { device, setDevice } = useStudioCoverDevice();
   const [phone, setPhone] = useState(false);
   const lock = useRef(false);
   const live = () => useWeddingStore.getState().siteId === siteId;
@@ -74,7 +76,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const desktop = [heroImageDesktop, coverPhoto].find(isCoverPhoto) ?? null;
   const mobile = isCoverPhoto(heroImageMobile) && heroImageMobile !== desktop ? heroImageMobile : null;
   const hasPhoto = hasCoverPhoto(state);
-  const useMobile = Boolean(mobile && (!desktop || phone));
+  const useMobile = Boolean(mobile && (!desktop || (currentTheme === "FIREBIRD" ? device === "mobile" : phone)));
   const showCover = scope !== "gallery";
 
   async function change<T>(prepare: () => Promise<T>, apply: (result: T) => void, success: string) {
@@ -121,7 +123,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
         heroImageDesktop: photo,
         coverPhoto: null,
         heroImageMobile: alternate,
-        coverFocusDesktop: null,
+        coverFocusDesktop: null, casketCrop: undefined,
         ...(photo ? { coverLayout: current.coverLayout ?? "AUTO" } : {}),
       };
     });
@@ -130,6 +132,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   function pickCover(file: File, phone = false) {
     void change(() => imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000), photo => {
       setPhone(phone);
+      if (currentTheme === "FIREBIRD" && (phone || mobile)) setDevice(phone ? "mobile" : "desktop");
       if (phone) useWeddingStore.setState(state => {
         const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL"
           ? wholePhotoCrop : centeredCrop;
@@ -139,7 +142,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
               ? state.photoComposer.cropDesktop : start,
             cropMobile: start,
           }}),
-          heroImageMobile: photo, coverFocusMobile: null, coverLayout: state.coverLayout ?? "AUTO",
+          heroImageMobile: photo, coverFocusMobile: null, casketMobileCrop: undefined, coverLayout: state.coverLayout ?? "AUTO",
           coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
         };
       });
@@ -160,7 +163,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
             cropDesktop: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? state.photoComposer.cropDesktop : undefined,
           }}),
           heroImageMobile: null,
-          coverFocusMobile: null,
+          coverFocusMobile: null, casketMobileCrop: undefined,
           // An older editor used coverPhoto for a second, mobile-only frame.
           coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
         };
@@ -214,7 +217,8 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
             </header>
           )}
 
-          {composer ? <CoverCropEditor desktop={desktop} mobile={mobile} values={composer} disabled={busy}
+          {currentTheme === "FIREBIRD" ? <CasketCropEditor desktop={desktop} mobile={mobile} disabled={busy} device={device} setDevice={setDevice}/>
+            : composer ? <CoverCropEditor desktop={desktop} mobile={mobile} values={composer} disabled={busy}
             onChange={(device, point) => {
               if (lock.current || !live()) return;
               useWeddingStore.setState(current => {
@@ -261,7 +265,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
           <button type="button" className={s.clear} disabled={busy}
             onClick={() => void save(() => useWeddingStore.setState((state) => ({
               heroImageDesktop: null, heroImageMobile: null, coverPhoto: null,
-              coverFocusDesktop: null, coverFocusMobile: null,
+              coverFocusDesktop: null, casketCrop: undefined, coverFocusMobile: null, casketMobileCrop: undefined,
               ...(state.photoComposer && { photoComposer: { ...state.photoComposer, cropMobile: undefined, cropDesktop: undefined } }),
             })), "Снимки прошлой обложки удалены.")}>
             <Trash2 size={17} aria-hidden /> Удалить фото обложки

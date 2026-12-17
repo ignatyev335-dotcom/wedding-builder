@@ -292,6 +292,8 @@ test("Firebird is a standalone invitation with personal greetings, its own calen
   const book = render({ theme:"FIREBIRD", pack:"INK", finish:"JOURNAL", guest });
   assert.doesNotMatch(book, /wedding-module|wedding-welcome|data-photo-chapters|data-chapter-finish/);
   assert.match(chapter(book,"HERO"), /data-doors="closed"/);
+  assert.match(chapter(book,"HERO"), /<i>да<\/i>/);
+  assert.doesNotMatch(book, /Дорогие Анна и Илья|Как выглядит после свадьбы|Пример маршрута/);
   assert.match(chapter(book,"WELCOME"), /Лада &amp; Глеб/);
   assert.match(chapter(book,"WELCOME"), /data-calendar-style="FIREBIRD"/);
   assert.match(chapter(book,"COUNTDOWN"), /data-countdown-style="FIREBIRD"/);
@@ -307,4 +309,26 @@ test("Firebird is a standalone invitation with personal greetings, its own calen
   assert.match(chapter(after,"GALLERY"), /portrait\.jpg/);
   assert.match(chapter(after,"POST_WEDDING"), /Спасибо/);
   assert.doesNotMatch(after, /data-vowly-block="(RSVP|TIMELINE|COUNTDOWN|MAP|WELCOME)"/);
+});
+
+test("Firebird demo tells the complete story, while hidden or reordered chapters stay optional", () => {
+  const data = makeEditorialDemo(editorialThemes.find(({code})=>code==="FIREBIRD"));
+  globalThis.__chapterDraft = data;
+  const paint = () => renderToStaticMarkup(createElement(InvitationPreview, {isPublic:false}));
+  const full = paint();
+  for (const key of ["HERO","WELCOME",...data.blockOrder]) chapter(full,key);
+  assert.match(full, /Дорогие Анна и Илья/);
+  assert.match(full, /firebird\/after-wedding/);
+  assert.doesNotMatch(full, /href="(?:tel|sms):/);
+  assert.ok(new Set(data.galleryPhotos).size >= 4);
+  assert.ok(data.dressMoodboard.length >= 2 && data.venuePhoto && data.coordinatorPhoto);
+  assert.ok(data.transferTime && data.wishlistItems.length && data.customQuestions.length);
+  globalThis.__chapterDraft = {
+    ...data, blockOrder:["MAP","COUNTDOWN",...data.blockOrder.filter(v=>v!=="MAP" && v!=="COUNTDOWN")],
+    hiddenBlocks:["GALLERY","FAQ","COORDINATOR","WISHLIST"],
+    moduleVisibility:{ ...data.moduleVisibility, TRANSFER:false, TIMELINE:false, DRESS_CODE:false },
+  };
+  const short = paint();
+  assert.doesNotMatch(short, /data-vowly-block="(TRANSFER|GALLERY|FAQ|COORDINATOR|WISHLIST|TIMELINE|DRESS_CODE)"/);
+  assert.ok(short.indexOf(chapter(short,"MAP")) < short.indexOf(chapter(short,"COUNTDOWN")));
 });

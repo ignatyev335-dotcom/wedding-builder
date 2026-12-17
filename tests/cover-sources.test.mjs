@@ -26,3 +26,19 @@ test("an isolated phone shot provides both breakpoints; duplicate and legacy sou
   }
   assert.equal(coverSources({ ...config, heroImageDesktop: null, coverPhoto: "legacy" }).photo, "legacy");
 });
+
+test("Firebird keeps each crop with its own image across device preview and publication", () => {
+  const casketCrop = { x: .6, y: .5, zoom: 1.15 };
+  const casketMobileCrop = { x: .2, y: .4, zoom: 1.8, fit: "CONTAIN" };
+  const data = { ...config, casketCrop, casketMobileCrop };
+  const both = coverSources(data);
+  assert.equal(both.casketCrop, casketCrop);
+  assert.equal(both.casketMobileCrop, casketMobileCrop);
+  assert.equal(coverSources(data, "mobile").casketCrop, casketMobileCrop);
+  assert.equal(coverSources(data, "desktop").casketCrop, casketCrop);
+  for (const device of [undefined, "mobile", "desktop"]) {
+    assert.equal(coverSources({...data, heroImageDesktop:null}, device).casketCrop, casketMobileCrop);
+    assert.equal(coverSources({...data, heroImageMobile:null}, device).casketCrop, casketCrop);
+    assert.equal(coverSources({...data, heroImageMobile:"desktop"}, device).casketMobileCrop, undefined);
+  }
+});

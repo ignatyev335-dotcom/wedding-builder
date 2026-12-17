@@ -60,6 +60,8 @@ export function editorContent(state: WeddingBuilderData) {
     coverFont: state.coverFont ?? null,
     coverLayout: state.coverLayout,
     photoComposer: state.photoComposer ?? null,
+    casketCrop: state.casketCrop ?? null,
+    casketMobileCrop: state.casketMobileCrop ?? null,
     coverFocusDesktop: state.coverFocusDesktop ?? null,
     coverFocusMobile: state.coverFocusMobile ?? null,
     calendarStyle: state.calendarStyle,

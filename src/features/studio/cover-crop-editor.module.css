@@ -84,3 +84,8 @@
 .editor .frame > [data-composer-stage] img { -webkit-user-drag:none; }
 .editor .grip { inset:8px 8px auto auto; }
 .editor .frame:active .grip { visibility:hidden; }
+.editor[data-casket-editor] .frame[data-cover-crop-frame] {
+  grid-row:auto; width:min(84%,31svh,294px); margin-block:10px;
+  outline:3px double #f5cd7a; border-radius:1px;
+  box-shadow:0 0 0 7px #562f18,0 0 0 9px #c09957,0 14px 28px #38180740;
+}

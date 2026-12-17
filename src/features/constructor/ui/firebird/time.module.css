@@ -1,54 +1,72 @@
 .arch {
-  position:relative; isolation:isolate; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:9px;
-  width:min(100%,388px); margin:clamp(34px,6cqi,54px) auto 0; padding:33px min(6%,22px) 20px;
-  container-type:inline-size;
-  background:radial-gradient(ellipse at 42% 3%,#be3421,#8f1b10 65%,#62150e);
-  color:#fff0c9; border-radius:55% 55% 9px 9px / 126px 126px 9px 9px;
-  border:3px double #e3b457; outline:1px solid #8a4317; outline-offset:3px;
-  box-shadow:0 10px 0 -3px #522014,0 21px 30px -12px #511b1080, inset 0 0 24px #42120988;
+  position:relative; isolation:isolate; container:month / inline-size;
+  width:min(100%,490px); margin:auto; text-align:center; color:#39160e;
+  padding-bottom:24px;
 }
-.arch::before { content:""; position:absolute; inset:6px; border:1px dashed #ffd1869c; border-radius:inherit; z-index:-1; }
-.arch > svg { color:#efc878; max-width:76%; }
-.arch time { display:grid; gap:6px; font:400 14cqi/1.05 "Firebird", Georgia, serif; text-transform:capitalize; }
-.arch time small { font:500 5.2cqi/1.2 var(--studio-sans,Arial); letter-spacing:.2em; }
+.arch::before {
+  content:""; position:absolute; inset:12% 5% 0; z-index:-1;
+  background:radial-gradient(ellipse at 50% 46%,#fffdf1 16%,#fae2b9 88%,#d1a063);
+  border-radius:50% 50% 4px 4px / 32% 32% 4px 4px; border:4px double #b48238;
+  box-shadow:inset 0 0 18px #bc6e3045,0 5px 0 #82451f,0 14px 28px #360a0255;
+}
+.crown {
+  position:relative; width:100%; aspect-ratio:1.04; margin:0 auto -68%;
+  background:url("/vowly/firebird/arch.webp") center / contain no-repeat;
+  filter:drop-shadow(0 6px 4px #69300d45); pointer-events:none;
+}
+.arch time {
+  position:relative; display:block; font:400 9cqi/1.1 var(--display); text-transform:capitalize; color:#8d1c10;
+}
+.arch small {
+  display:block; font:400 6.7cqi/1.1 var(--display); color:#774215; margin:1cqi 0 5cqi;
+}
 .month {
-  display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:1.6cqi 0; width:100%;
-  margin:12px auto 0; font:450 5.7cqi/1.2 var(--studio-sans,Arial); font-variant-numeric:tabular-nums;
+  display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); margin:0 auto;
+  position:relative; width:84%; padding:2% 2.5% 0;
+  background:linear-gradient(#fff0cc,#fff8e4 48%,#fffbef00);
+  border-top:4px double #b47c3f; box-shadow:0 -4px 4px -3px #71411880; font:400 5.3cqi/1 Georgia,serif; font-variant-numeric:lining-nums tabular-nums;
 }
-.month b { padding-block:6px; border-block:1px solid #e8ba6e77; font-size:4.7cqi; color:#fada96; font-weight:500; }
-.month :is(span,strong) { min-width:0; width:100%; display:grid; place-items:center; aspect-ratio:1.05; }
+.month > * { display:grid; place-items:center; aspect-ratio:1; }
+.month b { font:400 4.7cqi/1 var(--display); margin-bottom:2cqi; color:#8d1c10; border-bottom:1px solid #b38448; }
+.month :nth-child(7n) { color:#941e10; }
 .month strong {
-  color:#49160a; position:relative; isolation:isolate; font-size:1.1em;
-  background:radial-gradient(circle,#fff6d5,#e1ab42); border-radius:50%;
-  box-shadow:inset 0 0 0 1px #ffda84,inset 0 0 0 3px #ac6518,0 3px 6px #4e0a07;
-  outline:1px dotted #ffda84; outline-offset:2px;
+  position:relative; font-size:4.7cqi; color:#85180e; background:#fff5d5; border-radius:50%;
 }
-.clock {
-  width:min(100%,484px); container-type:inline-size; display:grid; grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:2.5%; margin:28px auto 5px;
+.month strong::before {
+  content:""; position:absolute; inset:-14%; background:url("/vowly/firebird/wreath.webp") center/contain no-repeat;
+  filter:drop-shadow(0 1px 1px #561e1533);
 }
-.pendant {
-  position:relative; isolation:isolate; display:grid; justify-items:center; align-content:center;
-  height:32cqi; gap:.3cqi; border-radius:48%; padding-bottom:1cqi;
-  background:linear-gradient(123deg,#7c4311,#f0bb58 15%,#fef5b5 19%,#944416 37%,#ffec99 62%,#bd7f32 71%,#814215);
-  color:#ffdf97; box-shadow:1px 5px 8px #0008;
+.arch > svg { width:42%; height:auto; color:#963719; margin:5cqi auto 0; }
+.clock { width:min(100%,440px); container:clock / inline-size; margin:auto; filter:drop-shadow(0 16px 21px #100404aa); }
+.tower {
+  position:relative; z-index:1; width:100%; aspect-ratio:1.05; margin-bottom:-5%;
+  background:url("/vowly/firebird/terem.webp") center/contain no-repeat;
 }
-.pendant:nth-child(even) { margin-top:5cqi; }
-.pendant::before { content:""; position:absolute; height:7cqi; left:50%; bottom:100%; border-left:2px dotted #ebbb72; }
-.pendant:nth-child(odd)::before { height:2cqi; }
-.pendant::after {
-  content:""; position:absolute; inset:.82cqi; border-radius:inherit; z-index:-1;
-  background:radial-gradient(ellipse at 40% 24%, #7d1d13, #47150d 65%, #200b09);
-  border:1px solid #832610; outline:1px dotted #d5ab6991; outline-offset:-1.45cqi;
-  box-shadow:inset 1px 4px 7px #180601aa, inset 1px 8px 12px #fff3;
+.tower i {
+  position:absolute; width:3%; aspect-ratio:1; top:82%; left:51%; border-radius:50%;
+  background:radial-gradient(#fff9c9,#ffb52e 50%,#994506); transform-origin:50% -150%;
+  box-shadow:0 0 14px 3px #f7a628;
 }
-.pendant strong { font:400 9cqi/1.1 "Firebird",Georgia,serif; font-variant-numeric:tabular-nums; color:#fff0c5; }
-.pendant span { font:500 3.38cqi/1.25 var(--studio-sans,Arial); }
+.dials {
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1.5cqi; margin-inline:7%;
+  padding:4cqi 2cqi; background:linear-gradient(100deg,#571007,#ba4315,#511905 88%);
+  border:5px ridge #ce8530; border-radius:2px 2px 8% 8%;
+  box-shadow:inset 0 -3px 4px #340e0c,0 4px #38110a,0 7px #b57937;
+}
+.dial {
+  background:radial-gradient(at center,#193127,#020f0f); color:#ffe1a0; border:1px solid #e1a653;
+  border-radius:50% 50% 4px 4px / 28% 28% 4px 4px; box-shadow:0 1px 3px #200704,inset 0 0 6px #030604;
+  padding-block:4cqi 2.5cqi; min-width:0;
+}
+.dial strong { display:grid; height:12cqi; place-items:center; font:400 10cqi/1 var(--display); text-shadow:0 2px #93561e; }
+.dial span { display:block; font:400 4cqi/1.15 var(--display); }
 @media(prefers-reduced-motion:no-preference) {
-  .pendant { transform-origin:50% -6cqi; animation:sway 4.8s ease-in-out infinite alternate; }
-  .pendant:nth-child(even) { animation-delay:-3.1s; }
-  .pendant:nth-child(3) { animation-delay:-1.6s; }
-  @keyframes sway { from { transform:rotate(-1.3deg); } to { transform:rotate(1.3deg); } }
-  .pendant strong { animation:beat .46s cubic-bezier(.15,.83,.3,1); }
-  @keyframes beat { from { transform:perspective(65px) rotateX(-43deg); opacity:.5; } }
+  .dial strong { animation:turn .38s ease-out; }
+  .tower i { animation:swing 1s ease-in-out infinite alternate; }
+  @supports (animation-timeline:view()) {
+    .crown { animation:bloom linear both; animation-timeline:view(); animation-range:entry 0% entry 75%; }
+  }
 }
+@keyframes turn { from { transform:perspective(240px) rotateX(-52deg); opacity:.4; } }
+@keyframes swing { from { transform:rotate(-25deg); } to { transform:rotate(25deg); } }
+@keyframes bloom { from { transform:translateY(-8%) scale(1.13); } }

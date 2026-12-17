@@ -294,6 +294,8 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       coverFont: null,
       coverLayout: undefined,
       photoComposer: undefined,
+      casketCrop: undefined,
+      casketMobileCrop: undefined,
       coverFocusDesktop: null,
       coverFocusMobile: null,
       venuePhoto: null,

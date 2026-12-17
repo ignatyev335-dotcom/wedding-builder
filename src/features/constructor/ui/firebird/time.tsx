@@ -4,7 +4,7 @@ import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { monthGrid } from "../theme/guest-flow";
 import { ceremonyStart, invitationDay } from "../theme/invitation-time";
 import { locale } from "./cover";
-import { Mark, Vine } from "./ornament";
+import { Vine } from "./ornament";
 import s from "./time.module.css";
 
 const weekdays = {
@@ -24,7 +24,7 @@ export function PaintedMonth({date,language}:{date:string; language:LanguageCode
   if (!day) return null;
   const month = day.toLocaleDateString(locale[language], {month:"long", timeZone:"UTC"});
   return <div className={s.arch} data-invitation-date={date} data-calendar-style="FIREBIRD">
-    <Mark kind="crown"/>
+    <div className={s.crown} aria-hidden="true"/>
     <time dateTime={date}>{month}<small>{day.getUTCFullYear()}</small></time>
     <div className={s.month}>
       {weekdays[language].map(label=><b key={label}>{label}</b>)}
@@ -35,7 +35,7 @@ export function PaintedMonth({date,language}:{date:string; language:LanguageCode
   </div>;
 }
 
-export function PendantClock({date, time, language}:{date:string; time:string; language:LanguageCode}) {
+export function TeremClock({date, time, language}:{date:string; time:string; language:LanguageCode}) {
   const end = ceremonyStart(date,time);
   const [stamp,setStamp] = useState<number>();
   useEffect(()=>{
@@ -54,14 +54,17 @@ export function PendantClock({date, time, language}:{date:string; time:string; l
   const unit = weddingCopy[language];
   if (!end) return null;
   return <div className={s.clock} role="timer" data-countdown-style="FIREBIRD">
+    <div className={s.tower} aria-hidden="true"><i/></div>
+    <div className={s.dials}>
     {(["days","hours","minutes","seconds"] as const).map((key,i)=>{
       const value = stamp ? String(digits[i]).padStart(2,"0") : "··";
       const form = plural.select(digits[i]);
       const label = language === "RU" ? russianUnits[key][form === "one" ? 0 : form === "few" ? 1 : 2] : unit[key];
-      return <div className={s.pendant} key={key}>
-        <strong data-countdown-value={key} key={value} style={{fontSize:"min(10cqi,"+(23/value.length)+"cqi)"}}>{value}</strong>
+      return <div className={s.dial} key={key}>
+        <strong data-countdown-value={key} key={value} style={{fontSize:"min(11cqi,"+(26/value.length)+"cqi)"}}>{value}</strong>
         <span>{label}</span>
       </div>;
     })}
+    </div>
   </div>;
 }

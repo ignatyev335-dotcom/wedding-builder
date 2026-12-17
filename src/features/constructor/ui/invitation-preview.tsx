@@ -228,6 +228,8 @@ export function InvitationPreview({
   const cover = coverSources({
     heroImageDesktop: cleanMedia(activeHeroImageDesktop) ?? null, heroImageMobile: cleanMedia(activeHeroImageMobile) ?? null,
     coverPhoto: cleanMedia(coverPhoto) ?? null,
+    casketCrop: swappedAfterWedding ? undefined : edition.casketCrop,
+    casketMobileCrop: swappedAfterWedding ? undefined : edition.casketMobileCrop,
     coverFocusDesktop: swappedAfterWedding ? null : coverFocusDesktop,
     coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
   }, previewMode);
@@ -276,7 +278,7 @@ export function InvitationPreview({
     />
   );
   if (currentTheme === "FIREBIRD") {
-    return <FirebirdInvitation data={edition} language={language} prefix={chapterId} cover={cover}
+    return <FirebirdInvitation data={edition} language={language} prefix={chapterId} cover={cover} feed={coverPreviewFeed}
       guest={personalizedGuest} editing={Boolean(previewMode && !guestPreview)} rehearsal={Boolean(rehearsalLanguage)}
       after={activePostWeddingMode} control={isPublic ? undefined : sectionControl}
       music={music} reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/>;

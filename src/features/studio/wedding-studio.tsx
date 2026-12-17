@@ -122,14 +122,14 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   const coverMode = useMemo(() => ({
     device: coverDevice,
-    feed: edition === "free" ? coverFeed : undefined,
+    feed: edition === "free" || designTheme === "FIREBIRD" ? coverFeed : undefined,
     setDevice(next: StudioCoverDevice) {
       if (next === coverDevice) return;
       coverFeed.set(null);
       setCoverDevice(next);
       aim("HERO");
     },
-  }), [aim, coverDevice, coverFeed, edition]);
+  }), [aim, coverDevice, coverFeed, designTheme, edition]);
 
   // A desktop proof should keep desktop composition even on a narrow phone.
   // Zoom only the invitation; the surrounding device controls stay full size.

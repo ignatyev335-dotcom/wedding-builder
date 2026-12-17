@@ -36,7 +36,8 @@ function sample(pointers: Map<number, Point>) {
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
-function Frame({ photo, device, value, palette, disabled, update }: {
+function Frame({ photo, device, value, palette, disabled, update, casket }: {
+  casket?: boolean;
   photo: string; device: Device; value?: CoverCrop; palette: Palette;
   disabled: boolean; update: (p: CoverCrop) => void;
 }) {
@@ -155,7 +156,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       <button type="button" disabled={locked} aria-pressed={contained} data-crop-fit="CONTAIN"
         onClick={() => update(wholePhotoCrop)}>Целиком</button>
       <button type="button" disabled={locked} aria-pressed={!contained} data-crop-fit="COVER"
-        onClick={() => update({ ...centeredCrop, fit: "COVER", zoom: 1 })}>Заполнить экран</button>
+        onClick={() => update({ ...centeredCrop, fit: "COVER", zoom: 1 })}>{casket ? "По рамке" : "Заполнить экран"}</button>
     </div>
     <div className={s.zoom} role="group" aria-label="Масштаб фото">
       <button type="button" data-crop-zoom-step="-1" aria-label="Уменьшить фото"
@@ -190,8 +191,8 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
-        aspectRatio: coverFrameRatio[device],
-        background: `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
+        aspectRatio: casket ? "2 / 3" : coverFrameRatio[device],
+        background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}
       onPointerMove={event => move(event, false)} onPointerUp={event => move(event, true)}
@@ -224,7 +225,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
     </button>
     <div className={s.note}>
       <p id={hint}>{failed ? "Фото не открылось. Загрузите его ещё раз."
-        : whole ? <>
+        : casket ? "Двигайте снимок в рамке. Масштаб меняется двумя пальцами или кнопками." : whole ? <>
           <span className={s.touchHint}>Разведите пальцы на фото или нажмите «+». Чтобы убрать поля, выберите «Заполнить экран».</span>
           <span className={s.mouseHint}>Виден весь снимок. Чтобы убрать поля, выберите «Заполнить экран».</span>
         </> : <>
@@ -238,6 +239,26 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       </button>}
     </div>
   </>;
+}
+
+export function CasketCropEditor({ desktop, mobile, disabled, device, setDevice }: {
+  desktop: string | null; mobile: string | null; disabled: boolean;
+  device: Device; setDevice: (device: Device) => void;
+}) {
+  const useAlternate = !!mobile && (!desktop || device === "mobile");
+  const photo = useAlternate ? mobile : desktop;
+  const key = useAlternate ? "casketMobileCrop" : "casketCrop";
+  const crop = useWeddingStore(state => state[key]);
+  if (!photo) return null;
+  return <div className={s.editor} data-casket-editor="" role="group" aria-label="Кадр в шкатулке">
+    {desktop && mobile && <div className={s.devices}>
+      <button type="button" aria-pressed={!useAlternate} onClick={() => setDevice("desktop")}>Основной снимок</button>
+      <button type="button" aria-pressed={useAlternate} onClick={() => setDevice("mobile")}>Для телефона</button>
+    </div>}
+    <Frame key={key + photo} casket device={device} palette="IVORY" photo={photo}
+      disabled={disabled} value={crop ?? centeredCrop}
+      update={value => useWeddingStore.setState({ [key]: value })}/>
+  </div>;
 }
 
 export function CoverCropEditor({ desktop, mobile, values, disabled, onChange }: {

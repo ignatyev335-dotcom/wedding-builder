@@ -99,7 +99,7 @@ export function photoTextAlignment(position: Point | null) {
 
 // Do not add defaults to the schema: old drafts must round-trip without
 // acquiring new fields, and caption positions must stay plain points.
-const coverCropSchema = photoComposerPointSchema.extend({
+export const coverCropSchema = photoComposerPointSchema.extend({
   fit: z.enum(["CONTAIN", "COVER"]).optional(),
   zoom: z.number().min(1).max(3).optional(),
 });

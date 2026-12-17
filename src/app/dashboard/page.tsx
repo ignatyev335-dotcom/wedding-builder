@@ -217,6 +217,7 @@ function CoverPrint({ site }: { site: Project }) {
             weddingDate={data?.weddingDate.toISOString().slice(0,10) ?? ""}
             venueName={data?.venueName ?? undefined}
             photo={photo} coverLayout={extras.coverLayout} coverFont={extras.coverFont}
+            casketCrop={site.heroImageMobile && site.heroImageMobile !== site.heroImageDesktop ? extras.casketMobileCrop : extras.casketCrop}
             coverFocusMobile={extras.coverFocusMobile} coverFocusDesktop={extras.coverFocusDesktop}
             photoComposer={extras.photoComposer} composerDevice="mobile" postWedding={extras.postWeddingMode} />
         </span>

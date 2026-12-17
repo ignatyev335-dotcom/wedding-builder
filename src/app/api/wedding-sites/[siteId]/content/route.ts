@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import { isCoverPhoto, isDemoCover } from "@/features/constructor/lib/cover-photo";
-import { photoComposerSchema } from "@/features/constructor/lib/photo-composer";
+import { coverCropSchema, photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
 import { crewTimingDelta } from "@/features/crew/crew-timing-delta";
@@ -123,6 +123,8 @@ const contentSchema = z.object({
   coverFont: z.enum(fontCodes).nullable().optional(),
   coverLayout: z.enum(coverLayoutCodes).optional(),
   photoComposer: photoComposerSchema.nullish(),
+  casketCrop: coverCropSchema.nullish(),
+  casketMobileCrop: coverCropSchema.nullish(),
   coverFocusDesktop: focus,
   coverFocusMobile: focus,
   calendarStyle: z.enum(calendarStyleCodes).optional(),

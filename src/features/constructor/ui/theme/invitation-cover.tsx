@@ -12,7 +12,7 @@ import { FolkLinen } from "./folk-linen";
 import { AtelierB } from "./atelier-b";
 import { PhotoHero } from "./photo-hero";
 import { PhotoComposerCover } from "./photo-composer-cover";
-import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import type { CoverCrop, PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { getCoverFontStyle } from "@/features/constructor/lib/design-theme-style";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { Keepsake } from "./illustrations";
@@ -47,6 +47,8 @@ type CoverProps = {
   coverFocusMobile?: CoverFocus | null;
   coverFont?: FontCode | null;
   coverLayout?: CoverLayoutCode;
+  casketCrop?: CoverCrop;
+  casketMobileCrop?: CoverCrop;
   photoComposer?: PhotoComposer;
   coverPreviewFeed?: CoverPreviewFeed;
   plainCaption?: boolean;
@@ -75,7 +77,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 /** Shared by the gallery, the live editor, the demo and the public link. */
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName,
-  coverLayout, coverFocusDesktop, coverFocusMobile, coverFont,
+  coverLayout, coverFocusDesktop, coverFocusMobile, casketCrop, casketMobileCrop, coverFont,
   photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo, villaIntro, villaIntroKey, villaScrollTo,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
@@ -100,7 +102,8 @@ export function InvitationCover({
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
   if (selected?.code === "FIREBIRD") {
-    return <FirebirdCover first={first} second={second} date={weddingDate} language={language}
+    return <FirebirdCover casketCrop={casketCrop} casketMobileCrop={casketMobileCrop}
+      first={first} second={second} date={weddingDate} language={language}
       photo={photo} mobilePhoto={mobilePhoto} compact={compact} postWedding={postWedding}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}/>;
   }

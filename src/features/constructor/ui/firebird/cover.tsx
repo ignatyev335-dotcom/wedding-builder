@@ -4,36 +4,30 @@ import Image from "next/image";
 import { useState, type CSSProperties } from "react";
 import type { CoverFocus, LanguageCode } from "@/entities/wedding/model";
 import { invitationDay } from "../theme/invitation-time";
+import { cropPosition, cropZoom, cropFit, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import s from "./cover.module.css";
 
 export const locale = {RU:"ru-RU", EN:"en-GB", ZH:"zh-CN"};
 const copy = {
-  RU: ["Свадебное приглашение", "Открыть", "Закрыть створки", "Спасибо, что были рядом", "Портрет пары", "и"],
+  RU: ["Свадебное приглашение", "Открыть", "Закрыть створки", "Спасибо, что были рядом", "Портрет пары", "да"],
   EN: ["A wedding invitation", "Open", "Close the doors", "Thank you for being with us", "Wedding portrait", "&"],
   ZH: ["婚礼邀请函", "开启", "合上画扇", "感谢您的陪伴", "新人合影", "与"],
 };
 
 function focal(box?: CoverFocus | null) {
-  return box ? (100 * (box.x + box.width/2)) + "% " + (100 * (box.y + box.height/2)) + "%" : "50% 42%";
-}
-
-export function Feather() {
-  return <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" aria-hidden="true">
-    <path d="M10 50Q28 39 36 17M15 46C-2 23 32 6 46 5C42 14 53 24 31 33L39 31Q35 40 15 46Z"/>
-    <path d="M18 42Q13 31 23 21M20 40Q30 38 38 28M24 33Q17 22 32 13Q44 8 40 22Q38 28 24 33Z"/>
-    <path fill="currentColor" d="M31 25Q28 20 35 17Q39 22 31 25Z"/>
-  </svg>;
+  return box ? (100 * (box.x + box.width/2)) + "% " + (100 * (box.y + box.height/2)) + "%" : "50% 50%";
 }
 
 type Props = {
   first:string; second:string; date:string; language:LanguageCode;
   photo?:string|null; mobilePhoto?:string|null;
   coverFocusDesktop?: CoverFocus|null; coverFocusMobile?:CoverFocus|null;
+  casketCrop?:CoverCrop; casketMobileCrop?:CoverCrop;
   compact?:boolean; postWedding?:boolean; editing?:boolean;
 };
 
 export function FirebirdCover({ first, second, date, photo, mobilePhoto, coverFocusDesktop, coverFocusMobile,
-  compact, language, postWedding, editing }:Props) {
+  casketCrop, casketMobileCrop, compact, language, postWedding, editing }:Props) {
   const [unsealed, setUnsealed] = useState(Boolean(editing));
   const open = unsealed || postWedding;
   const src = photo || mobilePhoto;
@@ -44,9 +38,15 @@ export function FirebirdCover({ first, second, date, photo, mobilePhoto, coverFo
     day:"numeric", month:"long",year:"numeric", timeZone:"UTC",
   }).replace(/\sг\.$/,"");
   const scale = Math.max(.54,Math.min(1,14 / Math.max(1,first.length+second.length)));
+  const main = photo ? casketCrop : casketMobileCrop ?? casketCrop;
+  const phone = mobilePhoto ? casketMobileCrop : main;
   const style = {
-    "--focus":focal(photo ? coverFocusDesktop : coverFocusMobile),
-    "--phone-focus":focal(mobilePhoto ? coverFocusMobile : coverFocusDesktop),
+    "--zoom":cropZoom(main), "--phone-zoom":cropZoom(phone),
+    "--fill":cropFit(main), "--phone-fill":cropFit(phone),
+    "--wash":cropFit(main)==="contain" && src ? "url("+JSON.stringify(src)+")" : "none",
+    "--phone-wash":cropFit(phone)==="contain" && src ? "url("+JSON.stringify(mobilePhoto || src)+")" : "none",
+    "--focus":main ? cropPosition(main) : focal(photo ? coverFocusDesktop : coverFocusMobile),
+    "--phone-focus":phone ? cropPosition(phone) : focal(mobilePhoto ? coverFocusMobile : coverFocusDesktop),
     "--fit":scale,
   } as CSSProperties;
   const portrait = src ? <picture data-cover-portrait="" className={s.portrait}>
@@ -69,13 +69,16 @@ export function FirebirdCover({ first, second, date, photo, mobilePhoto, coverFo
           <span className={s.inner}>{portrait}</span>
           {!postWedding && <>
             {["left","right"].map(side=><span key={side} className={s.wing} aria-hidden="true">
-              <span className={s.inlay}/>
+              <span className={s.face}/><span className={s.inlay}/>
+              <i className={s.edge}/><i className={s.edge}/><i className={s.hinge}/><i className={s.hinge}/>
             </span>)}
             <span aria-hidden="true" className={s.sparks}>{Array.from({length:14},(_,i)=>
               <i key={i} style={{"--theta":i*137+"deg","--delay":(.31+(i%5)*.084)+"s"} as CSSProperties}/>)}</span>
+            {!editing && <Image className={s.lift} src="/vowly/firebird/quill.webp" unoptimized width={180} height={180} alt=""/>}
             <button type="button" className={s.seal} aria-expanded={!!open} aria-label={open ? words[2] : words[1]}
               onClick={e=>{ e.stopPropagation(); setUnsealed(!open); }}>
-              <span><Feather/><em>{words[1]}</em></span>
+              <span><Image src="/vowly/firebird/quill.webp" unoptimized width={180} height={180} alt=""/></span>
+              <em>{words[1]}</em>
             </button>
           </>}
         </span>

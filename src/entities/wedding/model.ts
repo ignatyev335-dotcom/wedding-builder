@@ -1,4 +1,4 @@
-import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import type { CoverCrop, PhotoComposer } from "@/features/constructor/lib/photo-composer";
 
 export const themeCodes = [
   "MINIMAL",
@@ -393,6 +393,8 @@ export type WeddingBuilderData = {
   coverFont?: FontCode | null;
   coverLayout?: CoverLayoutCode;
   photoComposer?: PhotoComposer;
+  casketCrop?: CoverCrop;
+  casketMobileCrop?: CoverCrop;
   coverFocusDesktop?: CoverFocus | null;
   coverFocusMobile?: CoverFocus | null;
   calendarStyle?: CalendarStyleCode;
