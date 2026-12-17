@@ -5,7 +5,7 @@ import { workspaceSections } from "@/features/admin/ui/workspace-nav";
 import { DemoContent, DemoNotice } from "@/features/admin/demo/content";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Тестовая админка Vowly", robots: { index: false, follow: false } };
+export const metadata = { title: "Тестовая админка Пара зовёт", robots: { index: false, follow: false } };
 
 const descriptions = {
   overview: "Рабочий стол с вымышленными данными. Цифры меняются вместе с действиями в демо.",
@@ -30,7 +30,7 @@ export default async function AdminDemoPage({ searchParams }: {
     : typeof project === "string" && /^[a-z0-9-]{1,48}$/.test(project) ? project : "";
   return (
     <AdminWorkspace active={active} demo>
-      {active !== "overview" && active !== "insights" && active !== "catalog" && <WorkspaceHeading index="Vowly / Демо" title={active === "editor" ? "Редактор приглашений" : active === "projects" && ownerId ? "Приглашения клиента" : entry?.label ?? "Обзор Vowly"}
+      {active !== "overview" && active !== "insights" && active !== "catalog" && <WorkspaceHeading index="Пара зовёт / Демо" title={active === "editor" ? "Редактор приглашений" : active === "projects" && ownerId ? "Приглашения клиента" : entry?.label ?? "Обзор Пара зовёт"}
         description={active === "projects" && ownerId ? "Приглашения выбранного тестового профиля." : descriptions[active]} />}
       <DemoNotice />
       <DemoContent key={active + (active === "editor" && projectId !== undefined ? ":" + projectId : "")}

@@ -106,7 +106,7 @@ export async function getCurrentAdmin() {
   return {
     id: session.userId,
     email,
-    name: "Vowly Admin",
+    name: "Администратор",
     role: "ADMIN" as const,
   };
 }

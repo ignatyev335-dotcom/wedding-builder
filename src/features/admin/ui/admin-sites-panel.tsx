@@ -189,7 +189,7 @@ export function AdminSitesPanel({
             <div>
               <strong>
                 {site.partnerOneName || site.partnerTwoName
-                  ? `${site.partnerOneName ?? "Пара"} & ${site.partnerTwoName ?? "Vowly"}`
+                  ? `${site.partnerOneName ?? "Пара"} & ${site.partnerTwoName ?? "Пара зовёт"}`
                   : site.slug}
               </strong>
               <a

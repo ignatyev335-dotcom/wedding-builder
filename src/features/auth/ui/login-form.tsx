@@ -53,7 +53,7 @@ export function LoginForm({ mode, returnTo = null, yandexAvailable = false }: {
 
       window.location.assign(payload.redirectTo === "/admin/dashboard" ? payload.redirectTo : returnTo ?? "/dashboard");
     } catch {
-      setError("Не удалось связаться с Vowly. Попробуйте ещё раз.");
+      setError("Не удалось связаться с «Пара зовёт». Попробуйте ещё раз.");
       setIsLoading(false);
     }
   };

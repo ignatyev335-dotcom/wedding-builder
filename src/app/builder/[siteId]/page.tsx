@@ -10,7 +10,7 @@ import { getRuntimeSetting } from "@/lib/runtime-settings";
 import { readPublicationState } from "@/features/wedding/server/publication";
 
 export const metadata = {
-  title: "Редактор приглашения · Vowly",
+  title: "Редактор приглашения · Пара зовёт",
   robots: { index: false, follow: false },
 };
 

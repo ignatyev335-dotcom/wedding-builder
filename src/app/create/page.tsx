@@ -11,7 +11,7 @@ import { normalizeTheme } from "./draft";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Создать приглашение | Vowly",
+  title: "Создать приглашение | Пара зовёт",
   robots: { index: false, follow: false },
 };
 

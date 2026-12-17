@@ -18,7 +18,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const theme = getEditorialTheme((await params).theme.replace(/^vowly-/, ""));
-  return { title: theme ? `${theme.name} — пример приглашения | Vowly` : "Примеры приглашений | Vowly" };
+  return { title: theme ? `${theme.name} — пример приглашения | Пара зовёт` : "Примеры приглашений | Пара зовёт" };
 }
 
 export default async function EditorialDemoPage({ params }: Props) {

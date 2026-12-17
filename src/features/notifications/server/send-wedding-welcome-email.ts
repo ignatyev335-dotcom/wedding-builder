@@ -52,7 +52,7 @@ export async function sendWeddingWelcomeEmail(data: WelcomeEmail) {
       html: `
         <div style="margin:0;padding:36px 18px;background:#f4f1ea;font-family:Arial,sans-serif;color:#283028">
           <div style="max-width:620px;margin:auto;padding:38px;background:#fff;border-radius:24px;border:1px solid #e4ded3">
-            <p style="margin:0 0 14px;color:#74806f;font-size:12px;letter-spacing:2px;text-transform:uppercase">Vowly</p>
+            <p style="margin:0 0 14px;color:#74806f;font-size:12px;letter-spacing:2px;text-transform:uppercase">Пара зовёт</p>
             <h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:32px;font-weight:500">Сайт ${couple} готов</h1>
             <p style="font-size:16px;line-height:1.65">Мы собрали первую версию приглашения. Теперь можно добавить фотографии, проверить программу дня и пригласить гостей.</p>
             <p style="margin:28px 0">

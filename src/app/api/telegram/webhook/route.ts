@@ -84,7 +84,7 @@ export async function POST(request: Request) {
 
   await sendTelegramMessage(
     String(chatId),
-    "Готово! Vowly будет присылать сюда новые ответы гостей.",
+    "Готово! Пара зовёт будет присылать сюда новые ответы гостей.",
   );
 
   return NextResponse.json({ ok: true });
@@ -134,7 +134,7 @@ async function confirmTelegramLogin({
 
   await sendTelegramMessage(
     chatId,
-    "Готово! Возвращайтесь на сайт Vowly — вход уже подтвержден.",
+    "Готово! Возвращайтесь на сайт Пара зовёт — вход уже подтвержден.",
   );
 }
 

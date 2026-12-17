@@ -5,7 +5,7 @@ import { CrewWorkspace } from "@/features/crew/ui/crew-workspace";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Кабинет команды · Vowly",
+  title: "Кабинет команды · Пара зовёт",
   description: "Закрытый рабочий план свадебной команды.",
   referrer: "no-referrer",
   robots: { index: false, follow: false, noarchive: true, nosnippet: true },

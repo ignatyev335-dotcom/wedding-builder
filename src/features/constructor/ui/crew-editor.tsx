@@ -179,7 +179,7 @@ export function CrewEditor() {
               <Copy size={16} aria-hidden/> Скопировать ссылку
             </button>
             {typeof navigator.share === "function" && <button type="button" className={s.preview}
-              onClick={() => { void navigator.share({ title: "Приглашение в команду Vowly", url: invitation }).catch(() => undefined); }}>
+              onClick={() => { void navigator.share({ title: "Приглашение в команду Пара зовёт", url: invitation }).catch(() => undefined); }}>
               <Share2 size={16} aria-hidden/> Поделиться
             </button>}
           </div>

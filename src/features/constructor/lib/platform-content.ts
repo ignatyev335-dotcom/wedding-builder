@@ -7,6 +7,6 @@ export const defaultPlatformContent: PlatformContentConfig = {
   mapEnabled: true,
   rsvpEnabled: true,
   primaryButtonText: "Отправить ответ",
-  footerText: "Создано на Vowly",
+  footerText: "Создано на «Пара зовёт»",
   errorText: "Что-то пошло не так. Попробуйте ещё раз.",
 };

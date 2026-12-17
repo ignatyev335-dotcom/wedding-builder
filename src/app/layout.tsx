@@ -9,7 +9,7 @@ import "@/features/constructor/ui/theme/cover.module.css";
 import "./studio-foundation.css";
 
 export const metadata: Metadata = {
-  title: "Vowly · Студия свадебных приглашений",
+  title: "Пара зовёт · Студия свадебных приглашений",
   description:
     "Соберите свадебное приглашение, отправьте ссылку и получайте ответы гостей в одном месте.",
 };

@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 
 import {
-  cleanFallbackAddress,
   formatYandexAddress,
 } from "@/features/constructor/lib/format-geocoder-address";
 import { getRuntimeSetting } from "@/lib/runtime-settings";
@@ -20,7 +19,7 @@ export async function GET(request: Request) {
     const apiKey = await getRuntimeSetting("YANDEX_GEOCODER_API_KEY");
     const suggestions = apiKey
       ? await getYandexSuggestions(query.data, apiKey)
-      : await getOpenStreetMapSuggestions(query.data);
+      : [];
 
     return NextResponse.json({ suggestions });
   } catch {
@@ -37,7 +36,7 @@ async function getYandexSuggestions(query: string, apiKey: string) {
   url.searchParams.set("lang", "ru_RU");
 
   const response = await fetch(url, {
-    next: { revalidate: 86_400 },
+    cache: "no-store",
   });
 
   if (!response.ok) {
@@ -82,58 +81,4 @@ async function getYandexSuggestions(query: string, apiKey: string) {
         : null;
     })
     .filter((item) => item !== null);
-}
-
-async function getOpenStreetMapSuggestions(query: string) {
-  const url = new URL("https://nominatim.openstreetmap.org/search");
-  url.searchParams.set("q", query);
-  url.searchParams.set("format", "jsonv2");
-  url.searchParams.set("limit", "6");
-  url.searchParams.set("accept-language", "ru");
-  url.searchParams.set("addressdetails", "1");
-
-  const response = await fetch(url, {
-    headers: { "User-Agent": "Vowly wedding builder/1.0" },
-    next: { revalidate: 86_400 },
-  });
-
-  if (!response.ok) {
-    throw new Error("Fallback geocoder request failed.");
-  }
-
-  const data = (await response.json()) as Array<{
-    display_name: string;
-    lat: string;
-    lon: string;
-    address?: {
-      city?: string;
-      town?: string;
-      village?: string;
-      municipality?: string;
-      city_district?: string;
-      suburb?: string;
-      road?: string;
-      pedestrian?: string;
-      house_number?: string;
-    };
-  }>;
-
-  return data.map((item) => ({
-    address:
-      [
-        item.address?.city ??
-          item.address?.town ??
-          item.address?.village ??
-          item.address?.municipality,
-        item.address?.city_district ?? item.address?.suburb,
-        item.address?.road ?? item.address?.pedestrian,
-        item.address?.house_number,
-      ]
-        .filter((part): part is string => Boolean(part?.trim()))
-        .filter((part, index, parts) => parts.indexOf(part) === index)
-        .join(", ") || cleanFallbackAddress(item.display_name),
-    latitude: Number(item.lat),
-    longitude: Number(item.lon),
-    provider: "openstreetmap",
-  }));
 }

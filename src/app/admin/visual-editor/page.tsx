@@ -20,7 +20,7 @@ import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Редактор приглашений Vowly", robots: { index: false, follow: false } };
+export const metadata = { title: "Редактор приглашений Пара зовёт", robots: { index: false, follow: false } };
 
 type VisualEditorPageProps = {
   searchParams: Promise<{ siteId?: string | string[] }>;
@@ -112,7 +112,7 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
         sites={sites.map((site) => ({
           id: site.id,
           slug: site.slug,
-          label: `${site.data?.partnerOneName ?? "Пара"} & ${site.data?.partnerTwoName ?? "Vowly"}`,
+          label: `${site.data?.partnerOneName ?? "Пара"} & ${site.data?.partnerTwoName ?? "Пара зовёт"}`,
           owner: site.user.email ?? site.user.name ?? "без контакта",
         }))}
         selectedSite={{

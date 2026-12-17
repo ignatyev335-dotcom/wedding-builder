@@ -7,7 +7,7 @@ import { getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import styles from "../../[theme]/page.module.css";
 
 const photo = "/vowly/whisper/portrait.webp";
-export const metadata = { title: "Minimal Whisper — фотообложки | Vowly" };
+export const metadata = { title: "Minimal Whisper — фотообложки | Пара зовёт" };
 export function generateStaticParams() { return [{ variant: "photo" }, { variant: "frame" }]; }
 
 export default async function WhisperDemoVariant({ params }: { params: Promise<{ variant: string }> }) {

@@ -234,7 +234,7 @@ function Actions({ links }: {links: NonNullable<AdminOverviewProps["quickLinks"]
 }
 
 export function AdminOverview(props: AdminOverviewProps) {
-  const { metrics, health, heading = "Обзор Vowly", mode, period, periodHref, quickLinks, refreshHref } = props;
+  const { metrics, health, heading = "Обзор Пара зовёт", mode, period, periodHref, quickLinks, refreshHref } = props;
   return <div className={s.overview} data-admin-overview={mode}>
     <header className={s.heading}>
       <div>

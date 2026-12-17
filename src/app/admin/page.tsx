@@ -8,7 +8,7 @@ import s from "@/features/admin/ui/workspace.module.css";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Вход в управление Vowly", robots: { index: false, follow: false } };
+export const metadata = { title: "Вход в управление Пара зовёт", robots: { index: false, follow: false } };
 
 export default async function AdminPage() {
   if (await getCurrentAdmin()) redirect("/admin/dashboard");
@@ -26,7 +26,7 @@ export default async function AdminPage() {
           </g>
           <circle cx="299" cy="150" r="6" fill="currentColor" />
         </svg>
-        <div><LockKeyhole size={15} aria-hidden="true"/> Закрытая зона Vowly</div>
+        <div><LockKeyhole size={15} aria-hidden="true"/> Закрытая зона «Пара зовёт»</div>
       </section>
       <section className={s.loginBody}>
         <div className={s.loginInner}>

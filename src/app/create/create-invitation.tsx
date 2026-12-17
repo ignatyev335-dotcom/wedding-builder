@@ -67,7 +67,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   async function create(values: CreationDraft) {
     if (lock.current) return;
     if (!navigator.cookieEnabled) {
-      setError("Разрешите cookie для Vowly. Без них вы не сможете вернуться к редактированию.");
+      setError("Разрешите cookie для «Пара зовёт». Без них вы не сможете вернуться к редактированию.");
       return;
     }
     const payload = projectPayload(values);
@@ -126,7 +126,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
     <main className={s.page} data-testid="studio-create" data-create-ready={ready}>
       {preview && <ProductPreviewBridge screen="quiz" />}
       <header className={s.bar}>
-        <Link className={s.logo} href="/" aria-label="Vowly, на главную">vowly.</Link>
+        <Link className={s.logo} href="/" aria-label="Пара зовёт, на главную">пара зовёт.</Link>
         <Link className={s.navLink} href="/dashboard">Личный кабинет <ArrowUpRight size={16} /></Link>
       </header>
       <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>

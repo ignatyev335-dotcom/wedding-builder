@@ -79,7 +79,7 @@ async function stage(page, site, expected, coverRequired = false) {
   assert.equal(state.coverRequired, coverRequired);
   assert.equal(Boolean(state.publishedAt), live);
   assert.equal(await pane(page).getByRole("switch", { name: /подпись/i, includeHidden: true }).count(), 0);
-  assert.equal(await pane(page).getByText(/подпись Vowly/i).count(), 0);
+  assert.equal(await pane(page).getByText(/подпись Пара зовёт/i).count(), 0);
   assert.equal(await pane(page).locator("details, summary").count(), 0, "publication has no hidden submenus");
   assert.ok(await pane(page).getByRole("switch",{name:"Закрытая свадьба",exact:true}).isVisible());
   if (live) {
@@ -133,7 +133,7 @@ async function checkGuest(guest, site, text) {
   assert.equal(response.status(), 200);
   await guest.locator('main[data-invitation-ready="true"]').waitFor();
   assert.equal(await welcome(guest).textContent(), text);
-  assert.match(await guest.locator(".vowly-signature").innerText(), /Vowly/);
+  assert.match(await guest.locator(".vowly-signature").innerText(), /Пара зовёт/);
   assert.ok(!(await response.text()).includes(privateTask), "crew task must not reach guest HTML or hydration data");
 }
 

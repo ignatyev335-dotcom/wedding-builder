@@ -23,7 +23,7 @@ import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Управление Vowly", robots: { index: false, follow: false } };
+export const metadata = { title: "Управление Пара зовёт", robots: { index: false, follow: false } };
 
 const statusLabels = { DRAFT: "Черновик", PUBLISHED: "Опубликован", ARCHIVED: "Архив" } as const;
 const overviewLinks = getAdminOverviewLinks("live");
@@ -93,7 +93,7 @@ async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewP
         <Link className={s.ledgerRow} href={`/admin/visual-editor?siteId=${encodeURIComponent(site.id)}`} prefetch={false} key={site.id}>
           <span className={s.ledgerIcon}><BookOpen size={16} aria-hidden="true"/></span>
           <span className={s.ledgerLabel}>
-            <strong>{site.data?.partnerOneName ?? "Пара"} &amp; {site.data?.partnerTwoName ?? "Vowly"}</strong>
+            <strong>{site.data?.partnerOneName ?? "Пара"} &amp; {site.data?.partnerTwoName ?? "Пара зовёт"}</strong>
             <small>{formatter.format(site._count.guests)} записей гостей</small>
           </span>
           <span className={s.status} data-state={site.status}>{statusLabels[site.status]}</span>

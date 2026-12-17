@@ -35,12 +35,12 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
     <section className={s.hero} data-product-section="hero">
       <div className={s.heroImage} data-lake><Image src="/vowly/landing/lake.webp" fill preload unoptimized alt=""/></div>
       <header className={s.mast}>
-        <a className={s.brand} href="#top" aria-label="Vowly">vowly.</a>
+        <a className={s.brand} href="#top" aria-label="Пара зовёт">пара зовёт.</a>
         <nav aria-label="Разделы сайта"><a href="#templates">Коллекция</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
         <Link className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</Link>
       </header>
       <div className={s.words} data-enter>
-        <p className={s.label} data-product-field="landing.badge">{copy.badge || "Студия Vowly"}</p>
+        <p className={s.label} data-product-field="landing.badge">{copy.badge || "Студия Пара зовёт"}</p>
         <h1 data-product-field="landing.title">{copy.title || <>Свадебные<br/><em>приглашения</em></>}</h1>
         <p className={s.lead} data-product-field="landing.subtitle">{copy.subtitle || "Ваше фото, любимая песня и все детали свадьбы на одной странице."}</p>
         <div className={s.actions}>
@@ -55,7 +55,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
     </section>
     <section className={s.gallery} data-product-section="designs" id="templates">
       <div className={s.heading}>
-        <p className={s.label}>Коллекция Vowly</p>
+        <p className={s.label}>Коллекция Пара зовёт</p>
         <h2>Выберите <em>ваш стиль</em></h2>
         <p className={s.collectionNote}>Примерьте любой из трёх шаблонов со своими именами и датой.</p>
       </div>
@@ -118,7 +118,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <Link href="/create" className={s.primary}>Создать приглашение <ArrowRight size={18}/></Link>
     </section>
     <footer className={s.footer}>
-      <a className={s.brand} href="#top" aria-label="Vowly, наверх">vowly.</a>
+      <a className={s.brand} href="#top" aria-label="Пара зовёт, наверх">пара зовёт.</a>
       <Link href="/privacy">О данных</Link><Link href="/dashboard">Личный кабинет</Link>
     </footer>
   </main>;

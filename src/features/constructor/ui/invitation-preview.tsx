@@ -659,7 +659,7 @@ export function InvitationPreview({
             <>
               {" "}
               <Link href="/" onClick={(event) => event.stopPropagation()}>
-                Vowly
+                Пара зовёт
               </Link>
             </>
           )}

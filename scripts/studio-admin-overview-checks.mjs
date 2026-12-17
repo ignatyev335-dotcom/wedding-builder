@@ -105,7 +105,7 @@ export async function checkAdminOverview(page, mode) {
   await dashboard.waitFor({ timeout: 7500 });
   const area = name => dashboard.getByRole("region", { name, exact: true });
   const base = mode === "demo" ? "/admin/demo" : "/admin/dashboard";
-  await dashboard.getByRole("heading", { name: /^Обзор Vowly/u, level: 1 }).waitFor();
+  await dashboard.getByRole("heading", { name: /^Обзор Пара зовёт/u, level: 1 }).waitFor();
   const health = area("Состояние сервиса");
   if (mode === "demo") {
     await health.getByText("В демо измерения отключены").waitFor();

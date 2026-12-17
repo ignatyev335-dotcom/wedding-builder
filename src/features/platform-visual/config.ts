@@ -79,7 +79,7 @@ export const defaultProductVisualConfig: ProductVisualConfig = {
     fontScale: "normal",
   },
   landing: {
-    badge: "Vowly wedding atelier",
+    badge: "Студия свадебных приглашений",
     title: "Свадебный сайт с ощущением дорогой полиграфии",
     subtitle:
       "Приглашение, анкета гостей, карта, музыка и тайминг собираются в цельный digital-формат: спокойно, красиво и без ручной рутины.",

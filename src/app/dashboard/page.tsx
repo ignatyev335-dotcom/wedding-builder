@@ -21,7 +21,7 @@ import { dayLabel, guestSummary } from "./summary";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Личный кабинет | Vowly",
+  title: "Личный кабинет | Пара зовёт",
   robots: { index: false, follow: false },
 };
 
@@ -358,7 +358,7 @@ export default async function DashboardPage({ searchParams }: {
       <header className={shell.mast}>
         <div className={shell.mastInner}>
           <div className={shell.mastBrand}>
-            <Link href="/" className={shell.wordmark} aria-label="Vowly, на главную">vowly<span>.</span></Link>
+            <Link href="/" className={shell.wordmark} aria-label="Пара зовёт, на главную">пара зовёт<span>.</span></Link>
             <span className={shell.mastCaption}>Личный кабинет</span>
           </div>
           <div className={shell.identity}>
@@ -399,7 +399,7 @@ export default async function DashboardPage({ searchParams }: {
           </div>
         ) : <FirstProject guest={guest} />}
         <footer className={shell.footer}>
-          <span>Vowly <i /> Кабинет пары</span>
+          <span>Пара зовёт <i /> Кабинет пары</span>
           <Link href="/privacy">О данных</Link>
         </footer>
       </div>

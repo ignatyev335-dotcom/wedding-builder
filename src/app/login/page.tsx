@@ -14,7 +14,7 @@ export default async function LoginPage({ searchParams }: Props) {
   return (
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Навигация">
-        <Link href="/" className={styles.brand}>vowly<span>.</span></Link>
+        <Link href="/" className={styles.brand}>пара зовёт<span>.</span></Link>
         <Link href="/#templates">Смотреть шаблоны <span aria-hidden="true">↗</span></Link>
       </nav>
       <section className={styles.spread}>
@@ -47,7 +47,7 @@ export default async function LoginPage({ searchParams }: Props) {
           <Link className={styles.guestLink} href="/create">Создать приглашение без входа <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
-      <footer className={styles.footer}><Link href="/">← На главную</Link><span>VOWLY / СВАДЕБНЫЕ ПРИГЛАШЕНИЯ</span></footer>
+      <footer className={styles.footer}><Link href="/">← На главную</Link><span>ПАРА ЗОВЁТ / СВАДЕБНЫЕ ПРИГЛАШЕНИЯ</span></footer>
     </main>
   );
 }

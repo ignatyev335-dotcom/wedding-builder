@@ -5,7 +5,7 @@ export default function AccountLoading() {
 function PortalSkeleton({ title }: { title: string }) {
   return (
     <main className="portal-loading" aria-busy="true">
-      <span className="brand">vowly</span>
+      <span className="brand">пара зовёт</span>
       <div className="portal-loading-copy">
         <i />
         <h1>{title}</h1>

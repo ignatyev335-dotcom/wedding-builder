@@ -10,7 +10,7 @@ import styles from "../page.module.css";
 export const dynamicParams = false;
 export async function generateMetadata({params}: {params: Promise<{theme: string}>}) {
   const { theme } = await params;
-  return { title: `${getEditorialTheme(theme)?.name ?? "Приглашение"} после свадьбы | Vowly`,
+  return { title: `${getEditorialTheme(theme)?.name ?? "Приглашение"} после свадьбы | Пара зовёт`,
     robots: { index: false, follow: true } };
 }
 export function generateStaticParams() {

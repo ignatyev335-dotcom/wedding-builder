@@ -22,7 +22,7 @@ export function FolkMusicSamples() {
 
   return <section ref={section} id="folk-music" className={s.folkMusic} aria-labelledby="folk-music-title">
     <h2 id="folk-music-title">Музыка русской коллекции</h2>
-    <p>В каждой истории звучит своя мелодия. Послушайте три композиции из коллекции Vowly.</p>
+    <p>В каждой истории звучит своя мелодия. Послушайте три композиции из коллекции Пара зовёт.</p>
     <ul className={s.trackList}>
       {folkMusicSelection.map(track => (
         <li key={track.id} data-sample-track={track.id}>

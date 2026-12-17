@@ -367,7 +367,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }
 
   if (!ready) {
-    return <main className={s.splash} role="status"><span>Vowly</span>Открываем приглашение…</main>;
+    return <main className={s.splash} role="status"><span>Пара зовёт</span>Открываем приглашение…</main>;
   }
   return (
     <StudioCoverDeviceContext.Provider value={coverMode}>

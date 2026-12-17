@@ -51,7 +51,7 @@ async function render(overrides = {}) {
 
 test("dashboard keeps snapshot totals distinct from dated activity, including edits and days with zero events", async () => {
   const html = await render();
-  assert.match(html, /Обзор Vowly/);
+  assert.match(html, /Обзор Пара зовёт/);
   assert.match(html, /Анонимных профилей: 6/);
   assert.match(html, /2 опубликовано из 3 созданных\./);
   assert.match(html, /67%/);

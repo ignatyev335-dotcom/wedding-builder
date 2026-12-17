@@ -16,7 +16,7 @@ export async function sendRsvpTelegramNotification(
   if (!botToken) return;
 
   // The actual RSVP stays in the organizer's dashboard.
-  const text = "Получен ответ на приглашение. Откройте список гостей в Vowly.";
+  const text = "Получен ответ на приглашение. Откройте список гостей в «Пара зовёт».";
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 5_000);
   try {

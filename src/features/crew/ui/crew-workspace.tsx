@@ -377,7 +377,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     <div className={s.paper}>
       <header>
         <div className={s.brand}>
-          <span className={s.wordmark}>Vowly</span>
+          <span className={s.wordmark}>Пара зовёт</span>
           {view?.role === "OWNER" && <a className={s.back} href={`/dashboard?project=${encodeURIComponent(siteId)}`}>
             <ArrowLeft size={15} aria-hidden="true" /> Мои приглашения
           </a>}

@@ -87,7 +87,7 @@ export function GuestStory({ slug, embedded, ...agenda }: Props) {
         <div className={s.words}>
           <p className={s.eyebrow}>Гость и пара</p>
           <h2 id="guest-title">От приглашения до «Я приду»</h2>
-          <div className={s.steps} role="group" aria-label="Что можно сделать в Vowly">
+          <div className={s.steps} role="group" aria-label="Что можно сделать в «Пара зовёт»">
             {steps.map(([id, title]) => (
               <button key={id} type="button" aria-pressed={selected === id} aria-controls="guest-example"
                 onClick={() => {
