@@ -12,7 +12,7 @@
   background: var(--sheet);
   box-shadow: var(--workspace-lift);
 }
-.gallery h1, .chapter h1 {
+.chapter h1 {
   font-size: clamp(30px, 7.4cqi, 40px);
   line-height: 1.12;
 }
@@ -83,7 +83,6 @@
   grid-template-columns: minmax(0, 1fr);
   row-gap: 16px;
 }
-.collectionHeading p { margin: 6px 0 4px; font: 400 14px/1.45 var(--studio-sans); color: var(--workspace-copy); text-wrap: pretty; }
 .selection {
   display: flex;
   align-items: center;

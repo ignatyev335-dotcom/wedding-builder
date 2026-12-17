@@ -3,19 +3,27 @@
   display:grid; grid-template-columns:minmax(0,1fr); overflow:hidden;
   border:1px solid var(--rule); border-radius:12px; background:var(--sheet);
 }
+.choices button[data-chapter-finish-choice=JOURNAL] { --image:url("/vowly/landing/lake.webp"); }
+.choices button[data-chapter-finish-choice=LINE] { --image:url("/vowly/demo-silk-ribbon.webp"); }
+.choices button[data-chapter-finish-choice=PAPER] { --image:url("/vowly/demo-pearl-vows.webp"); }
+.choices button[data-chapter-finish-choice=RELIEF] { --image:url("/vowly/demo-velvet-evening.webp"); }
+.choices button[data-chapter-finish-choice=LACE] { --image:url("/vowly/demo-rose-noir.webp"); }
+.choices button[data-chapter-finish-choice=BOTANIC] { --image:url("/vowly/demo-blossom-letter.webp"); }
 .choices strong {
-  display:flex; align-items:center; justify-content:space-between; padding:10px 12px;
-  font:500 14px/1.4 var(--studio-sans); color:var(--soft);
+  position:relative; display:flex; align-items:end; padding:10px 12px; white-space:nowrap;
+  min-height:clamp(80px,20cqi,114px);
+  font:italic 400 clamp(23px,6cqi,34px)/1 var(--studio-serif); color:white;
+  background:linear-gradient(0deg,#100f0dad,transparent 95%),var(--image) center 45% / cover var(--theme-accent);
 }
+.choices strong svg { position:absolute; top:8px; right:8px; background:white; color:var(--wine); border-radius:50%; padding:3px; width:21px; height:21px; }
 .choices button[aria-pressed=true] { border-color:var(--wine); box-shadow:0 0 0 1px var(--wine); }
-.choices button[aria-pressed=true] strong { color:var(--wine); background:var(--tint); }
 @media(hover:hover) { .choices button:hover { border-color:var(--wine); } }
 
 .proof {
   composes: paint from "../constructor/ui/theme/photo-chapter-paint.module.css";
   container-type:inline-size;
   display:grid; grid-template-rows:repeat(3,minmax(0,1fr)); min-width:0;
-  height:clamp(165px,41cqi,210px);
+  height:clamp(140px,30cqi,164px);
   padding:9px; background:linear-gradient(146deg,var(--theme-bg),var(--finish-stock));
 }
 .sheet {
@@ -48,9 +56,17 @@
 .proof[data-chapter-finish-sample=LACE] .sheet {
   background-image:linear-gradient(122deg,#fff2 5%,var(--finish-shadow) 18%,#fff3 34%,transparent 50%,#fff2 70%,var(--finish-shadow) 93%);
 }
+.proof[data-chapter-finish-sample=BOTANIC] { gap:3px; }
+.proof[data-chapter-finish-sample=BOTANIC] .sheet {
+  background-image:radial-gradient(ellipse at 0 100%,var(--finish-shadow),transparent 40%);
+  border-radius:22px 0;
+}
+.proof[data-chapter-finish-sample=BOTANIC] .sheet > span { border-radius:16px 0; }
 @container(max-width:275px) {
   .choices { gap:8px; }
+  .choices strong { padding:8px; font-size:21px; }
   .proof { padding-inline:4px; }
   .sheet:nth-child(2) { flex-direction:column; gap:1px; }
+  .proof[data-chapter-finish-sample=JOURNAL] .sheet time { padding:0; border:0; margin:0; }
   .sheet { font-size:13px; }
 }

@@ -6,13 +6,12 @@ import { useEffect, useId, useState, type CSSProperties, type ReactNode } from "
 import type { CardStyleCode, CustomFontOption, DesignThemeOption, PhotoMaskCode } from "@/entities/wedding/model";
 import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { getDesignThemeFontFace } from "@/features/constructor/lib/design-theme-style";
-import { defaultPhotoChapterFinish, defaultPhotoComposer, photoPaletteCodes, studioPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { defaultPhotoComposer, photoPaletteCodes, studioPaletteCodes, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { defaultPhotoChapterIcons } from "@/features/constructor/lib/photo-chapters";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { iconLabels, PhotoChapterPicker } from "./photo-chapter-picker";
 import { PhotoLooks, type LookSnapshot } from "./photo-looks";
-import { finishes, PhotoChapterFinishPicker } from "./photo-chapter-finish-picker";
 import studio from "./studio.module.css";
 import s from "./studio-decor-panel.module.css";
 
@@ -87,9 +86,6 @@ export function StudioDecorPanel({ previous, remember }: { previous?:LookSnapsho
       <PhotoLooks previous={previous} remember={remember}/>
       <Detail title="Палитра" value={photoPalettes[composer.palette].label}>
         <PhotoPaletteControl settings={composer} monogram={monogram}/>
-      </Detail>
-      <Detail title="Разделы" value={finishes[composer.chapterFinish ?? defaultPhotoChapterFinish]}>
-        <PhotoChapterFinishPicker settings={composer} onChange={v.setPhotoComposer}/>
       </Detail>
       <Detail title="Иконки" value={iconLabels[composer.chapterIcons ?? defaultPhotoChapterIcons]}>
         <PhotoChapterPicker settings={composer} onChange={v.setPhotoComposer}/>

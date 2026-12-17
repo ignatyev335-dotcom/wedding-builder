@@ -85,7 +85,7 @@ try {
     await page.getByLabel("Адрес",{exact:true}).fill("Тестовая, 12");
     await row("TIMELINE").click();
     const save = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method()==="PATCH" && r.request().postDataJSON().ceremonyTime === "17:45");
-    await page.getByLabel("Время церемонии",{exact:true}).fill("17:45");
+    await page.locator('[data-studio-block="TIMELINE"] input[name="ceremonyTime"]').fill("17:45");
     assert.ok((await save).ok());
     if (shots) await page.screenshot({path:shots+"/sections-"+width+".png"});
     await page.locator('[data-studio-tab="design"]').click();
@@ -98,7 +98,7 @@ try {
     assert.equal(await page.getByLabel("Название площадки",{exact:true}).inputValue(),"Тестовая усадьба");
     assert.equal(await page.getByLabel("Адрес",{exact:true}).inputValue(),"Тестовая, 12");
     await row("TIMELINE").click();
-    assert.equal(await page.getByLabel("Время церемонии",{exact:true}).inputValue(),"17:45");
+    assert.equal(await page.locator('[data-studio-block="TIMELINE"] input[name="ceremonyTime"]').inputValue(),"17:45");
     await row("GALLERY").click();
     assert.equal(await row("GALLERY").getAttribute("aria-label"), "Love Story");
     const galleryBox = await editor.locator('[data-studio-block="GALLERY"]').boundingBox();
@@ -122,6 +122,21 @@ try {
     await editor.getByRole("switch", {name:"Попросить прийти без цветов"}).click();
     assert.equal(await editor.getByLabel("Текст о цветах").inputValue(),"Будем рады только вашим улыбкам.");
 
+    await row("DRESS_CODE").click();
+    await editor.getByText("Палитры и примеры образов", {exact:true}).click();
+    const dress = editor.locator('[data-studio-block="DRESS_CODE"]');
+    assert.equal(await dress.locator("button[aria-pressed]").count(), 8);
+    const addShade = dress.getByText("Добавить оттенок");
+    for (let n=0; n<3; n++) await addShade.click();
+    assert.equal(await dress.locator('input[type="color"]').count(), 8);
+    assert.equal(await addShade.count(), 0);
+    await row("FAQ").click();
+    const addQuestions = editor.getByText("Добавить 3 готовых вопроса");
+    await addQuestions.click();
+    assert.equal(await addQuestions.count(), 0);
+    assert.equal(await editor.locator('[data-studio-block="FAQ"] textarea').count(), 3);
+    await editor.getByText("Добавить свой вопрос").click();
+    assert.equal(await editor.getByLabel("Вопрос 4", {exact:true}).inputValue(), "");
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth),true);
     assert.deepEqual(errors,[]);
     await page.close();

@@ -1,4 +1,4 @@
-.time {
+.time[data-countdown-art] {
   --silk:color-mix(in srgb,var(--theme-bg) 58%,white);
   --night:color-mix(in srgb,var(--theme-accent) 70%,var(--theme-text));
   --stitch:color-mix(in srgb,var(--silk) 53%,transparent);

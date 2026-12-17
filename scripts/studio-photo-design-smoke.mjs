@@ -82,6 +82,8 @@ try {
   await desktop.getByText("Обложка сохранена.", { exact: true }).waitFor();
   const typography = desktop.locator("[data-photo-composer-editor]");
   await typography.waitFor();
+  assert.equal(await ownerCover(desktop).getAttribute("data-composer-shade"), "BALANCED");
+  assert.equal(await ownerCover(desktop).locator("[data-photo-names] > span + i + span").count(), 1);
   const options = typography.locator("[data-composer-lettering-choice]");
   assert.equal(await options.count(), 7);
   const styles = new Set();
@@ -103,7 +105,6 @@ try {
   await typography.locator('[data-composer-text="DETAILS"]').click();
   await typography.locator('[data-lettering-group="Романтика"]').click();
   const preset = typography.locator('[data-composer-lettering-choice="VOWS"]');
-  const value = await preset.getAttribute("data-composer-lettering-choice");
   await preset.click();
   await typography.locator("[data-composer-font]").selectOption("MARCK");
   const kicker = typography.locator("[data-composer-kicker]");
@@ -146,15 +147,15 @@ try {
   });
   const firstPaint = await palettePaint();
   const looks = desktop.locator("[data-studio-look]");
-  assert.equal(await looks.count(), 1);
+  assert.equal(await looks.count(), 6);
   for (const look of await looks.all()) {
     const palette = await look.getAttribute("data-studio-look");
     await look.click();
     assert.equal(await look.getAttribute("aria-pressed"), "true");
     await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + palette + '"]')).waitFor();
     await ownerCover(desktop).and(desktop.locator('[data-composer-align="left"]')).waitFor();
+    await desktop.locator("[data-undo-look]").click();
   }
-  await desktop.locator("[data-undo-look]").click();
   await ownerCover(desktop).and(desktop.locator('[data-composer-lettering="VOWS"][data-cover-font="MARCK"]')).waitFor();
   assert.deepEqual(await palettePaint(), firstPaint);
   assert.equal(firstPaint.brand[0], "#234549");
@@ -172,7 +173,7 @@ try {
         canvas.width = canvas.height = 1;
         const ctx = canvas.getContext("2d", { willReadFrequently: true });
         return [...document.querySelectorAll(
-          '#studio-preview [data-vowly-block="TIMELINE"], [data-finish-proof-panel="TIMELINE"], [data-finish-proof-panel="RSVP"]'
+          '#studio-preview [data-vowly-block="TIMELINE"], [aria-pressed=true] [data-finish-proof-panel="TIMELINE"], [aria-pressed=true] [data-finish-proof-panel="RSVP"]'
         )].map(node => {
           ctx.clearRect(0, 0, 1, 1);
           ctx.fillStyle = getComputedStyle(node).backgroundColor;
@@ -180,7 +181,7 @@ try {
           return [...ctx.getImageData(0, 0, 1, 1).data];
         });
       });
-      assert.equal(greenPaint.length, 11);
+      assert.equal(greenPaint.length, 3);
       for (const [red, green, blue, alpha] of greenPaint) {
         assert.ok(alpha === 255 && green >= red && red >= blue, "Olive chapters and previews must use green shades, got " + [red, green, blue, alpha]);
       }
@@ -195,7 +196,7 @@ try {
   }
   await desktop.locator('button[data-composer-palette="MERLOT"]').click();
   await ownerCover(desktop).and(desktop.locator('[data-composer-tone="MERLOT"]')).waitFor();
-  assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 6);
+  assert.equal(await icons.locator("[data-chapter-icons-choice]").count(), 3);
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').getAttribute("aria-pressed"), "true");
   assert.equal(await icons.locator('[data-chapter-icons-choice="PORCELAIN"] [data-photo-icon]').first()
     .evaluate(node => getComputedStyle(node).color), "rgb(106, 57, 66)");
@@ -204,7 +205,7 @@ try {
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
   const finishPicker = desktop.locator('[data-decor-group="chapter-finish"]');
-  assert.equal(await finishPicker.locator("button[data-chapter-finish-choice]").count(), 5);
+  assert.equal(await finishPicker.locator("button[data-chapter-finish-choice]").count(), 6);
   const chooseFinish = async code => {
     const option = finishPicker.locator('[data-chapter-finish-choice="' + code + '"]');
     await option.click();
@@ -220,8 +221,26 @@ try {
     });
   });
   const rhythmProofs = new Set();
-  for (const code of ["JOURNAL", "LINE", "LACE", "RELIEF", "PAPER"]) {
+  for (const code of ["JOURNAL", "LINE", "LACE", "RELIEF", "BOTANIC", "PAPER"]) {
     await chooseFinish(code);
+    const timer = frame(desktop).locator("[data-countdown-art]");
+    const values = await timer.evaluate(clock => {
+      const ctx = document.createElement("canvas").getContext("2d", {willReadFrequently:true});
+      const brightness = color => {
+        ctx.fillStyle = color;
+        ctx.fillRect(0,0,1,1);
+        const [r,g,b] = ctx.getImageData(0,0,1,1).data;
+        return (.2126*r + .7152*g + .0722*b) / 255;
+      };
+      return [...clock.querySelectorAll("[data-countdown-unit]")].map((unit, i) => {
+        const lightPaper = clock.dataset.countdownArt === "CLOISTER" || (clock.dataset.countdownArt === "SILHOUETTE" && i === 0);
+        return [...unit.querySelectorAll("strong, small")].every(node => {
+          const value = brightness(getComputedStyle(node).color);
+          return lightPaper ? value < .5 : value > .85;
+        });
+      });
+    });
+    assert.deepEqual(values, [true,true,true,true], code + " timer ink matches each dial");
     const swatches = await chapterSwatches();
     const fills = swatches.map(([, color, texture]) => color + "|" + texture);
     assert.ok(new Set(fills).size >= 3, JSON.stringify({code, swatches}));
@@ -229,16 +248,17 @@ try {
     assert.notEqual(fills[0], fills[4], "The reply is a distinct closing beat");
     rhythmProofs.add(fills.join("/"));
   }
-  assert.equal(rhythmProofs.size, 5, "Finishes use different material/color treatments");
+  assert.equal(rhythmProofs.size, 6, "Finishes use different material/color treatments");
   if (shots) await finishPicker.screenshot({path: shots + "/section-rhythm-picker-1440.png"});
 
   const paletteOptions = desktop.locator("button[data-composer-palette]");
   const codes = await paletteOptions.evaluateAll(options => options.map(node => node.dataset.composerPalette));
-  for (const palette of codes) {
-    await paletteOptions.and(desktop.locator('[data-composer-palette="' + palette + '"]')).click();
-    await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + palette + '"]')).waitFor();
-    for (const finish of ["JOURNAL", "LINE", "LACE", "RELIEF", "PAPER"]) {
-      await chooseFinish(finish);
+  for (const finish of ["JOURNAL", "LINE", "LACE", "RELIEF", "BOTANIC", "PAPER"]) {
+    await chooseFinish(finish);
+    for (const palette of codes) {
+      await paletteOptions.and(desktop.locator('[data-composer-palette="' + palette + '"]')).click();
+      await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + palette + '"]')).waitFor();
+
       const proof = await desktop.evaluate(finish => {
         const sample = document.querySelector('[data-chapter-finish-sample="' + finish + '"]');
         const live = document.querySelector("#studio-preview article[data-chapter-finish]");
@@ -283,8 +303,8 @@ try {
   await finishPicker.locator('[data-chapter-finish-choice="PAPER"][aria-pressed="true"]').waitFor();
   await frame(desktop).locator('[data-chapter-finish="PAPER"]').waitFor();
   await ownerCover(desktop).getByText(phrase, { exact: true }).waitFor();
-  assert.equal(await ownerCover(desktop).getAttribute("data-composer-lettering"), value);
-  assert.equal(await ownerCover(desktop).getAttribute("data-cover-font"), "MARCK");
+  assert.equal(await ownerCover(desktop).getAttribute("data-composer-lettering"), "SIGNATURE");
+  assert.equal(await ownerCover(desktop).getAttribute("data-cover-font"), "CAVEAT");
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-tone"), "MERLOT");
   assert.equal(await ownerCover(desktop).getAttribute("data-composer-align"), "left");
   await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
@@ -296,11 +316,12 @@ try {
   await desktop.locator('[data-save-state="saved"]').waitFor();
   const liveOlive = await chapterSwatches();
   await desktop.locator('[data-studio-tab="publish"]').click();
-  const id = new URL(desktop.url()).pathname.split("/").at(-1);
-  const published = desktop.waitForResponse(r => r.url().endsWith("/api/wedding-sites/" + id)
-    && r.request().method() === "PATCH" && r.request().postDataJSON().status === "PUBLISHED");
+  const id = new URL(desktop.url()).pathname.split("/").filter(Boolean).at(-1);
+  const published = desktop.waitForResponse(r => new URL(r.url()).pathname === "/api/wedding-sites/" + id && r.request().method() === "PATCH");
   await desktop.getByTestId("publication-submit").click();
-  assert.equal((await published).status(), 200);
+  const response = await published;
+  assert.equal(response.status(), 200);
+  assert.equal(response.request().postDataJSON().status, "PUBLISHED");
   const path = await desktop.getByRole("link", { name: "Открыть опубликованное приглашение" }).getAttribute("href");
   const guest = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, reducedMotion: "reduce",
     locale: "ru-RU" });
@@ -310,8 +331,8 @@ try {
   await guest.locator('[data-invitation-ready="true"]').waitFor();
   await guest.locator('article[data-photo-chapters="PORCELAIN"]').getByText(phrase, { exact: true }).waitFor();
   await noShortcutLinks(guest);
-  assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-composer-lettering"), value);
-  assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-cover-font"), "MARCK");
+  assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-composer-lettering"), "SIGNATURE");
+  assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-cover-font"), "CAVEAT");
   assert.equal(await guest.locator("[data-photo-composer]").getAttribute("data-composer-align"), "left");
   await guest.evaluate(() => document.fonts.ready);
   const x = await guest.locator("[data-photo-composer]").evaluate(stage => {
@@ -420,7 +441,7 @@ try {
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-without-icons-390.png",fullPage:true});
   assert.deepEqual(errors, []);
-  console.log("PASS Photo Studio 31 lettering styles, Journal and undo, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
+  console.log("PASS Photo Studio 31 lettering styles, six looks and undo, saved text and scale, three icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
 } finally {
   await browser.close();
 }

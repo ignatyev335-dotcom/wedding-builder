@@ -48,7 +48,7 @@ const { PATCH } = await import("@/app/api/wedding-sites/[siteId]/content/route")
 const { getWeddingBuilderData } = await import("@/features/constructor/server/get-wedding-builder-data");
 const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
 const { defaultPhotoChapterIcons } = await import("@/features/constructor/lib/photo-chapters");
-const freshPhotoComposer = { ...defaultPhotoComposer, palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
+const freshPhotoComposer = { ...defaultPhotoComposer, overlay: "BALANCED", palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
 const { useWeddingStore: store } = await import("@/features/constructor/model/wedding-store");
 const { editorContent } = await import("@/features/constructor/lib/persist-site-extras");
 const { readPreviewInvitation } = await import("@/features/wedding/server/publication");
@@ -263,7 +263,7 @@ test("chapter icon choices survive a complete save and invalid packs cannot repl
 
 test("chapter finishes survive an owner save independently of icons and palette", async () => {
   const draft = await create();
-  for (const chapterFinish of ["JOURNAL", "LINE", "PAPER", "RELIEF", "LACE"]) {
+  for (const chapterFinish of ["JOURNAL", "LINE", "PAPER", "RELIEF", "BOTANIC", "LACE"]) {
     const chosen = { ...composer, chapterIcons: "NONE", chapterFinish, palette: "OLIVE" };
     store.getState().initialize(draft);
     store.getState().setPhotoComposer(chosen);

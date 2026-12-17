@@ -187,19 +187,19 @@ test("choosing no icons keeps the modern chapters without an emblem, fallback gl
   assert.ok(chapter(folk, "WELCOME").includes('data-emblem="WELCOME"'));
 });
 
-test("the chooser shows five collections of real guest icons and a separate explicit no-icon choice", () => {
+test("the chooser shows three collections and a separate icon toggle without rewriting legacy packs", () => {
   for (const chosen of ["NONE", "PORCELAIN", "ETCHING"]) {
     const markup = renderToStaticMarkup(createElement(PhotoChapterPicker, {
       settings: { ...defaultPhotoComposer, chapterIcons: chosen },
       onChange: () => { throw new Error("rendering must not overwrite saved settings"); },
     }));
     const choices = [...markup.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-icons-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
-    assert.deepEqual(choices.map(([, , pack]) => pack), ["NONE", ...packs]);
+    assert.deepEqual(choices.map(([, , pack]) => pack), ["INK", "CUTOUT", "PORCELAIN"]);
+    assert.ok(markup.includes(`aria-pressed="${chosen === "NONE"}" data-icon-toggle`));
     for (const [, pressed, pack, body] of choices) {
       assert.equal(pressed, String(pack === chosen));
       const sample = [...body.matchAll(/data-photo-icon="([^"]+)" data-photo-pack="([^"]+)"/g)];
-      assert.deepEqual(sample.map(([, chapter]) => chapter), pack === "NONE" ? [] : ["COUNTDOWN", "TIMELINE", "RSVP"]);
-      if (pack === "NONE") assert.ok(body.includes("Без иконок"));
+      assert.deepEqual(sample.map(([, chapter]) => chapter), ["COUNTDOWN", "TIMELINE", "RSVP"]);
       assert.ok(sample.every(([, , selectedPack]) => selectedPack === pack));
     }
   }
@@ -220,7 +220,7 @@ test("the icon drawings follow the invitation palette without changing the contr
 });
 
 test("chapter finishes dress the same modern guest and editor sections, independently of chapter icons", () => {
-  for (const [finish, stored] of [["JOURNAL", "JOURNAL"], ["LINE", undefined], ["PAPER", "PAPER"], ["RELIEF", "RELIEF"], ["LACE", "LACE"]]) {
+  for (const [finish, stored] of [["JOURNAL", "JOURNAL"], ["LINE", undefined], ["PAPER", "PAPER"], ["RELIEF", "RELIEF"], ["LACE", "LACE"], ["BOTANIC", "BOTANIC"]]) {
     for (const published of [true, false]) {
       for (const pack of ["NONE", "PORCELAIN"]) {
         const markup = render({ pack, finish: stored, published });
@@ -242,7 +242,7 @@ test("chapter finishes dress the same modern guest and editor sections, independ
   }
 });
 
-test("the Style tab offers four palette-aware proof samples and selects the stored finish", () => {
+test("the Style tab offers six distinct looks and selects the stored finish", () => {
   function chooser(palette) {
     render({ pack: "NONE", finish: "RELIEF" });
     globalThis.__chapterDraft.photoComposer.palette = palette;
@@ -253,13 +253,14 @@ test("the Style tab offers four palette-aware proof samples and selects the stor
   }
   const warm = chooser("AMBER");
   const cool = chooser("BLUE");
-  const proofColors = markup => markup.match(/ style="(--theme-bg:[^"]+)"/)?.[1];
+  const proofColors = markup => markup.match(/aria-pressed="true" style="(--theme-bg:[^"]+)"/)?.[1];
+  assert.equal(new Set([...warm.matchAll(/data-studio-look="([^"]+)"/g)].map(([, tone]) => tone)).size, 6);
   assert.equal(proofColors(warm), "--theme-bg:#fbefd9;--theme-accent:#915831;--theme-text:#402c1f");
   assert.equal(proofColors(cool), "--theme-bg:#eef3f8;--theme-accent:#416182;--theme-text:#25354a");
   assert.equal(warm.replace(proofColors(warm), ""), cool.replace(proofColors(cool), ""));
   const choices = [...warm.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-finish-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
   assert.deepEqual(choices.map(([, pressed, finish]) => [finish, pressed]),
-    [["JOURNAL", "false"], ["LINE", "false"], ["PAPER", "false"], ["RELIEF", "true"], ["LACE", "false"]]);
+    [["JOURNAL", "false"], ["LINE", "false"], ["PAPER", "false"], ["RELIEF", "true"], ["LACE", "false"], ["BOTANIC", "false"]]);
   for (const [, , finish, body] of choices) {
     assert.ok(body.includes(`data-chapter-finish-sample="${finish}"`));
     const scenes = [...body.matchAll(/data-finish-proof-panel="([^"]+)"/g)].map(([, scene]) => scene);

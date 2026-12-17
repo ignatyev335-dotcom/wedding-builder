@@ -2,7 +2,7 @@
 
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { create } from "zustand";
-import { contentBlockCodes, normalizeBlockOrder } from "@/entities/wedding/model";
+import { contentBlockCodes, dressColorLimit, normalizeBlockOrder } from "@/entities/wedding/model";
 
 import type {
   BuilderModule,
@@ -107,7 +107,7 @@ type WeddingStore = WeddingBuilderData & {
   reorderGalleryPhotos: (activeIndex: number, overIndex: number) => void;
   addDressMoodboardPhotos: (photos: string[]) => void;
   removeDressMoodboardPhoto: (index: number) => void;
-  addFaqItem: () => void;
+  addFaqItem: (examples?: readonly Omit<FaqItem, "id">[]) => void;
   updateFaqItem: (
     id: string,
     field: keyof Pick<FaqItem, "question" | "answer">,
@@ -426,11 +426,11 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       ),
     })),
   setColorPalette: (colorPalette) =>
-    set({ colorPalette: colorPalette.slice(0, 5) }),
+    set({ colorPalette: colorPalette.slice(0, dressColorLimit) }),
   addPaletteColor: () =>
     set((state) => ({
       colorPalette:
-        state.colorPalette.length >= 5
+        state.colorPalette.length >= dressColorLimit
           ? state.colorPalette
           : [...state.colorPalette, "#D8C9B8"],
     })),
@@ -517,19 +517,12 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
         (_, currentIndex) => currentIndex !== index,
       ),
     })),
-  addFaqItem: () =>
+  addFaqItem: (items = [{question:"", answer:""}]) =>
     set((state) => ({
-      faqItems:
-        state.faqItems.length >= 12
-          ? state.faqItems
-          : [
-              ...state.faqItems,
-              {
-                id: crypto.randomUUID(),
-                question: "Можно ли приехать с детьми?",
-                answer: "Да, конечно. Будем рады видеть всю вашу семью.",
-              },
-            ],
+      faqItems: [
+        ...state.faqItems,
+        ...items.slice(0, 12 - state.faqItems.length).map(item => ({ ...item, id:crypto.randomUUID() })),
+      ],
     })),
   updateFaqItem: (id, field, value) =>
     set((state) => ({

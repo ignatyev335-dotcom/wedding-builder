@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
   contentBlockCodes,
+  dressColorLimit,
   completeBlockOrder,
   savedBlockOrder,
   calendarStyleCodes,
@@ -159,7 +160,7 @@ const contentSchema = z.object({
   colorPalette: z
     .array(z.string().regex(/^#[0-9A-Fa-f]{6}$/))
     .min(3)
-    .max(5),
+    .max(dressColorLimit),
   giftPaymentLink: z.string().trim().max(1000),
   giftQrCode: z.string().max(4_000_000).nullable().optional(),
   coordinatorName: z.string().trim().max(160),
@@ -217,7 +218,7 @@ export async function PATCH(
       pinCode: "Для приватного сайта проверьте PIN-код.",
       transferTime: "Проверьте время трансфера.",
       crewTimings: "Проверьте расписание команды.",
-      colorPalette: "Выберите от трёх до пяти цветов.",
+      colorPalette: "Выберите от трёх до восьми цветов.",
       photoComposer: "Проверьте оформление и расположение текста на обложке.",
       customQuestions: "Проверьте вопросы и варианты ответов анкеты.",
       venuePhoto: "Для площадки выберите собственное фото размером до 3 МБ после обработки.",

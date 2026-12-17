@@ -325,6 +325,10 @@
   letter-spacing: .018em; text-transform: none;
 }
 .stage .caption[data-lettering="SIGNATURE"] { --name-ratio: 1.08; gap: 1.5em; }
+.stage .caption[data-lettering="SIGNATURE"] .names i svg {
+  width: 3.35em; height: 1.24em;
+  transform: rotate(-6deg);
+}
 .stage .caption[data-lettering="SIGNATURE"] .names i,
 .stage .caption[data-lettering="SERENADE"] .names i { margin-block: -.08em; }
 .stage .caption[data-lettering="VOGUE"] {
@@ -485,8 +489,8 @@
 .stage .caption[data-lettering="MOON"] { --name-slant:italic; --name-ratio:1.13; }
 .stage .caption[data-lettering="MOON"] .names i svg { width:3.5em; height:1.3em; }
 .stage .caption[data-lettering="MOON"] .kicker { order:1; letter-spacing:.24em; }
-.stage .caption[data-lettering="PROMISE"] { --name-ratio:1.08; gap:1.8em; }
-.stage .caption[data-lettering="PROMISE"] .names i { font:400 .62em/1 var(--serif); }
+.stage .caption[data-lettering="PROMISE"] { --name-ratio:.98; gap:1.8em; }
+.stage .caption[data-lettering="PROMISE"] .names i { font:italic 400 .48em/1 var(--serif); }
 .stage .caption[data-lettering="PROMISE"] .meta { font:500 3.6em/1.25 var(--sans); letter-spacing:.12em; }
 /* When the names are the whole title, give them a deliberate display size.
    The selected font and ornament still carry the character of each style. */
@@ -551,22 +555,31 @@
   --name-leading: 1.07;
   --name-spacing: -.05em;
   --name-ratio: 1.07;
-  gap: 4.1em;
+  gap: 3.2em;
   text-shadow: 0 2px 18px #04171760;
 }
 .stage .caption[data-lettering="JOURNAL"] .kicker {
   font: 520 2.85em/1.45 var(--studio-sans);
   letter-spacing: .14em;
 }
-.stage .caption[data-lettering="JOURNAL"] .names span + span {
+.stage .caption[data-lettering="JOURNAL"] .names > i + span {
   font-style: italic;
   padding-inline-end: .1em;
 }
-.stage .caption[data-lettering="JOURNAL"] .names span i {
-  display:inline;
-  font: inherit;
-  margin: 0;
-  color: inherit;
+.stage .caption[data-lettering="JOURNAL"] .names > i {
+  margin-block: .1em;
+  font-size: .45em;
+}
+.stage[data-journal-default] .caption[data-lettering="JOURNAL"] .names > i {
+  justify-self: center;
+}
+.stage .caption:is([data-lettering="JOURNAL"],[data-lettering="PROMISE"]) .names > i::before,
+.stage .caption:is([data-lettering="JOURNAL"],[data-lettering="PROMISE"]) .names > i::after {
+  content: "";
+  height: 1px;
+  width: 1.6em;
+  background: currentColor;
+  opacity: .7;
 }
 .stage .caption[data-lettering="JOURNAL"] .meta {
   gap: .45em;

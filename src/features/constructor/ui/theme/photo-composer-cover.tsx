@@ -148,10 +148,6 @@ function LinkMark({ kind, language }: { kind: Join; language: LanguageCode }) {
 }
 
 function Pair({ first, second, language, lettering }: Couple & { lettering?: PhotoLettering }) {
-  if (lettering === "JOURNAL" && first && second) return <>
-    <span dir="auto">{first}</span>
-    <span dir="auto"><LinkMark kind="union" language={language}/>{" "}{second}</span>
-  </>;
   return <>
     {first && <span dir="auto">{first}</span>}
     {first && second && (lettering
@@ -180,7 +176,7 @@ function typeset(lettering: PhotoLettering, first: string, second: string,
   const rowLimit = namesFocus ? (phone ? 9 : 17) : (phone ? 19 : 23);
   const row = !custom && (flow === "row" || flow === "auto" && !phone) && a + b <= rowLimit;
   const wide = font === "MONTSERRAT" || font === "PLAYFAIR" || lettering === "LACE" || lettering === "ALBUM";
-  const length = row ? a + b + 2.4 : Math.max(a, b + (lettering === "JOURNAL" && first ? 1.6 : 0), 1);
+  const length = row ? a + b + 2.4 : Math.max(a, b, 1);
   const capacity = namesFocus
     ? (phone ? (row ? 9.5 : 12.5) : (row ? 17 : 19)) * (wide ? .9 : 1)
     : (phone ? 11 : 19) * (wide ? .82 : 1);

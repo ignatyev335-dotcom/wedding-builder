@@ -176,6 +176,12 @@ function reveal(node: HTMLElement, align: "start" | "center" | "nearest" = "star
   port.move(port.position + offset);
 }
 
+const commonQuestions = [
+  { question:"Во сколько лучше приехать?", answer:"Приезжайте за 15 минут до начала, чтобы успеть познакомиться и найти своё место." },
+  { question:"Что надеть на свадьбу?", answer:"Выбирайте то, в чём вам будет удобно провести весь день и танцевать вечером." },
+  { question:"Можно ли прийти с детьми?", answer:"Напишите нам заранее, если планируете приехать с детьми. Обсудим всё вместе." },
+];
+
 function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
   code: StudioBlock; state: Store;
 }) {
@@ -209,16 +215,16 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
       return <>
         {!v.timelineEvents.length && <p className={s.caption}>Добавьте, например, сбор гостей или церемонию.</p>}
         {!v.timelineEvents.some(event => event.id === "ceremony") && v.moduleVisibility.COUNTDOWN && (
-          <Line label="Время церемонии для таймера" type="time" name="ceremonyTime" value={v.ceremonyTime}
+          <Line label="Время для обратного отсчёта" type="time" name="ceremonyTime" value={v.ceremonyTime}
             change={v.setCeremonyTime}/>
         )}
         {v.timelineEvents.map((event, index) => (
           <div className={c.event} key={event.id}>
-            <Line type="time" label={event.id === "ceremony" ? "Время церемонии" : "Время " + (index + 1)}
-              name={event.id === "ceremony" ? "ceremonyTime" : undefined} value={event.time}
-              change={(time) => v.setProgramEventTime(event.id, time)}/>
             <Line label={"Событие " + (index + 1)} value={event.title} limit={240}
               change={(title) => v.updateTimelineEvent(event.id, "title", title)}/>
+            <Line type="time" label="Время"
+              name={event.id === "ceremony" ? "ceremonyTime" : undefined} value={event.time}
+              change={(time) => v.setProgramEventTime(event.id, time)}/>
             <button type="button" className={s.icon} aria-label={"Удалить событие " + (index + 1)}
               onClick={() => v.removeTimelineEvent(event.id)}><Trash2 size={16}/></button>
           </div>
@@ -258,6 +264,9 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
     case "COORDINATOR": return <CoordinatorTools v={v}/>;
     case "FAQ":
       return <>
+        {!v.faqItems.length && <button type="button" className={s.add} onClick={() => v.addFaqItem(commonQuestions)}>
+          <Plus size={16}/> Добавить 3 готовых вопроса
+        </button>}
         {v.faqItems.map((item, index) => <div className={s.faq} key={item.id}>
           <Line label={"Вопрос " + (index + 1)} value={item.question} limit={240}
             change={(value) => v.updateFaqItem(item.id, "question", value)}/>
@@ -268,7 +277,7 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
           v.addFaqItem();
           selectNewEntry(event.currentTarget, "input");
         }} disabled={v.faqItems.length >= 12}>
-          <Plus size={16}/> Добавить вопрос
+          <Plus size={16}/> Добавить свой вопрос
         </button>
       </>;
     case "RSVP":

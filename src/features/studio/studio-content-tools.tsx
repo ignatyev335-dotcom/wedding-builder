@@ -4,7 +4,7 @@ import { ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Plus, Trash2 } from 
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
-import type { InvitationTemplateOption } from "@/entities/wedding/model";
+import { dressColorLimit, type InvitationTemplateOption } from "@/entities/wedding/model";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -94,7 +94,15 @@ const palettePresets = [
     colors: ["#EEF2F3", "#CCD8DD", "#91A8B3", "#5F7783", "#344955"],
   },
   {
-    title: "Черный и золото",
+    title: "Сирень",
+    colors: ["#F3EBF3", "#D7C6D9", "#B59CB8", "#85728C", "#54435D"],
+  },
+  {
+    title: "Вишнёвый сад",
+    colors: ["#F1E2D6", "#DAB6A7", "#B48078", "#843D4E", "#4F1F32"],
+  },
+  {
+    title: "Чёрный и золото",
     colors: ["#F5F1E8", "#D7C6A3", "#A8894F", "#4A443B", "#171817"],
   },
 ] as const;
@@ -229,6 +237,7 @@ export function Photos({ v, dress = false, venue = false }: { v: Store; dress?: 
 export function DressTools({ v }: { v: Store }) {
   return <Fold title="Палитры и примеры образов">
     <div className={t.presets}>{palettePresets.map(preset => <button key={preset.title} type="button"
+      aria-pressed={preset.colors.length === v.colorPalette.length && preset.colors.every((color,i)=>color === v.colorPalette[i].toUpperCase())}
       onClick={() => v.setColorPalette([...preset.colors])}>
       <span>{preset.title}</span><span className={t.dots} aria-hidden="true">
         {preset.colors.map(color=><i style={{ backgroundColor:color }} key={color}/>)}
@@ -239,7 +248,7 @@ export function DressTools({ v }: { v: Store }) {
       <button type="button" aria-label={"Удалить цвет " + (index + 1)} disabled={v.colorPalette.length <= 3}
         onClick={() => v.removePaletteColor(index)}><Trash2 size={15}/></button>
     </div>)}</div>
-    {v.colorPalette.length < 5 && <button className={s.add} type="button" onClick={v.addPaletteColor}>
+    {v.colorPalette.length < dressColorLimit && <button className={s.add} type="button" onClick={v.addPaletteColor}>
       <Plus size={16}/> Добавить оттенок
     </button>}
     <p className={s.caption}>До четырёх примеров образов для гостей.</p>

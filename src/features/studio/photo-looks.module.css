@@ -1,22 +1,7 @@
-.look { display:grid; margin-bottom:2px; }
-.journal {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  padding:clamp(16px,5cqi,28px);
-  min-height:clamp(94px,24cqi,126px);
-  color:#fffaf0;
-  background:linear-gradient(105deg,#0e282de0,#112f3450 70%,#10292e80),
-    url("/vowly/landing/lake.webp") center 56% / cover #21464a;
-  border-radius:var(--workspace-radius);
-  box-shadow:var(--workspace-lift);
-}
-.journal span { font:italic 400 clamp(35px,10cqi,54px)/1 var(--studio-serif); letter-spacing:-.05em; }
-.journal small, .undo {
+.look { position:relative; display:grid; margin-bottom:2px; }
+.undo {
   display:inline-flex; align-items:center; justify-content:center; gap:5px;
-  min-height:38px; font:500 13px/1.2 var(--studio-sans);
+  position:absolute; top:-10px; right:0; min-height:44px;
+  color:var(--wine); font:500 13px/1.2 var(--studio-sans);
 }
-.journal small { background:#faf7ef; color:#162c30; padding:0 13px; border-radius:30px; }
-.journal[aria-pressed=true] small { color:inherit; border:1px solid #fff9; background:#0b24297a; }
-.undo { color:var(--wine); min-height:44px; margin:4px auto 0; }
 @media(max-width:879px) { .look { margin-bottom:16px; } }

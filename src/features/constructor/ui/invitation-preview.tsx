@@ -214,7 +214,7 @@ export function InvitationPreview({
   const whisper = currentTheme === "WHISPER";
   const villa = currentTheme === "VILLA_TOSCANA";
   const timelineEvents = villa ? timelineSource.filter(event => event.title.trim()) : timelineSource;
-  const faqItems = villa ? faqSource.filter(item => item.question.trim() || item.answer.trim()) : faqSource;
+  const faqItems = faqSource.filter(item => item.question.trim() || item.answer.trim());
   const cleanMedia = (value: string | null | undefined) => villa && value && isVillaSamplePhoto(value) ? null : value;
   const galleryPhotos = villa ? gallerySources.filter(value => !isVillaSamplePhoto(value)) : gallerySources;
   const dressMoodboard = villa ? dressSources.filter(value => !isVillaSamplePhoto(value)) : dressSources;

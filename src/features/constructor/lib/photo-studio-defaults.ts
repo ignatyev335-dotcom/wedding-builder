@@ -15,4 +15,5 @@ export const journalDate = { calendarStyle: "VERANDA", timerStyle: "SONATA" } as
 export const newPhotoStudioComposer = {
   ...defaultPhotoComposer,
   ...journalStyle,
+  overlay: "BALANCED",
 } satisfies PhotoComposer;

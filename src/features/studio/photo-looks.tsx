@@ -1,12 +1,10 @@
 "use client";
 
-import { Check, Undo2 } from "lucide-react";
+import { Undo2 } from "lucide-react";
 import { defaultPhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { journalDate, journalStyle } from "@/features/constructor/lib/photo-studio-defaults";
+import { looks, PhotoChapterFinishPicker } from "./photo-chapter-finish-picker";
 import s from "./photo-looks.module.css";
-
-const journal = { ...journalStyle, ...journalDate, coverFont:null } as const;
 
 // Store only the parts a look owns. Changing or undoing a look must never
 // restore an older crop, text, guest list or visibility setting.
@@ -29,20 +27,16 @@ export function PhotoLooks({ previous, remember }: {
 }) {
   const v = useWeddingStore();
   const current = snapshot(v);
-  const selected = (Object.keys(journal) as (keyof typeof journal)[]).every(key => current[key] === journal[key]);
 
-  return <section className={s.look} aria-label="Готовый стиль">
-    <button type="button" className={s.journal} data-studio-look={journal.palette} aria-pressed={selected}
-      onClick={() => {
-        if (selected) return;
-        remember(current);
-        apply(journal);
-      }}>
-      <span>Журнал</span>
-      <small>{selected ? <><Check size={15} aria-hidden="true"/>Выбран</> : "Применить"}</small>
-    </button>
+  return <div className={s.look}>
+    <PhotoChapterFinishPicker settings={v.photoComposer ?? defaultPhotoComposer} onPick={code => {
+      const chosen = { ...looks[code], chapterFinish:code, coverFont:null };
+      if ((Object.keys(chosen) as (keyof LookSnapshot)[]).every(key => current[key] === chosen[key])) return;
+      remember(current);
+      apply(chosen);
+    }}/>
     {previous && <button type="button" className={s.undo} data-undo-look onClick={() => { apply(previous); remember(); }}>
-      <Undo2 size={16}/>Вернуть свой стиль
+      <Undo2 size={16}/>Отменить
     </button>}
-  </section>;
+  </div>;
 }

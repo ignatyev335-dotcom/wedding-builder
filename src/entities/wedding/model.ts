@@ -332,6 +332,8 @@ export type WishlistItem = {
   type: "ITEM" | "EXPERIENCE";
 };
 
+export const dressColorLimit = 8;
+
 export type FaqItem = {
   id: string;
   question: string;

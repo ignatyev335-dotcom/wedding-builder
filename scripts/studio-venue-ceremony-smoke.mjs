@@ -51,7 +51,7 @@ try {
   for (const width of [880, 1024, 1440, 1920]) {
     await owner.setViewportSize({width,height:844});
     const area = await editor.boundingBox();
-    assert.ok(area.width >= Math.min(650,width * .44) - 1, width + " keeps room for editing");
+    assert.ok(area.width >= Math.min(760, Math.max(435, width * .40)) - 1, width + " keeps room for editing");
     await preview.getByRole("button",{name:"Компьютер",exact:true}).click();
     assert.ok((await frame.boundingBox()).width <= 920, width + " side preview stays bounded");
     await preview.getByRole("button",{name:"Телефон",exact:true}).click();
@@ -75,7 +75,9 @@ try {
   assert.equal(await preview.locator(venueMark).count(),0,"venue photo replaces the decorative mark in editor");
   const program = owner.locator('[data-studio-block="TIMELINE"]');
   await program.locator("button[aria-expanded]").click();
-  const time = program.getByLabel("Время церемонии",{exact:true});
+  const time = program.locator('input[name="ceremonyTime"]');
+  assert.equal(await program.getByLabel("Время", {exact:true}).first().getAttribute("type"), "time");
+  assert.match(await program.locator("label").first().innerText(),/^Событие 1/);
   await time.fill("16:35");
   await time.blur();
   await owner.locator('#studio-preview [data-vowly-block="TIMELINE"]').getByText("16:35",{exact:true}).waitFor();
@@ -98,11 +100,15 @@ try {
   assert.match((await guest.locator('article [data-vowly-block="TIMELINE"]').textContent()) ?? "",/16:35/);
   await owner.locator('[data-studio-tab="design"]').click();
   await owner.getByRole("tab",{name:"Шаблоны",exact:true}).click();
-  await owner.getByRole("button",{name:"Красное окно",exact:true}).click();
-  await owner.locator('#studio-preview article[data-invitation-theme="FOLK"]').waitFor();
-  await owner.locator('[data-save-state="saved"]').waitFor();
-  await guest.reload();
-  await guest.locator('article[data-invitation-theme="FOLK"] [data-venue-photo] img').waitFor();
+  for (const [name, theme] of [["Minimal Whisper","WHISPER"], ["Villa Toscana","VILLA_TOSCANA"], ["Жар-птица","FIREBIRD"], ["Красное окно","FOLK"]]) {
+    const selector = 'article[data-invitation-theme="' + theme + '"] :is([data-venue-photo] img, img[data-venue-photo])';
+    await owner.getByRole("button",{name,exact:true}).click();
+    await owner.locator("#studio-preview " + selector).waitFor({state:"attached"});
+    await owner.locator('[data-save-state="saved"]').waitFor();
+    await guest.reload();
+    await guest.locator(selector).waitFor({state:"attached"});
+    assert.match(await guest.locator(selector).getAttribute("src"), /^data:image\/jpeg/, name);
+  }
   assert.equal(await guest.locator(venueMark).count(),0,"venue photo also replaces the Red Window emblem");
   await owner.locator('[data-studio-tab="content"]').click();
   if (await map.getAttribute("data-open") !== "true") await map.getByRole("button",{name:"Место встречи",exact:true}).click();

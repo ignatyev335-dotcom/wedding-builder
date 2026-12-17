@@ -72,7 +72,10 @@ export const PhotoChapterIcon = memo(function PhotoChapterIcon({ chapter, pack }
     fill="none" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
     {pack === "PORCELAIN" ? <PorcelainChapter chapter={chapter}/> : pack === "ETCHING"
       ? <EtchedChapter chapter={chapter}/> : pack === "RELIEF" ? <Enamel chapter={chapter}/> : pack === "CUTOUT"
-      ? <path d={cutout[chapter]} fill="currentColor" fillRule="evenodd"/>
-      : <path d={ink[chapter]} stroke="currentColor" strokeWidth="1.8"/>}
+      ? <g transform="translate(3 3) scale(.9)" fillRule="evenodd">
+        <path d={cutout[chapter]} transform="translate(0 1.8)" fill="currentColor" opacity=".22"/>
+        <path d={cutout[chapter]} fill="currentColor"/>
+      </g>
+      : <path d={ink[chapter]} stroke="currentColor" strokeWidth="1.25"/>}
   </svg>;
 });

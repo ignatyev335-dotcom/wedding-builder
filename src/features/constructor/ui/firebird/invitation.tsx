@@ -127,7 +127,7 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
     {!!d.dressMoodboard.length && <Album photos={d.dressMoodboard} language={language}/>}
   </>);
   if (!after && platform.mapEnabled && show.MAP) chapters.MAP = leaf("MAP",<>
-    {d.venuePhoto ? <Image className={s.place} src={d.venuePhoto} width={760} height={500} unoptimized
+    {d.venuePhoto ? <Image data-venue-photo="" className={s.place} src={d.venuePhoto} width={760} height={500} unoptimized
       alt={word("Место встречи","Venue","婚礼场地")}/> : <Embroidery kind="gate"/>}
     <div className={s.caption}>
       <h2>{d.venueName || word("Место встречи","The venue","婚礼场地")}</h2>
@@ -185,9 +185,10 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
       <a href={"sms:"+phone}>{word("Написать","Message","发短信")}</a>
     </div>}
   </>);
-  if (!after && !hidden?.includes("FAQ") && d.faqItems.length) chapters.FAQ = leaf("FAQ",<>
+  const faqItems = d.faqItems.filter(item => item.question.trim() || item.answer.trim());
+  if (!after && !hidden?.includes("FAQ") && faqItems.length) chapters.FAQ = leaf("FAQ",<>
     <h2>{word("Вопросы и ответы","Questions & answers","常见问题")}</h2>
-    <div className={s.questions}>{d.faqItems.map(item=><details key={item.id}>
+    <div className={s.questions}>{faqItems.map(item=><details key={item.id}>
       <summary>{item.question || word("Вопрос","Question","问题")}</summary>
       <p>{item.answer}</p>
     </details>)}</div>

@@ -29,7 +29,7 @@ export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;
 export const photoComposerTextLimit = 200;
 export const photoKickerLimit = 80;
 export const photoChapterIconCodes = ["NONE", "INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"] as const;
-export const photoChapterFinishCodes = ["JOURNAL", "LINE", "PAPER", "RELIEF", "LACE"] as const;
+export const photoChapterFinishCodes = ["JOURNAL", "LINE", "PAPER", "RELIEF", "LACE", "BOTANIC"] as const;
 export type PhotoChapterFinish = typeof photoChapterFinishCodes[number];
 export const defaultPhotoChapterFinish: PhotoChapterFinish = "LINE";
 export const photoLetteringCodes = [
@@ -47,7 +47,7 @@ export type PhotoLettering = typeof photoLetteringCodes[number];
 export const photoLetterings = {
   JOURNAL:   { label: "Журнал",    font: "CORMORANT",  flow: "stack", join: "union" },
   CLASSIC:   { label: "Классика",  font: "CORMORANT",  flow: "auto",  join: "amp" },
-  SIGNATURE: { label: "Автограф",  font: "MARCK",      flow: "stack", join: "heart" },
+  SIGNATURE: { label: "Автограф",  font: "CAVEAT",     flow: "stack", join: "heart" },
   VOGUE:     { label: "Модный дом",font: "PLAYFAIR",   flow: "stack", join: "slash" },
   AIR:       { label: "Воздух",    font: "MONTSERRAT", flow: "row",   join: "plus" },
   VOWS:      { label: "Клятва",    font: "ORANIENBAUM",flow: "stack", join: "rings" },
@@ -75,7 +75,7 @@ export const photoLetterings = {
   FILM:      { label: "Кино",      font: "MONTSERRAT", flow: "row",   join: "slash" },
   FOLIO:     { label: "Фолиант",   font: "ORANIENBAUM",flow: "row",   join: "and" },
   MOON:      { label: "Лунный свет",font:"CORMORANT",  flow: "stack", join: "stars" },
-  PROMISE:   { label: "Обещание",  font: "MARCK",      flow: "stack", join: "amp" },
+  PROMISE:   { label: "Обещание",  font: "BAD_SCRIPT", flow: "stack", join: "amp" },
 } as const satisfies Record<PhotoLettering, { label: string; font: string; flow: "auto" | "stack" | "row"; join: string }>;
 
 export const letteringGroups = {

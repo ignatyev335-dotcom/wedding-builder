@@ -92,10 +92,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   }
 
   const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
-      <header className={d.collectionHeading}>
-        <h1 className={s.heading}>Шаблоны</h1>
-        <p>Выберите оформление. Имена, дата и тексты сохранятся.</p>
-      </header>
+      <h1 className={s.visuallyHidden}>Шаблоны</h1>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
           const chosen = item.code === v.currentTheme && !legacyPhoto;
