@@ -94,24 +94,12 @@
   .print { animation: layPrint .5s cubic-bezier(.2,.8,.2,1) both; }
   @keyframes layPrint { from { opacity:0; transform:translate(6px, -7px) rotate(10deg); } }
 }
-.sections .chapterIcon { display:none; }
-@media (pointer:coarse) and (not (any-pointer:fine)) and (max-width:879px) {
-  .sections .drag { display:none; }
-  .sections [data-studio-block] button[aria-expanded] .chapterIcon {
-    display:block; color:var(--wine); transform:none;
-  }
-  .sections [data-studio-block] > div:first-child { padding-inline:0; gap:6px; }
-  .sections [data-open="true"] > div:first-child::before { left:-9px; }
-}
 .toolbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-width: 0;
-  gap: 8px;
-  padding: 10px var(--workspace-pad) 8px;
+  margin: 0;
+  padding: 16px var(--workspace-pad) 12px;
+  font: 500 30px/1.15 var(--studio-serif);
+  letter-spacing: -.025em;
 }
-.toolbar h2 { font: 500 30px/1.15 var(--studio-serif); letter-spacing:-.025em; }
 .note {
   color: var(--workspace-copy);
   font: 400 14px/1.5 var(--studio-sans);
@@ -149,7 +137,6 @@
 }
 .sections [data-studio-block] > div:first-child :is(button, span) > svg { flex-shrink: 0; }
 .after > button { border: 0; padding-inline: var(--workspace-pad); }
-.toolbar button { min-height: 44px; }
 .preview {
   display: inline-flex;
   align-items: center;
@@ -180,7 +167,7 @@
   background-color: var(--sheet);
 }
 .sections [data-open="true"] > div:first-child { position: relative; }
-.sections [data-studio-block="GALLERY"][data-open="true"] > div:nth-child(2) > button:first-of-type {
+.sections [data-studio-block="GALLERY"][data-open="true"] > div:last-child:not(.moveOptions) > button:first-of-type {
   width:100%; min-height:80px; padding:14px 16px; border:1px dashed var(--wine);
   background:color-mix(in srgb,var(--tint) 45%,var(--sheet)); border-radius:12px;
   font:550 15px/1.45 var(--studio-sans);
@@ -194,7 +181,7 @@
   background: var(--wine);
   pointer-events: none;
 }
-.sections [data-open="true"] > div:nth-child(2) { padding: 3px 8px 17px; }
+.sections [data-open="true"] > div:last-child:not(.moveOptions) { padding: 3px 8px 17px; }
 .sections [data-open="true"] > div:first-child .rowLabel { color: var(--wine); font-weight: 650; }
 .sections [data-open="true"] button { min-height: 44px; }
 @media (forced-colors: active) {
@@ -203,18 +190,20 @@
     forced-color-adjust: none;
   }
 }
-.sections[data-sorting="true"] .toolbar {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  background: var(--sheet);
-  border-radius: 14px 14px 0 0;
-  border-bottom: 1px solid var(--rule);
+.moveOptions { display: flex; padding: 0 6px 8px; gap: 8px; }
+.moveOptions button {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  border-radius: 8px;
+  background: var(--tint);
+  color: var(--wine);
+  font-size: 14px;
 }
-.sections[data-sorting="true"] .note { margin: 12px var(--workspace-pad); }
-.sections[data-sorting="true"] [data-studio-block] { scroll-margin-top: 56px; }
-.sections[data-sorting="true"] [data-visibility="hidden"] { color: var(--soft); }
-.sections [data-block-move] { width: 44px; }
+.moveOptions button:disabled { opacity: .45; }
 .event {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(112px, 27cqi, 140px) 44px;
@@ -247,9 +236,29 @@
   .preview { display: none; }
 }
 
-.drag { display: grid; flex: none; width: 30px; min-height: 44px; place-items: center; cursor: grab; }
-.drag:active { cursor: grabbing; }
-@media (pointer: coarse) { .drag { display: none; } }
+/* Only the grip owns the gesture. Swiping anywhere else scrolls the form. */
+button.drag {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  margin-inline: -8px;
+  padding: 0;
+  flex: none;
+  border-radius: 8px;
+  touch-action: none;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  color: var(--workspace-copy);
+}
+.sections button.drag:not(:disabled) { cursor: grab; }
+.sections button.drag:active { cursor: grabbing; }
+.drag svg { pointer-events: none; }
+.drag[aria-pressed=true] { color: var(--wine); background: var(--tint); }
+@media (hover: hover) {
+  .drag:hover { color: var(--wine); background: var(--tint); }
+}
 /* The original slot stays put, but only the lifted card is visible. */
 .sections [data-dragging="true"] {
   border-style: dashed;
@@ -268,30 +277,28 @@
   background: var(--sheet);
   box-shadow: 0 12px 30px #4c231e32, 0 2px 6px #4c231e12;
 }
-.floating .drag { width: 26px; margin-left: -5px; color: var(--wine); }
+.floating .drag { color: var(--wine); }
 .floating .rowLabel { flex: 1; }
 .floating :is(button, span) > svg { flex-shrink: 0; }
 
-/* The grip has its own hit target, separate from opening or hiding a block. */
-.sections .drag {
-  width: 26px;
-  margin-left: -5px;
-  user-select: none;
-  color: #89776b;
-  border-radius: 6px;
-}
-.sections .drag svg { pointer-events: none; }
-.sections .drag:empty { visibility: hidden; }
-.sections .drag:hover { color: var(--wine); background: #52614410; }
 .sections .rowLabel { flex: 1; }
-@media (any-pointer: fine) { .sections .drag { display: grid; } }
+@media (max-width: 879px) {
+  .sections [data-studio-block] > div:first-child, .floating { padding-inline: 0; gap: 5px; }
+  .sections [data-studio-block] button[aria-expanded], .floating button[aria-expanded] { gap: 4px; }
+  .sections [data-open="true"] > div:first-child::before { left: -9px; }
+  button.drag { margin-inline: -9px 0; }
+  .floating .rowLabel small { display: none; }
+  .sections [data-drop-edge] { background: var(--tint); }
+}
 .sections [data-drop-edge]::after {
   content: "";
   position: absolute;
   pointer-events: none;
   inset-inline: 0;
-  height: 2px;
+  height: 3px;
+  border-radius: 2px;
   background: var(--wine);
+  z-index: 1;
 }
 .sections [data-drop-edge="before"]::after { top: -5px; }
 .sections [data-drop-edge="after"]::after { bottom: -5px; }

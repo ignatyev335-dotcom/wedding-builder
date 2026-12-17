@@ -676,6 +676,40 @@ export function InvitationPreview({
       chapters={invitationChapters.props.children} closing={closing} signature={signature}/></>;
   }
 
+  // Keep the original cover-to-greeting layout unless the couple moved it.
+  const welcomeMoved = blockOrder.indexOf("WELCOME") > 0;
+  const welcomeSection = !activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled && (
+    <section className="wedding-welcome" data-vowly-block="WELCOME">
+      <div className={themeStyle.salutation}>
+        {folk && (partnerOneName || partnerTwoName) ? <div className={folkStyle.seal} data-emblem="WELCOME" aria-hidden="true">
+          {[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join("·")}
+        </div> : ornament("WELCOME")}
+        {modernChapters || whisper ? (
+          <>
+            <h2>{greetingName || t.dearGuests}</h2>
+            <p>{invitationText.trim() ? invitationText : t.welcome}</p>
+          </>
+        ) : (
+          <>
+            {greetingName ? <span className={folk ? folkStyle.salute : undefined}>{greetingName}</span>
+              : chapterRubrics && <span>{t.dearGuests}</span>}
+            <h2>{t.welcome}</h2>
+            <p>{invitationText}</p>
+          </>
+        )}
+      </div>
+      {hasDesignedCover && actualDate && (
+        <WeddingDateCard
+          date={actualDate}
+          language={language}
+          theme={currentTheme}
+          calendarStyle={calendarStyle}
+        />
+      )}
+      {!isPublic && sectionControl?.("WELCOME")}
+    </section>
+  );
+
   const invitation = (
     <article
       className={`${themeStyle.invitation} ${chapterSurface} ${collectionStyle.invitation} ${folkEdition} ${whisper ? whisperStyle.edition : ""} ${hasDesignedCover ? themeStyle.composed : ""} wedding-site-preview wedding-theme-${currentTheme.toLowerCase()} wedding-font-${fontCode.toLowerCase()} photo-mask-${photoMask.toLowerCase()} card-style-${cardStyle.toLowerCase()} ${
@@ -820,39 +854,9 @@ export function InvitationPreview({
         />
       )}
 
-      {!activePostWeddingMode && !hiddenBlocks?.includes("WELCOME") && platformContent.greetingEnabled && (
-        <section className="wedding-welcome" data-vowly-block="WELCOME">
-          <div className={themeStyle.salutation}>
-            {folk && (partnerOneName || partnerTwoName) ? <div className={folkStyle.seal} data-emblem="WELCOME" aria-hidden="true">
-              {[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join("·")}
-            </div> : ornament("WELCOME")}
-            {modernChapters || whisper ? (
-              <>
-                <h2>{greetingName || t.dearGuests}</h2>
-                <p>{invitationText.trim() ? invitationText : t.welcome}</p>
-              </>
-            ) : (
-              <>
-                {greetingName ? <span className={folk ? folkStyle.salute : undefined}>{greetingName}</span>
-                  : chapterRubrics && <span>{t.dearGuests}</span>}
-                <h2>{t.welcome}</h2>
-                <p>{invitationText}</p>
-              </>
-            )}
-          </div>
-          {hasDesignedCover && actualDate && (
-            <WeddingDateCard
-              date={actualDate}
-              language={language}
-              theme={currentTheme}
-              calendarStyle={calendarStyle}
-            />
-          )}
-          {!isPublic && sectionControl?.("WELCOME")}
-        </section>
-      )}
-
+      {!welcomeMoved && welcomeSection}
       <OrderedChapters order={blockOrder} prefix={chapterId}>
+        {welcomeMoved && welcomeSection}
         {invitationChapters.props.children}
         {guestCanReply && rsvpSection}
       </OrderedChapters>

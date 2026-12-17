@@ -167,6 +167,7 @@ export function cleanCoverFocus(value: unknown): CoverFocus | null {
 }
 
 export const contentBlockCodes = [
+  "WELCOME",
   "GALLERY",
   "COUNTDOWN",
   "TIMELINE",
@@ -180,29 +181,33 @@ export const contentBlockCodes = [
 ] as const;
 export type ContentBlockCode = (typeof contentBlockCodes)[number];
 
-// Older documents have nine chapters: Love Story was always immediately
-// after the greeting. Repair read-only projections without rewriting storage.
+// Early editors pinned the greeting, and the oldest also pinned Love Story.
+// Only supply the missing prefix; keep the couple's saved sequence intact.
 export function normalizeBlockOrder(raw: unknown): ContentBlockCode[] {
   const values = Array.isArray(raw) ? raw : [];
   const order = new Set(values.filter((code): code is ContentBlockCode => contentBlockCodes.includes(code)));
-  if (!order.has("GALLERY")) return ["GALLERY", ...order, ...contentBlockCodes.filter(code => code !== "GALLERY" && !order.has(code))];
-  return [...order, ...contentBlockCodes.filter(code => !order.has(code))];
+  if (!order.has("GALLERY")) {
+    order.delete("WELCOME");
+    return ["WELCOME", "GALLERY", ...order, ...contentBlockCodes.slice(2).filter(code => !order.has(code))];
+  }
+  const normalized: ContentBlockCode[] = order.has("WELCOME") ? [] : ["WELCOME"];
+  return [...normalized, ...order, ...contentBlockCodes.slice(2).filter(code => !order.has(code))];
 }
 
-// Accept a complete order from either version, but never a duplicate, a
-// missing non-gallery section, or WELCOME (fixed by the template).
 export function completeBlockOrder(order: ContentBlockCode[]) {
   return new Set(order).size === order.length &&
-    contentBlockCodes.every(code => code === "GALLERY" || order.includes(code));
+    (!order.includes("WELCOME") || order.includes("GALLERY")) &&
+    contentBlockCodes.slice(2).every(code => order.includes(code));
 }
 
 export function savedBlockOrder(order: ContentBlockCode[], existing: object) {
-  if (order.includes("GALLERY")) return order;
-  // A tab opened before this release cannot express a gallery position.
-  const stored = "blockOrder" in existing ? existing.blockOrder : undefined;
-  const index = normalizeBlockOrder(stored).indexOf("GALLERY");
+  if (order.includes("WELCOME")) return order;
+  // A stale tab cannot express a slot for a chapter that used to be fixed.
+  const stored = normalizeBlockOrder("blockOrder" in existing ? existing.blockOrder : undefined);
   const next = [...order];
-  next.splice(index, 0, "GALLERY");
+  stored.forEach((code, index) => {
+    if (!order.includes(code)) next.splice(index, 0, code);
+  });
   return next;
 }
 

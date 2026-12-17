@@ -39,7 +39,7 @@ type Appearance =
   | { kind: "template"; name: string; customizable: boolean }
   | { kind: "legacy"; designThemes: DesignThemeOption[] };
 
-type VisualBlockCode = ContentBlockCode | "HERO" | "WELCOME" | "POST_WEDDING";
+type VisualBlockCode = ContentBlockCode | "HERO" | "POST_WEDDING";
 
 type VisualEditorDraft = {
   id: string;
@@ -375,7 +375,7 @@ export function VisualEditorClient({
           <label className={ui.field}>
             <span>Раздел приглашения</span>
             <select value={selectedBlock} onChange={event => selectBlock(event.target.value as VisualBlockCode)}>
-              {(["HERO", "WELCOME", ...draft.blockOrder, "POST_WEDDING"] as VisualBlockCode[]).map(block =>
+              {(["HERO", ...draft.blockOrder, "POST_WEDDING"] as VisualBlockCode[]).map(block =>
                 <option value={block} key={block}>{blockLabels[block]}</option>)}
             </select>
           </label>

@@ -48,10 +48,10 @@
 .minor, .cue, .photoNote, .hint { color:var(--studio-dim); text-wrap:pretty; font-size:15px; }
 .form { grid-area:form; display:grid; gap:25px; align-self:start; }
 .names { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
-.field { display:grid; font-size:14px; font-weight:500; min-width:0; color:var(--studio-dim); }
-.field input { width:100%; min-width:0; border-radius:0; background:none; padding:9px 0; min-height:52px; border:0; border-bottom:1px solid #97a6a4; font:400 20px/1.4 var(--studio-sans); color:var(--studio-ink); }
+.field { display:grid; grid-template-columns:minmax(0,1fr); font-size:14px; font-weight:500; min-width:0; color:var(--studio-dim); }
+.field :is(input, [data-wedding-date-value]) { width:100%; min-width:0; border-radius:0; background:none; padding:9px 0; min-height:52px; border:0; border-bottom:1px solid #97a6a4; font:400 20px/1.4 var(--studio-sans); color:var(--studio-ink); }
 .field input:focus-visible { outline:none; box-shadow:0 2px var(--studio-wine); }
-.field input::-webkit-date-and-time-value { text-align:left; }
+.field input:focus + [data-wedding-date-value] { box-shadow: inset 0 -1px var(--studio-wine); }
 .field input::placeholder { color:#718182; }
 .check { display:flex; gap:12px; font-size:14px; cursor:pointer; }
 .check a { text-decoration:underline; text-underline-offset:3px; }
@@ -167,7 +167,7 @@
   .fitting .photoNote, .fitting .cue { font-size:13px; }
   .fittingActions { grid-column:1/-1; margin:0; gap:0 clamp(12px,6vw,32px); }
   .fittingActions :is(a,button) { font-size:13px; gap:4px; }
-  .field input { font-size:17px; min-height:45px; }
+  .field :is(input, [data-wedding-date-value]) { font-size:17px; min-height:45px; }
   .form { gap:18px; }
   .primary { height:52px; }
   .hint { margin-top:0; }

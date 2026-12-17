@@ -11,9 +11,9 @@ const shots = process.env.VOWLY_SCREEN_DIR;
 if (shots) await mkdir(shots, { recursive: true });
 
 try {
-  for (const width of [1440, 320]) {
-    const phone = width === 320;
-    const page = await browser.newPage({ viewport: { width, height: 900 }, hasTouch: phone, reducedMotion: "reduce" });
+  for (const width of [320, 390, 1440]) {
+    const phone = width < 880;
+    const page = await browser.newPage({ viewport: { width, height: phone ? 720 : 900 }, hasTouch: phone, isMobile: phone, reducedMotion: "reduce" });
     await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
@@ -24,6 +24,22 @@ try {
     await page.locator('[name="partnerTwoName"]').fill("Лада");
     await page.locator('input[name="weddingDate"]').fill("2031-07-14");
     await page.locator('input[name="acceptedTerms"]').check();
+    const dateAligned = async (container) => {
+      const stats = await container.evaluate(root => {
+        const node = selector => root.querySelector(selector);
+        const first = node("[name=partnerOneName]");
+        const last = node("[name=partnerTwoName]");
+        const date = node("[data-wedding-date-value]");
+        const field = node("[name=weddingDate]");
+        const bounds = date.getBoundingClientRect();
+        const matches = el => Math.abs(el.getBoundingClientRect().height - bounds.height) < 1;
+        return [bounds.left === first.getBoundingClientRect().left, bounds.right === last.getBoundingClientRect().right,
+          matches(first), matches(last), matches(field), date.scrollWidth <= date.clientWidth,
+          getComputedStyle(first).paddingLeft === getComputedStyle(date).paddingLeft, date.textContent];
+      });
+      assert.deepEqual(stats, [true, true, true, true, true, true, true, "14 июля 2031"]);
+    };
+    if (phone) await dateAligned(page.locator("form").filter({has:page.locator("[name=weddingDate]")}));
     await page.getByTestId("create-invitation").click();
     await page.waitForURL(/\/builder\//);
     const editor = page.locator('[data-studio-page="content"]');
@@ -35,8 +51,16 @@ try {
     const before = await order();
     const [welcome, gallery, first] = before;
     assert.deepEqual([welcome, gallery], ["WELCOME", "GALLERY"]);
-    assert.equal(await list.getAttribute("data-sorting"), "false");
-    assert.equal(await grip(welcome).count(), 0, "Invitation is the only fixed section");
+    assert.equal(await list.getByRole("button", { name: "Порядок" }).count(), 0);
+    assert.equal(await list.locator("[data-block-drag]").count(), before.length);
+    assert.ok(await grip(welcome).isVisible());
+    if (phone) await dateAligned(editor);
+    else {
+      assert.equal(await editor.locator("[data-wedding-date-value]").isVisible(), false);
+      const date = editor.locator("[name=weddingDate]");
+      assert.ok(await date.isVisible());
+      assert.equal((await date.boundingBox()).height, (await date.locator("..").boundingBox()).height);
+    }
     // Make Love Story visible in the actual preview without any external uploads.
     const saveReady = page.locator('[data-save-state="saved"]');
     const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==";
@@ -75,23 +99,57 @@ try {
       await float.waitFor({state:"hidden"});
       if (save) assert.ok((await save).ok());
     };
+    const touch = phone ? await page.context().newCDPSession(page) : null;
+    const finger = (type, x, y) => touch.send("Input.dispatchTouchEvent", {
+      type, touchPoints: x == null ? [] : [{ x, y, id: 1 }],
+    });
+    const swipe = async (source, target, cancel = false) => {
+      // Keep both handles in view, even when moving an expanded card.
+      await list.evaluate((el,[source,target]) => {
+        const y = code => el.querySelector("[data-block-drag=" + code + "]").getBoundingClientRect().top + 24;
+        window.scrollBy(0, (y(source) + y(target) - innerHeight) / 2);
+      }, [source,target]);
+      const start = await grip(source).boundingBox();
+      const finish = await grip(target).boundingBox();
+      const x = start.x + start.width / 2;
+      const y = start.y + start.height / 2;
+      await finger("touchStart", x, y);
+      await finger("touchMove", x + 5, y + 15);
+      const floating = page.locator("[data-section-drag-card]");
+      await floating.waitFor({timeout:3000});
+      await finger("touchMove", x + 12, finish.y + finish.height / 2);
+      await row(target).locator("xpath=self::*[@data-drop-edge]").waitFor({timeout:3000});
+      if (shots) await page.screenshot({path:shots+"/touch-drag-"+source+"-"+width+".png"});
+      const save = cancel ? null : saved();
+      await finger(cancel ? "touchCancel" : "touchEnd");
+      await floating.waitFor({state:"hidden"});
+      if (save) assert.ok((await save).ok());
+      assert.equal(await list.locator("[data-block-drag][aria-pressed=true]").count(), 0);
+    };
     if (phone) {
-      assert.equal(await grip(gallery).isVisible(), false);
-      await list.getByRole("button", { name: "Порядок" }).tap();
-      const save = saved();
-      await row(gallery).locator('[data-block-move="1"]').tap();
-      await list.getByRole("button", { name: "Готово" }).tap();
-      assert.ok((await save).ok());
+      const box = await grip(gallery).boundingBox();
+      assert.ok(box.width >= 44 && box.height >= 44);
+      // A gesture on text scrolls the page without picking up a chapter.
+      await grip(gallery).evaluate(el => el.scrollIntoView({block:"center"}));
+      const initialY = await page.evaluate(() => scrollY);
+      const title = await row(gallery).locator("button[aria-expanded]").boundingBox();
+      const cx = title.x + title.width / 2;
+      await finger("touchStart", cx, title.y + 32);
+      for (let i=1;i<=5;i++) await finger("touchMove",cx,title.y + 32 - i*14);
+      await finger("touchEnd");
+      await page.waitForFunction(y => scrollY > y + 8, initialY);
+      assert.equal(await page.locator("[data-section-drag-card]").count(), 0);
+      assert.deepEqual(await order(),before);
+      await swipe(gallery,first,true);
+      assert.deepEqual(await order(),before);
+      await swipe(gallery,first);
     } else {
-      assert.ok(await grip(gallery).isVisible(), "Mouse users can drag Love Story before opening «Порядок»");
-      assert.equal(await list.locator("[data-block-drag]").count(), before.length - 1);
       const accordion = row(gallery).locator("button[aria-expanded]");
       if (await accordion.getAttribute("aria-expanded") !== "true") await accordion.click();
       await drag(gallery,first,"after",true);
       assert.deepEqual(await order(),before,"Escape cancels without changing section order");
       await drag(gallery,first,"after");
       assert.equal(await row(gallery).getAttribute("data-open"), "true", "Moving an open row keeps it open");
-      assert.equal(await list.getAttribute("data-sorting"), "false");
       assert.equal(await list.locator("[data-drop-edge], [data-dragging]").count(), 0);
     }
     const expected = [...before];
@@ -105,12 +163,43 @@ try {
     await page.reload();
     await list.waitFor();
     assert.deepEqual(await order(), expected, "Order and Love Story position survive saving and reloading");
-    if (!phone) {
+    if (phone) {
+      await swipe(gallery,first);
+      assert.deepEqual(await order(), before);
+      await swipe(welcome,first);
+      assert.deepEqual((await order()).slice(0,3),[gallery, first, welcome]);
+      assert.deepEqual((await previewOrder()).filter(code=>[welcome,gallery,first].includes(code)),[gallery, first, welcome]);
+      await page.reload();
+      await list.waitFor();
+      assert.deepEqual((await order()).slice(0,3),[gallery, first, welcome]);
+      await swipe(welcome,gallery);
+      assert.deepEqual(await order(), before);
+      await grip(welcome).tap();
+      const next = saved();
+      await row(welcome).getByRole("button",{name:"Ниже"}).tap();
+      assert.ok((await next).ok());
+      assert.equal((await order())[1],welcome);
+      const dragToEnd = await grip(welcome).boundingBox();
+      const nav = await page.locator("nav[aria-label*=Редактор]").boundingBox();
+      const x = dragToEnd.x + dragToEnd.width / 2;
+      await finger("touchStart", x, dragToEnd.y + dragToEnd.height / 2);
+      await finger("touchMove", x, nav.y - 12);
+      await list.locator("[data-studio-block=RSVP][data-drop-edge=after]").waitFor({timeout:6000});
+      const saveLast = saved();
+      await finger("touchEnd");
+      assert.ok((await saveLast).ok());
+      assert.equal((await order()).at(-1),welcome);
+      assert.equal((await previewOrder()).at(-1),welcome);
+    } else {
       await drag(gallery,first,"before");
       assert.deepEqual(await order(), before, "Dragging back up restores the original order");
+      await grip(welcome).press("ArrowDown");
+      assert.equal((await order())[1], welcome);
+      await grip(welcome).press("ArrowUp");
+      assert.deepEqual(await order(), before);
     }
     assert.deepEqual(errors, []);
     await page.close();
-    console.log("PASS", width, phone ? "touch arrow fallback" : "direct mouse drag both ways, open state, insertion mark", "and persistence");
+    console.log("PASS", width, phone ? "touch drag, cancellation, greeting, tap fallback, date geometry" : "direct mouse drag both ways, open state, insertion mark", "and persistence");
   }
 } finally { await browser.close(); }

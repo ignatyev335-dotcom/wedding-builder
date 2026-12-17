@@ -7,6 +7,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
 import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
+import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
 import { getEditorialTheme, isPhotoTheme, requiresCoverPhoto, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -187,8 +188,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           </div>
           <label className={s.field}>
             Дата свадьбы
-            <input name="weddingDate" type="date" required value={draft.weddingDate}
-              max="9999-12-31" onChange={(event) => update({ weddingDate: event.target.value })} />
+            <WeddingDateField required value={draft.weddingDate} onChange={weddingDate => update({ weddingDate })}/>
           </label>
           <label className={s.check}>
             <input type="checkbox" name="acceptedTerms" required checked={draft.acceptedTerms}

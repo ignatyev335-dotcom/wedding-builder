@@ -200,6 +200,18 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
     </div>
   </>);
 
+  const order = normalizeBlockOrder(d.blockOrder);
+  if (!after) chapters.WELCOME = !hidden?.includes("WELCOME") && platform.greetingEnabled && leaf("WELCOME",<>
+    <div className={s.greeting}>
+      <div className={s.letter}>
+        <h2>{to || (showcase ? word("Дорогие Анна и Илья!", "Dear Anna and Ilya!", "亲爱的安娜和伊利亚！") : t.dearGuests)}</h2>
+        <p>{d.invitationText.trim() || t.welcome}</p>
+        <Vine/>
+      </div>
+    </div>
+    <div className={s.spring}><PaintedMonth date={d.weddingDate} language={language}/></div>
+  </>);
+
   const root = s.story+" wedding-site-preview";
   if (rehearsal) return <div className="public-invitation" data-invitation-ready="true" data-public-theme="FIREBIRD">
     {!canReply && <p data-rsvp-hidden="">{after ? "После свадьбы гости не видят анкету." : "Анкета сейчас скрыта в приглашении. Здесь её можно проверить."}</p>}
@@ -219,17 +231,8 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
       {showcase && !!d.galleryPhotos.length && <a className={s.action} href={"#"+prefix+"GALLERY"}>Смотреть фотографии</a>}
       {d.postWeddingPhotoUrl && <a className={s.action} href={d.postWeddingPhotoUrl} target="_blank" rel="noopener noreferrer">
         {word("Смотреть фотографии","View photos","查看照片")}</a>}
-    </>) : !hidden?.includes("WELCOME") && platform.greetingEnabled && leaf("WELCOME",<>
-      <div className={s.greeting}>
-        <div className={s.letter}>
-          <h2>{to || (showcase ? word("Дорогие Анна и Илья!", "Dear Anna and Ilya!", "亲爱的安娜和伊利亚！") : t.dearGuests)}</h2>
-          <p>{d.invitationText.trim() || t.welcome}</p>
-          <Vine/>
-        </div>
-      </div>
-      <div className={s.spring}><PaintedMonth date={d.weddingDate} language={language}/></div>
-    </>)}
-    <div className={s.chapters+" wedding-sortable-blocks"}>{normalizeBlockOrder(d.blockOrder).map(code=>chapters[code])}</div>
+    </>) : order[0] === "WELCOME" && chapters.WELCOME}
+    <div className={s.chapters+" wedding-sortable-blocks"}>{order.map(code => code === "WELCOME" && order[0] === code ? null : chapters[code])}</div>
     <footer className={s.farewell}>
       <div><Embroidery kind="doves"/><p>{word("С любовью","With love","爱你们的")}</p><strong>{names}</strong></div>
       {showcase && !after && <Link className={s.action} href="/demo/firebird/after-wedding">Как выглядит после свадьбы</Link>}

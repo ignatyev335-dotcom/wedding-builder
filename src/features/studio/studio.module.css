@@ -315,8 +315,8 @@ h2.heading { font-size: 29px; }
 .event { grid-template-columns: minmax(88px, .75fr) minmax(0, 1.25fr) auto; gap: 6px; align-items: end; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px; min-width: 0; text-align: left; }
 .field > span { font: 500 14px/1.35 var(--studio-sans); color: var(--vowly-brand-muted); }
-.field :is(input,textarea,select) {
-  display: block;
+.field :is(input,textarea,select) { display: block; }
+.field :is(input,textarea,select,[data-wedding-date-value]) {
   width: 100%;
   min-width: 0;
   max-width: 100%;
@@ -338,7 +338,7 @@ h2.heading { font-size: 29px; }
 .field :is(input,textarea)::placeholder { color: #98877b; }
 .field input::-webkit-date-and-time-value { text-align: left; }
 .field textarea { resize: vertical; min-height: 112px; }
-.field input:is([type="date"],[type="time"]) { padding-inline: 8px; }
+.field input[type="time"] { padding-inline: 8px; }
 .field input::-webkit-calendar-picker-indicator { cursor: pointer; margin: 0; padding: 0; }
 .textButton, .remove, .back { border: 0; padding: 0; background: none; color: var(--wine); font: 500 14px/1.35 var(--studio-sans); min-height: 42px; }
 .remove, .back { align-self: flex-start; }
@@ -384,7 +384,6 @@ h2.heading { font-size: 29px; }
 }
 .toggle[aria-checked="true"]::before { background: var(--wine); }
 .toggle[aria-checked="true"] span { transform: translateX(22px); }
-.arrows { display: flex; align-items: center; gap: 3px; }
 .icon { display: grid; place-items: center; width: 41px; height: 44px; color: var(--wine); border-radius: 8px; }
 .icon:disabled { opacity: .25; }
 .inset { padding: 6px 0 20px; }
@@ -706,7 +705,7 @@ h2.heading { font-size: 29px; }
   .status { font-size: 11px; }
   .status svg, .status i { display: none; }
   .event { grid-template-columns: minmax(85px, .75fr) minmax(0, 1fr) auto; gap: 4px; }
-  .field input, .field textarea { padding-inline: 6px; }
+  .field :is(input, textarea, [data-wedding-date-value]) { padding-inline: 10px; }
   .event .icon { width: 33px; }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -901,7 +900,7 @@ h2.heading { font-size: 29px; }
   .paper[data-interactive] [data-vowly-block] .chapterEdit { height:44px; width:44px; }
 }
 .studio .field :is(input,textarea,select), .studio .rowText { color:var(--vowly-ink); }
-.studio .field :is(input,textarea,select) { border-radius:9px; }
+.studio .field :is(input,textarea,select,[data-wedding-date-value]) { border-radius:9px; }
 .studio .paper[data-interactive] [data-vowly-block="RSVP"] button.chapterEdit {
   padding:0; width:44px; height:44px; min-height:44px; margin:0;
 }

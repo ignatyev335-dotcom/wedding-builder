@@ -125,7 +125,7 @@ try {
     await row("DRESS_CODE").click();
     await editor.getByText("Палитры и примеры образов", {exact:true}).click();
     const dress = editor.locator('[data-studio-block="DRESS_CODE"]');
-    assert.equal(await dress.locator("button[aria-pressed]").count(), 8);
+    assert.equal(await dress.locator("button[aria-pressed]:not([data-block-drag])").count(), 8);
     const addShade = dress.getByText("Добавить оттенок");
     for (let n=0; n<3; n++) await addShade.click();
     assert.equal(await dress.locator('input[type="color"]').count(), 8);

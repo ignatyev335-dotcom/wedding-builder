@@ -101,12 +101,12 @@ test("admin editor targets the requested project and shares the owner's draft re
     }
     assert.equal((await read(site.id)).data.partnerOneName, "Алиса");
   });
-  await t.test("Love Story is movable in the admin editor and old forms keep its saved position", async () => {
+  await t.test("Admin edits move the greeting and gallery and preserve their positions through legacy saves", async () => {
     const site = await create("story");
     const initial = await open(site.id);
-    assert.deepEqual(initial.selectedSite.blockOrder, ["GALLERY", ...base.blockOrder]);
+    assert.deepEqual(initial.selectedSite.blockOrder, ["WELCOME", "GALLERY", ...base.blockOrder]);
     assert.deepEqual(initial.allBlocks, initial.selectedSite.blockOrder);
-    const order = [...base.blockOrder, "GALLERY"];
+    const order = [...base.blockOrder, "GALLERY", "WELCOME"];
     const body = { ...base, blockOrder:order, draftVersion:initial.selectedSite.draftVersion };
     assert.equal((await patch(site.id, { ...body, blockOrder:order.slice(1) })).status,400);
     const first = await patch(site.id,body);

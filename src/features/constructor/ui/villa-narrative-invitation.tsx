@@ -74,9 +74,14 @@ export function VillaNarrativeInvitation({data, language, prefix, previewMode, a
   const calendar = greeting && Boolean(invitationDay(data.weddingDate));
   const order = data.blockOrder;
   const visible = [...sections.keys()].filter(key => key !== "COUNTDOWN" || ceremonyStart(data.weddingDate, data.ceremonyTime));
-  const segments = villaNarrativeOrder(order, visible, calendar);
+  const welcomeMoved = greeting && order.indexOf("WELCOME") > 0;
+  if (welcomeMoved) visible.push("WELCOME");
+  const segments = villaNarrativeOrder(order, visible, calendar && !welcomeMoved);
   const greetingName = personalizedGuest?.name ?
     [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(" & ") : "";
+  const welcome = greeting && <VillaNarrativeGreeting language={language} id={prefix + "WELCOME"}
+    heading={greetingName || weddingCopy[language].dearGuests}
+    text={data.invitationText?.trim() || weddingCopy[language].welcome}/>;
   const reply = (id: string) => <VillaNarrativeRsvp id={id} tabIndex={-1} language={language} isPublic={isPublic}
     rehearsalLanguage={rehearsalLanguage} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable}/>;
 
@@ -93,15 +98,18 @@ export function VillaNarrativeInvitation({data, language, prefix, previewMode, a
           previewMode={previewMode} postWedding={activePostWedding} intro={openEnvelope} introKey={introKey}
           invitationHref={greeting ? "#" + prefix + "WELCOME" : undefined}
           rsvpHref={guestCanReply ? "#" + prefix + "RSVP" : undefined}/>
-        {greeting && <VillaNarrativeGreeting language={language} id={prefix + "WELCOME"}
-          heading={greetingName || weddingCopy[language].dearGuests}
-          text={data.invitationText?.trim() || weddingCopy[language].welcome}/>}
+        {!welcomeMoved && welcome}
         <div className={`${s.scenes} wedding-sortable-blocks`}>
           {segments.map((beat, index) => {
             if (beat.type === "date") return <VillaNarrativeDate key={beat.calendar ? beat.timer ? "CALENDAR-COUNTDOWN" : "CALENDAR" : "COUNTDOWN"}
               id={beat.timer ? prefix + "COUNTDOWN" : undefined} language={language}
               weddingDate={data.weddingDate} ceremonyTime={data.ceremonyTime} countdownTitle={data.countdownTitle}
               showCalendar={beat.calendar} showCountdown={beat.timer}/>;
+            if (beat.key === "WELCOME") return <div key="WELCOME">
+              {welcome}
+              {calendar && <VillaNarrativeDate language={language} weddingDate={data.weddingDate}
+                ceremonyTime={data.ceremonyTime} countdownTitle={data.countdownTitle} showCalendar showCountdown={false}/>}
+            </div>;
             if (beat.key === "RSVP") return <div key="RSVP" className={s.reply}>{reply(prefix + "RSVP")}</div>;
             const node = sections.get(beat.key);
             return node ? <div data-villa-pilot-slot={beat.key} key={beat.key} data-invitation-theme="VILLA_TOSCANA"

@@ -115,9 +115,12 @@ try {
   await tab("publish").tap();
   await page.getByTestId("publication-submit").tap();
   await page.locator(".publish-result > a").waitFor();
-  const res = await page.request.get("/api/wedding-sites/"+id);
-  assert.ok(res.ok());
-  const {slug} = await res.json();
+  // Use the owner's browser context: it supports secure cookies on loopback.
+  const [status, slug] = await page.evaluate(async path => {
+    const response = await fetch(path);
+    return [response.status, (await response.json()).slug];
+  }, "/api/wedding-sites/"+id);
+  assert.equal(status, 200);
   assert.ok(slug);
   const guest = await browser.newPage({baseURL:origin.origin,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   guest.on("pageerror", e=>errors.push(e.message));

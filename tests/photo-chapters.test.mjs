@@ -65,6 +65,22 @@ function chapter(markup, key) {
   return contents;
 }
 
+test("the greeting and its calendar follow the saved order in the preview and guest views", () => {
+  for (const theme of ["EDITORIAL", "WHISPER", "FIREBIRD", "VILLA_TOSCANA"]) {
+    render({ theme });
+    const data = globalThis.__chapterDraft;
+    const tail = data.blockOrder.filter(code => !["WELCOME","TIMELINE"].includes(code));
+    globalThis.__chapterDraft = { ...data, blockOrder:["TIMELINE", "WELCOME", ...tail] };
+    for (const isPublic of [false, true]) {
+      const html = renderToStaticMarkup(createElement(InvitationPreview, { isPublic }));
+      const chapters = [...html.matchAll(/data-vowly-block="([^"]+)"/g)].map(match => match[1]);
+      assert.equal(chapters.filter(code => code === "WELCOME").length, 1, theme);
+      assert.ok(chapters.includes("TIMELINE") && chapters.indexOf("TIMELINE") < chapters.indexOf("WELCOME"), theme);
+      assert.ok(html.indexOf("data-vowly-block=\"TIMELINE\"") < html.indexOf("data-invitation-date"), theme);
+    }
+  }
+});
+
 test("modern Photo Studio uses real chapter headings instead of repeated miniature captions", () => {
   const chapters = {
     GALLERY: ["Love Story", "Моменты нашей истории"],

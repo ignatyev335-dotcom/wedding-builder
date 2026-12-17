@@ -1,9 +1,8 @@
 "use client";
 
 import {
-  ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight,
-  Bus, CalendarDays, Camera, Clock3, Eye, Gift, GripVertical, Heart, ImagePlus, Images,
-  Expand, Mail, MapPin, MessagesSquare, Palette, Pencil, Phone, Plus, Trash2, UsersRound, X,
+  ArrowDown, ArrowRight, ArrowUp, Camera, ChevronDown, ChevronRight, Expand, Eye,
+  GripVertical, Heart, ImagePlus, Pencil, Plus, Trash2, UsersRound, X,
 } from "lucide-react";
 import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
@@ -11,6 +10,7 @@ import type {
   ContentBlockCode,
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { invitationDay } from "@/features/constructor/ui/theme/invitation-time";
 import { editorialThemes, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
@@ -38,13 +38,7 @@ type EditorProps = View & {
   editTarget?: Target;
   previewSections?: readonly string[];
 };
-type Selection = Target["block"] | "SORT" | null;
-
-const chapterIcons = {
-  WELCOME: Mail, GALLERY: Images, COUNTDOWN: Clock3, TIMELINE: CalendarDays,
-  DRESS_CODE: Palette, MAP: MapPin, TRANSFER: Bus, WISHLIST: Gift,
-  COORDINATOR: Phone, FAQ: MessagesSquare, RSVP: UsersRound,
-} satisfies Record<StudioBlock, typeof Mail>;
+type Selection = Target["block"] | null;
 
 const weekday = new Intl.DateTimeFormat("ru-RU", { weekday: "long", timeZone: "UTC" });
 
@@ -119,8 +113,10 @@ function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
       <Line label="Имя невесты" name="partnerTwoName" value={v.partnerTwoName} change={(value) => v.setNames(v.partnerOneName, value)}
         limit={60} placeholder="Анна" onFocus={() => focus?.("HERO")}/>
     </div>
-    <Line label="Дата свадьбы" type="date" name="weddingDate" value={v.weddingDate}
-      change={v.setWeddingDate} onFocus={() => focus?.("HERO")}/>
+    <label className={s.field}>
+      <span>Дата свадьбы</span>
+      <WeddingDateField value={v.weddingDate} onChange={v.setWeddingDate} onFocus={() => focus?.("HERO")}/>
+    </label>
   </div>;
 }
 
@@ -290,21 +286,6 @@ export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
   return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
 }
 
-function SortArrows({ code, state: v, move }: {
-  code: ContentBlockCode; state: Store; move: (code: ContentBlockCode, to: ContentBlockCode) => void;
-}) {
-  return <div className={s.arrows}>
-    {([-1, 1] as const).map((step) => {
-      const destination = moveBlock(v.blockOrder, code, step, (id) => blockEnabled(v, id));
-      return <button key={step} type="button" className={s.icon} disabled={!destination}
-        data-block-move={step} aria-label={blockTitles[code] + (step < 0 ? ": выше" : ": ниже")}
-        onClick={() => { if (destination) move(code, destination); }}>
-        {step < 0 ? <ArrowUp size={17}/> : <ArrowDown size={17}/>}
-      </button>;
-    })}
-  </div>;
-}
-
 export function ContentEditor({ go, focus, preview, editCover, pickSection, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
@@ -318,7 +299,7 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
   // chapter. Subsequent local changes take precedence until the next request.
   const [local, setLocal] = useState<{ source?: Target; block: Selection }>({ block: null });
   const selected = editTarget && editTarget !== local.source ? editTarget.block : local.block;
-  const sort = selected === "SORT";
+  const [moveOptions, setMoveOptions] = useState<ContentBlockCode>();
 
   useLayoutEffect(() => {
     const root = panel.current;
@@ -340,8 +321,7 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
       reveal(root);
       return;
     }
-    const node = root.querySelector<HTMLElement>(selected === "SORT" ? "[data-section-list]"
-      : '[data-studio-block="' + selected + '"]');
+    const node = root.querySelector<HTMLElement>('[data-studio-block="' + selected + '"]');
     if (!node) return;
     if (!node.contains(document.activeElement)) {
       node.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
@@ -352,6 +332,7 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
   function select(block: Selection, button?: HTMLElement) {
     const row = button?.closest<HTMLElement>("[data-studio-block]")?.firstElementChild;
     tappedRow.current = row instanceof HTMLElement ? { node: row, top: row.getBoundingClientRect().top } : null;
+    setMoveOptions(undefined);
     setLocal({ source: editTarget, block });
   }
   function move(code: ContentBlockCode, destination: ContentBlockCode) {
@@ -359,12 +340,16 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
     const order = useWeddingStore.getState().blockOrder;
     setMoved(blockTitles[code] + ": позиция " + (order.indexOf(code) + 1) + " из " + order.length);
     if (previewSections?.includes(code)) focus(code);
-    // Direct drag already has a visible destination; never scroll an open
-    // form to the bottom. Arrow navigation may need to reveal the next row.
-    if (!sort) return;
+    setMoveOptions(undefined);
+  }
+  function step(code: ContentBlockCode, direction: -1 | 1) {
+    const target = moveBlock(v.blockOrder, code, direction, () => true);
+    if (!target) return;
+    move(code, target);
     requestAnimationFrame(() => {
-      const item = panel.current?.querySelector<HTMLElement>('[data-studio-block="' + code + '"]');
-      if (item) reveal(item, "nearest");
+      const grip = panel.current?.querySelector<HTMLButtonElement>('[data-block-drag="' + code + '"]');
+      grip?.focus({ preventScroll: true });
+      if (grip) reveal(grip, "nearest");
     });
   }
 
@@ -374,65 +359,72 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
       <WeddingFields v={v} focus={focus}/>
     </section>
 
-    <section className={c.sections} data-section-list="" data-sorting={sort}>
-      <div className={c.toolbar}>
-        <h2 className={s.heading}>Разделы</h2>
-        <button type="button" className={s.textButton} aria-pressed={sort}
-          onClick={() => select(sort ? null : "SORT")}>
-          {sort ? <Check size={16}/> : <ArrowDownUp size={16}/>} {sort ? "Готово" : "Порядок"}
-        </button>
-      </div>
-      {sort && <p className={c.note}>Меняйте порядок стрелками. «Приглашение» остаётся сразу после обложки.</p>}
+    <section className={c.sections} data-section-list="">
+      <h2 className={c.toolbar}>Разделы</h2>
       <span className={s.visuallyHidden} role="status">{moved}</span>
       <div className={s.list}>
-        {(["WELCOME", ...v.blockOrder] as StudioBlock[]).map((code) => {
+        {v.blockOrder.map((code, index) => {
           const active = blockEnabled(v, code);
           const title = blockTitles[code];
-          const Icon = chapterIcons[code];
           const shown = code === selected;
           const note = sectionNote(v, code, previewSections);
           const id = prefix + code;
-          const movable = code !== "WELCOME";
+          const options = moveOptions === code;
           const edge = dragged && over === code
             ? v.blockOrder.indexOf(dragged) < v.blockOrder.indexOf(over) ? "after" : "before"
             : undefined;
           return (
             <div className={s.block} key={code} data-studio-block={code} data-open={shown}
               data-visibility={!active ? "hidden" : note ? "pending" : "shown"}
-              data-movable={movable || undefined} data-drop-edge={edge}
+              data-movable="" data-drop-edge={edge}
               data-dragging={dragged === code || undefined}>
               <div className={s.row}>
-                {movable ? <span className={c.drag} data-block-drag={code} aria-hidden="true"
-                  title={"Перетащить раздел «" + title + "»"}
+                <button type="button" className={c.drag} data-block-drag={code}
+                  aria-label={"Переместить раздел «" + title + "»"} aria-pressed={options}
+                  aria-keyshortcuts="ArrowUp ArrowDown" title="Перетащите или нажмите для перемещения"
                   onPointerDown={(event) => drag.begin(event, code)}
                   onPointerMove={drag.track} onPointerUp={drag.finish}
-                  onPointerCancel={drag.stop} onLostPointerCapture={drag.stop}><GripVertical size={18}/></span> :
-                  <span className={c.drag} aria-hidden="true"/>}
-                {sort ? <span className={s.rowText}>
-                  {title}{note && <span className={s.visuallyHidden}> · {note}</span>}</span> :
-                  <button type="button" className={s.rowText} aria-expanded={shown} aria-label={title}
-                    aria-controls={shown ? id : undefined} aria-describedby={id + "-summary"}
-                    onClick={(event) => select(shown ? null : code, event.currentTarget)}>
-                    <Icon size={20} strokeWidth={1.5} className={c.chapterIcon} aria-hidden/>
-                    <span className={c.rowLabel}>{title}
-                      <small id={id + "-summary"}>
-                        {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
-                          {v.colorPalette.map((color, index) => <i key={index} style={{ backgroundColor: color }}/>)}
-                        </span>}
-                        {note || sectionSummary(v, code)}
-                      </small>
-                    </span>
-                    <ChevronDown size={16}/>
-                  </button>}
-                {sort ? code === "WELCOME" ? <small>В начале</small> :
-                  <SortArrows code={code} state={v} move={move}/> :
-                  <Switch label={title} enabled={active} code={code}
-                    change={(button) => {
-                      if (isModule(code)) v.toggleModule(code);
-                      else v.toggleExtraBlock(code);
-                      if (!active && !shown) select(code, button);
-                    }}/>}
+                  onPointerCancel={drag.stop} onLostPointerCapture={drag.stop}
+                  onClick={event => {
+                    if (event.detail && drag.didDrag()) return;
+                    setMoveOptions(options ? undefined : code);
+                  }}
+                  onKeyDown={event => {
+                    if (event.key === "Escape") setMoveOptions(undefined);
+                    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+                    event.preventDefault();
+                    step(code, event.key === "ArrowUp" ? -1 : 1);
+                  }}>
+                  <GripVertical size={20} aria-hidden/>
+                </button>
+                <button type="button" className={s.rowText} aria-expanded={shown} aria-label={title}
+                  aria-controls={shown ? id : undefined} aria-describedby={id + "-summary"}
+                  onClick={(event) => select(shown ? null : code, event.currentTarget)}>
+                  <span className={c.rowLabel}>{title}
+                    <small id={id + "-summary"}>
+                      {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
+                        {v.colorPalette.map((color, index) => <i key={index} style={{ backgroundColor: color }}/>)}
+                      </span>}
+                      {note || sectionSummary(v, code)}
+                    </small>
+                  </span>
+                  <ChevronDown size={16}/>
+                </button>
+                <Switch label={title} enabled={active} code={code}
+                  change={(button) => {
+                    if (isModule(code)) v.toggleModule(code);
+                    else v.toggleExtraBlock(code);
+                    if (!active && !shown) select(code, button);
+                  }}/>
               </div>
+              {options && !dragged && <div className={c.moveOptions}>
+                <button type="button" disabled={index === 0} onClick={() => step(code, -1)}>
+                  <ArrowUp size={16}/> Выше
+                </button>
+                <button type="button" disabled={index === v.blockOrder.length - 1} onClick={() => step(code, 1)}>
+                  <ArrowDown size={16}/> Ниже
+                </button>
+              </div>}
               {shown && <div className={s.inset} id={id}>
                 {!active && <p className={c.note}>Включите раздел, когда будете готовы показать его гостям.</p>}
                 <BlockForm code={code} state={v} go={go}/>
