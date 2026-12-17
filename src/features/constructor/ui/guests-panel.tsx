@@ -400,7 +400,11 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       if (useWeddingStore.getState().siteId !== siteId) return;
       const created = result.guests ?? (result.guest ? [result.guest] : []);
       setGuests([...created, ...useWeddingStore.getState().guests]);
-      if (panel.current && sectionAtSubmit === sectionChanges.current) openSection("list");
+      if (panel.current && sectionAtSubmit === sectionChanges.current) {
+        setFilter("ALL");
+        setSearch("");
+        openSection("list");
+      }
       setNotice("Добавлено приглашений: " + created.length + ".");
       if (batch) setBulkGuests("");
       else setGuestForm({ ...emptyGuestForm, inviteLanguage: guestForm.inviteLanguage });
@@ -496,6 +500,16 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
     setCustomQuestions(customQuestions.filter((question) => question.id !== id));
   }
 
+  const publicationNote = !linksReady && (
+    <div className={s.publication} data-guest-publication-note>
+      <Mail size={18} aria-hidden/>
+      <p>{api ? "Личные ссылки доступны после публикации." : "Сохраните приглашение, чтобы добавлять гостей."}</p>
+      {api && onPublish && <button type="button" className={s.link} onClick={onPublish}>
+        К публикации <ArrowRight size={15} aria-hidden/>
+      </button>}
+    </div>
+  );
+
   return (
     <div ref={panel} className={s.panel}>
       <header className={s.header}>
@@ -504,22 +518,13 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       </header>
       <nav className={s.nav} aria-label="Разделы гостей" data-guest-nav>
         {([["add", "Добавить", UserRoundPlus], ["list", "Список", List], ["rsvp", "Анкета", ClipboardList],
-          ["day", "День свадьбы", CalendarDays]] as const).map(([id, title, Icon]) => (
+          ["day", "Команда", CalendarDays]] as const).map(([id, title, Icon]) => (
           <button type="button" key={id} aria-controls={"guest-" + id}
             aria-current={activeSection === id ? "page" : undefined}
             onClick={() => openSection(id)}><Icon size={16} aria-hidden/><span>{title}</span></button>
         ))}
       </nav>
 
-      {(activeSection === "list" || activeSection === "add") && !linksReady && (
-        <div className={s.publication} data-guest-publication-note>
-          <Mail size={18} aria-hidden/>
-          <p>{api ? "Личные ссылки доступны после публикации." : "Сохраните приглашение, чтобы добавлять гостей."}</p>
-          {api && onPublish && <button type="button" className={s.link} onClick={onPublish}>
-            К публикации <ArrowRight size={15} aria-hidden/>
-          </button>}
-        </div>
-      )}
       {guestLoadState === "error" && (activeSection === "add" || (activeSection === "list" && guests.length > 0)) &&
         <div className={s.loadWarning}>
           <p role="alert">{guests.length > 0 ? "Не удалось обновить гостей. Показан последний доступный список."
@@ -529,6 +534,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       {error && <p role="alert" className={s.error}>{error}</p>}
       {notice && <p role="status" className={s.notice}>{notice}</p>}
 
+      {activeSection === "list" && publicationNote}
       <section className={s.deskSheet} id="guest-list" aria-label="Список гостей" hidden={activeSection !== "list"}>
         {activeSection === "list" && <>
           <div className={s.sectionHead}>
@@ -597,16 +603,24 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       </section>
 
       <section className={s.deskSheet} id="guest-add" aria-label="Добавить гостя" hidden={activeSection !== "add"}>
-        <div className={s.address}>
-          <h2>{batch ? "Добавить списком" : addressee ? "Обращение в приглашении" : "Личное приглашение"}</h2>
-          <p>{batch ? "Список гостей" : addressee || "Кого пригласим?"}</p>
-        </div>
         <form className={s.createForm} onSubmit={(event) => { event.preventDefault(); void createGuests(); }}>
-          <div className={s.mode} role="group" aria-label="Способ добавления">
-            <label><input type="radio" name="guest-mode" checked={!batch} onChange={() => setBatch(false)}/>По одному</label>
-            <label><input type="radio" name="guest-mode" checked={batch} onChange={() => setBatch(true)}/>Списком</label>
+          <div className={s.formHead}>
+            <h2>Кого пригласим?</h2>
+            <div className={s.mode} role="radiogroup" aria-label="Способ добавления">
+              {([["one", "Один гость"], ["pair", "Пара"], ["many", "Списком"]] as const).map(([id, title]) =>
+                <label key={id}>
+                  <input type="radio" name="guest-mode" value={id}
+                    checked={batch ? id === "many" : guestForm.isCouple ? id === "pair" : id === "one"}
+                    onChange={() => {
+                      setBatch(id === "many");
+                      setGuestForm({ ...guestForm, isCouple: id === "pair" });
+                      setError(null);
+                    }}/>
+                  {title}
+                </label>)}
+            </div>
           </div>
-          <div className={s.formGrid}>
+          <div className={s.formGrid} data-single={!batch && !guestForm.isCouple}>
             {batch ? (
               <label className={s.wide}>
                 <span>Список гостей · до 100 строк</span>
@@ -620,6 +634,13 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                 <input value={guestForm.name} maxLength={120} required placeholder="Александр"
                   onChange={(event) => setGuestForm({ ...guestForm, name: event.target.value })}/>
               </label>
+              {guestForm.isCouple && (
+                <label className={s.field}>
+                  Имя второго гостя
+                  <input value={guestForm.partnerName} maxLength={120} placeholder="Валентина" required
+                    onChange={(event) => setGuestForm({ ...guestForm, partnerName: event.target.value })}/>
+                </label>
+              )}
               <label className={s.field}>
                 Телефон · необязательно
                 <input value={guestForm.phone} type="tel" maxLength={30} placeholder="+7 999 123-45-67"
@@ -634,18 +655,6 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
               </select>
             </label>
             {!batch && <>
-              <label className={s.couple}>
-                <input type="checkbox" checked={guestForm.isCouple}
-                  onChange={(event) => setGuestForm({ ...guestForm, isCouple: event.target.checked })}/>
-                Пригласить пару по одной ссылке
-              </label>
-              {guestForm.isCouple && (
-                <label className={s.wide}>
-                  Имя второго гостя
-                  <input value={guestForm.partnerName} maxLength={120} placeholder="Имя спутника или спутницы" required
-                    onChange={(event) => setGuestForm({ ...guestForm, partnerName: event.target.value })}/>
-                </label>
-              )}
               <div className={s.wide}>
                 <span>Теги</span>
                 <GuestTags tags={guestForm.tags} toggle={(tag) => setGuestForm({
@@ -654,6 +663,9 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
               </div>
             </>}
           </div>
+          {!batch && addressee && <p className={s.address}>
+            <span>В приглашении</span> <strong>{addressee}</strong>
+          </p>}
           <button type="submit" className={s.primary} disabled={isLoading || !api || (batch && !bulkGuests.trim())}>
             <Plus size={17} aria-hidden/>
             {batch ? "Добавить список" : guestForm.isCouple ? "Добавить пару" : "Добавить гостя"}
@@ -661,11 +673,12 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         </form>
       </section>
 
+      {activeSection === "add" && publicationNote}
+
       <section className={s.deskSheet} id="guest-rsvp" aria-label="Анкета гостей" hidden={activeSection !== "rsvp"}>
         <div className={s.rsvpIntro}>
           <div><h2>Настройте анкету гостей</h2>
-            <p className={s.caption}>Сначала гость подтверждает участие. При отказе анкета закончится сразу.
-              Гости увидят ваши изменения после публикации.</p>
+            <p className={s.caption}>Если гость не сможет прийти, остальные вопросы не появятся.</p>
           </div>
           <button type="button" className={s.tool} aria-haspopup="dialog"
             onClick={() => setSampleOpen(true)}>

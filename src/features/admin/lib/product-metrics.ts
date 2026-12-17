@@ -34,12 +34,12 @@ const calendar = new Intl.DateTimeFormat("en-US", {
   timeZone: productMetricsTimeZone, year: "numeric", month: "2-digit", day: "2-digit",
 });
 
-export function createProductMetricDays(now: Date): AdminMetricsDay[] {
+export function createProductMetricDays(now: Date, length = 90): AdminMetricsDay[] {
   // Treat the Moscow calendar label as a calendar day, never as the viewer's local time.
   const parts = Object.fromEntries(calendar.formatToParts(now).map(({ type, value }) => [type, value]));
   const today = Date.UTC(Number(parts.year), Number(parts.month) - 1, Number(parts.day));
-  return Array.from({ length: 90 }, (_, i) => ({
-    date: new Date(today - (89 - i) * 86_400_000).toISOString().slice(0, 10),
+  return Array.from({ length }, (_, i) => ({
+    date: new Date(today - (length - 1 - i) * 86_400_000).toISOString().slice(0, 10),
     accounts: 0, sites: 0, replies: 0,
   }));
 }

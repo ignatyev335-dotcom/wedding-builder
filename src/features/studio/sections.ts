@@ -95,3 +95,24 @@ export function retimeCeremony(events: TimelineEvent[], previous: string, next: 
   if (index < 0) return events;
   return events.map((event, n) => n === index ? { ...event, time: next } : event);
 }
+
+type CoverOrigin = "templates" | "publish" | "editor";
+export type CoverTool = "photo" | "text";
+
+export function designNextStep(
+  section: DesignSection, edition: DesignEdition, coverTool: CoverTool,
+  origin: CoverOrigin, needsPhoto: boolean, hasPhoto: boolean,
+): { target: DesignSection | "text" | "guests" | "publish"; label: string } {
+  if (section === "cover" && coverTool === "photo") {
+    if (origin === "publish" && !needsPhoto) return { target: "publish", label: "Вернуться к публикации" };
+    if (origin === "editor" || needsPhoto) return { target: "templates", label: "К шаблонам" };
+  }
+  if (section === "templates" && needsPhoto) return { target: "cover", label: "Добавить фото" };
+  if (edition === "author" || section === "music") return { target: "guests", label: "К гостям" };
+  if (section === "date") return { target: "music", label: "Выбрать музыку" };
+  if (section === "cover" && coverTool === "text") return { target: "date", label: "К календарю и таймеру" };
+  if (section === "decor") return edition === "free" && hasPhoto
+    ? { target: "text", label: "Настроить надпись" }
+    : { target: "date", label: "К календарю и таймеру" };
+  return { target: "decor", label: "Выбрать стиль" };
+}

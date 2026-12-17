@@ -4,6 +4,7 @@ import { Activity, ArrowRight, BookOpen, FlaskConical, RotateCcw } from "lucide-
 import Link from "next/link";
 import { useState } from "react";
 
+import { InvitationInsights } from "../ui/invitation-insights";
 import { AdminOverview } from "../ui/admin-overview";
 import { getAdminOverviewLinks, type AdminOverviewPeriod } from "../lib/overview-navigation";
 import { createProductMetricDays, productMetricsTimeZone, type AdminProductMetrics } from "../lib/product-metrics";
@@ -48,6 +49,7 @@ export function DemoContent(props: DemoContentProps) {
 
 function DemoSection({ active, projectId, ownerId, period, sampleAsOf }: DemoContentProps) {
   switch (active) {
+    case "insights": return <DemoInsights sampleAsOf={sampleAsOf} />;
     case "projects": return <DemoProjects ownerId={ownerId} />;
     case "users": return <DemoClients />;
     case "editor": return <DemoEditor projectId={projectId} />;
@@ -56,6 +58,25 @@ function DemoSection({ active, projectId, ownerId, period, sampleAsOf }: DemoCon
     case "logs": return <DemoLog />;
     default: return <DemoOverview period={period} sampleAsOf={sampleAsOf} />;
   }
+}
+
+const sampleDays = [2, 6, 14, 23, 38, 53, 65, 78, 89];
+
+function DemoInsights({ sampleAsOf }: { sampleAsOf: string }) {
+  const [projects] = useDemoState("projects", demoProjects);
+  const dates = createProductMetricDays(new Date(sampleAsOf), 180).map(point => point.date);
+  const themes = ["EDITORIAL", "FIREBIRD", "VILLA_TOSCANA"];
+  const rows = projects.map((project, index) => {
+    const published = project.status === "PUBLISHED" ? 1 : 0;
+    return {
+      date: dates[dates.length - 1 - sampleDays[index % sampleDays.length]],
+      theme: themes[index % themes.length], sites: 1, published,
+      answered: published && project.guestsCount >= 2 ? 1 : 0,
+      drafts: project.status === "DRAFT" ? 1 : 0,
+      archived: project.status === "ARCHIVED" ? 1 : 0,
+    };
+  });
+  return <InvitationInsights demo snapshot={{ asOf: sampleAsOf, dates, rows }} />;
 }
 
 function DemoOverview({ period, sampleAsOf }: {
@@ -68,7 +89,6 @@ function DemoOverview({ period, sampleAsOf }: {
 
   // Example history only: the demo's browser-local fixtures have no analytics event log.
   const daily = createProductMetricDays(new Date(sampleAsOf));
-  const sampleDays = [2, 6, 14, 23, 38, 53, 65, 78, 89];
   const sampleBucket = (index: number) => daily[89 - sampleDays[index % sampleDays.length]];
   clients.forEach((_, index) => { sampleBucket(index).accounts++; });
   let replies = 0;

@@ -126,8 +126,38 @@ test("single aggregate snapshot counts accounts, current status, project designs
   ]);
   assert.deepEqual(data.templates, [{theme:"FOLK",sites:2},{theme:"WHISPER",sites:1}]);
   assert.doesNotMatch(JSON.stringify(data), /private-fixture/);
+  const { getInvitationSnapshot } = await load();
+  const { invitationReport } = await import("@/features/admin/lib/invitation-insights");
+  const snapshot = await getInvitationSnapshot(db, now);
+  const report = invitationReport(snapshot, 90, code => code);
+  assert.deepEqual(report.current, { sites:2, drafts:1, published:1, answered:1, archived:0 });
+  assert.equal(report.previous.archived, 1);
+  assert.equal(report.templates[0].name, "FOLK");
+  assert.doesNotMatch(JSON.stringify(snapshot), /private-fixture/);
   await db.guest.update({ where:{ magicToken:secret + "1" }, data:{ respondedAt:today } });
   const updated = await getAdminProductMetrics(db, now);
   assert.equal(updated.totals.replies, 3, "an edited response does not double count");
   assert.equal(updated.daily.at(-1).replies, 3, "the current response moves to its latest day");
+});
+
+test("creation cohorts cover non-overlapping Moscow dates, including templates only seen last period", async () => {
+  const { invitationReport, invitationCsv } = await import("@/features/admin/lib/invitation-insights");
+  const { getInvitationSnapshot } = await load();
+  const snapshot = await getInvitationSnapshot({ $queryRaw: async () => [] }, now);
+  const draft = { sites:1, published:0, drafts:1, archived:0, answered:0 };
+  for (const days of [7, 30, 90]) {
+    const { dates } = snapshot;
+    const rows = [
+      { ...draft, theme:"A", date:dates.at(-days) },
+      { ...draft, theme:"B", date:dates.at(-days - 1) },
+      { ...draft, theme:"B", date:dates.at(-days * 2) },
+      { ...draft, theme:"A", date:"2026-01-03" },
+    ];
+    const report = invitationReport({ ...snapshot, rows }, days, code => code);
+    assert.deepEqual(report.current, draft);
+    assert.equal(report.previous.sites, 2);
+    assert.equal(report.templates[1].current.sites, 0);
+    assert.equal(report.end, "2026-01-02");
+    assert.equal(invitationCsv(report).split("\r\n").length, 5);
+  }
 });

@@ -1,5 +1,5 @@
 import {
-  ArrowRight, ArrowUpRight, Boxes, ChevronDown, ClipboardList, Database, Eye,
+  ArrowRight, ArrowUpRight, Boxes, ChartNoAxesCombined, ChevronDown, ClipboardList, Database, Eye,
   FileText, FlaskConical, LayoutDashboard, MailCheck, PanelsTopLeft, RefreshCw, Users,
 } from "lucide-react";
 import Link from "next/link";
@@ -216,7 +216,7 @@ function Health({ health, mode }: Pick<AdminOverviewProps, "health" | "mode">) {
 }
 
 const tools = {
-  projects: PanelsTopLeft, users: Users, editor: LayoutDashboard,
+  insights: ChartNoAxesCombined, projects: PanelsTopLeft, users: Users, editor: LayoutDashboard,
   catalog: Boxes, product: FileText, logs: ClipboardList,
 };
 function Actions({ links }: {links: NonNullable<AdminOverviewProps["quickLinks"]>}) {
@@ -225,7 +225,7 @@ function Actions({ links }: {links: NonNullable<AdminOverviewProps["quickLinks"]
     <div className={s.actions}>{links.map(({ title, href, detail }) => {
       const area = href.endsWith("/visual-editor") ? "editor" : href.split("section=")[1]?.split("&")[0];
       const Icon = tools[area as keyof typeof tools] ?? ArrowUpRight;
-      return <Link key={href} href={href} prefetch={false}>
+      return <Link key={href} href={href} className={area === "insights" ? s.insights : undefined} prefetch={false}>
         <Icon size={18} aria-hidden="true"/><span><strong>{title}</strong>{detail && <small>{detail}</small>}</span>
         <ArrowRight size={15} aria-hidden="true"/>
       </Link>;

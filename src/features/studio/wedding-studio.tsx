@@ -1,7 +1,7 @@
 "use client";
 
 import {
-  ArrowLeft, Check, CloudAlert, FolderClosed,
+  ArrowLeft, ArrowRight, Check, CloudAlert, FolderClosed,
   Eye, Pencil, LoaderCircle, Monitor, Palette, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
@@ -17,7 +17,8 @@ import {
 } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
-import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import { usePublicationState, type PublicationState } from "@/features/constructor/ui/use-publication-state";
 import { ContentEditor } from "./studio-content";
@@ -25,7 +26,7 @@ import { DesignEditor } from "./studio-design";
 import { DesignTabs } from "./studio-design-tabs";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { studioCopy, type StudioCopy } from "./studio-copy";
-import { designSectionsFor, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type GuestSection, type StudioBlock, type StudioTab } from "./sections";
+import { designNextStep, designSectionsFor, type CoverTool, studioDesignSection, studioDestination, type DesignEdition, type DesignSection, type GuestSection, type StudioBlock, type StudioTab } from "./sections";
 import { chapterTitles, usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
 import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
@@ -65,6 +66,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }, [visualPreview]);
   const [tab, setTab] = useState(() => mainTab(initialTab));
   const [requestedDesign, setDesign] = useState(() => initialDesign ?? studioDesignSection(undefined,initialTab));
+  const [coverTool, setCoverTool] = useState<CoverTool>("photo");
+  const [coverOrigin, setCoverOrigin] = useState<"publish" | "templates" | "editor">("editor");
   const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialGallery ? "GALLERY" : undefined);
   const [guestSection, setGuestSection] = useState<GuestSection | undefined>(initialTab === "crew" ? "day" : initialGuestSection);
   const [editTarget, setEditTarget] = useState<EditTarget>();
@@ -104,6 +107,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const interactive = canPick && (!expanded || picking);
   const availableDesign = designSectionsFor(edition, isPhotoTheme(designTheme));
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
+
+  const hasPhoto = useWeddingStore(hasCoverPhoto);
+  const nextStep = tab === "design" && !visualPreview
+    ? designNextStep(design, edition, coverTool, coverOrigin, requiresCoverPhoto(designTheme) && !hasPhoto, hasPhoto)
+    : undefined;
 
   const names = useWeddingStore((state) => [state.partnerOneName, state.partnerTwoName].filter(Boolean).join(" и "));
   const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
@@ -218,6 +226,10 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       ? studioDesignSection(undefined,requested) : design);
     const nextDesign = availableDesign.includes(requestedArea) ? requestedArea : "templates";
     if (next === "design" && tab === "design" && nextDesign === design && !expanded) return;
+    setCoverTool("photo");
+    if (next === "design" && nextDesign === "cover") {
+      setCoverOrigin(tab === "publish" ? "publish" : tab === "design" && design === "templates" ? "templates" : "editor");
+    }
     setQuick(undefined);
     setDetail(section);
     flushPendingEdits();
@@ -266,6 +278,16 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   function openDesign(area: DesignSection, focusTab = false) {
     go("design", undefined, undefined, area);
     if (focusTab) requestAnimationFrame(() => document.getElementById("studio-design-tab-" + area)?.focus({ preventScroll: true }));
+  }
+
+  function advance() {
+    if (!nextStep || form.current?.querySelector('[data-media-scope="cover"][aria-busy="true"]')) return;
+    const { target } = nextStep;
+    if (target === "guests" || target === "publish") return go(target);
+    const area = target === "text" ? "cover" : target;
+    delete designScroll.current[area];
+    openDesign(area, true);
+    if (target === "text") setCoverTool("text");
   }
 
   const closePreview = useCallback(() => {
@@ -365,6 +387,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             </div>
           </div>
           <nav className={s.tabs} aria-label="Редактор приглашения">
+            {nextStep && <button className={s.advance} type="button" data-studio-next={nextStep.target} onClick={advance}>
+              {nextStep.label} <ArrowRight size={17} aria-hidden/>
+            </button>}
             {nav.map(([key, title, Icon]) => (
               <button key={key} type="button" data-studio-tab={key} aria-current={key === (guests ? "guests" : group) ? "page" : undefined}
                 onClick={() => go(key)}><Icon aria-hidden="true" size={19}/>{title}</button>
@@ -390,7 +415,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   <ArrowLeft size={17}/> {tab === "media" && mediaReturn === "publish" ? "К публикации" :
                     (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
                 </button>}
-                {tab === "content" ? <ContentEditor pickSection={canPick ? () => openPreview("HERO", undefined, false, true) : undefined} go={go} focus={aim} preview={openPreview}
+                {tab === "content" ? <ContentEditor pickSection={canPick ? () => openPreview("HERO", undefined, false, true) : undefined} go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
                   editCover={availableDesign.includes("cover") ? pickPhoto => {
                     if (!pickPhoto || !canPick) return openDesign("cover", true);
                     // Mount the existing file picker during this tap (Safari user activation).
@@ -399,7 +424,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   } : undefined}
                   editTarget={editTarget} previewSections={sections}/> :
                   tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}
-                    openLooks={() => openDesign("decor", true)}
+                    tool={coverTool} setTool={setCoverTool}
                     previewIntro={designTheme === "VILLA_TOSCANA" ? (button) => openPreview("HERO", button, true) : undefined}/> :
                   tab === "publish" ? (
                     <div className={panels.publication}>

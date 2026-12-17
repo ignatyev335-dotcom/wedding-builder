@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AdminWorkspace, WorkspaceHeading } from "@/features/admin/ui/admin-workspace";
+import { InvitationInsights } from "@/features/admin/ui/invitation-insights";
+import { getInvitationSnapshot } from "@/features/admin/server/product-metrics";
 import { AdminOverview } from "@/features/admin/ui/admin-overview";
 import { getAdminOverviewLinks, getAdminOverviewPeriod, getRetiredAdminSectionHref } from "@/features/admin/lib/overview-navigation";
 import { safeAdminOwnerFilter } from "@/features/admin/lib/client-directory";
@@ -42,6 +44,7 @@ export default async function AdminDashboardPage({ searchParams }: {
   return (
     <AdminWorkspace active={active}>
       {active === "overview" && <Overview period={getAdminOverviewPeriod(period)} />}
+      {active === "insights" && <InvitationInsights snapshot={await getInvitationSnapshot().catch(() => null)} />}
       {active === "projects" && <Projects ownerId={ownerId} />}
       {active === "users" && <Clients />}
       {active === "catalog" && <Catalog />}

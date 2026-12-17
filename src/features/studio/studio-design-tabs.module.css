@@ -12,7 +12,7 @@
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 4px;
   min-width: 0;
-  width: min(100%, calc(700px - 2 * var(--gap)));
+  width: min(100%, calc(760px - 2 * var(--gap)));
   margin-inline: auto;
   padding: 4px;
   border: 1px solid var(--rule);

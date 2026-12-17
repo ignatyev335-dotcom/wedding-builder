@@ -15,7 +15,8 @@ async function layout(page, panel, name, linen) {
   const metrics = await panel.evaluate(node => {
     const rect = node.getBoundingClientRect();
     const substantial = [...node.querySelectorAll("h1,h2,input:not([type=hidden],[type=file],[type=checkbox],[type=radio]),select,textarea")]
-      .filter(el => el.getClientRects().length && !el.closest('[role="dialog"]'));
+      .filter(el => el.getClientRects().length && !el.closest('[role="dialog"]'))
+      .filter(el => !(el.tagName === "H1" && el.offsetWidth === 1 && getComputedStyle(el).clipPath === "inset(50%)"));
     return {
       canvas: getComputedStyle(node).backgroundColor,
       noOverflow: node.scrollWidth <= node.clientWidth + 1 && document.documentElement.scrollWidth <= innerWidth + 1,
@@ -88,12 +89,12 @@ try {
     const guestNav = page.getByRole("navigation",{name:"Разделы гостей"});
     assert.equal(await guestNav.locator("[aria-current]").textContent(),"Добавить");
     await panel.getByLabel("Имя гостя", { exact:true }).fill("Анна");
-    await panel.getByLabel("Пригласить пару по одной ссылке").check();
+    await panel.getByRole("radio", { name:"Пара" }).check();
     await panel.getByLabel("Имя второго гостя", { exact:true }).fill("Лев");
     await panel.getByText("Анна & Лев", { exact:true }).waitFor();
-    await panel.getByLabel("Пригласить пару по одной ссылке").uncheck();
+    await panel.getByRole("radio", { name:"Один гость" }).check();
     assert.equal(await panel.getByText("Анна & Лев", { exact:true }).count(),0);
-    for (const label of ["Добавить","Список","Анкета","День свадьбы"]) {
+    for (const label of ["Добавить","Список","Анкета","Команда"]) {
       const button = guestNav.getByRole("button",{name:label,exact:true});
       await button.click();
       await page.locator("#" + await button.getAttribute("aria-controls")).waitFor();

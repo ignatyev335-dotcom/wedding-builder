@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 const series = ["Приглашения", "Аккаунты", "Ответы гостей"];
 const count = text => Number(text.replace(/\s/gu, ""));
-const activeSections = ["overview", "projects", "users", "editor", "catalog", "product", "logs"];
+const activeSections = ["overview", "insights", "projects", "users", "editor", "catalog", "product", "logs"];
 export const retiredSections = ["analytics", "monetization", "settings", "email"];
 
 export async function assertRetiredAdminRoutes(page, base) {
@@ -51,6 +51,7 @@ const designs = [
   ["Красное окно", "red-window"],
   ["Minimal Whisper", "minimal-whisper"],
   ["Villa Toscana", "villa-toscana"],
+  ["Жар-птица", "firebird"],
 ];
 export async function assertActiveCatalog(section, mode) {
   for (const label of ["Музыка", "Шрифты", "Темы", "Палитры", "Медиа"]) {

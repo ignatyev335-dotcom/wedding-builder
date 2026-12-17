@@ -3,6 +3,7 @@ import { Prisma } from "@prisma/client";
 import {
   createProductMetricDays, productMetricsTimeZone as timeZone, type AdminProductMetrics,
 } from "@/features/admin/lib/product-metrics";
+import type { InvitationSnapshot, TemplateDay } from "@/features/admin/lib/invitation-insights";
 import { prisma } from "@/lib/prisma";
 
 type Database = Pick<Prisma.TransactionClient, "$queryRaw">;
@@ -80,4 +81,27 @@ export async function getAdminProductMetrics(
   }
   templates.sort((a, b) => b.sites - a.sites || a.theme.localeCompare(b.theme));
   return { asOf, timeZone, totals, daily, templates };
+}
+
+// Compare creation cohorts by current state. Re-publishing or editing an RSVP
+// must not inflate either count. No guest or owner data leaves the database.
+export async function getInvitationSnapshot(db: Database = prisma, now = new Date()): Promise<InvitationSnapshot> {
+  const dates = createProductMetricDays(now, 180).map(point => point.date);
+  const asOf = now.toISOString();
+  const through = Prisma.sql`${asOf}::timestamptz AT TIME ZONE 'UTC'`;
+  const rows = await db.$queryRaw<TemplateDay[]>`
+    SELECT to_char(w."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}, 'YYYY-MM-DD') AS date,
+      w.theme::text AS theme, count(*)::int AS sites,
+      (count(*) FILTER (WHERE w.status = 'PUBLISHED'))::int AS published,
+      (count(*) FILTER (WHERE w.status = 'DRAFT'))::int AS drafts,
+      (count(*) FILTER (WHERE w.status = 'ARCHIVED'))::int AS archived,
+      (count(*) FILTER (WHERE w.status = 'PUBLISHED' AND EXISTS (
+        SELECT 1 FROM "Guest" g WHERE g."weddingSiteId" = w.id AND g."respondedAt" <= ${through}
+      )))::int AS answered
+    FROM "WeddingSite" w
+    WHERE w."createdAt" >= (${dates[0]}::date::timestamp AT TIME ZONE ${timeZone} AT TIME ZONE 'UTC')
+      AND w."createdAt" <= ${through}
+    GROUP BY 1, 2
+  `;
+  return { asOf, dates, rows };
 }

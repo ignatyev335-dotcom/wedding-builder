@@ -28,7 +28,7 @@
   letter-spacing: -.037em;
   color: var(--vowly-brand-ink);
 }
-.questionnaire h2 { font-size: 29px; }
+.questionnaire h2 { font-size: 22px; }
 .header span, .subheading span, .meta, .caption, .publication,
 .empty, .wide small, .answers dt {
   color: var(--studio-muted);
@@ -36,7 +36,6 @@
 }
 .nav {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
   position: sticky;
   z-index: 2;
   top: 0;
@@ -177,9 +176,9 @@
   font: 500 13px/1.4 var(--studio-sans);
 }
 .wide { grid-column: 1 / -1; }
-.mode, .tags, .mode label, .couple { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
-.mode { gap: 0 24px; margin-bottom: 15px; }
-.mode label, .couple { min-height: 47px; cursor: pointer; font-size: 14px; flex-wrap: nowrap; }
+.tags { display:flex; align-items:center; flex-wrap:wrap; gap:8px; }
+
+
 .tags button {
   padding: 7px 15px;
   border: 1px solid var(--studio-border);
@@ -295,8 +294,7 @@
 }
 @container guest-desk (max-width: 335px) {
   .header h1 { font-size: 28px; }
-  .panel .tags button { gap: 3px; padding-inline: 8px; }
-  .seats span { max-width: 54px; }
+  .panel .tags button { gap: 3px; padding-inline: 8px; flex:1 1 auto; }
   .tools { gap: 5px; }
   .nav button { font-size: 13px; }
 }
@@ -305,7 +303,7 @@
   display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
   gap: 7px 17px; padding: 18px 0 10px; border-bottom: 1px solid var(--rule);
 }
-.rsvpIntro h2 { font: 400 clamp(29px, 5cqi, 42px)/1.1 var(--studio-serif); color: var(--wine); margin: 0; }
+
 .rsvpIntro .tool { width: auto; gap: 8px; padding-inline: 12px; }
 .meals p { margin-block: 6px 12px; font-size: .82rem; }
 .sampleOptions { display: flex; flex-wrap: wrap; gap: 5px 8px; }
@@ -374,36 +372,28 @@
   align-items: center;
   gap: 6px 10px;
   padding: 5px 12px;
-  margin: 0 0 21px;
+  margin: 16px 0 0;
   min-height: 47px;
   border: 1px solid var(--rule);
   border-radius: 10px;
   background: var(--tint);
 }
+.panel .publication:has(+ .deskSheet) { margin:0 0 14px; }
 .publication > svg { color: var(--wine); }
 .publication p { margin: 5px 0; }
 .panel .publication .link { white-space: nowrap; padding: 0 3px; }
 .address {
-  margin-bottom: 14px;
-  padding: 18px clamp(36px, 9cqi, 80px);
-  border: 1px solid #d5c6aa;
-  border-radius: 6px;
-  background: url("/vowly/villa/olive-sprig.svg") left 7px center / clamp(22px,6cqi,44px) auto no-repeat,
-    linear-gradient(90deg, #fcf8f0, #fcf8f0ae), url("/vowly/whisper/story-linen.webp") center / cover;
-  text-align: center;
-  color: var(--vowly-brand-olive-dark);
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 14px;
+  padding-top:16px;
+  margin:18px 0 0;
+  border-top:1px solid var(--rule);
+  color:var(--studio-muted);
+  font-size:13px;
 }
-.address h2 {
-  margin: 0;
-  font: 550 11px/1.4 var(--studio-sans);
-  text-transform: uppercase;
-  letter-spacing: .14em;
-}
-.address p {
-  margin: 6px 0 0;
-  font: 500 clamp(26px, 7cqi, 35px)/1.1 var(--studio-serif);
-  text-wrap: balance;
-}
+.address strong { color:var(--wine); font:400 23px/1.2 var(--studio-serif); }
 .sectionHead {
   display: flex;
   align-items: center;
@@ -412,7 +402,7 @@
   gap: 8px 14px;
   margin: 0 0 14px;
 }
-.sectionHead h2 {
+.sectionHead h2, .formHead h2, .rsvpIntro h2 {
   margin: 0;
   font: 500 26px/1.12 var(--studio-serif);
   color: var(--vowly-brand-ink);
@@ -471,23 +461,62 @@
   margin: 1px 0 0;
 }
 .empty p { margin: 0; max-width: 46ch; }
-.createForm {
-  border-top: 1px solid var(--rule);
-  padding: 14px 0 0;
+.formHead {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  margin-bottom:22px;
+  flex-wrap:wrap;
 }
-.panel .mode { gap: 6px; margin-bottom: 15px; }
-.panel .mode label {
-  padding: 4px 11px;
-  min-height: 44px;
-  border: 1px solid var(--rule);
-  border-radius: 7px;
+.mode {
+  display:grid;
+  grid-template-columns:1.13fr .8fr 1fr;
+  border:1px solid var(--rule);
+  padding:3px;
+  border-radius:14px;
+  background:var(--ivory);
 }
-.panel .mode label:has(input:checked) { color: var(--wine); border-color: var(--rule); background: var(--tint); }
+.mode label {
+  display:grid;
+  place-items:center;
+  position:relative;
+  cursor:pointer;
+  border-radius:10px;
+  min-height:44px;
+  padding:0 16px;
+  font:500 14px/1.2 var(--studio-sans);
+  color:var(--studio-muted);
+}
+.panel .mode input { position:absolute; inset:0; width:100%; height:100%; margin:0; opacity:0; cursor:pointer; }
+.mode label:has(input:checked) { color:var(--wine); background:var(--sheet); box-shadow:0 1px 5px #473c2020; }
+.mode label:has(input:focus-visible) { outline:2px solid var(--wine); }
+@container guest-desk (min-width:690px) {
+  .formGrid[data-single="true"] { grid-template-columns:1.2fr 1.1fr 1fr; }
+}
+@container guest-desk (max-width:690px) {
+  .mode { width:100%; }
+  .mode label { padding:0 2px; font-size:13px; }
+  .panel .nav button { gap:4px; font-size:13px; }
+}
+@media (max-width:879px) and (pointer:coarse) {
+  .panel { scroll-margin-block-start:12px; }
+  .panel .nav { top:max(63px, calc(53px + env(safe-area-inset-top))); }
+}
 @container guest-desk (max-width: 540px) {
-  .panel .nav { gap: 2px; }
+  .panel .nav { gap:2px; margin-bottom:12px; }
+  .panel .nav button { overflow-wrap:normal; }
+  .panel .header { align-items:center; }
+  .panel .header span { font-size:12px; }
+  .panel .header h1 { font-size:clamp(26px, 7.6cqi, 30px); }
+  .panel .seats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panel .seats button { flex-direction:row; justify-content:center; gap:8px; }
+  .panel .seats strong { font-size:22px; }
+  .formHead { margin-bottom:16px; }
+  .formHead h2, .sectionHead h2, .rsvpIntro h2 { font-size:23px; }
   .panel .nav button { flex-direction: column; justify-content:flex-start; padding:8px 0 5px; gap:4px; font-size:12px; min-height:55px; }
   .panel .nav button svg { width: 15px; height: 15px; }
-  .panel .publication { grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-bottom:16px; }
+  .panel .publication { grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:12px; }
   .panel .publication > svg { display:none; }
   .panel .publication .link { min-height:44px; padding:0; font-size:13px; }
   .panel .roster .guest { padding-inline: 9px; }

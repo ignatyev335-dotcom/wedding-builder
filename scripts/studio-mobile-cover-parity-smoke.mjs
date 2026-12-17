@@ -67,6 +67,7 @@ async function touchOn(page, locator, move) {
 }
 
 async function measure(stage) {
+  await stage.waitFor({ state: "visible" });
   return stage.evaluate(async frame => {
     const image = frame.querySelector("img");
     await image.decode();
@@ -74,6 +75,7 @@ async function measure(stage) {
     await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
     const photoCss = getComputedStyle(image);
     const box = frame.getBoundingClientRect();
+    if (!box.width || !box.height) throw new Error("Cover is hidden during measurement");
     const fittedBox = image.getBoundingClientRect();
     const crop = photoCss.objectPosition.split(" ").map(p => parseFloat(p) / 100);
     const fit = photoCss.objectFit === "contain" ? Math.min : Math.max;
@@ -148,8 +150,7 @@ async function exercise(viewport, portrait) {
     const save = owner.waitForResponse(r => r.url().endsWith("/content") && r.request().method() === "PATCH");
     return action().then(() => save).then(response => assert.ok(response.ok()));
   };
-  await owner.locator('[data-studio-tab="design"]').tap();
-  await owner.locator('[data-design-tab="cover"]').tap();
+  await owner.getByRole("button", { name: "Добавить фото", exact: true }).first().tap();
   await owner.getByTestId("cover-photo-input").setInputFiles(await makePhoto(owner, portrait));
   await owner.getByText("Обложка сохранена.", { exact: true }).waitFor();
   const editor = owner.locator("[data-photo-composer-editor]");
@@ -160,8 +161,16 @@ async function exercise(viewport, portrait) {
   const fingers = (x, y, spread) => [{ id: 1, x: x - spread, y }, { id: 2, x: x + spread, y }];
   await waitSave(() => touchOn(owner, crop, (x, y) => [fingers(x, y, 21), fingers(x + 13, y - 22, 32)]));
   const framing = await measure(crop);
-  await owner.locator('[data-cover-tool="text"]').tap();
-  await owner.locator('[data-design-tab="date"]').tap();
+  for (const target of ["templates", "decor", "text", "date", "music", "guests"]) {
+    const next = owner.locator(`[data-studio-next="${target}"]`);
+    await next.waitFor();
+    assert.ok(await next.evaluate(button => button.getBoundingClientRect().bottom <= innerHeight));
+    await next.tap();
+    if (target === "text") await owner.locator('[data-cover-tool="text"][aria-pressed="true"]').waitFor();
+    else if (target === "guests") await owner.locator("#guest-add").waitFor();
+    else await owner.locator(`[data-design-panel="${target}"]`).waitFor();
+  }
+  await owner.locator('[data-studio-tab="design"]').tap();
   await owner.locator('[data-design-tab="cover"]').tap();
   assert.equal(await owner.locator('[data-cover-tool="photo"]').getAttribute("aria-pressed"), "true");
   await owner.locator('[data-cover-tool="text"]').tap();

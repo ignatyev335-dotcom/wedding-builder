@@ -30,7 +30,8 @@ const Music = dynamic(() => import("@/features/constructor/ui/constructor-sideba
 type Choice = { code: ThemeCode; composer?: PhotoComposer };
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
 type Props = {
-  openLooks: () => void;
+  tool: "photo" | "text";
+  setTool: (tool: "photo" | "text") => void;
   go: (tab: StudioTab) => void;
   section: DesignSection;
   available: readonly DesignSection[];
@@ -41,13 +42,12 @@ type Props = {
   previewIntro?: (button: HTMLElement) => void;
 };
 
-export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview, previewIntro, openLooks }: Props) {
+export function DesignEditor({ go, section, available, edition, canUpgrade, focus, preview, previewIntro, tool, setTool }: Props) {
   const v = useWeddingStore();
   const [compare, setCompare] = useState<ThemeCode>();
   const [previous, setPrevious] = useState<Choice>();
   const [beforeLooks, rememberLook] = useState<LookSnapshot>();
   const coverPhoto = useRef<HTMLElement>(null);
-  const [tool, setTool] = useState<"photo" | "text">("photo");
   const toolSwitch = useRef<HTMLDivElement>(null);
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
@@ -59,7 +59,6 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   const archived = legacyPhoto || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer;
-  if (section !== "cover" && tool !== "photo") setTool("photo");
   const changeTool = (next: typeof tool) => {
     setTool(next);
     requestAnimationFrame(() => {
@@ -175,7 +174,6 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     </header>}
     <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools} data-inactive={split && tool !== "photo" || undefined}>
       <MediaPanel scope="cover"/>
-      {split && hasPortrait && <button className={d.nextTool} type="button" onClick={() => changeTool("text")}>Настроить надпись <ArrowRight size={17}/></button>}
     </section>
     {selected.code === "WHISPER" && hasPortrait && <section className={d.coverText} aria-label="Композиция Minimal Whisper">
       <h2>Композиция обложки</h2>
@@ -188,7 +186,6 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     </section>}
     {edition !== "author" && composer && <section className={d.coverText} aria-label="Оформление обложки" data-inactive={split && tool !== "text" || undefined}>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
-      {split && available.includes("decor") && <button type="button" className={d.edit} onClick={openLooks}>К стилю приглашения <ArrowRight size={17}/></button>}
     </section>}
     {edition === "legacy" && <StyleMixer area="cover" focus={focus} preview={preview} openMedia={openMedia}/>}
   </>;

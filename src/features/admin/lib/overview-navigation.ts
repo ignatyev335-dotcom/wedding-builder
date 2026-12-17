@@ -6,6 +6,7 @@ export function getAdminOverviewPeriod(value: string | string[] | undefined): Ad
 }
 
 const actions = [
+  ["insights", "Аналитика", "Какие шаблоны публикуют и где гости уже ответили"],
   ["projects", "Приглашения", "Поиск проектов и смена статуса"],
   ["users", "Клиенты", "Поиск клиентов и их приглашений"],
   ["editor", "Редактор приглашений", "Правки черновика и предпросмотр"],

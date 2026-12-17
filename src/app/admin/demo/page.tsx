@@ -30,7 +30,7 @@ export default async function AdminDemoPage({ searchParams }: {
     : typeof project === "string" && /^[a-z0-9-]{1,48}$/.test(project) ? project : "";
   return (
     <AdminWorkspace active={active} demo>
-      {active !== "overview" && active !== "catalog" && <WorkspaceHeading index="Vowly / Демо" title={active === "editor" ? "Редактор приглашений" : active === "projects" && ownerId ? "Приглашения клиента" : entry?.label ?? "Обзор Vowly"}
+      {active !== "overview" && active !== "insights" && active !== "catalog" && <WorkspaceHeading index="Vowly / Демо" title={active === "editor" ? "Редактор приглашений" : active === "projects" && ownerId ? "Приглашения клиента" : entry?.label ?? "Обзор Vowly"}
         description={active === "projects" && ownerId ? "Приглашения выбранного тестового профиля." : descriptions[active]} />}
       <DemoNotice />
       <DemoContent key={active + (active === "editor" && projectId !== undefined ? ":" + projectId : "")}

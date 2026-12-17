@@ -120,6 +120,7 @@
 .demoHealth strong { display: block; font-weight: 600; }
 .actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .actions a { display: flex; gap: 12px; align-items: center; padding: 12px 14px; background:white; min-height: 64px; border-radius: 10px; border: 1px solid var(--line); }
+.actions .insights { grid-column:1 / -1; background:var(--pale); }
 .actions a svg:first-child { color: var(--brand); }
 .actions a svg:last-child { color: var(--muted); margin-left: auto; }
 .actions a strong, .actions small { display: block; }

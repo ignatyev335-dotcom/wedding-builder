@@ -38,7 +38,7 @@ async function newVisitor(width) {
 
 async function stillAnonymous(page) {
   assert.equal((await page.context().cookies()).some(c => c.name === "vowly-admin-session"), false);
-  for (const resource of ["/admin/dashboard?section=projects", "/admin/visual-editor"]) {
+  for (const resource of ["/admin/dashboard?section=insights", "/admin/dashboard?section=projects", "/admin/visual-editor"]) {
     const response = await page.request.get(resource, { maxRedirects: 0 });
     assert.equal(response.status(), 307, resource);
     assert.equal(response.headers().location, "/admin");
@@ -59,7 +59,7 @@ async function enter(page) {
 }
 
 const labels = {
-  overview: "Обзор", projects: "Приглашения", users: "Клиенты",
+  overview: "Обзор", insights: "Аналитика", projects: "Приглашения", users: "Клиенты",
   catalog: "Каталог", product: "Тексты сервиса", logs: "Журнал действий", editor: "Редактор приглашений",
 };
 
@@ -221,6 +221,14 @@ try {
   await checkAdminOverview(page, "demo");
   assert.deepEqual(violations, [], "Demo graphs must not contact the protected dashboard or external counters");
   await page.evaluate(key => localStorage.setItem(key, "preserve"), externalKey);
+  const insights = await visit(page, "insights");
+  await insights.getByRole("heading", { name: "Доля публикаций" }).waitFor();
+  await insights.getByRole("button", { name: "7 дней" }).click();
+  assert.equal(await insights.getByRole("article").count(), 2);
+  const csv = page.waitForEvent("download");
+  await insights.getByRole("button", { name: "Скачать CSV" }).click();
+  assert.match((await csv).suggestedFilename(), /^vowly-demo-templates-.+\.csv$/);
+  await visit(page, "overview");
   await invitationAndClients(page);
   const original = await editProduct(page);
   await editCatalog(page);

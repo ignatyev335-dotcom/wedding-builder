@@ -150,3 +150,14 @@ test("Dashboard days use the Moscow wedding date, not the server's UTC date", ()
   assert.equal(dayLabel(wedding, new Date("2028-06-12T21:00Z")), "Свадьба прошла");
   assert.equal(dayLabel(wedding, new Date("2028-06-09T12:00Z")), "Через 3 дня");
 });
+
+test("cover guidance respects the entry point, missing images and author editions", async () => {
+  const { designNextStep: step } = await import("@/features/studio/sections");
+  assert.equal(step("cover", "free", "photo", "editor", false, true).target, "templates");
+  assert.equal(step("templates", "author", "photo", "editor", true, false).target, "cover");
+  assert.equal(step("templates", "author", "photo", "editor", false, false).target, "guests");
+  assert.equal(step("cover", "author", "photo", "templates", false, true).target, "guests");
+  assert.equal(step("cover", "free", "photo", "templates", false, true).target, "decor");
+  assert.equal(step("cover", "free", "photo", "publish", false, true).target, "publish");
+  assert.notEqual(step("cover", "free", "photo", "publish", true, false).target, "publish");
+});

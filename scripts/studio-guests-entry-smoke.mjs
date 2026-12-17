@@ -12,13 +12,19 @@ const isGuestCreate = request => request.method() === "POST" && guestEndpoint.te
 
 async function holdGuestRequest(page, matches = isGuestList) {
   const gate = Promise.withResolvers();
-  await page.route(guestEndpoint, async route => {
+  // React development mode can abort and repeat a mount request. Hold
+  // all matching attempts until the simulated network recovers.
+  const hold = async route => {
     if (!matches(route.request())) return route.fallback();
     const status = await gate.promise;
     if (status === 503) return route.fulfill({ status, body: "Temporary outage" });
     await route.continue();
-  }, { times: 1 });
-  return gate.resolve;
+  };
+  await page.route(guestEndpoint, hold);
+  return async status => {
+    await page.unroute(guestEndpoint, hold);
+    gate.resolve(status);
+  };
 }
 
 try {
@@ -52,11 +58,11 @@ try {
         assert.equal(await addGuest().isEnabled(), false, "Don't submit a new guest during the initial refresh");
         await section("list").click();
         const refreshed = loaded();
-        releaseEmpty();
+        await releaseEmpty();
         await refreshed;
         await page.locator('#guest-list [aria-busy="false"]').waitFor();
         assert.equal(await selected("list"), "page", "Background refresh cannot override the chosen section");
-      } finally { releaseEmpty(); }
+      } finally { await releaseEmpty(); }
 
       await section("rsvp").click();
       assert.equal(new URL(page.url()).searchParams.get("section"), "rsvp", "Explicit section is reloadable");
@@ -70,7 +76,7 @@ try {
       try {
         await Promise.all([request(), page.goto(builder + "?tab=guests&section=list")]);
         assert.equal(await selected("list"), "page", "An empty project honors a List deep link");
-        failList(503);
+        await failList(503);
         await page.getByRole("alert").filter({ hasText: /список гостей/i }).waitFor();
         assert.equal(await page.getByText("Список пока пуст", { exact: true }).isVisible(), false,
           "A failed refresh must not masquerade as an authoritative empty list");
@@ -79,13 +85,13 @@ try {
         await refreshed;
         await page.getByText("Список пока пуст", { exact: true }).waitFor();
         assert.equal(await selected("list"), "page");
-      } finally { failList(); }
+      } finally { await failList(); }
 
       await page.goto(builder + "?tab=guests&section=add");
       assert.equal(await selected("add"), "page");
       await page.getByRole("textbox", { name: "Имя гостя", exact: true }).fill("Тестовый гость");
       await addGuest().click();
-      await page.getByText("Тестовый гость", { exact: true }).waitFor();
+      await page.locator("#guest-list").getByText("Тестовый гость", { exact: true }).waitFor();
       assert.equal(await selected("list"), "page", "Adding guests returns to their list");
       assert.equal(new URL(page.url()).searchParams.get("section"), "list");
 
@@ -100,12 +106,12 @@ try {
         assert.ok(await section("add").evaluate(button =>
           button.getBoundingClientRect().left < document.querySelector('[aria-controls="guest-list"]').getBoundingClientRect().left));
         const refreshed = loaded();
-        releasePopulated();
+        await releasePopulated();
         await refreshed;
         assert.equal(await selected("add"), "page", "Fetching existing guests does not switch away from Add");
         await section("list").click();
-        await page.getByText("Тестовый гость", { exact: true }).waitFor();
-      } finally { releasePopulated(); }
+        await page.locator("#guest-list").getByText("Тестовый гость", { exact: true }).waitFor();
+      } finally { await releasePopulated(); }
 
       await page.goto(builder + "?tab=guests&section=day");
       assert.equal(await selected("day"), "page", "The wedding day deep link selects its own section");
@@ -118,12 +124,12 @@ try {
         await Promise.all([page.waitForRequest(isGuestCreate), addGuest().click()]);
         await section("rsvp").click();
         const confirmed = page.waitForResponse(response => isGuestCreate(response.request()) && response.ok());
-        releaseCreate();
+        await releaseCreate();
         await confirmed;
         await page.getByRole("status").filter({ hasText: "Добавлено приглашений: 1." }).waitFor();
         assert.equal(await selected("rsvp"), "page", "A completed add does not undo a more recent tab choice");
         assert.equal(new URL(page.url()).searchParams.get("section"), "rsvp");
-      } finally { releaseCreate(); }
+      } finally { await releaseCreate(); }
       console.log("PASS Guests entry, delayed/error refresh and explicit routes at " + width + "px");
     } finally { await page.close(); }
   }
