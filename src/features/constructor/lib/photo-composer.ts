@@ -15,7 +15,7 @@ export const photoPalettes = {
 } as const;
 
 export const photoPaletteCodes = ["LAKE", "IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE", "CLAY", "EUCALYPTUS", "LILAC", "WINE"] as const;
-export const photoOverlayCodes = ["SOFT", "BALANCED", "DEEP"] as const;
+export const photoOverlayCodes = ["NONE", "SOFT", "BALANCED", "DEEP"] as const;
 export const photoCaptionCodes = ["PLAIN", "GLASS", "PAPER"] as const;
 export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;
 export const photoComposerTextLimit = 200;

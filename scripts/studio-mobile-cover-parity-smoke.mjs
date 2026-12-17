@@ -161,6 +161,10 @@ async function exercise(viewport, portrait) {
   await waitSave(() => touchOn(owner, crop, (x, y) => [fingers(x, y, 21), fingers(x + 13, y - 22, 32)]));
   const framing = await measure(crop);
   await owner.locator('[data-cover-tool="text"]').tap();
+  await owner.locator('[data-design-tab="date"]').tap();
+  await owner.locator('[data-design-tab="cover"]').tap();
+  assert.equal(await owner.locator('[data-cover-tool="photo"]').getAttribute("aria-pressed"), "true");
+  await owner.locator('[data-cover-tool="text"]').tap();
   await editor.locator('[data-lettering-group="Романтика"]').tap();
   await waitSave(() => editor.locator('[data-composer-lettering-choice="VOWS"]').tap());
   await waitSave(() => editor.locator('[data-size-step="1"]').tap());
@@ -169,7 +173,9 @@ async function exercise(viewport, portrait) {
   await waitSave(() => touchOn(owner, composition.locator("[data-composer-handle]"), (x, y) => [
     [{ x, y }], [{ x: x - 20, y: y - 68 }], [{ x: x - 35, y: y - 126 }],
   ]));
+  if (portrait) await waitSave(() => editor.locator('[data-composer-overlay="NONE"]').tap());
   const config = await draft();
+  if (portrait) assert.equal(config.photoComposer.overlay, "NONE");
   assert.ok(config.photoComposer.cropMobile.zoom > 1, "The touch gesture actually zoomed the photo");
   assert.ok(config.photoComposer.cropMobile.x !== .5 || config.photoComposer.cropMobile.y !== .5, "The touch gesture panned the photo");
   assert.ok(config.photoComposer.mobile.x < .43 && config.photoComposer.mobile.y < .8, "Actual touch moved the text left and up");
@@ -197,6 +203,7 @@ async function exercise(viewport, portrait) {
   await guest.goto("/wedding/" + encodeURIComponent(config.slug));
   const publicCover = guest.locator('[data-invitation-ready="true"] [data-composer-stage]');
   await publicCover.waitFor();
+  assert.equal(await publicCover.locator("[data-photo-shade]").count(), portrait ? 0 : 1);
   for (const size of [viewport, { width: 320, height: 610 }, { width: 430, height: 932 }]) {
     await guest.setViewportSize(size);
     const published = await measure(publicCover);

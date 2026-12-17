@@ -34,6 +34,8 @@
   font: 400 14px/1.4 var(--studio-sans);
 }
 .stage { gap: 11px; }
+.composer > :not(:first-child) { border-top: 1px solid var(--rule); padding-top: 20px; }
+.composer h2 { margin: 0 0 5px; }
 .toolbar, .devices, .devices button, .reset, .label, .jump, .hint {
   display: flex;
   align-items: center;
@@ -58,7 +60,7 @@
 .frame {
   position: relative;
   justify-self: center;
-  width: min(100%, clamp(210px, 30dvh, 302px));
+  width: min(100%, clamp(146px, 21svh, 265px));
   min-width: 0;
   border-radius: 7px;
   overflow: hidden;
@@ -114,6 +116,8 @@
   box-shadow: inset 0 0 0 .5px var(--wine);
 }
 @container editor (max-width: 335px) {
+  .composer .label h2 { font-size: 20px; letter-spacing:-.03em; }
+  .jump { flex: none; }
   .heading > div button { padding-inline: 11px; font-size: 13px; }
   .devices button { padding-inline: 6px; gap: 4px; }
   .devices button, .reset, .jump, .options button, .label > span, .hint, .note { font-size: 12px; }
@@ -133,7 +137,7 @@
   }
 }
 
-.stage { scroll-margin-block-start: 84px; }
+.stage { scroll-margin-block-start: 8px; }
 .adjust, .align, .scale, .suggestions { display: flex; align-items: center; }
 .adjust { gap: 12px; }
 .align { background: var(--tint); border-radius: 9px; }
@@ -216,9 +220,11 @@
   .suggestions button:hover { color: var(--wine); border-color: var(--wine); }
 }
 
-.finish { display: grid; gap: 12px; padding-block-start: 16px; border-top: 1px solid var(--rule); }
-.finish h3 { margin: 0; color: var(--studio-ink, #3a2a27); font-size: 1rem; }
-.finish .note { margin-block: -6px 4px; }
+.finish { display: grid; gap: 8px; }
+.finish .options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@container editor (max-width: 372px) {
+  .finish .options { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 @media (pointer: coarse) {
   .scale input { display:none; }
   .scale { justify-content:center; flex:0 1 auto; gap:0; border-radius:9px; background:var(--tint); }
@@ -231,7 +237,10 @@
   }
 }
 @media (max-width:879px) {
-  .frame[data-composer-preview="mobile"] { width:min(100%, clamp(156px, 23svh, 256px)); }
+  .frame[data-composer-preview="mobile"] { width:min(100%, clamp(140px, 22svh, 256px)); }
   .proofs { grid-template-columns: repeat(2,minmax(0,1fr)); gap:8px; }
   .proofLabel { font-size:13px; }
+}
+@media (max-width:350px) {
+  .frame[data-composer-preview="mobile"] { width:min(100%, clamp(130px, 20svh, 210px)); }
 }

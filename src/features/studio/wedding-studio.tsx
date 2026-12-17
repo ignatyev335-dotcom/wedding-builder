@@ -231,7 +231,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       || (guests && next === previousTask.current.tab);
     const target = edit ?? (back && next === "content" && openBlock.current ? { block: openBlock.current } : undefined);
     setEditTarget(target);
-    const restore = next === "design" ? (designScroll.current[nextDesign] ?? 0) : back && next === "content" ? panelScroll.current : 0;
+    // Cover opens on the crop tool, even after we left it partway down the lettering list.
+    const restore = next === "design" && nextDesign !== "cover" ? (designScroll.current[nextDesign] ?? 0)
+      : back && next === "content" ? panelScroll.current : 0;
     setExpanded(false);
     setPlayVillaIntro(false);
     coverFeed.set(null);

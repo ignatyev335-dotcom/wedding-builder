@@ -1,6 +1,6 @@
 "use client";
 
-import { AlignCenter, AlignLeft, AlignRight, ArrowUp, Check, ImagePlus, Monitor, Move, RotateCcw, Smartphone } from "lucide-react";
+import { AlignCenter, AlignLeft, AlignRight, ArrowDown, Check, ImagePlus, Monitor, Move, RotateCcw, Smartphone } from "lucide-react";
 import { fontCodes, tieredDesignPolicy, type FontCode } from "@/entities/wedding/model";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { useStudioCoverDevice, type StudioCoverDevice } from "./studio-cover-device";
@@ -17,7 +17,7 @@ import { designPortrait } from "./design-proof";
 import s from "./studio.module.css";
 import c from "./photo-composer-editor.module.css";
 
-const overlays = { SOFT: "Лёгкий", BALANCED: "Средний", DEEP: "Глубокий" };
+const overlays = { NONE: "Без", SOFT: "Лёгкий", BALANCED: "Средний", DEEP: "Глубокий" };
 const texts = { DETAILS: "Имена и детали", NAMES: "Только имена", CUSTOM: "Свой текст", HIDDEN: "Без текста" };
 
 const fonts: Record<FontCode, string> = {
@@ -54,6 +54,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
   const v = useWeddingStore();
   const { device, setDevice, feed } = useStudioCoverDevice();
   const stage = useRef<HTMLDivElement>(null);
+  const sizeInput = useRef<HTMLInputElement>(null);
   const source = designPortrait(v, device);
   const hidden = settings.textMode === "HIDDEN";
   const position = settings[device];
@@ -131,7 +132,77 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
   }
 
   return <section className={c.composer} data-photo-composer-editor aria-label="Настройки фотостудии">
-    <div className={c.stage} ref={stage} tabIndex={-1}>
+    <div className={c.field} role="group" aria-label="Текст на фото">
+      <h2>Текст на фото</h2>
+      <div className={c.options} data-pair>
+        {photoTextModes.map((key) => <button type="button" key={key} data-composer-text={key}
+          aria-pressed={settings.textMode === key} onClick={() => update({ textMode: key })}>{texts[key]}</button>)}
+      </div>
+      {source.postWedding && !hidden && <small className={c.note}>
+        После свадьбы гости видят имена и благодарность вместо надписи.
+      </small>}
+      {settings.textMode === "DETAILS" && !source.postWedding && <div className={c.field}>
+        <label className={s.field}>
+          <span>Заголовок на обложке</span>
+          <input type="text" data-composer-kicker="" maxLength={photoKickerLimit}
+            value={settings.kicker ?? defaultKicker} placeholder="Без заголовка"
+            onChange={(event) => update({ lettering,
+              kicker: event.currentTarget.value === defaultKicker ? undefined : event.currentTarget.value })}/>
+        </label>
+        <div className={c.suggestions} role="group" aria-label="Готовые заголовки">
+          <button type="button" aria-pressed={settings.kicker === undefined}
+            onClick={() => update({ kicker: undefined })}>По умолчанию</button>
+          {["Мы женимся!", "Наша свадьба", "Ждём вас в этот день"].map(kicker =>
+            <button type="button" key={kicker} aria-pressed={settings.kicker === kicker}
+              onClick={() => update({ lettering, kicker })}>{kicker}</button>)}
+        </div>
+      </div>}
+      {settings.textMode === "CUSTOM" && <label className={s.field}>
+        <span className={c.label}>Своя надпись <span aria-hidden="true">{settings.customText.length} / {photoComposerTextLimit}</span></span>
+        <textarea data-composer-custom rows={3} maxLength={photoComposerTextLimit}
+          value={settings.customText} placeholder="Июль. У озера. Мы."
+          onChange={(e) => update({ customText: e.currentTarget.value })}/>
+        <small className={c.note}>Только на обложке, вместо имён и даты. Оставьте поле пустым, чтобы скрыть текст.</small>
+      </label>}
+    </div>
+
+    {!hidden && <div className={c.field} role="group" aria-label="Стили надписи">
+      <div className={c.label}>
+        <h2>Стиль надписи</h2>
+        <button type="button" className={c.jump} onClick={() => {
+          const target = sizeInput.current?.getClientRects().length ? sizeInput.current : stage.current;
+          target?.focus({ preventScroll: true });
+          stage.current?.scrollIntoView({ block: "start" });
+        }}>К размеру <ArrowDown size={15} aria-hidden="true"/></button>
+      </div>
+      <div className={c.groups} role="group" aria-label="Коллекции надписей">
+        {groups.map(item => <button key={item[0]} type="button" data-lettering-group={item[0]}
+          aria-pressed={group === item} onClick={() => setGroup(item)}>{item[0]}</button>)}
+      </div>
+      <div className={c.proofs} style={{ "--sample-bg": source.photo ? "#14130e" : photoPalettes[settings.palette].gradient } as CSSProperties}>
+        {group[1].map(key => <button key={key} type="button" aria-pressed={lettering === key}
+          data-composer-lettering-choice={key} onClick={() => selectLettering(key)}>
+          <Sample lettering={key} first={first} second={second} language={v.language} date={sampleDate}
+            photo={source.photo} namesOnly={settings.textMode === "NAMES"} kicker={settings.kicker ?? defaultKicker}
+            custom={settings.textMode === "CUSTOM" ? settings.customText.trim() || "Ваша надпись" : undefined}/>
+          <span className={c.proofLabel}>{photoLetterings[key].label}</span>
+          {lettering === key && <Check size={16} strokeWidth={2.5} className={c.tick} aria-hidden="true"/>}
+        </button>)}
+      </div>
+      {v.designPolicy === tieredDesignPolicy && <label className={s.field}>
+        <span>{settings.textMode === "CUSTOM" ? "Шрифт надписи" : "Шрифт имён"}</span>
+        <select data-composer-font="" value={v.coverFont ?? ""} onChange={(event) => {
+          v.setCoverFont(event.currentTarget.value ? event.currentTarget.value as FontCode : null);
+          focus("HERO");
+        }}>
+          <option value="">По стилю · {lettering === "JOURNAL" ? "Noto Serif Display" : fonts[photoLetterings[lettering].font]}</option>
+          {fontCodes.map(key => <option key={key} value={key}>{fonts[key]}</option>)}
+        </select>
+      </label>}
+    </div>}
+
+    {(!hidden || source.photo) && <div className={c.stage} ref={stage} tabIndex={-1} data-cover-position="">
+      {!hidden && <h2>Размер и положение</h2>}
       <div className={c.toolbar}>
         <div className={c.devices} role="group" aria-label="Обложка для устройства">
           <button type="button" data-composer-device="mobile" aria-pressed={device === "mobile"}
@@ -170,7 +241,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
           <div className={c.scale}>
             <button type="button" aria-label="Уменьшить надпись" data-size-step="-1" disabled={percentage <= 65}
               onClick={() => saveScale(Math.max(65, percentage - 5) / 100)}><Minus size={18}/></button>
-            <input key={device} data-composer-scale="" type="range" min={65} max={145} step={5} value={percentage}
+            <input ref={sizeInput} key={device} data-composer-scale="" type="range" min={65} max={145} step={5} value={percentage}
               aria-label="Размер надписи" aria-valuetext={percentage + "%"}
               onPointerDown={beginScale}
               onChange={(event) => {
@@ -195,94 +266,20 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
         </div>
         <p className={c.hint}>
           <Move size={16} aria-hidden="true"/>
-          <span>Перетащите надпись. Размер и положение настраиваются отдельно для каждого экрана.</span>
+          <span>Перетащите надпись на фото. Для каждого экрана можно выбрать своё положение.</span>
         </p>
       </>}
-    </div>
-
-    <div className={c.field} role="group" aria-label="Текст на фото">
-      <div className={c.label}>Текст на фото
-        <button type="button" className={c.jump} onClick={() => {
-          stage.current?.focus({ preventScroll: true });
-          stage.current?.scrollIntoView({ block: "start" });
-        }}><ArrowUp size={14} aria-hidden="true"/>К обложке</button>
-      </div>
-      <div className={c.options} data-pair>
-        {photoTextModes.map((key) => <button type="button" key={key} data-composer-text={key}
-          aria-pressed={settings.textMode === key} onClick={() => update({ textMode: key })}>{texts[key]}</button>)}
-      </div>
-      {source.postWedding && !hidden && <small className={c.note}>
-        После свадьбы гости видят имена и благодарность вместо надписи.
-      </small>}
-      {settings.textMode === "DETAILS" && !source.postWedding && <div className={c.field}>
-        <label className={s.field}>
-          <span>Заголовок на обложке</span>
-          <input type="text" data-composer-kicker="" maxLength={photoKickerLimit}
-            value={settings.kicker ?? defaultKicker} placeholder="Без заголовка"
-            onChange={(event) => update({ lettering,
-              kicker: event.currentTarget.value === defaultKicker ? undefined : event.currentTarget.value })}/>
-        </label>
-        <div className={c.suggestions} role="group" aria-label="Готовые заголовки">
-          <button type="button" aria-pressed={settings.kicker === undefined}
-            onClick={() => update({ kicker: undefined })}>По умолчанию</button>
-          {["Мы женимся!", "Наша свадьба", "Ждём вас в этот день"].map(kicker =>
-            <button type="button" key={kicker} aria-pressed={settings.kicker === kicker}
-              onClick={() => update({ lettering, kicker })}>{kicker}</button>)}
-        </div>
-      </div>}
-      {settings.textMode === "CUSTOM" && <label className={s.field}>
-        <span className={c.label}>Своя надпись <span aria-hidden="true">{settings.customText.length} / {photoComposerTextLimit}</span></span>
-        <textarea data-composer-custom rows={3} maxLength={photoComposerTextLimit}
-          value={settings.customText} placeholder="Июль. У озера. Мы."
-          onChange={(e) => update({ customText: e.currentTarget.value })}/>
-        <small className={c.note}>Только на обложке, вместо имён и даты. Оставьте поле пустым, чтобы скрыть текст.</small>
-      </label>}
-    </div>
-
-    {!hidden && <div className={c.field} role="group" aria-label="Стили надписи">
-      <div className={c.label}>
-        <div>Стиль надписи</div>
-        <button type="button" className={c.jump} onClick={() => {
-          stage.current?.focus({ preventScroll: true });
-          stage.current?.scrollIntoView({ block: "start" });
-        }}><ArrowUp size={14} aria-hidden="true"/>К размеру</button>
-      </div>
-      <div className={c.groups} role="group" aria-label="Коллекции надписей">
-        {groups.map(item => <button key={item[0]} type="button" data-lettering-group={item[0]}
-          aria-pressed={group === item} onClick={() => setGroup(item)}>{item[0]}</button>)}
-      </div>
-      <div className={c.proofs} style={{ "--sample-bg": source.photo ? "#14130e" : photoPalettes[settings.palette].gradient } as CSSProperties}>
-        {group[1].map(key => <button key={key} type="button" aria-pressed={lettering === key}
-          data-composer-lettering-choice={key} onClick={() => selectLettering(key)}>
-          <Sample lettering={key} first={first} second={second} language={v.language} date={sampleDate}
-            photo={source.photo} namesOnly={settings.textMode === "NAMES"} kicker={settings.kicker ?? defaultKicker}
-            custom={settings.textMode === "CUSTOM" ? settings.customText.trim() || "Ваша надпись" : undefined}/>
-          <span className={c.proofLabel}>{photoLetterings[key].label}</span>
-          {lettering === key && <Check size={16} strokeWidth={2.5} className={c.tick} aria-hidden="true"/>}
-        </button>)}
-      </div>
-      {v.designPolicy === tieredDesignPolicy && <label className={s.field}>
-        <span>{settings.textMode === "CUSTOM" ? "Шрифт надписи" : "Шрифт имён"}</span>
-        <select data-composer-font="" value={v.coverFont ?? ""} onChange={(event) => {
-          v.setCoverFont(event.currentTarget.value ? event.currentTarget.value as FontCode : null);
-          focus("HERO");
-        }}>
-          <option value="">По стилю · {lettering === "JOURNAL" ? "Noto Serif Display" : fonts[photoLetterings[lettering].font]}</option>
-          {fontCodes.map(key => <option key={key} value={key}>{fonts[key]}</option>)}
-        </select>
-      </label>}
     </div>}
 
-    {source.photo && <section className={c.finish} aria-label="Затемнение фото">
-      <h3>Затемнение фото</h3>
-      <p className={c.note}>Градиент следует за текстом и помогает ему читаться на снимке.</p>
-      <div className={c.field} role="group" aria-label="Градиент на фото">
-        <div className={c.label}>Градиент на фото</div>
-        <div className={c.options}>
-          {photoOverlayCodes.map((key) => <button key={key} type="button" data-composer-overlay={key}
-            aria-pressed={settings.overlay === key} onClick={() => update({ overlay: key })}>{overlays[key]}</button>)}
-        </div>
+    {source.photo && <section className={c.finish} aria-label="Градиент на фото">
+      <h2>Градиент</h2>
+      <div className={c.options} role="group" aria-label="Затемнение фото">
+        {photoOverlayCodes.map((key) => <button key={key} type="button" data-composer-overlay={key}
+          aria-pressed={settings.overlay === key} onClick={() => update({ overlay: key })}>{overlays[key]}</button>)}
       </div>
+      {!hidden && <p className={c.note}>{settings.overlay === "NONE"
+        ? "Фото без затемнения. Проверьте, хорошо ли читается надпись."
+        : "Затемнение перемещается вместе с надписью."}</p>}
     </section>}
   </section>;
 }

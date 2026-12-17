@@ -59,6 +59,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
   const archived = legacyPhoto || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer;
+  if (section !== "cover" && tool !== "photo") setTool("photo");
   const changeTool = (next: typeof tool) => {
     setTool(next);
     requestAnimationFrame(() => {
@@ -152,21 +153,21 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
     </div>;
 
   const cover = section === "cover" && <>
-    <header className={d.chapter}>
+    {split ? (
+      <div ref={toolSwitch} role="group" aria-label="Что настроить на обложке" className={d.tools}>
+        <button type="button" data-cover-tool="photo" aria-pressed={tool === "photo"} onClick={() => changeTool("photo")}>Фото</button>
+        <button type="button" data-cover-tool="text" aria-pressed={tool === "text"} onClick={() => changeTool("text")}>Надпись</button>
+      </div>
+    ) : <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
       {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
-        : edition === "free" ? hasPortrait ? "Выберите кадр и добавьте надпись." : "Выберите любимый снимок и добавьте ваши имена."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
         Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>
       </button>}
       {selected.code === "VILLA_TOSCANA" && previewIntro && <button type="button" className={d.edit}
         onClick={(event) => previewIntro(event.currentTarget)}><Eye size={16} aria-hidden="true"/> Посмотреть открытие конверта</button>}
-      {split && <div ref={toolSwitch} role="group" aria-label="Что настроить на обложке" className={d.tools}>
-        <button type="button" data-cover-tool="photo" aria-pressed={tool === "photo"} onClick={() => changeTool("photo")}>Фото</button>
-        <button type="button" data-cover-tool="text" aria-pressed={tool === "text"} onClick={() => changeTool("text")}>Надпись</button>
-      </div>}
-    </header>
+    </header>}
     <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools} data-inactive={split && tool !== "photo" || undefined}>
       <MediaPanel scope="cover"/>
       {split && hasPortrait && <button className={d.nextTool} type="button" onClick={() => changeTool("text")}>Настроить надпись <ArrowRight size={17}/></button>}
@@ -180,8 +181,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
           onClick={() => { v.setCoverLayout("BELOW"); focus("HERO"); }}>Фото в арке</button>
       </div>
     </section>}
-    {edition !== "author" && composer && <section className={d.coverText} aria-label="Расположение надписи" data-inactive={split && tool !== "text" || undefined}>
-      <h2>Надпись на фото</h2>
+    {edition !== "author" && composer && <section className={d.coverText} aria-label="Оформление обложки" data-inactive={split && tool !== "text" || undefined}>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
       {split && available.includes("decor") && <button type="button" className={d.edit} onClick={openLooks}>Выбрать готовый образ <ArrowRight size={17}/></button>}
     </section>}

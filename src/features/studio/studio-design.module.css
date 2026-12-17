@@ -29,7 +29,7 @@
 .tools, .nextTool { display:none; }
 @media (max-width:879px) {
   .coverTools[data-inactive], .coverText[data-inactive] { display:none; }
-  .tools { display:flex; background:var(--tint); padding:4px; border-radius:14px; margin-top:5px; scroll-margin-block-start:78px; }
+  .tools { display:flex; background:var(--tint); padding:4px; border-radius:14px; margin:14px var(--workspace-pad) 0; scroll-margin-block-start:18px; }
   .tools button, .nextTool { min-height:44px; flex:1; border-radius:11px; font-size:15px; font-weight:550; }
   .tools button[aria-pressed="true"] { background:var(--sheet); color:var(--wine); box-shadow:0 2px 6px #30261416; }
   .nextTool { display:flex; align-items:center; justify-content:center; gap:8px; width:100%; margin-top:16px; background:var(--wine); color:white; }
@@ -233,15 +233,10 @@
     border:1px solid var(--rule);
     box-shadow:var(--workspace-lift);
   }
-  .panel:has(.tools) :is(.chapter,.coverTools,.coverText) {
+  .panel:has(.tools) :is(.coverTools,.coverText) {
     border:0;
     box-shadow:none;
     padding-block:14px;
   }
-  .panel:has(.tools) .chapter { gap:7px; padding-block-end:0; }
-  .panel:has(.tools) .chapter p, .panel:has(.tools) .coverText > h2 { display:none; }
-  .panel:has(.tools) .chapter h1 { font-size:28px; }
-  .panel:has(.tools) .tools { margin:0; }
-  .panel:has(.tools) .tools button { min-height:44px; }
   .panel:has(.tools) .coverTools { scroll-margin-block-start:68px; }
 }

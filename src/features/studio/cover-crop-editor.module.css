@@ -5,6 +5,7 @@
   gap: 10px;
 }
 .editor .caption, .note p { font-size: 13px; }
+.editor .caption { color:var(--soft); }
 .devices, .modes, .zoom {
   display: grid;
   align-items: center;
@@ -64,7 +65,7 @@
   .editor .zoom button { background:var(--tint); touch-action:manipulation; }
   .editor .zoom button:disabled { opacity:.5; }
   .touchHint { display: inline; }
-  .editor .frame { -webkit-touch-callout: none; grid-row:4; }
+  .editor .frame { -webkit-touch-callout: none; grid-row:3; }
   .editor .frame[data-cover-crop-frame="mobile"] { width:min(88%,24svh); }
 }
 @media (hover: hover) {
@@ -75,7 +76,6 @@
   .zoom { gap: 5px; }
 }
 @media (max-width:879px) {
-  .editor .caption { order:4; font-size:13px; color:var(--soft); }
   .editor .frame { grid-row:3; }
   .editor .frame[data-cover-crop-frame="mobile"] { width:min(88%,clamp(146px,23svh,268px)); }
   .editor .note { gap:6px; }

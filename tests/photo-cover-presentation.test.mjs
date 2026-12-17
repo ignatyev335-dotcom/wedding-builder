@@ -102,7 +102,7 @@ test("photo template proofs flag the current free edition only, not archived des
   }
 });
 
-test("the cover editor offers only three gradient choices when a photo exists and no caption box options", () => {
+test("cover editing starts with copy and lettering, then placement and optional shading", () => {
   const settings = { ...defaultPhotoComposer, lettering: "CLASSIC", caption: "PAPER" };
   const fixture = { designPolicy: "TEMPLATE_TIERS", currentTheme: "EDITORIAL", language: "RU",
     partnerOneName: "Лев", partnerTwoName: "Яна", weddingDate: "2030-07-14",
@@ -113,8 +113,30 @@ test("the cover editor offers only three gradient choices when a photo exists an
     const markup = renderToStaticMarkup(createElement(PhotoComposerEditor, { slug: "in-frame", settings }));
     assert.doesNotMatch(markup, /data-composer-caption-style|Подложка надписи|data-composer-caption="PAPER"/);
     assert.match(markup, /data-composer-caption="PLAIN"/);
-    assert.equal((markup.match(/data-composer-overlay=/g) ?? []).length, heroImageDesktop ? 3 : 0);
+    const order = ["data-composer-text=", "data-lettering-group=", "data-composer-font=", "data-cover-position=", "data-composer-scale="];
+    if (heroImageDesktop) order.push("data-composer-overlay=");
+    let previous = -1;
+    for (const selector of order) {
+      const current = markup.indexOf(selector);
+      assert.ok(current > previous, selector);
+      previous = current;
+    }
+    assert.equal((markup.match(/data-composer-overlay=/g) ?? []).length, heroImageDesktop ? 4 : 0);
+    const noText = renderToStaticMarkup(createElement(PhotoComposerEditor, {
+      slug: "in-frame", settings: { ...settings, textMode: "HIDDEN" },
+    }));
+    assert.doesNotMatch(noText, /data-composer-scale=|data-lettering-group=|data-composer-handle=/);
+    assert.equal(noText.includes('data-composer-overlay="NONE"'), !!heroImageDesktop);
   }
+});
+
+test("no gradient keeps the photo and caption without painting a shade", () => {
+  const html = renderToStaticMarkup(createElement(PhotoComposerCover, {
+    ...scene, settings: { ...defaultPhotoComposer, lettering: "JOURNAL", overlay: "NONE" },
+  }));
+  assert.match(html, /data-cover-portrait=/);
+  assert.match(html, /data-photo-names=/);
+  assert.doesNotMatch(html, /data-photo-shade=/);
 });
 
 test("names-only gets its own headline layout instead of cramming a full pair into the details row", () => {

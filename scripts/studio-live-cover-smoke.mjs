@@ -81,9 +81,17 @@ try {
   await edit.waitFor();
   assert.equal(await formatting.count(), 0);
   assert.equal(await page.getByText("Подложка надписи", {exact: true}).count(), 0);
-  assert.equal(await gradients.count(), 3);
+  assert.equal(await gradients.count(), 4);
+  await gradients.and(page.locator('[data-composer-overlay="NONE"]')).click();
+  await ownerCover(page).and(page.locator('[data-composer-shade="NONE"]')).waitFor();
+  assert.equal(await ownerCover(page).locator("[data-photo-shade]").count(), 0);
+  assert.equal(await edit.locator("[data-photo-shade]").count(), 0);
   assert.equal(await edit.locator('[data-composer-caption="PLAIN"]').count(), 1);
   assert.equal(await ownerCover(page).locator('[data-composer-caption="PLAIN"]').count(), 1);
+  await page.locator('[data-save-state="saved"]').waitFor();
+  await page.reload();
+  await edit.waitFor();
+  assert.equal(await ownerCover(page).getAttribute("data-composer-shade"), "NONE");
   await gradients.filter({hasText: "Глубокий"}).click();
   await ownerCover(page).and(page.locator('[data-composer-shade="DEEP"]')).waitFor();
   await page.getByRole("group", {name: "Размер кадра"}).getByRole("button", {name: "Компьютер"}).click();

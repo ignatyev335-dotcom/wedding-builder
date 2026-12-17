@@ -308,7 +308,7 @@ export function PhotoComposerCover({
           loading={compact && !mobileComposition ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"} />
       </picture>
     </>}
-    <span className={css.shade} data-photo-shade="" aria-hidden="true" />
+    {settings.overlay !== "NONE" && <span className={css.shade} data-photo-shade="" aria-hidden="true" />}
     <Wrap data-photo-content="" className={visible ? css.content : undefined} hidden={!visible}>
       {visible && <Wrap data-composer-caption={caption} className={css.caption}
         data-lettering={lettering} data-names-focus={namesFocus ? "" : undefined} data-flow={type?.flow}>

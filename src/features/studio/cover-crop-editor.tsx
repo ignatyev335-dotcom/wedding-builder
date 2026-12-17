@@ -249,9 +249,6 @@ export function CoverCropEditor({ desktop, mobile, values, disabled, onChange }:
   const photo = device === "mobile" ? mobile || desktop : desktop || mobile;
   if (!photo) return null;
   return <div className={s.editor} role="group" aria-label="Кадр первого экрана">
-    <p className={s.caption}>{desktop && mobile && desktop !== mobile
-      ? "Для телефона и компьютера выбраны разные фото."
-      : "Одно фото для обоих экранов. Кадр для каждого настраивается отдельно."}</p>
     <div className={s.devices} role="group" aria-label="Размер кадра">
       <button type="button" aria-pressed={device === "mobile"} onClick={() => setDevice("mobile")}>
         <Smartphone size={16} aria-hidden="true" /> Телефон
@@ -263,5 +260,8 @@ export function CoverCropEditor({ desktop, mobile, values, disabled, onChange }:
     <Frame key={device + ":" + photo} photo={photo} device={device} palette={values.palette ?? "IVORY"}
       value={values[device === "mobile" ? "cropMobile" : "cropDesktop"]}
       update={p => onChange(device, p)} disabled={disabled} />
+    <p className={s.caption}>{desktop && mobile && desktop !== mobile
+      ? "Для телефона и компьютера выбраны разные фото."
+      : "Кадр для телефона и компьютера настраивается отдельно."}</p>
   </div>;
 }
