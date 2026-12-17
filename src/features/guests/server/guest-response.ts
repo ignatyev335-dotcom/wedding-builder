@@ -19,11 +19,8 @@ type GuestRecord = {
   status: GuestStatus;
   magicToken: string | null;
   inviteLanguage: string | null;
-  dietaryRestrictions: string | null;
   foodPreference: string | null;
   partnerFoodPreference: string | null;
-  allergies: string | null;
-  partnerAllergies: string | null;
   alcoholPreferences: string;
   needsTransport: boolean;
   transportPreference: TransportPreferenceCode | null;
@@ -79,11 +76,8 @@ export function toGuestResponse(
     invitationUrl: guest.magicToken
       ? `${origin}/wedding/${encodeURIComponent(slug)}?guest=${encodeURIComponent(guest.magicToken)}`
       : null,
-    dietaryRestrictions: guest.dietaryRestrictions ?? "",
     foodPreference: guest.foodPreference ?? "",
     partnerFoodPreference: guest.partnerFoodPreference ?? "",
-    allergies: guest.allergies ?? "",
-    partnerAllergies: guest.partnerAllergies ?? "",
     drinks,
     alcoholPreferences,
     needsTransport: guest.needsTransport,

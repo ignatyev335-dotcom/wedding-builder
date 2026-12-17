@@ -14,7 +14,7 @@ import {
   type PersonalizedGuest,
   type TransportPreferenceCode,
 } from "@/entities/wedding/model";
-import { asksAllergies, mealOptions, rsvpText, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { mealOptions, rsvpText, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
@@ -27,7 +27,7 @@ const labels = {
     guest: "Имя спутника или спутницы", plus: "Вы будете со спутником?", alone: "Буду один", together: "Буду с парой",
     couple: "Кто сможет быть с нами?", both: "Придём оба", only: "Только", neither: "Не сможем прийти",
     food: "Предпочтение в еде", meat: "Мясо", fish: "Рыба", vegan: "Веган",
-    allergies: "Аллергии и ограничения", drinks: "Какие напитки вы предпочитаете?",
+    drinks: "Какие напитки вы предпочитаете?",
     travel: "Как вы планируете добраться?", track: "Под какой трек вы точно пойдёте танцевать?",
     other: "Дополнительный вопрос", choose: "Выберите вариант", answer: "Ваш ответ", and: "и",
     loading: "Загружаем анкету…", reload: "Повторить", step: "Шаг", of: "из",
@@ -43,7 +43,7 @@ const labels = {
     guest: "Your guest’s name", plus: "Are you bringing a guest?", alone: "Just me", together: "With a guest",
     couple: "Who will join us?", both: "Both of us", only: "Only", neither: "Neither of us",
     food: "Meal preference", meat: "Meat", fish: "Fish", vegan: "Vegan",
-    allergies: "Allergies and dietary needs", drinks: "What would you like to drink?",
+    drinks: "What would you like to drink?",
     travel: "How will you get there?", track: "What song will get you dancing?",
     other: "Additional question", choose: "Choose an option", answer: "Your answer", and: "and",
     loading: "Loading your RSVP…", reload: "Retry", step: "Step", of: "of",
@@ -59,7 +59,7 @@ const labels = {
     guest: "同行者姓名", plus: "您会携伴出席吗？", alone: "独自出席", together: "携伴出席",
     couple: "哪位可以出席？", both: "两位都出席", only: "仅", neither: "都无法出席",
     food: "餐饮偏好", meat: "肉类", fish: "鱼类", vegan: "纯素",
-    allergies: "过敏和饮食限制", drinks: "喜欢哪些饮品？", travel: "您打算如何前往？", track: "您想听哪首歌？",
+    drinks: "喜欢哪些饮品？", travel: "您打算如何前往？", track: "您想听哪首歌？",
     other: "其他问题", choose: "请选择", answer: "您的回答", and: "和",
     loading: "正在加载问卷…", reload: "重试", step: "步骤", of: "/",
     loadError: "无法打开问卷。请检查网络连接和邀请链接。",
@@ -84,7 +84,7 @@ type Props = {
 
 type SavedAnswers = Partial<Pick<GuestResponse,
   "status" | "hasPlusOne" | "plusOneName" | "foodPreference" | "partnerFoodPreference" |
-  "allergies" | "partnerAllergies" | "attendanceChoice" | "customAnswers" |
+  "attendanceChoice" | "customAnswers" |
   "alcoholPreferences" | "transportPreference" | "musicRequest"
 >> & { revision?: string };
 
@@ -191,8 +191,6 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
   const [plusOneName, setPlusOneName] = useState(saved.plusOneName ?? "");
   const [foodPreference, setFoodPreference] = useState(saved.foodPreference || "");
   const [partnerFoodPreference, setPartnerFoodPreference] = useState(saved.partnerFoodPreference || "");
-  const [allergies, setAllergies] = useState(saved.allergies ?? "");
-  const [partnerAllergies, setPartnerAllergies] = useState(saved.partnerAllergies ?? "");
   const [attendanceChoice, setAttendanceChoice] =
     useState<CoupleAttendanceCode | null>(saved.attendanceChoice ?? (saved.status === "DECLINED" ? "NONE" : null));
   const [customAnswers, setCustomAnswers] = useState<Record<string, string>>(() =>
@@ -237,9 +235,8 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
   };
 
   const isDeclined = status === "DECLINED";
-  const allergyQuestion = asksAllergies(rsvpQuestionSettings);
   const menu = mealOptions(rsvpQuestionSettings);
-  const hasMenuStep = rsvpQuestionSettings.food || allergyQuestion || rsvpQuestionSettings.alcohol;
+  const hasMenuStep = rsvpQuestionSettings.food || rsvpQuestionSettings.alcohol;
   const hasDetailsStep =
     rsvpQuestionSettings.transport ||
     rsvpQuestionSettings.music ||
@@ -332,10 +329,6 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
               ...(primaryAttending && { foodPreference: menu.includes(foodPreference) ? foodPreference : null }),
               ...(partnerAttending && { partnerFoodPreference: menu.includes(partnerFoodPreference) ? partnerFoodPreference : null }),
             }),
-            ...(allergyQuestion && {
-              ...(primaryAttending && { allergies: allergies.trim() }),
-              ...(partnerAttending && { partnerAllergies: partnerAllergies.trim() }),
-            }),
             ...(rsvpQuestionSettings.alcohol && { alcoholPreferences }),
             ...(rsvpQuestionSettings.transport && { transportPreference }),
             ...(rsvpQuestionSettings.music && { musicRequest: musicRequest.trim() }),
@@ -379,11 +372,6 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
       )}
     </label>;
   }
-  function allergyField(value: string, change: (value: string) => void) {
-    return <label><span>{text("allergies", c.allergies)}</span><input value={value} maxLength={500}
-      placeholder={villa ? c.answer : t.allergiesPlaceholder} onChange={(event) => change(event.currentTarget.value)} /></label>;
-  }
-
   if (villa && (previewDone || isSaving || networkFailure)) {
     return (
       <div className="rsvp-form rsvp-questionnaire" onClick={(event) => event.stopPropagation()}>
@@ -545,12 +533,10 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
       {step === 2 && (
         <div className="rsvp-step">
           {primaryAttending && rsvpQuestionSettings.food && mealField(foodPreference, setFoodPreference)}
-          {primaryAttending && allergyQuestion && allergyField(allergies, setAllergies)}
-          {partnerAttending && (rsvpQuestionSettings.food || allergyQuestion) && (
+          {partnerAttending && (rsvpQuestionSettings.food) && (
             <div className="rsvp-partner-menu">
               <strong>{personalizedGuest?.isCouple ? personalizedGuest.partnerName : plusOneName.trim()}</strong>
               {rsvpQuestionSettings.food && mealField(partnerFoodPreference, setPartnerFoodPreference)}
-              {allergyQuestion && allergyField(partnerAllergies, setPartnerAllergies)}
             </div>
           )}
           {rsvpQuestionSettings.alcohol && (

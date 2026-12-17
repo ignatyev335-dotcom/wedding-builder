@@ -111,7 +111,6 @@ const contentSchema = z.object({
   rsvpQuestionSettings: z.object({
     plusOne: z.boolean(),
     food: z.boolean(),
-    allergies: z.boolean().optional(),
     mealOptions: z.array(z.string().trim().min(1).max(mealLabelLimit)).min(1).max(mealOptionLimit).refine(unique).nullable().optional(),
     labels: z.partialRecord(z.enum(rsvpLabelKeys),
       z.string().refine(value => Array.from(value).length <= rsvpLabelLimit * 2))

@@ -15,11 +15,6 @@ export function mealOptions(settings: RsvpQuestionSettings) {
   return sanitizeMealOptions(settings.mealOptions) ?? defaultMealOptions;
 }
 
-export function asksAllergies(settings: RsvpQuestionSettings) {
-  // Before these were separate, disabling the menu disabled both questions.
-  return settings.allergies ?? Boolean(settings.food);
-}
-
 export function visibleRsvpQuestions(questions: CustomQuestion[]) {
   return questions.filter((q) => q.title.trim() && (q.type === "TEXT" || q.options.some(option => option.trim())));
 }
@@ -47,7 +42,6 @@ export function guestRsvpSettings(settings: RsvpQuestionSettings, visible: boole
     "attendance", "accept", "decline", "couple",
     ...(switches.plusOne ? ["plusOne", "alone", "together", "companion"] : []),
     ...(switches.food ? ["food"] : []),
-    ...(asksAllergies(settings) ? ["allergies"] : []),
     ...(switches.alcohol ? ["alcohol", "wine", "champagne", "spirits", "noAlcohol"] : []),
     ...(switches.transport ? ["transport", "transfer", "ownCar", "self"] : []),
     ...(switches.music ? ["music"] : []),

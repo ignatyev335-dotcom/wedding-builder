@@ -79,15 +79,15 @@ export function csvRows(guests: readonly GuestResponse[], questions: readonly Cu
   });
   const headers = [
     "Имя", "Телефон", "Ответ", "Второй гость", "Кто придёт", "Подтверждённых мест",
-    "Меню", "Аллергии", "Меню второго гостя", "Аллергии второго гостя", "Напитки",
+    "Меню", "Меню второго гостя", "Напитки",
     "Транспорт", "Музыка", "Теги", ...titles.values(),
   ];
   const rows = guests.map((guest, index) => [
     guest.name, guest.phone || "", status[guest.status],
     guest.partnerName || guest.plusOneName || "",
     guest.attendanceChoice ? attendance[guest.attendanceChoice] : "",
-    String(guestStats([guest]).accepted), guest.foodPreference || "", guest.allergies || guest.dietaryRestrictions || "",
-    guest.partnerFoodPreference || "", guest.partnerAllergies || "",
+    String(guestStats([guest]).accepted), guest.foodPreference || "",
+    guest.partnerFoodPreference || "",
     (guest.alcoholPreferences ?? []).map((item) => drinks[item]).join(", "),
     guest.transportPreference ? travel[guest.transportPreference] : guest.needsTransport ? travel.TRANSFER : "",
     guest.musicRequest || "", (guest.tags ?? []).map((tag) => tagLabels[tag]).join(", "),

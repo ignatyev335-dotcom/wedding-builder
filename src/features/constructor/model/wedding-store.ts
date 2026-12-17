@@ -617,8 +617,6 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
     set((state) => ({
       rsvpQuestionSettings: {
         ...state.rsvpQuestionSettings,
-        ...(key === "food" && state.rsvpQuestionSettings.allergies === undefined
-          ? { allergies: state.rsvpQuestionSettings.food } : {}),
         [key]: value,
       },
     })),

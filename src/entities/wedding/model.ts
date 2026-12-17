@@ -276,20 +276,18 @@ export type CustomQuestion = {
 export type RsvpQuestionKey =
   | "plusOne"
   | "food"
-  | "allergies"
   | "alcohol"
   | "transport"
   | "music";
 
 export const rsvpLabelKeys = [
   "attendance", "accept", "decline", "couple", "plusOne", "alone", "together", "companion",
-  "food", "allergies", "alcohol", "wine", "champagne", "spirits", "noAlcohol",
+  "food", "alcohol", "wine", "champagne", "spirits", "noAlcohol",
   "transport", "transfer", "ownCar", "self", "music",
 ] as const;
 export type RsvpLabelKey = typeof rsvpLabelKeys[number];
 
-export type RsvpQuestionSettings = Record<Exclude<RsvpQuestionKey, "allergies">, boolean> & {
-  allergies?: boolean;
+export type RsvpQuestionSettings = Record<RsvpQuestionKey, boolean> & {
   mealOptions?: string[] | null;
   labels?: Partial<Record<RsvpLabelKey, string>>;
 };
@@ -302,11 +300,8 @@ export type GuestResponse = {
   magicToken: string | null;
   invitationUrl: string | null;
   inviteLanguage?: LanguageCode | null;
-  dietaryRestrictions: string;
   foodPreference: string;
   partnerFoodPreference: string;
-  allergies: string;
-  partnerAllergies: string;
   drinks: string;
   alcoholPreferences: AlcoholPreferenceCode[];
   needsTransport: boolean;

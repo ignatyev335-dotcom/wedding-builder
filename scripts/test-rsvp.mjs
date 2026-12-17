@@ -26,7 +26,7 @@ const config = {
 };
 const reply = {
   status: "ACCEPTED", foodPreference: "Мясо", partnerFoodPreference: "Рыба",
-  allergies: " Орехи ", partnerAllergies: "Кунжут", alcoholPreferences: ["WINE"],
+  dietaryRestrictions: "legacy", allergies: " Орехи ", partnerAllergies: "Кунжут", alcoholPreferences: ["WINE"],
   musicRequest: "Трек", transportPreference: "TRANSFER", hasPlusOne: true,
   plusOneName: "Саша", customAnswers: { chair: "Да" },
 };
@@ -49,9 +49,9 @@ test("disabled inputs, declined guests and the absent half of a couple leave no 
   assert.equal(declined.alcoholPreferences, "[]");
   assert.equal(declined.customAnswers, "{}");
   const secondOnly = normaliseReply(replySchema.parse({ ...reply, attendanceChoice: "PARTNER", foodPreference: "" }), true, config);
-  assert.equal(secondOnly.allergies, null);
+  assert.equal(secondOnly.allergies, undefined);
   assert.equal(secondOnly.partnerFoodPreference, "Рыба");
-  assert.equal(secondOnly.partnerAllergies, "Кунжут");
+  assert.equal(secondOnly.partnerAllergies, undefined);
   assert.equal(secondOnly.hasPlusOne, false);
   const hidden = normaliseReply(replySchema.parse({ ...reply, foodPreference: "" }), false, {
     ...config, rsvpQuestionSettings: { ...settings, food: false, alcohol: false, transport: false, music: false, plusOne: false },
@@ -63,16 +63,16 @@ test("disabled inputs, declined guests and the absent half of a couple leave no 
   assert.deepEqual(JSON.parse(hidden.customAnswers).current, [{id:"chair",title:"Нужен стул?",value:"Да"}]);
 });
 
-test("a plus-one keeps a separate meal and allergies only while attending with both questions enabled", () => {
+test("a plus-one keeps a separate meal but never stores allergy fields", () => {
   const normalise = (changes, flags = {}, couple = false) => normaliseReply(
     replySchema.parse({ ...reply, ...changes }), couple,
     { ...config, rsvpQuestionSettings: { ...settings, ...flags } },
   );
   const together = normalise({ partnerAllergies: "  Кунжут " });
   assert.equal(together.foodPreference, "Мясо");
-  assert.equal(together.allergies, "Орехи");
+  assert.equal(together.allergies, undefined);
   assert.equal(together.partnerFoodPreference, "Рыба");
-  assert.equal(together.partnerAllergies, "Кунжут");
+  assert.equal(together.partnerAllergies, undefined);
   assert.equal(together.plusOneName, "Саша");
   assert.equal(together.attendanceChoice, null);
   for (const saved of [
@@ -84,11 +84,11 @@ test("a plus-one keeps a separate meal and allergies only while attending with b
     normalise({ attendanceChoice: "NONE" }, {}, true),
   ]) {
     assert.equal(saved.partnerFoodPreference, null);
-    assert.equal(saved.partnerAllergies, null);
+    assert.equal(saved.partnerAllergies, undefined);
   }
   const named = normalise({ attendanceChoice: "BOTH" }, { plusOne: false }, true);
   assert.equal(named.partnerFoodPreference, "Рыба");
-  assert.equal(named.partnerAllergies, "Кунжут");
+  assert.equal(named.partnerAllergies, undefined);
   assert.equal(named.hasPlusOne, false);
 });
 
@@ -120,7 +120,7 @@ test("owner counts people instead of invitation rows; CSV includes partner and c
   assert.deepEqual(guestStats(example), { total:7, accepted:3, declined:2, pending:2, invitations:4 });
   const csv = csvRows(example, config.customQuestions);
   assert.ok(csv.includes("Нужен стул?"));
-  assert.ok(csv.includes("Кунжут"));
+  assert.doesNotMatch(csv, /Кунжут|Орехи|Аллергии|legacy/);
   assert.ok(csv.includes("'=Саша"));
   assert.ok(!csv.includes("magicToken"));
 });
@@ -130,18 +130,19 @@ test("links are built from the public slug, never an internal ID", () => {
   assert.equal(canonicalInvitationLink("https://example.test", undefined, "token"), null);
 });
 
-test("the published questionnaire can collect allergies without asking for a meal", () => {
+test("legacy settings cannot restore collection of health data", () => {
   const saved = normaliseReply(replySchema.parse(reply), false, {
     ...config, rsvpQuestionSettings: { ...settings, food: false, allergies: true },
   });
-  assert.equal(saved.allergies, "Орехи");
-  assert.equal(saved.partnerAllergies, "Кунжут");
+  assert.equal(saved.dietaryRestrictions, undefined);
+  assert.equal(saved.allergies, undefined);
+  assert.equal(saved.partnerAllergies, undefined);
   assert.equal(saved.foodPreference, null);
   const menuOnly = normaliseReply(replySchema.parse(reply), false, {
     ...config, rsvpQuestionSettings: { ...settings, allergies: false },
   });
-  assert.equal(menuOnly.allergies, null);
-  assert.equal(menuOnly.partnerAllergies, null);
+  assert.equal(menuOnly.allergies, undefined);
+  assert.equal(menuOnly.partnerAllergies, undefined);
   assert.equal(menuOnly.foodPreference, "Мясо");
 });
 

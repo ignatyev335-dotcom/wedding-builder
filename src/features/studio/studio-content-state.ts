@@ -36,8 +36,8 @@ export function sectionSummary(v: WeddingBuilderData, code: StudioBlock) {
     case "COORDINATOR": return v.coordinatorName;
     case "FAQ": return v.faqItems[0]?.question || "Вопросы и ответы";
     case "RSVP": {
-      const { plusOne, food, allergies, alcohol, transport, music } = v.rsvpQuestionSettings;
-      return ["Участие", plusOne && "спутник", food && "меню", (allergies ?? food) && "аллергии", alcohol && "напитки",
+      const { plusOne, food, alcohol, transport, music } = v.rsvpQuestionSettings;
+      return ["Участие", plusOne && "спутник", food && "меню", alcohol && "напитки",
         transport && "трансфер", music && "музыка", v.customQuestions.length > 0 && "свои вопросы"].filter(Boolean).join(", ");
     }
   }

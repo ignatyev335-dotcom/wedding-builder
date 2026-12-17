@@ -65,7 +65,7 @@ try {
     if(await switchNamed(owner,name).getAttribute("aria-checked")==="true") await switchNamed(owner,name).click();
   }
   await switchNamed(owner,"Выбор блюда").click();
-  assert.equal(await switchNamed(owner,"Аллергии и ограничения").getAttribute("aria-checked"),"true");
+  assert.equal(await switchNamed(owner,"Аллергии и ограничения").count(),0);
   await switchNamed(owner,"Выбор блюда").click();
   await owner.getByText("Подтверждение участия",{exact:true}).click();
   const headline=owner.getByRole("textbox",{name:"Заголовок анкеты"});
@@ -154,7 +154,7 @@ try {
   assert.equal(await meals.count(),1,"only the attending member receives the meal question");
   assert.equal(await meals.inputValue(),"","no meal is silently assigned");
   await meals.selectOption("Ризотто");
-  await form.getByRole("textbox",{name:"Аллергии и ограничения"}).fill("Орехи");
+  assert.equal(await form.getByRole("textbox",{name:"Аллергии и ограничения"}).count(),0);
   await next(form).click();
   await form.getByRole("button",{name:"Назад",exact:true}).click();
   assert.equal(await meals.inputValue(),"Ризотто");
@@ -173,7 +173,7 @@ try {
   assert.equal(stored.attendanceChoice,"PARTNER");
   assert.equal(stored.foodPreference,"");
   assert.equal(stored.partnerFoodPreference,"Ризотто");
-  assert.equal(stored.partnerAllergies,"Орехи");
+  assert.equal(stored.partnerAllergies,undefined);
   assert.equal(stored.transportPreference,null);
   assert.equal(stored.customAnswers[saved.customQuestions[0].id],"Да");
   const refusal=await visitor();

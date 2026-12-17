@@ -19,7 +19,7 @@ const siteFields = {
 export const responseFields = {
   id: true, siteId: true, magicToken: true, name: true, partnerName: true, isCouple: true,
   status: true, attendanceChoice: true, foodPreference: true, partnerFoodPreference: true,
-  dietaryRestrictions: true, allergies: true, partnerAllergies: true, hasPlusOne: true,
+  hasPlusOne: true,
   plusOneName: true, alcoholPreferences: true, needsTransport: true, transportPreference: true,
   musicRequest: true, customAnswers: true, updatedAt: true,
 } as const;
@@ -96,8 +96,6 @@ export function guestAnswers(guest: Guest, questions: readonly CustomQuestion[])
     attendanceChoice: guest.attendanceChoice,
     foodPreference: guest.foodPreference,
     partnerFoodPreference: guest.partnerFoodPreference,
-    allergies: guest.allergies || guest.dietaryRestrictions,
-    partnerAllergies: guest.partnerAllergies,
     hasPlusOne: guest.hasPlusOne,
     plusOneName: guest.plusOneName,
     alcoholPreferences: Array.isArray(alcohol) ? alcohol : [],

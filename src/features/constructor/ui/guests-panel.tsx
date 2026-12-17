@@ -15,7 +15,7 @@ import type {
   RsvpLabelKey,
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
-import { asksAllergies, defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
+import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
 import { guestTagCodes } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import type { GuestSection } from "@/features/studio/sections";
@@ -80,7 +80,6 @@ const foodLabels: Record<string, string> = {
 const rsvpQuestionOptions: [RsvpQuestionKey, string][] = [
   ["plusOne", "Спутник"],
   ["food", "Выбор блюда"],
-  ["allergies", "Аллергии и ограничения"],
   ["alcohol", "Напитки"],
   ["transport", "Трансфер"],
   ["music", "Заказ музыки"],
@@ -91,7 +90,7 @@ const defaultPrompts: Record<RsvpLabelKey, string> = {
   accept: "Да, буду", decline: "Не смогу",
   plusOne: "Вы будете со спутником?", alone: "Буду один", together: "Буду с парой",
   companion: "Имя спутника или спутницы", food: "Предпочтение в еде",
-  allergies: "Аллергии и ограничения", alcohol: "Какие напитки вы предпочитаете?",
+  alcohol: "Какие напитки вы предпочитаете?",
   wine: "Вино", champagne: "Шампанское", spirits: "Крепкий алкоголь", noAlcohol: "Я не пью",
   transport: "Как вы планируете добраться?", transfer: "Нужен трансфер",
   ownCar: "На своей машине", self: "Доберусь самостоятельно",
@@ -104,7 +103,6 @@ const questionFields: Record<"attendance" | RsvpQuestionKey, Array<[RsvpLabelKey
   plusOne: [["plusOne", "Формулировка вопроса"], ["alone", "Ответ без спутника"],
     ["together", "Ответ со спутником"], ["companion", "Подпись к полю имени"]],
   food: [["food", "Формулировка вопроса"]],
-  allergies: [["allergies", "Подпись к полю"]],
   alcohol: [["alcohol", "Формулировка вопроса"], ["wine", "Вариант «Вино»"],
     ["champagne", "Вариант «Шампанское»"], ["spirits", "Вариант «Крепкие напитки»"], ["noAlcohol", "Вариант «Без алкоголя»"]],
   transport: [["transport", "Формулировка вопроса"], ["transfer", "Вариант «Трансфер»"],
@@ -203,16 +201,15 @@ function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedVie
   const answers: [string, string][] = [];
   if (expanded) {
     if (guest.status === "ACCEPTED") {
-      const addMeal = (who: string, food: string, allergies: string) => {
+      const addMeal = (who: string, food: string) => {
         const prefix = who ? who + " · " : "";
         if (food) answers.push([prefix + "Меню", foodLabels[food] ?? food]);
-        if (allergies) answers.push([prefix + "Аллергии", allergies]);
       };
       if (guest.attendanceChoice !== "PARTNER") {
-        addMeal(seats === 2 ? guest.name : "", guest.foodPreference, guest.allergies || guest.dietaryRestrictions);
+        addMeal(seats === 2 ? guest.name : "", guest.foodPreference);
       }
       if (guest.isCouple ? guest.attendanceChoice !== "PRIMARY" : guest.hasPlusOne) {
-        addMeal(partner || "Спутник", guest.partnerFoodPreference, guest.partnerAllergies);
+        addMeal(partner || "Спутник", guest.partnerFoodPreference);
       }
       if (guest.alcoholPreferences?.length) {
         answers.push(["Напитки", guest.alcoholPreferences.map((drink) => alcoholLabels[drink]).join(", ")]);
@@ -666,7 +663,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
             <p className={s.caption}>Откройте вопрос и отредактируйте готовый текст или варианты ответа.</p>
             <div className={s.builtins}>
               {([["attendance", "Подтверждение участия"], ...rsvpQuestionOptions] as const).map(([key, title]) => {
-                const enabled = key === "attendance" || (key === "allergies" ? asksAllergies(rsvpQuestionSettings) : rsvpQuestionSettings[key]);
+                const enabled = key === "attendance" || rsvpQuestionSettings[key];
                 const fields = questionFields[key];
                 const changed = fields.some(([field]) => rsvpQuestionSettings.labels?.[field]?.trim());
                 return <div key={key} className={s.builtin} data-enabled={enabled}>

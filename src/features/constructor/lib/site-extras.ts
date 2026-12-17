@@ -271,7 +271,6 @@ function parseQuestionSettings(input: unknown): RsvpQuestionSettings {
   return {
     plusOne: value.plusOne !== false, food: value.food !== false, alcohol: value.alcohol !== false,
     transport: value.transport !== false, music: value.music !== false,
-    ...(typeof value.allergies === "boolean" && { allergies: value.allergies }),
     ...(labels && { labels }),
     ...(Array.isArray(value.mealOptions) && { mealOptions: sanitizeMealOptions(value.mealOptions) }),
   };

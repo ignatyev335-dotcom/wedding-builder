@@ -8,18 +8,14 @@ import {
   type PersonalizedGuest,
   type WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { asksAllergies, mealLabelLimit, mealOptions, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { mealLabelLimit, mealOptions, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { type AnswerSnapshot, saveAnswerHistory } from "@/features/guests/server/answer-history";
 
 const meal = z.string().trim().max(mealLabelLimit).nullish();
-const text = z.string().trim().max(500).nullish();
 export const replySchema = z.object({
   status: z.enum(["ACCEPTED", "DECLINED"]),
   foodPreference: meal,
   partnerFoodPreference: meal,
-  dietaryRestrictions: text,
-  allergies: text,
-  partnerAllergies: text,
   alcoholPreferences: z.array(z.enum(alcoholPreferenceCodes)).max(4).default([]),
   transportPreference: z.enum(transportPreferenceCodes).nullish(),
   hasPlusOne: z.boolean().default(false),
@@ -75,8 +71,6 @@ export function normaliseReply(
   };
   if (hasPlusOne && !input.plusOneName) throw new ReplyError("Укажите имя спутника или спутницы.");
   const transportPreference = accepted && settings.transport ? input.transportPreference ?? null : null;
-  const allergyQuestion = asksAllergies(settings);
-  const allergies = allergyQuestion && primaryAttending ? input.allergies || input.dietaryRestrictions || null : null;
   const drinks = accepted && settings.alcohol ? [...new Set(input.alcoholPreferences)] : [];
 
   const answers: AnswerSnapshot[] = [];
@@ -106,9 +100,6 @@ export function normaliseReply(
     attendanceChoice,
     hasPlusOne,
     plusOneName: hasPlusOne ? input.plusOneName || null : null,
-    dietaryRestrictions: allergies,
-    allergies,
-    partnerAllergies: allergyQuestion && partnerAttending ? input.partnerAllergies || null : null,
     foodPreference: selectedMeal(primaryMenu, input.foodPreference),
     partnerFoodPreference: selectedMeal(partnerMenu, input.partnerFoodPreference),
     alcoholPreferences: JSON.stringify(drinks.includes("NONE") ? ["NONE"] : drinks),
