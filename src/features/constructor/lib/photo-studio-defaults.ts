@@ -3,8 +3,14 @@ import { defaultPhotoComposer, type PhotoComposer } from "@/features/constructor
 
 // Seed only new or explicitly selected Photo Studio designs. Existing snapshots
 // without these options keep their original typography and chapter artwork.
+export const journalStyle = {
+  palette: "LAKE",
+  lettering: "JOURNAL",
+  chapterFinish: "JOURNAL",
+  chapterIcons: defaultPhotoChapterIcons,
+} as const;
+
 export const newPhotoStudioComposer = {
   ...defaultPhotoComposer,
-  lettering: "CLASSIC",
-  chapterIcons: defaultPhotoChapterIcons,
+  ...journalStyle,
 } satisfies PhotoComposer;

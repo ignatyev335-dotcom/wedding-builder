@@ -38,3 +38,21 @@
   .looks button { transition:transform .16s,box-shadow .16s; }
   .looks button:active { transform:scale(.975); }
 }
+.looks button[data-studio-look="LAKE"] {
+  grid-column:1/-1;
+  grid-template-columns: minmax(0,1.3fr) minmax(0,1fr);
+  grid-template-rows:1fr 1fr;
+  align-items:center;
+  padding:0;
+  background:var(--sample-bg);
+}
+.looks button[data-studio-look="LAKE"] .print {
+  grid-row:1/3;
+  --sample-bg:var(--theme-accent);
+  --sample-text:var(--theme-bg);
+  padding:8px;
+  margin:0;
+}
+.looks button[data-studio-look="LAKE"] .seal { display:none; }
+.looks button[data-studio-look="LAKE"] .title { align-self:end; font:italic 400 24px/1.2 var(--studio-serif); }
+.looks button[data-studio-look="LAKE"] small { align-self:start; }

@@ -10,10 +10,10 @@ function luminance(hex) {
   return values.reduce((sum, component, i) => sum + component * [.2126, .7152, .0722][i], 0);
 }
 
-test("ten distinct Photo Studio palettes preserve plain JSON and maintain readable ink on paper", () => {
-  assert.equal(photoPaletteCodes.length, 10);
+test("eleven distinct Photo Studio palettes preserve plain JSON and maintain readable ink on paper", () => {
+  assert.equal(photoPaletteCodes.length, 11);
   assert.deepEqual(Object.keys(photoPalettes), [...photoPaletteCodes]);
-  assert.equal(new Set(Object.values(photoPalettes).map(tone => tone.accent)).size, 10);
+  assert.equal(new Set(Object.values(photoPalettes).map(tone => tone.accent)).size, photoPaletteCodes.length);
   for (const palette of photoPaletteCodes) {
     const tone = photoPalettes[palette];
     assert.deepEqual(photoComposerSchema.parse({ ...defaultPhotoComposer, palette }).palette, palette);

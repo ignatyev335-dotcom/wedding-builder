@@ -612,6 +612,7 @@ h2.heading { font-size: 29px; }
   .mini { display: none; }
   .canvas {
     --proof-max: 460px;
+    container: proof-area / size;
     display: flex;
     padding: 0 clamp(14px, 2.45vw, 48px) clamp(18px, 2.3vw, 40px);
   }
@@ -626,6 +627,10 @@ h2.heading { font-size: 29px; }
   }
   .studio:not([data-full="true"]) .canvas { padding-top: clamp(14px, 2vw, 24px); }
   .canvas :is(.viewbar, .paper) { width: min(100%, var(--proof-max)); }
+  /* Match the phone artboard instead of clipping the names on laptops. */
+  .canvas[data-preview-device="mobile"]:has([data-phone-composition="phone"]) :is(.viewbar,.paper) {
+    width:min(100%, var(--proof-max), max(266px, (100cqh - 66px) * 390 / 844));
+  }
   .paper {
     border-radius: 16px;
     box-shadow:
@@ -854,3 +859,29 @@ h2.heading { font-size: 29px; }
   .paper { transition:box-shadow .3s ease; }
 }
 @keyframes enterStudio { from {opacity:.25; translate:0 6px;} }
+.editMode {
+  display:flex;
+  align-items:center;
+  flex:none;
+  gap:6px;
+  min-height:44px;
+  padding-inline:11px;
+  color:var(--wine);
+  border-radius:24px;
+  font:550 14px/1.2 var(--studio-sans);
+}
+.studio[data-editing] .paper { padding-bottom:46dvh; }
+.studio[data-editing] .viewbar { visibility:hidden; }
+@media (max-width:879px) {
+  .studio .reviewBar { gap:8px; min-height:54px; }
+  .reviewBar .editMode { background:var(--tint); }
+  .reviewTitle { line-height:1.25; text-wrap:balance; }
+  .inner { padding-top:14px; }
+  .studio .tabs button { font-size:clamp(12px,3.35vw,14px); }
+  .paper[data-interactive] [data-vowly-block] .chapterEdit { height:44px; width:44px; }
+}
+.studio .field :is(input,textarea,select), .studio .rowText { color:var(--vowly-ink); }
+.studio .field :is(input,textarea,select) { border-radius:9px; }
+.studio .paper[data-interactive] [data-vowly-block="RSVP"] button.chapterEdit {
+  padding:0; width:44px; height:44px; min-height:44px; margin:0;
+}

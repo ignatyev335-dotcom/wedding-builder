@@ -2,6 +2,9 @@
 
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
 import { useStudioCoverDevice } from "./studio-cover-device";
+import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { PhotoComposerCover } from "@/features/constructor/ui/theme/photo-composer-cover";
+import { tieredDesignPolicy } from "@/entities/wedding/model";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import {
@@ -39,7 +42,9 @@ function Frame({ photo, device, value, palette, disabled, update }: {
 }) {
   const { feed } = useStudioCoverDevice();
   useEffect(() => () => feed?.set(null), [feed]);
-  const img = useRef<HTMLImageElement>(null);
+  const frameRef = useRef<HTMLButtonElement>(null);
+  const state = useWeddingStore();
+  const composer = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" ? state.photoComposer : null;
   const gesture = useRef<Gesture | null>(null);
   const zooming = useRef(false);
   const pendingZoom = useRef<CoverCrop | null>(null);
@@ -61,8 +66,8 @@ function Frame({ photo, device, value, palette, disabled, update }: {
   }
 
   function overflow(crop: CoverCrop) {
-    const source = img.current;
-    const frame = source?.parentElement?.getBoundingClientRect();
+    const source = frameRef.current?.querySelector("img");
+    const frame = frameRef.current?.getBoundingClientRect();
     return frame && source
       ? cropOverflow(frame.width, frame.height, source.naturalWidth, source.naturalHeight, crop)
       : { x: 0, y: 0 };
@@ -99,7 +104,7 @@ function Frame({ photo, device, value, palette, disabled, update }: {
   }
 
   function begin(event: FramePointer) {
-    const source = img.current;
+    const source = frameRef.current?.querySelector("img");
     const active = gesture.current;
     const touch = event.pointerType === "touch";
     if (locked || zooming.current || !source?.naturalWidth || !source.naturalHeight || event.button !== 0) return;
@@ -180,7 +185,8 @@ function Frame({ photo, device, value, palette, disabled, update }: {
       </button>
       <output>{percent}%</output>
     </div>
-    <button className={s.frame} type="button" disabled={locked}
+    <button className={s.frame} ref={frameRef} type="button" disabled={locked}
+      onErrorCapture={() => setFailed(true)}
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
@@ -201,12 +207,19 @@ function Frame({ photo, device, value, palette, disabled, update }: {
         const next = clamp(current[axis] + shift * direction);
         if (next !== current[axis]) update({ ...current, [axis]: next });
       }}>
+      {composer && value ? <PhotoComposerCover compact framing plainCaption mobileComposition
+        slug="in-frame" first={state.partnerOneName.trim()} second={state.partnerTwoName.trim()}
+        weddingDate={state.weddingDate} language={state.language} coverFont={state.coverFont}
+        venueName={state.moduleVisibility.MAP && state.platformContent.mapEnabled && state.venueName !== "Место проведения" ? state.venueName : undefined}
+        device={device} photo={photo}
+        settings={{ ...composer, [device === "mobile" ? "cropMobile" : "cropDesktop"]: preview }}/> : <>
       {contained && !failed && <span className={s.wash} style={{ backgroundImage: `url(${JSON.stringify(photo)})` }}/>}
-      <Image ref={img} src={photo} alt="Ваше фото внутри рамки первого экрана" fill unoptimized draggable={false}
-        onError={() => setFailed(true)} style={{
+      <Image src={photo} alt="Ваше фото внутри рамки первого экрана" fill unoptimized draggable={false}
+        style={{
           objectFit: cropFit(preview), objectPosition: position,
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
+      </>}
       {!whole && !failed && <span className={s.grip} aria-hidden="true"><Move size={17} /></span>}
     </button>
     <div className={s.note}>

@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 export const photoPalettes = {
+  LAKE: { label: "Глубокое озеро", accent: "#21464a", surface: "#f5f3ed", ink: "#162c30", gradient: "#081a20" },
   IVORY: { label: "Слоновая кость", accent: "#795443", surface: "#faf3e9", ink: "#3d2c26", gradient: "#3b2219" },
   OLIVE: { label: "Олива", accent: "#526146", surface: "#f0f2e7", ink: "#263126", gradient: "#283524" },
   ROSE: { label: "Пыльная роза", accent: "#884665", surface: "#faf0f3", ink: "#422638", gradient: "#512539" },
@@ -13,14 +14,14 @@ export const photoPalettes = {
   WINE: { label: "Винный бархат", accent: "#782943", surface: "#faebee", ink: "#401a28", gradient: "#48182a" },
 } as const;
 
-export const photoPaletteCodes = ["IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE", "CLAY", "EUCALYPTUS", "LILAC", "WINE"] as const;
+export const photoPaletteCodes = ["LAKE", "IVORY", "OLIVE", "ROSE", "INK", "AMBER", "BLUE", "CLAY", "EUCALYPTUS", "LILAC", "WINE"] as const;
 export const photoOverlayCodes = ["SOFT", "BALANCED", "DEEP"] as const;
 export const photoCaptionCodes = ["PLAIN", "GLASS", "PAPER"] as const;
 export const photoTextModes = ["DETAILS", "NAMES", "CUSTOM", "HIDDEN"] as const;
 export const photoComposerTextLimit = 200;
 export const photoKickerLimit = 80;
 export const photoChapterIconCodes = ["NONE", "INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"] as const;
-export const photoChapterFinishCodes = ["LINE", "PAPER", "RELIEF", "LACE"] as const;
+export const photoChapterFinishCodes = ["JOURNAL", "LINE", "PAPER", "RELIEF", "LACE"] as const;
 export type PhotoChapterFinish = typeof photoChapterFinishCodes[number];
 export const defaultPhotoChapterFinish: PhotoChapterFinish = "LINE";
 export const photoLetteringCodes = [
@@ -29,12 +30,14 @@ export const photoLetteringCodes = [
   "SERENADE", "ALBUM", "RIBBON", "NOCTURNE", "SONNET",
   "CAMEO", "POSTCARD", "LETTERPRESS", "BOUQUET", "SOLSTICE", "VERSE",
   "AXIS", "PORTICO", "MUSE", "GALLERY", "OPERA", "FILM", "FOLIO", "MOON", "PROMISE",
+  "JOURNAL",
 ] as const;
 export type PhotoLettering = typeof photoLetteringCodes[number];
 
 // The lettering is a single composition, not a cursor position. Switching
 // type must never move a caption over a face or change a couple's wording.
 export const photoLetterings = {
+  JOURNAL:   { label: "Журнал",    font: "CORMORANT",  flow: "stack", join: "union" },
   CLASSIC:   { label: "Классика",  font: "CORMORANT",  flow: "auto",  join: "amp" },
   SIGNATURE: { label: "Автограф",  font: "MARCK",      flow: "stack", join: "heart" },
   VOGUE:     { label: "Модный дом",font: "PLAYFAIR",   flow: "stack", join: "slash" },
@@ -68,7 +71,7 @@ export const photoLetterings = {
 } as const satisfies Record<PhotoLettering, { label: string; font: string; flow: "auto" | "stack" | "row"; join: string }>;
 
 export const letteringGroups = {
-  "Лаконично": ["AXIS", "GALLERY", "FILM", "AIR", "NOCTURNE", "CLASSIC"],
+  "Лаконично": ["JOURNAL", "AXIS", "GALLERY", "FILM", "AIR", "NOCTURNE", "CLASSIC"],
   "Романтика": ["MUSE", "PROMISE", "SIGNATURE", "SERENADE", "BOUQUET", "VOWS"],
   "Классика": ["PORTICO", "OPERA", "FOLIO", "SUNDAY", "MONOGRAM", "SONNET"],
   "Альбом": ["INK", "DUET", "VERSE", "ALBUM", "RIBBON", "POSTCARD"],

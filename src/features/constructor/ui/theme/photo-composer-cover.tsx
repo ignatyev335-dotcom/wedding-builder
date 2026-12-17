@@ -23,7 +23,7 @@ type Props = {
   coverFocusDesktop?: CoverFocus | null; coverFocusMobile?: CoverFocus | null;
   coverFont?: FontCode | null; settings: PhotoComposer;
   compact?: boolean; postWedding?: boolean; motion?: boolean; plainCaption?: boolean;
-  mobileComposition?: boolean;
+  mobileComposition?: boolean; framing?: boolean;
   device?: "mobile" | "desktop"; onPositionChange?: (point: Point) => void;
   onPositionPreview?: (point: Point | null) => void; previewFeed?: CoverPreviewFeed;
 };
@@ -119,7 +119,7 @@ type Couple = { first: string; second: string; language: LanguageCode };
 type Join = (typeof photoLetterings)[PhotoLettering]["join"];
 
 function LinkMark({ kind, language }: { kind: Join; language: LanguageCode }) {
-  const mark = kind === "and" ? ({ RU: "и", EN: "and", ZH: "与" })[language]
+  const mark = kind === "and" || kind === "union" ? ({ RU: "и", EN: "and", ZH: "与" })[language]
     : kind === "amp" ? "&" : kind === "plus" ? "+" : kind === "cross" ? "×" : null;
   return <i aria-hidden="true" data-join={kind}>
     {mark ?? <svg viewBox="0 0 64 24" fill="none" stroke="currentColor"
@@ -148,6 +148,10 @@ function LinkMark({ kind, language }: { kind: Join; language: LanguageCode }) {
 }
 
 function Pair({ first, second, language, lettering }: Couple & { lettering?: PhotoLettering }) {
+  if (lettering === "JOURNAL" && first && second) return <>
+    <span dir="auto">{first}</span>
+    <span dir="auto"><LinkMark kind="union" language={language}/>{" "}{second}</span>
+  </>;
   return <>
     {first && <span dir="auto">{first}</span>}
     {first && second && (lettering
@@ -176,7 +180,7 @@ function typeset(lettering: PhotoLettering, first: string, second: string,
   const rowLimit = namesFocus ? (phone ? 9 : 17) : (phone ? 19 : 23);
   const row = !custom && (flow === "row" || flow === "auto" && !phone) && a + b <= rowLimit;
   const wide = font === "MONTSERRAT" || font === "PLAYFAIR" || lettering === "LACE" || lettering === "ALBUM";
-  const length = row ? a + b + 2.4 : Math.max(a, b, 1);
+  const length = row ? a + b + 2.4 : Math.max(a, b + (lettering === "JOURNAL" && first ? 1.6 : 0), 1);
   const capacity = namesFocus
     ? (phone ? (row ? 9.5 : 12.5) : (row ? 17 : 19)) * (wide ? .9 : 1)
     : (phone ? 11 : 19) * (wide ? .82 : 1);
@@ -185,6 +189,7 @@ function typeset(lettering: PhotoLettering, first: string, second: string,
     font, flow: row ? "row" : "stack",
     style: {
       ...getCoverFontStyle(font),
+      ...(lettering === "JOURNAL" && !override && { "--user-cover-font": "var(--vowly-serif)" }),
       "--composer-fit": Math.min(1, Math.max(.26, fit)),
       "--letter-size": scale,
     } as CSSProperties,
@@ -214,7 +219,7 @@ export function PhotoLetteringSample({ lettering, first, second, language, date,
 export function PhotoComposerCover({
   slug, first, second, weddingDate, venueName, language = "RU", settings: saved,
   photo, mobilePhoto, coverFocusDesktop, coverFocusMobile, coverFont, device, onPositionChange, onPositionPreview, previewFeed,
-  compact = false, postWedding = false, motion = false, plainCaption = false, mobileComposition = false,
+  compact = false, postWedding = false, motion = false, plainCaption = false, mobileComposition = false, framing = false,
 }: Props) {
   const phone = useSyncExternalStore(subscribe, mobile, server);
   const target = device ?? (phone ? "mobile" : "desktop");
@@ -236,7 +241,7 @@ export function PhotoComposerCover({
   // A legacy one-sided crop still uses CoverPlacement on the other device.
   const mobileCrop = !device && crops?.cropDesktop ? crops.cropMobile : undefined;
   const crop = target === "mobile" && !mobileCrop ? crops?.cropMobile : crops?.cropDesktop;
-  const mobileArtboard = mobileComposition && device !== "desktop" && !!crops?.cropMobile && !compact;
+  const mobileArtboard = mobileComposition && device !== "desktop" && !!crops?.cropMobile && (!compact || framing);
   const fixedPhone = mobileArtboard && target === "mobile";
   const alternate = !device && mobilePhoto && mobilePhoto !== image ? mobilePhoto : null;
   const wash = (url: string, value: typeof crop) =>
@@ -278,6 +283,7 @@ export function PhotoComposerCover({
   return <Wrap className={css.stage} data-invitation-cover={slug} data-photo-hero="" data-photo-variant="EDITORIAL"
     data-photo-compact={compact} data-cover-layout={layout} data-cover-font={type?.font ?? coverFont}
     data-composer-lettering={lettering} data-composer-align={lettering && photoTextAlignment(point)}
+    data-journal-default={lettering === "JOURNAL" && !point || undefined}
     data-photo-motion={motion && !compact && !onPositionChange || undefined}
     data-photo-composer="" data-composer-stage="" data-composer-device={target}
     data-phone-composition={fixedPhone ? "phone" : mobileArtboard ? "responsive" : undefined}
@@ -289,7 +295,7 @@ export function PhotoComposerCover({
     data-text-flow={mode === "CUSTOM" && custom.split("\n").length > 6 ? "" : undefined}
     data-editable={onPositionChange ? "" : undefined} lang={locales[language]} style={style}>
     {image && <>
-      {mobileComposition && !compact && (crop?.fit === "CONTAIN" || mobileCrop?.fit === "CONTAIN") &&
+      {mobileComposition && (!compact || framing) && (crop?.fit === "CONTAIN" || mobileCrop?.fit === "CONTAIN") &&
         <span className={css.wash} aria-hidden="true" style={{
           "--portrait": wash(image, crop),
           "--portrait-phone": wash(alternate || image, mobileCrop ?? crop),
@@ -299,7 +305,7 @@ export function PhotoComposerCover({
         {alternate && <source media={media} srcSet={alternate} />}
         <Image src={image} alt="" width={1400} height={1800} unoptimized
           onLoad={onPositionChange ? ({ currentTarget: img }) => setUpright(img.naturalHeight > img.naturalWidth) : undefined}
-          loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"} />
+          loading={compact && !mobileComposition ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"} />
       </picture>
     </>}
     <span className={css.shade} data-photo-shade="" aria-hidden="true" />

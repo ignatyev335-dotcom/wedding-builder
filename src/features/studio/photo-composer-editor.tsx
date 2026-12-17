@@ -159,14 +159,10 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
           </button>}
       </div>
       {!hidden && <>
-        <p className={c.hint}>
-          <Move size={16} aria-hidden="true"/>
-          <span>Перетащите надпись на фото. Для каждого экрана можно выбрать свой размер и положение.</span>
-        </p>
         <div className={c.adjust}>
           <div className={c.align} role="group" aria-label="Расположение надписи">
             {alignments.map(([key, x, label, Icon]) => <button key={key} type="button" aria-label={label}
-              data-composer-snap={key} aria-pressed={photoTextAlignment(position) === key}
+              data-composer-snap={key} aria-pressed={(!position && lettering === "JOURNAL" ? "left" : photoTextAlignment(position)) === key}
               onClick={() => update({ lettering, [device]: { x, y: position?.y ?? 1 } })}>
               <Icon size={18} aria-hidden="true"/>
             </button>)}
@@ -197,6 +193,10 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
               onClick={() => saveScale(Math.min(145, percentage + 5) / 100)}><Plus size={18}/></button>
           </div>
         </div>
+        <p className={c.hint}>
+          <Move size={16} aria-hidden="true"/>
+          <span>Перетащите надпись. Размер и положение настраиваются отдельно для каждого экрана.</span>
+        </p>
       </>}
     </div>
 
@@ -267,7 +267,7 @@ export function PhotoComposerEditor({ slug, settings, focus, openMedia }: Props)
           v.setCoverFont(event.currentTarget.value ? event.currentTarget.value as FontCode : null);
           focus("HERO");
         }}>
-          <option value="">По стилю · {fonts[photoLetterings[lettering].font]}</option>
+          <option value="">По стилю · {lettering === "JOURNAL" ? "Noto Serif Display" : fonts[photoLetterings[lettering].font]}</option>
           {fontCodes.map(key => <option key={key} value={key}>{fonts[key]}</option>)}
         </select>
       </label>}

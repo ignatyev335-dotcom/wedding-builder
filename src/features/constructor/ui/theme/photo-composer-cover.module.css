@@ -531,3 +531,65 @@
   content: ""; position: absolute; inset: 0 50% 0 auto; border-left: 1px dashed #fff9;
   opacity: .75; pointer-events: none;
 }
+
+/* The same type lockup is used by the swatch, touch editor and guest cover. */
+.stage[data-journal-default] {
+  --text-origin: start;
+  --text-edge: left;
+  --anchor-x: 0%;
+}
+.stage[data-composer-lettering="JOURNAL"][data-composer-device] .content {
+  padding: min(9cqi, 70px) min(6cqi, 88px);
+  max-width: 100%;
+}
+.stage[data-journal-default] .shade {
+  background: linear-gradient(0deg, var(--composer-gradient) 0%, transparent 52%),
+    radial-gradient(ellipse at 0% 100%, var(--composer-gradient) 5%, transparent 70%);
+  opacity: calc(.44 + var(--composer-opacity) * .63);
+}
+.stage .caption[data-lettering="JOURNAL"] {
+  --name-leading: 1.07;
+  --name-spacing: -.05em;
+  --name-ratio: 1.07;
+  gap: 4.1em;
+  text-shadow: 0 2px 18px #04171760;
+}
+.stage .caption[data-lettering="JOURNAL"] .kicker {
+  font: 520 2.85em/1.45 var(--studio-sans);
+  letter-spacing: .14em;
+}
+.stage .caption[data-lettering="JOURNAL"] .names span + span {
+  font-style: italic;
+  padding-inline-end: .1em;
+}
+.stage .caption[data-lettering="JOURNAL"] .names span i {
+  display:inline;
+  font: inherit;
+  margin: 0;
+  color: inherit;
+}
+.stage .caption[data-lettering="JOURNAL"] .meta {
+  gap: .45em;
+  font: 440 3.9em/1.35 var(--studio-sans);
+  letter-spacing: .02em;
+}
+.stage .caption[data-lettering="JOURNAL"] .meta time {
+  display: flex;
+  align-items: center;
+  gap: .85em;
+}
+.stage .caption[data-lettering="JOURNAL"] .meta time::before {
+  content: "";
+  width: 2.5em;
+  flex: none;
+  border-top: 1px solid;
+  opacity: .7;
+}
+.stage .caption[data-lettering="JOURNAL"] .meta span { font-size: .88em; }
+.stage[data-photo-compact="true"][data-composer-lettering="JOURNAL"]:not([data-phone-composition]) .caption {
+  gap:2.5em;
+}
+.stage[data-photo-compact="true"][data-composer-lettering="JOURNAL"]:not([data-phone-composition]) .content {
+  padding-block:4.6cqi;
+}
+.proof .stage[data-composer-lettering="JOURNAL"] .caption { text-shadow:none; --align:start; --edge:left; }

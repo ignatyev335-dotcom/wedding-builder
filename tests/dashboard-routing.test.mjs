@@ -30,7 +30,10 @@ test("home is not a host-dependent constructor rewrite", () => {
 const mock = globalThis.__dashboardRouting = { cookie:null, authUser:null };
 process.env.AUTH_SECRET = randomBytes(32).toString("base64url");
 const mocks = new Map([
-  ["next/headers", "export const cookies=async()=>({get:()=>({value:globalThis.__dashboardRouting.cookie})})"],
+  ["next/headers", `export const cookies=async()=>({
+    get:()=>({value:globalThis.__dashboardRouting.cookie}),
+    getAll:()=>globalThis.__dashboardRouting.authUser ? [{name:"__Secure-authjs.session-token.0"}] : []
+  })`],
   ["@/auth", "export const auth=async()=>({user:globalThis.__dashboardRouting.authUser})"],
   ["@/lib/prisma", "export const prisma={user:{findUnique:async({where})=>({id:where.id})}}"],
 ]);

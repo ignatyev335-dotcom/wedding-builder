@@ -60,7 +60,7 @@
   padding: 4px;
   position: relative;
 }
-.print > span { display:block; aspect-ratio:4/5; overflow:hidden; pointer-events:none; }
+.print > span:first-child { display:block; aspect-ratio:4/5; overflow:hidden; pointer-events:none; }
 .print [data-invitation-cover] { width:100%; height:100%; }
 .atelier > button:focus-visible, .caption button:focus-visible { outline: 2px solid white; outline-offset: 4px; }
 .proof {
@@ -295,7 +295,7 @@
 }
 .sections [data-drop-edge="before"]::after { top: -5px; }
 .sections [data-drop-edge="after"]::after { bottom: -5px; }
-.pick { display:none; }
+.pick, .expand { display:none; }
 @media (max-width:879px) {
   .pick { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--wine); background:var(--tint);
     font:500 14px/1.35 var(--studio-sans); min-height:46px; border-radius:9px; }
@@ -303,4 +303,113 @@
 @media (prefers-reduced-motion:no-preference) {
   .print { transition:transform .35s ease; }
   .print:hover { transform:rotate(0) scale(1.05); }
+}
+.atelier[data-live-print] {
+  background:linear-gradient(95deg,#071d24ed 2%,#14282c69), #192e32 var(--print-image,url("/vowly/landing/lake.webp")) 67% 46% / cover;
+  padding-block:24px;
+}
+.atelier[data-live-print] .caption h1 { font-style:italic; font-size:clamp(28px,7cqi,39px); }
+.atelier[data-live-print] .caption > span { font-size:11px; }
+.atelier[data-live-print] .caption small { margin-top:3px; }
+@media (max-width:879px) {
+  .atelier { flex-wrap:wrap; }
+  .atelier .pick { flex-basis:100%; min-width:0; }
+  .atelier[data-live-print] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:0;
+    padding:0;
+    overflow:hidden;
+    background: var(--sheet);
+    color: var(--wine);
+  }
+  .atelier[data-live-print] .print {
+    grid-area:1/1;
+    display:block;
+    width:100%;
+    padding:0;
+    margin:0;
+    transform:none;
+    animation:none;
+    box-shadow:none;
+    background:var(--vowly-ink);
+  }
+  .atelier[data-live-print] .print > span:first-child {
+    height:clamp(266px,40svh,410px);
+    aspect-ratio:auto;
+  }
+  .atelier[data-live-print] .print > span:first-child:has([data-cover-crop]) {
+    position:relative;
+    display:grid;
+    place-items:center;
+    isolation:isolate;
+    background:var(--vowly-ink);
+  }
+  .atelier[data-live-print] .print > span:first-child:has([data-cover-crop])::before {
+    content:"";
+    position:absolute;
+    inset:-15%;
+    background:var(--print-image) center / cover;
+    filter:blur(19px);
+    opacity:.53;
+    pointer-events:none;
+    z-index:-1;
+  }
+  .atelier[data-live-print] .print [data-photo-hero][data-cover-crop] {
+    width:auto;
+    aspect-ratio:390/844;
+    height:100%;
+    box-shadow:0 6px 26px #03161e59;
+  }
+  .atelier[data-live-print] .print [data-photo-hero] { aspect-ratio:auto; height:100%; min-height:0; }
+  .atelier[data-live-print] .expand {
+    position:absolute;
+    inset:12px 12px auto auto;
+    display:grid;
+    place-items:center;
+    width:38px;
+    height:38px;
+    background:#132b2f99;
+    border:1px solid #fff6;
+    border-radius:50%;
+    color:white;
+  }
+  .atelier[data-live-print] .caption { grid-area:1/1; display:contents; }
+  .atelier[data-live-print] .caption :is(h1,span) {
+    position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%);
+  }
+  .atelier[data-live-print] .caption small {
+    grid-area:1/1;
+    align-self:start;
+    justify-self:start;
+    z-index:1;
+    pointer-events:none;
+    margin:16px 0 0 13px;
+    padding:6px 11px;
+    background:#10262dbe;
+    color:white;
+    font:500 12px/1.5 var(--studio-sans);
+    border-radius:20px;
+  }
+  .atelier[data-live-print] .caption button,
+  .atelier[data-live-print] .pick {
+    grid-area:2/1;
+    font-size:14px;
+    min-height:48px;
+    line-height:1.25;
+    gap:6px;
+    width:calc(50% - 4px - var(--workspace-pad));
+    padding:5px 7px;
+    border-radius:10px;
+    margin:var(--workspace-pad) var(--workspace-pad) 0;
+  }
+  .atelier[data-live-print] .caption button { justify-self:start; background:var(--wine); color:white; }
+  .atelier[data-live-print] .pick { justify-self:end; }
+  .atelier[data-live-print] .pick svg { flex:none; }
+  .atelier[data-live-print] .print:focus-visible { outline-offset:-4px; }
+  .atelier[data-live-print] .caption button:focus-visible { outline-color:var(--wine); }
+}
+@media (max-width:359px) {
+  .atelier[data-live-print] .caption button, .atelier[data-live-print] .pick { font-size:13px; }
+  .atelier[data-live-print] :is(.caption button,.pick) svg { display:none; }
 }

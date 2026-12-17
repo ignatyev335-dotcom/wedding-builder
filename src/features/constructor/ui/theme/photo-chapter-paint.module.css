@@ -11,3 +11,6 @@
 .paint:is([data-chapter-finish="LINE"], [data-chapter-finish-sample="LINE"]) {
   --finish-program: color-mix(in srgb, var(--finish-stock) 72%, var(--theme-bg));
 }
+.paint:is([data-chapter-finish="JOURNAL"], [data-chapter-finish-sample="JOURNAL"]) {
+  --finish-program: color-mix(in srgb, var(--theme-bg) 92%, var(--theme-accent));
+}

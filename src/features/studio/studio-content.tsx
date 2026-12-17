@@ -3,9 +3,9 @@
 import {
   ArrowDown, ArrowDownUp, ArrowRight, ArrowUp, Check, ChevronDown, ChevronRight,
   Bus, CalendarDays, Camera, Clock3, Eye, Gift, GripVertical, Heart, ImagePlus, Images,
-  Mail, MapPin, MessagesSquare, Palette, Phone, Plus, Trash2, UsersRound, X,
+  Expand, Mail, MapPin, MessagesSquare, Palette, Pencil, Phone, Plus, Trash2, UsersRound, X,
 } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 
 import type {
   ContentBlockCode,
@@ -33,7 +33,7 @@ type Store = ReturnType<typeof useWeddingStore.getState>;
 type Target = { block: StudioBlock | "HERO" };
 type EditorProps = View & {
   pickSection?: () => void;
-  editCover?: () => void;
+  editCover?: (pickPhoto?: boolean) => void;
   preview: (block?: Target["block"]) => void;
   editTarget?: Target;
   previewSections?: readonly string[];
@@ -48,7 +48,7 @@ const chapterIcons = {
 
 const weekday = new Intl.DateTimeFormat("ru-RU", { weekday: "long", timeZone: "UTC" });
 
-function CoverPrint({ v, preview, editCover }: Pick<EditorProps, "preview" | "editCover"> & { v: Store }) {
+function CoverPrint({ v, preview, editCover, pickSection }: Pick<EditorProps, "preview" | "editCover" | "pickSection"> & { v: Store }) {
   const [enlarged, setEnlarged] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const draft = designProof(v, v.currentTheme, "draft");
@@ -58,14 +58,16 @@ function CoverPrint({ v, preview, editCover }: Pick<EditorProps, "preview" | "ed
   const day = invitationDay(v.weddingDate);
   const title = v.currentTheme === "EDITORIAL" && !v.photoComposer ? "В кадре" : theme?.name;
   const example = sample && Boolean(proof.photo);
-  return <div className={c.atelier}>
+  return <div className={c.atelier} data-live-print={pickSection && !draft.postWedding ? "" : undefined}
+    style={draft.photo && pickSection
+      ? { "--print-image": `url(${JSON.stringify(draft.photo)})` } as CSSProperties : undefined}>
     <div className={c.caption}>
       <span>{day ? weekday.format(day) + " · " + day.getUTCFullYear() : "Приглашение"}</span>
       <h1>{day ? <time dateTime={v.weddingDate}>{day.toLocaleDateString("ru-RU", {
         day: "numeric", month: "long", timeZone: "UTC",
       })}</time> : "Ваша свадьба"}</h1>
       <small>{title}{example && " · Пример фото"}</small>
-      {editCover && !draft.postWedding && <button type="button" onClick={editCover}>
+      {editCover && !draft.postWedding && <button type="button" onClick={() => editCover(example)}>
         <Camera size={16} aria-hidden/>{draft.photo ? "Изменить фото" : "Добавить фото"}
       </button>}
     </div>
@@ -75,8 +77,14 @@ function CoverPrint({ v, preview, editCover }: Pick<EditorProps, "preview" | "ed
         setEnlarged(true);
         dialog.current?.showModal();
       }}>
-      <span aria-hidden="true"><InvitationCover compact {...proof}/></span>
+      <span aria-hidden="true">
+        <InvitationCover compact mobileComposition={!!pickSection} {...proof}/>
+      </span>
+      {pickSection && !draft.postWedding && <span className={c.expand}><Expand size={17} aria-hidden/></span>}
     </button>
+    {pickSection && <button type="button" className={c.pick} data-pick-section onClick={pickSection}>
+      <Pencil size={16} aria-hidden/> Править вживую
+    </button>}
     <dialog ref={dialog} className={c.proof} aria-label="Пример обложки" onClose={() => setEnlarged(false)}>
       <header>Пример обложки
         <button type="button" aria-label="Закрыть пример" onClick={() => dialog.current?.close()}><X size={20}/></button>
@@ -85,7 +93,7 @@ function CoverPrint({ v, preview, editCover }: Pick<EditorProps, "preview" | "ed
       <p>Фото для примера. Гости увидят только ваш снимок.</p>
       {editCover && <button className={s.next} type="button" onClick={() => {
         dialog.current?.close();
-        editCover();
+        editCover(true);
       }}><Camera size={17} aria-hidden/> Добавить своё фото</button>}
     </dialog>
   </div>;
@@ -101,6 +109,19 @@ function Line({ label, value, change, limit, type = "text", name, placeholder, o
       onFocus={(event) => { if (selectDefault) event.currentTarget.select(); onFocus?.(); }}
       onChange={(event) => change(event.currentTarget.value)}/>
   </label>;
+}
+
+function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
+  return <div className={s.fields}>
+    <div className={s.split}>
+      <Line label="Имя жениха" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}
+        limit={60} placeholder="Михаил" onFocus={() => focus?.("HERO")}/>
+      <Line label="Имя невесты" name="partnerTwoName" value={v.partnerTwoName} change={(value) => v.setNames(v.partnerOneName, value)}
+        limit={60} placeholder="Анна" onFocus={() => focus?.("HERO")}/>
+    </div>
+    <Line label="Дата свадьбы" type="date" name="weddingDate" value={v.weddingDate}
+      change={v.setWeddingDate} onFocus={() => focus?.("HERO")}/>
+  </div>;
 }
 
 function Note({ label, value, change, limit, placeholder }: {
@@ -134,7 +155,8 @@ function selectNewEntry(button: HTMLButtonElement, selector: string) {
     if (!field) return;
     field.focus({ preventScroll: true });
     field.select();
-    reveal(field, "center");
+    if (field.closest("[data-quick-edit]")) field.scrollIntoView({ block:"nearest" });
+    else reveal(field, "center");
   });
 }
 
@@ -254,6 +276,11 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
   }
 }
 
+export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
+  const v = useWeddingStore();
+  return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
+}
+
 function SortArrows({ code, state: v, move }: {
   code: ContentBlockCode; state: Store; move: (code: ContentBlockCode, to: ContentBlockCode) => void;
 }) {
@@ -334,20 +361,8 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
 
   return <div className={c.content} ref={panel}>
     <section className={c.details} aria-label="Ваша свадьба">
-      <CoverPrint v={v} preview={preview} editCover={editCover}/>
-      {pickSection && <button type="button" className={c.pick} data-pick-section onClick={pickSection}>
-        <Mail size={18} aria-hidden/> Править на приглашении
-      </button>}
-      <div className={s.fields}>
-        <div className={s.split}>
-          <Line label="Имя жениха" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}
-            limit={60} placeholder="Михаил" onFocus={() => focus("HERO")}/>
-          <Line label="Имя невесты" name="partnerTwoName" value={v.partnerTwoName} change={(value) => v.setNames(v.partnerOneName, value)}
-            limit={60} placeholder="Анна" onFocus={() => focus("HERO")}/>
-        </div>
-        <Line label="Дата свадьбы" type="date" name="weddingDate" value={v.weddingDate}
-          change={v.setWeddingDate} onFocus={() => focus("HERO")}/>
-      </div>
+      <CoverPrint v={v} preview={preview} editCover={editCover} pickSection={pickSection}/>
+      <WeddingFields v={v} focus={focus}/>
     </section>
 
     <section className={c.sections} data-section-list="" data-sorting={sort}>

@@ -74,3 +74,13 @@
   .editor :is(.devices, .modes) button { gap: 4px; font-size: 13px; }
   .zoom { gap: 5px; }
 }
+@media (max-width:879px) {
+  .editor .caption { order:4; font-size:13px; color:var(--soft); }
+  .editor .frame { grid-row:3; }
+  .editor .frame[data-cover-crop-frame="mobile"] { width:min(88%,clamp(146px,23svh,268px)); }
+  .editor .note { gap:6px; }
+}
+.editor .frame > [data-composer-stage] { pointer-events:none; min-height:0; height:100%; aspect-ratio:auto; }
+.editor .frame > [data-composer-stage] img { -webkit-user-drag:none; }
+.editor .grip { inset:8px 8px auto auto; }
+.editor .frame:active .grip { visibility:hidden; }

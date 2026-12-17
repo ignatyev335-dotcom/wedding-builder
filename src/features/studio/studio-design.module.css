@@ -225,3 +225,23 @@
 
 .whisperChoices { display:flex; flex-wrap:wrap; gap:9px; }
 .whisperChoices button[aria-pressed="false"] { background:none; color:var(--wine); border:1px solid var(--rule); }
+@media (max-width:879px) {
+  .panel[data-design-panel="cover"]:has(.tools) {
+    gap:0;
+    border-radius:var(--workspace-radius);
+    background:var(--sheet);
+    border:1px solid var(--rule);
+    box-shadow:var(--workspace-lift);
+  }
+  .panel:has(.tools) :is(.chapter,.coverTools,.coverText) {
+    border:0;
+    box-shadow:none;
+    padding-block:14px;
+  }
+  .panel:has(.tools) .chapter { gap:7px; padding-block-end:0; }
+  .panel:has(.tools) .chapter p, .panel:has(.tools) .coverText > h2 { display:none; }
+  .panel:has(.tools) .chapter h1 { font-size:28px; }
+  .panel:has(.tools) .tools { margin:0; }
+  .panel:has(.tools) .tools button { min-height:44px; }
+  .panel:has(.tools) .coverTools { scroll-margin-block-start:68px; }
+}

@@ -5,6 +5,7 @@ import { Check, Undo2 } from "lucide-react";
 import type { CalendarStyleCode, CountdownStyleCode } from "@/entities/wedding/model";
 import { defaultPhotoComposer, photoPalettes, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { journalStyle } from "@/features/constructor/lib/photo-studio-defaults";
 import { PhotoChapterIcon } from "@/features/constructor/ui/theme/photo-chapter-icon";
 import { coverDate, PhotoLetteringSample } from "@/features/constructor/ui/theme/photo-composer-cover";
 import decor from "./studio-decor-panel.module.css";
@@ -14,6 +15,7 @@ type Look = Required<Pick<PhotoComposer, "palette" | "chapterFinish" | "chapterI
   name: string; calendarStyle: CalendarStyleCode; timerStyle: CountdownStyleCode;
 };
 const looks = [
+  { name:"Журнал", ...journalStyle, calendarStyle:"ARCH", timerStyle:"MINIMAL" },
   { name:"Оливковый сад", palette:"OLIVE", lettering:"MUSE", chapterFinish:"PAPER", chapterIcons:"ETCHING", calendarStyle:"BOTANICAL", timerStyle:"BOTANICAL" },
   { name:"Белый шёлк", palette:"IVORY", lettering:"PORTICO", chapterFinish:"RELIEF", chapterIcons:"PORCELAIN", calendarStyle:"ARCH", timerStyle:"ARCH" },
   { name:"После заката", palette:"BLUE", lettering:"MOON", chapterFinish:"LINE", chapterIcons:"INK", calendarStyle:"ORBIT", timerStyle:"CONSTELLATION" },

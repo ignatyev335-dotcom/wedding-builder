@@ -7,6 +7,7 @@ import decor from "./studio-decor-panel.module.css";
 import s from "./photo-chapter-finish-picker.module.css";
 
 export const finishes = {
+  JOURNAL: ["Журнал", "Крупный курсив и расписание в две колонки"],
   LINE: ["Линия", "Светлые листы и тонкие линии"],
   PAPER: ["Письмо", "Слои бумаги и тональные вкладки"],
   RELIEF: ["Барельеф", "Мягкий свет и глубокие рамки"],

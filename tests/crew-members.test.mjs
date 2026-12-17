@@ -7,6 +7,7 @@ import { isolatedDatabase } from "./helpers/isolated-postgres.mjs";
 
 const root = new URL("../src/", import.meta.url);
 const jar = globalThis.__crewMemberJar = new Map();
+jar.getAll = () => Array.from(jar, ([name, cookie]) => ({ name, ...cookie }));
 const stubs = new Map([
   ["next/headers", "export const cookies = async () => globalThis.__crewMemberJar"],
   ["@/auth", "export const auth = async () => null"],

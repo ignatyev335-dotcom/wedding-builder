@@ -5,6 +5,8 @@ import {
   Eye, Pencil, LoaderCircle, Monitor, Palette, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
+import { flushSync } from "react-dom";
+import { QuickEdit } from "./quick-edit";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -68,6 +70,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const [picking, setPicking] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [playVillaIntro, setPlayVillaIntro] = useState(false);
+  const [quick, setQuick] = useState<EditTarget["block"]>();
+  const finishQuick = useCallback(() => {
+    flushPendingEdits();
+    setQuick(undefined);
+  }, []);
   const [coverFeed] = useState(createCoverPreviewFeed);
   const [coverDevice, setCoverDevice] = useState<StudioCoverDevice>("mobile");
   const [mediaReturn, setMediaReturn] = useState<"publish" | "design" | "content">(initialGallery ? "content" : "design");
@@ -76,6 +83,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const opener = useRef<HTMLElement | null>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
   const editorTop = useRef(0);
+  const project = useRef<WeddingBuilderData | null>(null);
   const panelScroll = useRef(0);
   const designScroll = useRef<Partial<Record<DesignSection, number>>>({});
   const openBlock = useRef<StudioBlock | undefined>(undefined);
@@ -153,8 +161,17 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     });
   }, [aim, coverFeed]);
 
+  // A URL change (e.g. opening Cover) can refresh the server props after a
+  // local edit. Never replace the active save queue with that older snapshot.
   useEffect(() => {
-    useWeddingStore.getState().initialize(initialData);
+    if (project.current?.siteId !== initialData.siteId || !project.current || visualPreview) {
+      project.current = initialData;
+      useWeddingStore.getState().initialize(initialData);
+    }
+  }, [initialData, visualPreview]);
+
+  const sessionKey = visualPreview ? initialData : initialData.siteId;
+  useEffect(() => {
     const stop = watchEditorSaves(setSync);
     const visibility = () => { if (document.visibilityState === "hidden") flushPendingEdits(); };
     const leave = (event: BeforeUnloadEvent) => {
@@ -174,7 +191,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       window.removeEventListener("online", flushPendingEdits);
       window.removeEventListener("beforeunload", leave);
     };
-  }, [initialData]);
+  }, [sessionKey]);
 
   useEffect(() => {
     const splitView = window.matchMedia("(min-width: 880px)");
@@ -198,6 +215,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       ? studioDesignSection(undefined,requested) : design);
     const nextDesign = availableDesign.includes(requestedArea) ? requestedArea : "templates";
     if (next === "design" && tab === "design" && nextDesign === design && !expanded) return;
+    setQuick(undefined);
     setDetail(section);
     flushPendingEdits();
     const previousTop = expanded ? editorTop.current : form.current ? studioScrollPort(form.current).position : 0;
@@ -246,6 +264,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }
 
   const closePreview = useCallback(() => {
+    setQuick(undefined);
     setExpanded(false);
     setPlayVillaIntro(false);
     requestAnimationFrame(() => {
@@ -259,7 +278,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     const publish = () => go("publish");
     const media = () => go("design", undefined, undefined, "cover");
     const escape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && expanded && !event.defaultPrevented &&
+      if (event.key === "Escape" && expanded && !quick && !event.defaultPrevented &&
         !document.querySelector('[aria-modal="true"]')) closePreview();
     };
     window.addEventListener("vowly-open-publish", publish);
@@ -270,7 +289,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       window.removeEventListener("vowly-open-media", media);
       window.removeEventListener("keydown", escape);
     };
-  }, [go, expanded, closePreview]);
+  }, [go, expanded, closePreview, quick]);
 
   function openPreview(block?: PreviewChapter, trigger?: HTMLElement, intro = false, pick = false) {
     opener.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
@@ -285,6 +304,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   function editSection(block: EditTarget["block"]) {
     if (block === "RSVP") go("guests", "RSVP");
+    else if (block === "GALLERY" && expanded && picking) go("media", "GALLERY");
+    else if (expanded && picking && window.matchMedia("(max-width:879px)").matches) {
+      flushPendingEdits();
+      setQuick(block);
+    }
     else if (block === "COUNTDOWN") go("design", block, undefined, "date");
     else go("content", undefined, { block });
   }
@@ -294,10 +318,14 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }
   return (
     <StudioCoverDeviceContext.Provider value={coverMode}>
-      <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
+      <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}>
         {expanded ? (
           <header className={s.reviewBar} data-studio-topbar>
-            <span className={s.reviewTitle}>{picking ? "Нажмите на раздел, чтобы его изменить" : tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>
+            <span className={s.reviewTitle}>{picking ? "Коснитесь нужного раздела" : tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>
+            {canPick && <button className={s.editMode} type="button" aria-pressed={picking}
+              onClick={() => { finishQuick(); setPicking(!picking); }}>
+              {picking ? <Eye size={16}/> : <Pencil size={16}/>}{picking ? "Просмотр" : "Править"}
+            </button>}
           </header>
         ) : <>
           <div className={s.topBar} data-studio-topbar>
@@ -358,7 +386,12 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                     (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
                 </button>}
                 {tab === "content" ? <ContentEditor pickSection={canPick ? () => openPreview("HERO", undefined, false, true) : undefined} go={go} focus={aim} preview={openPreview}
-                  editCover={availableDesign.includes("cover") ? () => openDesign("cover", true) : undefined}
+                  editCover={availableDesign.includes("cover") ? pickPhoto => {
+                    if (!pickPhoto || !canPick) return openDesign("cover", true);
+                    // Mount the existing file picker during this tap (Safari user activation).
+                    flushSync(() => openDesign("cover", true));
+                    form.current?.querySelector<HTMLInputElement>('[data-testid="cover-photo-input"]')?.click();
+                  } : undefined}
                   editTarget={editTarget} previewSections={sections}/> :
                   tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}
                     openLooks={() => openDesign("decor", true)}
@@ -381,7 +414,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
           {!guests && <section id="studio-preview" className={s.canvas} data-wide={coverDevice === "desktop"}
             data-preview-device={coverDevice} aria-label="Предпросмотр приглашения">
-            <div className={s.viewbar} data-preview-toolbar>
+            <div className={s.viewbar} inert={!!quick} data-preview-toolbar>
               <div className={s.previewDevices} role="group" aria-label="Устройство предпросмотра">
                 {([["mobile", "Телефон", Smartphone], ["desktop", "Компьютер", Monitor]] as const).map(([device, label, Icon]) =>
                   <button type="button" key={device} aria-pressed={coverDevice === device} onClick={() => {
@@ -419,6 +452,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             </div>
           </section>}
         </div>
+        {quick && expanded && <QuickEdit key={quick} block={quick} sync={sync} go={go} design={openDesign} done={finishQuick}/>}
       </main>
     </StudioCoverDeviceContext.Provider>
   );

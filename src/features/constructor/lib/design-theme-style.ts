@@ -41,9 +41,8 @@ export function getDesignThemeStyle(
 
   return {
     color: textColor,
-    background: theme?.gradientCss || backgroundColor,
     backgroundColor,
-    backgroundImage: theme?.gradientCss ?? undefined,
+    backgroundImage: theme?.gradientCss || "none",
     "--theme-bg": backgroundColor,
     "--theme-surface": `color-mix(in srgb, ${backgroundColor} 88%, ${textColor})`,
     "--theme-text": textColor,
@@ -68,7 +67,6 @@ export function getInvitationDesignStyle(
   return {
     ...style,
     color: ink,
-    background: surface,
     backgroundColor: surface,
     backgroundImage: "none",
     "--theme-bg": surface,

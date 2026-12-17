@@ -236,6 +236,7 @@ export function InvitationPreview({
   // A published wedding keeps its previous chapter layout until republished.
   const chapterStyle = universalDesign ? composer?.chapterIcons ?? (isPublic ? undefined : defaultPhotoChapterIcons) : undefined;
   const modernChapters = chapterStyle !== undefined;
+  const journal = modernChapters && composer?.chapterFinish === "JOURNAL";
   const showDecorativeIcons = !villa && !whisper && chapterStyle !== "NONE";
   const chapterRubrics = !villa && !whisper && !folkCollection && !modernChapters;
   const greetingName = personalizedGuest?.name
@@ -630,7 +631,15 @@ export function InvitationPreview({
           language={language}
         />
       );
-  const closing = villa && !activePostWeddingMode && <VillaColophon first={partnerOneName} second={partnerTwoName} date={actualDate} language={language}/>;
+  const closing = journal && !activePostWeddingMode && partnerOneName && partnerTwoName ? (
+    <footer className={themeStyle.signoff}>
+      <span>{({ RU:"С любовью", EN:"With love", ZH:"致以爱意" })[language]}</span>
+      <p dir="auto">{partnerOneName} <i>&amp; {partnerTwoName}</i></p>
+      {actualDate && <time dateTime={weddingDate}>{actualDate.toLocaleDateString(
+        ({ RU:"ru-RU", EN:"en-GB", ZH:"zh-CN" })[language], { timeZone:"UTC", day:"2-digit", month:"2-digit", year:"numeric" }
+      )}</time>}
+    </footer>
+  ) : villa && !activePostWeddingMode && <VillaColophon first={partnerOneName} second={partnerTwoName} date={actualDate} language={language}/>;
   const signature = !removeBranding && (
         <footer className="vowly-signature">
           {whisper && <div className={whisperStyle.colophon}><span>{[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join(" & ")}</span><WhisperSprig/></div>}
@@ -719,7 +728,7 @@ export function InvitationPreview({
 
           />
           {sample && <button type="button" className={themeStyle.examplePhoto} onClick={onChooseCover}>
-            Пример фото · <strong>Добавить своё</strong>
+            Пример · <strong>Добавить фото</strong>
           </button>}
           {!isPublic && sectionControl?.("HERO")}
         </section>

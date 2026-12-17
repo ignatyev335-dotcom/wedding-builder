@@ -220,7 +220,7 @@ test("the icon drawings follow the invitation palette without changing the contr
 });
 
 test("chapter finishes dress the same modern guest and editor sections, independently of chapter icons", () => {
-  for (const [finish, stored] of [["LINE", undefined], ["PAPER", "PAPER"], ["RELIEF", "RELIEF"], ["LACE", "LACE"]]) {
+  for (const [finish, stored] of [["JOURNAL", "JOURNAL"], ["LINE", undefined], ["PAPER", "PAPER"], ["RELIEF", "RELIEF"], ["LACE", "LACE"]]) {
     for (const published of [true, false]) {
       for (const pack of ["NONE", "PORCELAIN"]) {
         const markup = render({ pack, finish: stored, published });
@@ -259,7 +259,7 @@ test("the Style tab offers four palette-aware proof samples and selects the stor
   assert.equal(warm.replace(proofColors(warm), ""), cool.replace(proofColors(cool), ""));
   const choices = [...warm.matchAll(/<button[^>]*aria-pressed="(true|false)"[^>]*data-chapter-finish-choice="([^"]+)"[^>]*>(.*?)<\/button>/g)];
   assert.deepEqual(choices.map(([, pressed, finish]) => [finish, pressed]),
-    [["LINE", "false"], ["PAPER", "false"], ["RELIEF", "true"], ["LACE", "false"]]);
+    [["JOURNAL", "false"], ["LINE", "false"], ["PAPER", "false"], ["RELIEF", "true"], ["LACE", "false"]]);
   for (const [, , finish, body] of choices) {
     assert.ok(body.includes(`data-chapter-finish-sample="${finish}"`));
     const scenes = [...body.matchAll(/data-finish-proof-panel="([^"]+)"/g)].map(([, scene]) => scene);

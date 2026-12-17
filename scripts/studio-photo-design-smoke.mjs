@@ -83,13 +83,13 @@ try {
   const typography = desktop.locator("[data-photo-composer-editor]");
   await typography.waitFor();
   const options = typography.locator("[data-composer-lettering-choice]");
-  assert.equal(await options.count(), 6);
+  assert.equal(await options.count(), 7);
   const styles = new Set();
   for (const group of await typography.locator("[data-lettering-group]").all()) {
     await group.click();
     for (const style of await options.all()) styles.add(await style.getAttribute("data-composer-lettering-choice"));
   }
-  assert.equal(styles.size, 30);
+  assert.equal(styles.size, 31);
   await typography.locator('[data-lettering-group="Лаконично"]').click();
   await typography.locator('[data-composer-lettering-choice="AIR"]').click();
   const liveNames = ownerCover(desktop).locator("[data-photo-names]");
@@ -132,7 +132,7 @@ try {
   await tabs.getByRole("tab", { name: "Стиль", exact: true }).click();
   const icons = desktop.locator('[data-decor-group="icons"]');
   await icons.waitFor();
-  assert.equal(await desktop.locator("button[data-composer-palette]").count(), 10);
+  assert.equal(await desktop.locator("button[data-composer-palette]").count(), 11);
   const palettePaint = () => desktop.locator('[data-vowly-studio]').evaluate(studio => {
     const css = getComputedStyle(studio);
     const article = studio.querySelector('article[data-invitation-theme="EDITORIAL"]');
@@ -146,7 +146,7 @@ try {
   });
   const firstPaint = await palettePaint();
   const looks = desktop.locator("[data-studio-look]");
-  assert.equal(await looks.count(), 6);
+  assert.equal(await looks.count(), 7);
   for (const look of await looks.all()) {
     const palette = await look.getAttribute("data-studio-look");
     await look.click();
@@ -180,7 +180,7 @@ try {
           return [...ctx.getImageData(0, 0, 1, 1).data];
         });
       });
-      assert.equal(greenPaint.length, 9);
+      assert.equal(greenPaint.length, 11);
       for (const [red, green, blue, alpha] of greenPaint) {
         assert.ok(alpha === 255 && green >= red && red >= blue, "Olive chapters and previews must use green shades, got " + [red, green, blue, alpha]);
       }
@@ -204,7 +204,7 @@ try {
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
   const finishPicker = desktop.locator('[data-decor-group="chapter-finish"]');
-  assert.equal(await finishPicker.locator("button[data-chapter-finish-choice]").count(), 4);
+  assert.equal(await finishPicker.locator("button[data-chapter-finish-choice]").count(), 5);
   const chooseFinish = async code => {
     const option = finishPicker.locator('[data-chapter-finish-choice="' + code + '"]');
     await option.click();
@@ -220,7 +220,7 @@ try {
     });
   });
   const rhythmProofs = new Set();
-  for (const code of ["LINE", "LACE", "RELIEF", "PAPER"]) {
+  for (const code of ["JOURNAL", "LINE", "LACE", "RELIEF", "PAPER"]) {
     await chooseFinish(code);
     const swatches = await chapterSwatches();
     const fills = swatches.map(([, color, texture]) => color + "|" + texture);
@@ -229,7 +229,7 @@ try {
     assert.notEqual(fills[0], fills[4], "The reply is a distinct closing beat");
     rhythmProofs.add(fills.join("/"));
   }
-  assert.equal(rhythmProofs.size, 4, "Finishes use different material/color treatments");
+  assert.equal(rhythmProofs.size, 5, "Finishes use different material/color treatments");
   if (shots) await finishPicker.screenshot({path: shots + "/section-rhythm-picker-1440.png"});
 
   const paletteOptions = desktop.locator("button[data-composer-palette]");
@@ -237,7 +237,7 @@ try {
   for (const palette of codes) {
     await paletteOptions.and(desktop.locator('[data-composer-palette="' + palette + '"]')).click();
     await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + palette + '"]')).waitFor();
-    for (const finish of ["LINE", "LACE", "RELIEF", "PAPER"]) {
+    for (const finish of ["JOURNAL", "LINE", "LACE", "RELIEF", "PAPER"]) {
       await chooseFinish(finish);
       const proof = await desktop.evaluate(finish => {
         const sample = document.querySelector('[data-chapter-finish-sample="' + finish + '"]');
@@ -255,7 +255,7 @@ try {
         return ["WELCOME", "TIMELINE", "RSVP"].map((role, i) => {
           const expected = rgb(i === 0 ?
             "color-mix(in srgb, " + css.getPropertyValue("--theme-bg") + " 47%, white)" : i === 1 ?
-            "color-mix(in srgb, " + css.getPropertyValue("--theme-bg") + (finish === "LINE" ? " 79.12%, " : " 71%, ") + css.getPropertyValue("--theme-accent") + ")" :
+            "color-mix(in srgb, " + css.getPropertyValue("--theme-bg") + (finish === "JOURNAL" ? " 92%, " : finish === "LINE" ? " 79.12%, " : " 71%, ") + css.getPropertyValue("--theme-accent") + ")" :
             "color-mix(in srgb, " + css.getPropertyValue("--theme-accent") + " 69%, " + css.getPropertyValue("--theme-text") + ")");
           const miniature = sample.querySelector('[data-finish-proof-panel="' + role + '"]');
           const rendered = live.querySelector('[data-vowly-block="' + role + '"]');
@@ -420,7 +420,7 @@ try {
   assert.equal(await guest.evaluate(() => document.scrollingElement.scrollWidth <= document.documentElement.clientWidth + 1), true);
   if (shots) await guest.screenshot({path: shots + "/published-without-icons-390.png",fullPage:true});
   assert.deepEqual(errors, []);
-  console.log("PASS Photo Studio 30 lettering styles, six looks and undo, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
+  console.log("PASS Photo Studio 31 lettering styles, seven looks and undo, saved text and scale, six icon choices, live updates with/without icons, no shortcut bar and isolated Red Window.");
 } finally {
   await browser.close();
 }

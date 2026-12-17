@@ -148,7 +148,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     coverPhoto: editorialImage,
     ...(theme.code === "EDITORIAL" ? {
       designPolicy: tieredDesignPolicy,
-      photoComposer: { ...newPhotoStudioComposer, desktop: { x: .5, y: 1 }, scaleDesktop: .8 },
+      photoComposer: newPhotoStudioComposer,
       calendarStyle: "ARCH",
       timerStyle: "MINIMAL",
     } : {}),
