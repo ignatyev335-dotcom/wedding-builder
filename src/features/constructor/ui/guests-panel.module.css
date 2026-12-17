@@ -536,3 +536,21 @@
   font: 500 13px/1.45 var(--studio-sans);
 }
 .loadWarning p { margin: 4px 0; }
+@container guest-desk (min-width:310px) and (max-width:580px) {
+  .formGrid[data-pair="true"] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 9px; }
+  .formGrid[data-pair="true"] .field:nth-child(n+3) { grid-column:1 / -1; }
+  .formGrid[data-pair="true"] .field { font-size:12px; }
+  .formGrid[data-pair="true"] input { padding-inline:9px; }
+}
+@container guest-desk (max-width:580px) {
+  .createForm .primary {
+    position:sticky;
+    bottom:0;
+    z-index:1;
+    box-shadow:0 0 0 6px var(--sheet);
+  }
+  @media (pointer:coarse) {
+    .createForm .primary { bottom:calc(71px + env(safe-area-inset-bottom)); }
+  }
+  .createForm input, .createForm textarea, .createForm select { scroll-margin-block-end:138px; }
+}

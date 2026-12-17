@@ -14,6 +14,7 @@ type Props = {
   slug: string;
   stage: PublicationStage;
   coverRequired: boolean;
+  premiumLocked: boolean;
   publishedFilter: boolean;
 };
 
@@ -25,7 +26,7 @@ const publicationCopy = {
   unverified: ["Проверить публикацию", "Не удалось подтвердить, что ссылка открывается у гостей."],
 };
 
-export function ProjectActions({ siteId, slug, stage, coverRequired, publishedFilter }: Props) {
+export function ProjectActions({ siteId, slug, stage, coverRequired, premiumLocked, publishedFilter }: Props) {
   const router = useRouter();
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
   const [confirm, setConfirm] = useState(false);
@@ -39,9 +40,12 @@ export function ProjectActions({ siteId, slug, stage, coverRequired, publishedFi
   const publishUrl = builder + "?tab=publish";
   const disabled = working || pending || hidden;
   const live = stage === "clean" || stage === "dirty";
-  const needsPhoto = coverRequired && stage !== "clean";
+  const needsPhoto = !premiumLocked && coverRequired && stage !== "clean";
   const [action, explanation] = publicationCopy[stage];
-  const note = needsPhoto
+  const note = premiumLocked
+    ? live ? "Гости видят прежнюю версию. Новый премиум-дизайн доступен только в предпросмотре."
+      : "Этот дизайн можно примерить бесплатно. Для публикации выберите «Фотостудию»."
+    : needsPhoto
     ? live ? "Гости видят прежнюю версию. Добавьте фото, чтобы правки появились на сайте."
       : "Для публикации добавьте своё фото или выберите дизайн без фотографии."
     : explanation;
@@ -104,8 +108,8 @@ export function ProjectActions({ siteId, slug, stage, coverRequired, publishedFi
       {needsPhoto && <p className={s.stageNote}>{note}</p>}
       <div className={s.actionRow}>
         {live ? clipboard : (
-          <Link className={s.primary} href={needsPhoto ? builder + "?tab=design&section=cover" : publishUrl} prefetch={false}>
-            {needsPhoto ? "Добавить фото" : action} <ArrowRight size={17} aria-hidden />
+          <Link className={s.primary} href={needsPhoto ? builder + "?tab=design&section=cover" : premiumLocked ? builder + "?tab=design&section=templates" : publishUrl} prefetch={false}>
+            {needsPhoto ? "Добавить фото" : premiumLocked ? "К выбору дизайна" : action} <ArrowRight size={17} aria-hidden />
           </Link>
         )}
         <Link className={s.edit} href={builder} prefetch={false}>

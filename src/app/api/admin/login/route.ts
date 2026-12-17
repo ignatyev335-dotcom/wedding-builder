@@ -3,6 +3,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
+import { passwordRetryAfter } from "@/lib/auth/password-limit";
 import { setAdminSessionCookie } from "@/lib/auth/admin-session";
 
 const loginSchema = z.object({
@@ -20,7 +21,14 @@ function secureEquals(value: string, expected: string) {
 }
 
 export async function POST(request: Request) {
+  if (request.headers.get("sec-fetch-site") === "cross-site"
+    || !request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
+    return NextResponse.json({ error: "Неверный формат запроса." }, { status: 400 });
+  }
   const parsed = loginSchema.safeParse(await request.json().catch(() => null));
+  const retry = parsed.success && passwordRetryAfter(request, "admin:" + parsed.data.email);
+  if (retry) return NextResponse.json({ error: "Повторите вход через минуту." },
+    { status: 429, headers: { "Retry-After": String(retry) } });
   const adminEmail = (process.env.ADMIN_EMAIL ?? "").trim().toLowerCase();
   const adminPassword = process.env.ADMIN_PASSWORD;
 

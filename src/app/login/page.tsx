@@ -4,11 +4,13 @@ import { LoginForm } from "@/features/auth/ui/login-form";
 import { studioReturnTo } from "@/lib/auth/studio-return";
 import styles from "./studio-login.module.css";
 
-type Props = { searchParams: Promise<{ next?: string; callbackUrl?: string; error?: string }> };
+type Props = { searchParams: Promise<{ mode?: string; next?: string; callbackUrl?: string; error?: string }> };
 
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
   const returnTo = studioReturnTo(params.next ?? params.callbackUrl);
+  const register = params.mode === "register";
+  const query = returnTo ? { next: returnTo } : {};
   return (
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Навигация">
@@ -24,10 +26,24 @@ export default async function LoginPage({ searchParams }: Props) {
           <div className={styles.mark} aria-hidden="true">V.</div>
         </div>
         <div className={styles.form}>
-          <h2>Вход в аккаунт</h2>
-          <p className={styles.note}>После входа приглашения из этого браузера появятся в вашем кабинете.</p>
-          {params.error && <p className={styles.note} role="alert">Не удалось войти. Используйте тот же способ, которым входили раньше.</p>}
-          <LoginForm returnTo={returnTo} yandexAvailable={!!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET)} />
+          <h2>Личный кабинет</h2>
+          <nav className={styles.modes} aria-label="Доступ к кабинету">
+            <Link href={{ pathname: "/login", query: { mode: "register", ...query } }}
+              aria-current={register ? "page" : undefined} scroll={false} replace>Регистрация</Link>
+            <Link href={{ pathname: "/login", query }}
+              aria-current={!register ? "page" : undefined} scroll={false} replace>Войти</Link>
+          </nav>
+          <p className={styles.note}>
+            После {register ? "регистрации" : "входа"} черновики из этого браузера сохранятся в кабинете.
+            Вы сможете продолжить с другого устройства.
+          </p>
+          {!register && params.error && <p className="login-error" role="alert">Не удалось войти. Используйте тот же способ, которым входили раньше.</p>}
+          <LoginForm
+            key={register ? "register" : "login"}
+            mode={register ? "register" : "login"}
+            returnTo={returnTo}
+            yandexAvailable={!!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET)}
+          />
           <Link className={styles.guestLink} href="/create">Создать приглашение без входа <span aria-hidden="true">↗</span></Link>
         </div>
       </section>

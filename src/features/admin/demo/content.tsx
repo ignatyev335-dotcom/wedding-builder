@@ -4,6 +4,8 @@ import { Activity, ArrowRight, BookOpen, FlaskConical, RotateCcw } from "lucide-
 import Link from "next/link";
 import { useState } from "react";
 
+import { requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
+import { venuePlaceholder } from "../lib/invitation-insights";
 import { InvitationInsights } from "../ui/invitation-insights";
 import { AdminOverview } from "../ui/admin-overview";
 import { getAdminOverviewLinks, type AdminOverviewPeriod } from "../lib/overview-navigation";
@@ -64,19 +66,36 @@ const sampleDays = [2, 6, 14, 23, 38, 53, 65, 78, 89];
 
 function DemoInsights({ sampleAsOf }: { sampleAsOf: string }) {
   const [projects] = useDemoState("projects", demoProjects);
+  const [clients] = useDemoState("clients", demoClients);
   const dates = createProductMetricDays(new Date(sampleAsOf), 180).map(point => point.date);
-  const themes = ["EDITORIAL", "FIREBIRD", "VILLA_TOSCANA"];
   const rows = projects.map((project, index) => {
+    // The local editor has no design or upload fields. Keep examples stable when a new project is prepended.
+    const theme = project.id === "p2" ? "FIREBIRD" : project.id === "p3" ? "VILLA_TOSCANA" : "EDITORIAL";
     const published = project.status === "PUBLISHED" ? 1 : 0;
+    const drafts = project.status === "DRAFT" ? 1 : 0;
+    const withPhoto = project.id === "p1" || (published && requiresCoverPhoto(theme)) ? 1 : 0;
+    const venue = project.venueName.trim();
     return {
       date: dates[dates.length - 1 - sampleDays[index % sampleDays.length]],
-      theme: themes[index % themes.length], sites: 1, published,
+      theme, sites: 1, published, drafts, withPhoto,
+      withVenue: venue && venue !== venuePlaceholder ? 1 : 0,
+      withGuests: project.guestsCount > 0 ? 1 : 0,
+      withAccount: clients.some(client => client.id === project.ownerId) ? 1 : 0,
+      draftsMissingPhoto: drafts && requiresCoverPhoto(theme) && !withPhoto ? 1 : 0,
       answered: published && project.guestsCount >= 2 ? 1 : 0,
-      drafts: project.status === "DRAFT" ? 1 : 0,
       archived: project.status === "ARCHIVED" ? 1 : 0,
     };
   });
-  return <InvitationInsights demo snapshot={{ asOf: sampleAsOf, dates, rows }} />;
+  const visits = rows.flatMap(row => {
+    const common = { date:row.date, opened:1, paused:0 };
+    return [
+      { ...common, step:"content" as const },
+      { ...common, step:"templates" as const },
+      { ...common, step:"cover" as const, paused:row.drafts },
+      ...(row.published ? [{ ...common, step:"publish" as const }] : []),
+    ];
+  });
+  return <InvitationInsights demo snapshot={{ asOf: sampleAsOf, dates, rows }} visits={visits} />;
 }
 
 function DemoOverview({ period, sampleAsOf }: {

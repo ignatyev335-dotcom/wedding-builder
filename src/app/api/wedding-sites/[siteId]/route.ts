@@ -55,10 +55,15 @@ export async function PATCH(
   try {
     const result = await changePublication(siteId, user, parsed.data.status, parsed.data.draftVersion);
     if (result.error === "CONFLICT") return conflict();
+    if (result.error === "PREMIUM_REQUIRED") {
+      return NextResponse.json({
+        code: result.error, error: "Для этого дизайна пока доступен только бесплатный предпросмотр.",
+      }, { status: 403 });
+    }
     if (result.error === "PHOTO_REQUIRED") {
       return NextResponse.json({
         code: "PHOTO_REQUIRED",
-        error: "Для этой обложки нужна ваша фотография. Загрузите снимок или выберите дизайн без фото: «План сада» или «Фарфор».",
+        error: "Для этой обложки нужна ваша фотография. Загрузите снимок или выберите шаблон без обязательного фото.",
       }, { status: 422 });
     }
     if (!result.site) {

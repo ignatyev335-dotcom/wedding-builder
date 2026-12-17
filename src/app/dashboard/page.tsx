@@ -262,6 +262,7 @@ function ProjectOverview({ site, publication, filter }: { site: Project; publica
         </div>
         <CoverPrint site={site} />
         <ProjectActions key={site.id + stage} siteId={site.id} slug={site.slug} stage={stage}
+          premiumLocked={publication?.premiumLocked ?? false}
           coverRequired={publication?.coverRequired ?? false} publishedFilter={filter === "published"} />
       </section>
       <div className={s.sheets}>
@@ -307,7 +308,7 @@ function ProjectList({ sites, visible, filter, chosen, guest }: {
       ))}</ul> : <p className={shell.fileEmpty}>Здесь пока нет приглашений.</p>}
       {guest && <div className={shell.access}>
         <LockKeyhole size={15} aria-hidden />
-        <p>Доступ к приглашениям привязан к этому браузеру. Если удалить cookie, доступ пропадёт.</p>
+        <p>Пока проекты доступны только в этом браузере. Войдите или зарегистрируйтесь, чтобы открывать их с любого устройства.</p>
       </div>}
     </aside>
   );
@@ -351,6 +352,7 @@ export default async function DashboardPage({ searchParams }: {
   const guest = !user || user.provider === "ANONYMOUS";
   const sites = user ? await projectsFor(user.id) : [];
   const [filter, , status] = filters.find(entry => entry[0] === params.state) ?? filters[0];
+  const next = encodeURIComponent(accountHref(filter, typeof params.project === "string" ? params.project : undefined));
   const visible = status ? sites.filter(site => site.status === status) : sites;
   const choice = visible.find(site => site.id === params.project) ?? visible[0];
   const [active, publication] = user && choice ? await Promise.all([
@@ -363,19 +365,22 @@ export default async function DashboardPage({ searchParams }: {
         <div className={shell.mastInner}>
           <div className={shell.mastBrand}>
             <Link href="/" className={shell.wordmark} aria-label="Vowly, на главную">vowly<span>.</span></Link>
-            <span className={shell.mastCaption}>Кабинет пары</span>
+            <span className={shell.mastCaption}>Личный кабинет</span>
           </div>
           <div className={shell.identity}>
-            {guest ? <span className={shell.signIn}>
-              <UserRound size={17} aria-hidden /> Тестовый кабинет
-            </span> : <><span className={shell.accountName}>{user.name || user.email || "Аккаунт"}</span><LogoutButton /></>}
+            {guest ? <>
+              <Link className={shell.signIn} href={"/login?next=" + next}>
+                <UserRound size={17} aria-hidden /> Войти
+              </Link>
+              <Link className={shell.join} href={"/login?mode=register&next=" + next}>Регистрация</Link>
+            </> : <><span className={shell.accountName}>{user.name || user.email || "Аккаунт"}</span><LogoutButton /></>}
           </div>
         </div>
       </header>
       <div className={shell.inner}>
         <div className={shell.heading}>
           <div>
-            <p className={shell.kicker}><Sprout size={15} strokeWidth={1.6} aria-hidden /> {guest ? "В этом браузере" : "Студия пары"}</p>
+            <p className={shell.kicker}><Sprout size={15} strokeWidth={1.6} aria-hidden /> {guest ? "Только в этом браузере" : "Студия пары"}</p>
             <h1>Мои <i>приглашения</i></h1>
           </div>
           {sites.length > 0 && <div className={shell.headingTools}>

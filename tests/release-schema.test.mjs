@@ -43,14 +43,15 @@ const profileColumns = ["CrewWorkspaceMember.jobTitle:text:NO", "CrewWorkspaceMe
 const workspaceRelations = ["CrewWorkspace:r", "CrewWorkspaceMember:r"];
 const stateAt = count => ({
   rows: applied.slice(0, count),
-  columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : []), ...(count >= 22 ? profileColumns : [])],
-  crewRelations: count >= 21 ? workspaceRelations : [],
-  themes: count === 26 ? [...labelsAt[24], "FIREBIRD"] : labelsAt[Math.min(count, 24)] ?? originalThemes,
+  columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : []), ...(count >= 22 ? profileColumns : []),
+    ...(count >= 27 ? ["StudioVisit.createdAt:timestamp:NO", "StudioVisit.step:text:NO", "StudioVisit.weddingSiteId:text:NO"] : [])],
+  crewRelations: count >= 27 ? [...workspaceRelations, "StudioVisit:r"] : count >= 21 ? workspaceRelations : [],
+  themes: count >= 26 ? [...labelsAt[24], "FIREBIRD"] : labelsAt[Math.min(count, 24)] ?? originalThemes,
   schema: "public", version: 170000, baseline: true,
 });
 const before = stateAt(13);
 const prior = stateAt(16);
-const after = stateAt(26);
+const after = stateAt(27);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -78,8 +79,8 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13 through 25 can advance to 26", () => {
-  assert.equal(manifest.length, 26);
+test("only exact, fully applied migration prefixes 13 through 26 can advance to 27", () => {
+  assert.equal(manifest.length, 27);
   const digestAt = n => createHash("sha256")
     .update(JSON.stringify(manifest.slice(0, n).map(({name, checksum}) => [name, checksum]))).digest("hex");
   assert.equal(digestAt(18), "15926dee9ded028c78505be3b05e6f3c7a99cc3346de84d946a2e8ffba0cad73");
@@ -102,10 +103,11 @@ test("only exact, fully applied migration prefixes 13 through 25 can advance to 
     "20261216195000_add_villa_toscana",
     "20261217120000_journal_soundtracks",
     "20261217160000_add_firebird",
+    "20261217190000_studio_visits",
   ]);
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27]) {
     const state = stateAt(n);
-    const plan = n === 26 ? "current" : "pending";
+    const plan = n === 27 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);

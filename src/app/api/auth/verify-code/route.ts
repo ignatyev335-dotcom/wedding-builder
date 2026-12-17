@@ -4,10 +4,7 @@ import { z } from "zod";
 import { parseLoginIdentity } from "@/lib/auth/identity";
 import { attachBrowserProjects } from "@/lib/auth/attach-projects";
 import { hashLoginCode } from "@/lib/auth/login-code";
-import {
-  clearAdminSessionCookie,
-  setAdminSessionCookie,
-} from "@/lib/auth/admin-session";
+import { clearAdminSessionCookie } from "@/lib/auth/admin-session";
 import { getRequestSession, setSessionCookie } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
@@ -43,8 +40,8 @@ export async function POST(request: Request) {
   const identityKey = identity.kind === "email" ? { email: identity.value } : { phone: identity.value };
   const user = await prisma.$transaction(async (tx) => {
     const account = await tx.user.findFirst({
-      where: { ...identityKey, provider: { not: "ANONYMOUS" } },
-      select: { id: true, role: true, email: true },
+      where: { ...identityKey, provider: { not: "ANONYMOUS" }, role: "USER", passwordHash: null },
+      select: { id: true },
     });
     if (!account) return null;
     const consumed = await tx.loginCode.deleteMany({
@@ -61,23 +58,12 @@ export async function POST(request: Request) {
   }
 
   await attachBrowserProjects(getRequestSession(request)?.userId, user.id);
-  const redirectTo = user.role === "ADMIN" ? "/admin/dashboard" : "/dashboard";
   const response = NextResponse.json({
     displayValue: identity.displayValue,
-    role: user.role,
-    redirectTo,
+    role: "USER",
+    redirectTo: "/dashboard",
   });
-
   setSessionCookie(response, user.id);
-
-  if (user.role === "ADMIN") {
-    setAdminSessionCookie(response, {
-      id: user.id,
-      email: user.email ?? identity.displayValue,
-    });
-  } else {
-    clearAdminSessionCookie(response);
-  }
-
+  clearAdminSessionCookie(response);
   return response;
 }

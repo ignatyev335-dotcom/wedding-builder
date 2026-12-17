@@ -130,21 +130,87 @@ test("single aggregate snapshot counts accounts, current status, project designs
   const { invitationReport } = await import("@/features/admin/lib/invitation-insights");
   const snapshot = await getInvitationSnapshot(db, now);
   const report = invitationReport(snapshot, 90, code => code);
-  assert.deepEqual(report.current, { sites:2, drafts:1, published:1, answered:1, archived:0 });
+  assert.deepEqual(report.current, {
+    sites:2, drafts:1, published:1, answered:1, archived:0,
+    withPhoto:0, withVenue:0, withGuests:1, withAccount:2, draftsMissingPhoto:1,
+  });
   assert.equal(report.previous.archived, 1);
+  assert.equal(report.previous.draftsMissingPhoto, 0);
   assert.equal(report.templates[0].name, "FOLK");
   assert.doesNotMatch(JSON.stringify(snapshot), /private-fixture/);
   await db.guest.update({ where:{ magicToken:secret + "1" }, data:{ respondedAt:today } });
   const updated = await getAdminProductMetrics(db, now);
   assert.equal(updated.totals.replies, 3, "an edited response does not double count");
   assert.equal(updated.daily.at(-1).replies, 3, "the current response moves to its latest day");
+
+  await t.test("visits count first openings, with pauses attributed only to the last new step", async () => {
+    const { getVisitReport } = await import("@/features/admin/server/visit-report");
+    const previousDay = new Date(now.getTime() - 26 * 3600000);
+    const draft = await db.weddingSite.create({ data:{
+      userId:owner.id, slug:"visited", theme:"EDITORIAL", status:"DRAFT",
+      createdAt:previousDay, updatedAt:previousDay,
+    } });
+    const first = { weddingSiteId:draft.id, step:"cover", createdAt:previousDay };
+    await db.studioVisit.createMany({ skipDuplicates:true, data:[
+      first, first, { ...first, step:"publish", createdAt:new Date(previousDay.getTime() + 3600000) },
+      { ...first, step:"guests", createdAt:new Date(now.getTime() + 1000) },
+    ] });
+    const report = await getVisitReport(db, now);
+    assert.deepEqual(report.sort((a,b) => a.step.localeCompare(b.step)), [
+      { date:"2025-12-31", step:"cover", opened:1, paused:0 },
+      { date:"2025-12-31", step:"publish", opened:1, paused:1 },
+    ]);
+    await db.weddingSite.delete({ where:{ id:draft.id } });
+    assert.deepEqual(await getVisitReport(db, now), []);
+  });
+
+  await t.test("draft requirements, cover fallbacks and venue defaults match the editor", async () => {
+    const anonymous = await db.user.create({ data:{ provider:"ANONYMOUS", createdAt:today } });
+    const uploaded = "data:image/jpeg;base64,/9j/" + "A".repeat(60);
+    const legacy = { version:1, previousPublishedTheme:"PEARL", previousPhotoFreeLegacy:true };
+    const examples = [
+      // theme, site fields, editor fields, expected photo / venue / missing mandatory photo
+      ["EDITORIAL", { heroImageDesktop:"https://example.test/vowly/editorial-couple.webp?v=2" },
+        { venueName:"\tМесто проведения ", venueAddress:" \r\n\u00a0" }, [0,0,1]],
+      ["FIREBIRD", { heroImageMobile:uploaded }, { venueName:"Место проведения", venueAddress:secret }, [1,1,0]],
+      ["CLASSIC", {}, { customContent:JSON.stringify({ coverPhoto:"/uploads/private-fixture.jpg" }) }, [1,0,0]],
+      ["BOHO", { heroImageDesktop:"https://example.test/own.webp?x=1#crop" }, { venueName:secret }, [1,1,0]],
+      ["CINEMA", { heroImageDesktop:"data:image/svg+xml;base64," + "A".repeat(60) },
+        { customContent:"not-json" }, [0,0,1]],
+      ["VILLA_TOSCANA", { heroImageDesktop:"/vowly/villa/portrait.webp" }, {}, [0,0,0]],
+      ["WHISPER", {}, {}, [0,0,0]],
+      ["BOTANICAL", { heroImageDesktop:uploaded }, {}, [0,0,0]],
+      ["PEARL", { publishedSnapshot:legacy }, {}, [0,0,0]],
+      ["MINIMAL", { publishedSnapshot:legacy }, {}, [0,0,1]],
+      ["BLOSSOM", { status:"ARCHIVED" }, {}, [0,0,0]],
+    ];
+    for (const [theme, site, content] of examples) {
+      await db.weddingSite.create({ data:{
+        userId:anonymous.id, slug:"sample-" + theme, theme, createdAt:today, ...site,
+        data:{ create:{ partnerOneName:secret, partnerTwoName:secret, weddingDate:today, ...content } },
+      } });
+    }
+    const result = await getInvitationSnapshot(db, now);
+    const rows = result.rows.filter(row => row.date === "2026-01-02");
+    assert.equal(rows.length, examples.length);
+    for (const [theme, , , expected] of examples) {
+      const row = rows.find(item => item.theme === theme);
+      assert.deepEqual([row.withPhoto, row.withVenue, row.draftsMissingPhoto], expected, theme);
+      assert.equal(row.withAccount, 0);
+    }
+    assert.doesNotMatch(JSON.stringify(result), /private-fixture|base64|example\.test/);
+  });
 });
+
+const draft = {
+  sites:1, published:0, drafts:1, archived:0, answered:0,
+  withPhoto:0, withVenue:0, withGuests:0, withAccount:0, draftsMissingPhoto:1,
+};
 
 test("creation cohorts cover non-overlapping Moscow dates, including templates only seen last period", async () => {
   const { invitationReport, invitationCsv } = await import("@/features/admin/lib/invitation-insights");
   const { getInvitationSnapshot } = await load();
   const snapshot = await getInvitationSnapshot({ $queryRaw: async () => [] }, now);
-  const draft = { sites:1, published:0, drafts:1, archived:0, answered:0 };
   for (const days of [7, 30, 90]) {
     const { dates } = snapshot;
     const rows = [
@@ -156,8 +222,36 @@ test("creation cohorts cover non-overlapping Moscow dates, including templates o
     const report = invitationReport({ ...snapshot, rows }, days, code => code);
     assert.deepEqual(report.current, draft);
     assert.equal(report.previous.sites, 2);
+    assert.equal(report.previous.draftsMissingPhoto, 2);
     assert.equal(report.templates[1].current.sites, 0);
     assert.equal(report.end, "2026-01-02");
     assert.equal(invitationCsv(report).split("\r\n").length, 5);
   }
+});
+
+test("stage shares use all projects, with independent template and period denominators in CSV", async () => {
+  const { invitationReport, invitationCsv, invitationShare } = await import("@/features/admin/lib/invitation-insights");
+  const { getInvitationSnapshot } = await load();
+  const snapshot = await getInvitationSnapshot({ $queryRaw: async () => [] }, now);
+  const { dates } = snapshot;
+  snapshot.rows = [
+    { ...draft, theme:"A", date:dates.at(-2), withVenue:1 },
+    { ...draft, theme:"A", date:dates.at(-1), sites:2, published:2, drafts:0, answered:1,
+      withPhoto:2, withGuests:1, withVenue:2, withAccount:1, draftsMissingPhoto:0 },
+    { ...draft, theme:"B", date:dates.at(-1), withGuests:1, draftsMissingPhoto:0 },
+    { ...draft, theme:"A", date:dates.at(-8), withAccount:1 },
+  ];
+  const report = invitationReport(snapshot, 7, code => code);
+  assert.deepEqual(report.current, {
+    sites:4, published:2, drafts:2, archived:0, answered:1,
+    withPhoto:2, withVenue:3, withGuests:2, withAccount:1, draftsMissingPhoto:1,
+  });
+  assert.deepEqual(report.previous, { ...draft, withAccount:1 });
+  assert.match(invitationShare(report.current.answered, report.current.sites), /^25\s*%$/);
+  assert.equal(invitationShare(0, 0), "");
+  const [header, current, previous, , empty] = invitationCsv(report).split("\r\n");
+  assert.match(header, /"С фото обложки";"С площадкой";"С гостями";"С аккаунтом";"Черновики без обязательного фото"/);
+  assert.match(current, /"A";"3";"1";"0";"2";"1";"2";"3";"1";"1";"1";"100%";"66,7%";"100%";"33,3%";"33,3%";"66,7%";"33,3%"$/);
+  assert.match(previous, /"100%";"0%";"0%";"0%";"100%";"0%";"0%"$/);
+  assert.match(empty, /(;""){7}$/);
 });

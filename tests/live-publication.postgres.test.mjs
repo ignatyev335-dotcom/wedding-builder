@@ -148,6 +148,37 @@ test("only successful saves to a live invitation automatically replace its guest
     assert.equal((await state(id)).coverRequired, false);
   });
 
+  await t.test("premium preview protects both explicit publication and live autosave", async () => {
+    const old = process.env.VOWLY_PREMIUM_MODE;
+    try {
+      process.env.VOWLY_PREMIUM_MODE = "preview";
+      const { id } = await create("premium");
+      await publish(id);
+      assert.equal((await save(id, { currentTheme: "WHISPER" })).status, 200);
+      assert.equal((await state(id)).premiumLocked, true);
+      assert.equal((await live(id)).currentTheme, "EDITORIAL");
+      const attempt = async () => request(changeStatus, id, { status: "PUBLISHED", draftVersion: (await content(id)).draftVersion });
+      assert.equal((await attempt()).status, 403);
+      await db.order.create({ data: {
+        userId: owner.id, weddingSiteId: id, amountKopecks: 100, idempotencyKey: "test-premium",
+        providerPaymentId: "test-only", features: '["PREMIUM_INVITATION_V1"]',
+      } });
+      assert.equal((await attempt()).status, 403);
+      await db.order.update({ where: { idempotencyKey: "test-premium" }, data: { status: "PAID", paidAt: new Date() } });
+      await publish(id);
+      assert.equal((await live(id)).currentTheme, "WHISPER");
+      const other = await create("another", { theme: "WHISPER" });
+      assert.equal((await state(other.id)).premiumLocked, true);
+      await db.order.delete({ where: { idempotencyKey: "test-premium" } });
+      await publish(id, "ARCHIVED");
+      await publish(id);
+      assert.equal((await live(id)).currentTheme, "WHISPER");
+    } finally {
+      if (old === undefined) delete process.env.VOWLY_PREMIUM_MODE;
+      else process.env.VOWLY_PREMIUM_MODE = old;
+    }
+  });
+
   await t.test("one of two racing saves wins; the public and owner versions agree", async () => {
     const { id } = await create("race");
     await publish(id);

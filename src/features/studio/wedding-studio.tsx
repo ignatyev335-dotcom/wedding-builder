@@ -1,11 +1,12 @@
 "use client";
 
 import {
-  ArrowLeft, ArrowRight, Check, CloudAlert, FolderClosed,
+  ArrowLeft, ArrowRight, Check, CloudAlert, UserRound,
   Eye, Pencil, LoaderCircle, Monitor, Palette, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { flushSync } from "react-dom";
+import { isStudioStep } from "./visits";
 import { QuickEdit } from "./quick-edit";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -47,9 +48,9 @@ const nav = [
 type EditorTab = Exclude<StudioTab, "styles" | "music" | "crew">;
 function mainTab(tab: StudioTab): EditorTab { return tab === "crew" ? "guests" : tab === "styles" || tab === "music" ? "design" : tab; }
 type EditTarget = { block: StudioBlock | "HERO" };
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean; initialPublication?: PublicationState | null; telegramBot?: string };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean; anonymous?: boolean; initialPublication?: PublicationState | null; telegramBot?: string };
 
-export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false, initialPublication, telegramBot = "" }: Props) {
+export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false, anonymous = false, initialPublication, telegramBot = "" }: Props) {
   const router = useRouter();
   const [previewLabels, setPreviewLabels] = useState(copy);
   const labels = visualPreview ? previewLabels : copy;
@@ -107,6 +108,31 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const interactive = canPick && (!expanded || picking);
   const availableDesign = designSectionsFor(edition, isPhotoTheme(designTheme));
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
+
+  const firstVisits = useRef(new Set<string>());
+  const step = expanded ? "preview" : tab !== "design" ? tab
+    : design === "cover" && coverTool === "text" ? "text" : design;
+  useEffect(() => {
+    const id = initialData.siteId;
+    if (!ready || !id || visualPreview || !isStudioStep(step)) return;
+    const key = id + ":" + step;
+    const record = () => {
+      if (document.visibilityState !== "visible" || firstVisits.current.has(key)) return;
+      const seen = firstVisits.current;
+      seen.add(key);
+      void fetch("/api/wedding-sites/" + encodeURIComponent(id) + "/visit", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ step }), keepalive: true,
+      }).then(response => { if (!response.ok) seen.delete(key); }).catch(() => seen.delete(key));
+    };
+    record();
+    document.addEventListener("visibilitychange", record);
+    window.addEventListener("online", record);
+    return () => {
+      document.removeEventListener("visibilitychange", record);
+      window.removeEventListener("online", record);
+    };
+  }, [ready, visualPreview, step, initialData.siteId]);
 
   const hasPhoto = useWeddingStore(hasCoverPhoto);
   const nextStep = tab === "design" && !visualPreview
@@ -370,13 +396,13 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             <div className={s.actions}>
               {guests ? <button type="button" className={s.reviewBack}
                 onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17} aria-hidden /> К правкам</button> : <>
-                {!secondary && !visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Мои приглашения" title="Мои приглашения"
+                {!secondary && !visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Личный кабинет" title="Личный кабинет"
                   onClick={event => {
                     if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                     event.preventDefault();
                     void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
                   }}>
-                  <FolderClosed size={15} aria-hidden /> <span className={s.projectsLong}>Мои приглашения</span>
+                  <UserRound size={17} aria-hidden /> <span className={s.projectsLong}>Личный кабинет</span>
                 </a>}
                 <button className={s.previewAction} type="button" data-preview-toggle ref={previewButton}
                   aria-expanded="false" aria-controls="studio-preview" onClick={() => openPreview()}>
@@ -429,6 +455,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   tab === "publish" ? (
                     <div className={panels.publication}>
                       <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
+                        anonymous={anonymous} onTemplates={() => openDesign("templates", true)}
                         savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} botUsername={telegramBot} />
                     </div>
                   ) : guests ? <Guests onPublish={() => go("publish")} section={guestSection} onSectionChange={openGuestSection}/> : (

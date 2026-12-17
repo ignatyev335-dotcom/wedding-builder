@@ -152,7 +152,7 @@ async function desktop(page) {
 
 async function projectNavigation(page) {
   const builder = new URL(page.url());
-  const projects = page.getByRole("link", { name: "Мои приглашения", exact: true });
+  const projects = page.getByRole("link", { name: "Личный кабинет", exact: true });
   const title = page.locator("[data-studio-project-name]");
   for (const width of [320, 390, 880, 1121, 1440]) {
     await page.setViewportSize({ width, height: 844 });

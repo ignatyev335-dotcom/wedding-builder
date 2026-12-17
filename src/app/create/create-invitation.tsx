@@ -23,7 +23,7 @@ const serverRender = () => false;
 const exampleGroom = "Михаил";
 const exampleBride = "Анна";
 
-const templateLabel = ({ code }: EditorialTheme) => code === "EDITORIAL" ? "Бесплатный" : "Авторский";
+const templateLabel = ({ code }: EditorialTheme) => code === "EDITORIAL" ? "Бесплатный" : "Премиум";
 
 function FittingCover({ theme, draft, photo }: { theme: EditorialTheme; draft: CreationDraft; photo: string | null }) {
   const studio = theme.code === "EDITORIAL";
@@ -125,7 +125,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
       {preview && <ProductPreviewBridge screen="quiz" />}
       <header className={s.bar}>
         <Link className={s.logo} href="/" aria-label="Vowly, на главную">vowly.</Link>
-        <Link className={s.navLink} href="/dashboard">Мои приглашения <ArrowUpRight size={16} /></Link>
+        <Link className={s.navLink} href="/dashboard">Личный кабинет <ArrowUpRight size={16} /></Link>
       </header>
       <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>
       <form method="post" className={s.create} aria-busy={inactive} onSubmit={(event) => {
@@ -206,7 +206,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <div className={s.hint} data-product-section="summary">
             {(copy.finalTitle || preview) && <strong data-product-field="quiz.finalTitle">{copy.finalTitle || "Дальше — редактор"}</strong>}
             <p data-product-field="quiz.finalDescription">{copy.finalDescription || "Гости увидят приглашение только после публикации."}</p>
-            {!signedIn && <p>Доступ к редактору сохранится в этом браузере до очистки cookie.</p>}
+            {!signedIn && <p>Без входа черновик доступен только в этом браузере.</p>}
           </div>
         </fieldset>
         <details id="template-picker" ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>

@@ -15,8 +15,8 @@ const prints = {
   FIREBIRD: "firebird/casket", WHISPER: "whisper/portrait", VILLA_TOSCANA: "villa/portrait",
 } as const;
 const questions = [
-  ["Сколько стоит приглашение?", "«Фотостудия» бесплатна. В неё входят ваше фото, оформление, музыка, программа дня и сбор ответов гостей."],
-  ["Нужна ли регистрация?", "Нет. Приглашения хранятся в кабинете этого браузера. Не очищайте данные сайта и не используйте режим инкогнито: после закрытия окна можно потерять доступ к редактированию."],
+  ["Сколько стоит приглашение?", "«Фотостудия» бесплатна. В неё входят ваше фото, оформление, музыка, программа дня и сбор ответов гостей. Любой премиум-шаблон можно примерить бесплатно."],
+  ["Нужна ли регистрация?", "Начать можно без регистрации. Чтобы продолжить с другого устройства, откройте личный кабинет и создайте аккаунт с почтой и паролем."],
   ["Можно ли изменить уже отправленное приглашение?", "Да. Откройте проект в кабинете, внесите изменения и проверьте статус на вкладке «Публикация». Ссылка останется прежней."],
   ["Как узнать, кто придёт?", "Гости отмечают своё участие прямо в приглашении. В кабинете вы увидите ответы, пожелания по меню и запросы на трансфер."],
   ["Можно ли ограничить доступ?", "Да. Перед публикацией включите закрытое приглашение и сообщите гостям PIN-код отдельно."],
@@ -33,7 +33,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <header className={s.mast}>
         <a className={s.brand} href="#top" aria-label="Vowly">vowly.</a>
         <nav aria-label="Разделы сайта"><a href="#templates">Коллекция</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
-        <Link className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Кабинет</Link>
+        <Link className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</Link>
       </header>
       <div className={s.words} data-enter>
         <p className={s.label} data-product-field="landing.badge">{copy.badge || "Студия Vowly"}</p>
@@ -55,7 +55,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         {selectableEditorialThemes.map(item => <article key={item.slug} className={s.edition} data-style={item.slug}>
           <Link className={s.print} href={"/demo/"+item.slug} aria-label={"Посмотреть пример · "+item.name} prefetch={false}>
             <Image fill src={"/vowly/"+(prints[item.code as keyof typeof prints] ?? prints.EDITORIAL)+".webp"} alt="" sizes="(max-width:720px) 46vw, 23vw"/>
-            <span>{item.code === "EDITORIAL" ? "Бесплатно" : "Авторский"}</span>
+            <span>{item.code === "EDITORIAL" ? "Бесплатно" : "Премиум"}</span>
             <strong>{item.name}</strong>
           </Link>
           <div className={s.links}>
@@ -107,7 +107,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
     </section>
     <footer className={s.footer}>
       <a className={s.brand} href="#top" aria-label="Vowly, наверх">vowly.</a>
-      <Link href="/privacy">О данных</Link><Link href="/dashboard">Кабинет пары</Link>
+      <Link href="/privacy">О данных</Link><Link href="/dashboard">Личный кабинет</Link>
     </footer>
   </main>;
 }

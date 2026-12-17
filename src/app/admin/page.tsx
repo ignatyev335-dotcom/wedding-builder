@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowRight, ArrowUpRight, FlaskConical, LockKeyhole } from "lucide-react";
+import { ArrowUpRight, LockKeyhole } from "lucide-react";
 
 import { AdminLoginForm } from "@/features/admin/ui/admin-login-form";
 import { AdminBrand } from "@/features/admin/ui/admin-workspace";
@@ -10,9 +10,8 @@ import { getCurrentAdmin } from "@/lib/auth/admin-session";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Вход в управление Vowly", robots: { index: false, follow: false } };
 
-export default async function AdminPage({ searchParams }: { searchParams: Promise<{ mode?: string | string[] }> }) {
-  const protectedLogin = (await searchParams).mode === "protected";
-  if (protectedLogin && await getCurrentAdmin()) redirect("/admin/dashboard");
+export default async function AdminPage() {
+  if (await getCurrentAdmin()) redirect("/admin/dashboard");
 
   return (
     <main className={s.login}>
@@ -27,26 +26,17 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
           </g>
           <circle cx="299" cy="150" r="6" fill="currentColor" />
         </svg>
-        <div>{protectedLogin
-          ? <><LockKeyhole size={15} aria-hidden="true"/> Закрытая зона Vowly</>
-          : <><FlaskConical size={15} aria-hidden="true"/> Тестовая среда Vowly</>}
-        </div>
+        <div><LockKeyhole size={15} aria-hidden="true"/> Закрытая зона Vowly</div>
       </section>
       <section className={s.loginBody}>
         <div className={s.loginInner}>
           <span className={s.folio}>Управление платформой</span>
-          <h1>{protectedLogin ? "Вход администратора" : "Панель управления"}</h1>
-          {protectedLogin ? <>
-            <p>Введите данные учётной записи администратора Vowly.</p>
-            <AdminLoginForm />
-            <Link className={s.returnLink} href="/admin" prefetch={false}>Вернуться к тестовому входу</Link>
-          </> : <>
-            <p>Изучите панель на тестовых проектах. Изменения останутся в этом браузере.</p>
-            <div className={s.loginForm}>
-              <a className={s.demoEntry} href="/admin/demo">Открыть демо <ArrowRight size={18} aria-hidden="true"/></a>
-            </div>
-            <Link className={s.returnLink} href="/admin?mode=protected" prefetch={false}>Вход администратора <ArrowUpRight size={15} aria-hidden="true"/></Link>
-          </>}
+          <h1>Вход администратора</h1>
+          <AdminLoginForm />
+          <Link className={s.returnLink} href="/admin/demo" prefetch={false}>
+            Открыть демо <ArrowUpRight size={15} aria-hidden="true"/>
+          </Link>
+          <p>В демо только тестовые проекты. Изменения останутся в этом браузере.</p>
         </div>
       </section>
     </main>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AdminWorkspace, WorkspaceHeading } from "@/features/admin/ui/admin-workspace";
+import { getVisitReport } from "@/features/admin/server/visit-report";
 import { InvitationInsights } from "@/features/admin/ui/invitation-insights";
 import { getInvitationSnapshot } from "@/features/admin/server/product-metrics";
 import { AdminOverview } from "@/features/admin/ui/admin-overview";
@@ -44,7 +45,7 @@ export default async function AdminDashboardPage({ searchParams }: {
   return (
     <AdminWorkspace active={active}>
       {active === "overview" && <Overview period={getAdminOverviewPeriod(period)} />}
-      {active === "insights" && <InvitationInsights snapshot={await getInvitationSnapshot().catch(() => null)} />}
+      {active === "insights" && <Insights />}
       {active === "projects" && <Projects ownerId={ownerId} />}
       {active === "users" && <Clients />}
       {active === "catalog" && <Catalog />}
@@ -52,6 +53,15 @@ export default async function AdminDashboardPage({ searchParams }: {
       {active === "logs" && <Logs />}
     </AdminWorkspace>
   );
+}
+
+async function Insights() {
+  const now = new Date();
+  const [snapshot, visits] = await Promise.all([
+    getInvitationSnapshot(prisma, now).catch(() => null),
+    getVisitReport(prisma, now).catch(() => null),
+  ]);
+  return <InvitationInsights snapshot={snapshot} visits={visits} />;
 }
 
 async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewPeriod>}) {

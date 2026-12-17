@@ -34,7 +34,7 @@ assert.equal(owned.json.partnerOneName,"Ирина");
 const permission=await req(path);
 assert.equal(permission.res.status,403);
 assert.equal(owned.json.currentTheme,"CINEMA");
-console.log("PASS registration closed; signed guest project and new design persist; draft stays private");
+console.log("PASS registration requires consent; signed guest project and new design persist; draft stays private");
 const missingPhoto=await req(path,{method:"PATCH",owner:true,body:{status:"PUBLISHED",draftVersion:owned.json.draftVersion}});
 assert.equal(missingPhoto.res.status,422,missingPhoto.raw);
 assert.equal(missingPhoto.json?.code,"PHOTO_REQUIRED");

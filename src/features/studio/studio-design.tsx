@@ -109,7 +109,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
               </span>
               <span className={d.themeTitle}>{item.name}</span>
               {edition !== "legacy" && <span className={d.tier} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
-                {item.code === "EDITORIAL" ? "Бесплатный" : "Авторский"}
+                {item.code === "EDITORIAL" ? "Бесплатный" : "Премиум"}
               </span>}
               <span className={d.kind} id={"cover-kind-" + item.slug}>
                 {item.code === "VILLA_TOSCANA" ? "С фото или без" : example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}

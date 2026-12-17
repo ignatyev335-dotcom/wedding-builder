@@ -224,3 +224,21 @@
   .catalogName svg { display: none; }
   .footer { margin-top: 24px; }
 }
+.join {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  padding-inline:12px;
+  border:1px solid #ffffff50;
+  border-radius:24px;
+  font-size:14px;
+}
+.join:hover { background:#ffffff14; }
+@media (max-width:480px) {
+  .mastInner, .identity { gap:6px; }
+  .signIn { padding-inline:4px; font-size:14px; }
+  .signIn svg { display:none; }
+  .join { padding-inline:10px; }
+  .accountName { max-width:32vw; }
+  .heading h1 { font-size:clamp(29px, 8.6vw, 39px); }
+}

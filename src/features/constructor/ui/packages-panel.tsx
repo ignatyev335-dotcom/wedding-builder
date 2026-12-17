@@ -22,11 +22,12 @@ type PublishResponse = {
 };
 
 type Props = {
+  anonymous?: boolean; onTemplates: () => void;
   label?: string; previewOnly?: boolean; savePhase?: EditorSaveStatus["phase"]; onPreview?: () => void;
   publication: ReturnType<typeof usePublicationState>; botUsername: string;
 };
 
-export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
+export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
   const {
     siteId,
     slug,
@@ -227,7 +228,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
       const payload = (await response.json()) as PublishResponse;
 
       if (!response.ok) {
-        if (response.status === 409) refresh();
+        if (response.status === 409 || payload.code === "PREMIUM_REQUIRED") refresh();
         setPhotoRequired(payload.code === "PHOTO_REQUIRED");
         throw new Error(payload.error || "Не удалось опубликовать сайт.");
       }
@@ -253,7 +254,11 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
   const showPhoto = !previewOnly && (photoRequired ||
     (statusFresh && typeof result?.coverRequired === "boolean" ? result.coverRequired
       : !published && !archived && ownCoverMissing));
-  const canPublish = !published;
+  const locked = !previewOnly && statusFresh && result?.premiumLocked;
+  const canPublish = !published && !locked;
+  const connectAccount = !previewOnly && anonymous && siteId && (published || locked) && !waitingForSave
+    && savePhase !== "error" && savePhase !== "conflict" && !accessDirty && !accessSaving && !isPublishing
+    ? "/login?mode=register&next=" + encodeURIComponent("/builder/" + siteId + "?tab=publish") : null;
   const labelByStage = {
     draft: ["Черновик", "После публикации гости смогут открыть приглашение по ссылке."],
     archived: ["Снято с публикации", "Ссылка закрыта. Настройки и ответы гостей на месте."],
@@ -279,12 +284,15 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
         <div className={p.state} data-state={stage} role="status">
           <div className={p.stateLabel}>
             <span className={p.dot} aria-hidden />
-            <strong>{labelByStage[stage][0]}</strong>
+            <strong>{locked ? "Бесплатный предпросмотр" : labelByStage[stage][0]}</strong>
           </div>
-          <p>{labelByStage[stage][1]}</p>
+          <p>{locked ? (published ? "Гости по вашей ссылке видят прежнюю версию. " : "") +
+            "Этот премиум-дизайн пока можно только примерить. Чтобы опубликовать приглашение бесплатно, выберите «Фотостудию»."
+            : labelByStage[stage][1]}</p>
+          {locked && <button className={p.subtle} type="button" onClick={onTemplates}>Выбрать шаблон</button>}
         </div>
 
-        {showPhoto && <button type="button" className={p.blocker} data-testid="publish-add-photo"
+        {!locked && showPhoto && <button type="button" className={p.blocker} data-testid="publish-add-photo"
           onClick={() => window.dispatchEvent(new Event("vowly-open-media"))}>
           <ImagePlus size={19} aria-hidden />
           <span><strong>Добавить фото</strong><small>Для этого шаблона нужен ваш снимок на обложке.</small></span>
@@ -304,7 +312,11 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
         </div>}
         {stage === "offline" && <button type="button" className={p.subtle} onClick={refresh}>Проверить ещё раз</button>}
         {publishSuccess && <p role="status" className={p.success}><Check size={16} aria-hidden />{publishSuccess}</p>}
-        {publishError && <p role="alert" className={p.error}>{publishError}</p>}
+        {publishError && !locked && <p role="alert" className={p.error}>{publishError}</p>}
+        {connectAccount && <aside className={p.account}>
+          <span>Сейчас проект доступен для редактирования только в этом браузере.</span>
+          <a href={connectAccount}>Сохранить в кабинете <ArrowUpRight size={15} aria-hidden /></a>
+        </aside>}
         {!published && (draftPath ? <a className={p.preview} href={draftPath} target="_blank" rel="noopener noreferrer"
           data-testid="publication-preview" onClick={event => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;

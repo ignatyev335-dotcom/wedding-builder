@@ -55,7 +55,7 @@ try {
     const linen = await panel.evaluate(node => getComputedStyle(node).backgroundColor);
     await layout(page, panel, width+"-content", linen);
     const project = page.locator("[data-studio-project-name]");
-    const projects = page.getByRole("link", { name: "Мои приглашения", exact: true });
+    const projects = page.getByRole("link", { name: "Личный кабинет", exact: true });
     const preview = page.locator("[data-preview-toggle]");
     const title = await project.boundingBox();
     const folder = await projects.boundingBox();

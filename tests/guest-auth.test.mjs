@@ -15,10 +15,12 @@ test("guest projects have a bounded owner burst window but independent sessions"
   assert.equal(creationRetryAfter(request, "a", 60_100), 0);
 });
 
-test("registration stays closed on all public authentication paths, not just the login UI", () => {
+test("only the dedicated consent-based email flow creates public accounts", () => {
   const password = source("app/api/auth/password/route.ts");
-  assert.match(password, /mode: z\.literal\("login"\)/);
-  assert.match(password, /input\.mode === "register"[\s\S]*status: 403/);
+  assert.match(password, /registrationSchema.safeParse/);
+  const account = source("lib/auth/account.ts");
+  assert.match(account, /acceptedTerms: z.literal\(true\)/);
+  assert.match(account, /provider: "EMAIL", role: "USER"/);
   const auth = source("auth.ts");
   assert.match(auth, /async createUser\(\)\s*\{\s*throw/);
   assert.match(auth, /link\.userId !== user\.id/);
@@ -26,7 +28,12 @@ test("registration stays closed on all public authentication paths, not just the
     "app/api/telegram/webhook/route.ts", "app/api/auth/password/route.ts", "auth.ts"]) {
     assert.doesNotMatch(source(file), /\.user\.(?:create|upsert)\(/);
   }
-  assert.doesNotMatch(source("features/auth/ui/login-form.tsx"), /register|Зарегистрироваться/);
+  for (const route of ["request-code", "verify-code"]) {
+    const legacy = source("app/api/auth/" + route + "/route.ts");
+    assert.match(legacy, /role: "USER", passwordHash: null/);
+    assert.doesNotMatch(legacy, /setAdminSessionCookie/);
+  }
+  assert.doesNotMatch(password + auth, /data: \{ role: "ADMIN" \}/);
 });
 
 test("Telegram alert tickets are one purpose only: an id alone cannot connect a chat or authorize login", () => {

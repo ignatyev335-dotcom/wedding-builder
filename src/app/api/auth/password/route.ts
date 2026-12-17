@@ -5,10 +5,12 @@ import {
   clearAdminSessionCookie,
   setAdminSessionCookie,
 } from "@/lib/auth/admin-session";
+import { registrationSchema, registerAccount } from "@/lib/auth/account";
+import { passwordRetryAfter } from "@/lib/auth/password-limit";
 import { parseLoginIdentity } from "@/lib/auth/identity";
 import { verifyPassword } from "@/lib/auth/password";
 import { attachBrowserProjects } from "@/lib/auth/attach-projects";
-import { getRequestSession, setSessionCookie } from "@/lib/auth/session";
+import { getCurrentUser, getRequestSession, setSessionCookie } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 
 const passwordSchema = z.object({
@@ -23,88 +25,53 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Неверный формат запроса." }, { status: 400 });
   }
   const input: unknown = await request.json().catch(() => null);
-  if (input && typeof input === "object" && "mode" in input && input.mode === "register") {
-    return NextResponse.json({ error: "Новые аккаунты временно недоступны. Создайте приглашение без входа." }, { status: 403 });
-  }
-  const parsed = passwordSchema.safeParse(input);
-
+  const registering = input && typeof input === "object" && "mode" in input && input.mode === "register";
+  const parsed = registering ? registrationSchema.safeParse(input) : passwordSchema.safeParse(input);
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "Введите почту или телефон и пароль не короче 8 символов." },
-      { status: 400 },
-    );
+    return NextResponse.json({ error: registering
+      ? "Укажите почту, пароль от 8 символов и подтвердите согласие."
+      : "Введите почту или телефон и пароль от 8 символов." }, { status: 400 });
   }
-
   const identity = parseLoginIdentity(parsed.data.identity);
+  if (!identity) return NextResponse.json({ error: "Проверьте почту или телефон." }, { status: 400 });
+  const retry = passwordRetryAfter(request, identity.value);
+  if (retry) return NextResponse.json({ error: "Слишком много попыток. Попробуйте через минуту." },
+    { status: 429, headers: { "Retry-After": String(retry) } });
 
-  if (!identity) {
-    return NextResponse.json(
-      { error: "Введите корректную почту или российский номер телефона." },
-      { status: 400 },
+  if (parsed.data.mode === "register") {
+    const current = await getCurrentUser();
+    if (current && current.provider !== "ANONYMOUS") {
+      return NextResponse.json({ error: "Вы уже вошли. Для создания другого аккаунта сначала выйдите." }, { status: 409 });
+    }
+    const user = await registerAccount(prisma, parsed.data, current?.id).catch(error => {
+      if (error?.code === "P2002") return null;
+      throw error;
+    });
+    if (!user) return NextResponse.json(
+      { error: "Нельзя создать аккаунт с этой почтой. Попробуйте войти или укажите другую почту." }, { status: 409 },
     );
-  }
-
-  const { password } = parsed.data;
-  const adminEmail = (
-    process.env.ADMIN_EMAIL ??
-    (process.env.NODE_ENV !== "production" ? "admin@vowly.ru" : "")
-  )
-    .trim()
-    .toLowerCase();
-  const adminPassword =
-    process.env.ADMIN_PASSWORD ?? "";
-  const isAdminBootstrap =
-    identity.kind === "email" &&
-    Boolean(adminEmail && adminPassword) &&
-    identity.value === adminEmail &&
-    password === adminPassword;
-
-  let user = await prisma.user.findUnique({
-    where:
-      identity.kind === "email"
-        ? { email: identity.value }
-        : { phone: identity.value },
-  });
-
-  // A configured administrator can still enter the admin area without
-  // creating a public account or transferring this browser's guest projects.
-  if (!user && isAdminBootstrap) {
-    const response = NextResponse.json({ role: "ADMIN", redirectTo: "/admin/dashboard" });
-    setAdminSessionCookie(response, { id: "vowly-admin", email: adminEmail });
+    const response = NextResponse.json({ role: "USER", redirectTo: "/dashboard" }, { status: 201 });
+    clearAdminSessionCookie(response);
+    setSessionCookie(response, user.id);
     return response;
   }
 
-  if (!user || user.provider === "ANONYMOUS"
-    || (user.passwordHash ? !(await verifyPassword(password, user.passwordHash)) : !isAdminBootstrap)) {
+  const user = await prisma.user.findUnique({
+    where: identity.kind === "email" ? { email: identity.value } : { phone: identity.value },
+    select: { id: true, role: true, email: true, passwordHash: true, provider: true },
+  });
+  if (!user?.passwordHash || user.provider === "ANONYMOUS" || !await verifyPassword(parsed.data.password, user.passwordHash)) {
     return NextResponse.json({ error: "Проверьте логин или пароль." }, { status: 401 });
   }
-
-  if (isAdminBootstrap && user.role !== "ADMIN") {
-    user = await prisma.user.update({
-      where: { id: user.id },
-      data: { role: "ADMIN" },
-    });
-  }
-
-  await attachBrowserProjects(getRequestSession(request)?.userId, user.id);
-
-  const isAdmin = user.role === "ADMIN" || isAdminBootstrap;
-  const redirectTo = isAdmin ? "/admin/dashboard" : "/dashboard";
+  const isAdmin = user.role === "ADMIN";
+  if (!isAdmin) await attachBrowserProjects(getRequestSession(request)?.userId, user.id);
   const response = NextResponse.json({
-    role: isAdmin ? "ADMIN" : user.role,
-    redirectTo,
+    role: user.role, redirectTo: isAdmin ? "/admin/dashboard" : "/dashboard",
   });
-
-  setSessionCookie(response, user.id);
-
-  if (isAdmin) {
-    setAdminSessionCookie(response, {
-      id: user.id,
-      email: user.email ?? adminEmail,
-    });
-  } else {
+  if (isAdmin) setAdminSessionCookie(response, { id: user.id, email: user.email ?? identity.value });
+  else {
     clearAdminSessionCookie(response);
+    setSessionCookie(response, user.id);
   }
-
   return response;
 }

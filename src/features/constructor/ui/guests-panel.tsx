@@ -620,7 +620,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                 </label>)}
             </div>
           </div>
-          <div className={s.formGrid} data-single={!batch && !guestForm.isCouple}>
+          <div className={s.formGrid} data-single={!batch && !guestForm.isCouple} data-pair={!batch && guestForm.isCouple}>
             {batch ? (
               <label className={s.wide}>
                 <span>Список гостей · до 100 строк</span>

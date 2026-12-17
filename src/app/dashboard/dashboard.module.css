@@ -70,6 +70,11 @@
   font-size: clamp(30px, 9.6cqi, 64px);
   line-height: .96;
 }
+@container (max-width: 430px) {
+  .feature { grid-template-columns: minmax(0, 1fr) clamp(86px, 29cqi, 122px); }
+  .about { padding-inline: 14px 8px; }
+  .about h2 { font-size: clamp(24px, 8.2cqi, 34px); line-height: 1.06; text-wrap: balance; }
+}
 .about h2 i {
   color: var(--desk-brass);
   font-weight: 450;

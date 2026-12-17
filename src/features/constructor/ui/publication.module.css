@@ -189,3 +189,22 @@
 .pinForm button:disabled { opacity: .58; cursor: not-allowed; }
 .options .success, .options .error { margin-block: 0 12px; }
 .shareActions button:disabled { opacity: .58; cursor: not-allowed; }
+
+.account {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border-radius: var(--studio-radius);
+  background: var(--tint);
+  color: var(--workspace-copy);
+  font: 400 14px/1.5 var(--studio-sans);
+}
+.account a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}

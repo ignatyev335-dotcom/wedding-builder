@@ -32,7 +32,7 @@ export async function POST(request: Request) {
   const account = await prisma.user.findFirst({
     where: {
       ...(identity.kind === "email" ? { email: identity.value } : { phone: identity.value }),
-      provider: { not: "ANONYMOUS" },
+      provider: { not: "ANONYMOUS" }, role: "USER", passwordHash: null,
     },
     select: { id: true },
   });

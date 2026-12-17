@@ -10,6 +10,7 @@ export type PublicationState = {
   publicPath: string | null;
   draftVersion: string;
   coverRequired?: boolean;
+  premiumLocked?: boolean;
 };
 
 function isPublicationState(value: unknown): value is PublicationState {

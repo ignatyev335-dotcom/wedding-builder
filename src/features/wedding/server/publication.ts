@@ -11,7 +11,7 @@ import {
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { withPublishedPhotoChapters } from "@/features/constructor/lib/photo-chapters";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
+import { isPhotoTheme, requiresCoverPhoto, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import {
   parseCustomQuestions, parseFaqItems, parseImageList, parseSiteExtras,
@@ -211,6 +211,20 @@ function previousDesign(current: Pick<PublicSite, "status" | "publishedSnapshot"
   } : null;
 }
 
+// Keep existing links editable. Never accept access flags from a draft or a client.
+async function premiumLocked(tx: Database, siteId: string, candidate: Cover, previous: ReturnType<typeof previousDesign>) {
+  if (process.env.VOWLY_PREMIUM_MODE !== "preview" || candidate.theme === "EDITORIAL" ||
+      previous?.theme === candidate.theme || !selectableEditorialThemes.some(t => t.code === candidate.theme)) return false;
+  const paid = await tx.order.findFirst({
+    where: {
+      weddingSiteId: siteId, status: "PAID", paidAt: { not: null }, amountKopecks: { gt: 0 },
+      providerPaymentId: { not: null }, features: '["PREMIUM_INVITATION_V1"]',
+    },
+    select: { id: true },
+  });
+  return !paid;
+}
+
 function needsCover(candidate: Cover, previous: ReturnType<typeof previousDesign>) {
   const grandfathered = previous?.photoFreeLegacy && previous.theme === candidate.theme;
   return requiresCoverPhoto(candidate.theme) && !candidate.hasPhoto && !grandfathered;
@@ -237,7 +251,9 @@ export async function syncLiveInvitation(tx: Database, site: PublicSite, before:
   if (isDeepStrictEqual(before, invitation) || isDeepStrictEqual(live, invitation)) return;
   // Keep the last complete page while a required cover is being replaced.
   // The next complete save automatically includes any intervening edits.
-  if (needsCover(coverDetails(invitation), previousDesign(site, coverDetails(live)))) return;
+  const candidate = coverDetails(invitation);
+  const previous = previousDesign(site, coverDetails(live));
+  if (needsCover(candidate, previous) || await premiumLocked(tx, site.id, candidate, previous)) return;
 
   // Only replace the guest projection. Do not copy new private team notes
   // to old crew links or change the publication date, slug, PIN or team key.
@@ -278,6 +294,7 @@ export async function readPublicationState(siteId: string, actor: { id: string; 
       draftVersion: draft.draftVersion,
       publicPath: published && live ? `/wedding/${encodeURIComponent(slug)}` : null,
       coverRequired: needsCover(coverDetails(draft.invitation), previous),
+      ...(await premiumLocked(tx, siteId, coverDetails(draft.invitation), previous) ? { premiumLocked: true } : {}),
     };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }
@@ -307,6 +324,9 @@ export async function changePublication(
       ? frozen ?? await makeSnapshot(tx, siteId) : null;
     const last = publishedView(current.publishedSnapshot);
     const previous = previousDesign(current, legacy ?? (last && coverDetails(last)));
+    if (frozen && await premiumLocked(tx, siteId, frozen, previous)) {
+      return { error: "PREMIUM_REQUIRED" } as const;
+    }
     if (frozen && needsCover(frozen, previous)) {
       return { error: "PHOTO_REQUIRED" } as const;
     }

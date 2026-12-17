@@ -50,10 +50,10 @@ try {
   const owner = await visitor();
   await owner.goto("/");
   await owner.setViewportSize({width:320,height:680});
-  await owner.getByRole("link",{name:"Кабинет",exact:true}).waitFor();
+  await owner.getByRole("link",{name:"Личный кабинет",exact:true}).first().waitFor();
   assert.ok(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  assert.ok((await owner.getByRole("link",{name:"Кабинет",exact:true}).boundingBox()).height >= 44);
-  await owner.getByRole("link",{name:"Кабинет",exact:true}).click();
+  assert.ok((await owner.getByRole("link",{name:"Личный кабинет",exact:true}).first().boundingBox()).height >= 44);
+  await owner.getByRole("link",{name:"Личный кабинет",exact:true}).first().click();
   await owner.getByRole("heading",{name:"Мои приглашения",level:1,exact:true}).waitFor();
   await owner.getByRole("heading",{name:"Создайте первое приглашение"}).waitFor();
   await fit(owner,320);
@@ -87,9 +87,9 @@ try {
   assert.ok(action.height >= 44 && action.y + action.height <= 680,"the main action should fit the first mobile viewport");
   await owner.getByRole("link",{name:"Управлять гостями"}).click();
   await owner.locator('[data-studio-tab="guests"][aria-current="page"]').waitFor();
-  assert.equal(await owner.getByRole("link",{name:"Мои приглашения",exact:true}).count(),0);
+  assert.equal(await owner.getByRole("link",{name:"Личный кабинет",exact:true}).count(),0);
   await owner.getByRole("button",{name:"К правкам",exact:true}).click();
-  await owner.getByRole("link",{name:"Мои приглашения",exact:true}).click();
+  await owner.getByRole("link",{name:"Личный кабинет",exact:true}).first().click();
   await owner.waitForURL(/\/dashboard\?project=/);
   assert.equal(new URL(owner.url()).searchParams.get("project"), a.id);
   await owner.getByRole("heading",{name:"Мои приглашения",level:1,exact:true}).waitFor();

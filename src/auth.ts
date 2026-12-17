@@ -67,20 +67,7 @@ const providers: NextAuthConfig["providers"] = [
         if (!parsed.success) return null;
 
         const { email, password } = parsed.data;
-        const adminEmail = (
-          process.env.ADMIN_EMAIL ??
-          (process.env.NODE_ENV !== "production" ? "admin@vowly.ru" : "")
-        )
-          .trim()
-          .toLowerCase();
-        const adminPassword =
-          process.env.ADMIN_PASSWORD ?? "";
-        const isAdminBootstrap =
-          Boolean(adminEmail && adminPassword) &&
-          email === adminEmail &&
-          password === adminPassword;
-
-        let user = await withAuthTimeout(
+        const user = await withAuthTimeout(
           prisma.user.findUnique({
             where: { email, provider: { not: "ANONYMOUS" } },
             select: {
@@ -94,34 +81,7 @@ const providers: NextAuthConfig["providers"] = [
           }),
         );
 
-        if (user?.passwordHash) {
-          const validPassword = await verifyPassword(password, user.passwordHash);
-          if (!validPassword) return null;
-        } else if (!isAdminBootstrap) {
-          return null;
-        }
-
-        if (user && isAdminBootstrap && user.role !== "ADMIN") {
-          user = await withAuthTimeout(
-            prisma.user.update({
-              where: { id: user.id },
-              data: { role: "ADMIN" },
-              select: {
-                id: true,
-                email: true,
-                name: true,
-                image: true,
-                role: true,
-                passwordHash: true,
-              },
-            }),
-          );
-        }
-
-        if (!user) {
-          return null;
-        }
-
+        if (!user?.passwordHash || !await verifyPassword(password, user.passwordHash)) return null;
         return toAuthUser(user);
       } catch (error) {
         console.error("Password authorize failed", error);

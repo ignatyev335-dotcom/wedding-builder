@@ -237,6 +237,7 @@ model WeddingSite {
   modules           SiteModule[]
   guests            Guest[]
   orders            Order[]
+  studioVisits      StudioVisit[]
   crewTimings       CrewTiming[]
   crewWorkspace     CrewWorkspace?
   musicTrack        AudioTrack?  @relation(fields: [musicTrackId], references: [id], onDelete: SetNull)
@@ -247,6 +248,16 @@ model WeddingSite {
   @@index([status, createdAt])
   @@index([designThemeId])
   @@index([decorativeAssetId])
+}
+
+model StudioVisit {
+  weddingSiteId String
+  step          String
+  createdAt     DateTime    @default(now())
+  weddingSite   WeddingSite @relation(fields: [weddingSiteId], references: [id], onDelete: Cascade)
+
+  @@id([weddingSiteId, step])
+  @@index([createdAt, step])
 }
 
 model PlatformContent {

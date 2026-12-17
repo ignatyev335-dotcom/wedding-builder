@@ -45,12 +45,22 @@ async function stillAnonymous(page) {
   }
 }
 
-async function enter(page) {
-  await page.goto("/admin");
+async function checkEntry(page, path) {
+  await page.goto(path);
+  await page.getByRole("heading", { name: "Вход администратора", exact: true }).waitFor();
+  await page.getByLabel("Почта администратора", { exact: true }).waitFor();
+  const password = page.getByLabel("Пароль", { exact: true });
+  assert.equal(await password.getAttribute("type"), "password");
+  await button(page, "Войти").waitFor();
   const entry = page.getByRole("link", { name: "Открыть демо", exact: true });
   assert.equal(await entry.count(), 1, "The admin entry needs one password-free demo action");
-  assert.equal(await page.locator('input[type="password"]').count(), 0);
-  await fits(page, "entry");
+  assert.equal(await entry.getAttribute("href"), "/admin/demo");
+  await fits(page, path);
+  return entry;
+}
+
+async function enter(page) {
+  const entry = await checkEntry(page, "/admin");
   await entry.click();
   await page.waitForURL(url => url.pathname === "/admin/demo");
   await page.locator('[data-admin-section="overview"]').waitFor();
@@ -215,6 +225,7 @@ async function resetAndExit(page) {
 try {
   const page = await newVisitor(1440);
   await stillAnonymous(page);
+  await checkEntry(page, "/admin?mode=protected");
   await enter(page);
   await assertAdminNavigation(page, "/admin/demo");
   await assertRetiredAdminRoutes(page, "/admin/demo");
