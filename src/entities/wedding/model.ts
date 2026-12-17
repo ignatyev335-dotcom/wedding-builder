@@ -22,6 +22,7 @@ export const themeCodes = [
   "FOLK_LINEN",
   "WHISPER",
   "VILLA_TOSCANA",
+  "FIREBIRD",
 ] as const;
 export type ThemeCode = (typeof themeCodes)[number];
 

@@ -13,7 +13,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified prefixes 13 through 24 to 25, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified prefixes 13 through 25 to 26, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: process.platform === "win32" ? 300000 : 120000,
 }, async t => {
@@ -61,6 +61,7 @@ test("PostgreSQL: verified prefixes 13 through 24 to 25, preserved data, wrong-t
     await client.$executeRaw`CREATE DATABASE release22`;
     await client.$executeRaw`CREATE DATABASE release23`;
     await client.$executeRaw`CREATE DATABASE release24`;
+    await client.$executeRaw`CREATE DATABASE release25`;
   });
   const expectedAudio = [
     ["honey", "Медовый свет", 40],
@@ -79,7 +80,7 @@ test("PostgreSQL: verified prefixes 13 through 24 to 25, preserved data, wrong-t
     guests: await client.guest.findMany({where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
     const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN", 22: "FOLK_LINEN"})[n] ?? "BOHO";
@@ -151,7 +152,7 @@ test("PostgreSQL: verified prefixes 13 through 24 to 25, preserved data, wrong-t
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 25);
+    assert.equal(await count(db), 26);
     await connect(db, async client => {
       assert.equal(await client.crewWorkspace.count(), n === 21 ? 1 : 0, "No existing projects are backfilled");
       assert.equal(await client.crewWorkspaceMember.count(), n === 21 ? 1 : 0, "No memberships are backfilled");
@@ -183,8 +184,8 @@ test("PostgreSQL: verified prefixes 13 through 24 to 25, preserved data, wrong-t
           .map(({id, title, artist, fileUrl, isActive, sortOrder}) => ({id, title, artist, fileUrl, isActive, sortOrder}));
         assert.deepEqual(added, expectedAudio.filter(t => !oldIds.has(t.id)));
       }
-      assert.equal(Object.keys(ThemeCode).length, 21);
-      assert.deepEqual(Object.values(ThemeCode).slice(-6), ["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN", "WHISPER", "VILLA_TOSCANA"]);
+      assert.equal(Object.keys(ThemeCode).length, 22);
+      assert.deepEqual(Object.values(ThemeCode).slice(-7), ["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN", "WHISPER", "VILLA_TOSCANA", "FIREBIRD"]);
       for (const theme of Object.values(ThemeCode)) {
         const site = await client.weddingSite.create({data: {slug: "new-" + theme, userId: "owner", theme}});
         const saved = await client.weddingSite.findUniqueOrThrow({where: {id: site.id}});

@@ -212,6 +212,24 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     customQuestions: [],
   };
 
+  if (theme.code === "FIREBIRD") {
+    const moments = [["15:30","Встреча в яблоневом саду"],["16:00","Обмен кольцами"],["17:00","Праздничный стол"],["19:30","Первый танец"],["21:00","Свадебный торт"]];
+    return {
+      ...demo, designPolicy: tieredDesignPolicy, slug: "firebird-demo",
+      partnerOneName: "Иван", partnerTwoName: "Василиса",
+      weddingDate: "2027-08-21", ceremonyTime: "16:00",
+      venueName: "Коломенское", venueAddress: "Москва, проспект Андропова, 39",
+      invitationText: "Первым летом мы гуляли здесь до темноты. Теперь в том же саду мы скажем друг другу «да». Приходите обнять нас, поднять первый бокал и танцевать до рассвета!",
+      timelineEvents: moments.map(([time, title], i) => ({ id: "moment-" + i, time, title })),
+      colorPalette: ["#f1dfbf","#d49c47","#b63623","#6c1723","#184135"],
+      wishlistText: "Вместо букета принесите семейный рецепт. Из ваших записок мы соберём нашу первую кулинарную книгу.",
+      noFlowersEnabled: false,
+      faqItems: [
+        { id:"arrival", question:"Когда лучше приехать?", answer:"С половины четвёртого будем встречать вас в саду. Церемония начнётся в четыре." },
+        { id:"weather", question:"А если пойдёт дождь?", answer:"У нас есть крытая веранда с видом на реку. Там и встретимся!" },
+      ],
+    };
+  }
   if (theme.code === "VILLA_TOSCANA") {
     const moments = [
       ["15:30", "Сбор гостей"], ["16:30", "Церемония"], ["17:30", "Аперитив"],

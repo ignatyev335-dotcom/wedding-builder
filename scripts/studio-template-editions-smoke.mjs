@@ -31,7 +31,7 @@ try {
     await pageDesign.click();
     assert.deepEqual(await tabs(),["templates","cover","date","decor","music"],"Photo Studio includes music");
     const cards=page.locator('[data-design-panel="templates"] [data-editor-theme]');
-    assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.dataset.editorTheme)), ["in-frame","red-window","minimal-whisper","villa-toscana"]);
+    assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.dataset.editorTheme)), ["in-frame","red-window","minimal-whisper","villa-toscana","firebird"]);
     const designPanel=page.locator('[data-studio-page="design"]');
     assert.equal(await designPanel.locator("[data-photo-filter]").count(),0);
     const removedActions=designPanel.getByRole("button",{name:/^(Настроить|Фото обложки|К публикации)$/});
@@ -92,6 +92,28 @@ try {
       assert.equal(await audio.evaluate(el=>!el.autoplay && el.paused),true);
       await pageDesign.click();
       await tab("templates").click();
+    }
+    await page.locator('[data-editor-theme="firebird"]').click();
+    assert.deepEqual(await tabs(),["templates","cover"]);
+    const firebird = canvas.locator('[data-invitation-theme="FIREBIRD"]');
+    await firebird.locator('[data-calendar-style="FIREBIRD"]').waitFor({state:"attached"});
+    assert.equal(await firebird.locator('[data-countdown-style="FIREBIRD"]').count(),1);
+    assert.equal(await firebird.locator(".wedding-module, .wedding-welcome, [data-photo-chapters]").count(),0);
+    await page.locator('[data-save-state="saved"]').waitFor();
+    if (guest) {
+      await guest.goto(guestUrl);
+      const book = guest.locator('[data-invitation-theme="FIREBIRD"]');
+      await book.locator('[data-doors=closed]').waitFor();
+      await book.locator('[data-doors] button').click();
+      await book.locator('[data-doors=open] [data-cover-portrait] img').waitFor();
+      assert.equal(await book.locator('[data-selected-day="2031-07-14"]').innerText(),"14");
+      assert.match(await book.locator("audio").getAttribute("src"),/firebird-dawn\.mp3$/);
+      assert.equal(await book.locator("audio").evaluate(a=>a.paused),true);
+      for(const size of [320,390,1440]) {
+        await guest.setViewportSize({width:size,height:844});
+        assert.ok(await book.locator("[data-invitation-date]").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+        assert.ok(await book.locator(".wedding-sortable-blocks").evaluate(el=>el.offsetWidth===el.parentElement.offsetWidth));
+      }
     }
     await page.locator('[data-editor-theme="in-frame"]').click();
     await tab("date").click();

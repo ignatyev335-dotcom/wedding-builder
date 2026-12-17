@@ -11,7 +11,7 @@ import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 type Policy = WeddingBuilderData["designPolicy"];
 
 export function isAuthorDesign(theme: ThemeCode, policy?: Policy) {
-  return theme === "VILLA_TOSCANA" || (policy === tieredDesignPolicy && theme !== "EDITORIAL");
+  return theme === "VILLA_TOSCANA" || theme === "FIREBIRD" || (policy === tieredDesignPolicy && theme !== "EDITORIAL");
 }
 
 export function isUniversalDesign(theme: ThemeCode, policy?: Policy) {
@@ -38,7 +38,7 @@ type DesignFields = Pick<WeddingBuilderData,
 export function effectiveDesign<T extends DesignFields>(
   data: T, theme: ThemeCode = data.currentTheme,
 ): Omit<T, keyof DesignFields> & DesignFields {
-  if (data.designPolicy !== tieredDesignPolicy && theme !== "VILLA_TOSCANA") return data;
+  if (data.designPolicy !== tieredDesignPolicy && !isAuthorDesign(theme, data.designPolicy)) return data;
 
   const music = isAuthorDesign(theme, tieredDesignPolicy)
     ? editorialThemes.find((item) => item.code === theme)?.music

@@ -12,7 +12,7 @@ import s from "./cinema.module.css";
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 const prints = {
   EDITORIAL: "landing/cover-2027", FOLK: "folk/portrait",
-  WHISPER: "whisper/portrait", VILLA_TOSCANA: "villa/portrait",
+  FIREBIRD: "firebird/doors", WHISPER: "whisper/portrait", VILLA_TOSCANA: "villa/portrait",
 } as const;
 const questions = [
   ["Сколько стоит приглашение?", "«Фотостудия» бесплатна. В неё входят ваше фото, оформление, музыка, программа дня и сбор ответов гостей."],

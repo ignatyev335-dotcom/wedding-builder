@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "320b0229b7636498152737e1fe3db452a00f47cc7c1674d68352978c6c0a4043";
+const reviewedDigest = "db7e7acfa5a613ed169267d813a9c46ce49f506d316bf3de6dff51321244c349";
 const crewMigration = "20261215230600_add_crew_workspace";
 const profileMigration = "20261215234300_crew_member_profiles";
 const approved = [
@@ -27,6 +27,7 @@ const approved = [
   "20261216133500_add_minimal_whisper",
   "20261216195000_add_villa_toscana",
   "20261217120000_journal_soundtracks",
+  "20261217160000_add_firebird",
 ];
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
 const themeAdditions = [
@@ -36,6 +37,7 @@ const themeAdditions = [
   [approved[5], ["FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"]],
   [approved[9], ["WHISPER"]],
   [approved[10], ["VILLA_TOSCANA"]],
+  [approved[12], ["FIREBIRD"]],
 ];
 export const releaseColumns = [
   "Guest.inviteLanguage:text:YES",
@@ -104,7 +106,7 @@ export function releasePlan(manifest, state) {
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
   // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
-  // prefix (13 through 25) is resumable; never repair or resolve a failed migration.
+  // prefix (13 through 26) is resumable; never repair or resolve a failed migration.
   requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);

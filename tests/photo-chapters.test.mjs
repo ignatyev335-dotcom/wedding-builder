@@ -286,3 +286,25 @@ test("Villa switches to the existing keepsake behavior after the wedding", () =>
     assert.ok(!markup.includes(`data-vowly-block="${hidden}"`), hidden);
   }
 });
+
+test("Firebird is a standalone invitation with personal greetings, its own calendar and a separate keepsake state", () => {
+  const guest = { name:"Лада", isCouple:true, partnerName:"Глеб", status:"PENDING", magicToken:"fixture" };
+  const book = render({ theme:"FIREBIRD", pack:"INK", finish:"JOURNAL", guest });
+  assert.doesNotMatch(book, /wedding-module|wedding-welcome|data-photo-chapters|data-chapter-finish/);
+  assert.match(chapter(book,"HERO"), /data-doors="closed"/);
+  assert.match(chapter(book,"WELCOME"), /Лада &amp; Глеб/);
+  assert.match(chapter(book,"WELCOME"), /data-calendar-style="FIREBIRD"/);
+  assert.match(chapter(book,"COUNTDOWN"), /data-countdown-style="FIREBIRD"/);
+  assert.match(chapter(book,"TIMELINE"), /firebird\/feast.webp/);
+  assert.match(chapter(book,"MAP"), /data-location-actions/);
+  assert.match(chapter(book,"COORDINATOR"), /Ева/);
+  assert.match(chapter(book,"RSVP"), /Загружаем анкету/);
+  const preview = render({ theme:"FIREBIRD", guest, published:false });
+  assert.match(chapter(preview,"RSVP"), /rsvp-form/);
+  assert.match(book, /firebird-dawn\.mp3/);
+  const after = render({ theme:"FIREBIRD", postWedding:true });
+  assert.match(chapter(after,"HERO"), /data-doors="open"/);
+  assert.match(chapter(after,"GALLERY"), /portrait\.jpg/);
+  assert.match(chapter(after,"POST_WEDDING"), /Спасибо/);
+  assert.doesNotMatch(after, /data-vowly-block="(RSVP|TIMELINE|COUNTDOWN|MAP|WELCOME)"/);
+});

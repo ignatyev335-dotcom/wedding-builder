@@ -46,11 +46,11 @@ test("catalog shows only current designs; demo cards never link out", async () =
   const { CatalogDesigns } = await import(location(files[0]));
   for (const mode of ["live", "demo"]) {
     const html = renderToStaticMarkup(createElement(CatalogDesigns, { mode }));
-    assert.equal((html.match(/<article\b/g) || []).length, 4);
-    for (const name of ["Фотостудия", "Красное окно", "Minimal Whisper", "Villa Toscana"]) assert.ok(html.includes(name));
+    assert.equal((html.match(/<article\b/g) || []).length, 5);
+    for (const name of ["Фотостудия", "Красное окно", "Minimal Whisper", "Villa Toscana", "Жар-птица"]) assert.ok(html.includes(name));
     assert.doesNotMatch(html, /Фарфор|План сада|Legacy/ui);
     if (mode === "live") {
-      for (const slug of ["in-frame", "red-window", "minimal-whisper", "villa-toscana"]) assert.ok(html.includes('href="/demo/' + slug + '"'));
+      for (const slug of ["in-frame", "red-window", "minimal-whisper", "villa-toscana", "firebird"]) assert.ok(html.includes('href="/demo/' + slug + '"'));
     } else assert.doesNotMatch(html, /\bhref=|\bsrc=|\/api\//u);
   }
 });

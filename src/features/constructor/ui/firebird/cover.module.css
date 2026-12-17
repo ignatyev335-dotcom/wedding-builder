@@ -1,0 +1,136 @@
+@font-face {
+  font-family: "Firebird";
+  src: url("/vowly/firebird/Ponomar-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+.cover {
+  --gold: #f3cb83;
+  --metal: linear-gradient(132deg,#81511b,#f9cc77 18%,#ab641e 42%,#fbe7ad 58%,#87501f 86%,#fed583);
+  container: casket / inline-size;
+  isolation:isolate; display:block; position:relative; width:100%;
+  color:#fff1cf; text-align:center; font-family:"Firebird", Georgia, serif;
+  background:radial-gradient(ellipse at 50% 50%, #1c4438, #061c19 62%, #07120f);
+  overflow:clip; hyphens:none;
+}
+[data-firebird-demo] > .cover { padding-block-start:52px; }
+.cover:not([data-compact])::before, .cover:not([data-compact])::after {
+  content:""; position:absolute; inset:0 auto 0 -7%; width:42%; z-index:-1;
+  background:url("/vowly/firebird/garland.webp") center / cover;
+  mask-image:linear-gradient(to right,#000,transparent 97%); opacity:.49;
+}
+.cover:not([data-compact])::after { left:auto; right:-7%; transform:scale(-1); }
+.dedication { display:grid; justify-items:center; gap:9px; padding:76px 5% 0; }
+.kicker, .dedication time {
+  display:flex; align-items:center; gap:14px; color:var(--gold);
+  font:500 clamp(11px,2.7cqi,13px)/1.4 var(--studio-sans,Arial); letter-spacing:.18em; text-transform:uppercase;
+}
+.dedication time { font:400 clamp(18px,4.7cqi,24px)/1.25 "Firebird", Georgia, serif; text-transform:none; letter-spacing:.035em; }
+.dedication time::before, .dedication time::after {
+  content:""; width:clamp(34px,10cqi,80px); height:7px;
+  background:var(--metal); clip-path:polygon(0 47%,87% 38%,94% 0,100% 50%,94% 100%,87% 62%,0 53%);
+}
+.dedication time::after { transform:scaleX(-1); }
+.cover .names {
+  display:flex; flex-wrap:wrap; justify-content:center; align-items:baseline; gap:0 .2em;
+  font:400 calc(clamp(38px,11cqi,78px) * var(--fit))/1.18 "Firebird",Georgia,serif;
+  max-width:100%; min-width:0; color:#ffedc9; margin:0; text-align:center; letter-spacing:0;
+  overflow-wrap:anywhere; text-shadow:0 2px #8a4621,0 6px 12px #0008;
+}
+.names i { font:inherit; font-size:.65em; color:var(--gold); }
+.stage {
+  display:block; perspective:1250px; perspective-origin:center 46%;
+  width:min(78cqi,clamp(210px,42svh,405px)); margin:clamp(20px,4cqi,34px) auto clamp(56px,8cqi,86px);
+}
+.box {
+  display:block; position:relative; width:100%; aspect-ratio:2/3; transform-style:preserve-3d;
+  transform:rotateX(3deg); transition:transform 1.25s cubic-bezier(.16,.76,.19,1);
+  box-shadow:0 32px 48px -16px #000e,0 10px 0 -2px #441c0b,0 12px 0 -2px #a87334;
+  background:var(--metal); border-radius:5px;
+}
+.inner { display:block; position:absolute; inset:1.55% 2.3%; overflow:hidden; background:#0b241c; }
+.inner::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 19px #210e04be; outline:1px solid #fff3ccad; outline-offset:-6px; }
+.portrait, .landscape, .portrait img { display:block; position:absolute; inset:0; width:100%; height:100%; }
+.portrait img { object-fit:cover; object-position:var(--focus); }
+.landscape { background:url("/vowly/firebird/river.webp") center / cover; }
+.inner > span, .inner picture { transform:scale(1.13); filter:brightness(.38); transition:transform 1.65s, filter 1.3s; }
+.wing {
+  position:absolute; inset:0 50% 0 0; background:url("/vowly/firebird/doors.webp") left / 200% 100% no-repeat;
+  transform-origin:left; transform:translateZ(2px); transform-style:preserve-3d;
+  box-shadow:inset -2px 0 3px #261004,0 0 6px #0007;
+  transition:transform 1.32s cubic-bezier(.5,.05,.22,1);
+}
+.wing + .wing { inset:0 0 0 50%; transform-origin:right; background-position:right; }
+.inlay {
+  position:absolute; inset:0; transform:rotateY(180deg) translateZ(2px); backface-visibility:hidden;
+  border:3px double #f5cd7a; outline:2px solid #6f3913; outline-offset:1px;
+  background:linear-gradient(100deg,#17080373,transparent 58%,#12080299),url("/vowly/firebird/garland.webp") center / cover;
+  box-shadow:inset 0 0 0 4px #4e2913,inset 0 0 0 6px #b17a2f,inset 0 0 24px #040b08;
+}
+.wing + .wing .inlay { transform:rotateY(180deg) translateZ(2px) rotateZ(180deg); }
+.inlay::before,.inlay::after {
+  content:""; position:absolute; right:-6px; top:12%; height:12%; width:12px;
+  border:1px solid #713910; border-radius:4px; background:var(--metal);
+}
+.inlay::after { top:auto; bottom:12%; }
+.wing::before, .wing::after { content:""; position:absolute; inset:0; pointer-events:none; }
+.wing::after {
+  backface-visibility:hidden;
+  background:linear-gradient(112deg,transparent 32%,#fff5ce80 43%,#fffff11a 55%,transparent 66%) 125% / 350% 100%;
+  mix-blend-mode:screen; animation:gleam 7s ease-in-out infinite;
+}
+.wing::before { box-shadow:inset 0 1px 3px #ffc55b99,inset 0 -2px 4px #0f1308; }
+.seal {
+  position:absolute; display:grid; place-items:center; inset:0;
+  width:100%; height:100%; transform:translateZ(4px);
+  background:none; border:none; padding:0; cursor:pointer; touch-action:manipulation;
+}
+.seal span {
+  display:grid; justify-items:center; align-content:center; border-radius:50%;
+  width:29%; min-width:77px; aspect-ratio:1; color:#ffe7ab;
+  background:radial-gradient(circle at 30% 23%,#cf4525,#8b190e 53%,#591207 78%);
+  box-shadow:0 0 0 2px #fcda8e,0 0 0 5px #70411f,0 0 0 6px #edba58,0 8px 18px 4px #170801b0, inset 0 1px 6px #ffc668;
+  outline:1px dashed #e6b96b; outline-offset:-6px;
+  transition:transform .28s,opacity .28s;
+}
+.seal svg { width:42%; }
+.seal em { font:400 clamp(14px,4.1cqi,19px)/1.2 "Firebird", Georgia, serif; }
+.seal:focus-visible { outline:3px solid #ffe4a0; outline-offset:8px; }
+.sparks { position:absolute; inset:0; pointer-events:none; transform:translateZ(5px); }
+.sparks i {
+  position:absolute; left:50%; top:50%; width:6px; height:12px; opacity:0;
+  background:#ffe099; clip-path:polygon(50% 0,64% 38%,100% 50%,64% 62%,50% 100%,36% 62%,0 50%,36% 38%);
+}
+.cover[data-doors="open"] .box { transform:translateZ(60px); }
+.cover[data-doors="open"] .inner > * { transform:none; filter:brightness(1); }
+.cover[data-doors="open"] .wing { transform:translateZ(2px) rotateY(-126deg); transition-delay:.12s; }
+.cover[data-doors="open"] .wing + .wing { transform:translateZ(2px) rotateY(126deg); transition-delay:.19s; }
+.cover[data-doors="open"] .seal { inset:auto auto -23px 50%; transform:translate3d(-50%,0,5px); width:48px; height:48px; }
+.cover[data-doors="open"] .seal span { min-width:44px; outline:0; box-shadow:0 0 0 2px #fad48c,0 3px 6px #17080180; animation:appear 1.5s both; }
+.cover[data-doors="open"] .seal em { display:none; }
+.cover[data-doors="open"] .sparks i { animation:spark 1.16s var(--delay) ease-out both; }
+@keyframes gleam { 0%,62% { background-position:125%; } 90%,100% { background-position:-25%; } }
+@keyframes appear { 0%,65% { opacity:0; } 100% {opacity:1;} }
+@keyframes spark {
+  0% { transform:rotate(var(--theta)) translateY(-30px); opacity:0; }
+  22% { opacity:1; }
+  100% { transform:rotate(var(--theta)) translateY(-180px) scale(.5); opacity:0; }
+}
+@media (hover:hover) { .seal:hover span { transform:scale(1.06); } }
+@media (max-width:767px) { .portrait img { object-position:var(--phone-focus); } }
+@media(prefers-reduced-motion:reduce) {
+  .cover *, .cover *::after { animation:none!important; transition:none!important; }
+}
+.cover[data-compact] { aspect-ratio:4/5; }
+.thumbnail { position:absolute; inset:0; background:url("/vowly/firebird/doors.webp") center/100% 100%; }
+.thumbnail .portrait { inset:8% 19% 23%; width:auto; height:auto; border-radius:50% 50% 8px 8px; overflow:hidden; box-shadow:0 0 0 1.1cqi #d3a250,0 0 0 2cqi #4d1b09,0 10px 30px #030602; }
+.cover[data-compact] .dedication {
+  position:absolute; inset:auto 0 0; padding:20% 4% 5%; z-index:1; gap:1.2cqi;
+  background:linear-gradient(transparent,#051a16 51%,#061611);
+}
+.cover[data-compact] .names { font-size:calc(10cqi * var(--fit)); }
+.cover[data-compact] time { font-size:5.7cqi; gap:2cqi; }
+.cover[data-compact] time::before, .cover[data-compact] time::after { width:10cqi; }
+@container casket (max-width:520px) {
+  .cover:not([data-compact]) .names { font-size:calc(10.3cqi * var(--fit)); }
+}

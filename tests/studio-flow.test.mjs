@@ -50,7 +50,7 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
 
 test("All current and legacy theme slugs select the matching API template", async () => {
   const { editorialThemes, isPhotoTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 21);
+  assert.equal(editorialThemes.length, 22);
   assert.deepEqual(editorialThemes.filter(({ code }) => !isPhotoTheme(code)).map(({ slug }) => slug).sort(),
     ["garden-plan", "porcelain"]);
   for (const {slug, code} of editorialThemes) {

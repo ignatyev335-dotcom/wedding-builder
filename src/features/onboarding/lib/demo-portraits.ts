@@ -17,6 +17,7 @@ export const demoPortraits = {
   PEARL: "/vowly/demo-pearl-vows.webp",
   CITRUS: "/vowly/demo-citrus-villa.webp",
   VELVET: "/vowly/demo-velvet-evening.webp",
+  FIREBIRD: "/vowly/firebird/portrait.webp",
   FOLK: "/vowly/folk/portrait.webp",
   FOLK_BLOOM: "/vowly/folk-bloom/portrait.webp",
   FOLK_FROST: "/vowly/folk-frost/portrait.webp",

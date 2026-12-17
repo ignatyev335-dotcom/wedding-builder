@@ -41,13 +41,23 @@ const custom = Object.freeze({
 });
 
 test("invitations without the policy keep every explicit setting, including audio and carved mix-ins", () => {
-  for (const { code } of editorialThemes.filter(({code})=>code !== "VILLA_TOSCANA")) {
+  for (const { code } of editorialThemes.filter(({code})=>code !== "VILLA_TOSCANA" && code !== "FIREBIRD")) {
     const old = { ...custom, currentTheme: code, timerStyle: "CARVED", calendarStyle: "CARVED" };
     assert.equal(isAuthorDesign(code, old.designPolicy), false);
     assert.equal(isUniversalDesign(code, old.designPolicy), false);
     assert.equal(effectiveDesign(old), old);
     assert.equal(designProof(old, code, "draft").coverFont, "CAVEAT");
   }
+});
+
+test("Firebird retains the author look and music even when chosen from a legacy draft", () => {
+  const view = effectiveDesign(custom, "FIREBIRD");
+  assert.equal(isAuthorDesign("FIREBIRD"), true);
+  assert.equal(view.photoComposer, undefined);
+  assert.equal(view.customMusicDataUrl, null);
+  assert.equal(view.musicTrackUrl, "/vowly/firebird/firebird-dawn.mp3");
+  assert.equal(view.coverFocusDesktop, custom.coverFocusDesktop);
+  assert.equal(custom.customMusicName, "Свой трек");
 });
 
 test("Photo Studio keeps independent neutral choices but a legacy carved choice becomes its own AUTO", () => {

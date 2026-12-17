@@ -25,7 +25,7 @@ try {
     assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
     await page.locator(".cookie-banner button").click();
     const fitting = page.locator("#how");
-    assert.equal(await page.locator("#templates [data-style]").count(), 4);
+    assert.equal(await page.locator("#templates [data-style]").count(), 5);
     await fitting.locator("[data-cinema-film]").click();
     await fitting.locator("[data-film-shot=open]").waitFor();
     await fitting.locator("[data-cinema-film]").click();

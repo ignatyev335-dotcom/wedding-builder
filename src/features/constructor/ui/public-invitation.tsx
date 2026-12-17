@@ -128,10 +128,10 @@ export function PublicInvitation({
     return () => observer.disconnect();
   }, [previewData, ready]);
 
-  const villaAfterCover = initialData.currentTheme === "VILLA_TOSCANA" && initialData.postWeddingMode
+  const afterCover = (initialData.currentTheme === "VILLA_TOSCANA" || initialData.currentTheme === "FIREBIRD") && initialData.postWeddingMode
     ? initialData.postWeddingHeroImage : null;
-  const initialCover = coverSources(villaAfterCover ? {
-    ...initialData, heroImageDesktop: villaAfterCover, heroImageMobile: villaAfterCover,
+  const initialCover = coverSources(afterCover ? {
+    ...initialData, heroImageDesktop: afterCover, heroImageMobile: afterCover,
     coverFocusDesktop: null, coverFocusMobile: null,
   } : initialData);
   return (
@@ -143,6 +143,7 @@ export function PublicInvitation({
         previewData.currentTheme === "EDITORIAL" ? previewData.photoComposer : undefined)}
       ref={rootRef}
       data-public-theme={previewData.currentTheme}
+      data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
       {ready && <div className={`public-language-switch ${invitationStyle.languages}`} role="group" aria-label="Language" data-villa-language={previewData.currentTheme === "VILLA_TOSCANA" ? "" : undefined}>

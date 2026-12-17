@@ -24,7 +24,7 @@ function chapterBounds(port: ReturnType<typeof studioScrollPort>, node: HTMLElem
 
 // Use the invitation's actual order and visibility, not a second copy of its
 // publication rules. Empty galleries, disabled modules and past weddings differ.
-export function usePreviewChapters(enabled: boolean, authoredLayout = false) {
+export function usePreviewChapters(enabled: boolean, authoredLayout: "VILLA_TOSCANA" | "FIREBIRD" | undefined = undefined) {
   const canvas = useRef<HTMLDivElement>(null);
   const target = useRef<PreviewChapter>("HERO");
   const offset = useRef<PreviewOffset | null>(null);

@@ -27,6 +27,7 @@ test("the shared picker keeps Photo Studio and Red Window first and offers Minim
     ["FOLK", "red-window", "Красное окно"],
     ["WHISPER", "minimal-whisper", "Minimal Whisper"],
     ["VILLA_TOSCANA", "villa-toscana", "Villa Toscana"],
+    ["FIREBIRD", "firebird", "Жар-птица"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -36,7 +37,7 @@ test("archiving a picker entry preserves the original design on direct links and
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
   const { blankDraft } = await import("@/app/create/draft");
   assert.equal(blankDraft().theme, "in-frame");
-  assert.equal(editorialThemes.length, 21);
+  assert.equal(editorialThemes.length, 22);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

@@ -67,6 +67,7 @@ enum ThemeCode {
   FOLK_LINEN
   WHISPER
   VILLA_TOSCANA
+  FIREBIRD
 }
 
 enum ModuleType {

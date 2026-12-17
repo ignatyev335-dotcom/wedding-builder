@@ -17,7 +17,7 @@ const {effectiveDesign}=await import("@/features/constructor/lib/design-editions
 test("Villa Toscana is a fourth, stable, selectable author theme with optional portraits",()=>{
   const villa=getEditorialTheme("villa-toscana");
   assert.equal(villa?.code,"VILLA_TOSCANA");
-  assert.deepEqual(selectableEditorialThemes.map(({code})=>code),["EDITORIAL","FOLK","WHISPER","VILLA_TOSCANA"]);
+  assert.deepEqual(selectableEditorialThemes.map(({code})=>code),["EDITORIAL","FOLK","WHISPER","VILLA_TOSCANA","FIREBIRD"]);
   assert.ok(themeCodes.includes(villa.code));
   assert.equal(isPhotoTheme(villa.code),true);
   assert.equal(requiresCoverPhoto(villa.code),false);

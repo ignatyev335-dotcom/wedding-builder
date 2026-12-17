@@ -149,7 +149,9 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
       </div>}
       {edition === "author" && <div className={d.editionNote} data-author-edition>
         <strong>{selected.code === "VILLA_TOSCANA" ? "Villa Toscana · Авторское приглашение" : "Готовый авторский дизайн"}</strong>
-        <span>{selected.code === "VILLA_TOSCANA"
+        <span>{selected.code === "FIREBIRD"
+          ? "За расписными створками появится ваш портрет. Добавьте фото на обложку, а имена и детали дня укажите в «Содержании»."
+          : selected.code === "VILLA_TOSCANA"
           ? "В «Содержании» укажите имена, дату и место встречи. Инициалы на печати и календарь обновятся сами. В «Обложке» можно добавить портрет или оставить вид на Тоскану."
           : "Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми."}</span>
       </div>}
@@ -166,7 +168,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
       </div>
     ) : <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
-      {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
+      {isPhotoTheme(selected.code) && <p>{selected.code === "FIREBIRD" ? "Добавьте ваш портрет. Нажмите «Просмотр», чтобы открыть расписную шкатулку глазами гостей." : selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
         Перейти на Фотостудию <ArrowRight size={17} aria-hidden="true"/>

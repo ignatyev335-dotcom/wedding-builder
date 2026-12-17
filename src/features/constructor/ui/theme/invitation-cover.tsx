@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import type { CoverFocus, CoverLayoutCode, FontCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { FirebirdCover } from "../firebird/cover";
 import { FolkWindow } from "./folk-window";
 import { FolkBloom } from "./folk-bloom";
 import { FolkFrost } from "./folk-frost";
@@ -98,6 +99,11 @@ export function InvitationCover({
   const weekday = date
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
+  if (selected?.code === "FIREBIRD") {
+    return <FirebirdCover first={first} second={second} date={weddingDate} language={language}
+      photo={photo} mobilePhoto={mobilePhoto} compact={compact} postWedding={postWedding}
+      coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}/>;
+  }
   if (selected?.code === "VILLA_TOSCANA") {
     return <VillaNarrativeHero first={first} second={second} dateText={dateText} date={date ? weddingDate : ""}
       place={venueName} language={language} image={photo} mobileImage={mobilePhoto}

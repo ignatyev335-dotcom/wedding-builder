@@ -45,12 +45,12 @@ const stateAt = count => ({
   rows: applied.slice(0, count),
   columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : []), ...(count >= 22 ? profileColumns : [])],
   crewRelations: count >= 21 ? workspaceRelations : [],
-  themes: labelsAt[Math.min(count, 24)] ?? originalThemes,
+  themes: count === 26 ? [...labelsAt[24], "FIREBIRD"] : labelsAt[Math.min(count, 24)] ?? originalThemes,
   schema: "public", version: 170000, baseline: true,
 });
 const before = stateAt(13);
 const prior = stateAt(16);
-const after = stateAt(25);
+const after = stateAt(26);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -78,8 +78,8 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13 through 24 can advance to 25", () => {
-  assert.equal(manifest.length, 25);
+test("only exact, fully applied migration prefixes 13 through 25 can advance to 26", () => {
+  assert.equal(manifest.length, 26);
   const digestAt = n => createHash("sha256")
     .update(JSON.stringify(manifest.slice(0, n).map(({name, checksum}) => [name, checksum]))).digest("hex");
   assert.equal(digestAt(18), "15926dee9ded028c78505be3b05e6f3c7a99cc3346de84d946a2e8ffba0cad73");
@@ -87,6 +87,7 @@ test("only exact, fully applied migration prefixes 13 through 24 can advance to 
   assert.equal(digestAt(20), "b71ed4db536521ed83eb9fdd43ae034fadb8009689c03c519a8fad51ec77875f");
   assert.equal(digestAt(21), "59cda2f570e84b567ac4282f3b6ada3e8868638f142dcbf9253aa0d03109a58c");
   assert.equal(digestAt(24), "7af73d62426cc82cc72033196d42c9d254222b5c21ad4f7882fc021614776c3e");
+  assert.equal(digestAt(25), "320b0229b7636498152737e1fe3db452a00f47cc7c1674d68352978c6c0a4043");
   assert.deepEqual(manifest.slice(13).map(row => row.name), [
     "20261213150000_safe_publication",
     "20261213151000_original_vowly_soundtracks",
@@ -100,10 +101,11 @@ test("only exact, fully applied migration prefixes 13 through 24 can advance to 
     "20261216133500_add_minimal_whisper",
     "20261216195000_add_villa_toscana",
     "20261217120000_journal_soundtracks",
+    "20261217160000_add_firebird",
   ]);
-  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25]) {
+  for (const n of [13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26]) {
     const state = stateAt(n);
-    const plan = n === 25 ? "current" : "pending";
+    const plan = n === 26 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);
@@ -197,7 +199,7 @@ test("the release uses the actual reviewed SQL files, never a fixture or destruc
   const schema=readFileSync(new URL("../prisma/schema.prisma",import.meta.url),"utf8");
   for (const field of ["publishedSnapshot","crewShareKey","inviteLanguage"]) assert.ok(schema.includes(field));
   const codes = /enum ThemeCode\s*\{([^}]*)\}/.exec(schema)[1].trim().split(/\s+/);
-  assert.deepEqual(codes, labelsAt[24]);
+  assert.deepEqual(codes, [...labelsAt[24], "FIREBIRD"]);
   assert.deepEqual(codes, themeCodes, "The builder must be able to save every theme it offers");
   for (const [migration, labels] of [
     [manifest[15], premiumThemes],
@@ -206,6 +208,7 @@ test("the release uses the actual reviewed SQL files, never a fixture or destruc
     [manifest[18], folkCollection],
     [manifest[22], ["WHISPER"]],
     [manifest[23], ["VILLA_TOSCANA"]],
+    [manifest[25], ["FIREBIRD"]],
   ]) {
     const themeSql = readFileSync(new URL("../prisma/migrations/" + migration.name + "/migration.sql", import.meta.url), "utf8");
     assert.deepEqual(themeSql.split(/\r?\n/).filter(line => line && !line.startsWith("--")), [

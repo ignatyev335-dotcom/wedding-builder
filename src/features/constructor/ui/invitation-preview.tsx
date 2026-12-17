@@ -58,6 +58,7 @@ import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { WhisperMapMotif, WhisperSprig, whisperArt } from "./theme/whisper";
 import whisperStyle from "./theme/whisper.module.css";
 import { WhisperChapterIcon, WhisperMoment } from "./theme/whisper-icons";
+import { FirebirdInvitation } from "./firebird/invitation";
 import { VillaNarrativeInvitation } from "./villa-narrative-invitation";
 import { VillaColophon, VillaCountdown, VillaEmblem, VillaLandscape, VillaPhone } from "./theme/villa-chapters";
 import villaStyle from "./theme/villa-chapters.module.css";
@@ -80,6 +81,7 @@ const monthFormatter = new Intl.DateTimeFormat("ru-RU", {
 export function InvitationPreview({
   personalizedGuest = null,
   previewMode,
+  guestPreview = false,
   onChooseCover,
   sectionControl,
   coverPreviewFeed,
@@ -100,6 +102,7 @@ export function InvitationPreview({
   walletAvailable?: boolean;
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
+  guestPreview?: boolean;
   onChooseCover?: () => void;
   sectionControl?: (block: import("@/features/studio/sections").StudioBlock | "HERO") => ReactNode;
   coverPreviewFeed?: CoverPreviewFeed;
@@ -228,6 +231,56 @@ export function InvitationPreview({
     coverFocusDesktop: swappedAfterWedding ? null : coverFocusDesktop,
     coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
   }, previewMode);
+  const reply = !isRsvpOpen ? (
+    <button
+      type="button"
+      onClick={(event) => {
+        event.stopPropagation();
+        setIsRsvpOpen(true);
+        setIsRsvpSent(false);
+      }}
+    >
+      {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
+    </button>
+  ) : isRsvpSent && receipt ? (
+    <RsvpSuccessActions
+      walletAvailable={walletAvailable}
+      magicToken={receipt.magicToken}
+      slug={slug}
+      language={language}
+      attending={receipt.status === "ACCEPTED"}
+      onEdit={() => setIsRsvpSent(false)}
+      onAnother={personalizedGuest ? undefined : () => {
+        setReceipt(null);
+        setIsRsvpSent(false);
+      }}
+    />
+  ) : (
+    <RsvpQuestionnaire
+      isPublic={isPublic && !rehearsalLanguage}
+      languageOverride={rehearsalLanguage}
+      personalizedGuest={receipt ?? personalizedGuest}
+      fallbackErrorText={platformContent.errorText}
+      onComplete={(guest: PersonalizedGuest) => {
+        setReceipt(guest);
+        setIsRsvpSent(true);
+      }}
+    />
+  );
+  const music = selectedAudioSource && (
+    <InvitationMusic
+      key={selectedAudioSource}
+      source={selectedAudioSource}
+      title={selectedAudioName}
+      language={language}
+    />
+  );
+  if (currentTheme === "FIREBIRD") {
+    return <FirebirdInvitation data={edition} language={language} prefix={chapterId} cover={cover}
+      guest={personalizedGuest} editing={Boolean(previewMode && !guestPreview)} rehearsal={Boolean(rehearsalLanguage)}
+      after={activePostWeddingMode} control={isPublic ? undefined : sectionControl}
+      music={music} reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/>;
+  }
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
   // The example exists only in the editing pane, never in the store or guest preview.
   const sample = onChooseCover && !isPublic && !activePostWeddingMode && currentTheme === "EDITORIAL" && !cover.photo
@@ -273,42 +326,7 @@ export function InvitationPreview({
       {ornament("RSVP")}
       {chapterRubrics && <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>}
       <h2>{rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}</h2>
-      {!isRsvpOpen ? (
-        <button
-          type="button"
-          onClick={(event) => {
-            event.stopPropagation();
-            setIsRsvpOpen(true);
-            setIsRsvpSent(false);
-          }}
-        >
-          {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
-        </button>
-      ) : isRsvpSent && receipt ? (
-        <RsvpSuccessActions
-          walletAvailable={walletAvailable}
-          magicToken={receipt.magicToken}
-          slug={slug}
-          language={language}
-          attending={receipt.status === "ACCEPTED"}
-          onEdit={() => setIsRsvpSent(false)}
-          onAnother={personalizedGuest ? undefined : () => {
-            setReceipt(null);
-            setIsRsvpSent(false);
-          }}
-        />
-      ) : (
-        <RsvpQuestionnaire
-          isPublic={isPublic && !rehearsalLanguage}
-          languageOverride={rehearsalLanguage}
-          personalizedGuest={receipt ?? personalizedGuest}
-          fallbackErrorText={platformContent.errorText}
-          onComplete={(guest: PersonalizedGuest) => {
-            setReceipt(guest);
-            setIsRsvpSent(true);
-          }}
-        />
-      )}
+      {reply}
       {!isPublic && sectionControl?.("RSVP")}
     </section>
   );
@@ -623,14 +641,6 @@ export function InvitationPreview({
       )}
 
   </>;
-  const music = selectedAudioSource && (
-        <InvitationMusic
-          key={selectedAudioSource}
-          source={selectedAudioSource}
-          title={selectedAudioName}
-          language={language}
-        />
-      );
   const closing = journal && !activePostWeddingMode && partnerOneName && partnerTwoName ? (
     <footer className={themeStyle.signoff}>
       <span>{({ RU:"С любовью", EN:"With love", ZH:"致以爱意" })[language]}</span>

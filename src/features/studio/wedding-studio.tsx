@@ -16,6 +16,7 @@ import {
   watchEditorSaves, type EditorSaveStatus,
 } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import { usePublicationState, type PublicationState } from "@/features/constructor/ui/use-publication-state";
@@ -97,7 +98,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     ready && tab === "publish" && !visualPreview, initialPublication);
   const designPolicy = useWeddingStore(state=>state.designPolicy);
   const designTheme = useWeddingStore(state=>state.currentTheme);
-  const edition: DesignEdition = designTheme !== "VILLA_TOSCANA" && designPolicy !== "TEMPLATE_TIERS" ? "legacy" : designTheme === "EDITORIAL" ? "free" : "author";
+  const edition: DesignEdition = isAuthorDesign(designTheme, designPolicy) ? "author"
+    : isUniversalDesign(designTheme, designPolicy) ? "free" : "legacy";
   const canPick = edition === "free" && (tab === "content" || tab === "design");
   const interactive = canPick && (!expanded || picking);
   const availableDesign = designSectionsFor(edition, isPhotoTheme(designTheme));
@@ -109,7 +111,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const guests = tab === "guests";
   const group = tab === "design" ? "design" : tab === "media" ? mediaReturn : tab === "publish" ? "publish" : "content";
   const secondary = !guests && tab !== group;
-  const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests, designTheme === "VILLA_TOSCANA");
+  const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests,
+    designTheme === "VILLA_TOSCANA" || designTheme === "FIREBIRD" ? designTheme : undefined);
   // Aim once on entering Style (including a direct link). Switching palettes
   // or finishes must not pull the reader back to the first chapter.
   const decorChapter = sections.includes("WELCOME") ? "WELCOME" : sections.find(code => code !== "HERO");
@@ -444,7 +447,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                 if (code === "HERO" && !node.closest("[data-photo-content]")) openDesign("cover", true);
                 else editSection(code);
               } : undefined} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-              <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"} allowVillaIntro={expanded && playVillaIntro}
+              <InvitationPreview previewMode={coverDevice} guestPreview={expanded} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"} allowVillaIntro={expanded && playVillaIntro}
                 sectionControl={interactive ? code => <button type="button" className={s.chapterEdit}
                   data-edit-chapter={code} onClick={() => editSection(code)}
                   aria-label={"Изменить: " + (code === "HERO" ? "имена и дату" : chapterTitles[code])}>
