@@ -92,6 +92,12 @@
   font:400 14px/1.45 var(--studio-sans,Arial),sans-serif; letter-spacing:normal;
   box-shadow:0 3px 14px #221b1424; text-align:center; cursor:pointer;
 }
+.invitation:has(.examplePhoto) .player { width:44px; }
+.invitation:has(.examplePhoto) .player button { width:44px; justify-content:center; padding:0; }
+.invitation:has(.examplePhoto) .player button :is(span,svg+svg) {display:none;}
+@container invite (max-width:380px) {
+  .composed.invitation .hero .examplePhoto { max-width:calc(100% - 130px); padding:6px 8px; font-size:12px; }
+}
 .examplePhoto strong { font-weight:600; text-decoration:underline; text-underline-offset:3px; }
 .composed.invitation .hero {
   position: relative;

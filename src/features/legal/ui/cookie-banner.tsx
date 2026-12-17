@@ -32,11 +32,7 @@ export function CookieBanner() {
   return (
     <aside className="cookie-banner" aria-label="Уведомление о cookie">
       <div>
-        <strong>Мы используем cookie</strong>
-        <p>
-          Они нужны для входа и сохранения настроек.
-          Подробнее в <Link href="/privacy">разделе о данных</Link>.
-        </p>
+        <p>Cookie сохраняют доступ к приглашению. <Link href="/privacy">Подробнее</Link></p>
       </div>
       <button
         type="button"

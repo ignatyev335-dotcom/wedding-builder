@@ -9,8 +9,7 @@ import s from "./workspace.module.css";
 export function AdminBrand({ href = "/admin/dashboard" }: { href?: string }) {
   return (
     <Link href={href} className={s.brand} prefetch={false}>
-      <PanelsTopLeft size={30} strokeWidth={1.6} aria-hidden="true" />
-      <span><strong>Vowly</strong><small>Панель управления</small></span>
+      <span><strong>vowly.</strong><small>Панель управления</small></span>
     </Link>
   );
 }

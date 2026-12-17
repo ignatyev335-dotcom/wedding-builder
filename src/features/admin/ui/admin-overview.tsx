@@ -220,7 +220,7 @@ const tools = {
   catalog: Boxes, product: FileText, logs: ClipboardList,
 };
 function Actions({ links }: {links: NonNullable<AdminOverviewProps["quickLinks"]>}) {
-  return <section className={s.panel} aria-label="Быстрые действия">
+  return <section className={s.quick} aria-label="Быстрые действия">
     <h2>Быстрые действия</h2>
     <div className={s.actions}>{links.map(({ title, href, detail }) => {
       const area = href.endsWith("/visual-editor") ? "editor" : href.split("section=")[1]?.split("&")[0];
@@ -243,6 +243,7 @@ export function AdminOverview(props: AdminOverviewProps) {
       </div>
       {refreshHref && <a href={refreshHref} className={s.refresh}><RefreshCw size={15} aria-hidden="true"/> Обновить</a>}
     </header>
+    {!!quickLinks?.length && <Actions links={quickLinks}/>}
     {metrics ? <>
       <Summary totals={metrics.totals}/>
       <div className={s.gridPair}>
@@ -258,6 +259,5 @@ export function AdminOverview(props: AdminOverviewProps) {
         <p className={s.note}>Не удалось получить сводку. Обновите страницу через минуту.</p></section>
       <Health health={health} mode={mode}/>
     </div>}
-    {!!quickLinks?.length && <Actions links={quickLinks}/>}
   </div>;
 }

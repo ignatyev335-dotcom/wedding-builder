@@ -124,8 +124,8 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
     <main className={s.page} data-testid="studio-create" data-create-ready={ready}>
       {preview && <ProductPreviewBridge screen="quiz" />}
       <header className={s.bar}>
-        <Link className={s.logo} href="/" aria-label="Vowly, на главную">vowly</Link>
-        <Link className={s.navLink} href="/dashboard">Личный кабинет <ArrowUpRight size={16} /></Link>
+        <Link className={s.logo} href="/" aria-label="Vowly, на главную">vowly.</Link>
+        <Link className={s.navLink} href="/dashboard">Мои приглашения <ArrowUpRight size={16} /></Link>
       </header>
       <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>
       <form method="post" className={s.create} aria-busy={inactive} onSubmit={(event) => {
@@ -133,9 +133,9 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         if (!preview && !inactive) void create(draft);
       }}>
         <header className={s.startHeading} data-product-section="basis">
-          <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Свадебное приглашение"}</p>
-          <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || "Начните с ваших имён"}</h1>
-          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Впишите имена и дату, и они сразу появятся на обложке."}</p>
+          <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Новое приглашение"}</p>
+          <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || <>Ваша <i>свадьба</i></>}</h1>
+          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Укажите имена и дату, чтобы примерить обложку."}</p>
         </header>
 
         <aside className={s.fitting} aria-label="Пример приглашения" data-current-fitting={theme.slug}>
@@ -172,7 +172,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           </div>
         </aside>
 
-        <fieldset className={s.form + " " + s.startForm} disabled={inactive}>
+        <fieldset className={s.form} disabled={inactive}>
           <legend className={s.sr}>Имена и дата свадьбы</legend>
           <div className={s.names}>
             <label className={s.field}>
@@ -206,7 +206,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <div className={s.hint} data-product-section="summary">
             {(copy.finalTitle || preview) && <strong data-product-field="quiz.finalTitle">{copy.finalTitle || "Дальше — редактор"}</strong>}
             <p data-product-field="quiz.finalDescription">{copy.finalDescription || "Гости увидят приглашение только после публикации."}</p>
-            {!signedIn && <p>Без входа вы сможете редактировать приглашение только в этом браузере. Не удаляйте файлы cookie.</p>}
+            {!signedIn && <p>Доступ к редактору сохранится в этом браузере до очистки cookie.</p>}
           </div>
         </fieldset>
         <details id="template-picker" ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>

@@ -34,7 +34,7 @@ export function DesignTabs({ section, available, edition, onChange }: {
     <div className={d.tabs} role="tablist" data-tab-count={available.length} aria-label="Разделы дизайна">
       {available.map(key => {
         const [legacyLabel, Icon] = labels[key];
-        const label = edition === "free" ? key === "decor" ? "Стиль" : key === "date" ? "Календарь" : legacyLabel : legacyLabel;
+        const label = edition === "free" && key === "decor" ? "Стиль" : legacyLabel;
         return <button key={key} type="button" ref={node => { if (node) tabs.current[key] = node; }}
           role="tab" data-design-tab={key} id={"studio-design-tab-" + key} aria-controls={"studio-design-panel-" + key}
           aria-selected={section === key} tabIndex={section === key ? 0 : -1}

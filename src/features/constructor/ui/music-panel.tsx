@@ -4,6 +4,7 @@ import { Check, Pause, Play, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
 import type { AudioTrackOption } from "@/entities/wedding/model";
+import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { musicLimitMB, prepareMusicUpload, readMusicUpload } from "@/features/constructor/lib/music-upload";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -14,10 +15,9 @@ import s from "./music-panel.module.css";
 type Props = { tracks: AudioTrackOption[]; loading: boolean; catalogError: string };
 
 export function MusicPanel({ tracks, loading, catalogError }: Props) {
-  const {
-    siteId, currentTheme, musicTrack, musicTrackTitle, musicTrackUrl, customMusicName, customMusicDataUrl,
-    setMusicTrack, setCustomMusic,
-  } = useWeddingStore();
+  const store = useWeddingStore();
+  const { siteId, currentTheme, setMusicTrack, setCustomMusic } = store;
+  const { musicTrack, musicTrackTitle, musicTrackUrl, customMusicName, customMusicDataUrl } = effectiveDesign(store);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [preview, setPreview] = useState<string>();

@@ -20,12 +20,12 @@ try {
       const errors = [];
       page.on("pageerror", (e) => errors.push(e.message));
       await page.goto(origin.href, { waitUntil: "domcontentloaded" });
-      const landing = page.locator("[data-motion-landing]");
+      const landing = page.locator("[data-collection=lake]");
       await landing.waitFor();
       const names = await landing.evaluate((el) => [
-        ...el.querySelectorAll("[data-motion-headline],[data-motion-light],[data-motion-ink]"),
+        ...el.querySelectorAll("[data-lake] img,h1"),
       ].map((item) => getComputedStyle(item).animationName));
-      assert.equal(names.length, 3);
+      assert.equal(names.length, 2);
       assert.equal(names.some((s) => s !== "none"), reducedMotion === "no-preference");
       const action = page.getByRole("link", { name: "Создать приглашение", exact: true }).first();
       await action.click({ timeout: 5000 });

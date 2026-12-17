@@ -63,6 +63,14 @@ export function effectiveDesign<T extends DesignFields>(
     const timerStyle = universalTimer(data.timerStyle);
     return {
       ...base,
+      // Drafts from before the music picker could contain a hidden personal recording.
+      ...(data.photoComposer?.soundtrack && {
+        musicTrack: data.musicTrack,
+        musicTrackTitle: data.musicTrackTitle,
+        musicTrackUrl: data.musicTrackUrl,
+        customMusicDataUrl: data.customMusicDataUrl,
+        customMusicName: data.customMusicName,
+      }),
       coverLayout: undefined,
       photoComposer: data.photoComposer ?? defaultPhotoComposer,
       calendarStyle: universalCalendar(data.calendarStyle),

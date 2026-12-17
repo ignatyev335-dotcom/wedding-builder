@@ -35,7 +35,7 @@ async function builder(width, touch) {
 const frame = page => page.locator("#studio-preview");
 const article = page => page.locator('article[data-invitation-theme="EDITORIAL"]');
 const ownerCover = page => frame(page).locator('[data-photo-composer]');
-const labels = ["Шаблоны", "Обложка", "Календарь", "Стиль"];
+const labels = ["Шаблоны", "Обложка", "Дата", "Стиль", "Музыка"];
 const phrase = "Вместе начинается наша история";
 
 async function photoFixture(page) {
@@ -157,9 +157,9 @@ try {
   await desktop.locator("[data-undo-look]").click();
   await ownerCover(desktop).and(desktop.locator('[data-composer-lettering="VOWS"][data-cover-font="MARCK"]')).waitFor();
   assert.deepEqual(await palettePaint(), firstPaint);
-  assert.equal(firstPaint.brand[0], "#526144");
-  assert.equal(firstPaint.brand[1], "rgb(245, 242, 233)");
-  assert.equal(firstPaint.brand[3], "rgb(82, 97, 68)");
+  assert.equal(firstPaint.brand[0], "#234549");
+  assert.equal(firstPaint.brand[1], "rgb(247, 246, 242)");
+  assert.equal(firstPaint.brand[3], "rgb(35, 69, 73)");
   for (const [code, accent] of [["BLUE", "#416182"], ["OLIVE", "#526146"], ["AMBER", "#915831"]]) {
     await desktop.locator('button[data-composer-palette="' + code + '"]').click();
     await ownerCover(desktop).and(desktop.locator('[data-composer-tone="' + code + '"]')).waitFor();
@@ -187,7 +187,7 @@ try {
     }
     await tabs.getByRole("tab", { name: "Обложка", exact: true }).click();
     const coverStyle = await desktop.locator('button[data-composer-text="DETAILS"]').evaluate(button => getComputedStyle(button).backgroundColor);
-    assert.equal(coverStyle, "rgb(233, 235, 223)", "Cover controls keep their fixed Vowly tint");
+    assert.equal(coverStyle, "rgb(229, 238, 236)", "Cover controls keep their fixed Vowly tint");
     assert.equal(await desktop.locator('[data-composer-caption-style], [data-cover-caption-plate]').count(), 0);
     assert.equal(await ownerCover(desktop).locator('[data-composer-caption="PLAIN"]').count(), 1);
     if (shots && code === "BLUE") await desktop.screenshot({path: shots + "/studio-blue-1440.png"});
@@ -200,7 +200,7 @@ try {
   assert.equal(await icons.locator('[data-chapter-icons-choice="PORCELAIN"] [data-photo-icon]').first()
     .evaluate(node => getComputedStyle(node).color), "rgb(120, 41, 67)");
   assert.equal(await icons.locator('[data-chapter-icons-choice="INK"]').evaluate(node => getComputedStyle(node).color),
-    "rgb(82, 97, 68)", "Only the illustrations follow the palette, not editor selections");
+    "rgb(35, 69, 73)", "Only the illustrations follow the palette, not editor selections");
   await icons.locator('[data-chapter-icons-choice="PORCELAIN"]').click();
   await frame(desktop).locator('[data-photo-chapters="PORCELAIN"]').waitFor();
   const finishPicker = desktop.locator('[data-decor-group="chapter-finish"]');

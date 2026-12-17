@@ -1,5 +1,6 @@
 "use client";
 
+import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { create } from "zustand";
 import { contentBlockCodes, normalizeBlockOrder } from "@/entities/wedding/model";
 
@@ -30,7 +31,7 @@ import type {
   WishlistItem,
 } from "@/entities/wedding/model";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
-import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { defaultPhotoComposer, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { defaultNoFlowersText, legacyNoFlowersText } from "@/features/studio/invitation-copy";
 import { retimeCeremony } from "@/features/studio/sections";
 
@@ -270,6 +271,12 @@ if (typeof window !== "undefined") {
   }
 }
 
+function soundtrackChoice(state: WeddingBuilderData, selected: boolean) {
+  return isUniversalDesign(state.currentTheme, state.designPolicy)
+    ? { photoComposer: { ...(state.photoComposer ?? defaultPhotoComposer), soundtrack: selected } }
+    : {};
+}
+
 export const useWeddingStore = create<WeddingStore>()((set) => ({
   ...initialState,
   initializedSiteId: null,
@@ -361,21 +368,23 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
         : [...hiddenBlocks, block],
     })),
   setMusicTrack: (track) =>
-    set({
+    set(state => ({
+      ...soundtrackChoice(state, Boolean(track)),
       musicTrack: track?.id ?? null,
       musicTrackUrl: track?.fileUrl ?? null,
       musicTrackTitle: track?.title ?? null,
       customMusicDataUrl: null,
       customMusicName: null,
-    }),
+    })),
   setCustomMusic: (customMusicDataUrl, customMusicName) =>
-    set({
+    set(state => ({
+      ...soundtrackChoice(state, Boolean(customMusicDataUrl)),
       customMusicDataUrl,
       customMusicName,
       musicTrack: null,
       musicTrackUrl: null,
       musicTrackTitle: null,
-    }),
+    })),
   setCountdownTitle: (countdownTitle) => set({ countdownTitle }),
   setCountdownStyle: (countdownStyle) => set({ countdownStyle }),
   addTimelineEvent: () =>

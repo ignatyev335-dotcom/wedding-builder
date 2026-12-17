@@ -280,7 +280,7 @@ function ProjectList({ sites, visible, filter, chosen, guest }: {
     <aside className={shell.files} id="projects" tabIndex={-1} aria-labelledby="files-title">
       <div className={shell.railHeading}>
         <span className={shell.railIcon}><FolderOpen size={19} strokeWidth={1.6} aria-hidden /></span>
-        <div><p>Рабочее пространство</p><h2 id="files-title">Мои приглашения</h2></div>
+        <div><h2 id="files-title">Проекты</h2></div>
         <span className={shell.fileCount} aria-label={`Всего приглашений: ${sites.length}`}>{sites.length}</span>
       </div>
       <a className={shell.returnToProject} href="#overview">Вернуться к приглашению <ArrowRight size={14} aria-hidden /></a>
@@ -306,7 +306,7 @@ function ProjectList({ sites, visible, filter, chosen, guest }: {
       ))}</ul> : <p className={shell.fileEmpty}>Здесь пока нет приглашений.</p>}
       {guest && <div className={shell.access}>
         <LockKeyhole size={15} aria-hidden />
-        <p>Приглашения сохранены в этом браузере. Чтобы открыть их на другом устройстве, войдите в аккаунт.</p>
+        <p>Доступ к приглашениям привязан к этому браузеру. Если удалить cookie, доступ пропадёт.</p>
       </div>}
     </aside>
   );
@@ -356,7 +356,6 @@ export default async function DashboardPage({ searchParams }: {
     selectedProject(user.id, choice.id),
     readPublicationState(choice.id, user).catch(() => null),
   ]) : [null, null];
-  const returnTo = accountHref(filter, active?.id);
   return (
     <main className={s.desk + " " + shell.page} data-testid="studio-dashboard" data-account-layout="atelier-ledger">
       <header className={shell.mast}>
@@ -366,17 +365,17 @@ export default async function DashboardPage({ searchParams }: {
             <span className={shell.mastCaption}>Кабинет пары</span>
           </div>
           <div className={shell.identity}>
-            {guest ? <Link className={shell.signIn} href={"/login?next=" + encodeURIComponent(returnTo)} aria-label="Войти в аккаунт">
-              <UserRound size={17} aria-hidden /> <span>Войти</span>
-            </Link> : <><span className={shell.accountName}>{user.name || user.email || "Аккаунт"}</span><LogoutButton /></>}
+            {guest ? <span className={shell.signIn}>
+              <UserRound size={17} aria-hidden /> Тестовый кабинет
+            </span> : <><span className={shell.accountName}>{user.name || user.email || "Аккаунт"}</span><LogoutButton /></>}
           </div>
         </div>
       </header>
       <div className={shell.inner}>
         <div className={shell.heading}>
           <div>
-            <p className={shell.kicker}><Sprout size={15} strokeWidth={1.6} aria-hidden /> Студия пары</p>
-            <h1>Личный кабинет</h1>
+            <p className={shell.kicker}><Sprout size={15} strokeWidth={1.6} aria-hidden /> {guest ? "В этом браузере" : "Студия пары"}</p>
+            <h1>Мои <i>приглашения</i></h1>
           </div>
           {sites.length > 0 && <div className={shell.headingTools}>
             <a className={shell.switcher} href="#projects"><PanelLeft size={16} aria-hidden /> Приглашения</a>

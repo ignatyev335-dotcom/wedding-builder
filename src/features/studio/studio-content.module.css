@@ -21,21 +21,21 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   margin: calc(-1 * var(--workspace-pad)) calc(-1 * var(--workspace-pad)) 0;
   padding: 18px var(--workspace-pad);
   border-radius: var(--workspace-radius) var(--workspace-radius) 0 0;
-  color: #fffaf0;
-  background: linear-gradient(90deg, #171d0dda, #20281440 78%), #313821 url("/vowly/landing/atelier-desk.webp") center right / cover;
+  color: #fff;
+  background: linear-gradient(90deg, #0b2129ec, #10243638), #192e32 url("/vowly/landing/lake.webp") 12% 72% / 230% auto;
 }
 .caption { min-width: 0; display: grid; justify-items: start; gap: 4px; }
 .caption > span {
   font: 550 10px/1.45 var(--studio-sans);
   letter-spacing: .12em;
   text-transform: uppercase;
-  color: #e6dabc;
+  color: #d3e2e0;
 }
-.caption h1 { margin:0; color:inherit; font: 500 clamp(29px,9cqi,40px)/1.07 var(--studio-serif); letter-spacing: -.025em; }
+.caption h1 { margin:0; color:inherit; font: 400 clamp(26px,7cqi,38px)/1.07 var(--studio-serif); letter-spacing: -.025em; }
 .caption small { font: 400 13px/1.4 var(--studio-sans); text-wrap:balance; }
 .caption button {
   display: inline-flex;
@@ -47,16 +47,16 @@
   margin-top: 9px;
   border-radius: 30px;
   font: 540 14px/1.2 var(--studio-sans);
-  color: #29321d;
+  color: var(--vowly-ink);
   background: #fffaf1;
 }
 .print {
   flex: none;
   width: clamp(86px, 30cqi, 139px);
   margin: 4px 5px 4px 0;
-  background: #fffaf0;
+  background: #fff;
   box-shadow: 0 10px 24px #100f0870, 0 2px 6px #100f0850;
-  transform: rotate(5deg);
+  transform: rotate(3deg);
   padding: 4px;
   position: relative;
 }
@@ -295,3 +295,12 @@
 }
 .sections [data-drop-edge="before"]::after { top: -5px; }
 .sections [data-drop-edge="after"]::after { bottom: -5px; }
+.pick { display:none; }
+@media (max-width:879px) {
+  .pick { display:flex; align-items:center; justify-content:center; gap:9px; color:var(--wine); background:var(--tint);
+    font:500 14px/1.35 var(--studio-sans); min-height:46px; border-radius:9px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .print { transition:transform .35s ease; }
+  .print:hover { transform:rotate(0) scale(1.05); }
+}

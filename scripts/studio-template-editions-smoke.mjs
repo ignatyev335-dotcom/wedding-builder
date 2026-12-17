@@ -29,9 +29,9 @@ try {
     const canvas=page.locator("#studio-preview");
     const pageDesign=page.locator('[data-studio-tab="design"]');
     await pageDesign.click();
-    assert.deepEqual(await tabs(),["templates","cover","date","decor"],"Free Design has no Music or legacy extra menu");
+    assert.deepEqual(await tabs(),["templates","cover","date","decor","music"],"Photo Studio includes music");
     const cards=page.locator('[data-design-panel="templates"] [data-editor-theme]');
-    assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.dataset.editorTheme)), ["in-frame","red-window"]);
+    assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>item.dataset.editorTheme)), ["in-frame","red-window","minimal-whisper","villa-toscana"]);
     const designPanel=page.locator('[data-studio-page="design"]');
     assert.equal(await designPanel.locator("[data-photo-filter]").count(),0);
     const removedActions=designPanel.getByRole("button",{name:/^(Настроить|Фото обложки|К публикации)$/});

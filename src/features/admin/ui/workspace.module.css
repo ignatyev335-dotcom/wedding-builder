@@ -1,17 +1,17 @@
 .workspace,
 .login {
-  --paper: #f2f5f9;
+  --paper: #f4f6f4;
   --sheet: #ffffff;
-  --ink: #17273b;
-  --muted: #4c6076;
-  --line: #d7e0eb;
-  --rail: #152237;
-  --rail-dark: #111b2b;
-  --gilt: #a9b9ff;
-  --green: #304cba;
-  --green-bright: #223a9a;
-  --display: "Vowly UI", "Segoe UI", sans-serif;
-  font-family: "Vowly UI", "Segoe UI", sans-serif;
+  --ink: #192e32;
+  --muted: #516769;
+  --line: #d6dfdb;
+  --rail: #152e32;
+  --rail-dark: #112529;
+  --gilt: #a0d4c6;
+  --green: #27585b;
+  --green-bright: #1c4346;
+  --display: var(--studio-sans);
+  font-family: var(--studio-sans);
   color: var(--ink);
   background: var(--paper);
   min-height: 100svh;
@@ -20,14 +20,14 @@
 .login * { box-sizing: border-box; }
 .workspace :is(a, button, input, select, textarea, summary):focus-visible,
 .login :is(a, button, input):focus-visible {
-  outline: 2px solid #405ede;
+  outline: 2px solid #2b5b5e;
   outline-offset: 3px;
 }
 .workspace a,
 .login a { text-decoration: none; }
 .workspace {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
+  grid-template-columns: 238px minmax(0, 1fr);
   align-items: start;
 }
 .skip { position: fixed; z-index: 20; top: .5rem; left: .5rem; transform: translateY(-160%); color: var(--ink); background: var(--sheet); padding: 12px; }
@@ -35,7 +35,7 @@
 .rail {
   position: sticky; inset-block-start: 0;
   display: flex; flex-direction: column; min-height: 100svh; max-height: 100svh; overflow: auto;
-  background: var(--rail); color: #e6edf9;
+  background:linear-gradient(164deg,var(--rail),#203f42); color: #e6edf9;
   padding: 29px 14px 18px;
 }
 .brand {
@@ -43,20 +43,20 @@
   font-family: var(--display);
 }
 .rail .brand { margin: 0 10px 24px; }
-.brand > svg { flex: 0 0 auto; }
-.brand strong { display: block; font-size: 24px; font-weight: 750; line-height: 1.05; letter-spacing: -.025em; color: #ffffff; }
-.brand small { display: block; margin-top: 6px; font: 500 10px/1.2 "Vowly UI", "Segoe UI", sans-serif; letter-spacing: .045em; color: #c3d0e3; }
+
+.brand strong { display: block; font: 400 42px/1.2 var(--vowly-serif); letter-spacing: -.08em; color: #ffffff; }
+.brand small { display: block; margin-top: 6px; font: 500 10px/1.2 var(--studio-sans); letter-spacing: .045em; color: #c6d9d4; }
 .navigation { display: grid; gap: 19px; }
 .navGroup { display: grid; gap: 2px; }
-.navLabel { padding-inline: 12px; margin: 0 0 5px; font-size: 10px; font-weight: 650; color: #aebbd2; text-transform: uppercase; letter-spacing: .12em; }
+.navLabel { padding-inline: 12px; margin: 0 0 5px; font-size: 10px; font-weight: 650; color: #adc7c2; text-transform: uppercase; letter-spacing: .12em; }
 .navGroup a {
-  display: flex; align-items: center; gap: 10px; min-height: 37px;
-  padding: 7px 10px; border-left: 2px solid transparent; border-radius: 6px; color: #dee8f8;
-  font-size: 13px; font-weight: 500;
+  display: flex; align-items: center; gap: 10px; min-height: 44px;
+  padding: 7px 10px; border-left: 2px solid transparent; border-radius: 6px; color: #e0eeeb;
+  font-size: 14px; font-weight: 500;
 }
 .navGroup a svg { flex: 0 0 auto; opacity: .83; }
 .navGroup a:hover { background: #ffffff10; }
-.navGroup a[aria-current="page"] { color: #e1e9ff; background: #a9b9ff18; border-left-color: var(--gilt); }
+.navGroup a[aria-current="page"] { color: #ffffff; background: #a0d4c618; border-left-color: var(--gilt); }
 .railFoot {
   display: flex; align-items: center; gap: 7px; color: #bccce2;
   font-size: 10px; padding: 13px 10px 0; margin-top: auto;
@@ -128,7 +128,7 @@
 .loginForm input {
   width: 100%; min-width: 0; min-height: 46px; background: var(--sheet);
   border: 1px solid #aab9cf; border-radius: 7px; padding: 8px 11px;
-  font: 400 16px/1.2 "Vowly UI", "Segoe UI", sans-serif; color: var(--ink);
+  font: 400 16px/1.2 var(--studio-sans); color: var(--ink);
 }
 .loginForm .loginError { margin: 0; color: #962e2e; }
 .loginForm button {

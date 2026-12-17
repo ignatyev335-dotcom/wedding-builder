@@ -1,17 +1,14 @@
 const film = "/vowly/landing/film/engravure";
 export const filmUrls = {
   closed: film + "-closed.webp",
-  ajar: film + "-ajar.webp",
   open: film + "-open.webp",
   forward: film + "-forward.mp4",
   reverse: film + "-reverse.mp4",
 } as const;
 
-export type FilmShot = "closed" | "ajar" | "open";
+export type FilmShot = "closed" | "open";
 type FilmDirection = "forward" | "reverse";
-// The wide reveal is frame 19 in a 44-frame, 24fps take.
-export const filmAjar = 18 / 44;
-const positions = { closed: 0, ajar: filmAjar, open: 1 } as const;
+const positions = { closed: 0, open: 1 } as const;
 
 export function filmSegment(position: number, shot: FilmShot) {
   const target = positions[shot];
@@ -20,11 +17,6 @@ export function filmSegment(position: number, shot: FilmShot) {
   return direction === "forward"
     ? { direction, start: position, end: target, target } as const
     : { direction, start: 1 - position, end: 1 - target, target } as const;
-}
-
-export function stageFilmOpacity(progress: number) {
-  const t = Math.max(0, Math.min(1, (progress - .29) / .16));
-  return 1 - t * t * (3 - 2 * t);
 }
 
 function whenVideo(video: HTMLVideoElement, ready: () => boolean, events: string[], ms: number) {
@@ -159,12 +151,6 @@ export function mountChapterFilm(host: HTMLElement) {
     })();
   }
 
-  function show(progress: number) {
-    const opacity = stageFilmOpacity(progress);
-    layer!.style.setProperty("--film-alpha", opacity.toFixed(3));
-    layer!.dataset.filmVisible = String(opacity > .005);
-  }
-
   function dispose() {
     disposed = true;
     generation++;
@@ -174,9 +160,7 @@ export function mountChapterFilm(host: HTMLElement) {
       video.load();
     }
     still("closed");
-    layer!.dataset.filmVisible = "true";
-    layer!.style.removeProperty("--film-alpha");
   }
 
-  return { go, show, warm: () => source("forward"), dispose };
+  return { go, dispose };
 }

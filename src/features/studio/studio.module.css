@@ -11,7 +11,7 @@
 }
 
 .studio, .splash {
-  --studio-serif: "Vowly Cormorant", "Vowly Studio Prata", Georgia, serif;
+  --studio-serif: var(--vowly-serif);
   --studio-sans: "Vowly Studio Golos", Arial, sans-serif;
   --wine: var(--vowly-brand-olive);
   --ivory: var(--vowly-brand-linen);
@@ -20,8 +20,8 @@
   --rule: var(--vowly-brand-rule);
   --tint: var(--vowly-brand-tint);
   --workspace-pad: clamp(16px, 4.5cqi, 24px);
-  --workspace-radius: 16px;
-  --workspace-copy: #50584a;
+  --workspace-radius: 12px;
+  --workspace-copy: #415758;
   --workspace-lift: 0 1px 2px #30352d08, 0 8px 22px #30352d09;
   --gap: clamp(17px, 5vw, 28px);
   display: flex;
@@ -606,7 +606,7 @@ h2.heading { font-size: 29px; }
   .inner { padding-top: 24px; gap: 20px; }
   .studio[data-full="false"] .viewbar { justify-content:center; }
   .studio .work .canvas {
-    background: linear-gradient(120deg, #f8f5eede, #eee9dcab),
+    background: radial-gradient(ellipse at 48% 5%, #fafaf4e6, #cad8d3c9),
       var(--desk) url("/vowly/whisper/story-linen.webp") center / cover;
   }
   .mini { display: none; }
@@ -631,7 +631,7 @@ h2.heading { font-size: 29px; }
     box-shadow:
       0 0 0 1px color-mix(in srgb, var(--wine) 18%, transparent),
       0 3px 8px #30352d12,
-      0 18px 48px #30352d1c;
+      0 18px 48px #162f3836;
   }
   .missing { bottom: 52px; }
   .canvas[data-wide="true"] .paper { border-radius: 10px; }
@@ -834,3 +834,23 @@ h2.heading { font-size: 29px; }
 @media (max-width: 350px) {
   .previewDevices svg { display: none; }
 }
+.paper[data-interactive] [data-vowly-block] { position:relative; cursor:pointer; }
+.paper[data-interactive] [data-vowly-block] .chapterEdit {
+  position:absolute; inset:12px 12px auto auto; z-index:6; display:grid; place-items:center;
+  width:40px; min-width:40px; height:40px; min-height:40px; margin:0; padding:0;
+  background:#fffe; color:var(--vowly-ink); border:1px solid #12373e25;
+  border-radius:50%; box-shadow:0 3px 12px #112c3120; cursor:pointer;
+}
+.paper .chapterEdit::before { content:""; position:absolute; inset:-3px; }
+.paper[data-interactive] .chapterEdit svg { margin:0; width:16px; height:16px; color:inherit; }
+@media (hover:hover) {
+  .paper[data-interactive] [data-vowly-block]:not(:hover,:focus-within,:first-child) .chapterEdit {opacity:.65}
+  .paper[data-interactive] [data-vowly-block]:is(:hover,:focus-within) {outline:1px solid #28454577; outline-offset:-2px;}
+  .paper[data-interactive] [data-vowly-block] .chapterEdit:hover { background:var(--vowly-ink); color:white; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .inner { animation:enterStudio .32s ease-out; }
+  .chapterEdit, .previewDevices button, .tabs button { transition:background .22s,color .22s,opacity .22s; }
+  .paper { transition:box-shadow .3s ease; }
+}
+@keyframes enterStudio { from {opacity:.25; translate:0 6px;} }

@@ -151,3 +151,12 @@ test("Minimal Whisper owns its palette while preserving the explicit arched comp
   assert.equal(author.designTheme,null);
   assert.equal(resolveCountdownStyle("WHISPER",author.timerStyle),"MINIMAL");
 });
+
+test("Photo Studio shares audio only after an explicit selection and never overrides the author's soundtrack", () => {
+  const draft = { ...custom, designPolicy: policy, photoComposer: { ...custom.photoComposer, soundtrack: true } };
+  assert.equal(effectiveDesign(draft).customMusicDataUrl, custom.customMusicDataUrl);
+  assert.equal(effectiveDesign(draft, "VILLA_TOSCANA").customMusicDataUrl, null);
+  const catalog = { ...draft, customMusicDataUrl: null, musicTrackUrl: "/music.mp3" };
+  assert.equal(effectiveDesign(catalog).musicTrackUrl, "/music.mp3");
+  assert.equal(effectiveDesign({ ...catalog, photoComposer: defaultPhotoComposer }).musicTrackUrl, null);
+});

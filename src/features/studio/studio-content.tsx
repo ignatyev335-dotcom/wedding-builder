@@ -32,6 +32,7 @@ type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void;
 type Store = ReturnType<typeof useWeddingStore.getState>;
 type Target = { block: StudioBlock | "HERO" };
 type EditorProps = View & {
+  pickSection?: () => void;
   editCover?: () => void;
   preview: (block?: Target["block"]) => void;
   editTarget?: Target;
@@ -268,7 +269,7 @@ function SortArrows({ code, state: v, move }: {
   </div>;
 }
 
-export function ContentEditor({ go, focus, preview, editCover, editTarget, previewSections }: EditorProps) {
+export function ContentEditor({ go, focus, preview, editCover, pickSection, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
@@ -334,6 +335,9 @@ export function ContentEditor({ go, focus, preview, editCover, editTarget, previ
   return <div className={c.content} ref={panel}>
     <section className={c.details} aria-label="Ваша свадьба">
       <CoverPrint v={v} preview={preview} editCover={editCover}/>
+      {pickSection && <button type="button" className={c.pick} data-pick-section onClick={pickSection}>
+        <Mail size={18} aria-hidden/> Править на приглашении
+      </button>}
       <div className={s.fields}>
         <div className={s.split}>
           <Line label="Имя жениха" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}

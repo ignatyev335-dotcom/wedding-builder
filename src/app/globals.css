@@ -3,16 +3,16 @@
 
 :root {
   /* Product chrome only. Invitation artwork owns its --theme-* colors. */
-  --vowly-brand-linen: #f5f2e9;
-  --vowly-brand-paper: #fffdf8;
-  --vowly-brand-olive: #526144;
-  --vowly-brand-olive-dark: #3d4b35;
-  --vowly-brand-olive-deep: #303b29;
-  --vowly-brand-ink: #30352d;
-  --vowly-brand-muted: #64695b;
-  --vowly-brand-rule: #d7d9ca;
-  --vowly-brand-tint: #e9ebdf;
-  --vowly-brand-mat: #e7e5db;
+  --vowly-brand-linen: #f7f6f2;
+  --vowly-brand-paper: #fff;
+  --vowly-brand-olive: #234549;
+  --vowly-brand-olive-dark: #192f33;
+  --vowly-brand-olive-deep: #10282d;
+  --vowly-brand-ink: #192e32;
+  --vowly-brand-muted: #566768;
+  --vowly-brand-rule: #d3dbd8;
+  --vowly-brand-tint: #e5eeec;
+  --vowly-brand-mat: #e2e8e5;
 
   --font-sans: "Segoe UI", Arial, sans-serif;
   --font-display: Georgia, "Times New Roman", serif;

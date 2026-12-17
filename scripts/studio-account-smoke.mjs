@@ -50,11 +50,11 @@ try {
   const owner = await visitor();
   await owner.goto("/");
   await owner.setViewportSize({width:320,height:680});
-  await owner.getByRole("link",{name:"Личный кабинет",exact:true}).waitFor();
+  await owner.getByRole("link",{name:"Кабинет",exact:true}).waitFor();
   assert.ok(await owner.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1));
-  assert.ok((await owner.getByRole("link",{name:"Личный кабинет",exact:true}).boundingBox()).height >= 44);
-  await owner.getByRole("link",{name:"Личный кабинет",exact:true}).click();
-  await owner.getByRole("heading",{name:"Личный кабинет",exact:true}).waitFor();
+  assert.ok((await owner.getByRole("link",{name:"Кабинет",exact:true}).boundingBox()).height >= 44);
+  await owner.getByRole("link",{name:"Кабинет",exact:true}).click();
+  await owner.getByRole("heading",{name:"Мои приглашения",level:1,exact:true}).waitFor();
   await owner.getByRole("heading",{name:"Создайте первое приглашение"}).waitFor();
   await fit(owner,320);
   const a = await make(owner, "Майя");
@@ -92,7 +92,7 @@ try {
   await owner.getByRole("link",{name:"Мои приглашения",exact:true}).click();
   await owner.waitForURL(/\/dashboard\?project=/);
   assert.equal(new URL(owner.url()).searchParams.get("project"), a.id);
-  await owner.getByRole("heading",{name:"Личный кабинет",exact:true}).waitFor();
+  await owner.getByRole("heading",{name:"Мои приглашения",level:1,exact:true}).waitFor();
   await openProjects(owner);
   await owner.getByRole("link",{name:"Черновики",exact:false}).click();
   await owner.locator('[data-account-overview="'+b.id+'"]').waitFor();

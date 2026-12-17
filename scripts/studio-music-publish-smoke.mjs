@@ -1,0 +1,70 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
+assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
+  origin.href === origin.origin + "/" && process.env.VOWLY_DISPOSABLE_DB === "1",
+  "Only run against a disposable local database");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH });
+const errors = [];
+try {
+  const page = await browser.newPage({ baseURL:origin.origin, viewport:{width:375,height:812}, isMobile:true, hasTouch:true });
+  page.on("pageerror", e => errors.push(e.message));
+  const tab = name => page.locator("[data-studio-tab="+name+"]");
+  const area = name => page.locator("[data-design-tab="+name+"]");
+  const saved = () => page.locator("[data-save-state=saved]").waitFor();
+  await page.goto("/");
+  await page.locator(".cookie-banner button").click();
+  await page.locator('[data-product-section=hero] a[href="/create"]').click();
+  await page.locator("[data-create-ready=true]").waitFor();
+  await page.locator("[name=partnerOneName]").fill("Павел");
+  await page.locator("[name=partnerTwoName]").fill("Ольга");
+  await page.locator("[name=weddingDate]").fill((new Date().getFullYear()+2)+"-06-18");
+  await page.locator("[name=acceptedTerms]").check();
+  await page.getByTestId("create-invitation").click();
+  await page.waitForURL(/\/builder\//);
+  const id = new URL(page.url()).pathname.split("/").pop();
+  await page.locator("[data-pick-section]").tap();
+  await page.locator("[data-edit-chapter=TIMELINE]").tap();
+  await page.locator("[data-studio-block=TIMELINE][data-open=true]").waitFor();
+  await tab("design").tap();
+  await area("cover").tap();
+  await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
+  await page.getByText("Обложка сохранена.", {exact:true}).waitFor();
+  await area("music").tap();
+  const panel = page.getByTestId("studio-music");
+  await panel.locator("button[aria-pressed=false]").first().tap();
+  await panel.locator("button[aria-pressed=true]").waitFor();
+  await saved();
+  await page.reload();
+  await panel.locator("button[aria-pressed=true]").waitFor();
+  await page.getByTestId("music-file").setInputFiles("public/vowly/audio/letter.mp3");
+  await panel.getByText("letter.mp3",{exact:true}).waitFor();
+  await saved();
+  await page.reload();
+  await panel.getByText("letter.mp3",{exact:true}).waitFor();
+  await tab("publish").tap();
+  await page.getByTestId("publication-submit").tap();
+  await page.locator(".publish-result > a").waitFor();
+  const res = await page.request.get("/api/wedding-sites/"+id);
+  assert.ok(res.ok());
+  const {slug} = await res.json();
+  assert.ok(slug);
+  const guest = await browser.newPage({baseURL:origin.origin,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  guest.on("pageerror", e=>errors.push(e.message));
+  await guest.goto("/wedding/"+encodeURIComponent(slug));
+  await guest.locator("[data-invitation-ready=true]").waitFor();
+  assert.equal(await guest.locator("[data-edit-chapter]").count(),0);
+  const toggle = guest.locator("[data-cover-audio] button");
+  await toggle.waitFor();
+  assert.equal(await toggle.getAttribute("title"),"letter.mp3");
+  assert.ok(await guest.locator("[data-cover-audio] audio").evaluate(el=>el.paused));
+  await toggle.tap();
+  await guest.waitForFunction(()=>document.querySelector("[data-cover-audio] audio")?.currentTime > 0);
+  await toggle.tap();
+  await guest.waitForFunction(()=>document.querySelector("[data-cover-audio] audio")?.paused);
+  assert.deepEqual(errors,[]);
+  console.log("PASS mobile creation, tap-to-edit, photo, library, MP3, persistence, publication, separate guest play/pause");
+} finally {
+  await browser.close();
+}

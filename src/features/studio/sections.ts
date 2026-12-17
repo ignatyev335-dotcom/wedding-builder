@@ -34,13 +34,12 @@ export function studioGuestSection(param?: TabParam): GuestSection | undefined {
 
 export const designSections = ["templates", "cover", "date", "decor", "music"] as const;
 export type DesignSection = typeof designSections[number];
-const universalSections = ["templates", "cover", "date", "decor"] as const;
 const portraitAuthorSections = ["templates", "cover"] as const;
 const illustratedAuthorSections = ["templates"] as const;
 export type DesignEdition = "legacy" | "free" | "author";
 
 export function designSectionsFor(edition: DesignEdition, portrait: boolean): readonly DesignSection[] {
-  return edition === "legacy" ? designSections : edition === "free" ? universalSections :
+  return edition !== "author" ? designSections :
     portrait ? portraitAuthorSections : illustratedAuthorSections;
 }
 

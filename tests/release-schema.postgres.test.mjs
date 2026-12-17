@@ -3,9 +3,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { randomInt } from "node:crypto";
-import { cpSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { startTestCluster } from "./helpers/isolated-postgres.mjs";
+import { cpSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrationManifest } from "../scripts/release-schema.mjs";
@@ -16,23 +15,12 @@ const manifest = migrationManifest();
 
 test("PostgreSQL: verified 13/14/15/16/17/18/19/20/21/22/23 → 24, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
-  timeout: 120000,
+  timeout: process.platform === "win32" ? 300000 : 120000,
 }, async t => {
   const { PrismaClient, ThemeCode } = await import("@prisma/client");
-  const temp = mkdtempSync(join(tmpdir(), "vowly-schema-"));
-  const cluster = join(temp, "data");
-  const port = randomInt(49152, 65536);
-  const local = { PATH: process.env.PATH, HOME: temp, CHECKPOINT_DISABLE: "1" };
-  const url = db => `postgresql://testuser@127.0.0.1:${port}/${db}?schema=public`;
+  const { dir: temp, url, env: local } = startTestCluster(t);
   const env = (db, direct = db) => ({
     ...local, POSTGRES_PRISMA_URL: url(db), POSTGRES_URL_NON_POOLING: url(direct),
-  });
-  const control = (...args) => execFileSync(join(pg, "pg_ctl"), ["-D", cluster, "-w", ...args], {env: local});
-  execFileSync(join(pg, "initdb"), ["-D", cluster, "-U", "testuser", "--no-locale", "--encoding=UTF8", "--auth=trust"], {env: local});
-  control("-l", join(temp, "pg.log"), "-o", `-h 127.0.0.1 -p ${port} -c unix_socket_directories=''`, "start");
-  t.after(() => {
-    control("-m", "fast", "stop");
-    rmSync(temp, {recursive: true, force: true});
   });
 
   async function connect(name, run) {

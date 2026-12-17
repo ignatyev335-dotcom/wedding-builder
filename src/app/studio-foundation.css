@@ -1,26 +1,32 @@
 @font-face { font-family: "Vowly Studio Sans"; src: url("/vowly/landing/GolosText.woff2") format("woff2"); font-display: swap; font-weight: 400 900; }
 @font-face { font-family: "Vowly Studio Display"; src: url("/vowly/landing/Prata-Regular.woff2") format("woff2"); font-display: swap; font-weight:400; }
-:root { --studio-sans: "Vowly Studio Sans", system-ui, sans-serif; --studio-display: "Vowly Studio Display", Georgia, serif; --studio-paper: #f6f0e5; --studio-wine: #6b2738; }
+:root {
+  --vowly-serif: "Villa Noto Serif Display", Georgia, serif;
+  --vowly-ink: #192e32;
+  --vowly-mist: #e5eeec;
+  --vowly-canvas: #f7f6f2;
+  --vowly-line: #d3dbd8;
+ --studio-sans: "Vowly Studio Sans", system-ui, sans-serif; --studio-display: "Vowly Studio Display", Georgia, serif; --studio-paper: #f6f0e5; --studio-wine: var(--vowly-ink); }
 :focus-visible { outline: 2px solid #945744; outline-offset: 3px; }
-::selection { color: #fffaf3; background: #6b2738; }
+::selection { color: #fffaf3; background: var(--vowly-ink); }
 .cookie-banner {
   inset-inline: auto clamp(12px,4vw,36px);
   inset-block-end: 14px;
   max-width: min(calc(100vw - 24px), 370px);
   width: auto;
-  background: #fffcf6;
-  color: #381a23;
-  border: 1px solid #6b27383b;
+  background: var(--vowly-canvas);
+  color: var(--vowly-ink);
+  border: 1px solid #192e323b;
   border-radius: 6px;
   font-family: var(--studio-sans);
 }
 .cookie-banner button {
-  background: #6b2738;
+  background: var(--vowly-ink);
   color: #fffaf3;
   min-height: 36px;
 }
-.cookie-banner p { color: #65535a; font-size: .8125rem; line-height: 1.45; }
-.cookie-banner strong, .cookie-banner button { font-size: .875rem; }
+.cookie-banner a { text-decoration:underline; text-underline-offset:3px; }
+.cookie-banner p { color: var(--vowly-ink); font-size: .8125rem; line-height: 1.45; }
 
 /* On a phone the notice should not cover an entire row of hero actions. */
 @media (max-width: 560px) {
@@ -31,6 +37,5 @@
     padding: 8px 10px 8px 12px;
   }
   .cookie-banner p { font-size: .75rem; line-height: 1.35; }
-  .cookie-banner strong { font-size: .78rem; }
-  .cookie-banner button { width: auto; min-height: 44px; padding-inline: 12px; }
+    .cookie-banner button { width: auto; min-height: 44px; padding-inline: 12px; }
 }

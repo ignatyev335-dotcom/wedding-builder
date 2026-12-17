@@ -92,7 +92,11 @@ export function getRequestSession(request: Request) {
 export async function getCurrentUser() {
   const cookieStore = await cookies();
   const session = readSessionToken(cookieStore.get(authCookieName)?.value);
-  const authJsSession = session ? null : await auth();
+  // First visits have no account to resolve. Auth.js can split its own cookie into chunks.
+  const hasAccountCookie = !session && cookieStore.getAll().some(({ name }) =>
+    /^(?:__Secure-)?authjs\.session-token(?:\.\d+)?$/.test(name),
+  );
+  const authJsSession = hasAccountCookie ? await auth() : null;
   const userId = session?.userId ?? authJsSession?.user?.id;
   if (!userId) return null;
 

@@ -1,7 +1,7 @@
 .trial {
   width: min(var(--width), 1150px);
   margin-inline: auto;
-  padding-block: var(--section);
+  padding-block: 0 24px;
   display: grid;
   align-items: center;
   grid-template-areas: "intro" "print" "controls";
@@ -89,7 +89,7 @@
   text-align: center;
   background: transparent;
 }
-.fonts button { font: 400 1.53rem/1 var(--user-cover-font); }
+.fonts button { font: 400 1.25rem/1 var(--user-cover-font); padding:0; white-space:nowrap; }
 .fonts button[aria-pressed="true"] { border-color: var(--ink); background: var(--blush); }
 .fonts button:hover, .personal input:hover { border-color: var(--ink); }
 .palettes button { display: grid; place-items: center; padding: 0; border: 0; }
@@ -108,6 +108,7 @@
   align-items: center;
   width: 100%;
   min-height: 52px;
+  border-radius:30px;
   margin-top: 26px;
   padding: 13px;
   color: var(--paper);
@@ -124,18 +125,16 @@
   margin-top: 12px;
 }
 .hint a { text-decoration: underline; text-underline-offset: .25em; }
-@media (min-width: 550px) and (max-width: 759px), (min-width: 1100px) {
-  .tuning { grid-template-columns: minmax(0, 1fr) minmax(264px, 1.3fr); gap: 24px; }
-}
-@media (min-width: 590px) and (max-width: 759px), (min-width: 1020px) {
-  .personal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(142px, 1.15fr); gap: 20px; }
-  .personal label:last-child { grid-column: auto; }
+@media (min-width: 560px) and (max-width: 759px), (min-width:1050px) {
+  .tuning { grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); gap:18px; }
+  .personal { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(122px, 1.15fr); gap: 12px; }
+  .personal label:last-child { grid-column:auto; }
 }
 @media (min-width: 760px) {
   .trial {
     grid-template-areas: "print intro" "print controls";
     grid-template-columns: .87fr 1.13fr;
-    column-gap: clamp(39px, 7.5vw, 112px);
+    column-gap: clamp(30px, 4vw, 58px);
     row-gap: 30px;
   }
   .intro { align-self: end; text-align: left; }

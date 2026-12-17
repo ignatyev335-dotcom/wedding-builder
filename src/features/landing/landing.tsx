@@ -1,123 +1,113 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUp, ArrowUpRight, Plus } from "lucide-react";
-
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus, UserRound } from "lucide-react";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
-import { CoverTrial } from "./cover-trial";
-import { GuestStory } from "./guest-story";
-import { TemplateGallery } from "./template-gallery";
-import s from "./landing.module.css";
+import { CinemaDialog } from "./cinema-dialog";
+import { Envelope, PageMotion } from "./motion";
+import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
-
+const prints = {
+  EDITORIAL: "landing/cover-2027", FOLK: "folk/portrait",
+  WHISPER: "whisper/portrait", VILLA_TOSCANA: "villa/portrait",
+} as const;
 const questions = [
-  ["Нужна ли регистрация?", "Начать можно без аккаунта. Чтобы вернуться к черновику, откройте «Личный кабинет» на том же устройстве и в том же браузере. Если удалить cookie или закрыть приватное окно, доступ к редактору пропадёт."],
-  ["Можно обойтись без фотографии?", "Начать можно без фото. Перед публикацией добавьте свой снимок на обложку в разделе «Дизайн». Фотографии из примеров в приглашение не переносятся."],
-  ["Как разместить имена, чтобы они не закрывали лица?", "В «Фотостудии» перетащите надпись пальцем на свободное место. Для телефона и компьютера можно выбрать разные снимки и расположить текст на каждом отдельно."],
-  ["Что можно спросить у гостей?", "Сначала гость указывает, придёт ли он. Для тех, кто придёт, можно настроить меню, аллергии, трансфер и свои вопросы. Ответы видны в кабинете пары и выгружаются в CSV."],
-  ["Как дать доступ только своим?", "Включите защиту PIN-кодом и сообщите код гостям отдельно от ссылки. Устанавливать приложение и создавать аккаунт им не нужно."],
-  ["Если планы поменяются, нужна новая ссылка?", "Нет. Внесите правки в редакторе и обновите приглашение. По прежней ссылке и QR-коду откроется новая версия. Если изменились время или место, предупредите гостей лично."],
-  ["Что останется после свадьбы?", "По той же ссылке можно показать благодарность гостям и поделиться ссылкой на свадебные фотографии. Включите этот режим заранее или переключите страницу сами после праздника."],
-];
-
-const chapters = [
-  ["01", "Обложка", "Фото, имена и характер", "#how"],
-  ["02", "День свадьбы", "Программа, карта и детали", "#features"],
-  ["03", "Оформление", "Авторские шаблоны", "#templates"],
-  ["04", "После свадьбы", "Благодарность и фотографии", "#after"],
+  ["Сколько стоит приглашение?", "«Фотостудия» бесплатна. В неё входят ваше фото, оформление, музыка, программа дня и сбор ответов гостей."],
+  ["Нужна ли регистрация?", "Нет. Приглашения хранятся в кабинете этого браузера. Не очищайте данные сайта и не используйте режим инкогнито: после закрытия окна можно потерять доступ к редактированию."],
+  ["Можно ли изменить уже отправленное приглашение?", "Да. Откройте проект в кабинете, внесите изменения и проверьте статус на вкладке «Публикация». Ссылка останется прежней."],
+  ["Как узнать, кто придёт?", "Гости отмечают своё участие прямо в приглашении. В кабинете вы увидите ответы, пожелания по меню и запросы на трансфер."],
+  ["Можно ли ограничить доступ?", "Да. Перед публикацией включите закрытое приглашение и сообщите гостям PIN-код отдельно."],
 ];
 
 export function Landing({ copy = {} }: { copy?: Copy }) {
   const theme = selectableEditorialThemes[0];
   const sample = makeEditorialDemo(theme);
-  return (
-    <main className={s.page} id="top" data-motion-landing="" data-landing-edition="editorial">
-      <ProductPreviewBridge screen="landing" />
-      <div className={s.opening}>
-        <header className={s.mast}>
-          <Link href="/" className={s.brand} aria-label="Vowly, на главную">vowly</Link>
-          <nav aria-label="Разделы сайта">
-            <a href="#templates">Шаблоны</a>
-            <a href="#how">Примерка</a>
-            <a href="#features">Для гостей</a>
-            <a href="#faq">Вопросы</a>
-          </nav>
-          <Link href="/dashboard" className={s.account}>Личный кабинет <ArrowUpRight size={16} aria-hidden /></Link>
-        </header>
-        <section className={s.hero} aria-labelledby="invitation-title" data-product-section="hero">
-          <div className={s.heading}>
-            <p className={s.kicker}><span /> Свадебные сайты · Vowly</p>
-            <h1 id="invitation-title" data-motion-headline="" data-product-field="landing.title">
-              {copy.title || <>Свадебное <em>приглашение</em></>}
-            </h1>
-            <p className={s.desc} data-product-field="landing.subtitle">{copy.subtitle || "Соберите всё о вашем дне в одной ссылке: гости увидят, где и когда встречаемся, а вы узнаете, кто придёт."}</p>
-            <div className={s.actions}>
-              <Link href="/create" className={s.primary}>
-                <span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span><ArrowRight size={19} aria-hidden />
-              </Link>
-              <a href="#templates" className={s.secondary}>
-                <span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть шаблоны"}</span>
-                <ArrowDown size={16} aria-hidden />
-              </a>
-            </div>
-            <p className={s.note} data-product-field="landing.badge">{copy.badge || "Можно начать без регистрации"}</p>
-          </div>
-          <figure className={s.album}>
-            <Link href={`/demo/${theme.slug}`} prefetch={false} aria-label="Открыть пример «Фотостудия»" className={s.heroArt}>
-              {sample.coverPhoto && <Image src={sample.coverPhoto} alt="" fill sizes="(max-width: 760px) 95vw, 48vw" loading="eager" fetchPriority="high" />}
-              <span className={s.frame} data-motion-ink="" aria-hidden />
-              <span className={s.light} data-motion-light="" aria-hidden />
-              <span className={s.artNames} aria-hidden>{sample.partnerOneName} <i>&amp;</i> {sample.partnerTwoName}</span>
-              <span className={s.artLink} aria-hidden><ArrowUpRight size={21} /></span>
-            </Link>
-            <figcaption className={s.albumCaption}><span>№ 01 / Фотостудия</span><span>Настоящий пример сайта <ArrowUpRight size={13} aria-hidden /></span></figcaption>
-          </figure>
-        </section>
+  return <main className={s.page} id="top" data-collection="lake">
+    <ProductPreviewBridge screen="landing"/>
+    <PageMotion/>
+    <section className={s.hero} data-product-section="hero">
+      <div className={s.heroImage} data-lake><Image src="/vowly/landing/lake.webp" fill preload unoptimized alt=""/></div>
+      <header className={s.mast}>
+        <a className={s.brand} href="#top" aria-label="Vowly">vowly.</a>
+        <nav aria-label="Разделы сайта"><a href="#templates">Коллекция</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
+        <Link className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Кабинет</Link>
+      </header>
+      <div className={s.words} data-enter>
+        <p className={s.label} data-product-field="landing.badge">{copy.badge || "Студия Vowly"}</p>
+        <h1 data-product-field="landing.title">{copy.title || <>Свадебные<br/><em>приглашения</em></>}</h1>
+        <p className={s.lead} data-product-field="landing.subtitle">{copy.subtitle || "Ваше фото, любимая песня и все детали свадьбы на одной странице."}</p>
+        <div className={s.actions}>
+          <Link className={s.primary} href="/create"><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span><ArrowRight size={19}/></Link>
+          <Link className={s.lineLink} href="/demo/in-frame" prefetch={false}><span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть пример"}</span><ArrowUpRight size={17}/></Link>
+        </div>
       </div>
-      <nav className={s.chapters} aria-label="Возможности свадебного сайта" data-product-section="stats">
-        {chapters.map(([number, name, description, href]) => <a href={href} key={number}>
-          <span>{number}</span><b>{name}</b><small>{description}</small>
-        </a>)}
-      </nav>
-
-      <CoverTrial theme={theme} photo={sample.coverPhoto} first={sample.partnerOneName}
-        second={sample.partnerTwoName} date={sample.weddingDate} />
-      <GuestStory slug={theme.slug} date={sample.weddingDate} events={sample.timelineEvents}
-        venue={sample.venueName} palette={sample.colorPalette} />
-      <TemplateGallery />
-      <section id="after" className={s.after} aria-labelledby="after-title" data-product-section="after">
-        <div className={s.afterImage}>
-          <Image src="/vowly/folk/portrait.webp" alt="" fill sizes="(max-width: 760px) 95vw, 45vw" />
-          <span aria-hidden>В &amp; С</span>
-        </div>
-        <div className={s.afterWords}>
-          <p className={s.kicker}><span /> Последняя глава</p>
-          <h2 id="after-title">Свадьба прошла.<br /><em>Ссылка осталась.</em></h2>
-          <p>Поблагодарите гостей и поделитесь фотографиями. По той же ссылке вместо программы и анкеты откроется страница о том, как всё было.</p>
-          <Link href="/demo/red-window/after-wedding" prefetch={false}>Увидеть, как это выглядит <ArrowUpRight size={17} aria-hidden /></Link>
-        </div>
-      </section>
-
-      <section className={s.faq} id="faq" aria-labelledby="questions-title" data-product-section="faq">
-        <h2 id="questions-title">Частые вопросы</h2>
-        <div>{questions.map(([question, answer]) => <details key={question}>
-          <summary>{question} <Plus size={21} strokeWidth={1.6} aria-hidden /></summary><p>{answer}</p>
-        </details>)}</div>
-      </section>
-      <section className={s.closing} aria-labelledby="closing-title" data-product-section="final">
-        <h2 id="closing-title">Кого позовём первым?</h2>
-        <Link href="/create" className={s.primary}>Создать приглашение</Link>
-      </section>
-      <footer className={s.footer}>
-        <a href="#top" className={s.brand} aria-label="Vowly, наверх">vowly</a>
-        <a href="#templates">Шаблоны</a>
-        <Link href="/privacy">О данных</Link>
-        <Link href="/dashboard">Кабинет пары</Link>
-        <a href="#top">Наверх <ArrowUp size={15} aria-hidden /></a>
-      </footer>
-    </main>
-  );
+      <div className={s.note} data-product-section="stats">
+        <a href="#templates"><ArrowDown size={18}/>К коллекции</a>
+        <span>Бесплатный шаблон · Без регистрации</span>
+      </div>
+    </section>
+    <section className={s.gallery} data-product-section="designs" id="templates">
+      <div className={s.heading}><p className={s.label}>Коллекция Vowly</p><h2>Выберите <em>ваш стиль</em></h2></div>
+      <div className={s.prints}>
+        {selectableEditorialThemes.map(item => <article key={item.slug} className={s.edition} data-style={item.slug}>
+          <Link className={s.print} href={"/demo/"+item.slug} aria-label={"Посмотреть пример · "+item.name} prefetch={false}>
+            <Image fill src={"/vowly/"+(prints[item.code as keyof typeof prints] ?? prints.EDITORIAL)+".webp"} alt="" sizes="(max-width:720px) 46vw, 23vw"/>
+            <span>{item.code === "EDITORIAL" ? "Бесплатно" : "Авторский"}</span>
+            <strong>{item.name}</strong>
+          </Link>
+          <div className={s.links}>
+            <Link href={"/demo/"+item.slug} prefetch={false}>Пример <ArrowUpRight size={15}/></Link>
+            <Link href={"/create?theme="+item.slug} aria-label={"Выбрать "+item.name} prefetch={false}>Выбрать <ArrowRight size={15}/></Link>
+          </div>
+        </article>)}
+      </div>
+    </section>
+    <section className={s.spread} id="how" data-product-section="how">
+      <Envelope/>
+      <div>
+        <p className={s.label}>Примерка обложки</p>
+        <h2>Впишите<br/><em>ваши имена</em></h2>
+        <p>Посмотрите, как они будут звучать вместе. Оформление и дату перенесём в редактор.</p>
+        <CinemaDialog kind="cover" label="Примерить обложку" data={{ theme, photo:sample.coverPhoto, first:sample.partnerOneName, second:sample.partnerTwoName, date:sample.weddingDate }}/>
+      </div>
+    </section>
+    <section className={s.guests} id="features" data-product-section="features">
+      <div>
+        <p className={s.label}>В день свадьбы</p>
+        <h2>Вы будете<br/><em>с нами?</em></h2>
+        <p>Отправьте ссылку близким. Они увидят программу, откроют маршрут и отметят, с кем придут. Ответы соберутся у вас в кабинете.</p>
+        <CinemaDialog kind="guest" label="Открыть анкету гостя" data={{ slug:theme.slug,date:sample.weddingDate,events:sample.timelineEvents,venue:sample.venueName,palette:sample.colorPalette }}/>
+      </div>
+      <div className={s.album}>
+        <Image src="/vowly/villa/courtyard.webp" alt="" width={740} height={493}/>
+        <Image src="/vowly/villa/table.webp" alt="" width={360} height={450}/>
+      </div>
+    </section>
+    <section className={s.after} id="after" data-product-section="after">
+      <Image fill src="/vowly/landing/atelier-finale.webp" alt="" sizes="100vw"/>
+      <div>
+        <p className={s.label}>После свадьбы</p>
+        <h2>Сохраните<br/><em>этот день</em></h2>
+        <p>По той же ссылке оставьте гостям фотографии и несколько слов благодарности.</p>
+        <Link className={s.lineLink} href="/demo/red-window/after-wedding" prefetch={false}>Открыть пример <ArrowUpRight size={16}/></Link>
+      </div>
+    </section>
+    <section id="faq" className={s.faq} data-product-section="faq">
+      <h2>Вопросы<br/><em>и ответы</em></h2>
+      <div>{questions.map(([question, answer]) => <details key={question}>
+        <summary>{question}<Plus size={19} aria-hidden /></summary><p>{answer}</p>
+      </details>)}</div>
+    </section>
+    <section className={s.finale} data-product-section="final">
+      <h2>Теперь <em>ваша история</em></h2>
+      <Link href="/create" className={s.primary}>Создать приглашение <ArrowRight size={18}/></Link>
+    </section>
+    <footer className={s.footer}>
+      <a className={s.brand} href="#top" aria-label="Vowly, наверх">vowly.</a>
+      <Link href="/privacy">О данных</Link><Link href="/dashboard">Кабинет пары</Link>
+    </footer>
+  </main>;
 }

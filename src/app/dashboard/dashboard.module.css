@@ -1,8 +1,8 @@
 /* The couple’s ledger. Site chrome is separate from the invitation artwork. */
 .desk {
   --desk-inset: clamp(16px, 2.45vw, 32px);
-  --desk-brass: var(--ledger-brass, #8b7143);
-  --desk-tint: #e9eee1;
+  --desk-brass: var(--ledger-brass, #746142);
+  --desk-tint: #e5eeec;
   --desk-shadow: 0 1px 2px #312c1910, 0 8px 24px #312c1907;
 }
 
@@ -27,7 +27,7 @@
   outline-offset: 3px;
 }
 .overview :is(.primary, .danger):focus-visible {
-  outline: 2px solid #fffdf6;
+  outline: 2px solid #ffffff;
   outline-offset: -5px;
 }
 .overview button:disabled { opacity: .65; }
@@ -111,14 +111,14 @@
   min-height: 128px;
   margin: 10px 10px 2px 0;
   padding: 17px 17%;
-  border: 1px solid #34432c;
+  border: 1px solid #183a40;
   border-radius: 12px;
   overflow: hidden;
   isolation: isolate;
   background:
     repeating-linear-gradient(0deg,#ebd6a80c 0 1px,transparent 1px 3px),
     repeating-linear-gradient(90deg,#ebd6a808 0 1px,transparent 1px 3px),
-    radial-gradient(ellipse at 75% 4%,#627253,#35482f 78%);
+    radial-gradient(ellipse at 75% 4%,#537375,#23464b 78%);
   box-shadow: inset 0 0 24px #17201750;
 }
 .photoMat::before {
@@ -129,7 +129,7 @@
   aspect-ratio: 1.65;
   transform: rotate(-15deg);
   border: 1px solid #e6d3a859;
-  background: linear-gradient(157deg,#5b6b4c,#3a4b33 72%);
+  background: linear-gradient(157deg,#426565,#23474a 72%);
   box-shadow: 0 -7px 22px #19271880;
 }
 .print {

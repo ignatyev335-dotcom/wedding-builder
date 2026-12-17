@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import type {
@@ -81,6 +81,7 @@ export function InvitationPreview({
   personalizedGuest = null,
   previewMode,
   onChooseCover,
+  sectionControl,
   coverPreviewFeed,
   isPublic = false,
   previewAfterWedding = false,
@@ -100,6 +101,7 @@ export function InvitationPreview({
   personalizedGuest?: PersonalizedGuest | null;
   previewMode?: "mobile" | "desktop";
   onChooseCover?: () => void;
+  sectionControl?: (block: import("@/features/studio/sections").StudioBlock | "HERO") => ReactNode;
   coverPreviewFeed?: CoverPreviewFeed;
 }) {
   const draft = useWeddingStore();
@@ -306,6 +308,7 @@ export function InvitationPreview({
           }}
         />
       )}
+      {!isPublic && sectionControl?.("RSVP")}
     </section>
   );
 
@@ -320,6 +323,7 @@ export function InvitationPreview({
               sizes="(max-width: 650px) 90vw, 320px" /></li>)}
           </ul> : <LoveStoryGallery photos={galleryPhotos} villaLanguage={villa ? language : undefined}/>}
           {villa && <p data-villa-gallery-hint="">{{RU:"Нажмите на фото, чтобы открыть его",EN:"Tap a photo to open it",ZH:"点击照片查看大图"}[language]}</p>}
+          {!isPublic && sectionControl?.("GALLERY")}
         </section>
       )}
 
@@ -365,6 +369,7 @@ export function InvitationPreview({
             collection={universalDesign}
             villa={villa}
           />
+          {!isPublic && sectionControl?.("COUNTDOWN")}
         </section>
       )}
 
@@ -410,6 +415,7 @@ export function InvitationPreview({
               </div>
             </>
           )}
+          {!isPublic && sectionControl?.("TIMELINE")}
         </section>
       )}
 
@@ -444,6 +450,7 @@ export function InvitationPreview({
               ))}
             </div>
           )}
+          {!isPublic && sectionControl?.("DRESS_CODE")}
         </section>
       )}
 
@@ -480,6 +487,7 @@ export function InvitationPreview({
               villa={villa}
             />
           )}
+          {!isPublic && sectionControl?.("MAP")}
         </section>
       )}
 
@@ -507,6 +515,7 @@ export function InvitationPreview({
           ) : !transferDescription?.trim() && (
             <p>{{ RU: "Время и место сбора сообщим позже.", EN: "Pick-up details will follow.", ZH: "集合时间和地点将另行通知。" }[language]}</p>
           )}
+          {!isPublic && sectionControl?.("TRANSFER")}
         </section>
       )}
 
@@ -550,6 +559,7 @@ export function InvitationPreview({
               })}
             </div>
           )}
+          {!isPublic && sectionControl?.("WISHLIST")}
         </section>
       )}
 
@@ -578,6 +588,7 @@ export function InvitationPreview({
               </a>
             </div>
           )}
+          {!isPublic && sectionControl?.("COORDINATOR")}
         </section>
       )}
 
@@ -606,6 +617,7 @@ export function InvitationPreview({
               </details>
             ))}
           </div>
+          {!isPublic && sectionControl?.("FAQ")}
         </section>
       )}
 
@@ -709,6 +721,7 @@ export function InvitationPreview({
           {sample && <button type="button" className={themeStyle.examplePhoto} onClick={onChooseCover}>
             Пример фото · <strong>Добавить своё</strong>
           </button>}
+          {!isPublic && sectionControl?.("HERO")}
         </section>
       ) : (
         <section
@@ -772,6 +785,7 @@ export function InvitationPreview({
           </h1>
           <p>{activePostWeddingMode ? "Спасибо, что были с нами!" : formattedDate}</p>
           <span className="wedding-scroll-line" />
+          {!isPublic && sectionControl?.("HERO")}
         </section>
       )}
 
@@ -816,6 +830,7 @@ export function InvitationPreview({
               calendarStyle={calendarStyle}
             />
           )}
+          {!isPublic && sectionControl?.("WELCOME")}
         </section>
       )}
 

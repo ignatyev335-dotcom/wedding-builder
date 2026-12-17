@@ -2,7 +2,7 @@
 
 import {
   ArrowLeft, Check, CloudAlert, FolderClosed,
-  Eye, LoaderCircle, Monitor, Palette, Rows3, Send, Smartphone, UsersRound,
+  Eye, Pencil, LoaderCircle, Monitor, Palette, Rows3, Send, Smartphone, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
@@ -65,6 +65,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const [detail, setDetail] = useState<ContentBlockCode | "HERO" | undefined>(initialGallery ? "GALLERY" : undefined);
   const [guestSection, setGuestSection] = useState<GuestSection | undefined>(initialTab === "crew" ? "day" : initialGuestSection);
   const [editTarget, setEditTarget] = useState<EditTarget>();
+  const [picking, setPicking] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const [playVillaIntro, setPlayVillaIntro] = useState(false);
   const [coverFeed] = useState(createCoverPreviewFeed);
@@ -89,6 +90,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const designPolicy = useWeddingStore(state=>state.designPolicy);
   const designTheme = useWeddingStore(state=>state.currentTheme);
   const edition: DesignEdition = designTheme !== "VILLA_TOSCANA" && designPolicy !== "TEMPLATE_TIERS" ? "legacy" : designTheme === "EDITORIAL" ? "free" : "author";
+  const canPick = edition === "free" && (tab === "content" || tab === "design");
+  const interactive = canPick && (!expanded || picking);
   const availableDesign = designSectionsFor(edition, isPhotoTheme(designTheme));
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
@@ -269,14 +272,21 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     };
   }, [go, expanded, closePreview]);
 
-  function openPreview(block?: PreviewChapter, trigger?: HTMLElement, intro = false) {
+  function openPreview(block?: PreviewChapter, trigger?: HTMLElement, intro = false, pick = false) {
     opener.current = trigger ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null);
     editorTop.current = form.current ? studioScrollPort(form.current).position : 0;
     flushPendingEdits();
+    setPicking(pick);
     setPlayVillaIntro(intro);
     setExpanded(true);
     aim(block);
     requestAnimationFrame(() => canvas.current?.focus({ preventScroll: true }));
+  }
+
+  function editSection(block: EditTarget["block"]) {
+    if (block === "RSVP") go("guests", "RSVP");
+    else if (block === "COUNTDOWN") go("design", block, undefined, "date");
+    else go("content", undefined, { block });
   }
 
   if (!ready) {
@@ -287,7 +297,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-guests={guests}>
         {expanded ? (
           <header className={s.reviewBar} data-studio-topbar>
-            <span className={s.reviewTitle}>{tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>
+            <span className={s.reviewTitle}>{picking ? "Нажмите на раздел, чтобы его изменить" : tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>
           </header>
         ) : <>
           <div className={s.topBar} data-studio-topbar>
@@ -347,7 +357,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   <ArrowLeft size={17}/> {tab === "media" && mediaReturn === "publish" ? "К публикации" :
                     (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
                 </button>}
-                {tab === "content" ? <ContentEditor go={go} focus={aim} preview={openPreview}
+                {tab === "content" ? <ContentEditor pickSection={canPick ? () => openPreview("HERO", undefined, false, true) : undefined} go={go} focus={aim} preview={openPreview}
                   editCover={availableDesign.includes("cover") ? () => openDesign("cover", true) : undefined}
                   editTarget={editTarget} previewSections={sections}/> :
                   tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={go} focus={aim} preview={openPreview}
@@ -389,9 +399,23 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             {unavailable && <p className={s.missing} role="status">
               Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
             </p>}
-            <div ref={canvas} className={s.paper} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
+            <div ref={canvas} className={s.paper} data-interactive={interactive || undefined}
+              onClick={interactive ? event => {
+                const node = event.target;
+                if (!(node instanceof Element) || node.closest("a,button,input,label,textarea,select,summary,[role=button]") ||
+                    !window.getSelection()?.isCollapsed) return;
+                const code = node.closest<HTMLElement>("[data-vowly-block]")?.dataset.vowlyBlock as PreviewChapter | undefined;
+                if (!code || code === "POST_WEDDING" || !sections.includes(code)) return;
+                if (code === "HERO" && !node.closest("[data-photo-content]")) openDesign("cover", true);
+                else editSection(code);
+              } : undefined} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
               <InvitationPreview previewMode={coverDevice} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"} allowVillaIntro={expanded && playVillaIntro}
-                onChooseCover={!expanded && edition === "free" && tab !== "after" ? () => openDesign("cover", true) : undefined}/>
+                sectionControl={interactive ? code => <button type="button" className={s.chapterEdit}
+                  data-edit-chapter={code} onClick={() => editSection(code)}
+                  aria-label={"Изменить: " + (code === "HERO" ? "имена и дату" : chapterTitles[code])}>
+                  <Pencil size={15} strokeWidth={1.7} aria-hidden/>
+                </button> : undefined}
+                onChooseCover={(!expanded || interactive) && edition === "free" && tab !== "after" ? () => openDesign("cover", true) : undefined}/>
             </div>
           </section>}
         </div>
