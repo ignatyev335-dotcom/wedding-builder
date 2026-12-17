@@ -52,12 +52,6 @@ const emptyGuestForm: GuestFormState = {
   tags: [],
 };
 
-const languageLabels: Record<LanguageCode, string> = {
-  RU: "Русский",
-  EN: "English",
-  ZH: "中文",
-};
-
 const tagLabels: Record<GuestTagCode, string> = {
   FAMILY: "Семья",
   FRIENDS: "Друзья",
@@ -183,9 +177,8 @@ function GuestTags({ tags, toggle, disabled }: {
   );
 }
 
-function GuestRow({ guest, language, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag, changeLanguage }: {
+function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag }: {
   guest: GuestResponse;
-  language: LanguageCode;
   linksReady: boolean;
   copied: boolean;
   manualLink?: string;
@@ -193,7 +186,6 @@ function GuestRow({ guest, language, linksReady, copied, manualLink, disabled, d
   declinedView: boolean;
   copy: () => void;
   toggleTag: (tag: GuestTagCode) => void;
-  changeLanguage: (language: LanguageCode) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
   const partner = guest.isCouple ? guest.partnerName : guest.plusOneName;
@@ -206,7 +198,7 @@ function GuestRow({ guest, language, linksReady, copied, manualLink, disabled, d
     : guest.isCouple ? "Придёт только " + (guest.attendanceChoice === "PRIMARY" ? guest.name : partner)
     : "Придёт";
   const tags = guest.tags ?? [];
-  const meta = [guest.phone, languageLabels[guest.inviteLanguage ?? language],
+  const meta = [guest.phone,
     ...(expanded ? [] : tags.map((tag) => tagLabels[tag]))].filter(Boolean).join(" · ");
   const answers: [string, string][] = [];
   if (expanded) {
@@ -260,14 +252,7 @@ function GuestRow({ guest, language, linksReady, copied, manualLink, disabled, d
       <div id={"guest-details-" + guest.id} hidden={!expanded}>
         {expanded && <div className={s.detail}>
           <GuestTags tags={tags} disabled={disabled} toggle={toggleTag}/>
-          <label className={s.field}>
-            Язык приглашения
-            <select aria-label={"Язык приглашения: " + name} disabled={disabled}
-              value={guest.inviteLanguage ?? language}
-              onChange={(event) => changeLanguage(event.target.value as LanguageCode)}>
-              {Object.entries(languageLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-            </select>
-          </label>
+
           {answers.length > 0 && (
             <dl className={s.answers}>
               {answers.map(([label, value], index) => (
@@ -283,13 +268,13 @@ function GuestRow({ guest, language, linksReady, copied, manualLink, disabled, d
 
 export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const {
-    siteId, status, language, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
+    siteId, status, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
     setRsvpQuestionSetting, setGuests, updateGuest,
   } = useWeddingStore();
   const linksReady = status === "PUBLISHED";
   const api = siteId && siteId !== "quiz-draft"
     ? "/api/wedding-sites/" + encodeURIComponent(siteId) + "/guests" : null;
-  const [guestForm, setGuestForm] = useState<GuestFormState>({ ...emptyGuestForm, inviteLanguage: language });
+  const [guestForm, setGuestForm] = useState<GuestFormState>(emptyGuestForm);
   const [bulkGuests, setBulkGuests] = useState("");
   const [batch, setBatch] = useState(false);
   const addressee = [guestForm.name.trim(), guestForm.isCouple && guestForm.partnerName.trim()]
@@ -407,7 +392,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       }
       setNotice("Добавлено приглашений: " + created.length + ".");
       if (batch) setBulkGuests("");
-      else setGuestForm({ ...emptyGuestForm, inviteLanguage: guestForm.inviteLanguage });
+      else setGuestForm(emptyGuestForm);
       setFilter("ALL");
       setSearch("");
     } catch {
@@ -417,7 +402,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
     }
   }
 
-  async function updateGuestDetails(guest: GuestResponse, changes: { tags: GuestTagCode[] } | { inviteLanguage: LanguageCode }) {
+  async function updateGuestDetails(guest: GuestResponse, changes: { tags: GuestTagCode[] }) {
     if (!api || isLoading) return;
     setMutating(true);
     setError(null);
@@ -429,15 +414,11 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       });
       if (!response.ok) throw new Error();
       const saved = await response.json() as { guest: GuestResponse };
-      if (saved.guest?.id !== guest.id ||
-        ("inviteLanguage" in changes && saved.guest.inviteLanguage !== changes.inviteLanguage)) throw new Error();
+      if (saved.guest?.id !== guest.id) throw new Error();
       if (useWeddingStore.getState().siteId !== siteId) return;
       updateGuest(saved.guest);
-      if ("inviteLanguage" in changes) setNotice("Язык приглашения изменён. Ссылка осталась прежней.");
     } catch {
-      setError("inviteLanguage" in changes
-        ? "Не удалось изменить язык приглашения. Повторите попытку."
-        : "Не удалось обновить теги. Повторите попытку.");
+      setError("Не удалось обновить теги. Повторите попытку.");
     } finally {
       setMutating(false);
     }
@@ -576,13 +557,12 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
           </div>}
           <div className={s.roster} aria-busy={isLoading}>
             {filteredGuests.map((guest) => (
-              <GuestRow key={guest.id} guest={guest} language={language}
+              <GuestRow key={guest.id} guest={guest}
                 declinedView={filter === "DECLINED"}
                 linksReady={linksReady} copied={!!copiedToken && copiedToken === guest.magicToken}
                 manualLink={manualLink?.id === guest.id ? manualLink.url : undefined}
                 disabled={isLoading || !api} copy={() => void copyGuestLink(guest)}
-                toggleTag={(tag) => void updateGuestDetails(guest, { tags: toggleTag(guest.tags ?? [], tag) })}
-                changeLanguage={(inviteLanguage) => void updateGuestDetails(guest, { inviteLanguage })}/>
+                toggleTag={(tag) => void updateGuestDetails(guest, { tags: toggleTag(guest.tags ?? [], tag) })}/>
             ))}
             {!filteredGuests.length && <div className={s.empty}>
               <span className={s.emptyIcon}><UsersRound size={22} aria-hidden/></span>
@@ -620,7 +600,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                 </label>)}
             </div>
           </div>
-          <div className={s.formGrid} data-single={!batch && !guestForm.isCouple} data-pair={!batch && guestForm.isCouple}>
+          <div className={s.formGrid} data-pair={!batch && guestForm.isCouple}>
             {batch ? (
               <label className={s.wide}>
                 <span>Список гостей · до 100 строк</span>
@@ -647,13 +627,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                   onChange={(event) => setGuestForm({ ...guestForm, phone: event.target.value })}/>
               </label>
             </>}
-            <label className={s.field}>
-              Язык приглашения
-              <select value={guestForm.inviteLanguage} onChange={(event) =>
-                setGuestForm({ ...guestForm, inviteLanguage: event.target.value as LanguageCode })}>
-                {Object.entries(languageLabels).map(([value, name]) => <option key={value} value={value}>{name}</option>)}
-              </select>
-            </label>
+
             {!batch && <>
               <div className={s.wide}>
                 <span>Теги</span>

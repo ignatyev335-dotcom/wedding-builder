@@ -1,0 +1,45 @@
+.bar {
+  --ink: #412e32;
+  --paper: #fcf8f2;
+  --trim: #482d3221;
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+  padding: env(safe-area-inset-top, 0px) max(10px, env(safe-area-inset-right), (100% - 880px) / 2)
+    0 max(14px, env(safe-area-inset-left), (100% - 880px) / 2);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: inset 0 -1px var(--trim);
+  font: 500 14px/1.3 "Vowly UI", "Segoe UI", sans-serif;
+  text-align: left;
+  hyphens: none;
+}
+.bar:has(+ [data-invitation-theme="FIREBIRD"]) { --paper: #132821; --ink: #ffe4ab; --trim: #c2915744; }
+.bar:has(+ [data-invitation-theme="FOLK"]) { --paper: #fff3da; --ink: #791c18; }
+.bar:has(+ [data-invitation-theme="VILLA_TOSCANA"]) { --paper: #f7f1e6; --ink: #404629; }
+.track, .bar button { display: flex; align-items: center; gap: 8px; }
+.track { min-width: 0; }
+.track span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.track svg { flex: none; }
+.bar button {
+  position: relative; isolation: isolate; flex: none;
+  padding: 0 12px; min-height: 48px; color: inherit; background: none;
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; border: 0;
+}
+.bar button::before {
+  content: ""; position: absolute; inset: 6px 0; z-index: -1;
+  border-radius: 24px; background: var(--trim);
+}
+.bar button[aria-pressed="true"] { color: var(--paper); }
+.bar button[aria-pressed="true"]::before { background: var(--ink); }
+.bar button svg { fill: currentColor; }
+.bar button:focus-visible { outline: 2px solid var(--ink); outline-offset: -3px; border-radius: 24px; }
+/* The global overflow-x:hidden creates a second scroll container on body. */
+:global(body):has(:global(.public-invitation) > .bar) { overflow-x: clip; }
+:global(html):has(:global(.public-invitation) > .bar) { scroll-padding-block-start: calc(50px + env(safe-area-inset-top)); }
+:global([data-vowly-studio]) .bar + [data-invitation-theme] [data-vowly-block] { scroll-margin-block-start: 52px; }

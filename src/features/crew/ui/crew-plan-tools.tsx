@@ -11,6 +11,8 @@ type Props = {
   total: number;
   scope: CrewPlanScope;
   memberName?: string;
+  nextAssignee?: string;
+  mine: number;
   personal: boolean;
   status: "all" | CrewStatus;
   select: (scope: CrewPlanScope) => void;
@@ -20,7 +22,7 @@ type Props = {
   createDisabled: boolean;
 };
 
-export function CrewPlanTools({ plan, total, scope, memberName, personal, status, select, setStatus, jump, create, createDisabled }: Props) {
+export function CrewPlanTools({ plan, total, scope, memberName, nextAssignee, mine, personal, status, select, setStatus, jump, create, createDisabled }: Props) {
   const { next, count, done, needsOwner } = plan;
   const queue = scope === "unassigned";
   const complete = count > 0 && done === count;
@@ -30,7 +32,9 @@ export function CrewPlanTools({ plan, total, scope, memberName, personal, status
       {next ? <button type="button" className={s.nextTask} data-crew-jump="" onClick={jump}>
         <strong className={s.nextTime}>{next.time || "—"}</strong>
         <span>
-          <small>{queue ? "Нужен ответственный" : scope === "mine" ? "Ваша следующая задача" : "Дальше по плану"}</small>
+          <small>{queue ? "Нужен ответственный" : scope === "mine" ? "Ваша следующая задача" : "Дальше по плану"}
+            {scope !== "mine" && nextAssignee && <> · {nextAssignee}</>}
+          </small>
           <span>{next.description.trim() || "Задача без описания"}</span>
         </span>
         <ArrowDown size={18} aria-hidden="true" />
@@ -52,7 +56,7 @@ export function CrewPlanTools({ plan, total, scope, memberName, personal, status
           <button type="button" aria-label="Все задачи" aria-pressed={scope === "all"}
             onClick={() => select("all")}>Все <span>{total}</span></button>
           {personal && <button type="button" aria-label="Мои задачи" aria-pressed={scope === "mine"}
-            onClick={() => select("mine")}>Мои</button>}
+            onClick={() => select("mine")}>Мои <span>{mine}</span></button>}
           {create && (needsOwner > 0 || queue) && <button type="button" data-crew-unassigned=""
             aria-label="Без ответственного" aria-pressed={queue} onClick={() => select(queue ? "all" : "unassigned")}>
             Без ответственного <span>{needsOwner}</span>

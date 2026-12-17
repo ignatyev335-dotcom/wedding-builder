@@ -323,14 +323,14 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     });
   }
 
-  function edit(task?: CrewTask) {
+  function edit(task?: CrewTask, forMember?: string) {
     if (!manage || draft) return;
     if (task) {
       const { time, description, contactPerson, assigneeId } = task;
       const base = { time, description, contactPerson, assigneeId };
       setDraft({ ...base, taskId: task.id, base });
     } else {
-      const memberId = typeof scope === "object" ? scope.memberId : scope === "mine" ? view?.memberId : null;
+      const memberId = forMember ?? (typeof scope === "object" ? scope.memberId : scope === "mine" ? view?.memberId : null);
       const assigneeId = view?.members.find(member => member.id === memberId)?.id ?? null;
       setDraft({ time: "", description: "", contactPerson: "", assigneeId });
     }
@@ -371,7 +371,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       return next;
     });
   }
-  const roleTitle = view ? actor?.jobTitle || crewRoleLabels[view.role] : "";
+  const roleTitle = view ? crewRoleLabels[view.role] : "";
 
   return <main className={s.workspace} data-crew-workspace="" data-crew-workspace-role={view?.role}>
     <div className={s.paper}>
@@ -392,6 +392,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
           </div>
           {view && <div className={s.actor}>
             <strong>{view.name}</strong>
+            {actor?.jobTitle && actor.jobTitle !== roleTitle && <span>{actor.jobTitle}</span>}
             {view.name !== roleTitle && <span>{roleTitle}</span>}
           </div>}
         </div>
@@ -414,16 +415,22 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       </div> : pane === "team" ? <CrewPeople role={view.role} actorId={view.memberId}
         members={view.members} details={roster} busy={busy} loading={rosterLoading}
         tasks={total} showTasks={showMember}
+        assign={manage && !draft && total.length < taskLimit ? memberId => {
+          showMember(memberId);
+          edit(undefined, memberId);
+        } : undefined}
         invite={(name, role, jobTitle, responsibility) => changeMember("invite", { name, role, jobTitle, responsibility })}
         update={(memberId, name, jobTitle, responsibility, previous) => changeMember("update", { memberId, name, jobTitle, responsibility, previous })}
         revoke={memberId => changeMember("revoke", { memberId })}
         invitation={link} dismiss={() => setLink(null)} />
       : <section className={s.plan} aria-labelledby="crew-plan-title" aria-busy={busy}>
-        {actor?.responsibility && <aside className={s.personalBrief}>
-          <strong>Ваша зона ответственности</strong>
-          <p>{actor.responsibility}</p>
+        {actor && (actor.responsibility || !manage) && <aside className={s.personalBrief}>
+          {actor.responsibility && <><strong>Ваша зона ответственности</strong><p>{actor.responsibility}</p></>}
+          {!manage && <p className={s.accessLine}>Можно менять статус своих задач и обсуждать весь план.</p>}
         </aside>}
         <CrewPlanTools plan={plan} total={total.length} scope={scope} memberName={selectedMember?.name}
+          nextAssignee={view.members.find(person => person.id === plan.next?.assigneeId)?.name}
+          mine={view.memberId ? total.filter(task => task.assigneeId === view.memberId).length : 0}
           status={status} setStatus={setStatus} personal={Boolean(view.memberId)} select={selectScope} jump={jumpToTask}
           create={manage ? () => edit() : undefined} createDisabled={busy || total.length >= taskLimit || Boolean(draft)} />
 
@@ -439,10 +446,11 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
             busy={busy} editLocked={Boolean(draft)} edit={() => edit(task)} mutate={mutate} />)}
         </div> : !draft && <div className={s.empty}>
           <CalendarClock size={23} aria-hidden="true" />
-          <h3>{total.length ? scope === "unassigned" ? "Все задачи распределены" : "Задач не найдено" : "Тайминг пока пуст"}</h3>
-          <p>{total.length ? scope === "unassigned" ? "У каждой открытой задачи есть ответственный." : "Попробуйте изменить фильтры." : manage
-            ? "Добавьте время, задачу и человека, который за неё отвечает."
-            : "Организатор ещё не добавил рабочие задачи."}</p>
+          <h3>{!total.length ? "Тайминг пока пуст" : scope === "unassigned" ? "Все задачи распределены"
+            : !plan.count && scope === "mine" ? "Вам пока не назначили задач" : "Задач не найдено"}</h3>
+          <p>{!total.length ? manage ? "Начните с первой задачи. Ответственного можно выбрать позже." : "Организатор ещё не добавил рабочие задачи."
+            : scope === "unassigned" ? "У каждой открытой задачи есть ответственный."
+            : !plan.count && scope === "mine" ? "Пока можно посмотреть общий план дня." : "Попробуйте изменить фильтры."}</p>
           {total.length > 0 && <button type="button" className={s.secondary}
             onClick={() => selectScope("all")}>Показать все задачи</button>}
         </div>}

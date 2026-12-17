@@ -92,6 +92,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
 
   const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
       <h1 className={s.visuallyHidden}>Шаблоны</h1>
+      {edition !== "legacy" && <p className={d.catalogNote}>
+        В «Фотостудии» вы выбираете палитру и музыку, а публикация бесплатна.
+        Примерьте премиум-шаблоны с авторскими иллюстрациями и анимацией бесплатно на своих данных.
+      </p>}
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
           const chosen = item.code === v.currentTheme && !legacyPhoto;
@@ -101,18 +105,18 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
             <button type="button" className={d.theme} aria-pressed={chosen}
               data-editor-theme={item.slug} data-with-photo={withPhoto}
               data-template-tier={edition === "legacy" ? undefined : item.code === "EDITORIAL" ? "free" : "author"}
-              aria-label={item.name} aria-describedby={"cover-kind-" + item.slug}
+              aria-label={item.name} aria-describedby={(edition === "legacy" ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code)}>
               <span className={d.thumb} aria-hidden="true">
                 <InvitationCover compact {...designProof(v, item.code, "catalog")}/>
                 {chosen && <span className={d.mark}><Check size={17}/></span>}
               </span>
               <span className={d.themeTitle}>{item.name}</span>
-              {edition !== "legacy" && <span className={d.tier} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
+              {edition !== "legacy" && <span className={d.tier} id={"tier-" + item.slug} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
                 {item.code === "EDITORIAL" ? "Бесплатный" : "Премиум"}
               </span>}
               <span className={d.kind} id={"cover-kind-" + item.slug}>
-                {item.code === "VILLA_TOSCANA" ? "С фото или без" : example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}
+                {item.code === "VILLA_TOSCANA" || item.code === "WHISPER" ? "С фото или без" : example ? "Фото для примера" : withPhoto ? "Ваше фото" : "Без фото"}
               </span>
             </button>
             {item.code !== v.currentTheme && <button type="button" className={d.compare}
@@ -147,9 +151,14 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, focu
         <strong>{selected.code === "VILLA_TOSCANA" ? "Villa Toscana · Авторское приглашение" : "Готовый авторский дизайн"}</strong>
         <span>{selected.code === "FIREBIRD"
           ? "За расписными створками появится ваш портрет. Добавьте фото на обложку, а имена и детали дня укажите в «Содержании»."
+          : selected.code === "FOLK"
+          ? "Резные ставни откроют ваш портрет. Добавьте фото в «Обложке»."
+          : selected.code === "WHISPER"
+          ? "Льняная бумага и тонкая веточка. Приглашение без музыки. В «Обложке» можно добавить портрет или оставить имена и дату."
           : selected.code === "VILLA_TOSCANA"
           ? "В «Содержании» укажите имена, дату и место встречи. Инициалы на печати и календарь обновятся сами. В «Обложке» можно добавить портрет или оставить вид на Тоскану."
           : "Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми."}</span>
+        {selected.music.url && <span>Музыка приглашения: «{selected.music.title}». Гость может выключить её вверху страницы.</span>}
       </div>}
       {compare && <CompareDesigns selected={selected} candidate={compare} choices={selectableEditorialThemes.filter(({ code }) => code !== selected.code)}
         dismiss={() => setCompare(undefined)}

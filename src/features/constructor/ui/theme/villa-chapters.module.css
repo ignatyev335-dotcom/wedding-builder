@@ -751,54 +751,6 @@
 .edition .keepsake img { display: block; width: 100%; height: auto; }
 .edition [data-vowly-block="POST_WEDDING"] > small { color: var(--villa-muted); font: 400 13px/1.55 var(--villa-body); }
 
-/* In the constructor the player belongs to its own scrollport. On a
-   public invitation it follows the viewport, above the phone safe area. */
-.edition[data-invitation-theme] [data-cover-audio] {
-  position: sticky;
-  z-index: 20;
-  top: calc(100% - 66px - env(safe-area-inset-bottom));
-  width: 48px;
-  height: 48px;
-  margin: 0 18px -48px auto;
-}
-:global(.public-invitation) .edition[data-invitation-theme] [data-cover-audio] {
-  position: fixed;
-  inset: auto calc(18px + env(safe-area-inset-right)) calc(18px + env(safe-area-inset-bottom)) auto;
-  margin: 0;
-}
-.edition [data-cover-audio] > button {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  color: var(--villa-olive);
-  background: var(--villa-ivory);
-  border: 1px solid var(--villa-sage);
-  box-shadow: none;
-}
-.edition [data-cover-audio] button > :is(span, svg) { display: none; }
-.edition [data-cover-audio] button[aria-pressed="false"]::before {
-  content: "";
-  width: 24px;
-  height: 24px;
-  background: currentColor;
-  mask: url("/vowly/villa/icon-music.svg") center / contain no-repeat;
-}
-.edition [data-cover-audio] button[aria-pressed="true"] { background: var(--villa-olive); color: var(--villa-ivory); }
-.edition [data-cover-audio] button[aria-pressed="true"] > svg:first-child { display: block; }
-.edition [data-cover-audio] > [role="alert"] {
-  position: absolute;
-  right: 0;
-  bottom: 56px;
-  width: min(240px, 75cqi);
-  margin: 0;
-  background: var(--villa-ivory);
-  color: var(--villa-error);
-}
-.edition:has([data-vowly-block="RSVP"] :is(input, textarea, select):focus) [data-cover-audio] { visibility: hidden; }
-
 .edition[data-invitation-theme] [data-vowly-block] > .rubric,
 .edition .closing .rubric { display:none; }
 .edition[data-invitation-theme] [data-vowly-block]:not([data-vowly-block="HERO"]) > h2,

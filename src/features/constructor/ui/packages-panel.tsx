@@ -44,7 +44,6 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
   const [telegramLink, setTelegramLink] = useState("");
   const [publishError, setPublishError] = useState("");
   const [photoRequired, setPhotoRequired] = useState(false);
-  const [publishSuccess, setPublishSuccess] = useState("");
   const [isPublishing, setIsPublishing] = useState(false);
   const [linkFeedback, setLinkFeedback] = useState("");
   const [manualCopy, setManualCopy] = useState(false);
@@ -215,7 +214,6 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
     setIsPublishing(true);
     setPhotoRequired(false);
     setPublishError("");
-    setPublishSuccess("");
 
     try {
       const draftVersion = await persistSiteExtras();
@@ -241,7 +239,6 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
         publishedAt: payload.publishedAt ?? null, draftVersion: draftVersion ?? "",
         publicPath: slug ? "/wedding/" + encodeURIComponent(slug) : null,
       });
-      setPublishSuccess("Приглашение опубликовано.");
     } catch (error) {
       setPublishError(error instanceof Error ? error.message : "Не удалось опубликовать приглашение.");
     } finally {
@@ -262,7 +259,6 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
   const labelByStage = {
     draft: ["Черновик", "После публикации гости смогут открыть приглашение по ссылке."],
     archived: ["Снято с публикации", "Ссылка закрыта. Настройки и ответы гостей на месте."],
-    clean: ["Приглашение открыто гостям", "После сохранения правки сразу видны по этой же ссылке."],
     dirty: !publicPath
       ? ["Ссылка пока недоступна", "Снимите приглашение с публикации в личном кабинете, затем опубликуйте его заново."]
       : result?.coverRequired
@@ -274,23 +270,23 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
     offline: ["Не удалось проверить ссылку", "Проверьте соединение и повторите проверку."],
   } as const;
 
+  const showControls = stage !== "clean" || locked || showPhoto;
+  const message = locked
+    ? ["Бесплатный предпросмотр", (published ? "Гости по вашей ссылке видят прежнюю версию. " : "") +
+      "Этот премиум-дизайн пока можно только примерить. Чтобы опубликовать приглашение бесплатно, выберите «Фотостудию»."]
+    : stage === "clean" ? null : labelByStage[stage];
+
   return (
     <>
-      <section className={p.controls} aria-label="Публикация приглашения" data-publication-stage={stage}>
-        <header className={p.heading}>
-          <p className={p.eyebrow}>Свадебное приглашение</p>
-          <h1 className={s.heading}>Публикация</h1>
-        </header>
-        <div className={p.state} data-state={stage} role="status">
+      {showControls && <section className={p.controls} aria-label="Публикация приглашения" data-publication-stage={stage}>
+        {message && <div className={p.state} data-state={stage} role="status">
           <div className={p.stateLabel}>
             <span className={p.dot} aria-hidden />
-            <strong>{locked ? "Бесплатный предпросмотр" : labelByStage[stage][0]}</strong>
+            <strong>{message[0]}</strong>
           </div>
-          <p>{locked ? (published ? "Гости по вашей ссылке видят прежнюю версию. " : "") +
-            "Этот премиум-дизайн пока можно только примерить. Чтобы опубликовать приглашение бесплатно, выберите «Фотостудию»."
-            : labelByStage[stage][1]}</p>
+          <p>{message[1]}</p>
           {locked && <button className={p.subtle} type="button" onClick={onTemplates}>Выбрать шаблон</button>}
-        </div>
+        </div>}
 
         {!locked && showPhoto && <button type="button" className={p.blocker} data-testid="publish-add-photo"
           onClick={() => window.dispatchEvent(new Event("vowly-open-media"))}>
@@ -311,12 +307,7 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
           {accessBlocksPublish && !accessSaving && <p className={p.error}>Сохраните настройки доступа ниже или отмените правки PIN.</p>}
         </div>}
         {stage === "offline" && <button type="button" className={p.subtle} onClick={refresh}>Проверить ещё раз</button>}
-        {publishSuccess && <p role="status" className={p.success}><Check size={16} aria-hidden />{publishSuccess}</p>}
         {publishError && !locked && <p role="alert" className={p.error}>{publishError}</p>}
-        {connectAccount && <aside className={p.account}>
-          <span>Сейчас проект доступен для редактирования только в этом браузере.</span>
-          <a href={connectAccount}>Сохранить в кабинете <ArrowUpRight size={15} aria-hidden /></a>
-        </aside>}
         {!published && (draftPath ? <a className={p.preview} href={draftPath} target="_blank" rel="noopener noreferrer"
           data-testid="publication-preview" onClick={event => {
             if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -329,10 +320,10 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
         </a> : <button className={p.preview} type="button" data-testid="publication-preview" onClick={onPreview}>
           <Eye size={17} aria-hidden /> Посмотреть как гость
         </button>)}
-      </section>
+      </section>}
 
       {publishedUrl && (
-        <section className={p.share} aria-label="Отправка приглашения">
+        <section className={p.share} aria-label="Отправка приглашения" data-publication-stage={showControls ? undefined : stage}>
           <div className={p.shareHeader}>
             <Link2 size={17} aria-hidden />
             <h2>Общая ссылка для гостей</h2>
@@ -363,6 +354,11 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
           </div>
         </section>
       )}
+
+      {connectAccount && <aside className={p.account}>
+        <span>Сейчас проект доступен для редактирования только в этом браузере.</span>
+        <a href={connectAccount}>Сохранить в кабинете <ArrowUpRight size={15} aria-hidden /></a>
+      </aside>}
 
       <section className={p.options} aria-label="Доступ по ссылке">
         <h2 className={p.optionHeading}><LockKeyhole size={17} aria-hidden /> Доступ по ссылке</h2>

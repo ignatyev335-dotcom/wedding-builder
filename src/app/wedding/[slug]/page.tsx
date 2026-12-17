@@ -10,7 +10,7 @@ import {
 import {
   readPreviewInvitation, readPublishedInvitation,
 } from "@/features/wedding/server/publication";
-import { guestLanguage, publicationMode } from "@/features/wedding/server/publication-policy";
+import { publicationMode } from "@/features/wedding/server/publication-policy";
 import { PrivateWeddingGate } from "@/features/wedding/ui/private-wedding-gate";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { getCurrentUser } from "@/lib/auth/session";
@@ -74,7 +74,7 @@ export default async function WeddingPage({
         where: { magicToken: token, siteId: site.id },
         select: {
           id: true, name: true, status: true, isCouple: true, partnerName: true,
-          magicToken: true, inviteLanguage: true,
+          magicToken: true,
         },
       })
     : null;
@@ -86,7 +86,7 @@ export default async function WeddingPage({
       key={[slug, site.publishedAt?.getTime(), guest?.id].join(":")}
       walletAvailable={invitation.currentTheme === "VILLA_TOSCANA" && Boolean(process.env.APPLE_WALLET_SIGNER_URL)}
       initialData={{
-        ...invitation, slug, language: guestLanguage(guest?.inviteLanguage, invitation.language),
+        ...invitation, slug, language: "RU",
         ...(invitation.currentTheme === "VILLA_TOSCANA" && invitation.postWeddingAutoEnabled
           ? {postWeddingMode: afterWedding(invitation.weddingDate)} : {}),
       }}

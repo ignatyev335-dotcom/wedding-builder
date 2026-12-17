@@ -7,13 +7,11 @@
   font: 400 14px/1.5 var(--studio-sans, Arial), sans-serif;
   overflow-wrap: anywhere;
 }
-.music :is(ul,p,h2) { margin: 0; padding: 0; }
-.music h2 {
-  color: var(--wine);
-  font: 400 clamp(32px, 8vw, 37px)/1.08 var(--studio-serif);
-  letter-spacing: -.037em;
-}
-.music header p { margin-top: 8px; }
+.music :is(ul,p) { margin: 0; padding: 0; }
+.music header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; }
+.music header svg { margin-top: 2px; color: var(--wine); }
+.music header strong { font-size: 16px; }
+.music header p { margin-top: 3px; text-wrap: pretty; }
 .music :is(p,small) { color: var(--soft); }
 .music small, .music .local p { font: 400 13px/1.45 var(--studio-sans); }
 .music strong { font: 550 15px/1.35 var(--studio-sans); }

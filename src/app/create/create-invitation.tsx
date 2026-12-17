@@ -9,7 +9,7 @@ import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-prev
 import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
-import { getEditorialTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { getEditorialTheme, isPhotoTheme, requiresCoverPhoto, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import {
   blankDraft, projectPayload, readHandoff, type CreationDraft,
@@ -135,7 +135,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         <header className={s.startHeading} data-product-section="basis">
           <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Новое приглашение"}</p>
           <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || <>Ваша <i>свадьба</i></>}</h1>
-          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Укажите имена и дату, чтобы примерить обложку."}</p>
+          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Примерка бесплатна. Введите имена и дату, чтобы сразу увидеть их на обложке."}</p>
         </header>
 
         <aside className={s.fitting} aria-label="Пример приглашения" data-current-fitting={theme.slug}>
@@ -145,10 +145,10 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <span className={s.fittingZoom} aria-hidden><Maximize2 size={15}/></span>
           </button>
           <div className={s.fittingNotes}>
-            <p className={s.eyebrow}>{templateLabel(theme)} шаблон</p>
+            <p className={s.eyebrow}>{archived === theme ? "Из архива" : theme.code === "EDITORIAL" ? "Бесплатный шаблон" : "Премиум-шаблон"}</p>
             <p className={s.styleName}>{theme.name}</p>
-            {theme.code !== "EDITORIAL" && <p className={s.cue}>{designCues[theme.code]}</p>}
-            <p className={s.photoNote} data-photo-required={theme.code !== "VILLA_TOSCANA" && isPhotoTheme(theme.code)}>
+            <p className={s.cue}>{theme.code === "EDITORIAL" ? "Своя палитра и музыка. Публикация бесплатна." : designCues[theme.code]}</p>
+            <p className={s.photoNote} data-photo-required={requiresCoverPhoto(theme.code)}>
               {theme.code === "EDITORIAL"
                 ? "Фото для примера. Добавьте своё в редакторе."
                 : theme.code === "VILLA_TOSCANA" ? "Ваш портрет или пейзаж Тосканы."
@@ -157,18 +157,17 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                   ? "Своё фото добавите в редакторе."
                   : "Для этой обложки фото не нужно."}
             </p>
-            <div className={s.fittingActions}>
-              <button type="button" aria-controls="template-picker" onClick={() => {
-                if (!picker.current) return;
-                picker.current.open = true;
-                picker.current.querySelector("summary")?.focus({ preventScroll: true });
-                picker.current.scrollIntoView({ block: "start" });
-              }}>Сменить шаблон</button>
-
-              <a className={s.demo} href={"/demo/" + theme.slug} target="_blank" rel="noopener noreferrer">
-                Открыть пример <ArrowUpRight size={16} aria-hidden />
-              </a>
-            </div>
+          </div>
+          <div className={s.fittingActions}>
+            <button type="button" aria-controls="template-picker" onClick={() => {
+              if (!picker.current) return;
+              picker.current.open = true;
+              picker.current.querySelector("summary")?.focus({ preventScroll: true });
+              picker.current.scrollIntoView({ block: "start" });
+            }}>Сменить шаблон</button>
+            <a className={s.demo} href={"/demo/" + theme.slug} target="_blank" rel="noopener noreferrer">
+              Полное демо <ArrowUpRight size={16} aria-hidden />
+            </a>
           </div>
         </aside>
 
@@ -217,11 +216,11 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <fieldset disabled={inactive} className={s.templates}>
             <legend className={s.sr}>{copy.styleTitle || "Выберите шаблон"}</legend>
             <p className={s.pickerNote} data-product-field="quiz.styleDescription">
-              {copy.styleDescription || "В Фотостудии вы выбираете палитру, календарь и таймер. У авторских шаблонов оформление не меняется."}
+              {copy.styleDescription || "В бесплатной «Фотостудии» вы выбираете палитру и музыку. У премиум-шаблонов свои иллюстрации и анимация. Примерка бесплатна, имена и дата сохранятся."}
             </p>
             <div className={s.choices}>
               {choices.map((item) => (
-                <label key={item.slug} className={s.choice} data-photo-required={item.code !== "VILLA_TOSCANA" && isPhotoTheme(item.code)}>
+                <label key={item.slug} className={s.choice} data-photo-required={requiresCoverPhoto(item.code)}>
                   <input type="radio" name="theme" value={item.slug}
                     checked={draft.theme === item.slug} onChange={() => update({ theme: item.slug })} />
                   <span className={s.cover} aria-hidden="true">
@@ -229,9 +228,8 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                     <span className={s.mark}><Check size={16} strokeWidth={2.25} /></span>
                   </span>
                   <span className={s.choiceLabel}>{item.name}
-                    <small className={item.code === "EDITORIAL" ? s.freeLabel : undefined}>{templateLabel(item)}</small>
-                    {archived === item && <small>Из архива</small>}
-                    {item.code === "VILLA_TOSCANA" ? <small>С фото или без</small> : !isPhotoTheme(item.code) && <small>Без фото</small>}
+                    <small className={item.code === "EDITORIAL" ? s.freeLabel : undefined}>{archived === item ? "Из архива" : templateLabel(item)}</small>
+                    {!requiresCoverPhoto(item.code) && <small>{isPhotoTheme(item.code) ? "С фото или без" : "Без фото"}</small>}
                   </span>
                 </label>
               ))}

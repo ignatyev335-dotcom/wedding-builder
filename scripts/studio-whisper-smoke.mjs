@@ -31,12 +31,8 @@ try {
       assert.equal(await cover.locator("time").getAttribute("datetime"),"2027-09-14");
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),true, suffix+" overflow at "+width);
       if (width <= 650) {
-        const navClear = await invitation(page).locator('nav[aria-label="Разделы приглашения"]').evaluate(nav => {
-          const n = nav.getBoundingClientRect();
-          const l = nav.closest("main").querySelector(".public-language-switch").getBoundingClientRect();
-          return l.bottom <= n.top || l.top >= n.bottom;
-        });
-        assert.ok(navClear, "The mobile language control cannot cover a chapter link");
+        assert.equal(await page.locator(".public-language-switch").count(), 0);
+        await invitation(page).locator('nav[aria-label="Разделы приглашения"]').waitFor();
       }
       const geometry = await cover.evaluate(node => {
         const heading = node.querySelector("h1").getBoundingClientRect();

@@ -11,11 +11,17 @@ import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 const prints = {
-  EDITORIAL: "landing/cover-2027", FOLK: "folk/portrait",
-  FIREBIRD: "firebird/casket", WHISPER: "whisper/portrait", VILLA_TOSCANA: "villa/portrait",
+  EDITORIAL: { image: "landing/cover-2027", caption: "Свои фото и музыка. Бесплатная публикация." },
+  FOLK: { image: "folk/portrait", caption: "Резные ставни открывают ваш портрет." },
+  WHISPER: { image: "whisper/portrait", caption: "Тонкая веточка на льняной бумаге. Без музыки." },
+  VILLA_TOSCANA: { image: "villa/portrait", caption: "Конверт с вашими инициалами на сургуче." },
+  FIREBIRD: { image: "firebird/casket", caption: "Расписная шкатулка и свадебный наигрыш." },
 } as const;
 const questions = [
-  ["Сколько стоит приглашение?", "«Фотостудия» бесплатна. В неё входят ваше фото, оформление, музыка, программа дня и сбор ответов гостей. Любой премиум-шаблон можно примерить бесплатно."],
+  ["Сколько стоит приглашение?", "«Фотостудия» бесплатна, включая публикацию и сбор ответов гостей. Примерка всех премиум-шаблонов тоже бесплатна. " +
+    (process.env.VOWLY_PREMIUM_MODE === "preview"
+      ? "Для публикации премиум-шаблона нужен отдельный доступ. Покупка пока недоступна."
+      : "Сейчас вы можете опубликовать приглашение в любом стиле без оплаты.")],
   ["Нужна ли регистрация?", "Начать можно без регистрации. Чтобы продолжить с другого устройства, откройте личный кабинет и создайте аккаунт с почтой и паролем."],
   ["Можно ли изменить уже отправленное приглашение?", "Да. Откройте проект в кабинете, внесите изменения и проверьте статус на вкладке «Публикация». Ссылка останется прежней."],
   ["Как узнать, кто придёт?", "Гости отмечают своё участие прямо в приглашении. В кабинете вы увидите ответы, пожелания по меню и запросы на трансфер."],
@@ -50,19 +56,27 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       </div>
     </section>
     <section className={s.gallery} data-product-section="designs" id="templates">
-      <div className={s.heading}><p className={s.label}>Коллекция Vowly</p><h2>Выберите <em>ваш стиль</em></h2></div>
+      <div className={s.heading}>
+        <p className={s.label}>Коллекция Vowly</p>
+        <h2>Выберите <em>ваш стиль</em></h2>
+        <p className={s.collectionNote}>«Фотостудия» и четыре премиум-шаблона с авторскими иллюстрациями и анимацией. Примерьте любой из них со своими именами бесплатно.</p>
+      </div>
       <div className={s.prints}>
-        {selectableEditorialThemes.map(item => <article key={item.slug} className={s.edition} data-style={item.slug}>
+        {selectableEditorialThemes.map(item => {
+          const print = prints[item.code as keyof typeof prints];
+          return <article key={item.slug} className={s.edition} data-style={item.slug}>
           <Link className={s.print} href={"/demo/"+item.slug} aria-label={"Посмотреть пример · "+item.name} prefetch={false}>
-            <Image fill src={"/vowly/"+(prints[item.code as keyof typeof prints] ?? prints.EDITORIAL)+".webp"} alt="" sizes="(max-width:720px) 46vw, 23vw"/>
+            <Image fill src={"/vowly/"+(print ?? prints.EDITORIAL).image+".webp"} alt="" sizes="(max-width:720px) 46vw, 23vw"/>
             <span>{item.code === "EDITORIAL" ? "Бесплатно" : "Премиум"}</span>
             <strong>{item.name}</strong>
           </Link>
+          <p className={s.caption}>{print?.caption ?? item.note}</p>
           <div className={s.links}>
-            <Link href={"/demo/"+item.slug} prefetch={false}>Пример <ArrowUpRight size={15}/></Link>
-            <Link href={"/create?theme="+item.slug} aria-label={"Выбрать "+item.name} prefetch={false}>Выбрать <ArrowRight size={15}/></Link>
+            <Link href={"/demo/"+item.slug} aria-label={"Демо · "+item.name} prefetch={false}>Демо <ArrowUpRight size={15}/></Link>
+            <Link href={"/create?theme="+item.slug} aria-label={"Примерить «"+item.name+"» со своими именами бесплатно"} prefetch={false}>Примерить <ArrowRight size={15}/></Link>
           </div>
-        </article>)}
+        </article>;
+        })}
       </div>
     </section>
     <section className={s.spread} id="how" data-product-section="how">

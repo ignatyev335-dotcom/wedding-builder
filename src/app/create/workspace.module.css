@@ -70,7 +70,7 @@
 .fittingNotes .eyebrow { color:#e2e8df; }
 .styleName { font:400 32px/1.5 var(--studio-display); letter-spacing:-.03em; }
 .fitting .cue,.fitting .photoNote { font-size:14px; color:#e2e8df; }
-.fittingActions { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; justify-content:center; padding-top:5px; }
+.fittingActions { display:flex; align-items:center; flex-wrap:wrap; gap:0 20px; justify-content:center; margin-top:-20px; }
 .fittingActions :is(a,button) { font-size:14px; font-weight:500; min-height:44px; text-decoration:underline; text-underline-offset:5px; }
 .choices {
   display: grid;
@@ -133,6 +133,7 @@
 }
 @media (min-width: 900px) {
   .stylePicker .choices:has(> .choice:nth-child(4)) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .stylePicker .choices:has(> .choice:nth-child(5):last-child) { max-width:none; grid-template-columns:repeat(5,minmax(0,1fr)); }
 }
 .backToNames { margin: 10px 0; }
 .fittingDialog {
@@ -156,15 +157,15 @@
   .startHeading .title { font-size:clamp(35px,10vw,50px); margin:0 0 8px; }
   .startHeading .eyebrow { display:none; }
   .minor {font-size:14px}
-  .fitting { display:flex; align-items:center; padding:14px; gap:18px; }
-  .fittingPortrait { width:32%; flex:none; padding:4px; }
+  .fitting { grid-template-columns:32% minmax(0,1fr); align-items:center; padding:14px 14px 5px; gap:6px 16px; }
+  .fittingPortrait { width:100%; padding:4px; }
   .fittingZoom { top:7px; right:7px; width:23px; height:23px; }
-  .fittingNotes { text-align:left; }
+  .fittingNotes { justify-self:start; text-align:left; }
   .fittingNotes .eyebrow { font-size:10px; letter-spacing:.09em; }
   .styleName { font-size:23px; }
   .fitting .photoNote, .fitting .cue { font-size:13px; }
-  .fittingActions { justify-content:flex-start; gap:12px; padding:0; }
-  .fittingActions .demo { display:none; }
+  .fittingActions { grid-column:1/-1; margin:0; gap:0 clamp(12px,6vw,32px); }
+  .fittingActions :is(a,button) { font-size:13px; gap:4px; }
   .field input { font-size:17px; min-height:45px; }
   .form { gap:18px; }
   .primary { height:52px; }

@@ -30,7 +30,7 @@
   font: 500 30px/1.05 "Vowly Cormorant", Georgia, serif;
   letter-spacing: -.025em;
 }
-.header button, .footer button, .language select {
+.header button, .footer button {
   min-height: 44px;
   color: var(--ink);
   cursor: pointer;
@@ -40,9 +40,6 @@
   outline: 2px solid var(--vowly-brand-olive);
   outline-offset: 2px;
 }
-.language { position: relative; }
-.language select { padding: 0 22px 0 10px; appearance: none; font-size: 16px; }
-.language svg { position: absolute; top: 50%; right: 3px; translate: 0 -50%; pointer-events: none; }
 .close { display: grid; place-items: center; width: 44px; margin-right: -8px; border-radius: 50%; }
 .examples {
   display: grid;

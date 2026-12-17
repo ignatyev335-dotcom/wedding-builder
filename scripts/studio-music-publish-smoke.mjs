@@ -5,7 +5,7 @@ const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
   origin.href === origin.origin + "/" && process.env.VOWLY_DISPOSABLE_DB === "1",
   "Only run against a disposable local database");
-const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH });
+const browser = await chromium.launch({ args: ["--autoplay-policy=no-user-gesture-required"], executablePath: process.env.VOWLY_CHROMIUM_PATH });
 const errors = [];
 try {
   const page = await browser.newPage({ baseURL:origin.origin, viewport:{width:375,height:812}, isMobile:true, hasTouch:true });
@@ -72,6 +72,18 @@ try {
   assert.ok(slug);
   const guest = await browser.newPage({baseURL:origin.origin,viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   guest.on("pageerror", e=>errors.push(e.message));
+  await guest.addInitScript(() => {
+    let touched = false;
+    document.addEventListener("click", event => { if (event.isTrusted) touched = true; }, true);
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (!touched) {
+        this.setAttribute("data-blocked", "true");
+        return Promise.reject(new DOMException("Tap required", "NotAllowedError"));
+      }
+      return play.call(this);
+    };
+  });
   await guest.goto("/wedding/"+encodeURIComponent(slug));
   await guest.locator("[data-invitation-ready=true]").waitFor();
   await guest.locator('article[data-chapter-finish="JOURNAL"] [data-photo-names]').getByText("Михаил",{exact:true}).waitFor();
@@ -81,13 +93,34 @@ try {
   const toggle = guest.locator("[data-cover-audio] button");
   await toggle.waitFor();
   assert.equal(await toggle.getAttribute("title"),"letter.mp3");
-  assert.ok(await guest.locator("[data-cover-audio] audio").evaluate(el=>el.paused));
-  await toggle.tap();
+  await guest.locator("[data-cover-audio] audio[data-blocked]").waitFor({state:"attached"});
+  assert.equal(await toggle.getAttribute("aria-label"), "Включить музыку");
+  assert.equal(await guest.locator(".public-language-switch").count(), 0);
+  const cover = guest.locator('[data-vowly-block="HERO"]');
+  assert.ok((await toggle.boundingBox()).y + (await toggle.boundingBox()).height <= (await cover.boundingBox()).y + 1);
+  await cover.tap();
   await guest.waitForFunction(()=>document.querySelector("[data-cover-audio] audio")?.currentTime > 0);
   await toggle.tap();
   await guest.waitForFunction(()=>document.querySelector("[data-cover-audio] audio")?.paused);
+  await cover.tap();
+  assert.ok(await guest.locator("main audio").evaluate(el=>el.paused), "The cover never overrides pause");
+  await guest.reload();
+  await toggle.waitFor();
+  await cover.tap();
+  assert.ok(await guest.locator("main audio").evaluate(el=>el.paused), "Remember silence on this device");
+  await toggle.tap();
+  await guest.waitForFunction(()=>document.querySelector("main audio")?.currentTime > 0);
+  await guest.evaluate(()=>window.scrollTo(0, innerHeight * 1.5));
+  await guest.waitForFunction(()=>scrollY > innerHeight);
+  assert.ok(Math.abs((await toggle.boundingBox()).y) < 1, "The pause control stays within reach");
+  await toggle.tap();
+  const desktop = await browser.newPage({viewport:{width:1440,height:900}});
+  await desktop.goto(guest.url());
+  await desktop.waitForFunction(()=>document.querySelector("[data-cover-audio] audio")?.currentTime > 0);
+  await desktop.getByRole("button",{name:"Поставить музыку на паузу"}).click();
+  assert.ok(await desktop.locator("main audio").evaluate(el=>el.paused));
   assert.deepEqual(errors,[]);
-  console.log("PASS mobile creation, tap-to-edit, photo, library, MP3, persistence, publication, separate guest play/pause");
+  console.log("PASS mobile creation, tap-to-edit, photo, library, MP3, persistence, publication, autoplay and gesture fallback, sticky pause and remembered silence");
 } finally {
   await browser.close();
 }

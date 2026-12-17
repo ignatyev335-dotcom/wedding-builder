@@ -2292,39 +2292,6 @@ a {
   font-size: 0.64rem;
 }
 
-.public-language-switch {
-  position: fixed;
-  z-index: 150;
-  top: 18px;
-  right: 18px;
-  padding: 4px;
-  display: flex;
-  gap: 2px;
-  background: rgba(255, 255, 255, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.48);
-  border-radius: 99px;
-  box-shadow: 0 10px 30px rgba(25, 30, 24, 0.1);
-  backdrop-filter: blur(14px);
-}
-
-.public-language-switch button {
-  width: 38px;
-  height: 30px;
-  padding: 0;
-  color: #697064;
-  background: transparent;
-  border: 0;
-  border-radius: 99px;
-  cursor: pointer;
-  font-size: 0.55rem;
-  font-weight: 800;
-}
-
-.public-language-switch button.is-active {
-  color: #fff;
-  background: #3d463a;
-}
-
 .photo-mask-picker button {
   min-width: 0;
   padding: 11px 6px;

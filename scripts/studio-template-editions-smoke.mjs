@@ -89,7 +89,7 @@ try {
       assert.equal(await guest.locator('[data-countdown-style="CARVED"]').count(),1);
       const audio=guest.locator("main audio");
       assert.equal(await audio.count(),1);
-      assert.equal(await audio.evaluate(el=>!el.autoplay && el.paused),true);
+      assert.equal(await guest.locator(".public-language-switch").count(),0);
       await pageDesign.click();
       await tab("templates").click();
     }
@@ -107,8 +107,8 @@ try {
       await book.locator('[data-doors] button').click();
       await book.locator('[data-doors=open] [data-cover-portrait] img').waitFor();
       assert.equal(await book.locator('[data-selected-day="2031-07-14"]').innerText(),"14");
-      assert.match(await book.locator("audio").getAttribute("src"),/firebird-dawn\.mp3$/);
-      assert.equal(await book.locator("audio").evaluate(a=>a.paused),true);
+      assert.match(await guest.locator("main audio").getAttribute("src"),/firebird-dawn\.mp3$/);
+      await guest.waitForFunction(()=>document.querySelector("main audio")?.currentTime > 0);
       for(const size of [320,390,1440]) {
         await guest.setViewportSize({width:size,height:844});
         assert.ok(await book.locator("[data-invitation-date]").evaluate(el=>el.scrollWidth<=el.clientWidth+1));

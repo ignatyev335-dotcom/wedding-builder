@@ -8,7 +8,9 @@
 .time .face { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.9cqi; align-items:center; }
 .time .unit { position:relative; display:grid; justify-items:center; align-content:center; min-width:0; gap:2.6cqi; }
 .time .face .unit strong {
-  display:block; font:400 min(13.5cqi,calc(31cqi / var(--length)))/1.12 var(--vowly-serif,Georgia,serif);
+  /* Keep the two-digit line box when the day count changes width. */
+  display:block; white-space:nowrap;
+  font:400 min(13.5cqi,calc(36cqi / var(--length)))/calc(13.5cqi * 1.12) var(--vowly-serif,Georgia,serif);
   font-variant-numeric:lining-nums tabular-nums; letter-spacing:-.055em; color:inherit;
 }
 .time .face .unit small {
@@ -46,6 +48,7 @@
   min-height:38cqi; color:var(--night); background:var(--silk);
   border-radius:50%; outline:.24cqi solid var(--stitch); outline-offset:.8cqi;
 }
+.time[data-countdown-art="SILHOUETTE"] .unit strong { line-height:1.12; }
 .time[data-countdown-art="SILHOUETTE"] .unit:first-child strong { font-size: min(17cqi,calc(42cqi / var(--length))); }
 .time[data-countdown-art="SILHOUETTE"] .unit:not(:first-child) strong { font-size:11.2cqi; }
 .time[data-countdown-art="VINTAGE"] .unit strong { font-style:italic; }

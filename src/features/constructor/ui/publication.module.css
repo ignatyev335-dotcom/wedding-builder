@@ -1,5 +1,3 @@
-.heading { display: grid; gap: 9px; }
-.heading p { margin: 0; text-wrap: pretty; }
 .controls, .share { display: grid; grid-template-columns: minmax(0, 1fr); min-width: 0; }
 .controls, .options { border-top: 1px solid var(--rule); }
 .setting {
@@ -96,13 +94,6 @@
 .botHint a { display: inline-flex; align-items: center; color: var(--wine); text-decoration: underline; }
 .options > p { margin: 0 0 14px; }
 /* A publication is a state and a handoff, not another settings form. */
-.eyebrow {
-  color: var(--wine);
-  font: 600 11px/1.35 var(--studio-sans);
-  letter-spacing: .14em;
-  text-transform: uppercase;
-}
-.heading { gap: 5px; }
 .controls {
   justify-items: start;
   gap: 10px;
@@ -112,24 +103,6 @@
   background: var(--studio-paper);
 }
 .controls, .share, .options { box-shadow: var(--workspace-lift); border-radius:var(--workspace-radius); }
-.controls .heading {
-  width: calc(100% + 2 * var(--workspace-pad));
-  margin: calc(-1 * var(--workspace-pad)) calc(-1 * var(--workspace-pad)) 0;
-  padding: 26px var(--workspace-pad);
-  border-radius: var(--workspace-radius) var(--workspace-radius) 0 0;
-  background: linear-gradient(90deg,#1d2116 0%, #1d2116cc 37%, transparent 76%),
-    #1d2116 url("/vowly/landing/cinematic-envelope.webp") right 51% / 74% auto no-repeat;
-  margin-bottom: 5px;
-}
-.heading .eyebrow { color:#eee0c1; font-size:10px; letter-spacing:.09em; }
-.heading h1 { font-size: 32px; line-height: 1.12; color:#fffaf0; }
-@container editor (max-width: 345px) {
-  .controls .heading {
-    background-image: linear-gradient(90deg, #1d2116 48%, #1d2116b0 62%, transparent 85%),
-      url("/vowly/landing/cinematic-envelope.webp");
-  }
-  .heading .eyebrow { max-width: 15ch; }
-}
 .state, .actionRow, .blocker { width: 100%; min-width: 0; }
 .state { display: grid; gap: 5px; overflow-wrap: anywhere; }
 .stateLabel, .shareHeader, .preview, .subtle, .blocker, .sharePrimary {
@@ -143,7 +116,6 @@
   letter-spacing: -.025em;
 }
 .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #827568; }
-.state[data-state="clean"] .dot { background: #44674f; }
 .state[data-state="dirty"] .dot, .state[data-state="offline"] .dot { background: #9c6036; }
 .state p, .state small, .linkNote { margin: 0; color: var(--studio-muted); font: 400 13px/1.45 var(--studio-sans); }
 .state small { margin-top: 2px; font-size: 12px; }
@@ -170,7 +142,7 @@
 .blocker small { display: block; font-size: 12px; margin-top: 2px; }
 .share { padding: 16px var(--workspace-pad) 0; }
 .shareHeader { color: var(--wine); }
-.shareHeader h2 { margin: 0; font: 500 18px/1.3 var(--studio-serif); }
+.shareHeader h2 { margin: 0; font: 550 22px/1.3 var(--studio-sans); letter-spacing: -.025em; }
 .shareActions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
 .sharePrimary {
   justify-content: center;

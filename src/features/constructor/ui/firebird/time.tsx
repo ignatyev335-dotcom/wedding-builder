@@ -53,15 +53,16 @@ export function TeremClock({date, time, language}:{date:string; time:string; lan
   const digits = [Math.floor(remaining/86400),Math.floor(remaining/3600)%24,Math.floor(remaining/60)%60,remaining%60];
   const unit = weddingCopy[language];
   if (!end) return null;
+  const places = stamp ? Math.max(2, String(digits[0]).length) : 2;
   return <div className={s.clock} role="timer" data-countdown-style="FIREBIRD">
     <div className={s.tower} aria-hidden="true"><i/></div>
-    <div className={s.dials}>
+    <div className={s.dials} style={{fontSize:`min(11cqi, ${30 / places}cqi)`}}>
     {(["days","hours","minutes","seconds"] as const).map((key,i)=>{
       const value = stamp ? String(digits[i]).padStart(2,"0") : "··";
       const form = plural.select(digits[i]);
       const label = language === "RU" ? russianUnits[key][form === "one" ? 0 : form === "few" ? 1 : 2] : unit[key];
-      return <div className={s.dial} key={key}>
-        <strong data-countdown-value={key} key={value} style={{fontSize:"min(11cqi,"+(26/value.length)+"cqi)"}}>{value}</strong>
+      return <div className={s.dial} key={key} data-countdown-unit={key}>
+        <strong data-countdown-value={key} key={value}>{value}</strong>
         <span>{label}</span>
       </div>;
     })}

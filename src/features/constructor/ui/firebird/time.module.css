@@ -48,7 +48,7 @@
   box-shadow:0 0 14px 3px #f7a628;
 }
 .dials {
-  display:grid; grid-template-columns:repeat(4,1fr); gap:1.5cqi; margin-inline:7%;
+  display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.5cqi; margin-inline:7%;
   padding:4cqi 2cqi; background:linear-gradient(100deg,#571007,#ba4315,#511905 88%);
   border:5px ridge #ce8530; border-radius:2px 2px 8% 8%;
   box-shadow:inset 0 -3px 4px #340e0c,0 4px #38110a,0 7px #b57937;
@@ -56,9 +56,9 @@
 .dial {
   background:radial-gradient(at center,#193127,#020f0f); color:#ffe1a0; border:1px solid #e1a653;
   border-radius:50% 50% 4px 4px / 28% 28% 4px 4px; box-shadow:0 1px 3px #200704,inset 0 0 6px #030604;
-  padding-block:4cqi 2.5cqi; min-width:0;
+  padding-block:4cqi 2.5cqi; min-width:0; text-align:center; white-space:nowrap;
 }
-.dial strong { display:grid; height:12cqi; place-items:center; font:400 10cqi/1 var(--display); text-shadow:0 2px #93561e; }
+.dial strong { display:grid; height:12cqi; place-content:center; font:400 1em/1 var(--display); text-shadow:0 2px #93561e; }
 .dial span { display:block; font:400 4cqi/1.15 var(--display); }
 @media(prefers-reduced-motion:no-preference) {
   .dial strong { animation:turn .38s ease-out; }

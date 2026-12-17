@@ -31,12 +31,11 @@ export function JournalCountdown({ style, values, compact, language }:Props) {
     data-countdown-sample={compact || undefined} aria-hidden={compact || undefined}
     role={compact ? undefined : "timer"} lang={language.toLowerCase()}>
     {(style==="SONATA" || style==="VINTAGE") && <Flourish vintage={style==="VINTAGE"}/>}
-    <span className={s.face}>
+    <span className={s.face} style={{ "--length": Math.max(2, String(values[0]).length) } as CSSProperties}>
       {(["days", "hours", "minutes", "seconds"] as const).map((unit,i)=>{
         const value = String(values[i]).padStart(2,"0");
         return <span key={unit} className={s.unit} data-countdown-unit={unit}>
-          <strong key={value} data-countdown-value={unit} data-digits={value.length} suppressHydrationWarning
-            style={{ "--length": Math.max(value.length,2) } as CSSProperties}>{value}</strong>
+          <strong key={value} data-countdown-value={unit} data-digits={value.length} suppressHydrationWarning>{value}</strong>
           <small>{copy[unit]}</small>
         </span>;
       })}

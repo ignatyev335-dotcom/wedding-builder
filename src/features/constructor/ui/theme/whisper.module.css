@@ -215,14 +215,6 @@ a.coverAction:focus-visible { outline: 2px solid var(--whisper-sage); outline-of
 .edition[data-invitation-theme="WHISPER"] :is([data-location-actions], [data-vowly-block="RSVP"]) :is(a, button) { border-radius: 0; }
 .edition[data-invitation-theme="WHISPER"] [data-vowly-block="RSVP"] > button { border: 1px solid var(--whisper-sage); background: transparent; color: var(--whisper-ink); }
 .edition[data-invitation-theme="WHISPER"] :global(.vowly-signature) { background: var(--whisper-ivory); color: var(--whisper-muted); }
-/* A floating language switch must never cover a real navigation link. */
-@media (max-width: 650px) {
-  .publicWrap[data-public-theme="WHISPER"] > :global(.public-language-switch) {
-    position: relative; inset: auto; margin: 3px 12px 0 auto; width: max-content;
-    border-radius: 0; box-shadow: none;
-  }
-}
-
 /* Pencil-thin botanical engraving and the slim line pictograms of the pack. */
 .lineIcon {
   display: block; width: clamp(23px, 3.2cqi, 32px); height: auto;

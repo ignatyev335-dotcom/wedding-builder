@@ -10,12 +10,9 @@ import {
   ImagePlus,
   MapPin,
   MessageSquareText,
-  Music2,
-  Pause,
   Phone,
   Shirt,
   Users,
-  Volume2,
   X,
 } from "lucide-react";
 import Image from "next/image";
@@ -58,6 +55,7 @@ import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { WhisperMapMotif, WhisperSprig, whisperArt } from "./theme/whisper";
 import whisperStyle from "./theme/whisper.module.css";
 import { WhisperChapterIcon, WhisperMoment } from "./theme/whisper-icons";
+import { InvitationMusic } from "./invitation-music";
 import { FirebirdInvitation } from "./firebird/invitation";
 import { VillaNarrativeInvitation } from "./villa-narrative-invitation";
 import { VillaColophon, VillaCountdown, VillaEmblem, VillaLandscape, VillaPhone } from "./theme/villa-chapters";
@@ -269,19 +267,20 @@ export function InvitationPreview({
       }}
     />
   );
-  const music = selectedAudioSource && (
+  const music = !rehearsalLanguage && selectedAudioSource && (
     <InvitationMusic
       key={selectedAudioSource}
       source={selectedAudioSource}
       title={selectedAudioName}
-      language={language}
+      autoStart={isPublic}
+      slug={slug}
     />
   );
   if (currentTheme === "FIREBIRD") {
-    return <FirebirdInvitation data={edition} language={language} prefix={chapterId} cover={cover} feed={coverPreviewFeed}
+    return <>{music}<FirebirdInvitation data={edition} language={language} prefix={chapterId} cover={cover} feed={coverPreviewFeed}
       guest={personalizedGuest} editing={Boolean(previewMode && !guestPreview)} rehearsal={Boolean(rehearsalLanguage)}
       after={activePostWeddingMode} control={isPublic ? undefined : sectionControl}
-      music={music} reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/>;
+      reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></>;
   }
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
   // The example exists only in the editing pane, never in the store or guest preview.
@@ -668,13 +667,13 @@ export function InvitationPreview({
       );
 
   if (villa) {
-    return <VillaNarrativeInvitation data={edition} language={language} prefix={chapterId}
+    return <>{music}<VillaNarrativeInvitation data={edition} language={language} prefix={chapterId}
       previewMode={previewMode} activePostWedding={activePostWeddingMode}
       openEnvelope={allowVillaIntro && !personalizedGuest}
       introKey={(isPublic || slug === "villa-toscana-demo") && slug ? slug : undefined}
       rehearsalLanguage={rehearsalLanguage} personalizedGuest={personalizedGuest}
       isPublic={isPublic} walletAvailable={walletAvailable} guestCanReply={guestCanReply}
-      chapters={invitationChapters.props.children} music={music} closing={closing} signature={signature}/>;
+      chapters={invitationChapters.props.children} closing={closing} signature={signature}/></>;
   }
 
   const invitation = (
@@ -695,8 +694,6 @@ export function InvitationPreview({
       {rehearsalLanguage ? (
         <OrderedChapters order={blockOrder} prefix={chapterId}>{rsvpSection}</OrderedChapters>
       ) : <>
-      {music}
-
       {decorativeAsset && (
         <Image
           className={`wedding-decorative-asset asset-${decorativeAsset.type.toLowerCase()}`}
@@ -869,7 +866,7 @@ export function InvitationPreview({
     </article>
   );
 
-  if (!rehearsalLanguage) return invitation;
+  if (!rehearsalLanguage) return <>{music}{invitation}</>;
   return (
     <div
       className={`public-invitation ${themeStyle.publicSurface} ${designTheme ? "has-dynamic-theme" : ""}`}
@@ -885,57 +882,6 @@ export function InvitationPreview({
         </p>
       )}
       {invitation}
-    </div>
-  );
-}
-
-function InvitationMusic({ source, title, language }: {
-  source: string;
-  title: string;
-  language: LanguageCode;
-}) {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [failed, setFailed] = useState(false);
-  const labels = {
-    RU: ["Включить музыку", "Поставить музыку на паузу", "Не удалось воспроизвести. Попробуйте ещё раз."],
-    EN: ["Play music", "Pause music", "Could not play audio. Please try again."],
-    ZH: ["播放音乐", "暂停音乐", "播放失败，请重试。"],
-  }[language];
-
-  async function togglePlayer() {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (!audio.paused) {
-      audio.pause();
-      return;
-    }
-    setFailed(false);
-    try {
-      await audio.play();
-    } catch (error) {
-      if (!(error instanceof DOMException && error.name === "AbortError")) setFailed(true);
-    }
-  }
-
-  return (
-    <div className={themeStyle.player} data-cover-audio="">
-      <audio ref={audioRef} src={source} loop preload="none"
-        onPlaying={() => { setIsPlaying(true); setFailed(false); }}
-        onPause={() => setIsPlaying(false)}
-        onError={() => { setFailed(true); setIsPlaying(false); }}
-      />
-      <button
-        type="button"
-        aria-label={isPlaying ? labels[1] : labels[0]}
-        aria-pressed={isPlaying}
-        title={title}
-        onClick={() => void togglePlayer()}
-      >
-        {isPlaying ? <Pause size={17} /> : <Music2 size={17} />}
-        {isPlaying ? <Volume2 size={13} /> : <span>{title}</span>}
-      </button>
-      {failed && <span role="alert">{labels[2]}</span>}
     </div>
   );
 }

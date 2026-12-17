@@ -155,22 +155,18 @@ try {
         } finally { await plan.close(); }
       } finally { await guest.context().close(); }
       if (width === 320) {
-        const name = "Гость языка";
+        const name = "Анна Орлова";
         await sub("add").click();
         const form = owner.locator("#guest-add");
         await form.getByLabel("Имя гостя", { exact: true }).fill(name);
         await form.getByRole("button", { name: "Добавить гостя", exact: true }).click();
         const row = owner.locator("#guest-list article").filter({hasText:name});
         await row.locator("button[aria-expanded]").click();
-        const language = row.getByRole("combobox", { name: "Язык приглашения: " + name });
-        const savedLanguage = owner.waitForResponse(response => response.ok() && response.request().method() === "PATCH" &&
-          /\/guests$/.test(response.url()) && response.request().postDataJSON().inviteLanguage === "EN");
-        await language.selectOption("EN");
-        await savedLanguage;
+        assert.equal(await row.getByRole("combobox",{name:/Язык/}).count(),0);
         await owner.reload();
         await row.locator("button[aria-expanded]").click();
-        assert.equal(await language.inputValue(), "EN", "Language remains assigned to this guest after reload");
-        console.log("PASS language is editable in the individual Guest card");
+        assert.equal(await row.getByText("Русский",{exact:true}).count(),0);
+        console.log("PASS guest saved without a language selector");
       }
       console.log("PASS private crew editor, old route and separate published team plan at " + width + "px");
     } finally { await owner.context().close(); }

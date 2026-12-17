@@ -21,7 +21,6 @@ import type {
   GuestResponse,
   PackageCode,
   PhotoMaskCode,
-  LanguageCode,
   MediaAssetOption,
   PremiumFeatureCode,
   RsvpQuestionKey,
@@ -131,7 +130,6 @@ type WeddingStore = WeddingBuilderData & {
   setCardStyle: (value: CardStyleCode) => void;
   setPrivateSite: (value: boolean) => void;
   setPinCode: (value: string) => void;
-  setLanguage: (value: LanguageCode) => void;
   addCrewTiming: () => void;
   updateCrewTiming: (
     id: string,
@@ -302,6 +300,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       calendarStyle: "AUTO",
       timerStyle: undefined,
       ...data,
+      language: "RU",
       blockOrder: normalizeBlockOrder(data.blockOrder),
       initializedSiteId: siteKey,
       ceremonyBeforeClear: null,
@@ -546,7 +545,6 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       pinCode: isPrivate ? state.pinCode : "",
     })),
   setPinCode: (pinCode) => set({ pinCode }),
-  setLanguage: (language) => set({ language }),
   addCrewTiming: () =>
     set((state) => ({
       crewTimings: [

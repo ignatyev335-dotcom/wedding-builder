@@ -21,7 +21,7 @@
   content:""; position:absolute; z-index:-1; inset:0;
   background:radial-gradient(ellipse at 36% 75%,transparent 34%,#21070470 100%);
 }
-.dedication { display:grid; justify-items:center; gap:7px; padding:69px 4% 0; text-shadow:0 2px 6px #100303; }
+.dedication { display:grid; justify-items:center; gap:7px; padding:36px 4% 0; text-shadow:0 2px 6px #100303; }
 .kicker,.dedication time {
   display:flex; align-items:center; gap:14px; color:var(--gold);
   font:400 clamp(18px,4.9cqi,26px)/1.25 "Firebird",Georgia,serif; letter-spacing:.025em;
@@ -176,6 +176,6 @@
 }
 @container casket (min-width:740px) {
   .stage { margin:42px auto 95px; }
-  .dedication { padding-top:60px; }
+  .dedication { padding-top:30px; }
   .seal em { top:calc(100% + 21px); }
 }

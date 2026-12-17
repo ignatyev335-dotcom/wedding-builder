@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, ChevronDown, Copy, Link2, PencilLine, UserRoundPlus, UsersRound } from "lucide-react";
+import { ArrowUpRight, ChevronDown, Copy, Link2, PencilLine, Plus, UserRoundPlus, UsersRound } from "lucide-react";
 import { useId, useRef, useState } from "react";
 
 import { crewRoleLabels, crewStatusLabels, type CrewMember, type CrewMemberDetails, type CrewMemberRole,
@@ -75,6 +75,7 @@ type PeopleProps = {
   details: CrewMemberDetails[] | null;
   tasks: CrewTask[];
   showTasks: (memberId: string) => void;
+  assign?: (memberId: string) => void;
   busy: boolean;
   loading: boolean;
   invite: (name: string, role: CrewMemberRole, jobTitle: string, responsibility: string) => Promise<boolean>;
@@ -84,8 +85,9 @@ type PeopleProps = {
   dismiss: () => void;
 };
 
-export function CrewPeople({ role, actorId, members, details, tasks, showTasks, busy, loading, invite, update, revoke, invitation, dismiss }: PeopleProps) {
+export function CrewPeople({ role, actorId, members, details, tasks, showTasks, assign, busy, loading, invite, update, revoke, invitation, dismiss }: PeopleProps) {
   const title = useId();
+  const accessHint = useId();
   const linkField = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<ProfileDraft>(blankProfile);
   const [showInvite, setShowInvite] = useState(false);
@@ -114,7 +116,7 @@ export function CrewPeople({ role, actorId, members, details, tasks, showTasks, 
     <header className={s.sectionHeading}>
       <div>
         <h2 id={title}>Состав команды</h2>
-        <p>Обязанности и задачи на день свадьбы.</p>
+        <p>{manage ? "Для каждого участника создайте отдельную ссылку." : "Откройте задачи участника, чтобы сверить время и детали."}</p>
       </div>
       {manage && !showInvite && <button type="button" className={s.primary} disabled={busy}
         onClick={() => {setShowInvite(true); setEditing(null); setConfirm(null);}}>
@@ -133,22 +135,30 @@ export function CrewPeople({ role, actorId, members, details, tasks, showTasks, 
     }}>
       <h3>Новый участник</h3>
       <ProfileFields value={form} change={setForm} busy={busy} />
-      {role === "OWNER" ? <label className={s.field + " " + s.permissionsField}><span>Права доступа</span>
-        <select disabled={busy} value={inviteRole} onChange={event => setInviteRole(event.currentTarget.value as CrewMemberRole)}>
+      {role === "OWNER" && <label className={s.field + " " + s.permissionsField}><span>Права доступа</span>
+        <select aria-describedby={accessHint} disabled={busy} value={inviteRole} onChange={event => setInviteRole(event.currentTarget.value as CrewMemberRole)}>
           <option value="MEMBER">Участник команды</option>
-          <option value="ORGANIZER">Управляет командой как организатор</option>
+          <option value="ORGANIZER">Организатор</option>
         </select>
-      </label> : <p className={s.accessLine}>Участник видит рабочий план, обсуждает задачи и меняет статус своих задач.</p>}
+      </label>}
+      <p className={s.accessLine} id={accessHint}>
+        {role === "OWNER" && inviteRole === "ORGANIZER"
+          ? "Организатор сможет менять весь план, приглашать участников и закрывать им доступ."
+          : "Участник видит весь план, обсуждает любые задачи и меняет статус только своих."}
+        {role === "OWNER" && " Должность не меняет права доступа."}
+      </p>
       <div className={s.formActions}>
         <button type="submit" className={s.primary} data-crew-action="invite" disabled={busy || loading || !form.name.trim() || !form.jobTitle.trim()}>
           <Link2 size={17} aria-hidden="true" /> Создать ссылку
         </button>
-        <button type="button" className={s.secondary} disabled={busy} onClick={() => {setForm(blankProfile); setShowInvite(false);}}>Отмена</button>
+        <button type="button" className={s.secondary} disabled={busy} onClick={() => {
+          setForm(blankProfile); setInviteRole("MEMBER"); setShowInvite(false);
+        }}>Отмена</button>
       </div>
     </form>}
     {manage && invitation && <aside className={s.invitation} aria-label="Персональная ссылка">
       <p><Link2 size={17} aria-hidden="true" /> <strong>Ссылка для «{invitation.memberName}»</strong></p>
-      <span>Передайте ссылку только этому человеку. Она действует 30 дней и показывается здесь один раз.</span>
+      <span>Скопируйте ссылку сейчас и отправьте лично. Она действует 30 дней. После обновления страницы её нельзя будет скопировать снова.</span>
       <div className={s.linkLine}>
         <input ref={linkField} readOnly type="text" data-crew-invitation-link=""
           aria-label="Персональная ссылка участника" value={invitation.url} onFocus={event => event.currentTarget.select()} />
@@ -210,6 +220,9 @@ export function CrewPeople({ role, actorId, members, details, tasks, showTasks, 
             </li>)}</ul>
           </details> : <p className={s.noAssignment}>Задачи пока не назначены</p>}
           {!draft && confirm !== member.id && (assigned.length > 0 || canManage) && <div className={s.memberFooter}>
+            {!assigned.length && assign && <button type="button" className={s.minor}
+              aria-label={"Назначить задачу: " + member.name} disabled={busy || Boolean(editing) || showInvite}
+              onClick={() => assign(member.id)}><Plus size={16} aria-hidden="true" /> Назначить задачу</button>}
             {assigned.length > 0 && <button type="button" className={s.minor} data-crew-member-plan=""
               aria-label={"Задачи в плане: " + member.name} disabled={busy || Boolean(editing) || showInvite}
               onClick={() => showTasks(member.id)}>Задачи в плане <ArrowUpRight size={16} aria-hidden="true" /></button>}

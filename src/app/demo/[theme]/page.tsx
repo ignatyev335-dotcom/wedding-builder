@@ -27,7 +27,7 @@ export default async function EditorialDemoPage({ params }: Props) {
   const folk = isFolkCollectionTheme(theme.code);
 
   return (
-    <div className={isPhotoTheme(theme.code) && !folk && theme.code !== "WHISPER" && theme.code !== "VILLA_TOSCANA" ? styles.photoDemo : undefined} data-folk-demo={folk ? "" : undefined}>
+    <div data-folk-demo={folk ? "" : undefined}>
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> К шаблонам</Link>
         <span className={styles.note}>Пример · {theme.name} · {theme.code === "WHISPER" || theme.code === "VILLA_TOSCANA" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>

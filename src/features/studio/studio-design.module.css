@@ -82,6 +82,12 @@
   grid-template-columns: minmax(0, 1fr);
   row-gap: 16px;
 }
+.catalogNote {
+  margin: 0;
+  color: var(--workspace-copy);
+  font: 400 14px/1.5 var(--studio-sans);
+  text-wrap: pretty;
+}
 .selection {
   display: flex;
   align-items: center;

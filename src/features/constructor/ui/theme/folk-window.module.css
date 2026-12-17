@@ -180,7 +180,6 @@
 .cover[data-compact="true"] .inscription .title { font-size:calc(12.8cqi * var(--folk-name-size,1)); }
 .cover[data-compact="true"] .inscription { gap:3px; }
 .cover[data-compact="true"] time { font-size:7cqi; margin-top:0; }
-:global(.public-invitation[data-public-theme="FOLK"]) .cover { padding-top:65px; }
 @media (max-width:767px) { .pane img { object-fit:var(--folk-fit-m); object-position:var(--folk-focus-m); } }
 @media (max-width:380px) {
   .cover:not([data-compact]) .inscription .title { font-size:calc(35px * var(--folk-name-size,1)); }

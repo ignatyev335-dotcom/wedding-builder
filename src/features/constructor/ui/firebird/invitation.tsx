@@ -32,7 +32,6 @@ type Props = {
   rehearsal: boolean;
   after: boolean;
   control?: (code: StudioBlock | "HERO") => ReactNode;
-  music: ReactNode;
   question: string;
   reply: ReactNode;
 };
@@ -80,7 +79,7 @@ function Album({photos, language}:{photos:string[]; language:LanguageCode}) {
 }
 
 export function FirebirdInvitation({data:d, language, cover, prefix, guest, editing, rehearsal, after,
-  feed, control, music, question, reply}:Props) {
+  feed, control, question, reply}:Props) {
   const draft = useSyncExternalStore(feed?.subscribe ?? idle, feed?.getSnapshot ?? empty, empty);
   const crop = draft?.patch.cropMobile ?? draft?.patch.cropDesktop ?? cover.casketCrop;
   const t = weddingCopy[language];
@@ -209,7 +208,6 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
 
   return <article className={root} data-invitation-theme="FIREBIRD" lang={language.toLowerCase()}
     data-demo={showcase || undefined} data-reader={!editing || undefined}>
-    {music}
     <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       <FirebirdCover key={editing ? "editor" : "guest"} first={d.partnerOneName} second={d.partnerTwoName} date={d.weddingDate}
         language={language} {...cover} casketCrop={crop} editing={editing} postWedding={after}/>

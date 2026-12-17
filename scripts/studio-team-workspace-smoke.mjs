@@ -112,7 +112,11 @@ try {
   const memberId=board.members.find(row=>row.role==="MEMBER" && row.name==="Лев Площадка")?.id;
   assert.ok(memberId);
   assert.equal(board.members.find(row=>row.id===memberId).jobTitle,"Представитель площадки");
-  await organizer.locator('[data-crew-panel="plan"]').click();
+  await organizer.getByRole("button",{name:"Назначить задачу: Лев Площадка",exact:true}).click();
+  const firstAssignment=organizer.locator('[data-crew-task-form="new"]');
+  assert.equal(await firstAssignment.getByLabel("Ответственный",{exact:true}).inputValue(),memberId);
+  await firstAssignment.getByRole("button",{name:"Отмена",exact:true}).click();
+  await organizer.locator("[data-crew-person-filter]").click();
   await organizer.locator('[data-crew-action="edit"]').click();
   const edit=organizer.locator('[data-crew-task-form="edit"]');
   await edit.getByLabel("Время",{exact:true}).fill("09:20");

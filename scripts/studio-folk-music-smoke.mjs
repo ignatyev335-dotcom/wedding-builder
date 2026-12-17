@@ -92,14 +92,14 @@ try {
   const guest=await browser.newPage(options);
   await guest.goto(await link.getAttribute("href"));
   await guest.locator('[data-invitation-ready="true"]').waitFor();
-  await onlyPaused(guest);
+  assert.equal(await guest.locator(".public-language-switch").count(),0);
   assert.equal(await guest.locator("#folk-music").count(),0);
   const audio=guest.locator("[data-cover-audio] audio");
   assert.equal(await audio.count(),1);
   assert.equal(await audio.getAttribute("src"),"/vowly/audio/folk-thread.mp3");
-  await guest.getByRole("button",{name:"Включить музыку",exact:true}).click();
+  if (await audio.evaluate(el=>el.paused)) await guest.getByRole("button",{name:"Включить музыку",exact:true}).click();
   await playback(guest,audio);
   await guest.getByRole("button",{name:"Поставить музыку на паузу",exact:true}).click();
   assert.ok(await audio.evaluate(el=>el.paused));
-  console.log("PASS folk music: three playable originals, one active player on demos, selection persists and guests opt in after publication");
+  console.log("PASS folk music: three playable originals, one active player on demos, selection persists and guests can stop playback");
 } finally { await browser.close(); }

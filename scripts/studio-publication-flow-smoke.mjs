@@ -271,7 +271,7 @@ async function checkFirstPublicationPaint(owner, site) {
     const recheck = owner.waitForResponse(r => r.url().endsWith(site.api + "/publication-state") && r.ok());
     recheck.catch(() => undefined);
     await tab(owner, "publish").tap();
-    await pane(owner).getByRole("heading", { name: "Публикация", exact: true }).waitFor();
+    await pane(owner).getByRole("heading", { name: "Общая ссылка для гостей", exact: true }).waitFor();
     await owner.evaluate(() => document.fonts.ready);
     assert.ok(await link(owner).isVisible(), "A published link must already be visible before the delayed recheck");
     assert.ok(await pane(owner).getByTestId("publication-qr").locator("canvas").isVisible(), "QR must render with the initial publication panel");
@@ -280,6 +280,7 @@ async function checkFirstPublicationPaint(owner, site) {
     const access = pane(owner).getByRole("heading", { name: "Доступ по ссылке", exact: true });
     const before = (await access.boundingBox()).y;
     await owner.waitForFunction(() => document.querySelector('[data-publication-stage="clean"]'));
+    assert.equal(await pane(owner).getByText("Приглашение открыто гостям").count(), 0);
     release();
     await recheck;
     await stage(owner, site, "clean");

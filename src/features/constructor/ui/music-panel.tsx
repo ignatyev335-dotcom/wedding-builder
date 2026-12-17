@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, Pause, Play, Trash2, Upload } from "lucide-react";
+import { Check, Music2, Pause, Play, Trash2, Upload } from "lucide-react";
 import { useRef, useState } from "react";
 
 import type { AudioTrackOption } from "@/entities/wedding/model";
@@ -82,15 +82,15 @@ export function MusicPanel({ tracks, loading, catalogError }: Props) {
   }
 
   return (
-    <section className={s.music} aria-busy={busy} data-testid="studio-music"
-      onPlayCapture={(event) => {
-        event.currentTarget.querySelectorAll("audio").forEach((item) => {
-          if (item !== event.target && !item.paused) item.pause();
-        });
-      }}>
-      <header>
-        <h2>Музыка</h2>
-        <p>Гости включат музыку сами. Прослушивание не меняет выбор.</p>
+    <section className={s.music} aria-busy={busy} data-testid="studio-music">
+      <header aria-live="polite">
+        <Music2 size={19} aria-hidden />
+        <div>
+          <strong>{customMusicDataUrl ? "Выбран ваш MP3" : musicTrackUrl ? "Выбрано: " + (musicTrackTitle || "Музыка приглашения") : "Без музыки"}</strong>
+          <p>{customMusicDataUrl || musicTrackUrl
+            ? "Мелодия начнётся при открытии или касании обложки. Пауза всегда под рукой."
+            : "Послушайте и выберите мелодию или загрузите свой MP3."}</p>
+        </div>
       </header>
 
       {loading && <p role="status">Загружаем музыку…</p>}

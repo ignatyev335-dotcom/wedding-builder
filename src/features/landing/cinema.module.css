@@ -58,7 +58,10 @@
 .gallery,.guests,.spread { display:grid; align-content:center; min-height:100svh; }
 .heading { display:grid; justify-items:center; text-align:center; gap:16px; }
 .page .heading .label::after { content:""; width:46px; height:1px; background:currentColor; opacity:.72; }
-.prints { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(16px,2vw,40px); margin-top:clamp(38px,5vw,95px); }
+.page .collectionNote { max-width:68ch; color:#465b5c; }
+.prints { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:clamp(16px,2vw,40px); margin-top:clamp(32px,3vw,60px); }
+.edition { display:flex; flex-direction:column; }
+.page .caption { padding-top:12px; color:#465b5c; font-size:14px; line-height:1.45; text-wrap:pretty; }
 .edition[data-style="firebird"] .print::before { background:linear-gradient(#050f0be6,transparent 28% 57%,#051512f5); }
 @media(max-width:980px) {
   .prints .edition:last-child:nth-child(odd) { grid-column:1/-1; }
@@ -69,8 +72,12 @@
 .print span,.print strong { position:absolute; left:8%; z-index:2; }
 .print span { top:7%; text-transform:uppercase; font:500 11px/1.4 var(--studio-sans); letter-spacing:.12em; }
 .print strong { bottom:7%; font:400 clamp(21px,2.1vw,39px)/1.14 var(--display); letter-spacing:-.04em; }
-.links { margin-top:6px; border-bottom:1px solid var(--line); }
-.links a { font-size:14px; }
+.links { margin-top:auto; border-bottom:1px solid var(--line); }
+.page .links a { font-size:14px; }
+@media (max-width:1150px) {
+  .page .links a { gap:3px!important; font-size:13px; }
+  .links a:first-child svg { display:none; }
+}
 .spread,.guests,.faq { display:grid; grid-template-columns:1fr 1fr; gap:9vw; align-items:center; }
 .page :is(.spread,.guests,.after) h2 { margin:28px 0; }
 .page :is(.spread,.guests,.after) h2+p { margin-bottom:30px; }
@@ -128,8 +135,8 @@
   .actions .lineLink { border:none; }
   .print span { font-size:10px; }
   .print strong { font-size:clamp(18px,4.6vw,32px); }
-  .links a { font-size:13px!important; gap:3px!important; }
-  .links a:first-child svg { display:none; }
+  .page .collectionNote { font-size:15px; }
+  .page .caption { font-size:13px; }
   .spread,.guests,.faq { grid-template-columns:100%; gap:40px; }
   .spread > div:first-child { order:1; }
   .page :is(h2,.faq h2):not(:where(.dialog *)) { font-size:clamp(38px,10vw,62px); }

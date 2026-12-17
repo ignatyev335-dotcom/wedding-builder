@@ -111,56 +111,9 @@
   position: relative;
   background: #F6F1E7;
 }
-[data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] {
-  position: absolute;
-  z-index: 20;
-  top: 16px;
-  left: auto;
-  right: max(24px, calc((100% - 1120px) / 2));
-  padding: 0;
-  gap: 2px;
-  border: none;
-  border-radius: 0;
-  box-shadow: none;
-  background: transparent;
-  backdrop-filter: none;
-  font: 500 10px/1.35 var(--villa-body);
-}
-[data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] button {
-  min-width: 44px;
-  min-height: 44px;
-  border: 0;
-  border-radius: 0;
-  color: #414C38;
-  background: transparent;
-  box-shadow: inset 0 -1px #CFC5B0;
-  font: 500 10px/1.35 var(--villa-body);
-}
-[data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] button[aria-pressed='true'] {
-  background: transparent;
-  color: #302D25;
-  box-shadow: inset 0 -1.5px #414C38;
-  font-weight: 600;
-}
-[data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] button:focus-visible {
-  outline: 2px solid #7F5546;
-  outline-offset: -2px;
-}
-@media (max-width:350px) {
-  [data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] { right:16px; }
-}
-@media (min-width:701px) {
-  [data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] { top:20px; }
-}
 [data-invitation-theme='VILLA_TOSCANA'] [data-villa-map-state] { position:relative; }
 [data-invitation-theme='VILLA_TOSCANA'] [data-villa-map-state] iframe { position:relative; }
 [data-invitation-theme='VILLA_TOSCANA'] [data-villa-map-state='loading'] > p:first-child {
   position:absolute; inset-inline:0; inset-block-start:12px; z-index:1; pointer-events:none; text-align:center;
 }
 [data-invitation-theme='VILLA_TOSCANA'] [data-villa-map-help] {font-size:12px; margin:4px 0; color:#625E50;}
-[data-public-theme='VILLA_TOSCANA'] > .public-language-switch[data-villa-language] {
-  padding: 3px;
-  border-radius: 6px;
-  background: #fffcf5ee;
-  box-shadow: 0 2px 10px #302d2534;
-}

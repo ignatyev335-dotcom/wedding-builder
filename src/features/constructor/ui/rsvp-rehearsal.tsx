@@ -1,11 +1,10 @@
 "use client";
 
-import { ChevronDown, RotateCcw, X } from "lucide-react";
+import { RotateCcw, X } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
-import type { LanguageCode, PersonalizedGuest } from "@/entities/wedding/model";
-import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import type { PersonalizedGuest } from "@/entities/wedding/model";
 import { InvitationPreview } from "./invitation-preview";
 import s from "./rsvp-rehearsal.module.css";
 
@@ -36,8 +35,6 @@ export function RsvpRehearsal({ open, onClose }: Props) {
 }
 
 function RehearsalDialog({ onClose }: Pick<Props, "onClose">) {
-  const initialLanguage = useWeddingStore(state => state.language);
-  const [language, setLanguage] = useState(initialLanguage);
   const [example, setExample] = useState<Example>("general");
   const [attempt, setAttempt] = useState(0);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -70,15 +67,6 @@ function RehearsalDialog({ onClose }: Pick<Props, "onClose">) {
       <header className={s.header}>
         <div className={s.bar}>
           <h2 id="guest-rehearsal-title">Анкета гостя</h2>
-          <label className={s.language}>
-            <select aria-label="Язык анкеты" value={language}
-              onChange={event => setLanguage(event.currentTarget.value as LanguageCode)}>
-              <option value="RU" lang="ru">RU</option>
-              <option value="EN" lang="en">EN</option>
-              <option value="ZH" lang="zh">中文</option>
-            </select>
-            <ChevronDown size={15} aria-hidden />
-          </label>
           <button type="button" className={s.close} aria-label="Закрыть пример" onClick={onClose}><X size={21} aria-hidden /></button>
         </div>
         <div className={s.examples} role="group" aria-label="Вид тестового приглашения">
@@ -98,7 +86,7 @@ function RehearsalDialog({ onClose }: Pick<Props, "onClose">) {
             event.target.scrollIntoView({ block: "start", behavior: "instant" });
           }
         }}>
-        <InvitationPreview key={example + attempt} rehearsalLanguage={language} personalizedGuest={samples[example]} />
+        <InvitationPreview key={example + attempt} rehearsalLanguage="RU" personalizedGuest={samples[example]} />
       </div>
       <footer className={s.footer}>
         <p id="guest-rehearsal-note">Пробные ответы не сохраняются</p>

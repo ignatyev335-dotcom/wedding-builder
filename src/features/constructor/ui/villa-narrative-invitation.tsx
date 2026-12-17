@@ -59,13 +59,13 @@ type ChapterProps = { "data-vowly-block": VillaChapterKey; id?: string; tabIndex
  * so the established links, maps and personal responses keep working.
  */
 export function VillaNarrativeInvitation({data, language, prefix, previewMode, activePostWedding, openEnvelope, introKey,
-  rehearsalLanguage, personalizedGuest, isPublic, walletAvailable, guestCanReply, chapters, music, closing, signature}: {
+  rehearsalLanguage, personalizedGuest, isPublic, walletAvailable, guestCanReply, chapters, closing, signature}: {
   data: HeroData & Pick<WeddingBuilderData,"hiddenBlocks" | "invitationText" | "ceremonyTime" | "countdownTitle" | "blockOrder">;
   language: LanguageCode; prefix: string; previewMode?: "mobile" | "desktop"; activePostWedding: boolean;
   openEnvelope: boolean; introKey?: string;
   rehearsalLanguage?: LanguageCode; personalizedGuest: PersonalizedGuest | null;
   isPublic: boolean; walletAvailable: boolean; guestCanReply: boolean;
-  chapters: ReactNode; music: ReactNode; closing: ReactNode; signature: ReactNode;
+  chapters: ReactNode; closing: ReactNode; signature: ReactNode;
 }) {
   const sections = new Map(Children.toArray(chapters).filter((child) => isValidElement<ChapterProps>(child))
     .map(child => [child.props["data-vowly-block"], child] as const));
@@ -89,7 +89,6 @@ export function VillaNarrativeInvitation({data, language, prefix, previewMode, a
         </p>}
         {reply(prefix + "RSVP")}
       </> : <>
-        {music && <div className={s.music}>{music}</div>}
         <VillaNarrativeOpening data={data} language={language} id={prefix + "HERO"}
           previewMode={previewMode} postWedding={activePostWedding} intro={openEnvelope} introKey={introKey}
           invitationHref={greeting ? "#" + prefix + "WELCOME" : undefined}

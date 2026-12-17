@@ -371,7 +371,12 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }
   return (
     <StudioCoverDeviceContext.Provider value={coverMode}>
-      <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}>
+      <main className={`${s.studio} ${polish.shell}`} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}
+        onPlayCapture={event => {
+          event.currentTarget.querySelectorAll("audio").forEach(track => {
+            if (track !== event.target && !track.paused) track.pause();
+          });
+        }}>
         {expanded ? (
           <header className={s.reviewBar} data-studio-topbar>
             <span className={s.reviewTitle}>{picking ? "Коснитесь нужного раздела" : tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>

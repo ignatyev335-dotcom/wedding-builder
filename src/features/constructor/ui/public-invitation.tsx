@@ -13,7 +13,6 @@ import { getInvitationDesignStyle } from "@/features/constructor/lib/design-them
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import { VillaNarrativeOpening } from "./villa-narrative-invitation";
 import invitationStyle from "./theme/invitation.module.css";
-import whisperStyle from "./theme/whisper.module.css";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
 
 export function PublicInvitation({
@@ -26,8 +25,6 @@ export function PublicInvitation({
   walletAvailable?: boolean;
 }) {
   const initialize = useWeddingStore((state) => state.initialize);
-  const language = useWeddingStore((state) => state.language);
-  const setLanguage = useWeddingStore((state) => state.setLanguage);
   const [previewData, setPreviewData] = useState(initialData);
   const [ready, setReady] = useState(false);
   const initialHeroId = useId();
@@ -136,7 +133,7 @@ export function PublicInvitation({
   } : initialData);
   return (
     <main
-      className={`public-invitation ${invitationStyle.publicSurface} ${previewData.currentTheme === "WHISPER" ? whisperStyle.publicWrap : ""} preloader-theme-${previewData.currentTheme.toLowerCase()} ${
+      className={`public-invitation ${invitationStyle.publicSurface} preloader-theme-${previewData.currentTheme.toLowerCase()} ${
         previewData.designTheme ? "has-dynamic-theme" : ""
       }`}
       style={getInvitationDesignStyle(previewData.designTheme, previewData.customFont,
@@ -146,25 +143,11 @@ export function PublicInvitation({
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready && <div className={`public-language-switch ${invitationStyle.languages}`} role="group" aria-label="Language" data-villa-language={previewData.currentTheme === "VILLA_TOSCANA" ? "" : undefined}>
-        {(["RU", "EN", "ZH"] as const).map((code) => (
-          <button
-            className={language === code ? "is-active" : ""}
-            type="button"
-            key={code}
-            aria-pressed={language === code}
-            aria-label={{ RU: "Русский", EN: "English", ZH: "中文" }[code]}
-            onClick={() => setLanguage(code)}
-          >
-            {code}
-          </button>
-        ))}
-      </div>}
       {ready ? (
         <InvitationPreview motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (
-        <VillaNarrativeOpening data={initialData} language={initialData.language} id={initialHeroId}
+        <VillaNarrativeOpening data={initialData} language="RU" id={initialHeroId}
           postWedding={initialData.postWeddingMode}/>
       ) : isCoverTheme(initialData.currentTheme) ? (
         <InvitationCover
@@ -175,7 +158,7 @@ export function PublicInvitation({
             venueName={initialData.moduleVisibility.MAP && initialData.platformContent.mapEnabled && initialData.venueName !== "Место проведения" ? initialData.venueName : undefined}
           postWedding={initialData.postWeddingMode}
           mobileComposition={isUniversalDesign(initialData.currentTheme, initialData.designPolicy)}
-          language={initialData.language}
+          language="RU"
           {...initialCover}
           coverFont={initialData.coverFont}
           coverLayout={initialData.coverLayout}

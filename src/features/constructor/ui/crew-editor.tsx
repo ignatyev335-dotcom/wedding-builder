@@ -1,6 +1,6 @@
 "use client";
 
-import { Copy, ExternalLink, LockKeyhole, MessageSquareText, Plus, Share2, Trash2, UserRoundPlus } from "lucide-react";
+import { Copy, ExternalLink, Eye, LockKeyhole, MessageSquareText, Plus, Share2, Trash2, UserRoundPlus, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { flushPendingEdits, openSavedView, persistSiteExtras, syncCrewTimings } from "@/features/constructor/lib/persist-site-extras";
@@ -151,32 +151,31 @@ export function CrewEditor() {
       <div>
         <p className={s.private}><LockKeyhole size={15} aria-hidden/> Только для команды</p>
         <h2 id={title}>План для команды</h2>
-        <p>Рабочий тайминг для организатора и подрядчиков. Он не показывается в приглашении для гостей.</p>
+        <p>Здесь можно составить тайминг. В кабинете команды назначайте ответственных, обсуждайте задачи и следите за их выполнением.</p>
       </div>
-      {workspaceHref && <a className={s.preview} target="_blank" rel="noopener noreferrer"
-        href={workspaceHref + "?owner=1"} onClick={event => {
-          event.preventDefault();
-          void openSavedView(event.currentTarget.href);
-        }}>
-        Открыть кабинет команды <ExternalLink size={16} aria-hidden/>
-      </a>}
-    </div>
-    {workspaceHref && <section className={s.handoff} aria-label="Доступ организатора">
-      <div>
-        <h3>Ведите план вдвоём или передайте организатору</h3>
-        <p>Вы по-прежнему можете редактировать тайминг здесь. Организатор увидит те же задачи в кабинете команды.</p>
-      </div>
-      <button type="button" className={s.add} aria-expanded={handoff} aria-controls={handoffId}
-        onClick={() => setHandoff(value => !value)}>
-        <UserRoundPlus size={17} aria-hidden/> Передать организатору
-      </button>
-      {handoff && <div id={handoffId} className={s.handoffForm}>
+      {workspaceHref && <div className={s.entryActions}>
+        <a className={s.add} target="_blank" rel="noopener noreferrer"
+          href={workspaceHref + "?owner=1"} onClick={event => {
+            event.preventDefault();
+            void openSavedView(event.currentTarget.href);
+          }}>
+          Открыть кабинет команды <ExternalLink size={16} aria-hidden/>
+        </a>
+        <button type="button" className={s.preview} aria-expanded={handoff} aria-controls={handoffId}
+          onClick={() => setHandoff(value => !value)}>
+          {handoff ? <X size={17} aria-hidden/> : <UserRoundPlus size={17} aria-hidden/>}
+          {handoff ? "Свернуть" : invitation ? "Показать ссылку" : "Передать организатору"}
+        </button>
+      </div>}
+      {workspaceHref && handoff && <section id={handoffId} className={s.handoffForm} aria-label="Доступ организатора">
+        <h3>Совместное управление</h3>
+        <p>Организатор сможет менять план и приглашать участников. Вы останетесь владельцем. Гости, ответы и оформление ему недоступны.</p>
         {invitation ? <>
           <label><span>Ссылка для организатора</span>
             <input ref={linkField} readOnly value={invitation} onFocus={event=>event.currentTarget.select()}/>
           </label>
           <div className={s.shareActions}>
-            <button type="button" className={s.preview} onClick={() => void copyInvitation()}>
+            <button type="button" className={s.add} onClick={() => void copyInvitation()}>
               <Copy size={16} aria-hidden/> Скопировать ссылку
             </button>
             {typeof navigator.share === "function" && <button type="button" className={s.preview}
@@ -187,26 +186,18 @@ export function CrewEditor() {
         </> : <form onSubmit={event => { event.preventDefault(); void createInvitation(); }}>
           <label><span>Имя организатора</span>
             <input value={name} onChange={event => setName(event.currentTarget.value)}
-              placeholder="Например, Анна" maxLength={100} required/>
+              placeholder="Например, Анна" maxLength={80} disabled={pending} required/>
           </label>
-          <button type="submit" className={s.preview} disabled={pending || !name.trim()}>
+          <button type="submit" className={s.add} disabled={pending || !name.trim()}>
             {pending ? "Сохраняем…" : "Создать ссылку"}
           </button>
         </form>}
-        <p>У организатора не будет доступа к гостям, ответам и оформлению. Доступ можно отозвать во вкладке «Команда».</p>
+        <p>{invitation ? <>Отправьте ссылку лично: <strong>{name.trim()}</strong>. После выхода из раздела её нельзя будет скопировать снова.</>
+          : "Ссылка действует 30 дней. Закрыть доступ можно в кабинете на вкладке «Команда»."}</p>
         {message && <p role="status">{message}</p>}
-      </div>}
-    </section>}
-    {error && <p className={s.error} role="alert">{error}</p>}
-    <div className={s.shareNote}>
-      <p>{!crewHref ? "Ссылка на план появится после сохранения проекта."
-        : published ? "Ссылка только для просмотра показывает опубликованную версию."
-        : "Ссылка только для просмотра появится после публикации."}</p>
-      {crewHref && <a href={crewHref} target="_blank" rel="noopener noreferrer"
-        onClick={event => { event.preventDefault(); void openSavedView(event.currentTarget.href); }}>
-        Открыть план команды
-      </a>}
+      </section>}
     </div>
+    {error && <p className={s.error} role="alert">{error}</p>}
     {workspaceHref && <p className={s.sync} role="status" data-crew-sync={sync}>
       {sync === "active" ? "План обновляется автоматически"
         : sync === "connecting" ? "Сверяем план с командой…"
@@ -229,7 +220,7 @@ export function CrewEditor() {
             <input data-crew-field="description" value={item.description} aria-label="Описание задачи" placeholder="Например, монтаж декора"
               maxLength={500} onChange={event => update(item.id, "description", event.currentTarget.value)} onBlur={flushPendingEdits}/>
           </label>
-          <label className={s.contact}><span>Ответственный или контакт</span>
+          <label className={s.contact}><span>Контакт для связи</span>
             <input data-crew-field="contactPerson" value={item.contactPerson} aria-label="Контактное лицо" placeholder="Имя или телефон"
               maxLength={200} onChange={event => update(item.id, "contactPerson", event.currentTarget.value)} onBlur={flushPendingEdits}/>
           </label>
@@ -247,8 +238,8 @@ export function CrewEditor() {
         </li>;
         })}
       </ol> : <div className={s.empty}>
-        <h3>Тайминг пока пуст</h3>
-        <p>Добавьте первую задачу: например, во сколько декораторы начинают монтаж и кто их встречает.</p>
+        <h3>С чего начнётся день?</h3>
+        <p>Например, в 09:00 встретить декораторов у входа на площадку.</p>
       </div>}
       <div className={s.actions}>
         <button type="button" className={s.add} disabled={items.length >= timingLimit} onClick={() => {
@@ -262,5 +253,17 @@ export function CrewEditor() {
         {items.length >= timingLimit && <span>Не больше {timingLimit} пунктов.</span>}
       </div>
     </section>
+    <div className={s.shareNote}>
+      <div>
+        <strong><Eye size={16} aria-hidden/> Только просмотр</strong>
+        <p>{!crewHref ? "План можно будет открыть после сохранения проекта."
+          : published ? "Для подрядчиков без доступа к кабинету. По отдельной ссылке видна только опубликованная версия плана."
+          : "Сейчас откроется черновик. Отдельная ссылка для просмотра появится после публикации."}</p>
+      </div>
+      {crewHref && <a href={crewHref} target="_blank" rel="noopener noreferrer"
+        onClick={event => { event.preventDefault(); void openSavedView(event.currentTarget.href); }}>
+        Открыть план команды <ExternalLink size={15} aria-hidden/>
+      </a>}
+    </div>
   </div>;
 }
