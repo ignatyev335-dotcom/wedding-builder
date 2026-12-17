@@ -10,3 +10,7 @@ parazovet.ru {
 		reverse_proxy web:3000
 	}
 }
+
+www.parazovet.ru {
+	redir https://parazovet.ru{uri} permanent
+}
