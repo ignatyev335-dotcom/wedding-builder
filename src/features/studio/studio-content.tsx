@@ -154,7 +154,7 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
       return <DressTools v={v}/>;
     case "TRANSFER":
       return <>
-        <p className={s.caption}>Если время и место сбора ещё неизвестны, оставьте поля пустыми. Гости увидят, что детали появятся позже.</p>
+        <p className={s.caption}>Время и место сбора можно указать позже.</p>
         <Line type="time" label="Время сбора" value={v.transferTime} change={v.setTransferTime}/>
         <Line label="Место сбора" value={v.transferMeetingPoint} change={v.setTransferMeetingPoint} limit={300}
           placeholder="Метро, площадь или отель"/>
@@ -347,7 +347,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                     }}/>}
               </div>
               {shown && <div className={s.inset} id={id}>
-                {!active && <p className={c.note}>Можно редактировать скрытый раздел. Чтобы показать его, включите переключатель.</p>}
+                {!active && <p className={c.note}>Включите раздел, когда будете готовы показать его гостям.</p>}
                 <BlockForm code={code} state={v} go={go}/>
                 {!note && <button className={c.preview} data-block-preview={code} type="button"
                   onClick={() => preview(code)}><Eye size={16}/> Посмотреть в приглашении</button>}

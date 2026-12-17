@@ -507,7 +507,7 @@
   .startHeading .title { font-size: clamp(40px, 10.1vw, 56px); }
   .fitting { grid-template-columns: minmax(95px, 33%) minmax(0,1fr); align-items: center; gap: 13px; padding: 11px; }
   .styleName { font-size: clamp(22px,6.8vw,33px); }
-  .fittingNotes .photoNote { font-size: .79rem; }
+  .fittingNotes .photoNote { font-size: 14px; }
   .fittingActions { column-gap: 9px; margin-top: 4px; }
   .fittingActions .demo { font-size: .78rem; }
 }
@@ -516,7 +516,18 @@
   .startForm .primary { padding-inline: 8px; gap: 8px; font-size: 15px; }
   .fittingActions .demo, .create .fittingActions button { font-size: 13px; }
   .startHeading { gap: 8px; }
-  .startHeading .minor { font-size: .83rem; }
+  .startHeading .minor { font-size: 15px; }
   .fittingNotes .eyebrow { font-size: .62rem; }
   .fittingActions button { font-size: .76rem; }
+}
+.create .field input { font-size:16px; min-width:0; }
+.startHeading .title { text-wrap:balance; max-width:17ch; }
+@media (max-width:560px) {
+  .create .fitting { gap:5px 12px; padding:14px; }
+  .fittingNotes { display:contents; }
+  .fittingNotes > :not(.fittingActions) { grid-column:2; margin:0; }
+  .fitting .fittingPortrait { grid-area:1/1/span 4/2; align-self:center; }
+  .fittingActions { grid-column:1/-1; display:flex; justify-content:space-between; gap:4px; border-top:1px solid var(--studio-rule); }
+  .create .fittingActions :is(a,button) { font-size:13px; min-height:44px; }
+  .create .fittingNotes .eyebrow { font-size:11px; letter-spacing:.08em; }
 }

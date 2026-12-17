@@ -190,6 +190,13 @@ a.coverAction:focus-visible { outline: 2px solid var(--whisper-sage); outline-of
 .weddingNav { display: flex; justify-content: center; gap: 12px 24px; flex-wrap: wrap; padding: 12px; font: 550 10px/1.4 var(--whisper-body); letter-spacing: .1em; text-transform: uppercase; }
 .weddingNav a { text-decoration: none; color: var(--whisper-ink); padding: 6px; }
 .weddingNav a:hover { text-decoration: underline; text-underline-offset: 4px; }
+@container invite (max-width: 480px) {
+  .weddingNav { padding: 4px; gap: 0; justify-content: space-evenly; letter-spacing: .04em; }
+  .weddingNav a { display: grid; place-items: center; min-height: 44px; min-width: 44px; }
+}
+@container invite (max-width: 369px) {
+  .weddingNav:has(a:nth-child(4)) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); font-size: 11px; }
+}
 .venueMedia { display: block; width: min(100%, 590px); margin: 0 auto 20px; }
 .venueMedia img, .mapMotif { display: block; width: 100%; max-height: 230px; object-fit: cover; }
 .story {

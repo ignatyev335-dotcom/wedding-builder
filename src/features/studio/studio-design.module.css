@@ -207,7 +207,7 @@
 .tier[data-tier="free"] { background: #e8ebdf; color: #3a523b; }
 
 .chapter .mouseNote { display:none; }
-@media (any-hover: hover) and (any-pointer: fine) {
+@media (min-width:880px) and (hover: hover) and (pointer: fine) {
   .chapter .mouseNote { display:block; font-size:13px; }
 }
 

@@ -255,7 +255,7 @@ export function PackagesPanel({ label, previewOnly = false, savePhase, onPreview
       : !published && !archived && ownCoverMissing));
   const canPublish = !published;
   const labelByStage = {
-    draft: ["Черновик", "Гости ещё не видят приглашение. После публикации ссылка откроется, а сохранённые правки будут видны сразу."],
+    draft: ["Черновик", "После публикации гости смогут открыть приглашение по ссылке."],
     archived: ["Снято с публикации", "Ссылка закрыта. Настройки и ответы гостей на месте."],
     clean: ["Приглашение открыто гостям", "После сохранения правки сразу видны по этой же ссылке."],
     dirty: !publicPath

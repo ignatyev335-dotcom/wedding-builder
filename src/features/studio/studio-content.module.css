@@ -140,15 +140,16 @@
 }
 .event button:has(svg) { width: 44px; height: 47px; }
 .event button:not(:has(svg)) { grid-column: 1 / -1; justify-self: start; }
-@container editor (max-width: 390px) {
-  /* The closed welcome row is a summary; the full greeting is editable on open. */
-  .sections [data-studio-block="WELCOME"][data-open="false"] .rowLabel small {
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 3;
-    overflow: hidden;
-  }
+.sections [data-open="false"] .rowLabel small {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
+.sections :is([data-studio-block="WELCOME"], [data-studio-block="WISHLIST"], [data-studio-block="COUNTDOWN"])[data-open="true"][data-visibility="shown"] .rowLabel small {
+  display: none;
+}
+.sections .preview { width:100%; border-radius:10px; }
 @container editor (max-width: 340px) {
   .event { column-gap: 4px; }
 }

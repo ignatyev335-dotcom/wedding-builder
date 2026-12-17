@@ -165,7 +165,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
               }}>Сменить шаблон</button>
 
               <a className={s.demo} href={"/demo/" + theme.slug} target="_blank" rel="noopener noreferrer">
-                Полное демо <ArrowUpRight size={16} aria-hidden />
+                Открыть пример <ArrowUpRight size={16} aria-hidden />
               </a>
             </div>
           </div>
@@ -205,7 +205,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <div className={s.hint} data-product-section="summary">
             {(copy.finalTitle || preview) && <strong data-product-field="quiz.finalTitle">{copy.finalTitle || "Дальше — редактор"}</strong>}
             <p data-product-field="quiz.finalDescription">{copy.finalDescription || "Гости увидят приглашение только после публикации."}</p>
-            {!signedIn && <p>Без аккаунта доступ к редактору останется только в этом браузере. Не удаляйте cookie.</p>}
+            {!signedIn && <p>Без входа вы сможете редактировать приглашение только в этом браузере. Не удаляйте файлы cookie.</p>}
           </div>
         </fieldset>
         <details id="template-picker" ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>

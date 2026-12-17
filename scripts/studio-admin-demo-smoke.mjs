@@ -47,8 +47,7 @@ async function stillAnonymous(page) {
 
 async function enter(page) {
   await page.goto("/admin");
-  const entry = page.getByRole("link", { name: "Войти без пароля", exact: true })
-    .or(page.getByRole("button", { name: "Войти без пароля", exact: true }));
+  const entry = page.getByRole("link", { name: "Открыть демо", exact: true });
   assert.equal(await entry.count(), 1, "The admin entry needs one password-free demo action");
   assert.equal(await page.locator('input[type="password"]').count(), 0);
   await fits(page, "entry");

@@ -5,7 +5,7 @@
 .brand span { color:var(--wine); }
 .nav a,.footer a { color:inherit; }
 .nav a:last-child { font-size:.8rem; }
-.spread { max-width:1120px; margin:auto; display:grid; border:1px solid #52614433; }
+.spread { max-width:1120px; margin:auto; display:grid; border:1px solid var(--vowly-brand-rule); border-radius:18px; overflow:hidden; background:var(--vowly-brand-paper); }
 .cover { isolation:isolate; color:white; background:var(--vowly-brand-olive-deep); min-height:235px; position:relative; overflow:hidden; display:grid; align-items:end; }
 .cover::before,.cover::after { content:""; position:absolute; inset:0; z-index:-1; }
 .cover::before { background: url("/vowly/editorial-couple.webp") center 48% / cover no-repeat; opacity:.72; }
@@ -21,7 +21,26 @@
 .form h2 { font-size:clamp(1.9rem,4vw,3rem); color:var(--vowly-brand-ink); }
 .note { color:var(--vowly-brand-muted); margin:0 0 1.07rem; font-size:.9rem; }
 .form :global(.login-card) { margin:0; min-width:0; width:100%; padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
-.form :global(.login-submit) { background:var(--wine); color:#fff; }
+.form :global(.login-submit) { background:var(--wine); color:#fff; font-size:15px; font-weight:600; border-radius:12px; }
+.form :global(.login-card) label { font-size:14px; color:var(--vowly-brand-ink); font-weight:550; }
+.form :global(.login-card) label > div:focus-within { outline:2px solid var(--wine); outline-offset:2px; }
+.form :global(.login-card) input { min-width:0; font-size:16px; font-weight:400; }
+.form :global(.login-card) input::placeholder { color:var(--vowly-brand-muted); opacity:1; }
+.form :global(.auth-provider-buttons) > button:only-child { grid-column:1/-1; }
+.form :global(.auth-divider) { font-size:13px; }
+.page :is(h1,h2,p,a,button) { hyphens:none; text-wrap:pretty; }
+@media (max-width:799px) {
+  .nav { min-height:62px; }
+  .cover { min-height:136px; }
+  .coverContent h1 { margin:0; font-size:clamp(28px,7vw,36px); }
+  .coverContent span,.cover .mark { display:none; }
+  .form h2 { margin-top:0; }
+  .form { padding:clamp(16px,5vw,28px); }
+  .footer { flex-wrap:wrap; gap:8px; }
+}
+@media (max-width:420px) {
+  .form :global(.auth-provider-buttons) { grid-template-columns:1fr; }
+}
 .form :global(.login-error) { color:#842337; }
 .footer { padding: 18px 0 26px; }
 @media (min-width:800px) { .spread { grid-template-columns: 1.06fr 1fr; } .cover { min-height:630px; } .form { min-height:100%; align-content:center; } }

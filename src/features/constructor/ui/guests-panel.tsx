@@ -497,11 +497,8 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   return (
     <div ref={panel} className={s.panel}>
       <header className={s.header}>
-        <div>
-          <p className={s.kicker}>Свадебный список</p>
-          <h1>Гости и ответы</h1>
-          <p className={s.headerNote}>Личные приглашения, ответы гостей и программа дня.</p>
-        </div>
+        <h1>Гости и ответы</h1>
+        <span>{guestLoadState === "error" ? "Список не обновлён" : guestLoadState === "loading" ? "Загрузка…" : "Приглашений: " + counts.invitations}</span>
       </header>
       <nav className={s.nav} aria-label="Разделы гостей" data-guest-nav>
         {([["add", "Добавить", UserRoundPlus], ["list", "Список", List], ["rsvp", "Анкета", ClipboardList],
@@ -515,7 +512,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       {(activeSection === "list" || activeSection === "add") && !linksReady && (
         <div className={s.publication} data-guest-publication-note>
           <Mail size={18} aria-hidden/>
-          <p>{api ? "Личные ссылки заработают после публикации." : "Сохраните приглашение, чтобы добавлять гостей."}</p>
+          <p>{api ? "Личные ссылки доступны после публикации." : "Сохраните приглашение, чтобы добавлять гостей."}</p>
           {api && onPublish && <button type="button" className={s.link} onClick={onPublish}>
             К публикации <ArrowRight size={15} aria-hidden/>
           </button>}
@@ -535,7 +532,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
           <div className={s.sectionHead}>
             <div>
               <h2>Список приглашённых</h2>
-              {counts.invitations > 0 && <p>Приглашений: {counts.invitations}. Места считаются с учётом пар и спутников.</p>}
+              {counts.invitations > 0 && <p>Места считаются с учётом пар и спутников.</p>}
             </div>
             {api && guests.length > 0 && <button className={s.listAdd} type="button" onClick={() => openSection("add")}>
               <Plus size={16} aria-hidden/> Добавить гостей

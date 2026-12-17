@@ -27,7 +27,7 @@ export function sectionSummary(v: WeddingBuilderData, code: StudioBlock) {
       if (v.timelineEvents.length > 1) return [first.time, "Событий: " + v.timelineEvents.length].filter(Boolean).join(" · ");
       return [first.time, first.title].filter(Boolean).join(" · ") || "Укажите время и событие";
     }
-    case "DRESS_CODE": return "Палитра и примеры одежды";
+    case "DRESS_CODE": return "Палитра и примеры образов";
     case "MAP": return v.venueName && v.venueName !== "Место проведения"
       ? v.venueName : v.venueAddress || "Адрес сообщим позже";
     case "TRANSFER": return [v.transferTime, v.transferMeetingPoint].filter(Boolean).join(" · ")

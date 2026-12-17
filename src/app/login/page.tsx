@@ -18,16 +18,14 @@ export default async function LoginPage({ searchParams }: Props) {
       <section className={styles.spread}>
         <div className={styles.cover}>
           <div className={styles.coverContent}>
-            <p>ЛИЧНАЯ СТУДИЯ / VOWLY</p>
             <h1>У каждой свадьбы<br/>свой <em>почерк.</em></h1>
-            <span>Приглашение, ответы гостей и все ваши правки остаются здесь.</span>
+            <span>Приглашения, ответы гостей и план свадьбы в одном месте.</span>
           </div>
           <div className={styles.mark} aria-hidden="true">V.</div>
         </div>
         <div className={styles.form}>
-          <span className={styles.label}>ВАШ ПРОЕКТ</span>
           <h2>Вход в аккаунт</h2>
-          <p className={styles.note}>Для тех, у кого уже есть аккаунт. После входа гостевые приглашения из этого браузера перейдут в ваш кабинет.</p>
+          <p className={styles.note}>После входа приглашения из этого браузера появятся в вашем кабинете.</p>
           {params.error && <p className={styles.note} role="alert">Не удалось войти. Используйте тот же способ, которым входили раньше.</p>}
           <LoginForm returnTo={returnTo} yandexAvailable={!!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET)} />
           <Link className={styles.guestLink} href="/create">Создать приглашение без входа <span aria-hidden="true">↗</span></Link>

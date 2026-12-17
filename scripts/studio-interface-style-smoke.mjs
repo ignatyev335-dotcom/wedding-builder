@@ -52,6 +52,19 @@ try {
     const panel = page.locator("[data-studio-page]");
     await panel.waitFor();
     const linen = await panel.evaluate(node => getComputedStyle(node).backgroundColor);
+    await layout(page, panel, width+"-content", linen);
+    const project = page.locator("[data-studio-project-name]");
+    const projects = page.getByRole("link", { name: "Мои приглашения", exact: true });
+    const preview = page.locator("[data-preview-toggle]");
+    const title = await project.boundingBox();
+    const folder = await projects.boundingBox();
+    const action = await preview.boundingBox();
+    assert.ok(await project.evaluate(el => el.scrollWidth <= el.clientWidth + 1 && el.scrollHeight <= el.clientHeight + 1),
+      width+" project name should not be clipped");
+    assert.ok(title && folder && action && title.x + title.width <= folder.x &&
+      folder.x + folder.width <= action.x && action.x + action.width <= width,
+      width+" project name, folder and preview should not overlap");
+    assert.ok(folder.height >= 44 && action.height >= 44, width+" header touch targets");
     const go = code => page.locator('[data-studio-tab="' + code + '"]').click();
     await go("design");
     const available = await page.locator("[data-design-tab]").evaluateAll(nodes => nodes.map(node => node.dataset.designTab));

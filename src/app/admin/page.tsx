@@ -35,15 +35,15 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <section className={s.loginBody}>
         <div className={s.loginInner}>
           <span className={s.folio}>Управление платформой</span>
-          <h1>Вход в админку</h1>
+          <h1>{protectedLogin ? "Вход администратора" : "Панель управления"}</h1>
           {protectedLogin ? <>
-            <p>Войди с учётной записью администратора Vowly.</p>
+            <p>Введите данные учётной записи администратора Vowly.</p>
             <AdminLoginForm />
             <Link className={s.returnLink} href="/admin" prefetch={false}>Вернуться к тестовому входу</Link>
           </> : <>
-            <p>Попробуй админку на вымышленных проектах. Изменения остаются в этом браузере.</p>
+            <p>Изучите панель на тестовых проектах. Изменения останутся в этом браузере.</p>
             <div className={s.loginForm}>
-              <a className={s.demoEntry} href="/admin/demo">Войти без пароля <ArrowRight size={18} aria-hidden="true"/></a>
+              <a className={s.demoEntry} href="/admin/demo">Открыть демо <ArrowRight size={18} aria-hidden="true"/></a>
             </div>
             <Link className={s.returnLink} href="/admin?mode=protected" prefetch={false}>Вход администратора <ArrowUpRight size={15} aria-hidden="true"/></Link>
           </>}

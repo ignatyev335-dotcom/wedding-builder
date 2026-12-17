@@ -294,26 +294,24 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             <header className={s.identity}>
               <div className={s.project}>
                 <span className={s.names} data-studio-project-name title={names || undefined}>{names || "Приглашение"}</span>
-                {(tab !== "publish" || problem || sync.phase === "saving") && (
                   <span className={s.status} data-save-state={sync.phase} role="status">
                   {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
                     sync.phase === "saved" ? <Check size={16}/> : <i />}
                   {problem ? "Не сохранено" : sync.phase === "idle" && sync.message === "Проект открыт"
                     ? (published ? "Опубликовано" : "Черновик") : sync.message}
                   </span>
-                )}
               </div>
             </header>
             <div className={s.actions}>
               {guests ? <button type="button" className={s.reviewBack}
                 onClick={() => go(previousTask.current.tab, previousTask.current.detail)}><ArrowLeft size={17} aria-hidden /> К правкам</button> : <>
-                {!secondary && !visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Мои приглашения"
+                {!secondary && !visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Мои приглашения" title="Мои приглашения"
                   onClick={event => {
                     if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                     event.preventDefault();
                     void persistSiteExtras().then(() => router.push(accountHref)).catch(() => undefined);
                   }}>
-                  <FolderClosed size={15} aria-hidden /> <span className={s.projectsLong}>Мои приглашения</span><span className={s.projectsShort}>Приглашения</span>
+                  <FolderClosed size={15} aria-hidden /> <span className={s.projectsLong}>Мои приглашения</span>
                 </a>}
                 <button className={s.previewAction} type="button" data-preview-toggle ref={previewButton}
                   aria-expanded="false" aria-controls="studio-preview" onClick={() => openPreview()}>

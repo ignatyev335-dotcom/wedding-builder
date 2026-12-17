@@ -65,7 +65,7 @@ export function LoginForm({ returnTo = null, yandexAvailable = false }: {
               autoCapitalize="none"
               spellCheck={false}
               value={identity}
-              placeholder="hello@example.ru или +7 999 123-45-67"
+              placeholder="Почта или номер"
               onChange={(event) => setIdentity(event.target.value)}
             />
           </div>
@@ -99,9 +99,6 @@ export function LoginForm({ returnTo = null, yandexAvailable = false }: {
 
       {error ? <p className="login-error" role="alert">{error}</p> : null}
       <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} yandexAvailable={yandexAvailable} />
-      <p className="login-legal">
-        Почта или телефон используются для входа в аккаунт.
-      </p>
     </div>
   );
 }

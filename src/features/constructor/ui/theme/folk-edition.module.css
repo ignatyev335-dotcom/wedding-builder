@@ -99,7 +99,7 @@
 
 .engraving { display:block; width:min(45%,154px); margin:0 auto var(--folk-title-gap); color:inherit; }
 .engraving svg { display:block; width:100%; height:auto; }
-.edition[data-invitation-theme="FOLK"] {
+.edition:global(.wedding-site-preview)[data-invitation-theme="FOLK"] {
   background:#39060d;
   isolation:isolate;
   overflow:clip;

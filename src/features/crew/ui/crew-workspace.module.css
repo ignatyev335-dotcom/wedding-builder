@@ -12,14 +12,14 @@
 .workspace {
   --type: "Vowly Crew Text", Arial, sans-serif;
   --display: "Vowly Crew Display", Georgia, serif;
-  --cream: #f8f6f1;
-  --paper: #fffefa;
-  --ink: #292423;
-  --muted: #6a615e;
-  --accent: #6c2c3d;
-  --wine: #552431;
-  --line: #dfd9cf;
-  --wash: #f0e5e3;
+  --cream: var(--vowly-brand-linen);
+  --paper: var(--vowly-brand-paper);
+  --ink: var(--vowly-brand-ink);
+  --muted: var(--vowly-brand-muted);
+  --accent: var(--vowly-brand-olive);
+  --wine: var(--vowly-brand-olive-deep);
+  --line: var(--vowly-brand-rule);
+  --wash: var(--vowly-brand-tint);
   --gutter: clamp(12px, 3.9vw, 36px);
   min-height: 100svh;
   padding: max(10px, env(safe-area-inset-top)) max(var(--gutter), env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(var(--gutter), env(safe-area-inset-left));
@@ -169,7 +169,7 @@
 .workspace .nextTask:focus-visible { outline-color: var(--paper); }
 .nextTime { font: 400 clamp(23px, 6.9vw, 38px)/1 var(--display); letter-spacing: -.04em; }
 .nextTask > span { display: grid; gap: 4px; }
-.nextTask small, .progress span { color: #ead2d4; font-size: 12px; font-weight: 400; }
+.nextTask small, .progress span { color: var(--vowly-brand-tint); font-size: 13px; font-weight: 400; }
 .nextTask > span > span {
   font-size: 15px; line-height: 1.32;
   display: -webkit-box;

@@ -98,7 +98,24 @@
   font: 520 clamp(.69rem, 2.85vw, .81rem)/1.2 var(--studio-sans);
   white-space: nowrap;
 }
-.projectsShort { display: none; }
+@media (max-width: 580px), (min-width:880px) and (max-width:1120px) {
+  .projectsLink { width:44px; border-radius:50%; background:var(--tint); }
+  .projectsLink svg { width:19px; height:19px; }
+  .projectsLong { display:none; }
+  .actions { gap:8px; }
+}
+@media (max-width:580px) {
+  .identity .names {
+    font-size:14px;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    display:-webkit-box;
+    -webkit-line-clamp:2;
+    -webkit-box-orient:vertical;
+    text-wrap:balance;
+  }
+  .actions .previewAction { padding-inline:12px; font-size:14px; }
+}
 .project { display: grid; min-width: 0; gap: 3px; }
 .names {
   overflow: hidden;
@@ -620,7 +637,7 @@ h2.heading { font-size: 29px; }
   .canvas[data-wide="true"] .paper { border-radius: 10px; }
 }
 @media (min-width: 880px) and (max-width: 1120px) {
-  .studio { --topbar-actions-width: 316px; }
+  .studio { --topbar-actions-width: 205px; }
   .identity { gap: 9px; }
   .actions { gap: 8px; }
   .previewAction { padding-inline: 14px; }
@@ -662,8 +679,6 @@ h2.heading { font-size: 29px; }
 }
 @media (max-width: 365px) {
   .actions { gap: 7px; }
-  .projectsLink svg, .projectsLong { display: none; }
-  .projectsShort { display: inline; }
   .previewAction { padding: 8px 11px; font-size: 13px; }
   .status { font-size: 11px; }
   .status svg, .status i { display: none; }
