@@ -43,7 +43,7 @@ async function pageAt(width) {
   return context.newPage();
 }
 
-async function create(page, theme) {
+async function create(page, theme = "in-frame", upload = true) {
   await page.goto("/create?theme=" + theme);
   await page.locator('[data-create-ready="true"]').waitFor();
   await page.getByLabel("Имя жениха", { exact: true }).fill("Глеб");
@@ -57,6 +57,13 @@ async function create(page, theme) {
   await page.waitForURL(/\/builder\//);
   await page.locator('[data-vowly-studio="ready"]').waitFor();
   const id = new URL(page.url()).pathname.split("/").at(-1);
+  if (upload) {
+    await tab(page, "design").click();
+    await page.locator("[data-design-tab=cover]").click();
+    await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
+    await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
+    await page.locator("[data-save-state=saved]").waitFor();
+  }
   const api = "/api/wedding-sites/" + id;
   const saved = await get(page, api);
   assert.equal(saved.status(), 200);
@@ -243,7 +250,7 @@ async function checkAccess(owner, guest, site, text) {
 }
 
 async function editGreeting(owner, site, text, revert = false) {
-  await tab(owner, "content").click();
+  await tab(owner, "details").click();
   const toggle = owner.locator('[data-studio-block="WELCOME"] button[aria-expanded]');
   if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
   const field = owner.getByLabel("Обращение к гостям");
@@ -297,7 +304,7 @@ async function checkFirstPublicationPaint(owner, site) {
 async function full() {
   const photo = await pageAt(320);
 
-  const photoSite = await create(photo, "in-frame");
+  const photoSite = await create(photo, "in-frame", false);
   await tab(photo, "publish").click();
   await stage(photo, photoSite, "draft", true);
   await pane(photo).getByRole("button", { name: "Подключить", exact: true }).waitFor();
@@ -344,7 +351,7 @@ async function full() {
 
   const owner = await pageAt(390);
   const guest = await pageAt(390);
-  const site = await create(owner, "garden-plan");
+  const site = await create(owner);
   const original = await welcome(owner).textContent();
   assert.ok(original.trim());
   await tab(owner, "publish").click();
@@ -424,7 +431,7 @@ try {
   if (process.env.VOWLY_PUBLICATION_AUTO_ONLY) {
     const owner = await pageAt(390);
     const guest = await pageAt(390);
-    const site = await create(owner, "garden-plan");
+    const site = await create(owner);
     await tab(owner, "publish").click();
     await stage(owner, site, "draft");
     const initial = await publish(owner, site);
@@ -437,7 +444,7 @@ try {
     console.log("PASS: saved edits update the same guest link without republishing.");
   } else if (process.env.VOWLY_PUBLICATION_FIRST_PAINT_ONLY) {
     const owner = await pageAt(390);
-    const site = await create(owner, "garden-plan");
+    const site = await create(owner);
     await tab(owner, "publish").click();
     await stage(owner, site, "draft");
     await publish(owner, site);

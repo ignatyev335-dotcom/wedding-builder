@@ -25,7 +25,7 @@
 .modes a[aria-current] { color:white; background:var(--wine); }
 .note { color:var(--vowly-brand-muted); margin:16px 0 20px; font-size:.9rem; line-height:1.5; }
 .form :global(.login-card) { margin:0; min-width:0; width:100%; padding:0; border:0; background:none; box-shadow:none; border-radius:0; }
-.form :global(.login-submit) { background:var(--wine); color:#fff; font-size:15px; font-weight:600; border-radius:12px; }
+.form :global(.login-submit) { background:var(--wine); color:#fff; font-size:15px; font-weight:600; border-radius:var(--studio-action-radius); min-height:var(--studio-action-height); }
 .form :global(.login-card) label { font-size:14px; color:var(--vowly-brand-ink); font-weight:550; }
 .field { display:grid; gap:7px; min-width:0; }
 .field small { font-size:13px; color:var(--vowly-brand-muted); }

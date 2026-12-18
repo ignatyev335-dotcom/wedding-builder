@@ -128,7 +128,7 @@ async function verifyPublishing() {
   await owner.locator('[data-save-state="saved"]').waitFor();
   await guest.reload();
   await shape(guest,"frame").waitFor();
-  await owner.locator('[data-studio-tab="content"]').click();
+  await owner.locator('[data-studio-tab="details"]').click();
   const map = owner.locator('[data-studio-block="MAP"]');
   if (await map.getAttribute("data-open") !== "true") await map.getByRole("button",{name:"Место встречи",exact:true}).click();
   const photoSaved = owner.waitForResponse(r => r.ok() && r.request().method() === "PATCH" && r.url().endsWith("/content") && Boolean(r.request().postDataJSON().venuePhoto));

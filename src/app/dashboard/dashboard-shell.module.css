@@ -2,13 +2,12 @@
 :global(html):has(.page[data-account-layout]),
 :global(body):has(> .page[data-account-layout]) { overflow-x: clip; overflow-y: visible; }
 .page[data-account-layout] {
-  --studio-cream: #f7f6f2;
-  --studio-paper: #ffffff;
-  --studio-ink: #192e32;
-  --studio-dim: #54686a;
-  --studio-wine: #244448;
-  --studio-rule: #d7dfdc;
-  --studio-display: var(--vowly-serif);
+  --studio-cream: var(--vowly-brand-linen);
+  --studio-paper: var(--vowly-brand-paper);
+  --studio-ink: var(--vowly-brand-ink);
+  --studio-dim: var(--vowly-brand-muted);
+  --studio-wine: var(--vowly-brand-olive);
+  --studio-rule: var(--vowly-brand-rule);
   --ledger-brass: #746142;
   --ledger-screen: min(100% - clamp(30px, 7vw, 128px), 1390px);
   --desk-gap: clamp(14px, 2vw, 27px);
@@ -229,4 +228,7 @@
   .join { padding-inline:10px; }
   .accountName { max-width:32vw; }
   .heading h1 { font-size:clamp(29px, 8.6vw, 39px); }
+  .wordmark { font-size:clamp(21px,6.65vw,31px); }
+  .identity :is(.signIn,.join) { white-space:nowrap; font-size:clamp(12px,3.4vw,14px); }
+  .join { padding-inline:7px; }
 }

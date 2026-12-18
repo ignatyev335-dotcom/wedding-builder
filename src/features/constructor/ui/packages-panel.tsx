@@ -297,7 +297,7 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
 
         {canPublish && <div className={p.actionRow}>
           <button type="button" className={s.next + " " + p.publish} data-testid="publication-submit"
-            disabled={previewOnly || isPublishing || showPhoto || accessBlocksPublish}
+            disabled={savePhase === "error" || savePhase === "conflict" || previewOnly || isPublishing || showPhoto || accessBlocksPublish}
             onClick={() => void publishSite()}>
             {isPublishing ? <LoaderCircle size={17} className="spin" aria-hidden /> : <Send size={17} aria-hidden />}
             <span data-product-field="constructor.publishButtonText">

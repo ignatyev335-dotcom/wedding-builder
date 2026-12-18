@@ -1,5 +1,6 @@
 export const studioSteps = {
-  content: "Содержание",
+  content: "Свадьба",
+  details: "Детали",
   cover: "Фото обложки",
   templates: "Шаблоны",
   decor: "Стиль",

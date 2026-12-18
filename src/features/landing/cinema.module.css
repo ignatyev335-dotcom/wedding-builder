@@ -6,9 +6,9 @@
 }
 .page {
   --margin: max(6.6vw, (100vw - 1580px)/2);
-  --paper:#f7f6f2;
-  --ink:#192e32;
-  --line:#283e432e;
+  --paper: var(--vowly-brand-linen);
+  --ink: var(--vowly-brand-ink);
+  --line: var(--vowly-brand-rule);
   --display:var(--vowly-serif);
   color:var(--ink); background:var(--paper); overflow:clip;
   font:400 16px/1.55 var(--studio-sans);
@@ -123,8 +123,8 @@
   .page { --margin:clamp(18px,5.5vw,32px); }
   .mast { min-height:76px; }
   .mast nav, .note a { display:none!important; }
-  .page .brand { font-size:37px; }
-  .page .account { padding:0 16px; }
+  .page .brand { white-space:nowrap; font-size:clamp(23px,7vw,37px); padding-bottom:6px; }
+  .page .account { white-space:nowrap; padding:0 clamp(8px,2.7vw,16px); font-size:clamp(12px,3.55vw,15px); }
   .heroImage img { object-position:96% 28%; }
   .heroImage::after { background:linear-gradient(#06131559,transparent 20% 39%,#0b15178c 58%,#081619db); }
   .words { align-self:end; max-width:100%; padding:35svh 0 0; }

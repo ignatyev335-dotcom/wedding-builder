@@ -25,6 +25,7 @@ type Props = {
 // fields and save queue; the sheet never takes a second copy of the draft.
 export function QuickEdit({ block, sync, go, design, done }: Props) {
   const family = useWeddingStore(isBook);
+  const album = useWeddingStore(v=>v.currentTheme==="WHISPER" && v.minimalEdition==="ALBUM");
   const panel = useRef<HTMLElement>(null);
   const fields = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -97,9 +98,9 @@ export function QuickEdit({ block, sync, go, design, done }: Props) {
     <div ref={fields} className={s.inset} data-studio-block={block} data-open="true">
       <ChapterFields block={block} go={go}/>
       {block === "HERO" && <button className={s.add} type="button" onClick={() => design("cover")}>
-        <ImageIcon size={17} aria-hidden/>{family ? "Портрет" : "Фото и надпись"}
+        <ImageIcon size={17} aria-hidden/>{family || album ? "Портрет" : "Фото и надпись"}
       </button>}
-      {!family && block === "COUNTDOWN" && <button className={s.add} type="button" onClick={() => design("date")}>
+      {!family && !album && block === "COUNTDOWN" && <button className={s.add} type="button" onClick={() => design("date")}>
         <CalendarDays size={17} aria-hidden/>Календарь и таймер
       </button>}
     </div>

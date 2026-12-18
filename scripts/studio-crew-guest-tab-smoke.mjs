@@ -95,7 +95,7 @@ try {
       await desc.waitFor();
       dayUrl();
       assert.equal(await desc.inputValue(), first, "Legacy editor link opens the same plan and does not recreate records");
-      await top("content").click();
+      await top("details").click();
       assert.equal(await owner.getByLabel("Язык приглашения", { exact: true }).count(), 0, "Content has no project-wide language selector");
       const programme = owner.locator('[data-studio-block="TIMELINE"]');
       await programme.getByRole("button", { name: "Программа дня", exact: true }).click();

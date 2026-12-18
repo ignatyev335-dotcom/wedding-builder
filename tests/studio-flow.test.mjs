@@ -161,13 +161,60 @@ test("Dashboard days use the Moscow wedding date, not the server's UTC date", ()
   assert.equal(dayLabel(wedding, new Date("2028-06-09T12:00Z")), "Через 3 дня");
 });
 
-test("cover guidance respects the entry point, missing images and author editions", async () => {
-  const { designNextStep: step } = await import("@/features/studio/sections");
-  assert.equal(step("cover", "free", "photo", "editor", false, true).target, "templates");
-  assert.equal(step("templates", "author", "photo", "editor", true, false).target, "cover");
-  assert.equal(step("templates", "author", "photo", "editor", false, false).target, "guests");
-  assert.equal(step("cover", "author", "photo", "templates", false, true).target, "guests");
-  assert.equal(step("cover", "free", "photo", "templates", false, true).target, "decor");
-  assert.equal(step("cover", "free", "photo", "publish", false, true).target, "publish");
-  assert.notEqual(step("cover", "free", "photo", "publish", true, false).target, "publish");
+test("Five steps, photo detours and bookmarked routes", async () => {
+  const {initialScreen, destination, nextScreen} = await import("@/features/studio/workflow");
+  const next = (screen,missing=false) => nextScreen(screen,missing)?.screen;
+  const start = initialScreen("content");
+  assert.equal(start.step,"basics");
+  const design = next(start);
+  assert.deepEqual(design, {step:"design",area:"templates"});
+  assert.deepEqual(next(design,true),{step:"design",area:"cover"});
+  assert.deepEqual(next({...design,area:"cover",from:"basics"}),design);
+  assert.equal(next({...design,area:"cover",from:"publish"}).step,"publish");
+  const details = next(design);
+  assert.equal(destination("site",details),"/builder/site?tab=content&section=details");
+  assert.equal(next(details).step,"guests");
+  assert.equal(next(next(details)).step,"publish");
+  assert.equal(next(next(next(details))),undefined);
+  assert.equal(initialScreen("crew").area,"day");
+  assert.equal(initialScreen("styles").area,"decor");
+  assert.equal(initialScreen("music").area,"music");
+  assert.equal(next(initialScreen("media",undefined,undefined,true)).target.block,"GALLERY");
+});
+
+test("History coalesces typing but never rewinds guest, server or access data",async()=>{
+  const {draftHistory}=await import("@/features/studio/history");
+  const h=draftHistory();
+  let v={siteId:"1",partnerOneName:"Юра"};
+  const update=(patch,t)=>{
+    const next={...v,...patch};
+    h.record(v,next,t);
+    v=next;
+  };
+  update({partnerOneName:"И"},100);
+  update({partnerOneName:"Иван"},200);
+  update({draftVersion:4,status:"PUBLISHED",guests:[{}],pin:"new"},210);
+  assert.deepEqual(h.move(false),{partnerOneName:"Юра"});
+  assert.equal(h.move(false),undefined);
+  assert.deepEqual(h.move(true),{partnerOneName:"Иван"});
+  h.split();
+  update({partnerOneName:"Ваня"},215);
+  assert.deepEqual(h.move(false),{partnerOneName:"Иван"});
+  update({weddingDate:"2030-07-14"},240);
+  assert.equal(h.status().redo,false);
+  for(let i=0;i<30;i++) update({invitationText:String(i)},1000*i+1000);
+  for(let i=0;i<25;i++) assert.ok(h.move(false));
+  assert.equal(h.move(false),undefined);
+  update({siteId:"2"},40000);
+  assert.deepEqual(h.status(),{undo:false,redo:false});
+});
+
+test("Rendering is pinned to each project's edition",async()=>{
+  const {rendererFor}=await import("@/invitations/registry");
+  assert.equal(rendererFor({currentTheme:"FIREBIRD"}),"archived-book");
+  assert.equal(rendererFor({currentTheme:"FIREBIRD",russianEdition:"BOOK"}),"book");
+  assert.equal(rendererFor({currentTheme:"WHISPER"}),"classic");
+  assert.equal(rendererFor({currentTheme:"WHISPER",minimalEdition:"ALBUM"}),"album");
+  assert.equal(rendererFor({currentTheme:"EDITORIAL",photoComposer:{}}),"frame");
+  assert.equal(rendererFor({currentTheme:"VILLA_TOSCANA"}),"classic");
 });

@@ -194,7 +194,7 @@ function DateStyles({ focus, preview, openContent }: Pick<Props, "focus" | "prev
 
   const calendarControls = calendarVisible ? <PreviewAction block="WELCOME" preview={preview}/> :
     after ? <p className={s.note}>После свадьбы календарь скрыт.</p>
-    : !date ? <button className={s.media} type="button" onClick={openContent}>Указать дату в разделе «Содержание» <ChevronRight size={17}/></button>
+    : !date ? <button className={s.media} type="button" onClick={openContent}>Указать дату в разделе «Свадьба» <ChevronRight size={17}/></button>
     : !v.platformContent.greetingEnabled ? <p className={s.note}>Календарь недоступен без блока «Приглашение».</p>
     : <button type="button" className={s.action} onClick={() => {
       v.toggleExtraBlock("WELCOME");

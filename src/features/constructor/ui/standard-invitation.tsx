@@ -548,15 +548,9 @@ export function StandardInvitation({
   const signature = !removeBranding && (
         <footer className="vowly-signature">
           {whisper && <div className={whisperStyle.colophon}><span>{[partnerOneName,partnerTwoName].map(name => Array.from(name.trim())[0]).filter(Boolean).join(" & ")}</span><WhisperSprig/></div>}
-          {platformContent.footerText}
-          {!platformContent.footerText.toLowerCase().includes("vowly") && (
-            <>
-              {" "}
-              <Link href="/" onClick={(event) => event.stopPropagation()}>
-                Пара зовёт
-              </Link>
-            </>
-          )}
+          {/пара зов[её]т/i.test(platformContent.footerText) ?
+            <Link href="/" onClick={event => event.stopPropagation()}>{platformContent.footerText}</Link> :
+            <>{platformContent.footerText} <Link href="/" onClick={event => event.stopPropagation()}>Пара зовёт</Link></>}
         </footer>
       );
 

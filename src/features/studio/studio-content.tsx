@@ -1,20 +1,17 @@
 "use client";
 
 import {
-  ArrowDown, ArrowRight, ArrowUp, Camera, ChevronDown, ChevronRight, Expand, Eye,
-  GripVertical, Heart, ImagePlus, Pencil, Plus, Trash2, UsersRound, X,
+  ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye,
+  GripVertical, Heart, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
   ContentBlockCode,
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
-import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { invitationDay } from "@/features/constructor/ui/theme/invitation-time";
-import { editorialThemes, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
-import { designProof } from "./design-proof";
+import { BasicPortrait } from "./basic-portrait";
 import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioBlock, type StudioTab,
@@ -23,7 +20,6 @@ import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress,
 import { sectionNote, sectionSummary } from "./studio-content-state";
 import { useSectionDrag } from "./use-section-drag";
 import { book, isBook } from "@/invitations/russian-book/settings";
-import { BookEditor } from "./book-editor";
 import { defaultNoFlowersText, legacyNoFlowersText } from "./invitation-copy";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
@@ -35,6 +31,7 @@ type Store = ReturnType<typeof useWeddingStore.getState>;
 type Target = { block: StudioBlock | "HERO" };
 type EditorProps = View & {
   pickSection?: (target?: Target["block"]) => void;
+  basics?:boolean;
   editCover?: (pickPhoto?: boolean) => void;
   preview: (block?: Target["block"]) => void;
   editTarget?: Target;
@@ -42,58 +39,6 @@ type EditorProps = View & {
 };
 type Selection = Target["block"] | null;
 
-const weekday = new Intl.DateTimeFormat("ru-RU", { weekday: "long", timeZone: "UTC" });
-
-function CoverPrint({ v, preview, editCover, pickSection }: Pick<EditorProps, "preview" | "editCover" | "pickSection"> & { v: Store }) {
-  const [enlarged, setEnlarged] = useState(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const draft = designProof(v, v.currentTheme, "draft");
-  const sample = !draft.photo && !draft.postWedding && requiresCoverPhoto(v.currentTheme);
-  const proof = sample ? designProof(v, v.currentTheme, "catalog") : draft;
-  const theme = editorialThemes.find(item => item.code === v.currentTheme);
-  const day = invitationDay(v.weddingDate);
-  const title = v.currentTheme === "EDITORIAL" && !v.photoComposer ? "В кадре" : theme?.name;
-  const example = sample && Boolean(proof.photo);
-  return <div className={c.atelier} data-live-print={pickSection && !draft.postWedding ? "" : undefined}
-    style={draft.photo && pickSection
-      ? { "--print-image": `url(${JSON.stringify(draft.photo)})` } as CSSProperties : undefined}>
-    <div className={c.caption}>
-      <span>{day ? weekday.format(day) + " · " + day.getUTCFullYear() : "Приглашение"}</span>
-      <h1>{day ? <time dateTime={v.weddingDate}>{day.toLocaleDateString("ru-RU", {
-        day: "numeric", month: "long", timeZone: "UTC",
-      })}</time> : "Ваша свадьба"}</h1>
-      <small>{title}{example && " · Пример фото"}</small>
-      {editCover && !draft.postWedding && <button type="button" onClick={() => editCover(example)}>
-        <Camera size={16} aria-hidden/>{draft.photo ? "Изменить фото" : "Добавить фото"}
-      </button>}
-    </div>
-    <button className={c.print} type="button" aria-label={example ? "Увеличить пример" : "Посмотреть обложку"}
-      onClick={() => {
-        if (!example) return preview("HERO");
-        setEnlarged(true);
-        dialog.current?.showModal();
-      }}>
-      <span aria-hidden="true">
-        <InvitationCover compact mobileComposition={!!pickSection} {...proof}/>
-      </span>
-      {pickSection && !draft.postWedding && <span className={c.expand}><Expand size={17} aria-hidden/></span>}
-    </button>
-    {pickSection && <button type="button" className={c.pick} data-pick-section onClick={()=>pickSection()}>
-      <Pencil size={16} aria-hidden/> Править вживую
-    </button>}
-    <dialog ref={dialog} className={c.proof} aria-label="Пример обложки" onClose={() => setEnlarged(false)}>
-      <header>Пример обложки
-        <button type="button" aria-label="Закрыть пример" onClick={() => dialog.current?.close()}><X size={20}/></button>
-      </header>
-      {enlarged && <InvitationCover compact {...proof}/>}
-      <p>Фото для примера. Гости увидят только ваш снимок.</p>
-      {editCover && <button className={s.next} type="button" onClick={() => {
-        dialog.current?.close();
-        editCover(true);
-      }}><Camera size={17} aria-hidden/> Добавить своё фото</button>}
-    </dialog>
-  </div>;
-}
 
 function Line({ label, value, change, limit, type = "text", name, placeholder, onFocus, selectDefault }: {
   label: string; value: string; change: (value: string) => void; limit?: number; type?: string;
@@ -290,7 +235,7 @@ export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
   return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
 }
 
-export function ContentEditor({ go, focus, preview, editCover, pickSection, editTarget, previewSections }: EditorProps) {
+export function ContentEditor({ go, focus, preview, editCover, basics, pickSection, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
@@ -303,21 +248,13 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
   // chapter. Subsequent local changes take precedence until the next request.
   const [local, setLocal] = useState<{ source?: Target; block: Selection }>({ block: null });
   const family = isBook(v);
-  const [contents, setContents] = useState(false);
-  const target = editTarget && editTarget !== local.source ? editTarget.block : local.block;
-  const selected = family ? target ?? (contents ? null : "HERO") : target;
+  const selected = editTarget && editTarget !== local.source ? editTarget.block : local.block;
   const titles = family ? book.chapters : blockTitles;
   const [moveOptions, setMoveOptions] = useState<ContentBlockCode>();
 
   useLayoutEffect(() => {
     const root = panel.current;
     if (!root) return;
-    if (family) {
-      const field = root.querySelector<HTMLElement>("[data-book-page] h2, [data-section-list] h2");
-      if (field && editTarget && editTarget !== local.source) field.focus({preventScroll:true});
-      if (selected) requestAnimationFrame(()=>{ if (root.isConnected) reveal(root); });
-      return;
-    }
     const tapped = tappedRow.current;
     tappedRow.current = null;
     // Keep the clicked row in place if opening it collapses a larger form above.
@@ -341,17 +278,10 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
       node.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
     }
     reveal(node.querySelector<HTMLElement>("button[aria-expanded]") ?? node, "nearest");
-  }, [selected, editTarget, local, family]);
+  }, [selected, editTarget, local]);
 
   function select(block: Selection, button?: HTMLElement) {
-    if (family) {
-      setContents(!block);
-      if (block) focus(block);
-      requestAnimationFrame(() => {
-        if (panel.current) reveal(panel.current);
-        panel.current?.querySelector<HTMLElement>("[data-book-page] h2, [data-section-list] h2")?.focus({preventScroll:true});
-      });
-    }
+    if (block && previewSections?.includes(block)) focus(block);
     const row = button?.closest<HTMLElement>("[data-studio-block]")?.firstElementChild;
     tappedRow.current = row instanceof HTMLElement ? { node: row, top: row.getBoundingClientRect().top } : null;
     setMoveOptions(undefined);
@@ -375,27 +305,11 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
     });
   }
 
-  if (family && selected) {
-    const code = selected === "HERO" ? null : selected;
-    const photo = Boolean(v.heroImageMobile || v.heroImageDesktop || v.coverPhoto);
-    return <div className={c.content} ref={panel}>
-      <BookEditor page={selected} name={[v.partnerOneName,v.partnerTwoName]} date={v.weddingDate} photo={photo}
-        change={select} portrait={editCover} read={()=>preview(selected)} pick={pickSection && (()=>pickSection(selected))}
-        finish={()=>go("guests")} note={code && sectionNote(v,code,previewSections)}
-        toggle={code && <Switch label={titles[code]} code={code} enabled={blockEnabled(v,code)}
-          change={()=>isModule(code) ? v.toggleModule(code) : v.toggleExtraBlock(code)}/>}>
-        {code ? <BlockForm code={code} state={v} go={go}/> : <WeddingFields v={v} focus={focus}/>}
-      </BookEditor>
-    </div>;
-  }
+  if (basics) return <div ref={panel} className={c.content}>
+    <BasicPortrait editCover={editCover} preview={()=>preview("HERO")} pick={pickSection}/>
+    <WeddingFields v={v} focus={focus}/>
+  </div>;
   return <div className={c.content} ref={panel}>
-    {family ? <button className={s.link} type="button" onClick={()=>select("HERO")}>
-      <Camera size={17}/> Имена, дата и портрет <ChevronRight size={17}/>
-    </button> : <section className={c.details} aria-label="Ваша свадьба">
-      <CoverPrint v={v} preview={preview} editCover={editCover} pickSection={pickSection}/>
-      <WeddingFields v={v} focus={focus}/>
-    </section>}
-
     <section className={c.sections} data-section-list="">
       <h2 tabIndex={-1} className={c.toolbar}>{family ? "Главы книги" : "Разделы"}</h2>
       <span className={s.visuallyHidden} role="status">{moved}</span>
@@ -451,7 +365,7 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
                   change={(button) => {
                     if (isModule(code)) v.toggleModule(code);
                     else v.toggleExtraBlock(code);
-                    if (!family && !active && !shown) select(code, button);
+                    if (!active && !shown) select(code, button);
                   }}/>
               </div>
               {options && !dragged && <div className={c.moveOptions}>
@@ -477,6 +391,6 @@ export function ContentEditor({ go, focus, preview, editCover, pickSection, edit
     <div className={c.after}>
       <Route click={() => go("after")} icon={<Heart size={17}/>}>После свадьбы</Route>
     </div>
-    <button type="button" className={s.next} onClick={() => go("design")}>Перейти к дизайну <ArrowRight size={18}/></button>
+
   </div>;
 }

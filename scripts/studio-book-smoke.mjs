@@ -23,7 +23,7 @@ try {
     await find('[name=weddingDate]').fill("2031-07-14");
     await find('[name=acceptedTerms]').check();
     await page.getByTestId("create-invitation").click();
-    await find('[data-book-page=HERO]').waitFor();
+    await find('[data-step=basics]').waitFor();
     const example = await context.newPage();
     await example.goto(origin.origin+"/demo/firebird");
     await example.locator("[data-invitation-ready=true]").waitFor();
@@ -34,24 +34,20 @@ try {
       return box && box.top>=0 && box.bottom<=innerHeight;
     });
     await example.close();
-    const [chooser] = await Promise.all([page.waitForEvent("filechooser"),button("Добавить портрет").click()]);
+    const [chooser] = await Promise.all([page.waitForEvent("filechooser"),button("Добавить фото").click()]);
     await chooser.setFiles({name:"portrait.jpg",mimeType:"image/jpeg",
       buffer:await sharp("public/vowly/firebird/laugh.webp").jpeg().toBuffer()});
     await find('[data-crop-zoom-step="1"]').click();
-    if (width<880) await find('[data-studio-next=letter]').click();
-    else {
-      await find('[data-studio-tab=content]').click();
-      await button("Письмо и дата").click();
-    }
+    await find('[data-studio-tab=details]').click();
+    await button("Письмо и дата").click();
     const message = "Приходите петь песни до самого утра!";
-    await find("[data-book-page=WELCOME] textarea").fill(message);
+    await find("[data-studio-block=WELCOME] textarea").fill(message);
     const book = find("[data-invitation-theme=RUSSIAN_BOOK]");
     assert.equal(await book.locator("[data-letter] p").textContent(),message);
     await button("Программа дня").click();
     await button("Место встречи").click();
     await find("[name=venueName]").fill("Новый сад");
     await button("Семейный альбом").click();
-    await button("Все главы").click();
     await find("[data-block-switch=DRESS_CODE]").click();
     await find("[data-block-drag=MAP]").press("ArrowUp");
     const order = () => find("[data-movable]").evaluateAll(rows=>rows.map(row=>row.dataset.studioBlock));
@@ -59,15 +55,14 @@ try {
     assert.ok(savedOrder.indexOf("MAP") < savedOrder.indexOf("DRESS_CODE"));
     await find("[data-save-state=saved]").waitFor({state:"attached"});
     await page.reload();
-    await find("[data-book-page=HERO]").waitFor();
+    await find("[data-step=details]").waitFor();
     assert.equal(await book.locator("[data-letter] p").textContent(),message);
     assert.match(await book.locator("[data-vowly-block=MAP]").textContent(),/Новый сад/);
     assert.equal(await book.locator("[data-vowly-block=DRESS_CODE]").count(),0);
     assert.equal(await book.locator("[data-cover-portrait]").evaluate(el=>el.style.getPropertyValue("--zoom").trim()),"1.1");
     assert.doesNotMatch(await book.innerHTML(),/firebird\/(walk|portrait|host|estate)\.webp/);
-    await page.getByText("Все главы",{exact:true}).click();
     assert.deepEqual(await order(),savedOrder);
-    await button("Имена, дата и портрет").click();
+    await find("[data-studio-tab=basics]").click();
     await find("[data-pick-section]").click();
     await book.locator("[data-letter]").click();
     if (width<880) {
@@ -75,7 +70,7 @@ try {
       await sheet.waitFor();
       const bounds = await book.locator("[data-letter] p").boundingBox();
       assert.ok(bounds.y>0 && bounds.y+bounds.height <= (await sheet.boundingBox()).y);
-    } else await find("[data-book-page=WELCOME]").waitFor();
+    } else await find("[data-studio-block=WELCOME][data-open=true]").waitFor();
     assert.deepEqual(errors,[]);
     await context.close();
     console.log("PASS",width,"book, crop, instant preview, order, persistence, quick editing");

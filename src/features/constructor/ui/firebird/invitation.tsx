@@ -237,8 +237,8 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
     <footer className={s.farewell}>
       <div>{summer ? <Vine/> : <Embroidery kind="doves"/>}<p>{word("С любовью","With love","爱你们的")}</p><strong>{names}</strong></div>
       {showcase && !after && <Link className={s.action} href="/demo/firebird/after-wedding">Как выглядит после свадьбы</Link>}
-      {!d.removeBranding && <small>{platform.footerText} {!platform.footerText.toLowerCase().includes("vowly") &&
-        <Link href="/">Пара зовёт</Link>}</small>}
+      {!d.removeBranding && <small>{/пара зов[её]т/i.test(platform.footerText)
+        ? <Link href="/">{platform.footerText}</Link> : <>{platform.footerText} <Link href="/">Пара зовёт</Link></>}</small>}
     </footer>
   </article>;
 }

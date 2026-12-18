@@ -1,4 +1,5 @@
 import type { BuilderModule, ContentBlockCode, ExtraBlockCode, TimelineEvent, WeddingBuilderData } from "@/entities/wedding/model";
+import { fullTools, releaseFor } from "@/invitations/registry";
 
 export type StudioBlock = ContentBlockCode | ExtraBlockCode;
 export const blockTitles: Record<StudioBlock, string> = {
@@ -32,15 +33,15 @@ export function studioGuestSection(param?: TabParam): GuestSection | undefined {
   return guestSections.find(item => item === value);
 }
 
-export const designSections = ["templates", "cover", "date", "decor", "music"] as const;
+export const designSections = fullTools;
 export type DesignSection = typeof designSections[number];
 const portraitAuthorSections = ["templates", "cover"] as const;
 const illustratedAuthorSections = ["templates"] as const;
 export type DesignEdition = "legacy" | "free" | "author";
 
-export function designSectionsFor(edition: DesignEdition, portrait: boolean): readonly DesignSection[] {
-  return edition !== "author" ? designSections :
-    portrait ? portraitAuthorSections : illustratedAuthorSections;
+export function designSectionsFor(edition: DesignEdition, theme: WeddingBuilderData["currentTheme"], portrait:boolean): readonly DesignSection[] {
+  if (edition === "legacy") return designSections;
+  return releaseFor(theme)?.tools ?? (portrait ? portraitAuthorSections : illustratedAuthorSections);
 }
 
 
@@ -56,6 +57,7 @@ export function studioDestination(siteId: TabParam, tab?: TabParam, section?: Ta
   if (!id || !/^[a-zA-Z0-9_-]+$/.test(id)) return "/create";
   const page = studioTab(tab);
   if (page === "crew") return "/builder/" + id + "?tab=guests&section=day";
+  if (page === "content" && section === "details") return "/builder/" + id + "?tab=content&section=details";
   if (page === "design" || page === "styles" || page === "music") {
     const area = studioDesignSection(section, page);
     return "/builder/" + id + "?tab=design" + (area === "templates" ? "" : "&section=" + area);
@@ -96,23 +98,4 @@ export function retimeCeremony(events: TimelineEvent[], previous: string, next: 
   return events.map((event, n) => n === index ? { ...event, time: next } : event);
 }
 
-type CoverOrigin = "templates" | "publish" | "editor";
 export type CoverTool = "photo" | "text";
-
-export function designNextStep(
-  section: DesignSection, edition: DesignEdition, coverTool: CoverTool,
-  origin: CoverOrigin, needsPhoto: boolean, hasPhoto: boolean,
-): { target: DesignSection | "text" | "guests" | "publish"; label: string } {
-  if (section === "cover" && coverTool === "photo") {
-    if (origin === "publish" && !needsPhoto) return { target: "publish", label: "Вернуться к публикации" };
-    if (origin === "editor" || needsPhoto) return { target: "templates", label: "К шаблонам" };
-  }
-  if (section === "templates" && needsPhoto) return { target: "cover", label: "Добавить фото" };
-  if (edition === "author" || section === "music") return { target: "guests", label: "К гостям" };
-  if (section === "date") return { target: "music", label: "Выбрать музыку" };
-  if (section === "cover" && coverTool === "text") return { target: "date", label: "К календарю и таймеру" };
-  if (section === "decor") return edition === "free" && hasPhoto
-    ? { target: "text", label: "Настроить надпись" }
-    : { target: "date", label: "К календарю и таймеру" };
-  return { target: "decor", label: "Выбрать стиль" };
-}

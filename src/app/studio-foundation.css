@@ -6,7 +6,13 @@
   --vowly-mist: #e5eeec;
   --vowly-canvas: #f7f6f2;
   --vowly-line: #d3dbd8;
- --studio-sans: "Vowly Studio Sans", system-ui, sans-serif; --studio-display: "Vowly Studio Display", Georgia, serif; --studio-paper: #f6f0e5; --studio-wine: var(--vowly-ink); }
+  --studio-sans: "Vowly Studio Sans", system-ui, sans-serif;
+  --studio-display: "Vowly Studio Display", Georgia, serif;
+  --studio-paper: var(--vowly-brand-paper);
+  --studio-wine: var(--vowly-brand-olive);
+  --studio-action-radius: 14px;
+  --studio-action-height: 50px;
+}
 :focus-visible { outline: 2px solid #945744; outline-offset: 3px; }
 ::selection { color: #fffaf3; background: var(--vowly-ink); }
 .cookie-banner {
@@ -23,7 +29,7 @@
 .cookie-banner button {
   background: var(--vowly-ink);
   color: #fffaf3;
-  min-height: 36px;
+  min-height: 44px;
 }
 .cookie-banner a { text-decoration:underline; text-underline-offset:3px; }
 .cookie-banner p { color: var(--vowly-ink); font-size: .8125rem; line-height: 1.45; }

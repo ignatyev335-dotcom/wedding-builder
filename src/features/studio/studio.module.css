@@ -1,18 +1,5 @@
-@font-face {
-  font-family: "Vowly Studio Prata";
-  src: url("/vowly/landing/Prata-Regular.woff2") format("woff2");
-  font-display: swap;
-}
-@font-face {
-  font-family: "Vowly Studio Golos";
-  src: url("/vowly/landing/GolosText.woff2") format("woff2");
-  font-weight: 400 850;
-  font-display: swap;
-}
-
 .studio, .splash {
-  --studio-serif: var(--vowly-serif);
-  --studio-sans: "Vowly Studio Golos", Arial, sans-serif;
+  --studio-serif: var(--studio-display);
   --wine: var(--vowly-brand-olive);
   --ivory: var(--vowly-brand-linen);
   --sheet: var(--vowly-brand-paper);
@@ -178,55 +165,6 @@
   flex: 1;
   flex-direction: column;
   background: var(--sheet);
-}
-.tabs {
-  grid-area: tabs;
-  display: grid;
-  grid-template-columns: minmax(0, 1.22fr) minmax(0, .9fr) minmax(0, .85fr) minmax(0, 1.2fr);
-  border-top: 1px solid var(--rule);
-  padding: 0 max(6px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(6px, env(safe-area-inset-left));
-  background: var(--sheet);
-}
-.tabs button {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  background: none;
-  position: relative;
-  min-height: 64px;
-  min-width: 0;
-  padding: 9px 0 7px;
-  border: 0;
-  color: #6b5e5a;
-  font: 465 clamp(11.5px, 3vw, 13px)/1.2 var(--studio-sans);
-}
-.tabs .advance { display:none; }
-@media (max-width:879px) {
-  .studio .tabs .advance {
-    display:flex;
-    flex-direction:row;
-    grid-column:1 / -1;
-    min-height:44px;
-    margin:7px 8px 0;
-    padding:8px;
-    gap:10px;
-    border-radius:24px;
-    font:550 15px/1.2 var(--studio-sans);
-    background:var(--wine);
-    color:white;
-  }
-  .studio:has([data-media-scope="cover"][aria-busy="true"]) .advance { opacity:.55; pointer-events:none; }
-  .studio:has(.advance) .panel { scroll-padding-bottom:16px; }
-}
-.tabs button[aria-current] { color: var(--wine); font-weight: 600; }
-.tabs button[aria-current]::after {
-  content: "";
-  position: absolute;
-  height: 2px;
-  background: var(--wine);
-  inset: -1px 15% auto;
 }
 /* Accordion clicks preserve the tapped row explicitly. */
 .panel[data-studio-page="content"] { overflow-anchor: none; }
@@ -598,25 +536,6 @@ h2.heading { font-size: 29px; }
   .studio { --topbar-actions-width: 340px; --gap: clamp(24px, 2.4vw, 40px); --bar-padding: var(--gap); }
   .identity, .actions, .reviewBar { min-height: 72px; }
   .previewAction { padding-inline: 20px; max-width: 100%; }
-  .tabs {
-    display: flex;
-    align-items: stretch;
-    justify-content: center;
-    border-bottom: 1px solid var(--rule);
-    border-top: 0;
-    gap: clamp(16px, 2.6vw, 44px);
-    padding: 0 10px;
-  }
-  .tabs button {
-    flex-direction: row;
-    gap: 8px;
-    min-height: 64px;
-    padding: 0 1px;
-    font-size: 14px;
-    letter-spacing: -.01em;
-    white-space: nowrap;
-  }
-  .tabs button[aria-current]::after { inset: auto 0 -1px; }
   .editor {
     flex: 0 0 clamp(435px, 40vw, 760px);
     border-right: 1px solid var(--rule);
@@ -665,22 +584,18 @@ h2.heading { font-size: 29px; }
   .identity { gap: 9px; }
   .actions { gap: 8px; }
   .previewAction { padding-inline: 14px; }
-  .tabs { gap: 18px; }
-  .tabs button svg { display: none; }
 }
 @media (max-width: 390px) {
   .reviewBar:has(.previewAction) .reviewTitle { display: none; }
   .reviewBar .previewAction { max-width: none; }
 }
 @media (max-height: 490px) and (max-width: 879px) {
-  .tabs button { min-height: 44px; padding-block: 4px; flex-direction: row; }
-  .tabs button svg { display: none; }
   .identity, .actions, .reviewBar { min-height: 48px; padding-block: 2px; }
   .viewbar { padding-block: 2px; }
 }
 @media (hover: hover) {
   .projectsLink:hover { text-decoration: underline; text-underline-offset: .24em; }
-  .textButton:hover, .back:hover, .tabs button:hover, .link:hover, .rowText:hover, .remove:hover { color: var(--vowly-brand-olive-dark); }
+  .textButton:hover, .back:hover, .link:hover, .rowText:hover, .remove:hover { color: var(--vowly-brand-olive-dark); }
   .icon:not(:disabled):hover, .add:hover { background-color: var(--tint); }
   .previewAction:hover, .next:hover { background: var(--vowly-brand-olive-dark); }
   .reviewBack:hover { color: var(--vowly-brand-olive-dark); text-decoration: underline; text-underline-offset: .3em; }
@@ -689,9 +604,8 @@ h2.heading { font-size: 29px; }
   .coverAction:hover { border-color: #ba948b; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .theme .thumb, .coverAction, .tabs button, .filters button, .link > svg:last-child,
+  .theme .thumb, .coverAction, .filters button, .link > svg:last-child,
   .previewAction, .selection button, .next { transition: transform .2s ease, color .2s ease, background-color .2s ease, border-color .2s ease; }
-  .tabs button[aria-current]::after { animation: studio-line .24s ease-out; }
   .mark { animation: studio-chosen .2s ease-out; }
   @media (hover: hover) {
     .theme:hover .thumb { transform: translateY(-3px); }
@@ -811,10 +725,8 @@ h2.heading { font-size: 29px; }
   }
   .studio[data-native-scroll="true"] .inner { padding-bottom: 20px; }
   .studio[data-native-scroll="true"] .work { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  .studio[data-native-scroll="true"]:has(.advance) .work { padding-bottom:calc(116px + env(safe-area-inset-bottom)); }
-  :global(html):has(.studio[data-native-scroll="true"] .advance) { scroll-padding-bottom:calc(124px + env(safe-area-inset-bottom)); }
   .studio[data-native-scroll="true"][data-full="true"] .work { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
-  .studio[data-native-scroll="true"] :is(.tabs, .viewbar) {
+  .studio[data-native-scroll="true"] .viewbar {
     position: fixed;
     inset: auto 0 0;
     z-index: 20;
@@ -850,7 +762,7 @@ h2.heading { font-size: 29px; }
 .previewDevices button[aria-pressed="true"] { color: var(--sheet); background: var(--wine); }
 .previewDevices svg { flex: none; }
 .canvas[data-preview-device="desktop"] .paper > :global(.wedding-site-preview),
-.canvas[data-preview-device="desktop"] .paper > [data-invitation-theme="RUSSIAN_BOOK"] {
+.canvas[data-preview-device="desktop"] .paper > :is([data-invitation-theme="RUSSIAN_BOOK"], [data-public-theme="WHISPER"]) {
   width: var(--studio-proof-width, 100%);
   zoom: var(--studio-proof-zoom, 1);
 }
@@ -877,7 +789,7 @@ h2.heading { font-size: 29px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .inner { animation:enterStudio .32s ease-out; }
-  .chapterEdit, .previewDevices button, .tabs button { transition:background .22s,color .22s,opacity .22s; }
+  .chapterEdit, .previewDevices button { transition:background .22s,color .22s,opacity .22s; }
   .paper { transition:box-shadow .3s ease; }
 }
 @keyframes enterStudio { from {opacity:.25; translate:0 6px;} }
@@ -899,7 +811,6 @@ h2.heading { font-size: 29px; }
   .reviewBar .editMode { background:var(--tint); }
   .reviewTitle { line-height:1.25; text-wrap:balance; }
   .inner { padding-top:14px; }
-  .studio .tabs button { font-size:clamp(12px,3.35vw,14px); }
   .paper[data-interactive] [data-vowly-block] .chapterEdit { height:44px; width:44px; }
 }
 .studio .field :is(input,textarea,select), .studio .rowText { color:var(--vowly-ink); }

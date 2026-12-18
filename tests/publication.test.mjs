@@ -769,3 +769,14 @@ test("Villa guest snapshots exclude all catalog photo slots without stripping ge
   assert.equal(submitted.heroImageDesktop,match);
   assert.equal(guestView({...submitted,currentTheme:"FOLK"}).heroImageDesktop,match);
 });
+
+test("Only the chosen author edition survives publication and a guest reload", () => {
+  const author = {...draft, minimalEdition:"ALBUM", russianEdition:"BOOK"};
+  for (const currentTheme of ["WHISPER","FIREBIRD","EDITORIAL"]) {
+    const invitation = guestView({...author,currentTheme});
+    const live = publishedView(JSON.parse(JSON.stringify({version:1,invitation})));
+    assert.equal(live.minimalEdition, currentTheme==="WHISPER"?"ALBUM":undefined);
+    assert.equal(live.russianEdition, currentTheme==="FIREBIRD"?"BOOK":undefined);
+  }
+  assert.equal(guestView({...draft,currentTheme:"WHISPER",minimalEdition:undefined}).minimalEdition,undefined);
+});

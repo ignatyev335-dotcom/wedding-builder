@@ -11,7 +11,7 @@ import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getInvitationDesignStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
-import { isBook } from "@/invitations/russian-book/settings";
+import { rendererFor } from "@/invitations/registry";
 import { VillaNarrativeOpening } from "./villa-narrative-invitation";
 import invitationStyle from "./theme/invitation.module.css";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
@@ -126,6 +126,7 @@ export function PublicInvitation({
     return () => observer.disconnect();
   }, [previewData, ready]);
 
+  const renderer = rendererFor(initialData);
   const afterCover = (initialData.currentTheme === "VILLA_TOSCANA" || initialData.currentTheme === "FIREBIRD") && initialData.postWeddingMode
     ? initialData.postWeddingHeroImage : null;
   const initialCover = coverSources(afterCover ? {
@@ -144,7 +145,7 @@ export function PublicInvitation({
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready || isBook(initialData) ? (
+      {ready || renderer === "book" || renderer === "album" ? (
         <InvitationPreview initial={ready ? undefined : initialData} motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (

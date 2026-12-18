@@ -5,7 +5,6 @@
   --studio-dim: var(--vowly-brand-muted);
   --studio-wine: var(--vowly-brand-olive);
   --studio-rule: var(--vowly-brand-rule);
-  --studio-display: var(--vowly-serif);
   --studio-gutter: clamp(18px, 5vw, 72px);
   --studio-width: 1200px;
   min-height: 100svh;
@@ -56,7 +55,7 @@
 .check { display:flex; gap:12px; font-size:14px; cursor:pointer; }
 .check a { text-decoration:underline; text-underline-offset:3px; }
 .check input { width:19px; height:19px; cursor:pointer; flex:none; margin:2px 0 0; accent-color:var(--studio-wine); }
-.primary { border-radius:100px; background:var(--studio-ink); color:white; gap:24px; padding:0 18px; font-size:16px; height:58px; transition:background .3s; }
+.primary { border-radius:var(--studio-action-radius); background:var(--studio-wine); color:white; gap:24px; padding:0 18px; font-size:16px; height:58px; transition:background .3s; }
 .primary:hover { background:#355a5c; }
 .primary:disabled { opacity:.62; }
 .error { color:#933123; }
@@ -152,7 +151,8 @@
 @media (max-width:800px) {
   .bar, .create { max-width:560px; }
   .bar { padding-block:8px; }
-  .logo { font-size:34px; }
+  .logo { font-size:clamp(23px,7vw,34px); white-space:nowrap; }
+  .navLink { font-size:clamp(12px,3.55vw,14px); gap:5px; white-space:nowrap; }
   .create { grid-template-columns:minmax(0,1fr); grid-template-areas:"heading" "fitting" "form" "collection"; padding:21px 0; gap:20px; }
   .startHeading .title { font-size:clamp(35px,10vw,50px); margin:0 0 8px; }
   .startHeading .eyebrow { display:none; }
@@ -163,7 +163,7 @@
   .fittingNotes { justify-self:start; }
   .fittingNotes p { text-align:left; }
   .fittingNotes .eyebrow { font-size:10px; letter-spacing:.09em; }
-  .styleName { font-size:clamp(18px,5.75vw,23px); }
+  .styleName { font:600 clamp(15px,4.7vw,22px)/1.5 var(--studio-sans); letter-spacing:-.02em; }
   .fitting .photoNote, .fitting .cue { font-size:13px; }
   .fittingActions { grid-column:1/-1; margin:0; gap:0 clamp(12px,6vw,32px); }
   .fittingActions :is(a,button) { font-size:13px; gap:4px; }

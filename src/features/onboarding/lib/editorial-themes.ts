@@ -1,3 +1,4 @@
+import {activeTemplates, releaseFor} from "@/invitations/registry";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { asDemoTrack, folkSoundtracks } from "@/features/onboarding/lib/folk-soundtracks";
 
@@ -33,15 +34,14 @@ export function isPhotoTheme(theme: ThemeCode): boolean {
 
 /** A portrait can be uploaded to Whisper, but its stationery is complete without one. */
 export function requiresCoverPhoto(theme: ThemeCode): boolean {
-  return isPhotoTheme(theme) && theme !== "WHISPER" && theme !== "VILLA_TOSCANA";
+  return releaseFor(theme)?.required ?? (isPhotoTheme(theme) && theme !== "VILLA_TOSCANA");
 }
 
 export type EditorialTheme = (typeof editorialThemes)[number];
 
 // The chooser is deliberately smaller than the registry: archived designs
 // must still render for saved invitations, drafts, and direct demo links.
-const selectableCodes = ["EDITORIAL", "WHISPER", "FIREBIRD"] as const satisfies readonly EditorialTheme["code"][];
-export const selectableEditorialThemes: readonly EditorialTheme[] = selectableCodes.map(
+export const selectableEditorialThemes: readonly EditorialTheme[] = activeTemplates.map(
   (code) => editorialThemes.find((theme) => theme.code === code)!,
 );
 

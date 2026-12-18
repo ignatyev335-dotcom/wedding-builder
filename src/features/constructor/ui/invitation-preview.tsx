@@ -14,7 +14,8 @@ import { InvitationMusic } from "./invitation-music";
 import { BookPresentation } from "./book-presentation";
 import { FirebirdInvitation } from "./firebird/invitation";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
-import { isBook } from "@/invitations/russian-book/settings";
+import { rendererFor } from "@/invitations/registry";
+import { defaultPlatformContent } from "../lib/platform-content";
 import { StandardInvitation } from "./standard-invitation";
 
 export type PreviewOptions = {
@@ -42,9 +43,13 @@ export function InvitationPreview(options: PreviewOptions) {
   } = options;
   const store = useWeddingStore();
   const draft = options.initial ?? store;
-  const edition = useMemo(() => effectiveDesign(draft), [draft]);
+  const edition = useMemo(() => {
+    const data = effectiveDesign(draft);
+    if (data.platformContent.footerText !== "Создано на Vowly") return data;
+    return {...data, platformContent:{...data.platformContent, footerText:defaultPlatformContent.footerText}};
+  }, [draft]);
   const {
-    currentTheme, language: invitationLanguage, platformContent, weddingDate, slug,
+    language: invitationLanguage, platformContent, weddingDate, slug,
     postWeddingMode, postWeddingAutoEnabled, postWeddingHeroImage,
     customMusicDataUrl, musicTrackUrl, customMusicName, musicTrackTitle,
   } = edition;
@@ -116,8 +121,9 @@ export function InvitationPreview(options: PreviewOptions) {
       slug={slug}
     />
   );
-  if (currentTheme === "FIREBIRD" || (currentTheme === "WHISPER" && edition.minimalEdition === "ALBUM")) {
-    const Page = currentTheme === "WHISPER" || isBook(edition) ? BookPresentation : FirebirdInvitation;
+  const renderer=rendererFor(edition);
+  if (renderer==="album" || renderer==="book" || renderer==="archived-book") {
+    const Page = renderer==="archived-book" ? FirebirdInvitation : BookPresentation;
     const cover = coverSources(activePostWeddingMode && postWeddingHeroImage ? {
       ...edition, heroImageDesktop:postWeddingHeroImage, heroImageMobile:postWeddingHeroImage,
       casketCrop:undefined, casketMobileCrop:undefined, coverFocusDesktop:null, coverFocusMobile:null,

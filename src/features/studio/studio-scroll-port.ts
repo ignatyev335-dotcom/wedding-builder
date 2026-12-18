@@ -16,7 +16,9 @@ export function studioScrollPort(area: HTMLElement) {
     const toolbar = studio?.querySelector<HTMLElement>(
       '[data-preview-toolbar], nav[aria-label="Редактор приглашения"]',
     );
-    const bottom = toolbar ? Math.min(window.innerHeight, toolbar.getBoundingClientRect().top) : window.innerHeight;
+    const advance = studio?.querySelector<HTMLElement>("[data-studio-next]");
+    const bottom = Math.min(window.innerHeight, toolbar?.getBoundingClientRect().top ?? Infinity,
+      advance ? advance.getBoundingClientRect().top - 8 : Infinity);
     return {
       top, bottom: Math.max(top, bottom), position: root.scrollTop,
       scrollHeight: root.scrollHeight, clientHeight: root.clientHeight, isDocument: true,

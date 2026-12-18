@@ -1,15 +1,15 @@
 .workspace,
 .login {
-  --paper: #f4f6f4;
-  --sheet: #ffffff;
-  --ink: #192e32;
-  --muted: #516769;
-  --line: #d6dfdb;
-  --rail: #152e32;
-  --rail-dark: #112529;
+  --paper: var(--vowly-brand-linen);
+  --sheet: var(--vowly-brand-paper);
+  --ink: var(--vowly-brand-ink);
+  --muted: var(--vowly-brand-muted);
+  --line: var(--vowly-brand-rule);
+  --rail: var(--vowly-brand-olive-dark);
+  --rail-dark: var(--vowly-brand-olive-deep);
   --gilt: #a0d4c6;
-  --green: #27585b;
-  --green-bright: #1c4346;
+  --green: var(--vowly-brand-olive);
+  --green-bright: var(--vowly-brand-olive-dark);
   --display: var(--studio-sans);
   font-family: var(--studio-sans);
   color: var(--ink);
@@ -89,7 +89,7 @@
 .heading { display: flex; justify-content: space-between; align-items: end; gap: 15px; }
 .folio { color: var(--green); font-size: 10px; font-weight: 700; line-height: 1.2; text-transform: uppercase; letter-spacing: .16em; }
 .heading h1, .loginBody h1 {
-  margin: 5px 0 5px; color: var(--ink); font: 600 clamp(27px, 3.8vw, 49px)/1.08 var(--display); letter-spacing: -.04em; overflow-wrap: anywhere;
+  margin: 5px 0 5px; color: var(--ink); font: 400 clamp(27px, 3.8vw, 49px)/1.08 var(--studio-display); letter-spacing: -.04em; overflow-wrap: anywhere;
 }
 .heading p, .loginBody p { color: var(--muted); font-size: 14px; line-height: 1.55; margin: 8px 0 0; max-width: 70ch; }
 .bottomGrid { display: grid; grid-template-columns: minmax(0, 1.54fr) minmax(228px, .9fr); gap: 16px; align-items: start; }
