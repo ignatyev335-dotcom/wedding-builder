@@ -101,11 +101,19 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     focus("HERO");
   }
 
-  const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
-      <h1 className={s.visuallyHidden}>Шаблоны</h1>
-      {edition !== "legacy" && <p className={d.catalogNote}>
-        «Фотоприглашение» можно опубликовать бесплатно. Премиум-шаблоны можно примерить до оплаты.
-      </p>}
+  const solo = !archived && selectableEditorialThemes.length === 1;
+  const templates = section === "templates" && solo ? (
+    <div className={d.single}>
+      <div><small>Дизайн приглашения</small><h1>{selected.name}</h1></div>
+      <button type="button" className={d.thumb} data-editor-theme={selected.slug} data-template-tier="free"
+        aria-label="Посмотреть приглашение" onClick={()=>preview?.("HERO")}>
+        <InvitationCover compact {...designProof(v, selected.code, "catalog")}/>
+        <span className={d.zoom}><Eye size={16}/> Просмотр</span>
+      </button>
+      <p>{hasPortrait ? "Обложку можно изменить в любой момент." : "На обложке пример. Дальше добавьте своё фото."}</p>
+    </div>
+  ) : section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
+      <h1 className={s.visuallyHidden}>Дизайн</h1>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
           const chosen = item.code === v.currentTheme && !archived;
@@ -181,7 +189,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
       {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
-        Перейти на «Фотоприглашение» <ArrowRight size={17} aria-hidden="true"/>
+        Перейти на «Вдвоём» <ArrowRight size={17} aria-hidden="true"/>
       </button>}
       {selected.code === "VILLA_TOSCANA" && previewIntro && <button type="button" className={d.edit}
         onClick={(event) => previewIntro(event.currentTarget)}><Eye size={16} aria-hidden="true"/> Посмотреть открытие конверта</button>}

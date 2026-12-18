@@ -6,7 +6,7 @@
   background: var(--sheet);
   border-bottom: 1px solid var(--rule);
 }
-.steps button, .history, .footer button, .photoActions button {
+.steps button, .history, .footer button {
   display:flex;
   align-items:center;
   justify-content:center;
@@ -32,19 +32,10 @@
 .heading { display:grid; gap:7px; color:var(--wine); }
 .heading span { font:600 11px/1.4 var(--studio-sans); letter-spacing:.14em; text-transform:uppercase; }
 .heading h1 { font:400 clamp(36px,9cqi,50px)/1.12 var(--studio-serif); letter-spacing:-.04em; }
-.portrait { display:grid; grid-template-columns: minmax(100px,36%) 1fr; gap:clamp(12px,4cqi,24px); align-items:center; }
-.image { position:relative; aspect-ratio:4/5; border-radius:14px; overflow:hidden; background:var(--tint); box-shadow:0 10px 24px #4333291c; }
-.image img { object-fit:cover; }
-.image span, .image svg { position:absolute; color:white; background:#182418a6; border-radius:25px; padding:5px 8px; }
-.image span { bottom:7px; inset-inline:5px; font-size:11px; line-height:1.25; }
-.image svg { top:7px; right:7px; padding:6px; width:30px; height:30px; }
-.photoActions { display:grid; gap:10px; }
-.photoActions button { background:var(--sheet); border:1px solid var(--rule); border-radius:12px; color:var(--wine); min-height:var(--studio-action-height); }
-.photoActions button:first-child { border-color:var(--wine); font-weight:600; }
 .footer { flex:none; padding:12px var(--gap); background:var(--sheet); border-top:1px solid var(--rule); }
 .footer button { min-height:50px; margin:auto; width:100%; max-width:680px; color:white; background:var(--wine); border-radius:14px; font-size:16px; }
 @media (hover:hover) {
-  .history:enabled:hover,.photoActions button:hover { background:var(--tint); }
+  .history:enabled:hover { background:var(--tint); }
   .footer button:hover { background:var(--vowly-brand-olive-dark); }
   .steps button:hover { color:var(--wine); }
 }
@@ -79,6 +70,5 @@
   .shell[data-step] { --topbar-actions-width:220px; }
 }
 @container editor (max-width:315px) {
-  .photoActions button { font-size:13px; gap:4px; }
   .image span { font-size:10px; padding:5px 2px; }
 }

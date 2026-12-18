@@ -5,7 +5,6 @@ import {
   Eye, Pencil, LoaderCircle, Heart, Palette, Rows3, Send, Undo2, Redo2, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
-import { flushSync } from "react-dom";
 import { QuickEdit } from "./quick-edit";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -210,7 +209,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }, [navigate]);
 
   const openDesign = useCallback((area:DesignSection, focusTab = false) => {
-    const from = area === "cover" && (screen.step === "publish" || screen.step === "basics") ? screen.step : undefined;
+    const from = area === "cover" && screen.step === "publish" ? "publish" : undefined;
     navigate({step:"design",area,from});
     if (focusTab) requestAnimationFrame(() => document.getElementById("studio-design-tab-" + area)?.focus({ preventScroll: true }));
   }, [navigate,screen.step]);
@@ -347,13 +346,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                 {screen.step === "basics" && <div className={a.heading}>
                   <span>Шаг 01 / 05</span><h1>Ваша свадьба</h1>
                 </div>}
-                {tab === "content" ? <ContentEditor key={screen.step} basics={screen.step==='basics'} pickSection={canPick ? (block) => openPreview(block ?? "HERO", undefined, false, true) : undefined} go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
-                  editCover={availableDesign.includes("cover") ? pickPhoto => {
-                    if (!pickPhoto || !canPick) return openDesign("cover", true);
-                    // Mount the existing file picker during this tap (Safari user activation).
-                    flushSync(() => openDesign("cover", true));
-                    form.current?.querySelector<HTMLInputElement>('[data-testid="cover-photo-input"]')?.click();
-                  } : undefined}
+                {tab === "content" ? <ContentEditor key={screen.step} basics={screen.step==='basics'} go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
                   editTarget={screen.step==="details"?screen.target:undefined} previewSections={sections}/> :
                   tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={()=>navigate({step:"basics"})} focus={aim} preview={openPreview}
                     tool={coverTool} setTool={setCoverTool} onChooseTemplate={() => openDesign("templates")}

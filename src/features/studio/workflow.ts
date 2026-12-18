@@ -6,7 +6,7 @@ export type Step = typeof steps[number];
 export type Target = { block: ContentBlockCode | "HERO" };
 export type Screen =
   | { step:"basics" }
-  | { step:"design"; area:DesignSection; from?:"publish" | "basics" }
+  | { step:"design"; area:DesignSection; from?:"publish" }
   | { step:"details"; target?:Target; tool?:"after" | "gallery" | "media" }
   | { step:"guests"; area?:GuestSection }
   | { step:"publish" };
@@ -40,10 +40,8 @@ export function destination(id:string|undefined, screen:Screen) {
 
 export function nextScreen(screen:Screen, needsPhoto:boolean): {screen:Screen;label:string}|null {
   switch(screen.step) {
-    case "basics": return {screen:{step:"design",area:"templates"}, label:"Выбрать дизайн"};
+    case "basics": return {screen:{step:"design",area:"templates"}, label:"К оформлению"};
     case "design":
-      if (screen.area==="cover" && screen.from==="basics")
-        return {screen:{step:"design",area:"templates"},label:"Выбрать дизайн"};
       if (screen.area==="cover" && screen.from==="publish")
         return {screen:{step:"publish"},label:"Вернуться к публикации"};
       if (screen.area==="templates" && needsPhoto)

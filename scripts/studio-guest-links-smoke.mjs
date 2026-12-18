@@ -25,9 +25,8 @@ try {
   const id = new URL(page.url()).pathname.split("/").at(-1);
   assert.ok(id);
   const api = "/api/wedding-sites/" + id;
-  const file = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: "Добавить фото", exact: true }).click();
-  await (await file).setFiles("public/vowly/landing/cover-2027.webp");
+  await page.locator("[data-studio-next]").click();
+  await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
   await page.getByText("Обложка сохранена.", { exact: true }).waitFor();
   await page.locator("[data-save-state=saved]").waitFor();
   const { slug } = await page.evaluate(async path => (await fetch(path)).json(), api);

@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
-import { demoCoverPhoto } from "@/features/onboarding/lib/editorial-demo";
-import { getEditorialTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/platform-visual/config";
 import { getCurrentUser } from "@/lib/auth/session";
 
@@ -17,10 +16,6 @@ export const metadata: Metadata = {
 
 type Query = Promise<{ theme?: string | string[]; resume?: string | string[]; adminPreview?: string }>;
 
-// Pass only preview paths to the picker. The draft must start without a stock photograph.
-const previews = Object.fromEntries(selectableEditorialThemes
-  .map((item) => [item.slug, demoCoverPhoto(item)]));
-
 export default async function CreatePage({ searchParams }: { searchParams: Query }) {
   const [user, { theme, resume, adminPreview }, visual] = await Promise.all([
     getCurrentUser(), searchParams, getProductVisualConfig().catch(() => defaultProductVisualConfig),
@@ -29,7 +24,7 @@ export default async function CreatePage({ searchParams }: { searchParams: Query
   const requested = typeof theme === "string" ? getEditorialTheme(theme) : undefined;
   const initialTheme = normalizeTheme(theme);
   const archived = requested && requested.slug !== initialTheme ? requested : null;
-  if (archived && !preview) {
+  if (archived) {
     redirect("/create?theme=" + initialTheme + (resume === "1" ? "&resume=1" : ""));
   }
   // Carry over intentional edits, not the former assistant's default prompts.
@@ -39,9 +34,8 @@ export default async function CreatePage({ searchParams }: { searchParams: Query
   ));
   return (
     <CreateInvitation
-      key={(archived?.slug ?? initialTheme) + (preview ? ":preview" : resume === "1" ? ":resume" : "")}
-      initialTheme={archived?.slug ?? initialTheme}
-      previews={archived ? { ...previews, [archived.slug]: demoCoverPhoto(archived) } : previews}
+      key={initialTheme + (preview ? ":preview" : resume === "1" ? ":resume" : "")}
+      initialTheme={initialTheme}
       signedIn={Boolean(user && user.provider !== "ANONYMOUS")}
       resume={!preview && resume === "1"}
       copy={copy} preview={preview}

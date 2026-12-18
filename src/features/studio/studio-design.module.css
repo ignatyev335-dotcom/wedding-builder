@@ -53,6 +53,12 @@
   box-shadow: 0 5px 13px #39281512;
 }
 .thumb > [data-invitation-cover] { width: 100%; height: 100%; }
+.single { display:grid; gap:18px; text-align:center; justify-items:center; color:var(--wine); }
+.single h1 { margin-top:5px; font:400 44px/1.1 var(--studio-serif); letter-spacing:-.04em; }
+.single small { font:600 11px/1.3 var(--studio-sans); letter-spacing:.13em; text-transform:uppercase; }
+.single .thumb { width:min(90%,310px,38svh); border:7px solid #fffdfa; box-shadow:0 10px 24px #25150722; }
+.single p { font:400 14px/1.5 var(--studio-sans); max-width:32ch; color:var(--workspace-copy); text-wrap:balance; }
+.zoom { position:absolute; z-index:4; inset:10px 10px auto auto; padding:7px 10px; border-radius:24px; display:flex; gap:6px; align-items:center; background:#fffefaed; color:#183934; font:500 12px/1.3 var(--studio-sans); }
 .mark, .compare::before {
   position: absolute;
   display: grid;

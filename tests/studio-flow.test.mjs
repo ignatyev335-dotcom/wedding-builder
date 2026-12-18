@@ -48,9 +48,9 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
   assert.equal(studioDestination(project, "content", "music"), base);
 });
 
-test("all three current slugs select the matching API template", async () => {
+test("only the current release may create new invitations", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame", "minimal-whisper", "firebird"]);
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame"]);
   for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
@@ -72,7 +72,7 @@ test("all three current slugs select the matching API template", async () => {
 });
 
 test("retired links and handoffs keep the names but never submit the retired design", () => {
-  for (const theme of ["red-window", "villa-toscana"]) {
+  for (const theme of ["minimal-whisper", "firebird", "red-window", "villa-toscana"]) {
     assert.equal(blankDraft(theme).theme, "in-frame");
     assert.equal(normalizeTheme("vowly-" + theme), "in-frame");
     const draft = { ...complete, theme };
@@ -97,9 +97,7 @@ test("a Kadr fitting keeps its palette and font without leaking them into other 
   assert.equal(result.data.coverFont, "MARCK");
   for (const theme of ["minimal-whisper", "firebird"]) {
     const switched = projectPayload({ ...draft, theme });
-    assert.equal(switched.success, true);
-    assert.equal(switched.data.photoPalette, undefined);
-    assert.equal(switched.data.coverFont, undefined);
+    assert.equal(switched.success, false);
   }
   saveHandoff(storage, { ...draft, photoPalette: "bogus" }, false, 2000);
   assert.equal(readHandoff(storage, 2100), null);
@@ -169,7 +167,7 @@ test("Five steps, photo detours and bookmarked routes", async () => {
   const design = next(start);
   assert.deepEqual(design, {step:"design",area:"templates"});
   assert.deepEqual(next(design,true),{step:"design",area:"cover"});
-  assert.deepEqual(next({...design,area:"cover",from:"basics"}),design);
+  assert.equal(next({...design,area:"cover"}).step,"details");
   assert.equal(next({...design,area:"cover",from:"publish"}).step,"publish");
   const details = next(design);
   assert.equal(destination("site",details),"/builder/site?tab=content&section=details");
@@ -210,7 +208,11 @@ test("History coalesces typing but never rewinds guest, server or access data",a
 });
 
 test("Rendering is pinned to each project's edition",async()=>{
-  const {rendererFor}=await import("@/invitations/registry");
+  const {rendererFor,canSelectTemplate}=await import("@/invitations/registry");
+  assert.equal(canSelectTemplate("FIREBIRD","EDITORIAL"),false);
+  assert.equal(canSelectTemplate("WHISPER","WHISPER"),true);
+  assert.equal(rendererFor({currentTheme:"EDITORIAL",photoComposer:{edition:"DUET"}}),"duet");
+  assert.equal(rendererFor({currentTheme:"EDITORIAL",photoComposer:{}}),"frame");
   assert.equal(rendererFor({currentTheme:"FIREBIRD"}),"archived-book");
   assert.equal(rendererFor({currentTheme:"FIREBIRD",russianEdition:"BOOK"}),"book");
   assert.equal(rendererFor({currentTheme:"WHISPER"}),"classic");

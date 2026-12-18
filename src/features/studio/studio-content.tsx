@@ -11,7 +11,6 @@ import type {
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
-import { BasicPortrait } from "./basic-portrait";
 import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioBlock, type StudioTab,
@@ -30,9 +29,7 @@ type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void;
 type Store = ReturnType<typeof useWeddingStore.getState>;
 type Target = { block: StudioBlock | "HERO" };
 type EditorProps = View & {
-  pickSection?: (target?: Target["block"]) => void;
   basics?:boolean;
-  editCover?: (pickPhoto?: boolean) => void;
   preview: (block?: Target["block"]) => void;
   editTarget?: Target;
   previewSections?: readonly string[];
@@ -64,6 +61,7 @@ function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
       <span>Дата свадьбы</span>
       <WeddingDateField value={v.weddingDate} onChange={v.setWeddingDate} onFocus={() => focus?.("HERO")}/>
     </label>
+    <Line label="Время" type="time" name="ceremonyTime" value={v.ceremonyTime} change={v.setCeremonyTime}/>
   </div>;
 }
 
@@ -235,7 +233,7 @@ export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
   return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
 }
 
-export function ContentEditor({ go, focus, preview, editCover, basics, pickSection, editTarget, previewSections }: EditorProps) {
+export function ContentEditor({ go, focus, preview, basics, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
@@ -306,7 +304,6 @@ export function ContentEditor({ go, focus, preview, editCover, basics, pickSecti
   }
 
   if (basics) return <div ref={panel} className={c.content}>
-    <BasicPortrait editCover={editCover} preview={()=>preview("HERO")} pick={pickSection}/>
     <WeddingFields v={v} focus={focus}/>
   </div>;
   return <div className={c.content} ref={panel}>

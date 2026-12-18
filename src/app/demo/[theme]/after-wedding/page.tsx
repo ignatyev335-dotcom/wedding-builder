@@ -14,17 +14,16 @@ export async function generateMetadata({params}: {params: Promise<{theme: string
     robots: { index: false, follow: true } };
 }
 export function generateStaticParams() {
-  return [{ theme: "red-window" }, {theme: "villa-toscana"}, {theme:"firebird"}];
+  return selectableEditorialThemes.map(({slug}) => ({theme:slug}));
 }
 export default async function AfterWeddingDemo({params}: {params: Promise<{theme: string}>}) {
   const { theme } = await params;
-  if (theme !== "red-window" && theme !== "villa-toscana" && theme !== "firebird") notFound();
   const design = getEditorialTheme(theme);
-  if (!design) notFound();
+  if (!design || !selectableEditorialThemes.includes(design)) notFound();
   const selectable = selectableEditorialThemes.includes(design);
   const data = makeEditorialDemo(design);
   return (
-    <div className={theme === "firebird" ? styles.photoDemo : undefined}>
+    <div className={styles.photoDemo}>
       <header className={`${styles.bar} ${theme === "red-window" ? styles.folkBar : ""}`}>
         <Link href={`/demo/${theme}`} className={styles.back}><ArrowLeft size={16} aria-hidden="true"/> До свадьбы</Link>
         <span className={styles.note}>Пример · {design.name} · После свадьбы</span>

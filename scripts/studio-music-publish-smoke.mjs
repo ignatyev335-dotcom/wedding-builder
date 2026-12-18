@@ -24,7 +24,8 @@ try {
   await page.getByTestId("create-invitation").click();
   await page.waitForURL(/\/builder\//);
   const id = new URL(page.url()).pathname.split("/").pop();
-  await page.locator("[data-pick-section]").tap();
+  await page.locator("[data-preview-toggle]").tap();
+  await page.getByRole("button",{name:"Править",exact:true}).tap();
   await page.locator("[data-edit-chapter=HERO]").tap();
   const quick = page.locator("[data-quick-edit]");
   await quick.locator("[name=partnerOneName]").fill("Михаил");
@@ -39,9 +40,8 @@ try {
   await page.locator("[data-studio-block=TIMELINE][data-open=true]").waitFor();
   await page.locator("[data-quick-edit=TIMELINE]").getByRole("button",{name:"Готово"}).tap();
   await page.locator("[data-preview-toggle]").tap();
-  const file = page.waitForEvent("filechooser");
-  await page.getByRole("button",{name:"Добавить фото",exact:true}).tap();
-  await (await file).setFiles("public/vowly/landing/cover-2027.webp");
+  await page.locator("[data-studio-next]").tap();
+  await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
   await page.getByText("Обложка сохранена.", {exact:true}).waitFor();
   await page.locator("[data-cover-crop-frame] [data-photo-names]").getByText("Михаил",{exact:true}).waitFor();
   const panel = page.getByTestId("studio-music");

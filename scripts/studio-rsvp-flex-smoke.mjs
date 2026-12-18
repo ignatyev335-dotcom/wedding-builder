@@ -34,7 +34,7 @@ async function opened(page,url) {
   await page.goto(url);
   await page.locator('[data-invitation-ready="true"]').waitFor();
   const section=page.locator('[data-vowly-block="RSVP"]');
-  if (!new URL(url,origin).searchParams.has("guest")) await section.locator(":scope > button").click();
+  if (!new URL(url,origin).searchParams.has("guest")) await section.locator(":scope > div > button").click();
   const form=section.locator(".rsvp-questionnaire");
   await form.waitFor();
   return form;
@@ -53,9 +53,10 @@ try {
   const api="/api/wedding-sites/"+site.id;
   await owner.goto("/builder/"+site.id);
   await owner.locator("[data-vowly-studio=ready]").waitFor();
-  const file=owner.waitForEvent("filechooser");
-  await owner.getByRole("button",{name:"Добавить фото",exact:true}).first().click();
-  await (await file).setFiles("public/vowly/landing/cover-2027.webp");
+  await owner.locator("[data-studio-next]").click();
+  await owner.locator("[data-design-panel=templates]").waitFor();
+  await owner.locator("[data-studio-next]").click();
+  await owner.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
   await owner.getByText("Обложка сохранена.",{exact:true}).waitFor();
   await owner.locator("[data-save-state=saved]").waitFor();
   await owner.goto("/dashboard");

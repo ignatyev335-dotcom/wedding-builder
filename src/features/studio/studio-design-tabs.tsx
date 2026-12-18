@@ -6,7 +6,7 @@ import { type DesignEdition, type DesignSection } from "./sections";
 import d from "./studio-design-tabs.module.css";
 
 const labels = {
-  templates: ["Шаблоны", LayoutGrid],
+  templates: ["Дизайн", LayoutGrid],
   cover: ["Обложка", ImageIcon],
   date: ["Дата", CalendarDays],
   decor: ["Оформление", Palette],

@@ -152,7 +152,7 @@ async function checkGuest(guest, site, text) {
 
 async function answer(guest) {
   const section = guest.locator('[data-vowly-block="RSVP"]');
-  await section.locator(":scope > button").click();
+  await section.locator(":scope > div > button").click();
   const form = section.locator(".rsvp-questionnaire");
   await form.getByRole("textbox", { name: "Ваше имя" }).fill("Тестовая гостья Олеся");
   await form.getByRole("button", { name: "Не смогу", exact: true }).click();

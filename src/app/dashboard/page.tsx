@@ -319,11 +319,11 @@ function FirstProject({ guest }: { guest: boolean }) {
         {guest && <p className={shell.accessInline}><LockKeyhole size={14} aria-hidden /> Можно начать без регистрации</p>}
       </div>
       <div className={shell.catalog}>
-        <h3 className={shell.catalogHead}>Начать с шаблона</h3>
+        <h3 className={shell.catalogHead}>Пример приглашения</h3>
         <div className={shell.catalogGrid}>
           {selectableEditorialThemes.map((theme) => {
             const demo = makeEditorialDemo(theme);
-            return <Link key={theme.slug} className={shell.catalogCard} href={"/create?theme=" + theme.slug} prefetch={false}
+            return <Link key={theme.slug} className={shell.catalogCard} href={"/demo/" + theme.slug} prefetch={false}
               data-style={theme.slug} data-photo-required={requiresCoverPhoto(theme.code)}>
               <span className={shell.catalogCover} aria-hidden="true">
                 <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName} partnerTwoName={demo.partnerTwoName}

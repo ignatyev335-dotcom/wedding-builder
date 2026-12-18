@@ -8,13 +8,18 @@ export const releases = {
   WHISPER: { renderer:"album", tools:portraitTools, required:false, matches:(v:Selection)=>v.minimalEdition==="ALBUM" },
   FIREBIRD: { renderer:"book", tools:portraitTools, required:true, matches:(v:Selection)=>v.russianEdition==="BOOK" },
 } as const;
-export const activeTemplates=Object.keys(releases) as (keyof typeof releases)[];
+// Only this list may start a project. The renderers above also read existing links.
+export const activeTemplates = ["EDITORIAL"] as const satisfies readonly (keyof typeof releases)[];
+export function canSelectTemplate(code:ThemeCode, saved?:ThemeCode) {
+  return code === saved || activeTemplates.some(active => active === code);
+}
 
 export function releaseFor(code:ThemeCode) {
   return Object.hasOwn(releases,code) ? releases[code as keyof typeof releases] : undefined;
 }
 
 export function rendererFor(data:Selection) {
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "DUET") return "duet";
   const release=releaseFor(data.currentTheme);
   if (release?.matches(data)) return release.renderer;
   return data.currentTheme==="FIREBIRD" ? "archived-book" : "classic";

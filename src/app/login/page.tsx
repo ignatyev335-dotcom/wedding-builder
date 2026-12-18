@@ -15,7 +15,7 @@ export default async function LoginPage({ searchParams }: Props) {
     <main className={styles.page}>
       <nav className={styles.nav} aria-label="Навигация">
         <Link href="/" className={styles.brand}>пара зовёт<span>.</span></Link>
-        <Link href="/#templates">Смотреть шаблоны <span aria-hidden="true">↗</span></Link>
+        <Link href="/demo/in-frame">Пример приглашения <span aria-hidden="true">↗</span></Link>
       </nav>
       <section className={styles.spread}>
         <div className={styles.cover}>

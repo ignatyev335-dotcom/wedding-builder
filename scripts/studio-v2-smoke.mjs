@@ -35,9 +35,16 @@ try {
     await find("[name=partnerOneName]").fill("Александр");
     await find("[name=partnerTwoName]").fill("Валентина");
     await find("[name=weddingDate]").fill("2031-07-14");
+    await find("[name=ceremonyTime]").fill("15:45");
+    assert.equal(await find("[type=file], [data-create-style-picker]").count(),0);
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
-    await check("basics");
+    await check("design");
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame"]);
+    await find("[data-edition=duet]").waitFor({state:"attached"});
+    await step("basics");
+    assert.equal(await find("[name=ceremonyTime]").inputValue(),"15:45");
+    assert.equal(await find('[data-step=basics] [type=file]').count(),0);
     const saved = () => find("[data-save-state=saved]").waitFor();
     const next = () => find("[data-studio-next]").click();
     const groom = find("[name=partnerOneName]");
@@ -51,17 +58,13 @@ try {
     await saved();
     await next();
     await check("design");
-    const choose = slug=>find("[data-editor-theme="+slug+"]").click();
-    await choose("minimal-whisper");
-    await find("[data-minimal-edition=ALBUM]").waitFor({state:"attached"});
-    await next();
+    await step("details");
     await check("details");
     const welcome = find("[data-studio-block=WELCOME]");
     await welcome.locator("button[aria-expanded]").click();
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     await step("design");
-    await choose("in-frame");
     await next();
     await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
@@ -98,7 +101,7 @@ try {
     assert.equal(await groom.inputValue(), width === 320 ? "Михаил-Александр" : "Михаил");
     assert.ok(await page.getByRole("button",{name:"Отменить",exact:true}).isDisabled());
     await page.close();
-    console.log("PASS",width,"five steps, history, template swap, guest, persistence, publish");
+    console.log("PASS",width,"five steps, history, Duet, guest, persistence, publish");
   }
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

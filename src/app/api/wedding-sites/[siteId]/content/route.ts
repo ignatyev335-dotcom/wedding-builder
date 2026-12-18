@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { isCoverPhoto, isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { coverCropSchema, photoComposerSchema } from "@/features/constructor/lib/photo-composer";
+import { canSelectTemplate } from "@/invitations/registry";
 import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
 import { crewTimingDelta } from "@/features/crew/crew-timing-delta";
@@ -235,10 +236,13 @@ export async function PATCH(
 
   if (process.env.WEDDING_MEDIA_DIR) {
     const target = await prisma.weddingSite.findUnique({
-      where: { id: siteId }, select: { id: true, slug: true, data: { select: { updatedAt: true } } },
+      where: { id: siteId }, select: { id: true, slug: true, theme: true, data: { select: { updatedAt: true } } },
     });
     if (!target || target.data?.updatedAt.toISOString() !== parsed.data.draftVersion) {
       return NextResponse.json({ error: "Сохранена другая версия проекта." }, { status: 412 });
+    }
+    if (!canSelectTemplate(parsed.data.currentTheme, target.theme)) {
+      return NextResponse.json({error:"Это оформление доступно только в ранее созданных приглашениях."}, {status:400});
     }
     try {
       await storeMedia(parsed.data, target);
@@ -293,9 +297,10 @@ export async function PATCH(
   const updatedAt = await prisma.$transaction(async (tx) => {
     const prior = await tx.weddingData.findUnique({
       where: { weddingSiteId: siteId },
-      select: { updatedAt: true, customContent: true, weddingSite: { select: { status: true } } },
+      select: { updatedAt: true, customContent: true, weddingSite: { select: { status: true, theme: true } } },
     });
     if (!prior || prior.updatedAt.toISOString() !== draftVersion) return null;
+    if (!canSelectTemplate(currentTheme, prior.weddingSite.theme)) return "RETIRED";
     const before = prior.weddingSite?.status === "PUBLISHED" ? await savedGuestView(tx, siteId) : null;
 
     // Retain original quiz settings and omitted media (already stored in the
@@ -419,6 +424,9 @@ export async function PATCH(
     throw error;
   });
 
+  if (updatedAt === "RETIRED") {
+    return NextResponse.json({error:"Это оформление доступно только в ранее созданных приглашениях."}, {status:400});
+  }
   if (!updatedAt) {
     return NextResponse.json({ error: "Сохранена другая версия проекта." }, { status: 412 });
   }

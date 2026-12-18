@@ -1,16 +1,12 @@
 "use client";
 
-import { ArrowRight, ArrowUpRight, Check, ChevronDown, Maximize2, X } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
-import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
-import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { catalogThemes, designCues } from "@/features/onboarding/lib/design-cues";
-import { getEditorialTheme, isPhotoTheme, requiresCoverPhoto, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import {
   blankDraft, projectPayload, readHandoff, type CreationDraft,
@@ -24,22 +20,7 @@ const serverRender = () => false;
 const exampleGroom = "Михаил";
 const exampleBride = "Анна";
 
-const templateLabel = ({ code }: EditorialTheme) => code === "EDITORIAL" ? "Бесплатный" : "Премиум";
-
-function FittingCover({ theme, draft, photo }: { theme: EditorialTheme; draft: CreationDraft; photo: string | null }) {
-  const studio = theme.code === "EDITORIAL";
-  return (
-    <InvitationCover compact theme={theme.code} photo={photo}
-      partnerOneName={draft.partnerOneName.trim() || exampleGroom}
-      partnerTwoName={draft.partnerTwoName.trim() || exampleBride}
-      weddingDate={draft.weddingDate || "2027-08-14"}
-      composerDevice="mobile" coverFont={studio ? draft.coverFont : undefined}
-      photoComposer={studio ? { ...newPhotoStudioComposer, palette: draft.photoPalette ?? newPhotoStudioComposer.palette } : undefined} />
-  );
-}
-
-export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview, previews }: {
-  previews: Readonly<Record<string, string | null>>;
+export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview }: {
   copy: Partial<Omit<ProductVisualConfig["quiz"], "sections">>; preview: boolean;
   initialTheme: CreationDraft["theme"]; signedIn: boolean; resume: boolean;
 }) {
@@ -51,13 +32,6 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const ready = useSyncExternalStore(subscribe, hydrated, serverRender);
   const inactive = !ready || busy;
   const lock = useRef(false);
-  const picker = useRef<HTMLDetailsElement>(null);
-  const firstNameField = useRef<HTMLInputElement>(null);
-  const enlarged = useRef<HTMLDialogElement>(null);
-  const requested = preview ? getEditorialTheme(initialTheme) : undefined;
-  const archived = requested && !catalogThemes.includes(requested) ? requested : null;
-  const choices = archived ? [...catalogThemes, archived] : catalogThemes;
-  const theme = choices.find((item) => item.slug === draft.theme) ?? catalogThemes[0];
 
   function update(patch: Partial<CreationDraft>) {
     setError("");
@@ -86,7 +60,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
       });
       const result = await response.json() as { id?: string; error?: string };
       if (response.ok && typeof result.id === "string" && result.id) {
-        window.location.replace("/builder/" + encodeURIComponent(result.id));
+        window.location.replace("/builder/" + encodeURIComponent(result.id) + "?tab=design");
         return;
       }
       setError((response.status === 400 || response.status === 429) && result.error
@@ -137,37 +111,13 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         <header className={s.startHeading} data-product-section="basis">
           <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Новое приглашение"}</p>
           <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || <>Ваша <i>свадьба</i></>}</h1>
-          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Примерка бесплатна. Введите имена и дату, чтобы сразу увидеть их на обложке."}</p>
+          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Введите имена, дату и время. Дальше выберете оформление и добавите фото."}</p>
         </header>
 
-        <aside className={s.fitting} aria-label="Пример приглашения" data-current-fitting={theme.slug}>
-          <button type="button" className={s.fittingPortrait} aria-label="Увеличить пример"
-            onClick={() => enlarged.current?.showModal()}>
-            <FittingCover theme={theme} draft={draft} photo={previews[theme.slug]} />
-            <span className={s.fittingZoom} aria-hidden><Maximize2 size={15}/></span>
-          </button>
-          <div className={s.fittingNotes}>
-            <p className={s.eyebrow}>{archived === theme ? "Из архива" : theme.code === "EDITORIAL" ? "Бесплатный шаблон" : "Премиум-шаблон"}</p>
-            <p className={s.styleName}>{theme.name}</p>
-            <p className={s.cue}>{theme.code === "EDITORIAL" ? "Своя палитра и музыка. Публикация бесплатна." : designCues[theme.code]}</p>
-            <p className={s.photoNote} data-photo-required={requiresCoverPhoto(theme.code)}>
-              {theme.code === "WHISPER" ? "С вашим фото или без него."
-                : isPhotoTheme(theme.code)
-                  ? "Своё фото добавите в редакторе."
-                  : "Для этой обложки фото не нужно."}
-            </p>
-          </div>
-          <div className={s.fittingActions}>
-            <button type="button" aria-controls="template-picker" onClick={() => {
-              if (!picker.current) return;
-              picker.current.open = true;
-              picker.current.querySelector("summary")?.focus({ preventScroll: true });
-              picker.current.scrollIntoView({ block: "start" });
-            }}>Сменить шаблон</button>
-            <a className={s.demo} href={"/demo/" + theme.slug} target="_blank" rel="noopener noreferrer">
-              Полное демо <ArrowUpRight size={16} aria-hidden />
-            </a>
-          </div>
+        <aside className={s.stationery} aria-label="Ваши имена на приглашении">
+          <span>Приглашение на свадьбу</span>
+          <strong>{draft.partnerOneName.trim() || exampleGroom}<i>и</i>{draft.partnerTwoName.trim() || exampleBride}</strong>
+          <time>{draft.weddingDate ? draft.weddingDate.split("-").reverse().join(" · ") + "   /   " + draft.ceremonyTime : "День нашей свадьбы"}</time>
         </aside>
 
         <fieldset className={s.form} disabled={inactive}>
@@ -175,7 +125,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <div className={s.names}>
             <label className={s.field}>
               Имя жениха
-              <input ref={firstNameField} autoComplete="off" name="partnerOneName" required minLength={2} maxLength={60}
+              <input autoComplete="off" name="partnerOneName" required minLength={2} maxLength={60}
                 value={draft.partnerOneName} placeholder={exampleGroom}
                 onChange={(event) => update({ partnerOneName: event.target.value })} />
             </label>
@@ -186,10 +136,17 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
                 onChange={(event) => update({ partnerTwoName: event.target.value })} />
             </label>
           </div>
-          <label className={s.field}>
-            Дата свадьбы
-            <WeddingDateField required value={draft.weddingDate} onChange={weddingDate => update({ weddingDate })}/>
-          </label>
+          <div className={s.when}>
+            <label className={s.field}>
+              Дата свадьбы
+              <WeddingDateField required value={draft.weddingDate} onChange={weddingDate => update({ weddingDate })}/>
+            </label>
+            <label className={s.field}>
+              Время
+              <input type="time" name="ceremonyTime" required value={draft.ceremonyTime}
+                onChange={event => update({ceremonyTime:event.currentTarget.value})}/>
+            </label>
+          </div>
           <label className={s.check}>
             <input type="checkbox" name="acceptedTerms" required checked={draft.acceptedTerms}
               onChange={(event) => update({ acceptedTerms: event.target.checked })} />
@@ -207,46 +164,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             <a href="/terms" target="_blank" rel="noopener noreferrer">Условия использования</a>
           </div>
         </fieldset>
-        <details id="template-picker" ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>
-          <summary className={s.pickerSummary}>
-            <span data-product-field="quiz.styleTitle">{copy.styleTitle || "Выберите шаблон"}</span>
-            <ChevronDown size={18} aria-hidden />
-          </summary>
-          <fieldset disabled={inactive} className={s.templates}>
-            <legend className={s.sr}>{copy.styleTitle || "Выберите шаблон"}</legend>
-            <p className={s.pickerNote} data-product-field="quiz.styleDescription">
-              {copy.styleDescription || "«Фотоприглашение» и два премиум-шаблона можно примерить бесплатно. Имена и дата сохранятся."}
-            </p>
-            <div className={s.choices}>
-              {choices.map((item) => (
-                <label key={item.slug} className={s.choice} data-photo-required={requiresCoverPhoto(item.code)}>
-                  <input type="radio" name="theme" value={item.slug}
-                    checked={draft.theme === item.slug} onChange={() => update({ theme: item.slug })} />
-                  <span className={s.cover} aria-hidden="true">
-                    <FittingCover theme={item} draft={draft} photo={previews[item.slug]} />
-                    <span className={s.mark}><Check size={16} strokeWidth={2.25} /></span>
-                  </span>
-                  <span className={s.choiceLabel}>{item.name}
-                    <small className={item.code === "EDITORIAL" ? s.freeLabel : undefined}>{archived === item ? "Из архива" : templateLabel(item)}</small>
-                    {!requiresCoverPhoto(item.code) && <small>{isPhotoTheme(item.code) ? "С фото или без" : "Без фото"}</small>}
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
-          <button type="button" className={s.backToNames} onClick={() => {
-            if (picker.current) picker.current.open = false;
-            firstNameField.current?.focus();
-          }}>К именам и дате <ArrowRight size={16} aria-hidden /></button>
-        </details>
       </form>
-      <dialog ref={enlarged} className={s.fittingDialog} aria-labelledby="create-fitting-label">
-        <div className={s.dialogBar}>
-          <h2 id="create-fitting-label">Пример · {theme.name}</h2>
-          <button type="button" aria-label="Закрыть пример" onClick={() => enlarged.current?.close()}><X size={21}/></button>
-        </div>
-        <FittingCover theme={theme} draft={draft} photo={previews[theme.slug]} />
-      </dialog>
     </main>
   );
 }

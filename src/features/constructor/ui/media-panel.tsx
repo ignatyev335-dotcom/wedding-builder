@@ -276,7 +276,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
         </div>
       )}
       {scope === "cover" && !portrait && !hasPhoto && (
-        <p className={s.held}>На обложке «{theme?.name}» уже есть иллюстрация. Для своего фото выберите шаблон «Фотоприглашение».</p>
+        <p className={s.held}>На обложке «{theme?.name}» уже есть иллюстрация. Для своего фото выберите шаблон «Вдвоём».</p>
       )}
 
       <div className={s.feedback} role="status" aria-live="polite">

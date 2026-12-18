@@ -6,14 +6,14 @@ import { notFound } from "next/navigation";
 
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, getEditorialTheme, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { getEditorialTheme, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "./page.module.css";
 import { FolkMusicSamples } from "./folk-music-samples";
 
 type Props = { params: Promise<{ theme: string }> };
 
 export function generateStaticParams() {
-  return editorialThemes.map(({ slug }) => ({ theme: slug }));
+  return selectableEditorialThemes.map(({ slug }) => ({ theme: slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -23,17 +23,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function EditorialDemoPage({ params }: Props) {
   const theme = getEditorialTheme((await params).theme.replace(/^vowly-/, ""));
-  if (!theme) notFound();
+  if (!theme || !selectableEditorialThemes.includes(theme)) notFound();
   const folk = isFolkCollectionTheme(theme.code);
   const selectable = selectableEditorialThemes.includes(theme);
 
   return (
     <div data-folk-demo={folk ? "" : undefined}>
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
-        <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> К шаблонам</Link>
+        <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
         <span className={styles.note}>Пример · {theme.name} · {!selectable ? "Архив" : theme.code === "WHISPER" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <Link href={selectable ? `/create?theme=${theme.slug}` : "/create"} className={styles.use}>
-          {selectable ? "Выбрать стиль" : "Выбрать другой стиль"} <ArrowUpRight size={16} aria-hidden="true" />
+          Создать своё <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </header>
       {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">

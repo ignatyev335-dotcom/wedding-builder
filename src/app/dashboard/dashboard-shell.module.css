@@ -166,7 +166,7 @@
 .welcome .accessInline { display: flex; align-items: center; gap: 7px; font-size: .72rem !important; color: #e9efee; }
 .catalog { border-left: 1px solid #e5eeec; padding-inline: clamp(18px,3vw,48px); align-self: stretch; display: grid; align-content: center; }
 .catalogHead { margin-bottom: 16px; font: 500 clamp(1.35rem,2vw,2rem)/1.2 var(--studio-display); color: #1e3c3e; letter-spacing: -.018em; }
-.catalogGrid { min-width: 0; display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(7px,1vw,15px); }
+.catalogGrid { min-width: 0; display: grid; grid-template-columns: minmax(0,260px); justify-content:center; gap: clamp(7px,1vw,15px); }
 .catalogCard { min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: 7px; color: #3c4938; border: 1px solid #d6e0de; padding: clamp(4px,.65vw,9px); border-radius: 4px; background: #f5f8f7; }
 .catalogCard:hover { border-color: #9f8c5f; background: #f3eedd; }
 .catalogCover { display: block; position: relative; aspect-ratio: 4 / 5; min-width: 0; overflow: hidden; background: #ebe6d7; }

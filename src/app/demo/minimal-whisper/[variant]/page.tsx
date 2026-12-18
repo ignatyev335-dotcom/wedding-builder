@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { getEditorialTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "../../[theme]/page.module.css";
 
 const photo = "/vowly/whisper/portrait.webp";
@@ -15,7 +15,7 @@ export default async function WhisperDemoVariant({ params }: { params: Promise<{
   const { variant } = await params;
   if (!variants.includes(variant)) notFound();
   const theme = getEditorialTheme("minimal-whisper");
-  if (!theme) notFound();
+  if (!theme || !selectableEditorialThemes.includes(theme)) notFound();
   const sample = makeEditorialDemo(theme);
   const image = variant === "plain" ? null : photo;
   return <>

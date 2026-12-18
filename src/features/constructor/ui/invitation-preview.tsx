@@ -17,6 +17,7 @@ import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { rendererFor } from "@/invitations/registry";
 import { defaultPlatformContent } from "../lib/platform-content";
 import { StandardInvitation } from "./standard-invitation";
+import { DuetPresentation } from "./duet-presentation";
 
 export type PreviewOptions = {
   /** Mount just the open guest chapter. This mode is never allowed to submit. */
@@ -128,6 +129,10 @@ export function InvitationPreview(options: PreviewOptions) {
     />
   );
   const renderer=rendererFor(edition);
+  if (renderer === "duet") {
+    return <>{music}<DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
+      reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></>;
+  }
   if (renderer==="album" || renderer==="book" || renderer==="archived-book") {
     const Page = renderer==="archived-book" ? FirebirdInvitation : BookPresentation;
     const cover = coverSources(activePostWeddingMode && postWeddingHeroImage ? {

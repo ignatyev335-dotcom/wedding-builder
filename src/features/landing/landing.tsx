@@ -10,16 +10,8 @@ import { Envelope, PageMotion } from "./motion";
 import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
-const prints = {
-  EDITORIAL: { image: "/vowly/landing/cover-2027.webp", caption: "Ваше фото, любимая песня и своя палитра." },
-  WHISPER: { image: "/vowly/whisper/portrait.webp", caption: "Веточка на льняной бумаге. Без музыки." },
-  FIREBIRD: { image: "/invitations/russian-book/cover.webp", caption: "Семейная книга с вышитым переплётом." },
-} as const;
 const questions = [
-  ["Сколько стоит приглашение?", "«Фотоприглашение» бесплатно, включая публикацию и сбор ответов гостей. Оба премиум-шаблона можно примерить бесплатно. " +
-    (process.env.VOWLY_PREMIUM_MODE === "preview"
-      ? "Для публикации премиум-шаблона нужен отдельный доступ. Покупка пока недоступна."
-      : "Сейчас вы можете опубликовать приглашение в любом стиле без оплаты.")],
+  ["Сколько стоит приглашение?", "Создание, публикация и сбор ответов гостей бесплатны. Музыка, личные ссылки и обновления приглашения тоже включены."],
   ["Нужна ли регистрация?", "Начать можно без регистрации. Чтобы продолжить на другом устройстве, сначала войдите в кабинет в том браузере, где создали приглашение."],
   ["Кто увидит приглашение?", "После публикации страницу сможет открыть любой, у кого есть ссылка. Для закрытой свадьбы включите PIN и сообщите его гостям отдельно."],
   ["Можно ли изменить уже отправленное приглашение?", "Да. Откройте проект в кабинете, внесите изменения и проверьте статус на вкладке «Публикация». Ссылка останется прежней."],
@@ -37,7 +29,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <div className={s.heroImage} data-lake><Image src="/vowly/landing/lake.webp" fill preload unoptimized alt=""/></div>
       <header className={s.mast}>
         <a className={s.brand} href="#top" aria-label="Пара зовёт">пара зовёт.</a>
-        <nav aria-label="Разделы сайта"><a href="#templates">Коллекция</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
+        <nav aria-label="Разделы сайта"><a href="#templates">Оформление</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
         <Link className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</Link>
       </header>
       <div className={s.words} data-enter>
@@ -50,32 +42,22 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         </div>
       </div>
       <div className={s.note} data-product-section="stats">
-        <a href="#templates"><ArrowDown size={18}/>К коллекции</a>
+        <a href="#templates"><ArrowDown size={18}/>К оформлению</a>
         <span>Бесплатный шаблон · Без регистрации</span>
       </div>
     </section>
     <section className={s.gallery} data-product-section="designs" id="templates">
-      <div className={s.heading}>
-        <p className={s.label}>Коллекция Пара зовёт</p>
-        <h2>Выберите <em>ваш стиль</em></h2>
-        <p className={s.collectionNote}>Примерьте любой из трёх шаблонов со своими именами и датой.</p>
-      </div>
-      <div className={s.prints}>
-        {selectableEditorialThemes.map(item => {
-          const print = prints[item.code as keyof typeof prints];
-          return <article key={item.slug} className={s.edition} data-style={item.slug}>
-          <Link className={s.print} href={"/demo/"+item.slug} aria-label={"Посмотреть пример · "+item.name} prefetch={false}>
-            <Image fill src={(print ?? prints.EDITORIAL).image} alt="" sizes="(max-width:700px) min(89vw, 420px), min(29vw, 380px)"/>
-            <span>{item.code === "EDITORIAL" ? "Бесплатно" : "Премиум"}</span>
-            <strong>{item.name}</strong>
-          </Link>
-          <p className={s.caption}>{print?.caption ?? item.note}</p>
-          <div className={s.links}>
-            <Link href={"/demo/"+item.slug} aria-label={"Демо · "+item.name} prefetch={false}>Демо <ArrowUpRight size={15}/></Link>
-            <Link href={"/create?theme="+item.slug} aria-label={"Примерить «"+item.name+"» со своими именами бесплатно"} prefetch={false}>Примерить <ArrowRight size={15}/></Link>
-          </div>
-        </article>;
-        })}
+      <div className={s.showcase}>
+        <Link className={s.print} href="/demo/in-frame" aria-label="Открыть приглашение Вдвоём" prefetch={false}>
+          <Image fill src="/vowly/landing/cover-2027.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
+          <strong>{sample.partnerOneName} <i>и</i> {sample.partnerTwoName}</strong>
+        </Link>
+        <div className={s.heading}>
+          <p className={s.label}>Дизайн приглашения</p>
+          <h2><em>{theme.name}</em></h2>
+          <p className={s.collectionNote}>Ваш портрет на обложке, письмо близким и история в фотографиях. Выберите оттенки, добавьте музыку и укажите место встречи.</p>
+          <Link className={s.lineLink} href="/demo/in-frame" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
+        </div>
       </div>
     </section>
     <section className={s.spread} id="how" data-product-section="how">
@@ -105,7 +87,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <p className={s.label}>После свадьбы</p>
         <h2>Сохраните<br/><em>этот день</em></h2>
         <p>По той же ссылке оставьте гостям фотографии и несколько слов благодарности.</p>
-        <Link className={s.lineLink} href="/demo/firebird/after-wedding" prefetch={false}>Открыть пример <ArrowUpRight size={16}/></Link>
+        <Link className={s.lineLink} href="/demo/in-frame/after-wedding" prefetch={false}>Открыть пример <ArrowUpRight size={16}/></Link>
       </div>
     </section>
     <section id="faq" className={s.faq} data-product-section="faq">
@@ -125,7 +107,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       </div>
       <nav aria-label="О сервисе">
         <strong>Сервис</strong>
-        <a href="#templates">Шаблоны</a>
+        <a href="#templates">Оформление</a>
         <a href="#how">Как это работает</a>
         <a href="#faq">Частые вопросы</a>
         <Link href="/dashboard">Личный кабинет</Link>

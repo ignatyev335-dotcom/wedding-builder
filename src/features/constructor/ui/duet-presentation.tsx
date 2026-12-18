@@ -1,0 +1,58 @@
+import type { ReactNode } from "react";
+import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { Duet } from "@/invitations/duet/invitation";
+import { toInvitation } from "@/invitations/adapt";
+import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
+import { coverSources } from "../lib/cover-sources";
+import { getInvitationDesignStyle } from "../lib/design-theme-style";
+import { defaultPhotoChapterIcons } from "../lib/photo-chapters";
+import type { PreviewOptions } from "./invitation-preview";
+import { LoveStoryGallery, Countdown } from "./invitation-widgets";
+import { PhotoComposerCover } from "./theme/photo-composer-cover";
+import { PhotoChapterIcon } from "./theme/photo-chapter-icon";
+import { InteractiveYandexMap, WeddingDateCard } from "./theme/guest-experience";
+import { resolveCountdownStyle } from "./theme/guest-flow";
+import { invitationDay } from "./theme/invitation-time";
+
+type Props = PreviewOptions & {
+  data: WeddingBuilderData;
+  after: boolean;
+  prefix: string;
+  reply: ReactNode;
+  question: string;
+};
+
+export function DuetPresentation({data, after, prefix, reply, question, personalizedGuest,
+  previewMode, isPublic, rehearsalLanguage, sectionControl, onChooseCover, coverPreviewFeed}:Props) {
+  const settings = data.photoComposer;
+  if (!settings) return null;
+  const demo = data.siteId === "quiz-draft";
+  const cover = coverSources(after && data.postWeddingHeroImage ? {
+    ...data, heroImageDesktop:data.postWeddingHeroImage, heroImageMobile:data.postWeddingHeroImage,
+    coverFocusDesktop:null, coverFocusMobile:null,
+  } : data, previewMode);
+  const sample = onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL") : null;
+  const d = toInvitation(data,cover,personalizedGuest ?? null,question,after,demo);
+  const day = invitationDay(d.date);
+  const icons = settings.chapterIcons ?? defaultPhotoChapterIcons;
+  const venue = data.moduleVisibility.MAP && data.platformContent.mapEnabled && d.venue.name !== "Место проведения";
+  return <Duet invitation={d} prefix={prefix} reply={reply} demo={demo} rehearsal={!!rehearsalLanguage}
+    edit={isPublic ? undefined : sectionControl}
+    palette={getInvitationDesignStyle(data.designTheme,data.customFont,settings) ?? {}}
+    finish={settings.chapterFinish ?? "JOURNAL"}
+    ornament={chapter=>icons !== "NONE" && <PhotoChapterIcon chapter={chapter} pack={icons}/>}
+    cover={<>
+      <PhotoComposerCover {...cover} slug="in-frame" first={d.couple[0]} second={d.couple[1]}
+        photo={cover.photo || sample} settings={settings} device={previewMode} previewFeed={coverPreviewFeed}
+        plainCaption={!isPublic} mobileComposition language="RU" weddingDate={d.date} coverFont={data.coverFont}
+        postWedding={after} venueName={venue ? d.venue.name : undefined}/>
+      {sample && <button type="button" onClick={onChooseCover}>Пример фото</button>}
+    </>}
+    album={<LoveStoryGallery photos={d.gallery}/>}
+    calendar={day && <WeddingDateCard date={day} language="RU" theme="EDITORIAL" calendarStyle={data.calendarStyle}/>}
+    clock={<Countdown weddingDate={d.date} ceremonyTime={data.ceremonyTime} language="RU" collection
+      style={resolveCountdownStyle("EDITORIAL",data.timerStyle,data.countdownStyle)}/>}
+    map={(d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
+      <InteractiveYandexMap address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>}
+  />;
+}

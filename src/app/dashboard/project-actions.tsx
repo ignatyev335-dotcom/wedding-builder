@@ -130,7 +130,7 @@ export function ProjectActions({ siteId, slug, stage, coverRequired, premiumLock
         <p className={s.stageNote}>
           {note}{" "}
           {premiumLocked ? <>
-            Для бесплатной публикации выберите «Фотоприглашение».{" "}
+            Для бесплатной публикации выберите «Вдвоём».{" "}
             <Link href={builder + "?tab=design&section=templates"} prefetch={false}>Выбрать дизайн</Link>
           </> : coverRequired && <>
             Для публикации нужна фотография на обложке.{" "}
