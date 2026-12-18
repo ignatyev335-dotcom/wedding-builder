@@ -1,6 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { registerHooks } from "node:module";
+
+registerHooks({
+  resolve(name, context, next) {
+    if (name.startsWith("@/")) {
+      return { shortCircuit:true, url:new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
+    }
+    return next(name, context);
+  },
+});
+
+test("Author editions never inherit the free styling tools", async () => {
+  const { designSectionsFor } = await import("../src/features/studio/sections.ts");
+  assert.deepEqual(designSectionsFor("free","EDITORIAL",true),["templates","cover","date","decor","music"]);
+  for (const code of ["FIREBIRD","WHISPER"]) {
+    assert.deepEqual(designSectionsFor("author",code,true),["templates","cover"]);
+  }
+});
 
 test("both editor routes converge on the authenticated studio", async () => {
   const page = await readFile(new URL("../src/app/builder/[siteId]/page.tsx", import.meta.url), "utf8");
