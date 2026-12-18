@@ -41,7 +41,10 @@ export default async function EditorialDemoPage({ params }: Props) {
         <Link aria-current="page" href="/demo/minimal-whisper">Большое фото</Link>
         <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>
       </nav>}
-      <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />
+      <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={theme.slug==="limoni-amalfi" ? {
+        id:"demo-couple", name:"Анна", partnerName:"Илья", isCouple:true,
+        salutation:"Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
+      } : null} />
       {folk && <aside className={styles.folkCustomize} data-folk-customize="" aria-labelledby="folk-customize-title">
         <div>
           <h2 id="folk-customize-title">{theme.name}</h2>

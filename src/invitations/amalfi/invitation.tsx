@@ -71,7 +71,7 @@ function Album({photos}:{photos:string[]}) {
       if(e.key==="ArrowRight") turn(1);
     }}>
     <div className={s.strip}>{Array.from({length:Math.min(total,3)},(_,i)=>
-      <button key={i} type="button" aria-label={"Открыть фотографию "+(at(index+i)+1)} onClick={()=>{
+      <button key={i} tabIndex={i===0?0:-1} type="button" aria-label={"Открыть фотографию "+(at(index+i)+1)} onClick={()=>{
         setIndex(at(index+i));setOpen(true);dialog.current?.showModal();
       }}><Image src={photos[at(index+i)]} width={600} height={600} alt="" unoptimized/></button>)}</div>
     {controls}
@@ -113,7 +113,7 @@ export function AmalfiInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         <li key={index}><time>{time}</time><Image width={34} height={34} unoptimized src={art+"event-"+eventArt(title)+".webp"} alt=""/><span>{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.place}>{title("MAP","Место встречи")}<div className={s.venue}>
-      {venue.photo && <div className={s.arch}><Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/></div>}
+      {venue.photo && <div className={s.arch}><span aria-hidden="true"/><Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/></div>}
       <div><h3>{venue.name || "Место уточняется"}</h3>
         <p>{venue.address || "Адрес сообщим позже"}</p>{map}</div></div>
     </div>,
