@@ -143,6 +143,10 @@
 .page .answer input,.page .answer textarea,.page .answer select{max-width:100%;font-size:16px;accent-color:var(--olive)}
 .page .answer p{font-size:16px}
 .page .answer button:disabled{opacity:.55}
+.page .answer button[aria-pressed=false]{background:var(--cream);color:var(--ink);border:1px solid var(--line)}
+.page .answer label,.page .answer label span,.page .answer small{font:400 15px/1.5 AlbumGolos,Arial,sans-serif;letter-spacing:normal;text-transform:none}
+.page .answer input:not([type=checkbox],[type=radio]),.page .answer textarea{border:1px solid var(--line);background:var(--cream);color:var(--ink);padding:12px}
+.page .answer small a{display:inline;min-height:0}
 .page .story .caption{order:3}
 .page .grid span{line-height:1}
 .page .grid{width:100%}
