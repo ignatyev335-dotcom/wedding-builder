@@ -44,8 +44,8 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
   const map = (d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
     <InteractiveYandexMap address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
   if (settings.edition==="FIELDS") {
-    const crops = after && data.postWeddingHeroImage ? {} : {...settings,...live?.patch};
-    function portrait(phone:boolean) {
+    const crops: Partial<typeof settings> = after && data.postWeddingHeroImage ? {} : {...settings,...live?.patch};
+    function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
       const url = (phone && cover.mobilePhoto) || cover.photo || (sample && "/invitations/fields/cover.webp");
       const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
       return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:cropPosition(crop) } : undefined;

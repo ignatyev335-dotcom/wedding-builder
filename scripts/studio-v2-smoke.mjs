@@ -42,6 +42,15 @@ try {
     await check("design");
     assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields"]);
     await find("[data-edition=duet]").waitFor({state:"attached"});
+    await find('[data-editor-theme="evening-fields"]').click();
+    await find("[data-edition=fields]").waitFor({state:"attached"});
+    await find("[data-save-state=saved]").waitFor();
+    await page.reload();
+    await find("[data-edition=fields]").waitFor({state:"attached"});
+    await step("design");
+    await find('[data-editor-theme="in-frame"]').click();
+    await find("[data-edition=duet]").waitFor({state:"attached"});
+    await find("[data-save-state=saved]").waitFor();
     await step("basics");
     assert.equal(await find("[name=ceremonyTime]").inputValue(),"15:45");
     assert.equal(await find('[data-step=basics] [type=file]').count(),0);
