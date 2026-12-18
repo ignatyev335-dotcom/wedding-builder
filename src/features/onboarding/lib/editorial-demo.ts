@@ -227,6 +227,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       dressMoodboard:["look-one",opera?"look-three":"look-two"].map(photo),
       venuePhoto:photo("venue"), coordinatorPhoto:photo("coordinator"),
       ...(edition==="UZOR" && {
+        invitationText:"Мы будем счастливы разделить с вами день нашей свадьбы! Приглашаем вас на торжество!",
         heroImageDesktop:photo("desktop"), heroImageMobile:photo("cover"),
         galleryPhotos:["walk","hands","desktop"].map(photo),
         dressMoodboard:["silk","suit"].map(photo),
