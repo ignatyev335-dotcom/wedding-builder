@@ -133,10 +133,11 @@ export function InvitationCover({
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
   }
-  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "AMALFI") {
-    return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:"#114997",height:"100%",width:"100%",containerType:"inline-size"}}>
-      <span style={{backgroundImage:image ? "url("+JSON.stringify(image)+")" : undefined,backgroundPosition:"50% 8%",backgroundSize:"cover"}}/>
-      <span style={{padding:"7% 3%",textAlign:"center",font:"italic 10cqi/1.15 Georgia",color:"#fffcf1",overflowWrap:"anywhere"}}>{first} и {partnerTwoName}</span>
+  if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "AMALFI" || photoComposer?.edition === "OPERA")) {
+    const opera = photoComposer.edition==="OPERA";
+    return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:opera?"#680e28":"#114997",height:"100%",width:"100%",containerType:"inline-size"}}>
+      <span style={{backgroundImage:image ? "url("+JSON.stringify(image)+")" : undefined,filter:opera?"grayscale(1)":undefined,backgroundPosition:opera?"50% 36%":"50% 8%",backgroundSize:"cover"}}/>
+      <span style={{padding:"7% 3%",textAlign:"center",font:opera?"10cqi/1.15 Times New Roman":"italic 10cqi/1.15 Georgia",color:"#fffcf1",overflowWrap:"anywhere"}}>{first} и {partnerTwoName}</span>
     </Wrapper>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer) {

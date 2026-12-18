@@ -1,5 +1,6 @@
 "use client";
 
+import { fixedSlug } from "@/invitations/registry";
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
 import { book } from "@/invitations/russian-book/settings";
 import { useStudioCoverDevice } from "./studio-cover-device";
@@ -209,7 +210,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
         const next = clamp(current[axis] + shift * direction);
         if (next !== current[axis]) update({ ...current, [axis]: next });
       }}>
-      {composer && composer.edition !== "FIELDS" && composer.edition !== "AMALFI" && value ? <PhotoComposerCover compact framing plainCaption mobileComposition
+      {composer && !fixedSlug(composer.edition) && value ? <PhotoComposerCover compact framing plainCaption mobileComposition
         slug="in-frame" first={state.partnerOneName.trim()} second={state.partnerTwoName.trim()}
         weddingDate={state.weddingDate} language={state.language} coverFont={state.coverFont}
         venueName={state.moduleVisibility.MAP && state.platformContent.mapEnabled && state.venueName !== "Место проведения" ? state.venueName : undefined}

@@ -7,7 +7,7 @@ import {
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
-import { canSelectTemplate } from "@/invitations/registry";
+import { canSelectTemplate, fixedSlug, editionForSlug } from "@/invitations/registry";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -53,16 +53,15 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const coverPhoto = useRef<HTMLElement>(null);
   const toolSwitch = useRef<HTMLDivElement>(null);
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
-  const amalfi = composer?.edition === "AMALFI";
-  const fixedDesign = amalfi || composer?.edition === "FIELDS";
-  const selected = editorialThemes.find(item => fixedDesign ? item.slug === (amalfi ? "limoni-amalfi" : "evening-fields") : item.code === v.currentTheme) ?? editorialThemes[0];
+  const fixedDesign = fixedSlug(composer?.edition);
+  const selected = editorialThemes.find(item=>fixedDesign ? item.slug===fixedDesign : item.code===v.currentTheme) ?? editorialThemes[0];
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
   const previousFrame = !!composer && !composer.edition;
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
   const legacyMinimal = v.currentTheme === "WHISPER" && !v.minimalEdition;
   const selectedName = previousFrame ? "Фотоприглашение · прежняя версия" : legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
-  const previousName = previous?.composer?.edition === "AMALFI" ? "Лимоны Амальфи" :
-    previous?.composer?.edition === "FIELDS" ? "Вечер в полях" :
+  const priorSlug = previous?.code==="EDITORIAL" && fixedSlug(previous.composer?.edition);
+  const previousName = priorSlug ? editorialThemes.find(item=>item.slug===priorSlug)?.name :
     previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
   // Archived projects retain their current design outside the picker and comparison.
@@ -119,10 +118,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               data-editor-theme={item.slug} data-with-photo={withPhoto}
               data-template-tier={edition === "legacy" ? undefined : item.code === "EDITORIAL" ? "free" : "author"}
               aria-label={item.name} aria-describedby={(edition === "legacy" ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
-              onClick={() => choose(item.code,false,item.slug === "limoni-amalfi" ? "AMALFI" : item.slug === "evening-fields" ? "FIELDS" : "DUET")}>
+              onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
-                {item.slug === "limoni-amalfi" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo="/invitations/amalfi/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"AMALFI"}}/> :
+                {(item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
+                  weddingDate="" photo={item.slug==="limoni-amalfi"?"/invitations/amalfi/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
                 item.slug === "evening-fields" ? <span style={{position:"absolute",inset:0,background:"linear-gradient(transparent 45%,#29130c99),url(/invitations/fields/cover.webp) center/cover",display:"grid",alignContent:"end",paddingBottom:"16%",color:"#fff9ef",font:"24px/1.1 Times New Roman",textAlign:"center"}}>Алиса и Даниил</span> : <InvitationCover compact {...designProof(v, item.code, "catalog")}/>}
                 {chosen && <span className={d.mark}><Check size={17}/></span>}
               </span>

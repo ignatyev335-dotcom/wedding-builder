@@ -1,3 +1,4 @@
+import { editionForSlug } from "@/invitations/registry";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
@@ -214,17 +215,18 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     customQuestions: [],
   };
 
-  if (theme.slug === "evening-fields" || theme.slug === "limoni-amalfi") {
-    const amalfi = theme.slug === "limoni-amalfi";
-    const photo = (name:string)=>"/invitations/"+(amalfi?"amalfi":"fields")+"/"+name+".webp";
+  const edition = editionForSlug(theme.slug);
+  if (edition !== "DUET") {
+    const opera = edition==="OPERA";
+    const photo = (name:string)=>"/invitations/"+edition.toLowerCase()+"/"+name+".webp";
     return {
       ...makeDuetDemo(demo), slug:theme.slug+"-demo",
-      photoComposer:{...newPhotoStudioComposer,edition:amalfi?"AMALFI":"FIELDS",soundtrack:true},
+      photoComposer:{...newPhotoStudioComposer,edition,soundtrack:true},
       coverPhoto:photo("cover"), heroImageDesktop:photo("cover"), heroImageMobile:null,
-      galleryPhotos:["garden","villa","lake"].map(photo),
-      dressMoodboard:["look-one","look-two"].map(photo),
+      galleryPhotos:(opera ? ["dance","box","gallery"] : ["garden","villa","lake"]).map(photo),
+      dressMoodboard:["look-one",opera?"look-three":"look-two"].map(photo),
       venuePhoto:photo("venue"), coordinatorPhoto:photo("coordinator"),
-      ...(amalfi && {
+      ...(edition!=="FIELDS" && {
         noFlowersEnabled:true, noFlowersText:"Пожалуйста, не дарите нам цветы",
         wishlistItems:["Поход в театр","Завтрак для двоих"].map((title,i)=>({id:"demo-"+i,title,type:"EXPERIENCE" as const,url:""})),
       }),

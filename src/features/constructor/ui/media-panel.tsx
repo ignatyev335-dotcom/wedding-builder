@@ -1,5 +1,6 @@
 "use client";
 
+import { fixedSlug } from "@/invitations/registry";
 import { isBook } from "@/invitations/russian-book/settings";
 
 import { useStudioCoverDevice } from "@/features/studio/studio-cover-device";
@@ -116,7 +117,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       const alternate = isCoverPhoto(current.heroImageMobile) && current.heroImageMobile !== previous
         ? current.heroImageMobile : null;
       const framing = current.photoComposer;
-      const start = current.designPolicy === tieredDesignPolicy && current.currentTheme === "EDITORIAL" && !["FIELDS","AMALFI"].includes(current.photoComposer?.edition ?? "")
+      const start = current.designPolicy === tieredDesignPolicy && current.currentTheme === "EDITORIAL" && !fixedSlug(current.photoComposer?.edition)
         ? wholePhotoCrop : centeredCrop;
       return {
         ...(framing && { photoComposer: { ...framing,
@@ -137,7 +138,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       setPhone(phone);
       if (currentTheme === "FIREBIRD" && (phone || mobile)) setDevice(phone ? "mobile" : "desktop");
       if (phone) useWeddingStore.setState(state => {
-        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !["FIELDS","AMALFI"].includes(state.photoComposer?.edition ?? "")
+        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !fixedSlug(state.photoComposer?.edition)
           ? wholePhotoCrop : centeredCrop;
         return {
           ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
@@ -158,7 +159,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
     return save(() => {
       setPhone(false);
       useWeddingStore.setState(state => {
-        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !["FIELDS","AMALFI"].includes(state.photoComposer?.edition ?? "")
+        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !fixedSlug(state.photoComposer?.edition)
           ? wholePhotoCrop : centeredCrop;
         return {
           ...(state.photoComposer && { photoComposer: { ...state.photoComposer,

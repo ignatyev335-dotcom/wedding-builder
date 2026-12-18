@@ -1,5 +1,7 @@
+import { fixedSlug } from "@/invitations/registry";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
+import { OperaInvitation } from "@/invitations/opera/invitation";
 import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
 import { FieldsInvitation } from "@/invitations/fields/invitation";
 import { centeredCrop, cropFit, cropPosition, cropZoom } from "../lib/photo-composer";
@@ -37,26 +39,28 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     ...data, heroImageDesktop:data.postWeddingHeroImage, heroImageMobile:data.postWeddingHeroImage,
     coverFocusDesktop:null, coverFocusMobile:null,
   } : data, previewMode);
+  const opera = settings.edition==="OPERA";
   const amalfi = settings.edition==="AMALFI";
-  const sample = onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL",amalfi ? "limoni-amalfi" : settings.edition==="FIELDS" ? "evening-fields" : undefined) : null;
+  const sample = onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL",fixedSlug(settings.edition)) : null;
   const d = toInvitation(data,cover,personalizedGuest ?? null,question,after,demo);
   const day = invitationDay(d.date);
   const icons = settings.chapterIcons ?? defaultPhotoChapterIcons;
   const venue = data.moduleVisibility.MAP && data.platformContent.mapEnabled && d.venue.name !== "Место проведения";
   const map = (d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
     <InteractiveYandexMap address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
-  if (amalfi || settings.edition==="FIELDS") {
+  if (fixedSlug(settings.edition)) {
     const crops: Partial<typeof settings> = after && data.postWeddingHeroImage ? {} : {...settings,...live?.patch};
     function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
       const url = (phone && cover.mobilePhoto) || cover.photo || sample;
       const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
-      return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:amalfi && (demo || sample) ? "50% 8%" : cropPosition(crop) } : undefined;
+      return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:opera && (demo || sample) ? "50% 36%" : amalfi && (demo || sample) ? "50% 8%" : cropPosition(crop) } : undefined;
     }
     const props = {
       invitation:{...d,portrait:portrait(false),mobilePortrait:portrait(true)},
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };
+    if (opera) return <OperaInvitation {...props}/>;
     return amalfi ? <AmalfiInvitation {...props}/> :
       <FieldsInvitation {...props} album={<LoveStoryGallery photos={d.gallery}/>}/>;
   }

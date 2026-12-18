@@ -1,3 +1,4 @@
+import { editionForSlug } from "@/invitations/registry";
 import { randomInt } from "node:crypto";
 
 import { ModuleType, Prisma } from "@prisma/client";
@@ -144,8 +145,7 @@ export async function POST(request: Request) {
               minimalEdition: "ALBUM",
               photoComposer: photoStudio ? {
                 ...newPhotoStudioComposer,
-                ...(data.templateStyle === "limoni-amalfi" && { edition:"AMALFI" }),
-                ...(data.templateStyle === "evening-fields" && { edition:"FIELDS" }),
+                edition:editionForSlug(data.templateStyle),
                 palette: data.photoPalette ?? newPhotoStudioComposer.palette,
               } : undefined,
               coverFont: photoStudio ? data.coverFont : undefined,

@@ -30,8 +30,8 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = width===390 || width===1440 ? "amalfi" : width===1024 ? "fields" : "duet";
-    const slug = {amalfi:"limoni-amalfi",fields:"evening-fields",duet:"in-frame"}[edition];
+    const edition = width===390 || width===1440 ? "opera" : width===768 ? "amalfi" : width===1024 ? "fields" : "duet";
+    const slug = {opera:"vecher-v-opere",amalfi:"limoni-amalfi",fields:"evening-fields",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "amalfi" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -43,7 +43,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="limoni-amalfi"]').click();
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
@@ -122,11 +122,12 @@ try {
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
     assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
-    if (edition==="amalfi") {
-      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),0);
+    if (edition==="amalfi" || edition==="opera") {
+      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition==="opera"?1:0);
       assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");
-      assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/amalfi/cover"]').count(),0);
+      assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }
+    assert.ok(await guest.locator('[data-vowly-block=HERO] img').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
     await guest.close();
     await find(".publish-result > a").waitFor();
     await step("basics");
