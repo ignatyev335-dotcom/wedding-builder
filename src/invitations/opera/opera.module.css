@@ -70,7 +70,7 @@
 .strip button:only-child {margin:auto}
 .strip img {position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);object-fit:cover}
 .strip button:after {content:"";position:absolute;inset:-5px;background:url(/invitations/opera/corner.webp) left top/38px auto no-repeat;border:17px solid transparent;border-image:url(/invitations/opera/album.webp) 51 stretch}
-.strip button:first-child:before {content:"";position:absolute;bottom:22px;right:22px;background:var(--wine) url(/invitations/opera/expand.webp) center/22px no-repeat;width:40px;height:40px;border-radius:100%;z-index:1}
+.strip button:first-child:before {content:"";position:absolute;bottom:22px;right:22px;background:var(--cream) url(/invitations/opera/expand.webp) center/22px no-repeat;box-shadow:0 2px 6px #320e1859;width:40px;height:40px;border-radius:100%;z-index:1}
 .controls {display:flex;align-items:center;justify-content:center;gap:26px;margin-top:22px}
 .controls button {position:relative;width:52px;height:44px;background:transparent url(/invitations/opera/back.webp) center/28px no-repeat;filter:brightness(0) invert(1)}
 .controls button:last-child {background-image:url(/invitations/opera/next.webp)}
@@ -110,6 +110,7 @@
 .transfer p,.wishes p {margin-top:16px}
 .wishes h2 {text-align:center}
 .wishes em {font:italic 1.35em/1.3 var(--serif);color:var(--wine)}
+.scene[data-vowly-block=DRESS_CODE] {overflow-x:clip}
 .scene>div:has(>.fans) {width:100%}
 .fans {--step:min(71px,calc((100cqi - 32px)/var(--columns)));display:flex;flex-wrap:wrap;justify-content:center;width:calc(var(--step)*var(--columns));margin:13px auto 18px}
 .fans span {position:relative;width:var(--step);height:calc(var(--step)*1.25)}
