@@ -24,7 +24,8 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
   rehearsal, demo, palette, finish, ornament}:Props) {
   const {contact, venue, travel, dress, wishes, thanks} = d;
   const chapters:Chapter[] = rehearsal ? ["RSVP"] : d.chapters;
-  const title = (code:Chapter, text:string) => <>{ornament(code)}<h2>{text}</h2></>;
+  const h = d.headings ?? {};
+  const title = (code:Exclude<Chapter,"COUNTDOWN">, text:string) => <>{ornament(code)}<h2>{h[code] || text}</h2></>;
   const scenes:Record<Chapter,ReactNode> = {
     WELCOME:<div className={s.letter}>
       <Monogram names={d.couple}/><h2>{d.greeting}</h2><p>{d.message}</p>
@@ -32,7 +33,7 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
     </div>,
     COUNTDOWN:<div className={s.date}>
       {calendar}
-      <div className={s.timer}>{title("COUNTDOWN",d.countdown)}{clock}</div>
+      <div className={s.timer}>{ornament("COUNTDOWN")}<h2>{d.countdown.trim() || "До свадьбы осталось"}</h2>{clock}</div>
     </div>,
     GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{album}</div>,
     TIMELINE:<div className={s.program}>
@@ -42,7 +43,7 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
     </div>,
     MAP:<div className={s.venue}>
       {venue.photo && <Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/>}
-      <div>{ornament("MAP")}<small>Место встречи</small><h2>{venue.name || "Место уточняется"}</h2>
+      <div>{ornament("MAP")}<small>{h.MAP || "Место встречи"}</small><h2>{venue.name || "Место уточняется"}</h2>
         <p>{venue.address || "Адрес сообщим позже"}</p>{map}</div>
     </div>,
     TRANSFER:<div>{title("TRANSFER","Трансфер")}
@@ -66,7 +67,9 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
     </div>,
     COORDINATOR:<div>
       {contact.photo ? <Image className={s.contact} src={contact.photo} alt="" width={160} height={160} unoptimized/> : ornament("COORDINATOR")}
-      <small>{contact.role || "Координатор свадьбы"}</small><h2>{contact.name}</h2>
+      {h.COORDINATOR ? <><small>{h.COORDINATOR}</small><h2>{contact.name}</h2>
+        {contact.role && contact.role !== h.COORDINATOR && <p>{contact.role}</p>}</> :
+        <><small>{contact.role || "Координатор свадьбы"}</small><h2>{contact.name}</h2></>}
       {contact.phone && <><a className={s.link} href={"tel:"+contact.phone}>Позвонить</a>
         <a className={s.link} href={"sms:"+contact.phone}>Написать</a></>}
       {demo && <p>Здесь появятся контакты координатора.</p>}
@@ -86,7 +89,7 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
       data-finish={finish} style={palette} lang="ru">
     {!rehearsal && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>{cover}{edit?.("HERO")}</section>}
     {!rehearsal && thanks && <section className={s.scene} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
-      <div><Monogram names={d.couple}/><h2>Спасибо, что были рядом</h2><p>{thanks.text}</p>
+      <div><Monogram names={d.couple}/><h2>{h.POST_WEDDING || "Спасибо, что были рядом"}</h2><p>{thanks.text}</p>
         {thanks.url && <a className={s.link} href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
       </div>
     </section>}

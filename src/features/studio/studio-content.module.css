@@ -68,6 +68,10 @@
   color: var(--wine);
   font: 500 14px/1.3 var(--studio-sans);
 }
+.headingField { position: relative; min-width: 0; }
+.headingField label input { padding-right: 48px; }
+.headingField > button { position: absolute; right: 2px; top: 27px; width: 44px; height: 44px; }
+.headingField small { display: block; margin-top: 6px; }
 .rowLabel { display: block; min-width: 0; font: 560 16px/1.36 var(--studio-sans); }
 .rowLabel small {
   display: block;

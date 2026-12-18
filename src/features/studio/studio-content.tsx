@@ -17,6 +17,7 @@ import {
 } from "./sections";
 import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
+import { ChapterHeading } from "./chapter-heading";
 import { useSectionDrag } from "./use-section-drag";
 import { book, isBook } from "@/invitations/russian-book/settings";
 import { defaultNoFlowersText, legacyNoFlowersText } from "./invitation-copy";
@@ -124,7 +125,11 @@ const commonQuestions = [
   { question:"Можно ли прийти с детьми?", answer:"Напишите нам заранее, если планируете приехать с детьми. Обсудим всё вместе." },
 ];
 
-function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
+function BlockForm(props: Pick<View, "go"> & {code: StudioBlock; state: Store}) {
+  return <><ChapterHeading code={props.code}/><BlockContent {...props}/></>;
+}
+
+function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
   code: StudioBlock; state: Store;
 }) {
   switch (code) {
@@ -150,10 +155,7 @@ function BlockForm({ code, state: v, go }: Pick<View, "go"> & {
         <Coordinates v={v}/>
         <Photos v={v} venue/>
       </>;
-    case "COUNTDOWN":
-      return <>
-        <Line label="Заголовок" value={v.countdownTitle} limit={160} change={v.setCountdownTitle}/>
-      </>;
+    case "COUNTDOWN": return null;
     case "TIMELINE":
       return <>
         {!v.timelineEvents.length && <p className={s.caption}>Добавьте, например, сбор гостей или церемонию.</p>}
@@ -353,7 +355,7 @@ export function ContentEditor({ go, focus, preview, basics, editTarget, previewS
                       {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
                         {v.colorPalette.map((color, index) => <i key={index} style={{ backgroundColor: color }}/>)}
                       </span>}
-                      {note || sectionSummary(v, code)}
+                      {note || (code !== "COUNTDOWN" && v.blockHeadings?.[code]?.trim()) || sectionSummary(v, code)}
                     </small>
                   </span>
                   <ChevronDown size={16}/>

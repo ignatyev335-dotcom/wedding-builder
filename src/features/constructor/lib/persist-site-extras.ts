@@ -1,4 +1,4 @@
-import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { cleanHeadings, type WeddingBuilderData } from "@/entities/wedding/model";
 import { sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
 import { mergeCrewTimings, sameEditorValue, type CrewSyncResult, type FocusedTiming } from "@/features/constructor/lib/crew-sync";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -70,6 +70,7 @@ export function editorContent(state: WeddingBuilderData) {
     timerStyle: state.timerStyle,
     customFont: state.customFont,
     blockOrder: state.blockOrder,
+    blockHeadings: cleanHeadings(state.blockHeadings),
     ceremonyTime: state.ceremonyTime,
     venueName: state.venueName,
     venueAddress: state.venueAddress,
@@ -80,7 +81,7 @@ export function editorContent(state: WeddingBuilderData) {
     musicTrack: state.musicTrack,
     designThemeId: state.designTheme?.id ?? null,
     decorativeAssetId: state.decorativeAsset?.id ?? null,
-    countdownTitle: state.countdownTitle,
+    countdownTitle: state.countdownTitle.trim() || "До свадьбы осталось",
     countdownStyle: state.countdownStyle,
     colorPalette: state.colorPalette,
   };

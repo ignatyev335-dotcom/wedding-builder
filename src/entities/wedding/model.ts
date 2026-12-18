@@ -181,6 +181,22 @@ export const contentBlockCodes = [
 ] as const;
 export type ContentBlockCode = (typeof contentBlockCodes)[number];
 
+// COUNTDOWN already has a title in older drafts and in the admin editor.
+export const headingCodes = [...contentBlockCodes.filter(code => code !== "COUNTDOWN"), "POST_WEDDING"] as const;
+export type HeadingCode = (typeof headingCodes)[number];
+export type BlockHeadings = Partial<Record<HeadingCode, string>>;
+export const headingLimit = 160;
+
+export function cleanHeadings(raw: unknown): BlockHeadings {
+  const result: BlockHeadings = {};
+  if (!raw || typeof raw !== "object") return result;
+  for (const code of headingCodes) {
+    const text = (raw as BlockHeadings)[code];
+    if (typeof text === "string" && text.trim() && text.length <= headingLimit) result[code] = text.trim();
+  }
+  return result;
+}
+
 // Early editors pinned the greeting, and the oldest also pinned Love Story.
 // Only supply the missing prefix; keep the couple's saved sequence intact.
 export function normalizeBlockOrder(raw: unknown): ContentBlockCode[] {
@@ -406,6 +422,7 @@ export type WeddingBuilderData = {
   timerStyle?: CountdownStyleCode;
   customFont: CustomFontOption | null;
   blockOrder: ContentBlockCode[];
+  blockHeadings?: BlockHeadings;
   moduleVisibility: Record<BuilderModule, boolean>;
   musicTrack: string | null;
   musicTrackUrl: string | null;

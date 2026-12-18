@@ -170,6 +170,7 @@ export function StandardInvitation({
     coverFocusMobile: swappedAfterWedding ? null : coverFocusMobile,
   }, previewMode);
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
+  const headings = currentTheme === "EDITORIAL" ? edition.blockHeadings ?? {} : {};
   // The example exists only in the editing pane, never in the store or guest preview.
   const sample = onChooseCover && !isPublic && !activePostWeddingMode && currentTheme === "EDITORIAL" && !cover.photo
     ? demoPortraitFor(currentTheme) : null;
@@ -213,7 +214,7 @@ export function StandardInvitation({
       {showDecorativeIcons && <Users size={19} />}
       {ornament("RSVP")}
       {chapterRubrics && <span>{language === "RU" ? "Ответ на приглашение" : t.survey}</span>}
-      <h2>{rsvpText(edition.rsvpQuestionSettings, "attendance", t.attendingQuestion)}</h2>
+      <h2>{headings.RSVP || (rsvpText(edition.rsvpQuestionSettings, "attendance", t.attendingQuestion))}</h2>
       {reply}
       {!isPublic && sectionControl?.("RSVP")}
     </section>
@@ -224,7 +225,7 @@ export function StandardInvitation({
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
           {ornament("GALLERY")}
           {chapterRubrics && <span>Love Story</span>}
-          <h2>{villa || whisper ? {RU:"Наша история",EN:"Our story",ZH:"我们的故事"}[language] : "Моменты нашей истории"}</h2>
+          <h2>{headings.GALLERY || (villa || whisper ? {RU:"Наша история",EN:"Our story",ZH:"我们的故事"}[language] : "Моменты нашей истории")}</h2>
           {whisper ? <ul className={whisperStyle.story} aria-label={{RU:"Фотографии нашей истории",EN:"Our story photos",ZH:"我们的照片"}[language]}>
             {galleryPhotos.map((photo, i) => <li key={i}><Image src={photo} alt={`${i + 1}`} fill unoptimized loading="lazy"
               sizes="(max-width: 650px) 90vw, 320px" /></li>)}
@@ -239,7 +240,7 @@ export function StandardInvitation({
           {ornament("POST_WEDDING")}
           {showDecorativeIcons && <ImagePlus size={19} />}
           {chapterRubrics && <span>Спасибо, что были рядом</span>}
-          <h2>{villa ? {RU:"Какой это был день!",EN:"What a wonderful day!",ZH:"多么美好的一天！"}[language] : "Этот день стал особенным благодаря вам"}</h2>
+          <h2>{headings.POST_WEDDING || (villa ? {RU:"Какой это был день!",EN:"What a wonderful day!",ZH:"多么美好的一天！"}[language] : "Этот день стал особенным благодаря вам")}</h2>
           {villa && <VillaLandscape afterWedding photo={cleanMedia(postWeddingHeroImage)} language={language}/>}
           <p>{postWeddingThankYouText}</p>
           {postWeddingPhotoUrl ? (
@@ -310,7 +311,7 @@ export function StandardInvitation({
               {ornament("TIMELINE")}
               {showDecorativeIcons && <CalendarDays size={19} />}
               {chapterRubrics && <span>{{ RU: "Наш день", EN: "Our day", ZH: "婚礼当天" }[language]}</span>}
-              <h2>{{ RU: folkCollection || whisper || villa ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language]}</h2>
+              <h2>{headings.TIMELINE || ({ RU: folkCollection || whisper || villa ? "Программа дня" : "Программа", EN: "Schedule", ZH: "安排" }[language])}</h2>
               <div className="timeline-row">
                 {timelineEvents.map((event) => (
                   <div className="timeline-preview-event" key={event.id}>
@@ -336,7 +337,7 @@ export function StandardInvitation({
           {ornament("DRESS_CODE")}
           {showDecorativeIcons && <Shirt size={19} />}
           {chapterRubrics && <span>{{ RU: "Дресс-код", EN: "Dress code", ZH: "着装要求" }[language]}</span>}
-          <h2>{villa ? {RU:"Дресс-код",EN:"Dress code",ZH:"着装要求"}[language] : { RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language]}</h2>
+          <h2>{headings.DRESS_CODE || (villa ? {RU:"Дресс-код",EN:"Dress code",ZH:"着装要求"}[language] : { RU: "Цвета нашей свадьбы", EN: "Our wedding colours", ZH: "婚礼配色" }[language])}</h2>
           {villa && colorPalette.length > 0 && <p>{{RU:"Будем рады, если вы выберете для праздника один из этих оттенков.",EN:"We’d love to see you in one of these shades.",ZH:"欢迎您挑选以下色调的服装参加婚礼。"}[language]}</p>}
           <div className="preview-palette">
             {colorPalette.map((color, index) => (
@@ -376,7 +377,7 @@ export function StandardInvitation({
             {showDecorativeIcons && <MapPin size={19} />}
             {ornament("MAP")}
           </>}
-          {chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
+          {headings.MAP ? <span>{headings.MAP}</span> : chapterRubrics && <span>{{ RU: "Место проведения", EN: "Venue", ZH: "婚礼场地" }[language]}</span>}
           {!villa && (venuePhoto ? (
             <figure className={themeStyle.venuePhoto} data-venue-photo="">
               <Image src={venuePhoto} alt={{ RU:"Фото площадки", EN:"Venue photo", ZH:"场地照片" }[language]}
@@ -406,7 +407,7 @@ export function StandardInvitation({
           {ornament("TRANSFER")}
           {showDecorativeIcons && <CalendarDays size={19} />}
           {chapterRubrics && <span>{{ RU: "Как добраться", EN: "Getting there", ZH: "交通安排" }[language]}</span>}
-          <h2>{{ RU: "Трансфер", EN: "Shuttle service", ZH: "接驳车" }[language]}</h2>
+          <h2>{headings.TRANSFER || ({ RU: "Трансфер", EN: "Shuttle service", ZH: "接驳车" }[language])}</h2>
           {transferDescription?.trim() && <p>{transferDescription}</p>}
           {transferTime || transferMeetingPoint?.trim() ? (
             <div className="transfer-details">
@@ -434,7 +435,7 @@ export function StandardInvitation({
           {ornament("WISHLIST")}
           {showDecorativeIcons && <Gift size={19} />}
           {chapterRubrics && <span>Подарки</span>}
-          <h2>{villa ? {RU:"Пожелания",EN:"Our wishes",ZH:"我们的心愿"}[language] : "Ваше присутствие — уже подарок"}</h2>
+          <h2>{headings.WISHLIST || (villa ? {RU:"Пожелания",EN:"Our wishes",ZH:"我们的心愿"}[language] : "Ваше присутствие — уже подарок")}</h2>
           <p>{wishlistText}</p>
           {noFlowersEnabled && (
             <blockquote className="no-flowers-note">
@@ -479,6 +480,7 @@ export function StandardInvitation({
           {villa && <h2>{{RU:"Координатор",EN:"Coordinator",ZH:"婚礼协调人"}[language]}</h2>}
           {villa ? coordinatorPhoto ? coordinatorPortrait : <VillaPhone/> : !modernChapters && coordinatorPortrait}
           {chapterRubrics && <span>{{ RU: "По всем вопросам", EN: "Questions?", ZH: "如有疑问" }[language]}</span>}
+          {headings.COORDINATOR && <span>{headings.COORDINATOR}</span>}
           {villa ? <h3>{coordinatorName}</h3> : <h2>{coordinatorName}</h2>}
           <p>{coordinatorRole?.trim() || { RU: "Координатор свадьбы", EN: "Wedding coordinator", ZH: "婚礼协调人" }[language]}</p>
           {modernChapters && coordinatorPortrait}
@@ -506,7 +508,7 @@ export function StandardInvitation({
         >
           {ornament("FAQ")}
           {chapterRubrics && <span>Полезно знать</span>}
-          <h2>{villa ? {RU:"Частые вопросы",EN:"Questions and answers",ZH:"常见问题"}[language] : "Частые вопросы"}</h2>
+          <h2>{headings.FAQ || (villa ? {RU:"Частые вопросы",EN:"Questions and answers",ZH:"常见问题"}[language] : "Частые вопросы")}</h2>
           <div className={folk ? folkFaq.folio : "faq-accordion"} data-folk-faq={folk ? "" : undefined}>
             {faqItems.map((item) => (
               <details key={item.id}>
@@ -567,14 +569,14 @@ export function StandardInvitation({
         </div> : ornament("WELCOME")}
         {modernChapters || whisper ? (
           <>
-            <h2>{greetingName || t.dearGuests}</h2>
+            <h2>{greetingName || headings.WELCOME || t.dearGuests}</h2>
             <p>{invitationText.trim() ? invitationText : t.welcome}</p>
           </>
         ) : (
           <>
             {greetingName ? <span className={folk ? folkStyle.salute : undefined}>{greetingName}</span>
               : chapterRubrics && <span>{t.dearGuests}</span>}
-            <h2>{t.welcome}</h2>
+            <h2>{headings.WELCOME || t.welcome}</h2>
             <p>{invitationText}</p>
           </>
         )}

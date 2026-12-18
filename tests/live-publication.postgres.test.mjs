@@ -60,6 +60,26 @@ test("only successful saves to a live invitation automatically replace its guest
   };
   const save = async (id, fields) => request(saveContent, id, { ...await content(id), ...fields });
 
+  await t.test("chapter headings: save, validate, hide, restore and reset without changing older clients", async () => {
+    const {id} = await create("headings");
+    const headings = { WELCOME:"Любимые друзья!", MAP:"Где встречаемся", POST_WEDDING:"Спасибо!" };
+    assert.equal((await save(id, {blockHeadings:headings, hiddenBlocks:["WELCOME"]})).status,200);
+    assert.deepEqual((await content(id)).blockHeadings,headings);
+    const legacy = await content(id);
+    delete legacy.blockHeadings;
+    assert.equal((await request(saveContent,id,legacy)).status,200);
+    await publish(id);
+    assert.deepEqual((await live(id)).blockHeadings,{MAP:headings.MAP});
+    assert.equal((await save(id,{hiddenBlocks:[],postWeddingAutoEnabled:true})).status,200);
+    assert.deepEqual((await live(id)).blockHeadings,headings);
+    for (const invalid of [{HERO:"Чужой ключ"}, {MAP:"я".repeat(161)}]) {
+      assert.equal((await save(id,{blockHeadings:invalid})).status,400);
+    }
+    assert.equal((await save(id,{blockHeadings:{MAP:"  "}})).status,200);
+    assert.equal((await live(id)).blockHeadings,undefined);
+    assert.deepEqual((await content(id)).blockHeadings,{});
+  });
+
   await t.test("draft, first publication, pending legacy edit, autosave, PIN, private fields and archive", async () => {
     const { id } = await create("live");
     assert.equal((await save(id, { invitationText: "Скоро!" })).status, 200);

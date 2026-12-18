@@ -2,7 +2,7 @@
 
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { create } from "zustand";
-import { contentBlockCodes, dressColorLimit, normalizeBlockOrder } from "@/entities/wedding/model";
+import { type HeadingCode, contentBlockCodes, dressColorLimit, normalizeBlockOrder } from "@/entities/wedding/model";
 
 import type {
   BuilderModule,
@@ -67,6 +67,7 @@ type WeddingStore = WeddingBuilderData & {
   ) => void;
   setCustomMusic: (dataUrl: string | null, name: string | null) => void;
   setCountdownTitle: (countdownTitle: string) => void;
+  setBlockHeading: (code: HeadingCode, value: string) => void;
   setCountdownStyle: (countdownStyle: CountdownStyleCode) => void;
   addTimelineEvent: () => void;
   setProgramEventTime: (id: string, value: string) => void;
@@ -291,6 +292,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       russianEdition: undefined,
       minimalEdition: undefined,
       hiddenBlocks: [],
+      blockHeadings: undefined,
       coverFont: null,
       coverLayout: undefined,
       photoComposer: undefined,
@@ -389,6 +391,12 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       musicTrackTitle: null,
     })),
   setCountdownTitle: (countdownTitle) => set({ countdownTitle }),
+  setBlockHeading: (code, value) => set(state => {
+    const blockHeadings = { ...state.blockHeadings };
+    if (value) blockHeadings[code] = value;
+    else delete blockHeadings[code];
+    return { blockHeadings };
+  }),
   setCountdownStyle: (countdownStyle) => set({ countdownStyle }),
   addTimelineEvent: () =>
     set((state) => ({

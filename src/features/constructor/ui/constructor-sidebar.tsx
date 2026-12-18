@@ -7,6 +7,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { flushPendingEdits, registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import styles from "./editor-controls.module.css";
 import studio from "@/features/studio/studio.module.css";
+import { ChapterHeading } from "@/features/studio/chapter-heading";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 
 type SidebarProps = { activeTab: "after"; onPreview: (button: HTMLButtonElement) => void };
@@ -94,6 +95,7 @@ export function ConstructorSidebar(props: SidebarProps) {
                   Можно поставить уже свадебный кадр: платье, букет, первый танец или общее фото.
                 </small>
               </label>
+              <ChapterHeading code="POST_WEDDING"/>
               <label className="constructor-field">
                 <span>Текст благодарности</span>
                 <textarea

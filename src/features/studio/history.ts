@@ -7,7 +7,7 @@ const fields = [
   "partnerOneName","partnerTwoName","weddingDate","ceremonyTime","timelineEvents",
   "currentTheme","photoComposer","coverFont","coverLayout","russianEdition","minimalEdition",
   "calendarStyle","timerStyle","countdownStyle","countdownTitle","colorPalette",
-  "blockOrder","moduleVisibility","hiddenBlocks","invitationText","venueName","venueAddress",
+  "blockOrder","blockHeadings","moduleVisibility","hiddenBlocks","invitationText","venueName","venueAddress",
   "mapLatitude","mapLongitude","transferTime","transferMeetingPoint","transferDescription",
   "wishlistText","wishlistItems","noFlowersEnabled","noFlowersText","faqItems",
   "coordinatorName","coordinatorRole","coordinatorPhone","coordinatorTelegram","coordinatorWhatsapp",

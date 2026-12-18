@@ -1,4 +1,4 @@
-import { normalizeBlockOrder, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
+import { cleanHeadings, normalizeBlockOrder, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import type { coverSources } from "@/features/constructor/lib/cover-sources";
@@ -36,7 +36,8 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     date: d.weddingDate, startsAt: ceremonyStart(d.weddingDate,d.ceremonyTime),
     portrait: portrait(cover.photo,cover.casketCrop),
     mobilePortrait: portrait(cover.mobilePhoto,cover.casketMobileCrop),
-    greeting: guest?.salutation || names || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
+    headings: cleanHeadings(d.blockHeadings),
+    greeting: guest?.salutation || names || d.blockHeadings?.WELCOME?.trim() || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
     message: d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",
     countdown: d.countdownTitle || "До нашей встречи",
     gallery: visible.GALLERY ? d.galleryPhotos : [],

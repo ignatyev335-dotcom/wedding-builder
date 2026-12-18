@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { BlockHeadings } from "@/entities/wedding/model";
 
 // The renderer can only see public, display-ready information. No editor,
 // authentication, response records, payment state or live store.
@@ -17,6 +18,7 @@ export type Invitation = {
   portrait?: Portrait;
   mobilePortrait?: Portrait;
   greeting: string;
+  headings?: BlockHeadings;
   message: string;
   countdown: string;
   gallery: string[];

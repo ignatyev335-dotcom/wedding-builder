@@ -1,5 +1,6 @@
 import {
   contentBlockCodes,
+  cleanHeadings, type BlockHeadings,
   normalizeBlockOrder,
   tieredDesignPolicy,
   calendarStyleCodes,
@@ -68,6 +69,7 @@ export type SiteExtras = {
   timerStyle?: CountdownStyleCode;
   customFont: CustomFontOption | null;
   blockOrder: ContentBlockCode[];
+  blockHeadings?: BlockHeadings;
   customMusicDataUrl: string | null;
   customMusicName: string | null;
   countdownTitle: string;
@@ -241,6 +243,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
         ? parsed.customFont
         : null,
       blockOrder: normalizeBlockOrder(parsed.blockOrder),
+      ...(parsed.blockHeadings && { blockHeadings: cleanHeadings(parsed.blockHeadings) }),
       customMusicDataUrl:
         typeof parsed.customMusicDataUrl === "string"
           ? parsed.customMusicDataUrl

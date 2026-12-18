@@ -1,0 +1,41 @@
+"use client";
+
+import { RotateCcw } from "lucide-react";
+import { headingLimit, type ContentBlockCode } from "@/entities/wedding/model";
+import { rsvpText } from "@/entities/wedding/questionnaire";
+import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import s from "./studio.module.css";
+import c from "./studio-content.module.css";
+
+const defaults = {
+  WELCOME: "Дорогие гости!", GALLERY: "Наша история", COUNTDOWN: "До свадьбы осталось",
+  TIMELINE: "Программа дня", MAP: "Место встречи", TRANSFER: "Трансфер",
+  DRESS_CODE: "Дресс-код", WISHLIST: "Наши пожелания", COORDINATOR: "Координатор свадьбы",
+  FAQ: "Вопросы и ответы", RSVP: "Вы будете с нами?", POST_WEDDING: "Спасибо, что были рядом",
+};
+
+export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING"}) {
+  const v = useWeddingStore();
+  if (v.currentTheme !== "EDITORIAL" && code !== "COUNTDOWN") return null;
+  const duet = v.photoComposer?.edition === "DUET";
+  const fallback = code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", defaults.RSVP)
+    : code === "COORDINATOR" ? v.coordinatorRole.trim() || defaults.COORDINATOR
+    : duet || code === "COUNTDOWN" ? defaults[code] : "По умолчанию";
+  const value = code === "COUNTDOWN" ? (v.countdownTitle === fallback ? "" : v.countdownTitle) : v.blockHeadings?.[code] ?? "";
+  const change = (text: string) => {
+    if (code === "COUNTDOWN") v.setCountdownTitle(text || fallback);
+    else v.setBlockHeading(code, text);
+  };
+  return <div className={c.headingField}>
+    <label className={s.field}>
+      <span>{code === "WELCOME" ? "Заголовок для общей ссылки" : "Заголовок"}</span>
+      <input type="text" name={"heading-" + code} value={value}
+        maxLength={headingLimit} placeholder={fallback} onChange={event => change(event.currentTarget.value)}
+        onBlur={() => { if (value !== value.trim()) change(value.trim()); }}/>
+    </label>
+    {value && <button type="button" className={s.icon}
+      title="Вернуть исходный заголовок" aria-label="Вернуть исходный заголовок"
+      onClick={() => change("")}><RotateCcw size={17}/></button>}
+    {code === "WELCOME" && <small className={s.caption}>По личной ссылке гость увидит своё обращение.</small>}
+  </div>;
+}

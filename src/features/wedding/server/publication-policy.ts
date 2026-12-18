@@ -3,7 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { normalizeBlockOrder, tieredDesignPolicy } from "@/entities/wedding/model";
+import { cleanHeadings, normalizeBlockOrder, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { isCoverPhoto, isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
@@ -44,6 +44,21 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   const gifts = !hidden.has("WISHLIST");
   const contact = !hidden.has("COORDINATOR") && typeof data.coordinatorName === "string" && data.coordinatorName.trim();
   const after = data.postWeddingAutoEnabled;
+  // Titles belong to the same visibility boundary as their chapter's content.
+  const headings = cleanHeadings(data.blockHeadings);
+  const showTitle: Record<HeadingCode, boolean> = {
+    WELCOME: platform.greetingEnabled && !hidden.has("WELCOME"),
+    GALLERY: !hidden.has("GALLERY") && !!data.galleryPhotos?.length,
+    TIMELINE: flags.TIMELINE && platform.timelineEnabled && !!data.timelineEvents?.some(event => event.title.trim()),
+    MAP: map, TRANSFER: flags.TRANSFER,
+    DRESS_CODE: flags.DRESS_CODE && platform.dressCodeEnabled,
+    WISHLIST: gifts && !!(data.wishlistText || data.wishlistItems?.length || (data.noFlowersEnabled && data.noFlowersText)),
+    COORDINATOR: !!contact,
+    FAQ: !hidden.has("FAQ") && !!data.faqItems?.some(item => item.question.trim() || item.answer.trim()),
+    RSVP: flags.RSVP && platform.rsvpEnabled,
+    POST_WEDDING: !!after,
+  };
+  for (const key of Object.keys(headings) as HeadingCode[]) if (!showTitle[key]) delete headings[key];
   // Snapshots can predate validation. Never publish an unused draft caption
   // when a couple has hidden the text or switched to a different design.
   const composer = data.currentTheme === "EDITORIAL" && data.photoComposer
@@ -98,6 +113,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     timerStyle: data.timerStyle,
     customFont: data.customFont,
     blockOrder: normalizeBlockOrder(data.blockOrder),
+    ...(Object.keys(headings).length && { blockHeadings: headings }),
     hiddenBlocks: data.hiddenBlocks ?? [],
     moduleVisibility: flags,
     musicTrack: data.musicTrack,

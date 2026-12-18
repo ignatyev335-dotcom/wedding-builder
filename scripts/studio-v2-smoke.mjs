@@ -62,6 +62,14 @@ try {
     await check("details");
     const welcome = find("[data-studio-block=WELCOME]");
     await welcome.locator("button[aria-expanded]").click();
+    const heading = welcome.locator('[name=heading-WELCOME]');
+    await heading.fill("Наши родные!");
+    await saved();
+    await welcome.getByRole("button",{name:"Вернуть исходный заголовок"}).click();
+    assert.equal(await heading.inputValue(),"");
+    await heading.fill("Дорогие друзья!");
+    await saved();
+    if (!mobile) assert.equal(await find('[data-edition=duet] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     await step("design");
@@ -96,6 +104,11 @@ try {
     await page.reload();
     await check("publish");
     await page.getByTestId("publication-submit").click();
+    const publicLink = await find(".publish-result > a").first().getAttribute("href");
+    const guest = await browser.newPage({baseURL:origin.origin,viewport:{width,height:844}});
+    await guest.goto(publicLink);
+    assert.equal(await guest.locator('[data-edition=duet] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    await guest.close();
     await find(".publish-result > a").waitFor();
     await step("basics");
     assert.equal(await groom.inputValue(), width === 320 ? "Михаил-Александр" : "Михаил");
