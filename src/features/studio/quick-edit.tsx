@@ -5,6 +5,8 @@ import { useLayoutEffect, useRef } from "react";
 import type { ContentBlockCode } from "@/entities/wedding/model";
 import { flushPendingEdits, type EditorSaveStatus } from "@/features/constructor/lib/persist-site-extras";
 import { ChapterFields } from "./studio-content";
+import { book, isBook } from "@/invitations/russian-book/settings";
+import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { chapterTitles } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
 import type { DesignSection, StudioBlock, StudioTab } from "./sections";
@@ -22,6 +24,7 @@ type Props = {
 // The invitation above the sheet stays scrollable. Use the existing editor
 // fields and save queue; the sheet never takes a second copy of the draft.
 export function QuickEdit({ block, sync, go, design, done }: Props) {
+  const family = useWeddingStore(isBook);
   const panel = useRef<HTMLElement>(null);
   const fields = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -51,9 +54,11 @@ export function QuickEdit({ block, sync, go, design, done }: Props) {
       const top = Math.max(port.top, viewport?.offsetTop ?? 0);
       const free = sheet.getBoundingClientRect().top - top;
       // When the keyboard is open, keep the actual copy above it, not the ornament.
-      const text = free < 240 && (block === "WELCOME" || block === "HERO")
+      const letter = family && (block === "WELCOME" || block === "HERO")
+        ? paper.querySelector<HTMLElement>(block === "WELCOME" ? "[data-letter] p" : "[data-book-signature]") : null;
+      const text = letter ?? (free < 240 && (block === "WELCOME" || block === "HERO")
         ? section.querySelector<HTMLElement>(block === "HERO" ? "[data-photo-content]:not([hidden])" : "p")
-        : null;
+        : null);
       const box = (text ?? section).getBoundingClientRect();
       const offset = !text && block === "HERO" ? box.height - free : Math.min(0, (box.height - free) / 2);
       port.move(port.position + box.top - top + offset);
@@ -78,13 +83,13 @@ export function QuickEdit({ block, sync, go, design, done }: Props) {
       window.removeEventListener("keydown", escape);
       returnTo?.focus({ preventScroll:true });
     };
-  }, [block, done]);
+  }, [block, done, family]);
 
   return <section ref={panel} tabIndex={-1} data-quick-edit={block} aria-labelledby="quick-title" className={q.sheet}
     onBlur={event => { if (event.target.matches("input,textarea,select")) flushPendingEdits(); }}>
     <header>
       <div>
-        <h2 id="quick-title">{block === "HERO" ? "Имена и дата" : chapterTitles[block]}</h2>
+        <h2 id="quick-title">{block === "HERO" ? "Имена и дата" : family ? book.chapters[block] : chapterTitles[block]}</h2>
         <small role="status">{sync.phase === "idle" ? "Автосохранение включено" : sync.message}</small>
       </div>
       <button type="button" onClick={done}><Check size={17} aria-hidden/>Готово</button>
@@ -92,9 +97,9 @@ export function QuickEdit({ block, sync, go, design, done }: Props) {
     <div ref={fields} className={s.inset} data-studio-block={block} data-open="true">
       <ChapterFields block={block} go={go}/>
       {block === "HERO" && <button className={s.add} type="button" onClick={() => design("cover")}>
-        <ImageIcon size={17} aria-hidden/>Фото и надпись
+        <ImageIcon size={17} aria-hidden/>{family ? "Портрет" : "Фото и надпись"}
       </button>}
-      {block === "COUNTDOWN" && <button className={s.add} type="button" onClick={() => design("date")}>
+      {!family && block === "COUNTDOWN" && <button className={s.add} type="button" onClick={() => design("date")}>
         <CalendarDays size={17} aria-hidden/>Календарь и таймер
       </button>}
     </div>

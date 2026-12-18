@@ -112,7 +112,14 @@ test("all new invitations keep the template policy even when an older editor omi
     assert.equal(designPolicy, "TEMPLATE_TIERS");
     assert.equal((await save(olderEditor)).status, 200);
     assert.equal((await getWeddingBuilderData(row.id)).designPolicy, "TEMPLATE_TIERS");
-    assert.equal((await readPreviewInvitation(row.id)).designPolicy, "TEMPLATE_TIERS");
+    const preview = await readPreviewInvitation(row.id);
+    assert.equal(preview.designPolicy, "TEMPLATE_TIERS");
+    if (theme === "FIREBIRD") {
+      assert.equal(preview.russianEdition, "BOOK");
+      assert.equal((await save({...olderEditor, russianEdition:"SUMMER"})).status, 200);
+      assert.equal((await readPreviewInvitation(row.id)).russianEdition, "SUMMER");
+      assert.equal((await save({...olderEditor, russianEdition:"unregistered"})).status, 400);
+    }
     for (const invalid of [null, "LEGACY", { plan: "PAID" }]) {
       const failed = await save({ ...olderEditor, designPolicy: invalid });
       assert.equal(failed.status, 400);

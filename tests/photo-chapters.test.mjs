@@ -304,17 +304,17 @@ test("Villa switches to the existing keepsake behavior after the wedding", () =>
   }
 });
 
-test("Firebird is a standalone invitation with personal greetings, its own calendar and a separate keepsake state", () => {
+test("The family book is a standalone invitation with personal greetings, its own calendar and a separate keepsake state", () => {
   const guest = { name:"Лада", isCouple:true, partnerName:"Глеб", status:"PENDING", magicToken:"fixture" };
   const book = render({ theme:"FIREBIRD", pack:"INK", finish:"JOURNAL", guest });
   assert.doesNotMatch(book, /wedding-module|wedding-welcome|data-photo-chapters|data-chapter-finish/);
-  assert.match(chapter(book,"HERO"), /data-doors="closed"/);
-  assert.match(chapter(book,"HERO"), /<i>да<\/i>/);
+  assert.match(chapter(book,"HERO"), /data-open="false"/);
+  assert.match(chapter(book,"HERO"), /<i> да <\/i>/);
   assert.doesNotMatch(book, /Дорогие Анна и Илья|Как выглядит после свадьбы|Пример маршрута/);
-  assert.match(chapter(book,"WELCOME"), /Лада &amp; Глеб/);
-  assert.match(chapter(book,"WELCOME"), /data-calendar-style="FIREBIRD"/);
-  assert.match(chapter(book,"COUNTDOWN"), /data-countdown-style="FIREBIRD"/);
-  assert.match(chapter(book,"TIMELINE"), /firebird\/feast.webp/);
+  assert.match(chapter(book,"WELCOME"), /Лада и Глеб/);
+  assert.match(chapter(book,"WELCOME"), /data-calendar-style="BOOK"/);
+  assert.match(chapter(book,"COUNTDOWN"), /data-countdown-style="BOOK"/);
+  assert.match(chapter(book,"TIMELINE"), /invitations\/russian-book\/garden\.webp/);
   assert.match(chapter(book,"MAP"), /data-location-actions/);
   assert.match(chapter(book,"COORDINATOR"), /Ева/);
   assert.match(chapter(book,"RSVP"), /Загружаем анкету/);
@@ -322,21 +322,25 @@ test("Firebird is a standalone invitation with personal greetings, its own calen
   assert.match(chapter(preview,"RSVP"), /rsvp-form/);
   assert.match(book, /firebird-dawn\.mp3/);
   const after = render({ theme:"FIREBIRD", postWedding:true });
-  assert.match(chapter(after,"HERO"), /data-doors="open"/);
+  assert.match(chapter(after,"HERO"), /data-open="true"/);
   assert.match(chapter(after,"GALLERY"), /portrait\.jpg/);
-  assert.match(chapter(after,"POST_WEDDING"), /Спасибо/);
+  assert.match(chapter(after,"POST_WEDDING"), /Воспоминания/);
   assert.doesNotMatch(after, /data-vowly-block="(RSVP|TIMELINE|COUNTDOWN|MAP|WELCOME)"/);
 });
 
-test("Firebird demo tells the complete story, while hidden or reordered chapters stay optional", () => {
+test("The book demo tells the complete story, while hidden or reordered chapters stay optional", () => {
   const data = makeEditorialDemo(editorialThemes.find(({code})=>code==="FIREBIRD"));
   globalThis.__chapterDraft = data;
   const paint = () => renderToStaticMarkup(createElement(InvitationPreview, {isPublic:false}));
   const full = paint();
-  assert.match(chapter(full,"HERO"), /data-summer="true"/);
-  assert.match(full, /data-invitation-theme="FIREBIRD"/);
+  assert.match(chapter(full,"HERO"), /data-invitation-cover="book"/);
+  assert.match(full, /data-invitation-theme="RUSSIAN_BOOK"/);
+  globalThis.__chapterDraft = {...data, russianEdition:"SUMMER"};
+  assert.match(paint(), /data-summer="true"/);
+  assert.doesNotMatch(paint(), /RUSSIAN_BOOK/);
   globalThis.__chapterDraft = {...data, russianEdition:undefined};
-  assert.doesNotMatch(paint(), /data-summer/);
+  assert.doesNotMatch(paint(), /data-summer|RUSSIAN_BOOK/);
+  assert.match(paint(), /data-doors="closed"/);
   globalThis.__chapterDraft = data;
   for (const key of ["HERO","WELCOME",...data.blockOrder]) chapter(full,key);
   assert.match(full, /Дорогие Анна и Илья/);

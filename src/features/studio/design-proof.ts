@@ -36,6 +36,8 @@ export function designProof(data: WeddingBuilderData, code: ThemeCode, surface: 
   const sample = !own && surface === "catalog" ? demoPortraitFor(code) : null;
   return {
     theme: code,
+    book: surface === "catalog" || code !== data.currentTheme || data.russianEdition === "BOOK",
+    summer: data.russianEdition === "SUMMER",
     partnerOneName: data.partnerOneName,
     partnerTwoName: data.partnerTwoName,
     weddingDate: data.weddingDate,

@@ -388,7 +388,7 @@ export type WeddingBuilderData = {
   mapLongitude: number | null;
   currentTheme: ThemeCode;
   designPolicy?: typeof tieredDesignPolicy;
-  russianEdition?: "SUMMER";
+  russianEdition?: "SUMMER" | "BOOK";
   designTheme: DesignThemeOption | null;
   decorativeAsset: MediaAssetOption | null;
   platformContent: PlatformContentConfig;

@@ -4,6 +4,7 @@ import Image from "next/image";
 
 import type { CoverFocus, CoverLayoutCode, FontCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { BindingPrint, BookOpening } from "@/invitations/russian-book/binding";
 import { FirebirdCover } from "../firebird/cover";
 import { FolkWindow } from "./folk-window";
 import { FolkBloom } from "./folk-bloom";
@@ -49,6 +50,7 @@ type CoverProps = {
   coverLayout?: CoverLayoutCode;
   casketCrop?: CoverCrop;
   summer?: boolean;
+  book?: boolean;
   casketMobileCrop?: CoverCrop;
   photoComposer?: PhotoComposer;
   coverPreviewFeed?: CoverPreviewFeed;
@@ -77,7 +79,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 
 /** Shared by the gallery, the live editor, the demo and the public link. */
 export function InvitationCover({
-  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName, summer = true,
+  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName, summer = true, book = true,
   coverLayout, coverFocusDesktop, coverFocusMobile, casketCrop, casketMobileCrop, coverFont,
   photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo, villaIntro, villaIntroKey, villaScrollTo,
 }: CoverProps) {
@@ -103,6 +105,8 @@ export function InvitationCover({
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
   if (selected?.code === "FIREBIRD") {
+    if (book) return compact ? <BindingPrint couple={[first, second]} date={weddingDate}/> :
+      <BookOpening story={{couple:[first,second],date:weddingDate,message:"",greeting:""}}/>;
     return <FirebirdCover summer={summer} casketCrop={casketCrop} casketMobileCrop={casketMobileCrop}
       first={first} second={second} date={weddingDate} language={language}
       photo={photo} mobilePhoto={mobilePhoto} compact={compact} postWedding={postWedding}

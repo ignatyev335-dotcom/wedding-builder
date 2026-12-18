@@ -1,6 +1,7 @@
 "use client";
 
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
+import { book } from "@/invitations/russian-book/settings";
 import { useStudioCoverDevice } from "./studio-cover-device";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { PhotoComposerCover } from "@/features/constructor/ui/theme/photo-composer-cover";
@@ -191,7 +192,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
-        aspectRatio: casket ? "2 / 3" : coverFrameRatio[device],
+        aspectRatio: casket ? book.portraitRatio : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}
@@ -250,7 +251,7 @@ export function CasketCropEditor({ desktop, mobile, disabled, device, setDevice 
   const key = useAlternate ? "casketMobileCrop" : "casketCrop";
   const crop = useWeddingStore(state => state[key]);
   if (!photo) return null;
-  return <div className={s.editor} data-casket-editor="" role="group" aria-label="Кадр в шкатулке">
+  return <div className={s.editor} data-casket-editor="" role="group" aria-label="Портрет пары">
     {desktop && mobile && <div className={s.devices}>
       <button type="button" aria-pressed={!useAlternate} onClick={() => setDevice("desktop")}>Основной снимок</button>
       <button type="button" aria-pressed={useAlternate} onClick={() => setDevice("mobile")}>Для телефона</button>

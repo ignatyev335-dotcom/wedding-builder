@@ -1,5 +1,7 @@
 "use client";
 
+import { isBook } from "@/invitations/russian-book/settings";
+
 import { useStudioCoverDevice } from "@/features/studio/studio-cover-device";
 import { CasketCropEditor, CoverCropEditor } from "@/features/studio/cover-crop-editor";
 import { CoverFocusEditor } from "@/features/studio/cover-focus-editor";
@@ -56,6 +58,7 @@ type MediaScope = "all" | "cover" | "gallery";
 
 export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const state = useWeddingStore();
+  const albumName = isBook(state) ? "Семейный альбом" : "Love Story";
   const {
     siteId, currentTheme, heroImageDesktop, heroImageMobile, coverPhoto, galleryPhotos,
     addGalleryPhotos, removeGalleryPhoto, reorderGalleryPhotos, toggleExtraBlock, hiddenBlocks,
@@ -281,16 +284,16 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       </div>
       {error && <p className={s.error} data-media-error role="alert">{error}</p>}
 
-      {scope !== "cover" && <section className={s.album} aria-label="Love Story">
+      {scope !== "cover" && <section className={s.album} aria-label={albumName}>
         <div className={s.albumTitle}>
-          <h2>Love Story</h2><span>{galleryPhotos.length} из {GALLERY_LIMIT}</span>
+          <h2>{albumName}</h2><span>{galleryPhotos.length} из {GALLERY_LIMIT}</span>
         </div>
         {hidden ? (
           <div className={s.held}>
             <p>Сейчас галерея скрыта от гостей.</p>
             <button type="button" disabled={busy} className={s.clear}
               onClick={() => void save(() => toggleExtraBlock("GALLERY"), "Галерея включена.")}>
-              Показывать Love Story
+              Показывать {isBook(state) ? "альбом" : albumName}
             </button>
           </div>
         ) : <p>{galleryPhotos.length > 1
@@ -300,7 +303,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
             : "Выберите любимые кадры. Порядок фотографий можно изменить в любой момент."}</p>}
 
         {galleryPhotos.length < GALLERY_LIMIT && (
-          <FileControl target="gallery" title="Добавить фото в Love Story" disabled={busy} onPick={pickGallery} />
+          <FileControl target="gallery" title={isBook(state) ? "Добавить фото в альбом" : "Добавить фото в Love Story"} disabled={busy} onPick={pickGallery} />
         )}
 
         {galleryPhotos.length > 0 && (

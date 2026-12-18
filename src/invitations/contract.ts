@@ -1,0 +1,44 @@
+import type { ReactNode } from "react";
+
+// The renderer can only see public, display-ready information. No editor,
+// authentication, response records, payment state or live store.
+export type Chapter = "WELCOME" | "COUNTDOWN" | "GALLERY" | "TIMELINE" | "MAP" |
+  "TRANSFER" | "DRESS_CODE" | "WISHLIST" | "COORDINATOR" | "FAQ" | "RSVP";
+export type Portrait = {
+  url: string;
+  position: string;
+  fit: "contain" | "cover";
+  zoom: number;
+};
+export type Invitation = {
+  couple: [string, string];
+  date: string;
+  startsAt: number;
+  portrait?: Portrait;
+  mobilePortrait?: Portrait;
+  greeting: string;
+  message: string;
+  countdown: string;
+  gallery: string[];
+  schedule: { time: string; title: string }[];
+  venue: { name: string; address: string; photo?: string | null };
+  travel: { time: string; from: string; details: string };
+  dress: { colors: string[]; photos: string[] };
+  wishes: { text: string; flowers: string; gifts: { title: string; href?: string }[] };
+  contact: { name: string; role: string; photo?: string | null; phone?: string | null };
+  faq: { question: string; answer: string }[];
+  question: string;
+  chapters: Chapter[];
+  thanks?: { text: string; url?: string };
+  signature?: string;
+};
+export type Presentation = {
+  invitation: Invitation;
+  prefix: string;
+  editing?: boolean;
+  rehearsal?: boolean;
+  map?: ReactNode;
+  reply?: ReactNode;
+  edit?: (code: Chapter | "HERO") => ReactNode;
+  demo?: boolean;
+};

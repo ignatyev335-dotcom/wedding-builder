@@ -13,7 +13,8 @@ const labels = {
   music: ["Музыка", Music2],
 } as const;
 
-export function DesignTabs({ section, available, edition, onChange }: {
+export function DesignTabs({ section, available, edition, onChange, portrait }: {
+  portrait?:boolean;
   section: DesignSection; available: readonly DesignSection[]; edition: DesignEdition; onChange: (next: DesignSection) => void;
 }) {
   const tabs = useRef<Partial<Record<DesignSection, HTMLButtonElement>>>({});
@@ -34,7 +35,7 @@ export function DesignTabs({ section, available, edition, onChange }: {
     <div className={d.tabs} role="tablist" data-tab-count={available.length} aria-label="Разделы дизайна">
       {available.map(key => {
         const [legacyLabel, Icon] = labels[key];
-        const label = edition === "free" && key === "decor" ? "Стиль" : legacyLabel;
+        const label = portrait && key === "cover" ? "Портрет" : edition === "free" && key === "decor" ? "Стиль" : legacyLabel;
         return <button key={key} type="button" ref={node => { if (node) tabs.current[key] = node; }}
           role="tab" data-design-tab={key} id={"studio-design-tab-" + key} aria-controls={"studio-design-panel-" + key}
           aria-selected={section === key} tabIndex={section === key ? 0 : -1}

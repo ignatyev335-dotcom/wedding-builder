@@ -24,7 +24,7 @@ function chapterBounds(port: ReturnType<typeof studioScrollPort>, node: HTMLElem
 
 // Use the invitation's actual order and visibility, not a second copy of its
 // publication rules. Empty galleries, disabled modules and past weddings differ.
-export function usePreviewChapters(enabled: boolean, authoredLayout: "VILLA_TOSCANA" | "FIREBIRD" | undefined = undefined) {
+export function usePreviewChapters(enabled: boolean, authoredLayout: "VILLA_TOSCANA" | "FIREBIRD" | "BOOK" | undefined = undefined) {
   const canvas = useRef<HTMLDivElement>(null);
   const target = useRef<PreviewChapter>("HERO");
   const offset = useRef<PreviewOffset | null>(null);
@@ -51,7 +51,9 @@ export function usePreviewChapters(enabled: boolean, authoredLayout: "VILLA_TOSC
       }
       setUnavailable(undefined);
       const port = studioScrollPort(area);
-      const {top, height} = chapterBounds(port, section.node, code);
+      // In an open book the editable greeting is on the portrait spread.
+      const letter = code === "WELCOME" ? area.querySelector<HTMLElement>("[data-open=true] [data-letter]") : null;
+      const {top, height} = chapterBounds(port, letter ?? section.node, code);
       port.move(previewScrollTop(restorePreviewOffset(offset.current, top, height), port.scrollHeight, port.clientHeight));
       // Two short final sections can share the same clamped scroll position.
       // Keep the explicit selection until the reader actually scrolls away.
@@ -100,7 +102,7 @@ export function usePreviewChapters(enabled: boolean, authoredLayout: "VILLA_TOSC
     // Observe the two containers with chapter children only. A timer tick,
     // typing into a field or playing music should never reposition the reader.
     const structure = new MutationObserver(refresh);
-    for (const host of area.querySelectorAll(".wedding-site-preview, .wedding-sortable-blocks")) {
+    for (const host of area.querySelectorAll(".wedding-site-preview, .wedding-sortable-blocks, [data-invitation-theme=RUSSIAN_BOOK]")) {
       structure.observe(host, { childList: true });
     }
     const resize = new ResizeObserver(() => {

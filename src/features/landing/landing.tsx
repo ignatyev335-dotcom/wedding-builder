@@ -11,9 +11,9 @@ import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 const prints = {
-  EDITORIAL: { image: "landing/cover-2027", caption: "Ваше фото, любимая песня и своя палитра." },
-  WHISPER: { image: "whisper/portrait", caption: "Веточка на льняной бумаге. Без музыки." },
-  FIREBIRD: { image: "firebird/painted", caption: "Расписная шкатулка и свадебный наигрыш." },
+  EDITORIAL: { image: "/vowly/landing/cover-2027.webp", caption: "Ваше фото, любимая песня и своя палитра." },
+  WHISPER: { image: "/vowly/whisper/portrait.webp", caption: "Веточка на льняной бумаге. Без музыки." },
+  FIREBIRD: { image: "/invitations/russian-book/cover.webp", caption: "Семейная книга с вышитым переплётом." },
 } as const;
 const questions = [
   ["Сколько стоит приглашение?", "«Фотоприглашение» бесплатно, включая публикацию и сбор ответов гостей. Оба премиум-шаблона можно примерить бесплатно. " +
@@ -65,7 +65,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           const print = prints[item.code as keyof typeof prints];
           return <article key={item.slug} className={s.edition} data-style={item.slug}>
           <Link className={s.print} href={"/demo/"+item.slug} aria-label={"Посмотреть пример · "+item.name} prefetch={false}>
-            <Image fill src={"/vowly/"+(print ?? prints.EDITORIAL).image+".webp"} alt="" sizes="(max-width:700px) min(89vw, 420px), min(29vw, 380px)"/>
+            <Image fill src={(print ?? prints.EDITORIAL).image} alt="" sizes="(max-width:700px) min(89vw, 420px), min(29vw, 380px)"/>
             <span>{item.code === "EDITORIAL" ? "Бесплатно" : "Премиум"}</span>
             <strong>{item.name}</strong>
           </Link>

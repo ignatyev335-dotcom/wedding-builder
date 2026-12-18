@@ -11,6 +11,7 @@ import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getInvitationDesignStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
+import { isBook } from "@/invitations/russian-book/settings";
 import { VillaNarrativeOpening } from "./villa-narrative-invitation";
 import invitationStyle from "./theme/invitation.module.css";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
@@ -143,8 +144,8 @@ export function PublicInvitation({
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready ? (
-        <InvitationPreview motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
+      {ready || isBook(initialData) ? (
+        <InvitationPreview initial={ready ? undefined : initialData} motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (
         <VillaNarrativeOpening data={initialData} language="RU" id={initialHeroId}
@@ -152,6 +153,7 @@ export function PublicInvitation({
       ) : isCoverTheme(initialData.currentTheme) ? (
         <InvitationCover
           theme={initialData.currentTheme}
+          book={initialData.russianEdition === "BOOK"}
           summer={initialData.russianEdition === "SUMMER"}
           partnerOneName={initialData.partnerOneName}
           partnerTwoName={initialData.partnerTwoName}

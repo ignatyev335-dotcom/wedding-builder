@@ -30,15 +30,15 @@ try {
     const pageDesign=page.locator('[data-studio-tab="design"]');
     await pageDesign.click();
     await tab("templates").click();
-    assert.deepEqual(await tabs(),["templates","cover","date","decor","music"],"Кадр includes music");
+    assert.deepEqual(await tabs(),["templates","cover","date","decor","music"],"Фотоприглашение includes music");
     const cards=page.locator('[data-design-panel="templates"] [data-editor-theme]');
     await selectedTemplate(page,"in-frame");
     assert.deepEqual(await cards.evaluateAll(items=>items.map(item=>[
       item.dataset.editorTheme, item.getAttribute("aria-label"), item.dataset.templateTier,
     ])), [
-      ["in-frame", "Кадр", "free"],
-      ["minimal-whisper", "Minimal Whisper", "author"],
-      ["firebird", "Жар-птица", "author"],
+      ["in-frame", "Фотоприглашение", "free"],
+      ["minimal-whisper", "Минимализм", "author"],
+      ["firebird", "Русская свадьба", "author"],
     ]);
     const designPanel=page.locator('[data-studio-page="design"]');
     assert.equal(await designPanel.locator("[data-photo-filter]").count(),0);
@@ -65,16 +65,16 @@ try {
     await canvas.locator('[data-calendar-style="HERBARIUM"]').waitFor({state:"attached"});
     await canvas.locator('[data-countdown-style="DEW"]').waitFor({state:"attached"});
     await tab("templates").click();
-    await designPanel.getByRole("button",{name:"Сравнить «Minimal Whisper» с текущим шаблоном"}).click();
+    await designPanel.getByRole("button",{name:"Сравнить «Минимализм» с текущим шаблоном"}).click();
     const comparison = page.getByRole("dialog",{name:"Сравнить обложки"});
     await comparison.waitFor();
-    for (const candidate of ["Minimal Whisper", "Жар-птица"]) {
-      assert.deepEqual(await comparison.locator("figcaption strong").allTextContents(), ["Кадр", candidate]);
+    for (const candidate of ["Минимализм", "Русская свадьба"]) {
+      assert.deepEqual(await comparison.locator("figcaption strong").allTextContents(), ["Фотоприглашение", candidate]);
       await comparison.getByRole("button",{name:"Следующий вариант"}).click();
     }
-    await comparison.getByRole("button",{name:"Выбрать «Minimal Whisper»"}).click();
+    await comparison.getByRole("button",{name:"Выбрать «Минимализм»"}).click();
     await selectedTemplate(page,"minimal-whisper");
-    assert.deepEqual(await tabs(),["templates","cover"],"Minimal Whisper only exposes content/photo, not global styles");
+    assert.deepEqual(await tabs(),["templates","cover"],"Минимализм only exposes content/photo, not global styles");
     assert.equal(await removedActions.count(),0);
     const whisper = canvas.locator('[data-invitation-theme="WHISPER"]');
     await whisper.locator('[data-whisper-cover="stationery"]').waitFor({state:"attached"});
@@ -114,17 +114,17 @@ try {
     await page.locator('[data-editor-theme="firebird"]').click();
     await selectedTemplate(page,"firebird");
     assert.deepEqual(await tabs(),["templates","cover"]);
-    const firebird = canvas.locator('[data-invitation-theme="FIREBIRD"]');
-    await firebird.locator('[data-calendar-style="FIREBIRD"]').waitFor({state:"attached"});
-    assert.equal(await firebird.locator('[data-countdown-style="FIREBIRD"]').count(),1);
+    const firebird = canvas.locator('[data-invitation-theme="RUSSIAN_BOOK"]');
+    await firebird.locator('[data-calendar-style="BOOK"]').waitFor({state:"attached"});
+    assert.equal(await firebird.locator('[data-countdown-style="BOOK"]').count(),1);
     assert.equal(await firebird.locator(".wedding-module, .wedding-welcome, [data-photo-chapters]").count(),0);
     await page.locator('[data-save-state="saved"]').waitFor();
     if (guest) {
       await guest.goto(guestUrl);
-      const book = guest.locator('[data-invitation-theme="FIREBIRD"]');
-      await book.locator('[data-doors=closed]').waitFor();
-      await book.locator('[data-doors] button').click();
-      await book.locator('[data-doors=open] [data-cover-portrait] img').waitFor();
+      const book = guest.locator('[data-invitation-theme="RUSSIAN_BOOK"]');
+      await book.locator('[data-open=false] [data-invitation-cover=book]').waitFor();
+      await book.locator('[data-vowly-block=HERO] button[aria-expanded=false]').click();
+      await book.locator('[data-open=true] [data-cover-portrait] img').waitFor();
       assert.equal(await book.locator('[data-selected-day="2031-07-14"]').innerText(),"14");
       assert.equal(await guest.locator("main audio").count(),1);
       assert.match(await guest.locator("main audio").getAttribute("src"),/firebird-dawn\.mp3$/);
@@ -132,7 +132,7 @@ try {
       for(const size of [320,390,1440]) {
         await guest.setViewportSize({width:size,height:844});
         assert.ok(await book.locator("[data-invitation-date]").evaluate(el=>el.scrollWidth<=el.clientWidth+1));
-        assert.ok(await book.locator(".wedding-sortable-blocks").evaluate(el=>el.offsetWidth===el.parentElement.offsetWidth));
+        assert.ok(await book.locator("[data-vowly-block=TIMELINE]").evaluate(el=>el.offsetWidth===el.parentElement.offsetWidth));
       }
     }
     await page.locator('[data-editor-theme="in-frame"]').click();
@@ -148,7 +148,7 @@ try {
       // Published projects share saved content edits without publishing a second time.
       await guest.goto(guestUrl);
       await guest.locator('[data-invitation-theme="EDITORIAL"]').waitFor();
-      assert.equal(await guest.locator('[data-whisper-calendar],[data-calendar-style="FIREBIRD"]').count(),0);
+      assert.equal(await guest.locator('[data-whisper-calendar],[data-calendar-style="BOOK"]').count(),0);
       await guest.locator('[data-calendar-style="HERBARIUM"]').waitFor({state:"attached"});
       assert.equal(await guest.locator('[data-countdown-style="DEW"]').count(),1);
       assert.equal(await guest.locator("main audio").count(),0);

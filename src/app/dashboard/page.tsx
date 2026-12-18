@@ -208,7 +208,7 @@ function CoverPrint({ site }: { site: Project }) {
     <div className={s.photoMat} aria-hidden="true">
       <span className={s.print}>
         <span className={s.thumbnail}>
-          <InvitationCover compact theme={site.theme}
+          <InvitationCover compact theme={site.theme} book={extras.russianEdition === "BOOK"} summer={extras.russianEdition === "SUMMER"}
             partnerOneName={data?.partnerOneName ?? ""} partnerTwoName={data?.partnerTwoName ?? ""}
             weddingDate={data?.weddingDate.toISOString().slice(0,10) ?? ""}
             venueName={data?.venueName ?? undefined}

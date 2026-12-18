@@ -1,0 +1,112 @@
+@font-face { font-family:BookTitle; src:url("/vowly/firebird/Ponomar-Regular.ttf"); font-display:swap; }
+.scene,.print { font-family:BookTitle,Georgia,serif; color:#8f2018; }
+.print {
+  display:block; position:relative; width:100%; aspect-ratio:3/4; container-type:inline-size;
+  background:#ebd1a1 url("/invitations/russian-book/cover.webp") center/100% 100%;
+  border-radius:3% 1.4% 1.4% 3%; overflow:hidden;
+}
+.inscription { position:absolute; inset:28% 18% 29% 24%; display:grid; align-content:center; text-align:center; text-shadow:0 1px #fff3d4; }
+.print .inscription span { font-family:BookTitle,Georgia,serif; font-size:17cqi; line-height:1.2; }
+.print .inscription i { font:inherit; font-size:.4em; margin:0 .32em; }
+.print .inscription small { white-space:nowrap; font:500 4cqi/1.35 Georgia,serif; color:#65321f; margin-top:1.6cqi; }
+.scene {
+  width:100%; container:opening / inline-size; position:relative; isolation:isolate; display:grid;
+  justify-items:center; align-content:center; gap:24px;
+  min-height:calc(100svh - 110px); padding:40px 0; overflow:clip;
+  background:linear-gradient(0deg,#fff9ed,transparent 11%),url("/invitations/russian-book/table.webp") center/cover;
+}
+.desk { width:min(80cqi,37svh,410px); position:relative; perspective:1650px; }
+.spread {
+  position:relative; display:grid; grid-template-columns:1fr 1fr; width:200%; left:-50%;
+  transform:translateX(-25%); transform-style:preserve-3d; transition:transform 1.3s cubic-bezier(.45,.05,.22,1);
+}
+.left,.right {
+  position:relative; display:grid; place-items:center; min-width:0; aspect-ratio:3/4;
+  background:url("/invitations/russian-book/paper.webp") left/200% 100%;
+  border-radius:2%; box-shadow:0 8px 0 -3px #ab7449,1px 14px 0 -7px #871e10,6px 26px 35px #50251059;
+}
+.left { opacity:0; transition:opacity .15s .64s; }
+.right { background-position:right; }
+.board { position:absolute; width:50%; inset:0 0 0 auto; transform-style:preserve-3d; transform-origin:left;
+  transition:transform 1.45s cubic-bezier(.42,.02,.22,1); }
+.outside,.inside { position:absolute; inset:0; backface-visibility:hidden; border-radius:2%; }
+.outside { transform:translateZ(3px); box-shadow:1px 3px #ab6e2d,3px 6px #8d5522,5px 13px 15px #58210736; overflow:hidden; }
+.outside .print { height:100%; }
+.outside::after { content:""; position:absolute; inset:0; background:linear-gradient(116deg,transparent 28%,#fff5b74d 48%,transparent 68%) 120% 0 / 300% 100%; }
+.inside { transform:rotateY(180deg); background:url("/invitations/russian-book/paper.webp") left/200% 100%; }
+.scene[data-open=true] .spread { transform:translateX(0); }
+.scene[data-open=true] .board { transform:rotateY(-180deg); visibility:hidden; transition:transform 1.45s cubic-bezier(.42,.02,.22,1),visibility 0s 1.45s; }
+.scene[data-open=true] .left { opacity:1; }
+.scene[data-open=true] .inside { opacity:0; transition:opacity .46s .98s; }
+.hit { position:absolute; inset:0; width:100%; border:0; background:none; cursor:pointer; }
+.title { display:grid; justify-items:center; gap:8px; width:92%; text-align:center; overflow-wrap:anywhere; }
+.title > span { font:600 clamp(10px,2.4cqi,12px)/1.4 var(--studio-sans,Arial); letter-spacing:.19em; text-transform:uppercase; }
+.scene .title h1 { font:400 clamp(31px,8cqi,54px)/1.16 BookTitle,serif; margin:0; color:inherit; text-shadow:1px 1px #fff; text-wrap:balance; }
+.title i { font:inherit; font-size:.63em; margin-inline:.32em; }
+.title time { color:#542d1b; font:italic clamp(18px,4cqi,25px)/1.3 Georgia,serif; }
+.scene .title button { margin-top:10px; padding:14px 26px; background:#9e201a; color:#fff9e8; border:1px solid #912015; cursor:pointer;
+  border-radius:28px; box-shadow:inset 0 0 0 3px #a42a23,inset 0 0 0 4px #f7cf8e99,0 6px 16px #7f33152b; font:500 15px/1.4 var(--studio-sans,Arial); }
+.scene[data-open=true] .title button { background:#fff6e3; color:#822519; box-shadow:none; }
+.picture,.landscape { display:block; position:relative; width:69%; aspect-ratio:2/3; margin-left:8%; overflow:hidden;
+  outline:1px solid #a87f46; outline-offset:5px; background:#f7ecdb; box-shadow:2px 6px 9px #5e331c3b; }
+.picture img { width:100%; height:100%; object-fit:var(--fit); object-position:var(--focus); transform-origin:var(--focus); transform:scale(var(--zoom)); }
+.picture::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 9px #4e291936; }
+.landscape { background:url("/invitations/russian-book/garden.webp") 65% center/cover; }
+.words { position:relative; width:74%; margin-right:7%; text-align:center; overflow-wrap:anywhere; padding:18% 0; }
+.words strong { font:400 clamp(23px,3.2cqi,36px)/1.13 BookTitle,serif; }
+.scene .words p { margin:16px 0; font:400 clamp(15px,1.7cqi,19px)/1.46 Georgia,serif; white-space:pre-line; color:#482910; }
+.scene .words em { font:400 clamp(22px,2.8cqi,32px)/1.15 var(--hand,BookTitle); }
+.scene[data-open=false] .words { position:absolute; visibility:hidden; }
+.scene[data-open=true] .left,.scene[data-open=true] .right { aspect-ratio:auto; min-height:100%; }
+.scene[data-open=true] .spread { min-height:min(106.66cqi,49.33svh,547px); }
+.scene[data-long][data-open=true] :is(.left,.right) {
+  border:5px solid #8e2c1c; border-radius:8px;
+  background:linear-gradient(90deg,#c99452,#f5daa6 1%,#fff5dc 6%,#fffaeb 50%,#fdf2d9 93%,#d1a569 99%,#f9d99b);
+  outline:1px solid #ceb487; outline-offset:-18px;
+}
+.scene[data-long] .words { width:78%; margin:0; }
+.scene[data-long] .title h1 { font-size:clamp(25px,6cqi,42px); }
+.scene[data-long] .title bdi { display:block; }
+@media (max-width:767px) {
+  .picture img { object-position:var(--mobile-focus); object-fit:var(--mobile-fit); transform-origin:var(--mobile-focus); transform:scale(var(--mobile-zoom)); }
+}
+@container opening (min-width:780px) {
+  .scene .desk { width:min(42cqi,52svh,475px); }
+  .scene[data-open=false] .title { text-shadow:0 1px 5px #fff6ec; }
+  .scene[data-open=true] .desk { width:min(43cqi,500px); }
+  .scene[data-long] .words { padding-block:14%; }
+  .scene[data-long] .words p { font-size:17px; }
+  .scene[data-long] .picture { position:sticky; top:48px; align-self:start; margin-block:18%; }
+  .scene[data-open=true] .spread { min-height:min(56cqi,69.33svh,633px); }
+  .scene[data-open=false] .desk { translate:-18cqi 0; rotate:-4deg; }
+  .scene[data-open=false] .title { position:absolute; inset:0 8% 0 auto; width:39%; align-content:center; gap:18px; }
+  .title h1 bdi { display:block; }
+  .title i { display:block; }
+  .scene[data-open=true] .title { width:min(86%,1000px); grid-template-columns:1fr auto; align-items:center; }
+  .scene[data-open=true] .title h1,.scene[data-open=true] .title > span { display:none; }
+  .scene[data-open=true] .title time { justify-self:start; border-radius:25px; padding:5px 16px; background:#fff6e3e3; }
+  .scene[data-long][data-open=false] .title { position:static; grid-area:1/1; justify-self:end; margin-right:6%; }
+  .scene[data-long][data-open=false] .desk { grid-area:1/1; align-self:center; }
+  .scene[data-open=true] .title button { margin:0; }
+  .desk { transition:translate 1.3s,rotate 1.3s; }
+}
+@container opening (max-width:779px) {
+  .scene[data-open=true] .desk { width:min(88cqi,420px); }
+  .scene[data-open=true] .spread { width:100%; left:0; display:block; }
+  .scene[data-open=true] .left,.scene[data-open=true] .right { min-height:0; aspect-ratio:3/4; }
+  .scene[data-open=true] .right { aspect-ratio:auto; min-height:min(112cqi,550px); margin-top:-1px; }
+  .scene[data-open=true] .board { width:100%; height:min(117.33cqi,560px); }
+  .scene[data-open=true] .left { opacity:1; transition:none; }
+  .scene[data-open=true] .title h1,.scene[data-open=true] .title > span { display:none; }
+  .scene[data-open=true] .right { animation:letterIn 1.1s ease-out; }
+  .scene[data-open=true] .spread { transition:none; }
+  .scene[data-open=true] .inside { opacity:1; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .outside::after { animation:glint 4s ease-in-out 2; }
+}
+@keyframes glint { 50%,100% { background-position:-45% 0; } }
+@keyframes letterIn { from { opacity:0; transform:translateY(-28px); } }
+@media(prefers-reduced-motion:reduce) {
+  .scene * { transition:none!important; animation:none!important; }
+}

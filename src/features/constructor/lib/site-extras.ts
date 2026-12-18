@@ -37,7 +37,7 @@ const defaultRsvpQuestionSettings: RsvpQuestionSettings = {
 
 export type SiteExtras = {
   designPolicy?: typeof tieredDesignPolicy;
-  russianEdition?: "SUMMER";
+  russianEdition?: "SUMMER" | "BOOK";
   hiddenBlocks: ExtraBlockCode[];
   coverPhoto: string | null;
   venuePhoto?: string | null;
@@ -151,7 +151,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
 
     return {
       ...(parsed.designPolicy === tieredDesignPolicy && { designPolicy: parsed.designPolicy }),
-      ...(parsed.russianEdition === "SUMMER" && { russianEdition: "SUMMER" as const }),
+      ...((parsed.russianEdition === "SUMMER" || parsed.russianEdition === "BOOK") && { russianEdition: parsed.russianEdition }),
       hiddenBlocks: Array.isArray(parsed.hiddenBlocks)
         ? extraBlockCodes.filter((block) => parsed.hiddenBlocks?.includes(block))
         : [],

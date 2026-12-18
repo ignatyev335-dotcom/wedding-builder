@@ -565,7 +565,8 @@ h2.heading { font-size: 29px; }
   isolation: isolate;
 }
 .paper:focus-visible, .panel:focus-visible { outline: 2px solid var(--vowly-brand-olive); outline-offset: -2px; }
-.paper > :global(.wedding-site-preview) {
+.paper > :global(.wedding-site-preview),
+.paper > [data-invitation-theme="RUSSIAN_BOOK"] {
   min-height: 100%;
   width: 100%;
   max-width: none;
@@ -848,7 +849,8 @@ h2.heading { font-size: 29px; }
 }
 .previewDevices button[aria-pressed="true"] { color: var(--sheet); background: var(--wine); }
 .previewDevices svg { flex: none; }
-.canvas[data-preview-device="desktop"] .paper > :global(.wedding-site-preview) {
+.canvas[data-preview-device="desktop"] .paper > :global(.wedding-site-preview),
+.canvas[data-preview-device="desktop"] .paper > [data-invitation-theme="RUSSIAN_BOOK"] {
   width: var(--studio-proof-width, 100%);
   zoom: var(--studio-proof-zoom, 1);
 }

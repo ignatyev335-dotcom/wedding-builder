@@ -22,6 +22,7 @@ import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import { usePublicationState, type PublicationState } from "@/features/constructor/ui/use-publication-state";
+import { book, isBook } from "@/invitations/russian-book/settings";
 import { ContentEditor } from "./studio-content";
 import { DesignEditor } from "./studio-design";
 import { DesignTabs } from "./studio-design-tabs";
@@ -104,7 +105,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const designTheme = useWeddingStore(state=>state.currentTheme);
   const edition: DesignEdition = isAuthorDesign(designTheme, designPolicy) ? "author"
     : isUniversalDesign(designTheme, designPolicy) ? "free" : "legacy";
-  const canPick = edition === "free" && (tab === "content" || tab === "design");
+  const bookMode = useWeddingStore(isBook);
+  const labelsForChapters = bookMode ? {...chapterTitles,...book.chapters} : chapterTitles;
+  const canPick = (edition === "free" || bookMode) && (tab === "content" || tab === "design");
   const interactive = canPick && (!expanded || picking);
   const availableDesign = designSectionsFor(edition, isPhotoTheme(designTheme));
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
@@ -136,7 +139,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   const hasPhoto = useWeddingStore(hasCoverPhoto);
   const nextStep = tab === "design" && !visualPreview
-    ? designNextStep(design, edition, coverTool, coverOrigin, requiresCoverPhoto(designTheme) && !hasPhoto, hasPhoto)
+    ? bookMode && design === "cover" && coverOrigin !== "publish"
+      ? { target: "letter" as const, label: "К письму" }
+      : designNextStep(design, edition, coverTool, coverOrigin, requiresCoverPhoto(designTheme) && !hasPhoto, hasPhoto)
     : undefined;
 
   const names = useWeddingStore((state) => [state.partnerOneName, state.partnerTwoName].filter(Boolean).join(" и "));
@@ -146,7 +151,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const group = tab === "design" ? "design" : tab === "media" ? mediaReturn : tab === "publish" ? "publish" : "content";
   const secondary = !guests && tab !== group;
   const { canvas, aim, sections, unavailable } = usePreviewChapters(ready && !guests,
-    designTheme === "VILLA_TOSCANA" || designTheme === "FIREBIRD" ? designTheme : undefined);
+    bookMode ? "BOOK" : designTheme === "VILLA_TOSCANA" || designTheme === "FIREBIRD" ? designTheme : undefined);
   // Aim once on entering Style (including a direct link). Switching palettes
   // or finishes must not pull the reader back to the first chapter.
   const decorChapter = sections.includes("WELCOME") ? "WELCOME" : sections.find(code => code !== "HERO");
@@ -309,6 +314,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   function advance() {
     if (!nextStep || form.current?.querySelector('[data-media-scope="cover"][aria-busy="true"]')) return;
     const { target } = nextStep;
+    if (target === "letter") return go("content", undefined, {block:"WELCOME"});
     if (target === "guests" || target === "publish") return go(target);
     const area = target === "text" ? "cover" : target;
     delete designScroll.current[area];
@@ -362,7 +368,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       flushPendingEdits();
       setQuick(block);
     }
-    else if (block === "COUNTDOWN") go("design", block, undefined, "date");
+    else if (!bookMode && block === "COUNTDOWN") go("design", block, undefined, "date");
     else go("content", undefined, { block });
   }
 
@@ -437,7 +443,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
         <div className={s.work}>
           <section className={s.editor} aria-label="Настройки приглашения">
-            {tab === "design" && !expanded && <DesignTabs section={design} available={availableDesign} edition={edition} onChange={openDesign}/>}
+            {tab === "design" && !expanded && <DesignTabs portrait={bookMode} section={design} available={availableDesign} edition={edition} onChange={openDesign}/>}
             <div className={`${s.panel} ${polish.panel}`} data-studio-page={tab} ref={form} tabIndex={-1} onBlur={(event) => {
               if (event.target.matches("input:not([type=file]), textarea, select")) flushPendingEdits();
             }}>
@@ -446,7 +452,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   <ArrowLeft size={17}/> {tab === "media" && mediaReturn === "publish" ? "К публикации" :
                     (tab === "media" ? mediaReturn : group) === "design" ? "К дизайну" : "К содержанию"}
                 </button>}
-                {tab === "content" ? <ContentEditor pickSection={canPick ? () => openPreview("HERO", undefined, false, true) : undefined} go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
+                {tab === "content" ? <ContentEditor pickSection={canPick ? (block) => openPreview(block ?? "HERO", undefined, false, true) : undefined} go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
                   editCover={availableDesign.includes("cover") ? pickPhoto => {
                     if (!pickPhoto || !canPick) return openDesign("cover", true);
                     // Mount the existing file picker during this tap (Safari user activation).
@@ -492,7 +498,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               </button>}
             </div>
             {unavailable && <p className={s.missing} role="status">
-              Раздел «{chapterTitles[unavailable]}» пока не виден гостям.
+              Раздел «{labelsForChapters[unavailable]}» пока не виден гостям.
             </p>}
             <div ref={canvas} className={s.paper} data-interactive={interactive || undefined}
               onClick={interactive ? event => {
@@ -501,13 +507,16 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                     !window.getSelection()?.isCollapsed) return;
                 const code = node.closest<HTMLElement>("[data-vowly-block]")?.dataset.vowlyBlock as PreviewChapter | undefined;
                 if (!code || code === "POST_WEDDING" || !sections.includes(code)) return;
-                if (code === "HERO" && !node.closest("[data-photo-content]")) openDesign("cover", true);
+                if (bookMode && node.closest("[data-book-signature]")) editSection("HERO");
+                else if (bookMode && node.closest("[data-letter]")) editSection("WELCOME");
+                else if (bookMode && code === "HERO" && node.closest("[data-cover-portrait]") && picking) editSection("HERO");
+                else if (code === "HERO" && !node.closest("[data-photo-content]")) openDesign("cover", true);
                 else editSection(code);
               } : undefined} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-              <InvitationPreview previewMode={coverDevice} guestPreview={expanded} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"} allowVillaIntro={expanded && playVillaIntro}
+              <InvitationPreview previewMode={coverDevice} guestPreview={expanded && !(bookMode && picking)} coverPreviewFeed={coverMode.feed} previewAfterWedding={tab === "after"} allowVillaIntro={expanded && playVillaIntro}
                 sectionControl={interactive ? code => <button type="button" className={s.chapterEdit}
                   data-edit-chapter={code} onClick={() => editSection(code)}
-                  aria-label={"Изменить: " + (code === "HERO" ? "имена и дату" : chapterTitles[code])}>
+                  aria-label={"Изменить: " + (code === "HERO" ? "имена и дату" : labelsForChapters[code])}>
                   <Pencil size={15} strokeWidth={1.7} aria-hidden/>
                 </button> : undefined}
                 onChooseCover={(!expanded || interactive) && edition === "free" && tab !== "after" ? () => openDesign("cover", true) : undefined}/>

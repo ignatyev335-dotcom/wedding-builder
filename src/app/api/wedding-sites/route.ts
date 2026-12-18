@@ -140,7 +140,7 @@ export async function POST(request: Request) {
             ]),
             customContent: JSON.stringify({
               designPolicy: tieredDesignPolicy,
-              russianEdition: "SUMMER",
+              russianEdition: "BOOK",
               photoComposer: photoStudio ? {
                 ...newPhotoStudioComposer,
                 palette: data.photoPalette ?? newPhotoStudioComposer.palette,

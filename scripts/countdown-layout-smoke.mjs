@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const origin = "http://127.0.0.1:3000";
+const origin = process.env.STUDIO_INTEGRATION_ORIGIN || "http://127.0.0.1:3000";
 const demos = {
   firebird: "2027-08-21T16:00",
   "in-frame": "2027-08-14T18:40",
@@ -35,10 +35,11 @@ try {
   await page.route("**/*", route => {
     const request = route.request();
     const url = new URL(request.url());
-    const allowed = url.origin === origin && /^\/(demo|_next|vowly|fonts)\//.test(url.pathname);
+    const allowed = url.origin === origin && /^\/(demo|_next|vowly|fonts|invitations)\//.test(url.pathname);
     return allowed && request.method() === "GET" ? route.continue() : route.abort();
   });
   for (const [slug, ceremony] of Object.entries(demos)) {
+    if (process.argv[2] && slug !== process.argv[2]) continue;
     for (const days of [99, 100, 365]) {
       // 02:02:02 exercises the longer Russian plurals on the tower clock.
       await page.clock.setFixedTime(new Date(Date.parse(ceremony + ":00+03:00") - (days * 86400 + 7322) * 1000));

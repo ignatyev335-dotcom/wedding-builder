@@ -1,0 +1,31 @@
+.calendar { container-type:inline-size; width:100%; aspect-ratio:1; position:relative; color:#4e281e;
+  background:url("/invitations/russian-book/calendar.webp") center/cover; }
+.month { position:absolute; inset:20% 20% 27%; text-align:center; }
+.month time { display:block; text-transform:capitalize; color:var(--red); font:400 6.4cqi/1.15 var(--display); }
+.grid { display:grid; grid-template-columns:repeat(7,1fr); margin:1.4cqi 0 0; font:400 4cqi/1 Georgia,serif; font-variant-numeric:tabular-nums; }
+.grid > * { position:relative; height:6.25cqi; display:grid; place-items:center; }
+.grid small { color:#993322; font:600 2.98cqi/1 var(--sans); }
+.grid [data-selected-day] { color:#a61c11; font-weight:bold; }
+.grid [data-selected-day]::before,.grid [data-selected-day]::after {
+  content:""; position:absolute; inset:-3% 3%; border:1.6px solid #bf2416; border-radius:50%; transform:rotate(-19deg);
+}
+.grid [data-selected-day]::after { inset:-8% 0; transform:rotate(21deg); }
+.watch { width:min(92%,480px); margin:32px auto 0; container-type:inline-size; isolation:isolate; display:grid; position:relative;
+  grid-template-columns:1.2fr repeat(3,1fr); gap:3%; align-items:center; }
+.watch::before { content:""; position:absolute; z-index:-1; inset:47% -3% 46%;
+  background:linear-gradient(#99370b,#ffde80 34%,#9f3f06); box-shadow:0 4px 6px #9f642557; }
+.watch > div { background:radial-gradient(ellipse at 38% 30%,#fffef3,#ffeec7 74%,#b69465); aspect-ratio:1;
+  border-radius:50%; display:grid; align-content:center; justify-items:center; gap:1cqi; position:relative;
+  box-shadow:0 2px 2px #fff3ad inset,0 -2px 3px #896333 inset,1px 5px 0 #915e2a,4px 10px 14px #562c1740; }
+.watch > div::before { content:""; position:absolute; inset:-3%; border-radius:50%; z-index:-1;
+  background:conic-gradient(#9d6727,#fce59f,#7c4112,#cf9149,#fff6c1,#93511e,#fdf5ae,#9d6727); }
+.watch strong { white-space:nowrap; height:10cqi; display:grid; place-content:center; font:400 10cqi/.9 var(--display); color:#94241b; }
+.watch span { font:500 clamp(10px,3cqi,14px)/1.1 var(--sans); }
+@media (prefers-reduced-motion:no-preference) {
+  .watch strong { animation:tick .41s ease-out; }
+  @supports (animation-timeline:view()) {
+    .grid [data-selected-day]::before,.grid [data-selected-day]::after { animation:circle linear both; animation-timeline:view(); animation-range:entry 0% cover 42%; }
+  }
+}
+@keyframes tick { from { transform:perspective(130px) rotateX(-58deg); } }
+@keyframes circle { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
