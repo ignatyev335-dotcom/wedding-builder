@@ -46,7 +46,7 @@ test("catalog shows only current designs; demo cards never link out", async () =
   const { CatalogDesigns } = await import(location(files[0]));
   for (const mode of ["live", "demo"]) {
     const html = renderToStaticMarkup(createElement(CatalogDesigns, { mode }));
-    assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([,name]) => name), ["Кадр", "Minimal Whisper", "Жар-птица"]);
+    assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([,name]) => name), ["Фотоприглашение", "Минимализм", "Русская свадьба"]);
     assert.equal((html.match(/<article\b/g) || []).length, 3);
     assert.doesNotMatch(html, /Фотостудия|Красное окно|Villa Toscana|Фарфор|План сада|Legacy/ui);
     if (mode === "live") {

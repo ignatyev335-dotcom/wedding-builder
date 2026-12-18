@@ -288,6 +288,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       status: undefined,
       draftVersion: undefined,
       designPolicy: undefined,
+      russianEdition: undefined,
       hiddenBlocks: [],
       coverFont: null,
       coverLayout: undefined,

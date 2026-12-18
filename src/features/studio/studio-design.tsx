@@ -28,7 +28,7 @@ import s from "./studio.module.css";
 const panelLoading = () => <p role="status" className={s.caption}>Открываем настройки…</p>;
 const StudioDecorPanel = dynamic(() => import("./studio-decor-panel").then(m=>m.StudioDecorPanel), {loading:panelLoading});
 
-type Choice = { code: ThemeCode; composer?: PhotoComposer };
+type Choice = { code: ThemeCode; composer?: PhotoComposer; russianEdition?: "SUMMER" };
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
 type Props = {
   tool: "photo" | "text";
@@ -54,11 +54,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   const legacyPhoto = edition === "legacy" && v.currentTheme === "EDITORIAL" && !composer;
-  const selectedName = legacyPhoto ? "В кадре" : selected.name;
+  const legacyRussian = v.currentTheme === "FIREBIRD" && !v.russianEdition;
+  const selectedName = legacyPhoto ? "В кадре" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
   const previousName = previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
   // Archived projects retain their current design outside the picker and comparison.
-  const archived = legacyPhoto || !selectableEditorialThemes.includes(selected);
+  const archived = legacyPhoto || legacyRussian || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer;
   const changeTool = (next: typeof tool) => {
@@ -79,10 +80,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     // opts it in. Undo can restore the old cover, including the missing marker.
     const next = code !== "EDITORIAL" ? v.photoComposer
       : undo ? previous?.composer : v.photoComposer ?? newPhotoStudioComposer;
-    if (code !== v.currentTheme || next !== v.photoComposer) {
+    const russianEdition = undo ? previous?.russianEdition : code === "FIREBIRD" ? "SUMMER" : v.russianEdition;
+    if (code !== v.currentTheme || next !== v.photoComposer || russianEdition !== v.russianEdition) {
       // Do not reopen an old hidden date/music tab when leaving an author theme.
       onChooseTemplate();
-      setPrevious({ code: v.currentTheme, composer: v.photoComposer });
+      setPrevious({ code: v.currentTheme, composer: v.photoComposer, russianEdition: v.russianEdition });
+      if (russianEdition !== v.russianEdition) useWeddingStore.setState({ russianEdition });
       if (code !== v.currentTheme) v.setCurrentTheme(code);
       if (next !== v.photoComposer) {
         v.setPhotoComposer(next);
@@ -98,11 +101,11 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const templates = section === "templates" && <div className={d.gallery} aria-label="Коллекция шаблонов">
       <h1 className={s.visuallyHidden}>Шаблоны</h1>
       {edition !== "legacy" && <p className={d.catalogNote}>
-        «Кадр» можно опубликовать бесплатно. Премиум-шаблоны можно примерить до оплаты.
+        «Фотоприглашение» можно опубликовать бесплатно. Премиум-шаблоны можно примерить до оплаты.
       </p>}
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
-          const chosen = item.code === v.currentTheme && !legacyPhoto;
+          const chosen = item.code === v.currentTheme && !archived;
           const withPhoto = isPhotoTheme(item.code);
           return <div key={item.slug} className={d.tile}>
             <button type="button" className={d.theme} aria-pressed={chosen}
@@ -175,7 +178,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
       {isPhotoTheme(selected.code) && <p>{selected.code === "FIREBIRD" ? "Добавьте ваш портрет. Нажмите «Просмотр», чтобы открыть расписную шкатулку глазами гостей." : selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
-        Перейти на «Кадр» <ArrowRight size={17} aria-hidden="true"/>
+        Перейти на «Фотоприглашение» <ArrowRight size={17} aria-hidden="true"/>
       </button>}
       {selected.code === "VILLA_TOSCANA" && previewIntro && <button type="button" className={d.edit}
         onClick={(event) => previewIntro(event.currentTarget)}><Eye size={16} aria-hidden="true"/> Посмотреть открытие конверта</button>}
@@ -183,7 +186,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools} data-inactive={split && tool !== "photo" || undefined}>
       <MediaPanel scope="cover"/>
     </section>
-    {selected.code === "WHISPER" && hasPortrait && <section className={d.coverText} aria-label="Композиция Minimal Whisper">
+    {selected.code === "WHISPER" && hasPortrait && <section className={d.coverText} aria-label="Композиция Минимализм">
       <h2>Композиция обложки</h2>
       <div className={d.whisperChoices}>
         <button type="button" className={d.edit} aria-pressed={v.coverLayout !== "BELOW"}

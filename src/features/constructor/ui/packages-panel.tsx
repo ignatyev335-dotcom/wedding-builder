@@ -273,7 +273,7 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
   const showControls = stage !== "clean" || locked || showPhoto;
   const message = locked
     ? ["Бесплатный предпросмотр", (published ? "Гости по вашей ссылке видят прежнюю версию. " : "") +
-      "Этот премиум-дизайн пока можно только примерить. Чтобы опубликовать приглашение бесплатно, выберите «Кадр»."]
+      "Этот премиум-дизайн пока можно только примерить. Чтобы опубликовать приглашение бесплатно, выберите «Фотоприглашение»."]
     : stage === "clean" ? null : labelByStage[stage];
 
   return (

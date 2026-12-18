@@ -213,16 +213,17 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
   </>);
 
   const root = s.story+" wedding-site-preview";
+  const summer = d.russianEdition === "SUMMER";
   if (rehearsal) return <div className="public-invitation" data-invitation-ready="true" data-public-theme="FIREBIRD">
     {!canReply && <p data-rsvp-hidden="">{after ? "После свадьбы гости не видят анкету." : "Анкета сейчас скрыта в приглашении. Здесь её можно проверить."}</p>}
-    <article className={root} data-invitation-theme="FIREBIRD" lang={language.toLowerCase()}>{chapters.RSVP}</article>
+    <article className={root} data-summer={summer || undefined} data-invitation-theme="FIREBIRD" lang={language.toLowerCase()}>{chapters.RSVP}</article>
   </div>;
 
   return <article className={root} data-invitation-theme="FIREBIRD" lang={language.toLowerCase()}
-    data-demo={showcase || undefined} data-reader={!editing || undefined}>
+    data-summer={summer || undefined} data-demo={showcase || undefined} data-reader={!editing || undefined}>
     <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       <FirebirdCover key={editing ? "editor" : "guest"} first={d.partnerOneName} second={d.partnerTwoName} date={d.weddingDate}
-        language={language} {...cover} casketCrop={crop} editing={editing} postWedding={after}/>
+        language={language} {...cover} casketCrop={crop} editing={editing} postWedding={after} summer={summer}/>
       {control?.("HERO")}
     </section>
     {after ? leaf("POST_WEDDING",<>
@@ -234,7 +235,7 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
     </>) : order[0] === "WELCOME" && chapters.WELCOME}
     <div className={s.chapters+" wedding-sortable-blocks"}>{order.map(code => code === "WELCOME" && order[0] === code ? null : chapters[code])}</div>
     <footer className={s.farewell}>
-      <div><Embroidery kind="doves"/><p>{word("С любовью","With love","爱你们的")}</p><strong>{names}</strong></div>
+      <div>{summer ? <Vine/> : <Embroidery kind="doves"/>}<p>{word("С любовью","With love","爱你们的")}</p><strong>{names}</strong></div>
       {showcase && !after && <Link className={s.action} href="/demo/firebird/after-wedding">Как выглядит после свадьбы</Link>}
       {!d.removeBranding && <small>{platform.footerText} {!platform.footerText.toLowerCase().includes("vowly") &&
         <Link href="/">Пара зовёт</Link>}</small>}

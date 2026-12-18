@@ -333,6 +333,11 @@ test("Firebird demo tells the complete story, while hidden or reordered chapters
   globalThis.__chapterDraft = data;
   const paint = () => renderToStaticMarkup(createElement(InvitationPreview, {isPublic:false}));
   const full = paint();
+  assert.match(chapter(full,"HERO"), /data-summer="true"/);
+  assert.match(full, /data-invitation-theme="FIREBIRD"/);
+  globalThis.__chapterDraft = {...data, russianEdition:undefined};
+  assert.doesNotMatch(paint(), /data-summer/);
+  globalThis.__chapterDraft = data;
   for (const key of ["HERO","WELCOME",...data.blockOrder]) chapter(full,key);
   assert.match(full, /Дорогие Анна и Илья/);
   assert.match(full, /firebird\/after-wedding/);

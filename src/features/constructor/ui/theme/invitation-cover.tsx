@@ -48,6 +48,7 @@ type CoverProps = {
   coverFont?: FontCode | null;
   coverLayout?: CoverLayoutCode;
   casketCrop?: CoverCrop;
+  summer?: boolean;
   casketMobileCrop?: CoverCrop;
   photoComposer?: PhotoComposer;
   coverPreviewFeed?: CoverPreviewFeed;
@@ -76,7 +77,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 
 /** Shared by the gallery, the live editor, the demo and the public link. */
 export function InvitationCover({
-  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName,
+  theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName, summer = true,
   coverLayout, coverFocusDesktop, coverFocusMobile, casketCrop, casketMobileCrop, coverFont,
   photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo, villaIntro, villaIntroKey, villaScrollTo,
 }: CoverProps) {
@@ -102,7 +103,7 @@ export function InvitationCover({
     ? new Intl.DateTimeFormat(locale[language], { weekday: "long", timeZone: "UTC" }).format(date)
     : "";
   if (selected?.code === "FIREBIRD") {
-    return <FirebirdCover casketCrop={casketCrop} casketMobileCrop={casketMobileCrop}
+    return <FirebirdCover summer={summer} casketCrop={casketCrop} casketMobileCrop={casketMobileCrop}
       first={first} second={second} date={weddingDate} language={language}
       photo={photo} mobilePhoto={mobilePhoto} compact={compact} postWedding={postWedding}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}/>;

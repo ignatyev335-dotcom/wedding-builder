@@ -3,7 +3,7 @@ import { asDemoTrack, folkSoundtracks } from "@/features/onboarding/lib/folk-sou
 
 export const editorialThemes = [
   { slug: "letter", code: "CLASSIC", name: "Письмо", note: "Бумага, типографика и сургучная печать", color: "#782642", background: "#fff7f0", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
-  { slug: "in-frame", code: "EDITORIAL", name: "Кадр", note: "Ваша фотография, своя надпись и одна палитра для всего приглашения", color: "#795443", background: "#faf3e9", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
+  { slug: "in-frame", code: "EDITORIAL", name: "Фотоприглашение", note: "Ваша фотография, своя надпись и одна палитра для всего приглашения", color: "#795443", background: "#faf3e9", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
   { slug: "garden-plan", code: "BOTANICAL", name: "План сада", note: "Иллюстрированный маршрут в ботанических тонах", color: "#285b4e", background: "#f0f5eb", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
   { slug: "white-space", code: "MINIMAL", name: "Белое поле", note: "Швейцарская типографика, киноварь и широкие поля", color: "#a33224", background: "#f4f1eb", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
   { slug: "sunwoven", code: "BOHO", name: "Тёплый лён", note: "Тканая фактура, песок и выцветшие на солнце краски", color: "#88462e", background: "#f1e2c9", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
@@ -21,9 +21,9 @@ export const editorialThemes = [
   { slug: "lacquer-roses", code: "FOLK_BLOOM", name: "Розы на лаке", note: "Садовые розы, золотые усики и глубокий красный лак", color: "#80283f", background: "#2b111b", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
   { slug: "silver-frost", code: "FOLK_FROST", name: "Иней и серебро", note: "Северное окно, морозные ветви и синий бархат", color: "#274766", background: "#eaf1f4", music: asDemoTrack(folkSoundtracks.silver) },
   { slug: "linen-vow", code: "FOLK_LINEN", name: "Льняный обет", note: "Льняной свадебный рушник с мареновой вышивкой и птицами", color: "#772d30", background: "#faf3e6", music: asDemoTrack(folkSoundtracks.thread) },
-  { slug: "minimal-whisper", code: "WHISPER", name: "Minimal Whisper", note: "Льняная бумага, веточки и тонкие засечки; обложка с фото или без", color: "#6c7359", background: "#f8f6f0", music: { title: "Тишина", url: "" } },
+  { slug: "minimal-whisper", code: "WHISPER", name: "Минимализм", note: "Льняная бумага, веточки и тонкие засечки; обложка с фото или без", color: "#6c7359", background: "#f8f6f0", music: { title: "Тишина", url: "" } },
   { slug: "villa-toscana", code: "VILLA_TOSCANA", name: "Villa Toscana", note: "Сургуч, каменный свод и тосканский пейзаж", color: "#414C38", background: "#F6F1E7", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
-  { slug: "firebird", code: "FIREBIRD", name: "Жар-птица", note: "Расписная шкатулка, золотые перья и свадебный наигрыш", color: "#b33320", background: "#081e1a", music: { title: "Зорька над рекой", url: "/vowly/firebird/firebird-dawn.mp3" } },
+  { slug: "firebird", code: "FIREBIRD", name: "Русская свадьба", note: "Летняя роспись, вышивка и свадебный наигрыш", color: "#b33320", background: "#fff8ec", music: { title: "Зорька над рекой", url: "/vowly/firebird/firebird-dawn.mp3" } },
 ] as const satisfies readonly { slug: string; code: ThemeCode; name: string; note: string; color: string; background: string; music: { title: string; url: string } }[];
 
 /** The two illustrated designs have no portrait, even if a separate gallery is attached. */

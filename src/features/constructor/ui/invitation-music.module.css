@@ -20,6 +20,7 @@
   hyphens: none;
 }
 .bar:has(+ [data-invitation-theme="FIREBIRD"]) { --paper: #132821; --ink: #ffe4ab; --trim: #c2915744; }
+.bar:has(+ [data-invitation-theme="FIREBIRD"][data-summer]) { --paper:#fffbf2; --ink:#90221b; --trim:#b57a5344; }
 .bar:has(+ [data-invitation-theme="FOLK"]) { --paper: #fff3da; --ink: #791c18; }
 .bar:has(+ [data-invitation-theme="VILLA_TOSCANA"]) { --paper: #f7f1e6; --ink: #404629; }
 .track, .bar button { display: flex; align-items: center; gap: 8px; }

@@ -19,13 +19,13 @@ test("all demonstrations have an ordered programme and the countdown targets the
   }
 });
 
-test("the shared picker offers exactly Kadr, Minimal Whisper and Firebird in order", async () => {
+test("the shared picker offers exactly three Russian template names in order", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
-    ["EDITORIAL", "in-frame", "Кадр"],
-    ["WHISPER", "minimal-whisper", "Minimal Whisper"],
-    ["FIREBIRD", "firebird", "Жар-птица"],
+    ["EDITORIAL", "in-frame", "Фотоприглашение"],
+    ["WHISPER", "minimal-whisper", "Минимализм"],
+    ["FIREBIRD", "firebird", "Русская свадьба"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));

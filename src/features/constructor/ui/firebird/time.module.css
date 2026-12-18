@@ -70,3 +70,19 @@
 @keyframes turn { from { transform:perspective(240px) rotateX(-52deg); opacity:.4; } }
 @keyframes swing { from { transform:rotate(-25deg); } to { transform:rotate(25deg); } }
 @keyframes bloom { from { transform:translateY(-8%) scale(1.13); } }
+
+[data-summer] .arch { max-width:415px; background:#fffef9; padding:24px 0; border:1px solid #e6d4bb; box-shadow:0 4px #fff,0 5px #dcceb7,0 9px #fff,0 10px #dfcfb4,0 19px 30px #68452921; }
+[data-summer] .arch::before { inset:7px; background:none; border:1px solid #ccab74; border-radius:0; box-shadow:none; }
+[data-summer] .crown { aspect-ratio:5; width:45%; margin:0 auto 15px; background:url("/vowly/firebird/painted.webp") center 12% / 100% auto; mask-image:radial-gradient(ellipse,#000 38%,transparent 73%); filter:none; }
+[data-summer] .month { background:none; border-top:1px solid #dbbda1; box-shadow:none; }
+[data-summer] .month strong { color:white; background:#b2221c; }
+[data-summer] .month strong::before { background:none; border:1px solid #be3b21; border-radius:50%; inset:-4% 1%; transform:rotate(35deg); }
+[data-summer] .clock { filter:none; width:min(100%,520px); margin-top:32px; }
+[data-summer] .tower { display:none; }
+[data-summer] .dials { background:none; margin:0; border:0; padding:0; box-shadow:none; gap:2.5cqi; }
+[data-summer] .dial {
+  color:#962318; background:linear-gradient(#fffefa,#fff9ed 49%,#efdac7 50%,#fffdfa 51%,#fff4e0);
+  border:1px solid #dab687; border-radius:5px; padding:0 0 3cqi; box-shadow:0 3px #d4ae84,0 8px 14px #66311421;
+}
+[data-summer] .dial strong { height:21cqi; text-shadow:none; font:400 .93em/1 Georgia,serif; font-variant-numeric:tabular-nums; }
+[data-summer] .dial span { font:500 clamp(11px,3.8cqi,16px)/1.2 var(--theme-body); color:#64402b; }

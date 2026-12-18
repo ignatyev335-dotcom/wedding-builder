@@ -215,7 +215,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <fieldset disabled={inactive} className={s.templates}>
             <legend className={s.sr}>{copy.styleTitle || "Выберите шаблон"}</legend>
             <p className={s.pickerNote} data-product-field="quiz.styleDescription">
-              {copy.styleDescription || "«Кадр» и два премиум-шаблона можно примерить бесплатно. Имена и дата сохранятся."}
+              {copy.styleDescription || "«Фотоприглашение» и два премиум-шаблона можно примерить бесплатно. Имена и дата сохранятся."}
             </p>
             <div className={s.choices}>
               {choices.map((item) => (

@@ -101,7 +101,7 @@ test("an owner-scoped demo project list never degrades to all projects", () => {
 });
 
 test("template-managed designs show their actual template and no ineffective legacy controls", () => {
-  for (const [name, customizable] of [["Кадр", true], ["Minimal Whisper", false], ["Жар-птица", false], ["Красное окно", false], ["Villa Toscana", false]]) {
+  for (const [name, customizable] of [["Фотоприглашение", true], ["Минимализм", false], ["Русская свадьба", false], ["Красное окно", false], ["Villa Toscana", false]]) {
     const page = render(AdminEditorAppearance, {
       draft: { ...sample, designThemeId: "dormant-theme-id" }, appearance: { kind: "template", name, customizable },
       updateDraft() {},

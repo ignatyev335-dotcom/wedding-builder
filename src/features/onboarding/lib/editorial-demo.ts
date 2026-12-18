@@ -220,6 +220,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     ];
     return {
       ...demo, designPolicy: tieredDesignPolicy, slug: "firebird-demo",
+      russianEdition: "SUMMER",
       partnerOneName: "Александр", partnerTwoName: "Валентина",
       weddingDate: "2027-08-21", ceremonyTime: "16:00",
       coverPhoto: art("portrait"), heroImageDesktop: art("portrait"), heroImageMobile:null,

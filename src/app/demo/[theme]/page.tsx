@@ -36,7 +36,7 @@ export default async function EditorialDemoPage({ params }: Props) {
           {selectable ? "Выбрать стиль" : "Выбрать другой стиль"} <ArrowUpRight size={16} aria-hidden="true" />
         </Link>
       </header>
-      {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Minimal Whisper">
+      {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">
         <Link aria-current="page" href="/demo/minimal-whisper">Без фото</Link>
         <Link href="/demo/minimal-whisper/photo">Большое фото</Link>
         <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>

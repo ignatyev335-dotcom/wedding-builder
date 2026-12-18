@@ -7,7 +7,7 @@ import { getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import styles from "../../[theme]/page.module.css";
 
 const photo = "/vowly/whisper/portrait.webp";
-export const metadata = { title: "Minimal Whisper — фотообложки | Пара зовёт" };
+export const metadata = { title: "Минимализм — фотообложки | Пара зовёт" };
 export function generateStaticParams() { return [{ variant: "photo" }, { variant: "frame" }]; }
 
 export default async function WhisperDemoVariant({ params }: { params: Promise<{ variant: string }> }) {
@@ -19,10 +19,10 @@ export default async function WhisperDemoVariant({ params }: { params: Promise<{
   return <>
     <header className={styles.bar}>
       <Link href="/#templates" className={styles.back}>К шаблонам</Link>
-      <span className={styles.note}>Пример · Minimal Whisper</span>
+      <span className={styles.note}>Пример · Минимализм</span>
       <Link href="/create?theme=minimal-whisper" className={styles.use}>Выбрать стиль</Link>
     </header>
-    <nav className={styles.whisperChoices} aria-label="Обложки Minimal Whisper">
+    <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">
       <Link href="/demo/minimal-whisper">Без фото</Link>
       <Link aria-current={variant === "photo" ? "page" : undefined} href="/demo/minimal-whisper/photo">Большое фото</Link>
       <Link aria-current={variant === "frame" ? "page" : undefined} href="/demo/minimal-whisper/frame">Фото в арке</Link>

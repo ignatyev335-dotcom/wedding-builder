@@ -152,6 +152,7 @@ export function PublicInvitation({
       ) : isCoverTheme(initialData.currentTheme) ? (
         <InvitationCover
           theme={initialData.currentTheme}
+          summer={initialData.russianEdition === "SUMMER"}
           partnerOneName={initialData.partnerOneName}
           partnerTwoName={initialData.partnerTwoName}
           weddingDate={initialData.weddingDate}

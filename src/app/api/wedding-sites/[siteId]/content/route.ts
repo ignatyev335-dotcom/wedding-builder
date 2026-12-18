@@ -55,6 +55,7 @@ const contentSchema = z.object({
   // Only an explicit opt-in can change a legacy draft. Omission retains
   // the existing marker when a tab running an older editor sends a save.
   designPolicy: z.literal(tieredDesignPolicy).optional(),
+  russianEdition: z.literal("SUMMER").nullish(),
   moduleVisibility: z.record(z.enum(optionalModules), z.boolean()),
   hiddenBlocks: z.array(z.enum(extraBlockCodes)).max(extraBlockCodes.length).refine(unique).optional(),
   timelineEvents: z.array(z.object({

@@ -55,9 +55,9 @@ test("dashboard keeps snapshot totals distinct from dated activity, including ed
   assert.match(html, /Анонимных профилей: 6/);
   assert.match(html, /2 опубликовано из 3 созданных\./);
   assert.match(html, /67%/);
-  assert.match(html, /Minimal Whisper/);
-  assert.match(html, /Кадр/);
-  assert.match(html, /Жар-птица/);
+  assert.match(html, /Минимализм/);
+  assert.match(html, /Фотоприглашение/);
+  assert.match(html, /Русская свадьба/);
   assert.match(html, /01:30/);
   assert.match(html, /aria-current="page"/);
   assert.match(html, /href="\?section=projects"/);
@@ -100,7 +100,7 @@ test("template overview groups retired and unfamiliar designs without exposing i
     },
   });
   assert.match(html, /Другие оформления<\/span><b>4<\/b>/);
-  assert.match(html, /Кадр/);
+  assert.match(html, /Фотоприглашение/);
   assert.doesNotMatch(html, /TEST_LEGACY_CODE|<span>Письмо<\/span>|Красное окно|Villa Toscana/);
   assert.match(html, /id="admin-dynamics"/);
 });

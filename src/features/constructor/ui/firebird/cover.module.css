@@ -159,7 +159,7 @@
   .cover *, .cover *::after { animation:none!important; transition:none!important; }
 }
 .cover[data-compact] { aspect-ratio:4/5; }
-.thumbnail { position:absolute; inset:0; background:url("/vowly/firebird/casket.webp") center/100% 100%; }
+.thumbnail { position:absolute; inset:0; background:url("/vowly/firebird/painted.webp") center/100% 100%; }
 .thumbnail .portrait { inset:5% auto auto 50%; transform:translateX(-50%); width:56%; height:auto; aspect-ratio:2/3; border-radius:50% 50% 8px 8px; overflow:hidden; box-shadow:0 0 0 1.1cqi #d3a250,0 0 0 2cqi #4d1b09,0 10px 30px #030602; }
 .cover[data-compact] .dedication {
   position:absolute; inset:auto 0 0; padding:20% 4% 5%; z-index:1; gap:1.2cqi;
@@ -178,4 +178,45 @@
   .stage { margin:42px auto 95px; }
   .dedication { padding-top:30px; }
   .seal em { top:calc(100% + 21px); }
+}
+[data-summer].cover { --gold:#7d4227; background:#fff9ed; }
+.cover[data-summer]:not([data-compact])::before {
+  background:linear-gradient(transparent 88%,#fff9ed),url("/vowly/firebird/summer-table.webp") center/100% 100%;
+}
+.cover[data-summer]:not([data-compact])::after { content:none; }
+.cover[data-summer] .dedication { text-shadow:none; padding-top:clamp(22px,4svh,54px); }
+.cover[data-summer] .names { color:#a32520; text-shadow:0 1px #fff; max-width:76%; font-size:calc(clamp(36px,9.3cqi,64px) * var(--fit)); }
+.cover[data-summer] .kicker { font:600 clamp(10px,2.6cqi,13px)/1.5 var(--studio-sans); letter-spacing:.16em; text-transform:uppercase; }
+.cover[data-summer][data-compact] .dedication { background:linear-gradient(transparent,#fff8eb 48%); padding:22% 0 4%; }
+.cover[data-summer][data-compact] .names { font-size:calc(10cqi * var(--fit)); max-width:96%; }
+.summerStage {
+  display:block; position:relative; isolation:isolate; width:min(66cqi,clamp(176px,calc(64svh - 260px),425px));
+  aspect-ratio:2/3; margin:clamp(20px,3.8svh,48px) auto 96px; container:inline-size;
+  box-shadow:0 0 0 2px #debb83, 2px 6px 0 #b48144, 4px 10px 0 #815130, 9px 22px 24px #70320b55;
+}
+.mat { display:block; position:absolute; inset:0; background:#fff6e2; overflow:hidden; }
+.mat::after { content:""; position:absolute; inset:0; box-shadow:inset 0 0 18px #3e210587; border:5px double #f5d399; }
+.doors { position:absolute; inset:0; perspective:600cqi; pointer-events:none; }
+.doors canvas { position:absolute; max-width:none; width:200%; height:150%; left:-50%; top:-25%; opacity:0; }
+.doors canvas[data-ready] { opacity:1; }
+.doors canvas[data-ready] ~ span { display:none; }
+.doors span { position:absolute; inset:0 50% 0 0; transform-origin:left; background:url("/vowly/firebird/painted.webp") left / 200% 100%; transition:transform 1.4s; }
+.doors span:last-child { inset:0 0 0 50%; transform-origin:right; background-position:right; }
+[data-doors=open] .doors span { transform:rotateY(-119deg); }
+[data-doors=open] .doors span:last-child { transform:rotateY(119deg); }
+.summerStage .latch { position:absolute; inset:0; border:0; padding:0; background:none; cursor:pointer; color:#97211b; width:100%; height:100%; }
+.latch span { position:absolute; inset:0; display:flex; gap:9%; justify-content:center; align-items:center; transition:opacity .22s; }
+.latch b { font:400 18cqi/1 "Firebird",serif; text-shadow:1px 2px #fffaec; }
+[data-doors=open] .latch span { opacity:0; }
+[data-doors=closed] .latch span { transition-delay:1.28s; }
+.latch em { position:absolute; top:calc(100% + 26px); left:50%; transform:translateX(-50%); white-space:nowrap; padding:14px 24px; border-radius:40px; background:#a52220; color:white; font:500 14px/1.3 var(--studio-sans); box-shadow:0 5px 12px #78250c22; }
+[data-doors=open] .latch em { color:#862715; background:#fff9ec; }
+@container casket (max-width:680px) {
+  .summerStage { width:min(66cqi,clamp(165px,calc(60svh - 214px),356px)); }
+  .cover[data-summer]:not([data-compact])::before { background-image:linear-gradient(transparent 88%,#fff9ed),url("/vowly/firebird/summer-mobile.webp"); }
+  .cover[data-summer] .dedication { padding-inline:2%; }
+  .cover[data-summer]:not([data-compact]) .names { max-width:93%; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .doors span,.latch span { transition:none; }
 }

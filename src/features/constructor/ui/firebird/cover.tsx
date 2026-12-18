@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import type { CoverFocus, LanguageCode } from "@/entities/wedding/model";
 import { invitationDay } from "../theme/invitation-time";
 import { cropPosition, cropZoom, cropFit, type CoverCrop } from "@/features/constructor/lib/photo-composer";
@@ -24,10 +24,39 @@ type Props = {
   coverFocusDesktop?: CoverFocus|null; coverFocusMobile?:CoverFocus|null;
   casketCrop?:CoverCrop; casketMobileCrop?:CoverCrop;
   compact?:boolean; postWedding?:boolean; editing?:boolean;
+  summer?:boolean;
 };
 
+function PaintedDoors({open}:{open:boolean}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const change = useRef<((open:boolean, instant?:boolean)=>void) | undefined>(undefined);
+  useEffect(()=>{
+    const node = canvas.current;
+    if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const controller = new AbortController();
+    const restore = () => {
+      controller.abort();
+      change.current = undefined;
+      delete node.dataset.ready;
+    };
+    node.addEventListener("webglcontextlost",restore,{signal:controller.signal});
+    import("./shutters").then(({makeShutters})=>makeShutters(node,controller.signal)).then(draw=>{
+      if (!draw || controller.signal.aborted) return;
+      change.current = draw;
+      draw(node.dataset.open==="true",true);
+      node.dataset.ready = "true";
+    }).catch(restore);
+    return restore;
+  },[]);
+  useEffect(()=>{ change.current?.(open,matchMedia("(prefers-reduced-motion: reduce)").matches); },[open]);
+  return <span aria-hidden="true" className={s.doors}>
+    <canvas ref={canvas} data-open={open}/>
+    <span/><span/>
+  </span>;
+}
+
 export function FirebirdCover({ first, second, date, photo, mobilePhoto, coverFocusDesktop, coverFocusMobile,
-  casketCrop, casketMobileCrop, compact, language, postWedding, editing }:Props) {
+  casketCrop, casketMobileCrop, compact, language, postWedding, editing, summer }:Props) {
   const [unsealed, setUnsealed] = useState(Boolean(editing));
   const open = unsealed || postWedding;
   const src = photo || mobilePhoto;
@@ -55,7 +84,7 @@ export function FirebirdCover({ first, second, date, photo, mobilePhoto, coverFo
       unoptimized loading={compact ? "lazy" : "eager"} fetchPriority={compact ? "auto" : "high"}/>
   </picture> : <span className={s.landscape}/>;
   return <span data-invitation-cover="firebird" className={s.cover} style={style}
-    data-compact={compact || undefined} data-doors={open ? "open" : "closed"}>
+    data-summer={summer || compact || undefined} data-compact={compact || undefined} data-doors={open ? "open" : "closed"}>
     <span className={s.dedication}>
       {!compact && <span className={s.kicker}>{postWedding ? words[3] : words[0]}</span>}
       <Title className={s.names} data-photo-content="">
@@ -63,7 +92,18 @@ export function FirebirdCover({ first, second, date, photo, mobilePhoto, coverFo
       </Title>
       {stamp && <time dateTime={date}>{stamp}</time>}
     </span>
-    {compact ? <span className={s.thumbnail}>{portrait}</span> :
+    {compact ? <span className={s.thumbnail}>{portrait}</span> : summer ?
+      <span className={s.summerStage}>
+        <span className={s.mat}>{portrait}</span>
+        {!postWedding && !editing && <>
+          <PaintedDoors open={!!open}/>
+          <button type="button" className={s.latch} aria-expanded={!!open}
+            aria-label={open ? words[2] : words[1]} onClick={e=>{ e.stopPropagation(); setUnsealed(!open); }}>
+            <span aria-hidden="true"><b>{first.trim().slice(0,1)}</b><b>{second.trim().slice(0,1)}</b></span>
+            <em>{open ? words[2] : "Открыть приглашение"}</em>
+          </button>
+        </>}
+      </span> :
       <span className={s.stage}>
         <span className={s.box}>
           <span className={s.inner}>{portrait}</span>
