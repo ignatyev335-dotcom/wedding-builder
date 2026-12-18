@@ -123,7 +123,7 @@ try {
       try {
         const publicPage = await guest.goto(publicUrl);
         assert.equal(publicPage.status(), 200);
-        await guest.locator(".wedding-site-preview [data-vowly-block=\"TIMELINE\"]").waitFor();
+        await guest.locator("article[data-edition=duet] [data-vowly-block=\"TIMELINE\"]").waitFor();
         const publicHtml = await publicPage.text();
         for (const internal of [first, contact]) {
           assert.ok(!publicHtml.includes(internal), "Guest HTML and RSC payload omit private crew text");

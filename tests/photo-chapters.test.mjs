@@ -49,6 +49,7 @@ function render({ theme = "EDITORIAL", pack, finish, free = true, published = tr
   const demo = makeEditorialDemo(editorialThemes.find(({ code }) => code === theme));
   globalThis.__chapterDraft = {
     ...demo, siteId: guest ? "synthetic-wedding" : demo.siteId,
+    venuePhoto:null, coordinatorPhoto:null,
     designPolicy: free ? "TEMPLATE_TIERS" : undefined, postWeddingMode: postWedding, postWeddingAutoEnabled: false,
     photoComposer: { ...defaultPhotoComposer, chapterIcons: pack, chapterFinish: finish },
     moduleVisibility: { ...demo.moduleVisibility, TRANSFER: true },

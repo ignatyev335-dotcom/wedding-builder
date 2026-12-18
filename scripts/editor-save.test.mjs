@@ -215,7 +215,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   globalThis.__editorDB = {
     crewTiming: { findMany: async () => [] },
     weddingData: {
-      findUnique: async () => saved,
+      findUnique: async () => ({...saved,weddingSite:{theme:"EDITORIAL",status:"DRAFT"}}),
       updateMany: async ({ where, data }) => {
         if (where.updatedAt.getTime() !== saved.updatedAt.getTime()) return { count: 0 };
         Object.assign(saved, data);
@@ -374,7 +374,7 @@ test("the 3 MB MP3 boundary fits a real content PATCH, larger replacements are r
   globalThis.__editorDB = {
     crewTiming: { findMany: async () => [] },
     weddingData: {
-      findUnique: async () => saved,
+      findUnique: async () => ({...saved,weddingSite:{theme:"EDITORIAL",status:"DRAFT"}}),
       updateMany: async ({ data }) => { Object.assign(saved, data); return { count: 1 }; },
     },
     weddingSite: { update: async () => ({ id: base.siteId, modules: [] }) },

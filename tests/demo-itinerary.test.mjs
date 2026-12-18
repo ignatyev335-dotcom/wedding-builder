@@ -9,7 +9,6 @@ registerHooks({resolve(specifier, context, next) {
 }});
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
-test("the public catalog only offers Duet", async () => {
 test("all demonstrations have an ordered programme and the countdown targets the ceremony, not arrival", () => {
   for (const theme of editorialThemes) {
     const demo = makeEditorialDemo(theme);
@@ -19,7 +18,7 @@ test("all demonstrations have an ordered programme and the countdown targets the
   }
 });
 
-test("the shared picker offers exactly three Russian template names in order", async () => {
+test("the public catalog only offers Duet", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [

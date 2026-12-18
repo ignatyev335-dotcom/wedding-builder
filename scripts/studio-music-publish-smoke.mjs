@@ -138,7 +138,7 @@ try {
   });
   await guest.goto("/wedding/"+encodeURIComponent(slug));
   await guest.locator("[data-invitation-ready=true]").waitFor();
-  await guest.locator('article[data-chapter-finish="JOURNAL"] [data-photo-names]').getByText("Михаил",{exact:true}).waitFor();
+  await guest.locator('article[data-edition=duet][data-finish="JOURNAL"] [data-photo-names]').getByText("Михаил",{exact:true}).waitFor();
   await guest.locator('[data-vowly-block="WELCOME"]').getByText(greeting,{exact:true}).waitFor();
   assert.equal(await guest.locator("[data-quick-edit]").count(),0);
   assert.equal(await guest.locator("[data-edit-chapter]").count(),0);

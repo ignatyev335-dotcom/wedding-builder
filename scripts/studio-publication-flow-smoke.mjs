@@ -146,7 +146,7 @@ async function checkGuest(guest, site, text) {
   assert.equal(response.status(), 200);
   await guest.locator('main[data-invitation-ready="true"]').waitFor();
   assert.equal(await welcome(guest).textContent(), text);
-  assert.match(await guest.locator(".vowly-signature").innerText(), /Пара зовёт/);
+  assert.match(await guest.locator("article[data-edition=duet] footer a").innerText(), /Пара зовёт/);
   assert.ok(!(await response.text()).includes(privateTask), "crew task must not reach guest HTML or hydration data");
 }
 

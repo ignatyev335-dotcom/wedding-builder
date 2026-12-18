@@ -1,4 +1,5 @@
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
+import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -213,16 +214,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     customQuestions: [],
   };
 
-  if (film) return {
-    ...demo, slug:"duet-demo",
-    blockOrder:["WELCOME","COUNTDOWN","GALLERY","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ","RSVP"],
-    moduleVisibility:{ ...demo.moduleVisibility, TRANSFER:true },
-    galleryPhotos:["walk","laugh","dance"].map(name=>"/vowly/firebird/"+name+".webp"),
-    venueName:"Усадьба у сада", venuePhoto:"/vowly/firebird/estate.webp",
-    transferTime:"17:10", transferMeetingPoint:"Метро «Царицыно», выход № 1",
-    dressMoodboard:["/vowly/firebird/gown.webp","/vowly/firebird/attire.webp"],
-    coordinatorName:"Ксения", coordinatorPhoto:"/vowly/firebird/host.webp",
-  };
+  if (film) return makeDuetDemo(demo);
   if (theme.code === "FIREBIRD") return makeBookDemo(demo);
   if (theme.code === "VILLA_TOSCANA") {
     const moments = [

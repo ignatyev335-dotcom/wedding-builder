@@ -105,10 +105,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const templates = section === "templates" && solo ? (
     <div className={d.single}>
       <div><small>Дизайн приглашения</small><h1>{selected.name}</h1></div>
+      {!hasPortrait && <span className={s.visuallyHidden}>На обложке пример фотографии</span>}
       <button type="button" className={d.thumb} data-editor-theme={selected.slug} data-template-tier="free"
         aria-label="Посмотреть приглашение" onClick={()=>preview?.("HERO")}>
         <InvitationCover compact {...designProof(v, selected.code, "catalog")}/>
         <span className={d.zoom}><Eye size={16}/> Просмотр</span>
+        {!hasPortrait && <span className={d.sample}>Пример фото</span>}
       </button>
       <p>{hasPortrait ? "Обложку можно изменить в любой момент." : "На обложке пример. Дальше добавьте своё фото."}</p>
     </div>

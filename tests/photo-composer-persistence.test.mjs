@@ -36,7 +36,7 @@ const db = globalThis.__studioDb = {
     },
   },
   weddingData: {
-    findUnique: async () => row.data,
+    findUnique: async () => ({ ...row.data, weddingSite:{theme:row.theme, status:row.status} }),
     updateMany: async ({ data }) => {
       Object.assign(row.data, data);
       return { count: 1 };
@@ -48,7 +48,7 @@ const { PATCH } = await import("@/app/api/wedding-sites/[siteId]/content/route")
 const { getWeddingBuilderData } = await import("@/features/constructor/server/get-wedding-builder-data");
 const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
 const { defaultPhotoChapterIcons } = await import("@/features/constructor/lib/photo-chapters");
-const freshPhotoComposer = { ...defaultPhotoComposer, overlay: "BALANCED", palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
+const freshPhotoComposer = { ...defaultPhotoComposer, edition:"DUET", overlay: "BALANCED", palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
 const { useWeddingStore: store } = await import("@/features/constructor/model/wedding-store");
 const { editorContent } = await import("@/features/constructor/lib/persist-site-extras");
 const { readPreviewInvitation } = await import("@/features/wedding/server/publication");
@@ -82,14 +82,14 @@ test("creation rejects archived designs before writing a project", async t => {
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const insert = t.mock.method(db.weddingSite, "create");
   for (const { code, slug } of editorialThemes) {
-    if (["EDITORIAL", "WHISPER", "FIREBIRD"].includes(code)) continue;
+    if (code === "EDITORIAL") continue;
     assert.equal((await requestCreation(code, slug)).status, 400, slug);
   }
   assert.equal(insert.mock.callCount(), 0);
 });
 
 test("archived designs remain editable in saved projects", async () => {
-  for (const theme of ["FOLK", "VILLA_TOSCANA", "FOLK_FROST"]) {
+  for (const theme of ["WHISPER", "FIREBIRD", "FOLK", "VILLA_TOSCANA", "FOLK_FROST"]) {
     await create();
     row.theme = theme;
     row.data.customContent = JSON.stringify({ designPolicy: "TEMPLATE_TIERS" });
@@ -102,9 +102,15 @@ test("archived designs remain editable in saved projects", async () => {
   }
 });
 
-test("all new invitations keep the template policy even when an older editor omits it", async () => {
-  for (const [theme, style] of [["EDITORIAL", "photo-studio"], ["WHISPER", "WHISPER"], ["FIREBIRD", "FIREBIRD"]]) {
-    const draft = await create(theme, style);
+test("current and archived invitations retain template policy with an older editor", async () => {
+  for (const theme of ["EDITORIAL", "WHISPER", "FIREBIRD"]) {
+    await create();
+    if (theme !== "EDITORIAL") {
+      row.theme = theme;
+      row.data.customContent = JSON.stringify({ designPolicy:"TEMPLATE_TIERS",
+        ...(theme==="WHISPER" ? {minimalEdition:"ALBUM"} : {russianEdition:"BOOK"}) });
+    }
+    const draft = await getWeddingBuilderData(row.id);
     assert.equal(draft.currentTheme, theme);
     assert.equal(draft.designPolicy, "TEMPLATE_TIERS");
     store.getState().initialize(draft);
@@ -138,7 +144,8 @@ test("the policy never crosses projects or follows a theme switch; explicit opt-
   store.getState().initialize(legacy);
   assert.equal(store.getState().designPolicy, undefined);
   store.getState().setCurrentTheme("FOLK");
-  assert.equal((await save(editorContent(store.getState()))).status, 200);
+  assert.equal((await save(editorContent(store.getState()))).status, 400);
+  assert.equal(row.theme,"EDITORIAL");
   assert.equal("designPolicy" in JSON.parse(row.data.customContent), false);
   store.getState().initialize(await getWeddingBuilderData(row.id));
   t.mock.method(globalThis, "fetch", async (_url, { body }) => save(JSON.parse(body)));
@@ -175,10 +182,7 @@ test("landing trial palette and cover font travel only to new photo studio proje
     assert.deepEqual(draft.photoComposer, { ...freshPhotoComposer, palette: "BLUE" });
     assert.equal(draft.coverFont, "MARCK");
   }
-  const other = await create("WHISPER", "photo-studio", trial);
-  assert.equal(other.photoComposer, undefined);
-  assert.equal(other.coverFont, null);
-  assert.equal((await readPreviewInvitation(row.id)).photoComposer, undefined);
+  assert.equal((await requestCreation("WHISPER", "photo-studio", trial)).status,400);
 });
 
 test("photo settings round-trip independently, survive omitted patches and never leak to unrelated themes", async () => {
@@ -195,6 +199,8 @@ test("photo settings round-trip independently, survive omitted patches and never
   assert.deepEqual(publishedView(snapshot).photoComposer, composer);
   const switched = { ...content, currentTheme: "WHISPER" };
   delete switched.photoComposer;
+  assert.equal((await save(switched)).status, 400);
+  row.theme = "WHISPER";
   assert.equal((await save(switched)).status, 200);
   assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer, composer);
   assert.equal((await readPreviewInvitation(row.id)).photoComposer, undefined);
@@ -273,6 +279,8 @@ test("cover lettering, both device scales and active headline survive save and p
       assert.equal(guest.photoComposer.customText, textMode === "CUSTOM" ? custom.customText : "");
     }
   }
+  assert.equal((await save({ ...content, currentTheme:"FIREBIRD" })).status,400);
+  row.theme = "FIREBIRD";
   assert.equal((await save({ ...content, currentTheme: "FIREBIRD", photoComposer: custom })).status, 200);
   assert.equal((await readPreviewInvitation(row.id)).photoComposer, undefined);
   assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer, custom);

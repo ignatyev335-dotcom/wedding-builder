@@ -154,6 +154,9 @@ test("only successful saves to a live invitation automatically replace its guest
       process.env.VOWLY_PREMIUM_MODE = "preview";
       const { id } = await create("premium");
       await publish(id);
+      assert.equal((await save(id, { currentTheme:"WHISPER" })).status,400);
+      // Reproduce an existing archived draft with a different live snapshot.
+      await db.weddingSite.update({where:{id},data:{theme:"WHISPER"}});
       assert.equal((await save(id, { currentTheme: "WHISPER" })).status, 200);
       assert.equal((await state(id)).premiumLocked, true);
       assert.equal((await live(id)).currentTheme, "EDITORIAL");

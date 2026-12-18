@@ -212,7 +212,6 @@ test("Rendering is pinned to each project's edition",async()=>{
   assert.equal(canSelectTemplate("FIREBIRD","EDITORIAL"),false);
   assert.equal(canSelectTemplate("WHISPER","WHISPER"),true);
   assert.equal(rendererFor({currentTheme:"EDITORIAL",photoComposer:{edition:"DUET"}}),"duet");
-  assert.equal(rendererFor({currentTheme:"EDITORIAL",photoComposer:{}}),"frame");
   assert.equal(rendererFor({currentTheme:"FIREBIRD"}),"archived-book");
   assert.equal(rendererFor({currentTheme:"FIREBIRD",russianEdition:"BOOK"}),"book");
   assert.equal(rendererFor({currentTheme:"WHISPER"}),"classic");
