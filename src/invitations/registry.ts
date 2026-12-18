@@ -2,7 +2,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
-  FIELDS:"evening-fields", AMALFI:"limoni-amalfi", OPERA:"vecher-v-opere",
+  FIELDS:"evening-fields", AMALFI:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR:"krasny-uzor",
 } as const;
 export function fixedSlug(edition?:string) {
   return edition && Object.hasOwn(fixedEditions,edition) ? fixedEditions[edition as keyof typeof fixedEditions] : undefined;
@@ -28,6 +28,7 @@ export function releaseFor(code:ThemeCode) {
 }
 
 export function rendererFor(data:Selection) {
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "UZOR") return "uzor";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "OPERA") return "opera";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";

@@ -7,7 +7,7 @@ assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
 const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH});
 const errors = [];
 try {
-  for (const width of [390,1440,320,768,1024]) {
+  for (const width of [390,1440,1280,320,768,1024]) {
     const mobile = width < 880;
     const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", reducedMotion:"reduce",
       isMobile:mobile,hasTouch:mobile,viewport:{width,height:width===320 ? 660 : 844}});
@@ -30,8 +30,8 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = width===390 || width===1440 ? "opera" : width===768 ? "amalfi" : width===1024 ? "fields" : "duet";
-    const slug = {opera:"vecher-v-opere",amalfi:"limoni-amalfi",fields:"evening-fields",duet:"in-frame"}[edition];
+    const edition = width===390 || width===1440 ? "uzor" : width===1280 ? "opera" : width===768 ? "amalfi" : width===1024 ? "fields" : "duet";
+    const slug = {uzor:"krasny-uzor",opera:"vecher-v-opere",amalfi:"limoni-amalfi",fields:"evening-fields",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "amalfi" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -43,7 +43,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere","krasny-uzor"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="limoni-amalfi"]').click();
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
@@ -122,8 +122,8 @@ try {
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
     assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
-    if (edition==="amalfi" || edition==="opera") {
-      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition==="opera"?1:0);
+    if (edition==="uzor" || edition==="amalfi" || edition==="opera") {
+      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition!=="amalfi"?1:0);
       assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");
       assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }

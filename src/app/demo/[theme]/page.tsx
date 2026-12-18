@@ -41,7 +41,7 @@ export default async function EditorialDemoPage({ params }: Props) {
         <Link aria-current="page" href="/demo/minimal-whisper">Большое фото</Link>
         <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>
       </nav>}
-      <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={["limoni-amalfi","vecher-v-opere"].includes(theme.slug) ? {
+      <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={["limoni-amalfi","vecher-v-opere","krasny-uzor"].includes(theme.slug) ? {
         id:"demo-couple", name:"Анна", partnerName:"Илья", isCouple:true,
         salutation:"Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
       } : null} />

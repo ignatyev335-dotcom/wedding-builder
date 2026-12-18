@@ -133,6 +133,12 @@ export function InvitationCover({
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
   }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "UZOR") {
+    return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:"url(/invitations/uzor/linen.webp)",height:"100%",width:"100%",containerType:"inline-size"}}>
+      <span style={{backgroundImage:image ? "url("+JSON.stringify(image)+")" : undefined,backgroundPosition:"center",backgroundSize:"cover"}}/>
+      <span style={{padding:"10% 3% 3%",textAlign:"center",font:"12cqi/1.1 UzorScript,serif",color:"#9c0c14",overflowWrap:"anywhere",background:"url(/invitations/uzor/vine.webp) center top / 48% auto no-repeat"}}>{first} и {second}</span>
+    </Wrapper>;
+  }
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "AMALFI" || photoComposer?.edition === "OPERA")) {
     const opera = photoComposer.edition==="OPERA";
     return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:opera?"#680e28":"#114997",height:"100%",width:"100%",containerType:"inline-size"}}>

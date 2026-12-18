@@ -18,7 +18,7 @@ test("all demonstrations have an ordered programme and the countdown targets the
   }
 });
 
-test("the public catalog offers Duet, Evening Fields Amalfi and Opera", async () => {
+test("the public catalog offers Duet, Evening Fields Amalfi, Opera and Uzor", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
@@ -26,6 +26,7 @@ test("the public catalog offers Duet, Evening Fields Amalfi and Opera", async ()
     ["EDITORIAL", "evening-fields", "Вечер в полях"],
     ["EDITORIAL", "limoni-amalfi", "Лимоны Амальфи"],
     ["EDITORIAL", "vecher-v-opere", "Вечер в опере"],
+    ["EDITORIAL", "krasny-uzor", "Красный узор"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -33,7 +34,7 @@ test("the public catalog offers Duet, Evening Fields Amalfi and Opera", async ()
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 25);
+  assert.equal(editorialThemes.length, 26);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

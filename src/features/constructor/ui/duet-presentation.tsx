@@ -1,6 +1,8 @@
 import { fixedSlug } from "@/invitations/registry";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
+import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
+import uzor from "@/invitations/uzor/uzor.module.css";
 import { OperaInvitation } from "@/invitations/opera/invitation";
 import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
 import { FieldsInvitation } from "@/invitations/fields/invitation";
@@ -60,6 +62,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };
+    if (settings.edition==="UZOR") return <IllustratedInvitation {...props} s={uzor} edition="uzor"/>;
     if (opera) return <OperaInvitation {...props}/>;
     return amalfi ? <AmalfiInvitation {...props}/> :
       <FieldsInvitation {...props} album={<LoveStoryGallery photos={d.gallery}/>}/>;

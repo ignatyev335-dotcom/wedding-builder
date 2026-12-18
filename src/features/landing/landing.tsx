@@ -95,6 +95,18 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           <Link className={s.lineLink} href="/demo/vecher-v-opere" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
         </div>
       </div>
+      <div className={s.showcase}>
+        <Link className={s.print} href="/demo/krasny-uzor" aria-label="Открыть приглашение Красный узор" prefetch={false}>
+          <Image fill src="/invitations/uzor/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
+          <strong>Алиса <i>и</i> Даниил</strong>
+        </Link>
+        <div className={s.heading}>
+          <p className={s.label}>Авторский дизайн</p>
+          <h2><em>Красный узор</em></h2>
+          <p className={s.collectionNote}>Алая вышивка на белом льне. Дата свадьбы в пяльцах, а до заветного дня отсчитывают время четыре узорных рушника.</p>
+          <Link className={s.lineLink} href="/demo/krasny-uzor" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
+        </div>
+      </div>
     </section>
     <section className={s.spread} id="how" data-product-section="how">
       <Envelope/>

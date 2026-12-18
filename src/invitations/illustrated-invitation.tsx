@@ -46,7 +46,7 @@ function eventArt(text:string) {
   return /торт|десерт/i.test(text) ? "cake" : "neutral";
 }
 
-function Album({photos,s}:{photos:string[];s:Styles}) {
+function Album({photos,s,thumbnails}:{photos:string[];s:Styles;thumbnails:boolean}) {
   const [index,setIndex] = useState(0);
   const [open,setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -71,7 +71,7 @@ function Album({photos,s}:{photos:string[];s:Styles}) {
       if(e.key==="ArrowRight") turn(1);
     }}>
     <div className={s.strip}>{Array.from({length:Math.min(total,3)},(_,i)=>
-      <button key={i} tabIndex={i===0?0:-1} type="button" aria-label={"Открыть фотографию "+(at(index+i)+1)} onClick={()=>{
+      <button key={i} tabIndex={thumbnails || i===0 ? 0 : -1} type="button" aria-label={"Открыть фотографию "+(at(index+i)+1)} onClick={()=>{
         setIndex(at(index+i));setOpen(true);dialog.current?.showModal();
       }}><Image src={photos[at(index+i)]} width={600} height={600} alt="" unoptimized/></button>)}</div>
     {controls}
@@ -105,8 +105,9 @@ function Photo({photo,phone,s}:{photo?:Portrait;phone?:boolean;s:Styles}) {
 export type IllustratedProps = Presentation & {choose?:()=>void};
 
 export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose,s,edition}:IllustratedProps & {
-  s:Styles; edition:"amalfi"|"opera";
+  s:Styles; edition:"amalfi"|"opera"|"uzor";
 }) {
+  const uzor = edition==="uzor";
   const opera = edition==="opera";
   const art = "/invitations/"+edition+"/";
   const day = new Date(d.date.slice(0,10)+"T00:00:00Z");
@@ -124,11 +125,11 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
       {valid && <Month s={s} date={day}/>}
       <div className={s.timer}><h2>{d.countdown.trim() || "До свадьбы осталось"}</h2>{valid && <Clock s={s} start={d.startsAt}/>}</div>
     </div>,
-    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{d.gallery.length>0 && <Album s={s} key={d.gallery.length} photos={d.gallery}/>}</div>,
+    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{d.gallery.length>0 && <Album thumbnails={uzor} s={s} key={d.gallery.length} photos={d.gallery}/>}</div>,
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
       <ol>{d.schedule.map(({time,title},index)=>
-        <li key={index}><time>{time}</time><Image width={34} height={34} unoptimized src={art+"event-"+eventArt(title)+".webp"} alt=""/><span>{title}</span></li>)}</ol>
+        <li key={index}><time>{time}</time><Image width={34} height={34} unoptimized src={art+"event-"+(uzor && eventArt(title)==="cake" ? "neutral" : eventArt(title))+".webp"} alt=""/><span>{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.place}>{title("MAP","Место встречи")}<div className={s.venue}>
       {venue.photo && <div className={s.arch}><span aria-hidden="true"/><Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/></div>}
@@ -142,7 +143,7 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
     DRESS_CODE:<div>{title("DRESS_CODE","Дресс-код")}
       {dress.colors.length>0 && <>
         <p>Будем рады видеть вас в этих оттенках.</p>
-        {opera ? <Fans colors={dress.colors} s={s}/> : <div className={s.ribbon} data-count={dress.colors.length}>{dress.colors.map((color,i)=>
+        {opera || uzor ? <Fans colors={dress.colors} s={s}/> : <div className={s.ribbon} data-count={dress.colors.length}>{dress.colors.map((color,i)=>
           <span key={i} style={{color,transform:"rotate("+[-.14,.07,-.09,.12,-.07,.06,-.10,.09][i]+"rad)"}} title={color} aria-label={color}/>)}</div>}
       </>}
       {dress.photos.length>0 && <div className={s.outfits}>{dress.photos.map((src,i)=>
@@ -177,6 +178,7 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
     {!rehearsal && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       {d.portrait && <div className={s.picture}><Photo s={s} photo={d.portrait}/><Photo s={s} phone photo={d.mobilePortrait ?? d.portrait}/></div>}
       <div className={s.caption}><small>{thanks?"После свадьбы":"Приглашение на свадьбу"}</small><h1 data-long={d.couple.join("").length>13 || undefined}>{d.couple[0]} <span>{opera ? <i>и</i> : "и"} {d.couple[1]}</span></h1>
+        {uzor && valid && <time dateTime={d.date.slice(0,10)}>{day.toLocaleDateString("ru",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/\s*г\.$/,"")}</time>}
         {opera && valid && <time dateTime={d.date.slice(0,10)}>{d.date.slice(0,10).split("-").reverse().join("   ·   ")}</time>}
         {choose && <button type="button" onClick={choose}>Заменить пример фото</button>}
       </div>{edit?.("HERO")}</section>}

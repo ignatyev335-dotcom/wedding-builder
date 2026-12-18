@@ -226,6 +226,13 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       galleryPhotos:(opera ? ["dance","box","gallery"] : ["garden","villa","lake"]).map(photo),
       dressMoodboard:["look-one",opera?"look-three":"look-two"].map(photo),
       venuePhoto:photo("venue"), coordinatorPhoto:photo("coordinator"),
+      ...(edition==="UZOR" && {
+        heroImageDesktop:photo("desktop"), heroImageMobile:photo("cover"),
+        galleryPhotos:["walk","hands","desktop"].map(photo),
+        dressMoodboard:["silk","suit"].map(photo),
+        colorPalette:["#f4e3ce","#d8aba0","#a10e16","#5b1b20","#252220"],
+        venuePhoto:photo("palace"), coordinatorPhoto:photo("contact"),
+      }),
       ...(edition!=="FIELDS" && {
         noFlowersEnabled:true, noFlowersText:"Пожалуйста, не дарите нам цветы",
         wishlistItems:["Поход в театр","Завтрак для двоих"].map((title,i)=>({id:"demo-"+i,title,type:"EXPERIENCE" as const,url:""})),

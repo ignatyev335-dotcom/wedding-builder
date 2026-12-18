@@ -120,8 +120,8 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               aria-label={item.name} aria-describedby={(edition === "legacy" ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
-                {(item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo={item.slug==="limoni-amalfi"?"/invitations/amalfi/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
+                {(item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
+                  weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":item.slug==="limoni-amalfi"?"/invitations/amalfi/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
                 item.slug === "evening-fields" ? <span style={{position:"absolute",inset:0,background:"linear-gradient(transparent 45%,#29130c99),url(/invitations/fields/cover.webp) center/cover",display:"grid",alignContent:"end",paddingBottom:"16%",color:"#fff9ef",font:"24px/1.1 Times New Roman",textAlign:"center"}}>Алиса и Даниил</span> : <InvitationCover compact {...designProof(v, item.code, "catalog")}/>}
                 {chosen && <span className={d.mark}><Check size={17}/></span>}
               </span>
