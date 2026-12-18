@@ -33,7 +33,9 @@
 .page .letter p{font:clamp(19px,1.65cqw,27px)/1.65 AlbumPrata,serif;max-width:35ch}
 .page .letter .rings{margin-top:36px}
 .page .date{background:var(--olive);color:var(--cream)}
-.page .date h2{font-size:clamp(54px,6cqw,94px)}
+.page .date h2{font-size:clamp(40px,4.6cqw,70px)}
+.page .date h2::first-letter,.page .date p::first-letter{text-transform:uppercase}
+.page .date p{margin-top:12px}
 .page .counter{display:flex;gap:clamp(24px,4cqw,70px);margin-top:40px;padding-top:30px;border-top:1px solid #ffffff50;font-size:clamp(32px,3cqw,54px);font-variant-numeric:tabular-nums}
 .page .counter small{margin-top:8px;letter-spacing:.08em}
 .page .grid{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;text-align:center}
@@ -80,7 +82,7 @@
  .page body{font-size:17px}
  .page .split{gap:5cqw}
  .page h2,.page h3{font-size:4.85cqw}
- .page .date h2{font-size:6.4cqw}
+ .page .date h2{font-size:4.7cqw}
  .page .counter{gap:22px}
  .page .counter small{font-size:11px}
  .page header{min-height:76px;font-size:10px}
@@ -103,7 +105,7 @@
  .page .letter{background-size:cover}
  .page .date{text-align:center}
  .page .date p{margin-inline:auto}
- .page .date h2{font-size:12cqw}
+ .page .date h2{font-size:9cqw}
  .page .counter{justify-content:space-evenly;gap:8px;margin-top:24px;padding-top:22px}
  .page .grid{max-width:400px;margin:auto}
  .page .story{display:flex;flex-direction:column;align-items:stretch}

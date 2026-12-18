@@ -29,6 +29,7 @@ type GuestRecord = {
   musicRequest: string | null;
   isCouple: boolean;
   partnerName: string | null;
+  salutation?: string | null;
   attendanceChoice: string | null;
   tags: string;
   customAnswers: string;
@@ -88,6 +89,7 @@ export function toGuestResponse(
     musicRequest: guest.musicRequest ?? "",
     isCouple: guest.isCouple,
     partnerName: guest.partnerName ?? "",
+    salutation: guest.salutation ?? null,
     attendanceChoice: coupleAttendanceCodes.includes(
       guest.attendanceChoice as CoupleAttendanceCode,
     )

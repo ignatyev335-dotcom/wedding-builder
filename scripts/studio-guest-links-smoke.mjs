@@ -47,6 +47,12 @@ try {
   };
   await showGuestPanel();
   assert.ok(await page.locator("[data-guest-copy-link]").isDisabled());
+  await page.getByText("Гость Тест",{exact:true}).first().click();
+  await page.getByRole("region",{name:"Список гостей"}).getByLabel("Обращение в личном приглашении").selectOption("custom");
+  await page.getByLabel("Текст обращения").fill("Любимые мама и папа!");
+  const save = page.waitForResponse(r=>r.url().endsWith(api+"/guests") && r.request().method()==="PATCH");
+  await page.getByRole("button",{name:"Сохранить обращение"}).click();
+  assert.equal((await save).status(),200);
   await page.locator("[data-guest-publication-note]").getByRole("button", { name: "К публикации" }).click();
   await page.locator('[data-studio-page="publish"]').waitFor();
   assert.equal(await page.getByRole("switch",{name:"Скрыть подпись Vowly",includeHidden:true}).count(),0);
@@ -79,8 +85,12 @@ try {
   assert.equal((await visitor.request.get(invite)).status(), 200);
   const guestPage = await visitor.newPage();
   await guestPage.goto(invite);
-  await guestPage.locator(".vowly-signature").waitFor();
-  assert.match(await guestPage.locator(".vowly-signature").innerText(),/Vowly/);
+  await guestPage.locator('[data-vowly-block="WELCOME"]').getByText("Любимые мама и папа!",{exact:true}).waitFor();
+  await guestPage.goto("/wedding/"+encodeURIComponent(slug));
+  const welcome = guestPage.locator('[data-vowly-block="WELCOME"]');
+  await welcome.waitFor();
+  assert.match(await welcome.innerText(),/Дорогие гости/i);
+  assert.doesNotMatch(await welcome.innerText(),/Любимые мама и папа/);
   await page.goto("/dashboard?project="+encodeURIComponent(id));
   await page.getByText("Настройки приглашения",{exact:true}).click();
   assert.equal(await page.getByRole("checkbox",{name:"Скрыть подпись Vowly",includeHidden:true}).count(),0);

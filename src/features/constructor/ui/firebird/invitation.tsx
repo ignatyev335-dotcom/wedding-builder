@@ -85,7 +85,7 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
   const t = weddingCopy[language];
   const word = (ru:string,en:string,zh:string)=>({RU:ru,EN:en,ZH:zh})[language];
   const {platformContent:platform, moduleVisibility:show, hiddenBlocks:hidden} = d;
-  const to = guest?.name && [guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" & ");
+  const to = guest?.salutation || (guest?.name && [guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" и "));
   const names = [d.partnerOneName,d.partnerTwoName].filter(Boolean).join(word(" да "," & "," 与 "));
   const phone = coordinatorNumber(d.coordinatorPhone);
   const showcase = d.siteId==="quiz-draft" && d.slug==="firebird-demo";

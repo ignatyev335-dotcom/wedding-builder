@@ -175,17 +175,49 @@ function GuestTags({ tags, toggle, disabled }: {
   );
 }
 
-function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag }: {
+type Address = { mode: string; custom: string };
+const automaticAddress: Address = { mode: "", custom: "" };
+function salutation(value: Address, names: string) {
+  if (!value.mode) return null;
+  return value.mode === "custom" ? value.custom.trim() : value.mode+" "+names+"!";
+}
+
+function AddressEditor({value, names, change}: {value: Address; names: string; change: (address: Address)=>void}) {
+  const preview = salutation(value,names);
+  return <div className={s.wide}>
+    <label className={s.field}>Обращение в личном приглашении
+      <select value={value.mode} onChange={event=>change({...value,mode:event.target.value})}>
+        <option value="">По имени</option>
+        {["Дорогая","Дорогой","Дорогие","Уважаемая","Уважаемый","Уважаемые"].map(mode=>
+          <option key={mode}>{mode}</option>)}
+        <option value="custom">Свой текст</option>
+      </select>
+    </label>
+    {value.mode==="custom" && <label className={s.field}>Текст обращения
+      <input required maxLength={120} value={value.custom} placeholder="Любимые мама и папа!"
+        onChange={event=>change({...value,custom:event.target.value})}/>
+    </label>}
+    {names && <p className={s.address}><span>В приглашении</span><strong>{preview ?? names}</strong></p>}
+    {preview && preview.length>120 && <span role="alert">Сократите обращение до 120 символов.</span>}
+  </div>;
+}
+
+function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag, saveAddress }: {
   guest: GuestResponse;
   linksReady: boolean;
   copied: boolean;
   manualLink?: string;
   disabled: boolean;
   declinedView: boolean;
-  copy: () => void;
+  copy: (share?:boolean) => void;
+  saveAddress: (text:string|null)=>void;
   toggleTag: (tag: GuestTagCode) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
+  const [address,setAddress]=useState<Address>(guest.salutation ? {mode:"custom",custom:guest.salutation} : automaticAddress);
+  const names=[guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" и ");
+  const text=salutation(address,names);
+  const changed=text!==(guest.salutation??null);
   const partner = guest.isCouple ? guest.partnerName : guest.plusOneName;
   const name = guest.name + (partner ? (guest.isCouple ? " и " : " + ") + partner : "");
   const seats = guestStats([guest]).accepted;
@@ -234,7 +266,7 @@ function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedVie
           <ChevronDown size={16} aria-hidden/>
         </button>
         <button type="button" disabled={!linksReady || !guest.magicToken} data-guest-copy-link
-          className={s.copy} onClick={copy} aria-label={(copied ? "Скопировано" : "Скопировать ссылку") + ": " + name}
+          className={s.copy} onClick={()=>copy()} aria-label={(copied ? "Скопировано" : "Скопировать ссылку") + ": " + name}
           title={linksReady ? "Скопировать личную ссылку" : "Ссылка доступна после публикации"}>
           {copied ? <Check size={17} aria-hidden/> : <Link2 size={17} aria-hidden/>}
           <span>{copied ? "Скопировано" : "Ссылка"}</span>
@@ -248,6 +280,13 @@ function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedVie
       )}
       <div id={"guest-details-" + guest.id} hidden={!expanded}>
         {expanded && <div className={s.detail}>
+          <AddressEditor value={address} names={names} change={setAddress}/>
+          <div className={s.delivery}>
+            {changed && <button type="button" className={s.primary} disabled={disabled || text==="" || (text?.length??0)>120}
+              onClick={()=>saveAddress(text)}>Сохранить обращение</button>}
+            <button type="button" className={s.primary} disabled={!linksReady || !guest.magicToken || changed || disabled}
+              onClick={()=>copy(true)}>Отправить личную ссылку</button>
+          </div>
           <GuestTags tags={tags} disabled={disabled} toggle={toggleTag}/>
 
           {answers.length > 0 && (
@@ -274,8 +313,10 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   const [guestForm, setGuestForm] = useState<GuestFormState>(emptyGuestForm);
   const [bulkGuests, setBulkGuests] = useState("");
   const [batch, setBatch] = useState(false);
+  const [address,setAddress]=useState(automaticAddress);
   const addressee = [guestForm.name.trim(), guestForm.isCouple && guestForm.partnerName.trim()]
-    .filter(Boolean).join(" & ");
+    .filter(Boolean).join(" и ");
+  const greeting=salutation(address,addressee);
   const panel = useRef<HTMLDivElement>(null);
   const sectionChanges = useRef(0);
   const [filter, setFilter] = useState<GuestFilter>("ALL");
@@ -353,6 +394,10 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       setError("Добавляйте от 1 до 100 приглашений за раз.");
       return;
     }
+    if (!batch && (greeting==="" || (greeting?.length??0)>120)) {
+      setError("Введите обращение от 1 до 120 символов.");
+      return;
+    }
     if (!batch && (!guestForm.name.trim() || (guestForm.isCouple && !guestForm.partnerName.trim()))) {
       setError(guestForm.name.trim() ? "Укажите имя второго гостя." : "Введите имя гостя.");
       return;
@@ -363,7 +408,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         return { name, isCouple: partner.length > 0, partnerName: partner.join(" + "), inviteLanguage: guestForm.inviteLanguage };
       }),
     } : {
-      ...guestForm, phone: guestForm.phone.trim() || null,
+      ...guestForm, salutation:greeting, phone: guestForm.phone.trim() || null,
       partnerName: guestForm.isCouple ? guestForm.partnerName.trim() : null,
     };
     const sectionAtSubmit = sectionChanges.current;
@@ -389,7 +434,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       }
       setNotice("Добавлено приглашений: " + created.length + ".");
       if (batch) setBulkGuests("");
-      else setGuestForm(emptyGuestForm);
+      else { setGuestForm(emptyGuestForm); setAddress(automaticAddress); }
       setFilter("ALL");
       setSearch("");
     } catch {
@@ -399,7 +444,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
     }
   }
 
-  async function updateGuestDetails(guest: GuestResponse, changes: { tags: GuestTagCode[] }) {
+  async function updateGuestDetails(guest: GuestResponse, changes: { tags: GuestTagCode[] } | { salutation:string|null }) {
     if (!api || isLoading) return;
     setMutating(true);
     setError(null);
@@ -413,15 +458,16 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       const saved = await response.json() as { guest: GuestResponse };
       if (saved.guest?.id !== guest.id) throw new Error();
       if (useWeddingStore.getState().siteId !== siteId) return;
+      if ("salutation" in changes) setNotice("Обращение сохранено. Ссылка осталась прежней.");
       updateGuest(saved.guest);
     } catch {
-      setError("Не удалось обновить теги. Повторите попытку.");
+      setError("Не удалось обновить гостя. Повторите попытку.");
     } finally {
       setMutating(false);
     }
   }
 
-  async function copyGuestLink(guest: GuestResponse) {
+  async function copyGuestLink(guest: GuestResponse, share=false) {
     const current = useWeddingStore.getState();
     if (current.status !== "PUBLISHED") {
       setError("Сначала опубликуйте приглашение, чтобы гости могли открыть ссылку.");
@@ -433,8 +479,17 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       return;
     }
     setManualLink(null);
+    if (share && navigator.share) {
+      try {
+        await navigator.share({ title:"Свадебное приглашение", url:link });
+        return;
+      } catch (error) {
+        if (error instanceof DOMException && error.name==="AbortError") return;
+      }
+    }
     try {
       await navigator.clipboard.writeText(link);
+      if (share) setNotice("Личная ссылка скопирована. Вставьте её в сообщение гостю.");
       setCopiedToken(guest.magicToken);
       window.setTimeout(() => setCopiedToken((current) => current === guest.magicToken ? null : current), 1800);
     } catch {
@@ -558,7 +613,8 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                 declinedView={filter === "DECLINED"}
                 linksReady={linksReady} copied={!!copiedToken && copiedToken === guest.magicToken}
                 manualLink={manualLink?.id === guest.id ? manualLink.url : undefined}
-                disabled={isLoading || !api} copy={() => void copyGuestLink(guest)}
+                disabled={isLoading || !api} copy={share => void copyGuestLink(guest,share)}
+                saveAddress={salutation=>void updateGuestDetails(guest,{salutation})}
                 toggleTag={(tag) => void updateGuestDetails(guest, { tags: toggleTag(guest.tags ?? [], tag) })}/>
             ))}
             {!filteredGuests.length && <div className={s.empty}>
@@ -626,6 +682,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
             </>}
 
             {!batch && <>
+              <AddressEditor value={address} names={addressee} change={setAddress}/>
               <div className={s.wide}>
                 <span>Теги</span>
                 <GuestTags tags={guestForm.tags} toggle={(tag) => setGuestForm({
@@ -634,9 +691,6 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
               </div>
             </>}
           </div>
-          {!batch && addressee && <p className={s.address}>
-            <span>В приглашении</span> <strong>{addressee}</strong>
-          </p>}
           <button type="submit" className={s.primary} disabled={isLoading || !api || (batch && !bulkGuests.trim())}>
             <Plus size={17} aria-hidden/>
             {batch ? "Добавить список" : guestForm.isCouple ? "Добавить пару" : "Добавить гостя"}

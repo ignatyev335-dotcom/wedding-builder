@@ -16,7 +16,9 @@ async function canManageSite(siteId: string) {
   return user ? isSiteOwnerOrAdmin(user, siteId) : false;
 }
 
+const salutation = z.string().trim().min(1).max(120).nullish();
 const createGuestSchema = z.object({
+  salutation,
   name: z.string().trim().min(1).max(120),
   phone: z.string().trim().min(5).max(30).or(z.literal("")).nullish(),
   inviteLanguage: z.enum(["RU", "EN", "ZH"]).nullish(),
@@ -36,10 +38,11 @@ const createGuestSchema = z.object({
 const importSchema = z.object({ guests: z.array(createGuestSchema).min(1).max(100) });
 
 const updateGuestSchema = z.object({
+  salutation,
   guestId: z.string().min(1),
   tags: z.array(z.enum(guestTagCodes)).max(3).optional(),
   inviteLanguage: z.enum(languageCodes).optional(),
-}).refine(({ tags, inviteLanguage }) => tags !== undefined || inviteLanguage !== undefined);
+}).refine(data => data.tags !== undefined || data.inviteLanguage !== undefined || data.salutation !== undefined);
 
 export async function GET(
   request: Request,
@@ -99,6 +102,7 @@ export async function POST(
     siteId: site.id, name: item.name, phone: item.phone ?? "",
     inviteLanguage: item.inviteLanguage ?? null, isCouple: item.isCouple,
     partnerName: item.isCouple ? item.partnerName : null,
+    salutation: item.salutation ?? null,
     tags: JSON.stringify(item.tags), magicToken: randomBytes(24).toString("base64url"),
   });
   const origin = getRequestOrigin(request);
@@ -125,7 +129,7 @@ export async function PATCH(
   const parsed = updateGuestSchema.safeParse(await request.json().catch(() => null));
 
   if (!parsed.success) {
-    return privateJson({ error: "Проверьте теги и язык приглашения." }, 400);
+    return privateJson({ error: "Проверьте обращение и настройки гостя." }, 400);
   }
 
   const existingGuest = await prisma.guest.findFirst({
@@ -142,6 +146,7 @@ export async function PATCH(
     where: { id: existingGuest.id, siteId },
     data: {
       ...(tags !== undefined ? { tags: JSON.stringify(tags) } : {}),
+      salutation: parsed.data.salutation,
       ...(inviteLanguage !== undefined ? { inviteLanguage } : {}),
     },
     include: { weddingSite: { select: { slug: true } } },

@@ -80,7 +80,7 @@ export function VillaNarrativeInvitation({data, language, prefix, previewMode, a
   const greetingName = personalizedGuest?.name ?
     [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(" & ") : "";
   const welcome = greeting && <VillaNarrativeGreeting language={language} id={prefix + "WELCOME"}
-    heading={greetingName || weddingCopy[language].dearGuests}
+    heading={personalizedGuest?.salutation || greetingName || weddingCopy[language].dearGuests}
     text={data.invitationText?.trim() || weddingCopy[language].welcome}/>;
   const reply = (id: string) => <VillaNarrativeRsvp id={id} tabIndex={-1} language={language} isPublic={isPublic}
     rehearsalLanguage={rehearsalLanguage} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable}/>;

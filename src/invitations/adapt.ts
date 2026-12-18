@@ -36,7 +36,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     date: d.weddingDate, startsAt: ceremonyStart(d.weddingDate,d.ceremonyTime),
     portrait: portrait(cover.photo,cover.casketCrop),
     mobilePortrait: portrait(cover.mobilePhoto,cover.casketMobileCrop),
-    greeting: names || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
+    greeting: guest?.salutation || names || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
     message: d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",
     countdown: d.countdownTitle || "До нашей встречи",
     gallery: visible.GALLERY ? d.galleryPhotos : [],

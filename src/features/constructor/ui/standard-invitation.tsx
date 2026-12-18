@@ -187,9 +187,9 @@ export function StandardInvitation({
   const journal = modernChapters && composer?.chapterFinish === "JOURNAL";
   const showDecorativeIcons = !villa && !whisper && chapterStyle !== "NONE";
   const chapterRubrics = !villa && !whisper && !folkCollection && !modernChapters;
-  const greetingName = personalizedGuest?.name
-    ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(" & ")
-    : null;
+  const greetingName = personalizedGuest?.salutation || (personalizedGuest?.name
+    ? [personalizedGuest.name, personalizedGuest.isCouple && personalizedGuest.partnerName].filter(Boolean).join(language==="RU" ? " и " : " & ")
+    : null);
   const ornament = (chapter: IllustratedChapter) => {
     if (villa) return <VillaEmblem chapter={chapter} language={language}/>;
     if (whisper) return chapter === "WELCOME" ? <WhisperSprig/> : <WhisperChapterIcon chapter={chapter}/>;

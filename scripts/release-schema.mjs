@@ -11,7 +11,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "3cd5c3b841da0015a2a35642a9ad6b93ef7d83472af77f637a0a1bb198c70541";
+const reviewedDigest = "ad35165126a1906ed8d67fc492789c027c8a07ed8c5289b0f1bbfa72c9b15766";
+const greetingMigration = "20261218122000_guest_salutation";
 const visitMigration = "20261217190000_studio_visits";
 const crewMigration = "20261215230600_add_crew_workspace";
 const profileMigration = "20261215234300_crew_member_profiles";
@@ -31,6 +32,7 @@ const approved = [
   "20261217160000_add_firebird",
   visitMigration,
   "20261217210000_suite_soundtracks",
+  greetingMigration,
 ];
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
 const themeAdditions = [
@@ -109,7 +111,7 @@ export function releasePlan(manifest, state) {
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
   // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
-  // prefix (13 through 28) is resumable; never repair or resolve a failed migration.
+  // prefix (13 through 29) is resumable; never repair or resolve a failed migration.
   requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);
@@ -122,6 +124,7 @@ export function releasePlan(manifest, state) {
   const expected = [
     ...(visits ? ["StudioVisit.createdAt:timestamp:NO", "StudioVisit.step:text:NO", "StudioVisit.weddingSiteId:text:NO"] : []),
     ...(history.has(approved[0]) ? releaseColumns : []),
+    ...(history.has(greetingMigration) ? ["Guest.salutation:varchar:YES"] : []),
     ...(hasWorkspace ? crewColumns : []),
     ...(history.has(profileMigration) ? profileColumns : []),
   ];
@@ -185,6 +188,7 @@ async function inspect(db) {
     "AudioTrack.isActive", "AudioTrack.sortOrder", "AudioTrack.updatedAt",
   ].every(name => available.has(name));
   const names = new Set(releaseColumns.map(value => value.split(":")[0]));
+  names.add("Guest.salutation");
   const modified = columns
     .filter(c => c.relation === "StudioVisit" || crewTableNames.includes(c.relation) || names.has(c.relation + "." + c.field))
     .map(c => [c.relation + "." + c.field, c.kind, c.nullable].join(":"));

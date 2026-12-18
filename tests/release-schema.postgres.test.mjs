@@ -13,7 +13,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified prefixes 13 through 27 to 28, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified prefixes 13 through 28 to 29, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: process.platform === "win32" ? 300000 : 120000,
 }, async t => {
@@ -64,6 +64,7 @@ test("PostgreSQL: verified prefixes 13 through 27 to 28, preserved data, wrong-t
     await client.$executeRaw`CREATE DATABASE release25`;
     await client.$executeRaw`CREATE DATABASE release26`;
     await client.$executeRaw`CREATE DATABASE release27`;
+    await client.$executeRaw`CREATE DATABASE release28`;
   });
   const suiteAudio = [
     ["dew", "Капли на стекле"], ["canal", "Двое на набережной"],
@@ -94,10 +95,10 @@ test("PostgreSQL: verified prefixes 13 through 27 to 28, preserved data, wrong-t
   );
   const existingRows = async client => ({
     site: await client.weddingSite.findUniqueOrThrow({where: {id: "existing"}}),
-    guests: await client.guest.findMany({where: {siteId: "existing"}}),
+    guests: await client.guest.findMany({omit: {salutation:true}, where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (let n = 13; n <= 27; n++) {
+  for (let n = 13; n <= 28; n++) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
     const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN", 22: "FOLK_LINEN"})[n] ?? "BOHO";
@@ -141,7 +142,7 @@ test("PostgreSQL: verified prefixes 13 through 27 to 28, preserved data, wrong-t
         await client.weddingSite.update({
           where: {id: "existing"}, data: {musicTrackId: "vowly-original-letter", premiumMusic: true},
         });
-        await client.guest.create({data: {
+        await client.guest.create({select:{id:true},data: {
           siteId: "existing", name: "Тест", phone: "000", magicToken: "fixture-guest",
           musicRequest: "Любимая песня", foodPreference: "Рыба", inviteLanguage: "RU",
         }});
@@ -172,7 +173,7 @@ test("PostgreSQL: verified prefixes 13 through 27 to 28, preserved data, wrong-t
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 28);
+    assert.equal(await count(db), 29);
     await connect(db, async client => {
       assert.equal(await client.studioVisit.count(), 0, "No visits invented for existing projects");
       assert.equal(await client.crewWorkspace.count(), n === 21 ? 1 : 0, "No existing projects are backfilled");
@@ -198,6 +199,7 @@ test("PostgreSQL: verified prefixes 13 through 27 to 28, preserved data, wrong-t
         const current = await existingRows(client);
         assert.deepEqual(current.site, prior.site);
         assert.deepEqual(current.guests, prior.guests);
+        assert.equal(await client.guest.count({where:{salutation:{not:null}}}),0);
         const oldIds = new Set(prior.audio.map(t => t.id));
         assert.deepEqual(current.audio.filter(t => oldIds.has(t.id)), prior.audio);
         const added = current.audio.filter(t => !oldIds.has(t.id))

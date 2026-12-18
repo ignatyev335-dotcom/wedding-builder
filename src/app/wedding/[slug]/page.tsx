@@ -73,7 +73,7 @@ export default async function WeddingPage({
     ? await prisma.guest.findFirst({
         where: { magicToken: token, siteId: site.id },
         select: {
-          id: true, name: true, status: true, isCouple: true, partnerName: true,
+          id: true, name: true, status: true, isCouple: true, partnerName: true, salutation: true,
           magicToken: true,
         },
       })
@@ -91,7 +91,7 @@ export default async function WeddingPage({
           ? {postWeddingMode: afterWedding(invitation.weddingDate)} : {}),
       }}
       personalizedGuest={guest ? {
-        id: guest.id, name: guest.name, status: guest.status,
+        id: guest.id, name: guest.name, status: guest.status, salutation: guest.salutation,
         isCouple: guest.isCouple, partnerName: guest.partnerName ?? "", magicToken: guest.magicToken,
       } : null}
     />

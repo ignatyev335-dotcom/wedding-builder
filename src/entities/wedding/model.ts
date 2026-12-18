@@ -311,6 +311,7 @@ export type GuestResponse = {
   musicRequest: string;
   isCouple: boolean;
   partnerName: string;
+  salutation?: string | null;
   attendanceChoice: CoupleAttendanceCode | null;
   tags: GuestTagCode[];
   customAnswers: Record<string, string>;
@@ -320,7 +321,7 @@ export type GuestResponse = {
 
 export type PersonalizedGuest = Pick<
   GuestResponse,
-  "id" | "name" | "status" | "isCouple" | "partnerName"
+  "id" | "name" | "status" | "isCouple" | "partnerName" | "salutation"
 > & {
   magicToken: string;
 };

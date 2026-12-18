@@ -149,7 +149,7 @@ try {
   assert.equal(await toggle.getAttribute("aria-label"), "Включить музыку");
   assert.equal(await guest.locator(".public-language-switch").count(), 0);
   const cover = guest.locator('[data-vowly-block="HERO"]');
-  assert.ok((await toggle.boundingBox()).y + (await toggle.boundingBox()).height <= (await cover.boundingBox()).y + 1);
+  assert.ok((await toggle.boundingBox()).x < 32 && (await toggle.boundingBox()).y < 70);
   await cover.tap();
   await guest.waitForFunction(()=>document.querySelector("[data-cover-audio] audio")?.currentTime > 0);
   await toggle.tap();
@@ -164,7 +164,9 @@ try {
   await guest.waitForFunction(()=>document.querySelector("main audio")?.currentTime > 0);
   await guest.evaluate(()=>window.scrollTo(0, innerHeight * 1.5));
   await guest.waitForFunction(()=>scrollY > innerHeight);
-  assert.ok(Math.abs((await toggle.boundingBox()).y) < 1, "The pause control stays within reach");
+  await guest.waitForFunction(()=>document.querySelector("[data-cover-audio]").dataset.hidden==="true");
+  await guest.evaluate(()=>window.scrollBy(0,-24));
+  await guest.waitForFunction(()=>document.querySelector("[data-cover-audio]").dataset.hidden==="false");
   await toggle.tap();
   const desktop = await browser.newPage({viewport:{width:1440,height:900}});
   await desktop.goto(guest.url());

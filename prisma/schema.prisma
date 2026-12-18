@@ -519,6 +519,7 @@ model Guest {
   name                  String               @map("guestName")
   isCouple              Boolean              @default(false)
   partnerName           String?
+  salutation            String?              @db.VarChar(120)
   attendanceChoice      String?
   phone                 String
   status                GuestStatus          @default(PENDING) @map("attendance")
