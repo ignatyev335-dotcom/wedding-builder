@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useState, type CSSProperties } from "react";
+import { useRef, useState, type CSSProperties } from "react";
 import type { Invitation, Portrait } from "../contract";
 import s from "./binding.module.css";
 
@@ -34,7 +34,18 @@ export function BookOpening({story,editing=false,hasLetter=true,onTurn}:{
 }) {
   const [unbound,setUnbound] = useState(false);
   const open = unbound || editing || !!story.thanks;
-  function turn(){ setUnbound(!open); onTurn?.(!open); }
+  const scene = useRef<HTMLDivElement>(null);
+  function turn(){
+    setUnbound(!open);
+    onTurn?.(!open);
+    // On phones the close button is a full page below the binding.
+    if (open) requestAnimationFrame(() => {
+      const root = scene.current;
+      if (root && root.dataset.open === "false") root.scrollIntoView({
+        block:"start", behavior:matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
+      });
+    });
+  }
   const [first,second] = story.couple;
   const day = new Date(story.date+"T12:00:00Z");
   const stamp = Number.isFinite(day.getTime()) ? day.toLocaleDateString("ru-RU",{
@@ -43,7 +54,7 @@ export function BookOpening({story,editing=false,hasLetter=true,onTurn}:{
   const portrait = story.portrait ?? story.mobilePortrait;
   const letter = story.thanks?.text || (hasLetter ? story.message : stamp);
   const long = Math.max(first.length,second.length)>16 || letter.length>210 || letter.split("\n").length>4 || story.greeting.length>36;
-  return <div className={s.scene} data-open={open} data-long={long || undefined}>
+  return <div className={s.scene} ref={scene} data-open={open} data-long={long || undefined}>
     <div className={s.desk}>
       <div className={s.spread}>
         <div className={s.left} aria-hidden={!open}>

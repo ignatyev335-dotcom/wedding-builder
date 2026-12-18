@@ -23,6 +23,16 @@ try {
     await find('[name=acceptedTerms]').check();
     await page.getByTestId("create-invitation").click();
     await find('[data-book-page=HERO]').waitFor();
+    const example = await page.context().newPage();
+    await example.goto(origin.origin+"/demo/firebird");
+    await example.locator("[data-invitation-ready=true]").waitFor();
+    await example.getByRole("button",{name:"Открыть приглашение"}).click();
+    await example.getByRole("button",{name:"Закрыть книгу"}).click();
+    await example.waitForFunction(()=> {
+      const box = document.querySelector("[data-open=false] [data-invitation-cover=book]")?.getBoundingClientRect();
+      return box && box.top>=0 && box.bottom<=innerHeight;
+    });
+    await example.close();
     const [chooser] = await Promise.all([page.waitForEvent("filechooser"),button("Добавить портрет").click()]);
     await chooser.setFiles({name:"portrait.jpg",mimeType:"image/jpeg",
       buffer:await sharp("public/vowly/firebird/laugh.webp").jpeg().toBuffer()});

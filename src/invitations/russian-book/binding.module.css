@@ -11,7 +11,7 @@
 .print .inscription small { white-space:nowrap; font:500 4cqi/1.35 Georgia,serif; color:#65321f; margin-top:1.6cqi; }
 .scene {
   width:100%; container:opening / inline-size; position:relative; isolation:isolate; display:grid;
-  justify-items:center; align-content:center; gap:24px;
+  justify-items:center; align-content:center; gap:24px; scroll-margin-top:48px;
   min-height:calc(100svh - 110px); padding:40px 0; overflow:clip;
   background:linear-gradient(0deg,#fff9ed,transparent 11%),url("/invitations/russian-book/table.webp") center/cover;
 }
