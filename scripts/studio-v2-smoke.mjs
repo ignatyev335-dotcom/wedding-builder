@@ -40,7 +40,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields"]);
     await find("[data-edition=duet]").waitFor({state:"attached"});
     await step("basics");
     assert.equal(await find("[name=ceremonyTime]").inputValue(),"15:45");

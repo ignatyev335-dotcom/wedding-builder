@@ -214,6 +214,17 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     customQuestions: [],
   };
 
+  if (theme.slug === "evening-fields") {
+    const photo = (name:string)=>"/invitations/fields/"+name+".webp";
+    return {
+      ...makeDuetDemo(demo), slug:"evening-fields-demo",
+      photoComposer:{...newPhotoStudioComposer,edition:"FIELDS",soundtrack:true},
+      coverPhoto:photo("cover"), heroImageDesktop:photo("cover"), heroImageMobile:null,
+      galleryPhotos:["garden","villa","lake"].map(photo),
+      dressMoodboard:["look-one","look-two"].map(photo),
+      venuePhoto:photo("venue"), coordinatorPhoto:photo("coordinator"),
+    };
+  }
   if (film) return makeDuetDemo(demo);
   if (theme.code === "FIREBIRD") return makeBookDemo(demo);
   if (theme.code === "VILLA_TOSCANA") {

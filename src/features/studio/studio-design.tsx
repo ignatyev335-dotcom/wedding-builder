@@ -52,19 +52,21 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const [beforeLooks, rememberLook] = useState<LookSnapshot>();
   const coverPhoto = useRef<HTMLElement>(null);
   const toolSwitch = useRef<HTMLDivElement>(null);
-  const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
+  const fields = composer?.edition === "FIELDS";
+  const selected = editorialThemes.find(item => fields ? item.slug === "evening-fields" : item.code === v.currentTheme) ?? editorialThemes[0];
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
-  const previousFrame = !!composer && composer.edition !== "DUET";
+  const previousFrame = !!composer && !composer.edition;
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
   const legacyMinimal = v.currentTheme === "WHISPER" && !v.minimalEdition;
   const selectedName = previousFrame ? "Фотоприглашение · прежняя версия" : legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
-  const previousName = previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
+  const previousName = previous?.composer?.edition === "FIELDS" ? "Вечер в полях" :
+    previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
   // Archived projects retain their current design outside the picker and comparison.
   const archived = previousFrame || legacyPhoto || legacyRussian || legacyMinimal || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
-  const split = edition === "free" && !!composer;
+  const split = edition === "free" && !!composer && !fields;
   const changeTool = (next: typeof tool) => {
     setTool(next);
     requestAnimationFrame(() => {
@@ -78,12 +80,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     coverPhoto.current?.focus({ preventScroll:true });
     coverPhoto.current?.scrollIntoView({ block:"start", behavior:"instant" });
   };
-  function choose(code: ThemeCode, undo = false) {
+  function choose(code: ThemeCode, undo = false, target: "DUET" | "FIELDS" = "DUET") {
     const leavingArchive = code !== v.currentTheme && !canSelectTemplate(v.currentTheme);
     if (leavingArchive && !window.confirm("Перейти на новое оформление? Тексты и фотографии сохранятся, но вернуть архивный шаблон из каталога уже нельзя.")) return;
     const next = code !== "EDITORIAL" ? v.photoComposer
-      : undo ? previous?.composer : v.photoComposer?.edition === "DUET" ? v.photoComposer
-      : { ...(v.photoComposer ?? newPhotoStudioComposer), edition: "DUET" as const };
+      : undo ? previous?.composer : v.photoComposer?.edition === target ? v.photoComposer
+      : { ...(v.photoComposer ?? newPhotoStudioComposer), edition: target };
     const russianEdition = undo ? previous?.russianEdition : code === "FIREBIRD" ? "BOOK" : v.russianEdition;
     const minimalEdition = undo ? previous?.minimalEdition : code === "WHISPER" ? "ALBUM" : v.minimalEdition;
     if (code !== v.currentTheme || next !== v.photoComposer || russianEdition !== v.russianEdition || minimalEdition !== v.minimalEdition) {
@@ -104,33 +106,20 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     focus("HERO");
   }
 
-  const solo = !archived && selectableEditorialThemes.length === 1;
-  const templates = section === "templates" && solo ? (
-    <div className={d.single}>
-      <div><small>Дизайн приглашения</small><h1>{selected.name}</h1></div>
-      {!hasPortrait && <span className={s.visuallyHidden}>На обложке пример фотографии</span>}
-      <button type="button" className={d.thumb} data-editor-theme={selected.slug} data-template-tier="free"
-        aria-label="Посмотреть приглашение" onClick={()=>preview?.("HERO")}>
-        <InvitationCover compact {...designProof(v, selected.code, "catalog")}/>
-        <span className={d.zoom}><Eye size={16}/> Просмотр</span>
-        {!hasPortrait && <span className={d.sample}>Пример фото</span>}
-      </button>
-      <p>{hasPortrait ? "Обложку можно изменить в любой момент." : "На обложке пример. Дальше добавьте своё фото."}</p>
-    </div>
-  ) : section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
+  const templates = section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
       <h1 className={s.visuallyHidden}>Дизайн</h1>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
-          const chosen = item.code === v.currentTheme && !archived;
+          const chosen = item.slug === selected.slug && !archived;
           const withPhoto = isPhotoTheme(item.code);
           return <div key={item.slug} className={d.tile}>
             <button type="button" className={d.theme} aria-pressed={chosen}
               data-editor-theme={item.slug} data-with-photo={withPhoto}
               data-template-tier={edition === "legacy" ? undefined : item.code === "EDITORIAL" ? "free" : "author"}
               aria-label={item.name} aria-describedby={(edition === "legacy" ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
-              onClick={() => choose(item.code)}>
+              onClick={() => choose(item.code,false,item.slug === "evening-fields" ? "FIELDS" : "DUET")}>
               <span className={d.thumb} aria-hidden="true">
-                <InvitationCover compact {...designProof(v, item.code, "catalog")}/>
+                {item.slug === "evening-fields" ? <span style={{position:"absolute",inset:0,background:"linear-gradient(transparent 45%,#29130c99),url(/invitations/fields/cover.webp) center/cover",display:"grid",alignContent:"end",paddingBottom:"16%",color:"#fff9ef",font:"24px/1.1 Times New Roman",textAlign:"center"}}>Алиса и Даниил</span> : <InvitationCover compact {...designProof(v, item.code, "catalog")}/>}
                 {chosen && <span className={d.mark}><Check size={17}/></span>}
               </span>
               <span className={d.themeTitle}>{item.name}</span>
@@ -141,7 +130,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
                 {item.code === "FIREBIRD" ? "Портрет в книге" : !withPhoto ? "Без фото" : !requiresCoverPhoto(item.code) ? "С фото или без" : hasPortrait ? "Ваше фото" : "Фото для примера"}
               </span>
             </button>
-            {!archived && !chosen && <button type="button" className={d.compare}
+            {item.code !== selected.code && !archived && !chosen && <button type="button" className={d.compare}
               aria-label={"Сравнить «" + item.name + "» с текущим шаблоном"} title="Сравнить с текущим шаблоном"
               onClick={() => setCompare(item.code)}><Columns2 size={17}/></button>}
           </div>;
@@ -189,7 +178,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
         <button type="button" data-cover-tool="photo" aria-pressed={tool === "photo"} onClick={() => changeTool("photo")}>Фото</button>
         <button type="button" data-cover-tool="text" aria-pressed={tool === "text"} onClick={() => changeTool("text")}>Надпись</button>
       </div>
-    ) : selected.code === "FIREBIRD" && !legacyRussian ? null : <header className={d.chapter}>
+    ) : fields || selected.code === "FIREBIRD" && !legacyRussian ? null : <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
       {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
@@ -211,7 +200,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
           onClick={() => { v.setCoverLayout("BELOW"); focus("HERO"); }}>Фото в арке</button>
       </div>
     </section>}
-    {edition !== "author" && composer && <section className={d.coverText} aria-label="Оформление обложки" data-inactive={split && tool !== "text" || undefined}>
+    {edition !== "author" && composer && !fields && <section className={d.coverText} aria-label="Оформление обложки" data-inactive={split && tool !== "text" || undefined}>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
     </section>}
     {edition === "legacy" && <StyleMixer area="cover" focus={focus} preview={preview} openMedia={openMedia}/>}

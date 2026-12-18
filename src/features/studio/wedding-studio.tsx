@@ -93,7 +93,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const album = useWeddingStore(state => rendererFor(state) === "album");
   const canPick = (edition === "free" || album || bookMode) && (tab === "content" || tab === "design");
   const interactive = canPick && (!expanded || picking);
-  const availableDesign = designSectionsFor(edition, designTheme, isPhotoTheme(designTheme));
+  const fields = useWeddingStore(state=>rendererFor(state)==="fields");
+  const availableDesign = designSectionsFor(edition, designTheme, isPhotoTheme(designTheme))
+    .filter(tool=>!fields || tool==="cover" || tool==="templates" || tool==="music");
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
   const step = expanded ? "preview" : screen.step === "details" ? "details" : tab !== "design" ? tab

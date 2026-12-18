@@ -17,7 +17,7 @@ const defaults = {
 export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING"}) {
   const v = useWeddingStore();
   if (v.currentTheme !== "EDITORIAL" && code !== "COUNTDOWN") return null;
-  const duet = v.photoComposer?.edition === "DUET";
+  const duet = !!v.photoComposer?.edition;
   const fallback = code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", defaults.RSVP)
     : code === "COORDINATOR" ? v.coordinatorRole.trim() || defaults.COORDINATOR
     : duet || code === "COUNTDOWN" ? defaults[code] : "По умолчанию";

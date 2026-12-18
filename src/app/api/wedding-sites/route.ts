@@ -144,6 +144,7 @@ export async function POST(request: Request) {
               minimalEdition: "ALBUM",
               photoComposer: photoStudio ? {
                 ...newPhotoStudioComposer,
+                ...(data.templateStyle === "evening-fields" && { edition:"FIELDS" }),
                 palette: data.photoPalette ?? newPhotoStudioComposer.palette,
               } : undefined,
               coverFont: photoStudio ? data.coverFont : undefined,

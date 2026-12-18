@@ -1,4 +1,7 @@
 import type { ReactNode } from "react";
+import { useSyncExternalStore } from "react";
+import { FieldsInvitation } from "@/invitations/fields/invitation";
+import { centeredCrop, cropFit, cropPosition, cropZoom } from "../lib/photo-composer";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { Duet } from "@/invitations/duet/invitation";
 import { toInvitation } from "@/invitations/adapt";
@@ -25,6 +28,8 @@ type Props = PreviewOptions & {
 export function DuetPresentation({data, after, prefix, reply, question, personalizedGuest,
   previewMode, isPublic, rehearsalLanguage, sectionControl, onChooseCover, coverPreviewFeed}:Props) {
   const settings = data.photoComposer;
+  const live = useSyncExternalStore(coverPreviewFeed?.subscribe ?? (()=>()=>{}),
+    coverPreviewFeed?.getSnapshot ?? (()=>null),()=>null);
   if (!settings) return null;
   const demo = data.siteId === "quiz-draft";
   const cover = coverSources(after && data.postWeddingHeroImage ? {
@@ -36,6 +41,20 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
   const day = invitationDay(d.date);
   const icons = settings.chapterIcons ?? defaultPhotoChapterIcons;
   const venue = data.moduleVisibility.MAP && data.platformContent.mapEnabled && d.venue.name !== "Место проведения";
+  const map = (d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
+    <InteractiveYandexMap address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
+  if (settings.edition==="FIELDS") {
+    const crops = after && data.postWeddingHeroImage ? {} : {...settings,...live?.patch};
+    function portrait(phone:boolean) {
+      const url = (phone && cover.mobilePhoto) || cover.photo || (sample && "/invitations/fields/cover.webp");
+      const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
+      return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:cropPosition(crop) } : undefined;
+    }
+    return <FieldsInvitation invitation={{...d,portrait:portrait(false),mobilePortrait:portrait(true)}}
+      prefix={prefix} reply={reply} demo={demo} rehearsal={!!rehearsalLanguage} map={map}
+      choose={sample ? onChooseCover : undefined} edit={isPublic ? undefined : sectionControl}
+      album={<LoveStoryGallery photos={d.gallery}/>}/>;
+  }
   return <Duet invitation={d} prefix={prefix} reply={reply} demo={demo} rehearsal={!!rehearsalLanguage}
     edit={isPublic ? undefined : sectionControl}
     palette={getInvitationDesignStyle(data.designTheme,data.customFont,settings) ?? {}}
@@ -52,7 +71,6 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     calendar={day && <WeddingDateCard date={day} language="RU" theme="EDITORIAL" calendarStyle={data.calendarStyle}/>}
     clock={<Countdown weddingDate={d.date} ceremonyTime={data.ceremonyTime} language="RU" collection
       style={resolveCountdownStyle("EDITORIAL",data.timerStyle,data.countdownStyle)}/>}
-    map={(d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
-      <InteractiveYandexMap address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>}
+    map={map}
   />;
 }

@@ -51,7 +51,7 @@ export function projectPayload(draft: CreationDraft) {
   const { photoPalette, coverFont, ...content } = draft;
   const studio = theme.code === "EDITORIAL";
   return quizSchema.safeParse({
-    ...content, theme: theme.code, templateStyle: studio ? "photo-studio" : theme.code,
+    ...content, theme: theme.code, templateStyle: theme.slug === "evening-fields" ? theme.slug : studio ? "photo-studio" : theme.code,
     ...(studio ? { photoPalette, coverFont } : {}),
     modules: ["RSVP", "DRESS_CODE", "TIMELINE", "MAP", "COUNTDOWN", ...(draft.needsTransfer ? ["TRANSFER"] : [])],
   });
