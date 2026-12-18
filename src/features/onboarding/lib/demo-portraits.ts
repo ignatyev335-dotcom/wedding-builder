@@ -26,6 +26,7 @@ export const demoPortraits = {
 } as const satisfies Record<Exclude<ThemeCode, IllustratedTheme>, string>;
 
 export function demoPortraitFor(theme: ThemeCode, slug?: string): string | null {
+  if (slug === "limoni-amalfi") return "/invitations/amalfi/cover.webp";
   if (slug === "evening-fields") return "/invitations/fields/cover.webp";
   return theme === "BOTANICAL" || theme === "PORCELAIN" || theme === "WHISPER" || theme === "VILLA_TOSCANA" ? null : demoPortraits[theme];
 }

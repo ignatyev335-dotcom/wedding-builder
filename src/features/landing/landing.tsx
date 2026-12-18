@@ -71,6 +71,18 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           <Link className={s.lineLink} href="/demo/evening-fields" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
         </div>
       </div>
+      <div className={s.showcase}>
+        <Link className={s.print} href="/demo/limoni-amalfi" aria-label="Открыть приглашение Лимоны Амальфи" prefetch={false}>
+          <Image fill src="/invitations/amalfi/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
+          <strong>Алиса <i>и</i> Даниил</strong>
+        </Link>
+        <div className={s.heading}>
+          <p className={s.label}>Авторский дизайн</p>
+          <h2><em>Лимоны Амальфи</em></h2>
+          <p className={s.collectionNote}>Лимонные ветви, синяя майолика и летнее солнце итальянского побережья.</p>
+          <Link className={s.lineLink} href="/demo/limoni-amalfi" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
+        </div>
+      </div>
     </section>
     <section className={s.spread} id="how" data-product-section="how">
       <Envelope/>

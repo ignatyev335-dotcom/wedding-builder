@@ -116,7 +116,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       const alternate = isCoverPhoto(current.heroImageMobile) && current.heroImageMobile !== previous
         ? current.heroImageMobile : null;
       const framing = current.photoComposer;
-      const start = current.designPolicy === tieredDesignPolicy && current.currentTheme === "EDITORIAL" && current.photoComposer?.edition !== "FIELDS"
+      const start = current.designPolicy === tieredDesignPolicy && current.currentTheme === "EDITORIAL" && !["FIELDS","AMALFI"].includes(current.photoComposer?.edition ?? "")
         ? wholePhotoCrop : centeredCrop;
       return {
         ...(framing && { photoComposer: { ...framing,
@@ -137,7 +137,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       setPhone(phone);
       if (currentTheme === "FIREBIRD" && (phone || mobile)) setDevice(phone ? "mobile" : "desktop");
       if (phone) useWeddingStore.setState(state => {
-        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && state.photoComposer?.edition !== "FIELDS"
+        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !["FIELDS","AMALFI"].includes(state.photoComposer?.edition ?? "")
           ? wholePhotoCrop : centeredCrop;
         return {
           ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
@@ -158,7 +158,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
     return save(() => {
       setPhone(false);
       useWeddingStore.setState(state => {
-        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && state.photoComposer?.edition !== "FIELDS"
+        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !["FIELDS","AMALFI"].includes(state.photoComposer?.edition ?? "")
           ? wholePhotoCrop : centeredCrop;
         return {
           ...(state.photoComposer && { photoComposer: { ...state.photoComposer,

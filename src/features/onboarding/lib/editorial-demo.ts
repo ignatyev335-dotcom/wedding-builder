@@ -214,15 +214,20 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     customQuestions: [],
   };
 
-  if (theme.slug === "evening-fields") {
-    const photo = (name:string)=>"/invitations/fields/"+name+".webp";
+  if (theme.slug === "evening-fields" || theme.slug === "limoni-amalfi") {
+    const amalfi = theme.slug === "limoni-amalfi";
+    const photo = (name:string)=>"/invitations/"+(amalfi?"amalfi":"fields")+"/"+name+".webp";
     return {
-      ...makeDuetDemo(demo), slug:"evening-fields-demo",
-      photoComposer:{...newPhotoStudioComposer,edition:"FIELDS",soundtrack:true},
+      ...makeDuetDemo(demo), slug:theme.slug+"-demo",
+      photoComposer:{...newPhotoStudioComposer,edition:amalfi?"AMALFI":"FIELDS",soundtrack:true},
       coverPhoto:photo("cover"), heroImageDesktop:photo("cover"), heroImageMobile:null,
       galleryPhotos:["garden","villa","lake"].map(photo),
       dressMoodboard:["look-one","look-two"].map(photo),
       venuePhoto:photo("venue"), coordinatorPhoto:photo("coordinator"),
+      ...(amalfi && {
+        noFlowersEnabled:true, noFlowersText:"Пожалуйста, не дарите нам цветы",
+        wishlistItems:["Поход в театр","Завтрак для двоих"].map((title,i)=>({id:"demo-"+i,title,type:"EXPERIENCE" as const,url:""})),
+      }),
     };
   }
   if (film) return makeDuetDemo(demo);

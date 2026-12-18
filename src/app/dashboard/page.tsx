@@ -235,7 +235,9 @@ function publicationStage(site: Project, state: Publication): PublicationStage {
 
 function ProjectOverview({ site, publication, filter }: { site: Project; publication: Publication; filter: Filter }) {
   const builder = "/builder/" + encodeURIComponent(site.id);
-  const theme = editorialThemes.find((item) => item.code === site.theme);
+  const edition = site.theme==="EDITORIAL" && parseSiteExtras(site.data?.customContent ?? null).photoComposer?.edition;
+  const theme = editorialThemes.find(item => edition==="AMALFI" ? item.slug==="limoni-amalfi" :
+    edition==="FIELDS" ? item.slug==="evening-fields" : item.code===site.theme);
   const data = site.data;
   const first = data?.partnerOneName ?? "";
   const second = data?.partnerTwoName ?? "";

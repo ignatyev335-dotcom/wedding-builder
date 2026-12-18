@@ -19,6 +19,7 @@ export function releaseFor(code:ThemeCode) {
 }
 
 export function rendererFor(data:Selection) {
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "DUET") return "duet";
   const release=releaseFor(data.currentTheme);

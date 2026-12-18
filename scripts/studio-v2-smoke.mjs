@@ -30,9 +30,10 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const fields = width === 390 || width === 1024;
-    const edition = fields ? "fields" : "duet";
-    await page.goto(fields ? "/create?theme=evening-fields" : "/create");
+    const edition = width===390 || width===1440 ? "amalfi" : width===1024 ? "fields" : "duet";
+    const slug = {amalfi:"limoni-amalfi",fields:"evening-fields",duet:"in-frame"}[edition];
+    const other = edition==="duet" ? "amalfi" : "duet";
+    await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
     await find("[name=partnerOneName]").fill("Александр");
     await find("[name=partnerTwoName]").fill("Валентина");
@@ -42,15 +43,15 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
-    await find(fields ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="evening-fields"]').click();
-    await find(fields ? "[data-edition=duet]" : "[data-edition=fields]").waitFor({state:"attached"});
+    await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="limoni-amalfi"]').click();
+    await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await page.reload();
-    await find(fields ? "[data-edition=duet]" : "[data-edition=fields]").waitFor({state:"attached"});
+    await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await step("design");
-    await find(fields ? '[data-editor-theme="evening-fields"]' : '[data-editor-theme="in-frame"]').click();
+    await find('[data-editor-theme="'+slug+'"]').click();
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await step("basics");
@@ -121,6 +122,11 @@ try {
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
     assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    if (edition==="amalfi") {
+      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),0);
+      assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");
+      assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/amalfi/cover"]').count(),0);
+    }
     await guest.close();
     await find(".publish-result > a").waitFor();
     await step("basics");

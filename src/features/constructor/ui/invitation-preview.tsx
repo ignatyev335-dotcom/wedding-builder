@@ -129,7 +129,7 @@ export function InvitationPreview(options: PreviewOptions) {
     />
   );
   const renderer=rendererFor(edition);
-  if (renderer === "duet" || renderer === "fields") {
+  if (renderer === "duet" || renderer === "fields" || renderer === "amalfi") {
     return <>{music}<DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
       reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></>;
   }

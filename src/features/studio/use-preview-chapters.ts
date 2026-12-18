@@ -102,7 +102,7 @@ export function usePreviewChapters(enabled: boolean, authoredLayout: "VILLA_TOSC
     // Observe the two containers with chapter children only. A timer tick,
     // typing into a field or playing music should never reposition the reader.
     const structure = new MutationObserver(refresh);
-    for (const host of area.querySelectorAll(".wedding-site-preview, .wedding-sortable-blocks, [data-invitation-theme=RUSSIAN_BOOK], [data-edition=duet], [data-edition=fields], [data-minimal-edition=ALBUM]")) {
+    for (const host of area.querySelectorAll(".wedding-site-preview, .wedding-sortable-blocks, [data-invitation-theme=RUSSIAN_BOOK], [data-edition=duet], [data-edition=fields], [data-edition=amalfi], [data-minimal-edition=ALBUM]")) {
       structure.observe(host, { childList: true });
     }
     const resize = new ResizeObserver(() => {
