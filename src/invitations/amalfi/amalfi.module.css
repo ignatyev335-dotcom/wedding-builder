@@ -58,6 +58,10 @@
 .scene:has(.album) {overflow:clip}
 .scene .album {width:min(100%,1200px)}
 .strip {display:flex;gap:3%;touch-action:pan-y pinch-zoom}
+@container(max-width:999px){
+ .album>div {margin-right:calc(-1 * var(--edge));padding-right:var(--edge);overflow:clip}
+ .strip button:nth-child(3) {display:none}
+}
 .strip button {flex:0 0 87.4%;position:relative;aspect-ratio:306/309;padding:9px;min-width:0}
 .strip button:only-child {margin:auto}
 .strip img {position:absolute;inset:9px;width:calc(100% - 18px);height:calc(100% - 18px);object-fit:cover}
@@ -124,6 +128,17 @@
 .questions details[open] summary:after {content:"−"}
 .questions details p {padding-bottom:18px}
 .answer>button,.scene>div>a.link:only-of-type {display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--blue);color:white;min-height:50px;width:min(100%,330px);margin-top:20px}
+.page .answer :global(.rsvp-form) :global(.rsvp-couple-attendance) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px}
+.answer :global(.rsvp-couple-attendance) p {grid-column:1/-1}
+.page .answer :global(.rsvp-form) :global(.rsvp-couple-attendance) button {
+ display:flex;align-items:center;justify-content:flex-start;gap:8px;min-height:46px;padding:4px;
+ color:var(--ink);font-size:clamp(14px,2cqi,16px);text-align:left;background:transparent;border:none;
+}
+.answer :global(.rsvp-couple-attendance) button:before {
+ content:"";flex:none;width:18px;height:18px;border:1px solid var(--rule);border-radius:50%;background:var(--cream);
+}
+.answer :global(.rsvp-couple-attendance) button[aria-pressed=true]:before {background:var(--blue);box-shadow:inset 0 0 0 4px var(--cream)}
+.page .answer :global(.rsvp-form) :global(.rsvp-navigation) button:only-child {width:min(100%,330px);margin:auto;background:var(--blue);color:white}
 .answer>button:before {content:"";width:20px;height:20px;background:url(/invitations/amalfi/reply.webp) center/contain;filter:brightness(0) invert(1)}
 .answer :global(.rsvp-form) {text-align:left;max-width:510px;margin:auto}
 .page .answer :global(.rsvp-form) :is(input:not([type=checkbox],[type=radio]),select,textarea,button) {border-radius:0;font:inherit;min-height:50px}
