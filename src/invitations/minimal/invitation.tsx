@@ -39,7 +39,7 @@ function Calendar({date,start,now,title}:{date:string;start:number;now:number;ti
       <h2 aria-label={day.toLocaleDateString("ru",{dateStyle:"long",timeZone:"UTC"})}>{day.toLocaleDateString("ru",{month:"long",timeZone:"UTC"})} {year}</h2>
       <p>{day.toLocaleDateString("ru",{weekday:"long",timeZone:"UTC"})} · {new Date(start).toLocaleTimeString("ru",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Moscow"})}</p>
       {left>0 && <div className={s.counter}>{[Math.floor(left/1440),Math.floor(left/60)%24,left%60].map((n,i)=>
-        <span key={i}>{String(n).padStart(2,"0")}<small>{plural(n,units[i])}</small></span>)}</div>}
+        <span key={i}>{now ? String(n).padStart(2,"0") : "··"}<small>{plural(now ? n : 0,units[i])}</small></span>)}</div>}
     </div>
     <div className={s.grid} data-whisper-calendar="" data-invitation-date={date}>
       {["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(w=><small key={w}>{w}</small>)}

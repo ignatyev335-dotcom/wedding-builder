@@ -60,20 +60,26 @@ export function InvitationPreview(options: PreviewOptions) {
   const selectedAudioName =
     customMusicName ?? musicTrackTitle ?? "Музыка приглашения";
   const [receipt, setReceipt] = useState<PersonalizedGuest | null>(null);
-  const [now, setNow] = useState(() => Date.now());
+  // Static demos can be hours old. Start their clock only after hydration.
+  const [now, setNow] = useState(() => options.initial ? 0 : Date.now());
   const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(rehearsalLanguage || personalizedGuest));
   const [isRsvpSent, setIsRsvpSent] = useState(false);
 
   useEffect(() => {
-    const timer = window.setInterval(() => setNow(Date.now()), 60_000);
-    return () => window.clearInterval(timer);
+    const tick = () => setNow(Date.now());
+    const frame = window.requestAnimationFrame(tick);
+    const timer = window.setInterval(tick, 60_000);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.clearInterval(timer);
+    };
   }, []);
 
   const activePostWeddingMode = useMemo(() => {
     if (postWeddingMode || (!isPublic && previewAfterWedding)) return true;
     if (!postWeddingAutoEnabled || !weddingDate) return false;
 
-    return afterWedding(weddingDate, now);
+    return now !== 0 && afterWedding(weddingDate, now);
   }, [isPublic, now, postWeddingAutoEnabled, postWeddingMode, previewAfterWedding, weddingDate]);
 
   const reply = !isRsvpOpen ? (

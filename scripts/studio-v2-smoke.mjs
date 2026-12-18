@@ -77,12 +77,25 @@ try {
     await find("[data-guest-copy-link]").waitFor();
     await next();
     await check("publish");
+    if (width === 320) {
+      await step("basics");
+      const content = "**/api/wedding-sites/*/content";
+      await page.route(content,route=>route.fulfill({status:503,json:{error:"Тестовый сбой"}}));
+      await groom.fill("Михаил-Александр");
+      await find("[data-save-state=error]").waitFor({state:"attached"});
+      await step("publish");
+      assert.ok(await page.getByTestId("publication-submit").isDisabled());
+      await page.unroute(content);
+      await find('[role=alert] button').click();
+      await saved();
+      assert.ok(await page.getByTestId("publication-submit").isEnabled());
+    }
     await page.reload();
     await check("publish");
     await page.getByTestId("publication-submit").click();
     await find(".publish-result > a").waitFor();
     await step("basics");
-    assert.equal(await groom.inputValue(),"Михаил");
+    assert.equal(await groom.inputValue(), width === 320 ? "Михаил-Александр" : "Михаил");
     assert.ok(await page.getByRole("button",{name:"Отменить",exact:true}).isDisabled());
     await page.close();
     console.log("PASS",width,"five steps, history, template swap, guest, persistence, publish");

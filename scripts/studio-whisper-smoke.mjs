@@ -31,6 +31,7 @@ const shape = (page, mode) => invitation(page).locator('[data-whisper-cover="' +
 try {
   for (const [width,height] of [[320,740],[390,844],[768,940],[1440,940]]) {
     const page = await newPage(width,height);
+    await page.clock.setFixedTime(new Date(Date.now()+7*60_000));
     for (const [suffix, mode] of [["","photo"], ["/plain","stationery"], ["/photo","photo"], ["/frame","frame"]]) {
       assert.equal((await page.goto(base+suffix)).status(), 200);
       const cover = shape(page,mode);
