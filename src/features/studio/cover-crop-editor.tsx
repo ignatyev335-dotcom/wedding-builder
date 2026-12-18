@@ -209,7 +209,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
         const next = clamp(current[axis] + shift * direction);
         if (next !== current[axis]) update({ ...current, [axis]: next });
       }}>
-      {composer && value ? <PhotoComposerCover compact framing plainCaption mobileComposition
+      {composer && composer.edition !== "FIELDS" && value ? <PhotoComposerCover compact framing plainCaption mobileComposition
         slug="in-frame" first={state.partnerOneName.trim()} second={state.partnerTwoName.trim()}
         weddingDate={state.weddingDate} language={state.language} coverFont={state.coverFont}
         venueName={state.moduleVisibility.MAP && state.platformContent.mapEnabled && state.venueName !== "Место проведения" ? state.venueName : undefined}

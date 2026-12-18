@@ -34,8 +34,8 @@ function Month({date}:{date:Date}) {
 }
 
 function eventArt(text:string) {
-  if (/встреч|сбор/i.test(text)) return "welcome";
-  if (/церемон|роспись|регистрац/i.test(text)) return "vows";
+  if (/встреч|сбор|аперитив/i.test(text)) return "welcome";
+  if (/церемон|роспись|регистрац|клятв/i.test(text)) return "vows";
   if (/ужин|банкет|фуршет/i.test(text)) return "dinner";
   if (/танц|дискотек|танец/i.test(text)) return "dance";
   return /торт|десерт/i.test(text) ? "cake" : "neutral";

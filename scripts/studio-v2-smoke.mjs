@@ -30,7 +30,9 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    await page.goto("/create");
+    const fields = width === 390 || width === 1024;
+    const edition = fields ? "fields" : "duet";
+    await page.goto(fields ? "/create?theme=evening-fields" : "/create");
     await find("[data-create-ready=true]").waitFor();
     await find("[name=partnerOneName]").fill("Александр");
     await find("[name=partnerTwoName]").fill("Валентина");
@@ -41,15 +43,15 @@ try {
     await page.getByTestId("create-invitation").click();
     await check("design");
     assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields"]);
-    await find("[data-edition=duet]").waitFor({state:"attached"});
-    await find('[data-editor-theme="evening-fields"]').click();
-    await find("[data-edition=fields]").waitFor({state:"attached"});
+    await find("[data-edition="+edition+"]").waitFor({state:"attached"});
+    await find(fields ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="evening-fields"]').click();
+    await find(fields ? "[data-edition=duet]" : "[data-edition=fields]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await page.reload();
-    await find("[data-edition=fields]").waitFor({state:"attached"});
+    await find(fields ? "[data-edition=duet]" : "[data-edition=fields]").waitFor({state:"attached"});
     await step("design");
-    await find('[data-editor-theme="in-frame"]').click();
-    await find("[data-edition=duet]").waitFor({state:"attached"});
+    await find(fields ? '[data-editor-theme="evening-fields"]' : '[data-editor-theme="in-frame"]').click();
+    await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await step("basics");
     assert.equal(await find("[name=ceremonyTime]").inputValue(),"15:45");
@@ -78,7 +80,7 @@ try {
     assert.equal(await heading.inputValue(),"");
     await heading.fill("Дорогие друзья!");
     await saved();
-    if (!mobile) assert.equal(await find('[data-edition=duet] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    if (!mobile) assert.equal(await find('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     await step("design");
@@ -118,14 +120,14 @@ try {
     assert.equal(new URL(publicLink,origin).origin,origin.origin);
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
-    assert.equal(await guest.locator('[data-edition=duet] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
     await guest.close();
     await find(".publish-result > a").waitFor();
     await step("basics");
     assert.equal(await groom.inputValue(), width === 320 ? "Михаил-Александр" : "Михаил");
     assert.ok(await page.getByRole("button",{name:"Отменить",exact:true}).isDisabled());
     await page.close();
-    console.log("PASS",width,"five steps, history, Duet, guest, persistence, publish");
+    console.log("PASS",width,edition,"five steps, history, guest, persistence, publish");
   }
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

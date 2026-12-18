@@ -25,6 +25,7 @@ export const demoPortraits = {
   BLOSSOM: "/vowly/demo-blossom-letter.webp",
 } as const satisfies Record<Exclude<ThemeCode, IllustratedTheme>, string>;
 
-export function demoPortraitFor(theme: ThemeCode): string | null {
+export function demoPortraitFor(theme: ThemeCode, slug?: string): string | null {
+  if (slug === "evening-fields") return "/invitations/fields/cover.webp";
   return theme === "BOTANICAL" || theme === "PORCELAIN" || theme === "WHISPER" || theme === "VILLA_TOSCANA" ? null : demoPortraits[theme];
 }

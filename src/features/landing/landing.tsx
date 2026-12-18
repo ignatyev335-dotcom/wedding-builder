@@ -41,21 +41,9 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           <Link className={s.lineLink} href="/demo/in-frame" prefetch={false}><span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть пример"}</span><ArrowUpRight size={17}/></Link>
         </div>
       </div>
-      <div className={s.showcase}>
-        <Link className={s.print} href="/demo/evening-fields" aria-label="Открыть приглашение Вечер в полях" prefetch={false}>
-          <Image fill src="/invitations/fields/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
-          <strong>Алиса <i>и</i> Даниил</strong>
-        </Link>
-        <div className={s.heading}>
-          <p className={s.label}>Авторский дизайн</p>
-          <h2><em>Вечер в полях</em></h2>
-          <p className={s.collectionNote}>Закатный свет, полевые цветы и тёплая фактура льна. Для свадьбы под открытым небом.</p>
-          <Link className={s.lineLink} href="/demo/evening-fields" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
-        </div>
-      </div>
       <div className={s.note} data-product-section="stats">
         <a href="#templates"><ArrowDown size={18}/>К оформлению</a>
-        <span>Бесплатный шаблон · Без регистрации</span>
+        <span>Бесплатные шаблоны · Без регистрации</span>
       </div>
     </section>
     <section className={s.gallery} data-product-section="designs" id="templates">
@@ -69,6 +57,18 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           <h2><em>{theme.name}</em></h2>
           <p className={s.collectionNote}>Ваш портрет на обложке, письмо близким и история в фотографиях. Выберите оттенки, добавьте музыку и укажите место встречи.</p>
           <Link className={s.lineLink} href="/demo/in-frame" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
+        </div>
+      </div>
+      <div className={s.showcase}>
+        <Link className={s.print} href="/demo/evening-fields" aria-label="Открыть приглашение Вечер в полях" prefetch={false}>
+          <Image fill src="/invitations/fields/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
+          <strong>Алиса <i>и</i> Даниил</strong>
+        </Link>
+        <div className={s.heading}>
+          <p className={s.label}>Авторский дизайн</p>
+          <h2><em>Вечер в полях</em></h2>
+          <p className={s.collectionNote}>Закатный свет, полевые цветы и тёплая фактура льна. Для свадьбы под открытым небом.</p>
+          <Link className={s.lineLink} href="/demo/evening-fields" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
         </div>
       </div>
     </section>

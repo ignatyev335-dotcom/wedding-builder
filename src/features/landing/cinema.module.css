@@ -60,6 +60,7 @@
 .page .heading .label::after { content:""; width:46px; height:1px; background:currentColor; opacity:.72; }
 .page .collectionNote { max-width:54ch; color:#465b5c; }
 .showcase { width:min(100%,1020px); margin:auto; display:grid; grid-template-columns: minmax(0,410px) minmax(0,1fr); align-items:center; gap:clamp(28px,7vw,116px); }
+.showcase + .showcase {margin-top:clamp(72px,10vw,160px)}
 .showcase .print { border:10px solid #fffdf7; transform:rotate(-3deg); box-shadow:0 15px 40px #29261e26; }
 .showcase .print strong { text-align:center; font-style:normal; }
 .showcase .lineLink { color:inherit; }

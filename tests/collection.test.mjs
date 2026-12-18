@@ -10,12 +10,12 @@ registerHooks({resolve(specifier, context, next) {
 }});
 const { editorialThemes, getEditorialTheme, isPhotoTheme, requiresCoverPhoto } = await import("../src/features/onboarding/lib/editorial-themes.ts");
 
-test("the collection has twenty-one distinct slug and storage code pairs", () => {
-  assert.equal(editorialThemes.length, 22);
-  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 22);
+test("distinct design slugs can share an editorial storage code", () => {
+  assert.equal(editorialThemes.length, 23);
+  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 23);
   assert.equal(new Set(editorialThemes.map(t => t.code)).size, 22);
   assert.deepEqual(new Set(editorialThemes.map(t => t.code)), new Set(themeCodes));
-  assert.deepEqual(editorialThemes.slice(0, 3).map(t => t.slug), ["letter", "in-frame", "garden-plan"]);
+  assert.deepEqual(editorialThemes.slice(0, 3).map(t => t.slug), ["letter", "in-frame", "evening-fields"]);
   for (const t of editorialThemes) {
     assert.equal(getEditorialTheme(t.slug)?.code, t.code);
     assert.equal(getEditorialTheme("vowly-" + t.slug)?.code, t.code);
@@ -26,7 +26,7 @@ test("the collection has twenty-one distinct slug and storage code pairs", () =>
 test("Whisper and Villa permit portraits but publish without one", () => {
   const without = editorialThemes.filter(theme => !isPhotoTheme(theme.code)).map(theme => theme.slug);
   assert.deepEqual(without, ["garden-plan", "porcelain"]);
-  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 20);
+  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 21);
   assert.deepEqual(editorialThemes.filter(theme => !requiresCoverPhoto(theme.code)).map(theme => theme.slug),
     ["garden-plan", "porcelain", "minimal-whisper", "villa-toscana"]);
 });
@@ -36,12 +36,12 @@ test("every photo design has its own existing example portrait", async () => {
   const { readFile } = await import("node:fs/promises");
   const { createHash } = await import("node:crypto");
   const files = editorialThemes.filter((item) => requiresCoverPhoto(item.code))
-    .map((item) => demoPortraitFor(item.code));
-  assert.equal(new Set(files).size, 18);
+    .map((item) => demoPortraitFor(item.code,item.slug));
+  assert.equal(new Set(files).size, 19);
   assert.equal(demoPortraitFor("BOTANICAL"), null);
   assert.equal(demoPortraitFor("PORCELAIN"), null);
   assert.equal(demoPortraitFor("WHISPER"), null);
   const bytes = await Promise.all(files.map((file) => readFile(new URL("../public" + file, import.meta.url))));
   const hashes = bytes.map((value) => createHash("sha256").update(value).digest("hex"));
-  assert.equal(new Set(hashes).size, 18);
+  assert.equal(new Set(hashes).size, 19);
 });

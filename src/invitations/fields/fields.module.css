@@ -1,6 +1,6 @@
 .page {
   --theme-bg:#faf5eb; --theme-text:#482f23; --theme-accent:#844022;
-  --theme-body:Arial,sans-serif; --serif:"Times New Roman",serif;
+  --theme-body:"Segoe UI",Arial,sans-serif; --serif:"Times New Roman",serif;
   --line:#ac806653;
   background:#faf5eb url(/invitations/fields/paper.webp);color:#482f23;
   container-type:inline-size;text-align:center;overflow:clip;overflow-wrap:anywhere;
@@ -40,18 +40,18 @@
 .clock div+div {border-left:1px solid var(--line)}
 .clock small {display:block;font:14px var(--theme-body);margin-top:10px}
 .scene:has(.album) {padding-inline:0;padding-bottom:0}
-.album :global(.love-story-track) {display:flex;position:relative;gap:3%;overflow:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:10px 0 24px}
+.page .album :global(.love-story-track) {margin:0;width:100%;display:flex;position:relative;gap:3%;overflow:auto;scrollbar-width:none;scroll-snap-type:x mandatory;padding:10px 0 24px}
 .album figure {position:relative;flex:0 0 80%;scroll-snap-align:center;padding:10px;background:#fffcf4;box-shadow:0 5px 12px #492c1829}
 .album figure:first-child {margin-left:10%}
 .album figure:last-child {margin-right:10%}
 .album figure button {display:block;width:100%}
-.album figure img {width:100%;aspect-ratio:1.4;object-fit:cover}
+.page .album figure img {height:auto;border-radius:0;width:100%;aspect-ratio:1.5;object-fit:cover}
 .album figure:before,.album figure:after {content:"";position:absolute;z-index:1;pointer-events:none;inset:0;background:url(/invitations/fields/corner.webp) left top/30px no-repeat}
 .album figure:after {transform:rotate(180deg)}
 .album :global(.love-story-controls) {display:flex;justify-content:center;align-items:center;gap:18px;position:static;pointer-events:auto}
 .album :global(.love-story-controls) button {display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%}
-.program ol {width:min(100%,520px);margin:auto;text-align:left}
-.program li {display:grid;grid-template-columns:auto 34px 1fr;gap:12px;align-items:center;padding:12px 0}
+.program ol {width:fit-content;max-width:100%;margin:auto;text-align:left;font-size:clamp(16px,1.5cqi,21px)}
+.program li {display:grid;grid-template-columns:auto 34px 1fr;gap:clamp(8px,2cqi,22px);align-items:center;padding:12px 0}
 .program time {font-variant-numeric:tabular-nums;font-size:clamp(22px,3cqi,34px)}
 .venue>img {width:100%;aspect-ratio:1.42;object-fit:cover}
 .venue>div {min-width:0}

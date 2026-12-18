@@ -36,7 +36,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     ...data, heroImageDesktop:data.postWeddingHeroImage, heroImageMobile:data.postWeddingHeroImage,
     coverFocusDesktop:null, coverFocusMobile:null,
   } : data, previewMode);
-  const sample = onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL") : null;
+  const sample = onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL",settings.edition==="FIELDS" ? "evening-fields" : undefined) : null;
   const d = toInvitation(data,cover,personalizedGuest ?? null,question,after,demo);
   const day = invitationDay(d.date);
   const icons = settings.chapterIcons ?? defaultPhotoChapterIcons;
@@ -46,7 +46,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
   if (settings.edition==="FIELDS") {
     const crops: Partial<typeof settings> = after && data.postWeddingHeroImage ? {} : {...settings,...live?.patch};
     function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
-      const url = (phone && cover.mobilePhoto) || cover.photo || (sample && "/invitations/fields/cover.webp");
+      const url = (phone && cover.mobilePhoto) || cover.photo || sample;
       const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
       return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:cropPosition(crop) } : undefined;
     }
