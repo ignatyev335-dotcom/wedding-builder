@@ -56,6 +56,7 @@ const contentSchema = z.object({
   // the existing marker when a tab running an older editor sends a save.
   designPolicy: z.literal(tieredDesignPolicy).optional(),
   russianEdition: z.enum(["SUMMER", "BOOK"]).nullish(),
+  minimalEdition: z.literal("ALBUM").nullish(),
   moduleVisibility: z.record(z.enum(optionalModules), z.boolean()),
   hiddenBlocks: z.array(z.enum(extraBlockCodes)).max(extraBlockCodes.length).refine(unique).optional(),
   timelineEvents: z.array(z.object({

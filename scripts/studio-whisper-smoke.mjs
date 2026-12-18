@@ -17,7 +17,7 @@ async function newPage(width, height) {
     const request = route.request();
     const url = new URL(request.url());
     if (url.origin !== origin.origin) return route.abort();
-    if (demoOnly && (request.method() !== "GET" || ![base, base+"/photo", base+"/frame"].includes(url.pathname)
+    if (demoOnly && (request.method() !== "GET" || ![base, base+"/photo", base+"/frame",base+"/plain"].includes(url.pathname)
       && !/^\/(?:_next\/static|vowly|fonts)\//.test(url.pathname))) return route.abort();
     return route.continue();
   });
@@ -31,21 +31,21 @@ const shape = (page, mode) => invitation(page).locator('[data-whisper-cover="' +
 try {
   for (const [width,height] of [[320,740],[390,844],[768,940],[1440,940]]) {
     const page = await newPage(width,height);
-    for (const [suffix, mode] of [["","stationery"], ["/photo","photo"], ["/frame","frame"]]) {
+    for (const [suffix, mode] of [["","photo"], ["/plain","stationery"], ["/photo","photo"], ["/frame","frame"]]) {
       assert.equal((await page.goto(base+suffix)).status(), 200);
       const cover = shape(page,mode);
       await cover.waitFor();
       await page.evaluate(() => document.fonts.ready);
-      assert.equal((await cover.locator("h1").textContent()).trim(),"Анна&Максим");
-      assert.equal(await cover.locator("time").getAttribute("datetime"),"2027-09-14");
+      assert.equal((await cover.locator("h1").textContent()).trim(),"АлександриВалентина");
+      assert.equal(await cover.locator("img").count(),mode==="stationery"?0:1);
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1),true, suffix+" overflow at "+width);
       if (width <= 650) {
         assert.equal(await page.locator(".public-language-switch").count(), 0);
-        await invitation(page).locator('nav[aria-label="Разделы приглашения"]').waitFor();
+        await invitation(page).getByRole("link",{name:"Ответить",exact:true}).waitFor();
       }
       const geometry = await cover.evaluate(node => {
         const heading = node.querySelector("h1").getBoundingClientRect();
-        const image = node.querySelector("picture")?.getBoundingClientRect();
+        const image = node.querySelector("img")?.getBoundingClientRect();
         return image ? { imgR: image.right, imgL:image.left, imgB: image.bottom, textL: heading.left, textR: heading.right, textT: heading.top } : null;
       });
       assert.equal(await cover.locator("h1").evaluate(n => n.scrollWidth <= n.clientWidth + 1), true, "Names fit");
@@ -53,22 +53,14 @@ try {
       if (geometry) assert.ok(geometry.imgR <= geometry.textL + 1 || geometry.imgL >= geometry.textR - 1 || geometry.imgB <= geometry.textT+1,
         "People and real text use separate zones: " + JSON.stringify({mode,width,geometry}));
       await invitation(page).locator('[data-vowly-block="TIMELINE"]').getByText("Церемония", {exact:true}).waitFor();
-      assert.equal(await invitation(page).locator('[data-vowly-block="GALLERY"] img').count(),3);
-      assert.deepEqual(await invitation(page).locator('[data-vowly-block="TIMELINE"] [data-whisper-icon]')
-        .evaluateAll(icons => icons.map(icon => icon.dataset.whisperIcon)), ["arrival","rings","camera","dinner","dance","spark"]);
-      const venue = invitation(page).locator('[data-vowly-block="MAP"]');
-      const venueIcon = venue.locator('[data-whisper-icon="map"]');
-      if (mode === "stationery") {
-        await venueIcon.waitFor();
-        assert.equal(await venue.locator('[data-venue-photo]').count(),0);
-      } else {
-        await venue.locator('[data-venue-photo] img').waitFor();
-        assert.equal(await venueIcon.count(),0,"A venue photo replaces the decorative pin");
-      }
-      for (const selector of ['[data-vowly-block="DRESS_CODE"] [data-whisper-icon="dress"]',
-        '[data-vowly-block="WISHLIST"] [data-whisper-icon="gift"]', '[data-whisper-calendar]']) {
-        await invitation(page).locator(selector).waitFor();
-      }
+      const gallery = invitation(page).locator('[data-vowly-block="GALLERY"]');
+      assert.equal(await gallery.locator("img").count(),1);
+      const first = await gallery.locator("img").getAttribute("src");
+      await gallery.getByLabel("Следующий кадр").click();
+      assert.notEqual(await gallery.locator("img").getAttribute("src"),first);
+      await invitation(page).locator('[data-vowly-block="MAP"] img').first().waitFor();
+      await invitation(page).locator('[data-vowly-block="DRESS_CODE"] [style*="--c"]').first().waitFor();
+      await invitation(page).locator('[data-vowly-block="WISHLIST"] h2').waitFor();
       assert.equal(await invitation(page).locator('[data-whisper-calendar] [data-selected-day="2027-09-14"]').count(), 1);
       assert.equal(await invitation(page).locator('[data-calendar-style="DATE"]').count(),0);
       if (shots) await page.screenshot({path:shots+"/whisper-"+mode+"-"+width+".png",fullPage:width === 390 && mode === "stationery"});
@@ -76,7 +68,7 @@ try {
         const faq = invitation(page).getByText("Будет ли трансфер?",{exact:true});
         await faq.click();
         assert.equal(await faq.evaluate(n=>n.closest("details").open),true);
-        await cover.getByRole("link",{name:"Будем рады видеть вас"}).click();
+        await invitation(page).getByRole("link",{name:"Ответить",exact:true}).click();
         const rsvp = invitation(page).locator('[data-vowly-block="RSVP"]');
         assert.equal(new URL(page.url()).hash,"#" + await rsvp.getAttribute("id"));
         await rsvp.getByRole("button",{name:/ответ/i}).click();
@@ -125,8 +117,8 @@ async function verifyPublishing() {
   const guest = await newPage(390,844);
   assert.equal((await guest.goto(href)).status(),200);
   await shape(guest,"stationery").waitFor();
-  assert.equal(await invitation(guest).locator("h1").textContent(),"Илья&София");
-  assert.doesNotMatch(await invitation(guest).innerText(),/Борки|Максим/);
+  assert.equal(await invitation(guest).locator("h1").textContent(),"ИльяиСофия");
+  assert.doesNotMatch(await invitation(guest).innerText(),/Борки|Валентина/);
   assert.equal(await invitation(guest).locator('[data-vowly-block="MAP"] img').count(),0);
   await owner.locator('[data-studio-tab="design"]').click();
   await owner.getByRole("tab",{name:"Обложка",exact:true}).click();

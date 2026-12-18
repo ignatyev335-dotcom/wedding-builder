@@ -116,15 +116,15 @@ export function InvitationPreview(options: PreviewOptions) {
       slug={slug}
     />
   );
-  if (currentTheme === "FIREBIRD") {
-    const Page = isBook(edition) ? BookPresentation : FirebirdInvitation;
+  if (currentTheme === "FIREBIRD" || (currentTheme === "WHISPER" && edition.minimalEdition === "ALBUM")) {
+    const Page = currentTheme === "WHISPER" || isBook(edition) ? BookPresentation : FirebirdInvitation;
     const cover = coverSources(activePostWeddingMode && postWeddingHeroImage ? {
       ...edition, heroImageDesktop:postWeddingHeroImage, heroImageMobile:postWeddingHeroImage,
       casketCrop:undefined, casketMobileCrop:undefined, coverFocusDesktop:null, coverFocusMobile:null,
     } : edition, previewMode);
     return <>{music}<Page data={edition} language={language} prefix={chapterId} cover={cover} feed={coverPreviewFeed}
       guest={personalizedGuest} editing={Boolean(previewMode && !guestPreview)} rehearsal={Boolean(rehearsalLanguage)}
-      after={activePostWeddingMode} control={isPublic ? undefined : sectionControl}
+      now={now} after={activePostWeddingMode} control={isPublic ? undefined : sectionControl}
       reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></>;
   }
   return <StandardInvitation {...options} edition={edition} chapterId={chapterId}

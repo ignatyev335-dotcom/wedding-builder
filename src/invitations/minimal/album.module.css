@@ -1,0 +1,166 @@
+@font-face{font-family:AlbumPrata;src:url(/vowly/landing/Prata-Regular.woff2)}
+@font-face{font-family:AlbumGolos;src:url(/vowly/landing/GolosText.woff2)}
+.page *{box-sizing:border-box}
+.page{--ink:#302f29;--olive:#49533f;--cream:#faf8f3;--sand:#eee9df;--line:#756e5e52;--x:max(7cqw,(100cqw - 1200px)/2);--y:clamp(80px,9cqw,154px)}
+.page{margin:0;background:var(--cream);color:var(--ink);font:18px/1.58 AlbumGolos,Arial,sans-serif;overflow-wrap:anywhere}
+.page h1,.page h2,.page h3,.page p,.page ol,.page figure{padding:0;margin:0}
+.page h1,.page h2,.page h3,.page .counter,.page .grid span,.page time{font:400 clamp(44px,4.6cqw,80px)/1.16 AlbumPrata,Georgia,serif;letter-spacing:-.046em}
+.page p{max-width:39ch;text-wrap:pretty}
+.page h2+p,.page p+p{margin-top:24px}
+.page small,.page header,.page nav span{display:block;font:500 12px/1.5 AlbumGolos,Arial,sans-serif;text-transform:uppercase;letter-spacing:.15em}
+.page small+h2{margin-top:24px}
+.page svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.45;flex:none}
+.page .rings{width:47px;height:26px;stroke-width:1;margin-inline:auto}
+.page a,.page button{display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;color:inherit;cursor:pointer;text-decoration:none;background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;text-transform:inherit}
+.page :focus-visible{outline:3px solid #ae6c40;outline-offset:4px}
+.page .line{border-bottom:1px solid;margin-top:22px;font-size:16px}
+.page .line:hover,.page header a:hover{color:#7d5034}
+.page section,.page footer{position:relative;padding:var(--y) var(--x)}
+.page .split{display:grid;grid-template-columns:1fr 1fr;gap:8cqw;align-items:center}
+.page .split>*{min-width:0}
+.page .hero{padding-block:0 clamp(56px,6cqw,108px)}
+.page header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;min-height:88px;border-bottom:1px solid var(--line)}
+.page header a{justify-self:end}
+.page .cover{display:flex;align-items:center;justify-content:space-between;gap:5cqw;padding-top:clamp(40px,5cqw,100px)}
+.page .cover img{width:43%;aspect-ratio:4/5;object-fit:cover;filter:saturate(.75);order:2}
+.page h1{font-size:min(7.5cqw,105px);line-height:1.1;flex:1;text-align:center;min-width:0}
+.page h1 i{display:flex;align-items:center;justify-content:center;gap:20px;font:italic .53em Georgia;margin:.4em 0 .58em;color:var(--olive)}
+.page h1 i:after,.page h1 i:before{content:"";width:13%;height:1px;background:var(--line)}
+.page .letter,.page .dress,.page footer{text-align:center}
+.page .letter{background:linear-gradient(90deg,transparent,var(--sand) 45%),var(--sand) url(/vowly/whisper/linen-left.webp) left center/cover no-repeat;background-blend-mode:normal,soft-light}
+.page h2{text-wrap:balance}
+.page .letter p,.page .dress p{margin-inline:auto}
+.page .letter p{font:clamp(19px,1.65cqw,27px)/1.65 AlbumPrata,serif;max-width:35ch}
+.page .letter .rings{margin-top:36px}
+.page .date{background:var(--olive);color:var(--cream)}
+.page .date h2{font-size:clamp(54px,6cqw,94px)}
+.page .counter{display:flex;gap:clamp(24px,4cqw,70px);margin-top:40px;padding-top:30px;border-top:1px solid #ffffff50;font-size:clamp(32px,3cqw,54px);font-variant-numeric:tabular-nums}
+.page .counter small{margin-top:8px;letter-spacing:.08em}
+.page .grid{display:grid;grid-template-columns:repeat(7,1fr);align-items:center;text-align:center}
+.page .grid small{padding-bottom:18px;border-bottom:1px solid #ffffff50;margin-bottom:12px}
+.page .grid span{font-size:clamp(19px,1.85cqw,32px);width:92%;aspect-ratio:1;display:grid;place-items:center;justify-self:center;padding-top:.12em}
+.page .grid [aria-label]{background:var(--cream);border-radius:50%;color:var(--olive)}
+.page figure{background:white;padding:clamp(10px,1.3cqw,20px);box-shadow:0 12px 40px #4a32191a}
+.page img{height:auto;display:block;width:100%;object-fit:cover}
+.page figure img,.page .wishes img{aspect-ratio:4/5}
+.page nav{display:flex;gap:24px;align-items:center;margin-top:32px}
+.page nav button{width:48px;border-radius:50%;border:1px solid var(--line)}
+.page nav button:hover{background:var(--sand)}
+.page .plan,.page .wishes{background:var(--sand)}
+.page .plan,.page .faq,.page .answer{align-items:start}
+.page ol{list-style:none;padding:0}
+.page li,.page summary{display:flex;align-items:center;gap:clamp(20px,3cqw,58px);padding:22px 0;border-bottom:1px solid var(--line)}
+.page li:first-child{padding-top:0}
+.page time{font-size:clamp(28px,2.4cqw,44px);min-width:3.1em}
+.page .place{padding:0;text-align:center}
+.page .place img{height:clamp(340px,42cqw,780px);object-position:center 55%}
+.page .place div{padding:calc(var(--y)*.8) var(--x)}
+.page .place p{margin-inline:auto}
+.page .ride,.page .faq{border-top:1px solid var(--line)}
+.page .dress{background:#f3f0e9}
+.page .silk{display:flex;margin:60px auto 0;max-width:950px;gap:6px}
+.page .silk span{flex:1;font-size:15px}
+.page .silk span:before{display:block;content:"";aspect-ratio:3/4;background:var(--c) url(/vowly/whisper/linen-right.webp) center/cover;background-blend-mode:multiply;margin-bottom:12px}
+.page .silk span:nth-child(even):before{transform:scaleX(-1)}
+.page .wishes img{max-width:400px;justify-self:center}
+.page .wishes details{margin-top:20px}
+.page summary{list-style:none;justify-content:space-between;cursor:pointer}
+.page summary::-webkit-details-marker{display:none}
+.page details[open] svg{transform:rotate(45deg)}
+.page details p{padding:16px 0}
+.page .answer{background:var(--sand)}
+.page .solid{background:var(--olive);color:white;min-height:56px;padding:12px 24px;font-size:16px}
+.page .solid:hover{background:#303927}
+.page footer h2{margin:28px 0}
+.page .after{min-height:100svh}
+.page .after img{aspect-ratio:4/5}
+.page .after button{margin-top:28px}
+@container(max-width:1023px){
+ .page{--x:5cqw;--y:72px}
+ .page body{font-size:17px}
+ .page .split{gap:5cqw}
+ .page h2,.page h3{font-size:4.85cqw}
+ .page .date h2{font-size:6.4cqw}
+ .page .counter{gap:22px}
+ .page .counter small{font-size:11px}
+ .page header{min-height:76px;font-size:10px}
+ .page .cover{gap:3cqw}
+ .page h1{font-size:8cqw}
+}
+@container(max-width:700px){
+ .page{--x:6cqw;--y:60px}
+ .page .split{grid-template-columns:100%;gap:32px}
+ .page header{display:flex;justify-content:space-between;min-height:64px;font-size:10px;letter-spacing:.08em}
+ .page header .rings{display:none}
+ .page header a{gap:4px}
+ .page header svg{width:16px}
+ .page .cover{flex-direction:column;gap:32px;padding-top:22px}
+ .page .cover img{order:0;width:100%;aspect-ratio:1/.99}
+ .page h1{font-size:13.8cqw}
+ .page h1 i{margin:.15em 0 .35em}
+ .page h2,.page h3{font-size:clamp(34px,9.3cqw,50px)}
+ .page small+h2,.page h2+p{margin-top:18px}
+ .page .letter{background-size:cover}
+ .page .date{text-align:center}
+ .page .date p{margin-inline:auto}
+ .page .date h2{font-size:12cqw}
+ .page .counter{justify-content:space-evenly;gap:8px;margin-top:24px;padding-top:22px}
+ .page .grid{max-width:400px;margin:auto}
+ .page .story{display:flex;flex-direction:column;align-items:stretch}
+ .page .story>div{display:contents}
+ .page .story small{margin-bottom:-16px}
+ .page .story h2,.page .story p,.page nav{margin:0}
+ .page .story figure{order:1}
+ .page .story p{order:2}
+ .page nav{order:3;justify-content:space-between}
+ .page .place img{height:74cqw}
+ .page .silk{margin-top:32px;gap:3px}
+ .page .silk span{font-size:clamp(11px,3cqw,15px)}
+ .page .silk span:before{aspect-ratio:1/2}
+ .page .wishes img{aspect-ratio:4/3}
+ .page .faq br,.page .answer br{display:none}
+ .page li,.page summary{padding:16px 0}
+ .page .solid{width:100%}
+}
+.canvas{container-type:inline-size;width:100%;min-width:0}
+.page{hyphens:none;text-align:left;letter-spacing:normal}
+.page p,.page summary{white-space:pre-line}
+.page .frame{overflow:hidden;width:43%;order:2;aspect-ratio:4/5}
+.page .frame img{width:100%;height:100%;aspect-ratio:auto}
+.page .arch{border-radius:50% 50% 0 0 / 40% 40% 0 0}
+.page .mobile{display:none}
+.page .solo{justify-content:center;text-align:center;display:flex}
+.page .solo h1{flex:auto}
+.page .solo>div{max-width:640px}
+.page .action{background:var(--olive);color:white;padding:13px 22px;margin-top:24px}
+.page .examples{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:36px}
+.page .examples img{width:min(42%,240px);aspect-ratio:4/5}
+.page .silk{flex-wrap:wrap;justify-content:center}
+.page .silk span{flex:1 1 17%;max-width:220px}
+.page .silk span{background:none}
+.page .contact img{width:110px;aspect-ratio:1;border-radius:50%;margin-bottom:20px}
+.page .answer button{background:var(--olive);color:white;min-height:48px;padding:12px 20px;font-size:16px}
+.page .answer input,.page .answer textarea,.page .answer select{max-width:100%;font-size:16px;accent-color:var(--olive)}
+.page .answer p{font-size:16px}
+.page .answer button:disabled{opacity:.55}
+.page .story .caption{order:3}
+.page .grid span{line-height:1}
+.page .grid{width:100%}
+.page .counter span{min-width:0}
+.page .counter{justify-content:space-between;gap:8px}
+.page .letter small{display:block}
+.page .wishes a,.page .contact a{text-decoration:underline;text-underline-offset:4px}
+.page .map{margin:auto;max-width:740px;padding:0 12px 32px}
+.page .map div{padding:0}
+.page .place>div{padding:calc(var(--y)*.8) var(--x)}
+.page .place div div{padding:0}
+.page footer small{margin-top:16px}
+@container(max-width:700px){
+ .page .frame{order:0;width:100%;aspect-ratio:1/.99}
+ .page .mobile{display:block}
+ .page .desktop{display:none}
+ .page .arch{aspect-ratio:4/5}
+ .page .story nav{order:2}
+ .page .counter small{font-size:10px}
+ .page .answer button{width:100%}
+}

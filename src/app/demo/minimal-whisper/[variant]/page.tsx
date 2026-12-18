@@ -8,14 +8,16 @@ import styles from "../../[theme]/page.module.css";
 
 const photo = "/vowly/whisper/portrait.webp";
 export const metadata = { title: "Минимализм — фотообложки | Пара зовёт" };
-export function generateStaticParams() { return [{ variant: "photo" }, { variant: "frame" }]; }
+const variants = ["photo", "frame", "plain", "after-wedding"];
+export function generateStaticParams() { return variants.map(variant => ({ variant })); }
 
 export default async function WhisperDemoVariant({ params }: { params: Promise<{ variant: string }> }) {
   const { variant } = await params;
-  if (variant !== "frame" && variant !== "photo") notFound();
+  if (!variants.includes(variant)) notFound();
   const theme = getEditorialTheme("minimal-whisper");
   if (!theme) notFound();
   const sample = makeEditorialDemo(theme);
+  const image = variant === "plain" ? null : photo;
   return <>
     <header className={styles.bar}>
       <Link href="/#templates" className={styles.back}>К шаблонам</Link>
@@ -23,11 +25,12 @@ export default async function WhisperDemoVariant({ params }: { params: Promise<{
       <Link href="/create?theme=minimal-whisper" className={styles.use}>Выбрать стиль</Link>
     </header>
     <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">
-      <Link href="/demo/minimal-whisper">Без фото</Link>
+      <Link aria-current={variant === "plain" ? "page" : undefined} href="/demo/minimal-whisper/plain">Без фото</Link>
       <Link aria-current={variant === "photo" ? "page" : undefined} href="/demo/minimal-whisper/photo">Большое фото</Link>
       <Link aria-current={variant === "frame" ? "page" : undefined} href="/demo/minimal-whisper/frame">Фото в арке</Link>
     </nav>
-    <PublicInvitation initialData={{ ...sample, heroImageDesktop: photo, heroImageMobile: photo,
-      coverPhoto: photo, coverLayout: variant === "frame" ? "BELOW" : undefined }} personalizedGuest={null}/>
+    <PublicInvitation initialData={{ ...sample, heroImageDesktop: image, heroImageMobile: image,
+      postWeddingMode: variant === "after-wedding", postWeddingThankYouText: "Наш день остался в фотографиях. Делимся ими с вами.",
+      coverPhoto: image, coverLayout: variant === "frame" ? "BELOW" : undefined }} personalizedGuest={null}/>
   </>;
 }

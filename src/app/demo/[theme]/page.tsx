@@ -37,8 +37,8 @@ export default async function EditorialDemoPage({ params }: Props) {
         </Link>
       </header>
       {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">
-        <Link aria-current="page" href="/demo/minimal-whisper">Без фото</Link>
-        <Link href="/demo/minimal-whisper/photo">Большое фото</Link>
+        <Link href="/demo/minimal-whisper/plain">Без фото</Link>
+        <Link aria-current="page" href="/demo/minimal-whisper">Большое фото</Link>
         <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>
       </nav>}
       <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={null} />

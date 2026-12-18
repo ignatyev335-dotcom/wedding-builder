@@ -89,6 +89,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     },
     ...(data.currentTheme === "FIREBIRD" && {
       ...(data.russianEdition && { russianEdition: data.russianEdition }),
+      ...(data.minimalEdition && { minimalEdition: data.minimalEdition }),
       casketCrop: data.casketCrop, casketMobileCrop: data.casketMobileCrop,
     }),
     coverFocusDesktop: data.coverFocusDesktop,

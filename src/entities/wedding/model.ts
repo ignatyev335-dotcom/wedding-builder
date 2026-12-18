@@ -389,6 +389,7 @@ export type WeddingBuilderData = {
   currentTheme: ThemeCode;
   designPolicy?: typeof tieredDesignPolicy;
   russianEdition?: "SUMMER" | "BOOK";
+  minimalEdition?: "ALBUM";
   designTheme: DesignThemeOption | null;
   decorativeAsset: MediaAssetOption | null;
   platformContent: PlatformContentConfig;

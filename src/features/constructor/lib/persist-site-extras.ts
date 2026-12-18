@@ -18,6 +18,7 @@ export function editorContent(state: WeddingBuilderData) {
     currentTheme: state.currentTheme,
     designPolicy: state.designPolicy,
     russianEdition: state.russianEdition ?? null,
+    minimalEdition: state.minimalEdition ?? null,
     timelineEvents: state.timelineEvents,
     moduleVisibility: state.moduleVisibility,
     hiddenBlocks: state.hiddenBlocks,

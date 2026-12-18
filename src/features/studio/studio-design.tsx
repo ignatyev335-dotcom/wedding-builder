@@ -28,7 +28,7 @@ import s from "./studio.module.css";
 const panelLoading = () => <p role="status" className={s.caption}>Открываем настройки…</p>;
 const StudioDecorPanel = dynamic(() => import("./studio-decor-panel").then(m=>m.StudioDecorPanel), {loading:panelLoading});
 
-type Choice = { code: ThemeCode; composer?: PhotoComposer; russianEdition?: "SUMMER" | "BOOK" };
+type Choice = { code: ThemeCode; composer?: PhotoComposer; russianEdition?: "SUMMER" | "BOOK"; minimalEdition?: "ALBUM" };
 type Block = "HERO" | "WELCOME" | "COUNTDOWN";
 type Props = {
   tool: "photo" | "text";
@@ -55,11 +55,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   const legacyPhoto = edition === "legacy" && v.currentTheme === "EDITORIAL" && !composer;
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
-  const selectedName = legacyPhoto ? "В кадре" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
+  const legacyMinimal = v.currentTheme === "WHISPER" && !v.minimalEdition;
+  const selectedName = legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
   const previousName = previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
   // Archived projects retain their current design outside the picker and comparison.
-  const archived = legacyPhoto || legacyRussian || !selectableEditorialThemes.includes(selected);
+  const archived = legacyPhoto || legacyRussian || legacyMinimal || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer;
   const changeTool = (next: typeof tool) => {
@@ -81,10 +82,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     const next = code !== "EDITORIAL" ? v.photoComposer
       : undo ? previous?.composer : v.photoComposer ?? newPhotoStudioComposer;
     const russianEdition = undo ? previous?.russianEdition : code === "FIREBIRD" ? "BOOK" : v.russianEdition;
-    if (code !== v.currentTheme || next !== v.photoComposer || russianEdition !== v.russianEdition) {
+    const minimalEdition = undo ? previous?.minimalEdition : code === "WHISPER" ? "ALBUM" : v.minimalEdition;
+    if (code !== v.currentTheme || next !== v.photoComposer || russianEdition !== v.russianEdition || minimalEdition !== v.minimalEdition) {
       // Do not reopen an old hidden date/music tab when leaving an author theme.
       onChooseTemplate();
-      setPrevious({ code: v.currentTheme, composer: v.photoComposer, russianEdition: v.russianEdition });
+      setPrevious({ code: v.currentTheme, composer: v.photoComposer, russianEdition: v.russianEdition, minimalEdition: v.minimalEdition });
+      if (minimalEdition !== v.minimalEdition) useWeddingStore.setState({ minimalEdition });
       if (russianEdition !== v.russianEdition) useWeddingStore.setState({ russianEdition });
       if (code !== v.currentTheme) v.setCurrentTheme(code);
       if (next !== v.photoComposer) {
