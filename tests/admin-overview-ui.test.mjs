@@ -38,7 +38,7 @@ const metrics = {
   totals: { anonymousProfiles: 6, sites: 3, published: 2, drafts: 1, archived: 0, accounts: 1, replies: 5 },
   templates: [{theme:"WHISPER", sites:1}, {theme:"EDITORIAL", sites:1}, {theme:"FIREBIRD", sites:1}],
 };
-const health = { checkedAt: asOf, hosting: "vercel", database: "ok", latencyMs: 21, connections: 8 };
+const health = { checkedAt: asOf, databaseMB: 12, freeMB: 900, database: "ok", latencyMs: 21, connections: 8 };
 async function render(overrides = {}) {
   const { AdminOverview } = await import(component);
   return renderToStaticMarkup(createElement(AdminOverview, {
@@ -65,7 +65,8 @@ test("dashboard keeps snapshot totals distinct from dated activity, including ed
   assert.ok(html.includes('dateTime="2026-01-02"') && !html.includes('dateTime="2025-10-05"'));
   assert.doesNotMatch(html, /NaN|Infinity|undefined/);
   assert.match(html, /21 мс/);
-  assert.match(html, /vercel.com\/d\?/);
+  assert.match(html, /12 МБ/);
+  assert.match(html, /900 МБ/);
   const extended = await render({period:90});
   assert.equal(extended.match(/<tbody>.*?<\/tbody>/s)[0].match(/<tr/g).length, 90);
   assert.ok(extended.includes('dateTime="2025-10-05"'));

@@ -28,13 +28,12 @@
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
 .heading, .head, .chartFooter { flex-wrap: wrap; }
-.heading h1 span, .refresh, .hostLink, .period, .period a, .summary h2, .legend dt { display: inline-flex; align-items: center; gap: 7px; }
+.heading h1 span, .refresh, .period, .period a, .summary h2, .legend dt { display: inline-flex; align-items: center; gap: 7px; }
 .heading h1 span { color: #854808; background: #fff3da; border: 1px solid #f0d7a7; padding: 5px 8px; border-radius: 6px; font:600 12px/1.3 var(--studio-sans); letter-spacing:0; }
 .heading p, .overview .note, .summary p, .chartFooter, .actions small { font-size: 13px; color: var(--muted); line-height: 1.42; }
 .heading p, .overview .note { margin-top: 6px; }
-.overview .refresh, .overview .hostLink { padding: 0 13px; min-height: 42px; border-radius: 9px; font-size: 13px; font-weight: 600; }
+.overview .refresh { padding: 0 13px; min-height: 42px; border-radius: 9px; font-size: 13px; font-weight: 600; }
 .overview .refresh { border: 1px solid var(--line); background: white; }
-.overview .hostLink { background: #edf4f2; color: #315959; margin-top: 14px; justify-content: center; }
 .summary, .panel { background: white; border: 1px solid var(--line); border-radius: 15px; box-shadow: 0 2px 4px #192e3204; min-width: 0; }
 .summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .summary article { padding: clamp(16px, 2cqi, 24px); }
@@ -127,7 +126,7 @@
 .actions a strong { font-weight: 640; line-height: 1.3; }
 .actions small { margin-top: 3px; }
 @media (hover: hover) {
-  .overview .refresh:hover, .actions a:hover, .overview .hostLink:hover { background-color: var(--pale); border-color: #9cafd3; }
+  .overview .refresh:hover, .actions a:hover { background-color: var(--pale); border-color: #9cafd3; }
   .period a:hover, .switcher label:hover span { color: var(--ink); }
 }
 @container (max-width: 850px) {

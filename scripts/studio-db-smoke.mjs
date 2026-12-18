@@ -17,7 +17,7 @@ async function req(path, { method="GET", body, owner=false, headers={} }={}) {
  return {res,raw,json};
 }
 const suffix=randomUUID().slice(0,8);
-const draftSample={partnerOneName:"Ирина",partnerTwoName:"Лев",weddingDate:"2030-07-14",ceremonyTime:"15:00",theme:"CINEMA",templateStyle:"midnight",modules:["RSVP","MAP","TIMELINE","DRESS_CODE","COUNTDOWN"],personalLinks:true,acceptedTerms:true};
+const draftSample={partnerOneName:"Ирина",partnerTwoName:"Лев",weddingDate:"2030-07-14",ceremonyTime:"15:00",theme:"EDITORIAL",templateStyle:"in-frame",modules:["RSVP","MAP","TIMELINE","DRESS_CODE","COUNTDOWN"],personalLinks:true,acceptedTerms:true};
 const registration=await req("/api/auth/password",{method:"POST",body:{identity:`vowly.qa.${suffix}@example.test`,password:"Only-for-QA-2027!",mode:"register"}});
 assert.ok([400,403,404,410].includes(registration.res.status),registration.raw);
 const created=await req("/api/wedding-sites",{method:"POST",body:draftSample});
@@ -33,7 +33,7 @@ assert.ok(owned.res.ok,owned.raw);
 assert.equal(owned.json.partnerOneName,"Ирина");
 const permission=await req(path);
 assert.equal(permission.res.status,403);
-assert.equal(owned.json.currentTheme,"CINEMA");
+assert.equal(owned.json.currentTheme,"EDITORIAL");
 console.log("PASS registration requires consent; signed guest project and new design persist; draft stays private");
 const missingPhoto=await req(path,{method:"PATCH",owner:true,body:{status:"PUBLISHED",draftVersion:owned.json.draftVersion}});
 assert.equal(missingPhoto.res.status,422,missingPhoto.raw);
@@ -101,16 +101,10 @@ console.log("PASS stale save rejected, personal RSVP and calendar work, live edi
 
 for (const theme of ["BOTANICAL","PORCELAIN"]) {
   const built=await req("/api/wedding-sites",{method:"POST",owner:true,body:{...draftSample,theme,templateStyle:theme}});
-  assert.equal(built.res.status,201,built.raw);
-  const own="/api/wedding-sites/"+built.json.id;
-  const draft=await req(own,{owner:true});
-  const result=await req(own,{method:"PATCH",owner:true,body:{status:"PUBLISHED",draftVersion:draft.json.draftVersion}});
-  assert.equal(result.res.status,200,result.raw);
-  const faceFree=await req("/wedding/"+built.json.slug);
-  assert.equal(faceFree.res.status,200);
-  assert.ok(!faceFree.raw.includes('data-cover-portrait="true"'));
+  assert.equal(built.res.status,400,built.raw);
+  assert.match(built.json.error,/каталога/);
 }
-console.log("PASS Garden Plan and Porcelain can publish without a portrait");
+console.log("PASS retired themes cannot create new sites");
 const logout=await req("/api/auth/logout",{method:"POST",owner:true});
 assert.ok(logout.res.ok,logout.raw);
 assert.ok(logout.res.headers.getSetCookie().some((row)=>row.startsWith("vowly-session=;") && row.includes("Max-Age=0")));

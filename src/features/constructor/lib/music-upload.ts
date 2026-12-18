@@ -1,5 +1,4 @@
-// The default Vercel request budget is 4.5 MB. A 3 MB file takes 4 MB
-// after base64, leaving room for the rest of the draft and JSON framing.
+// Shared client/server limit on the original MP3, before transport encoding.
 export const musicLimitMB = 3;
 const maxBytes = musicLimitMB * 1_000_000;
 export const musicPrefix = "data:audio/mpeg;base64,";

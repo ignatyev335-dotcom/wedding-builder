@@ -7,7 +7,9 @@ parazovet.ru {
 		file_server
 	}
 	handle {
-		reverse_proxy web:3000
+		reverse_proxy web:3000 {
+			header_up X-Parazovet-Client {remote_host}
+		}
 	}
 }
 

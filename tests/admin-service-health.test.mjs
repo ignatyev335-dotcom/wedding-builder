@@ -15,28 +15,27 @@ registerHooks({
   },
 });
 const { getAdminServiceHealth } = await import("../src/features/admin/server/service-health.ts");
+delete process.env.WEDDING_MEDIA_DIR;
 const fakeUrl = "postgresql://test:private-password@invalid.example/private-db";
 
 test("unconfigured database never issues a probe or guesses the host", async () => {
   delete process.env.POSTGRES_PRISMA_URL;
-  delete process.env.VERCEL;
   let queries = 0;
   globalThis.__healthSQL = () => { queries++; };
   const result = await getAdminServiceHealth();
   assert.equal(queries, 0);
   assert.deepEqual(result, {
     checkedAt: new Date(result.checkedAt).toISOString(),
-    hosting: "unknown", database: "unconfigured", latencyMs: null, connections: null,
+    databaseMB: null, freeMB: null, database: "unconfigured", latencyMs: null, connections: null,
   });
 });
 
-test("one read-only query returns only measured timing, host and current database connections", async () => {
+test("one read-only query returns only measured timing, size and current database connections", async () => {
   process.env.POSTGRES_PRISMA_URL = fakeUrl;
-  process.env.VERCEL = "1";
   const queries = [];
   globalThis.__healthSQL = async (sql, ...args) => {
     queries.push([sql.join(" "), args]);
-    return [{ ok: 1, connections: 8, unrelated: "must-not-leak" }];
+    return [{ ok: 1, connections: 8, bytes: 3145728n, unrelated: "must-not-leak" }];
   };
   const result = await getAdminServiceHealth();
   assert.equal(queries.length, 1);
@@ -47,7 +46,7 @@ test("one read-only query returns only measured timing, host and current databas
   assert.ok(Number.isSafeInteger(result.latencyMs) && result.latencyMs >= 0);
   assert.deepEqual(result, {
     checkedAt: new Date(result.checkedAt).toISOString(),
-    hosting: "vercel", database: "ok", latencyMs: result.latencyMs, connections: 8,
+    databaseMB: 3, freeMB: null, database: "ok", latencyMs: result.latencyMs, connections: 8,
   });
 });
 
@@ -78,7 +77,6 @@ test("a forbidden statistics view falls back to a plain connectivity check", asy
 
 test("failed and malformed checks expose neither diagnostics nor fabricated counters", async () => {
   process.env.POSTGRES_PRISMA_URL = fakeUrl;
-  process.env.VERCEL = "0";
   for (const probe of [
     () => { throw new Error(fakeUrl); },
     async () => { throw new Error(fakeUrl); },
@@ -89,7 +87,7 @@ test("failed and malformed checks expose neither diagnostics nor fabricated coun
     const result = await getAdminServiceHealth();
     assert.deepEqual(result, {
       checkedAt: new Date(result.checkedAt).toISOString(),
-      hosting: "unknown", database: "unavailable", latencyMs: null, connections: null,
+      databaseMB: null, freeMB: null, database: "unavailable", latencyMs: null, connections: null,
     });
   }
 });

@@ -59,7 +59,8 @@ export function MusicPanel() {
         if (!signal.aborted) {
           const audio = player.current;
           const url = audio?.getAttribute("src");
-          if (url && !url.startsWith("data:") && !tracks.some(track => track.fileUrl === url)) audio?.pause();
+          if (url && !url.startsWith("data:") && !url.startsWith("/api/invitation-media/") &&
+              !tracks.some(track => track.fileUrl === url)) audio?.pause();
           setCatalog(tracks);
           setCatalogError(false);
         }
@@ -145,7 +146,7 @@ export function MusicPanel() {
           <button type="button" disabled={busy} aria-label="Убрать музыку из приглашения"
             onClick={() => choose(null)}><Trash2 size={16} aria-hidden /> Убрать</button>
         )}
-        <audio ref={player} hidden preload="none" src={customMusicDataUrl?.startsWith("data:audio/") ? customMusicDataUrl : undefined}
+        <audio ref={player} hidden preload="none" src={customMusicDataUrl ?? undefined}
           onPause={event => { if (event.currentTarget.paused) setPlaying(undefined); }}
           onEnded={() => setPlaying(undefined)} />
       </div>

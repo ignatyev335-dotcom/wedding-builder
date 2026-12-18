@@ -15,6 +15,22 @@ test("guest projects have a bounded owner burst window but independent sessions"
   assert.equal(creationRetryAfter(request, "a", 60_100), 0);
 });
 
+test("Caddy separates creation budgets without trusting forwarded chains", () => {
+  const previous = process.env.TRUST_CADDY;
+  process.env.TRUST_CADDY = "1";
+  try {
+    const request = ip => new Request("https://example.test", { headers: {
+      "x-parazovet-client": ip, "x-forwarded-for": "192.0.2.99",
+    } });
+    for (let i = 0; i < 40; i++) assert.equal(creationRetryAfter(request("192.0.2.1"), undefined, 0), 0);
+    assert.equal(creationRetryAfter(request("192.0.2.1"), undefined, 0), 60);
+    assert.equal(creationRetryAfter(request("192.0.2.2"), undefined, 0), 0);
+  } finally {
+    if (previous === undefined) delete process.env.TRUST_CADDY;
+    else process.env.TRUST_CADDY = previous;
+  }
+});
+
 test("only the dedicated consent-based email flow creates public accounts", () => {
   const password = source("app/api/auth/password/route.ts");
   assert.match(password, /registrationSchema.safeParse/);

@@ -8,6 +8,7 @@ import { updateModuleVisibility } from "@/features/constructor/server/update-mod
 import { crewTimingDelta } from "@/features/crew/crew-timing-delta";
 import { preserveLegacyPublication, savedGuestView, syncLiveInvitation } from "@/features/wedding/server/publication";
 import { prisma } from "@/lib/prisma";
+import { InvalidMedia, musicPath, storeMedia } from "@/features/wedding/server/media";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
   contentBlockCodes,
@@ -148,7 +149,7 @@ const contentSchema = z.object({
   customMusicDataUrl: z
     .string()
     .max(maxMusicUrlLength)
-    .refine((value) => value.startsWith(musicPrefix) && value.length > musicPrefix.length)
+    .refine(value => musicPath.test(value) || (value.startsWith(musicPrefix) && value.length > musicPrefix.length))
     .nullable().optional(),
   customMusicName: z.string().max(200).nullable(),
   musicTrack: z.string().max(500).nullable(),
@@ -230,6 +231,22 @@ export async function PATCH(
     return NextResponse.json({ field, error: messages[field] ?? "Проверьте заполнение полей проекта." }, { status: 400 });
   }
 
+  if (process.env.WEDDING_MEDIA_DIR) {
+    const target = await prisma.weddingSite.findUnique({
+      where: { id: siteId }, select: { id: true, slug: true, data: { select: { updatedAt: true } } },
+    });
+    if (!target || target.data?.updatedAt.toISOString() !== parsed.data.draftVersion) {
+      return NextResponse.json({ error: "Сохранена другая версия проекта." }, { status: 412 });
+    }
+    try {
+      await storeMedia(parsed.data, target);
+    } catch (error) {
+      if (error instanceof InvalidMedia) {
+        return NextResponse.json({ error: "Проверьте формат фотографий и музыки." }, { status: 400 });
+      }
+      throw error;
+    }
+  }
   const {
     draftVersion,
     partnerOneName,

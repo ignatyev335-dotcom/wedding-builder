@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 const windows = new Map<string, { expires: number; count: number }>();
 
 export function passwordRetryAfter(request: Request, identity: string, now = Date.now()) {
-  const ip = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for")?.split(",")[0].trim() : "";
+  const ip = process.env.TRUST_CADDY === "1" ? request.headers.get("x-parazovet-client") : null;
   for (const [prefix, value, limit] of [["network", ip || "shared", ip ? 40 : 200], ["account", identity, 10]] as const) {
     const key = prefix + createHash("sha256").update(value).digest("hex");
     const window = windows.get(key);

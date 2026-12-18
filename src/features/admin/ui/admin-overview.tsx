@@ -203,14 +203,13 @@ function Health({ health, mode }: Pick<AdminOverviewProps, "health" | "mode">) {
       <p className={s.note}>Проверка: <time dateTime={health.checkedAt}>{stampFormat.format(new Date(health.checkedAt))} МСК</time></p>
       <dl className={s.healthList}>
         <div><dt>База данных</dt><dd data-health={health.database}>{databaseStatus[health.database]}</dd></div>
+        <div><dt>Размер базы</dt><dd>{health.databaseMB === null ? "Нет данных" : numbers(health.databaseMB) + " МБ"}</dd></div>
+        <div><dt>Свободно на диске</dt><dd data-health={health.freeMB !== null && health.freeMB >= 2048 ? "ok" : "warning"}>
+          {health.freeMB === null ? "Нет данных" : numbers(health.freeMB) + " МБ"}</dd></div>
         <div><dt>Ответ БД</dt><dd>{health.latencyMs === null ? "Нет данных" : numbers(health.latencyMs) + " мс"}</dd></div>
         <div><dt>Подключения к БД</dt><dd>{health.connections === null ? "Нет данных" : numbers(health.connections)}</dd></div>
       </dl>
       <p className={s.note}>Подключения включают фоновые и служебные. Это не число посетителей.</p>
-      {health.hosting === "vercel" && <a className={s.hostLink} target="_blank" rel="noopener noreferrer"
-        href="https://vercel.com/d?title=Open+Observability&to=%2F%5Bteam%5D%2F~%2Fobservability">
-        Нагрузка в Vercel <ArrowUpRight size={15} aria-hidden="true"/>
-      </a>}
     </>}
   </section>;
 }

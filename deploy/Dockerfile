@@ -20,6 +20,6 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
-RUN mkdir -p .next/cache public/uploads && chown node:node .next/cache public/uploads
+RUN mkdir -p .next/cache public/uploads private-media && chown node:node .next/cache public/uploads private-media
 USER node
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0"]

@@ -1,7 +1,7 @@
 name: parazovet
 x-app: &app
   image: parazovet:${RELEASE:?Set RELEASE}
-  environment:
+  environment: &app-env
     POSTGRES_PRISMA_URL: postgresql://studio:${DB_PASSWORD:?Set hex DB_PASSWORD}@db:5432/wedding_builder?schema=public&connection_limit=5
     POSTGRES_URL_NON_POOLING: postgresql://studio:${DB_PASSWORD}@db:5432/wedding_builder?schema=public
 services:
@@ -27,10 +27,15 @@ services:
         condition: service_healthy
   web:
     <<: *app
+    environment:
+      <<: *app-env
+      WEDDING_MEDIA_DIR: /app/private-media
+      TRUST_CADDY: "1"
     restart: unless-stopped
     env_file: .env.app
     volumes:
       - uploads:/app/public/uploads
+      - media:/app/private-media
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -56,4 +61,5 @@ services:
 volumes:
   data:
   uploads:
+  media:
   certs:

@@ -21,8 +21,7 @@ function take(key: string, limit: number, now: number) {
 }
 
 export function creationRetryAfter(request: Request, guestId?: string, now = Date.now()) {
-  const viaEdge = process.env.VERCEL === "1" ? request.headers.get("x-vercel-forwarded-for") : null;
-  const ip = viaEdge?.split(",")[0]?.trim();
+  const ip = process.env.TRUST_CADDY === "1" ? request.headers.get("x-parazovet-client") : null;
   const network = ip ? createHash("sha256").update(ip).digest("hex") : "shared";
   const refused = take("edge:" + network, ip ? 40 : 150, now);
   if (refused || !guestId) return refused;
