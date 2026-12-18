@@ -7,6 +7,9 @@ import Yandex from "next-auth/providers/yandex";
 import { z } from "zod";
 
 import { attachBrowserProjects } from "@/lib/auth/attach-projects";
+import { issuePendingYandex, pendingSeconds, pendingYandex } from "@/lib/auth/yandex-registration";
+import { adminCookieName } from "@/lib/auth/admin-session";
+import { studioReturnTo } from "@/lib/auth/studio-return";
 import { verifyPassword } from "@/lib/auth/password";
 import {
   type TelegramLoginPayload,
@@ -132,6 +135,8 @@ const providers: NextAuthConfig["providers"] = [
 if (process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET) {
   providers.unshift(
     Yandex({
+      authorization: "https://oauth.yandex.ru/authorize?scope=login:email",
+      checks: ["state", "pkce"],
       clientId: process.env.AUTH_YANDEX_ID,
       clientSecret: process.env.AUTH_YANDEX_SECRET,
     }),
@@ -162,6 +167,8 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     async signIn({ user }) {
       if (!user.id) return;
       const jar = await cookies();
+      jar.delete(adminCookieName);
+      jar.delete(pendingYandex);
       const { authCookieName, readSessionToken } = await import("@/lib/auth/session");
       const previous = readSessionToken(jar.get(authCookieName)?.value);
       if (!previous) return;
@@ -231,8 +238,20 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
         select: { userId: true, user: { select: { provider: true } } },
       }));
-      // Matching only an email would turn a new provider into a signup path.
-      if (!link || link.userId !== user.id) return false;
+      if (!link) {
+        const ticket = issuePendingYandex({ id: account.providerAccountId, email: user.email });
+        if (!ticket) return "/login?error=YandexEmail";
+        const jar = await cookies();
+        jar.set(pendingYandex, ticket, {
+          httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax",
+          path: "/", maxAge: pendingSeconds,
+        });
+        const callback = jar.get("__Secure-authjs.callback-url") ?? jar.get("authjs.callback-url");
+        const next = callback?.value && URL.canParse(callback.value) ? new URL(callback.value) : null;
+        const path = next && studioReturnTo(next.pathname + next.search);
+        return "/login/yandex" + (path ? "?next=" + encodeURIComponent(path) : "");
+      }
+      if (link.userId !== user.id) return false;
       if (link.user.provider === "ANONYMOUS") {
         // Old adapter-created Yandex users may still carry the provider's default.
         await withAuthTimeout(prisma.user.update({

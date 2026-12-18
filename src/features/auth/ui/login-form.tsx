@@ -62,20 +62,20 @@ export function LoginForm({ mode, returnTo = null, yandexAvailable = false }: {
     <div className="login-card">
       <form method="post" onSubmit={submitPasswordAuth} aria-busy={isLoading}>
         <div className={styles.field}>
-          <label htmlFor="identity">{register ? "Электронная почта" : "Почта или телефон"}</label>
+          <label htmlFor="identity">Электронная почта</label>
           <div className={styles.control}>
             <Mail size={18} aria-hidden="true" />
             <input
               id="identity"
               name="identity"
               required
-              type={register ? "email" : "text"}
+              type="email"
               inputMode="email"
               maxLength={200}
               autoComplete={register ? "email" : "username"}
               autoCapitalize="none"
               spellCheck={false}
-              placeholder={register ? "name@example.ru" : "Почта или номер"}
+              placeholder="name@example.ru"
             />
           </div>
         </div>
@@ -121,7 +121,7 @@ export function LoginForm({ mode, returnTo = null, yandexAvailable = false }: {
         </button>
       </form>
 
-      {!register && <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} yandexAvailable={yandexAvailable} />}
+      {yandexAvailable && <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} />}
     </div>
   );
 }

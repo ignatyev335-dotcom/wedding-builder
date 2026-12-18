@@ -37,7 +37,12 @@ export default async function LoginPage({ searchParams }: Props) {
             После {register ? "регистрации" : "входа"} черновики из этого браузера сохранятся в кабинете.
             Вы сможете продолжить с другого устройства.
           </p>
-          {!register && params.error && <p className="login-error" role="alert">Не удалось войти. Используйте тот же способ, которым входили раньше.</p>}
+          {!register && params.error && <p className="login-error" role="alert">
+            {params.error === "YandexConflict" ? "Не удалось создать кабинет. Если эта почта уже зарегистрирована, войдите с паролем."
+              : params.error === "Expired" ? "Время подтверждения истекло. Войдите через Яндекс ещё раз."
+              : params.error === "YandexEmail" ? "Яндекс не передал адрес почты. Разрешите доступ к почте или зарегистрируйтесь с паролем."
+              : "Не удалось войти. Используйте тот же способ, которым входили раньше."}
+          </p>}
           <LoginForm
             key={register ? "register" : "login"}
             mode={register ? "register" : "login"}

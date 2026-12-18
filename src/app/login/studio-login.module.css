@@ -40,6 +40,7 @@
 .control:focus-within,.page :is(a,button):focus-visible,.consent input:focus-visible { outline:2px solid var(--wine); outline-offset:2px; }
 .form :global(.login-card) input::placeholder { color:var(--vowly-brand-muted); opacity:1; }
 .form :global(.auth-provider-buttons) > button:only-child { grid-column:1/-1; }
+.page > .form { max-width:540px; margin:5vh auto; border-radius:18px; overflow-wrap:anywhere; }
 .form :global(.auth-divider) { font-size:13px; color:var(--vowly-brand-muted); }
 .page :is(h1,h2,p,a,button) { hyphens:none; text-wrap:pretty; }
 @media (max-width:799px) {

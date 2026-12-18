@@ -31,7 +31,7 @@ test("Caddy separates creation budgets without trusting forwarded chains", () =>
   }
 });
 
-test("only the dedicated consent-based email flow creates public accounts", () => {
+test("public signup requires a dedicated consent flow, never a generic OAuth callback", () => {
   const password = source("app/api/auth/password/route.ts");
   assert.match(password, /registrationSchema.safeParse/);
   const account = source("lib/auth/account.ts");
