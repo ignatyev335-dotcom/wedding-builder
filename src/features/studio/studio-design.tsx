@@ -7,6 +7,7 @@ import {
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
+import { canSelectTemplate } from "@/invitations/registry";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -53,14 +54,15 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const toolSwitch = useRef<HTMLDivElement>(null);
   const selected = editorialThemes.find((item) => item.code === v.currentTheme) ?? editorialThemes[0];
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
-  const legacyPhoto = edition === "legacy" && v.currentTheme === "EDITORIAL" && !composer;
+  const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
+  const previousFrame = !!composer && composer.edition !== "DUET";
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
   const legacyMinimal = v.currentTheme === "WHISPER" && !v.minimalEdition;
-  const selectedName = legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
+  const selectedName = previousFrame ? "Фотоприглашение · прежняя версия" : legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
   const previousName = previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
   // Archived projects retain their current design outside the picker and comparison.
-  const archived = legacyPhoto || legacyRussian || legacyMinimal || !selectableEditorialThemes.includes(selected);
+  const archived = previousFrame || legacyPhoto || legacyRussian || legacyMinimal || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer;
   const changeTool = (next: typeof tool) => {
@@ -77,16 +79,17 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     coverPhoto.current?.scrollIntoView({ block:"start", behavior:"instant" });
   };
   function choose(code: ThemeCode, undo = false) {
-    // The old «В кадре» shares its code with the studio. Only an explicit pick
-    // opts it in. Undo can restore the old cover, including the missing marker.
+    const leavingArchive = code !== v.currentTheme && !canSelectTemplate(v.currentTheme);
+    if (leavingArchive && !window.confirm("Перейти на новое оформление? Тексты и фотографии сохранятся, но вернуть архивный шаблон из каталога уже нельзя.")) return;
     const next = code !== "EDITORIAL" ? v.photoComposer
-      : undo ? previous?.composer : v.photoComposer ?? newPhotoStudioComposer;
+      : undo ? previous?.composer : v.photoComposer?.edition === "DUET" ? v.photoComposer
+      : { ...(v.photoComposer ?? newPhotoStudioComposer), edition: "DUET" as const };
     const russianEdition = undo ? previous?.russianEdition : code === "FIREBIRD" ? "BOOK" : v.russianEdition;
     const minimalEdition = undo ? previous?.minimalEdition : code === "WHISPER" ? "ALBUM" : v.minimalEdition;
     if (code !== v.currentTheme || next !== v.photoComposer || russianEdition !== v.russianEdition || minimalEdition !== v.minimalEdition) {
       // Do not reopen an old hidden date/music tab when leaving an author theme.
       onChooseTemplate();
-      setPrevious({ code: v.currentTheme, composer: v.photoComposer, russianEdition: v.russianEdition, minimalEdition: v.minimalEdition });
+      setPrevious(leavingArchive ? undefined : { code: v.currentTheme, composer: v.photoComposer, russianEdition: v.russianEdition, minimalEdition: v.minimalEdition });
       if (minimalEdition !== v.minimalEdition) useWeddingStore.setState({ minimalEdition });
       if (russianEdition !== v.russianEdition) useWeddingStore.setState({ russianEdition });
       if (code !== v.currentTheme) v.setCurrentTheme(code);

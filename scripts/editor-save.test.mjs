@@ -370,6 +370,7 @@ test("an unsuccessful request never appears saved; explicit retry works", async 
 test("the 3 MB MP3 boundary fits a real content PATCH, larger replacements are rejected without overwriting the track", async () => {
   reset();
   const uri = (size) => "data:audio/mpeg;base64," + Buffer.alloc(size).toString("base64");
+  store.getState().setCurrentTheme("EDITORIAL");
   const saved = { updatedAt: new Date(version), customContent: "{}" };
   globalThis.__editorDB = {
     crewTiming: { findMany: async () => [] },

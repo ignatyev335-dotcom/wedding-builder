@@ -207,6 +207,16 @@ test("History coalesces typing but never rewinds guest, server or access data",a
   assert.deepEqual(h.status(),{undo:false,redo:false});
 });
 
+test("Undo cannot switch back to a retired code but can revert a photo edition",async()=>{
+  const {draftHistory}=await import("@/features/studio/history");
+  const h=draftHistory();
+  const old={currentTheme:"WHISPER"}, frame={currentTheme:"EDITORIAL",photoComposer:{palette:"LAKE"}};
+  h.record(old,frame,10);
+  assert.equal(h.move(false),undefined);
+  h.record(frame,{...frame,photoComposer:{...frame.photoComposer,edition:"DUET"}},20);
+  assert.deepEqual(h.move(false),{photoComposer:frame.photoComposer});
+});
+
 test("Rendering is pinned to each project's edition",async()=>{
   const {rendererFor,canSelectTemplate}=await import("@/invitations/registry");
   assert.equal(canSelectTemplate("FIREBIRD","EDITORIAL"),false);

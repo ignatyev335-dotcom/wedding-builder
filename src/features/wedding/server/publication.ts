@@ -11,7 +11,8 @@ import {
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { withPublishedPhotoChapters } from "@/features/constructor/lib/photo-chapters";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { isPhotoTheme, requiresCoverPhoto, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
+import { releaseFor } from "@/invitations/registry";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import {
   parseCustomQuestions, parseFaqItems, parseImageList, parseSiteExtras,
@@ -214,7 +215,7 @@ function previousDesign(current: Pick<PublicSite, "status" | "publishedSnapshot"
 // Keep existing links editable. Never accept access flags from a draft or a client.
 async function premiumLocked(tx: Database, siteId: string, candidate: Cover, previous: ReturnType<typeof previousDesign>) {
   if (process.env.VOWLY_PREMIUM_MODE !== "preview" || candidate.theme === "EDITORIAL" ||
-      previous?.theme === candidate.theme || !selectableEditorialThemes.some(t => t.code === candidate.theme)) return false;
+      previous?.theme === candidate.theme || !releaseFor(candidate.theme)?.premium) return false;
   const paid = await tx.order.findFirst({
     where: {
       weddingSiteId: siteId, status: "PAID", paidAt: { not: null }, amountKopecks: { gt: 0 },

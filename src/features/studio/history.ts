@@ -1,4 +1,5 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { canSelectTemplate } from "@/invitations/registry";
 
 // Only the couple's editable invitation content. Never rewind tokens, publication,
 // live guest responses, team data, privacy settings or optimistic save revisions.
@@ -27,7 +28,8 @@ export function draftHistory() {
   return {
     split(){boundary=true;},
     record(prev:WeddingBuilderData,next:WeddingBuilderData,now:number) {
-      if (prev.siteId!==next.siteId || prev.designPolicy!==next.designPolicy) {
+      const leftArchive = prev.currentTheme!==next.currentTheme && !canSelectTemplate(prev.currentTheme);
+      if (prev.siteId!==next.siteId || prev.designPolicy!==next.designPolicy || leftArchive) {
         past.length=future.length=0;
         boundary=true;
         return true;

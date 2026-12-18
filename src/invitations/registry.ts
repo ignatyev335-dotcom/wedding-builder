@@ -4,9 +4,9 @@ type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianE
 const portraitTools = ["templates","cover"] as const;
 export const fullTools = ["templates","cover","date","decor","music"] as const;
 export const releases = {
-  EDITORIAL: { renderer:"frame", tools:fullTools, required:true, matches:(v:Selection)=>Boolean(v.photoComposer) },
-  WHISPER: { renderer:"album", tools:portraitTools, required:false, matches:(v:Selection)=>v.minimalEdition==="ALBUM" },
-  FIREBIRD: { renderer:"book", tools:portraitTools, required:true, matches:(v:Selection)=>v.russianEdition==="BOOK" },
+  EDITORIAL: { renderer:"frame", premium:false, tools:fullTools, required:true, matches:(v:Selection)=>Boolean(v.photoComposer) },
+  WHISPER: { renderer:"album", premium:true, tools:portraitTools, required:false, matches:(v:Selection)=>v.minimalEdition==="ALBUM" },
+  FIREBIRD: { renderer:"book", premium:true, tools:portraitTools, required:true, matches:(v:Selection)=>v.russianEdition==="BOOK" },
 } as const;
 // Only this list may start a project. The renderers above also read existing links.
 export const activeTemplates = ["EDITORIAL"] as const satisfies readonly (keyof typeof releases)[];
