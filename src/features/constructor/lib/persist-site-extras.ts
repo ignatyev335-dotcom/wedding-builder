@@ -8,6 +8,9 @@ export type EditorSaveStatus = {
   message: string;
 };
 
+// The save watcher compares field references, including on server acknowledgements.
+const emptyHeadings = Object.freeze({});
+
 // Only editable fields belong in content. Guests, billing, server permissions,
 // publication status and "preview after the wedding" use separate lifecycles.
 export function editorContent(state: WeddingBuilderData) {
@@ -70,7 +73,7 @@ export function editorContent(state: WeddingBuilderData) {
     timerStyle: state.timerStyle,
     customFont: state.customFont,
     blockOrder: state.blockOrder,
-    blockHeadings: cleanHeadings(state.blockHeadings),
+    blockHeadings: state.blockHeadings ?? emptyHeadings,
     ceremonyTime: state.ceremonyTime,
     venueName: state.venueName,
     venueAddress: state.venueAddress,
@@ -97,6 +100,7 @@ function comparableDraft(content: Content) {
   const draft = {
     ...content,
     crewTimings: undefined,
+    blockHeadings: cleanHeadings(content.blockHeadings),
     hiddenBlocks: [...(content.hiddenBlocks ?? [])].sort(),
     customQuestions: content.customQuestions.map(q => ({
       ...q, title: q.title.trim(), options: q.options.map(option => option.trim()), required: !!q.required,

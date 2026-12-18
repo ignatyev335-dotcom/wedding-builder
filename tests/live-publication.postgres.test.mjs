@@ -78,6 +78,9 @@ test("only successful saves to a live invitation automatically replace its guest
     assert.equal((await save(id,{blockHeadings:{MAP:"  "}})).status,200);
     assert.equal((await live(id)).blockHeadings,undefined);
     assert.deepEqual((await content(id)).blockHeadings,{});
+    assert.equal((await save(id, {blockHeadings:{MAP:"Адрес"}})).status,200);
+    assert.equal((await save(id, {blockHeadings:{}})).status,200);
+    assert.equal((await live(id)).blockHeadings,undefined);
   });
 
   await t.test("draft, first publication, pending legacy edit, autosave, PIN, private fields and archive", async () => {
