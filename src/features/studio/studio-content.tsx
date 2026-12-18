@@ -355,7 +355,7 @@ export function ContentEditor({ go, focus, preview, basics, editTarget, previewS
                       {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
                         {v.colorPalette.map((color, index) => <i key={index} style={{ backgroundColor: color }}/>)}
                       </span>}
-                      {note || (code !== "COUNTDOWN" && v.blockHeadings?.[code]?.trim()) || sectionSummary(v, code)}
+                      {note || (!shown && code !== "COUNTDOWN" && v.blockHeadings?.[code]?.trim()) || sectionSummary(v, code)}
                     </small>
                   </span>
                   <ChevronDown size={16}/>

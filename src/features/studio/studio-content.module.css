@@ -133,7 +133,7 @@
 }
 .event button:has(svg) { width: 44px; height: 47px; }
 .event button:not(:has(svg)) { grid-column: 1 / -1; justify-self: start; }
-.sections [data-open="false"] .rowLabel small {
+.sections .rowLabel small {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
