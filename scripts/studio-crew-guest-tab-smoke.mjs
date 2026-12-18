@@ -87,9 +87,13 @@ try {
 
       const organizerLink = day.getByRole("link", { name: "Открыть план команды", exact: true });
       const organizerUrl = fixtureUrl(await organizerLink.getAttribute("href"));
-      const organizerDraft = await owner.request.get(organizerUrl);
-      assert.equal(organizerDraft.status(), 200);
-      assert.ok((await organizerDraft.text()).includes(first), "Organizer draft includes the saved crew timing");
+      const readPlan = () => owner.evaluate(async url => {
+        const response = await fetch(url, { cache:"no-store", redirect:"error" });
+        return { status:response.status, html:await response.text() };
+      }, organizerUrl);
+      const organizerDraft = await readPlan();
+      assert.equal(organizerDraft.status, 200);
+      assert.ok(organizerDraft.html.includes(first), "Organizer draft includes the saved crew timing");
 
       await owner.goto(builder.href + "?tab=crew");
       await desc.waitFor();
@@ -148,7 +152,7 @@ try {
           await secondSaved;
           await owner.reload();
           assert.equal(await desc.inputValue(), second);
-          const ownerHtml = await (await owner.request.get(organizerUrl)).text();
+          const ownerHtml = (await readPlan()).html;
           assert.ok(ownerHtml.includes(second), "Only the owner draft has the new timing");
           const teamHtml = await (await guest.request.get(teamUrl)).text();
           assert.ok(teamHtml.includes(first) && !teamHtml.includes(second), "Unpublished timing changes stay out of the team snapshot");

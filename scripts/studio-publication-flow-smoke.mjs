@@ -23,6 +23,16 @@ const link = page => pane(page).locator(".publish-result > a");
 const welcome = page => page.locator('[data-vowly-block="WELCOME"] > div:first-child > p');
 const get = (page, path) => page.request.get(path, { maxRedirects: 0 });
 
+// Use Chromium's session: the standalone HTTP client omits Secure cookies on loopback.
+async function ownerJson(page, path) {
+  const result = await page.evaluate(async url => {
+    const response = await fetch(url, { cache: "no-store", redirect: "error" });
+    return { status:response.status, cache:response.headers.get("cache-control"), data:await response.json() };
+  }, path);
+  assert.equal(result.status, 200);
+  return result;
+}
+
 async function pageAt(width) {
   const context = await browser.newContext({ baseURL: origin.origin, locale: "ru-RU", reducedMotion: "reduce",
     viewport: { width, height: 844 }, hasTouch: width < 880, serviceWorkers: "block" });
@@ -65,9 +75,7 @@ async function create(page, theme = "in-frame", upload = true) {
     await page.locator("[data-save-state=saved]").waitFor();
   }
   const api = "/api/wedding-sites/" + id;
-  const saved = await get(page, api);
-  assert.equal(saved.status(), 200);
-  const { slug } = await saved.json();
+  const { data:{slug} } = await ownerJson(page, api);
   assert.ok(slug);
   const path = "/wedding/" + encodeURIComponent(slug);
   return { id, api, path, href: new URL(path, origin).href };
@@ -75,10 +83,8 @@ async function create(page, theme = "in-frame", upload = true) {
 
 async function stage(page, site, expected, coverRequired = false) {
   await pane(page).locator('[data-publication-stage="' + expected + '"]').waitFor();
-  const response = await get(page, site.api + "/publication-state");
-  assert.equal(response.status(), 200);
-  assert.match(response.headers()["cache-control"], /no-store/);
-  const state = await response.json();
+  const { cache, data:state } = await ownerJson(page, site.api + "/publication-state");
+  assert.match(cache, /no-store/);
   const live = ["clean", "dirty"].includes(expected);
   assert.equal(state.status, live ? "PUBLISHED" : expected.toUpperCase());
   assert.equal(state.publicPath, live ? site.path : null);
@@ -367,7 +373,7 @@ async function full() {
   await checkSharing(owner, site);
   await checkGuest(guest, site, original);
   await answer(guest);
-  const responses = async () => (await (await get(owner, site.api + "/guests")).json()).guests;
+  const responses = async () => (await ownerJson(owner, site.api + "/guests")).data.guests;
   const before = await responses();
   assert.equal(before.length, 1);
   assert.equal(before[0].status, "DECLINED");
@@ -436,7 +442,7 @@ try {
     await stage(owner, site, "draft");
     const initial = await publish(owner, site);
     await editGreeting(owner, site, newText);
-    const state = await (await get(owner, site.api + "/publication-state")).json();
+    const { data:state } = await ownerJson(owner, site.api + "/publication-state");
     assert.equal(state.hasUnpublishedChanges, false, "Saved content should already be public");
     assert.equal(state.publishedAt, initial.publishedAt);
     await stage(owner, site, "clean");
