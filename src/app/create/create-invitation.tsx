@@ -204,6 +204,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             {(copy.finalTitle || preview) && <strong data-product-field="quiz.finalTitle">{copy.finalTitle || "Дальше — редактор"}</strong>}
             <p data-product-field="quiz.finalDescription">{copy.finalDescription || "Гости увидят приглашение только после публикации."}</p>
             {!signedIn && <p>Без входа черновик доступен только в этом браузере.</p>}
+            <a href="/terms" target="_blank" rel="noopener noreferrer">Условия использования</a>
           </div>
         </fieldset>
         <details id="template-picker" ref={picker} className={s.stylePicker} data-create-style-picker data-product-section="style" open={preview || undefined}>

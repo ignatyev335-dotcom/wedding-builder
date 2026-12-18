@@ -52,7 +52,11 @@ export default async function LoginPage({ searchParams }: Props) {
           <Link className={styles.guestLink} href="/create">Создать приглашение без входа <span aria-hidden="true">↗</span></Link>
         </div>
       </section>
-      <footer className={styles.footer}><Link href="/">← На главную</Link><span>ПАРА ЗОВЁТ / СВАДЕБНЫЕ ПРИГЛАШЕНИЯ</span></footer>
+      <footer className={styles.footer}>
+        <Link href="/">← На главную</Link>
+        <Link href="/privacy" target="_blank" rel="noopener noreferrer">Конфиденциальность</Link>
+        <Link href="/terms" target="_blank" rel="noopener noreferrer">Условия использования</Link>
+      </footer>
     </main>
   );
 }

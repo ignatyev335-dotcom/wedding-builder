@@ -181,6 +181,7 @@
 .allProjects { gap: 8px; min-height: 44px; color: #45583b; font-size: .83rem; }
 .allProjects:hover { text-decoration: underline; text-underline-offset: 3px; }
 .footer {
+  flex-wrap: wrap;
   justify-content: space-between; gap: 12px; margin-block: 32px 0;
   padding-block: 8px max(16px, env(safe-area-inset-bottom)); border-top: 1px solid #ddd7c5;
   color: #687158; font-size: .73rem;

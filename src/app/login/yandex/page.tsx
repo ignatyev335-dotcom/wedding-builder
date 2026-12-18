@@ -53,6 +53,7 @@ export default async function YandexSignup({ searchParams }: { searchParams: Pro
           <button type="submit" className="login-submit">Создать кабинет</button>
         </form>
       </div>
+      <div><Link href="/terms" target="_blank" rel="noopener noreferrer" className={styles.guestLink}>Условия использования</Link></div>
       <Link href="/login" className={styles.guestLink}>Выбрать другой способ входа</Link>
     </section>
   </main>;

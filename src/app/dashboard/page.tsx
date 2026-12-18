@@ -400,7 +400,8 @@ export default async function DashboardPage({ searchParams }: {
         ) : <FirstProject guest={guest} />}
         <footer className={shell.footer}>
           <span>Пара зовёт <i /> Кабинет пары</span>
-          <Link href="/privacy">О данных</Link>
+          <Link href="/privacy">Конфиденциальность</Link>
+          <Link href="/terms">Условия использования</Link>
         </footer>
       </div>
     </main>

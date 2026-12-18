@@ -58,7 +58,9 @@
 }
 .form :global(.login-error) { margin:0; font-size:14px; color:#842337; }
 .form > :global(.login-error) { margin-bottom:16px; }
-.footer { padding: 18px 0 26px; }
+.footer { padding:18px 0 26px; flex-wrap:wrap; font-size:14px; letter-spacing:normal; }
+.footer a { display:inline-flex; min-height:44px; align-items:center; }
+.footer a:hover { text-decoration:underline; }
 @media (min-width:800px) { .spread { grid-template-columns: 1.06fr 1fr; } .cover { min-height:630px; } .form { min-height:100%; align-content:center; } }
 
 .guestLink { display:inline-flex; gap:8px; align-items:center; min-height:44px; margin-top:12px; color:var(--wine); text-decoration:underline; text-underline-offset:4px; font-size:.9rem; }
