@@ -8,11 +8,12 @@ assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
 const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH});
 try {
   for (const width of [390,1440]) {
-    const page = await browser.newPage({viewport:{width,height:844},hasTouch:width<880,reducedMotion:"reduce",locale:"ru-RU"});
+    const context = await browser.newContext({viewport:{width,height:844},hasTouch:width<880,reducedMotion:"reduce",locale:"ru-RU"});
+    const page = await context.newPage();
     const errors = [];
     page.on("pageerror",error=>errors.push(error.message));
-    await page.route("**/*",route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
-    await page.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
+    await context.route("**/*",route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
+    await context.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
     const find = selector=>page.locator(selector);
     const button = name=>page.getByRole("button",{name,exact:true});
     await page.goto(origin.origin+"/create?theme=firebird");
@@ -23,7 +24,7 @@ try {
     await find('[name=acceptedTerms]').check();
     await page.getByTestId("create-invitation").click();
     await find('[data-book-page=HERO]').waitFor();
-    const example = await page.context().newPage();
+    const example = await context.newPage();
     await example.goto(origin.origin+"/demo/firebird");
     await example.locator("[data-invitation-ready=true]").waitFor();
     await example.getByRole("button",{name:"Открыть приглашение"}).click();
@@ -76,7 +77,7 @@ try {
       assert.ok(bounds.y>0 && bounds.y+bounds.height <= (await sheet.boundingBox()).y);
     } else await find("[data-book-page=WELCOME]").waitFor();
     assert.deepEqual(errors,[]);
-    await page.close();
+    await context.close();
     console.log("PASS",width,"book, crop, instant preview, order, persistence, quick editing");
   }
 } finally { await browser.close(); }
