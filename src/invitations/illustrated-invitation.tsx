@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useGalleryFrame } from "./gallery-frame";
+import { Names } from "./interactive-scenes";
 import { ProgramIcon } from "./program-icon";
 import { Story } from "./story";
 import Link from "next/link";
@@ -79,6 +80,7 @@ function Album({photos,s,thumbnails}:{photos:string[];s:Styles;thumbnails:boolea
 }
 
 const silkPalette = ["#f4e3ce","#d8aba0","#a10e16","#5b1b20","#252220"];
+const silkLabels = ["Кремовый","Пыльная роза","Красный","Бордовый","Графитовый"];
 function Fans({colors,s,layered}:{colors:string[];s:Styles;layered?:boolean}) {
   const count = colors.length;
   const columns = count>5 ? Math.ceil(count/2) : count;
@@ -87,7 +89,8 @@ function Fans({colors,s,layered}:{colors:string[];s:Styles;layered?:boolean}) {
       const row = i>=columns ? count-columns : columns;
       const offset = (i%columns-(row-1)/2)*.1;
       const silk = layered ? silkPalette.indexOf(color.toLowerCase()) : -1;
-      return <span key={i} title={color} role="img" aria-label={color} data-silk={silk>=0 || undefined} style={{
+      return <span key={i} title={layered ? undefined : color} role="img"
+        aria-label={layered ? silkLabels[silk] || "Оттенок "+(i+1) : color} data-silk={silk>=0 || undefined} style={{
         "--fabric":silk>=0 ? "url(/invitations/uzor/v7/cloth"+silk+".webp)" : undefined,
         color,"--angle":offset+"rad","--wide-angle":(i-(count-1)/2)*.1+"rad",
       } as CSSProperties}><i/></span>;
@@ -107,10 +110,12 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
   s:Styles; edition:"amalfi"|"opera"|"uzor";
 }) {
   const uzor = edition==="uzor";
+  const redPattern = uzor && layered;
+  const [contactHint,setContactHint] = useState("");
   const opera = edition==="opera";
   const day = new Date(d.date.slice(0,10)+"T00:00:00Z");
   const valid = Number.isFinite(day.getTime());
-  const names = <>{d.couple[0]} и {d.couple[1]}</>;
+  const names = redPattern ? <Names s={s} couple={d.couple}/> : <>{d.couple[0]} и {d.couple[1]}</>;
   const {contact, venue, travel, dress, wishes, thanks} = d;
   const desktop = layered ? d.desktopChapters : undefined;
   const chapters:Chapter[] = rehearsal ? ["RSVP"] : desktop ?? d.chapters;
@@ -161,7 +166,11 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
         <p>{contact.role}</p><h3>{contact.name}</h3></div></div>
       {contact.phone && <><a className={s.link} href={"tel:"+contact.phone}>Позвонить</a>
         <a className={s.link} href={"sms:"+contact.phone}>Написать</a></>}
-      {demo && <><button type="button" disabled>Позвонить</button><button type="button" disabled>Написать</button></>}
+      {demo && (redPattern ? <>
+        <button type="button" onClick={()=>setContactHint("В вашем приглашении откроется набор номера координатора.")}>Позвонить</button>
+        <button type="button" onClick={()=>setContactHint("В вашем приглашении откроется СМС координатору.")}>Написать</button>
+        {contactHint && <p role="status">{contactHint}</p>}
+      </> : <><button type="button" disabled>Позвонить</button><button type="button" disabled>Написать</button></>)}
     </div>,
     FAQ:<div className={s.questions}>{title("FAQ","Вопросы и ответы")}
       {d.faq.map(({question,answer},i)=><details key={i} open={demo && !i ? true : undefined}>
@@ -200,8 +209,12 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition={edition} data-layered={layered || undefined} lang="ru">
     {!rehearsal && (!thanks || d.portrait) && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       {d.portrait && <div className={s.picture}><Photo s={s} photo={d.portrait}/><Photo s={s} phone photo={d.mobilePortrait ?? d.portrait}/></div>}
-      <div className={s.caption}><small>{thanks?"После свадьбы":"Приглашение на свадьбу"}</small><h1 data-long={d.couple.join("").length>13 || undefined}>{d.couple[0]} <span>{opera ? <i>и</i> : "и"} {d.couple[1]}</span></h1>
-        {uzor && valid && <time dateTime={d.date.slice(0,10)}>{day.toLocaleDateString("ru",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/\s*г\.$/,"")}</time>}
+      <div className={s.caption}><small>{thanks?"После свадьбы":"Приглашение на свадьбу"}</small>
+        <h1 data-long={!redPattern && d.couple.join("").length>13 || undefined}>
+          {redPattern ? names : <>{d.couple[0]} <span>{opera ? <i>и</i> : "и"} {d.couple[1]}</span></>}
+        </h1>
+        {uzor && valid && !(redPattern && chapters.includes("COUNTDOWN")) &&
+          <time dateTime={d.date.slice(0,10)}>{day.toLocaleDateString("ru",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/\s*г\.$/,"")}</time>}
         {opera && valid && <time dateTime={d.date.slice(0,10)}>{d.date.slice(0,10).split("-").reverse().join("   ·   ")}</time>}
         {choose && <button type="button" onClick={choose}>Заменить пример фото</button>}
       </div>{edit?.("HERO")}</section>}

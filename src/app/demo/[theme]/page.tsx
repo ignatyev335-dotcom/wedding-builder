@@ -4,8 +4,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
-import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
+import { DemoInvitation } from "./demo-invitation";
 import { getEditorialTheme, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "./page.module.css";
 import { FolkMusicSamples } from "./folk-music-samples";
@@ -41,10 +40,7 @@ export default async function EditorialDemoPage({ params }: Props) {
         <Link aria-current="page" href="/demo/minimal-whisper">Большое фото</Link>
         <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>
       </nav>}
-      <PublicInvitation initialData={makeEditorialDemo(theme)} personalizedGuest={["limoni-amalfi","vecher-v-opere","krasny-uzor"].includes(theme.slug) ? {
-        id:"demo-couple", name:"Анна", partnerName:"Илья", isCouple:true,
-        salutation:"Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
-      } : null} />
+      <DemoInvitation theme={theme}/>
       {folk && <aside className={styles.folkCustomize} data-folk-customize="" aria-labelledby="folk-customize-title">
         <div>
           <h2 id="folk-customize-title">{theme.name}</h2>

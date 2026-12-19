@@ -24,8 +24,9 @@ const labels = {
   RU: {
     WINE: "Вино", CHAMPAGNE: "Шампанское", STRONG: "Крепкий алкоголь", NONE: "Я не пью",
     TRANSFER: "Нужен трансфер", OWN_CAR: "На своей машине", SELF: "Доберусь самостоятельно",
-    guest: "Имя спутника или спутницы", plus: "Вы будете со спутником?", alone: "Буду один", together: "Буду с парой",
-    couple: "Кто сможет быть с нами?", both: "Придём оба", only: "Только", neither: "Не сможем прийти",
+    guest: "Имя спутника или спутницы", plus: "Вы будете со спутником?", alone: "Буду без пары", together: "Буду с парой",
+    editCompanion: "Изменить имя",
+    couple: "Кто сможет быть с нами?", both: "Да, будем", only: "Только", neither: "Не сможем прийти",
     food: "Предпочтение в еде", meat: "Мясо", fish: "Рыба", vegan: "Веган",
     drinks: "Какие напитки вы предпочитаете?",
     travel: "Как вы планируете добраться?", track: "Под какой трек вы точно пойдёте танцевать?",
@@ -41,6 +42,7 @@ const labels = {
     WINE: "Wine", CHAMPAGNE: "Champagne", STRONG: "Spirits", NONE: "No alcohol",
     TRANSFER: "Shuttle", OWN_CAR: "By car", SELF: "I’ll make my own way",
     guest: "Your guest’s name", plus: "Are you bringing a guest?", alone: "Just me", together: "With a guest",
+    editCompanion: "Change name",
     couple: "Who will join us?", both: "Both of us", only: "Only", neither: "Neither of us",
     food: "Meal preference", meat: "Meat", fish: "Fish", vegan: "Vegan",
     drinks: "What would you like to drink?",
@@ -57,6 +59,7 @@ const labels = {
     WINE: "葡萄酒", CHAMPAGNE: "香槟", STRONG: "烈酒", NONE: "不饮酒",
     TRANSFER: "需要接送", OWN_CAR: "自驾", SELF: "自行前往",
     guest: "同行者姓名", plus: "您会携伴出席吗？", alone: "独自出席", together: "携伴出席",
+    editCompanion: "修改姓名",
     couple: "哪位可以出席？", both: "两位都出席", only: "仅", neither: "都无法出席",
     food: "餐饮偏好", meat: "肉类", fish: "鱼类", vegan: "纯素",
     drinks: "喜欢哪些饮品？", travel: "您打算如何前往？", track: "您想听哪首歌？",
@@ -140,7 +143,9 @@ export function RsvpQuestionnaire(props: Props) {
   const isPublic = Boolean(props.isPublic && !draft);
   const token = isPublic ? props.personalizedGuest?.magicToken : undefined;
   const [attempt, setAttempt] = useState(0);
-  const [loaded, setLoaded] = useState<{ token: string; answers: SavedAnswers | null; attempt: number } | null>(null);
+  const [loaded, setLoaded] = useState<{
+    token: string; attempt: number; reply: { guest: PersonalizedGuest; answers: SavedAnswers } | null;
+  } | null>(null);
 
   useEffect(() => {
     if (!token) return;
@@ -149,11 +154,11 @@ export function RsvpQuestionnaire(props: Props) {
       try {
         const response = await fetch(guestPath(key), { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error();
-        const result = await response.json() as { answers?: SavedAnswers };
-        if (!result.answers?.revision) throw new Error();
-        if (!controller.signal.aborted) setLoaded({ token: key, answers: result.answers, attempt });
+        const reply = await response.json() as { guest: PersonalizedGuest; answers: SavedAnswers };
+        if (reply.guest?.magicToken !== key || !reply.answers?.revision) throw new Error();
+        if (!controller.signal.aborted) setLoaded({ token: key, reply, attempt });
       } catch {
-        if (!controller.signal.aborted) setLoaded({ token: key, answers: null, attempt });
+        if (!controller.signal.aborted) setLoaded({ token: key, reply: null, attempt });
       }
     }
     void readAnswers(token);
@@ -163,13 +168,15 @@ export function RsvpQuestionnaire(props: Props) {
   if (token && (loaded?.token !== token || loaded.attempt !== attempt)) {
     return <p role="status">{c.loading}</p>;
   }
-  if (token && !loaded?.answers) {
+  const reply = token ? loaded?.reply : null;
+  if (isPublic && props.personalizedGuest && !reply) {
     return <div className="rsvp-form">
       <p className="rsvp-error" role="alert">{c.loadError}</p>
       <button type="button" onClick={() => setAttempt((value) => value + 1)}>{c.reload}</button>
     </div>;
   }
-  return <QuestionnaireForm key={token ?? "common"} {...props} isPublic={isPublic} saved={token ? loaded?.answers ?? {} : {}} />;
+  return <QuestionnaireForm key={token ?? "common"} {...props} isPublic={isPublic}
+    personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}} />;
 }
 
 function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
@@ -185,10 +192,12 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
   const c = labels[language];
   const v = villaCopy[language];
   const [requestedStep, setStep] = useState(1);
-  const [guestName, setGuestName] = useState(personalizedGuest?.name ?? "");
+  const [guestName, setGuestName] = useState("");
   const [status, setStatus] = useState<GuestStatus | null>(saved.status && saved.status !== "PENDING" ? saved.status : null);
   const [hasPlusOne, setHasPlusOne] = useState(saved.hasPlusOne ?? false);
-  const [plusOneName, setPlusOneName] = useState(saved.plusOneName ?? "");
+  const savedCompanion = saved.hasPlusOne ? saved.plusOneName?.trim() : undefined;
+  const [plusOneName, setPlusOneName] = useState(savedCompanion ?? "");
+  const [editingCompanion, setEditingCompanion] = useState(false);
   const [foodPreference, setFoodPreference] = useState(saved.foodPreference || "");
   const [partnerFoodPreference, setPartnerFoodPreference] = useState(saved.partnerFoodPreference || "");
   const [attendanceChoice, setAttendanceChoice] =
@@ -323,7 +332,8 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
           status, attendanceChoice: personalizedGuest?.isCouple ? attendanceChoice : null,
           ...(!isDeclined && {
             ...(rsvpQuestionSettings.plusOne && !personalizedGuest?.isCouple && {
-              hasPlusOne, plusOneName: hasPlusOne ? plusOneName.trim() : null,
+              hasPlusOne,
+              ...(hasPlusOne && plusOneName.trim() !== savedCompanion && { plusOneName: plusOneName.trim() }),
             }),
             ...(rsvpQuestionSettings.food && {
               ...(primaryAttending && { foodPreference: menu.includes(foodPreference) ? foodPreference : null }),
@@ -512,7 +522,13 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
                 <Choice group={groupName("party")} label={text("together", c.together)}
                   selected={hasPlusOne} onChoose={() => setHasPlusOne(true)} />
               </div>
-              {hasPlusOne && (
+              {hasPlusOne && savedCompanion && !editingCompanion && (
+                <div className="rsvp-partner-menu">
+                  <strong>{savedCompanion}</strong>
+                  <button type="button" onClick={() => setEditingCompanion(true)}>{c.editCompanion}</button>
+                </div>
+              )}
+              {hasPlusOne && (!savedCompanion || editingCompanion) && (
                 <label>
                   <span>{text("companion", c.guest)}{villa && " *"}</span>
                   <input

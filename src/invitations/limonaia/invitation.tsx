@@ -5,6 +5,7 @@ import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
+import { Names } from "../interactive-scenes";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
 import { LemonEdge } from "./card";
@@ -81,11 +82,28 @@ function Tiles({start,title}:{start:number;title:string}) {
 }
 
 function Postcard({photos}:{photos:string[]}) {
-  const {index,select,frame}=useGalleryFrame(photos.length);
+  const {index,select,frame,editing}=useGalleryFrame(photos.length);
+  const dialog=useRef<HTMLDialogElement>(null);
+  const [open,setOpen]=useState(false);
+  const strip=useRef<HTMLDivElement>(null);
   const start=useRef<[number,number] | null>(null);
   const move=(delta:number)=>select(i=>(i+delta+photos.length)%photos.length);
-  return <div className={s.postcard}>
-    <figure onTouchStart={e=>{start.current=[e.touches[0].clientX,e.touches[0].clientY]}}
+  useEffect(()=>{
+    const row=strip.current, thumb=row?.children[index];
+    if(row && thumb instanceof HTMLElement && row.scrollWidth>row.clientWidth)
+      row.scrollLeft=thumb.offsetLeft+(thumb.offsetWidth-row.clientWidth)/2;
+  },[index]);
+  const controls=photos.length>1 && <div className={s.controls}>
+    <button type="button" aria-label="Предыдущий кадр" onClick={()=>move(-1)}>←</button>
+    <span aria-live="polite">{index+1} / {photos.length}</span>
+    <button type="button" aria-label="Следующий кадр" onClick={()=>move(1)}>→</button>
+  </div>;
+  return <div className={s.postcard} onKeyDown={e=>{
+    if(e.key==="ArrowLeft") move(-1);
+    if(e.key==="ArrowRight") move(1);
+  }}>
+    <figure onTouchStart={e=>{start.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
+      onTouchCancel={()=>{start.current=null}}
       onTouchEnd={e=>{
         if (!start.current) return;
         const dx=start.current[0]-e.changedTouches[0].clientX;
@@ -94,18 +112,21 @@ function Postcard({photos}:{photos:string[]}) {
       }}>
       <Image data-story-frame="" unoptimized width={740} height={740} alt={"Наша история, кадр "+(index+1)} src={photos[index]} style={frame(index)}/>
       {art("blossom")}{art("slice")}
+      {!editing && <button type="button" aria-label="Увеличить фотографию" aria-haspopup="dialog" onClick={()=>{
+        setOpen(true);
+        dialog.current?.showModal();
+      }}/>}
     </figure>
-    {photos.length>1 && <>
-      <div className={s.controls}>
-        <button type="button" aria-label="Предыдущий кадр" onClick={()=>move(-1)}>←</button>
-        <span aria-live="polite">{index+1} / {photos.length}</span>
-        <button type="button" aria-label="Следующий кадр" onClick={()=>move(1)}>→</button>
-      </div>
-      <div className={s.strip}>{photos.map((src,i)=>
+    {controls}
+    {photos.length>1 && <div className={s.strip} ref={strip}>{photos.map((src,i)=>
         <button type="button" key={i} aria-pressed={i===index} onClick={()=>select(i)}>
           <Image unoptimized width={100} height={100} style={frame(i)} src={src} alt={"Кадр "+(i+1)}/>
-        </button>)}</div>
-    </>}
+        </button>)}</div>}
+    {!editing && <dialog ref={dialog} aria-label="Фотографии пары" onClose={()=>setOpen(false)}>
+      <button type="button" aria-label="Закрыть галерею" onClick={()=>dialog.current?.close()}>×</button>
+      {open && <Image unoptimized width={1200} height={900} src={photos[index]} alt={"Кадр "+(index+1)}/>}
+      {open && controls}
+    </dialog>}
   </div>;
 }
 
@@ -130,7 +151,8 @@ export function LimonaiaInvitation({invitation:d,prefix,map,reply,edit,rehearsal
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
   const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters??d.chapters;
-  const scale=Math.min(1,7/Math.max(...couple.map(name=>name.length)));
+  const role=contact.role.trim();
+  const contactTitle=h.COORDINATOR || role || "Координатор";
   const scenes:Record<Chapter,[string,ReactNode]>={
     WELCOME:[s.welcome,<>{art("pitcher")}<div><h2>{d.greeting}</h2><p>{d.message}</p></div>{art("bowl")}</>],
     COUNTDOWN:[s.date,<><Plate date={d.date}/><Tiles start={d.startsAt} title={d.countdown}/></>],
@@ -161,7 +183,8 @@ export function LimonaiaInvitation({invitation:d,prefix,map,reply,edit,rehearsal
       <p>{wishes.text}</p>{wishes.flowers&&<p>{wishes.flowers}</p>}
       {wishes.gifts.map(({href,title},i)=><p key={i}>{href?<a href={href} target="_blank" rel="noopener noreferrer">{title} ↗</a>:title}</p>)}</>],
     COORDINATOR:[s.contact,<>{contact.photo && <figure><Image unoptimized src={contact.photo} alt={contact.name} width={380} height={380}/>{art("blossom")}</figure>}
-      <small>{h.COORDINATOR||contact.role||"Координатор"}</small><h2>{contact.name}</h2>
+      <small>{contactTitle}</small><h2>{contact.name}</h2>
+      {role && role.toLowerCase()!==contactTitle.trim().toLowerCase() && <p>{role}</p>}
       <Contacts phone={contact.phone} demo={demo}/></>],
     FAQ:[s.faq,<><h2>{h.FAQ||"Вопросы и ответы"}</h2>
       {d.faq.map(({question,answer},i)=><details key={i}><summary>{question||"Вопрос"}</summary><p>{answer||"Ответ появится позже"}</p></details>)}
@@ -171,15 +194,12 @@ export function LimonaiaInvitation({invitation:d,prefix,map,reply,edit,rehearsal
   };
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="limonaia" lang="ru">
     {!rehearsal && !thanks && <section data-vowly-block="HERO" id={prefix+"HERO"} className={s.hero}>
-      <div className={s.shot}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}
+      <div className={s.shot}>
+        <div className={s.crop}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
         <LemonEdge/><LemonEdge desktop/></div>
       <div className={s.title}>
         <small>Приглашение на свадьбу</small>
-        <h1><span style={{fontSize:"max(28px,"+scale+"em)"}}>
-          {couple[0] && <span>{couple[0]}</span>}
-          {couple.every(Boolean) && <i> и </i>}
-          {couple[1] && <span>{couple[1]}</span>}
-        </span></h1>
+        <h1><Names s={s} couple={couple}/></h1>
         {art("sun",s.divider)}
       </div>
       {art("branch",s.branch)}
@@ -197,6 +217,6 @@ export function LimonaiaInvitation({invitation:d,prefix,map,reply,edit,rehearsal
         {scenes[code][1]}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && !thanks && <footer><h2>До встречи!</h2><p>{couple.filter(Boolean).join(" и ")}</p>{brand}{art("coast")}</footer>}
+    {!rehearsal && !thanks && <footer><h2>До встречи!</h2><p><Names s={s} couple={couple}/></p>{brand}{art("coast")}</footer>}
   </article>;
 }

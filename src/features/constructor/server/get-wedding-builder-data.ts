@@ -11,6 +11,7 @@ import {
   parseSiteExtras,
 } from "@/features/constructor/lib/site-extras";
 import { prisma } from "@/lib/prisma";
+import { recordingUrl } from "@/features/constructor/lib/wedding-tracks";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import { toGuestResponse } from "@/features/guests/server/guest-response";
 
@@ -94,7 +95,7 @@ export async function getWeddingBuilderData(
       builderModules.map((module) => [module, enabledModules.has(module)]),
     ) as Record<BuilderModule, boolean>,
     musicTrack: site.musicTrackId,
-    musicTrackUrl: site.musicTrack?.fileUrl ?? null,
+    musicTrackUrl: recordingUrl(site.musicTrack, extras.musicEdition),
     musicTrackTitle: site.musicTrack?.title ?? null,
     timelineEvents: site.data.timeline
       ? JSON.parse(site.data.timeline)

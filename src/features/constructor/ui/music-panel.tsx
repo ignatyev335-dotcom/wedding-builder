@@ -7,7 +7,7 @@ import type { AudioTrackOption } from "@/entities/wedding/model";
 import { effectiveDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { musicLimitMB, prepareMusicUpload, readMusicUpload } from "@/features/constructor/lib/music-upload";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
-import { weddingTracks } from "@/features/constructor/lib/wedding-tracks";
+import { recordingUrl, weddingTracks } from "@/features/constructor/lib/wedding-tracks";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { isFolkCollectionTheme } from "@/features/onboarding/lib/editorial-themes";
 import { folkTrackDetails } from "@/features/onboarding/lib/folk-soundtracks";
@@ -57,11 +57,14 @@ export function MusicPanel() {
         const { tracks } = await response.json();
         if (!Array.isArray(tracks)) throw new Error();
         if (!signal.aborted) {
+          const collection = tracks.map((track: AudioTrackOption) => ({
+            ...track, fileUrl: recordingUrl(track, "romance") ?? track.fileUrl,
+          }));
           const audio = player.current;
           const url = audio?.getAttribute("src");
           if (url && !url.startsWith("data:") && !url.startsWith("/api/invitation-media/") &&
-              !tracks.some(track => track.fileUrl === url)) audio?.pause();
-          setCatalog(tracks);
+              !collection.some(track => track.fileUrl === url)) audio?.pause();
+          setCatalog(collection);
           setCatalogError(false);
         }
       })
@@ -81,7 +84,7 @@ export function MusicPanel() {
     tracks.sort((a, b) => Number(Boolean(folkTrackDetails(b.id))) - Number(Boolean(folkTrackDetails(a.id))));
   }
   const visible = mood ? tracks.filter(track => track.mood === mood) : tracks;
-  const selected = tracks.find(track => track.id === musicTrack);
+  const selected = tracks.find(track => track.id === musicTrack && track.fileUrl === musicTrackUrl);
   const selectedUrl = customMusicDataUrl || selected?.fileUrl || musicTrackUrl;
   const selectedTitle = customMusicDataUrl ? customMusicName || "Ваш MP3" : selected?.title || musicTrackTitle || "Ваш трек";
 
@@ -180,7 +183,7 @@ export function MusicPanel() {
       {visible.length === 0 && <p role="status">В этой подборке пока нет треков.</p>}
       <ul className={s.library} aria-label="Музыка из коллекции">
         {visible.map(track => {
-          const chosen = musicTrack === track.id;
+          const chosen = selected === track;
           return (
             <li key={track.id} data-track-id={track.id} data-selected={chosen}>
               <ListenButton active={playing === track.fileUrl} title={track.title} onClick={() => listen(track.fileUrl)} />

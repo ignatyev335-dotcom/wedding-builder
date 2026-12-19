@@ -50,7 +50,7 @@ export type EditorialTheme = (typeof editorialThemes)[number];
 // The chooser is deliberately smaller than the registry: archived designs
 // must still render for saved invitations, drafts, and direct demo links.
 export const selectableEditorialThemes: readonly EditorialTheme[] = activeTemplates.flatMap(
-  (code) => editorialThemes.filter((theme) => theme.code === code),
+  (code) => editorialThemes.filter((theme) => theme.code === code && theme.slug !== "vecher-v-opere"),
 );
 
 const folkCollectionCodes = new Set<ThemeCode>(["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"]);

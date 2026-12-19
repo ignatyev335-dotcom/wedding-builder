@@ -1,3 +1,5 @@
+import { MessageCircle, Phone } from "lucide-react";
+import { Names } from "../interactive-scenes";
 import Image from "next/image";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
@@ -56,7 +58,7 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
       {dress.colors.length>0 && <>
         <p>Будем рады видеть вас в этих оттенках.</p>
         <div className={s.ribbon}>{dress.colors.map((color,i)=>
-          <span key={i} style={{backgroundColor:color}} title={color} aria-label={color}/>)}</div>
+          <span key={i} style={{backgroundColor:color}} role="img" aria-label={"Оттенок "+(i+1)}/>)}</div>
       </>}
       {dress.photos.length>0 && <div className={s.outfits}>{dress.photos.map((src,i)=>
         <Image key={i} src={src} width={320} height={420} alt={"Образ "+(i+1)} unoptimized/>)}</div>}
@@ -72,8 +74,8 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
       {h.COORDINATOR ? <><small>{h.COORDINATOR}</small><h2>{contact.name}</h2>
         {contact.role && contact.role !== h.COORDINATOR && <p>{contact.role}</p>}</> :
         <><small>{contact.role || "Координатор свадьбы"}</small><h2>{contact.name}</h2></>}
-      {contact.phone && <><a className={s.link} href={"tel:"+contact.phone}>Позвонить</a>
-        <a className={s.link} href={"sms:"+contact.phone}>Написать</a></>}
+      {contact.phone && <><a className={s.link} href={"tel:"+contact.phone}><Phone size={17} aria-hidden/>Позвонить</a>
+        <a className={s.link} href={"sms:"+contact.phone}><MessageCircle size={17} aria-hidden/>Написать</a></>}
       {demo && <p>Здесь появятся контакты координатора.</p>}
     </div>,
     FAQ:<div className={s.questions}>{title("FAQ","Вопросы и ответы")}
@@ -100,7 +102,7 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
       {scenes[code]}{edit?.(code)}
     </section>)}
     {!rehearsal && !thanks && <footer className={s.signoff}>
-      <small>С любовью</small><p>{d.couple.filter(Boolean).join(" и ")}</p>
+      <small>До встречи!</small><p><Names s={s} couple={d.couple}/></p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
     </footer>}
   </article>;

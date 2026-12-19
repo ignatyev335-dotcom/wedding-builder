@@ -65,8 +65,8 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = width===412 || width===1281 ? "orangerie" : width===414 || width===1441 ? "flash" : width===360 || width===1380 ? "sea" : width===375 || width===1366 ? "garden" : width===390 || width===1440 ? "uzor" : width===1280 ? "opera" : width===768 || width===1320 ? "limonaia" : width===1024 || width===393 ? "meadow" : "duet";
-    const slug = {flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",garden:"granatovy-sad",uzor:"krasny-uzor",opera:"vecher-v-opere",limonaia:"limoni-amalfi",meadow:"evening-fields",duet:"in-frame"}[edition];
+    const edition = width===412 || width===1281 ? "orangerie" : width===414 || width===1441 ? "flash" : width===360 || width===1380 ? "sea" : width===375 || width===1366 ? "garden" : width===390 || width===1440 ? "uzor" : width===768 || width===1320 ? "limonaia" : width===1024 || width===393 ? "meadow" : "duet";
+    const slug = {flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",garden:"granatovy-sad",uzor:"krasny-uzor",limonaia:"limoni-amalfi",meadow:"evening-fields",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "limonaia" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -78,8 +78,24 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
+    if (width===768 || width===1280) {
+      await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();
+      await page.frameLocator("dialog iframe").locator("[data-edition=flash] [data-vowly-block=TIMELINE]").waitFor({state:"attached"});
+      await page.getByRole("button",{name:"Предыдущий шаблон"}).click();
+      await page.frameLocator("dialog iframe").locator("[data-edition=orangerie]").waitFor();
+      await page.getByRole("button",{name:"Закрыть пример"}).click();
+      assert.equal(await find("[data-editor-theme][aria-pressed=true]").getAttribute("data-editor-theme"),slug);
+      if (mobile) await find('[data-preview-toggle][aria-expanded=false]').first().click();
+      const artboard = find("#studio-preview article[data-edition]");
+      const devices = page.getByRole("group",{name:"Устройство предпросмотра"});
+      await devices.getByText("Компьютер").click();
+      await page.waitForFunction(()=>document.querySelector("#studio-preview article[data-edition]")?.clientWidth>=900);
+      await devices.getByText("Телефон").click();
+      assert.ok(await artboard.evaluate(el=>el.clientWidth<=460));
+      if (mobile) await find('[data-preview-toggle][aria-expanded=true]').click();
+    }
     if (edition==="sea") {
       assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-invitation-cover=sea]').count(),1);
       assert.equal(await find('[data-editor-theme="in-frame"] [data-invitation-cover=sea]').count(),0);
@@ -93,9 +109,9 @@ try {
     await find('[data-editor-theme="'+slug+'"]').click();
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
-    await step("basics");
+    await step("details");
     assert.equal(await find("[name=ceremonyTime]").inputValue(),"15:45");
-    assert.equal(await find('[data-step=basics] [type=file]').count(),0);
+    assert.equal(await find("[data-studio-tab]").count(),4);
     const saved = () => find("[data-save-state=saved]").waitFor();
     const next = () => find("[data-studio-next]").click();
     const groom = find("[name=partnerOneName]");
@@ -108,9 +124,6 @@ try {
       await saved();
     }
     await saved();
-    await next();
-    await check("design");
-    await step("details");
     await check("details");
     const welcome = find("[data-studio-block=WELCOME]");
     await welcome.locator("button[aria-expanded]").click();
@@ -153,6 +166,8 @@ try {
     if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
     await saved();
     await next();
+    await find('[data-design-tab="music"][aria-selected="true"]').waitFor();
+    await next();
     await check("details");
     await welcome.locator("button[aria-expanded]").click();
     assert.equal(await welcome.locator("textarea").inputValue(),"Ждём вас у озера!");
@@ -194,7 +209,7 @@ try {
     await next();
     await check("publish");
     if (width === 320) {
-      await step("basics");
+      await step("details");
       const content = "**/api/wedding-sites/*/content";
       await page.route(content,route=>route.fulfill({status:503,json:{error:"Тестовый сбой"}}));
       await groom.fill("Михаил-Александр");
@@ -264,8 +279,8 @@ try {
         return label.offsetTop+label.offsetHeight<stamp.offsetHeight*.57 && label.scrollWidth<=stamp.clientWidth;
       })),width+" stamp captions clear the flower illustrations");
     }
-    if (edition==="meadow" || edition==="sea" || edition==="garden" || edition==="uzor" || edition==="limonaia" || edition==="opera") {
-      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition==="limonaia" || edition==="garden" || edition==="meadow" || edition==="sea"?0:1);
+    if (edition==="meadow" || edition==="sea" || edition==="garden" || edition==="uzor" || edition==="limonaia") {
+      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),0);
       assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");
       assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }
@@ -284,12 +299,12 @@ try {
     }
     await guest.close();
     await find(".publish-result > a").waitFor();
-    await step("basics");
+    await step("details");
     const savedName = width === 320 ? "Михаил-Александр" : edition === "sea" ? "Александр" : "Михаил";
     assert.equal(await groom.inputValue(), savedName);
     assert.equal(await page.locator("[data-studio-tab] span[aria-hidden]").count(),0);
     await page.close();
-    console.log("PASS",width,edition,"five steps, direct navigation, guest, persistence, publish");
+    console.log("PASS",width,edition,"four tabs, direct navigation, guest, persistence, publish");
   }
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

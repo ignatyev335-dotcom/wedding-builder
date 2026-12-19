@@ -31,11 +31,19 @@ export async function PATCH(request: Request, { params }: Context) {
     if (!access) return privateJson({ error: "Ссылка гостя недоступна." }, 404);
     const { site, guest, invitation } = access;
     if (!rsvpEnabled(invitation)) return privateJson({ error: "Приём ответов закрыт." }, 403);
-    const data = normaliseReply(parsed.data, guest.isCouple, invitation, guest.customAnswers);
+    const input = parsed.data;
+    const stale = () => privateJson({ error: "Ответ изменён в другом окне. Обновите страницу и проверьте анкету." }, 409);
+    const outdated = input.revision && guest.updatedAt.toISOString() !== input.revision;
+    // A companion removed in another tab cannot supply the omitted name.
+    if (outdated && input.hasPlusOne && !guest.hasPlusOne) return stale();
+    const data = normaliseReply({
+      ...input,
+      plusOneName: input.hasPlusOne && guest.hasPlusOne && input.plusOneName === undefined
+        ? guest.plusOneName : input.plusOneName,
+    }, guest.isCouple, invitation, guest.customAnswers);
     if (isSameAnswer(guest, data)) return privateJson({ guest: personalReceipt(guest) });
 
-    const stale = () => privateJson({ error: "Ответ изменён в другом окне. Обновите страницу и проверьте анкету." }, 409);
-    if (parsed.data.revision && guest.updatedAt.toISOString() !== parsed.data.revision) return stale();
+    if (outdated) return stale();
     const saved = await prisma.guest.updateMany({
       where: { id: guest.id, siteId: site.id, magicToken, updatedAt: guest.updatedAt },
       data: { ...data, respondedAt: new Date() },

@@ -20,7 +20,6 @@ import { sectionNote, sectionSummary } from "./studio-content-state";
 import { eventIconCodes, storyLimit, type TimelineEvent } from "@/entities/wedding/model";
 import { ProgramIcon, eventLabels } from "@/invitations/program-icon";
 import { rendererFor } from "@/invitations/registry";
-import { designPortrait } from "./design-proof";
 import { ChapterHeading } from "./chapter-heading";
 import { useSectionDrag } from "./use-section-drag";
 import { book, isBook } from "@/invitations/russian-book/settings";
@@ -34,7 +33,6 @@ type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void;
 type Store = ReturnType<typeof useWeddingStore.getState>;
 type Target = { block: StudioBlock | "HERO" };
 type EditorProps = View & {
-  basics?:boolean;
   preview: (block?: Target["block"]) => void;
   editTarget?: Target;
   previewSections?: readonly string[];
@@ -281,7 +279,7 @@ export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
   return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
 }
 
-export function ContentEditor({ go, focus, preview, basics, editTarget, previewSections }: EditorProps) {
+export function ContentEditor({ go, focus, preview, editTarget, previewSections }: EditorProps) {
   const v = useWeddingStore();
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
@@ -351,23 +349,11 @@ export function ContentEditor({ go, focus, preview, basics, editTarget, previewS
     });
   }
 
-  if (basics) {
-    const photo = designPortrait(v, "mobile").photo;
-    const couple = [v.partnerOneName.trim(), v.partnerTwoName.trim()].filter(Boolean).join(" и ");
-    return <div ref={panel} className={c.content}>
-      <WeddingFields v={v} focus={focus}/>
-      <button type="button" className={c.proof} onClick={() => preview("HERO")} aria-controls="studio-preview">
-        <span className={c.print} aria-hidden="true"
-          style={photo ? { backgroundImage: "url(" + JSON.stringify(photo) + ")" } : undefined}/>
-        <span className={c.inscription}>
-          <strong>{couple || "Ваша свадьба"}</strong>
-          <time>{[v.weddingDate.split("-").reverse().join(" · "), v.ceremonyTime].filter(Boolean).join(" / ")}</time>
-          <span>Открыть приглашение <ChevronRight size={16}/></span>
-        </span>
-      </button>
-    </div>;
-  }
   return <div className={c.content} ref={panel}>
+    <section className={c.wedding} aria-label="Имена и дата">
+      <h1 className={c.toolbar}>Имена и дата</h1>
+      <WeddingFields v={v} focus={focus}/>
+    </section>
     <section className={c.sections} data-section-list="">
       <h2 tabIndex={-1} className={c.toolbar}>{family ? "Главы книги" : "Разделы"}</h2>
       <span className={s.visuallyHidden} role="status">{moved}</span>

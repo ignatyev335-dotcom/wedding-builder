@@ -22,9 +22,23 @@ const { effectiveDesign, isAuthorDesign, isUniversalDesign, universalCalendar, u
 const policy = "TEMPLATE_TIERS";
 test("the public Photo Studio demo plays the new score with the same date pair as the preset", () => {
   const demo = effectiveDesign(makeEditorialDemo(editorialThemes.find(({ code }) => code === "EDITORIAL")));
-  assert.equal(demo.musicTrackUrl, "/vowly/audio/journal-promise.mp3");
+  assert.equal(demo.musicTrackUrl, "/vowly/audio/romance/journal-promise.mp3");
   assert.equal(demo.calendarStyle, "VERANDA");
   assert.equal(demo.timerStyle, "SONATA");
+});
+
+test("active demos pair distinct recordings with their catalog titles", async () => {
+  const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  const { weddingTracks } = await import("@/features/constructor/lib/wedding-tracks");
+  const urls = new Set();
+  for (const theme of selectableEditorialThemes) {
+    const demo = effectiveDesign(makeEditorialDemo(theme));
+    const track = weddingTracks.find(item => item.fileUrl === demo.musicTrackUrl);
+    assert.ok(track, theme.slug);
+    assert.equal(demo.musicTrackTitle, track.title);
+    urls.add(track.fileUrl);
+  }
+  assert.equal(urls.size, selectableEditorialThemes.length);
 });
 
 const custom = Object.freeze({

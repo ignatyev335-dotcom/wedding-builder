@@ -2,7 +2,7 @@
 
 import {
   ArrowLeft, ArrowRight, Check, CloudAlert, UserRound,
-  Eye, Pencil, LoaderCircle, Heart, Palette, Rows3, Send, UsersRound,
+  Eye, Pencil, LoaderCircle, Palette, Rows3, Send, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { QuickEdit } from "./quick-edit";
@@ -45,13 +45,13 @@ const Guests = dynamic(() => import("@/features/constructor/ui/guests-panel").th
 const Publish = dynamic(() => import("@/features/constructor/ui/packages-panel").then((m) => m.PackagesPanel), { loading });
 
 const nav = {
-  basics: ["Свадьба", Heart], design: ["Дизайн", Palette], details: ["Детали", Rows3],
+  design: ["Дизайн", Palette], details: ["Детали", Rows3],
   guests: ["Гости", UsersRound], publish: ["Публикация", Send],
 } as const;
 
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialDetails?: boolean; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean; anonymous?: boolean; initialPublication?: PublicationState | null; telegramBot?: string };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean; anonymous?: boolean; initialPublication?: PublicationState | null; telegramBot?: string };
 
-export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, initialDetails, copy, visualPreview = false, anonymous = false, initialPublication, telegramBot = "" }: Props) {
+export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false, anonymous = false, initialPublication, telegramBot = "" }: Props) {
   const router = useRouter();
   const [previewLabels, setPreviewLabels] = useState(copy);
   const labels = visualPreview ? previewLabels : copy;
@@ -66,10 +66,10 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     window.parent.postMessage({ type: "VOWLY_PRODUCT_PREVIEW_READY" }, window.location.origin);
     return () => window.removeEventListener("message", receive);
   }, [visualPreview]);
-  const [screen,setScreen] = useState(() => initialScreen(initialTab, initialDesign, initialGuestSection, initialGallery, initialDetails));
+  const [screen,setScreen] = useState(() => initialScreen(initialTab, initialDesign, initialGuestSection, initialGallery));
   const tool = screen.step === "details" ? screen.tool : undefined;
   const tab = tool === "after" ? "after" : tool ? "media" :
-    screen.step === "basics" || screen.step === "details" ? "content" : screen.step;
+    screen.step === "details" ? "content" : screen.step;
   const requestedDesign = screen.step === "design" ? screen.area : "templates";
   const [coverTool, setCoverTool] = useState<CoverTool>("photo");
   const [picking, setPicking] = useState(false);
@@ -110,7 +110,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const publication = usePublicationState(initialData.siteId, draftVersion,
     ready && tab === "publish" && !visualPreview, initialPublication);
   const hasPhoto = useWeddingStore(hasCoverPhoto);
-  const next = nextScreen(screen.step === "design" ? {...screen,area:design} : screen, requiresCoverPhoto(designTheme) && !hasPhoto);
+  const next = nextScreen(screen.step === "design" ? {...screen,area:design} : screen, requiresCoverPhoto(designTheme) && !hasPhoto, availableDesign);
   const names = useWeddingStore((state) => [state.partnerOneName, state.partnerTwoName].filter(Boolean).join(" и "));
   const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
   const problem = sync.phase === "error" || sync.phase === "conflict";
@@ -150,8 +150,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       if (!paper?.clientWidth || paper.clientWidth === lastWidth) return;
       const available = paper.clientWidth;
       lastWidth = available;
-      paper.style.setProperty("--studio-proof-width", available < 900 ? "900px" : "100%");
-      paper.style.setProperty("--studio-proof-zoom", String(Math.min(1, available / 900)));
+      paper.style.setProperty("--studio-proof-width", available < 1024 ? "1024px" : "100%");
+      paper.style.setProperty("--studio-proof-zoom", String(Math.min(1, available / 1024)));
       aim();
     }
     fit();
@@ -213,7 +213,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }, [aim, coverFeed, decorChapter, initialData.siteId, screen.step, sections, visualPreview]);
 
   const go = useCallback((page:StudioTab, section?:ContentBlockCode | "HERO") => {
-    navigate(initialScreen(page, undefined, section === "RSVP" ? "rsvp" : undefined, section === "GALLERY", true));
+    navigate(initialScreen(page, undefined, section === "RSVP" ? "rsvp" : undefined, section === "GALLERY"));
   }, [navigate]);
 
   const openDesign = useCallback((area:DesignSection, focusTab = false) => {
@@ -268,7 +268,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       flushPendingEdits();
       setQuick(block);
     }
-    else if (block === "HERO") navigate({step:"basics"});
     else navigate({step:"details", target:{block}});
   }
 
@@ -348,12 +347,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             }}>
               <div className={guests ? panels.guests : s.inner} data-studio-inner={tab}>
                 {tool && <button className={s.back} type="button" onClick={()=>navigate({step:"details"})}><ArrowLeft size={17}/>К деталям</button>}
-                {screen.step === "basics" && <div className={a.heading}>
-                  <span>Имена и дата</span><h1>Ваша <i>свадьба</i></h1>
-                </div>}
-                {tab === "content" ? <ContentEditor key={screen.step} basics={screen.step==='basics'} go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
+                {tab === "content" ? <ContentEditor go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
                   editTarget={screen.step==="details"?screen.target:undefined} previewSections={sections}/> :
-                  tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={()=>navigate({step:"basics"})} focus={aim} preview={openPreview}
+                  tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={()=>navigate({step:"details"})} focus={aim} preview={openPreview}
                     tool={coverTool} setTool={setCoverTool} onChooseTemplate={() => openDesign("templates")}
                     previewIntro={designTheme === "VILLA_TOSCANA" ? (button) => openPreview("HERO", button, true) : undefined}/> :
                   tab === "publish" ? (

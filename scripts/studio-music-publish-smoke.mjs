@@ -83,6 +83,7 @@ try {
   assert.deepEqual(premature, [], "No MP3 or full catalog before Play");
   for (const title of ["Всё начинается с нас", "Вальс у озера", "Капли на стекле"]) {
     await panel.getByRole("button",{name:"Послушать: "+title}).tap();
+    assert.match(await player.getAttribute("src"), /^\/vowly\/audio\/romance\//);
     await page.waitForFunction(() => {
       const audio = document.querySelector('[data-testid="studio-music"] audio');
       return audio && !audio.paused && audio.currentTime > 0;
@@ -103,6 +104,8 @@ try {
   await page.reload();
   await dew.getByRole("button",{name:"Убрать трек: Капли на стекле"}).waitFor();
   assert.equal(await player.getAttribute("src"), null);
+  await panel.getByRole("button",{name:"Послушать: выбранная музыка"}).tap();
+  assert.equal(await player.getAttribute("src"), "/vowly/audio/romance/suite-dew.mp3");
   await panel.getByRole("button",{name:"Убрать музыку из приглашения"}).tap();
   await panel.getByText("Без музыки",{exact:true}).waitFor();
   await saved();

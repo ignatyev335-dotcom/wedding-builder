@@ -39,7 +39,7 @@ export default async function BuilderPage({ params, searchParams }: Props) {
   if (!data) notFound();
 
   return <WeddingStudio key={siteId} anonymous={user.provider === "ANONYMOUS"} initialData={data} initialTab={page}
-    initialDesign={studioDesignSection(section,page)} initialDetails={section === "details"}
+    initialDesign={studioDesignSection(section,page)}
     initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
     initialGallery={page === "media" && section === "gallery"}
     copy={studioCopy(visual?.constructor)} initialPublication={publication} telegramBot={telegramBot ?? ""} />;

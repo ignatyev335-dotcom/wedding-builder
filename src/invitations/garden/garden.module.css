@@ -5,12 +5,15 @@
 .hero,.date{display:grid;grid-template-columns:58% 42%;background:#fbecd9 url(/invitations/garden/glaze.webp) center/50%}
 .panel,.calendar,.clock,.portrait{position:relative;min-width:0;box-shadow:inset 0 0 0 1px #fff3da,inset 0 -3px 4px #88430d66,inset 0 4px 4px #fff7eb}
 .panel{display:grid;grid-template-columns:minmax(0,1fr);min-height:30cqw;align-items:center;background:url(/invitations/garden/panel.webp) center/100% 100%}
-.type{padding:2cqw 2% 2cqw 39%;min-width:0;position:relative}
+.hero:not(:has(.portrait)){grid-template-columns:100%}
+.hero:not(:has(.portrait)) .panel{background-size:contain;background-repeat:no-repeat;background-position:left center}
+.type{padding:4cqw 7% 6cqw 42%;min-width:0;position:relative}
 .hero small{display:block;text-transform:uppercase;letter-spacing:.23em;font:600 1.47cqw/1.26 GardenRoman,serif}
-.hero h1,.page h2{color:var(--red);font:400 calc(8.6cqw * var(--scale,1))/1 GardenInk,serif;margin:0}
-.hero h1{padding:1cqw 0 1.5cqw;line-height:.89}
-.hero h1 span{display:block;overflow-wrap:anywhere}
-.hero h1 span:last-child{padding-left:6%}
+.hero h1,.page h2,.ending .names{color:var(--red);font:400 8.6cqw/1 GardenInk,serif;margin:0}
+.hero h1{padding-top:1.6cqw}
+.names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;min-width:0;width:100%;-webkit-text-size-adjust:100%}
+.names>span{width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none;-webkit-hyphens:none}
+.names .and{font-size:.54em;line-height:1.12}
 .portrait img:not(.edge){width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 40%;mask-image:linear-gradient(100deg,transparent 1%,black 14%)}
 .edge{display:none}
 .date{grid-template-columns:42% 58%}
@@ -35,14 +38,13 @@
 .portrait{order:-1;height:min(143cqw,760px)}
 .portrait img:not(.edge){mask-image:none}
 .panel{background:#f9e9d1;box-shadow:none}
+.hero:not(:has(.portrait)) .type{margin:0;padding-block:10cqw}
 .edge{display:block;position:absolute;inset:auto 0 0;width:100%;height:auto;z-index:1;pointer-events:none}
 .panel{z-index:1;pointer-events:none}
 .portrait button{z-index:2}
-.type{padding:0 6% 3cqw;margin-top:-3cqw}
+.type{padding:3cqw 6% 6cqw}
 .type small{display:none}
-.hero h1{font-size:calc(23cqw * var(--scale));line-height:.96;padding:1cqw 0 3cqw}
-.hero h1 span:last-child{padding-left:0}
-.hero h1 em{display:block;font:400 .63em/.55 GardenInk,serif}
+.hero h1{font-size:min(21cqw,110px)}
 .calendar{padding:8cqw 21cqw 10cqw 23cqw}
 .calendar h2{font-size:9cqw}
 .dates{font-size:4.6cqw}
@@ -87,7 +89,7 @@
 .counter{font:1.08em GardenNumbers,serif}
 .pair{grid-template-columns:1fr 1fr}
 .program{display:flex;flex-direction:column;justify-content:center;padding-left:12cqw;padding-right:3cqw}
-.stem{position:absolute;left:1%;width:21%;top:5%;height:90%}
+.stem{position:absolute;left:1%;width:21%;top:5%;height:90%;object-fit:contain}
 .seeds{align-self:end;width:13%;margin-top:.65em}
 .events{list-style:none;padding:0;margin:1.3em 0 0}
 .events li{display:grid;grid-template-columns:1.65em 2.85em 1fr;align-items:center;text-align:left;gap:.65em;padding:.95em 0;position:relative;font-size:1.09em}
@@ -113,7 +115,10 @@
 .looks img{width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 12%}
 .wish{display:grid;grid-template-columns:62% 38%;align-items:center;text-align:left;padding:2cqw 2cqw 2cqw 9cqw}
 .wish p{margin-left:0;max-width:40ch}
-.host{gap:2em;padding:1.7em;text-align:left}
+.host{gap:1.5em;padding:1.7em;text-align:left;flex-wrap:wrap}
+.actions{display:flex;flex-wrap:wrap;justify-content:center;gap:0 1.1em;width:min(100%,16em);text-align:center}
+.actions :is(button,a){display:inline-flex;align-items:center;gap:.35em;min-height:44px;color:var(--red);cursor:pointer;white-space:nowrap}
+.actions p{width:100%}
 .host h2{font-size:2em}
 .host p{margin:.25em 0 0;max-width:none;font-size:.88em}
 .host img{width:5.4em;aspect-ratio:1;border-radius:50%;object-fit:cover;object-position:50% 22%;border:4px double var(--gold)}
@@ -128,27 +133,32 @@
 .peony{width:44%;margin:1em auto 0}
 .answer{align-content:center}
 .bloom,.sprout{width:3.3em;margin:0 auto .5em}
-.page .ending{padding:2cqw;background:radial-gradient(ellipse,#fff0cf,#fff0ce42 65%,#8d501c24),url(/invitations/garden/glaze.webp) center/700px}
-.wreath{margin:auto;display:grid;place-items:center;background:url(/invitations/garden/wreath.webp) center/contain no-repeat;width:48%;aspect-ratio:1.29}
+.page .ending{display:grid;grid-template-columns:48% 48%;gap:0 4%;align-items:center;padding:2cqw 5cqw;background:radial-gradient(ellipse,#fff0cf,#fff0ce42 65%,#8d501c24),url(/invitations/garden/glaze.webp) center/700px}
+.ending .brand{grid-column:1/-1}
+.wreath{margin:auto;display:grid;place-items:center;background:url(/invitations/garden/wreath.webp) center/contain no-repeat;width:100%;aspect-ratio:1.29}
 .wreath h2{margin-left:8%;font-size:4.1cqw}
 .thanks{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:100svh;gap:3em}
 .thanks a{margin-top:1.4em;display:inline-block}
 @container(min-width:720px) and (max-width:990px){
+.hero small{font-size:13px;letter-spacing:.14em}
+.dates{font-size:14px}
+.dates small{font-size:11px}
+.calendar{padding-block:4.5cqw}
 .page .chapter:where(:not([data-vowly-block=COUNTDOWN])){font-size:17px}
 .chapter:where(:not([data-vowly-block=COUNTDOWN])) h2{font-size:4.85cqw}
 .events li{font-size:1em;gap:.3em}
 .tones div{font-size:13px}
 .wardrobe{grid-template-columns:58% 42%}
-.host{gap:1em}
+.host{gap:1em;text-align:center;padding-inline:1em}
 }
 @container(max-width:719px){
 .page .chapter:where(:not([data-vowly-block=COUNTDOWN])){font-size:clamp(17px,4.9cqw,22px);}
 .chapter:where(:not([data-vowly-block=COUNTDOWN])) h2{font-size:clamp(39px,11.8cqw,67px)}
 .greeting,.story,.pair,.wardrobe,.wish,.thanks{display:flex;flex-direction:column;gap:0}
 .greeting{padding-bottom:1em}
-.greeting div{padding:0 5cqw}
+.greeting div{padding:0 7cqw}
 .jug{order:1;align-self:center;width:70%;margin-top:1em}
-.vine{position:absolute;width:12%;right:0;top:34%}
+.vine{position:absolute;width:11%;right:0;top:23%}
 .story{padding:4cqw 4cqw 7cqw}
 .album{padding:7cqw 1cqw 0;width:100%}
 .thumbs{margin-bottom:0}
@@ -169,14 +179,14 @@
 .host{flex-direction:column;gap:.7em;text-align:center}
 .host h2{font-size:10cqw}
 .peony{margin-bottom:-1em}
-.page .ending{padding:6cqw 2cqw}
-.wreath{width:100%}
-.wreath h2{font-size:8.6cqw}
+.page .ending{grid-template-columns:100%;padding:6cqw}
+.ending .names{font-size:min(17cqw,96px);margin-top:5cqw}
+.wreath{width:84%}
+.wreath h2{font-size:6.4cqw}
 .thanks{justify-content:center;gap:1em}
 }
 .page :is(h1,h2){font-weight:400;letter-spacing:normal}
 .hero,.chapter,.thanks,.portrait{position:relative}
-.hero h1 em{font-style:normal}
 .portrait{overflow:hidden;min-height:1px}
 .portrait button{position:absolute;bottom:15px;left:50%;transform:translateX(-50%);background:#fff5e0;color:var(--red);padding:.5em 1em;border-radius:20px}
 .mobile{display:none}
@@ -244,6 +254,11 @@
   .story{padding:4cqw 4cqw 7cqw}
   .looks img:only-child{max-height:100cqw}
   .thanks>img{max-height:55svh}
-  .page .hero h1 em{font-family:GardenInk,serif}
-  .page .portrait{height:135cqw}
+  .page .portrait{height:min(135cqw,760px)}
+  .portrait button{bottom:38cqw}
+}
+@container(width < 380px){
+  .tones{gap:1em 4%}
+  .tones div{flex:0 0 27%;max-width:none;font-size:14px}
+  .actions{font-size:16px}
 }

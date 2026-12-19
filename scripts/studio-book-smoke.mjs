@@ -23,7 +23,7 @@ try {
     await find('[name=weddingDate]').fill("2031-07-14");
     await find('[name=acceptedTerms]').check();
     await page.getByTestId("create-invitation").click();
-    await find('[data-step=basics]').waitFor();
+    await find('[data-step=details]').waitFor();
     const example = await context.newPage();
     await example.goto(origin.origin+"/demo/firebird");
     await example.locator("[data-invitation-ready=true]").waitFor();
@@ -62,7 +62,7 @@ try {
     assert.equal(await book.locator("[data-cover-portrait]").evaluate(el=>el.style.getPropertyValue("--zoom").trim()),"1.1");
     assert.doesNotMatch(await book.innerHTML(),/firebird\/(walk|portrait|host|estate)\.webp/);
     assert.deepEqual(await order(),savedOrder);
-    await find("[data-studio-tab=basics]").click();
+    await find("[data-studio-tab=details]").click();
     await find("[data-pick-section]").click();
     await book.locator("[data-letter]").click();
     if (width<880) {

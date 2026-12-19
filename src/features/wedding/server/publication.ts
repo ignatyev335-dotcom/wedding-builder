@@ -10,6 +10,7 @@ import {
   type WeddingBuilderData,
 } from "@/entities/wedding/model";
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
+import { recordingUrl } from "@/features/constructor/lib/wedding-tracks";
 import { withPublishedPhotoChapters } from "@/features/constructor/lib/photo-chapters";
 import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
@@ -106,7 +107,7 @@ async function draftProjection(db: Database, id: string, publicOnly = false) {
       optionalModules.map((key) => [key, enabled.has(key)]),
     ) as WeddingBuilderData["moduleVisibility"],
     musicTrack: site.musicTrack?.id ?? null,
-    musicTrackUrl: site.musicTrack?.fileUrl ?? null,
+    musicTrackUrl: recordingUrl(site.musicTrack, extras.musicEdition),
     musicTrackTitle: site.musicTrack?.title ?? null,
     timelineEvents: parseField(data.timeline, timelineSchema, [
       { id: "arrival", time: "17:00", title: "Сбор гостей" },

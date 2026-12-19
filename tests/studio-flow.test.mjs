@@ -50,13 +50,13 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
 
 test("only the current release may create new invitations", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","evening-fields","limoni-amalfi","vecher-v-opere","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"]);
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","evening-fields","limoni-amalfi","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"]);
   for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
-    assert.equal(parsed.data.templateStyle, ["limoni-amalfi","evening-fields","vecher-v-opere","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
+    assert.equal(parsed.data.templateStyle, ["limoni-amalfi","evening-fields","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
     for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
       assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
     }
@@ -72,7 +72,7 @@ test("only the current release may create new invitations", async () => {
 });
 
 test("retired links and handoffs keep the names but never submit the retired design", () => {
-  for (const theme of ["minimal-whisper", "firebird", "red-window", "villa-toscana"]) {
+  for (const theme of ["vecher-v-opere", "minimal-whisper", "firebird", "red-window", "villa-toscana"]) {
     assert.equal(blankDraft(theme).theme, "in-frame");
     assert.equal(normalizeTheme("vowly-" + theme), "in-frame");
     const draft = { ...complete, theme };
@@ -159,17 +159,20 @@ test("Dashboard days use the Moscow wedding date, not the server's UTC date", ()
   assert.equal(dayLabel(wedding, new Date("2028-06-09T12:00Z")), "Через 3 дня");
 });
 
-test("Five steps, photo detours and bookmarked routes", async () => {
+test("Four tabs, cover and music steps and bookmarked routes", async () => {
   const {initialScreen, destination, nextScreen} = await import("@/features/studio/workflow");
   const next = (screen,missing=false) => nextScreen(screen,missing)?.screen;
-  const start = initialScreen("content");
-  assert.equal(start.step,"basics");
-  const design = next(start);
-  assert.deepEqual(design, {step:"design",area:"templates"});
-  assert.deepEqual(next(design,true),{step:"design",area:"cover"});
-  assert.equal(next({...design,area:"cover"}).step,"details");
-  assert.equal(next({...design,area:"cover",from:"publish"}).step,"publish");
-  const details = next(design);
+  assert.deepEqual(initialScreen("content"),{step:"details"});
+  const design = initialScreen("design");
+  const cover = {step:"design",area:"cover"};
+  const music = {step:"design",area:"music"};
+  assert.deepEqual(next(design,true),cover);
+  assert.deepEqual(next(design),cover);
+  assert.deepEqual(next(cover),music);
+  assert.equal(next({...cover,from:"publish"}).step,"publish");
+  assert.equal(nextScreen(cover,false,["templates","cover"]).screen.step,"details");
+  const details = next(music);
+  assert.equal(details.step,"details");
   assert.equal(destination("site",details),"/builder/site?tab=content&section=details");
   assert.equal(next(details).step,"guests");
   assert.equal(next(next(details)).step,"publish");

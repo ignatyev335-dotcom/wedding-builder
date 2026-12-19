@@ -53,7 +53,7 @@ try {
   const api="/api/wedding-sites/"+site.id;
   await owner.goto("/builder/"+site.id);
   await owner.locator("[data-vowly-studio=ready]").waitFor();
-  await owner.locator("[data-studio-next]").click();
+  await owner.locator("[data-studio-tab=design]").click();
   await owner.locator("[data-design-panel=templates]").waitFor();
   await owner.locator("[data-studio-next]").click();
   await owner.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
@@ -149,6 +149,8 @@ try {
   const personalUrl=new URL(invited.guest.invitationUrl);
   const form=await opened(guest,personalUrl.pathname+personalUrl.search);
   assert.equal(await next(form).isDisabled(),true);
+  assert.equal(await form.getByRole("textbox",{name:"Ваше имя"}).count(),0);
+  await form.getByRole("button",{name:"Да, будем",exact:true}).waitFor();
   await form.getByRole("button",{name:"Только Мила",exact:true}).click();
   await next(form).click();
   const meals=form.getByRole("combobox",{name:"Что вам подать на ужин?"});

@@ -590,7 +590,7 @@ h2.heading { font-size: 29px; }
   .studio:not([data-full="true"]) .canvas { padding-top: clamp(14px, 2vw, 24px); }
   .canvas :is(.viewbar, .paper) { width: min(100%, var(--proof-max)); }
   /* Match the phone artboard instead of clipping the names on laptops. */
-  .canvas[data-preview-device="mobile"]:has([data-phone-composition="phone"]) :is(.viewbar,.paper) {
+  .canvas[data-preview-device="mobile"]:has([data-phone-composition="phone"],article[data-edition]) .paper {
     width:min(100%, var(--proof-max), max(266px, (100cqh - 66px) * 390 / 844));
   }
   .paper {
@@ -685,6 +685,10 @@ h2.heading { font-size: 29px; }
 @media (pointer: coarse) and (forced-colors: none) {
   .studio .panel { scrollbar-width: none; }
   .studio .panel::-webkit-scrollbar { display: none; }
+}
+
+@media (min-width:560px) and (max-width:879px) {
+  .canvas[data-preview-device="mobile"] .paper { max-width:460px; }
 }
 
 /* One unmistakable way back from the expanded preview. */
@@ -787,6 +791,7 @@ h2.heading { font-size: 29px; }
 }
 .previewDevices button[aria-pressed="true"] { color: var(--sheet); background: var(--wine); }
 .previewDevices svg { flex: none; }
+.canvas[data-preview-device="desktop"] .paper > article[data-edition],
 .canvas[data-preview-device="desktop"] .paper > :global(.wedding-site-preview),
 .canvas[data-preview-device="desktop"] .paper > :is([data-invitation-theme="RUSSIAN_BOOK"], [data-public-theme="WHISPER"]) {
   width: var(--studio-proof-width, 100%);
@@ -805,6 +810,11 @@ h2.heading { font-size: 29px; }
   width:40px; min-width:40px; height:40px; min-height:40px; margin:0; padding:0;
   background:#fffe; color:var(--vowly-ink); border:1px solid #12373e25;
   border-radius:50%; box-shadow:0 3px 12px #112c3120; cursor:pointer;
+}
+.paper[data-interactive] article[data-edition] [data-vowly-block="HERO"] > button:not([data-edit-chapter]) {
+  position:absolute; inset:12px auto auto 12px; margin:0; transform:none;
+  width:auto; min-height:40px; padding:6px 12px; border-radius:30px; z-index:5;
+  font:500 13px/1.3 var(--studio-sans); color:var(--vowly-ink); background:#fffef6ec;
 }
 .paper .chapterEdit::before { content:""; position:absolute; inset:-3px; }
 .paper[data-interactive] .chapterEdit svg { margin:0; width:16px; height:16px; color:inherit; }
@@ -841,15 +851,6 @@ h2.heading { font-size: 29px; }
 }
 .studio .field :is(input,textarea,select), .studio .rowText { color:var(--vowly-ink); }
 .studio .field :is(input,textarea,select,[data-wedding-date-value]) { border-radius:6px; }
-.studio[data-step="basics"] .field :is(input,[data-wedding-date-value]) {
-  background:transparent;
-  border:0;
-  border-bottom:1px solid #aaa99d;
-  border-radius:0;
-  padding-inline:2px;
-  font-size:17px;
-}
-.studio[data-step="basics"] .field input:focus { box-shadow:0 2px var(--wine); }
 .studio .paper[data-interactive] [data-vowly-block="RSVP"] button.chapterEdit {
   padding:0; width:44px; height:44px; min-height:44px; margin:0;
 }

@@ -76,7 +76,12 @@
 .answer h2 {font-size:clamp(32px,7cqi,54px);margin-bottom:28px}
 .answer > button {min-height:50px; border-radius:40px; padding:12px 28px; background:var(--theme-accent); color:var(--theme-bg); font:500 16px/1.35 var(--theme-body)}
 .answer :global(.rsvp-form) {text-align:left;min-width:0}
+.link svg {margin-right:8px;stroke-width:1.5}
 .signoff p {font-style:italic}
+.names {display:grid;justify-items:center;grid-template-columns:minmax(0,1fr);line-height:1.08;-webkit-text-size-adjust:100%}
+.names > span {width:max-content;white-space:nowrap;overflow-wrap:normal;padding-inline:.07em}
+.and {display:flex;align-items:center;gap:.45em;font-size:.57em;color:var(--theme-accent)}
+.and::before,.and::after {content:"";width:1.6em;height:1px;background:var(--rule)}
 .signoff a {display:inline-block; margin-top:42px; font-size:14px}
 .page[data-finish="PAPER"] .scene {background-image:linear-gradient(126deg,#ffffff55,transparent 44%,#8d62230b)}
 .page[data-finish="LINE"] :is(.letter,.answer) {box-shadow:none;background:transparent;outline:0}

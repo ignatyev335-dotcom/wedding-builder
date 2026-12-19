@@ -38,8 +38,27 @@ registerHooks({
 });
 
 const { VillaNarrativeRsvp } = await import("../src/features/constructor/ui/villa-narrative-rsvp.tsx");
+const { RsvpQuestionnaire } = await import("../src/features/constructor/ui/rsvp-questionnaire.tsx");
 const personal = { id: "guest-1", name: "Иван", isCouple: false, partnerName: "", magicToken: "test-only", status: "ACCEPTED" };
 const render = (props) => renderToStaticMarkup(createElement(VillaNarrativeRsvp, { language: "RU", isPublic: true, ...props }));
+
+test("shared and Villa forms ask only unknown guests for a name and distinguish named couples", () => {
+  for (const villa of [false, true]) {
+    const form = personalizedGuest => renderToStaticMarkup(createElement(RsvpQuestionnaire, {
+      villa, personalizedGuest, isPublic: false, fallbackErrorText: "", onComplete: assert.fail,
+    }));
+    assert.match(form(null), /autoComplete="name"/i);
+    const single = form(personal);
+    assert.match(single, /Иван/);
+    assert.match(single, />Да, буду</);
+    assert.doesNotMatch(single, /autoComplete="name"|Да, будем/i);
+    const pair = form({ ...personal, isCouple: true, partnerName: "Элина" });
+    for (const label of ["Иван и Элина", "Да, будем", "Только Иван", "Только Элина", "Не сможем прийти"]) {
+      assert.ok(pair.includes(label), label);
+    }
+    assert.doesNotMatch(pair, /autoComplete="name"|спутник|>Да, буду</i);
+  }
+});
 
 test("An open invitation contains the native form immediately, not a second start button", () => {
   for (const [language, heading, prompt] of [["RU", "Подтвердите", "Вы будете с нами?"], ["EN", "Please", "Will you join us?"], ["ZH", "确认", "您会来参加我们的婚礼吗？"]]) {

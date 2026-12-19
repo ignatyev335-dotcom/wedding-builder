@@ -16,7 +16,6 @@ import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 const ornaments: Record<string, string> = {
-  "vecher-v-opere": "opera/fan.webp",
   "krasny-uzor": "uzor/v7/corner7.webp",
   "granatovy-sad": "garden/tl.webp",
 };

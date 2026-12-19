@@ -178,7 +178,16 @@
   .rows .scene{order:var(--mobile-order)}
 }
 .page[data-layered] {
-  & .hero h1 {transform:rotate(-4deg) skewX(-5deg);line-height:1.04}
+  & .hero h1 {line-height:1.04;margin-inline:3%}
+  & .hero h1:after {display:none}
+  & .names {display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;-webkit-text-size-adjust:100%}
+  & .names>span {width:max-content;white-space:nowrap;word-break:normal;overflow-wrap:normal;hyphens:none;-webkit-hyphens:none}
+  & .names .and {font-size:.54em;line-height:1.1}
+  & .caption {min-width:0;padding-bottom:5cqi}
+  &:has(.month) .caption h1:after {display:block;position:static;content:"";width:82px;height:20px;margin:18px auto 0;border:none;transform:none;background:url(/invitations/uzor/v7/knot.webp) center/contain no-repeat}
+  & .hero:not(:has(.picture)) .caption {background:var(--linen);padding:6cqi 5%}
+  & .hero:not(:has(.picture)) .caption:before {display:none}
+  & .hero:not(:has(.picture)) .caption:after {position:static;display:block;width:60%;height:12cqi;margin:2cqi auto 0;background:url(/invitations/uzor/v7/arc7.webp) center/contain no-repeat}
   & .caption:after {background-image:url(/invitations/uzor/v7/arc7.webp);background-size:95% 100%;transform:none}
   & .caption time:before {background-image:url(/invitations/uzor/v7/knot.webp)}
   & .letter:after {content:"";display:block;width:52px;height:38px;margin:18px auto 0;background:url(/invitations/uzor/v7/stems.webp) center/contain no-repeat}
@@ -199,33 +208,35 @@
   & .strip button:first-child:after {background-image:url(/invitations/uzor/v7/arc7.webp)}
   & .strip:has(button:nth-child(3)):after {content:"";width:20%;aspect-ratio:1.65;margin:-9% 40% 0;background:url(/invitations/uzor/v7/bow.webp) center/contain no-repeat;z-index:1;pointer-events:none}
   & .program ol {padding:0 0 min(78%,440px) 25%;isolation:isolate}
-  & .program ol:after {content:"";position:absolute;inset:0 auto 0 0;width:19%;bottom:min(54vw,340px);background:url(/invitations/uzor/v7/vine7.webp) center/100% 100% no-repeat;z-index:-1}
+  & .program ol:after {content:"";position:absolute;inset:0 auto min(54cqi,340px) 0;width:19%;background:url(/invitations/uzor/v7/vine7.webp) center/100% 100% no-repeat;z-index:-1}
   & .program ol:before {left:0;width:100%;height:auto;aspect-ratio:1.35;background-size:100% auto;mask-image:linear-gradient(transparent,black 15%)}
   & .program li {padding:clamp(16px,3cqi,38px) 0}
   & .fans span {filter:drop-shadow(2px 6px 4px #54230d38)}
   & .fans span[data-silk] {aspect-ratio:326/724}
   & .fans span[data-silk] i {background:var(--fabric) center/contain no-repeat;mask:none}
   & .fans span[data-silk] i:after {display:none}
-  & .person>div {position:relative}
-  & .person>div:has(.contact):after {content:"";position:absolute;inset:auto auto 0 -12px;width:60px;height:66px;background:url(/invitations/uzor/v7/rose.webp) center/contain no-repeat;transform:rotate(-35deg)}
+  & .person {grid-template-columns:repeat(2,minmax(0,1fr));row-gap:12px;max-width:440px}
+  & .person>div {position:relative;width:fit-content;max-width:100%}
+  & .person>div:has(.contact):after {content:"";position:absolute;inset:auto auto 0 -8px;width:min(17%,56px);aspect-ratio:10/11;background:url(/invitations/uzor/v7/rose.webp) center/contain no-repeat;transform:rotate(-35deg);pointer-events:none}
+  & .person :is(a,button) {font:inherit;white-space:nowrap;text-underline-offset:.2em}
+  & .person [role=status] {grid-column:1/-1;margin:0;font-size:.95em}
+  & .person button:nth-of-type(2):before {background-image:url(/invitations/uzor/letter.webp)}
   & .answer h2:before {display:block;content:"";width:72px;height:50px;margin:0 auto 16px;background:url(/invitations/uzor/v7/love.webp) center/contain no-repeat}
   & .signoff {padding:clamp(110px,22cqi,220px) 0}
   & .signoff:after {inset:12% 0 3%;background:url(/invitations/uzor/v7/ivory7.webp) center/100% 100% no-repeat;width:min(100%,760px);margin:auto}
-  & .signoff p {max-width:min(54%,400px);font-size:clamp(38px,11cqi,76px);transform:rotate(-5deg);line-height:1.07}
+  & .signoff p {max-width:min(56%,422px);font-size:clamp(38px,12cqi,76px);line-height:1.07}
   & .signoff {padding-bottom:clamp(156px,29cqi,264px)}
   & .signoff:has(a) {padding-bottom:calc(clamp(156px,29cqi,264px) + 56px)}
   & .signoff:has(a):after {bottom:58px}
   & .signoff a {position:absolute;inset:auto 0 0;min-height:44px;text-align:center}
   & .letter h2 {word-spacing:.11em}
-  & .person>div {width:fit-content}
   & .clock>div {line-height:.98}
   & .clock small {margin-top:.22em}
   @container(min-width:768px) {
-    & .caption {background:url(/invitations/uzor/v7/corner7.webp) left -1cqi/98% 39cqi no-repeat,var(--linen);padding:19.8cqi 3% 4cqi 16%}
+    & .caption {background:url(/invitations/uzor/v7/corner7.webp) left -1cqi/98% 39cqi no-repeat,var(--linen);padding:22cqi 6% 9cqi 18%}
     & .caption:after {background:url(/invitations/uzor/lace-v.webp) left top/100% auto repeat-y}
-    & .caption:before {height:20%;background-image:url(/invitations/uzor/v7/arc7.webp);transform:none}
+    & .caption:before {height:8cqi;background-image:url(/invitations/uzor/v7/arc7.webp);transform:none}
     & .caption time {display:inline-block;transform:translateX(-1.6cqi)}
-    & .hero h1[data-long] {font-size:5.7cqi}
     & .columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:1440px;margin:auto}
     & .columns .scene {--gap:36px;--heading:clamp(40px,4.6cqi,65px);padding-inline:8%}
     & .columns .venue:has(.arch) {grid-template-columns:1fr}
@@ -234,5 +245,14 @@
     & .columns:before {content:"";grid-column:1/-1;height:52px;background:url(/invitations/uzor/lace.webp) center/auto 100% repeat-x}
     & .columns .scene:has(.transfer), & .columns .scene:has(.person) {padding-top:0}
     & .columns .scene:has(.questions) {padding-top:15px}
+  }
+  @container(768px <= width < 960px) {
+    & .columns .scene {padding-inline:6%;--gap:26px}
+    & .columns .answer :global(.rsvp-form) :global(.rsvp-couple-attendance) {grid-template-columns:1fr}
+    & .program li {padding-block:14px}
+  }
+  @container(width < 360px) {
+    & .person :is(a,button) {font-size:16px}
+    & .answer :global(.rsvp-form) :global(.rsvp-couple-attendance) {grid-template-columns:1fr}
   }
 }

@@ -1,7 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { Mail, Phone } from "lucide-react";
 import { useGalleryFrame } from "../gallery-frame";
+import { Names } from "../interactive-scenes";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
@@ -119,6 +121,23 @@ function Swatch({color,index}:{color:string;index:number}) {
   </div>;
 }
 
+function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
+  const [hint,setHint]=useState("");
+  if (!phone && !demo) return null;
+  return <div className={s.actions}>
+    {(["tel","sms"] as const).map(method=>{
+      const call=method==="tel";
+      const Icon=call?Phone:Mail;
+      const label=<><Icon size={21} strokeWidth={1.6} aria-hidden="true"/>{call?"Позвонить":"Написать"}</>;
+      return demo ? <button type="button" key={method} onClick={()=>setHint(call
+        ?"В вашем приглашении откроется набор номера координатора."
+        :"В вашем приглашении откроется СМС координатору.")}>{label}</button>
+        : <a key={method} href={method+":"+phone}>{label}</a>;
+    })}
+    {demo && <p role="status">{hint}</p>}
+  </div>;
+}
+
 export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {contact,venue,travel,dress,wishes,thanks}=d;
   const h=d.headings??{};
@@ -162,7 +181,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
     COORDINATOR:<div className={s.host}>
       {contact.photo && <Image unoptimized src={contact.photo} alt={contact.name} width={150} height={150}/>}
       <div><h2>{h.COORDINATOR||contact.role} {contact.name}</h2>{h.COORDINATOR && h.COORDINATOR!==contact.role && <p>{contact.role}</p>}</div>
-      {contact.phone && <div><a href={"tel:"+contact.phone}>Позвонить</a> · <a href={"sms:"+contact.phone}>Написать</a></div>}
+      <Contacts phone={contact.phone} demo={demo}/>
     </div>,
     FAQ:<div className={s.questions}><h2>{h.FAQ||"Вопросы и ответы"}</h2>
       {d.faq.map(({question,answer},i)=><details key={i} open={demo && !i || undefined}>
@@ -187,20 +206,17 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
       rows.push(<div key={code} className={s.pair}>{section(code)}<div>{section(next)}{transfer && section("TRANSFER")}</div></div>);
     }else rows.push(section(code));
   }
-  const longest=Math.max(d.couple[0].length,d.couple[1].length+1);
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="garden" lang="ru">
     {!rehearsal && !thanks && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       <div className={s.panel}>
         <div className={s.type}><small>Приглашение<br/>на свадьбу</small>
-          <h1 style={{"--scale":Math.max(.5,Math.min(1,8/longest))} as CSSProperties}>
-            <span>{d.couple[0]}</span> <span><em>и </em>{d.couple[1]}</span>
-          </h1>
+          <h1><Names s={s} couple={d.couple}/></h1>
         </div>
       </div>
-      <div className={s.portrait}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}
+      {d.portrait && <div className={s.portrait}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}
         <Image src={art+"edge.webp"} className={s.edge} width={1774} height={887} unoptimized loading="eager" alt="" data-garden-edge=""/>
         {choose && <button type="button" onClick={choose}>Пример фото</button>}
-      </div>{edit?.("HERO")}
+      </div>}{edit?.("HERO")}
     </section>}
     {!rehearsal && thanks && <section className={s.thanks} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
       {d.portrait && <Image unoptimized src={d.portrait.url} width={840} height={960} alt="Свадебная фотография"/>}
@@ -208,6 +224,9 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии</a>}{brand}</div>
     </section>}
     {d.desktopChapters ? <div className={s.rows}>{rows}</div> : rows}
-    {!rehearsal && !thanks && <footer className={s.ending}><div className={s.wreath}><h2>До встречи<br/>в саду!</h2></div>{brand}</footer>}
+    {!rehearsal && !thanks && <footer className={s.ending}>
+      <div className={s.wreath}><h2>До встречи<br/>в саду!</h2></div>
+      <Names s={s} couple={d.couple}/>{brand}
+    </footer>}
   </article>;
 }

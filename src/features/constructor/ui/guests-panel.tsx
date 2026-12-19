@@ -88,7 +88,7 @@ const rsvpQuestionOptions: [RsvpQuestionKey, string][] = [
 const defaultPrompts: Record<RsvpLabelKey, string> = {
   attendance: "Вы будете с нами?", couple: "Кто сможет быть с нами?",
   accept: "Да, буду", decline: "Не смогу",
-  plusOne: "Вы будете со спутником?", alone: "Буду один", together: "Буду с парой",
+  plusOne: "Вы будете со спутником?", alone: "Буду без пары", together: "Буду с парой",
   companion: "Имя спутника или спутницы", food: "Предпочтение в еде",
   alcohol: "Какие напитки вы предпочитаете?",
   wine: "Вино", champagne: "Шампанское", spirits: "Крепкий алкоголь", noAlcohol: "Я не пью",

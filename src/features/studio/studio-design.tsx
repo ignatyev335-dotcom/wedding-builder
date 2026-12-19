@@ -2,7 +2,7 @@
 
 import { studioScrollPort } from "./studio-scroll-port";
 import {
-  ArrowRight, Check, Columns2, Eye, Undo2,
+  ArrowRight, Check, Eye, Undo2,
 } from "lucide-react";
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -15,7 +15,7 @@ import { MusicPanel } from "@/features/constructor/ui/music-panel";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
-  editorialThemes, isPhotoTheme, selectableEditorialThemes,
+  editorialThemes, isPhotoTheme, selectableEditorialThemes, type EditorialTheme,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
@@ -47,7 +47,7 @@ type Props = {
 
 export function DesignEditor({ go, section, available, edition, canUpgrade, onChooseTemplate, focus, preview, previewIntro, tool, setTool }: Props) {
   const v = useWeddingStore();
-  const [compare, setCompare] = useState<ThemeCode>();
+  const [compare, setCompare] = useState<EditorialTheme>();
   const [previous, setPrevious] = useState<Choice>();
   const [beforeLooks, rememberLook] = useState<LookSnapshot>();
   const coverPhoto = useRef<HTMLElement>(null);
@@ -83,7 +83,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     coverPhoto.current?.scrollIntoView({ block:"start", behavior:"instant" });
   };
   function choose(code: ThemeCode, undo = false, target: NonNullable<PhotoComposer["edition"]> = "DUET") {
-    const leavingArchive = code !== v.currentTheme && !canSelectTemplate(v.currentTheme);
+    const leavingArchive = composer?.edition === "OPERA" || (code !== v.currentTheme && !canSelectTemplate(v.currentTheme));
     if (leavingArchive && !window.confirm("Перейти на новое оформление? Тексты и фотографии сохранятся, но вернуть архивный шаблон из каталога уже нельзя.")) return;
     const next = code !== "EDITORIAL" ? v.photoComposer
       : undo ? previous?.composer : v.photoComposer?.edition === target ? v.photoComposer
@@ -133,8 +133,8 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
                   weddingDate="" photo="/invitations/sea/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"SEA"}}/> :
                 item.slug === "granatovy-sad" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo="/invitations/garden/garden.webp" photoComposer={{...newPhotoStudioComposer,edition:"GARDEN"}}/> :
-                (item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":item.slug==="limoni-amalfi"?"/invitations/limonaia/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
+                (item.slug === "limoni-amalfi" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
+                  weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":"/invitations/limonaia/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
                 item.slug === "evening-fields" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo="/invitations/meadow/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"MEADOW"}}/> :
                 <InvitationCover compact {...designProof(v, item.code, "catalog")}
@@ -149,9 +149,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
                 {item.note}
               </span>
             </button>
-            {item.code !== selected.code && !archived && !chosen && <button type="button" className={d.compare}
-              aria-label={"Сравнить «" + item.name + "» с текущим шаблоном"} title="Сравнить с текущим шаблоном"
-              onClick={() => setCompare(item.code)}><Columns2 size={17}/></button>}
+            <button type="button" className={d.compare} aria-haspopup="dialog"
+              aria-label={"Смотреть шаблон «" + item.name + "»"} onClick={() => setCompare(item)}>
+              <Eye size={16} aria-hidden/>Смотреть
+            </button>
           </div>;
         })}
       </div>
@@ -186,9 +187,11 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
           : "Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми."}</span>
         {selected.music.url && <span>Музыка приглашения: «{selected.music.title}». Гость может выключить её вверху страницы.</span>}
       </div>}
-      {!archived && compare && <CompareDesigns selected={selected} candidate={compare} choices={selectableEditorialThemes.filter(({ code }) => code !== selected.code)}
-        dismiss={() => setCompare(undefined)}
-        change={setCompare} apply={() => { choose(compare); setCompare(undefined); }}/>}
+      {compare && <CompareDesigns candidate={compare} dismiss={() => setCompare(undefined)}
+        change={setCompare} apply={() => {
+          choose(compare.code,false,editionForSlug(compare.slug));
+          setCompare(undefined);
+        }}/>}
     </div>;
 
   const cover = section === "cover" && <>

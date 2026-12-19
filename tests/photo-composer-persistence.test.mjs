@@ -48,7 +48,7 @@ const { PATCH } = await import("@/app/api/wedding-sites/[siteId]/content/route")
 const { getWeddingBuilderData } = await import("@/features/constructor/server/get-wedding-builder-data");
 const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
 const { defaultPhotoChapterIcons } = await import("@/features/constructor/lib/photo-chapters");
-const freshPhotoComposer = { ...defaultPhotoComposer, edition:"DUET", overlay: "BALANCED", palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
+const freshPhotoComposer = { ...defaultPhotoComposer, textMode:"NAMES", edition:"DUET", overlay: "BALANCED", palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
 const { useWeddingStore: store } = await import("@/features/constructor/model/wedding-store");
 const { editorContent } = await import("@/features/constructor/lib/persist-site-extras");
 const { readPreviewInvitation } = await import("@/features/wedding/server/publication");
@@ -78,6 +78,27 @@ function save(content) {
   }), { params: Promise.resolve({ siteId: row.id }) });
 }
 
+test("choosing a new recording keeps the catalog ID without changing old invitations", async () => {
+  const { weddingTracks } = await import("@/features/constructor/lib/wedding-tracks");
+  const track = weddingTracks.find(track => track.id === "vowly-suite-dew");
+  const original = "/vowly/audio/suite-dew.mp3";
+  const romance = "/vowly/audio/romance/suite-dew.mp3";
+  await create();
+  row.musicTrackId = track.id;
+  row.musicTrack = { ...track, fileUrl: original };
+  store.getState().initialize(await getWeddingBuilderData(row.id));
+  store.getState().setMusicTrack(row.musicTrack);
+  assert.equal((await save(editorContent(store.getState()))).status, 200);
+  const oldView = await readPreviewInvitation(row.id);
+  assert.equal(oldView.musicTrackUrl, original);
+  store.getState().setMusicTrack(track);
+  assert.equal((await save(editorContent(store.getState()))).status, 200);
+  assert.equal(row.musicTrackId, track.id);
+  assert.equal((await getWeddingBuilderData(row.id)).musicTrackUrl, romance);
+  assert.equal((await readPreviewInvitation(row.id)).musicTrackUrl, romance);
+  assert.equal(oldView.musicTrackUrl, original);
+});
+
 test("gallery positions follow individual copies through reorder, deletion, saving and publication", async () => {
   const draft = await create("EDITORIAL","limoni-amalfi");
   store.getState().initialize(draft);
@@ -104,10 +125,20 @@ test("creation rejects archived designs before writing a project", async t => {
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const insert = t.mock.method(db.weddingSite, "create");
   for (const { code, slug } of editorialThemes) {
-    if (code === "EDITORIAL") continue;
+    if (code === "EDITORIAL" && slug !== "vecher-v-opere") continue;
     assert.equal((await requestCreation(code, slug)).status, 400, slug);
   }
   assert.equal(insert.mock.callCount(), 0);
+});
+
+test("Opera stays readable for existing projects but cannot be activated via the editor", async () => {
+  const draft = await create();
+  const opera = { ...freshPhotoComposer, edition: "OPERA" };
+  assert.equal((await save({ ...editorContent(draft), photoComposer: opera })).status, 400);
+  row.data.customContent = JSON.stringify({ designPolicy:"TEMPLATE_TIERS", photoComposer: opera });
+  const archived = await getWeddingBuilderData(row.id);
+  assert.equal(archived.photoComposer.edition,"OPERA");
+  assert.equal((await save({ ...editorContent(archived), partnerOneName:"Антон" })).status,200);
 });
 
 test("archived designs remain editable in saved projects", async () => {

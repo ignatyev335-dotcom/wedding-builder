@@ -156,6 +156,88 @@ test("owner imports a batch atomically, rejects incomplete couples before creati
   assert.equal(rows.size,number+2);
 });
 
+test("personal replies use the invited identities, never a submitted name, party or guest id", async () => {
+  const added = await admin.POST(req({ guests: [
+    { name:"Иван", partnerName:"Элина", isCouple:true }, { name:"Вера" },
+  ] }), params({siteId:fixture.site.id}));
+  const { guests:[pair, single] } = await added.json();
+  const count = rows.size;
+  const context = params({magicToken:pair.magicToken});
+  const read = async () => (await personal.GET(new Request("https://example.test/"), context)).json();
+  const patch = body => personal.PATCH(req(body,"PATCH"),context);
+  const spoof = { name:"Другое имя", partnerName:"Подмена", isCouple:false, guestId:single.id,
+    magicToken:single.magicToken, hasPlusOne:true, plusOneName:"Третий", status:"ACCEPTED" };
+  assert.equal((await patch(spoof)).status,400);
+  for (const [choice, primary, partner] of [
+    ["BOTH","Мясо","Рыба"], ["PARTNER",null,"Рыба"], ["PRIMARY","Мясо",null], ["NONE",null,null],
+  ]) {
+    const status = choice === "NONE" ? "DECLINED" : "ACCEPTED";
+    const { answers:{revision} } = await read();
+    assert.equal((await patch({ ...spoof, revision, status, attendanceChoice:choice,
+      foodPreference:"Мясо", partnerFoodPreference:"Рыба" })).status,200);
+    const {guest, answers} = await read();
+    assert.deepEqual(guest, {id:pair.id, name:"Иван", partnerName:"Элина", isCouple:true, magicToken:pair.magicToken, status});
+    assert.equal(answers.attendanceChoice,choice);
+    assert.equal(answers.foodPreference,primary);
+    assert.equal(answers.partnerFoodPreference,partner);
+    assert.equal(answers.hasPlusOne,false);
+    assert.equal(answers.plusOneName,null);
+  }
+  assert.equal(rows.get(single.id).status,"PENDING");
+  assert.equal(rows.size,count);
+});
+
+test("personal edits reuse the saved companion, not another person's name or a stale answer", async () => {
+  assert.equal((await submit({ ...answer, requestId:randomUUID(), name:" " })).status,400);
+  const added = await admin.POST(req({name:"Вера"}),params({siteId:fixture.site.id}));
+  const {guest} = await added.json();
+  const context = params({magicToken:guest.magicToken});
+  const read = async () => (await (await personal.GET(new Request("https://example.test/"), context)).json()).answers;
+  const patch = changes => personal.PATCH(req({status:"ACCEPTED", hasPlusOne:true, ...changes},"PATCH"),context);
+  assert.equal((await patch({})).status,400);
+  assert.equal((await patch({name:"Подмена", isCouple:true, attendanceChoice:"PARTNER",
+    plusOneName:"Антон", partnerFoodPreference:"Рыба"})).status,200);
+  const first = await read();
+  assert.equal(first.attendanceChoice,null);
+  assert.equal(rows.get(guest.id).name,"Вера");
+  assert.equal((await patch({revision:first.revision, partnerFoodPreference:"Мясо"})).status,200);
+  const updated = await read();
+  assert.equal(updated.plusOneName,"Антон");
+  assert.equal(updated.partnerFoodPreference,"Мясо");
+  assert.equal((await patch({revision:"2000-01-01T00:00:00.000Z",plusOneName:"Другое имя"})).status,409);
+  assert.equal((await patch({revision:updated.revision,hasPlusOne:false})).status,200);
+  const alone = await read();
+  assert.equal(alone.hasPlusOne,false);
+  assert.equal(alone.plusOneName,null);
+  assert.equal(alone.partnerFoodPreference,null);
+  assert.equal((await patch({revision:"2000-01-01T00:00:00.000Z",partnerFoodPreference:"Рыба"})).status,409);
+  assert.equal((await patch({})).status,400);
+});
+
+test("personal read and write both enforce publication, PIN, token and RSVP availability", async t => {
+  const guest = create({data:{name:"Лев",magicToken:randomUUID(),siteId:fixture.site.id}});
+  const check = async (expected, magicToken = guest.magicToken) => {
+    const context = params({magicToken});
+    assert.equal((await personal.GET(new Request("https://example.test/"),context)).status,expected);
+    assert.equal((await personal.PATCH(req({status:"ACCEPTED"},"PATCH"),context)).status,expected);
+    assert.equal(rows.get(guest.id).status,"PENDING");
+  };
+  t.after(() => {
+    fixture.site.status = "PUBLISHED";
+    fixture.site.pinCode = null;
+    delete fixture.invitation.postWeddingMode;
+  });
+  await check(404,randomUUID());
+  fixture.site.status = "ARCHIVED";
+  await check(404);
+  fixture.site.status = "PUBLISHED";
+  fixture.site.pinCode = "9153";
+  await check(404);
+  fixture.site.pinCode = null;
+  fixture.invitation.postWeddingMode = true;
+  await check(403);
+});
+
 test("owner exports keep the actual question after a draft edit, re-publication and a changed reply", async t => {
   const { toGuestResponse } = await import("@/features/guests/server/guest-response");
   const { csvRows, customAnswerRows } = await import("@/features/guests/guest-tools");

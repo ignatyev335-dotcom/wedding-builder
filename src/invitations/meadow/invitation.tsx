@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { Names } from "../interactive-scenes";
 import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
@@ -30,15 +31,6 @@ function PortraitPhoto({shot,phone=false}:{shot?:Portrait;phone?:boolean}) {
   if (!shot) return null;
   return <Image alt="" className={phone?s.mobile:s.desktop} src={shot.url} fill loading="eager" unoptimized
     style={{objectFit:shot.fit,objectPosition:shot.position,transformOrigin:shot.position,transform:"scale("+shot.zoom+")"}}/>;
-}
-
-function Names({couple}:{couple:[string,string]}) {
-  const size=Math.max(.42,Math.min(1,6.5/Math.max(...couple.map(name=>name.length))));
-  return <span className={s.names} style={{fontSize:`max(28px,${size}em)`}}>
-    {couple[0] && <span>{couple[0]}</span>}
-    {couple.every(Boolean) && <span className={s.and}> и </span>}
-    {couple[1] && <span>{couple[1]}</span>}
-  </span>;
 }
 
 function Almanac({date}:{date:string}) {
@@ -176,7 +168,7 @@ export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
     {!rehearsal && !thanks && <section data-vowly-block="HERO" id={prefix+"HERO"} className={s.cover}>
       <div className={s.shot}><PortraitPhoto shot={d.portrait}/><PortraitPhoto phone shot={d.mobilePortrait??d.portrait}/>
         <MeadowEdge/><MeadowEdge desktop/></div>
-      <div className={s.inscription}><small>Приглашение на свадьбу</small><h1><Names couple={d.couple}/></h1>{print("heart",s.rule)}</div>
+      <div className={s.inscription}><small>Приглашение на свадьбу</small><h1><Names s={s} couple={d.couple}/></h1>{print("heart",s.rule)}</div>
       {print("poppy",s.poppy)}{print("wing",s.wing)}
       {choose && <button type="button" onClick={choose}>Пример фото</button>}{edit?.("HERO")}
     </section>}
@@ -192,6 +184,6 @@ export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         {scenes[code][1]}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && !thanks && <footer><h2>До встречи!</h2><p>{d.couple.join(" и ")}</p>{brand}{print("sunset")}</footer>}
+    {!rehearsal && !thanks && <footer><h2>До встречи!</h2><p><Names s={s} couple={d.couple}/></p>{brand}{print("sunset")}</footer>}
   </article>;
 }

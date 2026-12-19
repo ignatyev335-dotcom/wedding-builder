@@ -29,8 +29,8 @@
   .mobile,.shot>[data-meadow-edge]:not([data-desktop]){display:none}
   .inscription{grid-area:1/1;position:relative;margin-left:9%;width:39%;padding:8.5% 0 9%}
   h1{font-size:8.8cqw;line-height:1;margin:.18em 0 0}
-  .names{display:grid;justify-items:center;line-height:1.08}
-  .names>span{min-width:0;max-width:100%;padding-right:.08em}
+  .names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;line-height:1.08;font-size:inherit;-webkit-text-size-adjust:100%}
+  .names>span{width:max-content;white-space:nowrap;hyphens:none;-webkit-hyphens:none;overflow-wrap:normal;padding-inline:.06em}
   .names .and{display:flex;align-items:center;gap:.45em;font-size:.57em;line-height:1;color:#9d5832}
   .and:before,.and:after{content:"";width:1.2em;height:1px;background:linear-gradient(90deg,transparent,#b48141)}
   .and:after{transform:scaleX(-1)}
@@ -148,7 +148,7 @@
   footer{padding:6% 0 0;background:linear-gradient(#fcf8f2,#ffebc5)}
   footer:before{content:"";position:absolute;inset:-3.2cqw -2% auto;height:7cqw;background:url(/invitations/meadow/ribbon.webp) center/100% 100% no-repeat;filter:var(--cast)}
   footer h2{color:var(--ink);font:italic 1.1em MeadowType,serif}
-  footer p{font-size:7.6cqw;margin:.15em auto}
+  footer p{font-size:6.4cqw;width:82%;margin:.22em auto}
   footer img{margin-top:1%;mask-image:linear-gradient(transparent,#000 30%)}
 }
 @container(width<760px){

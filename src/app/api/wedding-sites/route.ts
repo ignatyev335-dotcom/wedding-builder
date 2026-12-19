@@ -61,7 +61,9 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!selectableEditorialThemes.some(({ code }) => code === parsed.data.theme)) {
+    if (!selectableEditorialThemes.some(({ code }) => code === parsed.data.theme)
+      || (editionForSlug(parsed.data.templateStyle) !== "DUET" &&
+        !selectableEditorialThemes.some(theme => theme.slug === parsed.data.templateStyle && theme.code === parsed.data.theme))) {
       return NextResponse.json({ error: "Выберите дизайн из текущего каталога." }, { status: 400 });
     }
 

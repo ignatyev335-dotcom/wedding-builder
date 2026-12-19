@@ -145,7 +145,6 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "in-frame", "Вдвоём"],
     ["EDITORIAL", "evening-fields", "Вечер в полях"],
     ["EDITORIAL", "limoni-amalfi", "Лимоны Амальфи"],
-    ["EDITORIAL", "vecher-v-opere", "Вечер в опере"],
     ["EDITORIAL", "krasny-uzor", "Красный узор"],
     ["EDITORIAL", "granatovy-sad", "Гранатовый сад"],
     ["EDITORIAL", "more-na-dvoih", "Море на двоих"],

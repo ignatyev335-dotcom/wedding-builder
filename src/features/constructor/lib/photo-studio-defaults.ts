@@ -17,4 +17,5 @@ export const newPhotoStudioComposer = {
   ...journalStyle,
   edition: "DUET",
   overlay: "BALANCED",
+  textMode: "NAMES",
 } satisfies PhotoComposer;

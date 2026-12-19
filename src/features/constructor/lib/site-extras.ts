@@ -75,6 +75,7 @@ export type SiteExtras = {
   blockHeadings?: BlockHeadings;
   customMusicDataUrl: string | null;
   customMusicName: string | null;
+  musicEdition?: "romance";
   countdownTitle: string;
   countdownStyle: CountdownStyleCode;
   cardStyle: CardStyleCode;
@@ -252,6 +253,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
         typeof parsed.customMusicDataUrl === "string"
           ? parsed.customMusicDataUrl
           : null,
+      ...(parsed.musicEdition === "romance" && { musicEdition: parsed.musicEdition }),
       customMusicName:
         typeof parsed.customMusicName === "string"
           ? parsed.customMusicName

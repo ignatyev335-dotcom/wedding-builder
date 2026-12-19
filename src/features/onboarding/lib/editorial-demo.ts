@@ -1,4 +1,5 @@
 import { editionForSlug } from "@/invitations/registry";
+import { weddingTracks } from "@/features/constructor/lib/wedding-tracks";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
@@ -83,7 +84,19 @@ export function demoCoverPhoto(theme: EditorialTheme): string | null {
   return demoPortraitFor(theme.code);
 }
 
+const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
+  "in-frame": "vowly-journal-promise",
+  "evening-fields": "vowly-suite-valley",
+  "limoni-amalfi": "vowly-suite-canal",
+  "krasny-uzor": "vowly-suite-lanterns",
+  "granatovy-sad": "vowly-suite-june",
+  "more-na-dvoih": "vowly-suite-waves",
+  oranzhereya: "vowly-journal-waltz",
+  vspyshka: "vowly-suite-stairs",
+};
+
 export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
+  const score = weddingTracks.find(track => track.id === demoScores[theme.slug]);
   const modules: BuilderModule[] = ["RSVP", "DRESS_CODE", "TIMELINE", "TRANSFER", "MAP", "COUNTDOWN"];
   const selected = new Set<BuilderModule>(modules.filter((module) => module !== "TRANSFER" || theme.code === "FOLK"));
   const editorialImage = demoCoverPhoto(theme);
@@ -130,8 +143,8 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       modules.map((module) => [module, selected.has(module)]),
     ) as Record<BuilderModule, boolean>,
     musicTrack: null,
-    musicTrackUrl: theme.music.url,
-    musicTrackTitle: theme.music.title,
+    musicTrackUrl: score?.fileUrl ?? theme.music.url,
+    musicTrackTitle: score?.title ?? theme.music.title,
     customMusicDataUrl: null,
     customMusicName: null,
     countdownTitle: "До свадьбы осталось",
@@ -240,7 +253,6 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       dressMoodboard:["look-one",opera?"look-three":"look-two"].map(photo),
       venuePhoto:photo("venue"), coordinatorPhoto:photo("coordinator"),
       ...(edition==="UZOR7" && {
-        musicTrackUrl:"/vowly/audio/folk-thread.mp3", musicTrackTitle:"Льняная нить",
         wishlistText:"Ваше присутствие — главный подарок для нас! Если вы захотите порадовать нас ещё, мы будем благодарны за вклад в наше общее будущее.",
         invitationText:"Мы будем счастливы разделить с вами день нашей свадьбы! Приглашаем вас на торжество!",
         heroImageDesktop:photo("desktop"), heroImageMobile:photo("cover"),

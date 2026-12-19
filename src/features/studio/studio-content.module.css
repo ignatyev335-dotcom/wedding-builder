@@ -1,27 +1,4 @@
-.proof {
-  display:grid;
-  grid-template-columns:32% minmax(0,1fr);
-  align-items:stretch;
-  text-align:left;
-  min-height:clamp(144px,41cqi,216px);
-  margin-top:8px;
-  color:var(--wine);
-  background:#fffcf5;
-  border:1px solid var(--rule);
-  box-shadow:0 12px 26px #4937260c;
-}
-.print { background:url("/vowly/landing/veil.webp") 49% 35%/cover; }
-.inscription { display:grid; align-content:center; gap:10px; padding:16px clamp(12px,4cqi,30px); }
-.inscription strong { font:italic 400 clamp(23px,6.7cqi,38px)/1.13 var(--studio-serif); letter-spacing:-.03em; overflow-wrap:anywhere; }
-.inscription time { color:#74533f; font:500 clamp(11px,3cqi,14px)/1.5 var(--studio-sans); letter-spacing:.04em; }
-.inscription span { display:flex; align-items:center; gap:4px; font:550 13px/1.4 var(--studio-sans); }
-.inscription svg { flex:none; }
-@media (min-width:880px) {
-  .proof { grid-template-columns:0 minmax(0,1fr); outline:1px solid #b6986c75; outline-offset:-9px; }
-  .print { display:none; }
-  .inscription { grid-column:2; justify-items:center; text-align:center; padding:28px; }
-  .inscription strong { text-wrap:balance; }
-}
+.wedding { min-width:0; padding-bottom:22px; border-bottom:1px solid var(--rule); }
 .content {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

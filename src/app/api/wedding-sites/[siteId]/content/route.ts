@@ -164,6 +164,7 @@ const contentSchema = z.object({
     .nullable().optional(),
   customMusicName: z.string().max(200).nullable(),
   musicTrack: z.string().max(500).nullable(),
+  musicEdition: z.literal("romance").nullish(),
   designThemeId: z.string().max(100).nullable(),
   decorativeAssetId: z.string().max(100).nullable(),
   countdownTitle: z.string().trim().min(1).max(160),
@@ -322,6 +323,8 @@ export async function PATCH(
         // A malformed legacy document must not prevent editing a project.
       }
     }
+    if (customContent.photoComposer?.edition === "OPERA" &&
+      (existing.photoComposer as { edition?: unknown } | null)?.edition !== "OPERA") return "RETIRED";
     const mergedContent = { ...existing, ...customContent, blockOrder: savedBlockOrder(customContent.blockOrder, existing) };
     if (customContent.photoComposer === null) delete mergedContent.photoComposer;
     const nextVersion = new Date(Math.max(Date.now(), prior.updatedAt.getTime() + 1));

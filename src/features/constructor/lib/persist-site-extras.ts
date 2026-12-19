@@ -1,5 +1,6 @@
 import { cleanHeadings, type WeddingBuilderData } from "@/entities/wedding/model";
 import { sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
+import { recordingEdition } from "@/features/constructor/lib/wedding-tracks";
 import { mergeCrewTimings, sameEditorValue, type CrewSyncResult, type FocusedTiming } from "@/features/constructor/lib/crew-sync";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 
@@ -84,6 +85,7 @@ export function editorContent(state: WeddingBuilderData) {
     customMusicDataUrl: state.customMusicDataUrl,
     customMusicName: state.customMusicName,
     musicTrack: state.musicTrack,
+    musicEdition: recordingEdition(state.musicTrack, state.musicTrackUrl),
     designThemeId: state.designTheme?.id ?? null,
     decorativeAssetId: state.decorativeAsset?.id ?? null,
     countdownTitle: state.countdownTitle.trim() || "До свадьбы осталось",

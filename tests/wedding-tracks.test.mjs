@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-test("the instant wedding music list matches the 20 seeded original recordings", async () => {
+test("the 20 new recordings preserve seeded IDs, names and original files", async () => {
   const { weddingTracks } = await import("../src/features/constructor/lib/wedding-tracks.ts");
   const migrations = ["20261217120000_journal_soundtracks", "20261217210000_suite_soundtracks"];
   const recordings = new Set();
@@ -12,9 +12,12 @@ test("the instant wedding music list matches the 20 seeded original recordings",
   assert.equal(new Set(weddingTracks.map(t => t.mood)).size, 4);
   const sql = migrations.map(dir => readFileSync(new URL("../prisma/migrations/" + dir + "/migration.sql", import.meta.url), "utf8")).join("\n");
   for (const [index, { id, title, fileUrl }] of weddingTracks.entries()) {
-    assert.ok(sql.includes(`('${id}', '${title}', 'Vowly Studio', '${fileUrl}', ${index + 1},`), id);
+    const original = "/vowly/audio/" + id.slice("vowly-".length) + ".mp3";
+    assert.ok(sql.includes(`('${id}', '${title}', 'Vowly Studio', '${original}', ${index + 1},`), id);
+    assert.equal(fileUrl, original.replace("/audio/", "/audio/romance/"));
     const audio = readFileSync(new URL("../public" + fileUrl, import.meta.url));
-    assert.ok(audio.length > 200_000 && audio.length < 3 * 1024 * 1024, title);
+    assert.ok(!audio.equals(readFileSync(new URL("../public" + original, import.meta.url))), id);
+    assert.ok(audio.length > 200_000 && audio.length < 1_500_000, title);
     recordings.add(createHash("sha256").update(audio).digest("hex"));
   }
   assert.equal(recordings.size, 20);
