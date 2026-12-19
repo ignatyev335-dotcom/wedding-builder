@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { SeaCard } from "@/invitations/sea/card";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus, UserRound } from "lucide-react";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
@@ -65,11 +66,13 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
+              {item.slug==="more-na-dvoih" ? <SeaCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> : <>
               <span className={s.portrait}>
                 <Image fill src={ornament && demo.coverPhoto || "/vowly/landing/cover-2027.webp"} alt="" sizes="(max-width:740px) 85vw, 36vw"/>
               </span>
               {ornament && <Image className={s.ornament} src={"/invitations/" + ornament} width={280} height={280} alt=""/>}
               <span className={s.signature}>{demo.partnerOneName} <i>и</i> {demo.partnerTwoName}</span>
+              </>}
             </span>
             <strong>{item.name}<ArrowUpRight size={18}/></strong>
           </Link>;

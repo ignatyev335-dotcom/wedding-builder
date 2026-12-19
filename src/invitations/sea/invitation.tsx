@@ -1,0 +1,235 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import type { Chapter, Portrait, Presentation } from "../contract";
+import { eventArt } from "../program-icon";
+import s from "./sea.module.css";
+
+const art = "/invitations/sea/";
+const captions = [
+  "На первом свидании мы так заболтались на причале, что пропустили последний катер.",
+  "Потом были субботние электрички к заливу, чай из термоса и пляж на двоих.",
+  "Через два лета на том же причале Лев достал кольцо. Я сказала «да».",
+];
+
+function Names({couple,footer=false}:{couple:[string,string];footer?:boolean}) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useEffect(()=>{
+    const el = ref.current;
+    const frame = el?.parentElement;
+    if (!el || !frame) return;
+    let active = true;
+    function fit() {
+      if (!el || !frame || !active) return;
+      el.style.removeProperty("font-size");
+      if (!el.clientWidth) return;
+      // Measure the actual script after the font loads, including mixed alphabets.
+      const size = parseFloat(getComputedStyle(el).fontSize);
+      const ratio = el.clientWidth / Math.max(el.scrollWidth,1);
+      if (ratio < 1) el.style.fontSize = size * ratio * .96 + "px";
+    }
+    const observer = new ResizeObserver(fit);
+    observer.observe(frame);
+    document.fonts.ready.then(fit);
+    return ()=>{active=false; observer.disconnect()};
+  },[couple]);
+  const Tag = footer ? "p" : "h1";
+  return <Tag ref={ref} className={s.names}><span>{couple[0]}</span>{" "}<span>и {couple[1]}</span></Tag>;
+}
+
+function portrait(photo:Portrait | undefined,mobile=false) {
+  if (!photo) return null;
+  return <Image fill unoptimized loading="eager" alt="Портрет пары" src={photo.url} className={mobile?s.mobile:s.desktop}
+    style={{objectFit:photo.fit,objectPosition:photo.position,transformOrigin:photo.position,transform:"scale("+photo.zoom+")"}}/>;
+}
+
+function Calendar({date}:{date:string}) {
+  const day = new Date(date.slice(0,10)+"T00:00:00Z");
+  if (!Number.isFinite(day.getTime())) return null;
+  const month=day.getUTCMonth(), year=day.getUTCFullYear();
+  const first=(new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
+  const end=new Date(Date.UTC(year,month+1,0)).getUTCDate();
+  const weeks=Math.ceil((end+first)/7);
+  const title=day.toLocaleDateString("ru",{month:"long",timeZone:"UTC"});
+  return <div className={s.port}><div>
+    <h2>{title[0].toUpperCase()+title.slice(1)} {year}</h2>
+    <table style={{"--weeks":weeks} as CSSProperties}>
+      <thead><tr>{["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(text=><th key={text}>{text}</th>)}</tr></thead>
+      <tbody>{Array.from({length:weeks},(_,week)=><tr key={week}>
+        {Array.from({length:7},(_,i)=>{
+          const n=week*7+i+1-first;
+          return <td key={i} aria-current={day.getUTCDate()===n?"date":undefined}>{n>0 && n<=end?n:null}</td>;
+        })}
+      </tr>)}</tbody>
+    </table>
+  </div></div>;
+}
+
+const units = [["день","дня","дней"],["час","часа","часов"],["минута","минуты","минут"],["секунда","секунды","секунд"]];
+const plural = new Intl.PluralRules("ru");
+
+function Countdown({start,title}:{start:number;title:string}) {
+  const [now,setNow] = useState<number>();
+  useEffect(()=>{
+    const tick = ()=>{const t=Date.now();setNow(t);if(t>=start)clearInterval(timer)};
+    const timer=setInterval(tick,1000);
+    tick();
+    return ()=>clearInterval(timer);
+  },[start]);
+  const sec = Math.max(0,Math.ceil((start-(now??start))/1000)) || 0;
+  const values = [Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];
+  const finished=now!==undefined && sec===0;
+  return <div className={s.count}>
+    <Image unoptimized src={art+"gulls.webp"} className={s.birds} alt="" width={433} height={336}/>
+    <h2>{finished?"Наш день настал!":title}</h2>
+    {!finished && <div className={s.flags} role="timer">
+      <svg viewBox="0 0 600 70" preserveAspectRatio="none" aria-hidden="true"><path d="M-5 0 Q300 85 605 0"/></svg>
+      {values.map((n,i)=>{
+        const form=plural.select(n);
+        return <div key={i} style={{backgroundImage:"url("+art+"flag"+i+".webp)","--digits":Math.max(1,String(n).length/2.5)} as CSSProperties}>
+          <b>{now?String(n).padStart(2,"0"):"··"}</b><span>{units[i][form==="one"?0:form==="few"?1:2]}</span>
+        </div>;
+      })}
+    </div>}
+  </div>;
+}
+
+function Journal({photos,title,demo}:{photos:string[];title:string;demo?:boolean}) {
+  const [index,setIndex] = useState(0);
+  const touch = useRef<[number,number] | null>(null);
+  const turn = (step:number)=>setIndex(i=>(i+step+photos.length)%photos.length);
+  return <div className={s.book}>
+    <figure onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY]}}
+      onTouchEnd={e=>{
+        if (!touch.current) return;
+        const dx=touch.current[0]-e.changedTouches[0].clientX;
+        if(Math.abs(dx)>Math.max(38,Math.abs(touch.current[1]-e.changedTouches[0].clientY))) turn(Math.sign(dx));
+        touch.current=null;
+      }}>
+      <Image alt={"Наша история, кадр "+(index+1)} src={photos[index]} width={760} height={760} unoptimized/>
+    </figure>
+    <div className={s.story}>
+      <h2>{title}</h2>
+      {demo && <p className={s.caption}>{captions[index]}</p>}
+      {photos.length>1 && <>
+        <div className={s.thumbs}>{photos.map((src,i)=><button type="button" key={i} onClick={()=>setIndex(i)} aria-pressed={i===index}>
+          <Image unoptimized width={120} height={120} src={src} alt={"Кадр "+(i+1)}/>
+        </button>)}</div>
+        <div className={s.arrows}><button type="button" aria-label="Предыдущий кадр" onClick={()=>turn(-1)}>←</button>
+          <span aria-live="polite">{index+1} / {photos.length}</span>
+          <button type="button" aria-label="Следующий кадр" onClick={()=>turn(1)}>→</button></div>
+      </>}
+    </div>
+  </div>;
+}
+
+function Knot({color,index}:{color:string;index:number}) {
+  const match=["#f8ecdc","#cdb594","#93b1ce","#15284a","#d96e5c"].indexOf(color.toLowerCase());
+  return <span style={match<0?{backgroundColor:color}:undefined}>
+    <Image src={art+"knot"+Math.max(0,match)+".webp"} alt={"Оттенок "+(index+1)} width={197} height={459} unoptimized/>
+  </span>;
+}
+
+const partners:Partial<Record<Chapter,Chapter>> = {TIMELINE:"DRESS_CODE",MAP:"TRANSFER",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
+
+export function SeaInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
+  const {contact,venue,travel,dress,wishes,thanks}=d;
+  const h=d.headings??{};
+  const brand=d.signature!==undefined && <Link className={s.brand} href="/" prefetch={false}>{d.signature||"Пара зовёт"}</Link>;
+  const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters ?? d.chapters;
+  const scenes:Record<Chapter,[string,ReactNode]>={
+    COUNTDOWN:[s.date,<><Calendar date={d.date}/><Countdown start={d.startsAt} title={d.countdown}/></>],
+    WELCOME:[s.hello,<>
+      <Image unoptimized src={art+"boat.webp"} alt="" width={435} height={531}/>
+      <div><h2>{d.greeting}</h2><p>{d.message}</p></div>
+      <svg viewBox="0 0 600 74" aria-hidden="true"><path d="M5 56 Q140 -7 260 40 C377 91 333 -18 293 29 C263 70 441 5 595 50"/></svg>
+      <Image unoptimized src={art+"beacon.webp"} alt="" width={487} height={471}/>
+    </>],
+    GALLERY:[s.journal,d.gallery.length>0 && <Journal key={d.gallery.length} photos={d.gallery} title={h.GALLERY||"Наша история"} demo={demo}/>],
+    TIMELINE:[s.plan,<>
+      <h2>{h.TIMELINE||"Программа дня"}</h2>
+      <ol>{d.schedule.map(({time,title,icon},i)=>{
+        const kind=icon??eventArt(title);
+        const symbol=kind==="vows"?"rings":kind==="dance"?"music":kind==="welcome"?"glass":kind;
+        return <li key={i}>
+          {symbol==="none"?<span/>:<Image src={art+symbol+".webp"} width={220} height={180} unoptimized alt=""/>}
+          <time>{time}</time>{title}
+        </li>;
+      })}</ol>
+    </>],
+    DRESS_CODE:[s.style,<>
+      <Image unoptimized className={s.stripe} src={art+"ribbon.webp"} alt="" width={583} height={232}/>
+      <h2>{h.DRESS_CODE||"Дресс-код"}</h2>
+      {!!dress.colors.length && <div className={s.knots}>{dress.colors.map((color,i)=><Knot key={i} color={color} index={i}/>)}</div>}
+    </>],
+    MAP:[s.club,<>
+      {venue.photo && <Image data-venue-photo="" unoptimized src={venue.photo} width={760} height={760} alt="Фото площадки"/>}
+      <div><h2>{h.MAP||"Место встречи"}</h2>
+      <h3>{venue.name||"Место уточняется"}</h3><p>{venue.address||"Адрес сообщим позже"}</p>{map}</div>
+    </>],
+    TRANSFER:[s.ticket,<div key="ticket">
+      <small>К месту встречи</small><h2>{h.TRANSFER||"Трансфер"}</h2><p>{travel.from}</p><p>{travel.details}</p>
+      <div><Image unoptimized src={art+"bus.webp"} width={502} height={241} alt=""/><time>{travel.time}</time></div>
+    </div>],
+    WISHLIST:[s.wishes,<>
+      <h2>{h.WISHLIST||"Наши пожелания"}</h2><p>{wishes.text}</p><p>{wishes.flowers}</p>
+      {wishes.gifts.map(({href,title},i)=><p key={i}>{href?<a href={href} target="_blank" rel="noopener noreferrer">{title}</a>:title}</p>)}
+      <Image unoptimized src={art+"letter.webp"} width={433} height={265} alt=""/>
+    </>],
+    COORDINATOR:[s.contact,<>
+      {contact.photo && <Image unoptimized src={contact.photo} alt={contact.name} width={190} height={190}/>}
+      <div><small>{h.COORDINATOR||contact.role}</small><h2>{contact.name}</h2>
+        {demo && <p>Поможет с дорогой и подготовкой сюрпризов в день свадьбы.</p>}
+        {contact.phone && <><a href={"tel:"+contact.phone}>Позвонить</a> · <a href={"sms:"+contact.phone}>Написать</a></>}
+      </div>
+    </>],
+    FAQ:[s.questions,<>
+      <h2>{h.FAQ||"Вопросы и ответы"}</h2>
+      {d.faq.map(({question,answer},i)=><details key={i}>
+        <summary>{question||"Вопрос"}</summary><p>{answer||"Ответ появится позже"}</p>
+      </details>)}
+    </>],
+    RSVP:[s.rsvp,<>
+      <Image unoptimized src={art+"compass.webp"} width={316} height={318} alt=""/><h2>{h.RSVP||d.question}</h2>
+      {rehearsal && !d.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}{reply}
+    </>],
+  };
+  const order=(code:Chapter)=>({"--mobile-order":d.chapters.indexOf(code)} as CSSProperties);
+  const section=(code:Chapter)=><section key={code} className={scenes[code][0]} data-vowly-block={code} id={prefix+code} style={order(code)}>
+    {scenes[code][1]}{edit?.(code)}
+  </section>;
+  const rows:ReactNode[]=[];
+  for(let i=0;i<chapters.length;i++){
+    const code=chapters[i],next=chapters[i+1];
+    const pair=next && partners[code]===next;
+    rows.push(<div key={pair?code+"-"+next:code} className={s.row} data-pair={pair||undefined}>
+      {section(code)}{pair && section(chapters[++i])}
+    </div>);
+    if(chapters[i]==="DRESS_CODE" && dress.photos.length) rows.push(
+      <section key="looks" className={s.looks} style={order("DRESS_CODE")}>
+        {dress.photos.map((src,i)=><Image key={i} unoptimized width={500} height={620} src={src} alt={"Образ "+(i+1)}/>)}
+        {demo && <div><h2>У самого моря</h2><p>Будем рады видеть вас в этих оттенках. К вечеру у воды прохладно, захватите что-нибудь тёплое.</p></div>}
+      </section>);
+  }
+  return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="sea" lang="ru">
+    {!rehearsal && !thanks && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"} data-panorama={demo||undefined}>
+      <div className={s.shot}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
+      <div className={s.sail}>
+        <Image data-sea-edge="" className={s.edge} unoptimized loading="eager" width={1254} height={1254} src={art+"sail.webp"} alt=""/>
+        <div><small>Приглашение на свадьбу</small><Names couple={d.couple}/></div>
+      </div>
+      {choose && <button className={s.choose} type="button" onClick={choose}>Пример фото</button>}
+      {edit?.("HERO")}
+    </section>}
+    {!rehearsal && thanks && <section className={s.thanks} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
+      {d.portrait && <Image unoptimized src={d.portrait.url} width={840} height={960} alt="Свадебная фотография"/>}
+      <div><h2>{h.POST_WEDDING||"Спасибо, что были рядом!"}</h2><p>{thanks.text}</p>
+        {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии ↗</a>}{brand}</div>
+    </section>}
+    <div data-sea-chapters="" className={s.chapters}>{rows}</div>
+    {!rehearsal && !thanks && <footer><div><h2>До встречи на берегу!</h2><Names couple={d.couple} footer/>{brand}</div>
+      <Image unoptimized src={art+"beacon.webp"} width={487} height={471} alt=""/></footer>}
+  </article>;
+}

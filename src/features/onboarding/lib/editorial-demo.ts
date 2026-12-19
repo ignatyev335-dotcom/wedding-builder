@@ -2,6 +2,7 @@ import { editionForSlug } from "@/invitations/registry";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
+import { seaDemo } from "@/invitations/sea/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { defaultThanks, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -218,6 +219,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
 
   const edition = editionForSlug(theme.slug);
   if (edition === "GARDEN") return gardenDemo(demo);
+  if (edition === "SEA") return seaDemo(demo);
   if (edition !== "DUET") {
     const opera = edition==="OPERA";
     const folder = edition === "UZOR7" ? "uzor" : edition.toLowerCase();

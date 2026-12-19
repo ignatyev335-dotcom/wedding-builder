@@ -35,7 +35,8 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
         ...data,
         siteId: theme !== "red-window" ? "quiz-draft" : "demo-folk-after",
         postWeddingMode: true,
-        postWeddingHeroImage: theme==="vecher-v-opere" ? "/invitations/opera/gallery.webp" : theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
+        postWeddingHeroImage: theme==="more-na-dvoih" ? "/invitations/sea/kiss.webp"
+          : theme==="vecher-v-opere" ? "/invitations/opera/gallery.webp" : theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
         postWeddingThankYouText: theme === "firebird"
           ? "Теперь в нашей книге есть ваши рецепты, а в альбоме тот самый вечер. Спасибо за танцы до темноты и за каждое объятие!"
           : "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",

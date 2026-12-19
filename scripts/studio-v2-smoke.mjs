@@ -7,7 +7,7 @@ assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
 const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH});
 const errors = [];
 try {
-  for (const width of [375,1366,390,1440,1280,320,768,1024]) {
+  for (const width of [375,1366,390,1440,1280,320,768,1024,360,1380]) {
     const mobile = width < 880;
     const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", reducedMotion:"reduce",
       isMobile:mobile,hasTouch:mobile,viewport:{width,height:width===320 ? 660 : 844}});
@@ -30,8 +30,8 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = width===375 || width===1366 ? "garden" : width===390 || width===1440 ? "uzor" : width===1280 ? "opera" : width===768 ? "amalfi" : width===1024 ? "fields" : "duet";
-    const slug = {garden:"granatovy-sad",uzor:"krasny-uzor",opera:"vecher-v-opere",amalfi:"limoni-amalfi",fields:"evening-fields",duet:"in-frame"}[edition];
+    const edition = width===360 || width===1380 ? "sea" : width===375 || width===1366 ? "garden" : width===390 || width===1440 ? "uzor" : width===1280 ? "opera" : width===768 ? "amalfi" : width===1024 ? "fields" : "duet";
+    const slug = {sea:"more-na-dvoih",garden:"granatovy-sad",uzor:"krasny-uzor",opera:"vecher-v-opere",amalfi:"limoni-amalfi",fields:"evening-fields",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "amalfi" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -43,8 +43,12 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere","krasny-uzor","granatovy-sad"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere","krasny-uzor","granatovy-sad","more-na-dvoih"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
+    if (edition==="sea") {
+      assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-invitation-cover=sea]').count(),1);
+      assert.equal(await find('[data-editor-theme="in-frame"] [data-invitation-cover=sea]').count(),0);
+    }
     await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="limoni-amalfi"]').click();
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
@@ -86,6 +90,7 @@ try {
     await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
     if (mobile && edition==="garden") await find("[data-cover-crop-frame=mobile] [data-garden-edge]").waitFor();
+    if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
     await saved();
     await next();
     await check("details");
@@ -127,8 +132,16 @@ try {
       const dress=guest.locator("[data-vowly-block=DRESS_CODE]").first();
       assert.doesNotMatch(await dress.innerText(),/#[0-9a-f]{6}/i);
     }
-    if (edition==="garden" || edition==="uzor" || edition==="amalfi" || edition==="opera") {
-      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition==="amalfi" || edition==="garden"?0:1);
+    if (edition==="sea") {
+      const edge=guest.locator("[data-sea-edge]").first();
+      assert.equal(await edge.isVisible(),mobile);
+      if (mobile) assert.ok(await edge.evaluate(async img=>{await img.decode();return img.clientWidth>310 && img.clientHeight>310}));
+      const plan=await guest.locator("[data-vowly-block=TIMELINE]").boundingBox();
+      const dress=await guest.locator("[data-vowly-block=DRESS_CODE]").boundingBox();
+      assert.ok(mobile ? dress.y>plan.y : Math.abs(dress.y-plan.y)<2 && dress.x>plan.x);
+    }
+    if (edition==="sea" || edition==="garden" || edition==="uzor" || edition==="amalfi" || edition==="opera") {
+      assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition==="amalfi" || edition==="garden" || edition==="sea"?0:1);
       assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");
       assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }

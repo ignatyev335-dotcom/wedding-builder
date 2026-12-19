@@ -12,7 +12,7 @@ registerHooks({
     if (name === "@/features/constructor/model/wedding-store")
       return { shortCircuit: true,
         url: "data:text/javascript,export function useWeddingStore() { return globalThis.__photoCoverTestState; }" };
-    if (name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
+    if (name === "@/invitations/sea/card" || name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".tsx", import.meta.url).href };
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
@@ -28,7 +28,7 @@ registerHooks({
   load(url, context, next) {
     if (url.endsWith(".module.css"))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx") && !url.endsWith("/firebird/cover.tsx") && !url.endsWith("/binding.tsx"))
+    if (!(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx") && !url.endsWith("/firebird/cover.tsx") && !url.endsWith("/binding.tsx") && !url.endsWith("/sea/card.tsx"))
       return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
@@ -47,6 +47,17 @@ const photo = "/my-test-cover.jpg";
 const crop = { ...wholePhotoCrop, zoom: 1.8 };
 const scene = { slug: "in-frame", first: "Мария", second: "Глеб", weddingDate: "2030-07-14",
   device: "mobile", photo };
+
+test("Sea uses the chosen portrait and names instead of demo assets in compact covers", () => {
+  const html = renderToStaticMarkup(createElement(InvitationCover, {
+    theme:"EDITORIAL", compact:true, partnerOneName:scene.first, partnerTwoName:scene.second,
+    weddingDate:scene.weddingDate, photo, photoComposer:{...defaultPhotoComposer,edition:"SEA"},
+  }));
+  assert.match(html,/data-invitation-cover="sea"/);
+  assert.match(html,/Мария и Глеб/);
+  assert.match(html,/my-test-cover\.jpg/);
+  assert.doesNotMatch(html,/sea\/cover\.webp|2030/);
+});
 
 test("the cover shows the date, never a ceremony start time, including Photo Studio details and fallback covers", () => {
   for (const theme of [...editorialThemes.map(({ code }) => code), "old-unknown"]) {

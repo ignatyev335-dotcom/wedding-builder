@@ -75,7 +75,7 @@ test("Garden has a dedicated renderer and its wedding day lives in the calendar"
 test("wide invitations follow the demo without moving mobile or custom chapters", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes } = await import("@/entities/wedding/model");
-  for (const slug of ["granatovy-sad","krasny-uzor"]) {
+  for (const slug of ["granatovy-sad","krasny-uzor","more-na-dvoih"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const standard = render([...contentBlockCodes]);
@@ -99,6 +99,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "vecher-v-opere", "Вечер в опере"],
     ["EDITORIAL", "krasny-uzor", "Красный узор"],
     ["EDITORIAL", "granatovy-sad", "Гранатовый сад"],
+    ["EDITORIAL", "more-na-dvoih", "Море на двоих"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -106,7 +107,7 @@ test("the public catalog offers all current editions", async () => {
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 27);
+  assert.equal(editorialThemes.length, 28);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

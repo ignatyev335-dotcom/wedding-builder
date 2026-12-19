@@ -1,4 +1,5 @@
 import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
+import { SeaCard } from "@/invitations/sea/card";
 import type { CSSProperties } from "react";
 import Image from "next/image";
 
@@ -132,6 +133,9 @@ export function InvitationCover({
       language={language} photo={photo} mobilePhoto={mobilePhoto} venueName={venueName}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
+  }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SEA") {
+    return <SeaCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "GARDEN") {
     return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:"#f9ebd7",height:"100%",width:"100%",containerType:"inline-size"}}>

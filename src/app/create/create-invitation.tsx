@@ -2,6 +2,7 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { SeaCard } from "@/invitations/sea/card";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
@@ -114,10 +115,13 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Введите имена, дату и время. Дальше выберете оформление и добавите фото."}</p>
         </header>
 
-        <aside className={s.stationery} aria-label="Ваши имена на приглашении">
+        <aside className={s.stationery} data-sea={draft.theme==="more-na-dvoih"||undefined} aria-label="Ваши имена на приглашении">
+          {draft.theme==="more-na-dvoih" ? <SeaCard first={draft.partnerOneName.trim()||exampleGroom}
+            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/sea/cover.webp"/> : <>
           <span>Приглашение на свадьбу</span>
           <strong>{draft.partnerOneName.trim() || exampleGroom}<i>и</i>{draft.partnerTwoName.trim() || exampleBride}</strong>
           <time>{draft.weddingDate ? draft.weddingDate.split("-").reverse().join(" · ") + "   /   " + draft.ceremonyTime : "День нашей свадьбы"}</time>
+          </>}
         </aside>
 
         <fieldset className={s.form} disabled={inactive}>
