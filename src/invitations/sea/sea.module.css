@@ -58,25 +58,25 @@ section>div{min-width:0}
 .date{display:grid;grid-template-columns:43% 57%;background:linear-gradient(90deg,#fff8eb28,#fffcf380),url(/invitations/sea/chart.webp) center/cover;overflow:clip}
 .date:after{left:30%;height:23%;transform:scaleX(-1);mask-image:linear-gradient(90deg,black 65%,transparent)}
 .port{position:relative;left:8%;width:67%;aspect-ratio:1;margin:2.1% auto 3%;background:url(/invitations/sea/port.webp) center/100% 100%;filter:drop-shadow(-.45cqw .9cqw .78cqw #3c23158a);display:grid;place-items:center;container-type:inline-size}
-.port>div{width:64%;margin-top:1%}
-.port h2{font:italic 6.85cqw/1.14 SeaLog,serif;white-space:nowrap;margin:0 0 1.8cqw}
-.port table{font:4.95cqw/1 SeaLog,serif;border-collapse:collapse;table-layout:fixed;width:100%}
-th{font-size:.85em;font-weight:400;padding:0 0 1.7cqw}
-td{height:min(7.5cqw,calc(34cqw / var(--weeks)));position:relative;padding:0}
-td[aria-current]:before{content:"";position:absolute;width:135%;height:165%;inset:-37% -17.5%;background:center/contain no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36'%3E%3Cpath d='M20 34 C-17 8 10 -6 20 7 C32 -6 56 10 20 34Z' fill='none' stroke='%23ae211c' stroke-width='2.4'/%3E%3C/svg%3E")}
+.port>div{width:58%}
+.port h2{font:italic 6.65cqw/1.1 SeaLog,serif;white-space:nowrap;margin:0 0 1.3cqw}
+.port table{font:4.62cqw/1 SeaLog,serif;border-collapse:collapse;table-layout:fixed;width:100%}
+th{font-size:.89em;font-weight:400;padding:0 0 1.2cqw}
+td{height:min(7.4cqw,calc(31cqw / var(--weeks)));padding:0}
+td[aria-current]{color:white;font-size:.88em;background:center/98% 100% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 36' preserveAspectRatio='none'%3E%3Cpath d='M20 36C14 31 0 23 0 12C0 0 13 -4 20 4C27 -4 40 0 40 12C40 23 26 31 20 36Z' fill='%23a02b26'/%3E%3C/svg%3E")}
 .count{position:relative;padding:3.5% 7% 3% 0;align-self:center}
 .count h2{font-size:5.12cqw;margin-right:11%}
 .count h2:after{margin-top:-.14em;height:.19em;width:30%}
 .birds{position:absolute;width:11%;right:1%;top:3%;transform:scaleX(-1)}
 .flags{display:flex;justify-content:space-between;position:relative;filter:drop-shadow(-.32cqw .7cqw .4cqw #401b0c55)}
 .flags svg{position:absolute;left:-12%;top:-2%;width:123%;height:27%;stroke:#967142;stroke-width:3;fill:none;z-index:-1}
-.flags div{width:22%;aspect-ratio:.72;background:center/100% 100% no-repeat;display:flex;flex-direction:column;justify-content:center;align-items:center;padding-top:1.6%;font-style:italic;transform-origin:top}
+.flags div{width:22%;aspect-ratio:.72;background:center/100% 100% no-repeat;display:grid;grid-template-rows:24% 32% 15% 29%;place-items:center;font-style:italic;transform-origin:top;container-type:inline-size}
 .flags div:nth-child(2){transform:rotate(7deg)}
 .flags div:nth-child(5){transform:rotate(-7deg)}
 .flags div:nth-child(3),.flags div:nth-child(4){transform:translateY(6%) rotate(2deg)}
 .flags div:nth-child(4){transform:translateY(6%) rotate(-2deg)}
-.flags b{font-size:calc(6.1cqw / var(--digits));font-weight:400;line-height:1;letter-spacing:-.045em}
-.flags span{font-size:2cqw;line-height:1}
+.flags b{grid-row:2;font-size:calc(44cqw / var(--digits));font-weight:400;line-height:1;letter-spacing:-.045em}
+.flags span{grid-row:3;font-size:18cqw;line-height:1}
 .row .plan{background:url(/invitations/sea/boat.webp) -10% 62%/29% auto no-repeat,linear-gradient(#fff9f1aa,#fff9f1cc),url(/invitations/sea/chart.webp) right/auto 105%;padding:1.7cqw 2% 5cqw 24%}
 .plan:after{height:5cqw;bottom:0;z-index:0;mask-image:linear-gradient(90deg,black 65%,transparent)}
 .plan h2,.style h2{font-size:5cqw}
@@ -156,6 +156,11 @@ footer .names{font-size:7.8cqw;color:#8f2b1f}
 .contact{justify-content:center}
 .contact img{aspect-ratio:1;object-fit:cover}
 .contact small{letter-spacing:.11em}
+.actions{display:flex;justify-content:center;gap:clamp(8px,1.4cqw,26px);margin-top:.75em}
+.actions :is(button,a){display:grid;justify-items:center;gap:.32em;padding:0;border:0;background:none;color:var(--ink);font:clamp(14px,1.25cqw,21px)/1.25 SeaLog,serif;text-decoration:none}
+.actions svg{width:max(44px,2.7em);aspect-ratio:1;padding:.55em;border-radius:50%;border:3px double #956635;background:radial-gradient(ellipse at 34% 24%,#fffefa,#f9eed6 68%,#d1a569);box-shadow:0 2px 3px #55382038,inset 0 0 0 2px #fff9}
+.actions :is(button,a):is(:hover,:focus-visible) svg{color:var(--red);border-color:currentColor}
+.actions+p:not(:empty){font-size:.9em;margin-top:.7em}
 .ticket>div{max-width:100%}
 .club>div{flex:1}
 .club [data-location-actions]{display:flex;flex-wrap:wrap;justify-content:center;gap:.45em;font-size:max(16px,.81em)}
@@ -203,8 +208,6 @@ footer .names{font-size:7.8cqw;color:#8f2b1f}
 .page .count h2{font-size:10cqw;margin-right:0}
 .page .birds{display:none}
 .page .flags{margin:4% 2% 0}
-.page .flags b{font-size:calc(10.2cqw / var(--digits))}
-.page .flags span{font-size:4cqw}
 .page .date:after{left:0;height:9%;mask-image:none}
 .page .row .plan{padding:7% 3% 26%;background-size:20% auto,cover,auto 120%;background-position:-5% 102%,center,right}
 .page .plan:after{height:16cqw;mask-image:none}
@@ -230,6 +233,7 @@ footer .names{font-size:7.8cqw;color:#8f2b1f}
 .page .row .wishes img,.page .row:not([data-pair])>.wishes img{position:static;transform:rotate(-10deg);width:47%;margin:1.2em auto}
 .page .contact{padding:10% 6%}
 .page .contact h2{font-size:10cqw}
+.page .actions{gap:4cqw}
 .page .questions,.page .rsvp{padding:11% 7%}
 .page .row .questions{padding-bottom:46cqw}
 .page .rsvp>img{width:9%;top:1%}

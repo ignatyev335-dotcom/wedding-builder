@@ -139,6 +139,16 @@ try {
       const plan=await guest.locator("[data-vowly-block=TIMELINE]").boundingBox();
       const dress=await guest.locator("[data-vowly-block=DRESS_CODE]").boundingBox();
       assert.ok(mobile ? dress.y>plan.y : Math.abs(dress.y-plan.y)<2 && dress.x>plan.x);
+      const sea=guest.locator('[data-edition=sea]').first();
+      assert.equal(await sea.locator("footer h2").textContent(),"До встречи!");
+      const labels=sea.locator('[role=timer] span');
+      await labels.first().waitFor();
+      // The blue cross starts 72% down the fourth flag. Measure before rotation.
+      assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>{
+        const flag=label.parentElement;
+        const bottom=label.offsetTop+label.offsetHeight;
+        return label.offsetParent===flag && bottom<=flag.offsetHeight*.72;
+      })),width+" countdown captions clear the flag artwork");
     }
     if (edition==="sea" || edition==="garden" || edition==="uzor" || edition==="amalfi" || edition==="opera") {
       assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition==="amalfi" || edition==="garden" || edition==="sea"?0:1);
