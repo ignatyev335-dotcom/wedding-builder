@@ -1,4 +1,5 @@
 import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
+import { MeadowCard } from "@/invitations/meadow/card";
 import { SeaCard } from "@/invitations/sea/card";
 import type { CSSProperties } from "react";
 import Image from "next/image";
@@ -133,6 +134,9 @@ export function InvitationCover({
       language={language} photo={photo} mobilePhoto={mobilePhoto} venueName={venueName}
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
+  }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MEADOW") {
+    return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SEA") {
     return <SeaCard first={first} second={second} photo={mobilePhoto||image}/>;

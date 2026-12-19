@@ -1,5 +1,6 @@
 "use client";
 
+import { MeadowEdge } from "@/invitations/meadow/card";
 import { fixedSlug } from "@/invitations/registry";
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
 import { book } from "@/invitations/russian-book/settings";
@@ -49,6 +50,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const state = useWeddingStore();
   const composer = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" ? state.photoComposer : null;
   const gardenMobile = composer?.edition === "GARDEN" && device === "mobile";
+  const meadow = composer?.edition === "MEADOW";
   const sea = composer?.edition === "SEA";
   const gesture = useRef<Gesture | null>(null);
   const zooming = useRef(false);
@@ -195,7 +197,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
-        aspectRatio: casket ? book.portraitRatio : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
+        aspectRatio: casket ? book.portraitRatio : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}
@@ -224,6 +226,13 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
           objectFit: cropFit(preview), objectPosition: position,
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
+      </>}
+      {meadow && <>
+        <MeadowEdge desktop={device==="desktop"}/>
+        {device==="mobile" ? <Image alt="" src="/invitations/meadow/poppy.webp" width={587} height={624}
+          unoptimized draggable={false} style={{position:"absolute",top:"85.345%",left:"-5%",width:"33%",height:"auto",transform:"rotate(-20deg)"}}/>
+          : <Image alt="" src="/invitations/meadow/grass.webp" width={1747} height={230}
+            unoptimized draggable={false} style={{position:"absolute",bottom:"-2%",right:"-3.45%",width:"179.31%",maxWidth:"none",height:"24%"}}/>}
       </>}
       {sea && device === "mobile" && <Image data-sea-edge="" alt="" src="/invitations/sea/sail.webp" width={1254} height={1254}
         unoptimized loading="eager" draggable={false} style={{position:"absolute",top:"67.742%",left:"-2%",width:"104%",maxWidth:"none",height:"auto",pointerEvents:"none"}}/>}

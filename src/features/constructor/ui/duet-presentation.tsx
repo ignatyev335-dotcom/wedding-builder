@@ -7,6 +7,7 @@ import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
 import { SeaInvitation } from "@/invitations/sea/invitation";
 import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
+import { MeadowInvitation } from "@/invitations/meadow/invitation";
 import { FieldsInvitation } from "@/invitations/fields/invitation";
 import { centeredCrop, cropFit, cropPosition, cropZoom } from "../lib/photo-composer";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
@@ -58,6 +59,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
       const url = (phone && cover.mobilePhoto) || cover.photo || sample;
       const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
+      if (url && settings?.edition==="MEADOW" && demo && !phone) return {url,fit:"cover",position:"50% 19%",zoom:1};
       return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:opera && (demo || sample) ? "50% 36%" : amalfi && (demo || sample) ? "50% 8%" : cropPosition(crop) } : undefined;
     }
     const props = {
@@ -69,6 +71,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={settings.edition==="UZOR7"}/>;
     }
     if (settings.edition==="GARDEN") return <GardenInvitation {...props}/>;
+    if (settings.edition==="MEADOW") return <MeadowInvitation {...props}/>;
     if (settings.edition==="SEA") return <SeaInvitation {...props}/>;
     if (opera) return <OperaInvitation {...props}/>;
     return amalfi ? <AmalfiInvitation {...props}/> :

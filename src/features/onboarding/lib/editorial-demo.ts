@@ -3,6 +3,7 @@ import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
 import { seaDemo } from "@/invitations/sea/demo-data";
+import { meadowDemo } from "@/invitations/meadow/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { defaultThanks, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -220,6 +221,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const edition = editionForSlug(theme.slug);
   if (edition === "GARDEN") return gardenDemo(demo);
   if (edition === "SEA") return seaDemo(demo);
+  if (edition === "MEADOW") return meadowDemo(demo);
   if (edition !== "DUET") {
     const opera = edition==="OPERA";
     const folder = edition === "UZOR7" ? "uzor" : edition.toLowerCase();
@@ -241,10 +243,8 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
         colorPalette:["#f4e3ce","#d8aba0","#a10e16","#5b1b20","#252220"],
         venuePhoto:photo("palace"), coordinatorPhoto:photo("contact"),
       }),
-      ...(edition!=="FIELDS" && {
-        noFlowersEnabled:true, noFlowersText:"Пожалуйста, не дарите нам цветы",
-        wishlistItems:["Поход в театр","Завтрак для двоих"].map((title,i)=>({id:"demo-"+i,title,type:"EXPERIENCE" as const,url:""})),
-      }),
+      noFlowersEnabled:true, noFlowersText:"Пожалуйста, не дарите нам цветы",
+      wishlistItems:["Поход в театр","Завтрак для двоих"].map((title,i)=>({id:"demo-"+i,title,type:"EXPERIENCE" as const,url:""})),
     };
   }
   if (film) return makeDuetDemo(demo);

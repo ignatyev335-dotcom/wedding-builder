@@ -78,7 +78,6 @@
 @media(max-width:740px){
   .editions .print[data-style="more-na-dvoih"] .poster {aspect-ratio:1/1.48}
 }
-.print[data-style="evening-fields"] .ornament { width:27%; top:8%; left:6%; }
 .print[data-style="limoni-amalfi"] .portrait { border-radius:50% 50% 0 0; top:7%; right:4%; }
 .print[data-style="vecher-v-opere"] .poster { background:#531627!important; color:#ffebc4!important; }
 .print[data-style="vecher-v-opere"] .ornament { width:35%; left:2%; top:8%; }

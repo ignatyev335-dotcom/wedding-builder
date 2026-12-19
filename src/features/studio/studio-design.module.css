@@ -87,11 +87,6 @@
 .collection { display:flex; align-items:baseline; gap:8px; justify-content:space-between; flex-wrap:wrap; }
 .collection h1 { font:400 clamp(29px,8cqi,40px)/1.15 var(--studio-serif); letter-spacing:-.04em; margin:0; }
 .collection span { font:500 13px/1.4 var(--studio-sans); color:var(--wine); }
-.fieldsProof {
-  position:absolute; inset:0; display:grid; align-content:end; text-align:center;
-  background:linear-gradient(transparent 45%,#29130ca6),url(/invitations/fields/cover.webp) center/cover;
-  padding:0 6% 14%; color:#fff9ef; font:italic 400 clamp(20px,5.4cqi,32px)/1.06 var(--studio-serif);
-}
 .gallery {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

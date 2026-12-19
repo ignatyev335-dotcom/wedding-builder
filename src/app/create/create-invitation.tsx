@@ -2,6 +2,7 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import { MeadowCard } from "@/invitations/meadow/card";
 import { SeaCard } from "@/invitations/sea/card";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -115,8 +116,10 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Введите имена, дату и время. Дальше выберете оформление и добавите фото."}</p>
         </header>
 
-        <aside className={s.stationery} data-sea={draft.theme==="more-na-dvoih"||undefined} aria-label="Ваши имена на приглашении">
-          {draft.theme==="more-na-dvoih" ? <SeaCard first={draft.partnerOneName.trim()||exampleGroom}
+        <aside className={s.stationery} data-illustrated={draft.theme==="more-na-dvoih"||draft.theme==="evening-fields"||undefined} aria-label="Ваши имена на приглашении">
+          {draft.theme==="evening-fields" ? <MeadowCard first={draft.partnerOneName.trim()||exampleGroom}
+            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/meadow/cover.webp"/> :
+          draft.theme==="more-na-dvoih" ? <SeaCard first={draft.partnerOneName.trim()||exampleGroom}
             second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/sea/cover.webp"/> : <>
           <span>Приглашение на свадьбу</span>
           <strong>{draft.partnerOneName.trim() || exampleGroom}<i>и</i>{draft.partnerTwoName.trim() || exampleBride}</strong>

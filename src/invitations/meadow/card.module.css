@@ -1,0 +1,11 @@
+@font-face{font-family:MeadowInk;src:url(/invitations/uzor/great-vibes-cyrillic-400-normal.woff2);unicode-range:U+0400-052F}
+@font-face{font-family:MeadowInk;src:url(/invitations/uzor/great-vibes-latin-400-normal.woff2);unicode-range:U+0000-024F,U+2000-206F}
+.edge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 74%,#f8f2e7 100%)}
+.edge:after{content:"";position:absolute;inset:auto -12% -1%;height:21%;background:url(/invitations/meadow/grass.webp) bottom/100% 100% no-repeat;mask-image:linear-gradient(black 80%,transparent)}
+.edge[data-desktop]{background:linear-gradient(90deg,#f8f2e7,transparent 30%)}
+.edge[data-desktop]:after{display:none}
+.card{container-type:inline-size;display:block;position:relative;width:100%;height:100%;overflow:hidden;color:#822e20;background:#f8f2e7}
+.picture{position:absolute;inset:0 0 29%;background:center 19%/cover;overflow:clip}
+.picture:after{content:"";position:absolute;left:-4%;bottom:-6%;width:21%;aspect-ratio:587/624;background:url(/invitations/meadow/poppy.webp) center/contain no-repeat;transform:rotate(-25deg)}
+.names{position:absolute;inset:71% 4% 10%;display:grid;place-items:center;white-space:nowrap;font:400 12cqi/1.05 MeadowInk,serif}
+.card:after{content:"";position:absolute;inset:auto 18% 5%;height:5%;background:url(/invitations/meadow/heart.webp) center/contain no-repeat}

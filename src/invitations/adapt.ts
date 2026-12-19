@@ -61,7 +61,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     contact: { name:d.coordinatorName, role:d.coordinatorRole, photo:d.coordinatorPhoto,
       phone:demo ? undefined : coordinatorNumber(d.coordinatorPhone) },
     chapters,
-    desktopChapters: useDefault && (edition === "GARDEN" || edition === "UZOR7" || edition === "SEA")
+    desktopChapters: useDefault && (edition === "GARDEN" || edition === "UZOR7" || edition === "SEA" || edition === "MEADOW")
       ? desktopOrder[edition].filter(key => visible[key]) : undefined,
     thanks: after ? { text:thankYouOnly && d.postWeddingThankYouText === legacyThanks ? defaultThanks : d.postWeddingThankYouText, url:url && /^https?:\/\//i.test(url) ? url : undefined } : undefined,
     signature:d.removeBranding ? undefined : platform.footerText,

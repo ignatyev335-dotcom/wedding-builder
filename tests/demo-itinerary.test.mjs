@@ -72,10 +72,21 @@ test("Garden has a dedicated renderer and its wedding day lives in the calendar"
   assert.equal(demo.galleryPhotos.length,3);
 });
 
+test("Evening Fields replaces the catalog design without converting saved FIELDS invitations", async () => {
+  const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
+  const demo = makeEditorialDemo(editorialThemes.find(t=>t.slug==="evening-fields"));
+  assert.equal(editionForSlug("evening-fields"), "MEADOW");
+  assert.equal(rendererFor(demo),"meadow");
+  assert.equal(fixedSlug("FIELDS"),"evening-fields");
+  assert.equal(rendererFor({...demo,photoComposer:{edition:"FIELDS"}}),"fields");
+  assert.equal(demo.galleryPhotos.length,3);
+  assert.ok(demo.venuePhoto && demo.coordinatorPhoto && demo.moduleVisibility.TRANSFER);
+});
+
 test("wide invitations follow the demo without moving mobile or custom chapters", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes } = await import("@/entities/wedding/model");
-  for (const slug of ["granatovy-sad","krasny-uzor","more-na-dvoih"]) {
+  for (const slug of ["granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const standard = render([...contentBlockCodes]);
