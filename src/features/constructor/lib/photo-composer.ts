@@ -167,7 +167,7 @@ export function moveCoverCrop(
 }
 
 export const photoComposerSchema = z.object({
-  edition: z.enum(["DUET","FIELDS","AMALFI","OPERA","UZOR","UZOR7"]).optional(),
+  edition: z.enum(["DUET","FIELDS","AMALFI","OPERA","UZOR","UZOR7","GARDEN"]).optional(),
   soundtrack: z.boolean().optional(),
   palette: z.enum(photoPaletteCodes),
   overlay: z.enum(photoOverlayCodes),

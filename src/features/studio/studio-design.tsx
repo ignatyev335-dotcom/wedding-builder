@@ -124,7 +124,9 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               aria-label={item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
-                {(item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
+                {item.slug === "granatovy-sad" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
+                  weddingDate="" photo="/invitations/garden/garden.webp" photoComposer={{...newPhotoStudioComposer,edition:"GARDEN"}}/> :
+                (item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":item.slug==="limoni-amalfi"?"/invitations/amalfi/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
                 item.slug === "evening-fields" ? <span className={d.fieldsProof}>Алиса и Даниил</span> : <InvitationCover compact {...designProof(v, item.code, "catalog")}/>}
                 {chosen && <span className={d.mark}><Check size={17}/></span>}

@@ -64,9 +64,7 @@
 .heading { text-align:center; display:grid; gap:18px; margin-bottom:clamp(32px,4vw,70px); }
 .editions { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:44px 2vw; }
 .print { grid-column:span 2; }
-.print:nth-child(-n+2) { grid-column:span 3; }
 .poster { position:relative; display:block; overflow:hidden; aspect-ratio:1; container-type:inline-size; }
-.print:nth-child(-n+2) .poster { aspect-ratio:1.35; }
 .portrait { position:absolute; inset:0 0 0 38%; overflow:hidden; }
 .portrait img { object-position:50% 32%; }
 .poster .ornament { position:absolute; width:45%; height:auto; left:0; top:0; }
@@ -148,8 +146,7 @@
   .actions .lineLink { border:none; }
   .editions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; }
   .editions .print { grid-column:span 1; }
-  .editions .print:first-child { grid-column:span 2; }
-  .print:not(:first-child) .poster { aspect-ratio:4/5; }
+  .print .poster { aspect-ratio:4/5; }
   .print strong { font-size:clamp(16px,4.4vw,26px); padding-top:10px; }
   .print strong svg { flex:none; width:14px; }
   .spread,.guests,.faq { grid-template-columns:100%; gap:40px; }

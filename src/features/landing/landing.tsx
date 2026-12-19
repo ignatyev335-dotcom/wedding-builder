@@ -15,6 +15,7 @@ const ornaments: Record<string, string> = {
   "limoni-amalfi": "amalfi/lemons.webp",
   "vecher-v-opere": "opera/fan.webp",
   "krasny-uzor": "uzor/v7/corner7.webp",
+  "granatovy-sad": "garden/tl.webp",
 };
 const questions = [
   ["Сколько стоит приглашение?", "Создание, публикация и сбор ответов гостей бесплатны. Музыка, личные ссылки и обновления приглашения тоже включены."],

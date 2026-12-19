@@ -63,7 +63,8 @@ export function InvitationPreview(options: PreviewOptions) {
   const [receipt, setReceipt] = useState<PersonalizedGuest | null>(null);
   // Static demos can be hours old. Start their clock only after hydration.
   const [now, setNow] = useState(() => options.initial ? 0 : Date.now());
-  const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(rehearsalLanguage || personalizedGuest));
+  const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(rehearsalLanguage || personalizedGuest ||
+    (edition.siteId === "quiz-draft" && edition.photoComposer?.edition === "GARDEN")));
   const [isRsvpSent, setIsRsvpSent] = useState(false);
 
   useEffect(() => {
@@ -129,7 +130,7 @@ export function InvitationPreview(options: PreviewOptions) {
     />
   );
   const renderer=rendererFor(edition);
-  if (renderer === "duet" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor") {
+  if (renderer === "duet" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor" || renderer === "garden") {
     return <>{music}<DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
       reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></>;
   }

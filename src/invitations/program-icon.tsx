@@ -22,7 +22,7 @@ export function EventSymbol({icon,size=30}:{icon:EventIconCode;size?:number}) {
   return <Icon size={size} strokeWidth={1.4} aria-hidden="true"/>;
 }
 
-function eventArt(text:string) {
+export function eventArt(text:string) {
   if (/встреч|сбор|аперитив/i.test(text)) return "welcome";
   if (/церемон|роспись|регистрац|клятв/i.test(text)) return "vows";
   if (/ужин|банкет|фуршет/i.test(text)) return "dinner";

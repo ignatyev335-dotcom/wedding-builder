@@ -133,6 +133,12 @@ export function InvitationCover({
       coverFocusDesktop={coverFocusDesktop} coverFocusMobile={coverFocusMobile}
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
   }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "GARDEN") {
+    return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:"#f9ebd7",height:"100%",width:"100%",containerType:"inline-size"}}>
+      <span style={{backgroundImage:image ? "url("+JSON.stringify(image)+")" : undefined,backgroundPosition:"center",backgroundSize:"cover"}}/>
+      <span style={{padding:"14% 2% 5%",marginTop:"-17%",textAlign:"center",font:"12cqi/1.05 UzorScript,serif",color:"#7f0e12",background:"url(/invitations/garden/edge.webp) top/100% 58% no-repeat"}}>{first} и {second}</span>
+    </Wrapper>;
+  }
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "UZOR" || photoComposer?.edition === "UZOR7")) {
     return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:"url(/invitations/uzor/linen.webp)",height:"100%",width:"100%",containerType:"inline-size"}}>
       <span style={{backgroundImage:image ? "url("+JSON.stringify(image)+")" : undefined,backgroundPosition:"center",backgroundSize:"cover"}}/>

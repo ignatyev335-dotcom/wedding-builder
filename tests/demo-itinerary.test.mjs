@@ -62,7 +62,17 @@ test("all demonstrations have an ordered programme and the countdown targets the
   }
 });
 
-test("the public catalog offers Duet, Evening Fields Amalfi, Opera and Uzor", async () => {
+test("Garden has a dedicated renderer and its wedding day lives in the calendar", async () => {
+  const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
+  const demo = makeEditorialDemo(editorialThemes.find(t=>t.slug==="granatovy-sad"));
+  assert.equal(editionForSlug("granatovy-sad"),"GARDEN");
+  assert.equal(fixedSlug(demo.photoComposer.edition),"granatovy-sad");
+  assert.equal(rendererFor(demo),"garden");
+  assert.equal(demo.blockOrder[0],"COUNTDOWN");
+  assert.equal(demo.galleryPhotos.length,3);
+});
+
+test("the public catalog offers all current editions", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
@@ -71,6 +81,7 @@ test("the public catalog offers Duet, Evening Fields Amalfi, Opera and Uzor", as
     ["EDITORIAL", "limoni-amalfi", "Лимоны Амальфи"],
     ["EDITORIAL", "vecher-v-opere", "Вечер в опере"],
     ["EDITORIAL", "krasny-uzor", "Красный узор"],
+    ["EDITORIAL", "granatovy-sad", "Гранатовый сад"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -78,7 +89,7 @@ test("the public catalog offers Duet, Evening Fields Amalfi, Opera and Uzor", as
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 26);
+  assert.equal(editorialThemes.length, 27);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);
