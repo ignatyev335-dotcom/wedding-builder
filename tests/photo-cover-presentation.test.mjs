@@ -12,7 +12,7 @@ registerHooks({
     if (name === "@/features/constructor/model/wedding-store")
       return { shortCircuit: true,
         url: "data:text/javascript,export function useWeddingStore() { return globalThis.__photoCoverTestState; }" };
-    if (name === "@/invitations/meadow/card" || name === "@/invitations/sea/card" || name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
+    if (name === "@/invitations/limonaia/card" || name === "@/invitations/meadow/card" || name === "@/invitations/sea/card" || name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".tsx", import.meta.url).href };
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
@@ -28,7 +28,7 @@ registerHooks({
   load(url, context, next) {
     if (url.endsWith(".module.css"))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    if (!(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx") && !url.endsWith("/firebird/cover.tsx") && !url.endsWith("/binding.tsx") && !url.endsWith("/sea/card.tsx") && !url.endsWith("/meadow/card.tsx"))
+    if (!(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx") && !url.endsWith("/firebird/cover.tsx") && !url.endsWith("/binding.tsx") && !url.endsWith("/sea/card.tsx") && !url.endsWith("/limonaia/card.tsx") && !url.endsWith("/meadow/card.tsx"))
       return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
       fileName: url, compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },

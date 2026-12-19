@@ -42,14 +42,14 @@ test("Love Story supports text without photos, respects hiding and never leaks i
   assert.ok(render({storyText:"", galleryPhotos:["one.jpg"]}).chapters.includes("GALLERY"));
 });
 
-test("the two complete programme sets have a distinct illustration for each selectable symbol", async () => {
+test("the complete programme sets have a distinct illustration for each selectable symbol", async () => {
   const { existsSync } = await import("node:fs");
   const { programArt, eventArt } = await import("@/invitations/program-art");
   const { eventIconCodes } = await import("@/entities/wedding/model");
   assert.equal(eventArt("ЗАГС"), "vows");
-  for (const theme of ["meadow","sea","fields","amalfi","opera","uzor"]) {
+  for (const theme of ["limonaia","meadow","sea","fields","amalfi","opera","uzor"]) {
     const files = eventIconCodes.filter(code => code !== "none").map(code => programArt(theme,code));
-    if (theme === "meadow" || theme === "sea") assert.equal(new Set(files.filter(Boolean)).size, files.length);
+    if (theme === "limonaia" || theme === "meadow" || theme === "sea") assert.equal(new Set(files.filter(Boolean)).size, files.length);
     for (const path of files.filter(Boolean)) assert.ok(existsSync(new URL("../public"+path,import.meta.url)),path);
   }
   assert.equal(programArt("meadow","heart"),"/invitations/meadow/love.webp");
@@ -100,6 +100,16 @@ test("Garden has a dedicated renderer and its wedding day lives in the calendar"
   assert.equal(demo.galleryPhotos.length,3);
 });
 
+test("Amalfi keeps the previous edition for saved links and uses Limonaia for new ones", async () => {
+  const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
+  const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === "limoni-amalfi"));
+  assert.equal(editionForSlug("limoni-amalfi"), "LIMONAIA");
+  assert.equal(rendererFor(demo),"limonaia");
+  assert.equal(fixedSlug("AMALFI"),"limoni-amalfi");
+  assert.equal(rendererFor({...demo,photoComposer:{edition:"AMALFI"}}),"amalfi");
+  assert.ok(demo.storyText && demo.galleryPhotos.length===3 && demo.venuePhoto && demo.moduleVisibility.TRANSFER);
+});
+
 test("Evening Fields replaces the catalog design without converting saved FIELDS invitations", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
   const demo = makeEditorialDemo(editorialThemes.find(t=>t.slug==="evening-fields"));
@@ -114,7 +124,7 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
 test("wide invitations follow the demo without moving mobile or custom chapters", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes } = await import("@/entities/wedding/model");
-  for (const slug of ["granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
+  for (const slug of ["limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const standard = render([...contentBlockCodes]);

@@ -1,0 +1,11 @@
+@font-face{font-family:Limone;src:url(/vowly/villa/fonts/noto-serif-display-italic-cyrillic.woff2);font-style:italic;unicode-range:U+0400-052F}
+@font-face{font-family:Limone;src:url(/vowly/villa/fonts/noto-serif-display-italic-latin.woff2);font-style:italic;unicode-range:U+0000-024F,U+2000-206F}
+.edge{position:absolute;inset:0;pointer-events:none;background:linear-gradient(transparent 77%,#fff9e9 100%)}
+.edge:after{content:"";position:absolute;inset:auto -3% -2% -2%;height:24%;background:url(/invitations/limonaia/garland.webp) center bottom/100% auto no-repeat;filter:drop-shadow(0 3px 3px #71411636)}
+.edge[data-wide]{background:linear-gradient(90deg,#fff9e9 0%,#fff9e9ab 9%,transparent 29%)}
+.edge[data-wide]:after{inset:auto -4% -4% 2%;height:33%;transform:scaleX(-1)}
+.card{position:relative;display:block;container-type:size;width:100%;height:100%;overflow:hidden;color:#133b85;background:#fff9e9}
+.picture{position:absolute;inset:0 0 35%;background:center 42%/cover}
+.names{position:absolute;inset:65% 3% 5%;font:italic 500 10cqmin/.99 Limone,serif;display:grid;align-content:center;justify-items:center;white-space:nowrap}
+.names i{font-size:.54em;color:#9e681b}
+.card:after{content:"";position:absolute;inset:auto 0 0;height:4%;background:url(/invitations/limonaia/tiles.webp) center/auto 100%}

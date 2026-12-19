@@ -3,6 +3,7 @@ import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
 import { seaDemo } from "@/invitations/sea/demo-data";
+import { limonaiaDemo } from "@/invitations/limonaia/demo-data";
 import { meadowDemo } from "@/invitations/meadow/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { defaultThanks, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
@@ -221,6 +222,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const edition = editionForSlug(theme.slug);
   if (edition === "GARDEN") return gardenDemo(demo);
   if (edition === "SEA") return seaDemo(demo);
+  if (edition === "LIMONAIA") return limonaiaDemo(demo);
   if (edition === "MEADOW") return meadowDemo(demo);
   if (edition !== "DUET") {
     const opera = edition==="OPERA";

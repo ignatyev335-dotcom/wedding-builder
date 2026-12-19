@@ -59,13 +59,14 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const previousFrame = !!composer && !composer.edition;
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
   const legacyMinimal = v.currentTheme === "WHISPER" && !v.minimalEdition;
-  const selectedName = composer?.edition === "FIELDS" ? "Вечер в полях · прежняя версия" : previousFrame ? "Фотоприглашение · прежняя версия" : legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
+  const oldPrint = composer?.edition === "AMALFI" || composer?.edition === "FIELDS";
+  const selectedName = oldPrint ? selected.name + " · прежняя версия" : previousFrame ? "Фотоприглашение · прежняя версия" : legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
   const priorSlug = previous?.code==="EDITORIAL" && fixedSlug(previous.composer?.edition);
   const previousName = priorSlug ? editorialThemes.find(item=>item.slug===priorSlug)?.name :
     previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
   // Archived projects retain their current design outside the picker and comparison.
-  const archived = composer?.edition === "FIELDS" || previousFrame || legacyPhoto || legacyRussian || legacyMinimal || !selectableEditorialThemes.includes(selected);
+  const archived = oldPrint || previousFrame || legacyPhoto || legacyRussian || legacyMinimal || !selectableEditorialThemes.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer && !fixedDesign;
   const changeTool = (next: typeof tool) => {
@@ -129,7 +130,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
                 item.slug === "granatovy-sad" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo="/invitations/garden/garden.webp" photoComposer={{...newPhotoStudioComposer,edition:"GARDEN"}}/> :
                 (item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":item.slug==="limoni-amalfi"?"/invitations/amalfi/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
+                  weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":item.slug==="limoni-amalfi"?"/invitations/limonaia/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
                 item.slug === "evening-fields" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo="/invitations/meadow/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"MEADOW"}}/> :
                 <InvitationCover compact {...designProof(v, item.code, "catalog")}

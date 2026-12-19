@@ -7,6 +7,7 @@ import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
 import { SeaInvitation } from "@/invitations/sea/invitation";
 import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
+import { LimonaiaInvitation } from "@/invitations/limonaia/invitation";
 import { MeadowInvitation } from "@/invitations/meadow/invitation";
 import { FieldsInvitation } from "@/invitations/fields/invitation";
 import { centeredCrop, cropFit, cropPosition, cropZoom } from "../lib/photo-composer";
@@ -71,6 +72,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={settings.edition==="UZOR7"}/>;
     }
     if (settings.edition==="GARDEN") return <GardenInvitation {...props}/>;
+    if (settings.edition==="LIMONAIA") return <LimonaiaInvitation {...props}/>;
     if (settings.edition==="MEADOW") return <MeadowInvitation {...props}/>;
     if (settings.edition==="SEA") return <SeaInvitation {...props}/>;
     if (opera) return <OperaInvitation {...props}/>;

@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { SeaCard } from "@/invitations/sea/card";
 import Link from "next/link";
@@ -13,7 +14,6 @@ import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
 const ornaments: Record<string, string> = {
-  "limoni-amalfi": "amalfi/lemons.webp",
   "vecher-v-opere": "opera/fan.webp",
   "krasny-uzor": "uzor/v7/corner7.webp",
   "granatovy-sad": "garden/tl.webp",
@@ -66,7 +66,8 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
-              {item.slug==="evening-fields" ? <MeadowCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              {item.slug==="limoni-amalfi" ? <LemonCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              item.slug==="evening-fields" ? <MeadowCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="more-na-dvoih" ? <SeaCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> : <>
               <span className={s.portrait}>
                 <Image fill src={ornament && demo.coverPhoto || "/vowly/landing/cover-2027.webp"} alt="" sizes="(max-width:740px) 85vw, 36vw"/>

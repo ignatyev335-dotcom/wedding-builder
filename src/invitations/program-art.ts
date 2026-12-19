@@ -22,6 +22,7 @@ export function eventArt(text:string):Drawing {
 export function programArt(theme:Theme, icon:Drawing) {
   if (theme==="meadow" && icon==="neutral") return "/invitations/meadow/sparks.svg";
   if (theme==="meadow") return "/invitations/meadow/"+(icon==="heart"?"love":icon)+".webp";
+  if (theme==="limonaia") return "/invitations/limonaia/"+icon+".webp";
   if (theme==="sea") return "/invitations/sea/"+(seaNames[icon]??icon)+".webp";
   if (["amalfi","opera","fields","uzor"].includes(theme) && illustrated.includes(icon)
     && !(theme==="uzor" && icon==="cake")) return "/invitations/"+theme+"/event-"+icon+".webp";

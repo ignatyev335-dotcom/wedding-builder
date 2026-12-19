@@ -2,10 +2,11 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
-  MEADOW:"evening-fields", AMALFI:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
+  MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
   GARDEN:"granatovy-sad", SEA:"more-na-dvoih",
 } as const;
 export function fixedSlug(edition?:string) {
+  if (edition === "AMALFI") return fixedEditions.LIMONAIA;
   if (edition === "FIELDS") return fixedEditions.MEADOW;
   if (edition === "UZOR") return fixedEditions.UZOR7;
   return edition && Object.hasOwn(fixedEditions,edition) ? fixedEditions[edition as keyof typeof fixedEditions] : undefined;
@@ -36,6 +37,7 @@ export function rendererFor(data:Selection) {
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "OPERA") return "opera";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "GARDEN") return "garden";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SEA") return "sea";
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "LIMONAIA") return "limonaia";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "DUET") return "duet";

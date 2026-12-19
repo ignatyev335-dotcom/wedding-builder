@@ -1,5 +1,6 @@
 "use client";
 
+import { LemonEdge } from "@/invitations/limonaia/card";
 import { MeadowEdge } from "@/invitations/meadow/card";
 import { fixedSlug } from "@/invitations/registry";
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
@@ -50,6 +51,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const state = useWeddingStore();
   const composer = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" ? state.photoComposer : null;
   const gardenMobile = composer?.edition === "GARDEN" && device === "mobile";
+  const lemon = composer?.edition === "LIMONAIA";
   const meadow = composer?.edition === "MEADOW";
   const sea = composer?.edition === "SEA";
   const gesture = useRef<Gesture | null>(null);
@@ -197,7 +199,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
-        aspectRatio: casket ? book.portraitRatio : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
+        aspectRatio: casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}
@@ -227,6 +229,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
       </>}
+      {lemon && <LemonEdge desktop={device==="desktop"}/>}
       {meadow && <>
         <MeadowEdge desktop={device==="desktop"}/>
         {device==="mobile" ? <Image alt="" src="/invitations/meadow/poppy.webp" width={587} height={624}

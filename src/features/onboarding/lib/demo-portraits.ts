@@ -30,7 +30,7 @@ export function demoPortraitFor(theme: ThemeCode, slug?: string): string | null 
   if (slug === "granatovy-sad") return "/invitations/garden/garden.webp";
   if (slug === "more-na-dvoih") return "/invitations/sea/cover.webp";
   if (slug === "vecher-v-opere") return "/invitations/opera/cover.webp";
-  if (slug === "limoni-amalfi") return "/invitations/amalfi/cover.webp";
+  if (slug === "limoni-amalfi") return "/invitations/limonaia/cover.webp";
   if (slug === "evening-fields") return "/invitations/meadow/cover.webp";
   return theme === "BOTANICAL" || theme === "PORCELAIN" || theme === "WHISPER" || theme === "VILLA_TOSCANA" ? null : demoPortraits[theme];
 }
