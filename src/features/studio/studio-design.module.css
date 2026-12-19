@@ -53,18 +53,7 @@
   box-shadow: 0 5px 13px #39281512;
 }
 .thumb > [data-invitation-cover] { width: 100%; height: 100%; }
-.mark {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  z-index: 1;
-  background: var(--sheet);
-  color: var(--wine);
-  border-radius: 50%;
-  box-shadow: 0 1px 5px #1f120d35;
-}
-.mark { top: 7px; right: 7px; width: 30px; height: 30px; color: white; background: var(--wine); }
-.edit, .action, .compare, .mobileView {
+.edit, .action, .pick, .compare, .mobileView {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -78,8 +67,8 @@
 .mobileView { width: 44px; flex: none; border-radius: 50%; }
 @media (min-width:880px) { .mobileView { display:none; } }
 .collection { display:flex; align-items:baseline; gap:8px; justify-content:space-between; flex-wrap:wrap; }
-.collection h1 { font:400 clamp(29px,8cqi,40px)/1.15 var(--studio-serif); letter-spacing:-.04em; margin:0; }
-.collection span { font:500 13px/1.4 var(--studio-sans); color:var(--wine); }
+.collection h1 { font:400 clamp(23px,7.3cqi,36px)/1.15 var(--studio-serif); letter-spacing:-.04em; margin:0; }
+.collection span { font:500 clamp(11px,3cqi,13px)/1.4 var(--studio-sans); color:var(--wine); }
 .gallery {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -111,26 +100,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 20px clamp(14px, 4.5cqi, 22px);
 }
-.tile { min-width: 0; position: relative; }
-@supports (grid-template-rows: subgrid) {
-  .designs .tile {
-    display:grid;
-    grid-row:span 4;
-    grid-template-rows:subgrid;
-    row-gap:3px;
-  }
-  .designs .tile:has(.tier) { grid-row:span 5; }
-  .tile .theme {
-    grid-row:1 / -2;
-    display:grid;
-    grid-template-rows:subgrid;
-    grid-template-columns:minmax(0,1fr);
-    justify-items:start;
-    align-items:start;
-  }
+@container editor (min-width: 700px) {
+  .designs { grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: 16px; }
 }
+.tile { min-width: 0; position: relative; display: flex; }
 .theme {
   display: flex;
+  align-items: stretch;
   width: 100%;
   min-width: 0;
   flex-direction: column;
@@ -142,8 +118,15 @@
 }
 .theme[aria-pressed=true] { color: var(--wine); }
 .theme[aria-pressed=true] .thumb { outline: 2px solid currentColor; outline-offset: 3px; }
-.themeTitle, .kind { overflow-wrap:normal; max-width:100%; hyphens:none; }
-.themeTitle { margin-top:7px; font:400 clamp(18px,5.2cqi,27px)/1.22 var(--studio-serif); letter-spacing:-.025em; }
+.themeTitle {
+  flex: 1;
+  margin: 9px 0 6px;
+  font: 400 clamp(18px, 5cqi, 23px)/1.15 var(--studio-serif);
+  letter-spacing: -.025em;
+  text-align: center;
+  text-wrap: balance;
+  hyphens: none;
+}
 @container editor (max-width:340px) {
   .designs { column-gap:10px; }
 }
@@ -151,13 +134,36 @@
   .thumb { transition: transform .24s ease, box-shadow .24s ease; }
   .theme[aria-pressed=true] .thumb { box-shadow:0 6px 16px #39281529; }
 }
-.kind { color:var(--workspace-copy); font:400 clamp(12px,3.3cqi,14px)/1.45 var(--studio-sans); text-wrap:pretty; }
+.pick {
+  border-radius: 24px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+}
+.theme[aria-pressed=true] .pick {
+  background: var(--wine);
+  border-color: var(--wine);
+  color: white;
+}
 .compare {
-  width:100%;
-  margin-top:6px;
-  border-radius:24px;
-  background:var(--sheet);
-  border:1px solid var(--rule);
+  position: absolute;
+  z-index: 1;
+  left: 7px;
+  top: 5px;
+  gap: 5px;
+  padding: 0 11px;
+  border-radius: 24px;
+  font-size: 13px;
+  color: var(--vowly-brand-ink);
+  isolation: isolate;
+}
+.compare::before {
+  content: "";
+  position: absolute;
+  inset: 5px 0;
+  z-index: -1;
+  border-radius: inherit;
+  background: #fffdf8f5;
+  box-shadow: 0 2px 8px #1f120d22;
 }
 .dialog {
   position:fixed;
@@ -204,15 +210,17 @@
 }
 @media (hover: hover) {
   .theme:hover { color: var(--wine); }
-  .action:hover, .mobileView:hover, .compare:hover, .dialog header button:hover { background: var(--tint); }
+  .theme[aria-pressed=false]:hover .pick { background: var(--tint); border-color: var(--wine); }
+  .compare:hover::before { background: white; box-shadow: 0 2px 10px #1f120d44; }
+  .action:hover, .mobileView:hover, .dialog header button:hover { background: var(--tint); }
   .edit:hover { background: var(--vowly-brand-olive-dark); }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .thumb, .action, .compare, .edit {
+  .thumb, .action, .pick, .compare::before, .edit {
     transition: color .18s ease, background-color .18s ease, transform .18s ease;
   }
   @media (hover: hover) {
-    .tile:hover .thumb { transform: translateY(-2px); }
+    .theme:hover .thumb { transform: translateY(-2px); }
   }
 }
 

@@ -350,7 +350,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                 {tab === "content" ? <ContentEditor go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
                   editTarget={screen.step==="details"?screen.target:undefined} previewSections={sections}/> :
                   tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={()=>navigate({step:"details"})} focus={aim} preview={openPreview}
-                    tool={coverTool} setTool={setCoverTool} onChooseTemplate={() => openDesign("templates")}
+                    tool={coverTool} setTool={setCoverTool}
+                    onChooseTemplate={() => { if (requestedDesign !== "templates") openDesign("templates"); }}
                     previewIntro={designTheme === "VILLA_TOSCANA" ? (button) => openPreview("HERO", button, true) : undefined}/> :
                   tab === "publish" ? (
                     <div className={panels.publication}>

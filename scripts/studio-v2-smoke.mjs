@@ -96,6 +96,17 @@ try {
       assert.ok(await artboard.evaluate(el=>el.clientWidth<=460));
       if (mobile) await find('[data-preview-toggle][aria-expanded=true]').click();
     }
+    if ([320,768,1280].includes(width)) {
+      await find('[data-editor-theme="evening-fields"]').click();
+      await find("[data-save-state=saved]").waitFor();
+      const sea = find('[data-editor-theme="more-na-dvoih"]');
+      await sea.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+      const before = await sea.boundingBox();
+      await sea.click();
+      await find('[data-editor-theme="more-na-dvoih"][aria-pressed=true]').waitFor();
+      await find("[data-save-state=saved]").waitFor();
+      assert.ok(Math.abs((await sea.boundingBox()).y-before.y)<2, "Design picker jumped at "+width);
+    }
     if (edition==="sea") {
       assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-invitation-cover=sea]').count(),1);
       assert.equal(await find('[data-editor-theme="in-frame"] [data-invitation-cover=sea]').count(),0);

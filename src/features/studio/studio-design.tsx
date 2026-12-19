@@ -111,7 +111,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const freeCollection = selectableEditorialThemes.every(item => item.code === "EDITORIAL");
   const templates = section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
       <header className={d.collection}>
-        <h1>Коллекция</h1>
+        <h1>Выберите дизайн</h1>
         {freeCollection && edition !== "legacy" && <span>Все бесплатные</span>}
       </header>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
@@ -122,7 +122,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
             <button type="button" className={d.theme} aria-pressed={chosen}
               data-editor-theme={item.slug} data-with-photo={withPhoto}
               data-template-tier={edition === "legacy" ? undefined : item.code === "EDITORIAL" ? "free" : "author"}
-              aria-label={item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
+              aria-label={(chosen ? "Выбрано: " : "Выбрать: ") + item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
                 {item.slug === "vspyshka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Никита" partnerTwoName="Дарья"
@@ -139,15 +139,13 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
                   weddingDate="" photo="/invitations/meadow/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"MEADOW"}}/> :
                 <InvitationCover compact {...designProof(v, item.code, "catalog")}
                   photoComposer={fixedDesign ? {...newPhotoStudioComposer,edition:"DUET"} : composer}/>}
-                {chosen && <span className={d.mark}><Check size={17}/></span>}
               </span>
               <span className={d.themeTitle}>{item.name}</span>
               {edition !== "legacy" && !freeCollection && <span className={d.tier} id={"tier-" + item.slug} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
                 {item.code === "EDITORIAL" ? "Бесплатный" : "Премиум"}
               </span>}
-              <span className={d.kind} id={"cover-kind-" + item.slug}>
-                {item.note}
-              </span>
+              <span className={s.visuallyHidden} id={"cover-kind-" + item.slug}>{item.note}</span>
+              <span className={d.pick}>{chosen ? <><Check size={16} aria-hidden/>Выбрано</> : "Выбрать"}</span>
             </button>
             <button type="button" className={d.compare} aria-haspopup="dialog"
               aria-label={"Смотреть шаблон «" + item.name + "»"} onClick={() => setCompare(item)}>
