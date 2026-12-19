@@ -73,6 +73,7 @@
 .print[data-style="in-frame"] .portrait { inset:0; }
 .print[data-style="in-frame"] .signature { width:100%; bottom:0; padding:18% 0 6%; color:white; background:linear-gradient(transparent,#16120dbf); font:italic 6cqw/1.1 var(--display); }
 .print[data-style="in-frame"] i { display:inline; }
+.print:is([data-style="oranzhereya"],[data-style="vspyshka"]) {grid-column:span 3}
 .print[data-style="more-na-dvoih"] {grid-column:1/-1}
 .print[data-style="more-na-dvoih"] .poster {aspect-ratio:3.26}
 @media(max-width:740px){
@@ -149,7 +150,7 @@
   .actions .primary { width:100%; min-height:54px!important; }
   .actions .lineLink { border:none; }
   .editions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; }
-  .editions .print { grid-column:span 1; }
+  .editions .print:not([data-style="more-na-dvoih"]) { grid-column:span 1; }
   .print .poster { aspect-ratio:4/5; }
   .print strong { font-size:clamp(16px,4.4vw,26px); padding-top:10px; }
   .print strong svg { flex:none; width:14px; }

@@ -2,6 +2,8 @@ import { editionForSlug } from "@/invitations/registry";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
+import { flashDemo } from "@/invitations/flash/demo-data";
+import { orangerieDemo } from "@/invitations/orangerie/demo-data";
 import { seaDemo } from "@/invitations/sea/demo-data";
 import { limonaiaDemo } from "@/invitations/limonaia/demo-data";
 import { meadowDemo } from "@/invitations/meadow/demo-data";
@@ -221,6 +223,8 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
 
   const edition = editionForSlug(theme.slug);
   if (edition === "GARDEN") return gardenDemo(demo);
+  if (edition === "FLASH") return flashDemo(demo);
+  if (edition === "ORANGERIE") return orangerieDemo(demo);
   if (edition === "SEA") return seaDemo(demo);
   if (edition === "LIMONAIA") return limonaiaDemo(demo);
   if (edition === "MEADOW") return meadowDemo(demo);

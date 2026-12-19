@@ -1,6 +1,8 @@
 import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
+import { FlashCard } from "@/invitations/flash/card";
+import { OrangerieCard } from "@/invitations/orangerie/card";
 import { SeaCard } from "@/invitations/sea/card";
 import type { CSSProperties } from "react";
 import Image from "next/image";
@@ -141,6 +143,12 @@ export function InvitationCover({
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MEADOW") {
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
+  }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "FLASH") {
+    return <FlashCard first={first} second={second} photo={mobilePhoto||image}/>;
+  }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "ORANGERIE") {
+    return <OrangerieCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SEA") {
     return <SeaCard first={first} second={second} photo={mobilePhoto||image}/>;

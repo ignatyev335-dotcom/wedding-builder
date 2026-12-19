@@ -125,7 +125,11 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               aria-label={item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
-                {item.slug === "more-na-dvoih" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Марина" partnerTwoName="Лев"
+                {item.slug === "vspyshka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Никита" partnerTwoName="Дарья"
+                  weddingDate="" photo="/invitations/flash/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"FLASH"}}/> :
+                item.slug === "oranzhereya" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Александр" partnerTwoName="Валентина"
+                  weddingDate="" photo="/invitations/orangerie/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"ORANGERIE"}}/> :
+                item.slug === "more-na-dvoih" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Марина" partnerTwoName="Лев"
                   weddingDate="" photo="/invitations/sea/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"SEA"}}/> :
                 item.slug === "granatovy-sad" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo="/invitations/garden/garden.webp" photoComposer={{...newPhotoStudioComposer,edition:"GARDEN"}}/> :

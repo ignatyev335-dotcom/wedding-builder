@@ -47,9 +47,9 @@ test("the complete programme sets have a distinct illustration for each selectab
   const { programArt, eventArt } = await import("@/invitations/program-art");
   const { eventIconCodes } = await import("@/entities/wedding/model");
   assert.equal(eventArt("ЗАГС"), "vows");
-  for (const theme of ["limonaia","meadow","sea","fields","amalfi","opera","uzor"]) {
+  for (const theme of ["flash","orangerie","limonaia","meadow","sea","fields","amalfi","opera","uzor"]) {
     const files = eventIconCodes.filter(code => code !== "none").map(code => programArt(theme,code));
-    if (theme === "limonaia" || theme === "meadow" || theme === "sea") assert.equal(new Set(files.filter(Boolean)).size, files.length);
+    if (theme === "flash" || theme === "orangerie" || theme === "limonaia" || theme === "meadow" || theme === "sea") assert.equal(new Set(files.filter(Boolean)).size, files.length);
     for (const path of files.filter(Boolean)) assert.ok(existsSync(new URL("../public"+path,import.meta.url)),path);
   }
   assert.equal(programArt("meadow","heart"),"/invitations/meadow/love.webp");
@@ -124,7 +124,7 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
 test("wide invitations follow the demo without moving mobile or custom chapters", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes } = await import("@/entities/wedding/model");
-  for (const slug of ["limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
+  for (const slug of ["oranzhereya","vspyshka","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const standard = render([...contentBlockCodes]);
@@ -149,14 +149,27 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "krasny-uzor", "Красный узор"],
     ["EDITORIAL", "granatovy-sad", "Гранатовый сад"],
     ["EDITORIAL", "more-na-dvoih", "Море на двоих"],
+    ["EDITORIAL", "oranzhereya", "Оранжерея"],
+    ["EDITORIAL", "vspyshka", "Вспышка"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
 });
 
+test("new author editions keep their own slug, renderer and demo content", async () => {
+  const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
+  for (const [slug, edition] of [["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
+    const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
+    assert.equal(editionForSlug(slug), edition);
+    assert.equal(fixedSlug(demo.photoComposer.edition), slug);
+    assert.equal(rendererFor(demo), edition.toLowerCase());
+    assert.ok(demo.galleryPhotos.length >= 3 && demo.dressMoodboard.length && demo.venuePhoto);
+  }
+});
+
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 28);
+  assert.equal(editorialThemes.length, 30);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

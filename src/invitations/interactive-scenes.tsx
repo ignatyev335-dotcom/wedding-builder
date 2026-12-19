@@ -1,0 +1,114 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useGalleryFrame } from "./gallery-frame";
+import { Story } from "./story";
+
+type Styles = Record<string,string>;
+export function Names({s,couple:[first,second]}:{s:Styles;couple:[string,string]}) {
+  const box=useRef<HTMLSpanElement>(null);
+  useEffect(()=>{
+    const el=box.current;
+    if(!el)return;
+    let raf=0, width=0;
+    function fit(){
+      if(!el?.isConnected || !el.clientWidth)return;
+      el.style.removeProperty("font-size");
+      const max=Math.max(1,...Array.from(el.children,n=>n.scrollWidth));
+      const ratio=el.clientWidth*.96/max;
+      if(ratio<1)el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*ratio+"px";
+    }
+    const observer=new ResizeObserver(([entry])=>{
+      if(width===entry.contentRect.width)return;
+      width=entry.contentRect.width;
+      cancelAnimationFrame(raf);
+      raf=requestAnimationFrame(fit);
+    });
+    observer.observe(el);
+    fit();
+    document.fonts.ready.then(fit);
+    return ()=>{observer.disconnect();cancelAnimationFrame(raf)};
+  },[first,second]);
+  return <span className={s.names} ref={box}>
+    {first && <span>{first}</span>}{first && second && <span className={s.and}>и</span>}{second && <span>{second}</span>}
+  </span>;
+}
+
+export function Calendar({s,date}:{s:Styles;date:string}) {
+  const day=new Date(date.slice(0,10)+"T00:00:00Z");
+  const m=day.getUTCMonth(), year=day.getUTCFullYear();
+  const offset=(new Date(Date.UTC(year,m,1)).getUTCDay()+6)%7;
+  const length=new Date(Date.UTC(year,m+1,0)).getUTCDate();
+  const month=day.toLocaleDateString("ru",{month:"long",timeZone:"UTC"});
+  return <div className={s.month}><div>
+    <h2>{month} {year}</h2>
+    <table><thead><tr>{["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(label=><th key={label}>{label}</th>)}</tr></thead>
+      <tbody>{Array.from({length:Math.ceil((offset+length)/7)},(_,row)=><tr key={row}>
+        {Array.from({length:7},(_,i)=>{
+          const n=row*7+i-offset+1;
+          return <td key={i} aria-current={day.getUTCDate()===n?"date":undefined}>{n>0 && n<=length?n:null}</td>;
+        })}
+      </tr>)}</tbody>
+    </table>
+  </div></div>;
+}
+
+const units=[["день","дня","дней"],["час","часа","часов"],["минута","минуты","минут"],["секунда","секунды","секунд"]];
+const plural=new Intl.PluralRules("ru");
+export function Countdown({s,start,title,background}:{s:Styles;background?:(i:number)=>string;start:number;title:string}) {
+  const [left,setLeft]=useState<number>();
+  useEffect(()=>{
+    function tick(){
+      const seconds=Math.max(0,Math.ceil((start-Date.now())/1000));
+      setLeft(seconds);
+      if(!seconds)clearInterval(timer);
+    }
+    const timer=setInterval(tick,1000);
+    tick();
+    return ()=>clearInterval(timer);
+  },[start]);
+  const sec=left??0;
+  const parts=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];
+  return <div className={s.count}>
+    <h2>{left===0?"День настал!":title}</h2>
+    <div role="timer" className={s.lamps}>{parts.map((n,i)=>{
+      const form=plural.select(n);
+      return <div key={i} style={{backgroundImage:background?.(i)}}>
+        <strong style={{fontSize:Math.min(32,96/String(n).length)+"%"}}>{left===undefined?"··":String(n).padStart(2,"0")}</strong>
+        <span>{units[i][form==="one"?0:form==="few"?1:2]}</span>
+      </div>;
+    })}</div>
+  </div>;
+}
+
+export function Album({s,photos,title,text,frameArt,ornament}:{s:Styles;frameArt?:ReactNode;ornament?:ReactNode;photos:string[];title:string;text?:string}) {
+  const {index,select,frame}=useGalleryFrame(photos.length);
+  const start=useRef<[number,number] | null>(null);
+  const move=(by:number)=>select(i=>(i+by+photos.length)%photos.length);
+  return <>
+    {photos.length>0 && <figure className={s.album} onTouchStart={e=>{start.current=[e.touches[0].clientX,e.touches[0].clientY]}}
+      onTouchEnd={e=>{
+        if(!start.current)return;
+        const dx=start.current[0]-e.changedTouches[0].clientX;
+        if(Math.abs(dx)>Math.max(38,Math.abs(start.current[1]-e.changedTouches[0].clientY)))move(Math.sign(dx));
+        start.current=null;
+      }}>
+      <Image data-story-frame="" className={s.snapshot} unoptimized width={559} height={591} alt={"Кадр "+(index+1)} src={photos[index]} style={frame(index)}/>
+      {frameArt}
+    </figure>}
+    <div>{ornament}<h2>{title}</h2><Story text={text}/>
+      {photos.length>1 && <>
+        <div className={s.thumbs}>{photos.map((src,i)=>
+          <button type="button" key={i} aria-pressed={i===index} onClick={()=>select(i)}>
+            <Image unoptimized width={100} height={100} style={frame(i)} src={src} alt={"Кадр "+(i+1)}/>
+          </button>)}</div>
+        <div className={s.arrows}>
+          <button type="button" aria-label="Предыдущий кадр" onClick={()=>move(-1)}>←</button>
+          <span aria-live="polite">{index+1} / {photos.length}</span>
+          <button type="button" aria-label="Следующий кадр" onClick={()=>move(1)}>→</button>
+        </div>
+      </>}
+    </div>
+  </>;
+}

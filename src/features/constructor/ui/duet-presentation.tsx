@@ -5,6 +5,8 @@ import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
 import uzor from "@/invitations/uzor/uzor.module.css";
 import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
+import { FlashInvitation } from "@/invitations/flash/invitation";
+import { OrangerieInvitation } from "@/invitations/orangerie/invitation";
 import { SeaInvitation } from "@/invitations/sea/invitation";
 import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
 import { LimonaiaInvitation } from "@/invitations/limonaia/invitation";
@@ -60,6 +62,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
       const url = (phone && cover.mobilePhoto) || cover.photo || sample;
       const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
+      if (url && settings?.edition==="ORANGERIE" && (demo || sample)) return {url,fit:"cover",position:"50% 32%",zoom:1};
       if (url && settings?.edition==="MEADOW" && demo && !phone) return {url,fit:"cover",position:"50% 19%",zoom:1};
       return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:opera && (demo || sample) ? "50% 36%" : amalfi && (demo || sample) ? "50% 8%" : cropPosition(crop) } : undefined;
     }
@@ -74,6 +77,8 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     if (settings.edition==="GARDEN") return <GardenInvitation {...props}/>;
     if (settings.edition==="LIMONAIA") return <LimonaiaInvitation {...props}/>;
     if (settings.edition==="MEADOW") return <MeadowInvitation {...props}/>;
+    if (settings.edition==="FLASH") return <FlashInvitation {...props}/>;
+    if (settings.edition==="ORANGERIE") return <OrangerieInvitation {...props}/>;
     if (settings.edition==="SEA") return <SeaInvitation {...props}/>;
     if (opera) return <OperaInvitation {...props}/>;
     return amalfi ? <AmalfiInvitation {...props}/> :

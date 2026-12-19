@@ -42,7 +42,7 @@ async function checkSeaNames(sea,width) {
   }),"Keep the caption on one line below the rope at "+width);
 }
 try {
-  for (const width of [375,1366,390,1440,1280,320,768,1024,360,1380,393,1320]) {
+  for (const width of [412,1281,414,1441,375,1366,390,1440,1280,320,768,1024,360,1380,393,1320]) {
     const mobile = width < 880;
     const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", reducedMotion:"reduce",
       isMobile:mobile,hasTouch:mobile,viewport:{width,height:width===320 ? 660 : 844}});
@@ -65,8 +65,8 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = width===360 || width===1380 ? "sea" : width===375 || width===1366 ? "garden" : width===390 || width===1440 ? "uzor" : width===1280 ? "opera" : width===768 || width===1320 ? "limonaia" : width===1024 || width===393 ? "meadow" : "duet";
-    const slug = {sea:"more-na-dvoih",garden:"granatovy-sad",uzor:"krasny-uzor",opera:"vecher-v-opere",limonaia:"limoni-amalfi",meadow:"evening-fields",duet:"in-frame"}[edition];
+    const edition = width===412 || width===1281 ? "orangerie" : width===414 || width===1441 ? "flash" : width===360 || width===1380 ? "sea" : width===375 || width===1366 ? "garden" : width===390 || width===1440 ? "uzor" : width===1280 ? "opera" : width===768 || width===1320 ? "limonaia" : width===1024 || width===393 ? "meadow" : "duet";
+    const slug = {flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",garden:"granatovy-sad",uzor:"krasny-uzor",opera:"vecher-v-opere",limonaia:"limoni-amalfi",meadow:"evening-fields",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "limonaia" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -78,7 +78,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere","krasny-uzor","granatovy-sad","more-na-dvoih"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","vecher-v-opere","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="sea") {
       assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-invitation-cover=sea]').count(),1);
@@ -125,8 +125,9 @@ try {
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     const story = "Однажды в июле.\n\nМы встретились на вокзале.";
-    const heartArt=edition==="limonaia"?"/invitations/limonaia/heart.webp":"/invitations/meadow/love.webp";
-    if (edition==="meadow" || edition==="limonaia") {
+    const added=edition==="flash" || edition==="orangerie";
+    const heartArt=added ? "/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp") : edition==="limonaia"?"/invitations/limonaia/heart.webp":"/invitations/meadow/love.webp";
+    if (added || edition==="meadow" || edition==="limonaia") {
       const gallery=find("[data-studio-block=GALLERY]");
       await gallery.locator("button[aria-expanded]").first().click();
       const field=gallery.locator("textarea");
@@ -245,17 +246,17 @@ try {
         return label.offsetParent===flag && bottom<=flag.offsetHeight*.72;
       })),width+" countdown captions clear the flag artwork");
     }
-    if (edition==="meadow" || edition==="limonaia") {
+    if (added || edition==="meadow" || edition==="limonaia") {
       const paper=guest.locator("[data-edition="+edition+"]").first();
       assert.equal(await paper.locator("[data-story]").textContent(),story);
       assert.equal(await paper.locator("[data-vowly-block=TIMELINE] li img").first().getAttribute("src"),heartArt);
-      assert.deepEqual((await paper.locator("h1").innerText()).split("\n"),["Михаил","и","Валентина"]);
+      assert.deepEqual((await paper.locator("h1").innerText()).toLocaleLowerCase("ru").split("\n"),["михаил","и","валентина"]);
       assert.equal(await paper.locator("h1").isVisible(),true);
       assert.equal(await paper.locator("table th").count(),7);
       assert.equal(await paper.locator("footer h2").textContent(),"До встречи!");
       const labels=paper.locator("[role=timer] span");
       await labels.first().waitFor();
-      if (edition==="limonaia") {
+      if (added || edition==="limonaia") {
         assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>
           label.scrollWidth<=label.parentElement.clientWidth && label.offsetHeight>0)));
       } else assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>{
@@ -269,7 +270,7 @@ try {
       assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }
     assert.ok(await guest.locator('[data-vowly-block=HERO] img').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
-    if (edition==="meadow" || edition==="limonaia") {
+    if (added || edition==="meadow" || edition==="limonaia") {
       await step("details");
       const gallery=find("[data-studio-block=GALLERY]");
       await gallery.locator("button[aria-expanded]").first().click();

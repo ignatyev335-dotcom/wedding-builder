@@ -1,0 +1,14 @@
+@font-face{font-family:GlassInk;src:url(/invitations/uzor/great-vibes-cyrillic-400-normal.woff2);unicode-range:U+0400-052F}
+@font-face{font-family:GlassInk;src:url(/invitations/uzor/great-vibes-latin-400-normal.woff2);unicode-range:U+0000-024F,U+2000-206F}
+.card{position:relative;display:block;width:100%;height:100%;container-type:size;overflow:hidden;background:#fff9ee url(/invitations/orangerie/paper.webp) center/cover}
+.portrait,.glass{position:absolute;inset:0 0 36%;background:center 32%/cover}
+.portrait{clip-path:polygon(0 0,100% 0,100% 99%,70% 91%,50% 89%,25% 91%,0 99%)}
+.glass{inset:35% -5% 33%;background:url(/invitations/orangerie/rim.webp) center/100% 100%}
+.card .names{position:absolute;inset:64% 4% 2%;display:grid;place-items:center;white-space:nowrap;font:400 min(16cqw,12cqh)/1 GlassInk,serif;color:#112f1a;text-align:center;letter-spacing:0;text-transform:none}
+.names span,.names i{display:block}
+.names i{font:inherit;font-size:.55em}
+@container (aspect-ratio>1/1){
+  .portrait{inset:0 0 0 43%;clip-path:none;mask-image:linear-gradient(90deg,transparent,#000 22%)}
+  .glass{inset:0 50% 0 -5%;background-image:url(/invitations/orangerie/iris.webp)}
+  .card .names{inset:9% 55% 24% 13%;font-size:min(6.6cqw,23cqh)}
+}
