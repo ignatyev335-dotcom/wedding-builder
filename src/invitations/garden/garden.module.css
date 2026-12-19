@@ -11,7 +11,7 @@
 .hero h1{padding:1cqw 0 1.5cqw;line-height:.89}
 .hero h1 span{display:block;overflow-wrap:anywhere}
 .hero h1 span:last-child{padding-left:6%}
-.portrait img{width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 40%;mask-image:linear-gradient(100deg,transparent 1%,black 14%)}
+.portrait img:not(.edge){width:100%;height:100%;position:absolute;inset:0;object-fit:cover;object-position:50% 40%;mask-image:linear-gradient(100deg,transparent 1%,black 14%)}
 .edge{display:none}
 .date{grid-template-columns:42% 58%}
 .calendar{background:url(/invitations/garden/calendar.webp) center/100% 100%;padding:1.6cqw 8.5cqw 2cqw 9cqw;display:grid;align-content:center}
@@ -33,9 +33,11 @@
 @container(max-width:719px){
 .hero,.date{display:flex;flex-direction:column}
 .portrait{order:-1;height:min(143cqw,760px)}
-.portrait img{mask-image:none}
+.portrait img:not(.edge){mask-image:none}
 .panel{background:#f9e9d1;box-shadow:none}
-.edge{display:block;position:absolute;bottom:100%;width:100%;pointer-events:none}
+.edge{display:block;position:absolute;inset:auto 0 0;width:100%;height:auto;z-index:1;pointer-events:none}
+.panel{z-index:1;pointer-events:none}
+.portrait button{z-index:2}
 .type{padding:0 6% 3cqw;margin-top:-3cqw}
 .type small{display:none}
 .hero h1{font-size:calc(23cqw * var(--scale));line-height:.96;padding:1cqw 0 3cqw}
@@ -195,7 +197,10 @@
 .wardrobe:not(:has(.looks)){display:block;max-width:920px;margin:auto}
 .looks img:only-child{grid-column:1/-1;max-height:42cqw;object-fit:contain}
 .tones .sample span{display:block;width:90%;margin:0 auto .8em;mask-size:100% 100%}
-.sample span[style] img{mix-blend-mode:luminosity;opacity:.76}
+.sample span[style]{isolation:isolate;position:relative}
+.sample span[style] img{mix-blend-mode:luminosity;opacity:.18;filter:grayscale(1) brightness(var(--exposure))}
+.sample span[style]::after{content:"";position:absolute;inset:0;background:var(--ceramic) center/100% 100%;mix-blend-mode:soft-light;filter:grayscale(1) brightness(var(--exposure)) contrast(1.6)}
+.sample span[style]::before{content:"";position:absolute;inset:0;z-index:1;background:var(--ceramic) center/100% 100%;clip-path:polygon(0 0,100% 0,100% 26%,57% 26%,57% 38%,43% 38%,43% 26%,0 26%)}
 .tones .sample img{width:100%;margin:0}
 .sample{filter:drop-shadow(.15em .42em .22em #6b380e73)}
 .ride{max-width:38ch;margin:auto;text-align:left}
@@ -219,9 +224,9 @@
 .page .place [data-location-actions]{display:flex;flex-wrap:wrap;justify-content:center;gap:.45em;font-size:max(16px,.81em)}
 .page .place [data-location-actions] :is(button,a){flex:0 1 auto;min-height:44px}
 .tiles figcaption{line-height:1.04}
-.page .chapter .tones .sample img{filter:none}
+.page .chapter .tones .sample span:not([style]) img{filter:none}
+.page .chapter .tones .sample span[style] img{filter:grayscale(1) brightness(var(--exposure))}
 .page .chapter .tones .sample{overflow-wrap:normal}
-.page .chapter .tones .sample:has(span[style]){font-size:max(12px,.68em);overflow-wrap:anywhere}
 .thumbs{max-height:230px;overflow:auto}
 @container(max-width:719px){
   .desktop{display:none}

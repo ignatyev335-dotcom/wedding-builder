@@ -48,6 +48,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const frameRef = useRef<HTMLButtonElement>(null);
   const state = useWeddingStore();
   const composer = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" ? state.photoComposer : null;
+  const gardenMobile = composer?.edition === "GARDEN" && device === "mobile";
   const gesture = useRef<Gesture | null>(null);
   const zooming = useRef(false);
   const pendingZoom = useRef<CoverCrop | null>(null);
@@ -193,7 +194,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
-        aspectRatio: casket ? book.portraitRatio : coverFrameRatio[device],
+        aspectRatio: casket ? book.portraitRatio : gardenMobile ? "100 / 135" : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}
@@ -223,6 +224,8 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
       </>}
+      {gardenMobile && <Image data-garden-edge="" alt="" src="/invitations/garden/edge.webp" width={1774} height={887}
+        unoptimized loading="eager" draggable={false} style={{position:"absolute",bottom:0,left:0,width:"100%",height:"auto"}}/>}
       {!whole && !failed && <span className={s.grip} aria-hidden="true"><Move size={17} /></span>}
     </button>
     <div className={s.note}>

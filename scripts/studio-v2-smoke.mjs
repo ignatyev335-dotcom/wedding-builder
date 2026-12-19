@@ -85,6 +85,7 @@ try {
     await next();
     await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
+    if (mobile && edition==="garden") await find("[data-cover-crop-frame=mobile] [data-garden-edge]").waitFor();
     await saved();
     await next();
     await check("details");
@@ -119,6 +120,13 @@ try {
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
     assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    if (edition==="garden") {
+      const edge=guest.locator("[data-garden-edge]").first();
+      assert.equal(await edge.isVisible(),mobile);
+      if (mobile) assert.ok(await edge.evaluate(async img=>{await img.decode();return img.clientWidth>300 && img.clientHeight>140}));
+      const dress=guest.locator("[data-vowly-block=DRESS_CODE]").first();
+      assert.doesNotMatch(await dress.innerText(),/#[0-9a-f]{6}/i);
+    }
     if (edition==="garden" || edition==="uzor" || edition==="amalfi" || edition==="opera") {
       assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),edition==="amalfi" || edition==="garden"?0:1);
       assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");

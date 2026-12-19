@@ -14,10 +14,13 @@ const captions = [
   "Через год мы вернулись туда с пледом и корзиной для пикника. На дне лежала маленькая коробочка.",
 ];
 const palette = ["#F1DFC6","#C68981","#8E1521","#929359","#494819"];
-const colors = ["Кремовый","Пыльная роза","Гранат","Шалфей","Олива"];
+const shades:Record<string,string> = {
+  "#F1DFC6":"Кремовый", "#C68981":"Пыльная роза", "#8E1521":"Гранат", "#929359":"Шалфей", "#494819":"Олива",
+  "#E9E1D4":"Лён", "#CDBBA7":"Песок", "#9D8F7D":"Тауп", "#62675C":"Хаки", "#F7F3EA":"Молочный",
+};
 
 const sizes = {
-  edge:[1774,887], jug:[698,483], vine:[327,859], tl:[709,619], br:[705,600], stem:[270,970],
+  jug:[698,483], vine:[327,859], tl:[709,619], br:[705,600], stem:[270,970],
   seeds:[245,248], footl:[695,290], footr:[700,287], bud:[254,824], fruit:[713,489],
   peony:[881,453], bloom:[309,281], sprout:[269,286],
 } as const;
@@ -104,10 +107,13 @@ function Album({photos,title,demo}:{photos:string[];title:string;demo?:boolean})
 function Swatch({color,index}:{color:string;index:number}) {
   const match=palette.indexOf(color.toUpperCase());
   const src=art+"tone"+(match<0?index%5:match)+".webp";
-  const tint:CSSProperties|undefined=match<0?{backgroundColor:color,maskImage:"url("+src+")"}:undefined;
-  return <div className={s.sample} title={color}>
-    <span style={tint}><Image src={src} width={280} height={720} alt="" unoptimized/></span>
-    {colors[match]??color}
+  // Neutralize the five different original glazes before applying the guest palette.
+  const tint=match<0?{backgroundColor:color,maskImage:"url("+src+")","--ceramic":"url("+src+")",
+    "--exposure":[.61,.96,4.1,1.08,3.2][index%5]} as CSSProperties:undefined;
+  const label=shades[color.toUpperCase()];
+  return <div className={s.sample}>
+    <span style={tint}><Image src={src} width={280} height={720} alt={label?"":"Оттенок "+(index+1)} unoptimized/></span>
+    {label}
   </div>;
 }
 
@@ -181,7 +187,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
   const longest=Math.max(d.couple[0].length,d.couple[1].length+1);
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="garden" lang="ru">
     {!rehearsal && !thanks && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
-      <div className={s.panel}>{ornament("edge")}
+      <div className={s.panel}>
         <div className={s.type}><small>Приглашение<br/>на свадьбу</small>
           <h1 style={{"--scale":Math.max(.5,Math.min(1,8/longest))} as CSSProperties}>
             <span>{d.couple[0]}</span> <span><em>и </em>{d.couple[1]}</span>
@@ -189,6 +195,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         </div>
       </div>
       <div className={s.portrait}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}
+        <Image src={art+"edge.webp"} className={s.edge} width={1774} height={887} unoptimized loading="eager" alt="" data-garden-edge=""/>
         {choose && <button type="button" onClick={choose}>Пример фото</button>}
       </div>{edit?.("HERO")}
     </section>}
