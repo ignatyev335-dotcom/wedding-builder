@@ -6,6 +6,41 @@ assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
   process.env.VOWLY_DISPOSABLE_DB === "1", "Disposable local test server required");
 const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH});
 const errors = [];
+async function checkSeaNames(sea,width) {
+  const stacks=await sea.locator("[data-vowly-block=HERO] h1, footer p").evaluateAll(async nodes=>{
+    await document.fonts.ready;
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    return nodes.map(stack=>{
+      const box=stack.getBoundingClientRect();
+      return [...stack.children].map(line=>{
+        const rect=line.getBoundingClientRect();
+        const range=document.createRange();
+        range.selectNodeContents(line);
+        return {
+          text:line.textContent.trim(), single:range.getClientRects().length===1,
+          size:parseFloat(getComputedStyle(line).fontSize),
+          fits:line.scrollWidth<=stack.clientWidth && Math.abs(rect.left+rect.right-box.left-box.right)<3,
+          top:rect.top, bottom:rect.bottom
+        };
+      });
+    });
+  });
+  assert.equal(stacks.length,2);
+  for (const lines of stacks) {
+    assert.equal(lines.length,3,"Two names and a separate conjunction at "+width);
+    assert.equal(lines[1].text,"и");
+    assert.ok(lines[0].size>=Math.min(32,width*.09) && lines[0].size===lines[2].size && lines[1].size<lines[0].size);
+    assert.ok(lines.every((l,i)=>l.single && l.fits && (!i || l.top>=lines[i-1].bottom-1)),JSON.stringify({width,lines}));
+  }
+  const caption=sea.locator("[data-vowly-block=HERO] small");
+  assert.ok(await caption.evaluate(el=>{
+    const hero=el.closest("section").getBoundingClientRect();
+    const box=el.getBoundingClientRect();
+    const range=document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length===1 && (hero.width>=760 || box.top-hero.top>hero.width*1.2);
+  }),"Keep the caption on one line below the rope at "+width);
+}
 try {
   for (const width of [375,1366,390,1440,1280,320,768,1024,360,1380,393,1320]) {
     const mobile = width < 880;
@@ -68,6 +103,10 @@ try {
     await saved();
     assert.equal(await page.getByRole("button",{name:/^(Отменить|Повторить)$/}).count(),0);
     assert.equal(await groom.inputValue(),"Михаил");
+    if (edition==="sea") {
+      await groom.fill("Александр");
+      await saved();
+    }
     await saved();
     await next();
     await check("design");
@@ -191,6 +230,12 @@ try {
       assert.ok(mobile ? dress.y>plan.y : Math.abs(dress.y-plan.y)<2 && dress.x>plan.x);
       const sea=guest.locator('[data-edition=sea]').first();
       assert.equal(await sea.locator("footer h2").textContent(),"До встречи!");
+      assert.equal(await sea.locator("h1").innerText(),"Александр\nи\nВалентина");
+      for (const w of mobile ? [320,360,375,390,393,402,412,414,428,430,440,759] : [760,768,820,1024,1280,1366,1440,1920]) {
+        await guest.setViewportSize({width:w,height:844});
+        await checkSeaNames(sea,w);
+      }
+      await guest.setViewportSize({width,height:844});
       const labels=sea.locator('[role=timer] span');
       await labels.first().waitFor();
       // The blue cross starts 72% down the fourth flag. Measure before rotation.
@@ -239,7 +284,8 @@ try {
     await guest.close();
     await find(".publish-result > a").waitFor();
     await step("basics");
-    assert.equal(await groom.inputValue(), width === 320 ? "Михаил-Александр" : "Михаил");
+    const savedName = width === 320 ? "Михаил-Александр" : edition === "sea" ? "Александр" : "Михаил";
+    assert.equal(await groom.inputValue(), savedName);
     assert.equal(await page.locator("[data-studio-tab] span[aria-hidden]").count(),0);
     await page.close();
     console.log("PASS",width,edition,"five steps, direct navigation, guest, persistence, publish");

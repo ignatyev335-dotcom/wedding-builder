@@ -18,27 +18,37 @@ const captions = [
 
 function Names({couple,footer=false}:{couple:[string,string];footer?:boolean}) {
   const ref = useRef<HTMLHeadingElement>(null);
+  const [first,second] = couple;
   useEffect(()=>{
     const el = ref.current;
-    const frame = el?.parentElement;
-    if (!el || !frame) return;
+    if (!el) return;
     let active = true;
     function fit() {
-      if (!el || !frame || !active) return;
+      if (!active || !el?.clientWidth) return;
+      // Measure unwrapped lines, leaving room for the script's swashes on both edges.
       el.style.removeProperty("font-size");
-      if (!el.clientWidth) return;
-      // Measure the actual script after the font loads, including mixed alphabets.
       const size = parseFloat(getComputedStyle(el).fontSize);
-      const ratio = el.clientWidth / Math.max(el.scrollWidth,1);
-      if (ratio < 1) el.style.fontSize = size * ratio * .96 + "px";
+      const widest = Math.max(1,...Array.from(el.children,line=>line.scrollWidth));
+      const ratio = el.clientWidth * .94 / widest;
+      if (ratio < 1) el.style.fontSize = size * ratio + "px";
     }
-    const observer = new ResizeObserver(fit);
-    observer.observe(frame);
+    fit();
+    let width = el.clientWidth;
+    const observer = new ResizeObserver(()=>{
+      if (width === el.clientWidth) return;
+      width = el.clientWidth;
+      fit();
+    });
+    observer.observe(el);
     document.fonts.ready.then(fit);
     return ()=>{active=false; observer.disconnect()};
-  },[couple]);
+  },[first,second]);
   const Tag = footer ? "p" : "h1";
-  return <Tag ref={ref} className={s.names}><span>{couple[0]}</span>{" "}<span>и {couple[1]}</span></Tag>;
+  return <Tag ref={ref} className={s.names}>
+    {first && <span>{first}</span>}
+    {first && second && <span className={s.and}>и</span>}
+    {second && <span>{second}</span>}
+  </Tag>;
 }
 
 function portrait(photo:Portrait | undefined,mobile=false) {
