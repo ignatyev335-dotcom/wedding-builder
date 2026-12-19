@@ -3,7 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { cleanHeadings, normalizeBlockOrder, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
+import { cleanHeadings, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { isCoverPhoto, isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
@@ -46,9 +46,11 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   const after = data.postWeddingAutoEnabled;
   // Titles belong to the same visibility boundary as their chapter's content.
   const headings = cleanHeadings(data.blockHeadings);
+  const story = data.currentTheme === "EDITORIAL" && !hidden.has("GALLERY") && typeof data.storyText === "string"
+    ? data.storyText.slice(0, storyLimit).trim() : "";
   const showTitle: Record<HeadingCode, boolean> = {
     WELCOME: platform.greetingEnabled && !hidden.has("WELCOME"),
-    GALLERY: !hidden.has("GALLERY") && !!data.galleryPhotos?.length,
+    GALLERY: !hidden.has("GALLERY") && !!(data.galleryPhotos?.length || story),
     TIMELINE: flags.TIMELINE && platform.timelineEnabled && !!data.timelineEvents?.some(event => event.title.trim()),
     MAP: map, TRANSFER: flags.TRANSFER,
     DRESS_CODE: flags.DRESS_CODE && platform.dressCodeEnabled,
@@ -129,6 +131,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     heroImageMobile: media(data.heroImageMobile) ?? null,
     coverPhoto: media(data.coverPhoto) ?? null,
     galleryPhotos: hidden.has("GALLERY") ? [] : photos(data.galleryPhotos),
+    ...(story && { storyText: story }),
     dressMoodboard: flags.DRESS_CODE && platform.dressCodeEnabled ? photos(data.dressMoodboard) : [],
     faqItems: hidden.has("FAQ") ? [] : data.faqItems,
     giftPaymentLink: gifts ? data.giftPaymentLink : "",

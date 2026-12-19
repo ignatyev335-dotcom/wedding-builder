@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { CakeSlice, Camera, CarFront, Flower2, Heart, Music2, PartyPopper, Sparkles, Utensils, Wine } from "lucide-react";
 import type { EventIconCode } from "@/entities/wedding/model";
+import { eventArt, programArt } from "./program-art";
 
 export const eventLabels: Record<EventIconCode,string> = {
   vows:"Кольца", welcome:"Бокал", dinner:"Ужин", dance:"Музыка", cake:"Торт",
@@ -22,18 +23,12 @@ export function EventSymbol({icon,size=30}:{icon:EventIconCode;size?:number}) {
   return <Icon size={size} strokeWidth={1.4} aria-hidden="true"/>;
 }
 
-export function eventArt(text:string) {
-  if (/встреч|сбор|аперитив/i.test(text)) return "welcome";
-  if (/церемон|роспись|регистрац|клятв/i.test(text)) return "vows";
-  if (/ужин|банкет|фуршет/i.test(text)) return "dinner";
-  if (/танц|дискотек|танец/i.test(text)) return "dance";
-  return /торт|десерт/i.test(text) ? "cake" : "neutral";
-}
-
-export function ProgramIcon({icon,title,art}:{icon?:EventIconCode;title:string;art:string}) {
-  if (icon === "none") return <svg width="0" height="0" aria-hidden="true"/>;
-  if (icon) return <EventSymbol icon={icon}/>;
-  const kind = eventArt(title);
-  const name = kind === "cake" && art === "/invitations/uzor/" ? "neutral" : kind;
-  return <Image width={34} height={34} unoptimized src={art+"event-"+name+".webp"} alt=""/>;
+export function ProgramIcon({icon,title,theme,size=34}:{
+  icon?:EventIconCode;title:string;theme:Parameters<typeof programArt>[0];size?:number;
+}) {
+  if (icon==="none") return null;
+  const kind = icon ?? eventArt(title);
+  const src = programArt(theme,kind);
+  if (!src) return <EventSymbol icon={kind} size={size}/>;
+  return <Image width={size} height={size} style={{objectFit:"contain"}} unoptimized src={src} alt=""/>;
 }

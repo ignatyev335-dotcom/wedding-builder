@@ -161,7 +161,12 @@
 .picker > button[aria-expanded=true] svg:last-child { transform:rotate(180deg); }
 .picker > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr)); gap:5px; }
 .picker > div button { flex-direction:column; padding:8px 2px; min-height:64px; background:var(--sheet); border:1px solid var(--rule); border-radius:6px; font-size:13px; }
+.picker > div button:last-child {grid-column:1/-1;min-height:44px}
 .picker button[aria-pressed=true] { background:var(--wine); color:white; }
+@media (max-width: 430px) {
+  .picker > div { grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+  .picker > div button { min-width:0; gap:3px; padding:4px 1px; font-size:12px; }
+}
 .sections .rowLabel small {
   display: -webkit-box;
   -webkit-box-orient: vertical;

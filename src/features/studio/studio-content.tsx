@@ -17,8 +17,9 @@ import {
 } from "./sections";
 import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
-import { eventIconCodes, type TimelineEvent } from "@/entities/wedding/model";
-import { EventSymbol, eventLabels } from "@/invitations/program-icon";
+import { eventIconCodes, storyLimit, type TimelineEvent } from "@/entities/wedding/model";
+import { ProgramIcon, eventLabels } from "@/invitations/program-icon";
+import { rendererFor } from "@/invitations/registry";
 import { designPortrait } from "./design-proof";
 import { ChapterHeading } from "./chapter-heading";
 import { useSectionDrag } from "./use-section-drag";
@@ -53,13 +54,27 @@ function Line({ label, value, change, limit, type = "text", name, placeholder, o
   </label>;
 }
 
-function IconPicker({event,index,change}:{event:TimelineEvent;index:number;change:Store["setEventIcon"]}) {
+function IconPicker({event,index,change,theme}:{event:TimelineEvent;index:number;change:Store["setEventIcon"];theme:ReturnType<typeof rendererFor>}) {
   const [open,setOpen] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
+  useLayoutEffect(() => {
+    const picker = trigger.current?.parentElement;
+    if (!open || !picker) return;
+    const frame = requestAnimationFrame(() => {
+      const area = picker.closest<HTMLElement>('[data-studio-page="content"]');
+      if (!area) return;
+      const port = studioScrollPort(area);
+      const bounds = picker.getBoundingClientRect();
+      const bottom = Math.min(port.bottom, area.closest("[data-vowly-studio]")
+        ?.querySelector("[data-studio-next]")?.getBoundingClientRect().top ?? Infinity);
+      if (bounds.bottom > bottom - 16 || bounds.top < port.top) reveal(picker);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
   return <div className={c.picker}>
     <button type="button" ref={trigger} aria-expanded={open} aria-label={"Иконка события " + index}
       onClick={()=>setOpen(!open)}>
-      {event.icon && <EventSymbol icon={event.icon} size={18}/>}
+      <ProgramIcon icon={event.icon} title={event.title} theme={theme} size={26}/>
       Иконка: {event.icon ? eventLabels[event.icon] : "Авто"} <ChevronDown size={16}/>
     </button>
     {open && <div role="group" aria-label="Выберите иконку">
@@ -69,7 +84,7 @@ function IconPicker({event,index,change}:{event:TimelineEvent;index:number;chang
           setOpen(false);
           trigger.current?.focus();
         }}>
-        {icon && <EventSymbol icon={icon} size={22}/>}
+        <ProgramIcon icon={icon} title={event.title} theme={theme} size={32}/>
         {icon ? eventLabels[icon] : "Авто"}
       </button>)}
     </div>}
@@ -166,11 +181,15 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
         <ReadyTexts v={v}/>
       </>;
     case "GALLERY":
-      return <Route click={() => go("media", "GALLERY")} icon={<ImagePlus size={18}/>}>
-        {isBook(v) ? v.galleryPhotos.length ? "Изменить альбом" : "Добавить фото в альбом"
-          : v.galleryPhotos.length ? "Редактировать Love Story" : "Добавить фото в Love Story"}
-        <small>{v.galleryPhotos.length ? v.galleryPhotos.length + " из 30" : "Можно выбрать до 30 фото"}</small>
-      </Route>;
+      return <>
+        {v.currentTheme === "EDITORIAL" && <Note label="Ваша история (необязательно)" value={v.storyText ?? ""}
+          change={v.setStoryText} limit={storyLimit} rows={5} placeholder="Как вы познакомились? Что запомнилось с первой встречи?"/>}
+        <Route click={() => go("media", "GALLERY")} icon={<ImagePlus size={18}/>}>
+          {isBook(v) ? v.galleryPhotos.length ? "Изменить альбом" : "Добавить фото в альбом"
+            : v.galleryPhotos.length ? "Изменить фотографии" : "Добавить фото в Love Story"}
+          <small>{v.galleryPhotos.length ? v.galleryPhotos.length + " из 30" : "Можно выбрать до 30 фото"}</small>
+        </Route>
+      </>;
     case "MAP":
       return <>
         <Line label="Название площадки" value={v.venueName} name="venueName" limit={160}
@@ -198,7 +217,7 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
               change={(time) => v.setProgramEventTime(event.id, time)}/>
             <button type="button" className={s.icon} aria-label={"Удалить событие " + (index + 1)}
               onClick={() => v.removeTimelineEvent(event.id)}><Trash2 size={16}/></button>
-            {v.currentTheme === "EDITORIAL" && <IconPicker event={event} index={index+1} change={v.setEventIcon}/>}
+            {v.currentTheme === "EDITORIAL" && <IconPicker event={event} index={index+1} theme={rendererFor(v)} change={v.setEventIcon}/>}
           </div>
         ))}
         <button type="button" className={s.add} disabled={v.timelineEvents.length >= 100} onClick={(event) => {

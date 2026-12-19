@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { EventSymbol } from "../program-icon";
+import { ProgramIcon } from "../program-icon";
+import { Story } from "../story";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { Chapter, Presentation } from "../contract";
@@ -36,11 +37,11 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
       {calendar}
       <div className={s.timer}>{ornament("COUNTDOWN")}<h2>{d.countdown.trim() || "До свадьбы осталось"}</h2>{clock}</div>
     </div>,
-    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{album}</div>,
+    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}<Story text={d.storyText}/>{d.gallery.length>0 && album}</div>,
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
       <ol>{d.schedule.map(({time,title,icon},index)=>
-        <li key={index}><time>{time}</time><span>{icon && <EventSymbol icon={icon} size={24}/>}{title}</span></li>)}</ol>
+        <li key={index}><time>{time}</time><span><ProgramIcon theme="duet" icon={icon} title={title} size={24}/>{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.venue}>
       {venue.photo && <Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/>}

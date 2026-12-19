@@ -6,8 +6,11 @@ import { blockEnabled, type StudioBlock } from "./sections";
 export function sectionNote(v: WeddingBuilderData, code: StudioBlock, previewSections?: readonly string[]) {
   if (!blockEnabled(v, code)) return "Скрыт от гостей";
   if (previewSections?.includes(code)) return null;
-  if (code !== "GALLERY" && previewSections?.includes("POST_WEDDING")) return "Скрыт после свадьбы";
-  if (code === "GALLERY" && !v.galleryPhotos.length) return "Появится с первым фото";
+  if ((code !== "GALLERY" || v.currentTheme === "EDITORIAL") && previewSections?.includes("POST_WEDDING")) return "Скрыт после свадьбы";
+  if (code === "GALLERY" && !v.galleryPhotos.length) {
+    if (v.currentTheme !== "EDITORIAL") return "Появится с первым фото";
+    if (!v.storyText?.trim()) return "Добавьте фото или напишите историю";
+  }
   if (code === "FAQ" && !v.faqItems.length) return "Появится с первым вопросом";
   if (code === "COORDINATOR" && !v.coordinatorName.trim()) return "Появится после ввода имени";
   if (code === "WISHLIST" && !v.wishlistText && !v.wishlistItems.length && !v.noFlowersEnabled) {
@@ -19,7 +22,9 @@ export function sectionNote(v: WeddingBuilderData, code: StudioBlock, previewSec
 export function sectionSummary(v: WeddingBuilderData, code: StudioBlock) {
   switch (code) {
     case "WELCOME": return v.invitationText.trim() || "Добавьте обращение к гостям";
-    case "GALLERY": return "Фотографий: " + v.galleryPhotos.length;
+    case "GALLERY": return v.currentTheme === "EDITORIAL" && v.storyText?.trim()
+      ? v.galleryPhotos.length ? "История и фото: " + v.galleryPhotos.length : "История без фото"
+      : "Фотографий: " + v.galleryPhotos.length;
     case "COUNTDOWN": return v.countdownTitle;
     case "TIMELINE": {
       const first = v.timelineEvents[0];

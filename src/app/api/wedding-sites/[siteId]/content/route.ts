@@ -1,4 +1,4 @@
-import { eventIconCodes } from "@/entities/wedding/model";
+import { eventIconCodes, storyLimit } from "@/entities/wedding/model";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -73,6 +73,7 @@ const contentSchema = z.object({
   heroImageMobile: cover,
   venuePhoto: cover.refine(photo => photo == null || isCoverPhoto(photo)),
   galleryPhotos: z.array(z.string().max(4_000_000)).max(30).optional(),
+  storyText: z.string().max(storyLimit).optional(),
   dressMoodboard: z.array(z.string().max(4_000_000)).max(4).optional(),
   faqItems: z
     .array(

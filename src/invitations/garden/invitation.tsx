@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
-import { EventSymbol, eventArt } from "../program-icon";
+import { EventSymbol, ProgramIcon } from "../program-icon";
+import { Story } from "../story";
 import s from "./garden.module.css";
 
 const art = "/invitations/garden/";
@@ -74,12 +75,12 @@ function Clock({start}:{start:number}) {
   })}</div>;
 }
 
-function Album({photos,title,demo}:{photos:string[];title:string;demo?:boolean}) {
+function Album({photos,title,demo,text}:{photos:string[];title:string;demo?:boolean;text?:string}) {
   const [index,setIndex] = useState(0);
   const start = useRef<[number,number] | null>(null);
   const turn = (step:number)=>setIndex(i=>(i+step+photos.length)%photos.length);
   return <div className={s.story}>
-    <div className={s.frame} onTouchStart={e=>{start.current=[e.touches[0].clientX,e.touches[0].clientY];}}
+    {photos.length>0 && <div className={s.frame} onTouchStart={e=>{start.current=[e.touches[0].clientX,e.touches[0].clientY];}}
       onTouchEnd={e=>{
         if (!start.current) return;
         const dx=start.current[0]-e.changedTouches[0].clientX;
@@ -88,10 +89,10 @@ function Album({photos,title,demo}:{photos:string[];title:string;demo?:boolean})
       }}>
       <Image className={s.memory} alt={"Наша история, кадр "+(index+1)} src={photos[index]} width={760} height={504} unoptimized/>
       {ornament("tl")}{ornament("br")}
-    </div>
+    </div>}
     <div className={s.album}>
       <h2>{title}</h2>
-      {demo && <p className={s.caption}>{captions[index]}</p>}
+      {text ? <Story text={text}/> : demo && photos.length>0 && <p className={s.caption}>{captions[index]}</p>}
       {photos.length>1 && <>
         <div className={s.thumbs}>{photos.map((src,i)=><button type="button" key={i} onClick={()=>setIndex(i)} aria-pressed={i===index}>
           <Image unoptimized width={120} height={90} src={src} alt={"Кадр "+(i+1)}/>
@@ -127,11 +128,11 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
     WELCOME:<div className={s.greeting}>
       {ornament("jug")}<div><h2>{d.greeting}</h2><p>{d.message}</p></div>{ornament("vine")}
     </div>,
-    GALLERY:d.gallery.length>0 && <Album key={d.gallery.length} photos={d.gallery} title={h.GALLERY||"Наша история"} demo={demo}/>,
+    GALLERY:<Album key={d.gallery.length} photos={d.gallery} title={h.GALLERY||"Наша история"} demo={demo} text={d.storyText}/>,
     TIMELINE:<div className={s.program}>
       {ornament("stem")}<h2>{h.TIMELINE||"Программа дня"}</h2>
       <ol className={s.events}>{d.schedule.map(({time,title,icon},i)=><li key={i}>
-        <span><EventSymbol icon={icon??eventArt(title)}/></span><time>{time}</time><span>{title}</span>
+        <span><ProgramIcon theme="garden" icon={icon} title={title} size={30}/></span><time>{time}</time><span>{title}</span>
       </li>)}</ol>{ornament("seeds")}
     </div>,
     MAP:<div className={s.place}>

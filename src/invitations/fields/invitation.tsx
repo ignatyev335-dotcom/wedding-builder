@@ -2,12 +2,12 @@
 
 import Image from "next/image";
 import { ProgramIcon } from "../program-icon";
+import { Story } from "../story";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import s from "./fields.module.css";
 
-const art = "/invitations/fields/";
 function Clock({start}:{start:number}) {
   const [now,setNow] = useState<number>();
   useEffect(()=>{
@@ -59,11 +59,11 @@ export function FieldsInvitation({invitation:d,prefix,album,map,reply,edit,rehea
       {valid && <Month date={day}/>}
       <div className={s.timer}><h2>{d.countdown.trim() || "До свадьбы осталось"}</h2>{valid && <Clock start={d.startsAt}/>}</div>
     </div>,
-    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{album}</div>,
+    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}<Story text={d.storyText}/>{d.gallery.length>0 && album}</div>,
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
       <ol>{d.schedule.map(({time,title,icon},index)=>
-        <li key={index}><time>{time}</time><ProgramIcon icon={icon} title={title} art={art}/><span>{title}</span></li>)}</ol>
+        <li key={index}><time>{time}</time><ProgramIcon icon={icon} title={title} theme="fields"/><span>{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.place}>{title("MAP","Место встречи")}<div className={s.venue}>
       {venue.photo && <Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/>}

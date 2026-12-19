@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { ProgramIcon } from "./program-icon";
+import { Story } from "./story";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "./contract";
@@ -106,7 +107,6 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
 }) {
   const uzor = edition==="uzor";
   const opera = edition==="opera";
-  const art = "/invitations/"+edition+"/";
   const day = new Date(d.date.slice(0,10)+"T00:00:00Z");
   const valid = Number.isFinite(day.getTime());
   const names = <>{d.couple[0]} и {d.couple[1]}</>;
@@ -123,11 +123,12 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
       {valid && <Month s={s} date={day}/>}
       <div className={s.timer}><h2>{d.countdown.trim() || "До свадьбы осталось"}</h2>{valid && <Clock s={s} start={d.startsAt}/>}</div>
     </div>,
-    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{d.gallery.length>0 && <Album thumbnails={uzor} s={s} key={d.gallery.length} photos={d.gallery}/>}</div>,
+    GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}<Story text={d.storyText}/>
+      {d.gallery.length>0 && <Album thumbnails={uzor} s={s} key={d.gallery.length} photos={d.gallery}/>}</div>,
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
       <ol>{d.schedule.map(({time,title,icon},index)=>
-        <li key={index}><time>{time}</time><ProgramIcon icon={icon} title={title} art={art}/><span>{title}</span></li>)}</ol>
+        <li key={index}><time>{time}</time><ProgramIcon icon={icon} title={title} theme={edition}/><span>{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.place}>{title("MAP","Место встречи")}<div className={s.venue}>
       {venue.photo && <div className={s.arch}><span aria-hidden="true"/><Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/></div>}

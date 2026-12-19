@@ -1,6 +1,6 @@
 import { defaultThanks,
   contentBlockCodes,
-  cleanHeadings, type BlockHeadings,
+  cleanHeadings, storyLimit, type BlockHeadings,
   normalizeBlockOrder,
   tieredDesignPolicy,
   calendarStyleCodes,
@@ -44,6 +44,7 @@ export type SiteExtras = {
   coverPhoto: string | null;
   venuePhoto?: string | null;
   galleryPhotos: string[];
+  storyText?: string;
   invitationText: string;
   wishlistText: string;
   wishlistItems: WishlistItem[];
@@ -243,6 +244,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
         ? parsed.customFont
         : null,
       blockOrder: normalizeBlockOrder(parsed.blockOrder),
+      storyText: typeof parsed.storyText === "string" ? parsed.storyText.slice(0, storyLimit) : "",
       ...(parsed.blockHeadings && { blockHeadings: cleanHeadings(parsed.blockHeadings) }),
       customMusicDataUrl:
         typeof parsed.customMusicDataUrl === "string"

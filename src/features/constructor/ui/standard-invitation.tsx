@@ -25,6 +25,7 @@ import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
+import { Story } from "@/invitations/story";
 import {
   getDesignThemeFontFace,
   getInvitationDesignStyle,
@@ -171,6 +172,7 @@ export function StandardInvitation({
   }, previewMode);
   const composer = currentTheme === "EDITORIAL" ? photoComposer : undefined;
   const headings = currentTheme === "EDITORIAL" ? edition.blockHeadings ?? {} : {};
+  const story = currentTheme === "EDITORIAL" && !activePostWeddingMode ? edition.storyText?.trim() : undefined;
   // The example exists only in the editing pane, never in the store or guest preview.
   const sample = onChooseCover && !isPublic && !activePostWeddingMode && currentTheme === "EDITORIAL" && !cover.photo
     ? demoPortraitFor(currentTheme) : null;
@@ -221,15 +223,16 @@ export function StandardInvitation({
   );
 
   const invitationChapters = <>
-      {!hiddenBlocks?.includes("GALLERY") && galleryPhotos.length > 0 && (
+      {!hiddenBlocks?.includes("GALLERY") && (galleryPhotos.length > 0 || story) && (
         <section className="wedding-module wedding-gallery" data-vowly-block="GALLERY">
           {ornament("GALLERY")}
           {chapterRubrics && <span>Love Story</span>}
           <h2>{headings.GALLERY || (villa || whisper ? {RU:"Наша история",EN:"Our story",ZH:"我们的故事"}[language] : "Моменты нашей истории")}</h2>
+          <Story text={story}/>
           {whisper ? <ul className={whisperStyle.story} aria-label={{RU:"Фотографии нашей истории",EN:"Our story photos",ZH:"我们的照片"}[language]}>
             {galleryPhotos.map((photo, i) => <li key={i}><Image src={photo} alt={`${i + 1}`} fill unoptimized loading="lazy"
               sizes="(max-width: 650px) 90vw, 320px" /></li>)}
-          </ul> : <LoveStoryGallery photos={galleryPhotos} villaLanguage={villa ? language : undefined}/>}
+          </ul> : galleryPhotos.length > 0 && <LoveStoryGallery photos={galleryPhotos} villaLanguage={villa ? language : undefined}/>}
           {villa && <p data-villa-gallery-hint="">{{RU:"Нажмите на фото, чтобы открыть его",EN:"Tap a photo to open it",ZH:"点击照片查看大图"}[language]}</p>}
           {!isPublic && sectionControl?.("GALLERY")}
         </section>

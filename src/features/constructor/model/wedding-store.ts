@@ -68,6 +68,7 @@ type WeddingStore = WeddingBuilderData & {
   ) => void;
   setCustomMusic: (dataUrl: string | null, name: string | null) => void;
   setCountdownTitle: (countdownTitle: string) => void;
+  setStoryText: (storyText: string) => void;
   setBlockHeading: (code: HeadingCode, value: string) => void;
   setCountdownStyle: (countdownStyle: CountdownStyleCode) => void;
   addTimelineEvent: () => void;
@@ -295,6 +296,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       minimalEdition: undefined,
       hiddenBlocks: [],
       blockHeadings: undefined,
+      storyText: "",
       coverFont: null,
       coverLayout: undefined,
       photoComposer: undefined,
@@ -393,6 +395,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       musicTrackTitle: null,
     })),
   setCountdownTitle: (countdownTitle) => set({ countdownTitle }),
+  setStoryText: (storyText) => set({ storyText }),
   setBlockHeading: (code, value) => set(state => {
     const blockHeadings = { ...state.blockHeadings };
     if (value) blockHeadings[code] = value;

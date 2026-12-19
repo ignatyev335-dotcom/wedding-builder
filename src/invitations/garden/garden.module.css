@@ -76,6 +76,7 @@
 .tl,.br,.footl,.footr{position:absolute;width:24%}
 .tl{left:-1%;top:-1%}.br{right:-1%;bottom:-1%}
 .album,.palette{align-self:center;padding:2cqw 3cqw;min-width:0}
+.album:only-child{grid-column:1/-1}
 .caption{min-height:4.2em;max-width:30ch}
 .thumbs,.controls,.ride,.host,.tones{display:flex;align-items:center;justify-content:center;gap:1em}
 .thumbs{margin:1em auto .4em;gap:.45em;flex-wrap:wrap}

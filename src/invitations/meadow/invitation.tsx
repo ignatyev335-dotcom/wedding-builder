@@ -5,8 +5,9 @@ import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
-import { eventArt } from "../program-icon";
+import { ProgramIcon } from "../program-icon";
 import { MeadowEdge } from "./card";
+import { Journey, Needle, Postmark } from "./keepsakes";
 import s from "./meadow.module.css";
 
 const art="/invitations/meadow/";
@@ -14,12 +15,10 @@ const photo=(src:string,alt:string)=><Image src={src} width={920} height={780} a
 // Reserve the cutout's real proportions before lazy loading, especially below the fold.
 const sizes={
   blue:[556,596],bus:[613,220],bow:[450,380],bee:[231,161],corner:[175,180],
-  cake:[283,309],daisy:[432,412],dance:[260,325],heart:[1508,143],ink:[469,362],
-  flowers:[254,314],letter:[302,272],locket:[287,410],love:[234,292],mail:[694,509],
-  neutral:[164,327],oats:[672,167],party:[288,311],photo:[293,192],poppy:[587,624],
-  rings:[466,249],seal:[667,601],dinner:[306,264],posy:[586,628],spray:[400,396],
-  sunset:[1763,420],travel:[338,208],vows:[296,196],wax:[154,145],wheat:[639,171],
-  wing:[284,199],stem:[400,638],welcome:[261,271],
+  daisy:[432,412],heart:[1508,143],ink:[469,362],letter:[302,272],locket:[287,410],
+  mail:[694,509],oats:[672,167],poppy:[587,624],rings:[466,249],seal:[667,601],
+  posy:[586,628],spray:[400,396],sunset:[1763,420],wax:[154,145],wheat:[639,171],
+  wing:[284,199],stem:[400,638],
 } as const;
 function print(name:keyof typeof sizes,cls?:string) {
   const [width,height]=sizes[name];
@@ -33,9 +32,11 @@ function PortraitPhoto({shot,phone=false}:{shot?:Portrait;phone?:boolean}) {
 }
 
 function Names({couple}:{couple:[string,string]}) {
-  const size=Math.min(1,6.65/Math.max(couple[0].length,couple[1].length+1.6));
-  return <span className={s.names} style={{fontSize:size+"em"}}>
-    <span>{couple[0]}</span> <span>и {couple[1]}</span>
+  const size=Math.max(.42,Math.min(1,6.5/Math.max(...couple.map(name=>name.length))));
+  return <span className={s.names} style={{fontSize:`max(28px,${size}em)`}}>
+    {couple[0] && <span>{couple[0]}</span>}
+    {couple.every(Boolean) && <span className={s.and}> и </span>}
+    {couple[1] && <span>{couple[1]}</span>}
   </span>;
 }
 
@@ -106,12 +107,12 @@ function Album({photos}:{photos:string[]}) {
       {photo(photos[active],"Наша история, кадр "+(active+1))}
       {print("corner",s.corner)}{print("corner",s.corner)}{print("blue",s.blue)}{print("bow",s.bow)}
     </figure>
-    {photos.length>1 && <div className={s.pager}>
+    {photos.length>1 && <><div className={s.pager}>
       <button type="button" aria-label="Предыдущий кадр" onClick={()=>next(-1)}>←</button>
       {photos.map((src,i)=><button type="button" key={i} aria-pressed={i===active}
         aria-label={"Кадр "+(i+1)} onClick={()=>select(i)}>{photo(src,"")}</button>)}
       <button type="button" aria-label="Следующий кадр" onClick={()=>next(1)}>→</button>
-    </div>}
+    </div><small className={s.folio} aria-live="polite">{active+1} / {photos.length}</small></>}
   </div>;
 }
 
@@ -135,24 +136,27 @@ export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
   const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters??d.chapters;
   const scenes:Record<Chapter,[string,ReactNode]>={
     WELCOME:[s.letter,<>{print("posy",s.posy)}<div><h2>{d.greeting}</h2><p>{d.message}</p>{print("heart",s.rule)}</div>
-      <div className={s.mail}>{print("mail")}{print("seal")}</div></>],
+      <div className={s.mail}>{print("mail")}{print("seal")}<Postmark/></div></>],
     COUNTDOWN:[s.date,<>{print("bee",s.bee)}<Almanac date={d.date}/><Stamps start={d.startsAt} title={d.countdown}/></>],
-    GALLERY:[s.memory,<><h2>{h.GALLERY||"Наша история"}</h2>{d.gallery.length>0 && <Album photos={d.gallery}/>}</>],
+    GALLERY:[s.memory,<><h2>{h.GALLERY||"Наша история"}</h2>
+      {d.gallery.length>0 && <Album photos={d.gallery}/>}
+      {d.storyText && <div className={s.story}><p data-story="" data-prose={d.storyText.length>220 || undefined}>{d.storyText}</p></div>}
+    </>],
     TIMELINE:[s.plan,<><h2>{h.TIMELINE||"Программа дня"}</h2>
-      <ol>{d.schedule.map(({time,title,icon},i)=>{
-        const id=icon??eventArt(title);
-        return <li key={i}>{id==="none"?<span/>:print(id==="heart"?"love":id)}<time>{time}</time><span>{title}</span></li>;
-      })}</ol>{print("wheat",s.sprig)}{print("stem",s.stem)}</>],
+      <ol>{d.schedule.map(({time,title,icon},i)=><li key={i}>
+        {icon==="none"?<span/>:<ProgramIcon theme="meadow" title={title} icon={icon}/>}
+        <time>{time}</time><span>{title}</span>
+      </li>)}</ol>{print("wheat",s.sprig)}{print("stem",s.stem)}</>],
     MAP:[s.place,<><h2>{h.MAP||"Место встречи"}</h2>
       {venue.photo && <figure><Image data-venue-photo="" src={venue.photo} width={990} height={620} alt="Фото площадки" unoptimized/>{print("daisy")}</figure>}
       <h3>{venue.name||"Место уточняется"}</h3><p>{venue.address||"Адрес сообщим позже"}</p>{map}</>],
-    TRANSFER:[s.ride,<>{print("bus")}<h2>{h.TRANSFER||"Трансфер"}</h2>
+    TRANSFER:[s.ride,<>{print("bus")}<Journey/><h2>{h.TRANSFER||"Трансфер"}</h2>
       <time>{travel.time}</time><h3>{travel.from}</h3><p>{travel.details}</p></>],
     DRESS_CODE:[s.style,<><div><h2>{h.DRESS_CODE||"Дресс-код"}</h2>
       {dress.colors.length>0 && <><p>Будем рады видеть вас в этих оттенках.</p>
         <div className={s.threads}>{dress.colors.map((color,i)=>
-          <span key={i} role="img" aria-label={"Оттенок "+(i+1)} style={{color}}/>)}</div></>}
-      {print("heart",s.rule)}</div>
+          <span key={i} role="img" aria-label={"Оттенок "+(i+1)} style={{color}}/>)}</div><Needle/></>}
+      </div>
       {dress.photos.length>0 && <div className={s.looks}>{dress.photos.map((src,i)=>
         <figure key={i}>{photo(src,"Пример образа "+(i+1))}</figure>)}</div>}</>],
     WISHLIST:[s.gifts,<>{print("letter")}{print("spray",s.spray)}<h2>{h.WISHLIST||"Наши пожелания"}</h2>

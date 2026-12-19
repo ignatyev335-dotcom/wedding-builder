@@ -85,6 +85,23 @@ try {
     if (!mobile) assert.equal(await find('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
+    const story = "Однажды в июле.\n\nМы встретились на вокзале.";
+    if (edition==="meadow") {
+      const gallery=find("[data-studio-block=GALLERY]");
+      await gallery.locator("button[aria-expanded]").first().click();
+      const field=gallery.locator("textarea");
+      assert.equal(await field.inputValue(),"");
+      await field.fill(story);
+      await saved();
+      const schedule=find("[data-studio-block=TIMELINE]");
+      await schedule.locator("button[aria-expanded]").first().click();
+      const picker=schedule.getByRole("button",{name:"Иконка события 1",exact:true});
+      await picker.click();
+      const heart=schedule.getByRole("button",{name:"Сердце",exact:true});
+      assert.equal(await heart.locator("img").getAttribute("src"),"/invitations/meadow/love.webp");
+      await heart.click();
+      await saved();
+    }
     await step("design");
     await next();
     await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
@@ -155,6 +172,9 @@ try {
     }
     if (edition==="meadow") {
       const paper=guest.locator("[data-edition=meadow]").first();
+      assert.equal(await paper.locator("[data-story]").textContent(),story);
+      assert.equal(await paper.locator("[data-vowly-block=TIMELINE] li img").first().getAttribute("src"),"/invitations/meadow/love.webp");
+      assert.deepEqual((await paper.locator("h1").innerText()).split("\n"),["Михаил","и","Валентина"]);
       assert.equal(await paper.locator("h1").isVisible(),true);
       assert.equal(await paper.locator("table th").count(),7);
       assert.equal(await paper.locator("footer h2").textContent(),"До встречи!");
@@ -171,6 +191,18 @@ try {
       assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }
     assert.ok(await guest.locator('[data-vowly-block=HERO] img').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
+    if (edition==="meadow") {
+      await step("details");
+      const gallery=find("[data-studio-block=GALLERY]");
+      await gallery.locator("button[aria-expanded]").first().click();
+      assert.equal(await gallery.locator("textarea").inputValue(),story);
+      await gallery.locator("textarea").fill("");
+      await saved();
+      await guest.reload();
+      await guest.locator("[data-edition=meadow] h1").first().waitFor();
+      assert.equal(await guest.locator("[data-vowly-block=GALLERY]").count(),0);
+      await step("publish");
+    }
     await guest.close();
     await find(".publish-result > a").waitFor();
     await step("basics");

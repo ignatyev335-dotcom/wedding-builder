@@ -64,6 +64,16 @@ test("Published content is isolated from later edits; corrupt and future snapsho
   assert.equal(publishedView(null), null);
   assert.equal(crewView(snapshot)[0].contactPerson, privateValue);
 });
+test("a text-only story keeps its heading, hidden stories are absent from guest snapshots", () => {
+  const data = {...draft, currentTheme:"EDITORIAL", galleryPhotos:[], storyText:"  В июне.  ", blockHeadings:{GALLERY:"О нас"}};
+  const read = patch => publishedView({version:1,invitation:guestView({...data,...patch})});
+  assert.equal(read({}).storyText,"В июне.");
+  assert.equal(read({}).blockHeadings.GALLERY,"О нас");
+  for (const patch of [{hiddenBlocks:["GALLERY"]},{storyText:"  "},{storyText:42}]) {
+    assert.equal(read(patch).storyText,undefined);
+    assert.equal(read(patch).blockHeadings,undefined);
+  }
+});
 test("Disabled presentation sections do not transmit their hidden content", () => {
   const guest = guestView({
     ...draft, hiddenBlocks: ["COORDINATOR", "GALLERY", "FAQ", "WELCOME", "WISHLIST"],

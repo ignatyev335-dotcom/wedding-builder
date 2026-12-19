@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
-import { eventArt } from "../program-icon";
+import { ProgramIcon } from "../program-icon";
+import { Story } from "../story";
 import s from "./sea.module.css";
 
 const art = "/invitations/sea/";
@@ -96,12 +97,12 @@ function Countdown({start,title}:{start:number;title:string}) {
   </div>;
 }
 
-function Journal({photos,title,demo}:{photos:string[];title:string;demo?:boolean}) {
+function Journal({photos,title,demo,text}:{photos:string[];title:string;demo?:boolean;text?:string}) {
   const [index,setIndex] = useState(0);
   const touch = useRef<[number,number] | null>(null);
   const turn = (step:number)=>setIndex(i=>(i+step+photos.length)%photos.length);
   return <div className={s.book}>
-    <figure onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY]}}
+    {photos.length>0 && <figure onTouchStart={e=>{touch.current=[e.touches[0].clientX,e.touches[0].clientY]}}
       onTouchEnd={e=>{
         if (!touch.current) return;
         const dx=touch.current[0]-e.changedTouches[0].clientX;
@@ -109,10 +110,10 @@ function Journal({photos,title,demo}:{photos:string[];title:string;demo?:boolean
         touch.current=null;
       }}>
       <Image alt={"Наша история, кадр "+(index+1)} src={photos[index]} width={760} height={760} unoptimized/>
-    </figure>
+    </figure>}
     <div className={s.story}>
       <h2>{title}</h2>
-      {demo && <p className={s.caption}>{captions[index]}</p>}
+      {text ? <Story text={text}/> : demo && photos.length>0 && <p className={s.caption}>{captions[index]}</p>}
       {photos.length>1 && <>
         <div className={s.thumbs}>{photos.map((src,i)=><button type="button" key={i} onClick={()=>setIndex(i)} aria-pressed={i===index}>
           <Image unoptimized width={120} height={120} src={src} alt={"Кадр "+(i+1)}/>
@@ -171,14 +172,12 @@ export function SeaInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo
       <svg viewBox="0 0 600 74" aria-hidden="true"><path d="M5 56 Q140 -7 260 40 C377 91 333 -18 293 29 C263 70 441 5 595 50"/></svg>
       <Image unoptimized src={art+"beacon.webp"} alt="" width={487} height={471}/>
     </>],
-    GALLERY:[s.journal,d.gallery.length>0 && <Journal key={d.gallery.length} photos={d.gallery} title={h.GALLERY||"Наша история"} demo={demo}/>],
+    GALLERY:[s.journal,<Journal key={d.gallery.length} photos={d.gallery} title={h.GALLERY||"Наша история"} demo={demo} text={d.storyText}/>],
     TIMELINE:[s.plan,<>
       <h2>{h.TIMELINE||"Программа дня"}</h2>
       <ol>{d.schedule.map(({time,title,icon},i)=>{
-        const kind=icon??eventArt(title);
-        const symbol=kind==="vows"?"rings":kind==="dance"?"music":kind==="welcome"?"glass":kind;
         return <li key={i}>
-          {symbol==="none"?<span/>:<Image src={art+symbol+".webp"} width={220} height={180} unoptimized alt=""/>}
+          {icon==="none"?<span/>:<ProgramIcon theme="sea" title={title} icon={icon}/>}
           <time>{time}</time>{title}
         </li>;
       })}</ol>

@@ -107,6 +107,9 @@ figure:before{top:-.65em;left:-.65em}
 figure:after{bottom:-.65em;right:-.65em;transform:rotate(180deg)}
 figure img{aspect-ratio:1;object-fit:cover;width:100%;touch-action:pan-y}
 .story{padding:8% 9% 4%}
+.book:has(.story:only-child){grid-template-columns:1fr;background:linear-gradient(#fff8edcf,#fff8edcf),url(/invitations/sea/chart.webp) center/cover}
+.book:has(.story:only-child):after{left:92%;height:min(14%,4em)}
+.book:has([data-story]) .story{min-width:0;padding-inline:12%}
 .caption{min-height:4.4em;font-style:italic}
 .thumbs,.arrows{display:flex;gap:5%;align-items:center;justify-content:center;margin-top:4%}
 .thumbs button{width:24%;border:3px solid white;box-shadow:1px 3px 6px #4224}

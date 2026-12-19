@@ -18,9 +18,10 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   const schedule = d.timelineEvents.filter(event => event.title.trim()).map(({time,title,icon})=>({time,title,icon}));
   const faq = d.faqItems.filter(item => item.question.trim() || item.answer.trim()).map(({question,answer})=>({question,answer}));
   const flowers = d.noFlowersEnabled ? d.noFlowersText : "";
+  const story = d.currentTheme === "EDITORIAL" && !after && !hidden?.includes("GALLERY") ? d.storyText?.trim() : undefined;
   const visible: Record<Chapter, boolean> = {
     WELCOME: platform.greetingEnabled && !hidden?.includes("WELCOME"),
-    GALLERY: !hidden?.includes("GALLERY") && d.galleryPhotos.length > 0,
+    GALLERY: !hidden?.includes("GALLERY") && !!(d.galleryPhotos.length || story),
     COUNTDOWN: on.COUNTDOWN && !!ceremonyStart(d.weddingDate,d.ceremonyTime),
     TIMELINE: platform.timelineEnabled && on.TIMELINE && schedule.length > 0,
     DRESS_CODE: platform.dressCodeEnabled && on.DRESS_CODE && !!(d.colorPalette.length || d.dressMoodboard.length),
@@ -51,6 +52,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     message: d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",
     countdown: d.countdownTitle || "До нашей встречи",
     gallery: !thankYouOnly && visible.GALLERY ? d.galleryPhotos : [],
+    storyText: story || undefined,
     schedule, faq, question,
     venue: { name:d.venueName, address:d.venueAddress, photo:d.venuePhoto },
     travel: { time:d.transferTime, from:d.transferMeetingPoint, details:d.transferDescription },

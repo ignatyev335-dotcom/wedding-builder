@@ -51,6 +51,7 @@
 .album :global(.love-story-controls) {display:flex;justify-content:center;align-items:center;gap:18px;position:static;pointer-events:auto}
 .album :global(.love-story-controls) button {display:grid;place-items:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%}
 .program ol {width:fit-content;max-width:100%;margin:auto;text-align:left;font-size:clamp(16px,1.5cqi,21px)}
+.program li>span:last-child {grid-column:3}
 .program li {display:grid;grid-template-columns:auto 34px 1fr;gap:clamp(8px,2cqi,22px);align-items:center;padding:12px 0}
 .program time {font-variant-numeric:tabular-nums;font-size:clamp(22px,3cqi,34px)}
 .venue>img {width:100%;aspect-ratio:1.42;object-fit:cover}

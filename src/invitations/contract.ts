@@ -22,6 +22,7 @@ export type Invitation = {
   message: string;
   countdown: string;
   gallery: string[];
+  storyText?: string;
   schedule: Omit<TimelineEvent, "id">[];
   venue: { name: string; address: string; photo?: string | null };
   travel: { time: string; from: string; details: string };

@@ -14,6 +14,7 @@ export function meadowDemo(demo:WeddingBuilderData):WeddingBuilderData {
     invitationText:"В конце лета мы станем семьёй. Приходите обнимать нас, танцевать на траве и встречать закат за одним длинным столом.",
     weddingDate:"2027-08-14", ceremonyTime:"17:00",
     galleryPhotos:["villa","garden","lake"].map(shot),
+    storyText:"Мы познакомились в электричке. Даня уступил мне место у окна, а через час мы оба пропустили свою остановку.\n\nС тех пор каждое лето возвращаемся на ту станцию. Теперь уже нарочно.",
     timelineEvents:[
       {id:"meet",time:"16:30",title:"Встреча в саду",icon:"welcome"},
       {id:"vows",time:"17:00",title:"Обмен клятвами",icon:"vows"},

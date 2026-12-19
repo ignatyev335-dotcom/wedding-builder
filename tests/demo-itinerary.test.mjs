@@ -28,6 +28,34 @@ test("after the wedding only the new portrait can unlock an album link", async (
   assert.equal(render("new.jpg","javascript:test").thanks.url, undefined);
 });
 
+test("Love Story supports text without photos, respects hiding and never leaks into thanks", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const data = makeEditorialDemo(editorialThemes.find(item => item.slug === "evening-fields"));
+  const render = (patch, after = false) => toInvitation({
+    ...data, galleryPhotos: [], storyText: "  Первая встреча.\n\nВторое лето.  ", ...patch,
+  }, {}, null, "", after, false);
+  assert.ok(render({}).chapters.includes("GALLERY"));
+  assert.equal(render({}).storyText, "Первая встреча.\n\nВторое лето.");
+  assert.equal(render({hiddenBlocks:["GALLERY"]}).storyText, undefined);
+  assert.equal(render({}, true).storyText, undefined);
+  assert.equal(render({storyText:"  "}).chapters.includes("GALLERY"), false);
+  assert.ok(render({storyText:"", galleryPhotos:["one.jpg"]}).chapters.includes("GALLERY"));
+});
+
+test("the two complete programme sets have a distinct illustration for each selectable symbol", async () => {
+  const { existsSync } = await import("node:fs");
+  const { programArt, eventArt } = await import("@/invitations/program-art");
+  const { eventIconCodes } = await import("@/entities/wedding/model");
+  assert.equal(eventArt("ЗАГС"), "vows");
+  for (const theme of ["meadow","sea","fields","amalfi","opera","uzor"]) {
+    const files = eventIconCodes.filter(code => code !== "none").map(code => programArt(theme,code));
+    if (theme === "meadow" || theme === "sea") assert.equal(new Set(files.filter(Boolean)).size, files.length);
+    for (const path of files.filter(Boolean)) assert.ok(existsSync(new URL("../public"+path,import.meta.url)),path);
+  }
+  assert.equal(programArt("meadow","heart"),"/invitations/meadow/love.webp");
+  assert.equal(programArt("sea","vows"),"/invitations/sea/rings.webp");
+});
+
 test("manual event icons survive renaming and old events still use automatic artwork", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const data = makeEditorialDemo(editorialThemes.find(item => item.slug === "in-frame"));
