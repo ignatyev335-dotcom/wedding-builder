@@ -19,22 +19,7 @@ export function PageMotion() {
       });
     }, { rootMargin:"0px 0px -5% 0px" });
     sections.forEach(section => observer.observe(section));
-    const hero = root.querySelector<HTMLElement>("[data-lake]");
-    let frame = 0;
-    function move() {
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        frame = 0;
-        if (hero) hero.style.translate = "0 " + Math.min(scrollY, innerHeight) * .22 + "px";
-      });
-    }
-    move();
-    window.addEventListener("scroll", move, {passive:true});
-    return () => {
-      window.removeEventListener("scroll", move);
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-    };
+    return () => observer.disconnect();
   }, []);
   return null;
 }

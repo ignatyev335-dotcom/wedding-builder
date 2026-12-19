@@ -10,6 +10,12 @@ import { Envelope, PageMotion } from "./motion";
 import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
+const ornaments: Record<string, string> = {
+  "evening-fields": "fields/daisy.webp",
+  "limoni-amalfi": "amalfi/lemons.webp",
+  "vecher-v-opere": "opera/fan.webp",
+  "krasny-uzor": "uzor/v7/corner7.webp",
+};
 const questions = [
   ["Сколько стоит приглашение?", "Создание, публикация и сбор ответов гостей бесплатны. Музыка, личные ссылки и обновления приглашения тоже включены."],
   ["Нужна ли регистрация?", "Начать можно без регистрации. Чтобы продолжить на другом устройстве, сначала войдите в кабинет в том браузере, где создали приглашение."],
@@ -26,14 +32,14 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
     <ProductPreviewBridge screen="landing"/>
     <PageMotion/>
     <section className={s.hero} data-product-section="hero">
-      <div className={s.heroImage} data-lake><Image src="/vowly/landing/lake.webp" fill preload unoptimized alt=""/></div>
+      <div className={s.heroImage}><Image src="/vowly/landing/veil.webp" fill preload unoptimized alt=""/><span aria-hidden="true">Вдвоём</span></div>
       <header className={s.mast}>
         <a className={s.brand} href="#top" aria-label="Пара зовёт">пара зовёт.</a>
         <nav aria-label="Разделы сайта"><a href="#templates">Оформление</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
         <Link className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</Link>
       </header>
       <div className={s.words} data-enter>
-        <p className={s.label} data-product-field="landing.badge">{copy.badge || "Студия Пара зовёт"}</p>
+        <p className={s.label} data-product-field="landing.badge">{copy.badge || "Онлайн-конструктор"}</p>
         <h1 data-product-field="landing.title">{copy.title || <>Свадебные<br/><em>приглашения</em></>}</h1>
         <p className={s.lead} data-product-field="landing.subtitle">{copy.subtitle || "Ваше фото, любимая песня и все детали свадьбы на одной странице."}</p>
         <div className={s.actions}>
@@ -47,65 +53,26 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       </div>
     </section>
     <section className={s.gallery} data-product-section="designs" id="templates">
-      <div className={s.showcase}>
-        <Link className={s.print} href="/demo/in-frame" aria-label="Открыть приглашение Вдвоём" prefetch={false}>
-          <Image fill src="/vowly/landing/cover-2027.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
-          <strong>{sample.partnerOneName} <i>и</i> {sample.partnerTwoName}</strong>
-        </Link>
-        <div className={s.heading}>
-          <p className={s.label}>Дизайн приглашения</p>
-          <h2><em>{theme.name}</em></h2>
-          <p className={s.collectionNote}>Ваш портрет на обложке, письмо близким и история в фотографиях. Выберите оттенки, добавьте музыку и укажите место встречи.</p>
-          <Link className={s.lineLink} href="/demo/in-frame" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
-        </div>
+      <div className={s.heading}>
+        <h2>Коллекция <em>приглашений</em></h2>
+        <p>Откройте любой пример и посмотрите, что увидят гости.</p>
       </div>
-      <div className={s.showcase}>
-        <Link className={s.print} href="/demo/evening-fields" aria-label="Открыть приглашение Вечер в полях" prefetch={false}>
-          <Image fill src="/invitations/fields/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
-          <strong>Алиса <i>и</i> Даниил</strong>
-        </Link>
-        <div className={s.heading}>
-          <p className={s.label}>Авторский дизайн</p>
-          <h2><em>Вечер в полях</em></h2>
-          <p className={s.collectionNote}>Закатный свет, полевые цветы и тёплая фактура льна. Для свадьбы под открытым небом.</p>
-          <Link className={s.lineLink} href="/demo/evening-fields" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
-        </div>
-      </div>
-      <div className={s.showcase}>
-        <Link className={s.print} href="/demo/limoni-amalfi" aria-label="Открыть приглашение Лимоны Амальфи" prefetch={false}>
-          <Image fill src="/invitations/amalfi/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
-          <strong>Алиса <i>и</i> Даниил</strong>
-        </Link>
-        <div className={s.heading}>
-          <p className={s.label}>Авторский дизайн</p>
-          <h2><em>Лимоны Амальфи</em></h2>
-          <p className={s.collectionNote}>Лимонные ветви, синяя майолика и летнее солнце итальянского побережья.</p>
-          <Link className={s.lineLink} href="/demo/limoni-amalfi" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
-        </div>
-      </div>
-      <div className={s.showcase}>
-        <Link className={s.print} href="/demo/vecher-v-opere" aria-label="Открыть приглашение Вечер в опере" prefetch={false}>
-          <Image fill src="/invitations/opera/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
-          <strong>Алиса <i>и</i> Даниил</strong>
-        </Link>
-        <div className={s.heading}>
-          <p className={s.label}>Авторский дизайн</p>
-          <h2><em>Вечер в опере</em></h2>
-          <p className={s.collectionNote}>Чёрно-белые фотографии, бархат цвета бордо и золотые веера. Свадьба как театральная премьера.</p>
-          <Link className={s.lineLink} href="/demo/vecher-v-opere" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
-        </div>
-      </div>
-      <div className={s.showcase}>
-        <Link className={s.print} href="/demo/krasny-uzor" aria-label="Открыть приглашение Красный узор" prefetch={false}>
-          <Image fill src="/invitations/uzor/cover.webp" alt="" sizes="(max-width:700px) 75vw, 410px"/>
-          <strong>Алиса <i>и</i> Даниил</strong>
-        </Link>
-        <div className={s.heading}>
-          <p className={s.label}>Авторский дизайн</p>
-          <h2><em>Красный узор</em></h2>
-          <p className={s.collectionNote}>Алая вышивка на белом льне. Дата свадьбы в пяльцах, а до заветного дня отсчитывают время четыре узорных рушника.</p>
-          <Link className={s.lineLink} href="/demo/krasny-uzor" prefetch={false}>Смотреть приглашение <ArrowUpRight size={16}/></Link>
-        </div>
+      <div className={s.editions}>
+        {selectableEditorialThemes.map(item => {
+          const demo = makeEditorialDemo(item);
+          const ornament = ornaments[item.slug];
+          return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
+            prefetch={false} aria-label={"Открыть приглашение " + item.name}>
+            <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
+              <span className={s.portrait}>
+                <Image fill src={ornament && demo.coverPhoto || "/vowly/landing/cover-2027.webp"} alt="" sizes="(max-width:740px) 85vw, 36vw"/>
+              </span>
+              {ornament && <Image className={s.ornament} src={"/invitations/" + ornament} width={280} height={280} alt=""/>}
+              <span className={s.signature}>{demo.partnerOneName} <i>и</i> {demo.partnerTwoName}</span>
+            </span>
+            <strong>{item.name}<ArrowUpRight size={18}/></strong>
+          </Link>;
+        })}
       </div>
     </section>
     <section className={s.spread} id="how" data-product-section="how">
@@ -113,7 +80,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <div>
         <p className={s.label}>Примерка обложки</p>
         <h2>Впишите<br/><em>ваши имена</em></h2>
-        <p>Посмотрите, как они будут звучать вместе. Оформление и дату перенесём в редактор.</p>
+        <p>Введите имена и дату свадьбы. Когда откроете редактор, они уже будут на обложке.</p>
         <CinemaDialog kind="cover" label="Примерить обложку" data={{ theme, photo:sample.coverPhoto, first:sample.partnerOneName, second:sample.partnerTwoName, date:sample.weddingDate }}/>
       </div>
     </section>

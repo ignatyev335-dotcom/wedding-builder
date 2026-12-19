@@ -166,9 +166,11 @@
 .welcome .accessInline { display: flex; align-items: center; gap: 7px; font-size: .72rem !important; color: #e9efee; }
 .catalog { border-left: 1px solid #e5eeec; padding-inline: clamp(18px,3vw,48px); align-self: stretch; display: grid; align-content: center; }
 .catalogHead { margin-bottom: 16px; font: 500 clamp(1.35rem,2vw,2rem)/1.2 var(--studio-display); color: #1e3c3e; letter-spacing: -.018em; }
-.catalogGrid { min-width: 0; display: grid; grid-template-columns: minmax(0,260px); justify-content:center; gap: clamp(7px,1vw,15px); }
-.catalogCard { min-width: 0; display: grid; grid-template-rows: auto 1fr; gap: 7px; color: #3c4938; border: 1px solid #d6e0de; padding: clamp(4px,.65vw,9px); border-radius: 4px; background: #f5f8f7; }
-.catalogCard:hover { border-color: #9f8c5f; background: #f3eedd; }
+.catalogGrid { min-width: 0; display: grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:16px 12px; }
+.catalogCard { grid-column:span 2; min-width:0; display:grid; align-content:start; gap:6px; }
+.catalogCard:nth-child(-n+2) { grid-column:span 3; }
+.catalogCard:nth-child(-n+2) .catalogCover { aspect-ratio:6/5; }
+.catalogCard:hover .catalogName { text-decoration:underline; text-underline-offset:4px; }
 .catalogCover { display: block; position: relative; aspect-ratio: 4 / 5; min-width: 0; overflow: hidden; background: #ebe6d7; }
 .catalogCover > :first-child { width: 100%; height: 100%; }
 .catalogName { display: flex; gap: 3px; color: #31494b; justify-content: space-between; align-items: center; font-size: clamp(.67rem,1vw,.88rem); font-weight: 550; min-width: 0; min-height: 30px; overflow-wrap: anywhere; line-height: 1.2; }
@@ -207,7 +209,11 @@
   .headingTools { justify-content: space-between; }
   .mastInner { min-height: 52px; }
   .accountName { max-width: min(48vw, 156px); }
-  .catalogName { display: block; }
+  .catalogGrid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .catalogGrid .catalogCard { grid-column:span 1; }
+  .catalogGrid .catalogCard:first-child { grid-column:span 2; }
+  .catalogCard:nth-child(2) .catalogCover { aspect-ratio:4/5; }
+  .catalogName { display: block; font-size:13px; }
   .catalogName svg { display: none; }
   .footer { margin-top: 24px; }
 }

@@ -322,7 +322,7 @@ function FirstProject({ guest }: { guest: boolean }) {
         {guest && <p className={shell.accessInline}><LockKeyhole size={14} aria-hidden /> Можно начать без регистрации</p>}
       </div>
       <div className={shell.catalog}>
-        <h3 className={shell.catalogHead}>Пример приглашения</h3>
+        <h3 className={shell.catalogHead}>Коллекция приглашений</h3>
         <div className={shell.catalogGrid}>
           {selectableEditorialThemes.map((theme) => {
             const demo = makeEditorialDemo(theme);

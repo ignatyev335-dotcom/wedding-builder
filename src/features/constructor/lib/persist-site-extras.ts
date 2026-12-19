@@ -191,7 +191,8 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
   let saved = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let running: Promise<string | undefined> | undefined;
-  let media: Promise<void> | undefined;
+  type MediaFailure = { error: unknown };
+  let media: Promise<MediaFailure | undefined> | undefined;
   let disposed = false;
   let conflict = false;
 
@@ -293,20 +294,27 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
   // during that window must wait. Save each changed asset before applying the
   // next one so an MP3 and a gallery aren't sent together in a single request.
   function enqueueMedia(task: () => Promise<void>) {
-    const queued = (media ?? Promise.resolve()).then(async () => {
+    // A conversion failure belongs to this file, not to the next upload.
+    // Keep it on the publication barrier; a failed PATCH still stops the queue.
+    let failed: MediaFailure | undefined;
+    const queued = (media ?? Promise.resolve(undefined)).then(async (earlier) => {
       if (disposed || conflict) throw new Error("Сначала обновите редактор.");
       update({ phase: "saving", message: "Обрабатываем файл…" });
       try {
         await task();
       } catch (error) {
         if (saved === revision) update({ phase: "idle", message: "Файл не загружен" });
-        throw error;
+        failed = { error };
+        return earlier ?? failed;
       }
       if (saved === revision) update({ phase: "saved", message: "Сохранено" });
       await flush();
+      return earlier;
     });
     media = queued;
-    return queued.finally(() => {
+    return queued.then(() => {
+      if (failed) throw failed.error;
+    }).finally(() => {
       if (media === queued) media = undefined;
     });
   }
@@ -316,7 +324,10 @@ export function watchEditorSaves(report: (status: EditorSaveStatus) => void) {
     siteId, enqueueMedia, syncTimings: reconcile,
     hasUnsavedChanges: () => Boolean(media) || saved !== revision,
     async flush() {
-      while (media) await media;
+      while (media) {
+        const failure = await media;
+        if (failure) throw failure.error;
+      }
       return flush();
     },
   };

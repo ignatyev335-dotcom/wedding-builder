@@ -321,6 +321,29 @@ test("publishing waits for converted files; separate large fields never share a 
   } finally { stop(); }
 });
 
+test("a broken photo does not discard an already queued song or silently allow publication", async () => {
+  reset();
+  const photo = Promise.withResolvers();
+  const calls = [];
+  globalThis.fetch = async (_, options) => {
+    calls.push(JSON.parse(options.body));
+    return Response.json({ id: base.siteId, draftVersion: nextVersion });
+  };
+  const stop = save.watchEditorSaves(() => {});
+  try {
+    const cover = registerMedia(base.siteId, () => photo.promise, store.getState().setHeroImageDesktop);
+    const song = registerMedia(base.siteId, async () => "audio", value => store.getState().setCustomMusic(value, "song"));
+    const publish = save.persistSiteExtras();
+    photo.reject(new Error("broken photo"));
+    const results = await Promise.allSettled([cover, song, publish]);
+    assert.deepEqual(results.map(r => r.status), ["rejected", "fulfilled", "rejected"]);
+    assert.equal(calls.length, 1);
+    assert.equal(calls[0].customMusicDataUrl, "audio");
+    assert.equal(store.getState().heroImageDesktop, null);
+    assert.equal(await save.persistSiteExtras(), nextVersion);
+  } finally { stop(); }
+});
+
 test("failed decoding blocks a waiting publish, but does not block the next edit", async () => {
   reset();
   const stop = save.watchEditorSaves(() => {});
