@@ -60,7 +60,7 @@
   gap: 7px;
   color: var(--wine);
 }
-.panel .link { font-size: 13px; }
+.panel .link { font-size: 13px; padding-inline: clamp(8px, 3cqi, 14px); border-radius: 999px; }
 .panel .primary {
   min-height: 47px;
   margin-top: 16px;
@@ -374,7 +374,7 @@
 .panel .publication:has(+ .deskSheet:not([hidden])) { margin:0 0 14px; }
 .publication > svg { color: var(--wine); }
 .publication p { margin: 5px 0; }
-.panel .publication .link { white-space: nowrap; padding: 0 3px; }
+.panel .publication .link { white-space: nowrap; }
 .address {
   display:flex;
   align-items:baseline;
@@ -513,7 +513,6 @@
   .panel .nav button svg { width: 15px; height: 15px; }
   .panel .publication { grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:12px; }
   .panel .publication > svg { display:none; }
-  .panel .publication .link { min-height:44px; padding:0; font-size:13px; }
   .panel .roster .guest { padding-inline: 9px; }
 }
 @container guest-desk (max-width: 325px) {

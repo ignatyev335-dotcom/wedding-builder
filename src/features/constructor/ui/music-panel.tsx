@@ -144,7 +144,7 @@ export function MusicPanel() {
         </div>
         {(selectedUrl || musicTrack) && (
           <button type="button" disabled={busy} aria-label="Убрать музыку из приглашения"
-            onClick={() => choose(null)}><Trash2 size={16} aria-hidden /> Убрать</button>
+            onClick={() => choose(null)}><Trash2 size={16} aria-hidden /><span>Убрать</span></button>
         )}
         <audio ref={player} hidden preload="none" src={customMusicDataUrl ?? undefined}
           onPause={event => { if (event.currentTarget.paused) setPlaying(undefined); }}

@@ -101,9 +101,17 @@
 .chosen .listen:where([data-playing="false"]) { background: var(--sheet); }
 .music .listen svg { fill: currentColor; }
 .library [data-selected="true"] .name strong { color: var(--wine); }
+.music .select, .music .chosen button:not(.listen) {
+  padding-inline: clamp(8px, 3cqi, 14px);
+  border-radius: 999px;
+}
 .music .library .select[aria-pressed="true"] { font-weight: 600; }
+@container editor (max-width: 360px) {
+  .music .chosen button:not(.listen) { width: 44px; border-radius: 50%; }
+  .chosen button span { display: none; }
+  .music .select { padding-inline: 6px; }
+}
 @media (hover: hover) {
   .music .listen:hover { background: var(--wine); color: var(--sheet); }
-  .music .select:hover, .music .chosen button:hover { text-decoration: underline; text-underline-offset: 4px; }
   .music .filters button:hover, .music .local .upload:hover { border-color: var(--wine); }
 }
