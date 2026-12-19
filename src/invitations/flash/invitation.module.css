@@ -143,8 +143,8 @@
   .names{font-size:22.5cqw}
   .lip{top:94cqw;right:3%;width:31%;transform:rotate(5deg)}
   .star{top:7%;left:79%;width:16%}
-  .title:before{width:10%;top:auto;bottom:8%;right:6%}
-  .title:after{width:9%;top:auto;bottom:24%;right:auto;left:2%}
+  .title:before{width:8.5%;top:auto;bottom:8%;right:2%}
+  .title:after{width:8%;top:auto;bottom:24%;right:auto;left:1.75%}
   .choose{top:3%;bottom:auto}
   .date{display:block;padding:14% 6% 12%}
   .month{width:78%;margin:0 auto 14%}
