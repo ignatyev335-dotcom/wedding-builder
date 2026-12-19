@@ -85,6 +85,29 @@ export function PublicInvitation({
   useEffect(() => {
     if (!ready || !rootRef.current || !("IntersectionObserver" in window)) return;
 
+    const edition = rootRef.current.querySelector("article[data-edition]");
+    if (edition) {
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      // Start on entry rather than hiding offscreen content: jump links, search
+      // and a restored scroll position must work even before the observer runs.
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const scene = entry.target;
+          observer.unobserve(scene);
+          if (scene.matches(":focus-within, :target")) continue;
+          const interactive = scene.querySelector("a[href], button, input, select, textarea, summary");
+          scene.classList.add(interactive ? invitationStyle.fade : invitationStyle.rise);
+        }
+      });
+      for (const scene of edition.querySelectorAll(
+        'section[data-vowly-block]:not([data-vowly-block="HERO"], [data-vowly-block="POST_WEDDING"]), [data-sea-chapters] > section, :scope > footer',
+      )) {
+        if (scene.getBoundingClientRect().top >= window.innerHeight) observer.observe(scene);
+      }
+      return () => observer.disconnect();
+    }
+
     // Animating a moving touch target can cause the first tap to miss. Leave real
     // controls stable; the cover and non-interactive blocks retain their motion.
     const elements = [...rootRef.current.querySelectorAll<HTMLElement>(
