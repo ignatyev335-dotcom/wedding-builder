@@ -2,7 +2,7 @@ import { editionForSlug } from "@/invitations/registry";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
-import { tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
+import { defaultThanks, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
@@ -204,7 +204,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     postWeddingHeroImage: null,
     postWeddingPhotoUrl: "",
     postWeddingThankYouText:
-      "Спасибо, что разделили с нами этот день. Мы собрали здесь фотографии, к которым хочется возвращаться снова и снова.",
+      defaultThanks,
     rsvpQuestionSettings: {
       plusOne: true,
       food: true,

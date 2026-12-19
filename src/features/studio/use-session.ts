@@ -4,16 +4,12 @@ import {useEffect, useRef, useState} from "react";
 import type {WeddingBuilderData} from "@/entities/wedding/model";
 import {useWeddingStore} from "@/features/constructor/model/wedding-store";
 import {editorHasUnsavedChanges, flushPendingEdits, watchEditorSaves, type EditorSaveStatus} from "@/features/constructor/lib/persist-site-extras";
-import {draftHistory} from "./history";
 import {isStudioStep} from "./visits";
 
 export function useSession(initialData:WeddingBuilderData, visualPreview:boolean, step:string) {
   const [sync, setSync] = useState<EditorSaveStatus>({ phase: "idle", message: "Открываем…" });
   const project = useRef<WeddingBuilderData | null>(null);
   const ready = useWeddingStore((state) => state.initializedSiteId === initialData.siteId);
-  const [history]=useState(draftHistory);
-  const [buttons,setButtons]=useState(history.status);
-  const restoring=useRef(false);
   const firstVisits = useRef(new Set<string>());
   useEffect(() => {
     const id = initialData.siteId;
@@ -47,10 +43,6 @@ export function useSession(initialData:WeddingBuilderData, visualPreview:boolean
 
   const sessionKey = visualPreview ? initialData : initialData.siteId;
   useEffect(() => {
-    const untrack = useWeddingStore.subscribe((next,prev)=>{
-      if (restoring.current || next.siteId!==initialData.siteId) return;
-      if (history.record(prev,next,performance.now())) setButtons(history.status());
-    });
     const stop = watchEditorSaves(setSync);
     const visibility = () => { if (document.visibilityState === "hidden") flushPendingEdits(); };
     const leave = (event: BeforeUnloadEvent) => {
@@ -65,22 +57,11 @@ export function useSession(initialData:WeddingBuilderData, visualPreview:boolean
     window.addEventListener("beforeunload", leave);
     return () => {
       stop();
-      untrack();
       document.removeEventListener("visibilitychange", visibility);
       window.removeEventListener("pagehide", flushPendingEdits);
       window.removeEventListener("online", flushPendingEdits);
       window.removeEventListener("beforeunload", leave);
     };
-  }, [sessionKey,initialData.siteId,history]);
-
-  function restore(redo:boolean) {
-    const patch=history.move(redo);
-    if (!patch) return;
-    restoring.current=true;
-    try {
-      useWeddingStore.setState(patch);
-      setButtons(history.status());
-    } finally { restoring.current=false; }
-  }
-  return {ready,sync,buttons,restore,split:history.split};
+  }, [sessionKey]);
+  return {ready,sync};
 }

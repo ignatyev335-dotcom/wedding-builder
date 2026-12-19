@@ -92,7 +92,7 @@
 .program ol{list-style:none;text-align:left;position:relative;padding:0 0 34% 21%;max-width:580px;margin:auto}
 .program ol:before{content:"";position:absolute;inset:auto auto 0 -7%;width:62%;aspect-ratio:529/606;background:url(/invitations/uzor/garden.webp) bottom left/contain no-repeat;z-index:-1}
 .program li{display:grid;grid-template-columns:24% 1fr;align-items:center;padding:12px 0}
-.program li img{grid-row:1/3;grid-column:1;width:70%;height:auto}
+.program li :is(img,svg){grid-row:1/3;grid-column:1;width:70%;height:auto}
 .program time{font-size:1.38em;color:var(--wine)}
 .program li span{grid-column:2}
 .scene .place{max-width:1140px}

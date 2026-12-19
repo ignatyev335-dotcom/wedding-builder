@@ -1,5 +1,6 @@
 "use client";
 
+import { defaultThanks, legacyThanks } from "@/entities/wedding/model";
 import { Eye, Heart } from "lucide-react";
 import { useState } from "react";
 
@@ -16,7 +17,7 @@ export function ConstructorSidebar(props: SidebarProps) {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const {
-    siteId,
+    siteId, currentTheme,
     postWeddingAutoEnabled, postWeddingHeroImage, postWeddingPhotoUrl, postWeddingThankYouText,
     setPostWeddingAutoEnabled, setPostWeddingHeroImage, setPostWeddingPhotoUrl, setPostWeddingThankYouText,
   } = useWeddingStore();
@@ -92,14 +93,14 @@ export function ConstructorSidebar(props: SidebarProps) {
                   </button>
                 )}
                 <small>
-                  Можно поставить уже свадебный кадр: платье, букет, первый танец или общее фото.
+                  Без нового фото гости увидят только благодарность. Обложка приглашения и Love Story останутся в редакторе.
                 </small>
               </label>
               <ChapterHeading code="POST_WEDDING"/>
               <label className="constructor-field">
                 <span>Текст благодарности</span>
                 <textarea
-                  value={postWeddingThankYouText}
+                  value={currentTheme === "EDITORIAL" && postWeddingThankYouText === legacyThanks ? defaultThanks : postWeddingThankYouText}
                   maxLength={1200}
                   onChange={(event) =>
                     setPostWeddingThankYouText(event.target.value)
@@ -120,7 +121,7 @@ export function ConstructorSidebar(props: SidebarProps) {
                   onBlur={flushPendingEdits}
                 />
                 <small>
-                  Love Story останется на сайте, а эта ссылка откроет гостям готовые фотографии после свадьбы.
+                  Кнопка «Смотреть фотографии» появится, когда вы добавите свадебный снимок и ссылку на альбом.
                 </small>
               </label>
             </div>

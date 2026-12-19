@@ -62,10 +62,7 @@ try {
     const groom = find("[name=partnerOneName]");
     await groom.fill("Михаил");
     await saved();
-    await page.getByRole("button",{name:"Отменить",exact:true}).click();
-    assert.equal(await groom.inputValue(),"Александр");
-    await saved();
-    await page.getByRole("button",{name:"Повторить",exact:true}).click();
+    assert.equal(await page.getByRole("button",{name:/^(Отменить|Повторить)$/}).count(),0);
     assert.equal(await groom.inputValue(),"Михаил");
     await saved();
     await next();
@@ -132,9 +129,9 @@ try {
     await find(".publish-result > a").waitFor();
     await step("basics");
     assert.equal(await groom.inputValue(), width === 320 ? "Михаил-Александр" : "Михаил");
-    assert.ok(await page.getByRole("button",{name:"Отменить",exact:true}).isDisabled());
+    assert.equal(await page.locator("[data-studio-tab] span[aria-hidden]").count(),0);
     await page.close();
-    console.log("PASS",width,edition,"five steps, history, guest, persistence, publish");
+    console.log("PASS",width,edition,"five steps, direct navigation, guest, persistence, publish");
   }
   assert.deepEqual(errors,[]);
 } finally { await browser.close(); }

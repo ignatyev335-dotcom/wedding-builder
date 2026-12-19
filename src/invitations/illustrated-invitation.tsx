@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ProgramIcon } from "./program-icon";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "./contract";
@@ -36,14 +37,6 @@ function Month({date,s}:{date:Date;s:Styles}) {
       {Array.from({length},(_,i)=><span key={i} style={i===0?{gridColumnStart:offset+1}:undefined}
         aria-current={i+1===date.getUTCDate()?"date":undefined}>{i+1}</span>)}</div>
   </div>;
-}
-
-function eventArt(text:string) {
-  if (/встреч|сбор|аперитив/i.test(text)) return "welcome";
-  if (/церемон|роспись|регистрац|клятв/i.test(text)) return "vows";
-  if (/ужин|банкет|фуршет/i.test(text)) return "dinner";
-  if (/танц|дискотек|танец/i.test(text)) return "dance";
-  return /торт|десерт/i.test(text) ? "cake" : "neutral";
 }
 
 function Album({photos,s,thumbnails}:{photos:string[];s:Styles;thumbnails:boolean}) {
@@ -132,8 +125,8 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
     GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{d.gallery.length>0 && <Album thumbnails={uzor} s={s} key={d.gallery.length} photos={d.gallery}/>}</div>,
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
-      <ol>{d.schedule.map(({time,title},index)=>
-        <li key={index}><time>{time}</time><Image width={34} height={34} unoptimized src={art+"event-"+(uzor && eventArt(title)==="cake" ? "neutral" : eventArt(title))+".webp"} alt=""/><span>{title}</span></li>)}</ol>
+      <ol>{d.schedule.map(({time,title,icon},index)=>
+        <li key={index}><time>{time}</time><ProgramIcon icon={icon} title={title} art={art}/><span>{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.place}>{title("MAP","Место встречи")}<div className={s.venue}>
       {venue.photo && <div className={s.arch}><span aria-hidden="true"/><Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/></div>}
@@ -201,7 +194,7 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
     rows.push(...left.map(section));
   }
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition={edition} data-layered={layered || undefined} lang="ru">
-    {!rehearsal && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
+    {!rehearsal && (!thanks || d.portrait) && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       {d.portrait && <div className={s.picture}><Photo s={s} photo={d.portrait}/><Photo s={s} phone photo={d.mobilePortrait ?? d.portrait}/></div>}
       <div className={s.caption}><small>{thanks?"После свадьбы":"Приглашение на свадьбу"}</small><h1 data-long={d.couple.join("").length>13 || undefined}>{d.couple[0]} <span>{opera ? <i>и</i> : "и"} {d.couple[1]}</span></h1>
         {uzor && valid && <time dateTime={d.date.slice(0,10)}>{day.toLocaleDateString("ru",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/\s*г\.$/,"")}</time>}
@@ -211,10 +204,11 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
     {!rehearsal && thanks && <section className={s.scene} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
       <div><h2>{h.POST_WEDDING || "Спасибо, что были рядом"}</h2><p>{thanks.text}</p>
         {thanks.url && <a className={s.link} href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
+        {d.signature !== undefined && <p><Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link></p>}
       </div>
     </section>}
     {rows}
-    {!rehearsal && <footer className={s.signoff}>
+    {!rehearsal && !thanks && <footer className={s.signoff}>
       <small>С любовью</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
     </footer>}

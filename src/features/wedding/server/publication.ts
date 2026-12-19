@@ -1,3 +1,4 @@
+import { eventIconCodes } from "@/entities/wedding/model";
 import { randomBytes } from "node:crypto";
 import { isDeepStrictEqual } from "node:util";
 import { Prisma } from "@prisma/client";
@@ -27,7 +28,7 @@ type PublicSite = {
   publishedSnapshot: Prisma.JsonValue | null;
 };
 
-const timelineSchema = z.array(z.object({ id: z.string(), time: z.string(), title: z.string() }));
+const timelineSchema = z.array(z.object({ icon: z.enum(eventIconCodes).optional().catch(undefined), id: z.string(), time: z.string(), title: z.string() }));
 const paletteSchema = z.array(z.string());
 function parseField<T>(raw: string | null, schema: z.ZodType<T>, fallback: T): T {
   if (!raw) return fallback;

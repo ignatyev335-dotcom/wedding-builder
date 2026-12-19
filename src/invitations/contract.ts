@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { BlockHeadings } from "@/entities/wedding/model";
+import type { BlockHeadings, TimelineEvent } from "@/entities/wedding/model";
 
 // The renderer can only see public, display-ready information. No editor,
 // authentication, response records, payment state or live store.
@@ -22,7 +22,7 @@ export type Invitation = {
   message: string;
   countdown: string;
   gallery: string[];
-  schedule: { time: string; title: string }[];
+  schedule: Omit<TimelineEvent, "id">[];
   venue: { name: string; address: string; photo?: string | null };
   travel: { time: string; from: string; details: string };
   dress: { colors: string[]; photos: string[] };

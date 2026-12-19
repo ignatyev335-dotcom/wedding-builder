@@ -2,7 +2,7 @@
 
 import {
   ArrowLeft, ArrowRight, Check, CloudAlert, UserRound,
-  Eye, Pencil, LoaderCircle, Heart, Palette, Rows3, Send, Undo2, Redo2, UsersRound,
+  Eye, Pencil, LoaderCircle, Heart, Palette, Rows3, Send, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { QuickEdit } from "./quick-edit";
@@ -100,7 +100,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   const step = expanded ? "preview" : screen.step === "details" ? "details" : tab !== "design" ? tab
     : design === "cover" && coverTool === "text" ? "text" : design;
-  const {ready,sync,buttons,restore,split} = useSession(initialData,visualPreview,step);
+  const {ready,sync} = useSession(initialData,visualPreview,step);
   const published = useWeddingStore((state) => state.status === "PUBLISHED");
   const draftVersion = useWeddingStore((state) => state.draftVersion);
   // Keep the last confirmed state while switching panels. The first render of
@@ -116,6 +116,10 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const view = usePreviewChapters(ready && !guests,
     bookMode ? "BOOK" : designTheme === "VILLA_TOSCANA" || designTheme === "FIREBIRD" ? designTheme : undefined);
   const { canvas, aim, sections } = view;
+  const afterPhoto = useWeddingStore(state => state.postWeddingHeroImage);
+  useEffect(() => {
+    if (tab === "after" && designTheme === "EDITORIAL") aim(afterPhoto ? "HERO" : "POST_WEDDING");
+  }, [tab, designTheme, afterPhoto, aim]);
   // Aim once on entering Style (including a direct link). Switching palettes
   // or finishes must not pull the reader back to the first chapter.
   const decorChapter = sections.includes("WELCOME") ? "WELCOME" : sections.find(code => code !== "HERO");
@@ -179,7 +183,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
 
   const guestArea = useRef<GuestSection | undefined>(screen.step==="guests" ? screen.area : undefined);
   const navigate = useCallback((to:Screen) => {
-    split();
     flushPendingEdits();
     setExpanded(false);
     setQuick(undefined);
@@ -204,7 +207,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     if (to.step === "design" && to.area === "date") aim(sections.includes("WELCOME") ? "WELCOME" : "COUNTDOWN");
     else if (to.step === "details") aim(to.tool === "gallery" ? "GALLERY" : to.tool ? "HERO" : decorChapter);
     else if (to.step !== "design" || to.area === "templates" || to.area === "cover") aim("HERO");
-  }, [aim, coverFeed, decorChapter, initialData.siteId, screen.step, sections, split, visualPreview]);
+  }, [aim, coverFeed, decorChapter, initialData.siteId, screen.step, sections, visualPreview]);
 
   const go = useCallback((page:StudioTab, section?:ContentBlockCode | "HERO") => {
     navigate(initialScreen(page, undefined, section === "RSVP" ? "rsvp" : undefined, section === "GALLERY", true));
@@ -271,7 +274,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }
   return (
     <StudioCoverDeviceContext.Provider value={coverMode}>
-      <main className={`${s.studio} ${polish.shell} ${a.shell}`} data-step={screen.step} onPointerDownCapture={split} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}
+      <main className={`${s.studio} ${polish.shell} ${a.shell}`} data-step={screen.step} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}
         onPlayCapture={event => {
           event.currentTarget.querySelectorAll("audio").forEach(track => {
             if (track !== event.target && !track.paused) track.pause();
@@ -299,10 +302,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               </div>
             </header>
             <div className={s.actions}>
-              {!visualPreview && <>
-                <button className={a.history} type="button" aria-label="Отменить" title="Отменить" disabled={!buttons.undo} onClick={()=>restore(false)}><Undo2 size={19}/></button>
-                <button className={a.history} type="button" aria-label="Повторить" title="Повторить" disabled={!buttons.redo} onClick={()=>restore(true)}><Redo2 size={19}/></button>
-              </>}
                 {!visualPreview && <a className={s.projectsLink} href={accountHref} aria-label="Личный кабинет" title="Личный кабинет"
                   onClick={event => {
                     if (!editorHasUnsavedChanges() || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -320,11 +319,11 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             </div>
           </div>
           <nav className={a.steps} aria-label="Редактор приглашения">
-            {steps.map((key,i) => {
+            {steps.map(key => {
               const [title,Icon] = nav[key];
               return <button key={key} type="button" data-studio-tab={key} aria-current={key===screen.step ? "page" : undefined}
                 onClick={()=>navigate(key==="design" ? {step:key,area:"templates"} : {step:key})}>
-                <span aria-hidden>0{i+1}</span><Icon size={19} aria-hidden/>{title}
+                <Icon size={19} aria-hidden/>{title}
               </button>;
             })}
           </nav>
@@ -363,7 +362,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                     <div className={panels.tools} data-studio-tool={tab}>
                       {tab === "media" ? <>
                         <MediaPanel scope={tool === "gallery" ? "gallery" : "all"}/>
-                      </> : <Extras key={tab} activeTab="after" onPreview={button => openPreview("HERO", button)}/>}
+                      </> : <Extras key={tab} activeTab="after" onPreview={button => openPreview(designTheme === "EDITORIAL" && !afterPhoto ? "POST_WEDDING" : "HERO", button)}/>}
                     </div>
                   )}
               </div>

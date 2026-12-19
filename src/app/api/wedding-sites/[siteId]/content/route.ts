@@ -1,3 +1,4 @@
+import { eventIconCodes } from "@/entities/wedding/model";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
@@ -62,6 +63,7 @@ const contentSchema = z.object({
   moduleVisibility: z.record(z.enum(optionalModules), z.boolean()),
   hiddenBlocks: z.array(z.enum(extraBlockCodes)).max(extraBlockCodes.length).refine(unique).optional(),
   timelineEvents: z.array(z.object({
+    icon: z.enum(eventIconCodes).optional(),
     id: z.string().min(1).max(100),
     time,
     title: z.string().max(240),

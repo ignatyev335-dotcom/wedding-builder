@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { EventSymbol } from "../program-icon";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import type { Chapter, Presentation } from "../contract";
@@ -38,8 +39,8 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
     GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{album}</div>,
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
-      <ol>{d.schedule.map(({time,title},index)=>
-        <li key={index}><time>{time}</time><span>{title}</span></li>)}</ol>
+      <ol>{d.schedule.map(({time,title,icon},index)=>
+        <li key={index}><time>{time}</time><span>{icon && <EventSymbol icon={icon} size={24}/>}{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.venue}>
       {venue.photo && <Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/>}
@@ -87,16 +88,17 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
   };
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="duet"
       data-finish={finish} style={palette} lang="ru">
-    {!rehearsal && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>{cover}{edit?.("HERO")}</section>}
+    {!rehearsal && (!thanks || d.portrait) && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>{cover}{edit?.("HERO")}</section>}
     {!rehearsal && thanks && <section className={s.scene} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
       <div><Monogram names={d.couple}/><h2>{h.POST_WEDDING || "Спасибо, что были рядом"}</h2><p>{thanks.text}</p>
         {thanks.url && <a className={s.link} href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
+        {d.signature !== undefined && <p><Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link></p>}
       </div>
     </section>}
     {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
       {scenes[code]}{edit?.(code)}
     </section>)}
-    {!rehearsal && <footer className={s.signoff}>
+    {!rehearsal && !thanks && <footer className={s.signoff}>
       <small>С любовью</small><p>{d.couple.filter(Boolean).join(" и ")}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
     </footer>}

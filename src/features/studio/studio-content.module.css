@@ -155,8 +155,13 @@
   align-items: end;
   column-gap: 8px;
 }
-.event button:has(svg) { width: 44px; height: 47px; }
-.event button:not(:has(svg)) { grid-column: 1 / -1; justify-self: start; }
+.event > button:has(svg) { width: 44px; height: 47px; }
+.picker { grid-column:1 / -1; margin-top:4px; }
+.picker button { display:flex; align-items:center; justify-content:center; gap:6px; min-height:44px; color:var(--wine); font:500 14px/1.3 var(--studio-sans); }
+.picker > button[aria-expanded=true] svg:last-child { transform:rotate(180deg); }
+.picker > div { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(88px,100%),1fr)); gap:5px; }
+.picker > div button { flex-direction:column; padding:8px 2px; min-height:64px; background:var(--sheet); border:1px solid var(--rule); border-radius:6px; font-size:13px; }
+.picker button[aria-pressed=true] { background:var(--wine); color:white; }
 .sections .rowLabel small {
   display: -webkit-box;
   -webkit-box-orient: vertical;

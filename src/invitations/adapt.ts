@@ -1,4 +1,4 @@
-import { cleanHeadings, normalizeBlockOrder, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
+import { defaultThanks, legacyThanks, cleanHeadings, normalizeBlockOrder, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import type { coverSources } from "@/features/constructor/lib/cover-sources";
@@ -13,7 +13,7 @@ function portrait(url?: string | null, crop?: CoverCrop): Portrait | undefined {
 export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof coverSources>,
   guest: PersonalizedGuest | null, question: string, after: boolean, demo: boolean): Invitation {
   const { platformContent: platform, moduleVisibility: on, hiddenBlocks: hidden } = d;
-  const schedule = d.timelineEvents.filter(event => event.title.trim()).map(({time,title})=>({time,title}));
+  const schedule = d.timelineEvents.filter(event => event.title.trim()).map(({time,title,icon})=>({time,title,icon}));
   const faq = d.faqItems.filter(item => item.question.trim() || item.answer.trim()).map(({question,answer})=>({question,answer}));
   const flowers = d.noFlowersEnabled ? d.noFlowersText : "";
   const visible: Record<Chapter, boolean> = {
@@ -30,17 +30,19 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     RSVP: platform.rsvpEnabled && on.RSVP,
   };
   const names = guest ? [guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" и ") : "";
-  const url = d.postWeddingPhotoUrl?.trim();
+  const thankYouOnly = after && d.currentTheme === "EDITORIAL";
+  const photo = thankYouOnly ? d.postWeddingHeroImage?.trim() : undefined;
+  const url = (!thankYouOnly || photo) && d.postWeddingPhotoUrl?.trim();
   return {
     couple: [d.partnerOneName.trim(), d.partnerTwoName.trim()],
     date: d.weddingDate, startsAt: ceremonyStart(d.weddingDate,d.ceremonyTime),
-    portrait: portrait(cover.photo,cover.casketCrop),
-    mobilePortrait: portrait(cover.mobilePhoto,cover.casketMobileCrop),
+    portrait: thankYouOnly ? portrait(photo) : portrait(cover.photo,cover.casketCrop),
+    mobilePortrait: thankYouOnly ? undefined : portrait(cover.mobilePhoto,cover.casketMobileCrop),
     headings: cleanHeadings(d.blockHeadings),
     greeting: guest?.salutation || names || d.blockHeadings?.WELCOME?.trim() || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
     message: d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",
     countdown: d.countdownTitle || "До нашей встречи",
-    gallery: visible.GALLERY ? d.galleryPhotos : [],
+    gallery: !thankYouOnly && visible.GALLERY ? d.galleryPhotos : [],
     schedule, faq, question,
     venue: { name:d.venueName, address:d.venueAddress, photo:d.venuePhoto },
     travel: { time:d.transferTime, from:d.transferMeetingPoint, details:d.transferDescription },
@@ -50,8 +52,8 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     })) },
     contact: { name:d.coordinatorName, role:d.coordinatorRole, photo:d.coordinatorPhoto,
       phone:demo ? undefined : coordinatorNumber(d.coordinatorPhone) },
-    chapters: normalizeBlockOrder(d.blockOrder).filter(key=>visible[key] && (!after || key==="GALLERY")),
-    thanks: after ? { text:d.postWeddingThankYouText, url:url && /^https?:\/\//i.test(url) ? url : undefined } : undefined,
+    chapters: thankYouOnly ? [] : normalizeBlockOrder(d.blockOrder).filter(key=>visible[key] && (!after || key==="GALLERY")),
+    thanks: after ? { text:thankYouOnly && d.postWeddingThankYouText === legacyThanks ? defaultThanks : d.postWeddingThankYouText, url:url && /^https?:\/\//i.test(url) ? url : undefined } : undefined,
     signature:d.removeBranding ? undefined : platform.footerText,
   };
 }

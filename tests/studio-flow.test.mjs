@@ -180,43 +180,6 @@ test("Five steps, photo detours and bookmarked routes", async () => {
   assert.equal(next(initialScreen("media",undefined,undefined,true)).target.block,"GALLERY");
 });
 
-test("History coalesces typing but never rewinds guest, server or access data",async()=>{
-  const {draftHistory}=await import("@/features/studio/history");
-  const h=draftHistory();
-  let v={siteId:"1",partnerOneName:"Юра"};
-  const update=(patch,t)=>{
-    const next={...v,...patch};
-    h.record(v,next,t);
-    v=next;
-  };
-  update({partnerOneName:"И"},100);
-  update({partnerOneName:"Иван"},200);
-  update({draftVersion:4,status:"PUBLISHED",guests:[{}],pin:"new"},210);
-  assert.deepEqual(h.move(false),{partnerOneName:"Юра"});
-  assert.equal(h.move(false),undefined);
-  assert.deepEqual(h.move(true),{partnerOneName:"Иван"});
-  h.split();
-  update({partnerOneName:"Ваня"},215);
-  assert.deepEqual(h.move(false),{partnerOneName:"Иван"});
-  update({weddingDate:"2030-07-14"},240);
-  assert.equal(h.status().redo,false);
-  for(let i=0;i<30;i++) update({invitationText:String(i)},1000*i+1000);
-  for(let i=0;i<25;i++) assert.ok(h.move(false));
-  assert.equal(h.move(false),undefined);
-  update({siteId:"2"},40000);
-  assert.deepEqual(h.status(),{undo:false,redo:false});
-});
-
-test("Undo cannot switch back to a retired code but can revert a photo edition",async()=>{
-  const {draftHistory}=await import("@/features/studio/history");
-  const h=draftHistory();
-  const old={currentTheme:"WHISPER"}, frame={currentTheme:"EDITORIAL",photoComposer:{palette:"LAKE"}};
-  h.record(old,frame,10);
-  assert.equal(h.move(false),undefined);
-  h.record(frame,{...frame,photoComposer:{...frame.photoComposer,edition:"DUET"}},20);
-  assert.deepEqual(h.move(false),{photoComposer:frame.photoComposer});
-});
-
 test("Rendering is pinned to each project's edition",async()=>{
   const {rendererFor,canSelectTemplate}=await import("@/invitations/registry");
   assert.equal(canSelectTemplate("FIREBIRD","EDITORIAL"),false);

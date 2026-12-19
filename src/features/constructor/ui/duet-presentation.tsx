@@ -37,8 +37,9 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     coverPreviewFeed?.getSnapshot ?? (()=>null),()=>null);
   if (!settings) return null;
   const demo = data.siteId === "quiz-draft";
-  const cover = coverSources(after && data.postWeddingHeroImage ? {
-    ...data, heroImageDesktop:data.postWeddingHeroImage, heroImageMobile:data.postWeddingHeroImage,
+  const cover = coverSources(after ? {
+    ...data, coverPhoto:null, heroImageDesktop:data.postWeddingHeroImage, heroImageMobile:null,
+    casketCrop:undefined, casketMobileCrop:undefined,
     coverFocusDesktop:null, coverFocusMobile:null,
   } : data, previewMode);
   const opera = settings.edition==="OPERA";
@@ -51,14 +52,14 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
   const map = (d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
     <InteractiveYandexMap address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
   if (fixedSlug(settings.edition)) {
-    const crops: Partial<typeof settings> = after && data.postWeddingHeroImage ? {} : {...settings,...live?.patch};
+    const crops: Partial<typeof settings> = after ? {} : {...settings,...live?.patch};
     function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
       const url = (phone && cover.mobilePhoto) || cover.photo || sample;
       const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
       return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:opera && (demo || sample) ? "50% 36%" : amalfi && (demo || sample) ? "50% 8%" : cropPosition(crop) } : undefined;
     }
     const props = {
-      invitation:{...d,portrait:portrait(false),mobilePortrait:portrait(true)},
+      invitation:after ? d : {...d,portrait:portrait(false),mobilePortrait:portrait(true)},
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };

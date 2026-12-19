@@ -80,6 +80,7 @@ test("save includes names, date, theme, layout, schedule and switches but no gue
   state.setWeddingDate("2028-02-29");
   state.setCurrentTheme("EDITORIAL");
   state.toggleModule("MAP");
+  state.setEventIcon(state.timelineEvents[0].id, "vows");
   state.updateTimelineEvent(state.timelineEvents[0].id, "title", "У входа в парк");
   state.reorderBlocks("DRESS_CODE", "TIMELINE");
   store.setState({ hiddenBlocks: ["FAQ", "WELCOME"] });
@@ -88,6 +89,7 @@ test("save includes names, date, theme, layout, schedule and switches but no gue
   assert.equal(body.partnerTwoName, "Николай");
   assert.equal(body.weddingDate, "2028-02-29");
   assert.equal(body.currentTheme, "EDITORIAL");
+  assert.equal(body.timelineEvents[0].icon, "vows");
   assert.equal(body.timelineEvents[0].title, "У входа в парк");
   assert.equal(body.moduleVisibility.MAP, false);
   assert.deepEqual(body.hiddenBlocks, ["FAQ", "WELCOME"]);
@@ -129,6 +131,7 @@ test("server validation rejects impossible dates, times and repeated blocks befo
     { blockOrder: body.blockOrder.filter(x => x !== "GALLERY") },
     { blockOrder: [...body.blockOrder, "WELCOME"] },
     { blockOrder: [...body.blockOrder, "GALLERY"] },
+    { timelineEvents: [{id:"a", time:"09:00", title:"Test", icon:"bad"}] },
     { timelineEvents: [{ id: "a", time: "09:00", title: "Test" }, { id: "a", time: "10:00", title: "Other" }] },
   ]) assert.equal((await patch({ ...body, ...invalid })).status, 400);
 });
@@ -207,6 +210,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   state.toggleExtraBlock("FAQ");
   state.reorderBlocks("GALLERY", "TIMELINE");
   state.reorderBlocks("WELCOME", "MAP");
+  state.setEventIcon(state.timelineEvents[0].id, "vows");
   state.updateTimelineEvent(state.timelineEvents[0].id, "title", "У входа в парк");
   const body = await flush();
   const modules = [{ type: "MAP", isEnabled: true, sortOrder: 6 }, { type: "HERO", isEnabled: true, sortOrder: 0 }];
@@ -240,6 +244,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   assert.equal(saved.partnerTwoName, "Николай");
   assert.equal(JSON.parse(saved.customContent).transferTime, "");
   assert.equal(saved.weddingDate.toISOString().slice(0, 10), "2028-02-29");
+  assert.equal(JSON.parse(saved.timeline)[0].icon, "vows");
   assert.equal(JSON.parse(saved.timeline)[0].title, "У входа в парк");
   assert.deepEqual(parseSiteExtras(saved.customContent).hiddenBlocks, ["FAQ"]);
   assert.equal(JSON.parse(saved.customContent).quizFeatures.new, true);

@@ -17,6 +17,8 @@ import {
 } from "./sections";
 import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
+import { eventIconCodes, type TimelineEvent } from "@/entities/wedding/model";
+import { EventSymbol, eventLabels } from "@/invitations/program-icon";
 import { designPortrait } from "./design-proof";
 import { ChapterHeading } from "./chapter-heading";
 import { useSectionDrag } from "./use-section-drag";
@@ -49,6 +51,29 @@ function Line({ label, value, change, limit, type = "text", name, placeholder, o
       onFocus={(event) => { if (selectDefault) event.currentTarget.select(); onFocus?.(); }}
       onChange={(event) => change(event.currentTarget.value)}/>
   </label>;
+}
+
+function IconPicker({event,index,change}:{event:TimelineEvent;index:number;change:Store["setEventIcon"]}) {
+  const [open,setOpen] = useState(false);
+  const trigger = useRef<HTMLButtonElement>(null);
+  return <div className={c.picker}>
+    <button type="button" ref={trigger} aria-expanded={open} aria-label={"Иконка события " + index}
+      onClick={()=>setOpen(!open)}>
+      {event.icon && <EventSymbol icon={event.icon} size={18}/>}
+      Иконка: {event.icon ? eventLabels[event.icon] : "Авто"} <ChevronDown size={16}/>
+    </button>
+    {open && <div role="group" aria-label="Выберите иконку">
+      {[undefined,...eventIconCodes].map(icon=><button type="button" key={icon ?? "auto"}
+        aria-pressed={icon === event.icon} onClick={()=>{
+          change(event.id, icon);
+          setOpen(false);
+          trigger.current?.focus();
+        }}>
+        {icon && <EventSymbol icon={icon} size={22}/>}
+        {icon ? eventLabels[icon] : "Авто"}
+      </button>)}
+    </div>}
+  </div>;
 }
 
 function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
@@ -173,6 +198,7 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
               change={(time) => v.setProgramEventTime(event.id, time)}/>
             <button type="button" className={s.icon} aria-label={"Удалить событие " + (index + 1)}
               onClick={() => v.removeTimelineEvent(event.id)}><Trash2 size={16}/></button>
+            {v.currentTheme === "EDITORIAL" && <IconPicker event={event} index={index+1} change={v.setEventIcon}/>}
           </div>
         ))}
         <button type="button" className={s.add} disabled={v.timelineEvents.length >= 100} onClick={(event) => {

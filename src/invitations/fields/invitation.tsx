@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ProgramIcon } from "../program-icon";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
@@ -33,14 +34,6 @@ function Month({date}:{date:Date}) {
   </div>;
 }
 
-function eventArt(text:string) {
-  if (/встреч|сбор|аперитив/i.test(text)) return "welcome";
-  if (/церемон|роспись|регистрац|клятв/i.test(text)) return "vows";
-  if (/ужин|банкет|фуршет/i.test(text)) return "dinner";
-  if (/танц|дискотек|танец/i.test(text)) return "dance";
-  return /торт|десерт/i.test(text) ? "cake" : "neutral";
-}
-
 function Photo({photo,phone}:{photo?:Portrait;phone?:boolean}) {
   return photo && <Image src={photo.url} className={phone?s.mobile:s.desktop} alt="" fill unoptimized loading="eager"
     style={{objectFit:photo.fit,objectPosition:photo.position,transformOrigin:photo.position,transform:"scale("+photo.zoom+")"}}/>;
@@ -69,8 +62,8 @@ export function FieldsInvitation({invitation:d,prefix,album,map,reply,edit,rehea
     GALLERY:<div className={s.album}>{title("GALLERY","Наша история")}{album}</div>,
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
-      <ol>{d.schedule.map(({time,title},index)=>
-        <li key={index}><time>{time}</time><Image width={34} height={34} unoptimized src={art+"event-"+eventArt(title)+".webp"} alt=""/><span>{title}</span></li>)}</ol>
+      <ol>{d.schedule.map(({time,title,icon},index)=>
+        <li key={index}><time>{time}</time><ProgramIcon icon={icon} title={title} art={art}/><span>{title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.place}>{title("MAP","Место встречи")}<div className={s.venue}>
       {venue.photo && <Image data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/>}
@@ -115,7 +108,7 @@ export function FieldsInvitation({invitation:d,prefix,album,map,reply,edit,rehea
     </div>,
   };
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="fields" lang="ru">
-    {!rehearsal && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}><Photo photo={d.portrait}/><Photo phone photo={d.mobilePortrait ?? d.portrait}/>
+    {!rehearsal && (!thanks || d.portrait) && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}><Photo photo={d.portrait}/><Photo phone photo={d.mobilePortrait ?? d.portrait}/>
       <div><small>{thanks?"После свадьбы":"Приглашение на свадьбу"}</small><h1>{names}</h1>
         {valid && <time>{day.toLocaleDateString("ru",{day:"numeric",month:"long",timeZone:"UTC"})} {day.getUTCFullYear()}</time>}
         {choose && <button type="button" onClick={choose}>Заменить пример фото</button>}
@@ -123,12 +116,13 @@ export function FieldsInvitation({invitation:d,prefix,album,map,reply,edit,rehea
     {!rehearsal && thanks && <section className={s.scene} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
       <div>{initials}<h2>{h.POST_WEDDING || "Спасибо, что были рядом"}</h2><p>{thanks.text}</p>
         {thanks.url && <a className={s.link} href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
+        {d.signature !== undefined && <p><Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link></p>}
       </div>
     </section>}
     {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
       {scenes[code]}{edit?.(code)}
     </section>)}
-    {!rehearsal && <footer className={s.signoff}>
+    {!rehearsal && !thanks && <footer className={s.signoff}>
       <small>С любовью</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
     </footer>}

@@ -2,10 +2,11 @@
 
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { create } from "zustand";
-import { type HeadingCode, contentBlockCodes, dressColorLimit, normalizeBlockOrder } from "@/entities/wedding/model";
+import { defaultThanks, type HeadingCode, contentBlockCodes, dressColorLimit, normalizeBlockOrder } from "@/entities/wedding/model";
 
 import type {
   BuilderModule,
+  EventIconCode,
   CalendarStyleCode,
   CoverFocus,
   CoverLayoutCode,
@@ -71,6 +72,7 @@ type WeddingStore = WeddingBuilderData & {
   setCountdownStyle: (countdownStyle: CountdownStyleCode) => void;
   addTimelineEvent: () => void;
   setProgramEventTime: (id: string, value: string) => void;
+  setEventIcon: (id: string, icon?: EventIconCode) => void;
   updateTimelineEvent: (
     id: string,
     field: "time" | "title",
@@ -249,7 +251,7 @@ const initialState: WeddingBuilderData = {
   postWeddingHeroImage: null,
   postWeddingPhotoUrl: "",
   postWeddingThankYouText:
-    "Спасибо, что разделили с нами этот день. Мы собрали здесь фотографии, к которым хочется возвращаться снова и снова.",
+    defaultThanks,
   rsvpQuestionSettings: {
     plusOne: true,
     food: true,
@@ -418,6 +420,9 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
         timelineEvents: state.timelineEvents.map(event => event.id === id ? { ...event, time: value } : event),
       };
     }),
+  setEventIcon: (id, icon) => set(state => ({
+    timelineEvents: state.timelineEvents.map(event => event.id === id ? { ...event, icon } : event),
+  })),
   updateTimelineEvent: (id, field, value) =>
     set((state) => ({
       timelineEvents: state.timelineEvents.map((event) =>

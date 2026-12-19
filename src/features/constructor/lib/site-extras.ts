@@ -1,4 +1,4 @@
-import {
+import { defaultThanks,
   contentBlockCodes,
   cleanHeadings, type BlockHeadings,
   normalizeBlockOrder,
@@ -96,7 +96,7 @@ export const defaultSiteExtras: SiteExtras = {
   postWeddingHeroImage: null,
   postWeddingPhotoUrl: "",
   postWeddingThankYouText:
-    "Спасибо, что разделили с нами этот день. Мы собрали здесь фотографии, к которым хочется возвращаться снова и снова.",
+    defaultThanks,
   fontCode: "PLAYFAIR",
   coverFont: null,
   coverFocusDesktop: null,

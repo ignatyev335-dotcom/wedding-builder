@@ -9,6 +9,37 @@ registerHooks({resolve(specifier, context, next) {
 }});
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
+
+test("after the wedding only the new portrait can unlock an album link", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const data = makeEditorialDemo(editorialThemes.find(item => item.slug === "in-frame"));
+  const album = "https://example.org/album";
+  const render = (photo, url = album) => toInvitation({
+    ...data, postWeddingPhotoUrl:url, postWeddingHeroImage:photo, galleryPhotos:["story.jpg"],
+  }, {photo:"old.jpg", mobilePhoto:"phone.jpg"}, null, "", true, false);
+  const plain = render(null);
+  assert.equal(plain.portrait, undefined);
+  assert.equal(plain.mobilePortrait, undefined);
+  assert.equal(plain.thanks.url, undefined);
+  assert.deepEqual(plain.chapters, []);
+  assert.deepEqual(plain.gallery, []);
+  assert.equal(render("new.jpg").portrait.url, "new.jpg");
+  assert.equal(render("new.jpg").thanks.url, album);
+  assert.equal(render("new.jpg","javascript:test").thanks.url, undefined);
+});
+
+test("manual event icons survive renaming and old events still use automatic artwork", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const data = makeEditorialDemo(editorialThemes.find(item => item.slug === "in-frame"));
+  const events = [{id:"1",time:"16:00",title:"ЗАГС",icon:"vows"}, {id:"2",time:"18:00",title:"Ужин"}];
+  const render = () => toInvitation({...data,timelineEvents:events}, {}, null, "", false, false).schedule;
+  assert.equal(render()[0].icon,"vows");
+  events[0].title = "Ужин";
+  assert.equal(render()[0].icon,"vows");
+  assert.equal(render()[1].icon,undefined);
+  events[0].icon = "none";
+  assert.equal(render()[0].icon,"none");
+});
 test("new Red Pattern invitations use the layered edition without migrating existing links", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
   const theme = editorialThemes.find(item => item.slug === "krasny-uzor");

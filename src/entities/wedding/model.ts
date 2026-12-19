@@ -231,7 +231,14 @@ export function savedBlockOrder(order: ContentBlockCode[], existing: object) {
 export const extraBlockCodes = ["WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ"] as const;
 export type ExtraBlockCode = (typeof extraBlockCodes)[number];
 
+export const defaultThanks = "Спасибо за ваши объятия, тёплые слова и за то, что разделили с нами этот день.";
+export const legacyThanks = "Спасибо, что разделили с нами этот день. Мы собрали здесь фотографии, к которым хочется возвращаться снова и снова.";
+
+export const eventIconCodes = ["vows", "welcome", "dinner", "dance", "cake", "photo", "travel", "flowers", "party", "heart", "neutral", "none"] as const;
+export type EventIconCode = typeof eventIconCodes[number];
+
 export type TimelineEvent = {
+  icon?: EventIconCode;
   id: string;
   time: string;
   title: string;
