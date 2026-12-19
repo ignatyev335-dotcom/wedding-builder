@@ -1,5 +1,9 @@
 # Vowly
 
+## Независимая оценка
+- Не соглашайся с предложением по умолчанию. Сначала назови цель пользователя, проверь предпосылки и дай собственную рекомендацию с причиной. Если идея дороже, рискованнее или ухудшит результат, скажи прямо и предложи конкретную альтернативу.
+- Не меняй позицию без нового факта. При смене рекомендации объясни, что изменилось. Отделяй наблюдения от гипотез и показывай проверку на одном сложном примере до массовой переделки.
+
 - Start from the root of this Git checkout. Check git status and fetch origin before editing. Compare the active branch to its upstream. Never copy in a previous checkout or build from an archive.
 - Read README.md and docs/vowly/maintenance.md. The signup-free owner flow is /create, /builder/[siteId], /dashboard. Preserve ownership checks, admin access controls and published guest links.
 - Use selectableEditorialThemes for new projects. The larger registry exists to read saved invitations. Photo Studio controls must not change authored artwork.

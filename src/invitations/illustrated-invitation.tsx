@@ -83,14 +83,17 @@ function Album({photos,s,thumbnails}:{photos:string[];s:Styles;thumbnails:boolea
   </div>;
 }
 
-function Fans({colors,s}:{colors:string[];s:Styles}) {
+const silkPalette = ["#f4e3ce","#d8aba0","#a10e16","#5b1b20","#252220"];
+function Fans({colors,s,layered}:{colors:string[];s:Styles;layered?:boolean}) {
   const count = colors.length;
   const columns = count>5 ? Math.ceil(count/2) : count;
   return <div className={s.fans} style={{"--columns":columns,"--count":count} as CSSProperties}>
     {colors.map((color,i)=>{
       const row = i>=columns ? count-columns : columns;
       const offset = (i%columns-(row-1)/2)*.1;
-      return <span key={i} title={color} role="img" aria-label={color} style={{
+      const silk = layered ? silkPalette.indexOf(color.toLowerCase()) : -1;
+      return <span key={i} title={color} role="img" aria-label={color} data-silk={silk>=0 || undefined} style={{
+        "--fabric":silk>=0 ? "url(/invitations/uzor/v7/cloth"+silk+".webp)" : undefined,
         color,"--angle":offset+"rad","--wide-angle":(i-(count-1)/2)*.1+"rad",
       } as CSSProperties}><i/></span>;
     })}
@@ -104,7 +107,8 @@ function Photo({photo,phone,s}:{photo?:Portrait;phone?:boolean;s:Styles}) {
 
 export type IllustratedProps = Presentation & {choose?:()=>void};
 
-export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose,s,edition}:IllustratedProps & {
+export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose,s,edition,layered}:IllustratedProps & {
+  layered?:boolean;
   s:Styles; edition:"amalfi"|"opera"|"uzor";
 }) {
   const uzor = edition==="uzor";
@@ -143,7 +147,7 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
     DRESS_CODE:<div>{title("DRESS_CODE","Дресс-код")}
       {dress.colors.length>0 && <>
         <p>Будем рады видеть вас в этих оттенках.</p>
-        {opera || uzor ? <Fans colors={dress.colors} s={s}/> : <div className={s.ribbon} data-count={dress.colors.length}>{dress.colors.map((color,i)=>
+        {opera || uzor ? <Fans colors={dress.colors} s={s} layered={layered}/> : <div className={s.ribbon} data-count={dress.colors.length}>{dress.colors.map((color,i)=>
           <span key={i} style={{color,transform:"rotate("+[-.14,.07,-.09,.12,-.07,.06,-.10,.09][i]+"rad)"}} title={color} aria-label={color}/>)}</div>}
       </>}
       {dress.photos.length>0 && <div className={s.outfits}>{dress.photos.map((src,i)=>
@@ -174,7 +178,29 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
       {reply}
     </div>,
   };
-  return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition={edition} lang="ru">
+  const section = (code:Chapter) => <section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
+    {scenes[code]}{edit?.(code)}
+  </section>;
+  // Only pair adjacent scenes; never change the user's chapter order.
+  const rows:ReactNode[] = [];
+  for (let i=0;i<chapters.length;i++) {
+    const code=chapters[i];
+    const left=[code];
+    if (layered) {
+      if (code==="MAP" && chapters[i+1]==="TRANSFER") left.push(chapters[++i]);
+      if (code==="WISHLIST" && chapters[i+1]==="COORDINATOR") left.push(chapters[++i]);
+      if (code==="WISHLIST" && chapters[i+1]==="FAQ") left.push(chapters[++i]);
+      const right=chapters[i+1];
+      if ((code==="GALLERY" && right==="TIMELINE") || (code==="MAP" && right==="DRESS_CODE") ||
+          (code==="WISHLIST" && right==="RSVP")) {
+        rows.push(<div key={code} className={s.columns}><div>{left.map(section)}</div>{section(right)}</div>);
+        i++;
+        continue;
+      }
+    }
+    rows.push(...left.map(section));
+  }
+  return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition={edition} data-layered={layered || undefined} lang="ru">
     {!rehearsal && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       {d.portrait && <div className={s.picture}><Photo s={s} photo={d.portrait}/><Photo s={s} phone photo={d.mobilePortrait ?? d.portrait}/></div>}
       <div className={s.caption}><small>{thanks?"После свадьбы":"Приглашение на свадьбу"}</small><h1 data-long={d.couple.join("").length>13 || undefined}>{d.couple[0]} <span>{opera ? <i>и</i> : "и"} {d.couple[1]}</span></h1>
@@ -187,9 +213,7 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
         {thanks.url && <a className={s.link} href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
       </div>
     </section>}
-    {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
-      {scenes[code]}{edit?.(code)}
-    </section>)}
+    {rows}
     {!rehearsal && <footer className={s.signoff}>
       <small>С любовью</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}

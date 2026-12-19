@@ -170,3 +170,64 @@
  .fans span{width:min(148px,calc(100% / var(--count)))}
  .venue:has(.arch){grid-template-columns:1fr 1fr}
 }
+
+/* Layered edition. Keep the saved UZOR presentation unchanged. */
+.page[data-layered] {
+  & .hero h1 {transform:rotate(-4deg) skewX(-5deg);line-height:1.04}
+  & .caption:after {background-image:url(/invitations/uzor/v7/arc7.webp);background-size:95% 100%;transform:none}
+  & .caption time:before {background-image:url(/invitations/uzor/v7/knot.webp)}
+  & .letter:after {content:"";display:block;width:52px;height:38px;margin:18px auto 0;background:url(/invitations/uzor/v7/stems.webp) center/contain no-repeat}
+  & .month {aspect-ratio:1/1.065}
+  & .month:before {background-image:url(/invitations/uzor/v7/ring.webp)}
+  & .month h2 {padding-top:26cqi;font:italic 6.35cqi/1.36 var(--theme-body)}
+  & .month>div {width:53%;font:4.6cqi/6.1cqi var(--theme-body)}
+  & .month small {font-size:4cqi}
+  & .clock {grid-template-columns:repeat(4,1fr);padding-inline:1%;gap:1%}
+  & .clock>div {height:62cqi;padding-top:7cqi;font-size:10cqi;letter-spacing:-.05em}
+  & .clock>div[data-long] {font-size:7.7cqi;padding-top:8.5cqi}
+  & .clock small {font-size:4cqi;letter-spacing:-.035em}
+  & .clock>div:nth-child(1):before {background-image:url(/invitations/uzor/v7/tag0.webp)}
+  & .clock>div:nth-child(2):before {background-image:url(/invitations/uzor/v7/tag1.webp)}
+  & .clock>div:nth-child(3):before {background-image:url(/invitations/uzor/v7/tag2.webp)}
+  & .clock>div:nth-child(4):before {background-image:url(/invitations/uzor/v7/tag3.webp)}
+  & .strip button:first-child:before {background-image:url(/invitations/uzor/v7/corner7.webp);width:30%;transform:none;z-index:1}
+  & .strip button:first-child:after {background-image:url(/invitations/uzor/v7/arc7.webp)}
+  & .strip:has(button:nth-child(3)):after {content:"";width:20%;aspect-ratio:1.65;margin:-9% 40% 0;background:url(/invitations/uzor/v7/bow.webp) center/contain no-repeat;z-index:1;pointer-events:none}
+  & .program ol {padding:0 0 min(78%,440px) 25%;isolation:isolate}
+  & .program ol:after {content:"";position:absolute;inset:0 auto 0 0;width:19%;bottom:min(54vw,340px);background:url(/invitations/uzor/v7/vine7.webp) center/100% 100% no-repeat;z-index:-1}
+  & .program ol:before {left:0;width:100%;height:auto;aspect-ratio:1.35;background-size:100% auto;mask-image:linear-gradient(transparent,black 15%)}
+  & .program li {padding:clamp(16px,3cqi,38px) 0}
+  & .fans span {filter:drop-shadow(2px 6px 4px #54230d38)}
+  & .fans span[data-silk] {aspect-ratio:326/724}
+  & .fans span[data-silk] i {background:var(--fabric) center/contain no-repeat;mask:none}
+  & .fans span[data-silk] i:after {display:none}
+  & .person>div {position:relative}
+  & .person>div:has(.contact):after {content:"";position:absolute;inset:auto auto 0 -12px;width:60px;height:66px;background:url(/invitations/uzor/v7/rose.webp) center/contain no-repeat;transform:rotate(-35deg)}
+  & .answer h2:before {display:block;content:"";width:72px;height:50px;margin:0 auto 16px;background:url(/invitations/uzor/v7/love.webp) center/contain no-repeat}
+  & .signoff {padding:clamp(110px,22cqi,220px) 0}
+  & .signoff:after {inset:12% 0 3%;background:url(/invitations/uzor/v7/ivory7.webp) center/100% 100% no-repeat;width:min(100%,760px);margin:auto}
+  & .signoff p {max-width:min(54%,400px);font-size:clamp(38px,11cqi,76px);transform:rotate(-5deg);line-height:1.07}
+  & .signoff {padding-bottom:clamp(156px,29cqi,264px)}
+  & .signoff:has(a) {padding-bottom:calc(clamp(156px,29cqi,264px) + 56px)}
+  & .signoff:has(a):after {bottom:58px}
+  & .signoff a {position:absolute;inset:auto 0 0;min-height:44px;text-align:center}
+  & .letter h2 {word-spacing:.11em}
+  & .person>div {width:fit-content}
+  & .clock>div {line-height:.98}
+  & .clock small {margin-top:.22em}
+  @container(min-width:768px) {
+    & .caption {background:url(/invitations/uzor/v7/corner7.webp) left -1cqi/98% 39cqi no-repeat,var(--linen);padding:19.8cqi 3% 4cqi 16%}
+    & .caption:after {background:url(/invitations/uzor/lace-v.webp) left top/100% auto repeat-y}
+    & .caption:before {height:20%;background-image:url(/invitations/uzor/v7/arc7.webp);transform:none}
+    & .caption time {display:inline-block;transform:translateX(-1.6cqi)}
+    & .hero h1[data-long] {font-size:5.7cqi}
+    & .columns {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;max-width:1440px;margin:auto}
+    & .columns .scene {--gap:36px;--heading:clamp(40px,4.6cqi,65px);padding-inline:8%}
+    & .columns .venue:has(.arch) {grid-template-columns:1fr}
+    & .columns .scene:before {display:none}
+    & .columns .scene {--seam:0px}
+    & .columns:before {content:"";grid-column:1/-1;height:52px;background:url(/invitations/uzor/lace.webp) center/auto 100% repeat-x}
+    & .columns .scene:has(.transfer), & .columns .scene:has(.person) {padding-top:0}
+    & .columns .scene:has(.questions) {padding-top:15px}
+  }
+}

@@ -9,6 +9,19 @@ registerHooks({resolve(specifier, context, next) {
 }});
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
+test("new Red Pattern invitations use the layered edition without migrating existing links", async () => {
+  const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
+  const theme = editorialThemes.find(item => item.slug === "krasny-uzor");
+  const demo = makeEditorialDemo(theme);
+  assert.equal(editionForSlug(theme.slug), "UZOR7");
+  assert.equal(demo.photoComposer.edition, "UZOR7");
+  assert.equal(demo.heroImageMobile, "/invitations/uzor/cover.webp");
+  for (const edition of ["UZOR", "UZOR7"]) {
+    assert.equal(fixedSlug(edition), theme.slug);
+    assert.equal(rendererFor({...demo, photoComposer: {edition}}), "uzor");
+  }
+});
+
 test("all demonstrations have an ordered programme and the countdown targets the ceremony, not arrival", () => {
   for (const theme of editorialThemes) {
     const demo = makeEditorialDemo(theme);

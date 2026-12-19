@@ -62,7 +62,9 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };
-    if (settings.edition==="UZOR") return <IllustratedInvitation {...props} s={uzor} edition="uzor"/>;
+    if (settings.edition==="UZOR" || settings.edition==="UZOR7") {
+      return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={settings.edition==="UZOR7"}/>;
+    }
     if (opera) return <OperaInvitation {...props}/>;
     return amalfi ? <AmalfiInvitation {...props}/> :
       <FieldsInvitation {...props} album={<LoveStoryGallery photos={d.gallery}/>}/>;

@@ -218,7 +218,8 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const edition = editionForSlug(theme.slug);
   if (edition !== "DUET") {
     const opera = edition==="OPERA";
-    const photo = (name:string)=>"/invitations/"+edition.toLowerCase()+"/"+name+".webp";
+    const folder = edition === "UZOR7" ? "uzor" : edition.toLowerCase();
+    const photo = (name:string)=>"/invitations/"+folder+"/"+name+".webp";
     return {
       ...makeDuetDemo(demo), slug:theme.slug+"-demo",
       photoComposer:{...newPhotoStudioComposer,edition,soundtrack:true},
@@ -226,7 +227,9 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
       galleryPhotos:(opera ? ["dance","box","gallery"] : ["garden","villa","lake"]).map(photo),
       dressMoodboard:["look-one",opera?"look-three":"look-two"].map(photo),
       venuePhoto:photo("venue"), coordinatorPhoto:photo("coordinator"),
-      ...(edition==="UZOR" && {
+      ...(edition==="UZOR7" && {
+        musicTrackUrl:"/vowly/audio/folk-thread.mp3", musicTrackTitle:"Льняная нить",
+        wishlistText:"Ваше присутствие — главный подарок для нас! Если вы захотите порадовать нас ещё, мы будем благодарны за вклад в наше общее будущее.",
         invitationText:"Мы будем счастливы разделить с вами день нашей свадьбы! Приглашаем вас на торжество!",
         heroImageDesktop:photo("desktop"), heroImageMobile:photo("cover"),
         galleryPhotos:["walk","hands","desktop"].map(photo),
