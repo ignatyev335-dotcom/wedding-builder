@@ -1,3 +1,4 @@
+import { desktopOrder } from "@/invitations/desktop";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 
@@ -6,7 +7,7 @@ export function gardenDemo(demo: WeddingBuilderData): WeddingBuilderData {
   return {
     ...demo, slug:"granatovy-sad-demo",
     photoComposer:{...newPhotoStudioComposer,edition:"GARDEN",soundtrack:true},
-    blockOrder:["COUNTDOWN","WELCOME","GALLERY","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ","RSVP"],
+    blockOrder:[...desktopOrder.GARDEN],
     moduleVisibility:{...demo.moduleVisibility,TRANSFER:true},
     coverPhoto:photo("garden"),heroImageDesktop:photo("close"),heroImageMobile:photo("garden"),
     invitationText:"Мы женимся! Хотим провести этот день за длинным столом в саду, в кругу самых близких. И очень ждём вас за этим столом.",

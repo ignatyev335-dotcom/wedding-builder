@@ -31,6 +31,7 @@ export type Invitation = {
   faq: { question: string; answer: string }[];
   question: string;
   chapters: Chapter[];
+  desktopChapters?: Chapter[];
   thanks?: { text: string; url?: string };
   signature?: string;
 };

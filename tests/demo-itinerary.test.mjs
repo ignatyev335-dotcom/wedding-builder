@@ -72,6 +72,23 @@ test("Garden has a dedicated renderer and its wedding day lives in the calendar"
   assert.equal(demo.galleryPhotos.length,3);
 });
 
+test("wide invitations follow the demo without moving mobile or custom chapters", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const { contentBlockCodes } = await import("@/entities/wedding/model");
+  for (const slug of ["granatovy-sad","krasny-uzor"]) {
+    const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
+    const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
+    const standard = render([...contentBlockCodes]);
+    assert.deepEqual(standard.desktopChapters, render(demo.blockOrder).chapters);
+    assert.deepEqual(standard.chapters, contentBlockCodes.filter(key => standard.chapters.includes(key)));
+    const hidden = render(contentBlockCodes, {moduleVisibility:{...demo.moduleVisibility, MAP:false}});
+    assert.deepEqual(hidden.desktopChapters, standard.desktopChapters.filter(key => key !== "MAP"));
+    const manual = render([...contentBlockCodes].reverse());
+    assert.equal(manual.desktopChapters, undefined);
+    assert.deepEqual(manual.chapters, [...standard.chapters].reverse());
+  }
+});
+
 test("the public catalog offers all current editions", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");

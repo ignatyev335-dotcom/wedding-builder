@@ -224,6 +224,11 @@
 .page .place [data-location-actions]{display:flex;flex-wrap:wrap;justify-content:center;gap:.45em;font-size:max(16px,.81em)}
 .page .place [data-location-actions] :is(button,a){flex:0 1 auto;min-height:44px}
 .tiles figcaption{line-height:1.04}
+@container(width < 720px){
+  .rows{display:flex;flex-direction:column}
+  .rows .pair,.rows .pair>div{display:contents}
+  .rows .chapter{order:var(--mobile-order)}
+}
 .page .chapter .tones .sample span:not([style]) img{filter:none}
 .page .chapter .tones .sample span[style] img{filter:grayscale(1) brightness(var(--exposure))}
 .page .chapter .tones .sample{overflow-wrap:normal}

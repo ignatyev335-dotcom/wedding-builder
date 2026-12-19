@@ -121,7 +121,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
   const {contact,venue,travel,dress,wishes,thanks}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} href="/" prefetch={false}>{d.signature||"Пара зовёт"}</Link>;
-  const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
+  const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters ?? d.chapters;
   const scenes:Record<Chapter,ReactNode>={
     COUNTDOWN:<div className={s.date}><Calendar date={d.date}/><div className={s.clock}><h2>{d.countdown}</h2><Clock start={d.startsAt}/></div></div>,
     WELCOME:<div className={s.greeting}>
@@ -171,7 +171,8 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
       {rehearsal && !d.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}{reply}
     </div>,
   };
-  const section=(code:Chapter)=><section key={code} className={s.chapter} data-vowly-block={code} id={prefix+code}>
+  const section=(code:Chapter)=><section key={code} className={s.chapter} data-vowly-block={code} id={prefix+code}
+    style={d.desktopChapters ? {"--mobile-order":d.chapters.indexOf(code)} as CSSProperties : undefined}>
     {scenes[code]}{edit?.(code)}
   </section>;
   const rows:ReactNode[]=[];
@@ -204,7 +205,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
       <div>{ornament("sprout")}<h2>Спасибо, что были рядом!</h2><p>{thanks.text}</p>
         {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии</a>}{brand}</div>
     </section>}
-    {rows}
+    {d.desktopChapters ? <div className={s.rows}>{rows}</div> : rows}
     {!rehearsal && !thanks && <footer className={s.ending}><div className={s.wreath}><h2>До встречи<br/>в саду!</h2></div>{brand}</footer>}
   </article>;
 }

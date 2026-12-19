@@ -172,6 +172,11 @@
 }
 
 /* Layered edition. Keep the saved UZOR presentation unchanged. */
+@container(width < 768px){
+  .rows{display:flex;flex-direction:column}
+  .rows .columns,.rows .columns>div{display:contents}
+  .rows .scene{order:var(--mobile-order)}
+}
 .page[data-layered] {
   & .hero h1 {transform:rotate(-4deg) skewX(-5deg);line-height:1.04}
   & .caption:after {background-image:url(/invitations/uzor/v7/arc7.webp);background-size:95% 100%;transform:none}

@@ -111,7 +111,8 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
   const valid = Number.isFinite(day.getTime());
   const names = <>{d.couple[0]} и {d.couple[1]}</>;
   const {contact, venue, travel, dress, wishes, thanks} = d;
-  const chapters:Chapter[] = rehearsal ? ["RSVP"] : d.chapters;
+  const desktop = layered ? d.desktopChapters : undefined;
+  const chapters:Chapter[] = rehearsal ? ["RSVP"] : desktop ?? d.chapters;
   const h = d.headings ?? {};
   const title = (code:Exclude<Chapter,"COUNTDOWN">, text:string) => <><h2>{h[code] || text}</h2></>;
   const scenes:Record<Chapter,ReactNode> = {
@@ -171,7 +172,8 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
       {reply}
     </div>,
   };
-  const section = (code:Chapter) => <section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
+  const section = (code:Chapter) => <section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}
+    style={desktop ? {"--mobile-order":d.chapters.indexOf(code)} as CSSProperties : undefined}>
     {scenes[code]}{edit?.(code)}
   </section>;
   // Only pair adjacent scenes; never change the user's chapter order.
@@ -207,7 +209,7 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
         {d.signature !== undefined && <p><Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link></p>}
       </div>
     </section>}
-    {rows}
+    {desktop ? <div className={s.rows}>{rows}</div> : rows}
     {!rehearsal && !thanks && <footer className={s.signoff}>
       <small>С любовью</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
