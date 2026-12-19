@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -11,7 +12,7 @@ import { Journey, Needle, Postmark } from "./keepsakes";
 import s from "./meadow.module.css";
 
 const art="/invitations/meadow/";
-const photo=(src:string,alt:string)=><Image src={src} width={920} height={780} alt={alt} unoptimized/>;
+const photo=(src:string,alt:string,style?:CSSProperties)=><Image style={style} src={src} width={920} height={780} alt={alt} unoptimized/>;
 // Reserve the cutout's real proportions before lazy loading, especially below the fold.
 const sizes={
   blue:[556,596],bus:[613,220],bow:[450,380],bee:[231,161],corner:[175,180],
@@ -92,7 +93,7 @@ function Stamps({start,title}:{start:number;title:string}) {
 }
 
 function Album({photos}:{photos:string[]}) {
-  const [index,select]=useState(0);
+  const {index,select,frame}=useGalleryFrame(photos.length);
   const start=useRef<number|null>(null);
   const active=index%photos.length;
   const next=(delta:number)=>select(i=>(i+delta+photos.length)%photos.length);
@@ -104,13 +105,13 @@ function Album({photos}:{photos:string[]}) {
         if(Math.abs(shift)>40)next(shift<0?1:-1);
         start.current=null;
       }}>
-      {photo(photos[active],"Наша история, кадр "+(active+1))}
+      <Image data-story-frame="" unoptimized src={photos[active]} width={920} height={780} alt={"Наша история, кадр "+(active+1)} style={frame(active)}/>
       {print("corner",s.corner)}{print("corner",s.corner)}{print("blue",s.blue)}{print("bow",s.bow)}
     </figure>
     {photos.length>1 && <><div className={s.pager}>
       <button type="button" aria-label="Предыдущий кадр" onClick={()=>next(-1)}>←</button>
       {photos.map((src,i)=><button type="button" key={i} aria-pressed={i===active}
-        aria-label={"Кадр "+(i+1)} onClick={()=>select(i)}>{photo(src,"")}</button>)}
+        aria-label={"Кадр "+(i+1)} onClick={()=>select(i)}>{photo(src,"",frame(i))}</button>)}
       <button type="button" aria-label="Следующий кадр" onClick={()=>next(1)}>→</button>
     </div><small className={s.folio} aria-live="polite">{active+1} / {photos.length}</small></>}
   </div>;

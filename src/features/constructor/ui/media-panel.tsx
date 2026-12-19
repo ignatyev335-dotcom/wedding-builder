@@ -11,7 +11,9 @@ import {
   Smartphone, Trash2, Upload,
 } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
+import { GalleryEditor } from "@/invitations/gallery-frame";
+import { GalleryFraming } from "@/features/studio/gallery-framing";
 
 import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
@@ -60,6 +62,8 @@ type MediaScope = "all" | "cover" | "gallery";
 export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const state = useWeddingStore();
   const albumName = isBook(state) ? "Семейный альбом" : "Love Story";
+  const editor = useContext(GalleryEditor);
+  const selectedPhoto = state.galleryPhotos[editor?.selection.index ?? 0];
   const {
     siteId, currentTheme, heroImageDesktop, heroImageMobile, coverPhoto, galleryPhotos,
     addGalleryPhotos, removeGalleryPhoto, reorderGalleryPhotos, toggleExtraBlock, hiddenBlocks,
@@ -197,7 +201,10 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
         photos.push(await imageToDataUrl(file, 1200, Math.max(25_000, limit)));
       }
       return photos;
-    }, addGalleryPhotos, "Галерея сохранена.");
+    }, photos => {
+      editor?.select({index: galleryPhotos.length});
+      addGalleryPhotos(photos);
+    }, "Галерея сохранена.");
   }
 
   function move(from: number, to: number) {
@@ -297,7 +304,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
               Показывать {isBook(state) ? "альбом" : albumName}
             </button>
           </div>
-        ) : <p>{galleryPhotos.length > 1
+        ) : editor && galleryPhotos.length ? null : <p>{galleryPhotos.length > 1
           ? "Меняйте порядок стрелками или перетаскивайте кадры."
           : scope === "all" && !portrait && !hasPhoto
             ? "В шаблоне «" + theme?.name + "» на обложке иллюстрация. Фотографии можно показать в галерее."
@@ -307,7 +314,11 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
           <FileControl target="gallery" title={isBook(state) ? "Добавить фото в альбом" : "Добавить фото в Love Story"} disabled={busy} onPick={pickGallery} />
         )}
 
-        {galleryPhotos.length > 0 && (
+        {galleryPhotos.length > 0 && (editor ? <GalleryFraming busy={busy} move={move}
+          remove={i=>void save(()=>removeGalleryPhoto(i), "Снимок удалён из галереи.")}
+          cover={portrait && isCoverPhoto(selectedPhoto) && selectedPhoto !== desktop
+            ? i=>void save(()=>replaceCover(galleryPhotos[i]), "Обложка сохранена.") : undefined}
+        /> :
           <ol className={s.grid}>
             {galleryPhotos.map((photo, index) => (
               <li key={photo.slice(-28) + "-" + index} draggable={!busy} data-dragging={dragged === index}

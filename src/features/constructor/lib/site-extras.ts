@@ -6,6 +6,7 @@ import { defaultThanks,
   calendarStyleCodes,
   coverLayoutCodes,
   cleanCoverFocus,
+  galleryPositions, type GalleryFocus,
   type CalendarStyleCode,
   type CoverLayoutCode,
   type CoverFocus,
@@ -44,6 +45,7 @@ export type SiteExtras = {
   coverPhoto: string | null;
   venuePhoto?: string | null;
   galleryPhotos: string[];
+  galleryFocus?: GalleryFocus[];
   storyText?: string;
   invitationText: string;
   wishlistText: string;
@@ -152,6 +154,9 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
 
   try {
     const parsed = JSON.parse(value) as Partial<SiteExtras>;
+    const galleryPhotos = Array.isArray(parsed.galleryPhotos)
+      ? parsed.galleryPhotos.filter((photo): photo is string => typeof photo === "string").slice(0, 30)
+      : [];
 
     return {
       ...(parsed.designPolicy === tieredDesignPolicy && { designPolicy: parsed.designPolicy }),
@@ -163,11 +168,8 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
       coverPhoto:
         typeof parsed.coverPhoto === "string" ? parsed.coverPhoto : null,
       venuePhoto: typeof parsed.venuePhoto === "string" ? parsed.venuePhoto : null,
-      galleryPhotos: Array.isArray(parsed.galleryPhotos)
-        ? parsed.galleryPhotos.filter(
-            (photo): photo is string => typeof photo === "string",
-          ).slice(0, 30)
-        : [],
+      galleryPhotos,
+      galleryFocus: galleryPositions(galleryPhotos, parsed.galleryFocus),
       invitationText:
         typeof parsed.invitationText === "string"
           ? parsed.invitationText

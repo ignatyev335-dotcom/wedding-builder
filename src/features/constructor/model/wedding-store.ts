@@ -2,7 +2,7 @@
 
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { create } from "zustand";
-import { defaultThanks, type HeadingCode, contentBlockCodes, dressColorLimit, normalizeBlockOrder } from "@/entities/wedding/model";
+import { defaultThanks, type HeadingCode, contentBlockCodes, dressColorLimit, normalizeBlockOrder, galleryPositions, type GalleryFocus } from "@/entities/wedding/model";
 
 import type {
   BuilderModule,
@@ -106,6 +106,7 @@ type WeddingStore = WeddingBuilderData & {
   setHeroImageDesktop: (image: string | null) => void;
   setHeroImageMobile: (image: string | null) => void;
   addGalleryPhotos: (photos: string[]) => void;
+  setGalleryFocus: (index: number, position: GalleryFocus) => void;
   removeGalleryPhoto: (index: number) => void;
   reorderGalleryPhotos: (activeIndex: number, overIndex: number) => void;
   addDressMoodboardPhotos: (photos: string[]) => void;
@@ -297,6 +298,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       hiddenBlocks: [],
       blockHeadings: undefined,
       storyText: "",
+      galleryFocus: undefined,
       coverFont: null,
       coverLayout: undefined,
       photoComposer: undefined,
@@ -498,11 +500,19 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
   setHeroImageDesktop: (heroImageDesktop) => set({ heroImageDesktop }),
   setHeroImageMobile: (heroImageMobile) => set({ heroImageMobile }),
   addGalleryPhotos: (photos) =>
-    set((state) => ({
-      galleryPhotos: [...state.galleryPhotos, ...photos].slice(0, 30),
-    })),
+    set((state) => {
+      const galleryPhotos = [...state.galleryPhotos, ...photos].slice(0, 30);
+      return { galleryPhotos, galleryFocus: galleryPositions(galleryPhotos, state.galleryFocus) };
+    }),
+  setGalleryFocus: (index, position) => set(state => {
+    if (!state.galleryPhotos[index]) return state;
+    const galleryFocus = galleryPositions(state.galleryPhotos, state.galleryFocus);
+    galleryFocus[index] = position;
+    return { galleryFocus };
+  }),
   removeGalleryPhoto: (index) =>
     set((state) => ({
+      galleryFocus: state.galleryFocus?.filter((_, i) => i !== index),
       galleryPhotos: state.galleryPhotos.filter(
         (_, currentIndex) => currentIndex !== index,
       ),
@@ -522,7 +532,10 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       const galleryPhotos = [...state.galleryPhotos];
       const [movedPhoto] = galleryPhotos.splice(activeIndex, 1);
       galleryPhotos.splice(overIndex, 0, movedPhoto);
-      return { galleryPhotos };
+      const galleryFocus = galleryPositions(state.galleryPhotos, state.galleryFocus);
+      const [movedFocus] = galleryFocus.splice(activeIndex, 1);
+      galleryFocus.splice(overIndex, 0, movedFocus);
+      return { galleryPhotos, galleryFocus };
     }),
   addDressMoodboardPhotos: (photos) =>
     set((state) => ({

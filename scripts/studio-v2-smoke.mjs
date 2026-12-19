@@ -116,6 +116,34 @@ try {
     await check("details");
     await welcome.locator("button[aria-expanded]").click();
     assert.equal(await welcome.locator("textarea").inputValue(),"Ждём вас у озера!");
+    if (edition === "duet") {
+      const gallery = find("[data-studio-block=GALLERY]");
+      await gallery.locator("button[aria-expanded]").first().click();
+      await gallery.getByRole("button",{name:/Добавить фото в Love Story/}).click();
+      await page.getByTestId("gallery-photo-input").setInputFiles([
+        "public/invitations/amalfi/look-one.webp", "public/invitations/fields/lake.webp",
+      ]);
+      await page.getByText("Галерея сохранена.",{exact:true}).waitFor();
+      await find('[data-gallery-pan=y]').waitFor();
+      await page.getByRole("button",{name:"Выбрать фото 2", exact:true}).click();
+      const landscape = find('[data-gallery-pan=x]');
+      await landscape.press("ArrowRight");
+      await page.getByRole("button",{name:"По центру",exact:true}).click();
+      const position = image => image.evaluate(el=>getComputedStyle(el).objectPosition);
+      assert.equal(await position(landscape.locator("img")), "50% 50%");
+      await landscape.press("ArrowLeft");
+      await saved();
+      await page.reload();
+      await find('[data-gallery-pan=y]').waitFor();
+      await page.getByRole("button",{name:"Выбрать фото 2", exact:true}).click();
+      await landscape.waitFor();
+      assert.equal(await position(landscape.locator("img")), "55% 50%");
+      await find("[data-preview-toggle]").first().click();
+      await page.waitForFunction(()=>document.querySelector(".love-story-track")?.scrollLeft > 100);
+      assert.equal(await position(find("[data-story-frame]").nth(1)), "55% 50%");
+      await find("[data-preview-toggle][aria-expanded=true]").click();
+      await step("details");
+    }
     await next();
     await check("guests");
     await page.waitForURL(/tab=guests/);

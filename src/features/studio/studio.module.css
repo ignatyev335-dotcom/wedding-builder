@@ -38,6 +38,30 @@
 .studio :is(button, a) { -webkit-tap-highlight-color: transparent; }
 .studio button:not(:disabled) { cursor: pointer; }
 .studio button:disabled { cursor: not-allowed; }
+@media (hover:hover) and (pointer:fine) {
+  .studio :is(.editor,.viewbar,.actions,.reviewBar,nav) :is(button:enabled,a[href],summary,[role=button],label:has(input[type=file]:enabled)):not([aria-disabled=true]):hover {
+    cursor:pointer;
+    box-shadow:inset 0 0 0 1px #284d383d,inset 0 0 0 100vmax #426d4e14;
+  }
+  .studio .editor :is(input:not([type=file],[type=range],[type=hidden]),textarea,select):enabled:hover:not(:focus) {
+    border-color:#66806b;
+    box-shadow:0 0 0 3px #426d4e12;
+  }
+  .studio :is([data-studio-tab],[data-design-tab],[data-editor-theme]):hover {
+    background-color:var(--tint);
+    color:var(--wine);
+  }
+  .studio :is([data-studio-next],[data-preview-toggle]):enabled:hover {
+    box-shadow:0 4px 12px #203f342e;
+  }
+  .studio .editor [data-gallery-pan]:enabled:hover {cursor:grab}
+  .studio .editor [data-gallery-pan]:enabled:active {cursor:grabbing}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .studio :where(.editor,.viewbar,.actions,nav) :where(button,a,summary,label:has(input[type=file])) {
+    transition:background-color .16s ease,color .16s ease,box-shadow .16s ease,border-color .16s ease;
+  }
+}
 /* One persistent workspace. The same navigation lives within thumb reach on
    a phone and between the project and preview actions on a wider screen. */
 .studio {

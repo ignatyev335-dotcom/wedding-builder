@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
@@ -80,7 +81,7 @@ function Tiles({start,title}:{start:number;title:string}) {
 }
 
 function Postcard({photos}:{photos:string[]}) {
-  const [index,select]=useState(0);
+  const {index,select,frame}=useGalleryFrame(photos.length);
   const start=useRef<[number,number] | null>(null);
   const move=(delta:number)=>select(i=>(i+delta+photos.length)%photos.length);
   return <div className={s.postcard}>
@@ -91,7 +92,7 @@ function Postcard({photos}:{photos:string[]}) {
         if(Math.abs(dx)>Math.max(38,Math.abs(start.current[1]-e.changedTouches[0].clientY))) move(Math.sign(dx));
         start.current=null;
       }}>
-      <Image unoptimized width={740} height={740} alt={"Наша история, кадр "+(index+1)} src={photos[index]}/>
+      <Image data-story-frame="" unoptimized width={740} height={740} alt={"Наша история, кадр "+(index+1)} src={photos[index]} style={frame(index)}/>
       {art("blossom")}{art("slice")}
     </figure>
     {photos.length>1 && <>
@@ -102,7 +103,7 @@ function Postcard({photos}:{photos:string[]}) {
       </div>
       <div className={s.strip}>{photos.map((src,i)=>
         <button type="button" key={i} aria-pressed={i===index} onClick={()=>select(i)}>
-          <Image unoptimized width={100} height={100} src={src} alt={"Кадр "+(i+1)}/>
+          <Image unoptimized width={100} height={100} style={frame(i)} src={src} alt={"Кадр "+(i+1)}/>
         </button>)}</div>
     </>}
   </div>;

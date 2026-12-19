@@ -9,6 +9,7 @@ import { ceremonyStart } from "./theme/invitation-time";
 import { CountdownArt } from "./theme/countdown-art";
 import { VillaCountdown } from "./theme/villa-chapters";
 import villaStyle from "./theme/villa-chapters.module.css";
+import { useGalleryFrame } from "@/invitations/gallery-frame";
 import { VillaAlbum } from "./villa-keepsakes";
 
 export function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; villaLanguage?: LanguageCode }) {
@@ -21,7 +22,20 @@ export function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; 
   const trigger = useRef<HTMLButtonElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef<number | null>(null);
-  const [activePhoto, setActivePhoto] = useState(0);
+  const {index:activePhoto,select:setActivePhoto,frame,editing} = useGalleryFrame(photos.length);
+  useEffect(() => {
+    if (!editing) return;
+    const track = carouselRef.current;
+    const slide = track?.children.item(activePhoto) as HTMLElement | null;
+    if (!track || !slide) return;
+    // On phones the preview is display:none until the eye button is tapped.
+    const observer = new ResizeObserver(() => {
+      if (!track.clientWidth) return;
+      track.scrollLeft = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+    });
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [activePhoto, editing, photos]);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const isVillaDialog = Boolean(villaLanguage && lightboxIndex !== null);
@@ -94,7 +108,7 @@ export function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; 
 
   const updateActivePhoto = () => {
     const carousel = carouselRef.current;
-    if (!carousel) return;
+    if (!carousel?.clientWidth) return;
 
     const center = carousel.scrollLeft + carousel.clientWidth / 2;
     let closestIndex = 0;
@@ -111,7 +125,7 @@ export function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; 
       }
     });
 
-    setActivePhoto(closestIndex);
+    if (closestIndex !== activePhoto) setActivePhoto(closestIndex);
   };
 
   return (
@@ -138,6 +152,8 @@ export function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; 
             >
               <Image
                 src={photo}
+                data-story-frame=""
+                style={frame(index)}
                 alt={`Love Story ${index + 1}`}
                 width={560}
                 height={700}
@@ -154,7 +170,8 @@ export function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; 
           disabled={activePhoto === 0}
           onClick={(event) => {
             event.stopPropagation();
-            scrollToPhoto(Math.max(0, activePhoto - 1));
+            if (editing) setActivePhoto(activePhoto - 1);
+            else scrollToPhoto(Math.max(0, activePhoto - 1));
           }}
         >
           <ChevronLeft size={16} />
@@ -168,7 +185,8 @@ export function LoveStoryGallery({ photos, villaLanguage }: { photos: string[]; 
           disabled={activePhoto === photos.length - 1}
           onClick={(event) => {
             event.stopPropagation();
-            scrollToPhoto(Math.min(photos.length - 1, activePhoto + 1));
+            if (editing) setActivePhoto(activePhoto + 1);
+            else scrollToPhoto(Math.min(photos.length - 1, activePhoto + 1));
           }}
         >
           <ChevronRight size={16} />

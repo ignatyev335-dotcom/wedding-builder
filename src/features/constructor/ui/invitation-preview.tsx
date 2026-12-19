@@ -17,6 +17,7 @@ import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { rendererFor } from "@/invitations/registry";
 import { defaultPlatformContent } from "../lib/platform-content";
 import { StandardInvitation } from "./standard-invitation";
+import { GalleryPositions } from "@/invitations/gallery-frame";
 import { DuetPresentation } from "./duet-presentation";
 
 export type PreviewOptions = {
@@ -131,8 +132,8 @@ export function InvitationPreview(options: PreviewOptions) {
   );
   const renderer=rendererFor(edition);
   if (renderer === "duet" || renderer === "limonaia" || renderer === "meadow" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor" || renderer === "garden" || renderer === "sea") {
-    return <>{music}<DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
-      reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></>;
+    return <>{music}<GalleryPositions.Provider value={edition.galleryFocus}><DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
+      reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></GalleryPositions.Provider></>;
   }
   if (renderer==="album" || renderer==="book" || renderer==="archived-book") {
     const Page = renderer==="archived-book" ? FirebirdInvitation : BookPresentation;

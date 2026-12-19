@@ -1,0 +1,24 @@
+.edit {display:grid;grid-template-columns:minmax(0,1fr);gap:10px;color:var(--ink)}
+.edit button {display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;border-radius:8px}
+.info,.actions,.hint {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.info {justify-content:space-between}
+.info strong {font-weight:550}
+.edit .stage {width:100%;margin:auto;position:relative;overflow:hidden;padding:0;background:#eeeae2;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.edit .stage:disabled {opacity:1;cursor:default}
+.edit .stage:active:not(:disabled) {cursor:grabbing}
+.edit .stage:active:not(:disabled):after {content:"";position:absolute;inset:0;background:linear-gradient(to right,#fff8 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(#fff8 1px,transparent 1px) 0 0/100% 33.333%;pointer-events:none}
+.edit img {object-fit:cover;pointer-events:none}
+.edit[data-opera] img {filter:grayscale(1)}
+.hint {justify-content:center;color:var(--muted);font-size:13px;text-align:center}
+.strip {position:relative;display:flex;gap:8px;padding:4px;overflow-x:auto;scrollbar-width:thin}
+.strip button {flex:0 0 60px;position:relative;aspect-ratio:1;overflow:hidden;cursor:grab}
+.strip [aria-pressed=true] {outline:2px solid var(--accent);outline-offset:2px}
+.actions {border-block:1px solid var(--line);padding-block:6px}
+.actions button {width:44px;background:var(--tint)}
+.actions button:last-child {margin-left:auto;background:#faeeea;color:#923820}
+.actions span {margin-right:4px}
+.edit .cover {border:1px solid var(--line)}
+@media(hover:hover) {
+  .edit .stage:not(:disabled):hover {box-shadow:0 0 0 2px var(--sheet),0 0 0 4px var(--accent)}
+  .edit .strip button:hover {outline:2px solid var(--accent);outline-offset:1px}
+}

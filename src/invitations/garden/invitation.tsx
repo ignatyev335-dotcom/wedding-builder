@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
@@ -76,7 +77,7 @@ function Clock({start}:{start:number}) {
 }
 
 function Album({photos,title,demo,text}:{photos:string[];title:string;demo?:boolean;text?:string}) {
-  const [index,setIndex] = useState(0);
+  const {index,select:setIndex,frame} = useGalleryFrame(photos.length);
   const start = useRef<[number,number] | null>(null);
   const turn = (step:number)=>setIndex(i=>(i+step+photos.length)%photos.length);
   return <div className={s.story}>
@@ -87,7 +88,7 @@ function Album({photos,title,demo,text}:{photos:string[];title:string;demo?:bool
         if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(start.current[1]-e.changedTouches[0].clientY)) turn(Math.sign(dx));
         start.current=null;
       }}>
-      <Image className={s.memory} alt={"Наша история, кадр "+(index+1)} src={photos[index]} width={760} height={504} unoptimized/>
+      <Image data-story-frame="" className={s.memory} alt={"Наша история, кадр "+(index+1)} src={photos[index]} style={frame(index)} width={760} height={504} unoptimized/>
       {ornament("tl")}{ornament("br")}
     </div>}
     <div className={s.album}>
@@ -95,7 +96,7 @@ function Album({photos,title,demo,text}:{photos:string[];title:string;demo?:bool
       {text ? <Story text={text}/> : demo && photos.length>0 && <p className={s.caption}>{captions[index]}</p>}
       {photos.length>1 && <>
         <div className={s.thumbs}>{photos.map((src,i)=><button type="button" key={i} onClick={()=>setIndex(i)} aria-pressed={i===index}>
-          <Image unoptimized width={120} height={90} src={src} alt={"Кадр "+(i+1)}/>
+          <Image unoptimized width={120} height={90} style={frame(i)} src={src} alt={"Кадр "+(i+1)}/>
         </button>)}</div>
         <div className={s.controls}><button type="button" aria-label="Предыдущий кадр" onClick={()=>turn(-1)}>←</button>
           <span aria-live="polite">{index+1} / {photos.length}</span>

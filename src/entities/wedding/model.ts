@@ -155,6 +155,18 @@ export const calendarStyleCodes = [
 ] as const;
 export type CalendarStyleCode = (typeof calendarStyleCodes)[number];
 
+export type GalleryFocus = { x: number; y: number };
+export const centeredGalleryFocus: GalleryFocus = { x: 50, y: 50 };
+export function galleryPositions(photos: string[], positions?: GalleryFocus[]) {
+  return photos.map((_, i) => {
+    const point = positions?.[i];
+    if (!point || ![point.x, point.y].every(n => Number.isFinite(n) && n >= 0 && n <= 100)) {
+      return centeredGalleryFocus;
+    }
+    return { x: point.x, y: point.y };
+  });
+}
+
 export type CoverFocus = { x: number; y: number; width: number; height: number };
 
 export function cleanCoverFocus(value: unknown): CoverFocus | null {
@@ -449,6 +461,7 @@ export type WeddingBuilderData = {
   heroImageMobile: string | null;
   coverPhoto: string | null;
   galleryPhotos: string[];
+  galleryFocus?: GalleryFocus[];
   storyText?: string;
   venuePhoto?: string | null;
   dressMoodboard: string[];

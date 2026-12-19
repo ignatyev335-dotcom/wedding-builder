@@ -97,12 +97,13 @@
   .style{display:flex;justify-content:center;align-items:center;gap:6%;padding-block:8% 6%}
   .style>div{width:47%}
   .palette,.looks{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:1em 3%}
-  .palette{margin:1.4em auto}
-  .palette figure{width:17.5%;display:grid;justify-items:center;gap:.45em}
-  .palette:has(figure:nth-child(6)) figure{width:21%}
+  .palette{margin:1.4em auto;column-gap:1%;align-items:flex-start}
+  .palette figure{width:23.8%;max-width:145px;display:grid;grid-template-columns:100%;justify-items:center;gap:.45em}
+  .palette:has(figure:nth-child(5):last-child) figure{width:19.1%}
+  .palette:has(figure:nth-child(6):last-child) figure{width:29%}
   .palette figcaption{font-size:max(12px,.72em);line-height:1.15}
   .palette span{display:block;width:100%;aspect-ratio:1;position:relative;background:var(--plate) center/contain no-repeat;filter:var(--cast)}
-  .palette span:before{content:"";position:absolute;inset:16%;border-radius:50%;box-shadow:inset 1px 3px 5px #0003;background:radial-gradient(ellipse at 70% 22%,#fff7,transparent 42%),currentColor}
+  .palette span:before{content:"";position:absolute;inset:15.8% 15% 13.9% 14.4%;border-radius:50%;background:currentColor;box-shadow:inset 0 1px 3px #52331d30,0 0 0 .6px #b58b45}
   .style>div>img{width:84%;margin:auto;filter:var(--cast)}
   .looks figure{width:47%;padding:1.7%;background:white;transform:rotate(-4deg);box-shadow:0 .3em .8em #57370345}
   .looks figure:nth-child(even){transform:rotate(4deg) translateY(2%)}
@@ -164,6 +165,7 @@
   .page .tiles span{font-size:15cqi}
   .page .style,.page .thanks{display:grid;grid-template-columns:100%;gap:1.8em}
   .page .style>div,.page .thanks>img{width:100%}
+  .page .palette:has(figure:nth-child(5):last-child) figure{width:29%}
   .page .style:before{top:-3cqw}
   .page .place+.ride{border:0}
   .page .gifts:has(+.contact){border-bottom:0}
@@ -176,5 +178,4 @@
 @container(width<390px){
   .page .tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;width:78%;margin-inline:auto}
   .page .tiles>div{width:100%}
-  .page .palette figure{width:28%}
 }

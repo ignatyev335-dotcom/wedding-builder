@@ -3,7 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { cleanHeadings, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
+import { cleanHeadings, galleryPositions, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { isCoverPhoto, isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
@@ -131,6 +131,8 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     heroImageMobile: media(data.heroImageMobile) ?? null,
     coverPhoto: media(data.coverPhoto) ?? null,
     galleryPhotos: hidden.has("GALLERY") ? [] : photos(data.galleryPhotos),
+    ...(data.currentTheme === "EDITORIAL" && !hidden.has("GALLERY") && data.galleryPhotos?.length && data.galleryFocus &&
+      { galleryFocus: galleryPositions(data.galleryPhotos, data.galleryFocus) }),
     ...(story && { storyText: story }),
     dressMoodboard: flags.DRESS_CODE && platform.dressCodeEnabled ? photos(data.dressMoodboard) : [],
     faqItems: hidden.has("FAQ") ? [] : data.faqItems,

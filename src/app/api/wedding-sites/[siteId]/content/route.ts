@@ -73,6 +73,9 @@ const contentSchema = z.object({
   heroImageMobile: cover,
   venuePhoto: cover.refine(photo => photo == null || isCoverPhoto(photo)),
   galleryPhotos: z.array(z.string().max(4_000_000)).max(30).optional(),
+  galleryFocus: z.array(z.object({
+    x: z.number().min(0).max(100), y: z.number().min(0).max(100),
+  })).max(30).optional(),
   storyText: z.string().max(storyLimit).optional(),
   dressMoodboard: z.array(z.string().max(4_000_000)).max(4).optional(),
   faqItems: z

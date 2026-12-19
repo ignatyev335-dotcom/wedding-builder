@@ -29,6 +29,7 @@ export function editorContent(state: WeddingBuilderData) {
     heroImageDesktop: state.heroImageDesktop,
     heroImageMobile: state.heroImageMobile,
     galleryPhotos: state.galleryPhotos,
+    galleryFocus: state.galleryFocus,
     storyText: state.storyText ?? "",
     venuePhoto: state.venuePhoto,
     dressMoodboard: state.dressMoodboard,

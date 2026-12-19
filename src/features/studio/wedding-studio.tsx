@@ -30,6 +30,7 @@ import { studioScrollPort } from "./studio-scroll-port";
 import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
 import { rendererFor } from "@/invitations/registry";
+import { GalleryEditor, type GallerySelection } from "@/invitations/gallery-frame";
 import { initialScreen, nextScreen, destination, steps, type Screen, type Target } from "./workflow";
 import { useSession } from "./use-session";
 import { PreviewSurface } from "./preview-surface";
@@ -80,6 +81,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     setQuick(undefined);
   }, []);
   const [coverFeed] = useState(createCoverPreviewFeed);
+  const [selection, select] = useState<GallerySelection>({index: 0});
   const [coverDevice, setCoverDevice] = useState<StudioCoverDevice>("mobile");
   const form = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -134,9 +136,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       if (next === coverDevice) return;
       coverFeed.set(null);
       setCoverDevice(next);
-      aim("HERO");
+      aim(tool === "gallery" ? "GALLERY" : "HERO");
     },
-  }), [aim, coverDevice, coverFeed, designTheme, edition]);
+  }), [aim, coverDevice, coverFeed, designTheme, edition, tool]);
 
   // A desktop proof should keep desktop composition even on a narrow phone.
   // Zoom only the invitation; the surrounding device controls stay full size.
@@ -189,6 +191,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     setPicking(false);
     setPlayVillaIntro(false);
     setCoverTool("photo");
+    select({index: 0});
     coverFeed.set(null);
     if (to.step === "guests") {
       if (to.area) guestArea.current = to.area;
@@ -274,6 +277,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }
   return (
     <StudioCoverDeviceContext.Provider value={coverMode}>
+      <GalleryEditor.Provider value={tab === "media" && designTheme === "EDITORIAL" ? {selection, select} : null}>
       <main className={`${s.studio} ${polish.shell} ${a.shell}`} data-step={screen.step} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}
         onPlayCapture={event => {
           event.currentTarget.querySelectorAll("audio").forEach(track => {
@@ -379,6 +383,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
         </div>
         {quick && expanded && <QuickEdit key={quick} block={quick} sync={sync} go={go} design={openDesign} done={finishQuick}/>}
       </main>
+      </GalleryEditor.Provider>
     </StudioCoverDeviceContext.Provider>
   );
 }

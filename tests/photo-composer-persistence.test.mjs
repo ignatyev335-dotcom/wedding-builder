@@ -78,6 +78,28 @@ function save(content) {
   }), { params: Promise.resolve({ siteId: row.id }) });
 }
 
+test("gallery positions follow individual copies through reorder, deletion, saving and publication", async () => {
+  const draft = await create("EDITORIAL","limoni-amalfi");
+  store.getState().initialize(draft);
+  const edit = store.getState();
+  edit.addGalleryPhotos(["/same.webp","/remove.webp","/same.webp"]);
+  const left = {x: 0, y: 50}, right = {x: 93, y: 50};
+  edit.setGalleryFocus(0,left);
+  edit.setGalleryFocus(2,right);
+  edit.reorderGalleryPhotos(2,0);
+  edit.removeGalleryPhoto(2);
+  const payload = editorContent(store.getState());
+  assert.deepEqual(payload.galleryFocus,[right,left]);
+  assert.equal((await save(payload)).status,200);
+  assert.deepEqual((await getWeddingBuilderData(row.id)).galleryFocus,[right,left]);
+  assert.deepEqual((await readPreviewInvitation(row.id)).galleryFocus,[right,left]);
+  assert.equal((await save({...payload,galleryFocus:[{x:101,y:0}]})).status,400);
+  assert.equal((await save({...payload,hiddenBlocks:["GALLERY"]})).status,200);
+  assert.equal((await readPreviewInvitation(row.id)).galleryFocus,undefined);
+  store.getState().initialize(draft);
+  assert.ok(!store.getState().galleryFocus?.length);
+});
+
 test("creation rejects archived designs before writing a project", async t => {
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const insert = t.mock.method(db.weddingSite, "create");

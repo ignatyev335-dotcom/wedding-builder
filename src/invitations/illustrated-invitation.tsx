@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useGalleryFrame } from "./gallery-frame";
 import { ProgramIcon } from "./program-icon";
 import { Story } from "./story";
 import Link from "next/link";
@@ -41,7 +42,7 @@ function Month({date,s}:{date:Date;s:Styles}) {
 }
 
 function Album({photos,s,thumbnails}:{photos:string[];s:Styles;thumbnails:boolean}) {
-  const [index,setIndex] = useState(0);
+  const {index,select:setIndex,frame} = useGalleryFrame(photos.length);
   const [open,setOpen] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<[number,number] | null>(null);
@@ -67,7 +68,7 @@ function Album({photos,s,thumbnails}:{photos:string[];s:Styles;thumbnails:boolea
     <div className={s.strip}>{Array.from({length:Math.min(total,3)},(_,i)=>
       <button key={i} tabIndex={thumbnails || i===0 ? 0 : -1} type="button" aria-label={"Открыть фотографию "+(at(index+i)+1)} onClick={()=>{
         setIndex(at(index+i));setOpen(true);dialog.current?.showModal();
-      }}><Image src={photos[at(index+i)]} width={600} height={600} alt="" unoptimized/></button>)}</div>
+      }}><Image data-story-frame="" style={frame(at(index+i))} src={photos[at(index+i)]} width={600} height={600} alt="" unoptimized/></button>)}</div>
     {controls}
     <dialog ref={dialog} onClose={()=>setOpen(false)} aria-label="Фотографии пары">
       <button type="button" aria-label="Закрыть галерею" onClick={()=>dialog.current?.close()}>×</button>
