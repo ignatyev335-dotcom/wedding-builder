@@ -4,7 +4,7 @@
   grid-template-columns: minmax(0,1fr);
 }
 .panel { gap: clamp(17px, 4.5cqi, 24px); }
-.gallery, .chapter, .coverTools, .coverText, .toolSheet {
+.chapter, .coverTools, .coverText, .toolSheet {
   min-width: 0;
   padding: clamp(17px, 4.8cqi, 28px) var(--workspace-pad);
   border: 1px solid var(--rule);
@@ -84,6 +84,14 @@
 .edit svg { flex: none; }
 .mobileView { width: 44px; flex: none; border-radius: 50%; }
 @media (min-width:880px) { .mobileView { display:none; } }
+.collection { display:flex; align-items:baseline; gap:8px; justify-content:space-between; flex-wrap:wrap; }
+.collection h1 { font:400 clamp(29px,8cqi,40px)/1.15 var(--studio-serif); letter-spacing:-.04em; margin:0; }
+.collection span { font:500 13px/1.4 var(--studio-sans); color:var(--wine); }
+.fieldsProof {
+  position:absolute; inset:0; display:grid; align-content:end; text-align:center;
+  background:linear-gradient(transparent 45%,#29130ca6),url(/invitations/fields/cover.webp) center/cover;
+  padding:0 6% 14%; color:#fff9ef; font:italic 400 clamp(20px,5.4cqi,32px)/1.06 var(--studio-serif);
+}
 .gallery {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -119,10 +127,11 @@
 @supports (grid-template-rows: subgrid) {
   .designs .tile {
     display:grid;
-    grid-row:span 4;
+    grid-row:span 3;
     grid-template-rows:subgrid;
     row-gap:3px;
   }
+  .tile:has(.tier) { grid-row:span 4; }
   .tile .theme {
     grid-row:1 / -1;
     display:grid;
@@ -146,17 +155,15 @@
 .theme[aria-pressed=true] { color: var(--wine); }
 .theme[aria-pressed=true] .thumb { outline: 2px solid currentColor; outline-offset: 3px; }
 .themeTitle, .kind { overflow-wrap:normal; max-width:100%; hyphens:none; }
-.themeTitle { margin-top:7px; font:600 clamp(13px,3.8cqi,18px)/1.35 var(--studio-sans); letter-spacing:-.025em; }
+.themeTitle { margin-top:7px; font:400 clamp(18px,5.2cqi,27px)/1.22 var(--studio-serif); letter-spacing:-.025em; }
 @container editor (max-width:340px) {
-  .gallery { padding-inline:10px; }
   .designs { column-gap:10px; }
-  .kind { font-size:12px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .thumb { transition: transform .24s ease, box-shadow .24s ease; }
   .theme[aria-pressed=true] .thumb { box-shadow:0 6px 16px #39281529; }
 }
-.kind { color: var(--workspace-copy); font: 400 13px/1.35 var(--studio-sans); }
+.kind { color:var(--workspace-copy); font:400 clamp(12px,3.3cqi,14px)/1.45 var(--studio-sans); text-wrap:pretty; }
 .compare {
   position: absolute;
   top: 0;

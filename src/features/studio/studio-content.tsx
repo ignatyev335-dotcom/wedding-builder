@@ -17,6 +17,7 @@ import {
 } from "./sections";
 import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
+import { designPortrait } from "./design-proof";
 import { ChapterHeading } from "./chapter-heading";
 import { useSectionDrag } from "./use-section-drag";
 import { book, isBook } from "@/invitations/russian-book/settings";
@@ -305,9 +306,22 @@ export function ContentEditor({ go, focus, preview, basics, editTarget, previewS
     });
   }
 
-  if (basics) return <div ref={panel} className={c.content}>
-    <WeddingFields v={v} focus={focus}/>
-  </div>;
+  if (basics) {
+    const photo = designPortrait(v, "mobile").photo;
+    const couple = [v.partnerOneName.trim(), v.partnerTwoName.trim()].filter(Boolean).join(" и ");
+    return <div ref={panel} className={c.content}>
+      <WeddingFields v={v} focus={focus}/>
+      <button type="button" className={c.proof} onClick={() => preview("HERO")} aria-controls="studio-preview">
+        <span className={c.print} aria-hidden="true"
+          style={photo ? { backgroundImage: "url(" + JSON.stringify(photo) + ")" } : undefined}/>
+        <span className={c.inscription}>
+          <strong>{couple || "Ваша свадьба"}</strong>
+          <time>{[v.weddingDate.split("-").reverse().join(" · "), v.ceremonyTime].filter(Boolean).join(" / ")}</time>
+          <span>Открыть приглашение <ChevronRight size={16}/></span>
+        </span>
+      </button>
+    </div>;
+  }
   return <div className={c.content} ref={panel}>
     <section className={c.sections} data-section-list="">
       <h2 tabIndex={-1} className={c.toolbar}>{family ? "Главы книги" : "Разделы"}</h2>

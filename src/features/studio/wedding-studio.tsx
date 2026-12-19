@@ -346,7 +346,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               <div className={guests ? panels.guests : s.inner} data-studio-inner={tab}>
                 {tool && <button className={s.back} type="button" onClick={()=>navigate({step:"details"})}><ArrowLeft size={17}/>К деталям</button>}
                 {screen.step === "basics" && <div className={a.heading}>
-                  <span>Шаг 01 / 05</span><h1>Ваша свадьба</h1>
+                  <span>Имена и дата</span><h1>Ваша <i>свадьба</i></h1>
                 </div>}
                 {tab === "content" ? <ContentEditor key={screen.step} basics={screen.step==='basics'} go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
                   editTarget={screen.step==="details"?screen.target:undefined} previewSections={sections}/> :

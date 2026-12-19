@@ -50,15 +50,23 @@
 }
 .media .drop {
   flex-direction: column;
-  min-height: 133px;
-  background: var(--ivory, var(--vowly-brand-linen));
-  border: 1px dashed #bb988f;
+  min-height:clamp(196px,58cqi,296px);
+  padding:32px 16px;
+  background:linear-gradient(#fffdf6aa,#fffaf0dd),url("/vowly/whisper/story-linen.webp") center/cover;
+  border:1px solid #d5c9b8;
+  outline:1px solid #ae906c80;
+  outline-offset:-9px;
+}
+.media .drop:focus-within { outline:2px solid var(--accent); }
+.media .drop > svg {
+  background:var(--accent); color:#fff; border-radius:50%;
+  width:52px; height:52px; padding:14px; margin-bottom:6px;
 }
 .media :is(.pick, .drop) strong {
   color: var(--accent);
   font: 550 14px/1.4 var(--studio-sans, Arial), sans-serif;
 }
-.media .drop strong { font-size: 16px; }
+.media .drop strong { font:400 clamp(21px,6cqi,30px)/1.25 var(--studio-serif,serif); letter-spacing:-.025em; }
 .media .drop small { color: var(--muted); font: inherit; font-size: 13px; }
 .media :is(.drop, .pick) input[type="file"] {
   display: block;

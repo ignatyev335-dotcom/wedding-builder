@@ -104,7 +104,7 @@
 }
 .controls, .share, .options { box-shadow: var(--workspace-lift); border-radius:var(--workspace-radius); }
 .state, .actionRow, .blocker { width: 100%; min-width: 0; }
-.state { display: grid; gap: 5px; overflow-wrap: anywhere; }
+.state { display:grid; gap:10px; overflow-wrap:anywhere; padding-bottom:16px; border-bottom:1px solid var(--rule); }
 .stateLabel, .shareHeader, .preview, .subtle, .blocker, .sharePrimary {
   display: flex;
   align-items: center;
@@ -112,15 +112,15 @@
 }
 .stateLabel strong {
   color: var(--studio-ink);
-  font: 550 18px/1.35 var(--studio-sans);
-  letter-spacing: -.025em;
+  font:400 clamp(25px,7cqi,36px)/1.15 var(--studio-serif);
+  letter-spacing:-.035em;
 }
 .dot { width: 8px; height: 8px; flex: none; border-radius: 50%; background: #827568; }
 .state[data-state="dirty"] .dot, .state[data-state="offline"] .dot { background: #9c6036; }
 .state p, .state small, .linkNote { margin: 0; color: var(--studio-muted); font: 400 13px/1.45 var(--studio-sans); }
 .state small { margin-top: 2px; font-size: 12px; }
 .actionRow { margin-top: 4px; }
-.actionRow .publish { width: 100%; min-height: 48px; border-radius:12px; }
+.actionRow .publish { width:100%; min-height:50px; border-radius:40px; }
 .controls .state p, .options .setting p, .controls .blocker small { font-size:14px; hyphens:none; }
 .preview, .subtle, .blocker, .sharePrimary {
   min-height: 44px;

@@ -1,15 +1,15 @@
 .studio, .splash {
   --studio-serif: var(--studio-display);
-  --wine: var(--vowly-brand-olive);
-  --ivory: var(--vowly-brand-linen);
-  --sheet: var(--vowly-brand-paper);
+  --wine: #203f34;
+  --ivory: #faf8f3;
+  --sheet: #fffefa;
   --soft: var(--vowly-brand-muted);
-  --rule: var(--vowly-brand-rule);
-  --tint: var(--vowly-brand-tint);
+  --rule: #dedbd1;
+  --tint: #e9eee7;
   --workspace-pad: clamp(16px, 4.5cqi, 24px);
-  --workspace-radius: 12px;
+  --workspace-radius: 6px;
   --workspace-copy: #415758;
-  --workspace-lift: 0 1px 2px #30352d08, 0 8px 22px #30352d09;
+  --workspace-lift: 0 5px 16px #392b1e06;
   --gap: clamp(17px, 5vw, 28px);
   display: flex;
   flex-direction: column;
@@ -544,7 +544,7 @@ h2.heading { font-size: 29px; }
   .inner { padding-top: 24px; gap: 20px; }
   .studio[data-full="false"] .viewbar { justify-content:center; }
   .studio .work .canvas {
-    background: radial-gradient(ellipse at 48% 5%, #fafaf4e6, #cad8d3c9),
+    background: radial-gradient(ellipse at 48% 5%, #fffdf9b8, #dfd6c6b8),
       var(--desk) url("/vowly/whisper/story-linen.webp") center / cover;
   }
   .mini { display: none; }
@@ -814,7 +814,16 @@ h2.heading { font-size: 29px; }
   .paper[data-interactive] [data-vowly-block] .chapterEdit { height:44px; width:44px; }
 }
 .studio .field :is(input,textarea,select), .studio .rowText { color:var(--vowly-ink); }
-.studio .field :is(input,textarea,select,[data-wedding-date-value]) { border-radius:9px; }
+.studio .field :is(input,textarea,select,[data-wedding-date-value]) { border-radius:6px; }
+.studio[data-step="basics"] .field :is(input,[data-wedding-date-value]) {
+  background:transparent;
+  border:0;
+  border-bottom:1px solid #aaa99d;
+  border-radius:0;
+  padding-inline:2px;
+  font-size:17px;
+}
+.studio[data-step="basics"] .field input:focus { box-shadow:0 2px var(--wine); }
 .studio .paper[data-interactive] [data-vowly-block="RSVP"] button.chapterEdit {
   padding:0; width:44px; height:44px; min-height:44px; margin:0;
 }

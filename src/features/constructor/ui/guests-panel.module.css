@@ -39,21 +39,10 @@
   position: sticky;
   z-index: 2;
   top: 0;
-  margin: 12px 0 16px;
-  background: var(--sheet);
-  border-bottom: 1px solid var(--rule);
 }
 .nav button {
   position: relative;
   color: var(--studio-muted);
-}
-.nav button[aria-current] { color: var(--wine); font-weight: 600; }
-.nav button[aria-current]::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 -1px;
-  height: 2px;
-  background: var(--wine);
 }
 .panel :is(button,input,textarea,select) { scroll-margin-block: 48px 6px; }
 .publication {
@@ -270,7 +259,7 @@
 .remove { color: var(--studio-muted); }
 
 @media (hover: hover) {
-  .panel :is(.nav button, .identity, .link, .suggestions button, .remove):not(:disabled):hover { color: var(--wine); }
+  .panel :is(.nav button:not([aria-current]), .identity, .link, .suggestions button, .remove):not(:disabled):hover { color: var(--wine); }
   .panel :is(.copy, .tool, .tags button, .seats button:not([aria-pressed="true"])):not(:disabled):hover { background: var(--tint); }
   .panel .primary:not(:disabled):hover { background: var(--vowly-brand-olive-dark); }
 }
@@ -362,10 +351,10 @@
   text-align: center;
 }
 .panel .nav button[aria-current] {
-  border-color: var(--vowly-brand-rule);
-  background: var(--tint);
+  background:var(--wine);
+  color:var(--sheet);
+  font-weight:600;
 }
-.panel .nav button[aria-current]::after { content: none; }
 .panel .nav button:focus-visible, .panel .listAdd:focus-visible {
   outline: 2px solid var(--wine);
   outline-offset: 2px;
@@ -558,7 +547,7 @@
     box-shadow:0 0 0 6px var(--sheet);
   }
   @media (pointer:coarse) {
-    .createForm .primary { bottom:calc(71px + env(safe-area-inset-bottom)); }
+    .createForm .primary { position:static; box-shadow:none; }
   }
   .createForm input, .createForm textarea, .createForm select { scroll-margin-block-end:138px; }
 }

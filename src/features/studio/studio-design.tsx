@@ -15,7 +15,7 @@ import { MusicPanel } from "@/features/constructor/ui/music-panel";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
-  editorialThemes, isPhotoTheme, requiresCoverPhoto, selectableEditorialThemes,
+  editorialThemes, isPhotoTheme, selectableEditorialThemes,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait, designProof } from "./design-proof";
@@ -107,8 +107,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     focus("HERO");
   }
 
+  const freeCollection = selectableEditorialThemes.every(item => item.code === "EDITORIAL");
   const templates = section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
-      <h1 className={s.visuallyHidden}>Дизайн</h1>
+      <header className={d.collection}>
+        <h1>Коллекция</h1>
+        {freeCollection && edition !== "legacy" && <span>Все бесплатные</span>}
+      </header>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {selectableEditorialThemes.map((item) => {
           const chosen = item.slug === selected.slug && !archived;
@@ -117,20 +121,20 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
             <button type="button" className={d.theme} aria-pressed={chosen}
               data-editor-theme={item.slug} data-with-photo={withPhoto}
               data-template-tier={edition === "legacy" ? undefined : item.code === "EDITORIAL" ? "free" : "author"}
-              aria-label={item.name} aria-describedby={(edition === "legacy" ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
+              aria-label={item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
                 {(item.slug === "limoni-amalfi" || item.slug === "vecher-v-opere" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":item.slug==="limoni-amalfi"?"/invitations/amalfi/cover.webp":"/invitations/opera/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
-                item.slug === "evening-fields" ? <span style={{position:"absolute",inset:0,background:"linear-gradient(transparent 45%,#29130c99),url(/invitations/fields/cover.webp) center/cover",display:"grid",alignContent:"end",paddingBottom:"16%",color:"#fff9ef",font:"24px/1.1 Times New Roman",textAlign:"center"}}>Алиса и Даниил</span> : <InvitationCover compact {...designProof(v, item.code, "catalog")}/>}
+                item.slug === "evening-fields" ? <span className={d.fieldsProof}>Алиса и Даниил</span> : <InvitationCover compact {...designProof(v, item.code, "catalog")}/>}
                 {chosen && <span className={d.mark}><Check size={17}/></span>}
               </span>
               <span className={d.themeTitle}>{item.name}</span>
-              {edition !== "legacy" && <span className={d.tier} id={"tier-" + item.slug} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
+              {edition !== "legacy" && !freeCollection && <span className={d.tier} id={"tier-" + item.slug} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
                 {item.code === "EDITORIAL" ? "Бесплатный" : "Премиум"}
               </span>}
               <span className={d.kind} id={"cover-kind-" + item.slug}>
-                {item.code === "FIREBIRD" ? "Портрет в книге" : !withPhoto ? "Без фото" : !requiresCoverPhoto(item.code) ? "С фото или без" : hasPortrait ? "Ваше фото" : "Фото для примера"}
+                {item.note}
               </span>
             </button>
             {item.code !== selected.code && !archived && !chosen && <button type="button" className={d.compare}

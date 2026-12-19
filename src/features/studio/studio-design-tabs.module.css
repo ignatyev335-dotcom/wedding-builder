@@ -1,9 +1,8 @@
-.rail {container: design-tabs / inline-size;}
 .rail {
   flex: none;
-  padding: clamp(8px, 2vw, 14px) var(--gap);
+  padding: 0 var(--gap);
   min-width: 0;
-  background: var(--ivory);
+  background: var(--sheet);
   border-bottom: 1px solid var(--rule);
   container: design-tabs / inline-size;
 }
@@ -14,11 +13,7 @@
   min-width: 0;
   width: min(100%, calc(760px - 2 * var(--gap)));
   margin-inline: auto;
-  padding: 4px;
-  border: 1px solid var(--rule);
-  border-radius: 12px;
-  background: var(--sheet);
-  box-shadow: var(--workspace-lift);
+  padding: 6px 0;
 }
 .tabs[data-tab-count="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .tabs[data-tab-count="1"] { grid-template-columns: minmax(0, 1fr); }
@@ -36,10 +31,9 @@
   font: 520 12px/1.16 var(--studio-sans);
 }
 .tabs button[aria-selected="true"] {
-  color: var(--wine);
-  font-weight: 650;
-  border-color: var(--rule);
-  background: var(--tint);
+  color: white;
+  font-weight: 600;
+  background: var(--wine);
 }
 .tabs button:focus-visible { outline: 2px solid var(--wine); outline-offset: -2px; }
 @container design-tabs (max-width: 380px) {
@@ -51,7 +45,7 @@
 }
 @media (max-width:879px) {
   .rail { padding:0; background:var(--sheet); }
-  .rail .tabs { gap:0; border:0; border-radius:0; padding:4px 8px; box-shadow:none; }
+  .rail .tabs { gap:0; padding:5px 8px; }
   .rail .tabs button { min-height:50px; font-size:clamp(11px,3.22vw,13px); }
   .rail .tabs button[aria-selected="true"] { border-color:transparent; }
 }
