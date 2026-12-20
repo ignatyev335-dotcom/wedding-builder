@@ -25,6 +25,7 @@ const bouquets = {
 
 type Article = {
   slug: string;
+  topic: string;
   title: string;
   published: string;
   intro: string;
@@ -43,6 +44,7 @@ type Article = {
 export const articles: Article[] = [
   {
     slug: "kak-obyasnit-dress-kod",
+    topic: "Стиль",
     title: "Зачем на свадьбе дресс‑код",
     published: "2026-12-21",
     intro: "Одним гостям хочется нарядиться так, как в обычной жизни почти не бывает повода. Другие боятся перестараться. Что им стоит знать друг о друге до свадьбы?",
@@ -100,6 +102,7 @@ export const articles: Article[] = [
   },
   {
     slug: "svadba-bez-tsvetov",
+    topic: "Цветы",
     title: "Куда девать цветы после свадьбы",
     published: "2026-12-20",
     intro: "Букеты можно получать по одному уже после праздника. Мы сравнили два варианта свадебной подписки и разобрались, в каком случае гостям проще принести цветы с собой.",

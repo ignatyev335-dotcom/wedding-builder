@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, Search } from "lucide-react";
+import { findArticles, type Filters } from "@/features/planning/article-search";
 import { articles } from "@/features/planning/catalog";
 import s from "@/features/planning/articles.module.css";
 
@@ -10,11 +11,36 @@ export const metadata = {
   alternates: { canonical: "https://parazovet.ru/articles" },
 };
 
-export default function ArticlesPage() {
+export default async function ArticlesPage({ searchParams }: { searchParams: Promise<Filters> }) {
+  const { items, q, topic, topics, total, page, pages } = findArticles(articles, await searchParams);
+  const href = (number: number) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (topic) params.set("topic", topic);
+    if (number > 1) params.set("page", String(number));
+    return params.size ? "/articles?" + params : "/articles";
+  };
   return <div className={s.index}>
     <h1>Статьи <em>о свадьбе</em></h1>
+    <form className={s.search} role="search" action="/articles" method="get" key={href(page)}>
+      <label>
+        <Search size={19} aria-hidden/>
+        <input type="search" aria-label="Поиск по статьям" name="q" maxLength={100}
+          defaultValue={q} placeholder="Например, дресс-код"/>
+      </label>
+      <select aria-label="Тема статьи" name="topic" defaultValue={topic}>
+        <option value="">Все темы</option>
+        {topics.map(name => <option key={name}>{name}</option>)}
+      </select>
+      <button type="submit">Найти</button>
+    </form>
+    {(q || topic) && <div className={s.results}>
+      <span>{total ? "Найдено: " + total : "Ничего не нашли"}</span>
+      <Link href="/articles">Сбросить</Link>
+    </div>}
+    {!total && <p>Попробуйте другое слово или выберите «Все темы».</p>}
     <div className={s.spread}>
-    {articles.map(({ slug, image, intro, title }, i) =>
+    {items.map(({ slug, image, intro, title }, i) =>
       <Link prefetch={false} key={slug} href={"/articles/" + slug} className={s.feature}>
         {image && <div className={s.cover}>
           <Image src={image.src} alt={image.alt} fill sizes="(max-width:740px) 90vw, (max-width:1300px) 42vw, 536px" preload={i === 0}/>
@@ -26,5 +52,10 @@ export default function ArticlesPage() {
         </div>
       </Link>)}
     </div>
+    {pages > 1 && <nav aria-label="Страницы статей" className={s.pager}>
+      {page > 1 && <Link href={href(page - 1)}><ArrowLeft size={17}/> Назад</Link>}
+      <span aria-current="page">{page} из {pages}</span>
+      {page < pages && <Link href={href(page + 1)}>Далее <ArrowRight size={17}/></Link>}
+    </nav>}
   </div>;
 }
