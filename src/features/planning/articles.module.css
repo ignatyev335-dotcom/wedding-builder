@@ -5,7 +5,7 @@
 .index h1 {
   margin:clamp(28px,3vw,48px) 0;
   text-align:center;
-  font:400 clamp(36px,4.2vw,58px)/1.13 var(--vowly-serif);
+  font:600 clamp(36px,4.2vw,58px)/1.13 var(--studio-sans);
   letter-spacing:-.04em;
 }
 .spread {
@@ -33,7 +33,7 @@
   padding-top:24px;
 }
 .caption h2 {
-  font:400 clamp(28px,2.55vw,36px)/1.16 var(--vowly-serif);
+  font:600 clamp(24px,2.2vw,32px)/1.16 var(--studio-sans);
   letter-spacing:-.025em;
 }
 .caption p { margin:14px 0 10px; font:400 17px/1.58 var(--studio-sans); }
@@ -50,12 +50,12 @@
 }
 .story .back { color:#774d39; font-size:14px; }
 .story h1 {
-  font:400 clamp(32px,3.55vw,46px)/1.12 var(--vowly-serif);
+  font:600 clamp(31px,3.3vw,44px)/1.12 var(--studio-sans);
   letter-spacing:-.03em;
   margin:14px 0 22px;
 }
 .story h2 {
-  font:400 clamp(26px,2.25vw,31px)/1.2 var(--vowly-serif);
+  font:600 clamp(23px,2vw,28px)/1.2 var(--studio-sans);
   letter-spacing:-.02em;
   margin:38px 0 14px;
 }
@@ -97,7 +97,7 @@
 .next span { color:#774d39; }
 .next strong {
   display:block;
-  font:400 clamp(24px,2vw,30px)/1.22 var(--vowly-serif);
+  font:600 clamp(24px,2vw,30px)/1.22 var(--studio-sans);
   text-wrap:balance;
 }
 @media (hover:hover) {

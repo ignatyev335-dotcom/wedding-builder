@@ -24,25 +24,24 @@ export async function generateMetadata(props: Props) {
 
 export default async function ArticlePage(props: Props) {
   const article = await getArticle(props);
-  const { image } = article;
   const next = articles.find(item => item.slug !== article.slug);
   const tool = tools.find(item => item.slug === article.tool);
   return <article className={s.story}>
     <Link prefetch={false} className={s.back} href="/articles"><ArrowLeft size={16}/> Все статьи</Link>
     <h1>{article.title}</h1>
     <p className={s.lead}>{article.lead}</p>
-    {article.sections.map(({ title, paragraphs, example, showImage }) => <section key={title}>
+    {article.sections.map(({ title, paragraphs, example, photo }) => <section key={title}>
       <h2>{title}</h2>
       {paragraphs.map(text => <p key={text}>{text}</p>)}
       {example && <div className={s.sample}>
         <blockquote>{example}</blockquote>
         <Copy text={example}/>
       </div>}
-      {showImage && image && <figure className={s.photo}>
+      {photo && <figure className={s.photo}>
         <div className={s.cover}>
-          <Image src={image.src} alt={image.alt} fill sizes="(max-width:740px) 90vw, 666px"/>
+          <Image src={photo.src} alt={photo.alt} fill sizes="(max-width:740px) 90vw, 666px"/>
         </div>
-        <figcaption>{image.caption}</figcaption>
+        <figcaption>{photo.caption}</figcaption>
       </figure>}
     </section>)}
     <div className={s.end}>
