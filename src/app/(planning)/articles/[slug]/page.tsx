@@ -30,9 +30,12 @@ export default async function ArticlePage(props: Props) {
     <Link prefetch={false} className={s.back} href="/articles"><ArrowLeft size={16}/> Все статьи</Link>
     <h1>{article.title}</h1>
     <p className={s.lead}>{article.lead}</p>
-    {article.sections.map(({ title, paragraphs, example, photo }) => <section key={title}>
+    {article.sections.map(({ title, paragraphs, example, photo, sources }) => <section key={title}>
       <h2>{title}</h2>
       {paragraphs.map(text => <p key={text}>{text}</p>)}
+      {sources && <ul aria-label="Источники" className={s.sources}>
+        {sources.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
+      </ul>}
       {example && <div className={s.sample}>
         <blockquote>{example}</blockquote>
         <Copy text={example}/>
