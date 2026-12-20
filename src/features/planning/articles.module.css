@@ -5,8 +5,11 @@
 .index h1 {
   margin:clamp(28px,3vw,48px) 0;
   text-align:center;
-  font:700 clamp(36px,4.2vw,58px)/1.22 var(--studio-sans);
+  font:400 clamp(36px,4.2vw,58px)/1.26 "Vowly Studio Display", Georgia, serif;
   letter-spacing:-.012em;
+}
+.index :is(h1,h2),.story :is(h1,h2),.next strong {
+  -webkit-text-stroke:.014em currentColor;
 }
 .spread {
   display:grid;
@@ -33,7 +36,7 @@
   padding-top:24px;
 }
 .caption h2 {
-  font:700 clamp(24px,2.2vw,32px)/1.22 var(--studio-sans);
+  font:400 clamp(24px,2.2vw,32px)/1.26 "Vowly Studio Display", Georgia, serif;
   letter-spacing:-.012em;
 }
 .caption p { margin:14px 0 10px; font:400 17px/1.58 var(--studio-sans); }
@@ -50,12 +53,12 @@
 }
 .story .back { color:#774d39; font-size:14px; }
 .story h1 {
-  font:700 clamp(31px,3.3vw,44px)/1.22 var(--studio-sans);
+  font:400 clamp(31px,3.3vw,44px)/1.26 "Vowly Studio Display", Georgia, serif;
   letter-spacing:-.012em;
   margin:14px 0 22px;
 }
 .story h2 {
-  font:700 clamp(23px,2vw,28px)/1.22 var(--studio-sans);
+  font:400 clamp(23px,2vw,28px)/1.26 "Vowly Studio Display", Georgia, serif;
   letter-spacing:-.012em;
   margin:38px 0 14px;
 }
@@ -108,7 +111,7 @@
 .next strong {
   letter-spacing:-.012em;
   display:block;
-  font:700 clamp(24px,2vw,30px)/1.22 var(--studio-sans);
+  font:400 clamp(24px,2vw,30px)/1.26 "Vowly Studio Display", Georgia, serif;
   text-wrap:balance;
 }
 @media (hover:hover) {
