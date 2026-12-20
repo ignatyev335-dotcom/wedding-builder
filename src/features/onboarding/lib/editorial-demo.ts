@@ -3,6 +3,7 @@ import { weddingTracks } from "@/features/constructor/lib/wedding-tracks";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
+import { zemlyanikaDemo } from "@/invitations/zemlyanika/demo-data";
 import { flashDemo } from "@/invitations/flash/demo-data";
 import { orangerieDemo } from "@/invitations/orangerie/demo-data";
 import { seaDemo } from "@/invitations/sea/demo-data";
@@ -92,6 +93,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
   "granatovy-sad": "vowly-suite-june",
   "more-na-dvoih": "vowly-suite-waves",
   oranzhereya: "vowly-journal-waltz",
+  zemlyanika: "vowly-suite-pears",
   vspyshka: "vowly-suite-stairs",
 };
 
@@ -236,6 +238,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
 
   const edition = editionForSlug(theme.slug);
   if (edition === "GARDEN") return gardenDemo(demo);
+  if (edition === "ZEMLYANIKA") return zemlyanikaDemo(demo);
   if (edition === "FLASH") return flashDemo(demo);
   if (edition === "ORANGERIE") return orangerieDemo(demo);
   if (edition === "SEA") return seaDemo(demo);

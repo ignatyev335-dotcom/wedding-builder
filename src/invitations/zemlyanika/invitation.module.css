@@ -1,0 +1,203 @@
+@font-face{font-family:SummerBook;src:url(/vowly/cover-fonts/oranienbaum-cyrillic.woff2);unicode-range:U+0400-052F;font-display:swap}
+@font-face{font-family:SummerBook;src:url(/vowly/cover-fonts/oranienbaum-latin.woff2);unicode-range:U+0000-024F,U+2000-206F;font-display:swap}
+@font-face{font-family:SummerHand;src:url(/vowly/cover-fonts/marck-cyrillic.woff2);unicode-range:U+0400-052F;font-display:swap}
+@font-face{font-family:SummerHand;src:url(/vowly/cover-fonts/marck-latin.woff2);unicode-range:U+0000-024F,U+2000-206F;font-display:swap}
+.page {
+  --red:#ac201d; --ink:#492722; --paper:#fffbf0; --gold:#a88547;
+  --theme-body:SummerBook,Georgia,serif; --theme-accent:var(--red); --theme-bg:var(--paper); --theme-text:var(--ink);
+  --hand:SummerHand,cursive; --edge:#b140324d;
+  --check:linear-gradient(90deg,#bd241d27 50%,transparent 50%) 0 0/24px 24px,
+    linear-gradient(#bd241d27 50%,transparent 50%) 0 0/24px 24px;
+  --shade:drop-shadow(1px 3px 1px #63321e26) drop-shadow(2px 9px 7px #562e181c);
+  container-type:inline-size;overflow:clip;isolation:isolate;text-align:center;overflow-wrap:anywhere;hyphens:none;
+  color:var(--ink);background:var(--paper);font:18px/1.45 var(--theme-body);
+}
+.page :is(h1,h2,h3,p,ol,figure){margin:0;font-weight:400}
+.page :is(h1,h2,h3){color:var(--red);text-wrap:balance;letter-spacing:0}
+.page h2,.thanks h1{font:400 clamp(36px,5.2cqi,64px)/1.08 var(--hand)}
+.page h3{font:400 clamp(28px,3.3cqi,46px)/1.15 var(--theme-body)}
+.page p {text-wrap:pretty;white-space:pre-line}
+.page :is(button,a,summary){cursor:pointer;touch-action:manipulation}
+.page :is(button,a,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.page :is(button,a):hover{color:#74130e;text-decoration:underline;text-underline-offset:.18em}
+.page :is(a,button){min-height:44px}
+.page :is(section,footer){position:relative;isolation:isolate;font-size:clamp(18px,1.56cqi,22px)}
+.page :is(section,footer) :is(div,h2,p,figure):before,.page :is(section,footer) :is(div,h2,p,figure):after {pointer-events:none}
+.hero{padding:clamp(12px,2.1cqi,36px);background:var(--check),var(--paper)}
+.replace{position:absolute;inset:auto 5% 5% auto;padding:8px 18px;border-radius:32px;background:var(--paper);color:var(--red);box-shadow:0 3px 12px #51191130}
+.front{
+  background:radial-gradient(ellipse at 32% 30%,#fffef9,#fdf5e5);position:relative;display:grid;align-items:center;
+  outline:3px double #b0242399;outline-offset:-9px;box-shadow:0 6px 15px #53201330;
+  padding:clamp(32px,5cqi,72px) 7% clamp(25px,4cqi,60px);gap:20px;
+}
+.mount{position:relative;width:min(87%,440px);aspect-ratio:4/5;margin:auto;isolation:isolate}
+.portrait{position:relative;overflow:hidden;border-radius:49%;width:100%;height:100%;background:#fcf1da;
+  box-shadow:0 0 0 4px var(--paper),0 0 0 5px var(--red),0 0 0 8px var(--paper),0 0 0 9px #ce956e,0 13px 23px #58322838}
+.mount:after{content:"";position:absolute;inset:-9% auto -6% -25%;width:79%;background:url(/invitations/zemlyanika/vine.webp) left center/100% auto no-repeat;filter:var(--shade)}
+.desktop{display:none}
+.caption{min-width:0}
+.front,.names,.final>div{min-width:0;max-width:100%}
+.names:not([style]) span:not(.and){max-width:100%;overflow:clip;overflow-clip-margin:.18em}
+.salute{width:min(96%,420px);height:auto;margin:0 auto 4px;display:block;font:15px var(--theme-body);fill:var(--red);letter-spacing:2.6px}
+.caption h1{font:400 min(16cqi,108px)/1 var(--hand)}
+.names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;-webkit-text-size-adjust:100%}
+.names span{width:max-content;white-space:nowrap;overflow-wrap:normal;word-break:normal;hyphens:none}
+.names .and{font-size:.58em;line-height:1;display:flex;align-items:center;gap:.45em}
+.and:before,.and:after{content:"";width:1.55em;border-top:1px solid currentColor;opacity:.5}
+.caption:after{content:"";display:block;width:clamp(66px,8cqi,132px);aspect-ratio:1.06;margin:14px auto 0;background:url(/invitations/zemlyanika/berries.webp) center/contain no-repeat;filter:var(--shade)}
+.rows{display:flex;flex-direction:column}
+.spread{display:contents}
+.scene{--space:clamp(42px,5cqi,80px);padding:var(--space) 6%;order:var(--order);min-width:0}
+.scene>div{max-width:760px;margin:auto}
+.scene p{margin:14px auto 0;max-width:44ch}
+.welcome:after{content:"";display:block;width:min(100%,760px);aspect-ratio:4.15;background:url(/invitations/zemlyanika/meadow.webp) center/contain no-repeat;margin:-1% auto 0}
+.welcome h2{font-family:var(--theme-body)}
+.scene:has(.welcome){padding-bottom:18px}
+.scene:has(.picnic){padding:clamp(27px,4cqi,65px) 2%;background:var(--check),#fffdf4;border-block:1px solid #fff;box-shadow:inset 0 0 0 7px #fff8f488}
+.scene .picnic{max-width:1400px;display:grid;gap:26px;align-items:center}
+.month{container-type:inline-size;width:min(100%,580px);margin:auto;position:relative;aspect-ratio:1}
+.month:before{content:"";position:absolute;inset:0;background:url(/invitations/zemlyanika/plate.webp) center/contain no-repeat;filter:drop-shadow(2px 4px 2px #56301338) drop-shadow(8px 14px 10px #51281c38)}
+.month>div {position:absolute;width:55%;left:22.5%;top:50%;transform:translateY(-50%)}
+.month h2{font:6.5cqi/1.15 var(--theme-body);text-transform:capitalize;margin-bottom:1.6cqi}
+.month table{table-layout:fixed;width:100%;font-size:4.6cqi;border-collapse:collapse;line-height:6.1cqi}
+.month :is(th,td){padding:0;position:relative}
+.month th{font-weight:400;font-size:3.9cqi;color:var(--red)}
+.month td[aria-current]{color:white;isolation:isolate}
+.month td[aria-current]:before{content:"";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);background:var(--red);border-radius:50%;width:6.2cqi;aspect-ratio:1;z-index:-1}
+.count{min-width:0;background:#fffbef;padding:clamp(18px,3cqi,44px) 2%;outline:1px dashed #b7392b99;outline-offset:-7px;box-shadow:0 8px 14px #4e291c26;margin:0 2%}
+.count h2{font-size:clamp(32px,4.2cqi,60px);padding-inline:6%}
+.lamps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 4%;width:min(94%,420px);margin:18px auto 8px}
+.lamps>div{container-type:inline-size;position:relative;aspect-ratio:1/1.04;background:center/100% 100% no-repeat;filter:var(--shade)}
+.lamps strong,.lamps span{position:absolute;left:8%;width:84%;line-height:1}
+.lamps strong{font:400 22cqi/1 var(--theme-body)!important;top:52%;color:var(--red);letter-spacing:-.03em}
+.lamps span{font-size:12cqi;top:73%}
+
+.scene .gallery{max-width:1200px;display:grid;gap:36px;align-items:center}
+.gallery>div{min-width:0}
+.album{position:relative;background:#fffefa;padding:2% 2% 7%;transform:rotate(-2.2deg);width:min(85%,480px);justify-self:center;box-shadow:0 1px 2px #43251340,4px 10px 24px #56362138;touch-action:pan-y pinch-zoom}
+.album:after{content:"";position:absolute;bottom:-6%;right:-10%;width:35%;aspect-ratio:1.31;background:url(/invitations/zemlyanika/camera.webp) center/contain no-repeat;transform:rotate(12deg);filter:var(--shade)}
+.snapshot{object-fit:cover;width:100%;aspect-ratio:1;height:auto}
+.thumbs,.arrows{display:flex;gap:12px;align-items:center;margin:20px auto 0;max-width:100%}
+.thumbs{width:fit-content;overflow:auto;padding:5px}
+.thumbs button{flex:none;padding:3px;background:white;border:1px solid var(--edge)}
+.thumbs img{width:clamp(50px,7cqi,90px);aspect-ratio:1;height:auto;object-fit:cover}
+.thumbs [aria-pressed=true]{border-color:var(--red)}
+.arrows{justify-content:center;color:var(--red);margin-top:8px}
+.arrows button{width:44px;border:1px solid var(--edge);border-radius:50%;font:24px Georgia}
+.arrows button:hover{background:#f8eadd;text-decoration:none}
+.scene:has(.day),.scene:has(.venue){background:#f6eedc;border-block:1px solid #e8d5b9}
+.day:before,.person:before,.dress:before,.wishes:before,.faq:before,.response:before,.trip:before,.thanks:before{
+  content:"";display:block;width:min(40%,146px);aspect-ratio:1;margin:0 auto 18px;background:center/contain no-repeat;filter:var(--shade)
+}
+.day:before{background-image:url(/invitations/zemlyanika/clock.webp)}
+.day ol{list-style:none;padding:0;max-width:510px;margin:20px auto 0}
+.day li{display:grid;grid-template-columns:auto clamp(38px,3.8cqi,54px) 1fr;gap:4%;align-items:center;text-align:left;border-bottom:1px dotted #bd8f74;padding:14px 0}
+.day li time{font-size:1.3em;color:var(--red)}
+.day li:not(:has(.event)){grid-template-columns:auto 1fr}
+.event{display:block;width:clamp(38px,3.8cqi,54px);aspect-ratio:1;justify-self:center}
+.arch{position:relative;width:min(95%,520px);margin:26px auto 42px}
+.arch:after{content:"";position:absolute;left:-9%;bottom:-10%;width:38%;aspect-ratio:1.18;background:url(/invitations/zemlyanika/bike.webp) center/contain no-repeat;filter:var(--shade)}
+.arch img{display:block;width:100%;object-fit:cover;height:auto;aspect-ratio:1.38;border:7px solid #fffdf3;border-radius:50% 50% 0 0/30% 30% 0 0;box-shadow:0 0 0 1px #b58b61,0 8px 16px #56362126}
+.venue h3{margin-top:22px}
+.venue [data-location-actions]{display:flex;gap:6px 16px;justify-content:center;flex-wrap:wrap;margin:14px auto 0}
+.page .venue [data-location-actions] :is(button,a),.person :is(button,a),.wishes a,.thanks a{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--red);font:inherit;text-decoration:underline;text-underline-offset:.18em;padding:4px 10px}
+.page .venue [data-location-actions] button[data-map-toggle]{color:white;background:var(--red);border-radius:4px;padding-inline:16px;text-decoration:none}
+.page .venue [data-location-actions] button[data-map-toggle]:hover{background:#801815}
+.scene .trip{display:grid;align-items:center;gap:18px;max-width:1040px}
+.trip:before{background-image:url(/invitations/zemlyanika/car.webp);width:min(72%,320px);aspect-ratio:2.16;margin:auto}
+.trip time{color:var(--red);font-size:1.3em;margin-right:.25em}
+.trip p+p{margin-top:4px}
+.scene:has(.dress),.scene:has(.wishes){background:#fff5ec;border-block:3px double var(--edge)}
+.dress:before{display:none}
+.dress:not(:has(.fabric)):before{display:block;width:140px;background-image:url(/invitations/zemlyanika/hat.webp)}
+.fabric:before{content:"";width:48%;aspect-ratio:1;position:absolute;left:-5%;top:0;background:url(/invitations/zemlyanika/hat.webp) center/contain no-repeat;filter:var(--shade);z-index:1;transform:rotate(-12deg)}
+.fabric:after{content:"";position:absolute;top:48%;left:0;right:0;border-top:2px solid #ac8459;z-index:-1}
+.fabric span:after{content:"";position:absolute;left:46%;top:-9%;width:10%;height:24%;background:#c59c6f;border:1px solid #8e6e40;box-shadow:1px 2px 3px #5027114d;transform:rotate(-5deg)}
+.fabric{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 0;margin:22px auto 8px;max-width:480px;aspect-ratio:1.8;align-items:flex-end;position:relative;isolation:isolate}
+.fabric span{width:min(19%,83px);height:52%;transform:rotate(-5deg);filter:drop-shadow(1px 4px 2px #33100528);position:relative}
+.fabric span:before{content:"";position:absolute;inset:0;background:linear-gradient(106deg,#0002,#fff4 21%,#0001 50%,#fff3 73%,#0002),repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 3px);border:1px dashed #63280f55;outline:1px dashed #fff8;outline-offset:-5px}
+.fabric span:nth-child(even){transform:translateY(4%) rotate(5deg)}
+.fabric:has(span:nth-child(6)) span{width:15%}
+.fabric:has(span:nth-child(7)) span{width:12.3%}
+.clothes{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:24px}
+.clothes img{width:min(46%,240px);height:auto;object-fit:cover;aspect-ratio:3/4}
+.wishes:before{width:min(50%,208px);background-image:url(/invitations/zemlyanika/flowers.webp)}
+.person{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;justify-items:center;gap:12px}
+.person>div{min-width:0}
+.page .person h2{font:clamp(21px,2.4cqi,34px)/1.1 var(--theme-body)}
+.person h3{font:clamp(39px,4cqi,60px)/1 var(--hand)}
+.person:before{background-image:url(/invitations/zemlyanika/phone.webp);aspect-ratio:1.42;width:min(96%,215px);margin:0}
+.person:has(img):before{display:none}
+.person [role=status]{grid-column:1/-1}
+.person img{margin:0 auto 12px;border-radius:50%;width:120px;height:120px;object-fit:cover}
+.person h3{margin:12px auto}
+.faq:before{display:none}
+.faq h2{display:flex;align-items:center;text-align:left;gap:5%;margin-bottom:20px}
+.faq h2:after{content:"";flex:0 0 28%;aspect-ratio:.88;background:url(/invitations/zemlyanika/tea.webp) center/contain no-repeat;filter:var(--shade)}
+.faq details{text-align:left;border-bottom:1px dashed var(--edge)}
+.faq summary{padding:14px 32px 14px 0;list-style:none;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";position:absolute;right:3px;top:10px;font-size:26px;color:var(--red)}
+.faq details[open] summary:after{content:"−"}
+.faq details p{margin:0 0 20px}
+.scene:has(.response){background:var(--red);color:var(--ink)}
+.scene .response{background:var(--paper);padding:clamp(22px,4cqi,56px) 6%;outline:3px double var(--red);outline-offset:-9px;box-shadow:0 10px 18px #3a0c0a55}
+.response:before{background-image:url(/invitations/zemlyanika/card.webp);width:min(55%,215px);aspect-ratio:1.38}
+@container(min-width:1050px){
+  .scene .response{position:relative;padding-inline:5%}
+  .response:before{position:absolute;top:-3%;right:-11%;width:min(23%,215px);transform:rotate(12deg)}
+  .response h2{padding-inline:6%}
+}
+.page .response :global(.rsvp-form) :global(.rsvp-navigation) button:only-child{width:100%;margin-inline:auto;border-radius:4px}
+.page .response :global(.rsvp-form) :global(.rsvp-navigation) button:last-child{color:white;background:var(--red)}
+.response :global(.rsvp-form){max-width:520px;margin:22px auto 0;text-align:left}
+.page .response :global(.rsvp-form) :is(button,input,select,textarea){font:inherit;color:var(--ink)}
+.response :global(.rsvp-couple-attendance){display:grid;grid-template-columns:1fr;gap:8px}
+.response :global(.rsvp-couple-attendance) p{grid-column:1/-1}
+.page .response :global(.rsvp-form) :global(.rsvp-couple-attendance) button{padding:8px;border:1px solid var(--edge);background:none;border-radius:2px}
+.page .response :global(.rsvp-form) button[aria-pressed=true]{background:var(--red);color:white}
+.thanks:before{background-image:url(/invitations/zemlyanika/rings.webp)}
+.thanks .portrait{width:70%;height:auto;aspect-ratio:4/5;margin:20px auto 40px}
+.final{padding:clamp(42px,5cqi,86px) 4% 18px;color:var(--red)}
+.final p{font-size:clamp(26px,3.3cqi,40px);margin-bottom:20px}
+.final>div{width:min(88%,620px);margin:auto;font:clamp(54px,8cqi,96px)/.95 var(--hand)}
+.final>div:after{content:"";display:block;background:url(/invitations/zemlyanika/dacha.webp) center/contain no-repeat;width:min(103cqi,1440px);aspect-ratio:2.66;position:relative;left:50%;transform:translateX(-50%);margin-top:.18em}
+.final a{display:inline-flex;align-items:center;color:var(--ink);font-size:16px}
+@container(min-width:570px){
+  .response :global(.rsvp-couple-attendance){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lamps{grid-template-columns:repeat(4,minmax(0,1fr));gap:1.5%;width:100%}
+  .lamps span{font-size:13cqi}
+  .scene .trip{grid-template-columns:36% 1fr}
+  .trip:before{width:100%}
+}
+@container(min-width:768px){
+  .desktop{display:block}
+  .mobile{display:none}
+  .front:has(.mount){grid-template-columns:1fr 1fr;gap:4%;padding:5.5cqi 6% 5.5cqi 7%}
+  .mount{grid-area:1/2;width:85%;max-width:620px}
+  .caption h1{font-size:min(9cqi,160px)}
+  .front:not(:has(.mount)) .caption{max-width:740px;margin:auto;width:100%}
+  .welcome{position:relative}
+  .welcome:before{content:"";position:absolute;right:-2%;top:-1em;width:12%;aspect-ratio:1;background:url(/invitations/zemlyanika/bee.webp) center/contain no-repeat;transform:translateX(60%)}
+  .scene .welcome{max-width:min(70cqi,820px)}
+  .scene .picnic{grid-template-columns:44% 54%;gap:2%}
+  .count{margin:0;padding:4cqi 2%}
+  .count h2{font-size:min(4.2cqi,62px)}
+  .lamps{margin-top:3cqi;max-width:720px}
+  .scene .gallery:has(.album){grid-template-columns:48% 47%;gap:5%}
+  .spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scene{order:initial}
+  .spread .scene{padding-inline:7%;display:grid;align-items:center}
+  .spread .scene>div{width:100%;max-width:560px}
+  .spread .scene+.scene{border-left:1px solid var(--edge)}
+  .spread h2{font-size:clamp(39px,4.6cqi,62px)}
+}
+@container(768px <= width < 1040px){
+  .lamps{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 5%;width:75%}
+  .count{padding:20px 2%}
+}
+@container(width < 768px){
+  .welcome:before{content:"";display:block;width:64px;aspect-ratio:1;background:url(/invitations/zemlyanika/bee.webp) center/contain no-repeat;margin:0 auto 12px}
+  .scene:has(.welcome){padding-top:26px}
+  .spread .scene+.scene{border-top:none}
+}

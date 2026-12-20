@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { CakeSlice, Camera, CarFront, Flower2, Heart, Music2, PartyPopper, Sparkles, Utensils, Wine } from "lucide-react";
 import type { EventIconCode } from "@/entities/wedding/model";
+import { EventDrawing } from "./zemlyanika/event-drawing";
 import { eventArt, programArt } from "./program-art";
 
 export const eventLabels: Record<EventIconCode,string> = {
@@ -28,6 +29,7 @@ export function ProgramIcon({icon,title,theme,size=34}:{
 }) {
   if (icon==="none") return null;
   const kind = icon ?? eventArt(title);
+  if (theme==="zemlyanika") return <EventDrawing icon={kind} size={size}/>;
   const src = programArt(theme,kind);
   if (!src) return <EventSymbol icon={kind} size={size}/>;
   return <Image width={size} height={size} style={{objectFit:"contain"}} unoptimized src={src} alt=""/>;

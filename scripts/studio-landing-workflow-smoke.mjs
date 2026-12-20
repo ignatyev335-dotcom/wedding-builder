@@ -23,12 +23,12 @@ try {
       return r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
     });
     assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
-    await page.locator(".cookie-banner button").click();
+    await page.locator(".cookie-banner").getByRole("button", { name: "Только нужные" }).click();
     const fitting = page.locator("#how");
-    const themes = ["in-frame", "evening-fields", "limoni-amalfi", "krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka"];
+    const themes = ["in-frame", "evening-fields", "limoni-amalfi", "krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka","zemlyanika"];
     const cards = page.locator("#templates [data-style]");
     assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), themes);
-    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём", "Вечер в полях", "Лимоны Амальфи", "Красный узор", "Гранатовый сад", "Море на двоих", "Оранжерея", "Вспышка"]);
+    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём", "Вечер в полях", "Лимоны Амальфи", "Красный узор", "Гранатовый сад", "Море на двоих", "Оранжерея", "Вспышка", "Земляника"]);
     assert.equal(await page.locator("#after a").getAttribute("href"), "/demo/in-frame/after-wedding");
     await fitting.locator("[data-cinema-film]").click();
     await fitting.locator("[data-film-shot=open]").waitFor();
@@ -42,7 +42,7 @@ try {
     await fitting.getByRole("button",{name:"Олива",exact:true}).click();
     const tuned = '[data-invitation-cover="in-frame"][data-cover-font="MARCK"][data-composer-tone="OLIVE"]';
     await fitting.locator(tuned).waitFor();
-    await fitting.getByRole("button",{name:"Продолжить с этим шаблоном",exact:true}).click();
+    await fitting.getByRole("link",{name:"Продолжить с этим шаблоном",exact:true}).click();
     await page.locator('[data-testid="studio-create"][data-create-ready="true"]').waitFor();
     await page.waitForFunction(()=>document.querySelector('input[name="partnerOneName"]')?.value==="Лада");
     assert.equal(await page.locator('input[name="partnerTwoName"]').inputValue(),"Глеб");

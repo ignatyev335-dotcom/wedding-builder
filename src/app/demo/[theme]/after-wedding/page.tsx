@@ -35,7 +35,8 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
         ...data,
         siteId: theme !== "red-window" ? "quiz-draft" : "demo-folk-after",
         postWeddingMode: true,
-        postWeddingHeroImage: theme==="vspyshka" ? "/invitations/flash/kiss.webp"
+        postWeddingHeroImage: theme==="zemlyanika" ? "/invitations/zemlyanika/table.webp"
+          : theme==="vspyshka" ? "/invitations/flash/kiss.webp"
           : theme==="oranzhereya" ? "/invitations/orangerie/walk.webp"
           : theme==="more-na-dvoih" ? "/invitations/sea/kiss.webp"
           : theme==="limoni-amalfi" ? "/invitations/amalfi/lake.webp"

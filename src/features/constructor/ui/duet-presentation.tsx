@@ -5,6 +5,7 @@ import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
 import uzor from "@/invitations/uzor/uzor.module.css";
 import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
+import { Zemlyanika } from "@/invitations/zemlyanika/invitation";
 import { FlashInvitation } from "@/invitations/flash/invitation";
 import { OrangerieInvitation } from "@/invitations/orangerie/invitation";
 import { SeaInvitation } from "@/invitations/sea/invitation";
@@ -77,6 +78,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     if (settings.edition==="GARDEN") return <GardenInvitation {...props}/>;
     if (settings.edition==="LIMONAIA") return <LimonaiaInvitation {...props}/>;
     if (settings.edition==="MEADOW") return <MeadowInvitation {...props}/>;
+    if (settings.edition==="ZEMLYANIKA") return <Zemlyanika {...props}/>;
     if (settings.edition==="FLASH") return <FlashInvitation {...props}/>;
     if (settings.edition==="ORANGERIE") return <OrangerieInvitation {...props}/>;
     if (settings.edition==="SEA") return <SeaInvitation {...props}/>;

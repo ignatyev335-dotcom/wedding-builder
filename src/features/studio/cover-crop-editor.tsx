@@ -53,6 +53,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const gardenMobile = composer?.edition === "GARDEN" && device === "mobile";
   const lemon = composer?.edition === "LIMONAIA";
   const meadow = composer?.edition === "MEADOW";
+  const summer = composer?.edition === "ZEMLYANIKA";
   const flash = composer?.edition === "FLASH";
   const glass = composer?.edition === "ORANGERIE";
   const sea = composer?.edition === "SEA";
@@ -201,7 +202,8 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
-        aspectRatio: casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
+        borderRadius: summer ? "49%" : undefined,
+        aspectRatio: summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}

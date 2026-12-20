@@ -5,10 +5,11 @@ const tail: Chapter[] = [
 ];
 
 // Keep the catalog and default desktop rows in sync, independent of demo content.
-export const desktopOrder: Record<"GARDEN" | "UZOR7" | "SEA" | "MEADOW" | "LIMONAIA" | "ORANGERIE" | "FLASH", Chapter[]> = {
+export const desktopOrder: Record<"GARDEN" | "UZOR7" | "SEA" | "MEADOW" | "LIMONAIA" | "ORANGERIE" | "FLASH" | "ZEMLYANIKA", Chapter[]> = {
   LIMONAIA: ["WELCOME","COUNTDOWN","GALLERY",...tail],
   MEADOW: ["WELCOME","COUNTDOWN","GALLERY","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ","RSVP"],
   GARDEN: ["COUNTDOWN", "WELCOME", "GALLERY", ...tail],
+  ZEMLYANIKA: ["WELCOME","COUNTDOWN","GALLERY",...tail],
   FLASH: ["COUNTDOWN","WELCOME","GALLERY","TIMELINE","DRESS_CODE","MAP","TRANSFER","WISHLIST","COORDINATOR","FAQ","RSVP"],
   ORANGERIE: ["WELCOME","COUNTDOWN","TIMELINE","DRESS_CODE","GALLERY","MAP","TRANSFER","WISHLIST","COORDINATOR","FAQ","RSVP"],
   SEA: ["WELCOME","COUNTDOWN","TIMELINE","DRESS_CODE","GALLERY","MAP","TRANSFER","WISHLIST","COORDINATOR","FAQ","RSVP"],

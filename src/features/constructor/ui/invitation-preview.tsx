@@ -65,7 +65,7 @@ export function InvitationPreview(options: PreviewOptions) {
   // Static demos can be hours old. Start their clock only after hydration.
   const [now, setNow] = useState(() => options.initial ? 0 : Date.now());
   const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(rehearsalLanguage || personalizedGuest ||
-    (edition.siteId === "quiz-draft" && (edition.photoComposer?.edition === "GARDEN" || edition.photoComposer?.edition === "FLASH" || edition.photoComposer?.edition === "ORANGERIE" || edition.photoComposer?.edition === "SEA" || edition.photoComposer?.edition === "MEADOW"))));
+    (edition.siteId === "quiz-draft" && (edition.photoComposer?.edition === "GARDEN" || edition.photoComposer?.edition === "FLASH" || edition.photoComposer?.edition === "ZEMLYANIKA" || edition.photoComposer?.edition === "ORANGERIE" || edition.photoComposer?.edition === "SEA" || edition.photoComposer?.edition === "MEADOW"))));
   const [isRsvpSent, setIsRsvpSent] = useState(false);
 
   useEffect(() => {
@@ -131,7 +131,7 @@ export function InvitationPreview(options: PreviewOptions) {
     />
   );
   const renderer=rendererFor(edition);
-  if (renderer === "duet" || renderer === "limonaia" || renderer === "meadow" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor" || renderer === "garden" || renderer === "flash" || renderer === "orangerie" || renderer === "sea") {
+  if (renderer === "duet" || renderer === "limonaia" || renderer === "meadow" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor" || renderer === "garden" || renderer === "flash" || renderer === "zemlyanika" || renderer === "orangerie" || renderer === "sea") {
     return <>{music}<GalleryPositions.Provider value={edition.galleryFocus}><DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
       reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></GalleryPositions.Provider></>;
   }
