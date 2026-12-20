@@ -6,13 +6,14 @@ import { FlashCard } from "@/invitations/flash/card";
 import { OrangerieCard } from "@/invitations/orangerie/card";
 import { SeaCard } from "@/invitations/sea/card";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus, UserRound } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
 import { CinemaDialog } from "./cinema-dialog";
 import { Envelope, PageMotion } from "./motion";
+import { SiteHeader } from "./site-header";
 import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
@@ -37,17 +38,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
     <PageMotion/>
     <section className={s.hero} data-product-section="hero">
       <div className={s.heroImage}><Image src="/vowly/landing/veil.webp" fill preload unoptimized alt=""/><span aria-hidden="true">Вдвоём</span></div>
-      <header className={s.mast}>
-        <a className={s.brand} href="#top" aria-label="Пара зовёт">пара зовёт.</a>
-        <nav aria-label="Разделы сайта">
-          <a href="#templates">Оформление</a>
-          <a href="#how" className={s.wideLink}>Как это работает</a>
-          <Link prefetch={false} href="/articles">Статьи</Link>
-          <Link prefetch={false} href="/tools">Инструменты</Link>
-          <a href="#faq" className={s.wideLink}>Вопросы</a>
-        </nav>
-        <a className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</a>
-      </header>
+      <SiteHeader/>
       <div className={s.words} data-enter>
         <p className={s.label} data-product-field="landing.badge">{copy.badge || "Онлайн-конструктор"}</p>
         <h1 data-product-field="landing.title">{copy.title || <>Свадебные<br/><em>приглашения</em></>}</h1>
@@ -143,7 +134,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <a href="#how">Как это работает</a>
         <a href="#faq">Частые вопросы</a>
         <Link prefetch={false} href="/articles">Статьи</Link>
-        <Link prefetch={false} href="/tools">Инструменты</Link>
+        <Link prefetch={false} href="/tools">Полезные инструменты</Link>
         <a href="/dashboard">Личный кабинет</a>
       </nav>
       <nav aria-label="Документы">
