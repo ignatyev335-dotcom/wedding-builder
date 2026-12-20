@@ -20,6 +20,7 @@ export type AdminOverviewProps = {
   heading?: string;
   refreshHref?: string;
   insightsHref: string;
+  telegram?: string;
 };
 
 const periods = [7, 30, 90] as const;
@@ -35,21 +36,20 @@ const stampFormat = new Intl.DateTimeFormat("ru-RU", {
 const numbers = (n: number) => numberFormat.format(n);
 const shortDate = (date: string) => date.slice(8, 10) + "." + date.slice(5, 7);
 
-function Summary({ totals }: { totals: AdminProductMetrics["totals"] }) {
+function Summary({ totals, mode }: { totals: AdminProductMetrics["totals"]; mode: AdminOverviewProps["mode"] }) {
   const values = [
-    { label: "Аккаунты", value: totals.accounts, detail: "Анонимных профилей: " + numbers(totals.anonymousProfiles), Icon: Users },
-    { label: "Приглашения", value: totals.sites, detail: "Включая архив", Icon: PanelsTopLeft },
-    { label: "Опубликовано", value: totals.published, detail: "Доступны гостям", Icon: Eye },
-    { label: "Ответы гостей", value: totals.replies, detail: "Анкеты, включая отказы", Icon: MailCheck },
+    { label: "Приглашения", value: totals.sites, detail: "За всё время, с архивом", Icon: PanelsTopLeft, href: "projects" },
+    { label: "Опубликовано", value: totals.published, detail: "Доступны гостям", Icon: Eye, href: "projects&filter=PUBLISHED" },
+    { label: "Ответы гостей", value: totals.replies, detail: "Включая отказы", Icon: MailCheck, href: "insights" },
+    { label: "Аккаунты", value: totals.accounts, detail: "Анонимных профилей: " + numbers(totals.anonymousProfiles), Icon: Users, href: "users&filter=accounts" },
   ];
   return <section className={s.summary} aria-label="Сводка по платформе">
-    {values.map(({ label, value, detail, Icon }) => (
-      <article key={label}>
-        <h2><Icon size={16} aria-hidden="true"/>{label}</h2>
-        <strong>{numbers(value)}</strong>
-        <p>{detail}</p>
-      </article>
-    ))}
+    {values.map(({ label, value, detail, Icon, href }) => {
+      const content = <><h2><Icon size={16} aria-hidden/>{label}</h2><strong>{numbers(value)}</strong><p>{detail}</p></>;
+      return <article key={label}>{mode === "live"
+        ? <Link href={"/admin/dashboard?section=" + href} prefetch={false}>{content}</Link>
+        : content}</article>;
+    })}
   </section>;
 }
 
@@ -106,7 +106,7 @@ function Dynamics({ metrics, period, periodHref, mode }: Pick<AdminOverviewProps
   const days = productMetricsDays(metrics, period);
   return <section id="admin-dynamics" className={s.panel + " " + s.trend} aria-label="Динамика">
     <div className={s.head}>
-      <h2>Динамика</h2>
+      <h2>Активность за период</h2>
       <nav className={s.period} aria-label="Период графика">
         {periods.map(value => <Link key={value} href={periodHref[value]} prefetch={false} scroll={false}
           aria-current={value === period ? "page" : undefined}>{value} дней</Link>)}
@@ -129,7 +129,7 @@ function Dynamics({ metrics, period, periodHref, mode }: Pick<AdminOverviewProps
         <summary>По дням <ChevronDown size={16} aria-hidden="true"/></summary>
         <div className={s.scroller}>
           <table aria-label="Динамика по дням">
-            <thead><tr><th scope="col">Дата</th><th scope="col">Сайты</th><th scope="col">Аккаунты</th><th scope="col">Ответы</th></tr></thead>
+            <thead><tr><th scope="col">Дата</th><th scope="col">Проекты</th><th scope="col">Аккаунты</th><th scope="col">Ответы</th></tr></thead>
             <tbody>{days.slice().reverse().map(day => <tr key={day.date}>
               <th scope="row"><time dateTime={day.date}>{shortDate(day.date)}</time></th>
               <td>{numbers(day.sites)}</td><td>{numbers(day.accounts)}</td><td>{numbers(day.replies)}</td>
@@ -141,28 +141,34 @@ function Dynamics({ metrics, period, periodHref, mode }: Pick<AdminOverviewProps
   </section>;
 }
 
-function Status({ totals }: { totals: AdminProductMetrics["totals"] }) {
+function Status({ totals, mode, telegram }: Pick<AdminOverviewProps, "mode" | "telegram"> & {totals: AdminProductMetrics["totals"]}) {
   const { sites, published, drafts, archived } = totals;
   const statuses = [
-    { name:"Опубликованы", value:published, offset:0 },
-    { name:"Черновики", value:drafts, offset:published },
-    { name:"В архиве", value:archived, offset:published + drafts },
+    { name:"Черновики", value:drafts, filter:"DRAFT" },
+    { name:"Опубликованы", value:published, filter:"PUBLISHED" },
+    { name:"В архиве", value:archived, filter:"ARCHIVED" },
   ];
-  return <section className={s.panel + " " + s.status} aria-label="Статусы приглашений">
-    <h2>Статусы приглашений</h2>
+  return <section className={s.panel} aria-label="Статусы приглашений">
+    <h2>Приглашения</h2>
     <p className={s.note}>{sites ? numbers(published) + " опубликовано из " + numbers(sites) + " созданных." : "Приглашений пока нет."}</p>
-    {sites > 0 && <div className={s.ring}>
-      <svg viewBox="0 0 124 124" aria-hidden="true" fill="none">
-        {statuses.map(({ name, value, offset }, i) => value > 0 &&
-          <circle key={name} cx="62" cy="62" r="52" stroke="currentColor" strokeWidth="14" pathLength="100"
-            transform="rotate(-90 62 62)" strokeDasharray={100 * value / sites + " 100"} strokeDashoffset={-100 * offset / sites}
-            className={s["segment" + i]} />)}
-      </svg>
-      <div><strong>{Math.round(published / sites * 100)}%</strong><span>опубликовано</span></div>
+    {sites > 0 && <div className={s.share}>
+      <strong>{Math.round(published / sites * 100)}%</strong>
+      <meter min={0} max={sites} value={published} aria-label="Опубликованная часть приглашений"/>
     </div>}
-    <dl className={s.legend}>{statuses.map(({ name, value }, i) => <div key={name}>
-      <dt><i className={s["segment" + i]} aria-hidden="true"/>{name}</dt><dd>{numbers(value)}</dd>
-    </div>)}</dl>
+    <div className={s.links}>
+      {statuses.map(({ name, value, filter }) => mode === "demo"
+        ? <div key={filter}>{name}<b>{numbers(value)}</b></div>
+        : <Link key={filter} href={"/admin/dashboard?section=projects&filter=" + filter} prefetch={false}>
+          {name}<b>{numbers(value)}</b><ArrowRight size={15} aria-hidden/>
+        </Link>)}
+    </div>
+    {mode === "live" && <>
+      <h2 className={s.connections}>Подключения</h2>
+      <div className={s.links}>
+        <Link prefetch={false} href="/admin/dashboard?section=insights&report=traffic">Яндекс Метрика<b>Трафик</b><ArrowRight size={15} aria-hidden/></Link>
+        <Link prefetch={false} href="/admin/dashboard?section=telegram">Telegram<b>{telegram ?? "Нет данных"}</b><ArrowRight size={15} aria-hidden/></Link>
+      </div>
+    </>}
   </section>;
 }
 
@@ -180,7 +186,7 @@ function TemplateRank({ metrics, href }: { metrics: AdminProductMetrics; href: s
   ranked.sort((a,b) => b.value - a.value);
   if (other) ranked.push({ name: "Другие оформления", value: other });
   return <section className={s.panel} aria-label="Шаблоны">
-    <div className={s.head}><h2>Шаблоны</h2><Link href={href} prefetch={false} className={s.report}>Аналитика <ArrowRight size={15} aria-hidden /></Link></div>
+    <div className={s.head}><h2>Выбор дизайна</h2><Link href={href} prefetch={false} className={s.report}>Аналитика <ArrowRight size={15} aria-hidden /></Link></div>
     <p className={s.note}>Во всех приглашениях, включая архив</p>
     {total > 0 && metrics.templates.length ? <ul className={s.templates}>
       {ranked.map(({ name, value }) =>
@@ -195,7 +201,7 @@ const databaseStatus = {
   ok: "Доступна", unavailable: "Нет ответа", timeout: "Тайм-аут", unconfigured: "Не настроена",
 };
 function Health({ health, mode }: Pick<AdminOverviewProps, "health" | "mode">) {
-  return <section className={s.panel + " " + s.health} aria-label="Состояние сервиса">
+  return <section id="admin-health" className={s.panel + " " + s.health} aria-label="Состояние сервиса">
     <h2>Состояние сервиса</h2>
     {mode === "demo" ? <div className={s.demoHealth}>
       <Database size={26} aria-hidden="true"/>
@@ -226,11 +232,16 @@ export function AdminOverview(props: AdminOverviewProps) {
       </div>
       {refreshHref && <a href={refreshHref} className={s.refresh}><RefreshCw size={15} aria-hidden="true"/> Обновить</a>}
     </header>
+    {mode === "live" && <div className={s.warnings}>
+      {(!health || health.database !== "ok") && <a href="#admin-health">Проверьте доступность базы данных</a>}
+      {health?.freeMB != null && health.freeMB < 2048 && <a href="#admin-health">Свободно менее 2 ГБ на диске</a>}
+      {props.telegram === "Ошибка отправки" && <Link href="/admin/dashboard?section=telegram">Проверить отправку в Telegram</Link>}
+    </div>}
     {metrics ? <>
-      <Summary totals={metrics.totals}/>
+      <Summary totals={metrics.totals} mode={mode}/>
       <div className={s.gridPair}>
         <Dynamics metrics={metrics} period={period} periodHref={periodHref} mode={mode}/>
-        <Status totals={metrics.totals}/>
+        <Status totals={metrics.totals} mode={mode} telegram={props.telegram}/>
       </div>
       <div className={s.gridPair}>
         <TemplateRank metrics={metrics} href={insightsHref}/>

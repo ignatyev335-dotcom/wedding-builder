@@ -5,6 +5,11 @@ export function getAdminOverviewPeriod(value: string | string[] | undefined): Ad
   return value === "7" ? 7 : value === "90" ? 90 : 30;
 }
 
+export function directoryFilter(section: "projects" | "users", value?: string | string[]) {
+  const valid = section === "projects" ? ["DRAFT", "PUBLISHED", "ARCHIVED"] : ["anonymous", "accounts"];
+  return typeof value === "string" && valid.includes(value) ? value : "";
+}
+
 const adminBase = (mode: Mode) => mode === "demo" ? "/admin/demo" : "/admin/dashboard";
 
 export function getRetiredAdminSectionHref(mode: Mode, section: string | string[] | undefined) {

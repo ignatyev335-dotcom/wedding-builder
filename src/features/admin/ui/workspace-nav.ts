@@ -7,12 +7,12 @@ export const workspaceGroups = [
     { id: "projects", label: "Приглашения", icon: BookOpen },
     { id: "users", label: "Клиенты", icon: Users },
   ] },
-  { label: "Наполнение", sections: [
-    { id: "catalog", label: "Каталог", icon: Boxes },
-    { id: "product", label: "Тексты сервиса", icon: FileText },
+  { label: "Материалы", sections: [
+    { id: "catalog", label: "Каталог приглашений", icon: Boxes },
+    { id: "product", label: "Тексты сайта", icon: FileText },
   ] },
-  { label: "Платформа", sections: [
-    { id: "telegram", label: "Telegram", icon: Send },
+  { label: "Сервис", sections: [
+    { id: "telegram", label: "Уведомления", icon: Send },
     { id: "logs", label: "Журнал действий", icon: ClipboardList },
   ] },
 ] as const;

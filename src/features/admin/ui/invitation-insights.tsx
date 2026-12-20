@@ -3,6 +3,7 @@
 import { studioSteps, type VisitDay } from "@/features/studio/visits";
 import { TrafficPanel } from "./traffic";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Download, ImageOff, RefreshCw } from "lucide-react";
 import { designName } from "@/features/admin/lib/design-name";
 import {
@@ -100,35 +101,55 @@ function Visits({ data, start }: { data: VisitDay[] | null; start: string }) {
   </details>;
 }
 
-export function InvitationInsights({ snapshot, visits, demo = false }: {
-  snapshot: InvitationSnapshot | null; visits: VisitDay[] | null; demo?: boolean;
+export function InvitationInsights({ snapshot, visits, demo = false, traffic = false, period = 30 }: {
+  snapshot: InvitationSnapshot | null; visits: VisitDay[] | null; demo?: boolean; traffic?: boolean; period?: AdminMetricsDays;
 }) {
-  const [traffic, selectTraffic] = useState(false);
-  const [days, setDays] = useState<AdminMetricsDays>(30);
-  const [sort, setSort] = useState<"sites" | "published" | "answered" | "drafts">("sites");
-  if (!snapshot) return <section className={s.root}>
-    <h1>Аналитика</h1>
-    <p role="alert">Не удалось загрузить статистику приглашений.</p>
-    <button className={s.export} onClick={() => location.reload()}><RefreshCw size={16}/>Повторить</button>
-  </section>;
-  const report = invitationReport(snapshot, days, themeName);
-  const { current, previous, templates } = report;
+  const router = useRouter();
+  const [days, setDays] = useState<AdminMetricsDays>(period);
+  function selectTraffic(next:boolean) {
+    if (traffic !== next) router.push("/admin/dashboard?section=insights&period=" + days + (next ? "&report=traffic" : ""));
+  }
+  const [sort, setSort] = useState<SortKey>("sites");
+  const report = snapshot ? invitationReport(snapshot, days, themeName) : null;
   const time = new Intl.DateTimeFormat("ru-RU", { timeZone:"Europe/Moscow", hour:"2-digit", minute:"2-digit" });
   return <section className={s.root}>
     <header className={s.toolbar}>
       <div>
         <h1>Аналитика</h1>
-        <p>{demo ? "Вымышленные данные" : "Срез на " + time.format(new Date(snapshot.asOf)) + " МСК"} · {date(report.start)} – {date(report.end)}</p>
+        {snapshot && report ? <p>{demo ? "Вымышленные данные" : "Срез на " + time.format(new Date(snapshot.asOf)) + " МСК"} · {date(report.start)} – {date(report.end)}</p>
+          : traffic && <p>Посещения главной и примеров приглашений</p>}
       </div>
       <div className={s.period} role="group" aria-label={traffic ? "Период отчёта" : "Период создания приглашений"}>
-        {([7, 30, 90] as const).map(n => <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{n} дней</button>)}
+        {([7, 30, 90] as const).map(n => <button key={n} aria-pressed={days === n} onClick={() => {
+          setDays(n);
+          if (!demo) {
+            const url = new URL(location.href);
+            url.searchParams.set("period", String(n));
+            window.history.replaceState(null, "", url);
+          }
+        }}>{n} дней</button>)}
       </div>
     </header>
     {!demo && <div className={s.trafficTabs} role="group" aria-label="Отчёты">
       <button aria-pressed={!traffic} onClick={() => selectTraffic(false)}>Приглашения</button>
       <button aria-pressed={traffic} onClick={() => selectTraffic(true)}>Трафик</button>
     </div>}
-    {traffic ? <TrafficPanel days={days} key={days}/> : <>
+    {traffic ? <TrafficPanel days={days} key={days}/> : report
+      ? <ProjectReport report={report} days={days} visits={visits} demo={demo} sort={sort} setSort={setSort}/>
+      : <div className={s.sheet}>
+          <p role="alert">Не удалось загрузить статистику приглашений.</p>
+          <button className={s.export} onClick={() => location.reload()}><RefreshCw size={16}/>Повторить</button>
+        </div>}
+  </section>;
+}
+
+type SortKey = "sites" | "published" | "answered" | "drafts";
+function ProjectReport({ report, days, visits, demo, sort, setSort }: {
+  report: ReturnType<typeof invitationReport>; days: AdminMetricsDays; visits: VisitDay[] | null;
+  demo:boolean; sort:SortKey; setSort:(key:SortKey)=>void;
+}) {
+  const { current, previous, templates } = report;
+  return <>
     <div className={s.hero} aria-live="polite">
       <div>
         <h2>Доля публикаций</h2>
@@ -182,6 +203,5 @@ export function InvitationInsights({ snapshot, visits, demo = false }: {
       <p className={s.note}>Указан текущий шаблон каждого проекта. «Было» относится к приглашениям, созданным за предыдущие {days} дней.
         В CSV есть все этапы и их доли по каждому шаблону за оба периода.</p>
     </section>
-    </>}
-  </section>;
+  </>;
 }

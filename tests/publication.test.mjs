@@ -144,7 +144,9 @@ function matches(row, where) {
     k === "publishedSnapshot" && v?.equals === Prisma.DbNull ? row[k] === null : row[k] === v,
   );
 }
+const adminActions = [];
 const db = globalThis.__vowlyDatabase = {
+  adminAuditLog: {create: async ({data}) => adminActions.push(data.action)},
   $transaction: async fn => fn(db),
   platformContent: { findUnique: async () => null },
   crewTiming: { findMany: async () => draft.crewTimings },
@@ -548,11 +550,13 @@ test("admin archive preserves a live legacy photo-free design without preserving
   row.status = "PUBLISHED";
   globalThis.__vowlyAdmin = null;
   assert.equal((await change(false)).status,403);
+  assert.deepEqual(adminActions, []);
   globalThis.__vowlyAdmin = {id:"test-admin", role:"ADMIN"};
   assert.equal((await change(false)).status,200);
   assert.equal(row.status,"ARCHIVED");
   assert.equal(row.publishedSnapshot.previousPhotoFreeLegacy,true);
   assert.equal((await change(true)).status,200);
+  assert.deepEqual(adminActions, ["site.archive", "site.restore"]);
   assert.equal(row.status,"DRAFT");
   assert.equal((await patch("PUBLISHED")).status,200);
   globalThis.__vowlyAdmin = null;

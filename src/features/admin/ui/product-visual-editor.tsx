@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import s from "./workspace.module.css";
 
@@ -37,7 +37,31 @@ export function ProductVisualEditor({ initialConfig, defaults }: {
   const fields = screens[active].fields;
   const values = draft[active] as Record<string, unknown>;
   const original = defaults[active] as Record<string, unknown>;
-  const dirty = fields.some(([key]) => values[key] !== (saved[active] as Record<string, unknown>)[key]);
+  const before = saved[active] as Record<string, unknown>;
+  function effective(source:Record<string, unknown>, key:string, fallback:string) {
+    const value = String(source[key] ?? "").trim();
+    return !value || value === original[key] ? fallback : value;
+  }
+  const changed = fields.filter(([key,,fallback]) => effective(values,key,fallback) !== effective(before,key,fallback));
+  const dirty = changed.length > 0;
+  useEffect(() => {
+    if (!dirty) return;
+    function leave(event: BeforeUnloadEvent) { event.preventDefault(); event.returnValue = true; }
+    function navigate(event: MouseEvent) {
+      if (!(event.target instanceof Element) || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const link = event.target.closest("a");
+      if (link && !link.target && !window.confirm("Выйти без сохранения правок?")) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }
+    window.addEventListener("beforeunload", leave);
+    document.addEventListener("click", navigate, true);
+    return () => {
+      window.removeEventListener("beforeunload", leave);
+      document.removeEventListener("click", navigate, true);
+    };
+  }, [dirty]);
 
   async function save() {
     setBusy(true);
@@ -64,6 +88,7 @@ export function ProductVisualEditor({ initialConfig, defaults }: {
           select(id); setDraft(saved); setNotice("");
         }}>{screens[id].label}</button>)}
     </nav>
+    <div className={s.textGrid}>
     <form className={s.loginForm} onSubmit={event => {event.preventDefault(); if (!busy && dirty) void save();}}>
       <p>Оставьте поле пустым, чтобы вернуть исходный текст.</p>
       {fields.map(([key, label, placeholder, maxLength]) => {
@@ -77,8 +102,20 @@ export function ProductVisualEditor({ initialConfig, defaults }: {
             }} />
         </label>;
       })}
-      <button type="submit" disabled={!dirty || busy}>{busy ? "Сохраняем…" : "Применить на сайте"}</button>
+      <div className={s.saveActions}>
+        <button type="submit" disabled={!dirty || busy}>{busy ? "Сохраняем…" : "Применить на сайте"}</button>
+        {dirty && <button type="button" disabled={busy} onClick={() => {setDraft(saved);setNotice("");}}>Отменить правки</button>}
+      </div>
       {notice && <p role="status">{notice}</p>}
     </form>
+    <aside className={s.proof} aria-label="Сравнение текстов">
+      <h2>{dirty ? "После сохранения" : "Сейчас на сайте"}</h2>
+      {(dirty ? changed : fields).map(([key,label,fallback]) => <div key={key}>
+        <small>{label}</small>
+        {dirty && <del>{effective(before,key,fallback)}</del>}
+        <p>{effective(values,key,fallback)}</p>
+      </div>)}
+    </aside>
+    </div>
   </section>;
 }

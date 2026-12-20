@@ -1,6 +1,5 @@
-import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ArrowUpRight, LockKeyhole } from "lucide-react";
+import { LockKeyhole } from "lucide-react";
 
 import { AdminLoginForm, YandexAdminLogin } from "@/features/admin/ui/admin-login-form";
 import { AdminBrand } from "@/features/admin/ui/admin-workspace";
@@ -18,32 +17,14 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
   return (
     <main className={s.login}>
-      <section className={s.loginCover}>
-        <AdminBrand href="/" />
-        <svg viewBox="0 0 360 360" focusable="false" aria-hidden="true" className={s.loginSeal}>
-          <g fill="none" stroke="currentColor">
-            <rect x="34" y="52" width="292" height="246" rx="20" opacity=".68" />
-            <path d="M34 99h292M105 99v199M128 161h172m-172 37h172m-172 37h172m-172 37h172" opacity=".35" />
-            <path d="M63 81h9m11 0h9m11 0h9M54 129h31m-31 31h31m-31 31h22" strokeWidth="3" strokeLinecap="round" />
-            <path d="M129 242l37-21 35 8 38-41 32 7 28-45" strokeWidth="3" strokeLinejoin="round" />
-          </g>
-          <circle cx="299" cy="150" r="6" fill="currentColor" />
-        </svg>
-        <div><LockKeyhole size={15} aria-hidden="true"/> Закрытая зона «Пара зовёт»</div>
-      </section>
-      <section className={s.loginBody}>
-        <div className={s.loginInner}>
-          <span className={s.folio}>Управление платформой</span>
-          <h1>Вход администратора</h1>
+      <section className={s.loginInner}>
+          <AdminBrand href="/" />
+          <h1><LockKeyhole size={20} aria-hidden/>Вход администратора</h1>
           {yandex && <YandexAdminLogin />}
           {error === "access" && <p role="alert">У этого Яндекс ID нет доступа к управлению.</p>}
           {error === "session" && <p role="alert">Не удалось открыть сессию. Разрешите файлы cookie и повторите вход.</p>}
-          {(password || !yandex) && <AdminLoginForm />}
-          <Link className={s.returnLink} href="/admin/demo" prefetch={false}>
-            Открыть демо <ArrowUpRight size={15} aria-hidden="true"/>
-          </Link>
-          <p>В демо только тестовые проекты. Изменения останутся в этом браузере.</p>
-        </div>
+          {password && <AdminLoginForm />}
+          {!password && !yandex && <p role="alert">Вход пока не настроен.</p>}
       </section>
     </main>
   );

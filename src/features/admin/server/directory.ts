@@ -29,14 +29,15 @@ export async function projects(query = "", filter = "", page = 0, owner?: string
     },
     select: {
       id: true, slug: true, status: true, createdAt: true, telegramAlerts: true,
-      user: { select: { email: true, name: true } },
-      data: { select: { partnerOneName: true, partnerTwoName: true } },
+      user: { select: { email: true, name: true, provider: true } },
+      data: { select: { partnerOneName: true, partnerTwoName: true, weddingDate: true } },
       _count: { select: { guests: true } },
     },
   });
   return { more: rows.length > 25, rows: rows.slice(0,25).map(site => ({
-    id: site.id, slug: site.slug, status: site.status, owner: site.user.email || site.user.name,
-    couple: [site.data?.partnerOneName, site.data?.partnerTwoName].filter(Boolean).join(" & ") || site.slug,
+    id: site.id, slug: site.slug, status: site.status, owner: site.user.provider === "ANONYMOUS" ? null : site.user.email || site.user.name,
+    weddingDate: site.data?.weddingDate.toLocaleDateString("ru-RU", { timeZone: "UTC" }),
+    couple: [site.data?.partnerOneName, site.data?.partnerTwoName].filter(Boolean).join(" и ") || site.slug,
     guestsCount: site._count.guests, createdAt: date.format(site.createdAt), telegram: site.telegramAlerts,
   })) };
 }

@@ -55,6 +55,11 @@ test("dashboard keeps snapshot totals distinct from dated activity, including ed
   assert.match(html, /Анонимных профилей: 6/);
   assert.match(html, /2 опубликовано из 3 созданных\./);
   assert.match(html, /67%/);
+  for (const status of ["DRAFT", "ARCHIVED", "PUBLISHED"]) {
+    assert.ok(html.includes("section=projects&amp;filter=" + status));
+  }
+  assert.match(html, /section=insights&amp;report=traffic/);
+  assert.match(html, /Свободно менее 2 ГБ/);
   assert.match(html, /Вдвоём/);
   assert.doesNotMatch(html, /Минимализм|Русская свадьба/);
   assert.match(html, /01:30/);

@@ -4,8 +4,8 @@
   min-width: 0;
 }
 .root :is(h1,h2,h3,p,dl,dd) { margin: 0; }
-.root h1 { font:600 clamp(30px,4vw,47px)/1.14 var(--display); letter-spacing:-.04em; }
-.root h2 { font:600 clamp(20px,3cqi,26px)/1.2 var(--display); letter-spacing:-.02em; }
+.root h1 { font:var(--page-title); letter-spacing:-.035em; }
+.root h2 { font:600 19px/1.2 var(--display); letter-spacing:-.02em; }
 .root p { color:var(--muted); font-size:14px; line-height:1.55; }
 .toolbar { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
 .toolbar p { margin-top:6px; }
@@ -37,14 +37,14 @@
   align-items:center;
   padding:clamp(20px, 4cqi, 42px);
   margin:24px 0 12px;
-  border-radius:20px;
-  background:linear-gradient(112deg,#123438,#20494a);
+  border-radius:12px;
+  background:#163e36;
   color:white;
 }
 .hero h2 { font-size:17px; font-weight:500; color:#d5e9e3; }
 .hero strong {
   display:block;
-  font:500 clamp(40px,7cqi,86px)/1.08 var(--display);
+  font:500 clamp(36px,6cqi,64px)/1.08 var(--display);
   letter-spacing:-.05em;
   margin:10px 0;
 }
@@ -58,7 +58,7 @@
 .track i { display:block; height:100%; background:var(--gilt); border-radius:inherit; }
 .hero dl > div:last-child i { background:#f6cb90; }
 .root .note { font-size:13px; }
-.sheet { margin-top:26px; padding:clamp(15px,3cqi,32px); background:var(--sheet); border:1px solid var(--line); border-radius:18px; }
+.sheet { margin-top:16px; padding:clamp(15px,3cqi,32px); background:var(--sheet); border:1px solid var(--line); border-radius:12px; }
 .sheet .stageIntro { margin:8px 0 16px; max-width:76ch; }
 .stageTable { width:100%; border-collapse:collapse; text-align:right; }
 .stageTable th:first-child { text-align:left; }

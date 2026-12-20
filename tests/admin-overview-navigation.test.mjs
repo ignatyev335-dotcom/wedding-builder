@@ -10,6 +10,15 @@ test("admin overview only accepts a supported, scalar period", () => {
   }
 });
 
+test("directory links accept only scalar filters from their own section", async () => {
+  const { directoryFilter } = await import("../src/features/admin/lib/overview-navigation.ts");
+  assert.equal(directoryFilter("projects", "PUBLISHED"), "PUBLISHED");
+  assert.equal(directoryFilter("users", "anonymous"), "anonymous");
+  assert.equal(directoryFilter("projects", ["DRAFT"]), "");
+  assert.equal(directoryFilter("users", "PUBLISHED"), "");
+  assert.equal(directoryFilter("projects", "anonymous"), "");
+});
+
 test("period and action links never bridge demo into live admin", () => {
   const demo = getAdminOverviewLinks("demo");
   const live = getAdminOverviewLinks("live");

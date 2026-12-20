@@ -1,10 +1,10 @@
 .root {
   container: catalog / inline-size;
-  --catalog-ink: #17273b;
-  --catalog-muted: #526379;
-  --catalog-line: #dce3ed;
-  --catalog-surface: #f3f6fb;
-  --catalog-accent: #304cba;
+  --catalog-ink: var(--ink);
+  --catalog-muted: var(--muted);
+  --catalog-line: var(--line);
+  --catalog-surface: var(--paper);
+  --catalog-accent: var(--green);
   display: grid;
   gap: clamp(12px, 1.5vw, 18px);
   width: 100%;
@@ -14,10 +14,10 @@
 }
 .root *, .root *::before, .root *::after { box-sizing: border-box; }
 .root :is(h1,h2,h3,h4,p) { margin: 0; font-family: inherit; }
-.head h1 { font-size: clamp(23px, 3.2vw, 32px); font-weight: 720; line-height: 1.18; letter-spacing: -.035em; }
+.root .head h1 { font:var(--page-title); letter-spacing:-.035em; }
 .head p, .panelHead p, .design p, .entryText { color: var(--catalog-muted); font-size: 13px; line-height: 1.5; }
 .root :is(.head,.panelHead) p { margin-top: 6px; }
-.root :is(button,input,select,textarea):focus-visible, .example:focus-visible { outline: 2px solid #405ede; outline-offset: 3px; }
+.root :is(button,input,select,textarea):focus-visible, .example:focus-visible { outline: 2px solid var(--green-bright); outline-offset: 3px; }
 .root :is(svg,img) { flex-shrink: 0; }
 .nav {
   display: flex;
@@ -45,7 +45,7 @@
   gap: 8px;
   cursor: pointer;
 }
-.nav button[aria-pressed="true"] { color: var(--catalog-accent); background: #eaf0ff; border-color: #b7c8f4; }
+.nav button[aria-pressed="true"] { color: var(--catalog-accent); background: var(--pale); border-color: var(--line); }
 .panel {
   background: white;
   border-radius: 15px;
@@ -77,7 +77,7 @@
   min-width: 0;
   width: 100%;
   border-radius: 8px;
-  border: 1px solid #aebbd0;
+  border: 1px solid var(--line);
   padding: 10px 12px;
   min-height: 44px;
   color: var(--catalog-ink);
@@ -107,8 +107,8 @@
 .root .danger { color: #983d3e; border-color: #e8b6b7; background: white; }
 .root button:disabled { opacity: .58; cursor: not-allowed; }
 @media (hover: hover) {
-  .nav button[aria-pressed="false"]:hover, .root :is(.secondary,.example):hover { background-color: #edf2fb; }
-  .root .primary:not(:disabled):hover { background: #223b9c; }
+  .nav button[aria-pressed="false"]:hover, .root :is(.secondary,.example):hover { background-color: var(--pale); }
+  .root .primary:not(:disabled):hover { background: var(--green-bright); }
   .root :is(.remove,.danger):not(:disabled):hover { background: #fff1f1; }
 }
 .library > h3 {
@@ -136,8 +136,8 @@
   font-size: 11px;
   line-height: 1.25;
   font-weight: 630;
-  color: #4a5b74;
-  background: #edf1f8;
+  color: var(--muted);
+  background: var(--pale);
 }
 .badge[data-active="true"] { color: #0e665e; background: #e7f6f1; }
 .root .notice { margin: 0 0 12px; color: #12655e; font-size: 13px; }

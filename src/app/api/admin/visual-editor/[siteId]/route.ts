@@ -11,6 +11,7 @@ import {
 } from "@/entities/wedding/model";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
 import { retimeCeremony } from "@/features/studio/sections";
+import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 import { preserveLegacyPublication } from "@/features/wedding/server/publication";
@@ -125,5 +126,6 @@ export async function PATCH(request: Request, { params }: VisualEditorRouteProps
   if (result === "invalid") return NextResponse.json({
     error: "Не удалось прочитать данные проекта. Правки не сохранены.",
   }, { status: 422 });
+  await writeAdminAuditLog({actor:admin, action:"site.edit", targetType:"WeddingSite", targetId:siteId, description:"Изменён черновик приглашения"});
   return NextResponse.json({ ok: true, draftVersion: result.toISOString() });
 }

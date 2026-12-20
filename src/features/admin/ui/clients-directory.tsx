@@ -9,8 +9,8 @@ import { clients } from "../server/directory";
 import { useDirectory } from "./directory-tools";
 import s from "./clients-directory.module.css";
 
-export function ClientsDirectory({ initial }: { initial: Awaited<ReturnType<typeof clients>> }) {
-  const { rows: visible, refresh, search, pager } = useDirectory(initial, clients);
+export function ClientsDirectory({ initial, filter }: { filter:string; initial: Awaited<ReturnType<typeof clients>> }) {
+  const { rows: visible, refresh, search, pager } = useDirectory(initial, clients, filter);
   const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ text: string; error: boolean } | null>(null);
 

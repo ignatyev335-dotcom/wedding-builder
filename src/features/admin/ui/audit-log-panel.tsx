@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import { FileClock } from "lucide-react";
 
 import s from "./workspace.module.css";
@@ -5,30 +8,35 @@ import s from "./workspace.module.css";
 export type AdminAuditLogRow = {
   id: string;
   actorEmail: string | null;
-  action: string;
   targetType: string;
   targetId: string | null;
   description: string;
   createdAt: string;
 };
 
-const oldActions = /^(?:user\.plan|promo(?:code)?\.|monetization\.|settings?\.|email_template\.|cms\.|track\.|theme\.|font\.|media\.)/i;
-const sections: Record<string, string> = {
-  Analytics: "Аналитика", Telegram: "Telegram", User: "Клиенты", WeddingSite: "Приглашения", InvitationTemplate: "Каталог", SystemSetting: "Тексты сервиса",
-};
-
 export function AuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {
+  const [filter, select] = useState("");
+  const [query, search] = useState("");
+  const visible = logs.filter(log => {
+    if (filter ? log.targetType !== filter : log.targetType === "Прежняя панель") return false;
+    return [log.actorEmail, log.description, log.createdAt, log.targetId].join(" ")
+      .toLocaleLowerCase("ru-RU").includes(query.trim().toLocaleLowerCase("ru-RU"));
+  });
   return <section className={s.paper} aria-label="Записи журнала">
-    {logs.length ? logs.map(log => {
-      const earlier = oldActions.test(log.action) || /^(?:PromoCode|MonetizationFeature|EmailTemplate|PlatformContent)$/i.test(log.targetType);
-      return <article className={s.auditRow} key={log.id}>
-        <FileClock size={17} aria-hidden="true"/>
-        <div className={s.ledgerLabel}>
-          <strong>{earlier ? "Действие в прежней версии панели" : log.description || "Изменение в панели"}</strong>
-          <small>{log.actorEmail ?? "Система"}{!earlier && sections[log.targetType] ? " · " + sections[log.targetType] : ""}</small>
-        </div>
-        <time>{log.createdAt}</time>
-      </article>;
-    }) : <p className={s.empty}>В журнале пока нет записей.</p>}
+    <div className={s.auditTools}>
+      <input type="search" aria-label="Поиск в журнале" placeholder="Действие, дата или почта" value={query} onChange={e => search(e.target.value)}/>
+      <select aria-label="Раздел журнала" value={filter} onChange={e => select(e.target.value)}>
+        <option value="">Текущая панель</option>
+        {[...new Set(logs.map(log => log.targetType))].map(title => <option key={title}>{title}</option>)}
+      </select>
+    </div>
+    {visible.length ? visible.map(log => <article className={s.auditRow} key={log.id}>
+      <FileClock size={17} aria-hidden="true"/>
+      <div className={s.ledgerLabel}>
+        <strong>{log.description}</strong>
+        <small>{log.actorEmail ?? "Система"} · {log.targetType}{log.targetId && " · " + log.targetId}</small>
+      </div>
+      <time>{log.createdAt}</time>
+    </article>) : <p className={s.empty}>{logs.length ? "Нет записей по заданным условиям." : "В журнале пока нет записей."}</p>}
   </section>;
 }

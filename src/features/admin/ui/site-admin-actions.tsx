@@ -4,12 +4,13 @@ import { ArchiveRestore, Loader2, Power, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 export function SiteAdminActions({
-  siteId,
+  siteId, couple,
   isArchived,
   onStatusChange,
   onRemove,
 }: {
   siteId: string;
+  couple: string;
   isArchived: boolean;
   onStatusChange: (siteId: string, status: "DRAFT" | "ARCHIVED") => void;
   onRemove: (siteId: string) => void;
@@ -18,6 +19,9 @@ export function SiteAdminActions({
   const [message, setMessage] = useState("");
 
   const updateStatus = async () => {
+    if (!window.confirm(isArchived
+      ? "Вернуть «" + couple + "» в черновики? Гости не увидят приглашение до повторной публикации."
+      : "Убрать «" + couple + "» в архив? Ссылка перестанет открываться у гостей. Ответы сохранятся.")) return;
     setIsLoading(true);
     setMessage("");
     try {
@@ -42,7 +46,7 @@ export function SiteAdminActions({
   };
 
   const remove = async () => {
-    if (!window.confirm("Удалить сайт и все связанные данные безвозвратно?")) {
+    if (!window.confirm("Удалить приглашение «" + couple + "» вместе с ответами гостей? Это действие нельзя отменить.")) {
       return;
     }
     setIsLoading(true);
@@ -75,13 +79,13 @@ export function SiteAdminActions({
         ) : (
           <Power size={14} />
         )}
-        {isArchived ? "Вернуть" : "В архив"}
+        {isArchived ? "В черновики" : "В архив"}
       </button>
       {isArchived && <button className="is-danger" type="button" disabled={isLoading} onClick={() => void remove()}>
         {isLoading ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
         Удалить
       </button>}
-      {message && <small className="text-red-600">{message}</small>}
+      {message && <small role="alert" className="text-red-600">{message}</small>}
     </div>
   );
 }
