@@ -97,9 +97,9 @@ export function GuestStory({ slug, embedded, ...agenda }: Props) {
             ))}
           </div>
           <p aria-live="polite">{step[2]}</p>
-          <Link href={selected === "answers" ? "/dashboard" : href} prefetch={false}>
+          <a href={selected === "answers" ? "/dashboard" : href}>
             {selected === "answers" ? "Открыть кабинет пары" : "Открыть пример целиком"} <ArrowUpRight size={17} aria-hidden />
-          </Link>
+          </a>
         </div>
         <div className={s.example} id="guest-example" role="group" aria-label={`Пример: ${step[1]}`}>
           {selected === "day" && <Agenda {...agenda} />}

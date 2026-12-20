@@ -17,7 +17,11 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const theme = getEditorialTheme((await params).theme.replace(/^vowly-/, ""));
-  return { title: theme ? `${theme.name} — пример приглашения | Пара зовёт` : "Примеры приглашений | Пара зовёт" };
+  if (!theme || !selectableEditorialThemes.includes(theme)) return { robots: { index: false } };
+  const title = `Свадебное приглашение «${theme.name}» | Пара зовёт`;
+  const description = `${theme.note}. Посмотрите пример приглашения «${theme.name}» и создайте своё с фотографией, программой дня и анкетой для гостей.`;
+  const url = "https://parazovet.ru/demo/" + theme.slug;
+  return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "ru_RU" } };
 }
 
 export default async function EditorialDemoPage({ params }: Props) {
@@ -31,9 +35,9 @@ export default async function EditorialDemoPage({ params }: Props) {
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
         <span className={styles.note}>Пример · {theme.name} · {!selectable ? "Архив" : theme.code === "WHISPER" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
-        <Link href={selectable ? `/create?theme=${theme.slug}` : "/create"} className={styles.use}>
+        <a href={selectable ? `/create?theme=${theme.slug}` : "/create"} className={styles.use}>
           Создать своё <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
+        </a>
       </header>
       {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">
         <Link href="/demo/minimal-whisper/plain">Без фото</Link>

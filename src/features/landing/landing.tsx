@@ -39,14 +39,14 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <header className={s.mast}>
         <a className={s.brand} href="#top" aria-label="Пара зовёт">пара зовёт.</a>
         <nav aria-label="Разделы сайта"><a href="#templates">Оформление</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
-        <Link className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</Link>
+        <a className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</a>
       </header>
       <div className={s.words} data-enter>
         <p className={s.label} data-product-field="landing.badge">{copy.badge || "Онлайн-конструктор"}</p>
         <h1 data-product-field="landing.title">{copy.title || <>Свадебные<br/><em>приглашения</em></>}</h1>
         <p className={s.lead} data-product-field="landing.subtitle">{copy.subtitle || "Ваше фото, любимая песня и все детали свадьбы на одной странице."}</p>
         <div className={s.actions}>
-          <Link className={s.primary} href="/create"><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span><ArrowRight size={19}/></Link>
+          <a className={s.primary} href="/create"><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span><ArrowRight size={19}/></a>
           <Link className={s.lineLink} href="/demo/in-frame" prefetch={false}><span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть пример"}</span><ArrowUpRight size={17}/></Link>
         </div>
       </div>
@@ -122,7 +122,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
     </section>
     <section className={s.finale} data-product-section="final">
       <h2>Теперь <em>ваша история</em></h2>
-      <Link href="/create" className={s.primary}>Создать приглашение <ArrowRight size={18}/></Link>
+      <a href="/create" className={s.primary}>Создать приглашение <ArrowRight size={18}/></a>
     </section>
     <footer className={s.footer}>
       <div>
@@ -134,14 +134,14 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <a href="#templates">Оформление</a>
         <a href="#how">Как это работает</a>
         <a href="#faq">Частые вопросы</a>
-        <Link href="/dashboard">Личный кабинет</Link>
+        <a href="/dashboard">Личный кабинет</a>
       </nav>
       <nav aria-label="Документы">
         <strong>Документы</strong>
-        <Link href="/privacy">Политика конфиденциальности</Link>
-        <Link href="/terms">Условия использования</Link>
-        <Link href="/privacy#guests">Данные гостей</Link>
-        <Link href="/privacy#cookies">Cookie и статистика</Link>
+        <a href="/privacy">Политика конфиденциальности</a>
+        <a href="/terms">Условия использования</a>
+        <a href="/privacy#guests">Данные гостей</a>
+        <a href="/privacy#cookies">Cookie и статистика</a>
       </nav>
       <div className={s.baseline}><span>© Пара зовёт</span><a href="#top">Наверх ↑</a></div>
     </footer>

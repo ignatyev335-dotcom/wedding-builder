@@ -1,6 +1,7 @@
 "use client";
 
 import { studioSteps, type VisitDay } from "@/features/studio/visits";
+import { TrafficPanel } from "./traffic";
 import { useState } from "react";
 import { Download, ImageOff, RefreshCw } from "lucide-react";
 import { designName } from "@/features/admin/lib/design-name";
@@ -102,6 +103,7 @@ function Visits({ data, start }: { data: VisitDay[] | null; start: string }) {
 export function InvitationInsights({ snapshot, visits, demo = false }: {
   snapshot: InvitationSnapshot | null; visits: VisitDay[] | null; demo?: boolean;
 }) {
+  const [traffic, selectTraffic] = useState(false);
   const [days, setDays] = useState<AdminMetricsDays>(30);
   const [sort, setSort] = useState<"sites" | "published" | "answered" | "drafts">("sites");
   if (!snapshot) return <section className={s.root}>
@@ -118,10 +120,15 @@ export function InvitationInsights({ snapshot, visits, demo = false }: {
         <h1>Аналитика</h1>
         <p>{demo ? "Вымышленные данные" : "Срез на " + time.format(new Date(snapshot.asOf)) + " МСК"} · {date(report.start)} – {date(report.end)}</p>
       </div>
-      <div className={s.period} role="group" aria-label="Период создания приглашений">
+      <div className={s.period} role="group" aria-label={traffic ? "Период отчёта" : "Период создания приглашений"}>
         {([7, 30, 90] as const).map(n => <button key={n} aria-pressed={days === n} onClick={() => setDays(n)}>{n} дней</button>)}
       </div>
     </header>
+    {!demo && <div className={s.trafficTabs} role="group" aria-label="Отчёты">
+      <button aria-pressed={!traffic} onClick={() => selectTraffic(false)}>Приглашения</button>
+      <button aria-pressed={traffic} onClick={() => selectTraffic(true)}>Трафик</button>
+    </div>}
+    {traffic ? <TrafficPanel days={days} key={days}/> : <>
     <div className={s.hero} aria-live="polite">
       <div>
         <h2>Доля публикаций</h2>
@@ -175,5 +182,6 @@ export function InvitationInsights({ snapshot, visits, demo = false }: {
       <p className={s.note}>Указан текущий шаблон каждого проекта. «Было» относится к приглашениям, созданным за предыдущие {days} дней.
         В CSV есть все этапы и их доли по каждому шаблону за оба периода.</p>
     </section>
+    </>}
   </section>;
 }

@@ -1,48 +1,60 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useSyncExternalStore } from "react";
+import { publicView } from "@/features/analytics/metrics";
+import { startCounter } from "@/features/analytics/public-counter";
 
-const cookieConsentKey = "vowly-cookie-consent";
-const cookieConsentEvent = "vowly-cookie-consent-change";
+const key = "parazovet-analytics-v1";
+const event = "parazovet:analytics-choice";
 
 function subscribe(callback: () => void) {
   window.addEventListener("storage", callback);
-  window.addEventListener(cookieConsentEvent, callback);
-
+  window.addEventListener(event, callback);
   return () => {
     window.removeEventListener("storage", callback);
-    window.removeEventListener(cookieConsentEvent, callback);
+    window.removeEventListener(event, callback);
   };
 }
 
-function getSnapshot() {
-  try { return localStorage.getItem(cookieConsentKey) === "accepted"; } catch { return true; }
+function choice() {
+  try {
+    const value = localStorage.getItem(key);
+    return value === "yes" || value === "no" ? value : "ask";
+  } catch { return "blocked"; }
 }
 
-export function CookieBanner() {
-  const pathname = usePathname();
-  const isAccepted = useSyncExternalStore(subscribe, getSnapshot, () => true);
+export function CookieBanner({ templates }: { templates: string[] }) {
+  const path = usePathname();
+  const view = publicView(path, templates);
+  const value = useSyncExternalStore(subscribe, choice, () => "pending");
+  useEffect(() => {
+    if (view && value === "yes") return startCounter(view);
+  }, [value, view]);
 
-  if (isAccepted || pathname !== "/") {
-    return null;
+  if (!view || value !== "ask") return null;
+  return <aside className="cookie-banner" aria-label="Настройки cookie">
+    <p>Технические cookie сохраняют доступ к проекту. Разрешить Яндекс Метрике собирать статистику витрины? <a href="/privacy#cookies">Подробнее</a></p>
+    <ChoiceButtons />
+  </aside>;
+}
+
+function ChoiceButtons() {
+  function choose(next: string) {
+    try { localStorage.setItem(key, next); }
+    catch { window.alert("Браузер блокирует сохранение настроек. Аналитика не включена."); }
+    window.dispatchEvent(new Event(event));
   }
+  return <div className="cookie-actions">
+    <button type="button" onClick={() => choose("no")}>Только нужные</button>
+    <button type="button" onClick={() => choose("yes")}>Разрешить</button>
+  </div>;
+}
 
-  return (
-    <aside className="cookie-banner" aria-label="Уведомление о cookie">
-      <div>
-        <p>Cookie сохраняют доступ к приглашению. <Link href="/privacy#cookies">Подробнее</Link></p>
-      </div>
-      <button
-        type="button"
-        onClick={() => {
-          try { localStorage.setItem(cookieConsentKey, "accepted"); } catch { /* Storage disabled. */ }
-          window.dispatchEvent(new Event(cookieConsentEvent));
-        }}
-      >
-        Понятно
-      </button>
-    </aside>
-  );
+export function AnalyticsChoice() {
+  const value = useSyncExternalStore(subscribe, choice, () => "pending");
+  return <>
+    <p role="status">{value === "yes" ? "Статистика разрешена." : "Статистика отключена."}</p>
+    <ChoiceButtons />
+  </>;
 }

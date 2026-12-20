@@ -2,7 +2,6 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 
 import { blankDraft, saveHandoff } from "@/app/create/draft";
@@ -24,7 +23,6 @@ const subscribe = () => () => {};
 type Props = { theme: EditorialTheme; photo: string | null; first: string; second: string; date: string; embedded?: boolean };
 
 export function CoverTrial({ theme, photo, first, second, date, embedded }: Props) {
-  const router = useRouter();
   const [one, setOne] = useState("");
   const [two, setTwo] = useState("");
   const [day, setDay] = useState("");
@@ -36,11 +34,9 @@ export function CoverTrial({ theme, photo, first, second, date, embedded }: Prop
   const ownNames = Boolean(seed.partnerOne || seed.partnerTwo);
   const url = "/create?theme=" + theme.slug;
 
-  function proceed() {
-    if (!ownNames && !day && font === fonts[0][0] && palette === defaultPhotoComposer.palette) {
-      router.push(url);
-      return;
-    }
+  const carry = ownNames || day || font !== fonts[0][0] || palette !== defaultPhotoComposer.palette;
+  function proceed(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!carry || event.defaultPrevented) return;
     try {
       // Only a deliberate click carries the couple's own fields and styling to the next page.
       // No stock content, terms acceptance, API submission or personal data in the URL.
@@ -50,10 +46,9 @@ export function CoverTrial({ theme, photo, first, second, date, embedded }: Prop
         coverFont: font, photoPalette: palette,
       }, false);
     } catch {
+      event.preventDefault();
       setBlocked(true);
-      return;
     }
-    router.push(url + "&resume=1");
   }
 
   return (
@@ -116,10 +111,9 @@ export function CoverTrial({ theme, photo, first, second, date, embedded }: Prop
             <input type="date" max="9999-12-31" value={day} onChange={(e) => setDay(e.currentTarget.value)} />
           </label>
         </div>
-        <button type="button" className={s.next}
-          onClick={(event) => { if (!event.defaultPrevented) proceed(); }}>
+        <a className={s.next} href={carry ? url + "&resume=1" : url} onClick={proceed}>
           Продолжить с этим шаблоном <ArrowRight size={17} aria-hidden />
-        </button>
+        </a>
         {blocked
           ? <p className={s.hint} role="alert">Браузер не разрешил перенести данные. <a href={url}>Заполнить заново</a></p>
           : <p className={s.hint}>Сохраним ваш шрифт, палитру и введённые данные. Снимок из примера не перенесётся.</p>}

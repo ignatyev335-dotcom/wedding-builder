@@ -5,6 +5,15 @@ import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/p
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Свадебное приглашение онлайн · Пара зовёт",
+  verification: { yandex: "d0280a3817075613" },
+  alternates: { canonical: "https://parazovet.ru/" },
+  openGraph: {
+    title: "Пара зовёт · Свадебные приглашения онлайн",
+    description: "Выберите дизайн, добавьте фото и отправьте гостям одну ссылку.",
+    url: "https://parazovet.ru/",
+    images: ["https://parazovet.ru/vowly/landing/veil.webp"],
+    locale: "ru_RU",
+  },
   description: "Создайте бесплатное свадебное приглашение с вашими фотографиями, музыкой и программой дня. Отправьте ссылку и соберите ответы гостей.",
 };
 

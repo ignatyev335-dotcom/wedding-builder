@@ -145,3 +145,21 @@
   .visits .stageTable :is(th,td) { font-size:12px; padding-inline:2px; }
   .visits .stageTable th:last-child { white-space:normal; }
 }
+.trafficTabs { margin-top:20px; border-bottom:1px solid var(--line); display:flex; gap:20px; }
+.trafficTabs button { min-height:46px; cursor:pointer; font:500 15px var(--display); color:var(--muted); border-bottom:2px solid transparent; }
+.trafficTabs button:is(:hover,[aria-pressed=true]) { color:var(--green); border-color:currentColor; }
+.trafficTotals, .trafficLists { display:grid; gap:20px; margin-block:24px!important; grid-template-columns:repeat(4,minmax(0,1fr)); }
+.trafficTotals dt { font-size:14px; color:var(--muted); }
+.trafficTotals dd { margin-top:5px; font:500 clamp(20px,4cqi,32px)/1.2 var(--display); }
+.trafficLists { grid-template-columns:repeat(3,minmax(0,1fr)); font-size:14px; }
+.trafficLists h3 { font:600 16px var(--display); padding-bottom:10px; }
+.trafficLists section div { display:flex; justify-content:space-between; gap:8px; padding-block:10px; border-top:1px solid var(--line); }
+.trafficForm { display:grid; gap:14px; max-width:540px; }
+.trafficForm input { display:block; margin-top:5px; border:1px solid var(--line); padding:12px; width:100%; border-radius:10px; font-size:16px; }
+.trafficForm a,.sheet .toolbar a { color:var(--green); text-decoration:underline; text-underline-offset:4px; font-size:14px; }
+.sheet [role=alert] { color:#983534; margin-top:12px; }
+@container insights (max-width:740px) {
+  .trafficTotals { grid-template-columns:repeat(2,minmax(0,1fr)); gap:15px 10px; }
+  .trafficTotals dt { font-size:13px; overflow-wrap:anywhere; }
+  .trafficLists { grid-template-columns:1fr; }
+}

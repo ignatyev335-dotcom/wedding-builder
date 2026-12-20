@@ -17,31 +17,24 @@
 ::selection { color: #fffaf3; background: var(--vowly-ink); }
 .cookie-banner {
   inset-inline: auto clamp(12px,4vw,36px);
-  inset-block-end: 14px;
-  max-width: min(calc(100vw - 24px), 370px);
-  width: auto;
+  inset-block-end: max(14px, env(safe-area-inset-bottom));
+  width: min(calc(100vw - 24px), 382px);
+  padding: 14px 16px;
+  grid-template-columns: minmax(0,1fr);
+  gap: 12px;
   background: var(--vowly-canvas);
   color: var(--vowly-ink);
-  border: 1px solid #192e323b;
-  border-radius: 6px;
+  border: 1px solid var(--vowly-line);
+  border-radius: 16px;
   font-family: var(--studio-sans);
 }
-.cookie-banner button {
-  background: var(--vowly-ink);
-  color: #fffaf3;
-  min-height: 44px;
+.cookie-banner a { white-space:nowrap; text-decoration:underline; text-underline-offset:3px; }
+.cookie-banner p { hyphens:none; margin:0; color:var(--vowly-ink); font-size:13px; line-height:1.45; }
+.cookie-actions { display:grid; grid-template-columns:1.12fr 1fr; gap:8px; max-width:370px; }
+.cookie-actions button {
+  min-width:0; padding:0 4px; min-height:44px; cursor:pointer; hyphens:none;
+  border:1px solid var(--vowly-ink); border-radius:24px;
+  font:500 13px/1.2 var(--studio-sans); color:white; background:var(--vowly-ink);
 }
-.cookie-banner a { text-decoration:underline; text-underline-offset:3px; }
-.cookie-banner p { color: var(--vowly-ink); font-size: .8125rem; line-height: 1.45; }
-
-/* On a phone the notice should not cover an entire row of hero actions. */
-@media (max-width: 560px) {
-  .cookie-banner {
-    inset-block-end: max(10px, env(safe-area-inset-bottom));
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 9px;
-    padding: 8px 10px 8px 12px;
-  }
-  .cookie-banner p { font-size: .75rem; line-height: 1.35; }
-    .cookie-banner button { width: auto; min-height: 44px; padding-inline: 12px; }
-}
+.cookie-actions button:first-child { color:var(--vowly-ink); background:transparent; }
+.cookie-actions button:hover { box-shadow:0 0 0 2px var(--vowly-line); }

@@ -1,3 +1,4 @@
+import { AnalyticsChoice } from "./cookie-banner";
 import Link from "next/link";
 import s from "./legal-page.module.css";
 
@@ -30,10 +31,11 @@ export function LegalPage({ page, title, intro, sections }: LegalProps) {
           {sections.map(([id, heading, ...paragraphs]) => <section key={id} id={id}>
             <h2>{heading}</h2>
             {paragraphs.map(text => <p key={text}>{text}</p>)}
+            {page === "privacy" && id === "cookies" && <AnalyticsChoice />}
           </section>)}
         </article>
       </div>
-      <footer><Link href="/">← На главную</Link><span>Редакция от 18.12.2026</span><a href="#top">Наверх ↑</a></footer>
+      <footer><Link href="/">← На главную</Link><span>Редакция от {page === "privacy" ? "20.12.2026" : "18.12.2026"}</span><a href="#top">Наверх ↑</a></footer>
     </div>
   </main>;
 }

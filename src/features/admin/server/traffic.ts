@@ -1,0 +1,52 @@
+import { counterId, startGoal } from "@/features/analytics/metrics";
+import type { AdminMetricsDays } from "../lib/product-metrics";
+
+const metrics = ["users", "newUsers", "visits", "pageviews", "bounceRate", "avgVisitDurationSeconds",
+  "goal" + startGoal + "reaches", "goal" + startGoal + "conversionRate"];
+
+type ResponseData = {
+  totals: (number | null)[];
+  data: { dimensions: { name?: string }[]; metrics: number[] }[];
+  sampled?: boolean;
+};
+
+async function query(token: string, dates: { date1:string; date2:string }, dimension?: string) {
+  const params = new URLSearchParams({
+    ...dates, ids: String(counterId), lang: "ru", accuracy: "full",
+    metrics: dimension ? "ym:s:visits" : metrics.map(name => "ym:s:" + name).join(","),
+  });
+  if (dimension) {
+    params.set("dimensions", "ym:s:" + dimension);
+    params.set("limit", "8");
+    params.set("sort", "-ym:s:visits");
+  }
+  const response = await fetch("https://api-metrika.yandex.net/stat/v1/data?" + params, {
+    headers: { Authorization: "OAuth " + token }, cache: "no-store",
+    redirect: "error", signal: AbortSignal.timeout(8500),
+  });
+  if (!response.ok) throw new Error([401,403].includes(response.status) ? "access" :
+    response.status === 429 ? "quota" : "report");
+  return await response.json() as ResponseData;
+}
+
+export async function getTraffic(token: string, days: AdminMetricsDays, now = new Date()) {
+  const moscow = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" });
+  const dates = { date1: moscow.format(new Date(+now - (days - 1) * 86400000)), date2: moscow.format(now) };
+  const totals = await query(token, dates);
+  if (!Array.isArray(totals.totals) || totals.totals.length !== metrics.length) throw Error("report");
+  const [users, fresh, visits, views, bounce, duration, starts, rate] = totals.totals.map(n => n ?? 0);
+  async function breakdown(dimension: string) {
+    if (!visits) return [];
+    try {
+      const result = await query(token, dates, dimension);
+      return result.data.map(row => ({ name: row.dimensions[0]?.name || "Не определено", visits: row.metrics[0] }));
+    } catch { return null; }
+  }
+  const [sources, devices, countries] = await Promise.all([
+    breakdown("lastTrafficSource"), breakdown("deviceCategory"), breakdown("regionCountry"),
+  ]);
+  return { ...dates, users, fresh, visits, views, bounce, duration, starts, rate, sources, devices, countries,
+    sampled: Boolean(totals.sampled) };
+}
+
+export type Traffic = Awaited<ReturnType<typeof getTraffic>>;
