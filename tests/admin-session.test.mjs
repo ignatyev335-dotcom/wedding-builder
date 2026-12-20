@@ -14,6 +14,9 @@ const stubs = new Map([
     export const prisma = { user: { async findUnique({ where }) {
       const row = globalThis.__adminUsers.get(where.id);
       return row && Object.entries(where).every(([key, value]) => row[key] === value) ? row : null;
+    } }, account: { async findUnique({ where }) {
+      const row = globalThis.__adminLink;
+      return row?.id === where.id ? row : null;
     } } };
   `],
 ]);
@@ -23,7 +26,7 @@ registerHooks({
     return next(name, context);
   },
 });
-const { adminCookieName, getCurrentAdmin, setAdminSessionCookie } = await import("../src/lib/auth/admin-session.ts");
+const { adminCookieName, getCurrentAdmin, setAdminSessionCookie, startYandexAdmin } = await import("../src/lib/auth/admin-session.ts");
 
 function signIn(id, email) {
   const response = new Response();
@@ -65,5 +68,40 @@ test("the configured administrator must still exist and match the issued session
   assert.equal(await getCurrentAdmin(), null);
   process.env.ADMIN_PASSWORD = randomUUID();
   delete process.env.ADMIN_EMAIL;
+  assert.equal(await getCurrentAdmin(), null);
+});
+
+test("Yandex console requires the exact linked OAuth identity and rechecks it after login", async t => {
+  const link = globalThis.__adminLink = {
+    id: "bound-link", userId: "owner", provider: "yandex", providerAccountId: "123",
+    user: { provider: "YANDEX", email: "owner@example.test" },
+  };
+  t.after(() => {
+    jar.clear();
+    delete process.env.ADMIN_YANDEX_LINK_ID;
+    delete globalThis.__adminLink;
+  });
+  const begin = (id = link.userId, sub = "123") => startYandexAdmin(id, sub);
+  jar.clear();
+  assert.equal(await begin(), false);
+  process.env.ADMIN_YANDEX_LINK_ID = link.id;
+  assert.equal(await begin("other"), false);
+  assert.equal(await begin("owner", "456"), false);
+  assert.equal(await getCurrentAdmin(), null);
+  jar.set = (key, value, options) => {
+    assert.equal(options.httpOnly && options.secure && options.sameSite === "strict", true);
+    assert.ok(options.maxAge <= 28800);
+    Map.prototype.set.call(jar, key, { value });
+  };
+  t.after(() => { delete jar.set; });
+  assert.equal(await begin(), true);
+  assert.equal((await getCurrentAdmin())?.id, "owner");
+  link.providerAccountId = "456";
+  assert.equal(await getCurrentAdmin(), null);
+  link.providerAccountId = "123";
+  delete process.env.ADMIN_YANDEX_LINK_ID;
+  assert.equal(await getCurrentAdmin(), null);
+  process.env.ADMIN_YANDEX_LINK_ID = link.id;
+  delete globalThis.__adminLink;
   assert.equal(await getCurrentAdmin(), null);
 });

@@ -11,6 +11,7 @@ type AdminSessionPayload = {
   userId: string;
   email: string;
   expiresAt: number;
+  yandex?: { linkId: string; subject: string };
 };
 
 function getAdminSecret() {
@@ -27,11 +28,14 @@ function sign(value: string) {
     .digest("base64url");
 }
 
-function createAdminToken(userId: string, email: string) {
+const consoleSeconds = 8 * 60 * 60;
+
+function createAdminToken(userId: string, email: string, yandex?: AdminSessionPayload["yandex"]) {
   const payload: AdminSessionPayload = {
     userId,
     email,
-    expiresAt: Math.floor(Date.now() / 1000) + adminSessionLifetimeSeconds,
+    yandex,
+    expiresAt: Math.floor(Date.now() / 1000) + (yandex ? consoleSeconds : adminSessionLifetimeSeconds),
   };
   const encoded = Buffer.from(JSON.stringify(payload)).toString("base64url");
   return `${encoded}.${sign(encoded)}`;
@@ -82,6 +86,32 @@ export function clearAdminSessionCookie(response: Response) {
   );
 }
 
+// Pin the server grant to an existing OAuth link, never to an email claim.
+async function consoleOwner(userId: string, subject: string, linkId?: string) {
+  if (!linkId || linkId !== process.env.ADMIN_YANDEX_LINK_ID || !subject) return null;
+  const link = await prisma.account.findUnique({
+    where: { id: linkId },
+    select: { userId: true, provider: true, providerAccountId: true,
+      user: { select: { provider: true, email: true } } },
+  });
+  if (link?.provider !== "yandex" || link.userId !== userId ||
+      link.providerAccountId !== subject || link.user.provider !== "YANDEX") return null;
+  return link.user.email;
+}
+
+export async function startYandexAdmin(userId: string, subject: string) {
+  const linkId = process.env.ADMIN_YANDEX_LINK_ID;
+  if (!linkId) return false;
+  const email = await consoleOwner(userId, subject, linkId);
+  if (!email) return false;
+  const jar = await cookies();
+  jar.set(adminCookieName, createAdminToken(userId, email, { linkId, subject }), {
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "strict",
+    path: "/", maxAge: consoleSeconds,
+  });
+  return true;
+}
+
 export async function getCurrentAdmin() {
   const cookieStore = await cookies();
   const session = readAdminToken(cookieStore.get(adminCookieName)?.value);
@@ -90,7 +120,11 @@ export async function getCurrentAdmin() {
   // The signed cookie identifies the original login, not an irrevocable grant.
   // Only the configured console login can exist without a database account.
   let email = session.email;
-  if (session.userId === "vowly-admin") {
+  if (session.yandex) {
+    const current = await consoleOwner(session.userId, session.yandex.subject, session.yandex.linkId);
+    if (!current) return null;
+    email = current;
+  } else if (session.userId === "vowly-admin") {
     const configured = (process.env.ADMIN_EMAIL ??
       (process.env.NODE_ENV !== "production" ? "admin@vowly.ru" : "")).trim().toLowerCase();
     if (!configured || !process.env.ADMIN_PASSWORD || configured !== session.email) return null;

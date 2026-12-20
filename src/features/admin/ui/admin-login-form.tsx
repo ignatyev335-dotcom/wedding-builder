@@ -1,10 +1,32 @@
 "use client";
 
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
+import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
 import s from "./workspace.module.css";
+
+export function YandexAdminLogin() {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState(false);
+  async function begin() {
+    setPending(true);
+    setError(false);
+    try {
+      await signIn("yandex", { redirectTo: "/admin/continue" });
+    } catch {
+      setError(true);
+      setPending(false);
+    }
+  }
+  return <div className={s.loginForm}>
+    <button type="button" onClick={begin} disabled={pending}>
+      {pending ? "Открываем Яндекс…" : "Войти с Яндекс ID"}<ArrowRight size={18} aria-hidden />
+    </button>
+    {error && <p className={s.loginError} role="alert">Не удалось открыть Яндекс. Повторите вход.</p>}
+  </div>;
+}
 
 export function AdminLoginForm() {
   const router = useRouter();

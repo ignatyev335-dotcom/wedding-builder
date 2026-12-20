@@ -1,7 +1,6 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { signOut } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -17,7 +16,6 @@ export function AdminLogoutButton() {
     try {
       const response = await fetch("/api/admin/logout", { method: "POST" });
       if (!response.ok) throw new Error("Sign-out failed");
-      await signOut({ redirect: false }).catch(() => undefined);
       router.replace("/admin");
       router.refresh();
     } catch {

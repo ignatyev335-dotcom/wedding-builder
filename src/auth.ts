@@ -8,7 +8,7 @@ import { z } from "zod";
 
 import { attachBrowserProjects } from "@/lib/auth/attach-projects";
 import { issuePendingYandex, pendingSeconds, pendingYandex } from "@/lib/auth/yandex-registration";
-import { adminCookieName } from "@/lib/auth/admin-session";
+import { adminCookieName, startYandexAdmin } from "@/lib/auth/admin-session";
 import { studioReturnTo } from "@/lib/auth/studio-return";
 import { verifyPassword } from "@/lib/auth/password";
 import {
@@ -238,16 +238,24 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         },
         select: { userId: true, user: { select: { provider: true } } },
       }));
+      const jar = await cookies();
+      const callback = jar.get("__Secure-authjs.callback-url") ?? jar.get("authjs.callback-url");
+      const next = callback?.value && URL.canParse(callback.value) ? new URL(callback.value) : null;
+      // The OAuth provider, state and PKCE have already been checked. End the
+      // console flow here so it cannot register users or move browser drafts.
+      if (next?.pathname === "/admin/continue") {
+        if (link?.userId !== user.id || !await startYandexAdmin(user.id, account.providerAccountId)) {
+          return "/admin?error=access";
+        }
+        return "/admin/continue";
+      }
       if (!link) {
         const ticket = issuePendingYandex({ id: account.providerAccountId, email: user.email });
         if (!ticket) return "/login?error=YandexEmail";
-        const jar = await cookies();
         jar.set(pendingYandex, ticket, {
           httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax",
           path: "/", maxAge: pendingSeconds,
         });
-        const callback = jar.get("__Secure-authjs.callback-url") ?? jar.get("authjs.callback-url");
-        const next = callback?.value && URL.canParse(callback.value) ? new URL(callback.value) : null;
         const path = next && studioReturnTo(next.pathname + next.search);
         return "/login/yandex" + (path ? "?next=" + encodeURIComponent(path) : "");
       }

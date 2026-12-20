@@ -12,6 +12,10 @@ export function deleteWithoutOrders(target: Target) {
       if (!owner) return "missing";
       // Guard the target role under the same lock as deletion.
       if (owner.role !== "USER") return "protected";
+      const linkId = process.env.ADMIN_YANDEX_LINK_ID;
+      if (linkId && await tx.account.findFirst({
+        where: { id: linkId, userId: target.userId, provider: "yandex" }, select: { id: true },
+      })) return "protected";
       await tx.$queryRaw`
         SELECT id FROM "WeddingSite" WHERE "userId" = ${target.userId} ORDER BY id FOR UPDATE`;
     } else {
