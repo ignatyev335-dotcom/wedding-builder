@@ -24,18 +24,17 @@ export async function generateMetadata(props: Props) {
 
 export default async function ArticlePage(props: Props) {
   const article = await getArticle(props);
-  const next = articles.find(item => item.slug !== article.slug);
+  const related = articles.filter(item => item.topic === article.topic);
+  const pool = related.length > 1 ? related : articles;
+  const next = pool.length > 1 ? pool[(pool.indexOf(article) + 1) % pool.length] : null;
   const tool = tools.find(item => item.slug === article.tool);
   return <article className={s.story}>
     <Link prefetch={false} className={s.back} href="/articles"><ArrowLeft size={16}/> Все статьи</Link>
     <h1>{article.title}</h1>
     <p className={s.lead}>{article.lead}</p>
-    {article.sections.map(({ title, paragraphs, example, photo, sources }) => <section key={title}>
+    {article.sections.map(({ title, paragraphs, example, photo }) => <section key={title}>
       <h2>{title}</h2>
       {paragraphs.map(text => <p key={text}>{text}</p>)}
-      {sources && <ul aria-label="Источники" className={s.sources}>
-        {sources.map(({ label, href }) => <li key={href}><a href={href}>{label}</a></li>)}
-      </ul>}
       {example && <div className={s.sample}>
         <blockquote>{example}</blockquote>
         <Copy text={example}/>

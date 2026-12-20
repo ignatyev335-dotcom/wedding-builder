@@ -3,11 +3,12 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
 import { findArticles, type Filters } from "@/features/planning/article-search";
 import { articles } from "@/features/planning/catalog";
+import { TopicPicker } from "@/features/planning/topic-picker";
 import s from "@/features/planning/articles.module.css";
 
 export const metadata = {
   title: "Статьи о свадьбе · Пара зовёт",
-  description: "Практические советы для пары и готовые формулировки для свадебных приглашений.",
+  description: "Статьи о подготовке к свадьбе, гостях, программе вечера, свадебных традициях и стиле.",
   alternates: { canonical: "https://parazovet.ru/articles" },
 };
 
@@ -28,11 +29,8 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
         <input type="search" aria-label="Поиск по статьям" name="q" maxLength={100}
           defaultValue={q} placeholder="Например, дресс-код"/>
       </label>
-      <select aria-label="Тема статьи" name="topic" defaultValue={topic}>
-        <option value="">Все темы</option>
-        {topics.map(name => <option key={name}>{name}</option>)}
-      </select>
-      <button type="submit">Найти</button>
+      <button className={s.find} type="submit" name="topic" value={topic}>Найти</button>
+      <TopicPicker topic={topic} topics={topics}/>
     </form>
     {(q || topic) && <div className={s.results}>
       <span>{total ? "Найдено: " + total : "Ничего не нашли"}</span>
@@ -40,12 +38,13 @@ export default async function ArticlesPage({ searchParams }: { searchParams: Pro
     </div>}
     {!total && <p>Попробуйте другое слово или выберите «Все темы».</p>}
     <div className={s.spread}>
-    {items.map(({ slug, image, intro, title }, i) =>
+    {items.map(({ slug, image, intro, title, topic: category }, i) =>
       <Link prefetch={false} key={slug} href={"/articles/" + slug} className={s.feature}>
         {image && <div className={s.cover}>
           <Image src={image.src} alt={image.alt} fill sizes="(max-width:740px) 90vw, (max-width:1300px) 42vw, 536px" preload={i === 0}/>
         </div>}
         <div className={s.caption}>
+          <small>{category}</small>
           <h2>{title}</h2>
           <p>{intro}</p>
           <span>Читать статью <ArrowRight size={17} aria-hidden/></span>
