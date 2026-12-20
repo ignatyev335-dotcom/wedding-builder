@@ -20,6 +20,9 @@ COPY --from=build /app/node_modules ./node_modules
 COPY --from=build /app/prisma ./prisma
 COPY --from=build /app/.next ./.next
 COPY --from=build /app/public ./public
+COPY --from=build /app/scripts/seo-report.mjs ./scripts/
+COPY --from=build /app/src/lib/prisma.ts /app/src/lib/system-settings.ts ./src/lib/
+COPY --from=build /app/src/features/analytics/metrics.ts ./src/features/analytics/
 RUN mkdir -p .next/cache public/uploads private-media && chown node:node .next/cache public/uploads private-media
 USER node
 CMD ["node", "node_modules/next/dist/bin/next", "start", "-H", "0.0.0.0"]

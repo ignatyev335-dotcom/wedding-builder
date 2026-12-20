@@ -18,7 +18,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const theme = getEditorialTheme((await params).theme.replace(/^vowly-/, ""));
   if (!theme || !selectableEditorialThemes.includes(theme)) return { robots: { index: false } };
-  const title = `Свадебное приглашение «${theme.name}» | Пара зовёт`;
+  const title = theme.slug === "more-na-dvoih"
+    ? "Приглашение на свадьбу в морском стиле «Море на двоих» | Пара зовёт"
+    : `Свадебное приглашение «${theme.name}» | Пара зовёт`;
   const description = `${theme.note}. Посмотрите пример приглашения «${theme.name}» и создайте своё с фотографией, программой дня и анкетой для гостей.`;
   const url = "https://parazovet.ru/demo/" + theme.slug;
   return { title, description, alternates: { canonical: url }, openGraph: { title, description, url, locale: "ru_RU" } };
