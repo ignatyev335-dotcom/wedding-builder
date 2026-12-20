@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
@@ -23,23 +24,34 @@ export async function generateMetadata(props: Props) {
 
 export default async function ArticlePage(props: Props) {
   const article = await getArticle(props);
+  const { image } = article;
+  const next = articles.find(item => item.slug !== article.slug);
   const tool = tools.find(item => item.slug === article.tool);
   return <article className={s.story}>
     <Link prefetch={false} className={s.back} href="/articles"><ArrowLeft size={16}/> Все статьи</Link>
     <h1>{article.title}</h1>
-    <p className={s.lead}>{article.intro}</p>
-    {article.sections.map(({ title, text, example, note }) => <section key={title}>
+    <p className={s.lead}>{article.lead}</p>
+    {article.sections.map(({ title, paragraphs, example, showImage }) => <section key={title}>
       <h2>{title}</h2>
-      <p>{text}</p>
+      {paragraphs.map(text => <p key={text}>{text}</p>)}
       {example && <div className={s.sample}>
-        <p>{example}</p>
+        <blockquote>{example}</blockquote>
         <Copy text={example}/>
       </div>}
-      {note && <aside>{note}</aside>}
+      {showImage && image && <figure className={s.photo}>
+        <div className={s.cover}>
+          <Image src={image.src} alt={image.alt} fill sizes="(max-width:920px) 90vw, 800px"/>
+        </div>
+        <figcaption>{image.caption}</figcaption>
+      </figure>}
     </section>)}
     <div className={s.end}>
       <Link prefetch={false} href="/create">Создать приглашение <ArrowRight size={17}/></Link>
       {tool && <Link prefetch={false} href={"/tools/" + tool.slug}>{tool.title}</Link>}
     </div>
+    {next && <Link prefetch={false} href={"/articles/" + next.slug} className={s.next}>
+      <span>Читать дальше <ArrowRight size={17} aria-hidden/></span>
+      <strong>{next.title}</strong>
+    </Link>}
   </article>;
 }
