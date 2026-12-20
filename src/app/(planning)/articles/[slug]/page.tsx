@@ -40,7 +40,7 @@ export default async function ArticlePage(props: Props) {
       </div>}
       {showImage && image && <figure className={s.photo}>
         <div className={s.cover}>
-          <Image src={image.src} alt={image.alt} fill sizes="(max-width:920px) 90vw, 800px"/>
+          <Image src={image.src} alt={image.alt} fill sizes="(max-width:740px) 90vw, 666px"/>
         </div>
         <figcaption>{image.caption}</figcaption>
       </figure>}
