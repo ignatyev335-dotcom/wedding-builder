@@ -39,7 +39,13 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <div className={s.heroImage}><Image src="/vowly/landing/veil.webp" fill preload unoptimized alt=""/><span aria-hidden="true">Вдвоём</span></div>
       <header className={s.mast}>
         <a className={s.brand} href="#top" aria-label="Пара зовёт">пара зовёт.</a>
-        <nav aria-label="Разделы сайта"><a href="#templates">Оформление</a><a href="#how">Как это работает</a><a href="#faq">Вопросы</a></nav>
+        <nav aria-label="Разделы сайта">
+          <a href="#templates">Оформление</a>
+          <a href="#how" className={s.wideLink}>Как это работает</a>
+          <Link prefetch={false} href="/articles">Статьи</Link>
+          <Link prefetch={false} href="/tools">Инструменты</Link>
+          <a href="#faq" className={s.wideLink}>Вопросы</a>
+        </nav>
         <a className={s.account} href="/dashboard"><UserRound size={17} strokeWidth={1.45}/>Личный кабинет</a>
       </header>
       <div className={s.words} data-enter>
@@ -136,6 +142,8 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
         <a href="#templates">Оформление</a>
         <a href="#how">Как это работает</a>
         <a href="#faq">Частые вопросы</a>
+        <Link prefetch={false} href="/articles">Статьи</Link>
+        <Link prefetch={false} href="/tools">Инструменты</Link>
         <a href="/dashboard">Личный кабинет</a>
       </nav>
       <nav aria-label="Документы">

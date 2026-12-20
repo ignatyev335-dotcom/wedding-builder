@@ -29,6 +29,10 @@ async function read(url) {
   return { text: await res.text(), robots: res.headers.get("x-robots-tag") ?? "" };
 }
 
+export function isPublicUrl(url) {
+  return /^https:\/\/parazovet\.ru\/(demo\/[a-z0-9-]+|(articles|tools)(\/[a-z0-9-]+)?)?$/.test(url);
+}
+
 async function inspect() {
   registerHooks({ resolve(name, context, next) {
     if (name.startsWith("@/")) return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
@@ -37,7 +41,7 @@ async function inspect() {
   const { default: sitemap } = await import("../src/app/sitemap.ts");
   const expected = sitemap().map(item => item.url);
   const origin = "https://parazovet.ru/";
-  if (!expected.includes(origin) || expected.some(url => !/^https:\/\/parazovet\.ru\/(demo\/[a-z0-9-]+)?$/.test(url)))
+  if (!expected.includes(origin) || !expected.every(isPublicUrl))
     throw Error("review public routes");
   const errors = [];
   const browser = await chromium.launch();

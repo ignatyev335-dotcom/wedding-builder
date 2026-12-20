@@ -1,7 +1,15 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { getOrganic } from "../scripts/seo-report.mjs";
-import { checkPage, checkMap } from "../scripts/seo-watch.mjs";
+import { checkPage, checkMap, isPublicUrl } from "../scripts/seo-watch.mjs";
+
+test("planner and articles are public, guest and private routes are not", () => {
+  const root = "https://parazovet.ru/";
+  for (const path of ["", "articles", "articles/dress-kod", "tools", "tools/drinks", "demo/in-frame"])
+    assert.ok(isPublicUrl(root + path));
+  for (const path of ["wedding/private", "admin", "tools/a/b", "articles?token=x", "demo/", "create"])
+    assert.ok(!isPublicUrl(root + path));
+});
 
 test("organic goals count visits, never expose Yandex records or secrets", async () => {
   const values = await getOrganic("private", async (url, opts) => {
