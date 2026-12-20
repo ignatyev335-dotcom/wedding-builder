@@ -35,7 +35,7 @@ export async function assertAdminNavigation(page, base) {
     await mobileMenu.click();
   }
   const hrefs = await nav.getByRole("link").evaluateAll(links => links.map(link => link.href));
-  assert.deepEqual(hrefs.map(href => workspaceTarget(href, base)).sort(), activeSections.slice().sort(),
+  assert.deepEqual(hrefs.map(href => workspaceTarget(href, base)).sort(), activeSections.map(id => id === "editor" && base === "/admin/dashboard" ? "telegram" : id).sort(),
     "Show only active admin sections in the navigation");
   if (mobileMenu) await mobileMenu.click();
 }
@@ -47,11 +47,10 @@ export async function assertNoClientPlans(section) {
 }
 
 const designs = [
-  ["Фотостудия", "in-frame"],
-  ["Красное окно", "red-window"],
-  ["Minimal Whisper", "minimal-whisper"],
-  ["Villa Toscana", "villa-toscana"],
-  ["Жар-птица", "firebird"],
+  ["Вдвоём", "in-frame"], ["Вечер в полях", "evening-fields"],
+  ["Лимоны Амальфи", "limoni-amalfi"], ["Красный узор", "krasny-uzor"],
+  ["Гранатовый сад", "granatovy-sad"], ["Море на двоих", "more-na-dvoih"],
+  ["Оранжерея", "oranzhereya"], ["Вспышка", "vspyshka"],
 ];
 export async function assertActiveCatalog(section, mode) {
   for (const label of ["Музыка", "Шрифты", "Темы", "Палитры", "Медиа"]) {
@@ -114,10 +113,8 @@ export async function checkAdminOverview(page, mode) {
     await health.getByText("Доступна", { exact: true }).waitFor();
     assert.match(await health.innerText(), /\d\s*мс/u);
   }
-  const links = await area("Быстрые действия").getByRole("link").evaluateAll(links => links.map(link => link.href));
-  for (const href of links) assert.equal(new URL(href).origin, new URL(page.url()).origin);
-  assert.deepEqual(links.map(href => workspaceTarget(href, base)).sort(),
-    activeSections.filter(section => section !== "overview").sort(), "Show only active quick actions");
+  assert.equal(await area("Быстрые действия").count(), 0);
+  assert.equal(await area("Шаблоны").getByRole("link", {name:"Аналитика"}).getAttribute("href"), base + "?section=insights");
 
   const chart = area("Динамика");
   const periods = chart.getByRole("navigation", { name: "Период графика" });

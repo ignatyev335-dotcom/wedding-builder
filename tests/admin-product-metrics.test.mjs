@@ -194,11 +194,24 @@ test("single aggregate snapshot counts accounts, current status, project designs
     const rows = result.rows.filter(row => row.date === "2026-01-02");
     assert.equal(rows.length, examples.length);
     for (const [theme, , , expected] of examples) {
-      const row = rows.find(item => item.theme === theme);
+      const row = rows.find(item => item.theme === (theme === "EDITORIAL" ? "LEGACY" : theme));
       assert.deepEqual([row.withPhoto, row.withVenue, row.draftsMissingPhoto], expected, theme);
       assert.equal(row.withAccount, 0);
     }
     assert.doesNotMatch(JSON.stringify(result), /private-fixture|base64|example\.test/);
+    for (const edition of ["FLASH", "SEA"]) {
+      await db.weddingSite.create({ data:{
+        userId:anonymous.id, slug:"design-" + edition.toLowerCase(), theme:"EDITORIAL", createdAt:today,
+        data:{ create:{ partnerOneName:secret, partnerTwoName:secret, weddingDate:today,
+          customContent:JSON.stringify({ photoComposer:{ edition } }) } },
+      } });
+    }
+    const overview = await getAdminProductMetrics(db, now);
+    const breakdown = await getInvitationSnapshot(db, now);
+    for (const theme of ["FLASH", "SEA"]) {
+      assert.equal(overview.templates.find(t=>t.theme === theme)?.sites, 1);
+      assert.equal(breakdown.rows.find(t=>t.theme === theme)?.sites, 1);
+    }
   });
 });
 

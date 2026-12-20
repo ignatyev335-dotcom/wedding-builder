@@ -1,4 +1,6 @@
-import { ArrowUpRight, Camera, FileText, LayoutTemplate, PanelsTopLeft, Type } from "lucide-react";
+import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
+import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
+import { ArrowUpRight, FileText, LayoutTemplate } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -54,20 +56,19 @@ export function CatalogDesigns({ mode }: { mode: "live" | "demo" }) {
   return <CatalogCollection id="designs" title="Дизайны приглашений"
     description="Только доступные в конструкторе. Список обновляется вместе с коллекцией шаблонов.">
     <div className={s.designs}>
-      {selectableEditorialThemes.map(({ name, note, slug, code, color, background }) => {
-        const isPhoto = code === "EDITORIAL";
-        const Icon = isPhoto ? Camera : code === "FOLK" ? PanelsTopLeft : Type;
+      {selectableEditorialThemes.map(item => {
+        const { name, note, slug } = item;
+        const demo = makeEditorialDemo(item);
         return <article className={s.design} key={slug}>
-          <div className={s.sample} style={{ color, backgroundColor: background }} aria-hidden="true">
-            <Icon size={22} strokeWidth={1.5}/>
+          <div className={s.sample} aria-hidden="true">
+            <InvitationCover compact theme={item.code} partnerOneName={demo.partnerOneName}
+              partnerTwoName={demo.partnerTwoName} weddingDate="" photo={demo.coverPhoto}
+              photoComposer={demo.photoComposer}/>
           </div>
-          <div className={s.designName}>
-            <h3>{name}</h3>
-            <span className={s.badge}>{isPhoto ? "Универсальный" : "Авторский"}</span>
-          </div>
+          <h3>{name}</h3>
           <p>{note}</p>
           {mode === "live" && <Link href={"/demo/" + slug} prefetch={false}
-            aria-label={"Открыть пример: " + name} className={s.example}>
+            target="_blank" rel="noreferrer" aria-label={"Открыть пример: " + name} className={s.example}>
             Открыть пример <ArrowUpRight size={14} aria-hidden="true"/>
           </Link>}
         </article>;

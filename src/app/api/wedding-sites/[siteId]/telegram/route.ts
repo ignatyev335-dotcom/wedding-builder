@@ -5,7 +5,7 @@ import {
   createTelegramAlertToken, normalizeTelegramBotUsername, parseTelegramAlertToken,
 } from "@/lib/auth/telegram-login-ticket";
 import { prisma } from "@/lib/prisma";
-import { getRuntimeSetting } from "@/lib/runtime-settings";
+import { activeBot } from "@/features/notifications/server/telegram-bot";
 
 type TelegramRouteProps = {
   params: Promise<{ siteId: string }>;
@@ -36,7 +36,7 @@ export async function POST(request: Request, { params }: TelegramRouteProps) {
   }
   const site = await ownSite((await params).siteId);
   if (!site) return denied();
-  const bot = normalizeTelegramBotUsername(await getRuntimeSetting("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME"));
+  const bot = normalizeTelegramBotUsername(await activeBot());
   const token = createTelegramAlertToken(site.id);
   const ticket = token && parseTelegramAlertToken(token);
   if (!ticket || !/^[a-zA-Z0-9_]{5,32}$/.test(bot)) {
@@ -48,9 +48,22 @@ export async function POST(request: Request, { params }: TelegramRouteProps) {
       where: { status: "ALERT_PENDING", expiresAt: { lte: new Date() } },
     }),
     prisma.telegramLoginTicket.create({
-      data: { tokenHash: ticket.tokenHash, userId: site.userId, status: "ALERT_PENDING", expiresAt },
+      data: { tokenHash: ticket.tokenHash, userId: site.userId, name: site.id, status: "ALERT_PENDING", expiresAt },
     }),
   ]);
 
   return NextResponse.json({ botUrl: "https://t.me/" + bot + "?start=" + token }, { headers });
+}
+
+export async function DELETE(request: Request, { params }: TelegramRouteProps) {
+  if (request.headers.get("sec-fetch-site") === "cross-site") return denied();
+  const site = await ownSite((await params).siteId);
+  if (!site) return denied();
+  await prisma.$transaction([
+    prisma.telegramLoginTicket.deleteMany({
+      where: { userId:site.userId, status:"ALERT_PENDING", OR:[{name:site.id},{name:null}] },
+    }),
+    prisma.weddingSite.update({ where: { id:site.id, userId:site.userId }, data: { telegramAlerts:false } }),
+  ]);
+  return NextResponse.json({ connected:false }, {headers});
 }

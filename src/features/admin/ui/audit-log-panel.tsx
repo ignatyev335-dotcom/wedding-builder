@@ -14,7 +14,7 @@ export type AdminAuditLogRow = {
 
 const oldActions = /^(?:user\.plan|promo(?:code)?\.|monetization\.|settings?\.|email_template\.|cms\.|track\.|theme\.|font\.|media\.)/i;
 const sections: Record<string, string> = {
-  User: "Клиенты", WeddingSite: "Приглашения", InvitationTemplate: "Каталог", SystemSetting: "Тексты сервиса",
+  Telegram: "Telegram", User: "Клиенты", WeddingSite: "Приглашения", InvitationTemplate: "Каталог", SystemSetting: "Тексты сервиса",
 };
 
 export function AuditLogPanel({ logs }: { logs: AdminAuditLogRow[] }) {

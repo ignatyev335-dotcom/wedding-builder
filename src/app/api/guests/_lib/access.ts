@@ -1,6 +1,6 @@
 import type { Prisma } from "@prisma/client";
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 
 import type { CustomQuestion } from "@/entities/wedding/model";
 import { personalCustomAnswers } from "@/features/guests/server/answer-history";
@@ -57,12 +57,20 @@ export async function readGuestAccess(magicToken: string) {
 
 export async function notifyHost(site: Site, guest: Guest) {
   if (!site.telegramAlerts || !site.user.telegramChatId) return;
-  // A notification outage must not turn a successfully stored answer into a failed RSVP.
-  try {
-    await sendRsvpTelegramNotification(site, guest);
-  } catch {
-    console.warn("RSVP сохранён, но отправить уведомление не удалось.");
-  }
+  // A slow bot must not block a saved reply. Store only the last transport outcome.
+  after(async () => {
+    try {
+      const value = await sendRsvpTelegramNotification(site, guest);
+      if (!value) return;
+      const key = "TELEGRAM_RSVP_RESULT";
+      await prisma.systemSetting.upsert({
+        where: {key}, update: {value},
+        create: {key, value, label:"Последняя отправка RSVP", category:"TELEGRAM", isSecret:false},
+      });
+    } catch {
+      console.warn("RSVP сохранён, но отправку уведомления не удалось подтвердить.");
+    }
+  });
 }
 
 export function privateJson(payload: unknown, status = 200) {

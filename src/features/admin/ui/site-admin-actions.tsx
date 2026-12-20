@@ -66,7 +66,7 @@ export function SiteAdminActions({
   };
 
   return (
-    <div className="admin-site-actions">
+    <div>
       <button type="button" disabled={isLoading} onClick={() => void updateStatus()}>
         {isLoading ? (
           <Loader2 className="animate-spin" size={14} />
@@ -77,10 +77,10 @@ export function SiteAdminActions({
         )}
         {isArchived ? "Вернуть" : "В архив"}
       </button>
-      <button className="is-danger" type="button" disabled={isLoading} onClick={() => void remove()}>
+      {isArchived && <button className="is-danger" type="button" disabled={isLoading} onClick={() => void remove()}>
         {isLoading ? <Loader2 className="animate-spin" size={14} /> : <Trash2 size={14} />}
         Удалить
-      </button>
+      </button>}
       {message && <small className="text-red-600">{message}</small>}
     </div>
   );

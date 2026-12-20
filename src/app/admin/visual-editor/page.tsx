@@ -14,6 +14,7 @@ import {
   type FontCode,
 } from "@/entities/wedding/model";
 import { VisualEditorClient } from "@/features/admin/ui/visual-editor-client";
+import { designName } from "@/features/admin/lib/design-name";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { parseSiteExtras } from "@/features/constructor/lib/site-extras";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
@@ -77,11 +78,12 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
 
   if (!sites.some(site => site.id === selectedSite.id)) sites.unshift(selectedSite);
   const extras = parseSiteExtras(selectedSite.data.customContent);
+  const edition = selectedSite.theme === "EDITORIAL" ? extras.photoComposer?.edition : undefined;
   const appearance = extras.designPolicy === tieredDesignPolicy
     ? {
       kind: "template" as const,
-      name: editorialThemes.find(theme => theme.code === selectedSite.theme)?.name ?? "Шаблон приглашения",
-      customizable: selectedSite.theme === "EDITORIAL",
+      name: (edition && designName(edition)) || (editorialThemes.find(theme => theme.code === selectedSite.theme)?.name ?? "Шаблон приглашения"),
+      customizable: selectedSite.theme === "EDITORIAL" && !edition,
     }
     : {
       kind: "legacy" as const,

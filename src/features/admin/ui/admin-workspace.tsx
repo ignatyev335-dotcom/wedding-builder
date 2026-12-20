@@ -22,13 +22,13 @@ function Navigation({ active, demo }: { active: Area; demo: boolean }) {
       {workspaceGroups.map(group => (
         <div className={s.navGroup} key={group.label}>
           <div className={s.navLabel}>{group.label}</div>
-          {group.sections.map(({ id, label, icon: Icon }) => (
-            <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} aria-current={id === active ? "page" : undefined} prefetch={false}>
+          {group.sections.filter(section => !demo || section.id !== "telegram").map(({ id, label, icon: Icon }) => (
+            <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} aria-current={id === active || (!demo && active === "editor" && id === "projects") ? "page" : undefined} prefetch={false}>
               <Icon size={16} aria-hidden="true"/><span>{label}</span>
             </Link>
           ))}
-          {group.label === "Рабочий стол" &&
-            <Link href={demo ? demoHref("editor") : "/admin/visual-editor"} aria-current={active === "editor" ? "page" : undefined} prefetch={false}>
+          {demo && group.label === "Рабочий стол" &&
+            <Link href={demoHref("editor")} aria-current={active === "editor" ? "page" : undefined} prefetch={false}>
               <PanelsTopLeft size={16} aria-hidden="true"/><span>Редактор приглашений</span>
             </Link>}
         </div>
@@ -73,11 +73,11 @@ export function AdminWorkspace({ active, children, demo = false }: { active: Are
 }
 
 export function WorkspaceHeading({ index, title, description, children }: {
-  index: string; title: string; description: string; children?: ReactNode;
+  index: string; title: string; description?: string; children?: ReactNode;
 }) {
   return (
     <header className={s.heading}>
-      <div><span className={s.folio}>{index}</span><h1>{title}</h1><p>{description}</p></div>
+      <div><span className={s.folio}>{index}</span><h1>{title}</h1>{description && <p>{description}</p>}</div>
       {children}
     </header>
   );

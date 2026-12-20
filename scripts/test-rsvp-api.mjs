@@ -57,7 +57,11 @@ const mocks = {
 registerHooks({
   resolve(specifier, context, next) {
     if (Object.hasOwn(mocks,specifier)) return { shortCircuit:true, url:"data:text/javascript," + encodeURIComponent(mocks[specifier]) };
-    if (specifier === "next/server") return next("next/server.js", context);
+    if (specifier === "next/server") {
+      const server = import.meta.resolve("next/server.js");
+      const source = `export { NextResponse } from "${server}"; export const after = task => queueMicrotask(task);`;
+      return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(source) };
+    }
     if (specifier.startsWith("@/")) return { shortCircuit:true, url:new URL("../src/" + specifier.slice(2) + ".ts", import.meta.url).href };
     return next(specifier, context);
   },

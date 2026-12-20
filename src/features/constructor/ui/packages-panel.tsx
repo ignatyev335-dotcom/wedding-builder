@@ -132,8 +132,18 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
       return;
     }
 
+    if (telegramProfile) {
+      try {
+        const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", { method:"DELETE" });
+        if (!response.ok) throw new Error();
+        setTelegramProfile(null);
+        setTelegramLink("");
+      } catch { setTelegramError("Не удалось отключить уведомления. Повторите попытку."); }
+      finally { setIsConnecting(false); }
+      return;
+    }
     if (!botUsername) {
-      setTelegramError("Укажите username Telegram-бота в админке: Ключи и интеграции.");
+      setTelegramError("Бот временно недоступен.");
       setIsConnecting(false);
       return;
     }
@@ -173,10 +183,15 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
         }).catch(() => undefined);
     };
     window.addEventListener("focus", check);
-    const expiry = setTimeout(() => setTelegramLink(""), 10 * 60 * 1000);
+    const poll = setInterval(() => { if (!document.hidden) check(); }, 6000);
+    const expiry = setTimeout(() => {
+      setTelegramLink("");
+      setTelegramError("Ссылка истекла. Нажмите «Подключить» ещё раз.");
+    }, 10 * 60 * 1000);
     return () => {
       controller.abort();
       window.removeEventListener("focus", check);
+      clearInterval(poll);
       clearTimeout(expiry);
     };
   }, [siteId, telegramLink, telegramProfile, setTelegramProfile]);
@@ -247,7 +262,7 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
     }
   };
 
-  const showTelegram = Boolean(botUsername || telegramProfile);
+  const showTelegram = !previewOnly && Boolean(botUsername || telegramProfile);
   const showPhoto = !previewOnly && (photoRequired ||
     (statusFresh && typeof result?.coverRequired === "boolean" ? result.coverRequired
       : !published && !archived && ownCoverMissing));
@@ -414,12 +429,14 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
           <h2 className={p.optionHeading}><Bell size={17} aria-hidden /> Уведомления</h2>
           <div className={p.setting + " " + p.telegram}>
             <div>
-              <strong>{telegramProfile?.name ?? "Уведомления в Telegram"}</strong>
-              <p>Бот сообщит о новых ответах гостей.</p>
+              <strong>Уведомления в Telegram</strong>
+              <p>{!botUsername ? "Отправка временно приостановлена." : telegramProfile
+                ? "Подключено. Бот сообщит о новых ответах гостей."
+                : "Получайте оповещения о новых ответах. Сами анкеты останутся на сайте."}</p>
             </div>
-            <button type="button" className={s.textButton} disabled={isConnecting || Boolean(telegramProfile)}
+            <button type="button" className={s.textButton} disabled={isConnecting}
               onClick={connectTelegram}>
-              {isConnecting ? "Подключаем…" : telegramProfile ? "Подключено" : "Подключить"}
+              {isConnecting ? "Подождите…" : telegramProfile ? "Отключить" : "Подключить"}
             </button>
           </div>
           {telegramLink && !telegramProfile && (

@@ -6,7 +6,7 @@ import { getProductVisualConfig } from "@/features/platform-visual/config";
 import { studioCopy } from "@/features/studio/studio-copy";
 import { WeddingStudio } from "@/features/studio/wedding-studio";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
-import { getRuntimeSetting } from "@/lib/runtime-settings";
+import { activeBot } from "@/features/notifications/server/telegram-bot";
 import { readPublicationState } from "@/features/wedding/server/publication";
 
 export const metadata = {
@@ -34,7 +34,7 @@ export default async function BuilderPage({ params, searchParams }: Props) {
     getWeddingBuilderData(siteId),
     getProductVisualConfig().catch(() => null),
     readPublicationState(siteId, user).catch(() => null),
-    getRuntimeSetting("NEXT_PUBLIC_TELEGRAM_BOT_USERNAME").catch(() => null),
+    activeBot().catch(() => null),
   ]);
   if (!data) notFound();
 

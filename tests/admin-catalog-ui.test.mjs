@@ -16,6 +16,12 @@ registerHooks({
     if (name.endsWith(".module.css")) {
       return { shortCircuit: true, url: "data:text/javascript,export default new Proxy({}, {get: (_, key) => String(key)})" };
     }
+    if (name.endsWith("/invitation-cover") || name.endsWith("/editorial-demo")) {
+      const source = name.endsWith("/invitation-cover")
+        ? "export const InvitationCover = () => 'Обложка'"
+        : "export const makeEditorialDemo = () => ({})";
+      return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(source) };
+    }
     if (name === "next/link") return next(name + ".js", context);
     if (name.startsWith("@/")) return { shortCircuit: true, url: location(name.slice(2) + ".ts") };
     if (name.startsWith(".") && !/\.[mc]?[jt]sx?$/.test(name) && context.parentURL?.includes("/src/features/admin/")) {
@@ -47,6 +53,7 @@ test("catalog shows only current designs; demo cards never link out", async () =
   for (const mode of ["live", "demo"]) {
     const html = renderToStaticMarkup(createElement(CatalogDesigns, { mode }));
     assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([,name]) => name), ["Вдвоём","Вечер в полях","Лимоны Амальфи","Красный узор","Гранатовый сад","Море на двоих","Оранжерея","Вспышка"]);
+    assert.equal((html.match(/Обложка/g) || []).length, 8);
     assert.equal((html.match(/<article\b/g) || []).length, 8);
     assert.doesNotMatch(html, /Фотостудия|Красное окно|Villa Toscana|Фарфор|План сада|Legacy/ui);
     if (mode === "live") {

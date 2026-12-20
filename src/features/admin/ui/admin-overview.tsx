@@ -1,6 +1,5 @@
 import {
-  ArrowRight, ArrowUpRight, Boxes, ChartNoAxesCombined, ChevronDown, ClipboardList, Database, Eye,
-  FileText, FlaskConical, LayoutDashboard, MailCheck, PanelsTopLeft, RefreshCw, Users,
+  ArrowRight, ChevronDown, Database, Eye, FlaskConical, MailCheck, PanelsTopLeft, RefreshCw, Users,
 } from "lucide-react";
 import Link from "next/link";
 
@@ -9,7 +8,7 @@ import {
   type AdminMetricsDay, type AdminMetricsDays, type AdminProductMetrics,
 } from "@/features/admin/lib/product-metrics";
 import type { AdminServiceHealth } from "@/features/admin/server/service-health";
-import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { designName } from "@/features/admin/lib/design-name";
 import s from "./admin-overview.module.css";
 
 export type AdminOverviewProps = {
@@ -20,7 +19,7 @@ export type AdminOverviewProps = {
   health: AdminServiceHealth | null;
   heading?: string;
   refreshHref?: string;
-  quickLinks?: readonly { href: string; title: string; detail?: string }[];
+  insightsHref: string;
 };
 
 const periods = [7, 30, 90] as const;
@@ -167,18 +166,21 @@ function Status({ totals }: { totals: AdminProductMetrics["totals"] }) {
   </section>;
 }
 
-function TemplateRank({ metrics }: { metrics: AdminProductMetrics }) {
+function TemplateRank({ metrics, href }: { metrics: AdminProductMetrics; href: string }) {
   const total = metrics.totals.sites;
   const ranked: { name: string; value: number }[] = [];
   let other = 0;
   for (const { theme, sites } of metrics.templates) {
-    const current = selectableEditorialThemes.find(item => item.code === theme);
-    if (current) ranked.push({ name: current.name, value: sites });
-    else other += sites;
+    const name = designName(theme);
+    if (!name) { other += sites; continue; }
+    const group = ranked.find(row => row.name === name);
+    if (group) group.value += sites;
+    else ranked.push({ name, value: sites });
   }
+  ranked.sort((a,b) => b.value - a.value);
   if (other) ranked.push({ name: "Другие оформления", value: other });
   return <section className={s.panel} aria-label="Шаблоны">
-    <h2>Шаблоны</h2>
+    <div className={s.head}><h2>Шаблоны</h2><Link href={href} prefetch={false} className={s.report}>Аналитика <ArrowRight size={15} aria-hidden /></Link></div>
     <p className={s.note}>Во всех приглашениях, включая архив</p>
     {total > 0 && metrics.templates.length ? <ul className={s.templates}>
       {ranked.map(({ name, value }) =>
@@ -214,26 +216,8 @@ function Health({ health, mode }: Pick<AdminOverviewProps, "health" | "mode">) {
   </section>;
 }
 
-const tools = {
-  insights: ChartNoAxesCombined, projects: PanelsTopLeft, users: Users, editor: LayoutDashboard,
-  catalog: Boxes, product: FileText, logs: ClipboardList,
-};
-function Actions({ links }: {links: NonNullable<AdminOverviewProps["quickLinks"]>}) {
-  return <section className={s.quick} aria-label="Быстрые действия">
-    <h2>Быстрые действия</h2>
-    <div className={s.actions}>{links.map(({ title, href, detail }) => {
-      const area = href.endsWith("/visual-editor") ? "editor" : href.split("section=")[1]?.split("&")[0];
-      const Icon = tools[area as keyof typeof tools] ?? ArrowUpRight;
-      return <Link key={href} href={href} className={area === "insights" ? s.insights : undefined} prefetch={false}>
-        <Icon size={18} aria-hidden="true"/><span><strong>{title}</strong>{detail && <small>{detail}</small>}</span>
-        <ArrowRight size={15} aria-hidden="true"/>
-      </Link>;
-    })}</div>
-  </section>;
-}
-
 export function AdminOverview(props: AdminOverviewProps) {
-  const { metrics, health, heading = "Обзор Пара зовёт", mode, period, periodHref, quickLinks, refreshHref } = props;
+  const { metrics, health, heading = "Обзор Пара зовёт", mode, period, periodHref, insightsHref, refreshHref } = props;
   return <div className={s.overview} data-admin-overview={mode}>
     <header className={s.heading}>
       <div>
@@ -242,7 +226,6 @@ export function AdminOverview(props: AdminOverviewProps) {
       </div>
       {refreshHref && <a href={refreshHref} className={s.refresh}><RefreshCw size={15} aria-hidden="true"/> Обновить</a>}
     </header>
-    {!!quickLinks?.length && <Actions links={quickLinks}/>}
     {metrics ? <>
       <Summary totals={metrics.totals}/>
       <div className={s.gridPair}>
@@ -250,7 +233,7 @@ export function AdminOverview(props: AdminOverviewProps) {
         <Status totals={metrics.totals}/>
       </div>
       <div className={s.gridPair}>
-        <TemplateRank metrics={metrics}/>
+        <TemplateRank metrics={metrics} href={insightsHref}/>
         <Health health={health} mode={mode}/>
       </div>
     </> : <div className={s.gridPair}>

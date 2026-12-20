@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { hashTelegramLoginToken, parseTelegramAlertToken } from "@/lib/auth/telegram-login-ticket";
+import { telegram } from "@/features/notifications/server/telegram-bot";
 import { prisma } from "@/lib/prisma";
 import { getSystemSettingValue } from "@/lib/system-settings";
 
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
   const alert = payload && parseTelegramAlertToken(payload);
   if (!alert) return NextResponse.json({ ok: true });
 
+  if (await getSystemSettingValue("TELEGRAM_ALERTS_PAUSED") === "yes") return NextResponse.json({ ok: true });
   const connected = await prisma.$transaction(async (tx) => {
     const ticket = await tx.telegramLoginTicket.findUnique({
       where: { tokenHash: alert.tokenHash },
@@ -80,7 +82,10 @@ export async function POST(request: Request) {
     if (error && typeof error === "object" && "code" in error && error.code === "P2002") return false;
     throw error;
   });
-  if (!connected) return NextResponse.json({ ok: true });
+  if (!connected) {
+    await sendTelegramMessage(String(chatId), "Ссылка истекла или уже привязан другой чат. Откройте раздел «Публикация» и повторите подключение из своего аккаунта.");
+    return NextResponse.json({ ok: true });
+  }
 
   await sendTelegramMessage(
     String(chatId),
@@ -142,12 +147,5 @@ async function sendTelegramMessage(chatId: string, text: string) {
   const botToken = await getSystemSettingValue("TELEGRAM_BOT_TOKEN");
   if (!botToken) return;
 
-  await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      chat_id: chatId,
-      text,
-    }),
-  }).catch(() => undefined);
+  await telegram(botToken, "sendMessage", { chat_id:chatId, text }).catch(() => undefined);
 }

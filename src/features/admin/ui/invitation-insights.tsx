@@ -3,7 +3,7 @@
 import { studioSteps, type VisitDay } from "@/features/studio/visits";
 import { useState } from "react";
 import { Download, ImageOff, RefreshCw } from "lucide-react";
-import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { designName } from "@/features/admin/lib/design-name";
 import {
   creationStages, invitationCsv, invitationReport, invitationShare, type InvitationCounts, type InvitationSnapshot,
 } from "../lib/invitation-insights";
@@ -12,7 +12,7 @@ import s from "./invitation-insights.module.css";
 
 const format = new Intl.NumberFormat("ru-RU");
 const date = (day: string) => day.split("-").reverse().join(".");
-const themeName = (code: string) => selectableEditorialThemes.find(theme => theme.code === code)?.name ?? "Другие шаблоны";
+const themeName = (code: string) => designName(code) ?? "Другие шаблоны";
 const summary = [["sites", "Создано"], ["published", "Опубликовано"], ["answered", "С ответами гостей"]] as const;
 const stageNotes = {
   sites: "Обязательный шаг",

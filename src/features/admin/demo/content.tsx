@@ -4,7 +4,7 @@ import { Activity, ArrowRight, BookOpen, FlaskConical, RotateCcw } from "lucide-
 import Link from "next/link";
 import { useState } from "react";
 
-import { requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
+const sampleDesign = (id: string) => id === "p2" ? "SEA" : id === "p3" ? "FLASH" : "DUET";
 import { venuePlaceholder } from "../lib/invitation-insights";
 import { InvitationInsights } from "../ui/invitation-insights";
 import { AdminOverview } from "../ui/admin-overview";
@@ -70,10 +70,10 @@ function DemoInsights({ sampleAsOf }: { sampleAsOf: string }) {
   const dates = createProductMetricDays(new Date(sampleAsOf), 180).map(point => point.date);
   const rows = projects.map((project, index) => {
     // The local editor has no design or upload fields. Keep examples stable when a new project is prepended.
-    const theme = project.id === "p2" ? "FIREBIRD" : project.id === "p3" ? "VILLA_TOSCANA" : "EDITORIAL";
+    const theme = sampleDesign(project.id);
     const published = project.status === "PUBLISHED" ? 1 : 0;
     const drafts = project.status === "DRAFT" ? 1 : 0;
-    const withPhoto = project.id === "p1" || (published && requiresCoverPhoto(theme)) ? 1 : 0;
+    const withPhoto = project.id === "p1" || published ? 1 : 0;
     const venue = project.venueName.trim();
     return {
       date: dates[dates.length - 1 - sampleDays[index % sampleDays.length]],
@@ -81,7 +81,7 @@ function DemoInsights({ sampleAsOf }: { sampleAsOf: string }) {
       withVenue: venue && venue !== venuePlaceholder ? 1 : 0,
       withGuests: project.guestsCount > 0 ? 1 : 0,
       withAccount: clients.some(client => client.id === project.ownerId) ? 1 : 0,
-      draftsMissingPhoto: drafts && requiresCoverPhoto(theme) && !withPhoto ? 1 : 0,
+      draftsMissingPhoto: drafts && !withPhoto ? 1 : 0,
       answered: published && project.guestsCount >= 2 ? 1 : 0,
       archived: project.status === "ARCHIVED" ? 1 : 0,
     };
@@ -121,7 +121,7 @@ function DemoOverview({ period, sampleAsOf }: {
     asOf: sampleAsOf, timeZone: productMetricsTimeZone, daily,
     totals: { accounts: clients.length, anonymousProfiles: 0, sites: projects.length, published: live, drafts,
       archived: projects.length - live - drafts, replies },
-    templates: [],
+    templates: projects.map(project => ({ theme: sampleDesign(project.id), sites: 1 })),
   };
   return <>
     <AdminOverview {...getAdminOverviewLinks("demo")} mode="demo" period={period} health={null} metrics={metrics} />

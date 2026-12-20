@@ -1,5 +1,6 @@
 import type { Guest, User, WeddingSite } from "@prisma/client";
 
+import { telegram } from "@/features/notifications/server/telegram-bot";
 import { getSystemSettingValue } from "@/lib/system-settings";
 
 type TelegramWeddingSite = Pick<WeddingSite, "telegramAlerts"> & {
@@ -13,24 +14,15 @@ export async function sendRsvpTelegramNotification(
   const chatId = site.user.telegramChatId;
   if (!site.telegramAlerts || !chatId || guest.status === "PENDING") return;
   const botToken = await getSystemSettingValue("TELEGRAM_BOT_TOKEN");
-  if (!botToken) return;
+  if (!botToken || await getSystemSettingValue("TELEGRAM_ALERTS_PAUSED") === "yes") return;
 
   // The actual RSVP stays in the organizer's dashboard.
   const text = "Получен ответ на приглашение. Откройте список гостей в «Пара зовёт».";
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 5_000);
   try {
-    const response = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text }),
-      signal: controller.signal,
-    });
-    if (!response.ok) console.warn("Telegram не принял уведомление RSVP:", response.status);
+    await telegram(botToken, "sendMessage", { chat_id:chatId, text });
+    return "ok" as const;
   } catch {
-    // Transport errors can include the bot URL. Do not log request details.
-    console.warn("Не удалось доставить уведомление RSVP в Telegram.");
-  } finally {
-    clearTimeout(timeout);
+    console.warn("Не удалось отправить уведомление RSVP в Telegram.");
+    return "error" as const;
   }
 }

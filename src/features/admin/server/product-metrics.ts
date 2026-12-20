@@ -8,6 +8,13 @@ import { demoPortraits } from "@/features/onboarding/lib/demo-portraits";
 import { editorialThemes, isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
 import { prisma } from "@/lib/prisma";
 
+// WeddingData stores editor options as text; legacy rows may not be valid JSON.
+const designBucket = Prisma.sql`CASE WHEN w.theme = 'EDITORIAL' THEN
+  CASE WHEN d."customContent" IS JSON OBJECT THEN
+    coalesce(d."customContent"::json #>> '{photoComposer,edition}', 'LEGACY')
+  ELSE 'LEGACY' END
+  ELSE w.theme::text END`;
+
 type Database = Pick<Prisma.TransactionClient, "$queryRaw">;
 type Aggregate = {
   metric: "accounts" | "anonymous" | "sites" | "replies" | "theme" | "status";
@@ -52,8 +59,9 @@ export async function getAdminProductMetrics(
                 WHEN theme IS NOT NULL THEN 'theme' ELSE 'sites' END,
            coalesce(status, theme, created), count(*)
     FROM (
-      SELECT status::text, theme::text, ${created} AS created
-      FROM "WeddingSite" WHERE "createdAt" <= ${through}
+      SELECT w.status::text, ${designBucket} AS theme, ${day(Prisma.sql`w."createdAt"`)} AS created
+      FROM "WeddingSite" w LEFT JOIN "WeddingData" d ON d."weddingSiteId" = w.id
+      WHERE w."createdAt" <= ${through}
     ) projects
     GROUP BY GROUPING SETS ((status), (theme), (created))
   `;
@@ -123,7 +131,7 @@ export async function getInvitationSnapshot(db: Database = prisma, now = new Dat
   const rows = await db.$queryRaw<TemplateDay[]>`
     WITH projects AS MATERIALIZED (
       SELECT to_char(w."createdAt" AT TIME ZONE 'UTC' AT TIME ZONE ${timeZone}, 'YYYY-MM-DD') AS date,
-        w.theme::text AS theme, w.status,
+        ${designBucket} AS theme, w.status,
         ${hasPhoto} AS photo,
         CASE WHEN w.status = 'DRAFT' AND w.theme::text NOT IN (${Prisma.join(optionalPhoto)})
           THEN (w."publishedSnapshot" @> jsonb_build_object(

@@ -122,8 +122,10 @@ try {
       await content.getByRole("searchbox", { name: "Поиск клиентов", exact: true }).waitFor();
       const ownerLinks = content.getByRole("link", { name: "К приглашениям", exact: true });
       await content.getByRole("button", { name: "С аккаунтом", exact: true }).click();
+      await content.getByText("Ничего не найдено.", { exact: true }).waitFor();
       assert.equal(await ownerLinks.count(), 0, "Orders or registrations aren't created by anonymous drafts");
       await content.getByRole("button", { name: "Без аккаунта", exact: true }).click();
+      await ownerLinks.nth(1).waitFor();
       assert.equal(await ownerLinks.count(), 2, "Two anonymous owners are present in the client directory");
       await ownerLinks.first().click();
       await page.waitForURL(url => url.searchParams.get("section") === "projects" && url.searchParams.has("owner"));
@@ -161,10 +163,8 @@ try {
     }
     if (section === "catalog") await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
   }
-  await page.getByText("Разделы", { exact: true }).click();
-  await nav.getByRole("link",{name:"Редактор приглашений",exact:true}).click();
-  await page.waitForURL("**/admin/visual-editor");
-  await page.getByRole("heading",{name:"Редактор приглашений"}).waitFor();
+  await page.goto("/admin/dashboard?section=telegram");
+  await page.getByRole("heading",{name:"Telegram",exact:true}).waitFor();
   await page.goto("/admin/visual-editor?siteId=" + encodeURIComponent(fixture.id));
   await page.getByRole("button", { name: "Оформление", exact: true }).click();
   const styling = page.getByRole("region", { name: "Оформление приглашения", exact: true });

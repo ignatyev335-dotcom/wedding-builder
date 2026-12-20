@@ -46,7 +46,7 @@ export async function getWeddingBuilderData(
     include: {
       data: true,
       modules: true,
-      user: { select: { telegramId: true, telegramChatId: true } },
+      user: { select: { telegramChatId: true } },
       guests: { orderBy: { createdAt: "desc" } },
       musicTrack: true,
       designTheme: {
@@ -118,8 +118,8 @@ export async function getWeddingBuilderData(
     telegramProfile:
       site.telegramAlerts && site.user.telegramChatId
         ? {
-            telegramId: site.user.telegramId ?? "",
-            chatId: site.user.telegramChatId,
+            telegramId: "",
+            chatId: "",
             name: "Уведомления Telegram",
           }
         : null,

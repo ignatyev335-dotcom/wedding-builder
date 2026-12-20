@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AdminWorkspace, WorkspaceHeading } from "@/features/admin/ui/admin-workspace";
+import { TelegramPanel } from "@/features/admin/ui/telegram-panel";
+import { telegramStatus } from "@/features/admin/server/telegram";
 import { getVisitReport } from "@/features/admin/server/visit-report";
 import { InvitationInsights } from "@/features/admin/ui/invitation-insights";
 import { getInvitationSnapshot } from "@/features/admin/server/product-metrics";
@@ -14,11 +16,12 @@ import { getAdminServiceHealth } from "@/features/admin/server/service-health";
 import { workspaceHref, workspaceSections } from "@/features/admin/ui/workspace-nav";
 import s from "@/features/admin/ui/workspace.module.css";
 import { AuditLogPanel } from "@/features/admin/ui/audit-log-panel";
+import { projects, clients } from "@/features/admin/server/directory";
 import { AdminSitesPanel } from "@/features/admin/ui/admin-sites-panel";
 import { CatalogWorkspace } from "@/features/admin/ui/catalog-workspace";
 import { ClientsDirectory } from "@/features/admin/ui/clients-directory";
 import { ProductVisualEditor } from "@/features/admin/ui/product-visual-editor";
-import { parseProductVisualConfig, productVisualSettingKey } from "@/features/platform-visual/config";
+import { defaultProductVisualConfig, parseProductVisualConfig, productVisualSettingKey } from "@/features/platform-visual/config";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 
@@ -28,7 +31,6 @@ export const metadata = { title: "Управление Пара зовёт", rob
 const statusLabels = { DRAFT: "Черновик", PUBLISHED: "Опубликован", ARCHIVED: "Архив" } as const;
 const overviewLinks = getAdminOverviewLinks("live");
 const formatter = new Intl.NumberFormat("ru-RU");
-const date = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeZone: "Europe/Moscow" });
 const stamp = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Moscow" });
 
 export default async function AdminDashboardPage({ searchParams }: {
@@ -50,6 +52,10 @@ export default async function AdminDashboardPage({ searchParams }: {
       {active === "users" && <Clients />}
       {active === "catalog" && <Catalog />}
       {active === "product" && <Product />}
+      {active === "telegram" && <>
+        <WorkspaceHeading index="Платформа" title="Telegram" description="Уведомления для пар о новых ответах гостей."/>
+        <TelegramPanel initial={await telegramStatus()}/>
+      </>}
       {active === "logs" && <Logs />}
     </AdminWorkspace>
   );
@@ -105,49 +111,18 @@ async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewP
 }
 
 async function Projects({ ownerId }: {ownerId?: string}) {
-  const sites = await prisma.weddingSite.findMany({
-    where: ownerId ? { userId: ownerId } : undefined,
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    select: {
-      id: true, slug: true, status: true, createdAt: true,
-      user: { select: { email: true, name: true } },
-      data: { select: { partnerOneName: true, partnerTwoName: true } },
-      _count: { select: { guests: true } },
-    },
-    take: 100,
-  });
   return <>
-    <WorkspaceHeading index="Рабочий стол" title={ownerId ? "Приглашения клиента" : "Приглашения"}
-      description={ownerId ? "До 100 последних приглашений выбранного профиля." : "Поиск по 100 последним проектам. Откройте черновик или управляйте статусом публикации."}>
+    <WorkspaceHeading index="Рабочий стол" title={ownerId ? "Приглашения клиента" : "Приглашения"}>
       {ownerId && <Link className={s.editorLink} href={workspaceHref("projects")} prefetch={false}>Все приглашения</Link>}
     </WorkspaceHeading>
-    <AdminSitesPanel
-      key={ownerId ?? "all"}
-      initialSites={sites.map(site => ({
-        id: site.id, slug: site.slug, status: site.status,
-        ownerEmail: site.user.email, ownerName: site.user.name,
-        partnerOneName: site.data?.partnerOneName ?? null, partnerTwoName: site.data?.partnerTwoName ?? null,
-        guestsCount: site._count.guests, createdAt: date.format(site.createdAt),
-      }))}
-      statusLabels={statusLabels}
-    />
+    <AdminSitesPanel key={ownerId ?? "all"} owner={ownerId} initial={await projects("", "", 0, ownerId)} statusLabels={statusLabels}/>
   </>;
 }
 
 async function Clients() {
-  const clients = await prisma.user.findMany({
-    where: { role: "USER" },
-    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-    take: 100,
-    select: { id: true, name: true, email: true, provider: true, _count: { select: { weddingSites: true } } },
-  });
   return <>
-    <WorkspaceHeading index="Рабочий стол" title="Клиенты"
-      description="До 100 последних профилей. Найдите аккаунт или профиль без регистрации и откройте его приглашения." />
-    <ClientsDirectory initialClients={clients.map(client => ({
-      id: client.id, name: client.name, email: client.email, anonymous: client.provider === "ANONYMOUS",
-      sitesCount: client._count.weddingSites,
-    }))} />
+    <WorkspaceHeading index="Рабочий стол" title="Клиенты"/>
+    <ClientsDirectory initial={await clients()}/>
   </>;
 }
 
@@ -165,7 +140,7 @@ async function Product() {
   return <>
     <WorkspaceHeading index="Наполнение" title="Тексты сервиса"
       description="Главная, создание приглашения и конструктор. Правки на этих экранах не меняют приглашения клиентов." />
-    <ProductVisualEditor initialConfig={parseProductVisualConfig(item?.value)} />
+    <ProductVisualEditor defaults={defaultProductVisualConfig} initialConfig={parseProductVisualConfig(item?.value)} />
   </>;
 }
 
@@ -176,7 +151,7 @@ async function Logs() {
   });
   return <>
     <WorkspaceHeading index="Платформа" title="Журнал действий"
-      description="До 100 последних зафиксированных действий. Журнал не отслеживает всё, что происходит в панели." />
+      description="Последние 100 изменений в панели управления." />
     <AuditLogPanel logs={logs.map(log => ({ ...log, createdAt: stamp.format(log.createdAt) + " МСК" }))} />
   </>;
 }

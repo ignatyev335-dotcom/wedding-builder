@@ -44,7 +44,7 @@ async function render(overrides = {}) {
   return renderToStaticMarkup(createElement(AdminOverview, {
     metrics, mode: "live", period: 7, health,
     periodHref: {7:"?period=7", 30:"?period=30", 90:"?period=90"},
-    quickLinks: [{href:"?section=projects", title:"Приглашения"}],
+    insightsHref: "?section=insights",
     ...overrides,
   }));
 }
@@ -59,7 +59,7 @@ test("dashboard keeps snapshot totals distinct from dated activity, including ed
   assert.doesNotMatch(html, /Минимализм|Русская свадьба/);
   assert.match(html, /01:30/);
   assert.match(html, /aria-current="page"/);
-  assert.match(html, /href="\?section=projects"/);
+  assert.match(html, /href="\?section=insights"/);
   assert.equal((html.match(/<tbody>.*?<\/tbody>/s)?.[0].match(/<tr/g) || []).length, 7);
   assert.ok(html.includes('dateTime="2026-01-02"') && !html.includes('dateTime="2025-10-05"'));
   assert.doesNotMatch(html, /NaN|Infinity|undefined/);
