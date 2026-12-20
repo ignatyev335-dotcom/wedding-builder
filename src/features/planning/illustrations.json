@@ -1,0 +1,492 @@
+{
+  "kak-vybrat-datu-svadby": {
+    "src": "/articles/101.webp",
+    "alt": "Пара за столом выбирает дату свадьбы",
+    "after": 2
+  },
+  "svadba-vdvoem": {
+    "src": "/articles/102.webp",
+    "alt": "Молодожёны на ступенях городского здания",
+    "after": 1
+  },
+  "svadba-zimoy": {
+    "src": "/articles/103.webp",
+    "alt": "Невеста в шерстяном пальто на заснеженной набережной",
+    "after": 2
+  },
+  "dozhd-na-vyezdnoy-tseremonii": {
+    "src": "/articles/104.webp",
+    "alt": "Гости на церемонии под прозрачными зонтами",
+    "after": 1
+  },
+  "tayming-svadebnogo-dnya": {
+    "src": "/articles/105.webp",
+    "alt": "Наручные часы жениха на фоне свадебного кортежа",
+    "after": 1
+  },
+  "nuzhen-li-koordinator": {
+    "src": "/articles/106.webp",
+    "alt": "Координатор с планшетом беседует с молодожёнами",
+    "after": 3
+  },
+  "transfer-za-gorod": {
+    "src": "/articles/107.webp",
+    "alt": "Белый микроавтобус у деревянной загородной усадьбы",
+    "after": 2
+  },
+  "zags-i-prazdnik-v-raznye-dni": {
+    "src": "/articles/108.webp",
+    "alt": "Букет и коробочка с кольцами у окна",
+    "after": 2
+  },
+  "plan-morning-wedding": {
+    "src": "/articles/109.webp",
+    "alt": "Утренний свадебный завтрак на террасе",
+    "after": 1
+  },
+  "plan-dacha-wedding": {
+    "src": "/articles/110.webp",
+    "alt": "Длинный стол под яблонями у дачного дома",
+    "after": 1
+  },
+  "plan-riverboat-wedding": {
+    "src": "/articles/111.webp",
+    "alt": "Молодожёны на палубе речного теплохода",
+    "after": 2
+  },
+  "plan-sunset-ceremony": {
+    "src": "/articles/112.webp",
+    "alt": "Силуэты пары у реки в лучах заката",
+    "after": 1
+  },
+  "plan-weekday-wedding": {
+    "src": "/articles/113.webp",
+    "alt": "Пара в свадебных нарядах на будничной городской улице",
+    "after": 2
+  },
+  "plan-bachelorette-party": {
+    "src": "/articles/114.webp",
+    "alt": "Подруги на пикнике у воды",
+    "after": 1
+  },
+  "plan-ceremony-rehearsal": {
+    "src": "/articles/115.webp",
+    "alt": "Репетиция прохода к арке в повседневной одежде",
+    "after": 2
+  },
+  "plan-choosing-between-venues": {
+    "src": "/articles/116.webp",
+    "alt": "Пустой светлый банкетный зал с видом на реку",
+    "after": 3
+  },
+  "degustatsiya-banketnogo-menyu": {
+    "src": "/articles/117.webp",
+    "alt": "Шеф-повар подаёт пробные блюда паре",
+    "after": 1
+  },
+  "furshet-ili-uzhin": {
+    "src": "/articles/118.webp",
+    "alt": "Гости у фуршетного стола с канапе",
+    "after": 2
+  },
+  "dlinnyy-stol-ili-kruglye": {
+    "src": "/articles/119.webp",
+    "alt": "Круглые столы в зале старой усадьбы",
+    "after": 4
+  },
+  "eda-na-svadebnuyu-progulku": {
+    "src": "/articles/120.webp",
+    "alt": "Молодожёны едят сэндвичи на траве в парке",
+    "after": 5
+  },
+  "podacha-svadebnogo-torta": {
+    "src": "/articles/121.webp",
+    "alt": "Свадебный торт разрезают при гостях",
+    "after": 3
+  },
+  "bezalkogolnyy-bar": {
+    "src": "/articles/122.webp",
+    "alt": "Стеклянный кувшин с ягодным напитком",
+    "after": 1
+  },
+  "zakrytie-zala-na-svadbu": {
+    "src": "/articles/123.webp",
+    "alt": "Закрытая веранда ресторана со свадебной сервировкой",
+    "after": 1
+  },
+  "kak-chitat-banketnuyu-smetu": {
+    "src": "/articles/124.webp",
+    "alt": "Записи карандашом в смете рядом с тарелкой",
+    "after": 2
+  },
+  "dinner-family-style": {
+    "src": "/articles/125.webp",
+    "alt": "Передача блюда с печёными овощами за общим столом",
+    "after": 1
+  },
+  "dinner-late-supper": {
+    "src": "/articles/126.webp",
+    "alt": "Горячие пирожки на подносе в конце танцевального вечера",
+    "after": 1
+  },
+  "dinner-wedding-reserve": {
+    "src": "/articles/127.webp",
+    "alt": "Домашний блокнот с расчётами и конверт на кухне",
+    "after": 2
+  },
+  "dinner-guest-count": {
+    "src": "/articles/128.webp",
+    "alt": "Сервировка дополнительного места для гостя",
+    "after": 2
+  },
+  "dinner-ceremony-costs": {
+    "src": "/articles/129.webp",
+    "alt": "Монтаж арки на лугу у пруда",
+    "after": 1
+  },
+  "dinner-decor-rent-or-buy": {
+    "src": "/articles/130.webp",
+    "alt": "Ряды подсвечников и ваз на складе",
+    "after": 2
+  },
+  "dinner-parents-contribution": {
+    "src": "/articles/131.webp",
+    "alt": "Взрослая дочь с родителями за чаем в квартире",
+    "after": 1
+  },
+  "dinner-team-tips": {
+    "src": "/articles/132.webp",
+    "alt": "Сотрудники ресторана в фартуках после банкета",
+    "after": 3
+  },
+  "dinner-extra-hours": {
+    "src": "/articles/133.webp",
+    "alt": "Полупустой танцпол поздней ночью",
+    "after": 2
+  },
+  "dinner-budget-priorities": {
+    "src": "/articles/134.webp",
+    "alt": "Будущие супруги обсуждают планы за домашним столом",
+    "after": 3
+  },
+  "svadba-na-rusi-pri-romanovyh": {
+    "src": "/articles/135.webp",
+    "alt": "Реконструкция царского свадебного стола XVII века в московских палатах",
+    "after": 3
+  },
+  "kto-hodil-v-svaty": {
+    "src": "/articles/136.webp",
+    "alt": "Реконструкция встречи сватов в русской избе XIX века",
+    "after": 1
+  },
+  "pridanoe-nevesty-v-lipovke": {
+    "src": "/articles/137.webp",
+    "alt": "Вышитое приданое в открытом деревянном сундуке",
+    "after": 5
+  },
+  "svadebnyi-poezd-v-pervomaiskom": {
+    "src": "/articles/138.webp",
+    "alt": "Свадебный поезд с лошадьми на деревенской дороге",
+    "after": 2
+  },
+  "svadebnye-prichitaniya-na-uste": {
+    "src": "/articles/139.webp",
+    "alt": "Реконструкция северного обряда с невестой и женщинами в платках",
+    "after": 3
+  },
+  "svadebnyi-karavai-na-donu": {
+    "src": "/articles/140.webp",
+    "alt": "Объёмный каравай с веточками на белой скатерти",
+    "after": 4
+  },
+  "komu-dostavalos-zolotoe-koltso": {
+    "src": "/articles/141.webp",
+    "alt": "Два кольца на церковном подносе",
+    "after": 3
+  },
+  "pervye-dvortsy-brakosochetaniya": {
+    "src": "/articles/142.webp",
+    "alt": "Чёрно-белая иллюстрация регистрации брака в 1960-е годы",
+    "after": 3
+  },
+  "history-svadebnyy-rushnik": {
+    "src": "/articles/143.webp",
+    "alt": "Белое полотенце с красной вышивкой на деревянной лавке",
+    "after": 2
+  },
+  "history-devichnik-v-lipovke": {
+    "src": "/articles/144.webp",
+    "alt": "Девушки в сарафанах расплетают косу невесты в избе XIX века",
+    "after": 2
+  },
+  "history-pervyy-zavtrak-vdvoem": {
+    "src": "/articles/145.webp",
+    "alt": "Молодожёны завтракают у окна",
+    "after": 1
+  },
+  "history-blagodarnost-gostyam": {
+    "src": "/articles/146.webp",
+    "alt": "Открытка к семейной фотографии на столе",
+    "after": 2
+  },
+  "history-pervaya-godovshchina": {
+    "src": "/articles/147.webp",
+    "alt": "Пара за ужином в годовщину свадьбы",
+    "after": 3
+  },
+  "history-veshchi-na-pamyat": {
+    "src": "/articles/148.webp",
+    "alt": "Коробка с памятными мелочами со свадьбы",
+    "after": 1
+  },
+  "spisok-gostey-na-svadbu": {
+    "src": "/articles/149.webp",
+    "alt": "Супруги составляют список гостей на кухне",
+    "after": 3
+  },
+  "svadba-bez-detey": {
+    "src": "/articles/150.webp",
+    "alt": "Вечерний приём для взрослых на террасе",
+    "after": 2
+  },
+  "neznakomyy-sputnik": {
+    "src": "/articles/151.webp",
+    "alt": "Молодой человек знакомит спутницу с друзьями",
+    "after": 1
+  },
+  "rassadka-razvedennyh-roditeley": {
+    "src": "/articles/152.webp",
+    "alt": "Родители и молодожёны за свадебным столом",
+    "after": 4
+  },
+  "inogorodnie-gosti": {
+    "src": "/articles/153.webp",
+    "alt": "Гости с чемоданом у входа в гостиницу",
+    "after": 1
+  },
+  "otkaz-ot-priglasheniya": {
+    "src": "/articles/154.webp",
+    "alt": "Женщина у окна с приглашением и телефоном",
+    "after": 1
+  },
+  "znakomstvo-dvuh-semey": {
+    "src": "/articles/155.webp",
+    "alt": "Знакомство родителей за домашним столом",
+    "after": 3
+  },
+  "gosti-opazdyvayut": {
+    "src": "/articles/156.webp",
+    "alt": "Гость в костюме спешит по ступеням с букетом",
+    "after": 2
+  },
+  "guests-sibling-wedding": {
+    "src": "/articles/157.webp",
+    "alt": "Невеста беседует с братом на балконе",
+    "after": 2
+  },
+  "guests-generations": {
+    "src": "/articles/158.webp",
+    "alt": "Бабушка танцует с внуком на свадьбе",
+    "after": 4
+  },
+  "guests-paper-or-digital": {
+    "src": "/articles/159.webp",
+    "alt": "Бумажное приглашение рядом со смартфоном",
+    "after": 2
+  },
+  "guests-when-to-invite": {
+    "src": "/articles/160.webp",
+    "alt": "Пачка конвертов у почтового ящика",
+    "after": 1
+  },
+  "guests-rsvp": {
+    "src": "/articles/161.webp",
+    "alt": "Девушка сверяет ответы гостей на ноутбуке",
+    "after": 2
+  },
+  "guests-two-events": {
+    "src": "/articles/162.webp",
+    "alt": "Два разных приглашения в одном конверте",
+    "after": 2
+  },
+  "guests-older-relatives": {
+    "src": "/articles/163.webp",
+    "alt": "Бабушка в очках разворачивает письмо",
+    "after": 1
+  },
+  "guests-old-friend": {
+    "src": "/articles/164.webp",
+    "alt": "Мужчина дома пересматривает старые фотографии",
+    "after": 1
+  },
+  "guests-venue-change": {
+    "src": "/articles/165.webp",
+    "alt": "Девушка звонит гостям с улицы",
+    "after": 2
+  },
+  "guests-invitation-map": {
+    "src": "/articles/166.webp",
+    "alt": "Схема проезда к усадьбе рядом с ключами от машины",
+    "after": 1
+  },
+  "svadba-bez-vedushchego": {
+    "src": "/articles/167.webp",
+    "alt": "Друзья за столом поют под гитару",
+    "after": 3
+  },
+  "kak-vybrat-vedushchego": {
+    "src": "/articles/168.webp",
+    "alt": "Ведущий общается с парой в кафе",
+    "after": 4
+  },
+  "pleylist-dlya-tantsev": {
+    "src": "/articles/169.webp",
+    "alt": "Диджей в наушниках выбирает музыку",
+    "after": 2
+  },
+  "pervyy-tanets": {
+    "src": "/articles/170.webp",
+    "alt": "Первый танец молодожёнов на паркете",
+    "after": 1
+  },
+  "tosty-bez-ocheredi": {
+    "src": "/articles/171.webp",
+    "alt": "Пожилой мужчина произносит тост",
+    "after": 2
+  },
+  "final-svadebnogo-vechera": {
+    "src": "/articles/172.webp",
+    "alt": "Молодожёны покидают вечерний праздник",
+    "after": 3
+  },
+  "gosti-vo-vremya-fotosessii": {
+    "src": "/articles/173.webp",
+    "alt": "Гости играют на лужайке у дома",
+    "after": 4
+  },
+  "igry-bez-prinuzhdeniya": {
+    "src": "/articles/174.webp",
+    "alt": "Гости смеются за настольной игрой",
+    "after": 3
+  },
+  "party-bridal-bouquet": {
+    "src": "/articles/175.webp",
+    "alt": "Букет невесты с полевыми цветами",
+    "after": 1
+  },
+  "party-flowers-across-the-table": {
+    "src": "/articles/176.webp",
+    "alt": "Низкие композиции из цветов между бокалами",
+    "after": 3
+  },
+  "party-ceremony-view": {
+    "src": "/articles/177.webp",
+    "alt": "Минималистичная арка с видом на озеро",
+    "after": 3
+  },
+  "party-candlelight": {
+    "src": "/articles/178.webp",
+    "alt": "Свечи на столе в сумерках",
+    "after": 2
+  },
+  "party-ornate-restaurant": {
+    "src": "/articles/179.webp",
+    "alt": "Свадебный ужин в ресторане с цветными витражами",
+    "after": 1
+  },
+  "party-table-numbers": {
+    "src": "/articles/180.webp",
+    "alt": "Номер стола на латунной подставке",
+    "after": 2
+  },
+  "party-table-stationery": {
+    "src": "/articles/181.webp",
+    "alt": "Льняная салфетка с бумажным меню и веточкой",
+    "after": 4
+  },
+  "party-autumn-palette": {
+    "src": "/articles/182.webp",
+    "alt": "Осенняя сервировка с грушами и георгинами",
+    "after": 3
+  },
+  "party-photo-corner": {
+    "src": "/articles/183.webp",
+    "alt": "Подруги позируют у большого зеркала",
+    "after": 2
+  },
+  "full-wedding-gallery": {
+    "src": "/articles/184.webp",
+    "alt": "Фотограф отбирает свадебные кадры на мониторе",
+    "after": 1
+  },
+  "family-wedding-portraits": {
+    "src": "/articles/185.webp",
+    "alt": "Семейный групповой портрет на крыльце",
+    "after": 3
+  },
+  "wedding-morning-photos": {
+    "src": "/articles/186.webp",
+    "alt": "Невеста перед зеркалом ранним утром",
+    "after": 2
+  },
+  "wedding-film-or-photos": {
+    "src": "/articles/187.webp",
+    "alt": "Видеограф с камерой снимает свадьбу",
+    "after": 3
+  },
+  "phones-at-the-wedding": {
+    "src": "/articles/188.webp",
+    "alt": "Гости наблюдают за церемонией без телефонов",
+    "after": 2
+  },
+  "veil-for-the-ceremony": {
+    "src": "/articles/189.webp",
+    "alt": "Невеста в фате у окна",
+    "after": 1
+  },
+  "second-wedding-dress": {
+    "src": "/articles/190.webp",
+    "alt": "Невеста в коротком платье на танцполе",
+    "after": 2
+  },
+  "wedding-photo-archive": {
+    "src": "/articles/191.webp",
+    "alt": "Семейный фотоальбом и внешний диск",
+    "after": 3
+  },
+  "photo-wedding-shoes": {
+    "src": "/articles/192.webp",
+    "alt": "Туфли невесты на деревянном полу",
+    "after": 2
+  },
+  "photo-groom-suit-fit": {
+    "src": "/articles/193.webp",
+    "alt": "Мужчине поправляют пиджак во время примерки",
+    "after": 1
+  },
+  "photo-short-hair-bridal-look": {
+    "src": "/articles/194.webp",
+    "alt": "Портрет невесты с короткой стрижкой",
+    "after": 1
+  },
+  "photo-long-train-dress": {
+    "src": "/articles/195.webp",
+    "alt": "Платье с длинным шлейфом на лестнице",
+    "after": 3
+  },
+  "photo-bridal-cape": {
+    "src": "/articles/196.webp",
+    "alt": "Светлая накидка на плечах невесты осенью",
+    "after": 1
+  },
+  "photo-family-jewellery": {
+    "src": "/articles/197.webp",
+    "alt": "Старинная брошь в бархатной коробочке",
+    "after": 2
+  },
+  "photo-bouquet-dress-silhouette": {
+    "src": "/articles/198.webp",
+    "alt": "Невеста с букетом у окна",
+    "after": 1
+  }
+}

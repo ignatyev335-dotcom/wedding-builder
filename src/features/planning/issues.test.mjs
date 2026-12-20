@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { existsSync } from "node:fs";
 import test from "node:test";
 import { articles } from "./catalog.ts";
 import { findArticles } from "./article-search.ts";
@@ -21,10 +22,11 @@ test("published issues have distinct addresses, complete copy and navigable topi
     assert.match(published, /^\d{4}-\d{2}-\d{2}$/);
     assert.ok([title, topic, intro, lead].every(s => s.trim()), slug);
     assert.ok(intro.length <= 220 && intro !== lead, slug);
-    assert.ok(sections.length >= 2, slug);
-    assert.equal(new Set(sections.map(s => s.title)).size, sections.length, slug);
+    assert.ok(sections.length > 0, slug);
+    const headings = sections.map(s => s.title).filter(Boolean);
+    assert.equal(new Set(headings).size, headings.length, slug);
     for (const section of sections) {
-      assert.ok(section.title.trim() && section.paragraphs.length, slug);
+      assert.ok(section.paragraphs.length, slug);
       assert.ok(section.paragraphs.every(p => p.trim()), slug);
     }
   }
@@ -34,5 +36,15 @@ test("published issues have distinct addresses, complete copy and navigable topi
     const results = Array.from({ length: pages }, (_, i) =>
       findArticles(articles, { topic, page: String(i + 1) }).items).flat();
     assert.deepEqual(results, articles.filter(a => a.topic === topic));
+  }
+});
+
+test("each illustrated story has its own local cover and an image in the text", () => {
+  const covers = new Set();
+  for (const { slug, image, sections } of articles) {
+    assert.ok(image?.alt.trim() && existsSync("public" + image.src), slug);
+    assert.ok(!covers.has(image.src), slug);
+    covers.add(image.src);
+    assert.ok(sections.some(section => section.photo?.src === image.src), slug);
   }
 });

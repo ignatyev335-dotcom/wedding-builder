@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -31,9 +32,9 @@ export default async function ArticlePage(props: Props) {
   return <article className={s.story}>
     <Link prefetch={false} className={s.back} href="/articles"><ArrowLeft size={16}/> Все статьи</Link>
     <h1>{article.title}</h1>
-    <p className={s.lead}>{article.lead}</p>
-    {article.sections.map(({ title, paragraphs, example, photo }) => <section key={title}>
-      <h2>{title}</h2>
+    <p>{article.lead}</p>
+    {article.sections.map(({ title, paragraphs, example, photo }, index) => <Fragment key={index}>
+      {title && <h2>{title}</h2>}
       {paragraphs.map(text => <p key={text}>{text}</p>)}
       {example && <div className={s.sample}>
         <blockquote>{example}</blockquote>
@@ -43,9 +44,9 @@ export default async function ArticlePage(props: Props) {
         <div className={s.cover}>
           <Image src={photo.src} alt={photo.alt} fill sizes="(max-width:740px) 90vw, 666px"/>
         </div>
-        <figcaption>{photo.caption}</figcaption>
+        {photo.caption && <figcaption>{photo.caption}</figcaption>}
       </figure>}
-    </section>)}
+    </Fragment>)}
     <div className={s.end}>
       <Link prefetch={false} href="/create">Создать приглашение <ArrowRight size={17}/></Link>
       {tool && <Link prefetch={false} href={"/tools/" + tool.slug}>{tool.title}</Link>}
