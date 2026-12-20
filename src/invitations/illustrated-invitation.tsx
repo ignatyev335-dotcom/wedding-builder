@@ -7,6 +7,7 @@ import { ProgramIcon } from "./program-icon";
 import { Story } from "./story";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import closing from "./closing.module.css";
 import type { Chapter, Portrait, Presentation } from "./contract";
 type Styles = Record<string,string>;
 
@@ -225,9 +226,10 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
       </div>
     </section>}
     {desktop ? <div className={s.rows}>{rows}</div> : rows}
-    {!rehearsal && !thanks && <footer className={s.signoff}>
-      <small>С любовью</small><p>{names}</p>
+    {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+      <small className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "С любовью"}</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
+      {edit?.("FOOTER")}
     </footer>}
   </article>;
 }

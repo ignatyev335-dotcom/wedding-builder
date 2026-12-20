@@ -194,17 +194,18 @@ export const contentBlockCodes = [
 export type ContentBlockCode = (typeof contentBlockCodes)[number];
 
 // COUNTDOWN already has a title in older drafts and in the admin editor.
-export const headingCodes = [...contentBlockCodes.filter(code => code !== "COUNTDOWN"), "POST_WEDDING"] as const;
+export const headingCodes = [...contentBlockCodes.filter(code => code !== "COUNTDOWN"), "POST_WEDDING", "FOOTER"] as const;
 export type HeadingCode = (typeof headingCodes)[number];
 export type BlockHeadings = Partial<Record<HeadingCode, string>>;
 export const headingLimit = 160;
+export const closingLineLimit = 48;
 
 export function cleanHeadings(raw: unknown): BlockHeadings {
   const result: BlockHeadings = {};
   if (!raw || typeof raw !== "object") return result;
   for (const code of headingCodes) {
     const text = (raw as BlockHeadings)[code];
-    if (typeof text === "string" && text.trim() && text.length <= headingLimit) result[code] = text.trim();
+    if (typeof text === "string" && text.trim() && text.length <= (code === "FOOTER" ? closingLineLimit : headingLimit)) result[code] = text.trim();
   }
   return result;
 }

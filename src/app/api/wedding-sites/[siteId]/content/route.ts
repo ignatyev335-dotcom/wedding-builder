@@ -14,7 +14,7 @@ import { InvalidMedia, musicPath, storeMedia } from "@/features/wedding/server/m
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
   contentBlockCodes,
-  headingCodes, headingLimit, cleanHeadings,
+  headingCodes, headingLimit, closingLineLimit, cleanHeadings,
   dressColorLimit,
   completeBlockOrder,
   savedBlockOrder,
@@ -151,7 +151,9 @@ const contentSchema = z.object({
     .nullable()
     .optional(),
   blockOrder: z.array(z.enum(contentBlockCodes)).refine(completeBlockOrder),
-  blockHeadings: z.partialRecord(z.enum(headingCodes), z.string().max(headingLimit)).transform(cleanHeadings).optional(),
+  blockHeadings: z.partialRecord(z.enum(headingCodes), z.string().max(headingLimit))
+    .refine(fields => (fields.FOOTER?.length ?? 0) <= closingLineLimit)
+    .transform(cleanHeadings).optional(),
   ceremonyTime: time,
   venueName: z.string().trim().max(160),
   venueAddress: z.string().trim().max(300),

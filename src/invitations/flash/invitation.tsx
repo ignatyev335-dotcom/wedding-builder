@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState, type CSSProperties, type ReactNode } from "react";
+import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
@@ -93,6 +94,6 @@ export function FlashInvitation({invitation:d,prefix,map,reply,edit,rehearsal,de
         {scenes[code][1]}{code==="DRESS_CODE" && looks}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && <footer>{art("star",s.star)}<h2>До встречи!</h2><Names s={s} couple={couple}/>{art("lip",s.stamp)}{brand}</footer>}
+    {!rehearsal && <footer data-vowly-block="FOOTER" id={prefix+"FOOTER"}>{art("star",s.star)}<h2 className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</h2><Names s={s} couple={couple}/>{art("lip",s.stamp)}{brand}{edit?.("FOOTER")}</footer>}
   </article>;
 }

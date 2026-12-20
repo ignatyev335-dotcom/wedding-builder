@@ -9,12 +9,13 @@ import { book, isBook } from "@/invitations/russian-book/settings";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { chapterTitles } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
-import type { DesignSection, StudioBlock, StudioTab } from "./sections";
+import type { Target } from "./workflow";
+import type { DesignSection, StudioTab } from "./sections";
 import s from "./studio.module.css";
 import q from "./quick-edit.module.css";
 
 type Props = {
-  block: StudioBlock | "HERO";
+  block: Target["block"];
   sync: EditorSaveStatus;
   go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void;
   design: (area: DesignSection) => void;
@@ -90,7 +91,7 @@ export function QuickEdit({ block, sync, go, design, done }: Props) {
     onBlur={event => { if (event.target.matches("input,textarea,select")) flushPendingEdits(); }}>
     <header>
       <div>
-        <h2 id="quick-title">{block === "HERO" ? "Имена и дата" : family ? book.chapters[block] : chapterTitles[block]}</h2>
+        <h2 id="quick-title">{block === "HERO" ? "Имена и дата" : family && block !== "FOOTER" ? book.chapters[block] : chapterTitles[block]}</h2>
         <small role="status">{sync.phase === "idle" ? "Автосохранение включено" : sync.message}</small>
       </div>
       <button type="button" onClick={done}><Check size={17} aria-hidden/>Готово</button>

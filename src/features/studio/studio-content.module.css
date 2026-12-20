@@ -6,6 +6,7 @@
   hyphens: none;
 }
 .sections { min-width:0; }
+.closing { min-width:0; display:grid; gap:12px; }
 .after {
   border: 1px solid var(--rule);
   border-radius: var(--workspace-radius);

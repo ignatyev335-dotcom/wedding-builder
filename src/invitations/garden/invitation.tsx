@@ -6,6 +6,7 @@ import { useGalleryFrame } from "../gallery-frame";
 import { Names } from "../interactive-scenes";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { EventSymbol, ProgramIcon } from "../program-icon";
 import { Story } from "../story";
@@ -138,6 +139,36 @@ function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
   </div>;
 }
 
+function ClosingWreath({ text }: { text?: string }) {
+  const title = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const node = title.current;
+    const frame = node?.parentElement;
+    if (!text || !node || !frame) return;
+    // The flowers leave a small, off-centre opening. Measure the actual script after font loading.
+    const fit = () => {
+      if (!frame.clientWidth) return;
+      node.style.removeProperty("font-size");
+      const maxHeight = frame.clientWidth * .32;
+      for (let step = 0; step < 14 && node.offsetHeight > maxHeight; step++) {
+        node.style.fontSize = parseFloat(getComputedStyle(node).fontSize) * .91 + "px";
+      }
+    };
+    let active = true;
+    const observer = new ResizeObserver(fit);
+    observer.observe(frame);
+    void document.fonts.ready.then(() => { if (active) fit(); });
+    return () => {
+      active = false;
+      observer.disconnect();
+      node.style.removeProperty("font-size");
+    };
+  }, [text]);
+  return <div className={s.wreath} data-custom={text ? true : undefined}>
+    <h2 ref={title} className={text ? closing.line : undefined}>{text || <>До встречи<br/>в саду!</>}</h2>
+  </div>;
+}
+
 export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {contact,venue,travel,dress,wishes,thanks}=d;
   const h=d.headings??{};
@@ -224,9 +255,10 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии</a>}{brand}</div>
     </section>}
     {d.desktopChapters ? <div className={s.rows}>{rows}</div> : rows}
-    {!rehearsal && !thanks && <footer className={s.ending}>
-      <div className={s.wreath}><h2>До встречи<br/>в саду!</h2></div>
+    {!rehearsal && !thanks && <footer className={s.ending} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+      <ClosingWreath text={h.FOOTER}/>
       <Names s={s} couple={d.couple}/>{brand}
+      {edit?.("FOOTER")}
     </footer>}
   </article>;
 }

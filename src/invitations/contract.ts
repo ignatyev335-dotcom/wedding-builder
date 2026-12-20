@@ -43,6 +43,6 @@ export type Presentation = {
   rehearsal?: boolean;
   map?: ReactNode;
   reply?: ReactNode;
-  edit?: (code: Chapter | "HERO") => ReactNode;
+  edit?: (code: Chapter | "HERO" | "FOOTER") => ReactNode;
   demo?: boolean;
 };

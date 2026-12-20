@@ -33,7 +33,7 @@ export type PreviewOptions = {
   previewMode?: "mobile" | "desktop";
   guestPreview?: boolean;
   onChooseCover?: () => void;
-  sectionControl?: (block: import("@/features/studio/sections").StudioBlock | "HERO") => ReactNode;
+  sectionControl?: (block: import("@/features/studio/workflow").Target["block"]) => ReactNode;
   coverPreviewFeed?: CoverPreviewFeed;
   initial?: WeddingBuilderData;
 };

@@ -20,6 +20,7 @@ import { sectionNote, sectionSummary } from "./studio-content-state";
 import { eventIconCodes, storyLimit, type TimelineEvent } from "@/entities/wedding/model";
 import { ProgramIcon, eventLabels } from "@/invitations/program-icon";
 import { rendererFor } from "@/invitations/registry";
+import type { Target } from "./workflow";
 import { ChapterHeading } from "./chapter-heading";
 import { useSectionDrag } from "./use-section-drag";
 import { book, isBook } from "@/invitations/russian-book/settings";
@@ -29,9 +30,8 @@ import c from "./studio-content.module.css";
 
 import { studioScrollPort } from "./studio-scroll-port";
 
-type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void; focus: (block: StudioBlock | "HERO") => void };
+type View = { go: (tab: StudioTab, section?: ContentBlockCode | "HERO") => void; focus: (block: Target["block"]) => void };
 type Store = ReturnType<typeof useWeddingStore.getState>;
-type Target = { block: StudioBlock | "HERO" };
 type EditorProps = View & {
   preview: (block?: Target["block"]) => void;
   editTarget?: Target;
@@ -276,6 +276,7 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
 
 export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
   const v = useWeddingStore();
+  if (block === "FOOTER") return <ChapterHeading code="FOOTER"/>;
   return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
 }
 
@@ -318,6 +319,11 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
     }
     const node = root.querySelector<HTMLElement>('[data-studio-block="' + selected + '"]');
     if (!node) return;
+    if (selected === "FOOTER") {
+      node.querySelector("input")?.focus({ preventScroll: true });
+      reveal(node, "nearest");
+      return;
+    }
     if (!node.contains(document.activeElement)) {
       node.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
     }
@@ -432,6 +438,13 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
       </div>
     </section>
 
+    {v.currentTheme === "EDITORIAL" && v.photoComposer?.edition && <section className={c.closing}
+      data-studio-block="FOOTER" onFocus={() => focus("FOOTER")}>
+      <ChapterHeading code="FOOTER"/>
+      <button className={c.preview} data-block-preview="FOOTER" type="button" onClick={() => preview("FOOTER")}>
+        <Eye size={16}/> В приглашении
+      </button>
+    </section>}
     <div className={c.after}>
       <Route click={() => go("after")} icon={<Heart size={17}/>}>После свадьбы</Route>
     </div>

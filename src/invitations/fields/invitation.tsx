@@ -5,6 +5,7 @@ import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
 import Link from "next/link";
 import { useEffect, useState, type ReactNode } from "react";
+import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import s from "./fields.module.css";
 
@@ -122,9 +123,10 @@ export function FieldsInvitation({invitation:d,prefix,album,map,reply,edit,rehea
     {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
       {scenes[code]}{edit?.(code)}
     </section>)}
-    {!rehearsal && !thanks && <footer className={s.signoff}>
-      <small>С любовью</small><p>{names}</p>
+    {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+      <small className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "С любовью"}</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
+      {edit?.("FOOTER")}
     </footer>}
   </article>;
 }

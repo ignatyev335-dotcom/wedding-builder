@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
@@ -105,6 +106,6 @@ export function OrangerieInvitation({invitation:d,prefix,map,reply,edit,rehearsa
         {scenes[code][1]}{edit?.(code)}
       </section>{code==="DRESS_CODE" && looks}</Fragment>;
     })}
-    {!rehearsal && <footer>{art("dragon",s.wing)}<h2>До встречи!</h2><Names s={s} couple={couple}/>{art("garden",s.garden)}{brand}</footer>}
+    {!rehearsal && <footer data-vowly-block="FOOTER" id={prefix+"FOOTER"}>{art("dragon",s.wing)}<h2 className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</h2><Names s={s} couple={couple}/>{art("garden",s.garden)}{brand}{edit?.("FOOTER")}</footer>}
   </article>;
 }

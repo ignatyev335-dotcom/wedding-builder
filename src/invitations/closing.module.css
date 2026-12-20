@@ -1,0 +1,7 @@
+footer .line {
+  hyphens: none;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  max-width: 90%;
+  margin-inline: auto;
+}

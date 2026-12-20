@@ -2,13 +2,14 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import { blockTitles, type StudioBlock } from "./sections";
+import type { Target } from "./workflow";
+import { blockTitles } from "./sections";
 import { capturePreviewOffset, previewScrollTop, restorePreviewOffset, type PreviewOffset } from "./preview-scroll";
 import { studioScrollPort, usesStudioDocumentScroll } from "./studio-scroll-port";
 
-export type PreviewChapter = StudioBlock | "HERO" | "POST_WEDDING";
+export type PreviewChapter = Target["block"] | "POST_WEDDING";
 export const chapterTitles: Record<PreviewChapter, string> = {
-  HERO: "Обложка", ...blockTitles, POST_WEDDING: "После свадьбы",
+  HERO: "Обложка", ...blockTitles, FOOTER: "Финальная фраза", POST_WEDDING: "После свадьбы",
 };
 
 function chaptersIn(area: HTMLElement) {

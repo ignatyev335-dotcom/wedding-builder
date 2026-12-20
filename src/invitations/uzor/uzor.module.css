@@ -223,6 +223,7 @@
   & .person button:nth-of-type(2):before {background-image:url(/invitations/uzor/letter.webp)}
   & .answer h2:before {display:block;content:"";width:72px;height:50px;margin:0 auto 16px;background:url(/invitations/uzor/v7/love.webp) center/contain no-repeat}
   & .signoff {padding:clamp(110px,22cqi,220px) 0}
+  & .signoff small[class] {display:block;max-width:min(54%,400px);margin:auto;line-height:1.35}
   & .signoff:after {inset:12% 0 3%;background:url(/invitations/uzor/v7/ivory7.webp) center/100% 100% no-repeat;width:min(100%,760px);margin:auto}
   & .signoff p {max-width:min(56%,422px);font-size:clamp(38px,12cqi,76px);line-height:1.07}
   & .signoff {padding-bottom:clamp(156px,29cqi,264px)}

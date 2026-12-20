@@ -5,6 +5,7 @@ import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
+import closing from "../closing.module.css";
 import type { Chapter, Presentation } from "../contract";
 import s from "./duet.module.css";
 
@@ -101,9 +102,10 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
     {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
       {scenes[code]}{edit?.(code)}
     </section>)}
-    {!rehearsal && !thanks && <footer className={s.signoff}>
-      <small>До встречи!</small><p><Names s={s} couple={d.couple}/></p>
+    {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+      <small className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</small><p><Names s={s} couple={d.couple}/></p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
+      {edit?.("FOOTER")}
     </footer>}
   </article>;
 }

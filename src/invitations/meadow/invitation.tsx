@@ -6,6 +6,7 @@ import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { MeadowEdge } from "./card";
@@ -184,6 +185,6 @@ export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         {scenes[code][1]}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && !thanks && <footer><h2>До встречи!</h2><p><Names s={s} couple={d.couple}/></p>{brand}{print("sunset")}</footer>}
+    {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" id={prefix+"FOOTER"}><h2 className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</h2><p><Names s={s} couple={d.couple}/></p>{brand}{print("sunset")}{edit?.("FOOTER")}</footer>}
   </article>;
 }

@@ -60,6 +60,18 @@ test("only successful saves to a live invitation automatically replace its guest
   };
   const save = async (id, fields) => request(saveContent, id, { ...await content(id), ...fields });
 
+  await t.test("closing line survives autosave and publication, clearing restores the template", async () => {
+    const {id} = await create("closing");
+    const photoComposer = {...defaultPhotoComposer, edition:"SEA"};
+    assert.equal((await save(id, {photoComposer, blockHeadings:{FOOTER:"  Ждём вас!  "}})).status,200);
+    assert.deepEqual((await content(id)).blockHeadings,{FOOTER:"Ждём вас!"});
+    await publish(id);
+    assert.deepEqual((await live(id)).blockHeadings,{FOOTER:"Ждём вас!"});
+    assert.equal((await save(id,{blockHeadings:{FOOTER:"я".repeat(49)}})).status,400);
+    assert.equal((await save(id,{blockHeadings:{FOOTER:" "}})).status,200);
+    assert.equal((await live(id)).blockHeadings,undefined);
+  });
+
   await t.test("chapter headings: save, validate, hide, restore and reset without changing older clients", async () => {
     const {id} = await create("headings");
     const headings = { WELCOME:"Любимые друзья!", MAP:"Где встречаемся", POST_WEDDING:"Спасибо!" };

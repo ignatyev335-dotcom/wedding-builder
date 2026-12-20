@@ -137,6 +137,8 @@
 .ending .brand{grid-column:1/-1}
 .wreath{margin:auto;display:grid;place-items:center;background:url(/invitations/garden/wreath.webp) center/contain no-repeat;width:100%;aspect-ratio:1.29}
 .wreath h2{margin-left:8%;font-size:4.1cqw}
+.wreath[data-custom]{container-type:inline-size}
+.wreath[data-custom] h2{width:39%;margin:0;transform:translateX(10%);font-size:9cqi;line-height:1.04}
 .thanks{display:grid;grid-template-columns:1fr 1fr;align-items:center;min-height:100svh;gap:3em}
 .thanks a{margin-top:1.4em;display:inline-block}
 @container(min-width:720px) and (max-width:990px){

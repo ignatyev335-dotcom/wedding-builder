@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
@@ -263,7 +264,7 @@ export function SeaInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo
         {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии ↗</a>}{brand}</div>
     </section>}
     <div data-sea-chapters="" className={s.chapters}>{rows}</div>
-    {!rehearsal && !thanks && <footer><div><h2>До встречи!</h2><Names couple={d.couple} footer/>{brand}</div>
-      <Image unoptimized src={art+"beacon.webp"} width={487} height={471} alt=""/></footer>}
+    {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" id={prefix+"FOOTER"}><div><h2 className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</h2><Names couple={d.couple} footer/>{brand}</div>
+      <Image unoptimized src={art+"beacon.webp"} width={487} height={471} alt=""/>{edit?.("FOOTER")}</footer>}
   </article>;
 }

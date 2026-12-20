@@ -1,24 +1,27 @@
 "use client";
 
 import { RotateCcw } from "lucide-react";
-import { headingLimit, type ContentBlockCode } from "@/entities/wedding/model";
+import { closingLineLimit, headingLimit, type ContentBlockCode } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
 
 const defaults = {
-  WELCOME: "Дорогие гости!", GALLERY: "Наша история", COUNTDOWN: "До свадьбы осталось",
+  FOOTER: "До встречи!", WELCOME: "Дорогие гости!", GALLERY: "Наша история", COUNTDOWN: "До свадьбы осталось",
   TIMELINE: "Программа дня", MAP: "Место встречи", TRANSFER: "Трансфер",
   DRESS_CODE: "Дресс-код", WISHLIST: "Наши пожелания", COORDINATOR: "Координатор свадьбы",
   FAQ: "Вопросы и ответы", RSVP: "Вы будете с нами?", POST_WEDDING: "Спасибо, что были рядом",
 };
 
-export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING"}) {
+export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" | "FOOTER"}) {
   const v = useWeddingStore();
   if (v.currentTheme !== "EDITORIAL" && code !== "COUNTDOWN") return null;
   const duet = !!v.photoComposer?.edition;
-  const fallback = code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", defaults.RSVP)
+  const edition = v.photoComposer?.edition;
+  const fallback = code === "FOOTER" && edition === "GARDEN" ? "До встречи в саду!"
+    : code === "FOOTER" && edition && ["UZOR", "UZOR7", "AMALFI", "OPERA", "FIELDS"].includes(edition) ? "С любовью"
+    : code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", defaults.RSVP)
     : code === "COORDINATOR" ? v.coordinatorRole.trim() || defaults.COORDINATOR
     : duet || code === "COUNTDOWN" ? defaults[code] : "По умолчанию";
   const value = code === "COUNTDOWN" ? (v.countdownTitle === fallback ? "" : v.countdownTitle) : v.blockHeadings?.[code] ?? "";
@@ -28,14 +31,15 @@ export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING"}
   };
   return <div className={c.headingField}>
     <label className={s.field}>
-      <span>{code === "WELCOME" ? "Заголовок для общей ссылки" : "Заголовок"}</span>
+      <span>{code === "FOOTER" ? "Финальная фраза" : code === "WELCOME" ? "Заголовок для общей ссылки" : "Заголовок"}</span>
       <input type="text" name={"heading-" + code} value={value}
-        maxLength={headingLimit} placeholder={fallback} onChange={event => change(event.currentTarget.value)}
+        maxLength={code === "FOOTER" ? closingLineLimit : headingLimit} placeholder={fallback} onChange={event => change(event.currentTarget.value)}
         onBlur={() => { if (value !== value.trim()) change(value.trim()); }}/>
     </label>
     {value && <button type="button" className={s.icon}
       title="Вернуть исходный заголовок" aria-label="Вернуть исходный заголовок"
       onClick={() => change("")}><RotateCcw size={17}/></button>}
+    {code === "FOOTER" && <small className={s.caption}>Имена добавятся автоматически. Очистите поле, чтобы вернуть «{fallback}».</small>}
     {code === "WELCOME" && <small className={s.caption}>По личной ссылке гость увидит своё обращение.</small>}
   </div>;
 }
