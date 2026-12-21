@@ -20,6 +20,7 @@ export function eventArt(text:string):Drawing {
 
 // Missing artwork in earlier editions uses the matching line symbol, never a different event.
 export function programArt(theme:Theme, icon:Drawing) {
+  if (theme==="paper") return "/invitations/paper/"+icon+".webp";
   if (theme==="meadow" && icon==="neutral") return "/invitations/meadow/sparks.svg";
   if (theme==="meadow") return "/invitations/meadow/"+(icon==="heart"?"love":icon)+".webp";
   if (theme==="flash") return "/invitations/flash/"+icon+".svg";

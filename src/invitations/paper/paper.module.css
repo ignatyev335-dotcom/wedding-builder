@@ -1,0 +1,93 @@
+@font-face{font-family:PaperInk;src:url(/invitations/uzor/great-vibes-cyrillic-400-normal.woff2);unicode-range:U+0400-052F;font-display:swap}
+@font-face{font-family:PaperInk;src:url(/invitations/uzor/great-vibes-latin-400-normal.woff2);unicode-range:U+0000-024F,U+2000-206F;font-display:swap}
+.page,.card{container-type:inline-size;color:#492b17;background:#f7e7cf url(/invitations/paper/grain.webp);text-align:center;display:block;width:100%;isolation:isolate}
+.page{--theme-body:Georgia,serif;--theme-text:#492b17;--theme-bg:#f9eddb;--theme-accent:#706735;font:normal 18px/1.53 var(--theme-body);overflow-wrap:anywhere;max-width:1480px;margin:auto}
+.page :is(h1,h2,h3,p,figure,ol){margin:0;padding:0;color:inherit}
+.page :is(h1,h2){font:400 clamp(36px,10cqi,64px)/1.22 PaperInk,cursive;text-wrap:balance}
+.page h3{font:400 1.35em/1.35 Georgia,serif}
+.page p{max-width:53ch;margin:.5em auto;white-space:pre-line}
+.page p:empty{display:none}
+.page a{color:inherit;text-underline-offset:4px}
+.page>a{display:block;padding:18px;font-size:14px}
+.hero,.sheet,.final{position:relative;box-shadow:inset 0 0 4px #85582066,0 3px 6px #60340947;background:url(/invitations/paper/grain.webp);margin:0 0 8px}
+.hero,.spread,.date{display:grid;grid-template-columns:minmax(0,1fr)}
+.arch,.place{isolation:isolate;overflow:hidden;position:relative;display:block;width:100%;aspect-ratio:1.26;background:center 20%/cover}
+.arch::after,.place::after{content:"";position:absolute;inset:0;background:url(/invitations/paper/arch.webp) center/100% 100%;pointer-events:none}
+.wide{display:none}
+.title,.cardNames{background:url(/invitations/paper/birds.webp) center/100% 100%;padding:10% 5% 10% 31%;display:flex;flex-direction:column;justify-content:center;align-items:center}
+.title h1{width:100%;font-size:14cqi}
+.names,.names>span{display:block;white-space:nowrap;line-height:1.06}
+.names .and{font-size:.6em;line-height:.7}
+.title p{font-size:clamp(9px,2.4cqi,16px);text-transform:uppercase;letter-spacing:.1em;white-space:nowrap;margin-top:1.5em}
+.change{position:absolute;top:3%;right:4%;padding:9px 16px;background:#fff9ed;color:#51381b;border-radius:20px}
+.card{container-type:size;height:100%;overflow:hidden}
+.card .arch{height:55%;background-position:center top}
+.page,.sheet,.hero{background-size:100% 100%}
+.album{position:relative}
+.album::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(135deg,#fff1d9 5%,transparent 5.2% 94.8%,#fff1d9 95%)}
+.cardNames{height:45%;padding-block:0;font:400 13cqi/1.1 PaperInk,cursive}
+.sheet{min-width:0;padding:clamp(26px,5cqi,66px) 6%;font-size:clamp(16px,2cqi,22px)}
+.sheet[data-vowly-block=WELCOME]{background:url(/invitations/paper/letter.webp) center/100% 100%;padding-right:29%}
+.sheet[data-vowly-block=COUNTDOWN]{padding:0}
+.month,.count{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;padding:7% 3%}
+.month{background:url(/invitations/paper/tree.webp) center/100% 100%;padding:9% 6% 10% 26%}
+.month h2::first-letter{text-transform:uppercase}
+.month table{width:100%;table-layout:fixed;border-spacing:0;font-size:clamp(14px,3.8cqi,21px)}
+.month th{font-weight:400;font-size:.8em;text-transform:uppercase}
+.month td{padding:.12em 0;position:relative}
+.month td[aria-current]::before{content:"";position:absolute;inset:0;margin:auto;width:1.7em;height:1.7em;border:2px solid #bc812e;box-shadow:0 1px 3px #8f5a21;border-radius:50%}
+.lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:3% auto;width:100%}
+.lamps>div{min-width:0;background:url(/invitations/paper/tag.webp) center/100% 100%;display:flex;flex-direction:column;justify-content:center;aspect-ratio:1;font-size:22cqi;line-height:1;align-items:center}
+.lamps strong{font-weight:400}
+.lamps span{font-size:12%;line-height:1.1}
+.story{display:grid;gap:22px;align-items:center}
+.story>div::after,.sheet:is([data-vowly-block=TRANSFER],[data-vowly-block=WISHLIST],[data-vowly-block=COORDINATOR],[data-vowly-block=RSVP])::before{content:"";display:block;width:38%;max-width:218px;aspect-ratio:1.25;margin:auto;background:var(--art) center/contain no-repeat;pointer-events:none}
+.story{--art:url(/invitations/paper/boat.webp)}
+.sheet[data-vowly-block=TRANSFER]{--art:url(/invitations/paper/bus.webp)}
+.sheet[data-vowly-block=WISHLIST]{--art:url(/invitations/paper/book.webp)}
+.sheet[data-vowly-block=COORDINATOR]{--art:url(/invitations/paper/phone.webp)}
+.sheet[data-vowly-block=RSVP]{--art:url(/invitations/paper/seal.webp)}
+.album,.outfits img{border:8px solid #fff9eb;box-shadow:0 5px 13px #5534144a;transform:rotate(-2deg);overflow:hidden}
+.snapshot,.thumbs img{display:block;width:100%;height:auto;aspect-ratio:1;object-fit:cover}
+.thumbs,.arrows,.outfits,.swatches{display:flex;justify-content:center;align-items:center;gap:8px;flex-wrap:wrap;margin:15px auto}
+.thumbs button,.arrows button,.sheet[data-vowly-block=COORDINATOR] button{border:1px solid #997a55;background:#fffcf180;color:inherit;cursor:pointer;padding:5px;min-width:44px;min-height:44px}
+.thumbs button{width:56px;overflow:hidden}
+.thumbs [aria-pressed=true]{outline:2px solid #735531}
+.sheet[data-vowly-block=COORDINATOR] :is(button,a){margin:6px;padding:8px 14px}
+.page .plan{max-width:450px;margin:1em auto}
+.plan li{display:flex;gap:.7em;text-align:left;align-items:center;padding:8px 0;border-bottom:1px solid #c29957}
+.plan img{width:19%;height:auto;mix-blend-mode:multiply;filter:brightness(1.13) contrast(1.14);mask:radial-gradient(ellipse,#000 58%,transparent 73%)}
+.place{aspect-ratio:1.58;margin:12px auto;max-width:620px}
+.place img{width:100%;height:100%;object-fit:cover}
+.swatches span{width:17%;max-width:148px;aspect-ratio:1.15;mask:url(/invitations/paper/butterfly.webp) center/contain no-repeat;background-image:url(/invitations/paper/butterfly.webp);background-size:contain;background-blend-mode:multiply}
+.outfits{gap:4%}
+.outfits img{width:46%;max-width:342px;height:auto;margin-block:8px}
+.outfits img:nth-child(even){transform:rotate(2deg)}
+.sheet details{max-width:800px;text-align:left;margin:16px auto;padding:14px 5%;box-shadow:0 2px 6px #512e1744,inset 0 0 0 3px #fff6e2;border-radius:24px}
+.sheet summary{cursor:pointer}
+.sheet [role=button],.sheet button{cursor:pointer}
+.sheet[data-vowly-block=RSVP]>*:not(h2){max-width:720px;margin-inline:auto}
+.sheet form{max-width:640px;margin:auto;text-align:left}
+.keepsake{display:block;width:auto;max-width:95%;height:auto;max-height:76svh;margin:10px auto 30px;object-fit:contain;border:10px solid #fff9eb;box-shadow:0 6px 16px #63380d45;transform:rotate(-1.5deg)}
+.sheet[data-vowly-block=POST_WEDDING]{min-height:100svh}
+.final{background:url(/invitations/paper/river.webp) center/100% 100%;padding:6% 9% 24% 26%}
+@container (min-width:760px){
+  .spread,.date,.hero:has(.arch){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hero .arch{order:1;aspect-ratio:1.26}
+  .narrow{display:none}
+  .wide{display:block}
+  .title{padding-block:5%}
+  .sheet[data-vowly-block=WELCOME]{min-height:23cqi;display:grid;align-content:center}
+  .sheet[data-vowly-block=COUNTDOWN] .month{min-height:33cqi}
+  .title h1{font-size:7.2cqi}
+  .title p{font-size:1.25cqi}
+  .page :is(h2,.sheet h1){font-size:5.2cqi}
+  .lamps>div{font-size:11.5cqi}
+  .story:has(figure){grid-template-columns:1fr 1fr;gap:6%}
+  .story figure{order:1}
+  .sheet[data-vowly-block=TRANSFER]::before{float:left;width:24%}
+  .sheet[data-vowly-block=TRANSFER]{display:flow-root}
+  .final h2{font-size:8cqi}
+}
+@container (max-width:360px){.lamps{grid-template-columns:repeat(2,1fr);width:80%}.lamps>div{font-size:36cqi}}
+@container (aspect-ratio > 1/1){.card .arch{float:right;width:50%;height:100%}.cardNames{width:50%;height:100%;font-size:7cqi;padding-left:16%}}

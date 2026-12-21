@@ -3,7 +3,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
-  GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika",
+  GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika", PAPER:"bumazhnaya-skazka",
 } as const;
 export function fixedSlug(edition?:string) {
   if (edition === "AMALFI") return fixedEditions.LIMONAIA;
@@ -44,6 +44,7 @@ export function rendererFor(data:Selection) {
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "DUET") return "duet";
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "PAPER") return "paper";
   const release=releaseFor(data.currentTheme);
   if (release?.matches(data)) return release.renderer;
   return data.currentTheme==="FIREBIRD" ? "archived-book" : "classic";

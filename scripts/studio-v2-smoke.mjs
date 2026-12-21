@@ -78,7 +78,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka","zemlyanika"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka","zemlyanika","bumazhnaya-skazka"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (width===768 || width===1280) {
       await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();

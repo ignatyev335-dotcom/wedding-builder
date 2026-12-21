@@ -1,6 +1,7 @@
 import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
+import { PaperCard } from "@/invitations/paper/card";
 import { SummerCard } from "@/invitations/zemlyanika/card";
 import { FlashCard } from "@/invitations/flash/card";
 import { OrangerieCard } from "@/invitations/orangerie/card";
@@ -145,6 +146,7 @@ export function InvitationCover({
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MEADOW") {
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "PAPER") return <PaperCard first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "ZEMLYANIKA") {
     return <SummerCard first={first} second={second} photo={mobilePhoto||image}/>;
   }

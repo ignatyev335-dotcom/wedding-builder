@@ -28,6 +28,7 @@ export const demoPortraits = {
 export function demoPortraitFor(theme: ThemeCode, slug?: string): string | null {
   if (slug === "krasny-uzor") return "/invitations/uzor/cover.webp";
   if (slug === "granatovy-sad") return "/invitations/garden/garden.webp";
+  if (slug === "bumazhnaya-skazka") return "/invitations/paper/portrait.webp";
   if (slug === "zemlyanika") return "/invitations/zemlyanika/cover.webp";
   if (slug === "vspyshka") return "/invitations/flash/couple.webp";
   if (slug === "oranzhereya") return "/invitations/orangerie/couple.webp";

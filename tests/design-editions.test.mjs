@@ -191,3 +191,18 @@ test("Photo Studio shares audio only after an explicit selection and never overr
   assert.equal(effectiveDesign(catalog).musicTrackUrl, "/music.mp3");
   assert.equal(effectiveDesign({ ...catalog, photoComposer: defaultPhotoComposer }).musicTrackUrl, null);
 });
+
+test("Paper tale survives saving and resolves independently of old invitations", async () => {
+  const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  const { photoComposerSchema } = await import("@/features/constructor/lib/photo-composer");
+  const { fixedSlug, rendererFor, editionForSlug } = await import("@/invitations/registry");
+  const theme = selectableEditorialThemes.find(t => t.slug === "bumazhnaya-skazka");
+  assert.ok(theme);
+  const demo = makeEditorialDemo(theme);
+  const saved = photoComposerSchema.parse(JSON.parse(JSON.stringify(demo.photoComposer)));
+  assert.equal(editionForSlug(theme.slug), "PAPER");
+  assert.equal(fixedSlug(saved.edition), theme.slug);
+  assert.equal(rendererFor({...demo, photoComposer:saved}), "paper");
+  assert.equal(rendererFor({...demo, photoComposer:{...saved, edition:"DUET"}}), "duet");
+  assert.ok(demo.galleryPhotos.length >= 2 && !demo.galleryPhotos.includes(demo.coverPhoto));
+});

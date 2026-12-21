@@ -11,8 +11,8 @@ registerHooks({resolve(specifier, context, next) {
 const { editorialThemes, getEditorialTheme, isPhotoTheme, requiresCoverPhoto } = await import("../src/features/onboarding/lib/editorial-themes.ts");
 
 test("distinct design slugs can share an editorial storage code", () => {
-  assert.equal(editorialThemes.length, 31);
-  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 31);
+  assert.equal(editorialThemes.length, 32);
+  assert.equal(new Set(editorialThemes.map(t => t.slug)).size, 32);
   assert.equal(new Set(editorialThemes.map(t => t.code)).size, 22);
   assert.deepEqual(new Set(editorialThemes.map(t => t.code)), new Set(themeCodes));
   assert.deepEqual(editorialThemes.slice(0, 3).map(t => t.slug), ["letter", "in-frame", "evening-fields"]);
@@ -26,7 +26,7 @@ test("distinct design slugs can share an editorial storage code", () => {
 test("Whisper and Villa permit portraits but publish without one", () => {
   const without = editorialThemes.filter(theme => !isPhotoTheme(theme.code)).map(theme => theme.slug);
   assert.deepEqual(without, ["garden-plan", "porcelain"]);
-  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 29);
+  assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 30);
   assert.deepEqual(editorialThemes.filter(theme => !requiresCoverPhoto(theme.code)).map(theme => theme.slug),
     ["garden-plan", "porcelain", "minimal-whisper", "villa-toscana"]);
 });

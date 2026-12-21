@@ -125,7 +125,9 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               aria-label={(chosen ? "Выбрано: " : "Выбрать: ") + item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
-                {item.slug === "zemlyanika" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Михаил"
+                {item.slug === "bumazhnaya-skazka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Марина" partnerTwoName="Лев"
+                  weddingDate="" photo="/invitations/paper/portrait.webp" photoComposer={{...newPhotoStudioComposer,edition:"PAPER"}}/> :
+                item.slug === "zemlyanika" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Михаил"
                   weddingDate="" photo="/invitations/zemlyanika/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"ZEMLYANIKA"}}/> :
                 item.slug === "vspyshka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Никита" partnerTwoName="Дарья"
                   weddingDate="" photo="/invitations/flash/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"FLASH"}}/> :

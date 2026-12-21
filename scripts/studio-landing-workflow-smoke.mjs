@@ -25,10 +25,10 @@ try {
     assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
     await page.locator(".cookie-banner").getByRole("button", { name: "Только нужные" }).click();
     const fitting = page.locator("#how");
-    const themes = ["in-frame", "evening-fields", "limoni-amalfi", "krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka","zemlyanika"];
+    const themes = ["in-frame", "evening-fields", "limoni-amalfi", "krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka","zemlyanika","bumazhnaya-skazka"];
     const cards = page.locator("#templates [data-style]");
     assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), themes);
-    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём", "Вечер в полях", "Лимоны Амальфи", "Красный узор", "Гранатовый сад", "Море на двоих", "Оранжерея", "Вспышка", "Земляника"]);
+    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём", "Вечер в полях", "Лимоны Амальфи", "Красный узор", "Гранатовый сад", "Море на двоих", "Оранжерея", "Вспышка", "Земляника","Бумажная сказка"]);
     assert.equal(await page.locator("#after a").getAttribute("href"), "/demo/in-frame/after-wedding");
     await fitting.locator("[data-cinema-film]").click();
     await fitting.locator("[data-film-shot=open]").waitFor();

@@ -35,14 +35,14 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
         ...data,
         siteId: theme !== "red-window" ? "quiz-draft" : "demo-folk-after",
         postWeddingMode: true,
-        postWeddingHeroImage: theme==="zemlyanika" ? "/invitations/zemlyanika/table.webp"
+        postWeddingHeroImage: theme==="bumazhnaya-skazka" ? "/invitations/paper/wedding.webp" : theme==="zemlyanika" ? "/invitations/zemlyanika/table.webp"
           : theme==="vspyshka" ? "/invitations/flash/kiss.webp"
           : theme==="oranzhereya" ? "/invitations/orangerie/walk.webp"
           : theme==="more-na-dvoih" ? "/invitations/sea/kiss.webp"
           : theme==="limoni-amalfi" ? "/invitations/amalfi/lake.webp"
           : theme==="evening-fields" ? "/invitations/fields/lake.webp"
           : theme==="vecher-v-opere" ? "/invitations/opera/gallery.webp" : theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
-        postWeddingThankYouText: theme === "firebird"
+        postWeddingThankYouText: theme === "bumazhnaya-skazka" ? "Вспоминаем, как вы встретили нас у загса с ромашками. Обнимаем каждого! Марина и Лев" : theme === "firebird"
           ? "Теперь в нашей книге есть ваши рецепты, а в альбоме тот самый вечер. Спасибо за танцы до темноты и за каждое объятие!"
           : "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",
       }} />

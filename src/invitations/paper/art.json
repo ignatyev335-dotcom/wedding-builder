@@ -1,0 +1,219 @@
+{
+  "birds": {
+    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
+    "left": 9,
+    "top": 7,
+    "width": 756,
+    "height": 354
+  },
+  "arch": {
+    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
+    "left": 772,
+    "top": 7,
+    "width": 754,
+    "height": 354
+  },
+  "tree": {
+    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
+    "left": 10,
+    "top": 372,
+    "width": 755,
+    "height": 302
+  },
+  "tag": {
+    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
+    "left": 997,
+    "top": 372,
+    "width": 310,
+    "height": 296
+  },
+  "letter": {
+    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
+    "left": 10,
+    "top": 688,
+    "width": 754,
+    "height": 321
+  },
+  "river": {
+    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
+    "left": 774,
+    "top": 688,
+    "width": 749,
+    "height": 321
+  },
+  "grain": {
+    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
+    "left": 100,
+    "top": 720,
+    "width": 300,
+    "height": 262
+  },
+  "portrait": {
+    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
+    "left": 3,
+    "top": 3,
+    "width": 620,
+    "height": 620
+  },
+  "moving": {
+    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
+    "left": 630,
+    "top": 3,
+    "width": 620,
+    "height": 620
+  },
+  "winter": {
+    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
+    "left": 3,
+    "top": 630,
+    "width": 620,
+    "height": 620
+  },
+  "wedding": {
+    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
+    "left": 630,
+    "top": 630,
+    "width": 620,
+    "height": 620
+  },
+  "dresses": {
+    "file": "exec-154cf4bb-2d30-4e22-ac22-7c8f5208f33d.png",
+    "left": 4,
+    "top": 4,
+    "width": 618,
+    "height": 643
+  },
+  "suits": {
+    "file": "exec-154cf4bb-2d30-4e22-ac22-7c8f5208f33d.png",
+    "left": 631,
+    "top": 4,
+    "width": 618,
+    "height": 643
+  },
+  "venue": {
+    "file": "exec-154cf4bb-2d30-4e22-ac22-7c8f5208f33d.png",
+    "left": 4,
+    "top": 657,
+    "width": 618,
+    "height": 590
+  },
+  "vows": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 3,
+    "top": 1,
+    "width": 410,
+    "height": 310
+  },
+  "welcome": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 421,
+    "top": 1,
+    "width": 410,
+    "height": 310
+  },
+  "dinner": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 839,
+    "top": 1,
+    "width": 410,
+    "height": 310
+  },
+  "dance": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 3,
+    "top": 314,
+    "width": 410,
+    "height": 310
+  },
+  "cake": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 421,
+    "top": 314,
+    "width": 410,
+    "height": 310
+  },
+  "photo": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 839,
+    "top": 314,
+    "width": 410,
+    "height": 310
+  },
+  "travel": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 3,
+    "top": 627,
+    "width": 410,
+    "height": 310
+  },
+  "flowers": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 421,
+    "top": 627,
+    "width": 410,
+    "height": 310
+  },
+  "party": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 839,
+    "top": 627,
+    "width": 410,
+    "height": 310
+  },
+  "heart": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 3,
+    "top": 940,
+    "width": 410,
+    "height": 310
+  },
+  "neutral": {
+    "file": "exec-ee743f5d-8bd1-4b64-add5-d848a36b98e5.png",
+    "left": 421,
+    "top": 940,
+    "width": 410,
+    "height": 310
+  },
+  "butterfly": {
+    "file": "exec-34481f81-a7c4-439f-aed9-10e957400e6f.png",
+    "left": 60,
+    "top": 140,
+    "width": 430,
+    "height": 370
+  },
+  "phone": {
+    "file": "exec-34481f81-a7c4-439f-aed9-10e957400e6f.png",
+    "left": 500,
+    "top": 120,
+    "width": 490,
+    "height": 420
+  },
+  "book": {
+    "file": "exec-34481f81-a7c4-439f-aed9-10e957400e6f.png",
+    "left": 19,
+    "top": 545,
+    "width": 468,
+    "height": 417
+  },
+  "bus": {
+    "file": "exec-34481f81-a7c4-439f-aed9-10e957400e6f.png",
+    "left": 488,
+    "top": 560,
+    "width": 504,
+    "height": 400
+  },
+  "boat": {
+    "file": "exec-34481f81-a7c4-439f-aed9-10e957400e6f.png",
+    "left": 20,
+    "top": 1010,
+    "width": 482,
+    "height": 400
+  },
+  "seal": {
+    "file": "exec-34481f81-a7c4-439f-aed9-10e957400e6f.png",
+    "left": 509,
+    "top": 1010,
+    "width": 490,
+    "height": 400
+  }
+}
