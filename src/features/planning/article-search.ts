@@ -14,6 +14,18 @@ function normalize(text: string) {
     .replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
+function pageNumber(params: Filters, pages: number) {
+  const requested = Number(first(params.page));
+  return Math.max(1, Math.min(pages, Number.isInteger(requested) ? requested : 1));
+}
+
+export function articleCanonical(count: number, params: Filters) {
+  const root = "https://parazovet.ru/articles";
+  if (first(params.q) || first(params.topic)) return root;
+  const page = pageNumber(params, Math.ceil(count / pageSize));
+  return page > 1 ? root + "?page=" + page : root;
+}
+
 export function findArticles(entries: Article[], params: Filters) {
   const q = first(params.q).slice(0, 100);
   const topics = [...new Set(entries.map(a => a.topic))].sort((a, b) => a.localeCompare(b, "ru"));
@@ -28,8 +40,7 @@ export function findArticles(entries: Article[], params: Filters) {
     return terms.every(term => text.includes(term));
   });
   const pages = Math.ceil(matches.length / pageSize);
-  const requested = Number(first(params.page));
-  const page = Math.max(1, Math.min(pages, Number.isInteger(requested) ? requested : 1));
+  const page = pageNumber(params, pages);
   const items = matches.slice((page - 1) * pageSize, page * pageSize);
   return { items, total: matches.length, pages, page, q, topic, topics };
 }

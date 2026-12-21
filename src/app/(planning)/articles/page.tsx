@@ -1,18 +1,22 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
-import { findArticles, type Filters } from "@/features/planning/article-search";
+import { articleCanonical, findArticles, type Filters } from "@/features/planning/article-search";
 import { articles } from "@/features/planning/catalog";
 import { TopicPicker } from "@/features/planning/topic-picker";
 import s from "@/features/planning/articles.module.css";
 
-export const metadata = {
-  title: "Статьи о свадьбе · Пара зовёт",
-  description: "Статьи о подготовке к свадьбе, гостях, программе вечера, свадебных традициях и стиле.",
-  alternates: { canonical: "https://parazovet.ru/articles" },
-};
+type PageProps = { searchParams: Promise<Filters> };
 
-export default async function ArticlesPage({ searchParams }: { searchParams: Promise<Filters> }) {
+export async function generateMetadata({ searchParams }: PageProps) {
+  return {
+    title: "Статьи о свадьбе · Пара зовёт",
+    description: "Статьи о подготовке к свадьбе, гостях, программе вечера, свадебных традициях и стиле.",
+    alternates: { canonical: articleCanonical(articles.length, await searchParams) },
+  };
+}
+
+export default async function ArticlesPage({ searchParams }: PageProps) {
   const { items, q, topic, topics, total, page, pages } = findArticles(articles, await searchParams);
   const href = (number: number) => {
     const params = new URLSearchParams();
