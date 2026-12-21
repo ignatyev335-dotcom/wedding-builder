@@ -22,7 +22,6 @@ export function WindInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   const scenes:Record<Chapter,ReactNode>={
     WELCOME:<><h2>{d.greeting}</h2><p>{d.message}</p></>,
     COUNTDOWN:<div className={s.dates}>
-      <Image className={s.veil} src="/invitations/wind/seam.webp" width={729} height={72} alt="" unoptimized/>
       <Calendar date={d.date} s={s}/>
       <Countdown start={d.startsAt} title={d.countdown} s={s}/>
     </div>,

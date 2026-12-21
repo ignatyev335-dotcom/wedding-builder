@@ -1,3 +1,4 @@
+@font-face{font-family:WindItalic;font-style:italic;font-display:swap;src:url(/invitations/uzor/old-standard-tt-cyrillic-400-italic.woff2)}
 @font-face{font-family:WindPrata;font-display:swap;src:url(/vowly/landing/Prata-Regular.woff2)}
 .page{--theme-body:Arial,sans-serif;--theme-text:#092580;--theme-bg:white;--theme-accent:#073aab;--theme-ink:#092580;--theme-display:WindPrata,serif;color:#092580;font:400 clamp(17px,1.55vw,24px)/1.45 Arial,sans-serif;overflow-wrap:anywhere;width:100%}
 .page :where(h1,h2,h3,p,ol,figure){margin:0;padding:0}
@@ -12,29 +13,36 @@
 .hero,.dates{position:relative;isolation:isolate;overflow:hidden;background:linear-gradient(120deg,#00216e,#003eae 57%,#002885);color:white}
 .hero{height:59.6cqw;display:flex;align-items:center;justify-content:end}
 .veil,.photo{position:absolute;pointer-events:none;z-index:-1;user-select:none}
-.veil{width:93%;left:-9%;top:0}
+.veil{width:93%;left:-9%;top:0;opacity:.86}
 .photo{z-index:-3;height:100%;width:79%;right:0;top:0;object-fit:cover;object-position:var(--x,50%) var(--y,50%)}
-.page:not(.has) .hero:after{content:"";position:absolute;inset:0;pointer-events:none;background:url(/invitations/wind/veil.webp) left top/55% auto no-repeat;transform:scaleY(-1);mask-image:linear-gradient(115deg,#000 22%,transparent 42%);opacity:.84;z-index:-1}
+.page:not(.has) .hero:after{width:50%;left:0;opacity:.8;bottom:-6cqw;transform:scaleY(-1)}
 .copy{width:52%;text-align:center;position:relative}
 .page :where(h1,h2){font:400 clamp(38px,5.6cqw,90px)/1.08 WindPrata,serif;letter-spacing:-.04em}
 .copy h1{font-size:12.5cqw;line-height:1}
 .names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:.015em;line-height:1}
 .names>span{white-space:nowrap;display:block;width:max-content}
 .and{font-size:.53em;line-height:.9}
-.copy p{margin:3cqw 0 0;font-size:clamp(15px,2.7cqw,39px)}
+.copy p{margin:2.5cqw 0 0;font:italic 400 clamp(18px,3.1cqw,49px)/1.15 WindItalic,serif}
 .has.demo .photo{transform:scale(1.17);transform-origin:53% 66%}
 .has .hero{justify-content:start;align-items:start;color:#081d77;background:white}
-.has .hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(120deg,white 21%,#fffffff2 33%,transparent 43%),linear-gradient(90deg,white 21.3%,transparent 31%)}
+.has .hero:before{content:"";position:absolute;inset:0;z-index:-2;background:linear-gradient(120deg,white 23%,#fffffff2 36%,transparent 46%),linear-gradient(90deg,white 21.3%,transparent 31%)}
 .has .hero .veil{left:0;width:75%;opacity:.72}
-.has .copy{width:44%;margin-top:5cqw}
+.has .copy{width:41%;margin-top:6cqw}
 .has .copy h1{font-size:10.8cqw}
-.has .copy p{font-size:clamp(15px,2.3cqw,34px)}
+.has .copy p{font-size:clamp(18px,2.85cqw,44px)}
 .welcome{text-align:center;padding:7cqw 6%;position:relative;overflow:hidden}
-.welcome:after{content:"";position:absolute;inset:0;background:url(/invitations/wind/veil.webp) left top/36% auto no-repeat;transform:scaleX(-1);opacity:.48;pointer-events:none}
+.welcome:after{width:36%;top:0;right:0;transform:scaleX(-1);opacity:.48}
+.welcome{isolation:isolate}
 .welcome h2{font-size:7.7cqw;position:relative;z-index:1;line-height:1.17}
 .welcome p{font-size:clamp(17px,2.15cqw,30px);max-width:41ch;margin:2.5cqw auto 0;text-wrap:balance}
 .dates{display:grid;grid-template-columns:46% 50%;align-items:center;gap:4%;padding:5cqw 4% 12cqw}
-.dates .veil{width:100%;top:auto;bottom:0;left:0;mix-blend-mode:screen;mask-image:linear-gradient(transparent,black 32%);filter:contrast(1.35) saturate(.25) brightness(.84)}
+.page :is(.dates,.final,.welcome,[data-vowly-block=TRANSFER],[data-vowly-block=COORDINATOR]):after,.page:not(.has) .hero:after{
+  content:"";position:absolute;aspect-ratio:1.5;pointer-events:none;z-index:-1;
+  background:url(/invitations/wind/veil.webp) center/contain no-repeat;
+}
+.dates:after,.final:after{bottom:0;right:0;opacity:.86;transform:rotate(180deg)}
+.page :is(.dates,.final,.welcome,[data-vowly-block=TRANSFER],[data-vowly-block=COORDINATOR]):after,.page:not(.has) .hero:after,.hero .veil{mask:url(/invitations/wind/veil.webp) center/contain no-repeat;mask-mode:luminance}
+.dates:after{bottom:-33cqw;width:68%}
 .month{background:white;color:#092580;padding:3.3cqw 2cqw;text-align:center}
 .month h2{font-size:4.15cqw;letter-spacing:-.045em}
 .month table{width:100%;table-layout:fixed;border-spacing:0;margin-top:2cqw;font-size:1.88cqw}
@@ -57,17 +65,17 @@
 .veil{width:147%;left:-34%;top:-3cqw}
 .has.demo .photo{transform:scale(1.065);transform-origin:50% 70%}
 .has .hero{justify-content:center}
-.has .copy{width:94%;margin-top:5cqw}
+.has .copy{width:86%;margin-top:12cqw}
 .has .photo{width:100%;height:100cqw;top:auto;bottom:0}
 .has .hero:before{background:linear-gradient(165deg,white 39%,#fffffff2 41%,transparent 47%)}
 .has .hero .veil{width:160%;left:-31%;top:-3%;opacity:.62}
-.has .copy h1{font-size:16cqw}
-.has .copy p{font-size:4.45cqw;margin-top:5cqw}
+.has .copy h1{font-size:14cqw}
+.has .copy p{font-size:5.65cqw;margin-top:3.5cqw}
 .welcome{padding:14cqw 7%}.welcome h2{font-size:11.5cqw;text-wrap:balance}.welcome p{margin-top:5cqw}
 .dates{display:block;padding:5cqw 6% 21cqw}.month{padding:6cqw 4cqw}.month h2{font-size:8cqw}
 .month table{font-size:4cqw;margin-top:4cqw}.month :is(td,th){height:7.3cqw}.month td[aria-current]{width:7.3cqw}
 .count h2{font-size:11cqw;margin-top:6cqw}.lamps{font-size:34cqw}.lamps span{font-size:4cqw}
-.dates .veil{width:175%;left:-30%}
+.dates:after{width:106%;bottom:-51cqw}
 }
 
 .sheet,.final{position:relative;padding:6cqw 5%;min-width:0}
@@ -95,16 +103,19 @@
 .plan svg{flex:none}
 .place{margin:0 0 1em}.place img{width:100%;height:auto;aspect-ratio:1.35}
 .sheet:is([data-vowly-block=TRANSFER],[data-vowly-block=COORDINATOR],[data-vowly-block=WISHLIST]),.final{color:white;background:#043aa6}
-.sheet[data-vowly-block=TRANSFER]{padding-left:42%;background:#043aa6 url(/invitations/wind/veil.webp) left top/43% auto no-repeat}
-.sheet[data-vowly-block=COORDINATOR]{background:#043aa6 url(/invitations/wind/veil.webp) right top/20% auto no-repeat;background-position:125% 0}
+.sheet:is([data-vowly-block=TRANSFER],[data-vowly-block=COORDINATOR]){isolation:isolate;overflow:hidden}
+.sheet[data-vowly-block=TRANSFER]{padding-left:42%}
+.sheet[data-vowly-block=TRANSFER]:after{width:43%;top:0;left:0;opacity:.84}
+.sheet[data-vowly-block=COORDINATOR]:after{width:20%;top:0;right:0;transform:scaleX(-1);opacity:.74}
 .sheet[data-vowly-block=COORDINATOR] img{border-radius:50%;width:clamp(72px,9cqw,135px);aspect-ratio:1;height:auto;margin-bottom:.6em}
 .sheet[data-vowly-block=COORDINATOR] :is(button,a),.sheet[data-vowly-block=WISHLIST] a{display:inline-flex;align-items:center;min-height:46px;text-decoration:underline;text-underline-offset:.25em;margin-right:1em}
-.swatches{display:flex;justify-content:center;align-items:center;margin:2cqw 0;isolation:isolate}
+.swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:3cqw;margin:4cqw 0 5cqw}
 .swatches:empty,.outfits:empty{display:none}
-.swatches span{flex:1;max-width:38%;aspect-ratio:1;mask:url(/invitations/wind/silk.webp) center/contain no-repeat;transform:rotate(22deg);position:relative}
-.swatches span+span{margin-left:-7%}
-.swatches span:nth-child(even){transform:rotate(199deg)}
-.swatches span:after{content:"";position:absolute;inset:0;background:url(/invitations/wind/silk.webp) center/contain no-repeat;mix-blend-mode:luminosity;opacity:.38}
+.swatches span{flex:0 1 14cqw;aspect-ratio:1;border-radius:50%;overflow:hidden;isolation:isolate;position:relative;box-shadow:0 .7cqw 1cqw -.55cqw #07194766}
+.swatches span:before,.swatches span:after{content:"";position:absolute;inset:0;background:url(/invitations/wind/silk.webp) 57.5% 57.5%/490% no-repeat;mix-blend-mode:multiply;opacity:.72}
+.swatches span:after{filter:contrast(1.7) brightness(.84);mix-blend-mode:screen;opacity:.38}
+.swatches span:nth-child(even){transform:rotate(75deg)}
+.swatches span:nth-child(3n){transform:rotate(-30deg)}
 .outfits{gap:4px}.outfits img{width:100%;height:auto;aspect-ratio:1.1;object-position:50% 30%}
 .sheet details{padding:1em 0;border-bottom:1px solid #abbfe9}
 .sheet summary{display:flex;justify-content:space-between;align-items:center;gap:1em;cursor:pointer;min-height:44px}
@@ -114,9 +125,10 @@
 .sheet[data-vowly-block=RSVP]{border-top:1px solid #c2cfea;display:grid;grid-template-columns:40% minmax(0,1fr);align-items:start}
 .sheet[data-vowly-block=RSVP]>:not(h2){grid-column:2;min-width:0}
 .sheet[data-vowly-block=RSVP] :is(button,input,textarea,select){min-height:44px;font-size:max(16px,1.2cqw)}
-.final{background:#053ba8 url(/invitations/wind/seam.webp) center bottom/100% auto no-repeat;text-align:center;padding:8cqw 5% 15cqw}
-.final h2{font-size:8cqw}
-.final .names{font:400 6.5cqw/1 WindPrata,serif;margin-top:3cqw;letter-spacing:-.05em}
+.final{background:linear-gradient(115deg,#00216e,#003eae 57%,#002885);isolation:isolate;overflow:hidden;text-align:center;padding:11cqw 5% 13cqw 33%}
+.final:after{width:68%;left:0;bottom:-4cqw;transform:scaleY(-1)}
+.final h2{font:italic 400 4.2cqw/1.2 WindItalic,serif;letter-spacing:0}
+.final .names{font:400 9cqw/1 WindPrata,serif;margin-top:3cqw;letter-spacing:-.05em}
 .page>a{display:block;text-align:center;padding:16px;font-size:14px}
 .sheet[data-vowly-block=POST_WEDDING]{text-align:center;min-height:60vh;display:grid;align-content:center;justify-items:center;gap:20px}
 .sheet[data-vowly-block=POST_WEDDING] p{max-width:38ch}
@@ -134,10 +146,13 @@
 .album{margin-bottom:7cqw}
 .plan li{gap:10px;font-size:16px}
 .plan svg{width:22px}
-.sheet[data-vowly-block=TRANSFER]{padding:20cqw 6% 12cqw;background-size:29% auto}
+.sheet[data-vowly-block=TRANSFER]{padding:20cqw 6% 12cqw}
+.sheet[data-vowly-block=TRANSFER]:after{width:29%}
 .sheet[data-vowly-block=COORDINATOR]{border-top:1px solid #ffffff80}
-.final{padding:15cqw 5% 24cqw;background-size:180% auto}
-.final h2{font-size:12cqw}.final .names{font-size:10cqw;margin-top:7cqw}
+.final{padding:14cqw 6% 40cqw}
+.final:after{width:110%;bottom:-32cqw}
+.final h2{font-size:8cqw}.final .names{font-size:15cqw;margin-top:6cqw}
+.swatches{margin:7cqw 0 9cqw}
 }
 .card{display:block;position:relative;isolation:isolate;overflow:hidden;background:#053ba8;width:100%;height:100%;container-type:size}
 .card:before,.thumb{position:absolute;inset:0;content:"";background:url(/invitations/wind/veil.webp) left top/100% auto no-repeat;z-index:-1}
