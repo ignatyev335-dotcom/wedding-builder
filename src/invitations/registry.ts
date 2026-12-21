@@ -2,7 +2,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
-  MINIMAL:"in-frame", WIND:"veter",
+  MINIMAL:"in-frame", WIND:"veter", SVET:"svet",
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
   GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika", PAPER:"bumazhnaya-skazka",
 } as const;
@@ -45,6 +45,7 @@ export function rendererFor(data:Selection) {
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
   if (data.currentTheme === "EDITORIAL" && (data.photoComposer?.edition === "DUET" || data.photoComposer?.edition === "MINIMAL")) return "duet";
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SVET") return "svet";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "WIND") return "wind";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "PAPER") return "paper";
   const release=releaseFor(data.currentTheme);

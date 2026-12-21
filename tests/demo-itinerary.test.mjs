@@ -124,7 +124,7 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
 test("wide invitations follow the demo without moving mobile or custom chapters", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes } = await import("@/entities/wedding/model");
-  for (const slug of ["oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
+  for (const slug of ["svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const standard = render([...contentBlockCodes]);
@@ -153,6 +153,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "zemlyanika", "Земляника"],
     ["EDITORIAL", "bumazhnaya-skazka", "Бумажная сказка"],
     ["EDITORIAL", "veter", "Ветер"],
+    ["EDITORIAL", "svet", "Свет"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -160,7 +161,7 @@ test("the public catalog offers all current editions", async () => {
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
-  for (const [slug, edition] of [["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
+  for (const [slug, edition] of [["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     assert.equal(editionForSlug(slug), edition);
     assert.equal(fixedSlug(demo.photoComposer.edition), slug);
@@ -183,7 +184,7 @@ test("Zemlyanika keeps its own artwork and uses portraits only in the demo", asy
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 33);
+  assert.equal(editorialThemes.length, 34);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

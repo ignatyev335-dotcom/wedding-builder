@@ -795,7 +795,7 @@ test("Only the chosen author edition survives publication and a guest reload", (
   assert.equal(guestView({...draft,currentTheme:"WHISPER",minimalEdition:undefined}).minimalEdition,undefined);
 });
 
-test("Wind publishes without a photo without exempting subsequent portrait templates", async () => {
+for (const design of ["WIND", "SVET"]) test(`${design} publishes without a photo without exempting subsequent portrait templates`, async () => {
   const row = freshSite();
   row.heroImageDesktop = null;
   const policy = {designPolicy:"TEMPLATE_TIERS"};
@@ -804,10 +804,10 @@ test("Wind publishes without a photo without exempting subsequent portrait templ
   const select = edition => {
     row.data.customContent = JSON.stringify({...policy,photoComposer:{...base,edition}});
   };
-  select("WIND");
+  select(design);
   assert.equal((await publicationState()).coverRequired,false);
   assert.equal((await patch("PUBLISHED")).status,200);
-  assert.equal((await readPublishedInvitation(row)).photoComposer.edition,"WIND");
+  assert.equal((await readPublishedInvitation(row)).photoComposer.edition,design);
   select("PAPER");
   assert.equal((await publicationState()).coverRequired,true);
 });
