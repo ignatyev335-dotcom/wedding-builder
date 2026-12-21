@@ -8,7 +8,7 @@ export function paperDemo(base:WeddingBuilderData):WeddingBuilderData {
     photoComposer:{...newPhotoStudioComposer,edition:"PAPER",soundtrack:true,cropMobile:{x:.5,y:0},cropDesktop:{x:.5,y:0}},
     coverPhoto:photo("portrait"), heroImageDesktop:photo("portrait"), heroImageMobile:photo("portrait"),
     galleryPhotos:[photo("winter"),photo("moving")],
-    storyText:"В тот февраль мы каждый вечер шли вдоль Волги до трамвайной остановки. Иногда пропускали два трамвая подряд. Через год уже вместе тащили в первую квартиру бабушкин ковёр.",
+    storyText:"На первом свидании мы взяли лодку на час. Лев уверял, что умеет грести. Через полчаса мы всё ещё видели причал.\n\nКогда начался дождь, спрятались в кафе у моста. В этом же кафе три года спустя я открыла его письмо. В конце была всего одна строчка. «Марина, выйдешь за меня?»",
     invitationText:"Будем счастливы провести этот день с вами.",
     blockOrder:["WELCOME","COUNTDOWN","GALLERY","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ","RSVP"],
     moduleVisibility:{...base.moduleVisibility,TRANSFER:true},

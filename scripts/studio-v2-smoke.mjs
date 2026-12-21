@@ -92,6 +92,20 @@ try {
       const devices = page.getByRole("group",{name:"Устройство предпросмотра"});
       await devices.getByText("Компьютер").click();
       await page.waitForFunction(()=>document.querySelector("#studio-preview article[data-edition]")?.clientWidth>=900);
+      if(mobile){
+        const scale=()=>artboard.evaluate(el=>el.getBoundingClientRect().width/el.clientWidth);
+        assert.ok(await scale()>=.99,"Desktop starts at reading size");
+        const fit=page.locator("[data-proof-fit]");
+        await fit.click();
+        await page.waitForFunction(()=>document.querySelector("#studio-preview article[data-edition]").getBoundingClientRect().width<=innerWidth+1);
+        await fit.click();
+        assert.ok(await scale()>=.99);
+        assert.ok(await artboard.evaluate(el=>{
+          const port=el.parentElement;
+          port.scrollLeft=port.scrollWidth;
+          return port.scrollLeft>0 && document.documentElement.scrollWidth<=innerWidth+1;
+        }));
+      }
       await devices.getByText("Телефон").click();
       assert.ok(await artboard.evaluate(el=>el.clientWidth<=460));
       if (mobile) await find('[data-preview-toggle][aria-expanded=true]').click();

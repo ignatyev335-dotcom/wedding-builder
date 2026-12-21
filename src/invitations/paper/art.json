@@ -7,11 +7,11 @@
     "height": 354
   },
   "arch": {
-    "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
-    "left": 772,
-    "top": 7,
-    "width": 754,
-    "height": 354
+    "file": "exec-ed0c905d-f494-4c7a-bc30-6cf2492f4f0f.png",
+    "left": 0,
+    "top": 0,
+    "width": 1402,
+    "height": 1122
   },
   "tree": {
     "file": "exec-8237d526-da29-4ec3-a40c-a4dd9706d80f.png",
@@ -46,42 +46,43 @@
     "left": 100,
     "top": 720,
     "width": 300,
-    "height": 262
+    "height": 262,
+    "tile": "mirrored 2x2"
   },
   "portrait": {
-    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
-    "left": 3,
-    "top": 3,
-    "width": 620,
-    "height": 620
+    "file": "exec-b636c3dd-693d-433b-8799-4025cea934fe.png",
+    "left": 0,
+    "top": 0,
+    "width": 1402,
+    "height": 1122
   },
   "moving": {
-    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
-    "left": 630,
+    "file": "exec-e3fab028-9e64-42aa-a9cf-d2a5494bffe3.png",
+    "left": 633,
     "top": 3,
-    "width": 620,
-    "height": 620
+    "width": 622,
+    "height": 618
   },
   "winter": {
-    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
+    "file": "exec-e3fab028-9e64-42aa-a9cf-d2a5494bffe3.png",
     "left": 3,
-    "top": 630,
-    "width": 620,
-    "height": 620
+    "top": 3,
+    "width": 622,
+    "height": 618
   },
   "wedding": {
-    "file": "exec-131c1959-3ee0-4a9b-8951-926d697e686d.png",
-    "left": 630,
-    "top": 630,
-    "width": 620,
-    "height": 620
+    "file": "exec-e3fab028-9e64-42aa-a9cf-d2a5494bffe3.png",
+    "left": 3,
+    "top": 629,
+    "width": 622,
+    "height": 618
   },
   "dresses": {
-    "file": "exec-154cf4bb-2d30-4e22-ac22-7c8f5208f33d.png",
-    "left": 4,
-    "top": 4,
-    "width": 618,
-    "height": 643
+    "file": "exec-e3fab028-9e64-42aa-a9cf-d2a5494bffe3.png",
+    "left": 633,
+    "top": 629,
+    "width": 622,
+    "height": 618
   },
   "suits": {
     "file": "exec-154cf4bb-2d30-4e22-ac22-7c8f5208f33d.png",
@@ -215,5 +216,89 @@
     "top": 1010,
     "width": 490,
     "height": 400
+  },
+  "canopy": {
+    "file": "exec-7b5d06cc-1bd8-4b62-b46b-2390338e411c.png",
+    "left": 0,
+    "top": 0,
+    "width": 630,
+    "height": 615
+  },
+  "bells": {
+    "file": "exec-7b5d06cc-1bd8-4b62-b46b-2390338e411c.png",
+    "left": 636,
+    "top": 0,
+    "width": 618,
+    "height": 608
+  },
+  "rose": {
+    "file": "exec-7b5d06cc-1bd8-4b62-b46b-2390338e411c.png",
+    "left": 0,
+    "top": 616,
+    "width": 615,
+    "height": 638
+  },
+  "meadow": {
+    "file": "exec-7b5d06cc-1bd8-4b62-b46b-2390338e411c.png",
+    "left": 632,
+    "top": 616,
+    "width": 622,
+    "height": 638
+  },
+  "flight": {
+    "file": "exec-00fb4d42-58bf-4726-8729-ce7f59ae1648.png",
+    "left": 88,
+    "top": 0,
+    "width": 1990,
+    "height": 184
+  },
+  "bank": {
+    "file": "exec-00fb4d42-58bf-4726-8729-ce7f59ae1648.png",
+    "left": 0,
+    "top": 187,
+    "width": 2172,
+    "height": 168
+  },
+  "bridge": {
+    "file": "exec-00fb4d42-58bf-4726-8729-ce7f59ae1648.png",
+    "left": 0,
+    "top": 359,
+    "width": 2172,
+    "height": 222
+  },
+  "thread": {
+    "file": "exec-00fb4d42-58bf-4726-8729-ce7f59ae1648.png",
+    "left": 50,
+    "top": 585,
+    "width": 2060,
+    "height": 139
+  },
+  "oak": {
+    "file": "exec-b7439a90-f067-4b35-8ba6-a8d252d8b963.png",
+    "left": 0,
+    "top": 0,
+    "width": 321,
+    "height": 1254
+  },
+  "vine": {
+    "file": "exec-b7439a90-f067-4b35-8ba6-a8d252d8b963.png",
+    "left": 330,
+    "top": 0,
+    "width": 284,
+    "height": 1254
+  },
+  "doves": {
+    "file": "exec-b7439a90-f067-4b35-8ba6-a8d252d8b963.png",
+    "left": 645,
+    "top": 0,
+    "width": 246,
+    "height": 1254
+  },
+  "poplar": {
+    "file": "exec-b7439a90-f067-4b35-8ba6-a8d252d8b963.png",
+    "left": 926,
+    "top": 0,
+    "width": 328,
+    "height": 1254
   }
 }

@@ -1,0 +1,16 @@
+.scale {display:none}
+@media (max-width:879px) {
+  .scale {
+    position:absolute;bottom:100%;left:0;right:0;display:flex;align-items:center;
+    padding:0 16px;justify-content:space-between;gap:4px;
+    background:var(--sheet);border-top:1px solid var(--rule);
+    font:500 13px/1.2 var(--studio-sans);
+  }
+  .scale button {min-height:44px;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+  :where([data-preview-device="desktop"] [data-preview-toolbar]):has(.scale) {position:relative;z-index:5}
+  [data-preview-device="desktop"] .viewport {padding-bottom:54px}
+  [data-reading] .viewport.viewport.viewport {overflow-x:auto;overscroll-behavior-x:contain}
+  [data-reading] .viewport.viewport.viewport > :is(article[data-edition],:global(.wedding-site-preview),[data-invitation-theme="RUSSIAN_BOOK"],[data-public-theme="WHISPER"]) {
+    zoom:1;
+  }
+}

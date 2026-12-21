@@ -1,3 +1,5 @@
+import {useState} from "react";
+import size from "./preview-scale.module.css";
 import {ArrowLeft, Monitor, Pencil, Smartphone} from "lucide-react";
 import {InvitationPreview} from "@/features/constructor/ui/invitation-preview";
 import {type PreviewChapter, chapterTitles, usePreviewChapters} from "./use-preview-chapters";
@@ -17,14 +19,38 @@ export function PreviewSurface({view,expanded,quick,interactive,picking,bookMode
   const {canvas,unavailable,sections,aim}=view;
   const {device:coverDevice,setDevice,feed}=useStudioCoverDevice();
   const labelsForChapters=bookMode?{...chapterTitles,...book.chapters}:chapterTitles;
+  const [fitAll,setFitAll]=useState(false);
+  function focusSpread() {
+    requestAnimationFrame(()=>{
+      const area=canvas.current;
+      if(!area || area.scrollWidth<=area.clientWidth) return;
+      const title=area.querySelector<HTMLElement>('[data-vowly-block="HERO"] h1');
+      if(!title) return;
+      const rect=title.getBoundingClientRect();
+      area.scrollBy({left:rect.left-area.getBoundingClientRect().left+(rect.width-area.clientWidth)/2,behavior:"instant"});
+    });
+  }
   function switchDevice(device:StudioCoverDevice) {
+    setFitAll(false);
+    canvas.current?.scrollTo({left:0,behavior:"instant"});
     setDevice(device);
+    if(device==="desktop") focusSpread();
     aim();
   }
   return (
           <section id="studio-preview" className={s.canvas} data-wide={coverDevice === "desktop"}
+            data-reading={coverDevice==="desktop" && !fitAll || undefined}
             data-preview-device={coverDevice} aria-label="Предпросмотр приглашения">
             <div className={s.viewbar} inert={!!quick} data-preview-toolbar>
+              {coverDevice==="desktop" && <div className={size.scale}>
+                <span>{fitAll ? "Весь разворот" : "100% · Листайте в стороны"}</span>
+                <button type="button" data-proof-fit onClick={()=>{
+                  setFitAll(!fitAll);
+                  canvas.current?.scrollTo({left:0,behavior:"instant"});
+                  if(fitAll) focusSpread();
+                  aim();
+                }}>{fitAll?"Увеличить":"Вместить"}</button>
+              </div>}
               <div className={s.previewDevices} role="group" aria-label="Устройство предпросмотра">
                 {([["mobile", "Телефон", Smartphone], ["desktop", "Компьютер", Monitor]] as const).map(([device, label, Icon]) =>
                   <button type="button" key={device} aria-pressed={coverDevice === device} onClick={()=>switchDevice(device)}><Icon size={15} aria-hidden="true"/>{label}</button>)}
@@ -37,7 +63,7 @@ export function PreviewSurface({view,expanded,quick,interactive,picking,bookMode
     {unavailable && <p className={s.missing} role="status">
       Раздел «{labelsForChapters[unavailable]}» пока не виден гостям.
     </p>}
-    <div ref={canvas} className={s.paper} data-interactive={interactive || undefined}
+    <div ref={canvas} className={s.paper+" "+size.viewport} data-interactive={interactive || undefined}
       onClick={interactive ? event => {
         const node = event.target;
         if (!(node instanceof Element) || node.closest("a,button,input,label,textarea,select,summary,[role=button]") ||

@@ -42,7 +42,7 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
           : theme==="limoni-amalfi" ? "/invitations/amalfi/lake.webp"
           : theme==="evening-fields" ? "/invitations/fields/lake.webp"
           : theme==="vecher-v-opere" ? "/invitations/opera/gallery.webp" : theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
-        postWeddingThankYouText: theme === "bumazhnaya-skazka" ? "Вспоминаем, как вы встретили нас у загса с ромашками. Обнимаем каждого! Марина и Лев" : theme === "firebird"
+        postWeddingThankYouText: theme === "bumazhnaya-skazka" ? "До сих пор находим в карманах лепестки. Спасибо за объятия на крыльце и танцы до утра! Марина и Лев" : theme === "firebird"
           ? "Теперь в нашей книге есть ваши рецепты, а в альбоме тот самый вечер. Спасибо за танцы до темноты и за каждое объятие!"
           : "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",
       }} />
