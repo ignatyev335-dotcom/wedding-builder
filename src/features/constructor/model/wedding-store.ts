@@ -1,6 +1,7 @@
 "use client";
 
 import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
+import { designPreset, designOrder } from "@/invitations/presets";
 import { create } from "zustand";
 import { defaultThanks, type HeadingCode, contentBlockCodes, dressColorLimit, normalizeBlockOrder, galleryPositions, type GalleryFocus } from "@/entities/wedding/model";
 
@@ -298,6 +299,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       hiddenBlocks: [],
       blockHeadings: undefined,
       storyText: "",
+      stripPhotos: undefined,
       galleryFocus: undefined,
       coverFont: null,
       coverLayout: undefined,
@@ -353,14 +355,17 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
   setCustomFont: (customFont) => set({ customFont }),
   reorderBlocks: (active, over) =>
     set((state) => {
-      const from = state.blockOrder.indexOf(active);
-      const to = state.blockOrder.indexOf(over);
+      const pinned = designPreset(state.currentTheme === "EDITORIAL" ? state.photoComposer?.edition : undefined).pinned;
+      if (pinned.includes(active) || pinned.includes(over)) return state;
+      const order = designOrder(state);
+      const from = order.indexOf(active);
+      const to = order.indexOf(over);
 
       if (from < 0 || to < 0 || from === to) {
         return state;
       }
 
-      const blockOrder = [...state.blockOrder];
+      const blockOrder = [...order];
       const [moved] = blockOrder.splice(from, 1);
       blockOrder.splice(to, 0, moved);
       return { blockOrder };

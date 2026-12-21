@@ -52,12 +52,12 @@ test("catalog shows only current designs; demo cards never link out", async () =
   const { CatalogDesigns } = await import(location(files[0]));
   for (const mode of ["live", "demo"]) {
     const html = renderToStaticMarkup(createElement(CatalogDesigns, { mode }));
-    assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([,name]) => name), ["Вдвоём","Лимоны Амальфи","Море на двоих","Оранжерея","Вспышка","Бумажная сказка","Ветер","Свет"]);
-    assert.equal((html.match(/Обложка/g) || []).length, 8);
-    assert.equal((html.match(/<article\b/g) || []).length, 8);
+    assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([,name]) => name), ["Вдвоём","Лимоны Амальфи","Море на двоих","Оранжерея","Вспышка","Свет","Ещё кадр"]);
+    assert.equal((html.match(/Обложка/g) || []).length, 7);
+    assert.equal((html.match(/<article\b/g) || []).length, 7);
     assert.doesNotMatch(html, /Фотостудия|Красное окно|Villa Toscana|Фарфор|План сада|Legacy/ui);
     if (mode === "live") {
-      assert.deepEqual([...html.matchAll(/href="\/demo\/([^"]+)"/g)].map(([,slug]) => slug), ["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","bumazhnaya-skazka","veter","svet"]);
+      assert.deepEqual([...html.matchAll(/href="\/demo\/([^"]+)"/g)].map(([,slug]) => slug), ["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr"]);
     } else assert.doesNotMatch(html, /\bhref=|\bsrc=|\/api\//u);
   }
 });

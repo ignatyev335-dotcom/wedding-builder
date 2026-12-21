@@ -6,7 +6,7 @@ export const mediaTypes = { jpg: "image/jpeg", png: "image/png", webp: "image/we
 export const mediaName = /^[a-f0-9]{64}\.(?:jpg|png|webp|mp3)$/;
 export const musicPath = /^\/api\/invitation-media\/[\w-]+\/[a-f0-9]{64}\.mp3$/;
 const fields = [
-  "heroImageDesktop", "heroImageMobile", "coverPhoto", "galleryPhotos", "venuePhoto",
+  "heroImageDesktop", "heroImageMobile", "coverPhoto", "stripPhotos", "galleryPhotos", "venuePhoto",
   "dressMoodboard", "postWeddingHeroImage", "coordinatorPhoto", "giftQrCode", "customMusicDataUrl",
 ] as const;
 type Media = Partial<Record<typeof fields[number], string | string[] | null>>;

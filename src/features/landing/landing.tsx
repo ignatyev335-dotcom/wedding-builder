@@ -1,9 +1,8 @@
 import Image from "next/image";
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
+import { KadrCard } from "@/invitations/kadr/card";
 import { SvetCard } from "@/invitations/svet/card";
-import { WindCard } from "@/invitations/wind/card";
-import { PaperCard } from "@/invitations/paper/card";
 import { FlashCard } from "@/invitations/flash/card";
 import { OrangerieCard } from "@/invitations/orangerie/card";
 import { SeaCard } from "@/invitations/sea/card";
@@ -62,9 +61,8 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
-              {item.slug==="svet" ? <SvetCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="veter" ? <WindCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="bumazhnaya-skazka" ? <PaperCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              {item.slug==="eshche-kadr" ? <KadrCard first={demo.partnerOneName} second={demo.partnerTwoName} date={demo.weddingDate} photos={[demo.coverPhoto,...demo.stripPhotos??[]]}/> :
+              item.slug==="svet" ? <SvetCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="vspyshka" ? <FlashCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="oranzhereya" ? <OrangerieCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="limoni-amalfi" ? <LemonCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :

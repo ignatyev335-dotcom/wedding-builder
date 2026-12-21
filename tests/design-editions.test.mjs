@@ -192,17 +192,21 @@ test("Photo Studio shares audio only after an explicit selection and never overr
   assert.equal(effectiveDesign({ ...catalog, photoComposer: defaultPhotoComposer }).musicTrackUrl, null);
 });
 
-test("Paper tale survives saving and resolves independently of old invitations", async () => {
+for (const [slug, edition, renderer] of [
+  ["bumazhnaya-skazka", "PAPER", "paper"],
+  ["veter", "WIND", "wind"],
+]) test(edition + " still renders saved invitations outside the catalog", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { photoComposerSchema } = await import("@/features/constructor/lib/photo-composer");
   const { fixedSlug, rendererFor, editionForSlug } = await import("@/invitations/registry");
-  const theme = selectableEditorialThemes.find(t => t.slug === "bumazhnaya-skazka");
+  const theme = editorialThemes.find(t => t.slug === slug);
   assert.ok(theme);
+  assert.ok(!selectableEditorialThemes.includes(theme));
   const demo = makeEditorialDemo(theme);
   const saved = photoComposerSchema.parse(JSON.parse(JSON.stringify(demo.photoComposer)));
-  assert.equal(editionForSlug(theme.slug), "PAPER");
+  assert.equal(editionForSlug(theme.slug), edition);
   assert.equal(fixedSlug(saved.edition), theme.slug);
-  assert.equal(rendererFor({...demo, photoComposer:saved}), "paper");
+  assert.equal(rendererFor({...demo, photoComposer:saved}), renderer);
   assert.equal(rendererFor({...demo, photoComposer:{...saved, edition:"DUET"}}), "duet");
   assert.ok(demo.galleryPhotos.length >= 2 && !demo.galleryPhotos.includes(demo.coverPhoto));
 });

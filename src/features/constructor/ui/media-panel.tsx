@@ -1,5 +1,7 @@
 "use client";
 
+import { designPreset } from "@/invitations/presets";
+import { StripEditor } from "./strip-editor";
 import { fixedSlug } from "@/invitations/registry";
 import { isBook } from "@/invitations/russian-book/settings";
 
@@ -125,6 +127,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
         ? wholePhotoCrop : centeredCrop;
       return {
         ...(framing && { photoComposer: { ...framing,
+          ...(framing.stripCrops && { stripCrops: [centeredCrop, ...framing.stripCrops.slice(1)] }),
           cropDesktop: photo || alternate ? start : undefined,
           cropMobile: alternate ? framing.cropMobile ?? start : photo ? start : undefined,
         }}),
@@ -214,7 +217,8 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
 
   return (
     <div className={s.media} data-testid="studio-media" data-media-scope={scope} aria-busy={busy}>
-      {showCover && portrait && (
+      {showCover && portrait && designPreset(composer?.edition).coverLimit > 1 ?
+        <StripEditor busy={busy} change={change}/> : showCover && portrait && (
         <section className={s.lead} aria-label="Обложка приглашения">
           {(scope === "all" || !desktop) && (
             <header className={s.intro}>

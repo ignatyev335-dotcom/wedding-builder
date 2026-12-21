@@ -11,7 +11,7 @@ import s from "./gallery-framing.module.css";
 // On a phone the proof is collapsed. Use the template's phone frame until
 // the rendered image is measurable (notably for the responsive Opera triptych).
 const ratios: Record<string, number> = {
-  SVET: 1.05, WIND: 1, PAPER: 1, ZEMLYANIKA: 1, FLASH: 1, ORANGERIE: 559/591, MEADOW: 1.32, LIMONAIA: 1.23, SEA: 1, GARDEN: 1.5, OPERA: .82, UZOR7: 1,
+  KADR: 1, SVET: 1.05, WIND: 1, PAPER: 1, ZEMLYANIKA: 1, FLASH: 1, ORANGERIE: 559/591, MEADOW: 1.32, LIMONAIA: 1.23, SEA: 1, GARDEN: 1.5, OPERA: .82, UZOR7: 1,
   UZOR: 1, DUET: .8, AMALFI: 1, FIELDS: 1.5,
 };
 const clamp = (n: number) => Math.round(Math.max(0, Math.min(100, n)) * 100) / 100;

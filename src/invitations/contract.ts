@@ -15,6 +15,7 @@ export type Invitation = {
   couple: [string, string];
   date: string;
   startsAt: number;
+  strip?: Portrait[];
   portrait?: Portrait;
   mobilePortrait?: Portrait;
   greeting: string;

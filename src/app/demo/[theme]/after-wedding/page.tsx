@@ -35,17 +35,15 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
         ...data,
         siteId: theme !== "red-window" ? "quiz-draft" : "demo-folk-after",
         postWeddingMode: true,
-        postWeddingHeroImage: theme==="svet" ? "/invitations/svet/wedding.webp"
-          : theme==="veter" ? "/invitations/wind/wedding.webp"
+        postWeddingHeroImage: theme==="eshche-kadr" ? "/invitations/kadr/wedding.webp" : theme==="svet" ? "/invitations/svet/wedding.webp"
           : theme==="in-frame" ? "/vowly/landing/cover-2027.webp"
-          : theme==="bumazhnaya-skazka" ? "/invitations/paper/wedding.webp"
           : theme==="vspyshka" ? "/invitations/flash/kiss.webp"
           : theme==="oranzhereya" ? "/invitations/orangerie/walk.webp"
           : theme==="more-na-dvoih" ? "/invitations/sea/kiss.webp"
           : theme==="limoni-amalfi" ? "/invitations/amalfi/lake.webp"
           : theme==="vecher-v-opere" ? "/invitations/opera/gallery.webp" : theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
-        postWeddingThankYouText: theme==="svet" ? "Всё ещё слышим, как вы поёте хором. Спасибо за этот вечер и за ваши объятия!"
-          : theme==="veter" ? "Мы снова слушаем ваши пластинки и вспоминаем этот вечер." : theme === "bumazhnaya-skazka" ? "До сих пор находим в карманах лепестки. Спасибо за объятия на крыльце и танцы до утра! Марина и Лев" : theme === "firebird"
+        postWeddingThankYouText: theme==="eshche-kadr" ? "Мы до сих пор вспоминаем, как вы пели хором. Обнимаем каждого!" : theme==="svet" ? "Всё ещё слышим, как вы поёте хором. Спасибо за этот вечер и за ваши объятия!"
+          : theme === "firebird"
           ? "Теперь в нашей книге есть ваши рецепты, а в альбоме тот самый вечер. Спасибо за танцы до темноты и за каждое объятие!"
           : "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",
       }} />

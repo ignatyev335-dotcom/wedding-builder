@@ -65,11 +65,10 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = [390,392,1440,1442].includes(width) ? "svet"
-      : [391,1439].includes(width) ? "paper" : [375,1366].includes(width) ? "wind"
+    const edition = [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
       : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
-      : [360,1380].includes(width) ? "sea" : [393,768,1024,1320].includes(width) ? "limonaia" : "duet";
-    const slug = {svet:"svet",paper:"bumazhnaya-skazka",wind:"veter",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",limonaia:"limoni-amalfi",duet:"in-frame"}[edition];
+      : [360,375,1366,1380].includes(width) ? "sea" : [393,768,1024,1320].includes(width) ? "limonaia" : "duet";
+    const slug = {kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",limonaia:"limoni-amalfi",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "limonaia" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -81,7 +80,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","bumazhnaya-skazka","veter","svet"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
@@ -156,6 +155,10 @@ try {
     }
     await saved();
     await check("details");
+    if (edition==="kadr") {
+      assert.equal(await find("[data-block-drag=WELCOME],[data-block-drag=COUNTDOWN]").count(),0);
+      assert.equal(await find("[data-block-drag=GALLERY]").count(),1);
+    }
     const welcome = find("[data-studio-block=WELCOME]");
     await welcome.locator("button[aria-expanded]").click();
     const heading = welcome.locator('[name=heading-WELCOME]');
@@ -189,7 +192,8 @@ try {
     }
     await step("design");
     await next();
-    await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
+    await page.getByTestId("cover-photo-input").setInputFiles(edition==="kadr"
+      ? ["one","two","three"].map(n=>"public/invitations/kadr/"+n+".webp") : "public/vowly/landing/cover-2027.webp");
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
     if (mobile && edition==="limonaia") await find("[data-cover-crop-frame=mobile] [data-lemon-edge]").waitFor();
     if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
@@ -295,6 +299,12 @@ try {
       await labels.first().waitFor();
       assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>
         label.scrollWidth<=label.parentElement.clientWidth && label.offsetHeight>0)));
+    }
+    if (edition==="kadr") {
+      const hero=guest.locator("[data-edition=kadr] [data-vowly-block=HERO]");
+      assert.equal(await hero.locator("img").count(),3);
+      assert.equal(await hero.locator("time").textContent(),"14.07.31");
+      assert.equal(await guest.getByText(/В календарь/i).count(),0);
     }
     if (edition==="svet") {
       const paper=guest.locator("[data-edition=svet]");

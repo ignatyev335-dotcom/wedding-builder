@@ -67,6 +67,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   const composer = data.currentTheme === "EDITORIAL" && data.photoComposer
     ? photoComposerSchema.safeParse(data.photoComposer).data : undefined;
   // safeParse returns a clone: a hidden headline stays in the owner's draft only.
+  if (composer && composer.edition !== "KADR") delete composer.stripCrops;
   if (composer && composer.textMode !== "DETAILS") delete composer.kicker;
   // The straight divider is the historic default; choosing it explicitly
   // with no other edits should not imply a different guest page.
@@ -131,6 +132,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     heroImageDesktop: media(data.heroImageDesktop) ?? null,
     heroImageMobile: media(data.heroImageMobile) ?? null,
     coverPhoto: media(data.coverPhoto) ?? null,
+    ...(composer?.edition === "KADR" && { stripPhotos: photos(data.stripPhotos ?? []).slice(0, 2) }),
     galleryPhotos: hidden.has("GALLERY") ? [] : photos(data.galleryPhotos),
     ...(data.currentTheme === "EDITORIAL" && !hidden.has("GALLERY") && data.galleryPhotos?.length && data.galleryFocus &&
       { galleryFocus: galleryPositions(data.galleryPhotos, data.galleryFocus) }),

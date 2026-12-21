@@ -52,8 +52,7 @@ export async function assertNoClientPlans(section) {
 const designs = [
   ["Вдвоём", "in-frame"], ["Лимоны Амальфи", "limoni-amalfi"],
   ["Море на двоих", "more-na-dvoih"], ["Оранжерея", "oranzhereya"],
-  ["Вспышка", "vspyshka"], ["Бумажная сказка", "bumazhnaya-skazka"],
-  ["Ветер", "veter"], ["Свет", "svet"],
+  ["Вспышка", "vspyshka"], ["Свет", "svet"], ["Ещё кадр", "eshche-kadr"],
 ];
 export async function assertActiveCatalog(section, mode) {
   for (const label of ["Музыка", "Шрифты", "Темы", "Палитры", "Медиа"]) {

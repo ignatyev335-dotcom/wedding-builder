@@ -61,6 +61,13 @@ const flush = async (handler) => {
   return calls[0];
 };
 
+test("an untouched strip does not mark the editor dirty on save status updates", () => {
+  for (const stripPhotos of [undefined, [], ["/two.webp"]]) {
+    const draft = { ...base, stripPhotos };
+    assert.equal(save.editorContent(draft).stripPhotos, save.editorContent(draft).stripPhotos);
+  }
+});
+
 test("build does not start Postgres or run migrations", () => {
   const build = readFileSync(new URL("./build.mjs", import.meta.url), "utf8");
   assert.doesNotMatch(build, /localDatabaseEnv|migrate.*deploy|applyLocalMigrations/);

@@ -2,7 +2,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
-  MINIMAL:"in-frame", WIND:"veter", SVET:"svet",
+  MINIMAL:"in-frame", WIND:"veter", SVET:"svet", KADR:"eshche-kadr",
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
   GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika", PAPER:"bumazhnaya-skazka",
 } as const;
@@ -10,7 +10,7 @@ export const fixedEditions = {
 // Resolve the old FIELDS and UZOR aliases through fixedSlug before checking a saved edition.
 const archivedSlugs = new Set<string>([
   fixedEditions.OPERA, fixedEditions.MEADOW, fixedEditions.UZOR7,
-  fixedEditions.GARDEN, fixedEditions.ZEMLYANIKA,
+  fixedEditions.GARDEN, fixedEditions.ZEMLYANIKA, fixedEditions.PAPER, fixedEditions.WIND,
 ]);
 export function archivedDesign(slug?:string) {
   return slug !== undefined && archivedSlugs.has(slug);
@@ -54,6 +54,7 @@ export function rendererFor(data:Selection) {
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
   if (data.currentTheme === "EDITORIAL" && (data.photoComposer?.edition === "DUET" || data.photoComposer?.edition === "MINIMAL")) return "duet";
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "KADR") return "kadr";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SVET") return "svet";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "WIND") return "wind";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "PAPER") return "paper";

@@ -130,17 +130,48 @@ test("gallery positions follow individual copies through reorder, deletion, savi
   assert.ok(!store.getState().galleryFocus?.length);
 });
 
+test("Kadr pins the opening and only shares extra frames in its own design", async () => {
+  const { designOrder } = await import("@/invitations/presets");
+  const draft = await create("EDITORIAL","eshche-kadr");
+  assert.equal(draft.photoComposer.edition,"KADR");
+  store.getState().initialize(draft);
+  const order = designOrder(draft);
+  assert.deepEqual(order.slice(0,4),["WELCOME","COUNTDOWN","GALLERY","TIMELINE"]);
+  store.getState().reorderBlocks("MAP","WELCOME");
+  store.getState().reorderBlocks("COUNTDOWN","RSVP");
+  assert.deepEqual(designOrder(store.getState()),order);
+  store.getState().reorderBlocks("TIMELINE","GALLERY");
+  assert.equal(store.getState().blockOrder[2],"TIMELINE");
+  const stripPhotos = ["/second.webp","/third.webp"];
+  const stripCrops = [{x:0,y:.5},{x:.5,y:.5,zoom:2},{x:1,y:.3}];
+  store.setState({heroImageDesktop:"/first.webp",stripPhotos,photoComposer:{...draft.photoComposer,stripCrops}});
+  const content = editorContent(store.getState());
+  assert.equal((await save({...content,stripPhotos:[...stripPhotos,"/extra.webp"]})).status,400);
+  assert.equal((await save(content)).status,200);
+  assert.deepEqual((await readPreviewInvitation(row.id)).stripPhotos,stripPhotos);
+  assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer.stripCrops,stripCrops);
+  assert.equal((await save({...content,stripPhotos:undefined,photoComposer:{...content.photoComposer,edition:"SVET"}})).status,200);
+  const guest = await readPreviewInvitation(row.id);
+  assert.equal(guest.stripPhotos,undefined);
+  assert.equal(guest.photoComposer.stripCrops,undefined);
+  const owner = await getWeddingBuilderData(row.id);
+  assert.deepEqual(owner.stripPhotos,stripPhotos);
+  assert.deepEqual(owner.photoComposer.stripCrops,stripCrops);
+  assert.equal((await save({...content,stripPhotos:undefined})).status,200);
+  assert.deepEqual((await readPreviewInvitation(row.id)).stripPhotos,stripPhotos);
+});
+
 test("creation rejects archived designs before writing a project", async t => {
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const insert = t.mock.method(db.weddingSite, "create");
   for (const { code, slug } of editorialThemes) {
-    if (code === "EDITORIAL" && !["vecher-v-opere","evening-fields","krasny-uzor","granatovy-sad","zemlyanika"].includes(slug)) continue;
+    if (code === "EDITORIAL" && !["vecher-v-opere","evening-fields","krasny-uzor","granatovy-sad","zemlyanika","bumazhnaya-skazka","veter"].includes(slug)) continue;
     assert.equal((await requestCreation(code, slug)).status, 400, slug);
   }
   assert.equal(insert.mock.callCount(), 0);
 });
 
-for (const edition of ["OPERA","MEADOW","FIELDS","UZOR7","UZOR","GARDEN","ZEMLYANIKA"]) {
+for (const edition of ["OPERA","MEADOW","FIELDS","UZOR7","UZOR","GARDEN","ZEMLYANIKA","PAPER","WIND"]) {
   test(edition + " remains editable only while the project uses that archived edition", async () => {
     const draft = await create();
     const archived = { ...freshPhotoComposer, edition };

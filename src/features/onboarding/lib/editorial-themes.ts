@@ -1,3 +1,4 @@
+import { designPreset } from "@/invitations/presets";
 import {activeTemplates, archivedDesign, releaseFor} from "@/invitations/registry";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { asDemoTrack, folkSoundtracks } from "@/features/onboarding/lib/folk-soundtracks";
@@ -17,6 +18,7 @@ export const editorialThemes = [
   { slug: "bumazhnaya-skazka", code: "EDITORIAL", name: "Бумажная сказка", note: "Резные страницы, ласточки и золотая нить", color: "#684526", background: "#f8ebda", music: { title: "Маленькая тайна", url: "/vowly/audio/encore/suite-keepsake.mp3" } },
   { slug: "veter", code: "EDITORIAL", name: "Ветер", note: "Кобальт и белая ткань. Можно без фото", color: "#073aab", background: "#ffffff", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
   { slug: "svet", code: "EDITORIAL", name: "Свет", note: "Солнечные блики, мрамор и стекло. Можно без фото", color: "#102441", background: "#f6f7fa", music: { title: "В свете свечей", url: "/vowly/audio/encore/suite-candle.mp3" } },
+  { slug: "eshche-kadr", code: "EDITORIAL", name: "Ещё кадр", note: "Мятная бумага, синие чернила и фотополоска. До трёх снимков или только имена", color: "#101891", background: "#d0f2c5", music: { title: "Шёлковая лента", url: "/vowly/audio/encore/suite-ribbon.mp3" } },
   { slug: "garden-plan", code: "BOTANICAL", name: "План сада", note: "Иллюстрированный маршрут в ботанических тонах", color: "#285b4e", background: "#f0f5eb", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
   { slug: "white-space", code: "MINIMAL", name: "Белое поле", note: "Швейцарская типографика, киноварь и широкие поля", color: "#a33224", background: "#f4f1eb", music: { title: "Тёплый свет", url: "/vowly/audio/film.mp3" } },
   { slug: "sunwoven", code: "BOHO", name: "Тёплый лён", note: "Тканая фактура, песок и выцветшие на солнце краски", color: "#88462e", background: "#f1e2c9", music: { title: "Под липами", url: "/vowly/audio/garden.mp3" } },
@@ -46,7 +48,7 @@ export function isPhotoTheme(theme: ThemeCode): boolean {
 
 /** A portrait can be uploaded to Whisper, but its stationery is complete without one. */
 export function requiresCoverPhoto(theme: ThemeCode, edition?: string): boolean {
-  if (theme === "EDITORIAL" && (edition === "WIND" || edition === "SVET")) return false;
+  if (theme === "EDITORIAL" && designPreset(edition).optionalPhoto) return false;
   return releaseFor(theme)?.required ?? (isPhotoTheme(theme) && theme !== "VILLA_TOSCANA");
 }
 

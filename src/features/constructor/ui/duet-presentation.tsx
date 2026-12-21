@@ -5,6 +5,8 @@ import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
 import uzor from "@/invitations/uzor/uzor.module.css";
 import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
+import { designPreset } from "@/invitations/presets";
+import { KadrInvitation } from "@/invitations/kadr/invitation";
 import { SvetInvitation } from "@/invitations/svet/invitation";
 import { WindInvitation } from "@/invitations/wind/invitation";
 import { PaperInvitation } from "@/invitations/paper/invitation";
@@ -55,7 +57,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
   } : data, previewMode);
   const opera = settings.edition==="OPERA";
   const amalfi = settings.edition==="AMALFI";
-  const sample = settings.edition!=="SVET" && settings.edition!=="WIND" && onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL",fixedSlug(settings.edition)) : null;
+  const sample = !designPreset(settings.edition).optionalPhoto && onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL",fixedSlug(settings.edition)) : null;
   const d = toInvitation(data,cover,personalizedGuest ?? null,question,after,demo);
   const day = invitationDay(d.date);
   const icons = settings.chapterIcons ?? defaultPhotoChapterIcons;
@@ -89,6 +91,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     if (settings.edition==="GARDEN") return <GardenInvitation {...props}/>;
     if (settings.edition==="LIMONAIA") return <LimonaiaInvitation {...props}/>;
     if (settings.edition==="MEADOW") return <MeadowInvitation {...props}/>;
+    if (settings.edition==="KADR") return <KadrInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.postWeddingHeroImage,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
     if (settings.edition==="SVET") return <SvetInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.coverPhoto,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
     if (settings.edition==="WIND") return <WindInvitation {...props}/>;
     if (settings.edition==="PAPER") return <PaperInvitation {...props}/>;

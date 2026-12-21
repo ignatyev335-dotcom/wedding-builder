@@ -26,6 +26,7 @@ export const demoPortraits = {
 } as const satisfies Record<Exclude<ThemeCode, IllustratedTheme>, string>;
 
 export function demoPortraitFor(theme: ThemeCode, slug?: string): string | null {
+  if (slug === "eshche-kadr") return "/invitations/kadr/one.webp";
   if (slug === "svet") return "/invitations/svet/couple.webp";
   if (slug === "veter") return "/invitations/wind/pair.webp";
   if (slug === "krasny-uzor") return "/invitations/uzor/cover.webp";

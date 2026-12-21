@@ -1,5 +1,6 @@
 import { defaultThanks, legacyThanks, cleanHeadings, normalizeBlockOrder, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
 import { contentBlockCodes } from "@/entities/wedding/model";
+import { designOrder } from "@/invitations/presets";
 import { desktopOrder } from "@/invitations/desktop";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
@@ -34,7 +35,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   };
   const names = guest ? [guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" и ") : "";
   const thankYouOnly = after && d.currentTheme === "EDITORIAL";
-  const order = normalizeBlockOrder(d.blockOrder);
+  const order = designOrder({...d, blockOrder: normalizeBlockOrder(d.blockOrder)});
   const chapters = thankYouOnly ? [] : order.filter(key => visible[key] && (!after || key === "GALLERY"));
   const edition = d.photoComposer?.edition;
   // Compare before filtering: hiding a moved chapter must not reset a custom layout.
@@ -45,6 +46,10 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   return {
     couple: [d.partnerOneName.trim(), d.partnerTwoName.trim()],
     date: d.weddingDate, startsAt: ceremonyStart(d.weddingDate,d.ceremonyTime),
+    ...(!thankYouOnly && edition === "KADR" && {
+      strip: [d.heroImageDesktop || d.coverPhoto || d.heroImageMobile, ...(d.stripPhotos ?? [])]
+        .slice(0, 3).map((src,i) => portrait(src, d.photoComposer?.stripCrops?.[i])).filter((p): p is Portrait => !!p),
+    }),
     portrait: thankYouOnly ? portrait(photo) : portrait(cover.photo,cover.casketCrop),
     mobilePortrait: thankYouOnly ? undefined : portrait(cover.mobilePhoto,cover.casketMobileCrop),
     headings: cleanHeadings(d.blockHeadings),

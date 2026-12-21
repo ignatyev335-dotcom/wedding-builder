@@ -2,8 +2,9 @@
 
 import {
   ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye,
-  GripVertical, Heart, ImagePlus, Plus, Trash2, UsersRound,
+  GripVertical, LockKeyhole, Heart, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
+import { designPreset, designOrder } from "@/invitations/presets";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
@@ -285,7 +286,10 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   const panel = useRef<HTMLDivElement>(null);
   const prefix = useId();
   const [moved, setMoved] = useState("");
-  const drag = useSectionDrag(v.blockOrder, move);
+  const order = designOrder(v);
+  const preset = designPreset(v.currentTheme === "EDITORIAL" ? v.photoComposer?.edition : undefined);
+  const movable = order.filter(code => !preset.pinned.includes(code));
+  const drag = useSectionDrag(movable, move);
   const { dragged, over } = drag;
   const tappedRow = useRef<{ node: HTMLElement; top: number } | null>(null);
 
@@ -339,13 +343,13 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   }
   function move(code: ContentBlockCode, destination: ContentBlockCode) {
     v.reorderBlocks(code, destination);
-    const order = useWeddingStore.getState().blockOrder;
+    const order = designOrder(useWeddingStore.getState());
     setMoved(titles[code] + ": позиция " + (order.indexOf(code) + 1) + " из " + order.length);
     if (previewSections?.includes(code)) focus(code);
     setMoveOptions(undefined);
   }
   function step(code: ContentBlockCode, direction: -1 | 1) {
-    const target = moveBlock(v.blockOrder, code, direction, () => true);
+    const target = moveBlock(movable, code, direction, () => true);
     if (!target) return;
     move(code, target);
     requestAnimationFrame(() => {
@@ -364,7 +368,8 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
       <h2 tabIndex={-1} className={c.toolbar}>{family ? "Главы книги" : "Разделы"}</h2>
       <span className={s.visuallyHidden} role="status">{moved}</span>
       <div className={s.list}>
-        {v.blockOrder.map((code, index) => {
+        {order.map(code => {
+          const index = movable.indexOf(code);
           const active = blockEnabled(v, code);
           const title = titles[code];
           const shown = code === selected;
@@ -372,14 +377,15 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
           const id = prefix + code;
           const options = moveOptions === code;
           const edge = dragged && over === code
-            ? v.blockOrder.indexOf(dragged) < v.blockOrder.indexOf(over) ? "after" : "before"
+            ? order.indexOf(dragged) < order.indexOf(over) ? "after" : "before"
             : undefined;
           return (
             <div className={s.block} key={code} data-studio-block={code} data-open={shown}
               data-visibility={!active ? "hidden" : note ? "pending" : "shown"}
-              data-movable="" data-drop-edge={edge}
+              data-movable={index < 0 ? undefined : ""} data-drop-edge={edge}
               data-dragging={dragged === code || undefined}>
               <div className={s.row}>
+                {index < 0 ? <span className={c.drag} title="Закреплено под обложкой" style={{cursor:"default"}}><LockKeyhole size={15}/></span> :
                 <button type="button" className={c.drag} data-block-drag={code}
                   aria-label={"Переместить раздел «" + title + "»"} aria-pressed={options}
                   aria-keyshortcuts="ArrowUp ArrowDown" title="Перетащите или нажмите для перемещения"
@@ -397,7 +403,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                     step(code, event.key === "ArrowUp" ? -1 : 1);
                   }}>
                   <GripVertical size={20} aria-hidden/>
-                </button>
+                </button>}
                 <button type="button" className={s.rowText} aria-expanded={shown} aria-label={title}
                   aria-controls={shown ? id : undefined} aria-describedby={id + "-summary"}
                   onClick={(event) => select(shown ? null : code, event.currentTarget)}>
@@ -422,7 +428,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                 <button type="button" disabled={index === 0} onClick={() => step(code, -1)}>
                   <ArrowUp size={16}/> Выше
                 </button>
-                <button type="button" disabled={index === v.blockOrder.length - 1} onClick={() => step(code, 1)}>
+                <button type="button" disabled={index === movable.length - 1} onClick={() => step(code, 1)}>
                   <ArrowDown size={16}/> Ниже
                 </button>
               </div>}

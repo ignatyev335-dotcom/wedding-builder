@@ -12,6 +12,7 @@ import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { MusicPanel } from "@/features/constructor/ui/music-panel";
+import { KadrCard } from "@/invitations/kadr/card";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
@@ -125,12 +126,9 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               aria-label={(chosen ? "Выбрано: " : "Выбрать: ") + item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
-                {item.slug === "svet" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Александр" partnerTwoName="Валентина"
+                {item.slug === "eshche-kadr" ? <KadrCard first="Анна" second="Лев" date="2027-06-19" photos={["one","two","three"].map(n=>"/invitations/kadr/"+n+".webp")}/> :
+                item.slug === "svet" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Александр" partnerTwoName="Валентина"
                   weddingDate="" photo="/invitations/svet/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"SVET"}}/> :
-                item.slug === "veter" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Саша" partnerTwoName="Лера"
-                  weddingDate="" photo="/invitations/wind/pair.webp" photoComposer={{...newPhotoStudioComposer,edition:"WIND"}}/> :
-                item.slug === "bumazhnaya-skazka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Марина" partnerTwoName="Лев"
-                  weddingDate="" photo="/invitations/paper/portrait.webp" photoComposer={{...newPhotoStudioComposer,edition:"PAPER"}}/> :
                 item.slug === "vspyshka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Никита" partnerTwoName="Дарья"
                   weddingDate="" photo="/invitations/flash/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"FLASH"}}/> :
                 item.slug === "oranzhereya" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Александр" partnerTwoName="Валентина"
@@ -202,7 +200,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
       </div>
     ) : fixedDesign || selected.code === "FIREBIRD" && !legacyRussian ? null : <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
-      {isPhotoTheme(selected.code) && <p>{selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
+      {isPhotoTheme(selected.code) && <p>{composer?.edition === "KADR" ? "Имена и дата будут на обложке с фотографиями или без них." : selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
       {legacyPhoto && edition === "legacy" && <button type="button" className={d.edit} onClick={() => choose("EDITORIAL")}>
         Перейти на «Вдвоём» <ArrowRight size={17} aria-hidden="true"/>

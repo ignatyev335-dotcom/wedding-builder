@@ -461,6 +461,7 @@ export type WeddingBuilderData = {
   heroImageDesktop: string | null;
   heroImageMobile: string | null;
   coverPhoto: string | null;
+  stripPhotos?: string[];
   galleryPhotos: string[];
   galleryFocus?: GalleryFocus[];
   storyText?: string;

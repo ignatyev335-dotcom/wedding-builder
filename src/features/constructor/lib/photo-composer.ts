@@ -167,7 +167,7 @@ export function moveCoverCrop(
 }
 
 export const photoComposerSchema = z.object({
-  edition: z.enum(["SVET","WIND","MINIMAL","DUET","FIELDS","MEADOW","AMALFI","LIMONAIA","OPERA","UZOR","UZOR7","GARDEN","SEA","ORANGERIE","FLASH","ZEMLYANIKA","PAPER"]).optional(),
+  edition: z.enum(["KADR","SVET","WIND","MINIMAL","DUET","FIELDS","MEADOW","AMALFI","LIMONAIA","OPERA","UZOR","UZOR7","GARDEN","SEA","ORANGERIE","FLASH","ZEMLYANIKA","PAPER"]).optional(),
   soundtrack: z.boolean().optional(),
   palette: z.enum(photoPaletteCodes),
   overlay: z.enum(photoOverlayCodes),
@@ -177,6 +177,7 @@ export const photoComposerSchema = z.object({
   desktop: photoComposerPointSchema.nullable(),
   mobile: photoComposerPointSchema.nullable(),
   cropMobile: coverCropSchema.optional(),
+  stripCrops: z.array(coverCropSchema).max(3).optional(),
   cropDesktop: coverCropSchema.optional(),
   chapterIcons: z.enum(photoChapterIconCodes).optional(),
   chapterFinish: z.enum(photoChapterFinishCodes).optional(),
