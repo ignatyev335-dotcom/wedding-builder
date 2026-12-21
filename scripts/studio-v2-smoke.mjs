@@ -65,8 +65,11 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = width===392 || width===1442 ? "svet" : width===391 || width===1439 ? "zemlyanika" : width===412 || width===1281 ? "orangerie" : width===414 || width===1441 ? "flash" : width===360 || width===1380 ? "sea" : width===375 || width===1366 ? "garden" : width===390 || width===1440 ? "uzor" : width===768 || width===1320 ? "limonaia" : width===1024 || width===393 ? "meadow" : "duet";
-    const slug = {svet:"svet",zemlyanika:"zemlyanika",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",garden:"granatovy-sad",uzor:"krasny-uzor",limonaia:"limoni-amalfi",meadow:"evening-fields",duet:"in-frame"}[edition];
+    const edition = [390,392,1440,1442].includes(width) ? "svet"
+      : [391,1439].includes(width) ? "paper" : [375,1366].includes(width) ? "wind"
+      : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
+      : [360,1380].includes(width) ? "sea" : [393,768,1024,1320].includes(width) ? "limonaia" : "duet";
+    const slug = {svet:"svet",paper:"bumazhnaya-skazka",wind:"veter",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",limonaia:"limoni-amalfi",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "limonaia" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -78,7 +81,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","evening-fields","limoni-amalfi","krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka","zemlyanika","bumazhnaya-skazka","veter","svet"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","bumazhnaya-skazka","veter","svet"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
@@ -114,7 +117,7 @@ try {
       if (mobile) await find('[data-preview-toggle][aria-expanded=true]').click();
     }
     if ([320,768,1280].includes(width)) {
-      await find('[data-editor-theme="evening-fields"]').click();
+      await find('[data-editor-theme="vspyshka"]').click();
       await find("[data-save-state=saved]").waitFor();
       const sea = find('[data-editor-theme="more-na-dvoih"]');
       await sea.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
@@ -167,8 +170,8 @@ try {
     await saved();
     const story = "Однажды в июле.\n\nМы встретились на вокзале.";
     const added=edition==="flash" || edition==="orangerie";
-    const heartArt=added ? "/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp") : edition==="limonaia"?"/invitations/limonaia/heart.webp":"/invitations/meadow/love.webp";
-    if (added || edition==="meadow" || edition==="limonaia") {
+    const heartArt=added ? "/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp") : "/invitations/limonaia/heart.webp";
+    if (added || edition==="limonaia") {
       const gallery=find("[data-studio-block=GALLERY]");
       await gallery.locator("button[aria-expanded]").first().click();
       const field=gallery.locator("textarea");
@@ -188,14 +191,7 @@ try {
     await next();
     await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
-    if (edition==="zemlyanika") {
-      const frame = find("[data-cover-crop-frame]").first();
-      assert.equal(await frame.evaluate(el=>getComputedStyle(el).aspectRatio), "4 / 5");
-      assert.equal(await frame.evaluate(el=>getComputedStyle(el).borderTopLeftRadius), "49%");
-    }
     if (mobile && edition==="limonaia") await find("[data-cover-crop-frame=mobile] [data-lemon-edge]").waitFor();
-    if (mobile && edition==="meadow") await find("[data-cover-crop-frame=mobile] [data-meadow-edge]").waitFor();
-    if (mobile && edition==="garden") await find("[data-cover-crop-frame=mobile] [data-garden-edge]").waitFor();
     if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
     await saved();
     await next();
@@ -263,13 +259,6 @@ try {
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
     assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
-    if (edition==="garden") {
-      const edge=guest.locator("[data-garden-edge]").first();
-      assert.equal(await edge.isVisible(),mobile);
-      if (mobile) assert.ok(await edge.evaluate(async img=>{await img.decode();return img.clientWidth>300 && img.clientHeight>140}));
-      const dress=guest.locator("[data-vowly-block=DRESS_CODE]").first();
-      assert.doesNotMatch(await dress.innerText(),/#[0-9a-f]{6}/i);
-    }
     if (edition==="sea") {
       const edge=guest.locator("[data-sea-edge]").first();
       assert.equal(await edge.isVisible(),mobile);
@@ -294,7 +283,7 @@ try {
         return label.offsetParent===flag && bottom<=flag.offsetHeight*.72;
       })),width+" countdown captions clear the flag artwork");
     }
-    if (added || edition==="meadow" || edition==="limonaia") {
+    if (added || edition==="limonaia") {
       const paper=guest.locator("[data-edition="+edition+"]").first();
       assert.equal(await paper.locator("[data-story]").textContent(),story);
       assert.equal(await paper.locator("[data-vowly-block=TIMELINE] li img").first().getAttribute("src"),heartArt);
@@ -304,18 +293,20 @@ try {
       assert.equal(await paper.locator("footer h2").textContent(),"До встречи!");
       const labels=paper.locator("[role=timer] span");
       await labels.first().waitFor();
-      if (added || edition==="limonaia") {
-        assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>
-          label.scrollWidth<=label.parentElement.clientWidth && label.offsetHeight>0)));
-      } else assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>{
-        const stamp=label.parentElement;
-        return label.offsetTop+label.offsetHeight<stamp.offsetHeight*.57 && label.scrollWidth<=stamp.clientWidth;
-      })),width+" stamp captions clear the flower illustrations");
+      assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>
+        label.scrollWidth<=label.parentElement.clientWidth && label.offsetHeight>0)));
     }
     if (edition==="svet") {
       const paper=guest.locator("[data-edition=svet]");
       await guest.evaluate(()=>document.fonts.ready);
       assert.equal(await paper.locator("[aria-current=date]").textContent(),"14");
+      assert.ok(await paper.locator("[aria-current=date]").evaluate(cell=>{
+        const ring=getComputedStyle(cell,"::before");
+        const size=parseFloat(ring.height);
+        return ring.backgroundImage.includes("ring.webp") && ring.maskImage!=="none"
+          && Math.abs(parseFloat(ring.width)-size)<1 && Math.abs(cell.clientHeight-size)<1
+          && getComputedStyle(cell).maskImage==="none";
+      }),width+" calendar ring must stay square and leave the day unmasked");
       assert.equal(await paper.locator("[role=timer] strong").count(),4);
       assert.ok(await paper.locator("[data-vowly-block=TIMELINE] time").evaluateAll(times=>
         times.length>0 && times.every(el=>{
@@ -327,13 +318,13 @@ try {
       assert.ok(await glass.locator("feComponentTransfer").count()>=3);
       assert.doesNotMatch(await glass.innerText(),/#[0-9a-f]{6}/i);
     }
-    if (edition==="zemlyanika" || edition==="meadow" || edition==="sea" || edition==="garden" || edition==="uzor" || edition==="limonaia") {
+    if (edition==="sea" || edition==="limonaia") {
       assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),0);
       assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");
       assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }
     assert.ok(await guest.locator('[data-vowly-block=HERO] img').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
-    if (added || edition==="meadow" || edition==="limonaia") {
+    if (added || edition==="limonaia") {
       await step("details");
       const gallery=find("[data-studio-block=GALLERY]");
       await gallery.locator("button[aria-expanded]").first().click();

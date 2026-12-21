@@ -38,12 +38,11 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
         postWeddingHeroImage: theme==="svet" ? "/invitations/svet/wedding.webp"
           : theme==="veter" ? "/invitations/wind/wedding.webp"
           : theme==="in-frame" ? "/vowly/landing/cover-2027.webp"
-          : theme==="bumazhnaya-skazka" ? "/invitations/paper/wedding.webp" : theme==="zemlyanika" ? "/invitations/zemlyanika/table.webp"
+          : theme==="bumazhnaya-skazka" ? "/invitations/paper/wedding.webp"
           : theme==="vspyshka" ? "/invitations/flash/kiss.webp"
           : theme==="oranzhereya" ? "/invitations/orangerie/walk.webp"
           : theme==="more-na-dvoih" ? "/invitations/sea/kiss.webp"
           : theme==="limoni-amalfi" ? "/invitations/amalfi/lake.webp"
-          : theme==="evening-fields" ? "/invitations/fields/lake.webp"
           : theme==="vecher-v-opere" ? "/invitations/opera/gallery.webp" : theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
         postWeddingThankYouText: theme==="svet" ? "Всё ещё слышим, как вы поёте хором. Спасибо за этот вечер и за ваши объятия!"
           : theme==="veter" ? "Мы снова слушаем ваши пластинки и вспоминаем этот вечер." : theme === "bumazhnaya-skazka" ? "До сих пор находим в карманах лепестки. Спасибо за объятия на крыльце и танцы до утра! Марина и Лев" : theme === "firebird"

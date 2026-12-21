@@ -7,7 +7,7 @@ import {
 import { useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
-import { canSelectTemplate, fixedSlug, editionForSlug } from "@/invitations/registry";
+import { archivedDesign, canSelectTemplate, fixedSlug, editionForSlug } from "@/invitations/registry";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -83,7 +83,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     coverPhoto.current?.scrollIntoView({ block:"start", behavior:"instant" });
   };
   function choose(code: ThemeCode, undo = false, target: NonNullable<PhotoComposer["edition"]> = "MINIMAL") {
-    const leavingArchive = composer?.edition === "OPERA" || (code !== v.currentTheme && !canSelectTemplate(v.currentTheme));
+    const leavingArchive = archivedDesign(fixedDesign) || (code !== v.currentTheme && !canSelectTemplate(v.currentTheme));
     if (leavingArchive && !window.confirm("Перейти на новое оформление? Тексты и фотографии сохранятся, но вернуть архивный шаблон из каталога уже нельзя.")) return;
     const next = code !== "EDITORIAL" ? v.photoComposer
       : undo ? previous?.composer : v.photoComposer?.edition === target ? v.photoComposer
@@ -131,20 +131,14 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
                   weddingDate="" photo="/invitations/wind/pair.webp" photoComposer={{...newPhotoStudioComposer,edition:"WIND"}}/> :
                 item.slug === "bumazhnaya-skazka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Марина" partnerTwoName="Лев"
                   weddingDate="" photo="/invitations/paper/portrait.webp" photoComposer={{...newPhotoStudioComposer,edition:"PAPER"}}/> :
-                item.slug === "zemlyanika" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Михаил"
-                  weddingDate="" photo="/invitations/zemlyanika/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"ZEMLYANIKA"}}/> :
                 item.slug === "vspyshka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Никита" partnerTwoName="Дарья"
                   weddingDate="" photo="/invitations/flash/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"FLASH"}}/> :
                 item.slug === "oranzhereya" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Александр" partnerTwoName="Валентина"
                   weddingDate="" photo="/invitations/orangerie/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"ORANGERIE"}}/> :
                 item.slug === "more-na-dvoih" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Марина" partnerTwoName="Лев"
                   weddingDate="" photo="/invitations/sea/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"SEA"}}/> :
-                item.slug === "granatovy-sad" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo="/invitations/garden/garden.webp" photoComposer={{...newPhotoStudioComposer,edition:"GARDEN"}}/> :
-                (item.slug === "limoni-amalfi" || item.slug === "krasny-uzor") ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo={item.slug==="krasny-uzor"?"/invitations/uzor/cover.webp":"/invitations/limonaia/cover.webp"} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
-                item.slug === "evening-fields" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo="/invitations/meadow/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"MEADOW"}}/> :
+                item.slug === "limoni-amalfi" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
+                  weddingDate="" photo="/invitations/limonaia/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
                 <InvitationCover compact {...designProof(v, item.code, "catalog")}
                   photoComposer={{...newPhotoStudioComposer,edition:"MINIMAL"}}/>}
               </span>

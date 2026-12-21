@@ -1,4 +1,4 @@
-import {activeTemplates, releaseFor} from "@/invitations/registry";
+import {activeTemplates, archivedDesign, releaseFor} from "@/invitations/registry";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { asDemoTrack, folkSoundtracks } from "@/features/onboarding/lib/folk-soundtracks";
 
@@ -52,10 +52,9 @@ export function requiresCoverPhoto(theme: ThemeCode, edition?: string): boolean 
 
 export type EditorialTheme = (typeof editorialThemes)[number];
 
-// The chooser is deliberately smaller than the registry: archived designs
-// must still render for saved invitations, drafts, and direct demo links.
+// The public collection drives demos, creation and the picker. Saved projects use the full registry.
 export const selectableEditorialThemes: readonly EditorialTheme[] = activeTemplates.flatMap(
-  (code) => editorialThemes.filter((theme) => theme.code === code && theme.slug !== "vecher-v-opere"),
+  (code) => editorialThemes.filter((theme) => theme.code === code && !archivedDesign(theme.slug)),
 );
 
 const folkCollectionCodes = new Set<ThemeCode>(["FOLK", "FOLK_BLOOM", "FOLK_FROST", "FOLK_LINEN"]);

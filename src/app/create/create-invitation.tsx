@@ -3,11 +3,9 @@
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { LemonCard } from "@/invitations/limonaia/card";
-import { MeadowCard } from "@/invitations/meadow/card";
 import { SvetCard } from "@/invitations/svet/card";
 import { WindCard } from "@/invitations/wind/card";
 import { PaperCard } from "@/invitations/paper/card";
-import { SummerCard } from "@/invitations/zemlyanika/card";
 import { FlashCard } from "@/invitations/flash/card";
 import { OrangerieCard } from "@/invitations/orangerie/card";
 import { SeaCard } from "@/invitations/sea/card";
@@ -123,20 +121,16 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Введите имена, дату и время. Дальше выберете оформление и добавите фото."}</p>
         </header>
 
-        <aside className={s.stationery} data-illustrated={draft.theme==="svet"||draft.theme==="veter"||draft.theme==="bumazhnaya-skazka"||draft.theme==="zemlyanika"||draft.theme==="vspyshka"||draft.theme==="oranzhereya"||draft.theme==="more-na-dvoih"||draft.theme==="limoni-amalfi"||draft.theme==="evening-fields"||undefined} aria-label="Ваши имена на приглашении">
+        <aside className={s.stationery} data-illustrated={draft.theme==="svet"||draft.theme==="veter"||draft.theme==="bumazhnaya-skazka"||draft.theme==="vspyshka"||draft.theme==="oranzhereya"||draft.theme==="more-na-dvoih"||draft.theme==="limoni-amalfi"||undefined} aria-label="Ваши имена на приглашении">
           {draft.theme==="svet" ? <SvetCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride}/> :
           draft.theme==="veter" ? <WindCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride}/> :
           draft.theme==="bumazhnaya-skazka" ? <PaperCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/paper/portrait.webp"/> :
-          draft.theme==="zemlyanika" ? <SummerCard first={draft.partnerOneName.trim()||exampleGroom}
-            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/zemlyanika/cover.webp"/> :
           draft.theme==="vspyshka" ? <FlashCard first={draft.partnerOneName.trim()||exampleGroom}
             second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/flash/couple.webp"/> :
           draft.theme==="oranzhereya" ? <OrangerieCard first={draft.partnerOneName.trim()||exampleGroom}
             second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/orangerie/couple.webp"/> :
           draft.theme==="limoni-amalfi" ? <LemonCard first={draft.partnerOneName.trim()||exampleGroom}
             second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/limonaia/cover.webp"/> :
-          draft.theme==="evening-fields" ? <MeadowCard first={draft.partnerOneName.trim()||exampleGroom}
-            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/meadow/cover.webp"/> :
           draft.theme==="more-na-dvoih" ? <SeaCard first={draft.partnerOneName.trim()||exampleGroom}
             second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/sea/cover.webp"/> : <>
           <span>Приглашение на свадьбу</span>

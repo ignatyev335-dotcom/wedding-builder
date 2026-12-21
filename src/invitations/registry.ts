@@ -6,6 +6,15 @@ export const fixedEditions = {
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
   GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika", PAPER:"bumazhnaya-skazka",
 } as const;
+// Keep the renderer and assets for projects that still use these designs.
+// Resolve the old FIELDS and UZOR aliases through fixedSlug before checking a saved edition.
+const archivedSlugs = new Set<string>([
+  fixedEditions.OPERA, fixedEditions.MEADOW, fixedEditions.UZOR7,
+  fixedEditions.GARDEN, fixedEditions.ZEMLYANIKA,
+]);
+export function archivedDesign(slug?:string) {
+  return slug !== undefined && archivedSlugs.has(slug);
+}
 export function fixedSlug(edition?:string) {
   if (edition === "AMALFI") return fixedEditions.LIMONAIA;
   if (edition === "FIELDS") return fixedEditions.MEADOW;

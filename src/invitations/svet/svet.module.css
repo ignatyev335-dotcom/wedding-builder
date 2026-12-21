@@ -60,7 +60,13 @@
 .month table{table-layout:fixed;width:100%;border-collapse:collapse;font:400 3.2cqw/1 var(--theme-display)}
 .month th{font-size:2cqw;font-weight:400;text-transform:uppercase;padding-bottom:1.6cqw}
 .month td{height:5.15cqw;vertical-align:middle;padding:.45cqw 0 0}
-.month td[aria-current]{background:url("/invitations/svet/ring.webp") center/5.15cqw auto no-repeat;mask-image:radial-gradient(circle,#000 62%,transparent 69%);font-weight:bold}
+.month td[aria-current]{position:relative;isolation:isolate;font-size:.94em}
+.month td[aria-current]::before{
+  content:"";position:absolute;inset:0;margin:auto;z-index:-1;
+  height:100%;aspect-ratio:1;pointer-events:none;
+  background:url("/invitations/svet/ring.webp") 30% 54% / 124% auto no-repeat;
+  mask-image:radial-gradient(closest-side,transparent 71%,#000 82% 94%,transparent);
+}
 .count h2{text-transform:none;letter-spacing:0;font:italic 5.7cqw/1.14 var(--theme-display);margin:0 0 4cqw}
 .lamps{display:grid;grid-template-columns:1.27fr repeat(3,1fr);gap:.6cqw;align-items:end}
 .lamps>div{display:grid;font-size:20cqw}
@@ -208,7 +214,6 @@
   .month th{font-size:max(13px,3.8cqw);padding-bottom:3cqw}
   .month table{font-size:max(19px,5.65cqw)}
   .month td{height:11cqw;padding-top:1cqw}
-  .month td[aria-current]{background-size:11cqw auto}
   .count h2{font-size:10cqw;margin:15cqw 0 6cqw}
   .lamps{gap:1cqw}
   .lamps>div{font-size:41cqw}

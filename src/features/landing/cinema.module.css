@@ -29,7 +29,7 @@
   display:grid; overflow:clip; grid-template-columns:minmax(0,1fr);
 }
 .after::before { position:absolute; inset:0; z-index:-1; }
-.heroImage img,.after img,.portrait img { object-fit:cover; }
+.heroImage img,.after img { object-fit:cover; }
 .hero { display:grid; grid-template-columns:52% 48%; padding:0 var(--margin); background:#faf7f0; color:#233b33; }
 .heroImage { position:relative; isolation:isolate; overflow:hidden; grid-area:2/2/4/3; min-height:clamp(580px,47vw,850px); margin:28px 0 42px; background:#b9a694; }
 .heroImage img { object-position:50% 36%; z-index:-1; }
@@ -57,29 +57,13 @@
 .gallery,.guests,.spread,.faq,.finale { padding:clamp(80px,9vw,175px) var(--margin); }
 .gallery { background:#fffefa; }
 .heading { text-align:center; display:grid; gap:18px; margin-bottom:clamp(32px,4vw,70px); }
-.editions { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:44px 2vw; }
-.print { grid-column:span 2; }
+.editions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:44px 2vw; }
 .poster { position:relative; display:block; overflow:hidden; aspect-ratio:1; container-type:inline-size; }
-.portrait { position:absolute; inset:0 0 0 38%; overflow:hidden; }
-.portrait img { object-position:50% 32%; }
-.poster .ornament { position:absolute; width:45%; height:auto; left:0; top:0; }
-.signature { position:absolute; left:0; width:38%; bottom:13%; text-align:center; font:400 6.4cqw/1.05 Atelier,serif; }
-.signature i { display:block; font-size:.7em; }
-.print[data-style="in-frame"] .portrait { inset:0; }
-.print[data-style="in-frame"] .signature { width:100%; bottom:0; padding:18% 0 6%; color:white; background:linear-gradient(transparent,#16120dbf); font:italic 6cqw/1.1 var(--display); }
-.print[data-style="in-frame"] i { display:inline; }
-.print:is([data-style="krasny-uzor"],[data-style="granatovy-sad"]) {grid-column:span 3}
 .print[data-style="more-na-dvoih"] {grid-column:1/-1}
 .editions .print:is([data-style="bumazhnaya-skazka"],[data-style="veter"],[data-style="svet"]) {grid-column:1/-1}
 .print:is([data-style="bumazhnaya-skazka"],[data-style="veter"],[data-style="svet"]) .poster {aspect-ratio:2.52}
 @media(max-width:740px){.editions .print:is([data-style="bumazhnaya-skazka"],[data-style="veter"],[data-style="svet"]) .poster{aspect-ratio:4/5}}
 .print[data-style="more-na-dvoih"] .poster {aspect-ratio:3.26}
-@media(max-width:740px){
-  .editions .print[data-style="zemlyanika"] .poster {aspect-ratio:1.55}
-}
-.print[data-style="limoni-amalfi"] .portrait { border-radius:50% 50% 0 0; top:7%; right:4%; }
-.print[data-style="vecher-v-opere"] .poster { background:#531627!important; color:#ffebc4!important; }
-.print[data-style="vecher-v-opere"] .ornament { width:35%; left:2%; top:8%; }
 .print strong { display:flex; justify-content:space-between; align-items:center; gap:4px; padding-top:16px; font:400 clamp(22px,2.1vw,38px)/1.2 var(--display); letter-spacing:-.035em; }
 .spread,.guests,.faq { display:grid; grid-template-columns:1fr 1fr; gap:9vw; align-items:center; }
 .page :is(.spread,.guests,.after) h2 { margin:28px 0; }
@@ -143,11 +127,8 @@
   .actions { margin-top:23px; display:grid; gap:4px; justify-content:stretch; justify-items:center; }
   .actions .primary { width:100%; min-height:54px!important; }
   .actions .lineLink { border:none; }
-  .editions { grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px 12px; }
-  .editions .print { grid-column:span 1; }
-  .editions .print[data-style="more-na-dvoih"] {grid-column:span 1}
+  .editions { gap:24px 12px; }
   .editions .print[data-style="more-na-dvoih"] .poster {aspect-ratio:4/5}
-  .editions .print[data-style="zemlyanika"] {grid-column:1/-1}
   .print .poster { aspect-ratio:4/5; }
   .print strong { font-size:clamp(16px,4.4vw,26px); padding-top:10px; }
   .print strong svg { flex:none; width:14px; }
@@ -179,8 +160,6 @@
   .words > :nth-child(2) { animation-delay:.1s; }
   .words > :nth-child(3), .page [data-in] > div:nth-child(2) { animation-delay:.18s; }
   .words > :nth-child(4) { animation-delay:.25s; }
-  .portrait img { transition:transform .65s; }
-  .print:hover .portrait img { transform:scale(1.035); }
   .primary,.page a svg { transition:transform .25s, background-color .25s,color .25s; }
   .page .primary:hover { transform:translateY(-2px); background:#f6e5d0; }
   .page a:hover svg { transform:translateX(3px); }

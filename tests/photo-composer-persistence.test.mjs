@@ -134,21 +134,27 @@ test("creation rejects archived designs before writing a project", async t => {
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const insert = t.mock.method(db.weddingSite, "create");
   for (const { code, slug } of editorialThemes) {
-    if (code === "EDITORIAL" && slug !== "vecher-v-opere") continue;
+    if (code === "EDITORIAL" && !["vecher-v-opere","evening-fields","krasny-uzor","granatovy-sad","zemlyanika"].includes(slug)) continue;
     assert.equal((await requestCreation(code, slug)).status, 400, slug);
   }
   assert.equal(insert.mock.callCount(), 0);
 });
 
-test("Opera stays readable for existing projects but cannot be activated via the editor", async () => {
-  const draft = await create();
-  const opera = { ...freshPhotoComposer, edition: "OPERA" };
-  assert.equal((await save({ ...editorContent(draft), photoComposer: opera })).status, 400);
-  row.data.customContent = JSON.stringify({ designPolicy:"TEMPLATE_TIERS", photoComposer: opera });
-  const archived = await getWeddingBuilderData(row.id);
-  assert.equal(archived.photoComposer.edition,"OPERA");
-  assert.equal((await save({ ...editorContent(archived), partnerOneName:"Антон" })).status,200);
-});
+for (const edition of ["OPERA","MEADOW","FIELDS","UZOR7","UZOR","GARDEN","ZEMLYANIKA"]) {
+  test(edition + " remains editable only while the project uses that archived edition", async () => {
+    const draft = await create();
+    const archived = { ...freshPhotoComposer, edition };
+    assert.equal((await save({ ...editorContent(draft), photoComposer: archived })).status, 400);
+    row.data.customContent = JSON.stringify({ designPolicy:"TEMPLATE_TIERS", photoComposer: archived });
+    const saved = await getWeddingBuilderData(row.id);
+    assert.equal(saved.photoComposer.edition, edition);
+    assert.equal((await save({ ...editorContent(saved), partnerOneName:"Антон" })).status, 200);
+    assert.equal((await readPreviewInvitation(row.id)).photoComposer.edition, edition);
+    const update = { ...editorContent(await getWeddingBuilderData(row.id)), photoComposer:freshPhotoComposer };
+    assert.equal((await save(update)).status, 200);
+    assert.equal((await save({ ...editorContent(await getWeddingBuilderData(row.id)), photoComposer:archived })).status, 400);
+  });
+}
 
 test("archived designs remain editable in saved projects", async () => {
   for (const theme of ["WHISPER", "FIREBIRD", "FOLK", "VILLA_TOSCANA", "FOLK_FROST"]) {

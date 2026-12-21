@@ -143,14 +143,10 @@ test("the public catalog offers all current editions", async () => {
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
     ["EDITORIAL", "in-frame", "Вдвоём"],
-    ["EDITORIAL", "evening-fields", "Вечер в полях"],
     ["EDITORIAL", "limoni-amalfi", "Лимоны Амальфи"],
-    ["EDITORIAL", "krasny-uzor", "Красный узор"],
-    ["EDITORIAL", "granatovy-sad", "Гранатовый сад"],
     ["EDITORIAL", "more-na-dvoih", "Море на двоих"],
     ["EDITORIAL", "oranzhereya", "Оранжерея"],
     ["EDITORIAL", "vspyshka", "Вспышка"],
-    ["EDITORIAL", "zemlyanika", "Земляника"],
     ["EDITORIAL", "bumazhnaya-skazka", "Бумажная сказка"],
     ["EDITORIAL", "veter", "Ветер"],
     ["EDITORIAL", "svet", "Свет"],

@@ -1,11 +1,9 @@
 import Image from "next/image";
 import { LemonCard } from "@/invitations/limonaia/card";
-import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
 import { SvetCard } from "@/invitations/svet/card";
 import { WindCard } from "@/invitations/wind/card";
 import { PaperCard } from "@/invitations/paper/card";
-import { SummerCard } from "@/invitations/zemlyanika/card";
 import { FlashCard } from "@/invitations/flash/card";
 import { OrangerieCard } from "@/invitations/orangerie/card";
 import { SeaCard } from "@/invitations/sea/card";
@@ -21,10 +19,6 @@ import { SiteHeader } from "./site-header";
 import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
-const ornaments: Record<string, string> = {
-  "krasny-uzor": "uzor/v7/corner7.webp",
-  "granatovy-sad": "garden/tl.webp",
-};
 const questions = [
   ["Сколько стоит приглашение?", "Создание, публикация и сбор ответов гостей бесплатны. Музыка, личные ссылки и обновления приглашения тоже включены."],
   ["Нужна ли регистрация?", "Начать можно без регистрации. Чтобы продолжить на другом устройстве, сначала войдите в кабинет в том браузере, где создали приглашение."],
@@ -65,26 +59,17 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <div className={s.editions}>
         {selectableEditorialThemes.map(item => {
           const demo = makeEditorialDemo(item);
-          const ornament = ornaments[item.slug];
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
-              {item.slug==="in-frame" ? <MinimalCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="svet" ? <SvetCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              {item.slug==="svet" ? <SvetCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="veter" ? <WindCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="bumazhnaya-skazka" ? <PaperCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="zemlyanika" ? <SummerCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="vspyshka" ? <FlashCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="oranzhereya" ? <OrangerieCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="limoni-amalfi" ? <LemonCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="evening-fields" ? <MeadowCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="more-na-dvoih" ? <SeaCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> : <>
-              <span className={s.portrait}>
-                <Image fill src={ornament && demo.coverPhoto || "/vowly/landing/cover-2027.webp"} alt="" sizes="(max-width:740px) 85vw, 36vw"/>
-              </span>
-              {ornament && <Image className={s.ornament} src={"/invitations/" + ornament} width={280} height={280} alt=""/>}
-              <span className={s.signature}>{demo.partnerOneName} <i>и</i> {demo.partnerTwoName}</span>
-              </>}
+              item.slug==="more-na-dvoih" ? <SeaCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              <MinimalCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/>}
             </span>
             <strong>{item.name}<ArrowUpRight size={18}/></strong>
           </Link>;

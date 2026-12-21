@@ -8,7 +8,7 @@ const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMI
 try {
   for (const [slug, width, reducedMotion] of [
     ["limoni-amalfi", 390, "no-preference"],
-    ["evening-fields", 1440, "no-preference"],
+    ["svet", 1440, "no-preference"],
     ["in-frame", 390, "reduce"],
   ]) {
     const page = await browser.newPage({ viewport: { width, height: 840 }, reducedMotion });
@@ -42,9 +42,13 @@ try {
     assert.equal(await page.evaluate(() => window.entrances.length), reducedMotion === "reduce" ? 0 : 1);
     assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), "1");
     const faq = page.locator('[data-vowly-block="FAQ"] summary').first();
+    const isOpen = () => faq.evaluate(el => el.parentElement.open);
+    const initial = await isOpen();
     await faq.focus();
     await faq.press("Enter");
-    assert.ok(await faq.evaluate(el => el.parentElement.open));
+    assert.equal(await isOpen(), !initial);
+    await faq.press("Enter");
+    assert.equal(await isOpen(), initial);
     await page.close();
     console.log("PASS", slug, width, reducedMotion);
   }

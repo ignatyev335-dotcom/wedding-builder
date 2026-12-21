@@ -25,10 +25,18 @@ try {
     assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
     await page.locator(".cookie-banner").getByRole("button", { name: "Только нужные" }).click();
     const fitting = page.locator("#how");
-    const themes = ["in-frame", "evening-fields", "limoni-amalfi", "krasny-uzor","granatovy-sad","more-na-dvoih","oranzhereya","vspyshka","zemlyanika","bumazhnaya-skazka","veter","svet"];
+    const themes = ["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","bumazhnaya-skazka","veter","svet"];
     const cards = page.locator("#templates [data-style]");
     assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), themes);
-    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём", "Вечер в полях", "Лимоны Амальфи", "Красный узор", "Гранатовый сад", "Море на двоих", "Оранжерея", "Вспышка", "Земляника","Бумажная сказка","Ветер","Свет"]);
+    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём","Лимоны Амальфи","Море на двоих","Оранжерея","Вспышка","Бумажная сказка","Ветер","Свет"]);
+    assert.ok(await cards.evaluateAll(items => {
+      const grid = items[0].parentElement.getBoundingClientRect();
+      return items.every((item,i) => {
+        const rect = item.getBoundingClientRect();
+        const next = items[i+1]?.getBoundingClientRect();
+        return Math.abs(rect.right-grid.right)<1 || (next && Math.abs(next.top-rect.top)<1);
+      });
+    }), "No empty column at the end of a catalog row");
     assert.equal(await page.locator("#after a").getAttribute("href"), "/demo/in-frame/after-wedding");
     await fitting.locator("[data-cinema-film]").click();
     await fitting.locator("[data-film-shot=open]").waitFor();
