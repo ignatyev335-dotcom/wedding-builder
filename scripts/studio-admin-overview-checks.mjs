@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 
 const series = ["Приглашения", "Аккаунты", "Ответы гостей"];
 const count = text => Number(text.replace(/\s/gu, ""));
-const activeSections = ["overview", "insights", "projects", "users", "catalog", "logs"];
+const activeSections = ["overview", "insights", "projects", "users", "logs"];
 export const retiredSections = ["analytics", "monetization", "settings", "email", "product"];
 
 export async function assertRetiredAdminRoutes(page, base) {

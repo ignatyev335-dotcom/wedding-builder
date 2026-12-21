@@ -70,6 +70,18 @@ test("read-only traffic API checks permissions, isolates counter and never retur
   assert.equal(report.date2, "2027-01-01");
   assert.ok(requests.every(u => u.origin === "https://api-metrika.yandex.net" &&
     u.searchParams.get("ids") === String(counterId) && !u.href.includes(token)));
+  const { createProductMetricDays } = await import("@/features/admin/lib/product-metrics");
+  const dates = createProductMetricDays(new Date()).map(day => day.date);
+  const from = dates.at(-6), to = dates.at(-4);
+  const custom = await GET(new Request(url + "&from=" + from + "&to=" + to + "&compare=1"));
+  const body = await custom.json();
+  assert.deepEqual([body.report.date1, body.report.date2], [from, to]);
+  assert.deepEqual([body.previous.date1, body.previous.date2], [dates.at(-9), dates.at(-7)]);
+  const before = requests.length;
+  for (const suffix of ["&from=bad", "&from=" + to + "&to=" + from, "&from=2020-01-01&to=2099-12-31"]) {
+    assert.equal((await GET(new Request(url + suffix))).status, 400);
+  }
+  assert.equal(requests.length, before);
   rejected = true;
   assert.equal((await post()).status, 422);
   assert.equal(old, fixture.value);

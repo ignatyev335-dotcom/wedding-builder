@@ -59,7 +59,7 @@ export default async function AdminDashboardPage({ searchParams }: {
 }
 
 async function Insights({ traffic, period }: {traffic: boolean; period: ReturnType<typeof getAdminOverviewPeriod>}) {
-  if (traffic) return <InvitationInsights key="traffic" traffic period={period} snapshot={null} visits={null}/>;
+  if (traffic) return <InvitationInsights key="traffic" traffic asOf={new Date().toISOString()} period={period} snapshot={null} visits={null}/>;
   const now = new Date();
   const [snapshot, visits] = await Promise.all([
     getInvitationSnapshot(prisma, now).catch(() => null),

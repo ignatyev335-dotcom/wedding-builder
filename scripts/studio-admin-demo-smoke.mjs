@@ -66,7 +66,7 @@ async function enter(page) {
 
 const labels = {
   overview: "Обзор", insights: "Аналитика", projects: "Приглашения", users: "Клиенты",
-  catalog: "Материалы", logs: "Журнал действий",
+  logs: "Журнал действий",
 };
 
 function button(scope, name) {
@@ -82,6 +82,11 @@ async function fits(page, name) {
 }
 
 async function visit(page, id) {
+  if (id === "catalog") {
+    await page.goto("/admin/demo?section=catalog");
+    await fits(page, id);
+    return page.locator('[data-admin-section="catalog"]');
+  }
   const link = page.getByRole("link", { name: labels[id], exact: true }).filter({ visible:true }).first();
   if (!await link.isVisible()) await page.getByText("Ещё", { exact: true }).click();
   assert.equal(new URL(await link.getAttribute("href"), origin).pathname, "/admin/demo");
@@ -213,8 +218,19 @@ try {
   await page.evaluate(key => localStorage.setItem(key, "preserve"), externalKey);
   const insights = await visit(page, "insights");
   await insights.getByRole("heading", { name: "Доля публикаций" }).waitFor();
+  await page.evaluate(() => window.scrollTo(0, 650));
+  await page.waitForFunction(() => window.scrollY > 300);
+  const rail = page.getByRole("complementary", { name:"Панель управления" });
+  assert.equal((await rail.boundingBox()).y, 0, "Admin rail stays visible while scrolling");
   await insights.getByRole("button", { name: "7 дней" }).click();
+  await insights.getByRole("article").nth(2).waitFor({ state:"detached" });
   assert.equal(await insights.getByRole("article").count(), 2);
+  const design = insights.getByRole("combobox", { name:"Шаблон", exact:true });
+  await design.selectOption({ index:1 });
+  await insights.getByRole("article").nth(1).waitFor({ state:"detached" });
+  assert.equal(await insights.getByRole("article").count(), 1);
+  await design.selectOption("");
+  await insights.getByRole("article").nth(1).waitFor();
   const csv = page.waitForEvent("download");
   await insights.getByRole("button", { name: "Скачать CSV" }).click();
   assert.match((await csv).suggestedFilename(), /^vowly-demo-templates-.+\.csv$/);
@@ -234,13 +250,14 @@ try {
   for (const id of Object.keys(labels).filter(id => id !== "overview")) {
     const section = await visit(phone, id);
     if (id === "users") await assertNoClientPlans(section);
-    if (id === "catalog") await assertActiveCatalog(section, "demo");
+
     if (id === "projects") {
       await section.getByRole("link", { name:"Редактор", exact:true }).first().click();
       await phone.locator("[data-demo-editor]").waitFor();
       assert.equal(await phone.getByLabel("Имя невесты", { exact:true }).inputValue(), "Варвара");
     }
   }
+  await assertActiveCatalog(await visit(phone, "catalog"), "demo");
   await phone.context().close();
   await saved(page, headline);
   await resetAndExit(page);

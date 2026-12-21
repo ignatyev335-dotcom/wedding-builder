@@ -1,5 +1,3 @@
-import type { AdminMetricsDays } from "./product-metrics";
-
 export const venuePlaceholder = "Место проведения";
 export const creationStages = [
   ["sites", "Создали проект"],
@@ -45,8 +43,11 @@ function add(target: InvitationCounts, source: InvitationCounts) {
   target.archived += source.archived;
 }
 
-export function invitationReport(snapshot: InvitationSnapshot, days: AdminMetricsDays, nameFor: (theme: string) => string) {
-  const { rows, dates } = snapshot;
+export function invitationReport(snapshot: InvitationSnapshot, days: number, nameFor: (theme: string) => string,
+  through = snapshot.dates.at(-1), template = "") {
+  const { rows } = snapshot;
+  const dates = snapshot.dates.slice(0, through ? snapshot.dates.indexOf(through) + 1 : 0);
+  if (!Number.isInteger(days) || days < 1 || dates.length < 2 * days) throw new RangeError("Invalid report period");
   const start = dates[dates.length - days];
   const previousStart = dates[dates.length - days * 2];
   const end = dates[dates.length - 1];
@@ -56,6 +57,7 @@ export function invitationReport(snapshot: InvitationSnapshot, days: AdminMetric
   for (const row of rows) {
     if (row.date < previousStart || row.date > end) continue;
     const name = nameFor(row.theme);
+    if (template && template !== name) continue;
     const group = templates.get(name) ?? { name, current: empty(), previous: empty() };
     templates.set(name, group);
     const recent = row.date >= start;

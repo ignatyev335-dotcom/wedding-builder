@@ -268,3 +268,15 @@ test("stage shares use all projects, with independent template and period denomi
   assert.match(previous, /"100%";"0%";"0%";"0%";"100%";"0%";"0%"$/);
   assert.match(empty, /(;""){7}$/);
 });
+
+test("custom invitation dates compare equal intervals and filter both cohorts and CSV by design", async () => {
+  const { invitationReport, invitationCsv } = await import("@/features/admin/lib/invitation-insights");
+  const dates = ["2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02"];
+  const rows = dates.flatMap(date => ["A","B"].map(theme => ({ ...draft, theme, date })));
+  const report = invitationReport({ dates, rows, asOf: now.toISOString() }, 2, code => code, dates[3], "A");
+  assert.deepEqual([report.start, report.end, report.previousStart, report.previousEnd], [dates[2],dates[3],dates[0],dates[1]]);
+  assert.equal(report.current.sites, 2);
+  assert.equal(report.previous.sites, 2);
+  assert.equal(report.templates.length, 1);
+  assert.ok(!invitationCsv(report).includes(";B;"));
+});

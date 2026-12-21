@@ -47,3 +47,13 @@ export function createProductMetricDays(now: Date, length = 90): AdminMetricsDay
 export function productMetricsDays(metrics: AdminProductMetrics, days: AdminMetricsDays) {
   return metrics.daily.slice(-days);
 }
+
+// The second half of a 180-day snapshot always has a complete comparison period.
+export function analyticsRange(dates: string[], from: string, to: string) {
+  const first = dates.indexOf(from);
+  const last = dates.indexOf(to);
+  if (first < dates.length - 90 || first < 0 || last < first) return null;
+  const length = last - first + 1;
+  if (first < length) return null;
+  return { from, to, length, previousFrom: dates[first - length], previousTo: dates[first - 1] };
+}

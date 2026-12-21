@@ -3,6 +3,7 @@ import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 import { encryptSetting, getSystemSettingValue } from "@/lib/system-settings";
 import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
+import { analyticsRange, createProductMetricDays } from "@/features/admin/lib/product-metrics";
 import { getTraffic } from "@/features/admin/server/traffic";
 import { getAdminOverviewPeriod } from "@/features/admin/lib/overview-navigation";
 
@@ -21,8 +22,20 @@ export async function GET(request: Request) {
   try {
     const token = await getSystemSettingValue(key);
     if (!token) return Response.json({ connected: false }, { headers });
-    const days = getAdminOverviewPeriod(new URL(request.url).searchParams.get("days") ?? undefined);
-    return Response.json({ connected: true, report: await getTraffic(token, days) }, { headers });
+    const params = new URL(request.url).searchParams;
+    const days = getAdminOverviewPeriod(params.get("days") ?? undefined);
+    const dates = createProductMetricDays(new Date(), 180).map(row => row.date);
+    const custom = params.has("from") || params.has("to");
+    const range = analyticsRange(dates, custom ? params.get("from") ?? "" : dates[dates.length - days],
+      custom ? params.get("to") ?? "" : dates[dates.length - 1]);
+    if (!range) return fail("Выберите даты за последние 90 дней.", 400);
+    const compare = params.get("compare") === "1";
+    const [report, previous] = await Promise.all([
+      getTraffic(token, { date1:range.from, date2:range.to }),
+      compare ? getTraffic(token, { date1:range.previousFrom, date2:range.previousTo }, new Date(), true)
+        .catch(() => null) : undefined,
+    ]);
+    return Response.json({ connected: true, report, previous }, { headers });
   } catch (error) { return failed(error); }
 }
 

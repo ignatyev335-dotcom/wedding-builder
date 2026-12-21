@@ -29,14 +29,14 @@ async function query(token: string, dates: { date1:string; date2:string }, dimen
   return await response.json() as ResponseData;
 }
 
-export async function getTraffic(token: string, days: AdminMetricsDays, now = new Date()) {
+export async function getTraffic(token: string, days: AdminMetricsDays | { date1:string; date2:string }, now = new Date(), totalsOnly = false) {
   const moscow = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Moscow" });
-  const dates = { date1: moscow.format(new Date(+now - (days - 1) * 86400000)), date2: moscow.format(now) };
+  const dates = typeof days === "object" ? days : { date1: moscow.format(new Date(+now - (days - 1) * 86400000)), date2: moscow.format(now) };
   const totals = await query(token, dates);
   if (!Array.isArray(totals.totals) || totals.totals.length !== metrics.length) throw Error("report");
   const [users, fresh, visits, views, bounce, duration, starts, rate] = totals.totals.map(n => n ?? 0);
   async function breakdown(dimension: string) {
-    if (!visits) return [];
+    if (totalsOnly || !visits) return [];
     try {
       const result = await query(token, dates, dimension);
       return result.data.map(row => ({ name: row.dimensions[0]?.name || "Не определено", visits: row.metrics[0] }));

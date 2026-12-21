@@ -90,6 +90,9 @@ try {
   await assertRetiredAdminRoutes(page, "/admin/dashboard");
   await assertAdminNavigation(page, "/admin/dashboard");
   const nav = shell.getByRole("navigation", { name: "Разделы админки" });
+  await page.goto("/admin/dashboard?section=catalog");
+  await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
+  await page.goto("/admin/dashboard");
   const shots = process.env.VOWLY_SCREEN_DIR;
   if (shots) {
     await mkdir(shots, { recursive: true });
@@ -104,7 +107,7 @@ try {
   await checkAdminOverview(page, "live");
   assert.deepEqual(writes, [], "Reading reports must not mutate projects or guest records");
   page.off("request", recordWrite);
-  for (const [label, section] of [["Приглашения","projects"],["Клиенты","users"],["Материалы","catalog"],["Telegram","telegram"],["Журнал действий","logs"]]) {
+  for (const [label, section] of [["Приглашения","projects"],["Клиенты","users"],["Telegram","telegram"],["Журнал действий","logs"]]) {
     const link = nav.getByRole("link", { name: label, exact: true });
     await link.click();
     await page.waitForURL("**/admin/dashboard?section=" + section);
@@ -144,15 +147,15 @@ try {
       await projects.getByText("Леонид и Анна", { exact: true }).waitFor();
       await projects.getByText("Григорий и Полина", { exact: true }).waitFor();
     }
-    if (section === "catalog") await assertActiveCatalog(content, "live");
+
     if (section === "telegram") await content.getByRole("heading", { name: "Состояние бота" }).waitFor();
   }
   await page.reload();
   await page.locator('[data-admin-section="logs"]').waitFor();
   await page.setViewportSize({ width: 320, height: 820 });
   await assertAdminNavigation(page, "/admin/dashboard");
-  for (const [label, section] of [["Обзор","overview"],["Приглашения","projects"],["Клиенты","users"],["Материалы","catalog"],["Telegram","telegram"]]) {
-    if (["catalog","telegram"].includes(section)) await page.getByText("Ещё", { exact:true }).click();
+  for (const [label, section] of [["Обзор","overview"],["Приглашения","projects"],["Клиенты","users"],["Telegram","telegram"]]) {
+    if (section === "telegram") await page.getByText("Ещё", { exact:true }).click();
     await page.getByRole("link", { name:label, exact:true }).filter({ visible:true }).first().click();
     await page.locator('[data-admin-section="'+section+'"]').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "horizontal overflow: "+section);
@@ -167,8 +170,10 @@ try {
       await page.goto("/admin/dashboard");
       await page.setViewportSize({ width: 320, height: 820 });
     }
-    if (section === "catalog") await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
+
   }
+  await page.goto("/admin/dashboard?section=catalog");
+  await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
   await page.goto("/admin/dashboard?section=telegram");
   await page.getByRole("heading",{name:"Telegram",exact:true}).waitFor();
   await page.goto("/admin/visual-editor?siteId=" + encodeURIComponent(fixture.id));

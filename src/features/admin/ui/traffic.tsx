@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import type { Traffic } from "../server/traffic";
-import type { AdminMetricsDays } from "../lib/product-metrics";
 import { counterId } from "@/features/analytics/metrics";
 import s from "./invitation-insights.module.css";
 
@@ -11,45 +10,64 @@ const number = new Intl.NumberFormat("ru-RU", { maximumFractionDigits: 1 });
 const fmt = (n: number) => number.format(n);
 const date = (value:string) => value.split("-").reverse().join(".");
 
-function Report({ report }: { report: Traffic }) {
-  const values = [
+function metrics(report: Traffic) {
+  return [
     ["Посетители", fmt(report.users)], ["Новые посетители", fmt(report.fresh)],
     ["Визиты", fmt(report.visits)], ["Просмотры", fmt(report.views)],
     ["Отказы", report.visits ? fmt(report.bounce) + "%" : "—"],
     ["Средний визит", report.visits ? fmt(Math.round(report.duration)) + " с" : "—"],
     ["Переходы к созданию", fmt(report.starts)], ["Доля визитов с переходом", report.visits ? fmt(report.rate) + "%" : "—"],
   ];
+}
+
+function Report({ report, previous }: { report: Traffic; previous?: Traffic | null }) {
+  const [share, setShare] = useState(false);
+  const values = metrics(report);
+  const prior = previous && metrics(previous);
   return <>
+    {previous && <p className={s.note}>Сравнение с {date(previous.date1)} – {date(previous.date2)} МСК{previous.sampled && " · выборка Яндекса"}</p>}
+    {previous === null && <p role="status">Прошлый период недоступен. Ниже только выбранные даты.</p>}
     <dl className={s.trafficTotals}>
-      {values.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      {values.map(([label, value], i) => <div key={label}><dt>{label}</dt><dd>{value}
+        {prior && <small className={s.rate}>Было {prior[i][1]}</small>}</dd></div>)}
     </dl>
     <p className={s.note}>С {date(report.date1)} по {date(report.date2)} МСК. Только витрина и примеры после согласия.
       Переход к созданию означает нажатие кнопки, а не сохранённый проект.{report.sampled && " Яндекс использовал выборку."}</p>
     {!report.visits ? <p role="status">За этот период Метрика пока не зафиксировала визитов.</p> :
-      <div className={s.trafficLists}>
-        {([["Источники", report.sources], ["Устройства", report.devices], ["Страны", report.countries]] as const).map(([title, rows]) =>
-          <section key={title}>
-            <h3>{title} · визиты</h3>
-            {rows?.map((row, i) => <div key={i}><span>{row.name}</span><b>{fmt(row.visits)}</b></div>)}
-            {!rows?.length && <p>{rows ? "Нет данных" : "Разбивка недоступна"}</p>}
-          </section>)}
-      </div>}
+      <>
+        <label className={s.sort}>Разбивка трафика
+          <select value={share ? "share" : "visits"} onChange={event => setShare(event.target.value === "share")}>
+            <option value="visits">Число визитов</option>
+            <option value="share">Доля всех визитов</option>
+          </select>
+        </label>
+        <p className={s.note}>До восьми самых частых значений в каждой группе.</p>
+        <div className={s.trafficLists}>
+          {([["Источники", report.sources], ["Устройства", report.devices], ["Страны", report.countries]] as const).map(([title, rows]) =>
+            <section key={title}>
+              <h3>{title} · {share ? "%" : "визиты"}</h3>
+              {rows?.map((row, i) => <div key={i}><span>{row.name}</span><b>{share ? fmt(100 * row.visits / report.visits) + "%" : fmt(row.visits)}</b></div>)}
+              {!rows?.length && <p>{rows ? "Нет данных" : "Разбивка недоступна"}</p>}
+            </section>)}
+        </div>
+      </>}
   </>;
 }
 
-export function TrafficPanel({ days }: { days: AdminMetricsDays }) {
+export function TrafficPanel({ from, to, compare }: { from:string; to:string; compare:boolean }) {
   const [revision, refresh] = useState(0);
-  const [data, setData] = useState<{ report?: Traffic; error?: string; connected?: boolean }>();
+  const [data, setData] = useState<{ report?: Traffic; previous?: Traffic | null; error?: string; connected?: boolean }>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState("");
   useEffect(() => {
     const controller = new AbortController();
-    fetch("/api/admin/traffic?days=" + days, { signal: controller.signal, cache: "no-store" })
+    const query = new URLSearchParams({ from, to, compare:compare ? "1" : "0" });
+    fetch("/api/admin/traffic?" + query, { signal: controller.signal, cache: "no-store" })
       .then(response => response.json())
       .then(value => { if (!controller.signal.aborted) setData(value); })
       .catch(() => { if (!controller.signal.aborted) setData({ error: "Не удалось связаться с сайтом." }); });
     return () => controller.abort();
-  }, [days, revision]);
+  }, [from, to, compare, revision]);
 
   function reload() {
     setData(undefined);
@@ -64,7 +82,7 @@ export function TrafficPanel({ days }: { days: AdminMetricsDays }) {
     </header>
     {!data && <p role="status">Загружаем отчёт…</p>}
     {data?.error && <p role="alert">{data.error}</p>}
-    {data?.report && <Report report={data.report} />}
+    {data?.report && <Report report={data.report} previous={data.previous} />}
     {data && <details className={s.visits} open={!data.connected}>
       <summary>{data.connected ? "Настройки подключения" : "Подключить отчёты"}</summary>
       <form className={s.trafficForm} onSubmit={async event => {

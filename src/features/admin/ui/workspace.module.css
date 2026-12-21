@@ -29,13 +29,14 @@
 .login a { text-decoration: none; }
 .workspace {
   display: grid;
-  grid-template-columns: 244px minmax(0, 1fr);
+  --rail-width:244px;
+  grid-template-columns: var(--rail-width) minmax(0, 1fr);
   align-items: start;
 }
 .skip { position: fixed; z-index: 20; top: .5rem; left: .5rem; transform: translateY(-160%); color: var(--ink); background: var(--sheet); padding: 12px; }
 .skip:focus { transform: none; }
 .rail {
-  position:sticky; top:0; height:100dvh; overflow:auto;
+  position:fixed; inset:0 auto 0 0; width:var(--rail-width); z-index:10; overflow:auto; overscroll-behavior:contain;
   display:flex; flex-direction:column; padding:26px 15px 14px;
   background:#1d334b; color:#f8faf8;
 }
@@ -62,7 +63,7 @@
 .railFoot { flex-direction:column; align-items:stretch; margin-top:auto; padding-top:12px; border-top:1px solid #ffffff30; }
 .railFoot :is(a,button) { justify-content:flex-start; font-size:15px; width:100%; }
 .mobileHeader { display:none; }
-.surface { min-width:0; }
+.surface { grid-column:2; min-width:0; }
 .openSite, .logout, .editorLink {
   display:inline-flex; align-items:center; justify-content:center; gap:6px;
   min-height:44px; background:none; padding:0 10px; border-radius:9px;
