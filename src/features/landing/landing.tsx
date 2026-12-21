@@ -2,6 +2,7 @@ import Image from "next/image";
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
+import { WindCard } from "@/invitations/wind/card";
 import { PaperCard } from "@/invitations/paper/card";
 import { SummerCard } from "@/invitations/zemlyanika/card";
 import { FlashCard } from "@/invitations/flash/card";
@@ -68,6 +69,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
               {item.slug==="in-frame" ? <MinimalCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              item.slug==="veter" ? <WindCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="bumazhnaya-skazka" ? <PaperCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="zemlyanika" ? <SummerCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="vspyshka" ? <FlashCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :

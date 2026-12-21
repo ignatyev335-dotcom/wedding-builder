@@ -4,6 +4,7 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
+import { WindCard } from "@/invitations/wind/card";
 import { PaperCard } from "@/invitations/paper/card";
 import { SummerCard } from "@/invitations/zemlyanika/card";
 import { FlashCard } from "@/invitations/flash/card";
@@ -121,8 +122,9 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Введите имена, дату и время. Дальше выберете оформление и добавите фото."}</p>
         </header>
 
-        <aside className={s.stationery} data-illustrated={draft.theme==="bumazhnaya-skazka"||draft.theme==="zemlyanika"||draft.theme==="vspyshka"||draft.theme==="oranzhereya"||draft.theme==="more-na-dvoih"||draft.theme==="limoni-amalfi"||draft.theme==="evening-fields"||undefined} aria-label="Ваши имена на приглашении">
-          {draft.theme==="bumazhnaya-skazka" ? <PaperCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/paper/portrait.webp"/> :
+        <aside className={s.stationery} data-illustrated={draft.theme==="veter"||draft.theme==="bumazhnaya-skazka"||draft.theme==="zemlyanika"||draft.theme==="vspyshka"||draft.theme==="oranzhereya"||draft.theme==="more-na-dvoih"||draft.theme==="limoni-amalfi"||draft.theme==="evening-fields"||undefined} aria-label="Ваши имена на приглашении">
+          {draft.theme==="veter" ? <WindCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride}/> :
+          draft.theme==="bumazhnaya-skazka" ? <PaperCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/paper/portrait.webp"/> :
           draft.theme==="zemlyanika" ? <SummerCard first={draft.partnerOneName.trim()||exampleGroom}
             second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/zemlyanika/cover.webp"/> :
           draft.theme==="vspyshka" ? <FlashCard first={draft.partnerOneName.trim()||exampleGroom}

@@ -70,9 +70,9 @@
 .print[data-style="in-frame"] i { display:inline; }
 .print:is([data-style="krasny-uzor"],[data-style="granatovy-sad"]) {grid-column:span 3}
 .print[data-style="more-na-dvoih"] {grid-column:1/-1}
-.editions .print[data-style="bumazhnaya-skazka"] {grid-column:1/-1}
-.print[data-style="bumazhnaya-skazka"] .poster {aspect-ratio:2.52}
-@media(max-width:740px){.editions .print[data-style="bumazhnaya-skazka"] .poster{aspect-ratio:4/5}}
+.editions .print:is([data-style="bumazhnaya-skazka"],[data-style="veter"]) {grid-column:1/-1}
+.print:is([data-style="bumazhnaya-skazka"],[data-style="veter"]) .poster {aspect-ratio:2.52}
+@media(max-width:740px){.editions .print:is([data-style="bumazhnaya-skazka"],[data-style="veter"]) .poster{aspect-ratio:4/5}}
 .print[data-style="more-na-dvoih"] .poster {aspect-ratio:3.26}
 @media(max-width:740px){
   .editions .print[data-style="zemlyanika"] .poster {aspect-ratio:1.55}

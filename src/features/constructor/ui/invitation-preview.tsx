@@ -85,7 +85,7 @@ export function InvitationPreview(options: PreviewOptions) {
     return now !== 0 && afterWedding(weddingDate, now);
   }, [isPublic, now, postWeddingAutoEnabled, postWeddingMode, previewAfterWedding, weddingDate]);
 
-  const reply = !isRsvpOpen ? (
+  const reply = !isRsvpOpen && rendererFor(edition)!=="wind" ? (
     <button
       type="button"
       onClick={(event) => {
@@ -131,7 +131,7 @@ export function InvitationPreview(options: PreviewOptions) {
     />
   );
   const renderer=rendererFor(edition);
-  if (renderer === "duet" || renderer === "limonaia" || renderer === "meadow" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor" || renderer === "garden" || renderer === "flash" || renderer === "paper" || renderer === "zemlyanika" || renderer === "orangerie" || renderer === "sea") {
+  if (renderer === "duet" || renderer === "limonaia" || renderer === "meadow" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor" || renderer === "garden" || renderer === "flash" || renderer === "wind" || renderer === "paper" || renderer === "zemlyanika" || renderer === "orangerie" || renderer === "sea") {
     return <>{music}<GalleryPositions.Provider value={edition.galleryFocus}><DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
       reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></GalleryPositions.Provider></>;
   }

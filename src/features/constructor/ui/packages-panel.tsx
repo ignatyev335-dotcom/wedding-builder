@@ -50,7 +50,7 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
   const manualLink = useRef<HTMLInputElement>(null);
   const publishing = useRef(false);
 
-  const ownCoverMissing = useWeddingStore(state => requiresCoverPhoto(state.currentTheme) && !hasCoverPhoto(state));
+  const ownCoverMissing = useWeddingStore(state => requiresCoverPhoto(state.currentTheme,state.photoComposer?.edition) && !hasCoverPhoto(state));
   const waitingForSave = savePhase === "saving" || savePhase === "dirty";
   const { result, failed: statusFailed, refresh, confirm } = publication;
   const currentStatus = result?.status ?? status;

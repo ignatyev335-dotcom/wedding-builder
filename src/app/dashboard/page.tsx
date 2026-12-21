@@ -1,6 +1,6 @@
 import { installMetadata } from "@/features/studio/install";
 import { InstallTip } from "@/features/studio/install-tip";
-import { fixedSlug } from "@/invitations/registry";
+import { fixedSlug, editionForSlug } from "@/invitations/registry";
 import {
   ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, FolderOpen, LockKeyhole, PanelLeft, Plus, UserRound, UsersRound,
 } from "lucide-react";
@@ -330,7 +330,7 @@ function FirstProject({ guest }: { guest: boolean }) {
           {selectableEditorialThemes.map((theme) => {
             const demo = makeEditorialDemo(theme);
             return <Link key={theme.slug} className={shell.catalogCard} href={"/demo/" + theme.slug} prefetch={false}
-              data-style={theme.slug} data-photo-required={requiresCoverPhoto(theme.code)}>
+              data-style={theme.slug} data-photo-required={requiresCoverPhoto(theme.code,editionForSlug(theme.slug))}>
               <span className={shell.catalogCover} aria-hidden="true">
                 <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName} partnerTwoName={demo.partnerTwoName}
                   weddingDate={demo.weddingDate} photo={demo.coverPhoto} photoComposer={demo.photoComposer} />

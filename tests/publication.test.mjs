@@ -794,3 +794,20 @@ test("Only the chosen author edition survives publication and a guest reload", (
   }
   assert.equal(guestView({...draft,currentTheme:"WHISPER",minimalEdition:undefined}).minimalEdition,undefined);
 });
+
+test("Wind publishes without a photo without exempting subsequent portrait templates", async () => {
+  const row = freshSite();
+  row.heroImageDesktop = null;
+  const policy = {designPolicy:"TEMPLATE_TIERS"};
+  row.data.customContent = JSON.stringify(policy);
+  const base = (await readPreviewInvitation(row.id)).photoComposer;
+  const select = edition => {
+    row.data.customContent = JSON.stringify({...policy,photoComposer:{...base,edition}});
+  };
+  select("WIND");
+  assert.equal((await publicationState()).coverRequired,false);
+  assert.equal((await patch("PUBLISHED")).status,200);
+  assert.equal((await readPublishedInvitation(row)).photoComposer.edition,"WIND");
+  select("PAPER");
+  assert.equal((await publicationState()).coverRequired,true);
+});

@@ -152,6 +152,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "vspyshka", "Вспышка"],
     ["EDITORIAL", "zemlyanika", "Земляника"],
     ["EDITORIAL", "bumazhnaya-skazka", "Бумажная сказка"],
+    ["EDITORIAL", "veter", "Ветер"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -182,7 +183,7 @@ test("Zemlyanika keeps its own artwork and uses portraits only in the demo", asy
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 32);
+  assert.equal(editorialThemes.length, 33);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

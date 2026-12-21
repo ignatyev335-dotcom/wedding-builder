@@ -36,7 +36,7 @@ export default async function EditorialDemoPage({ params }: Props) {
     <div data-folk-demo={folk ? "" : undefined}>
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
-        <span className={styles.note}>Пример · {theme.name} · {!selectable ? "Архив" : theme.code === "WHISPER" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <span className={styles.note}>Пример · {theme.name} · {!selectable ? "Архив" : theme.code === "WHISPER" || theme.slug === "veter" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <a href={selectable ? `/create?theme=${theme.slug}` : "/create"} className={styles.use}>
           Создать своё <ArrowUpRight size={16} aria-hidden="true" />
         </a>

@@ -154,7 +154,7 @@ export async function readPublishedInvitation(site: PublicSite) {
 }
 
 function coverDetails(invitation: WeddingBuilderData) {
-  return { theme: invitation.currentTheme, hasPhoto: hasCoverPhoto(invitation) };
+  return { theme: invitation.currentTheme, edition: invitation.photoComposer?.edition, hasPhoto: hasCoverPhoto(invitation) };
 }
 type Cover = ReturnType<typeof coverDetails>;
 
@@ -210,7 +210,7 @@ function previousDesign(current: Pick<PublicSite, "status" | "publishedSnapshot"
   }
   return last ? {
     theme: last.theme,
-    photoFreeLegacy: requiresCoverPhoto(last.theme) && !last.hasPhoto,
+    photoFreeLegacy: requiresCoverPhoto(last.theme,last.edition) && !last.hasPhoto,
   } : null;
 }
 
@@ -230,7 +230,7 @@ async function premiumLocked(tx: Database, siteId: string, candidate: Cover, pre
 
 function needsCover(candidate: Cover, previous: ReturnType<typeof previousDesign>) {
   const grandfathered = previous?.photoFreeLegacy && previous.theme === candidate.theme;
-  return requiresCoverPhoto(candidate.theme) && !candidate.hasPhoto && !grandfathered;
+  return requiresCoverPhoto(candidate.theme,candidate.edition) && !candidate.hasPhoto && !grandfathered;
 }
 
 // Compare the allowlisted guest fields *before and after* a content write,

@@ -109,8 +109,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   // Publish can use it without waiting for another client-side request.
   const publication = usePublicationState(initialData.siteId, draftVersion,
     ready && tab === "publish" && !visualPreview, initialPublication);
-  const hasPhoto = useWeddingStore(hasCoverPhoto);
-  const next = nextScreen(screen.step === "design" ? {...screen,area:design} : screen, requiresCoverPhoto(designTheme) && !hasPhoto, availableDesign);
+  const missingPhoto = useWeddingStore(state=>requiresCoverPhoto(state.currentTheme,state.photoComposer?.edition) && !hasCoverPhoto(state));
+  const next = nextScreen(screen.step === "design" ? {...screen,area:design} : screen, missingPhoto, availableDesign);
   const names = useWeddingStore((state) => [state.partnerOneName, state.partnerTwoName].filter(Boolean).join(" и "));
   const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
   const problem = sync.phase === "error" || sync.phase === "conflict";
