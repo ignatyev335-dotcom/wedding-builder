@@ -10,14 +10,14 @@ import { useDirectory } from "./directory-tools";
 import s from "./clients-directory.module.css";
 
 export function ClientsDirectory({ initial, filter }: { filter:string; initial: Awaited<ReturnType<typeof clients>> }) {
-  const { rows: visible, refresh, search, pager } = useDirectory(initial, clients, filter);
+  const { rows: visible, refresh, search, pager, remember } = useDirectory("users", initial, clients, filter);
   const [busy, setBusy] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ text: string; error: boolean } | null>(null);
 
   async function remove(client: AdminClient) {
     if (busy) return;
     if (!window.confirm(client.sitesCount
-      ? "Удалить профиль и все его приглашения? Это действие нельзя отменить."
+      ? "Удалить профиль и все его приглашения (" + client.sitesCount + ")? Это действие нельзя отменить."
       : "Удалить профиль без приглашений? Это действие нельзя отменить.")) return;
     setBusy(client.id);
     setFeedback(null);
@@ -49,7 +49,7 @@ export function ClientsDirectory({ initial, filter }: { filter:string; initial: 
         </div>
         <span className={s.projectCount}>Приглашений: <b>{client.sitesCount}</b></span>
         <div className={s.actions}>
-          {client.sitesCount > 0 && <Link prefetch={false} href={`/admin/dashboard?section=projects&owner=${encodeURIComponent(client.id)}`}>
+          {client.sitesCount > 0 && <Link onClick={() => remember(client.id)} prefetch={false} href={`/admin/dashboard?section=projects&owner=${encodeURIComponent(client.id)}`}>
             К приглашениям <ArrowRight size={14} aria-hidden="true"/>
           </Link>}
           {client.protected ? <small>Владелец</small> : <details className={s.menu}>

@@ -204,8 +204,18 @@ export function VisualEditorClient({
       event.returnValue = "";
     };
 
+    const guardNavigation = (event: MouseEvent) => {
+      if (!isDirty || event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (!link || link.target === "_blank" || link.getAttribute("href")?.startsWith("#")) return;
+      if (!window.confirm("В черновике есть несохранённые изменения. Уйти без сохранения?")) event.preventDefault();
+    };
+    document.addEventListener("click", guardNavigation, true);
     window.addEventListener("beforeunload", warnBeforeLeave);
-    return () => window.removeEventListener("beforeunload", warnBeforeLeave);
+    return () => {
+      document.removeEventListener("click", guardNavigation, true);
+      window.removeEventListener("beforeunload", warnBeforeLeave);
+    };
   }, [isDirty]);
 
   const updateDraft = <Key extends keyof VisualEditorDraft>(

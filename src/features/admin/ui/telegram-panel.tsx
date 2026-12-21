@@ -37,7 +37,7 @@ export function TelegramPanel({ initial }: { initial: Status }) {
           {new Date(state.latest.at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"})} МСК</> : "Отправок ещё не было"}</dd></div>
       </dl>
       <div className={s.screenTabs}>
-        <button disabled={!!pending} onClick={()=>run("check")}>{pending === "check" ? "Проверяем…" : "Проверить связь"}</button>
+        {state.configured && <button disabled={!!pending} onClick={()=>run("check")}>{pending === "check" ? "Проверяем…" : "Проверить связь"}</button>}
         {state.configured && <button disabled={!!pending} onClick={()=>run(state.paused ? "resume" : "pause")}>
           {state.paused ? "Возобновить" : "Приостановить"}
         </button>}

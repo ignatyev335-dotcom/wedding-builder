@@ -20,8 +20,6 @@ import { projects, clients } from "@/features/admin/server/directory";
 import { AdminSitesPanel } from "@/features/admin/ui/admin-sites-panel";
 import { CatalogWorkspace } from "@/features/admin/ui/catalog-workspace";
 import { ClientsDirectory } from "@/features/admin/ui/clients-directory";
-import { ProductVisualEditor } from "@/features/admin/ui/product-visual-editor";
-import { defaultProductVisualConfig, parseProductVisualConfig, productVisualSettingKey } from "@/features/platform-visual/config";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
 
@@ -51,9 +49,8 @@ export default async function AdminDashboardPage({ searchParams }: {
       {active === "projects" && <Projects ownerId={ownerId} filter={directoryFilter("projects", filter)} />}
       {active === "users" && <Clients filter={directoryFilter("users", filter)} />}
       {active === "catalog" && <Catalog />}
-      {active === "product" && <Product />}
       {active === "telegram" && <>
-        <WorkspaceHeading index="Платформа" title="Уведомления" description="Telegram сообщает парам о новых ответах гостей."/>
+        <WorkspaceHeading index="Платформа" title="Telegram" description="Бот сообщает парам о новых ответах гостей. Приостановка затронет все приглашения."/>
         <TelegramPanel initial={await telegramStatus()}/>
       </>}
       {active === "logs" && <Logs />}
@@ -92,25 +89,26 @@ async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewP
     <AdminOverview {...overviewLinks} period={period} mode="live" heading="Обзор"
       telegram={!bot ? undefined : !bot.configured ? "Не подключён" : bot.paused ? "На паузе"
         : bot.latest?.ok === false ? "Ошибка отправки" : "Настроен"}
-      metrics={productMetrics} health={serviceHealth} refreshHref={overviewLinks.periodHref[period]} />
-    <section className={s.paper} aria-labelledby="projects-title">
-      <header><div><h2 id="projects-title">Новые приглашения</h2></div>
-        <Link href={workspaceHref("projects")} prefetch={false}>Все <ArrowRight size={15} aria-hidden="true"/></Link>
-      </header>
-      {recentSites === null && <p className={s.empty}>Список проектов сейчас недоступен. Обновите страницу позже.</p>}
-      {recentSites?.length === 0 && <p className={s.empty}>Новые приглашения появятся здесь после создания.</p>}
-      {recentSites?.map(site => (
-        <Link className={s.ledgerRow} href={`/admin/visual-editor?siteId=${encodeURIComponent(site.id)}`} prefetch={false} key={site.id}>
-          <span className={s.ledgerIcon}><BookOpen size={16} aria-hidden="true"/></span>
-          <span className={s.ledgerLabel}>
-            <strong>{[site.data?.partnerOneName, site.data?.partnerTwoName].filter(Boolean).join(" и ") || "Без имён"}</strong>
-            <small>Записей гостей: {formatter.format(site._count.guests)}</small>
-          </span>
-          <span className={s.status} data-state={site.status}>{statusLabels[site.status]}</span>
-          <ArrowUpRight size={15} aria-hidden="true"/>
-        </Link>
-      ))}
-    </section>
+      metrics={productMetrics} health={serviceHealth} refreshHref={overviewLinks.periodHref[period]}>
+      <section className={s.paper} aria-labelledby="projects-title">
+        <header><div><h2 id="projects-title">Новые приглашения</h2></div>
+          <Link href={workspaceHref("projects")} prefetch={false}>Все <ArrowRight size={15} aria-hidden="true"/></Link>
+        </header>
+        {recentSites === null && <p className={s.empty}>Список проектов сейчас недоступен. Обновите страницу позже.</p>}
+        {recentSites?.length === 0 && <p className={s.empty}>Новые приглашения появятся здесь после создания.</p>}
+        {recentSites?.map(site => (
+          <Link className={s.ledgerRow} href={`/admin/visual-editor?siteId=${encodeURIComponent(site.id)}`} prefetch={false} key={site.id}>
+            <span className={s.ledgerIcon}><BookOpen size={16} aria-hidden="true"/></span>
+            <span className={s.ledgerLabel}>
+              <strong>{[site.data?.partnerOneName, site.data?.partnerTwoName].filter(Boolean).join(" и ") || "Без имён"}</strong>
+              <small>Записей гостей: {formatter.format(site._count.guests)}</small>
+            </span>
+            <span className={s.status} data-state={site.status}>{statusLabels[site.status]}</span>
+            <ArrowUpRight size={15} aria-hidden="true"/>
+          </Link>
+        ))}
+      </section>
+    </AdminOverview>
   </>;
 }
 
@@ -125,7 +123,7 @@ async function Projects({ ownerId, filter }: {ownerId?: string; filter:string}) 
 
 async function Clients({ filter }: {filter:string}) {
   return <>
-    <WorkspaceHeading index="Рабочий стол" title="Клиенты"/>
+    <WorkspaceHeading index="Рабочий стол" title="Клиенты" description="Найдите владельца по имени или почте и откройте его приглашения."/>
     <ClientsDirectory key={filter} filter={filter} initial={await clients("", filter)}/>
   </>;
 }
@@ -137,15 +135,6 @@ async function Catalog() {
     select: { id: true, title: true, category: true, content: true },
   });
   return <CatalogWorkspace templates={templates} />;
-}
-
-async function Product() {
-  const item = await prisma.systemSetting.findUnique({ where: { key: productVisualSettingKey }, select: { value: true } });
-  return <>
-    <WorkspaceHeading index="Наполнение" title="Тексты сайта"
-      description="Главная, создание приглашения и конструктор. Правки на этих экранах не меняют приглашения клиентов." />
-    <ProductVisualEditor defaults={defaultProductVisualConfig} initialConfig={parseProductVisualConfig(item?.value)} />
-  </>;
 }
 
 const sections: Record<string,string> = {

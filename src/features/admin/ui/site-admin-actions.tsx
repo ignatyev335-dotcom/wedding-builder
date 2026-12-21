@@ -4,11 +4,12 @@ import { ArchiveRestore, Loader2, Power, Trash2 } from "lucide-react";
 import { useState } from "react";
 
 export function SiteAdminActions({
-  siteId, couple,
+  siteId, couple, onPending,
   isArchived,
   onStatusChange,
   onRemove,
 }: {
+  onPending: (saving: boolean) => void;
   siteId: string;
   couple: string;
   isArchived: boolean;
@@ -22,6 +23,7 @@ export function SiteAdminActions({
     if (!window.confirm(isArchived
       ? "Вернуть «" + couple + "» в черновики? Гости не увидят приглашение до повторной публикации."
       : "Убрать «" + couple + "» в архив? Ссылка перестанет открываться у гостей. Ответы сохранятся.")) return;
+    onPending(true);
     setIsLoading(true);
     setMessage("");
     try {
@@ -41,6 +43,7 @@ export function SiteAdminActions({
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Не удалось изменить статус.");
     } finally {
+      onPending(false);
       setIsLoading(false);
     }
   };
@@ -49,6 +52,7 @@ export function SiteAdminActions({
     if (!window.confirm("Удалить приглашение «" + couple + "» вместе с ответами гостей? Это действие нельзя отменить.")) {
       return;
     }
+    onPending(true);
     setIsLoading(true);
     setMessage("");
     try {
@@ -65,6 +69,7 @@ export function SiteAdminActions({
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "Не удалось удалить сайт.");
     } finally {
+      onPending(false);
       setIsLoading(false);
     }
   };

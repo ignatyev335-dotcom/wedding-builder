@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 
 const series = ["Приглашения", "Аккаунты", "Ответы гостей"];
 const count = text => Number(text.replace(/\s/gu, ""));
-const activeSections = ["overview", "insights", "projects", "users", "editor", "catalog", "product", "logs"];
-export const retiredSections = ["analytics", "monetization", "settings", "email"];
+const activeSections = ["overview", "insights", "projects", "users", "catalog", "logs"];
+export const retiredSections = ["analytics", "monetization", "settings", "email", "product"];
 
 export async function assertRetiredAdminRoutes(page, base) {
   for (const id of retiredSections) {
@@ -31,11 +31,14 @@ export async function assertAdminNavigation(page, base) {
   const nav = page.getByRole("navigation", { name: "Разделы админки" });
   let mobileMenu;
   if (!(await nav.isVisible())) {
-    mobileMenu = page.getByText("Разделы", { exact: true });
+    mobileMenu = page.getByText("Ещё", { exact: true });
     await mobileMenu.click();
   }
   const hrefs = await nav.getByRole("link").evaluateAll(links => links.map(link => link.href));
-  assert.deepEqual(hrefs.map(href => workspaceTarget(href, base)).sort(), activeSections.map(id => id === "editor" && base === "/admin/dashboard" ? "telegram" : id).sort(),
+  if (mobileMenu) hrefs.push(...await page.locator("header > div:has(> details) > a").evaluateAll(
+    links => links.map(link => link.href)));
+  const expected = base === "/admin/dashboard" ? [...activeSections, "telegram"] : [...activeSections];
+  assert.deepEqual(hrefs.map(href => workspaceTarget(href, base)).sort(), expected.sort(),
     "Show only active admin sections in the navigation");
   if (mobileMenu) await mobileMenu.click();
 }
@@ -104,7 +107,7 @@ export async function checkAdminOverview(page, mode) {
   await dashboard.waitFor({ timeout: 7500 });
   const area = name => dashboard.getByRole("region", { name, exact: true });
   const base = mode === "demo" ? "/admin/demo" : "/admin/dashboard";
-  await dashboard.getByRole("heading", { name: /^Обзор Пара зовёт/u, level: 1 }).waitFor();
+  await dashboard.getByRole("heading", { name: /^Обзор(?: Пара зовёт)?/u, level: 1 }).waitFor();
   const health = area("Состояние сервиса");
   if (mode === "demo") {
     await health.getByText("В демо измерения отключены").waitFor();
@@ -120,7 +123,10 @@ export async function checkAdminOverview(page, mode) {
   const periods = chart.getByRole("navigation", { name: "Период графика" });
   const current = periods.locator('[aria-current="page"]');
   assert.equal(await current.innerText(), "30 дней");
-  const allTime = await area("Сводка по платформе").innerText();
+  const summary = dashboard.locator('[aria-label="Сводка по платформе"]');
+  if (!await summary.isVisible()) await dashboard.getByText("Итоги за всё время", { exact:true }).click();
+  await summary.waitFor();
+  const allTime = await summary.textContent();
   const controls = chart.getByRole("group", { name: "Показатель графика" });
   for (const days of [7, 90, 30]) {
     const name = days + " дней";
@@ -128,7 +134,7 @@ export async function checkAdminOverview(page, mode) {
     await page.waitForURL(url => url.pathname === base && url.searchParams.get("period") === String(days)
       && !url.searchParams.has("section"));
     await current.filter({ hasText: name }).waitFor();
-    assert.equal(await area("Сводка по платформе").innerText(), allTime, "Period must not change lifetime totals");
+    assert.equal(await summary.textContent(), allTime, "Period must not change lifetime totals");
     const totals = await checkDayTable(chart, days);
     assert.ok(totals[0] > 0, "The recently created invitation is missing");
     for (const [index, label] of series.entries()) {

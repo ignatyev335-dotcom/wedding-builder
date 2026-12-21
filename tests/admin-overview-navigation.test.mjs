@@ -30,7 +30,7 @@ test("period and action links never bridge demo into live admin", () => {
 
 test("retired sections redirect inside the current mode; analytics points to the one real graph", async () => {
   const { getRetiredAdminSectionHref } = await import("../src/features/admin/lib/overview-navigation.ts");
-  for (const section of ["settings", "email", "monetization"]) {
+  for (const section of ["settings", "email", "monetization", "product"]) {
     assert.equal(getRetiredAdminSectionHref("live", section), "/admin/dashboard");
     assert.equal(getRetiredAdminSectionHref("demo", section), "/admin/demo");
   }

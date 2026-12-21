@@ -16,6 +16,7 @@ import {
 import { VisualEditorClient } from "@/features/admin/ui/visual-editor-client";
 import { designName } from "@/features/admin/lib/design-name";
 import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { DirectoryReturn } from "@/features/admin/ui/directory-tools";
 import { parseSiteExtras } from "@/features/constructor/lib/site-extras";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
@@ -101,6 +102,7 @@ export default async function VisualEditorPage({ searchParams }: VisualEditorPag
 
   return (
     <AdminWorkspace active="editor">
+      <DirectoryReturn section="projects" target={selectedSite.id}/>
       <WorkspaceHeading index="Приглашения / Редактор" title="Редактор приглашений"
         description="Правки здесь не меняют приглашение, которое уже видят гости.">
         <a className={styles.editorLink} href={`/wedding/${encodeURIComponent(selectedSite.slug)}${published ? "" : "?preview=1"}`}

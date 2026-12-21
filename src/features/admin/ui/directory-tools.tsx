@@ -1,17 +1,43 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { Search } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowLeft, Search } from "lucide-react";
 import s from "./clients-directory.module.css";
 
 type Page<T> = { rows: T[]; more: boolean };
 
-export function useDirectory<T>(initial: Page<T>, load: (q:string, filter:string, page:number, owner?:string)=>Promise<Page<T>>, initialFilter:string, owner?:string) {
+// Keep only the two most recent list positions in this tab, never in URLs or local storage.
+type Position = { owner?: string; href: string; query: string; filter: string; page: number; top: number; target: string };
+const positions = new Map<string, Position>();
+
+export function DirectoryReturn({ section, target }: { section: "projects" | "users"; target: string }) {
+  const saved = positions.get(section);
+  const href = saved?.target === target ? saved.href : "/admin/dashboard?section=" + section;
+  return <Link className={s.returnLink} href={href} prefetch={false}>
+    <ArrowLeft size={16} aria-hidden/>{section === "users" ? "К клиентам" : "К приглашениям"}
+  </Link>;
+}
+
+export function useDirectory<T>(section: "users" | "projects", initial: Page<T>, load: (q:string, filter:string, page:number, owner?:string)=>Promise<Page<T>>, initialFilter:string, owner?:string) {
+  const [saved] = useState(() => {
+    const entry = positions.get(section);
+    return entry && entry.owner === owner && entry.filter === initialFilter ? entry : undefined;
+  });
+  const restore = useRef(saved);
   const [results, setResults] = useState(initial);
-  const [params, change] = useState({ query: "", filter: initialFilter, page: 0, revision: 0 });
+  const [params, change] = useState({ query: saved?.query ?? "", filter: initialFilter, page: saved?.page ?? 0, revision: saved ? 1 : 0 });
   const [error, fail] = useState(false);
-  const [pending, busy] = useState(false);
+  const [pending, busy] = useState(!!saved);
   const { query, filter, page, revision } = params;
+  function remember(target: string) {
+    positions.set(section, { owner, href: location.pathname + location.search, query, filter, page, top: window.scrollY, target });
+  }
+  useEffect(() => {
+    if (pending || !restore.current) return;
+    window.scrollTo(0, restore.current.top);
+    restore.current = undefined;
+  }, [pending]);
   const refresh = useCallback((next: Partial<typeof params> = {}) => {
     if (next.filter !== undefined) {
       const url = new URL(location.href);
@@ -19,10 +45,11 @@ export function useDirectory<T>(initial: Page<T>, load: (q:string, filter:string
       else url.searchParams.delete("filter");
       window.history.replaceState(null, "", url);
     }
+    positions.delete(section);
     busy(true);
     fail(false);
     change(prev => ({ ...prev, ...next, revision: prev.revision + 1 }));
-  }, []);
+  }, [section]);
   useEffect(() => {
     if (!revision) return;
     let stale = false;
@@ -65,12 +92,12 @@ export function useDirectory<T>(initial: Page<T>, load: (q:string, filter:string
   }
   const pager = <div className={s.pager} role="status">
     {error ? <button onClick={()=>refresh()}>Не удалось загрузить. Повторить</button>
-      : pending ? "Ищем…" : !results.rows.length ? <>Ничего не найдено.{(query || filter) && <button onClick={()=>refresh({query:"",filter:"",page:0})}>Сбросить фильтры</button>}</>
+      : pending ? "Ищем…" : !results.rows.length ? <><span>Ничего не найдено.</span>{(query || filter) && <button onClick={()=>refresh({query:"",filter:"",page:0})}>Сбросить фильтры</button>}</>
       : (page > 0 || results.more) && <>
         <button disabled={!page} onClick={()=>refresh({page:page-1})}>Назад</button>
         Страница {page+1}
         <button disabled={!results.more} onClick={()=>refresh({page:page+1})}>Далее</button>
       </>}
   </div>;
-  return { rows: error || pending ? [] : results.rows, refresh, search, pager };
+  return { rows: error || pending ? [] : results.rows, refresh, search, pager, remember };
 }

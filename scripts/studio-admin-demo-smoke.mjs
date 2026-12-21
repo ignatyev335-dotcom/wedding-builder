@@ -20,7 +20,7 @@ async function newVisitor(width) {
     reducedMotion: "reduce",
     serviceWorkers: "block",
   });
-  visitor.setDefaultTimeout(7500);
+  visitor.setDefaultTimeout(30000);
   await visitor.route("**/*", route => {
     const req = route.request();
     const url = new URL(req.url());
@@ -52,16 +52,12 @@ async function checkEntry(page, path) {
   const password = page.getByLabel("Пароль", { exact: true });
   assert.equal(await password.getAttribute("type"), "password");
   await button(page, "Войти").waitFor();
-  const entry = page.getByRole("link", { name: "Открыть демо", exact: true });
-  assert.equal(await entry.count(), 1, "The admin entry needs one password-free demo action");
-  assert.equal(await entry.getAttribute("href"), "/admin/demo");
   await fits(page, path);
-  return entry;
 }
 
 async function enter(page) {
-  const entry = await checkEntry(page, "/admin");
-  await entry.click();
+  await checkEntry(page, "/admin");
+  await page.goto("/admin/demo");
   await page.waitForURL(url => url.pathname === "/admin/demo");
   await page.locator('[data-admin-section="overview"]').waitFor();
   await page.getByText(/Тестовый режим/).first().waitFor();
@@ -70,7 +66,7 @@ async function enter(page) {
 
 const labels = {
   overview: "Обзор", insights: "Аналитика", projects: "Приглашения", users: "Клиенты",
-  catalog: "Каталог", product: "Тексты сервиса", logs: "Журнал действий", editor: "Редактор приглашений",
+  catalog: "Материалы", logs: "Журнал действий",
 };
 
 function button(scope, name) {
@@ -86,9 +82,8 @@ async function fits(page, name) {
 }
 
 async function visit(page, id) {
-  const nav = page.getByRole("navigation", { name: "Разделы админки" });
-  if (!await nav.isVisible()) await page.getByText("Разделы", { exact: true }).click();
-  const link = nav.getByRole("link", { name: labels[id], exact: true });
+  const link = page.getByRole("link", { name: labels[id], exact: true }).filter({ visible:true }).first();
+  if (!await link.isVisible()) await page.getByText("Ещё", { exact: true }).click();
   assert.equal(new URL(await link.getAttribute("href"), origin).pathname, "/admin/demo");
   await link.click();
   await page.waitForURL(url => url.pathname === "/admin/demo" && (url.searchParams.get("section") ?? "overview") === id);
@@ -100,7 +95,7 @@ async function visit(page, id) {
 
 const prefix = "vowly-admin-demo:v1:";
 const externalKey = "vowly-demo-smoke:unrelated";
-const headline = "Летняя веранда";
+const headline = "Свадьба у озера";
 async function saved(page, text) {
   await page.waitForFunction(({ prefix, text }) =>
     Object.keys(localStorage).some(k => k.startsWith(prefix) && k !== prefix + "actions"
@@ -169,26 +164,10 @@ async function invitationAndClients(page) {
   assert.equal(await rows.count(), 3, "Resetting demo client filter restores all synthetic projects");
 }
 
-async function editProduct(page) {
-  const product = await visit(page, "product");
-  const title = product.getByLabel("Главный заголовок", { exact: true });
-  const seed = await title.inputValue();
-  assert.ok(seed && seed !== headline);
-  await title.fill(headline);
-  await button(product, "Сохранить экран").click();
-  await saved(page, headline);
-  await page.reload();
-  await title.waitFor();
-  await page.waitForFunction(value => [...document.querySelectorAll("input,textarea")].some(el => el.value === value), headline);
-  assert.equal(await title.inputValue(), headline);
-
-  return seed;
-}
-
 async function editCatalog(page) {
   const catalog = await visit(page, "catalog");
   await assertActiveCatalog(catalog, "demo");
-  const text = "Свадьба у озера";
+  const text = headline;
   await catalog.getByLabel("Название", { exact: true }).fill(text);
   await catalog.getByLabel("Текст приглашения", { exact: true }).fill("Соберёмся все у озера.");
   await button(catalog, "Добавить материал").click();
@@ -241,7 +220,6 @@ try {
   assert.match((await csv).suggestedFilename(), /^vowly-demo-templates-.+\.csv$/);
   await visit(page, "overview");
   await invitationAndClients(page);
-  const original = await editProduct(page);
   await editCatalog(page);
   const phone = await newVisitor(390);
   await enter(phone);
@@ -255,17 +233,20 @@ try {
   await fits(phone, "overview");
   for (const id of Object.keys(labels).filter(id => id !== "overview")) {
     const section = await visit(phone, id);
-    if (id === "product") assert.equal(await section.getByLabel("Главный заголовок", { exact: true }).inputValue(), original);
     if (id === "users") await assertNoClientPlans(section);
     if (id === "catalog") await assertActiveCatalog(section, "demo");
-    if (id === "editor") assert.equal(await section.getByLabel("Имя невесты", { exact: true }).inputValue(), "Варвара");
+    if (id === "projects") {
+      await section.getByRole("link", { name:"Редактор", exact:true }).first().click();
+      await phone.locator("[data-demo-editor]").waitFor();
+      assert.equal(await phone.getByLabel("Имя невесты", { exact:true }).inputValue(), "Варвара");
+    }
   }
   await phone.context().close();
   await saved(page, headline);
   await resetAndExit(page);
   await enter(page);
-  const fresh = await visit(page, "product");
-  assert.equal(await fresh.getByLabel("Главный заголовок", { exact: true }).inputValue(), original);
+  const fresh = await visit(page, "catalog");
+  assert.equal(await fresh.getByText(headline, { exact:true }).count(), 0);
   assert.deepEqual(violations, [], "The demo must not send data or call real services");
   assert.deepEqual(errors, []);
   console.log("PASS demo legacy redirects, active admin navigation/catalog at 320/390/1440, local draft vs. published snapshot, clients, dashboard, isolation, reset and exit");

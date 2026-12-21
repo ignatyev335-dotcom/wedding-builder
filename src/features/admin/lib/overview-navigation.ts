@@ -14,7 +14,7 @@ const adminBase = (mode: Mode) => mode === "demo" ? "/admin/demo" : "/admin/dash
 
 export function getRetiredAdminSectionHref(mode: Mode, section: string | string[] | undefined) {
   if (section === "analytics") return adminBase(mode) + "#admin-dynamics";
-  return section === "monetization" || section === "settings" || section === "email" ? adminBase(mode) : null;
+  return section === "product" || section === "monetization" || section === "settings" || section === "email" ? adminBase(mode) : null;
 }
 
 export function getAdminOverviewLinks(mode: Mode) {

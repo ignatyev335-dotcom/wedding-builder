@@ -132,7 +132,7 @@ export function InvitationInsights({ snapshot, visits, demo = false, traffic = f
     </header>
     {!demo && <div className={s.trafficTabs} role="group" aria-label="Отчёты">
       <button aria-pressed={!traffic} onClick={() => selectTraffic(false)}>Приглашения</button>
-      <button aria-pressed={traffic} onClick={() => selectTraffic(true)}>Трафик</button>
+      <button aria-pressed={traffic} onClick={() => selectTraffic(true)}>Яндекс Метрика</button>
     </div>}
     {traffic ? <TrafficPanel days={days} key={days}/> : report
       ? <ProjectReport report={report} days={days} visits={visits} demo={demo} sort={sort} setSort={setSort}/>

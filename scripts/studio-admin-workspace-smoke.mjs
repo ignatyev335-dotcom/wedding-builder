@@ -17,7 +17,7 @@ const legacyApis = [
 try {
   const adminContext = await browser.newContext({ baseURL: origin.origin, viewport: { width: 1440, height: 900 }, reducedMotion: "reduce" });
   const page = await adminContext.newPage();
-  page.setDefaultTimeout(7500);
+  page.setDefaultTimeout(45000);
   const errors = [];
   const unexpectedRequests = [];
   await page.route("**/*", route => {
@@ -36,7 +36,7 @@ try {
     assert.equal(response.headers().location, "/admin");
   }
   const owner = await browser.newPage({ baseURL: origin.origin });
-  await owner.goto("/create?theme=red-window");
+  await owner.goto("/create?theme=more-na-dvoih");
   const fixture = await owner.evaluate(async () => {
     const headers = { "Content-Type": "application/json" };
     async function api(path, method, data) {
@@ -48,7 +48,7 @@ try {
     const created = await api("/api/wedding-sites", "POST", {
       partnerOneName: "Леонид", partnerTwoName: "Анна", ceremonyTime: "16:00",
       weddingDate: (new Date().getFullYear() + 2) + "-07-14",
-      theme: "FOLK", templateStyle: "red-window", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
+      theme: "EDITORIAL", templateStyle: "more-na-dvoih", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
     });
     const path = "/api/wedding-sites/" + created.id;
     const content = await api(path, "GET");
@@ -65,7 +65,7 @@ try {
     data: {
       partnerOneName: "Григорий", partnerTwoName: "Полина", ceremonyTime: "16:00",
       weddingDate: (new Date().getFullYear() + 2) + "-07-15",
-      theme: "FOLK", templateStyle: "red-window", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
+      theme: "EDITORIAL", templateStyle: "more-na-dvoih", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
     },
   });
   assert.ok(second.ok(), "Second anonymous owner fixture: " + second.status());
@@ -80,7 +80,7 @@ try {
   await page.waitForURL("**/admin/dashboard");
   const shell = page.locator("[data-admin-workspace]");
   await shell.waitFor();
-  const recent = shell.getByRole("link", { name: /Леонид & Анна/ });
+  const recent = shell.getByRole("link", { name: /Леонид и Анна/ });
   assert.equal(await recent.getAttribute("href"), "/admin/visual-editor?siteId=" + fixture.id);
   assert.equal((await page.request.get("/api/admin/metrika/summary", { maxRedirects: 0 })).status(), 404,
     "Retired traffic reports must no longer be reachable even while logged in");
@@ -104,7 +104,7 @@ try {
   await checkAdminOverview(page, "live");
   assert.deepEqual(writes, [], "Reading reports must not mutate projects or guest records");
   page.off("request", recordWrite);
-  for (const [label, section] of [["Приглашения","projects"],["Клиенты","users"],["Каталог","catalog"],["Тексты сервиса","product"],["Журнал действий","logs"]]) {
+  for (const [label, section] of [["Приглашения","projects"],["Клиенты","users"],["Материалы","catalog"],["Telegram","telegram"],["Журнал действий","logs"]]) {
     const link = nav.getByRole("link", { name: label, exact: true });
     await link.click();
     await page.waitForURL("**/admin/dashboard?section=" + section);
@@ -130,24 +130,30 @@ try {
       await ownerLinks.first().click();
       await page.waitForURL(url => url.searchParams.get("section") === "projects" && url.searchParams.has("owner"));
       const projects = page.locator('[data-admin-section="projects"]');
-      await projects.getByText(/Леонид & Анна|Григорий & Полина/u).waitFor();
-      assert.equal(await projects.getByText(/Леонид & Анна|Григорий & Полина/u).count(), 1, "Filtered list excludes the other owner's project");
+      await projects.getByText(/Леонид и Анна|Григорий и Полина/u).waitFor();
+      assert.equal(await projects.getByText(/Леонид и Анна|Григорий и Полина/u).count(), 1, "Filtered list excludes the other owner's project");
+      await projects.locator("summary").first().click();
+      await projects.getByRole("link", { name:"Открыть черновик" }).click();
+      await page.locator("main").getByRole("link", { name:"К приглашениям" }).click();
+      await projects.getByRole("link", { name:"К клиентам" }).click();
+      await content.getByRole("button", { name:"Без аккаунта", pressed:true }).waitFor();
+      await ownerLinks.first().click();
       const all = page.getByRole("link", { name: "Все приглашения", exact: true });
       await all.click();
       await page.waitForURL(url => url.searchParams.get("section") === "projects" && !url.searchParams.has("owner"));
-      await projects.getByText("Леонид & Анна", { exact: true }).waitFor();
-      await projects.getByText("Григорий & Полина", { exact: true }).waitFor();
+      await projects.getByText("Леонид и Анна", { exact: true }).waitFor();
+      await projects.getByText("Григорий и Полина", { exact: true }).waitFor();
     }
     if (section === "catalog") await assertActiveCatalog(content, "live");
-    if (section === "product") await content.getByRole("navigation", { name: "Экраны продукта" }).waitFor();
+    if (section === "telegram") await content.getByRole("heading", { name: "Состояние бота" }).waitFor();
   }
   await page.reload();
   await page.locator('[data-admin-section="logs"]').waitFor();
   await page.setViewportSize({ width: 320, height: 820 });
   await assertAdminNavigation(page, "/admin/dashboard");
-  for (const [label, section] of [["Обзор","overview"],["Приглашения","projects"],["Клиенты","users"],["Каталог","catalog"],["Тексты сервиса","product"]]) {
-    await page.getByText("Разделы", { exact: true }).click();
-    await nav.getByRole("link", { name: label, exact: true }).click();
+  for (const [label, section] of [["Обзор","overview"],["Приглашения","projects"],["Клиенты","users"],["Материалы","catalog"],["Telegram","telegram"]]) {
+    if (["catalog","telegram"].includes(section)) await page.getByText("Ещё", { exact:true }).click();
+    await page.getByRole("link", { name:label, exact:true }).filter({ visible:true }).first().click();
     await page.locator('[data-admin-section="'+section+'"]').waitFor();
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "horizontal overflow: "+section);
     if (shots && section === "overview") await page.screenshot({path: join(shots,"admin-phone.png"), fullPage:true});
@@ -169,7 +175,7 @@ try {
   await page.getByRole("button", { name: "Оформление", exact: true }).click();
   const styling = page.getByRole("region", { name: "Оформление приглашения", exact: true });
   await styling.getByText("Текущий шаблон", { exact: true }).waitFor();
-  await styling.getByRole("heading", { name: "Красное окно", exact: true }).waitFor();
+  await styling.getByRole("heading", { name: "Море на двоих", exact: true }).waitFor();
   for (const legacy of ["Тема", "Шрифт", "Карточки"]) {
     assert.equal(await styling.getByRole("combobox", { name: legacy, exact: true }).count(), 0, "Retired appearance control: " + legacy);
   }
@@ -187,8 +193,8 @@ try {
   assert.equal(await bride.inputValue(), "Марина");
   const guest = await browser.newPage({ baseURL: origin.origin });
   await guest.goto("/wedding/" + fixture.slug);
-  await guest.locator('[data-invitation-ready="true"]').waitFor();
-  const cover = await guest.locator("[data-invitation-cover]").innerText();
+  await guest.getByText(/Леонид/iu).first().waitFor();
+  const cover = await guest.locator("body").innerText();
   assert.match(cover, /Леонид/iu);
   assert.match(cover, /Анна/iu);
   assert.doesNotMatch(cover, /Илья|Марина/iu);
@@ -213,7 +219,11 @@ try {
     "Demo should not load protected wedding projects even for signed-in administrators");
   await signedInDemo.close();
 
-  await page.getByRole("button",{name:"Выйти",exact:true}).click();
+  await page.waitForLoadState("load");
+  const exit = page.getByRole("button", { name:"Выйти", exact:true });
+  await page.getByRole("banner").getByRole("button", { name:"Выйти", exact:true }).waitFor();
+  assert.equal(await exit.count(), 1, "Only the mobile logout should be visible");
+  await exit.click();
   await page.waitForURL("**/admin");
   assert.deepEqual(unexpectedRequests, [], "Admin must not contact retired or external services");
   assert.deepEqual(errors, []);

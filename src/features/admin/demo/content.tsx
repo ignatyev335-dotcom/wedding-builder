@@ -13,7 +13,6 @@ import { createProductMetricDays, productMetricsTimeZone, type AdminProductMetri
 import { demoHref, type WorkspaceSection } from "../ui/workspace-nav";
 import s from "../ui/workspace.module.css";
 import { DemoCatalog } from "./catalog";
-import { DemoProduct } from "./product";
 import { DemoClients, DemoEditor, DemoProjects, demoClients, demoProjects } from "./projects";
 import { emptyActions, resetDemoState, useDemoResetRevision, useDemoState } from "./state";
 
@@ -56,7 +55,6 @@ function DemoSection({ active, projectId, ownerId, period, sampleAsOf }: DemoCon
     case "users": return <DemoClients />;
     case "editor": return <DemoEditor projectId={projectId} />;
     case "catalog": return <DemoCatalog />;
-    case "product": return <DemoProduct />;
     case "logs": return <DemoLog />;
     default: return <DemoOverview period={period} sampleAsOf={sampleAsOf} />;
   }
@@ -124,18 +122,19 @@ function DemoOverview({ period, sampleAsOf }: {
     templates: projects.map(project => ({ theme: sampleDesign(project.id), sites: 1 })),
   };
   return <>
-    <AdminOverview {...getAdminOverviewLinks("demo")} mode="demo" period={period} health={null} metrics={metrics} />
-    <section className={s.paper} aria-labelledby="sample-projects-title">
-      <header><div><span className={s.folio}>Приглашения</span><h2 id="sample-projects-title">Тестовые проекты</h2></div>
-        <Link href={demoHref("projects")} prefetch={false}>Все проекты <ArrowRight size={15} aria-hidden="true"/></Link></header>
-      {projects.length === 0 && <p className={s.empty}>Нет проектов. Создай черновик или сбрось демо.</p>}
-      {projects.slice(0, 5).map(project => (
-        <Link className={s.quickLink} key={project.id} href={`${demoHref("editor")}&project=${encodeURIComponent(project.id)}`} prefetch={false}>
-          <BookOpen size={16} aria-hidden="true"/><span><strong>{project.partnerOneName} и {project.partnerTwoName}</strong>
-            <small>{project.guestsCount} записей гостей</small></span><ArrowRight size={15} aria-hidden="true"/>
-        </Link>
-      ))}
-    </section>
+    <AdminOverview {...getAdminOverviewLinks("demo")} mode="demo" period={period} health={null} metrics={metrics}>
+      <section className={s.paper} aria-labelledby="sample-projects-title">
+        <header><div><h2 id="sample-projects-title">Новые приглашения</h2></div>
+          <Link href={demoHref("projects")} prefetch={false}>Все приглашения <ArrowRight size={15} aria-hidden="true"/></Link></header>
+        {projects.length === 0 && <p className={s.empty}>Нет проектов. Создай черновик или сбрось демо.</p>}
+        {projects.slice(0, 5).map(project => (
+          <Link className={s.quickLink} key={project.id} href={`${demoHref("editor")}&project=${encodeURIComponent(project.id)}`} prefetch={false}>
+            <BookOpen size={16} aria-hidden="true"/><span><strong>{project.partnerOneName} и {project.partnerTwoName}</strong>
+              <small>{project.guestsCount} записей гостей</small></span><ArrowRight size={15} aria-hidden="true"/>
+          </Link>
+        ))}
+      </section>
+    </AdminOverview>
   </>;
 }
 

@@ -1,6 +1,6 @@
 .overview {
   --brand:var(--green);
-  --teal:#087c75;
+  --teal:#476782;
   --gap: clamp(12px, 1.5vw, 18px);
   container-type: inline-size;
   display: grid;
@@ -108,7 +108,6 @@
 .links b { margin-left:auto; font-weight:600; text-align:right; }
 .links a svg { color:var(--muted); }
 .links a:hover { color:var(--green); background:var(--pale); }
-.overview .connections { margin-top:24px; }
 .overview dd { text-align: right; font-weight: 650; }
 .overview .templates { display: grid; gap: 16px; padding: 0; list-style: none; margin-top: 20px; }
 .templates li { display: grid; grid-template-columns: 1fr auto; gap: 7px; }
@@ -160,3 +159,17 @@
 }
 .overview .report { display:inline-flex; gap:6px; align-items:center; min-height:44px; font-size:14px; color:var(--brand); font-weight:600; }
 .report:hover { text-decoration:underline; }
+
+.services { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:20px; border-block:1px solid var(--line); }
+.services a { display:grid; grid-template-columns:1fr auto; align-items:center; gap:4px; padding:14px 6px; color:var(--muted); }
+.services b { grid-column:1; font-weight:600; color:var(--green); }
+.services svg { grid-area:1/2/3/3; }
+.services a:hover { background:var(--pale); }
+.lifetime > summary { padding:14px 0; font-weight:600; color:var(--green); }
+.health:target { outline:2px solid var(--green); outline-offset:2px; }
+@container (max-width:680px) {
+  .services { grid-template-columns:1fr; gap:0; }
+  .services a { display:flex; min-height:46px; gap:8px; padding:8px 0; font-size:13px; }
+  .services a + a { border-top:1px solid var(--line); }
+  .services b { margin-left:auto; }
+}

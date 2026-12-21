@@ -3,11 +3,18 @@
 import { ArrowRight, Eye, EyeOff } from "lucide-react";
 import { signIn } from "next-auth/react";
 import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 import s from "./workspace.module.css";
 
+// Both login paths require their client handlers before the first submission.
+const idle = () => () => {};
+function useLoginReady() {
+  return useSyncExternalStore(idle, () => true, () => false);
+}
+
 export function YandexAdminLogin() {
+  const ready = useLoginReady();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
   async function begin() {
@@ -21,7 +28,7 @@ export function YandexAdminLogin() {
     }
   }
   return <div className={s.loginForm}>
-    <button type="button" onClick={begin} disabled={pending}>
+    <button type="button" onClick={begin} disabled={!ready || pending}>
       {pending ? "Открываем Яндекс…" : "Войти с Яндекс ID"}<ArrowRight size={18} aria-hidden />
     </button>
     {error && <p className={s.loginError} role="alert">Не удалось открыть Яндекс. Повторите вход.</p>}
@@ -29,6 +36,7 @@ export function YandexAdminLogin() {
 }
 
 export function AdminLoginForm() {
+  const ready = useLoginReady();
   const router = useRouter();
   const [pending, setPending] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
@@ -75,7 +83,7 @@ export function AdminLoginForm() {
         </div>
       </div>
       {error && <p className={s.loginError} role="alert">{error}</p>}
-      <button type="submit" disabled={pending}>
+      <button type="submit" disabled={!ready || pending}>
         {pending ? "Проверяем доступ…" : "Войти"}<ArrowRight size={18} aria-hidden="true"/>
       </button>
     </form>

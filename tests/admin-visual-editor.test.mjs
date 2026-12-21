@@ -14,6 +14,7 @@ const stubs = new Map([
   ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>({id:'admin-test',role:'ADMIN'})"],
   ["@/lib/prisma", "export const prisma=globalThis.__visualEditorDb"],
   ["@/features/admin/ui/visual-editor-client", "export const VisualEditorClient='editor'"],
+  ["@/features/admin/ui/directory-tools", "export const DirectoryReturn='directory-return'"],
   ["@/features/admin/ui/admin-workspace", "export const AdminWorkspace='workspace', WorkspaceHeading='heading'"],
   ["@/features/admin/ui/workspace.module.css", "export default {}"],
 ]);

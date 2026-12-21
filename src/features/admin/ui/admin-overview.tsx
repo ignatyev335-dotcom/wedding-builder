@@ -2,6 +2,7 @@ import {
   ArrowRight, ChevronDown, Database, Eye, FlaskConical, MailCheck, PanelsTopLeft, RefreshCw, Users,
 } from "lucide-react";
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 import {
   productMetricsDays,
@@ -17,6 +18,7 @@ export type AdminOverviewProps = {
   periodHref: Record<AdminMetricsDays, string>;
   metrics: AdminProductMetrics | null;
   health: AdminServiceHealth | null;
+  children?: ReactNode;
   heading?: string;
   refreshHref?: string;
   insightsHref: string;
@@ -141,7 +143,7 @@ function Dynamics({ metrics, period, periodHref, mode }: Pick<AdminOverviewProps
   </section>;
 }
 
-function Status({ totals, mode, telegram }: Pick<AdminOverviewProps, "mode" | "telegram"> & {totals: AdminProductMetrics["totals"]}) {
+function Status({ totals, mode }: Pick<AdminOverviewProps, "mode"> & {totals: AdminProductMetrics["totals"]}) {
   const { sites, published, drafts, archived } = totals;
   const statuses = [
     { name:"Черновики", value:drafts, filter:"DRAFT" },
@@ -162,13 +164,6 @@ function Status({ totals, mode, telegram }: Pick<AdminOverviewProps, "mode" | "t
           {name}<b>{numbers(value)}</b><ArrowRight size={15} aria-hidden/>
         </Link>)}
     </div>
-    {mode === "live" && <>
-      <h2 className={s.connections}>Подключения</h2>
-      <div className={s.links}>
-        <Link prefetch={false} href="/admin/dashboard?section=insights&report=traffic">Яндекс Метрика<b>Трафик</b><ArrowRight size={15} aria-hidden/></Link>
-        <Link prefetch={false} href="/admin/dashboard?section=telegram">Telegram<b>{telegram ?? "Нет данных"}</b><ArrowRight size={15} aria-hidden/></Link>
-      </div>
-    </>}
   </section>;
 }
 
@@ -237,16 +232,26 @@ export function AdminOverview(props: AdminOverviewProps) {
       {health?.freeMB != null && health.freeMB < 2048 && <a href="#admin-health">Свободно менее 2 ГБ на диске</a>}
       {props.telegram === "Ошибка отправки" && <Link href="/admin/dashboard?section=telegram">Проверить отправку в Telegram</Link>}
     </div>}
+    {mode === "live" && <nav className={s.services} aria-label="Состояние и отчёты">
+      <a href="#admin-health">База данных <b>{health ? databaseStatus[health.database] : "Нет данных"}</b><ChevronDown size={16} aria-hidden/></a>
+      <Link prefetch={false} href="/admin/dashboard?section=telegram">Telegram <b>{props.telegram ?? "Нет данных"}</b><ArrowRight size={16} aria-hidden/></Link>
+      <Link prefetch={false} href="/admin/dashboard?section=insights&report=traffic">Яндекс Метрика <b>Открыть отчёт</b><ArrowRight size={16} aria-hidden/></Link>
+    </nav>}
+    {props.children && <div className={s.gridPair}>
+      {props.children}
+      {metrics && <Status totals={metrics.totals} mode={mode}/>}
+    </div>}
     {metrics ? <>
-      <Summary totals={metrics.totals} mode={mode}/>
       <div className={s.gridPair}>
         <Dynamics metrics={metrics} period={period} periodHref={periodHref} mode={mode}/>
-        <Status totals={metrics.totals} mode={mode} telegram={props.telegram}/>
-      </div>
-      <div className={s.gridPair}>
+        {!props.children && <Status totals={metrics.totals} mode={mode}/>}
         <TemplateRank metrics={metrics} href={insightsHref}/>
-        <Health health={health} mode={mode}/>
       </div>
+      <details className={s.lifetime}>
+        <summary>Итоги за всё время</summary>
+        <Summary totals={metrics.totals} mode={mode}/>
+      </details>
+      <Health health={health} mode={mode}/>
     </> : <div className={s.gridPair}>
       <section role="status" className={s.panel}><h2>Статистика недоступна</h2>
         <p className={s.note}>Не удалось получить сводку. Обновите страницу через минуту.</p></section>
