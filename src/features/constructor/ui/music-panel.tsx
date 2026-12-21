@@ -58,7 +58,7 @@ export function MusicPanel() {
         if (!Array.isArray(tracks)) throw new Error();
         if (!signal.aborted) {
           const collection = tracks.map((track: AudioTrackOption) => ({
-            ...track, fileUrl: recordingUrl(track, "romance") ?? track.fileUrl,
+            ...track, fileUrl: recordingUrl(track, "sunrise") ?? track.fileUrl,
           }));
           const audio = player.current;
           const url = audio?.getAttribute("src");
