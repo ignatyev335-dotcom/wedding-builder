@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { ToolArt, hints } from "@/features/planning/tool-art";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { articles, tools } from "@/features/planning/catalog";
@@ -27,8 +27,8 @@ export default async function ToolPage(props: Props) {
     <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17}/> Все инструменты</Link>
     <div className={s.workbench}>
       <div>
-        <h1>{tool.title}</h1><p>{tool.intro}</p>
-        <Image src={tool.image} width={300} height={230} alt=""/>
+        <h1>{tool.title}</h1><p>{hints[tool.slug][0]}</p>
+        <ToolArt slug={tool.slug}/>
       </div>
       <Planner key={tool.slug} tool={tool.slug}/>
     </div>

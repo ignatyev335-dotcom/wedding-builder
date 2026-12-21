@@ -8,7 +8,18 @@ export function budget(limit: number, guests: number, menu: number, expenses: nu
   return { total, balance: limit - total };
 }
 
-export function bottles(guests: number, servings: number, ml: number, capacity: number) {
+export function bottles(guests: number, servings: number, ml: number, capacity: number, reserve = 0) {
   if (!capacity || !ml) return null;
-  return Math.ceil(guests * servings * ml / capacity);
+  return Math.ceil(guests * servings * ml * (100 + reserve) / (capacity * 100));
+}
+
+export function settlement(total: number, paid: number) {
+  return { due: Math.max(0, total - paid), over: Math.max(0, paid - total) };
+}
+
+export function deadline(wedding: string, days: number) {
+  const date = new Date(wedding + "T00:00:00Z");
+  if (!Number.isFinite(date.getTime())) return "";
+  date.setUTCDate(date.getUTCDate() - days);
+  return date.toISOString().slice(0, 10);
 }

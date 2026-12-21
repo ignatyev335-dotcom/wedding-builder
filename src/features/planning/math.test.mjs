@@ -19,3 +19,21 @@ test("whole number fields accept pasted amounts but not signed or exponential in
   assert.equal(quantity(""), 0);
   for (const bad of ["-5", "1.5", "2e3", "10001"]) assert.equal(quantity(bad, 10000), null);
 });
+
+test("Предоплата не уменьшает сумму сметы, переплата видна отдельно", async () => {
+  const { settlement } = await import("./math.ts");
+  assert.deepEqual(settlement(90000, 30000), { due: 60000, over: 0 });
+  assert.deepEqual(settlement(90000, 95000), { due: 0, over: 5000 });
+});
+
+test("Запас учитывается до округления до целой бутылки", () => {
+  assert.equal(bottles(10, 1, 150, 750, 10), 3);
+  assert.equal(bottles(9, 1, 150, 750, 10), 2);
+});
+
+test("Сроки переходят через границу года и учитывают високосный февраль", async () => {
+  const { deadline } = await import("./math.ts");
+  assert.equal(deadline("2027-01-03", 7), "2026-12-27");
+  assert.equal(deadline("2028-03-01", 1), "2028-02-29");
+  assert.equal(deadline("", 7), "");
+});

@@ -5,13 +5,14 @@ import { Copy as Icon } from "lucide-react";
 import s from "./planning.module.css";
 
 export function Copy({ text, label = "Скопировать текст" }: { text: string; label?: string }) {
-  const [status, setStatus] = useState("");
+  const [feedback, setFeedback] = useState({ text: "", message: "" });
+  const status = feedback.text === text ? feedback.message : "";
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      setStatus("Скопировано");
+      setFeedback({ text, message: "Скопировано" });
     } catch {
-      setStatus("Скопируйте вручную");
+      setFeedback({ text, message: "Скопируйте вручную" });
     }
   }
   return <div className={s.copy}>

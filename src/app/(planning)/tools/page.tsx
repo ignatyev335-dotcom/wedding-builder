@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { ToolArt, hints } from "@/features/planning/tool-art";
 import { ArrowUpRight } from "lucide-react";
 import { tools } from "@/features/planning/catalog";
 import s from "@/features/planning/planning.module.css";
@@ -12,12 +12,13 @@ export const metadata = {
 
 export default function ToolsPage() {
   return <>
-    <h1>Инструменты <em>для свадьбы</em></h1>
+    <h1 className={s.toolsTitle}>Инструменты для свадьбы</h1>
     <div className={s.directory}>
-      {tools.map(({ slug, image, intro, title }) => <Link prefetch={false} href={"/tools/" + slug} key={slug}>
-        <Image src={image} width={148} height={118} alt=""/>
-        <div><h2>{title}</h2><p>{intro}</p></div>
-        <ArrowUpRight aria-hidden size={27} strokeWidth={1.4}/>
+      {tools.map(({ slug, title }) => <Link prefetch={false} href={"/tools/" + slug} key={slug}>
+        <ToolArt slug={slug}/>
+        <div><h2>{title}</h2><p>{hints[slug][0]}</p>
+          <span>{hints[slug][1]} <ArrowUpRight aria-hidden size={18}/></span></div>
+
       </Link>)}
     </div>
   </>;
