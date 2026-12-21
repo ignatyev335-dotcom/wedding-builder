@@ -22,7 +22,7 @@ const { effectiveDesign, isAuthorDesign, isUniversalDesign, universalCalendar, u
 const policy = "TEMPLATE_TIERS";
 test("the public Photo Studio demo plays the new score with the same date pair as the preset", () => {
   const demo = effectiveDesign(makeEditorialDemo(editorialThemes.find(({ code }) => code === "EDITORIAL")));
-  assert.equal(demo.musicTrackUrl, "/vowly/audio/sunrise/journal-promise.mp3");
+  assert.equal(demo.musicTrackUrl, "/vowly/audio/encore/journal-promise.mp3");
   assert.equal(demo.calendarStyle, "VERANDA");
   assert.equal(demo.timerStyle, "SONATA");
 });

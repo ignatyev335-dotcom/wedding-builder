@@ -14,9 +14,13 @@ test("the 20 new recordings preserve seeded IDs, names and original files", asyn
   for (const [index, { id, title, fileUrl }] of weddingTracks.entries()) {
     const original = "/vowly/audio/" + id.slice("vowly-".length) + ".mp3";
     assert.ok(sql.includes(`('${id}', '${title}', 'Vowly Studio', '${original}', ${index + 1},`), id);
-    assert.equal(fileUrl, original.replace("/audio/", "/audio/sunrise/"));
+    assert.equal(fileUrl, original.replace("/audio/", "/audio/encore/"));
     const audio = readFileSync(new URL("../public" + fileUrl, import.meta.url));
     assert.ok(!audio.equals(readFileSync(new URL("../public" + original, import.meta.url))), id);
+    for (const edition of ["romance", "sunrise"]) {
+      const earlier = new URL("../public" + fileUrl.replace("/encore/", "/" + edition + "/"), import.meta.url);
+      assert.ok(!audio.equals(readFileSync(earlier)), id);
+    }
     assert.ok(audio.length > 200_000 && audio.length < 1_500_000, title);
     recordings.add(createHash("sha256").update(audio).digest("hex"));
   }

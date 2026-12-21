@@ -82,7 +82,7 @@ test("choosing a new recording keeps the catalog ID without changing old invitat
   const { weddingTracks } = await import("@/features/constructor/lib/wedding-tracks");
   const track = weddingTracks.find(track => track.id === "vowly-suite-dew");
   const original = "/vowly/audio/suite-dew.mp3";
-  const sunrise = "/vowly/audio/sunrise/suite-dew.mp3";
+  const encore = "/vowly/audio/encore/suite-dew.mp3";
   await create();
   row.musicTrackId = track.id;
   row.musicTrack = { ...track, fileUrl: original };
@@ -91,18 +91,20 @@ test("choosing a new recording keeps the catalog ID without changing old invitat
   assert.equal((await save(editorContent(store.getState()))).status, 200);
   const oldView = await readPreviewInvitation(row.id);
   assert.equal(oldView.musicTrackUrl, original);
-  const previous = "/vowly/audio/romance/suite-dew.mp3";
-  store.getState().setMusicTrack({ ...track, fileUrl: previous });
-  assert.equal((await save(editorContent(store.getState()))).status, 200);
-  store.getState().initialize(await getWeddingBuilderData(row.id));
-  assert.equal(store.getState().musicTrackUrl, previous);
-  assert.equal((await save(editorContent(store.getState()))).status, 200);
-  assert.equal((await readPreviewInvitation(row.id)).musicTrackUrl, previous);
+  for (const edition of ["romance", "sunrise"]) {
+    const previous = "/vowly/audio/" + edition + "/suite-dew.mp3";
+    store.getState().setMusicTrack({ ...track, fileUrl: previous });
+    assert.equal((await save(editorContent(store.getState()))).status, 200);
+    store.getState().initialize(await getWeddingBuilderData(row.id));
+    assert.equal(store.getState().musicTrackUrl, previous);
+    assert.equal((await save(editorContent(store.getState()))).status, 200);
+    assert.equal((await readPreviewInvitation(row.id)).musicTrackUrl, previous);
+  }
   store.getState().setMusicTrack(track);
   assert.equal((await save(editorContent(store.getState()))).status, 200);
   assert.equal(row.musicTrackId, track.id);
-  assert.equal((await getWeddingBuilderData(row.id)).musicTrackUrl, sunrise);
-  assert.equal((await readPreviewInvitation(row.id)).musicTrackUrl, sunrise);
+  assert.equal((await getWeddingBuilderData(row.id)).musicTrackUrl, encore);
+  assert.equal((await readPreviewInvitation(row.id)).musicTrackUrl, encore);
   assert.equal(oldView.musicTrackUrl, original);
 });
 

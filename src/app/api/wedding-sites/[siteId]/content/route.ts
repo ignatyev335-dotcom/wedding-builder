@@ -166,7 +166,7 @@ const contentSchema = z.object({
     .nullable().optional(),
   customMusicName: z.string().max(200).nullable(),
   musicTrack: z.string().max(500).nullable(),
-  musicEdition: z.enum(["romance", "sunrise"]).nullish(),
+  musicEdition: z.enum(["romance", "sunrise", "encore"]).nullish(),
   designThemeId: z.string().max(100).nullable(),
   decorativeAssetId: z.string().max(100).nullable(),
   countdownTitle: z.string().trim().min(1).max(160),
