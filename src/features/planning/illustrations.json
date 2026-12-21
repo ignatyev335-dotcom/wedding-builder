@@ -7,7 +7,14 @@
   "svadba-vdvoem": {
     "src": "/articles/102.webp",
     "alt": "Молодожёны на ступенях городского здания",
-    "after": 1
+    "after": 1,
+    "more": [
+      {
+        "after": 4,
+        "alt": "Молодожёны вдвоём за маленьким столиком у окна в городском кафе",
+        "src": "/articles/frames/0-0.webp"
+      }
+    ]
   },
   "svadba-zimoy": {
     "src": "/articles/103.webp",
@@ -17,7 +24,14 @@
   "dozhd-na-vyezdnoy-tseremonii": {
     "src": "/articles/104.webp",
     "alt": "Гости на церемонии под прозрачными зонтами",
-    "after": 1
+    "after": 1,
+    "more": [
+      {
+        "after": 4,
+        "alt": "Стулья и свадебная арка на крытой террасе во время ливня",
+        "src": "/articles/frames/0-1.webp"
+      }
+    ]
   },
   "tayming-svadebnogo-dnya": {
     "src": "/articles/105.webp",
@@ -47,7 +61,14 @@
   "plan-dacha-wedding": {
     "src": "/articles/110.webp",
     "alt": "Длинный стол под яблонями у дачного дома",
-    "after": 1
+    "after": 1,
+    "more": [
+      {
+        "after": 4,
+        "alt": "Родные спасают дачный свадебный ужин от дождя под навесом",
+        "src": "/articles/frames/0-2.webp"
+      }
+    ]
   },
   "plan-riverboat-wedding": {
     "src": "/articles/111.webp",
@@ -97,7 +118,14 @@
   "eda-na-svadebnuyu-progulku": {
     "src": "/articles/120.webp",
     "alt": "Молодожёны едят сэндвичи на траве в парке",
-    "after": 5
+    "after": 5,
+    "more": [
+      {
+        "after": 2,
+        "alt": "Гости с букетами выходят из свадебного микроавтобуса в парке",
+        "src": "/articles/frames/0-3.webp"
+      }
+    ]
   },
   "podacha-svadebnogo-torta": {
     "src": "/articles/121.webp",
@@ -237,7 +265,14 @@
   "history-veshchi-na-pamyat": {
     "src": "/articles/148.webp",
     "alt": "Коробка с памятными мелочами со свадьбы",
-    "after": 1
+    "after": 1,
+    "more": [
+      {
+        "after": 4,
+        "alt": "Свадебное платье в раскрытом чехле на дверце шкафа",
+        "src": "/articles/frames/0-4.webp"
+      }
+    ]
   },
   "spisok-gostey-na-svadbu": {
     "src": "/articles/149.webp",
@@ -377,7 +412,14 @@
   "party-flowers-across-the-table": {
     "src": "/articles/176.webp",
     "alt": "Низкие композиции из цветов между бокалами",
-    "after": 3
+    "after": 3,
+    "more": [
+      {
+        "after": 1,
+        "alt": "Гости беседуют друг с другом поверх низких вазочек с цветами",
+        "src": "/articles/frames/0-5.webp"
+      }
+    ]
   },
   "party-ceremony-view": {
     "src": "/articles/177.webp",
@@ -407,7 +449,14 @@
   "party-autumn-palette": {
     "src": "/articles/182.webp",
     "alt": "Осенняя сервировка с грушами и георгинами",
-    "after": 3
+    "after": 3,
+    "more": [
+      {
+        "after": 4,
+        "alt": "Ноябрьская сервировка в серебристых тонах с сухими травами",
+        "src": "/articles/frames/0-6.webp"
+      }
+    ]
   },
   "party-photo-corner": {
     "src": "/articles/183.webp",
@@ -452,7 +501,14 @@
   "wedding-photo-archive": {
     "src": "/articles/191.webp",
     "alt": "Семейный фотоальбом и внешний диск",
-    "after": 3
+    "after": 3,
+    "more": [
+      {
+        "after": 1,
+        "alt": "Семья рассматривает отпечатки свадебных фотографий на кухне",
+        "src": "/articles/frames/0-7.webp"
+      }
+    ]
   },
   "photo-wedding-shoes": {
     "src": "/articles/192.webp",
@@ -472,7 +528,14 @@
   "photo-long-train-dress": {
     "src": "/articles/195.webp",
     "alt": "Платье с длинным шлейфом на лестнице",
-    "after": 3
+    "after": 3,
+    "more": [
+      {
+        "after": 1,
+        "alt": "Невеста с длинным шлейфом поворачивается в дверях",
+        "src": "/articles/frames/0-8.webp"
+      }
+    ]
   },
   "photo-bridal-cape": {
     "src": "/articles/196.webp",

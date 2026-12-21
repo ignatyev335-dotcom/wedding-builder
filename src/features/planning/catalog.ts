@@ -1,3 +1,10 @@
+import frameIndex from "./frame-index.json" with { type: "json" };
+import arrange from "./issues/arrange.json" with { type: "json" };
+import feast from "./issues/feast.json" with { type: "json" };
+import heritage from "./issues/heritage.json" with { type: "json" };
+import people from "./issues/people.json" with { type: "json" };
+import celebrate from "./issues/celebrate.json" with { type: "json" };
+import look from "./issues/look.json" with { type: "json" };
 import illustrations from "./illustrations.json" with { type: "json" };
 import dinner from "./issues/dinner.json" with { type: "json" };
 import history from "./issues/history.json" with { type: "json" };
@@ -48,24 +55,45 @@ type Article = {
   }[];
 };
 
-function issue(published: string, groups: Omit<Article, "published">[][]): Article[] {
-  const photos: Record<string, Omit<Photo, "caption"> & { after: number }> = illustrations;
+type Shot = { after: number; alt: string; src: string };
+type Story = Omit<Article, "published"> & { shots?: Omit<Shot, "src">[] };
+
+function issue(published: string, groups: Story[][]): Article[] {
+  const offsets: Record<string, number> = frameIndex;
+  const covers: Record<string, Shot & { more?: Shot[] }> = illustrations;
   const rows = Math.max(...groups.map(group => group.length));
   return Array.from({ length: rows }, (_, i) =>
-    groups.flatMap(group => group[i] ? [{ ...group[i], published }] : [])
-  ).flat().map(article => {
-    const photo = photos[article.slug];
-    if (!photo) return article;
-    const { after, ...cover } = photo;
-    const image = { ...cover, caption: article.topic === "История и обычаи"
-      ? "Художественная реконструкция, не архивный снимок." : "" };
-    const [first, ...rest] = article.sections;
-    const paragraphs = first.paragraphs.slice(after);
-    return { ...article, image, sections: [
-      { ...first, paragraphs: first.paragraphs.slice(0, after), photo: image },
-      ...(paragraphs.length ? [{ title: "", paragraphs }] : []),
-      ...rest,
-    ] };
+    groups.flatMap(group => group[i] ? [group[i]] : [])
+  ).flat().map(({ shots, ...article }) => {
+    const cover = covers[article.slug];
+    const frames = shots?.map((shot, i) => {
+      const n = offsets[article.slug] + i;
+      return { ...shot, src: `/articles/frames/${1 + Math.floor(n / 16)}-${n % 16}.webp` };
+    }) ?? (cover ? [cover, ...(cover.more ?? [])] : []);
+    if (!frames.length) return { ...article, published };
+    const caption = article.topic === "История и обычаи"
+      ? "Художественная реконструкция, не архивный снимок." : "";
+    const picture = ({ src, alt }: Shot) => ({ src, alt, caption });
+    const sections: Article["sections"] = [];
+    let offset = 0;
+    for (const section of article.sections) {
+      let start = 0;
+      for (const [index] of section.paragraphs.entries()) {
+        offset++;
+        const frame = frames.find(item => item.after === offset);
+        if (!frame) continue;
+        sections.push({ title: start ? "" : section.title,
+          paragraphs: section.paragraphs.slice(start, index + 1), photo: picture(frame) });
+        start = index + 1;
+      }
+      if (start < section.paragraphs.length) {
+        sections.push({ ...section, title: start ? "" : section.title, paragraphs: section.paragraphs.slice(start) });
+      }
+    }
+    if (sections.filter(s => s.photo).length !== frames.length) {
+      throw new Error("Проверьте позиции фото: " + article.slug);
+    }
+    return { ...article, published, image: picture(frames[0]), sections };
   });
 }
 
@@ -139,4 +167,5 @@ export const articles: Article[] = [
     ],
   },
   ...issue("2026-12-21", [history, plan, guestsIssue, dinner, party, photo]),
+  ...issue("2026-12-21", [arrange, feast, people, celebrate, heritage, look]),
 ];

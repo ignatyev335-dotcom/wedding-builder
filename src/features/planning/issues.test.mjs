@@ -41,10 +41,25 @@ test("published issues have distinct addresses, complete copy and navigable topi
 
 test("each illustrated story has its own local cover and an image in the text", () => {
   const covers = new Set();
+  const allPhotos = new Set();
   for (const { slug, image, sections } of articles) {
     assert.ok(image?.alt.trim() && existsSync("public" + image.src), slug);
     assert.ok(!covers.has(image.src), slug);
     covers.add(image.src);
+    const photos = sections.flatMap(s => s.photo ? [s.photo] : []);
+    assert.equal(new Set(photos.map(p => p.src)).size, photos.length, slug);
+    for (const p of photos) {
+      assert.ok(p.alt.trim() && existsSync("public" + p.src), slug);
+      assert.ok(!allPhotos.has(p.src), slug);
+      allPhotos.add(p.src);
+    }
     assert.ok(sections.some(section => section.photo?.src === image.src), slug);
   }
+});
+
+test("cover is independent of the order of the story photographs", () => {
+  const story = articles.find(item => item.slug === "eda-na-svadebnuyu-progulku");
+  const frames = story.sections.flatMap(s => s.photo ? [s.photo.src] : []);
+  assert.equal(frames.length, 2);
+  assert.equal(story.image.src, frames[1]);
 });

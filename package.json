@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "predev": "node scripts/article-images.mjs",
+    "predev:stable": "node scripts/article-images.mjs",
+    "predev:hot": "node scripts/article-images.mjs",
+    "pretest": "node scripts/article-images.mjs",
+    "prebuild": "node scripts/article-images.mjs",
     "dev": "node scripts/hot-dev.mjs",
     "dev:stable": "node scripts/stable-dev.mjs",
     "dev:hot": "node scripts/hot-dev.mjs",
