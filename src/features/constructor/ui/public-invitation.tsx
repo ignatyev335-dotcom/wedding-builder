@@ -26,61 +26,14 @@ export function PublicInvitation({
   walletAvailable?: boolean;
 }) {
   const initialize = useWeddingStore((state) => state.initialize);
-  const [previewData, setPreviewData] = useState(initialData);
   const [ready, setReady] = useState(false);
   const initialHeroId = useId();
   const rootRef = useRef<HTMLElement>(null);
   useEffect(() => {
-    initialize(previewData);
+    initialize(initialData);
     const frame = window.requestAnimationFrame(() => setReady(true));
     return () => window.cancelAnimationFrame(frame);
-  }, [previewData, initialize]);
-
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (initialData.siteId !== "quiz-draft" || !params.has("editorPreview") || window.parent === window) return;
-
-    const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== window.location.origin || event.source !== window.parent) return;
-      if (event.data?.type !== "VOWLY_EDITOR_DRAFT") return;
-
-      setPreviewData((current) => ({
-        ...current,
-        ...event.data.draft,
-      }));
-    };
-
-    const handleClick = (event: MouseEvent) => {
-      const target = event.target as HTMLElement | null;
-      const block = target?.closest<HTMLElement>("[data-vowly-block]");
-      if (!block) return;
-
-      event.preventDefault();
-      event.stopPropagation();
-
-      rootRef.current
-        ?.querySelectorAll(".vowly-editor-selected")
-        .forEach((element) => element.classList.remove("vowly-editor-selected"));
-      block.classList.add("vowly-editor-selected");
-
-      window.parent.postMessage(
-        {
-          type: "VOWLY_EDITOR_SELECT",
-          block: block.dataset.vowlyBlock,
-        },
-        window.location.origin,
-      );
-    };
-
-    window.addEventListener("message", handleMessage);
-    document.addEventListener("click", handleClick, true);
-    window.parent.postMessage({ type: "VOWLY_EDITOR_READY" }, window.location.origin);
-
-    return () => {
-      window.removeEventListener("message", handleMessage);
-      document.removeEventListener("click", handleClick, true);
-    };
-  }, [initialData.siteId]);
+  }, [initialData, initialize]);
 
   useEffect(() => {
     if (!ready || !rootRef.current || !("IntersectionObserver" in window)) return;
@@ -159,7 +112,7 @@ export function PublicInvitation({
     });
 
     return () => observer.disconnect();
-  }, [previewData, ready]);
+  }, [initialData, ready]);
 
   const renderer = rendererFor(initialData);
   const afterCover = (initialData.currentTheme === "VILLA_TOSCANA" || initialData.currentTheme === "FIREBIRD") && initialData.postWeddingMode
@@ -170,13 +123,13 @@ export function PublicInvitation({
   } : initialData);
   return (
     <main
-      className={`public-invitation ${invitationStyle.publicSurface} preloader-theme-${previewData.currentTheme.toLowerCase()} ${
-        previewData.designTheme ? "has-dynamic-theme" : ""
+      className={`public-invitation ${invitationStyle.publicSurface} preloader-theme-${initialData.currentTheme.toLowerCase()} ${
+        initialData.designTheme ? "has-dynamic-theme" : ""
       }`}
-      style={getInvitationDesignStyle(previewData.designTheme, previewData.customFont,
-        previewData.currentTheme === "EDITORIAL" ? previewData.photoComposer : undefined)}
+      style={getInvitationDesignStyle(initialData.designTheme, initialData.customFont,
+        initialData.currentTheme === "EDITORIAL" ? initialData.photoComposer : undefined)}
       ref={rootRef}
-      data-public-theme={previewData.currentTheme}
+      data-public-theme={initialData.currentTheme}
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
@@ -201,6 +154,7 @@ export function PublicInvitation({
           {...initialCover}
           coverFont={initialData.coverFont}
           coverLayout={initialData.coverLayout}
+          templateLayout={initialData.templateLayout} stripPhotos={initialData.stripPhotos}
           photoComposer={initialData.photoComposer}
         />
       ) : (

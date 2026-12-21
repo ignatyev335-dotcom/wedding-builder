@@ -29,7 +29,7 @@ try {
     return route.continue();
   });
   page.on("pageerror", e => errors.push(e.message));
-  for (const resource of ["/admin/dashboard?section=projects", "/admin/visual-editor",
+  for (const resource of ["/admin/dashboard?section=projects", "/admin/templates/eshche-kadr",
     ...retiredSections.map(section => "/admin/dashboard?section=" + section)]) {
     const response = await page.request.get(resource, { maxRedirects: 0 });
     assert.equal(response.status(), 307);
@@ -81,7 +81,7 @@ try {
   const shell = page.locator("[data-admin-workspace]");
   await shell.waitFor();
   const recent = shell.getByRole("link", { name: /Леонид и Анна/ });
-  assert.equal(await recent.getAttribute("href"), "/admin/visual-editor?siteId=" + fixture.id);
+  assert.equal(await recent.getAttribute("href"), "/wedding/" + fixture.slug + "?preview=1");
   assert.equal((await page.request.get("/api/admin/metrika/summary", { maxRedirects: 0 })).status(), 404,
     "Retired traffic reports must no longer be reachable even while logged in");
   for (const api of ["settings", "settings/test", "cms", "email-templates", "monetization", "promocodes", "users/retired-fixture/plan"]) {
@@ -136,8 +136,7 @@ try {
       await projects.getByText(/Леонид и Анна|Григорий и Полина/u).waitFor();
       assert.equal(await projects.getByText(/Леонид и Анна|Григорий и Полина/u).count(), 1, "Filtered list excludes the other owner's project");
       await projects.locator("summary").first().click();
-      await projects.getByRole("link", { name:"Открыть черновик" }).click();
-      await page.locator("main").getByRole("link", { name:"К приглашениям" }).click();
+      assert.match(await projects.getByRole("link", { name: /^Посмотреть: /u }).getAttribute("href"), /^\/wedding\//u);
       await projects.getByRole("link", { name:"К клиентам" }).click();
       await content.getByRole("button", { name:"Без аккаунта", pressed:true }).waitFor();
       await ownerLinks.first().click();
@@ -176,26 +175,31 @@ try {
   await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
   await page.goto("/admin/dashboard?section=telegram");
   await page.getByRole("heading",{name:"Telegram",exact:true}).waitFor();
-  await page.goto("/admin/visual-editor?siteId=" + encodeURIComponent(fixture.id));
-  await page.getByRole("button", { name: "Оформление", exact: true }).click();
-  const styling = page.getByRole("region", { name: "Оформление приглашения", exact: true });
-  await styling.getByText("Текущий шаблон", { exact: true }).waitFor();
-  await styling.getByRole("heading", { name: "Море на двоих", exact: true }).waitFor();
-  for (const legacy of ["Тема", "Шрифт", "Карточки"]) {
-    assert.equal(await styling.getByRole("combobox", { name: legacy, exact: true }).count(), 0, "Retired appearance control: " + legacy);
-  }
-  await page.getByRole("button", { name: "Содержание", exact: true }).click();
-  const groom = page.getByLabel("Имя жениха", { exact: true });
-  const bride = page.getByLabel("Имя невесты", { exact: true });
-  assert.equal(await groom.inputValue(), "Леонид");
-  assert.equal(await bride.inputValue(), "Анна");
-  await groom.fill("Илья");
-  await bride.fill("Марина");
-  await page.getByRole("button", {name:"Сохранить черновик",exact:true}).click();
-  await page.getByText("Черновик сохранён.", {exact:false}).waitFor();
+  await page.getByText("Ещё", { exact:true }).click();
+  await shell.getByRole("link", { name: "Шаблоны", exact: true }).filter({ visible:true }).first().click();
+  await page.waitForURL("**/admin/templates/eshche-kadr");
+  await page.getByRole("heading", { name: "Ещё кадр", exact: true }).waitFor();
+  const workshop = page.locator("main");
+  const coverNames = page.locator("[data-layer=names]");
+  await coverNames.waitFor();
+  const layerSize = page.getByRole("spinbutton", { name: "Размер", exact:true });
+  const start = await layerSize.inputValue();
+  const next = start === "95" ? "97" : "95";
+  await layerSize.fill(next);
+  await layerSize.press("Enter");
+  await workshop.getByRole("button", {name:"Сохранить черновик"}).click();
+  await page.getByText("Черновик сохранён", {exact:true}).waitFor();
   await page.reload();
-  assert.equal(await groom.inputValue(), "Илья");
-  assert.equal(await bride.inputValue(), "Марина");
+  await coverNames.waitFor();
+  assert.equal(await layerSize.inputValue(),next);
+  await workshop.getByRole("button", {name:"Компьютер"}).click();
+  assert.equal(await coverNames.evaluate(node => getComputedStyle(node).scale),"none");
+  await workshop.getByRole("button", {name:"Телефон"}).click();
+  assert.equal(await coverNames.evaluate(node => getComputedStyle(node).scale),String(Number(next)/100));
+  await page.getByRole("link", { name: "В админку" }).click();
+  await shell.waitFor();
+  await page.goto("/admin/dashboard?section=logs");
+  await page.getByText("Сохранён черновик обложки «Ещё кадр»", {exact:true}).first().waitFor();
   const guest = await browser.newPage({ baseURL: origin.origin });
   await guest.goto("/wedding/" + fixture.slug);
   await guest.getByText(/Леонид/iu).first().waitFor();
@@ -210,7 +214,7 @@ try {
   await signedInDemo.route("**/*", route => {
     const url = new URL(route.request().url());
     if (url.origin !== origin.origin || route.request().method() !== "GET" || url.pathname.startsWith("/api/")
-      || url.pathname === "/admin/dashboard" || url.pathname === "/admin/visual-editor") {
+      || url.pathname === "/admin/dashboard" || url.pathname === "/admin/templates/eshche-kadr") {
       unexpectedRequests.push("Demo attempted " + route.request().method() + " " + url.pathname);
       return route.abort();
     }
@@ -232,5 +236,5 @@ try {
   await page.waitForURL("**/admin");
   assert.deepEqual(unexpectedRequests, [], "Admin must not contact retired or external services");
   assert.deepEqual(errors, []);
-  console.log("PASS protected admin, legacy redirects, live graphs, active navigation/catalog at 320/390/1440, client projects, safe draft edits and logout");
+  console.log("PASS protected admin, legacy redirects, live graphs, active navigation/catalog at 320/390/1440, client projects, isolated template drafts and logout");
 } finally { await browser.close(); }

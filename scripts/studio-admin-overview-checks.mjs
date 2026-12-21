@@ -7,7 +7,12 @@ export const retiredSections = ["analytics", "monetization", "settings", "email"
 
 export async function assertRetiredAdminRoutes(page, base) {
   for (const id of retiredSections) {
-    const response = await page.request.get(base + "?section=" + id, { maxRedirects: 0 });
+    // Use browser navigation so the protected loopback build keeps its Secure session.
+    const path = base + "?section=" + id;
+    const [response] = await Promise.all([
+      page.waitForResponse(res => res.request().isNavigationRequest() && res.url() === new URL(path,page.url()).href),
+      page.goto(path),
+    ]);
     assert.ok(response.status() === 307 || response.status() === 308, id + " must redirect to the dashboard");
     const location = new URL(response.headers().location, response.url());
     assert.equal(location.pathname, base, "Legacy URL must stay in the same admin mode");
@@ -22,7 +27,7 @@ export async function assertRetiredAdminRoutes(page, base) {
 
 function workspaceTarget(href, base) {
   const url = new URL(href);
-  if (base === "/admin/dashboard" && url.pathname === "/admin/visual-editor") return "editor";
+  if (base === "/admin/dashboard" && url.pathname === "/admin/templates/eshche-kadr") return "templates";
   assert.equal(url.pathname, base);
   return url.searchParams.get("section") ?? "overview";
 }
@@ -37,7 +42,7 @@ export async function assertAdminNavigation(page, base) {
   const hrefs = await nav.getByRole("link").evaluateAll(links => links.map(link => link.href));
   if (mobileMenu) hrefs.push(...await page.locator("header > div:has(> details) > a").evaluateAll(
     links => links.map(link => link.href)));
-  const expected = base === "/admin/dashboard" ? [...activeSections, "telegram"] : [...activeSections];
+  const expected = base === "/admin/dashboard" ? [...activeSections, "telegram", "templates"] : [...activeSections];
   assert.deepEqual(hrefs.map(href => workspaceTarget(href, base)).sort(), expected.sort(),
     "Show only active admin sections in the navigation");
   if (mobileMenu) await mobileMenu.click();

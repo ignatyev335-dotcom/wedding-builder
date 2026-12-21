@@ -27,7 +27,7 @@ const questions = [
   ["Увидят ли другие гости мой ответ?", "Нет, ответ получит организатор. На странице приглашения ответы гостей не публикуются."],
 ];
 
-export function Landing({ copy = {} }: { copy?: Copy }) {
+export function Landing({ copy = {}, layout }: { copy?: Copy; layout?: import("@/invitations/kadr/layout").Layout }) {
   const theme = selectableEditorialThemes[0];
   const sample = makeEditorialDemo(theme);
   return <main className={s.page} id="top" data-collection="lake">
@@ -61,7 +61,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
-              {item.slug==="eshche-kadr" ? <KadrCard first={demo.partnerOneName} second={demo.partnerTwoName} date={demo.weddingDate} photos={[demo.coverPhoto,...demo.stripPhotos??[]]}/> :
+              {item.slug==="eshche-kadr" ? <KadrCard layout={layout} first={demo.partnerOneName} second={demo.partnerTwoName} date={demo.weddingDate} photos={[demo.coverPhoto,...demo.stripPhotos??[]]}/> :
               item.slug==="svet" ? <SvetCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="vspyshka" ? <FlashCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="oranzhereya" ? <OrangerieCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :

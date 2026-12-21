@@ -1,4 +1,4 @@
-import { ArrowUpRight, FlaskConical, LogOut } from "lucide-react";
+import { ArrowUpRight, FlaskConical, LogOut, PanelsTopLeft } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -15,7 +15,7 @@ export function AdminBrand({ href = "/admin/dashboard" }: { href?: string }) {
   );
 }
 
-type Area = WorkspaceSection | "editor";
+type Area = WorkspaceSection;
 
 function Navigation({ active, demo, compact = false }: { active: Area; demo: boolean; compact?: boolean }) {
   return (
@@ -24,10 +24,12 @@ function Navigation({ active, demo, compact = false }: { active: Area; demo: boo
         <div className={s.navGroup} key={group.label}>
           <div className={s.navLabel}>{group.label}</div>
           {group.sections.filter(section => !demo || section.id !== "telegram").map(({ id, label, icon: Icon }) => (
-            <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} aria-current={id === active || (active === "editor" && id === "projects") ? "page" : undefined} prefetch={false}>
+            <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} aria-current={id === active ? "page" : undefined} prefetch={false}>
               <Icon size={19} aria-hidden="true"/><span>{label}</span>
             </Link>
           ))}
+          {!demo && group.sections.some(section => section.id === "logs") &&
+            <Link href="/admin/templates/eshche-kadr" prefetch={false}><PanelsTopLeft size={19} aria-hidden/><span>Шаблоны</span></Link>}
         </div>
       ))}
     </nav>
@@ -55,10 +57,10 @@ export function AdminWorkspace({ active, children, demo = false }: { active: Are
           <div className={s.shortcuts}>
             {workspaceGroups[0].sections.map(({id, icon: Icon, label}) =>
               <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} prefetch={false}
-                aria-current={active === id || (active === "editor" && id === "projects") ? "page" : undefined}>
+                aria-current={active === id ? "page" : undefined}>
                 <Icon size={18} aria-hidden/>{label}
               </Link>)}
-            <AdminMobileMenu key={active} current={!workspaceGroups[0].sections.some(item => item.id === active) && active !== "editor"}>
+            <AdminMobileMenu key={active} current={!workspaceGroups[0].sections.some(item => item.id === active)}>
               <Navigation active={active} demo={demo} compact/>
             </AdminMobileMenu>
           </div>

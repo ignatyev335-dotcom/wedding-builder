@@ -13,6 +13,26 @@
 .page :is(h1,h2,h3,p,ol,button),.card span{margin:0}
 .page :is(h1,h2),.type,.extra,.plan time{font-family:Kadr,Impact,sans-serif;font-weight:700;line-height:1;text-transform:uppercase;letter-spacing:-.043em;color:inherit}
 .page p{white-space:pre-line}
+@container kadr (width < 760px) {
+  .poster [data-phone=true]{
+    translate:var(--phone-move);scale:var(--phone-scale);rotate:var(--phone-angle);
+    opacity:var(--phone-opacity);color:var(--phone-color)
+  }
+  .poster :is(.names,.date,.label)[data-phone=true][data-phone-font=true] {
+    font-family:var(--phone-font)
+  }
+  .poster .names[data-phone=true] :is(.type,.extra){font-family:var(--phone-font)}
+}
+@container kadr (width >= 760px) {
+  .poster [data-desktop=true]{
+    translate:var(--desktop-move);scale:var(--desktop-scale);rotate:var(--desktop-angle);
+    opacity:var(--desktop-opacity);color:var(--desktop-color)
+  }
+  .poster :is(.names,.date,.label)[data-desktop=true][data-desktop-font=true] {
+    font-family:var(--desktop-font)
+  }
+  .poster .names[data-desktop=true] :is(.type,.extra){font-family:var(--desktop-font)}
+}
 .page button,.page summary{cursor:pointer}
 .page :focus-visible{outline:3px solid currentColor;outline-offset:3px}
 .hero,.poster,.card,.final,.after{position:relative;background:var(--mint) var(--grain)}
@@ -23,22 +43,22 @@
 .extra{display:block;font-size:12cqw;line-height:1.04}
 .single{display:none}
 .date{display:block;position:relative;align-self:start;justify-self:start;margin:8cqw 0 7cqw -1cqw;font:400 12.3cqw/1 Pen,cursive;transform:rotate(-12deg);white-space:nowrap;letter-spacing:-.055em}
-.date:before,.contact h3:after,.dress p:after,.final em:after{content:"";position:absolute;inset:70% 1% auto 5%;height:62%;background:currentColor;mask:var(--pencil) center/100% 100% no-repeat}
-.date:after{content:"";position:absolute;width:44%;aspect-ratio:1;left:28%;top:156%;background:currentColor;mask:url(/invitations/kadr/arrow.webp) center/contain no-repeat;transform:rotate(74deg) scaleY(-1)}
+.underline,.contact h3:after,.dress p:after,.final em:after{content:"";position:absolute;inset:70% 1% auto 5%;height:62%;background:currentColor;mask:var(--pencil) center/100% 100% no-repeat}
+.arrow{content:"";position:absolute;width:44%;aspect-ratio:1;left:28%;top:156%;background:currentColor;mask:url(/invitations/kadr/arrow.webp) center/contain no-repeat;transform:rotate(74deg) scaleY(-1)}
 .strip,.print,.label{position:relative;display:block;background:var(--paper) var(--grain);color:var(--blue);box-shadow:0 .2em .25em #100c0c33,0 .64em .75em -.2em #1512074d}
 .strip{width:85%;grid-area:1/2/3/3;justify-self:center;display:grid;gap:1.55cqw;padding:4.7%;transform:rotate(6deg);font-size:4cqw}
-.strip:before,.print:before,.poster>.label:before,.fan span:first-child:before{content:"";display:block;position:absolute;z-index:2;pointer-events:none}
-.strip:before,.print:before{width:72%;aspect-ratio:1.45;left:14%;top:0;background:url(/invitations/kadr/tape.webp) center/100% 100% no-repeat;transform:translateY(-46%) rotate(31deg)}
+.tape,.print:before,.clip,.fan span:first-child:before{content:"";display:block;position:absolute;z-index:2;pointer-events:none}
+.tape,.print:before{width:72%;aspect-ratio:1.45;left:14%;top:0;background:url(/invitations/kadr/tape.webp) center/100% 100% no-repeat;transform:translateY(-46%) rotate(31deg)}
 .snapshot{display:block;position:relative;aspect-ratio:1;overflow:hidden;width:100%}
 .hero .poster[data-count="3"] .snapshot{aspect-ratio:.86}
 .snapshot img,.print img{display:block;width:100%;height:100%;object-fit:cover}
 .label{font:400 1em/1.1 Pen,cursive;text-transform:uppercase;letter-spacing:.06em;text-align:center;white-space:nowrap}
 .strip .label{box-shadow:none;background:none;padding:.2em 0}
 .poster>.label{justify-self:center;transform:rotate(-7deg);font-size:7cqw;padding:.4em .8em .4em 1.4em}
-.poster>.label:before,.fan span:first-child:before{top:-50%;left:-6%;width:26%;aspect-ratio:.66;background:url(/invitations/kadr/clip.webp) center/contain no-repeat}
+.clip,.fan span:first-child:before{top:-50%;left:-6%;width:26%;aspect-ratio:.66;background:url(/invitations/kadr/clip.webp) center/contain no-repeat}
 .poster[data-count="0"]{grid-template-columns:100%;gap:7cqw;padding:16cqw 6% 13cqw;text-align:center}
 .poster[data-count="0"] .date{justify-self:center;font-size:21cqw;margin:0 0 4cqw}
-.poster[data-count="0"] .date:after,.poster[data-count="1"] .date:after{display:none}
+
 .poster[data-long=true]:not([data-count="0"]) .names{grid-column:1/-1;margin-bottom:9cqw}
 .poster[data-long=true] .strip{grid-row:2}
 .poster[data-count="1"]{grid-template-columns:1fr;padding-block:6cqw 12cqw}
@@ -52,14 +72,14 @@
 .card .poster[data-count="0"] .names{width:min(90%,68cqh);align-self:center}
 .card .poster[data-count="1"]{grid-template-columns:1fr 1fr}
 .card .poster[data-count="1"] .strip{grid-area:1/2/3/3;margin:0;width:90%}
-.card .date:after{display:none}
+.card .arrow{display:none}
 @container kadr (min-width:760px) {
   .poster{padding:4cqw 9% 5cqw;grid-template-columns:56% 44%}
   .hero .poster[data-long=false]:not([data-count="0"]) .type{height:16cqw}
   .poster .names{width:78%}
   .poster .strip{width:51%;padding:1.85%;font-size:1.68cqw;gap:.67cqw;transform:rotate(10deg)}
   .poster .date{margin:1cqw 0 .4cqw;font-size:10cqw;transform:rotate(-7deg)}
-  .date:after{display:none}
+  .arrow{display:none}
   .poster[data-count="0"]{padding:5cqw 6% 4cqw;gap:1.6cqw;justify-items:center}
   .poster[data-count="0"] .label{font-size:2.9cqw}
   .poster[data-count="0"] .date{font-size:9.6cqw;margin:0}
@@ -244,7 +264,7 @@
   .hero .poster[data-count="1"] .type{height:31cqw}
   .hero .poster[data-count="1"] .date{grid-row:2;margin:5cqw 0 0}
   .hero .poster[data-count="1"] .strip{grid-row:3}
-  .hero .poster[data-count="2"] .date:after{display:none}
+
   .hero .poster[data-count="0"][data-long=false] .type{height:47cqw}
   .page .after{padding-top:15cqw}
   .hero .poster[data-long=true]:not([data-count="0"]) .names{margin-bottom:13cqw}

@@ -13,7 +13,7 @@ import { createProductMetricDays, productMetricsTimeZone, type AdminProductMetri
 import { demoHref, type WorkspaceSection } from "../ui/workspace-nav";
 import s from "../ui/workspace.module.css";
 import { DemoCatalog } from "./catalog";
-import { DemoClients, DemoEditor, DemoProjects, demoClients, demoProjects } from "./projects";
+import { DemoClients, DemoProjects, demoClients, demoProjects } from "./projects";
 import { emptyActions, resetDemoState, useDemoResetRevision, useDemoState } from "./state";
 
 export function DemoNotice() {
@@ -35,8 +35,7 @@ export function DemoNotice() {
 }
 
 type DemoContentProps = {
-  active: WorkspaceSection | "editor";
-  projectId?: string;
+  active: WorkspaceSection;
   ownerId?: string;
   period: AdminOverviewPeriod;
   sampleAsOf: string;
@@ -48,12 +47,11 @@ export function DemoContent(props: DemoContentProps) {
   return <DemoSection key={revision} {...props} />;
 }
 
-function DemoSection({ active, projectId, ownerId, period, sampleAsOf }: DemoContentProps) {
+function DemoSection({ active, ownerId, period, sampleAsOf }: DemoContentProps) {
   switch (active) {
     case "insights": return <DemoInsights sampleAsOf={sampleAsOf} />;
     case "projects": return <DemoProjects ownerId={ownerId} />;
     case "users": return <DemoClients />;
-    case "editor": return <DemoEditor projectId={projectId} />;
     case "catalog": return <DemoCatalog />;
     case "logs": return <DemoLog />;
     default: return <DemoOverview period={period} sampleAsOf={sampleAsOf} />;
@@ -67,7 +65,7 @@ function DemoInsights({ sampleAsOf }: { sampleAsOf: string }) {
   const [clients] = useDemoState("clients", demoClients);
   const dates = createProductMetricDays(new Date(sampleAsOf), 180).map(point => point.date);
   const rows = projects.map((project, index) => {
-    // The local editor has no design or upload fields. Keep examples stable when a new project is prepended.
+    // Keep demo designs stable as the project list changes.
     const theme = sampleDesign(project.id);
     const published = project.status === "PUBLISHED" ? 1 : 0;
     const drafts = project.status === "DRAFT" ? 1 : 0;
@@ -128,7 +126,7 @@ function DemoOverview({ period, sampleAsOf }: {
           <Link href={demoHref("projects")} prefetch={false}>Все приглашения <ArrowRight size={15} aria-hidden="true"/></Link></header>
         {projects.length === 0 && <p className={s.empty}>Нет проектов. Создай черновик или сбрось демо.</p>}
         {projects.slice(0, 5).map(project => (
-          <Link className={s.quickLink} key={project.id} href={`${demoHref("editor")}&project=${encodeURIComponent(project.id)}`} prefetch={false}>
+          <Link className={s.quickLink} key={project.id} href={`${demoHref("projects")}&owner=${encodeURIComponent(project.ownerId)}`} prefetch={false}>
             <BookOpen size={16} aria-hidden="true"/><span><strong>{project.partnerOneName} и {project.partnerTwoName}</strong>
               <small>{project.guestsCount} записей гостей</small></span><ArrowRight size={15} aria-hidden="true"/>
           </Link>

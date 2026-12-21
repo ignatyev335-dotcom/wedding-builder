@@ -1,3 +1,4 @@
+import { publishedLayout } from "@/features/admin/server/template-layout";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 
@@ -36,6 +37,7 @@ export default async function CreatePage({ searchParams }: { searchParams: Query
     <CreateInvitation
       key={initialTheme + (preview ? ":preview" : resume === "1" ? ":resume" : "")}
       initialTheme={initialTheme}
+      layout={await publishedLayout().catch(() => undefined)}
       signedIn={Boolean(user && user.provider !== "ANONYMOUS")}
       resume={!preview && resume === "1"}
       copy={copy} preview={preview}

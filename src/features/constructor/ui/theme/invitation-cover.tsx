@@ -63,6 +63,8 @@ type CoverProps = {
   summer?: boolean;
   book?: boolean;
   casketMobileCrop?: CoverCrop;
+  templateLayout?: import("@/invitations/kadr/layout").Layout;
+  stripPhotos?: string[];
   photoComposer?: PhotoComposer;
   coverPreviewFeed?: CoverPreviewFeed;
   plainCaption?: boolean;
@@ -92,7 +94,7 @@ function nameSize(text: string, coverFont?: FontCode | null) {
 export function InvitationCover({
   theme, partnerOneName, partnerTwoName, weddingDate, language = "RU", venueName, summer = true, book = true,
   coverLayout, coverFocusDesktop, coverFocusMobile, casketCrop, casketMobileCrop, coverFont,
-  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo, villaIntro, villaIntroKey, villaScrollTo,
+  photo, mobilePhoto, compact = false, postWedding = false, motion = false, photoComposer, templateLayout, stripPhotos, composerDevice, coverPreviewFeed, plainCaption, mobileComposition, replyTo, villaIntro, villaIntroKey, villaScrollTo,
 }: CoverProps) {
   const clean = theme.replace(/^vowly-/, "");
   const slug = clean === "in-frame" || clean === "EDITORIAL" ? covers.EDITORIAL
@@ -151,7 +153,7 @@ export function InvitationCover({
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MINIMAL") return <MinimalCard first={first} second={second} photo={mobilePhoto||image}/>;
-  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard first={first} second={second} date={weddingDate} photos={[image||mobilePhoto]}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard layout={templateLayout} first={first} second={second} date={weddingDate} photos={[image||mobilePhoto,...stripPhotos??[]]}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SVET") return <SvetCard first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "WIND") return <WindCard first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "PAPER") return <PaperCard first={first} second={second} photo={mobilePhoto||image}/>;

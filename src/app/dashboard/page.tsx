@@ -1,3 +1,4 @@
+import { publishedLayout } from "@/features/admin/server/template-layout";
 import { installMetadata } from "@/features/studio/install";
 import { InstallTip } from "@/features/studio/install-tip";
 import { fixedSlug, editionForSlug } from "@/invitations/registry";
@@ -219,6 +220,7 @@ function CoverPrint({ site }: { site: Project }) {
             photo={photo} coverLayout={extras.coverLayout} coverFont={extras.coverFont}
             casketCrop={site.heroImageMobile && site.heroImageMobile !== site.heroImageDesktop ? extras.casketMobileCrop : extras.casketCrop}
             coverFocusMobile={extras.coverFocusMobile} coverFocusDesktop={extras.coverFocusDesktop}
+            templateLayout={extras.templateLayout} stripPhotos={extras.stripPhotos}
             photoComposer={extras.photoComposer} composerDevice="mobile" postWedding={extras.postWeddingMode} />
         </span>
       </span>
@@ -315,7 +317,8 @@ function ProjectList({ sites, visible, filter, chosen, guest }: {
   );
 }
 
-function FirstProject({ guest }: { guest: boolean }) {
+async function FirstProject({ guest }: { guest: boolean }) {
+  const layout = await publishedLayout().catch(() => undefined);
   return (
     <section className={shell.empty} aria-labelledby="first-project-title">
       <div className={shell.welcome}>
@@ -333,7 +336,8 @@ function FirstProject({ guest }: { guest: boolean }) {
               data-style={theme.slug} data-photo-required={requiresCoverPhoto(theme.code,editionForSlug(theme.slug))}>
               <span className={shell.catalogCover} aria-hidden="true">
                 <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName} partnerTwoName={demo.partnerTwoName}
-                  weddingDate={demo.weddingDate} photo={demo.coverPhoto} photoComposer={demo.photoComposer} />
+                  weddingDate={demo.weddingDate} photo={demo.coverPhoto} photoComposer={demo.photoComposer}
+                  templateLayout={theme.slug==="eshche-kadr" ? layout : undefined} stripPhotos={demo.stripPhotos} />
               </span>
               <span className={shell.catalogName}>{theme.name} <ArrowUpRight size={15} aria-hidden /></span>
             </Link>;

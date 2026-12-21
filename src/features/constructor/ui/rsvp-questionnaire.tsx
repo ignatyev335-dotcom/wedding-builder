@@ -309,7 +309,7 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
       setInvalidField(null);
       setNetworkFailure(false);
     }
-    if (!isPublic || new URLSearchParams(window.location.search).has("editorPreview")) {
+    if (!isPublic) {
       setPreviewDone(true);
       return;
     }

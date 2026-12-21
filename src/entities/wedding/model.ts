@@ -461,6 +461,7 @@ export type WeddingBuilderData = {
   heroImageDesktop: string | null;
   heroImageMobile: string | null;
   coverPhoto: string | null;
+  templateLayout?: import("@/invitations/kadr/layout").Layout;
   stripPhotos?: string[];
   galleryPhotos: string[];
   galleryFocus?: GalleryFocus[];

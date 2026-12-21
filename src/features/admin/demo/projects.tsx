@@ -1,11 +1,9 @@
 "use client";
 
-import { Archive, ArchiveRestore, ArrowRight, Eye, Pencil, Plus, Save } from "lucide-react";
+import { Archive, ArchiveRestore, ArrowRight } from "lucide-react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState, type FormEvent } from "react";
+import { useState } from "react";
 
-import ui from "../ui/visual-editor.module.css";
 import s from "../ui/workspace.module.css";
 import directory from "./client-directory.module.css";
 import { recordDemoAction, useDemoState } from "./state";
@@ -53,10 +51,6 @@ export const demoProjects: DemoProject[] = [
     weddingDate: "2026-07-18", venueName: "Яблоневый сад",
     invitationText: "Приглашаем вас на нашу свадьбу. В этот день мы хотим быть с самыми близкими." },
 ];
-
-function editorUrl(id: string) {
-  return "/admin/demo?section=editor&project=" + encodeURIComponent(id);
-}
 
 function names(item: Invitation) {
   return [item.partnerOneName.trim(), item.partnerTwoName.trim()].filter(Boolean).join(" и ");
@@ -111,7 +105,6 @@ export function DemoProjects({ ownerId }: { ownerId?: string }) {
           <span>Поиск по приглашениям</span>
           <input type="search" value={query} placeholder="Пара, клиент, адрес или место" onChange={event => setQuery(event.target.value)} />
         </label>
-        {ownerId === undefined && <Link className="admin-primary-button" href={editorUrl("new")} prefetch={false}><Plus size={16} aria-hidden="true"/>Создать приглашение</Link>}
       </div>
       <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Статус приглашения">
         {Object.entries({ ALL: "Все", DRAFT: "Черновики", PUBLISHED: "Опубликованные", ARCHIVED: "Архив" }).map(([id, label]) => (
@@ -133,9 +126,6 @@ export function DemoProjects({ ownerId }: { ownerId?: string }) {
             <small>{owner(project)?.email} · {project.slug}</small>
           </div>
           <div className="flex min-w-0 flex-wrap gap-2">
-            <Link href={editorUrl(project.id)} prefetch={false} className={s.editorLink}>
-              <Pencil size={14} aria-hidden="true" /> Редактор
-            </Link>
             {project.status === "ARCHIVED" ? (
               <button type="button" className={s.editorLink} onClick={() => changeStatus(project, "DRAFT")}>
                 <ArchiveRestore size={14} aria-hidden="true" /> В черновики
@@ -173,7 +163,7 @@ export function DemoClients() {
 
   return (
     <section className={s.paper} data-demo-clients="">
-      <label className={ui.field}>
+      <label className="visual-field">
         <span>Поиск клиентов</span>
         <input type="search" placeholder="Имя или почта" value={query} onChange={event => setQuery(event.target.value)} />
       </label>
@@ -197,134 +187,5 @@ export function DemoClients() {
         </tbody>
       </table> : <p className={s.empty}>По этому запросу нет клиентов.</p>}
     </section>
-  );
-}
-
-export function DemoEditor({ projectId }: { projectId?: string }) {
-  const [projects, setProjects] = useDemoState("projects", demoProjects);
-  const [clients] = useDemoState("clients", demoClients);
-  const active = projectId === "new" ? {
-    id: "new", slug: "", ownerId: clients[0]?.id ?? "", guestsCount: 0, status: "DRAFT" as const,
-    partnerOneName: "", partnerTwoName: "", ceremonyTime: "18:00", weddingDate: "",
-    venueName: "", invitationText: "Приглашаем вас на нашу свадьбу!",
-  } : projectId === undefined ? projects[0] : projects.find(item => item.id === projectId);
-
-  if (!active) return <section className={s.paper}>
-    <p>Такого приглашения в демо нет.</p>
-    <Link href="/admin/demo?section=projects" className={s.returnLink} prefetch={false}>К приглашениям</Link>
-  </section>;
-  return <EditorForm key={active.id} project={active} projects={projects} clients={clients} setProjects={setProjects} />;
-}
-
-function EditorForm({ project, projects, clients, setProjects }: {
-  project: DemoProject; projects: DemoProject[]; clients: DemoClient[];
-  setProjects: (update: (prev: DemoProject[]) => DemoProject[]) => void;
-}) {
-  const router = useRouter();
-  const [changes, setChanges] = useState<Partial<Invitation & {ownerId: string}>>({});
-  const [live, setLive] = useState(false);
-  const [message, setMessage] = useState("");
-  const draft = { ...project, ...changes };
-  const display = live && project.published ? project.published : draft;
-  const isNew = project.id === "new";
-  const dirty = draft.ownerId !== project.ownerId
-    || JSON.stringify(snapshot(draft)) !== JSON.stringify(snapshot(project));
-  const archived = project.status === "ARCHIVED";
-  const canLeave = () => !dirty || window.confirm("Перейти без сохранения правок?");
-  function edit(field: keyof Invitation | "ownerId", value: string) {
-    setChanges(previous => ({ ...previous, [field]: value }));
-    setMessage("");
-    setLive(false);
-  }
-  function save(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!draft.partnerOneName.trim() || !draft.partnerTwoName.trim()) {
-      setMessage("Укажи оба имени.");
-      return;
-    }
-    const id = isNew ? "p-" + crypto.randomUUID() : project.id;
-    const saved = { ...draft, id, slug: isNew ? "demo-" + id.slice(2, 10) : project.slug,
-      partnerOneName: draft.partnerOneName.trim(), partnerTwoName: draft.partnerTwoName.trim() };
-    setProjects(current => isNew ? [saved, ...current] : current.map(item => item.id === id
-      // Keep the project publication and status from current storage, not the
-      // values that happened to be visible while the editor was open.
-      ? { ...item, ...snapshot(saved), ownerId: saved.ownerId }
-      : item));
-    recordDemoAction((isNew ? "Создано приглашение: " : "Сохранён черновик: ") + names(saved));
-    setChanges({});
-    setMessage("Черновик сохранён в демо.");
-    if (isNew) router.replace(editorUrl(id));
-  }
-
-  return (
-    <div className={ui.editor} data-demo-editor="">
-      <form className={ui.controls} id="edit-demo-invitation-fields" onSubmit={save} aria-label="Редактирование приглашения в демо">
-        <label className={ui.field}>
-          <span>Проект</span>
-          <select value={project.id} onChange={event => { if (canLeave()) router.push(editorUrl(event.target.value)); }}>
-            <option value="new">Новое приглашение</option>
-            {projects.map(item => <option key={item.id} value={item.id}>{names(item)}</option>)}
-          </select>
-        </label>
-        <label className={ui.field}>
-          <span>Клиент</span>
-          <select required value={draft.ownerId} onChange={event => edit("ownerId", event.target.value)}>
-            <option value="" disabled>Выбрать клиента</option>
-            {draft.ownerId && !clients.some(client => client.id === draft.ownerId) &&
-              <option value={draft.ownerId} disabled>Клиента нет в списке</option>}
-            {clients.map(client => <option key={client.id} value={client.id}>{client.name} · {client.email}</option>)}
-          </select>
-        </label>
-        <a className={ui.jump} href="#demo-preview"><Eye size={16} aria-hidden="true"/>К предпросмотру</a>
-        <div className={ui.panel} aria-label="Содержание приглашения">
-          <div className={ui.nameFields}>
-            <label className={ui.field}><span>Имя жениха</span>
-              <input type="text" maxLength={60} required value={draft.partnerOneName} onChange={event => edit("partnerOneName", event.target.value)} />
-            </label>
-            <label className={ui.field}><span>Имя невесты</span>
-              <input type="text" maxLength={60} required value={draft.partnerTwoName} onChange={event => edit("partnerTwoName", event.target.value)} />
-            </label>
-          </div>
-          {([
-            ["weddingDate", "Дата свадьбы", "date"], ["ceremonyTime", "Время начала церемонии", "time"],
-            ["venueName", "Название площадки", "text"],
-          ] as const).map(([field, label, type]) =>
-            <label key={field} className={ui.field}><span>{label}</span>
-              <input type={type} required={field !== "venueName"} maxLength={field === "venueName" ? 160 : undefined}
-                value={draft[field]} onChange={event => edit(field, event.target.value)} />
-            </label>)}
-          <label className={ui.field}><span>Текст приглашения</span>
-            <textarea maxLength={1000} rows={4} value={draft.invitationText} onChange={event => edit("invitationText", event.target.value)} />
-          </label>
-        </div>
-        <div className={ui.actions}>
-          <button type="submit" className={`${ui.button} ${ui.primary}`} disabled={!dirty}><Save size={16} aria-hidden="true"/> Сохранить черновик</button>
-          <p role="status" className={ui.note}>
-            {message || (dirty ? "Есть несохранённые правки." : archived ? "Приглашение в архиве." : "Нет несохранённых правок.")}
-          </p>
-        </div>
-        <Link className={s.returnLink} href="/admin/demo?section=projects" prefetch={false}
-          onClick={event => { if (!canLeave()) event.preventDefault(); }}>К приглашениям</Link>
-      </form>
-      <section id="demo-preview" className={ui.stage} aria-labelledby="demo-preview-title">
-        <div className={ui.stageHeader}>
-          <h2 id="demo-preview-title">{live ? "В публикации" : "Предпросмотр черновика"}</h2>
-          <a className={ui.jump} href="#edit-demo-invitation-fields">К правкам</a>
-          {project.published && <button type="button" className={ui.button} aria-pressed={live} onClick={() => setLive(!live)}>
-            {live ? "Показать черновик" : "Сравнить с публикацией"}
-          </button>}
-        </div>
-        <div className={ui.canvas}>
-          <div className={ui.demoSheet}>
-            <h3>{names(display) || "Ваши имена"}</h3>
-            <p>{calendarDate(display.weddingDate)}</p>
-            <p className={ui.demoGreeting}>{display.invitationText}</p>
-            <p>Церемония в <time>{display.ceremonyTime}</time></p>
-            {display.venueName && <strong>{display.venueName}</strong>}
-          </div>
-        </div>
-        <p className={`${ui.note} ${ui.demoNote}`}>Это локальный макет. Публикация в демо не создаёт общедоступную ссылку.</p>
-      </section>
-    </div>
   );
 }

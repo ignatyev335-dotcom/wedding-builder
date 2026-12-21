@@ -23,6 +23,6 @@ export function workspaceHref(id: WorkspaceSection) {
   return id === "overview" ? "/admin/dashboard" : `/admin/dashboard?section=${id}`;
 }
 
-export function demoHref(area: WorkspaceSection | "editor") {
+export function demoHref(area: WorkspaceSection) {
   return area === "overview" ? "/admin/demo" : `/admin/demo?section=${area}`;
 }

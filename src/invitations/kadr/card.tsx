@@ -1,5 +1,6 @@
 import Image from "next/image";
 import type { Portrait } from "../contract";
+import { layerProps, type Layer, type Layout } from "@/invitations/kadr/layout";
 import s from "./kadr.module.css";
 
 export function Snapshot({frame, eager}: {frame: Portrait; eager?: boolean}) {
@@ -17,33 +18,41 @@ function Line({text,wide}:{text:string;wide?:boolean}) {
   </svg>;
 }
 
-export function Poster({couple:[a,b], date, frames, card}: {
-  couple:[string,string];date:string;frames:Portrait[];card?:boolean;
+export function Poster({couple:[a,b], date, frames, card, layout}: {
+  couple:[string,string];date:string;frames:Portrait[];card?:boolean;layout?:Layout;
 }) {
   const names = [a,b].filter(Boolean).join(" и ");
   const long = Math.max(a.length,b.length+1)>7;
   const Tag = card?"span":"h1";
   const stamp = date.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  const title = <span className={s.label}>Мы женимся</span>;
+  const props = (id: Layer) => layerProps(layout, frames.length, id);
+  const title = <span className={s.label} {...props("label")}>
+    {!frames.length && <span aria-hidden className={s.clip} {...props("clip")}/>}Мы женимся
+  </span>;
   const Wrapper = card?"span":"div";
   return <Wrapper className={s.poster} data-count={frames.length} data-long={long}>
     {!frames.length && title}
-    <Tag className={s.names} aria-label={names}>
+    <Tag {...props("names")} className={s.names} aria-label={names}>
       {Math.max(a.length,b.length)>12 ? <span className={s.extra}>{names}</span> : <>
         <span className={s.lines}>{a && <Line text={a}/>}{b && <Line text={(a?"И ":"")+b}/>}</span>
         {!frames.length && <span className={s.single}><Line text={names} wide/></span>}
       </>}
     </Tag>
-    {stamp && <time dateTime={date} className={s.date}>{stamp[3]}.{stamp[2]}.{stamp[1].slice(-2)}</time>}
-    {!!frames.length && <span className={s.strip}>
+    {stamp && <time dateTime={date} className={s.date} {...props("date")}>
+      {stamp[3]}.{stamp[2]}.{stamp[1].slice(-2)}
+      <span aria-hidden className={s.underline} {...props("underline")}/>
+      {frames.length === 3 && <span aria-hidden className={s.arrow} {...props("arrow")}/>}
+    </time>}
+    {!!frames.length && <span className={s.strip} {...props("strip")}>
+      <span aria-hidden className={s.tape} {...props("tape")}/>
       {frames.map((frame,i)=><Snapshot key={i} frame={frame} eager/>)}
       {title}
     </span>}
   </Wrapper>;
 }
 
-export function KadrCard({first,second,date,photos=[]}:{first:string;second:string;date:string;photos?:(string|null|undefined)[]}) {
+export function KadrCard({first,second,date,photos=[],layout}:{layout?:Layout;first:string;second:string;date:string;photos?:(string|null|undefined)[]}) {
   return <span className={s.card} data-invitation-cover="kadr">
-    <Poster card couple={[first,second]} date={date} frames={photos.flatMap(url=>url?[{url,fit:"cover" as const,position:"center",zoom:1}]:[])}/>
+    <Poster card layout={layout} couple={[first,second]} date={date} frames={photos.flatMap(url=>url?[{url,fit:"cover" as const,position:"center",zoom:1}]:[])}/>
   </span>;
 }

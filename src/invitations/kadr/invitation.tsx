@@ -28,7 +28,7 @@ function Contact({demo,phone}:{demo?:boolean;phone?:string|null}) {
 
 const pairs:Partial<Record<Chapter,Chapter>>={TIMELINE:"MAP",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
-export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum}:Presentation & {exampleAlbum?:string[]}) {
+export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum,layout}:Presentation & {layout?:import("./layout").Layout;exampleAlbum?:string[]}) {
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple,strip=[]}=d;
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
   const names=couple.filter(Boolean).join(" и ");
@@ -119,7 +119,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
         </div>
       </section> :
       <section className={s.hero} data-vowly-block="HERO" data-photo={!!strip.length} id={prefix+"HERO"}>
-        <Poster couple={couple} date={d.date} frames={strip}/>
+        <Poster layout={layout} couple={couple} date={d.date} frames={strip}/>
         {edit?.("HERO")}
       </section>)}
     {rows}

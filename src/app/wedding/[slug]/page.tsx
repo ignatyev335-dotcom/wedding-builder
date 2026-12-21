@@ -22,7 +22,7 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false, noarchive: true },
 };
 
-type Query = { guest?: string | string[]; preview?: string | string[]; editorPreview?: string | string[] };
+type Query = { guest?: string | string[]; preview?: string | string[] };
 
 async function canPreview(ownerId: string) {
   if (await getCurrentAdmin()) return true;
@@ -38,7 +38,7 @@ export default async function WeddingPage({
 }) {
   const { slug } = await params;
   const query = await searchParams;
-  const preview = query.preview === "1" || query.editorPreview !== undefined;
+  const preview = query.preview === "1";
   const site = await prisma.weddingSite.findUnique({
     where: { slug },
     select: {

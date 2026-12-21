@@ -7,6 +7,7 @@ import { test } from "node:test";
 const stubs = new Map([
   ["next/server", "export const NextResponse=Response"],
   ["@/lib/auth/session", "export const getCurrentUser=async()=>({id:'owner'}), isSiteOwnerOrAdmin=async()=>true, setSessionCookie=()=>{};"],
+  ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>globalThis.__studioAdmin;"],
   ["@/lib/prisma", "export const prisma=globalThis.__studioDb;"],
   ["@/features/notifications/server/send-wedding-welcome-email", "export const sendWeddingWelcomeEmail=()=>{throw Error('No email expected')};"],
 ]);
@@ -21,6 +22,7 @@ registerHooks({
 let row;
 const db = globalThis.__studioDb = {
   $transaction: fn => fn(db),
+  systemSetting: { findUnique: async () => null },
   platformContent: { findUnique: async () => null },
   crewTiming: { findMany: async () => row.crewTimings },
   weddingSite: {
@@ -132,7 +134,13 @@ test("gallery positions follow individual copies through reorder, deletion, savi
 
 test("Kadr pins the opening and only shares extra frames in its own design", async () => {
   const { designOrder } = await import("@/invitations/presets");
+  const pinned = { desktop1: { names: { size: 87, font: "Georgia" } } };
+  db.systemSetting.findUnique = async () => ({ value: JSON.stringify({
+    draft: { phone2: { date: { x: 12 } } }, revision: 3, releases: [{ number: 1, at: "2026-01-01", layout: pinned }],
+  }) });
   const draft = await create("EDITORIAL","eshche-kadr");
+  db.systemSetting.findUnique = async () => null;
+  assert.deepEqual(draft.templateLayout, pinned);
   assert.equal(draft.photoComposer.edition,"KADR");
   store.getState().initialize(draft);
   const order = designOrder(draft);
@@ -149,16 +157,22 @@ test("Kadr pins the opening and only shares extra frames in its own design", asy
   assert.equal((await save({...content,stripPhotos:[...stripPhotos,"/extra.webp"]})).status,400);
   assert.equal((await save(content)).status,200);
   assert.deepEqual((await readPreviewInvitation(row.id)).stripPhotos,stripPhotos);
+  assert.deepEqual((await readPreviewInvitation(row.id)).templateLayout,pinned);
+  assert.equal((await save({...content,templateLayout:{phone3:{names:{size:160}}}})).status,200);
+  assert.deepEqual((await readPreviewInvitation(row.id)).templateLayout,pinned);
+  assert.equal("templateLayout" in content, false);
   assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer.stripCrops,stripCrops);
   assert.equal((await save({...content,stripPhotos:undefined,photoComposer:{...content.photoComposer,edition:"SVET"}})).status,200);
   const guest = await readPreviewInvitation(row.id);
   assert.equal(guest.stripPhotos,undefined);
+  assert.equal(guest.templateLayout,undefined);
   assert.equal(guest.photoComposer.stripCrops,undefined);
   const owner = await getWeddingBuilderData(row.id);
   assert.deepEqual(owner.stripPhotos,stripPhotos);
   assert.deepEqual(owner.photoComposer.stripCrops,stripCrops);
   assert.equal((await save({...content,stripPhotos:undefined})).status,200);
   assert.deepEqual((await readPreviewInvitation(row.id)).stripPhotos,stripPhotos);
+  assert.deepEqual((await readPreviewInvitation(row.id)).templateLayout,pinned);
 });
 
 test("creation rejects archived designs before writing a project", async t => {
@@ -421,4 +435,48 @@ test("chapter finishes survive an owner save independently of icons and palette"
     assert.equal((await response.json()).field, "photoComposer");
     assert.equal((await getWeddingBuilderData(row.id)).photoComposer.chapterFinish, "LACE");
   }
+});
+
+test("Only admins can release a typed template, a stale draft cannot replace it", async t => {
+  const { PATCH: edit } = await import("@/app/api/admin/templates/eshche-kadr/route");
+  const { publishedLayout } = await import("@/features/admin/server/template-layout");
+  const initial = db.systemSetting;
+  let value;
+  const logs = [];
+  t.after(() => {
+    db.systemSetting = initial;
+    delete globalThis.__studioAdmin;
+    delete db.adminAuditLog;
+  });
+  db.adminAuditLog = { create: async ({data}) => logs.push(data.action) };
+  db.systemSetting = {
+    findUnique: async () => value ? { value } : null,
+    create: async ({data}) => {
+      if (value) throw Object.assign(new Error(), {code:"P2002"});
+      value = data.value;
+    },
+    updateMany: async ({where,data}) => {
+      if (where.value !== value) return {count:0};
+      value = data.value;
+      return {count:1};
+    },
+  };
+  const submit = (layout, revision = 0, action = "save") => edit(new Request("http://localhost", {
+    method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ layout, revision, action }),
+  }));
+  const draft = { phone3: { names: { x: 3, color: "#135789" } } };
+  assert.equal((await submit(draft)).status,403);
+  globalThis.__studioAdmin = {id:"admin"};
+  for (const bad of [{ invalid: {} }, { phone3:{ date:{x:999} } }, { phone1:{ tape:{ css:"display:none" } } },
+    { desktop1:{ names:{ font:"url(evil)" } } }]) assert.equal((await submit(bad)).status,400);
+  const two = await Promise.all([submit(draft),submit(draft)]);
+  assert.deepEqual(two.map(r => r.status).sort(),[200,409]);
+  assert.equal(await publishedLayout(),undefined);
+  assert.equal((await submit(draft,1,"publish")).status,200);
+  assert.equal((await submit({},1,"publish")).status,409);
+  assert.equal((await submit({},2)).status,200);
+  assert.deepEqual(await publishedLayout(),draft);
+  assert.deepEqual(logs,["template.save","template.publish","template.save"]);
+  for(let n=3;n<12;n++) assert.equal((await submit({},n,"publish")).status,200);
+  assert.equal(JSON.parse(value).releases.length,8);
 });

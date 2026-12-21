@@ -1,3 +1,4 @@
+import { publishedLayout } from "@/features/admin/server/template-layout";
 import type { Metadata } from "next";
 import { Landing } from "@/features/landing/landing";
 import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/platform-visual/config";
@@ -23,5 +24,5 @@ export default async function HomePage() {
   const copy = Object.fromEntries(Object.entries(visual.landing).filter(([field, value]) =>
     typeof value === "string" && value !== defaults[field as keyof typeof defaults],
   ));
-  return <Landing copy={copy} />;
+  return <Landing copy={copy} layout={await publishedLayout().catch(() => undefined)} />;
 }

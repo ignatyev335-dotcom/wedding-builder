@@ -44,6 +44,7 @@ export type SiteExtras = {
   hiddenBlocks: ExtraBlockCode[];
   coverPhoto: string | null;
   venuePhoto?: string | null;
+  templateLayout?: import("@/invitations/kadr/layout").Layout;
   stripPhotos?: string[];
   galleryPhotos: string[];
   galleryFocus?: GalleryFocus[];
@@ -170,6 +171,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
       coverPhoto:
         typeof parsed.coverPhoto === "string" ? parsed.coverPhoto : null,
       venuePhoto: typeof parsed.venuePhoto === "string" ? parsed.venuePhoto : null,
+      templateLayout: parsed.templateLayout,
       stripPhotos: Array.isArray(parsed.stripPhotos)
         ? parsed.stripPhotos.filter((p): p is string => typeof p === 'string').slice(0, 2) : undefined,
       galleryPhotos,

@@ -26,7 +26,8 @@ const serverRender = () => false;
 const exampleGroom = "Михаил";
 const exampleBride = "Анна";
 
-export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview }: {
+export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview, layout }: {
+  layout?: import("@/invitations/kadr/layout").Layout;
   copy: Partial<Omit<ProductVisualConfig["quiz"], "sections">>; preview: boolean;
   initialTheme: CreationDraft["theme"]; signedIn: boolean; resume: boolean;
 }) {
@@ -121,7 +122,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         </header>
 
         <aside className={s.stationery} data-illustrated={draft.theme==="eshche-kadr"||draft.theme==="svet"||draft.theme==="vspyshka"||draft.theme==="oranzhereya"||draft.theme==="more-na-dvoih"||draft.theme==="limoni-amalfi"||undefined} aria-label="Ваши имена на приглашении">
-          {draft.theme==="eshche-kadr" ? <KadrCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride} date={draft.weddingDate}/> :
+          {draft.theme==="eshche-kadr" ? <KadrCard layout={layout} first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride} date={draft.weddingDate}/> :
           draft.theme==="svet" ? <SvetCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride}/> :
           draft.theme==="vspyshka" ? <FlashCard first={draft.partnerOneName.trim()||exampleGroom}
             second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/flash/couple.webp"/> :

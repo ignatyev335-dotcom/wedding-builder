@@ -1,3 +1,4 @@
+import { publishedLayout } from "@/features/admin/server/template-layout";
 import { editionForSlug } from "@/invitations/registry";
 import { randomInt } from "node:crypto";
 
@@ -106,6 +107,8 @@ export async function POST(request: Request) {
         .replaceAll("{partnerOne}", data.partnerOneName)
         .replaceAll("{partnerTwo}", data.partnerTwoName) ??
       defaultInvitationText;
+    // Pin at creation, including projects that later switch to this design in the studio.
+    const templateLayout = photoStudio ? await publishedLayout() : undefined;
     const site = await prisma.weddingSite.create({
       data: {
         // One nested write: a failed project creation cannot leave an orphan guest.
@@ -141,6 +144,7 @@ export async function POST(request: Request) {
               "#F7F3EA",
             ]),
             customContent: JSON.stringify({
+              templateLayout,
               designPolicy: tieredDesignPolicy,
               russianEdition: "BOOK",
               minimalEdition: "ALBUM",

@@ -1,8 +1,7 @@
 "use client";
 
-import { ChevronDown, ExternalLink, Pencil } from "lucide-react";
+import { ChevronDown, ExternalLink } from "lucide-react";
 import { useState } from "react";
-import Link from "next/link";
 import { projects } from "../server/directory";
 import { DirectoryReturn, useDirectory } from "./directory-tools";
 import { SiteAdminActions } from "./site-admin-actions";
@@ -15,7 +14,7 @@ export function AdminSitesPanel({ initial, owner, filter, statusLabels }: {
   statusLabels: Record<"DRAFT" | "PUBLISHED" | "ARCHIVED", string>;
 }) {
   const [saving, setSaving] = useState(false);
-  const { rows, search, pager, refresh, remember } = useDirectory("projects", initial, projects, filter, owner);
+  const { rows, search, pager, refresh } = useDirectory("projects", initial, projects, filter, owner);
   return <fieldset disabled={saving} aria-busy={saving} className={s.directory} aria-label="Список приглашений">
     {owner && <DirectoryReturn section="users" target={owner}/>}
     {search("Поиск по приглашениям","Имена, почта или ссылка",{"":"Все", DRAFT:"Черновики", PUBLISHED:"Опубликованы", ARCHIVED:"Архив"})}
@@ -36,9 +35,9 @@ export function AdminSitesPanel({ initial, owner, filter, statusLabels }: {
           <div className={s.info}>
             <p>{site.owner || "Без аккаунта"} · Создано {site.createdAt}{site.telegram && " · Telegram включён"}</p>
             <div className={s.projectTools}>
-              <Link onClick={() => remember(site.id)} href={"/admin/visual-editor?siteId=" + encodeURIComponent(site.id)} prefetch={false}>
-                <Pencil size={14} aria-hidden/>Открыть черновик
-              </Link>
+              {site.status === "PUBLISHED" && <a href={"/wedding/" + site.slug + "?preview=1"} target="_blank" rel="noreferrer">
+                <ExternalLink size={14} aria-hidden/>Посмотреть черновик
+              </a>}
               <a href={"/wedding/" + site.slug + (site.status === "PUBLISHED" ? "" : "?preview=1")}
                 target="_blank" rel="noreferrer" aria-label={"Посмотреть: " + site.couple}>
                 <ExternalLink size={16} aria-hidden/>Посмотреть

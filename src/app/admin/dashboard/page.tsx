@@ -76,7 +76,7 @@ async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewP
     prisma.weddingSite.findMany({
       orderBy: { createdAt: "desc" },
       select: {
-        id: true,
+        id: true, slug: true,
         status: true,
         data: { select: { partnerOneName: true, partnerTwoName: true } },
         _count: { select: { guests: true } },
@@ -97,7 +97,7 @@ async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewP
         {recentSites === null && <p className={s.empty}>Список проектов сейчас недоступен. Обновите страницу позже.</p>}
         {recentSites?.length === 0 && <p className={s.empty}>Новые приглашения появятся здесь после создания.</p>}
         {recentSites?.map(site => (
-          <Link className={s.ledgerRow} href={`/admin/visual-editor?siteId=${encodeURIComponent(site.id)}`} prefetch={false} key={site.id}>
+          <Link className={s.ledgerRow} href={`/wedding/${encodeURIComponent(site.slug)}?preview=1`} prefetch={false} key={site.id}>
             <span className={s.ledgerIcon}><BookOpen size={16} aria-hidden="true"/></span>
             <span className={s.ledgerLabel}>
               <strong>{[site.data?.partnerOneName, site.data?.partnerTwoName].filter(Boolean).join(" и ") || "Без имён"}</strong>
@@ -139,7 +139,7 @@ async function Catalog() {
 
 const sections: Record<string,string> = {
   Analytics:"Аналитика", Telegram:"Telegram", User:"Клиенты", WeddingSite:"Приглашения",
-  InvitationTemplate:"Каталог", SystemSetting:"Тексты сайта",
+  Template:"Шаблоны", InvitationTemplate:"Каталог", SystemSetting:"Тексты сайта",
 };
 
 async function Logs() {
