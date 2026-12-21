@@ -70,6 +70,8 @@
     "work work" minmax(0, 1fr)
     "tabs tabs" auto / minmax(0, 1fr) auto;
   --bar-padding: clamp(14px, 4vw, 25px);
+  --step-height: 54px;
+  --step-bar: calc(var(--step-height) + 13px + env(safe-area-inset-bottom));
   --desk: var(--vowly-brand-mat);
 }
 .studio[data-full="true"] {
@@ -754,9 +756,11 @@ h2.heading { font-size: 29px; }
     overscroll-behavior: auto;
   }
   .studio[data-native-scroll="true"] .inner { padding-bottom: 20px; }
-  .studio[data-native-scroll="true"] .work { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
-  .studio[data-native-scroll="true"][data-full="true"] .work { padding-bottom: calc(54px + env(safe-area-inset-bottom)); }
+  .studio[data-native-scroll="true"] .work { padding-bottom: var(--step-bar); }
+  .studio[data-native-scroll="true"][data-full="true"] .work { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   .studio[data-native-scroll="true"] .viewbar {
+    padding-inline: max(var(--bar-padding),env(safe-area-inset-left)) max(var(--bar-padding),env(safe-area-inset-right));
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
     position: fixed;
     inset: auto 0 0;
     z-index: 20;
@@ -842,6 +846,10 @@ h2.heading { font-size: 29px; }
 }
 .studio[data-editing] .paper { padding-bottom:46dvh; }
 .studio[data-editing] .viewbar { visibility:hidden; }
+@media (display-mode:standalone) and (max-width:879px) and (min-height:540px) {
+  .studio { --step-height:62px; }
+  .studio .viewbar button { min-height:48px; }
+}
 @media (max-width:879px) {
   .studio .reviewBar { gap:8px; min-height:54px; }
   .reviewBar .editMode { background:var(--tint); }

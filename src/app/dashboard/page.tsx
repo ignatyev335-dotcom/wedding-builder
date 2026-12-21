@@ -1,3 +1,5 @@
+import { installMetadata } from "@/features/studio/install";
+import { InstallTip } from "@/features/studio/install-tip";
 import { fixedSlug } from "@/invitations/registry";
 import {
   ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, FolderOpen, LockKeyhole, PanelLeft, Plus, UserRound, UsersRound,
@@ -22,6 +24,7 @@ import { dayLabel, guestSummary } from "./summary";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  ...installMetadata,
   title: "Личный кабинет | Пара зовёт",
   robots: { index: false, follow: false },
 };
@@ -358,6 +361,7 @@ export default async function DashboardPage({ searchParams }: {
   ]) : [null, null];
   return (
     <main className={s.desk + " " + shell.page} data-testid="studio-dashboard" data-account-layout="atelier-ledger">
+      <InstallTip anonymous={guest && sites.length > 0} />
       <header className={shell.mast}>
         <div className={shell.mastInner}>
           <div className={shell.mastBrand}>

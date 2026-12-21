@@ -1,3 +1,5 @@
+import { installMetadata } from "@/features/studio/install";
+import { InstallTip } from "@/features/studio/install-tip";
 import { notFound, redirect } from "next/navigation";
 
 import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding-builder-data";
@@ -9,7 +11,9 @@ import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import { activeBot } from "@/features/notifications/server/telegram-bot";
 import { readPublicationState } from "@/features/wedding/server/publication";
 
+export const viewport = { viewportFit: "cover" };
 export const metadata = {
+  ...installMetadata,
   title: "Редактор приглашения · Пара зовёт",
   robots: { index: false, follow: false },
 };
@@ -38,9 +42,12 @@ export default async function BuilderPage({ params, searchParams }: Props) {
   ]);
   if (!data) notFound();
 
-  return <WeddingStudio key={siteId} anonymous={user.provider === "ANONYMOUS"} initialData={data} initialTab={page}
-    initialDesign={studioDesignSection(section,page)}
-    initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
-    initialGallery={page === "media" && section === "gallery"}
-    copy={studioCopy(visual?.constructor)} initialPublication={publication} telegramBot={telegramBot ?? ""} />;
+  return <>
+    <InstallTip anonymous={user.provider === "ANONYMOUS"} />
+    <WeddingStudio key={siteId} anonymous={user.provider === "ANONYMOUS"} initialData={data} initialTab={page}
+      initialDesign={studioDesignSection(section,page)}
+      initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
+      initialGallery={page === "media" && section === "gallery"}
+      copy={studioCopy(visual?.constructor)} initialPublication={publication} telegramBot={telegramBot ?? ""} />
+  </>;
 }

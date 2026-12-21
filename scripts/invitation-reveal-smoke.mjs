@@ -24,7 +24,13 @@ try {
       });
     });
     const enter = () => timeline.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
-    await enter();
+    // At a slow scroll the old animation finished before the title was visible.
+    await timeline.evaluate(el => window.scrollBy({
+      top: el.getBoundingClientRect().top - innerHeight + 40, behavior: "instant",
+    }));
+    await page.waitForTimeout(800);
+    assert.equal(await page.evaluate(() => window.entrances.length), 0);
+    await page.evaluate(() => window.scrollBy({ top: 110, behavior: "instant" }));
     if (reducedMotion === "no-preference") {
       await page.waitForFunction(() => window.entrances.length > 0, null, { timeout: 3000 });
       await timeline.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
