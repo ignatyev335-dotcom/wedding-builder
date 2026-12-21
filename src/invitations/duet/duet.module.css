@@ -96,3 +96,47 @@
   .scene {padding-inline:14px}
   .answer,.letter {outline-offset:-6px}
 }
+
+.page[data-finish="MINIMAL"],.card {
+  --theme-bg:#faf9f5; --theme-surface:#eeefe9; --theme-ink:#242d2b;
+  --theme-text:var(--theme-ink); --theme-muted:#536560; --theme-accent:#315951;
+  --theme-display:"Vowly Cormorant",Georgia,serif;
+}
+.card {display:grid;grid-template-rows:minmax(0,65%) 1fr;height:100%;width:100%;container-type:inline-size;
+  background:var(--theme-bg);color:var(--theme-ink);text-align:center;overflow:hidden}
+.card > img {width:100%;height:100%;object-fit:cover;object-position:50% 35%}
+.card > span {grid-row:2;align-self:center;font:400 12cqi/1 var(--theme-display)}
+.card .names {line-height:1}
+.minimalCover {display:grid;align-items:center;justify-items:center;max-width:1280px;margin:auto}
+.frame {width:100%;aspect-ratio:4/5;overflow:hidden;background:var(--theme-surface)}
+.frame:only-child {width:min(100%,620px);grid-column:1/-1}
+.frame img {width:100%;height:100%}
+.frame img:first-child:not(:only-child) {display:none}
+.caption {width:100%;text-align:center;padding:clamp(36px,8cqi,90px) 5%}
+.caption:only-child {grid-column:1/-1}
+.caption h1 {margin:0;font:400 clamp(44px,14cqi,96px)/1 var(--theme-display);letter-spacing:-.04em}
+.caption p {margin-top:2rem;color:var(--theme-accent);font-size:clamp(11px,2.7cqi,14px);letter-spacing:.13em;text-transform:uppercase}
+.page[data-finish="MINIMAL"] .seal {display:none}
+.page[data-finish="MINIMAL"] :is(.letter,.answer,.venue>img,.ribbon span) {
+  box-shadow:none;outline:0;background-image:none;transform:none;border-radius:0;padding:0}
+.page[data-finish="MINIMAL"] :is(.letter,.answer) {background:transparent}
+.page[data-finish="MINIMAL"] .scene[data-vowly-block="WELCOME"] {background:var(--theme-accent);color:white;padding-block:clamp(54px,8cqi,100px)}
+.page[data-finish="MINIMAL"] .ribbon span {aspect-ratio:1}
+.page[data-finish="MINIMAL"] .signoff {background:var(--theme-surface)}
+.month h2::first-letter {text-transform:uppercase}
+.month table {table-layout:fixed;width:100%;margin-top:24px;border-collapse:separate;border-spacing:0 4px}
+.month th {color:var(--theme-muted);font-weight:500;font-size:14px}
+.month td {padding:6px 0}
+.month td[aria-current] {background:var(--theme-accent);color:white}
+.count {container-type:inline-size}
+.lamps {display:grid;grid-template-columns:repeat(4,1fr);margin-top:32px;font-size:36cqi}
+.lamps strong {display:block;font:400 1em/1.2 var(--theme-display);color:var(--theme-accent)}
+.lamps span {display:block;font-size:clamp(12px,4cqi,16px)}
+@container invite (min-width:760px) {
+  .minimalCover {grid-template-columns:1fr 1fr}
+  .frame {grid-column:2;grid-row:1}
+  .frame img:first-child:not(:only-child) {display:block}
+  .frame img+img {display:none}
+  .caption {grid-row:1;grid-column:1}
+  .caption h1 {font-size:min(7.5cqi,100px)}
+}

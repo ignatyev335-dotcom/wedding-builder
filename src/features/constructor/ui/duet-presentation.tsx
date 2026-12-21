@@ -16,6 +16,7 @@ import { MeadowInvitation } from "@/invitations/meadow/invitation";
 import { FieldsInvitation } from "@/invitations/fields/invitation";
 import { centeredCrop, cropFit, cropPosition, cropZoom } from "../lib/photo-composer";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { MinimalCover } from "@/invitations/duet/minimal";
 import { Duet } from "@/invitations/duet/invitation";
 import { toInvitation } from "@/invitations/adapt";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
@@ -73,6 +74,13 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };
+    if (settings.edition==="MINIMAL") return <Duet {...props} finish="MINIMAL"
+      palette={{}} ornament={()=>null} calendar={null} clock={null}
+      album={<LoveStoryGallery photos={d.gallery}/>}
+      cover={<>
+        <MinimalCover data={props.invitation}/>
+        {sample && <button type="button" onClick={onChooseCover}>Выбрать фото</button>}
+      </>}/>;
     if (settings.edition==="UZOR" || settings.edition==="UZOR7") {
       return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={settings.edition==="UZOR7"}/>;
     }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
+import { MinimalCard } from "@/invitations/duet/minimal";
 import { PaperCard } from "@/invitations/paper/card";
 import { SummerCard } from "@/invitations/zemlyanika/card";
 import { FlashCard } from "@/invitations/flash/card";
@@ -66,7 +67,8 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
-              {item.slug==="bumazhnaya-skazka" ? <PaperCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              {item.slug==="in-frame" ? <MinimalCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
+              item.slug==="bumazhnaya-skazka" ? <PaperCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="zemlyanika" ? <SummerCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="vspyshka" ? <FlashCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
               item.slug==="oranzhereya" ? <OrangerieCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
@@ -90,7 +92,7 @@ export function Landing({ copy = {} }: { copy?: Copy }) {
       <div>
         <p className={s.label}>Примерка обложки</p>
         <h2>Впишите<br/><em>ваши имена</em></h2>
-        <p>Введите имена и дату свадьбы. Когда откроете редактор, они уже будут на обложке.</p>
+        <p>Введите имена и дату свадьбы. В редакторе останется добавить фотографию.</p>
         <CinemaDialog kind="cover" label="Примерить обложку" data={{ theme, photo:sample.coverPhoto, first:sample.partnerOneName, second:sample.partnerTwoName, date:sample.weddingDate }}/>
       </div>
     </section>

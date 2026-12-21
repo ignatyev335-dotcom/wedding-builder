@@ -168,6 +168,10 @@
   :global(body:has(.cookie-banner)) .hero .note {display:none;}
   :global(body:has(.cookie-banner)) .heroImage { height:min(32svh,70vw); }
 }
+@media (max-width:740px) and (max-height:740px) {
+  :global(body:has(.cookie-banner)) .heroImage {height:clamp(96px,calc(100svh - 560px),30svh)}
+  :global(body:has(.cookie-banner)) .words {padding-top:14px}
+}
 @media (prefers-reduced-motion:no-preference) {
   :global(html):has(.page) { scroll-behavior:smooth; }
   .heroImage img { animation:develop 1.8s cubic-bezier(.15,.55,.3,1) both; }

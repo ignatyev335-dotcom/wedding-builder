@@ -239,6 +239,10 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   };
 
   const edition = editionForSlug(theme.slug);
+  if (edition === "MINIMAL") {
+    const base = makeDuetDemo(demo);
+    return {...base, photoComposer:{...newPhotoStudioComposer,...base.photoComposer,edition}};
+  }
   if (edition === "PAPER") return paperDemo(demo);
   if (edition === "GARDEN") return gardenDemo(demo);
   if (edition === "ZEMLYANIKA") return zemlyanikaDemo(demo);

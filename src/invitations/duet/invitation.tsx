@@ -1,5 +1,5 @@
 import { MessageCircle, Phone } from "lucide-react";
-import { Names } from "../interactive-scenes";
+import { Calendar, Countdown, Names } from "../interactive-scenes";
 import Image from "next/image";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
@@ -36,7 +36,10 @@ export function Duet({invitation:d, prefix, cover, calendar, clock, album, map, 
       <Monogram names={d.couple}/><h2>{d.greeting}</h2><p>{d.message}</p>
       {ornament("WELCOME")}
     </div>,
-    COUNTDOWN:<div className={s.date}>
+    COUNTDOWN:finish==="MINIMAL" ? <div className={s.date}>
+      <Calendar s={s} date={d.date}/>
+      <Countdown s={s} start={d.startsAt} title={d.countdown.trim() || "До свадьбы осталось"}/>
+    </div> : <div className={s.date}>
       {calendar}
       <div className={s.timer}>{ornament("COUNTDOWN")}<h2>{d.countdown.trim() || "До свадьбы осталось"}</h2>{clock}</div>
     </div>,

@@ -202,3 +202,14 @@ test("archived Russian designs remain independent, not aliases of Red Window", a
   assert.equal(new Set(pages.map(page=>page.coverPhoto)).size,4);
   assert.equal(new Set(pages.map(page=>page.partnerOneName + page.partnerTwoName)).size,4);
 });
+
+test("Вдвоём uses the fixed minimalist edition and preserves saved Duet links", async () => {
+  const { fixedSlug, editionForSlug, rendererFor } = await import("@/invitations/registry");
+  const demo = makeEditorialDemo(editorialThemes.find(item => item.slug === "in-frame"));
+  assert.equal(editionForSlug("in-frame"), "MINIMAL");
+  assert.equal(demo.photoComposer.edition, "MINIMAL");
+  assert.equal(fixedSlug(demo.photoComposer.edition), "in-frame");
+  assert.equal(rendererFor(demo), "duet");
+  assert.equal(fixedSlug("DUET"), undefined);
+  assert.equal(rendererFor({...demo,photoComposer:{edition:"DUET"}}), "duet");
+});

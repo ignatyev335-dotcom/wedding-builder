@@ -48,7 +48,7 @@ const { PATCH } = await import("@/app/api/wedding-sites/[siteId]/content/route")
 const { getWeddingBuilderData } = await import("@/features/constructor/server/get-wedding-builder-data");
 const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
 const { defaultPhotoChapterIcons } = await import("@/features/constructor/lib/photo-chapters");
-const freshPhotoComposer = { ...defaultPhotoComposer, textMode:"NAMES", edition:"DUET", overlay: "BALANCED", palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
+const freshPhotoComposer = { ...defaultPhotoComposer, textMode:"NAMES", edition:"MINIMAL", overlay: "BALANCED", palette: "LAKE", lettering: "JOURNAL", chapterFinish: "JOURNAL", chapterIcons: defaultPhotoChapterIcons };
 const { useWeddingStore: store } = await import("@/features/constructor/model/wedding-store");
 const { editorContent } = await import("@/features/constructor/lib/persist-site-extras");
 const { readPreviewInvitation } = await import("@/features/wedding/server/publication");
@@ -237,12 +237,12 @@ test("new EDITORIAL projects always start with a composer; existing fixed covers
   assert.equal(row.data.customContent, "{}");
 });
 
-test("landing trial palette and cover font travel only to new photo studio projects", async () => {
+test("new minimalist covers ignore legacy palette and font inputs", async () => {
   const trial = { photoPalette: "BLUE", coverFont: "MARCK" };
   for (const style of ["photo-studio", "in-frame"]) {
     const draft = await create("EDITORIAL", style, trial);
-    assert.deepEqual(draft.photoComposer, { ...freshPhotoComposer, palette: "BLUE" });
-    assert.equal(draft.coverFont, "MARCK");
+    assert.deepEqual(draft.photoComposer, freshPhotoComposer);
+    assert.notEqual(draft.coverFont, "MARCK");
   }
   assert.equal((await requestCreation("WHISPER", "photo-studio", trial)).status,400);
 });

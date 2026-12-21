@@ -81,9 +81,8 @@ export async function POST(request: Request) {
       }
     }
     const data = parsed.data;
-    // Older links may still send "in-frame". All *new* EDITORIAL invitations
-    // start in Photo Studio; existing fixed-cover drafts retain their settings.
     const photoStudio = data.theme === "EDITORIAL";
+    const edition = editionForSlug(data.templateStyle);
     const nameSlug = `${slugPart(data.partnerOneName)}-${slugPart(data.partnerTwoName)}`
       .replace(/^-+|-+$/g, "");
     const baseSlug = nameSlug || "wedding";
@@ -147,10 +146,8 @@ export async function POST(request: Request) {
               minimalEdition: "ALBUM",
               photoComposer: photoStudio ? {
                 ...newPhotoStudioComposer,
-                edition:editionForSlug(data.templateStyle),
-                palette: data.photoPalette ?? newPhotoStudioComposer.palette,
+                edition: edition === "DUET" ? "MINIMAL" : edition,
               } : undefined,
-              coverFont: photoStudio ? data.coverFont : undefined,
               invitationText: welcomeText,
               transferDescription: "",
               transferTime: "",

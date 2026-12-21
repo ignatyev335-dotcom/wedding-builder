@@ -4,7 +4,7 @@ import { asDemoTrack, folkSoundtracks } from "@/features/onboarding/lib/folk-sou
 
 export const editorialThemes = [
   { slug: "letter", code: "CLASSIC", name: "Письмо", note: "Бумага, типографика и сургучная печать", color: "#782642", background: "#fff7f0", music: { title: "Чернила", url: "/vowly/audio/letter.mp3" } },
-  { slug: "in-frame", code: "EDITORIAL", name: "Вдвоём", note: "Ваша фотография, своя надпись и одна палитра для всего приглашения", color: "#795443", background: "#faf3e9", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
+  { slug: "in-frame", code: "EDITORIAL", name: "Вдвоём", note: "Крупный портрет и имена на молочном фоне", color: "#315951", background: "#faf9f5", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
   { slug: "evening-fields", code: "EDITORIAL", name: "Вечер в полях", note: "Закат, полевые цветы и фактура льна", color: "#844022", background: "#faf5eb", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
   { slug: "limoni-amalfi", code: "EDITORIAL", name: "Лимоны Амальфи", note: "Лимонные ветви, кобальт и итальянская майолика", color: "#114997", background: "#FFFCF1", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },
   { slug: "vecher-v-opere", code: "EDITORIAL", name: "Вечер в опере", note: "Чёрно-белый портрет, бархатный занавес и золотые веера", color: "#680E28", background: "#FFF8EF", music: { title: "Всё начинается с нас", url: "/vowly/audio/journal-promise.mp3" } },

@@ -29,7 +29,7 @@ import { usePreviewChapters, type PreviewChapter } from "./use-preview-chapters"
 import { studioScrollPort } from "./studio-scroll-port";
 import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
-import { rendererFor } from "@/invitations/registry";
+import { fixedSlug, rendererFor } from "@/invitations/registry";
 import { GalleryEditor, type GallerySelection } from "@/invitations/gallery-frame";
 import { initialScreen, nextScreen, destination, steps, type Screen, type Target } from "./workflow";
 import { useSession } from "./use-session";
@@ -95,7 +95,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const album = useWeddingStore(state => rendererFor(state) === "album");
   const canPick = (edition === "free" || album || bookMode) && (tab === "content" || tab === "design");
   const interactive = canPick && (!expanded || picking);
-  const fixedDesign = useWeddingStore(state=>["fields","meadow","limonaia","amalfi","opera","uzor","garden","sea","orangerie","flash","zemlyanika","paper"].includes(rendererFor(state)));
+  const fixedDesign = useWeddingStore(state=>state.currentTheme === "EDITORIAL" && !!fixedSlug(state.photoComposer?.edition));
   const availableDesign = designSectionsFor(edition, designTheme, isPhotoTheme(designTheme))
     .filter(tool=>!fixedDesign || tool==="cover" || tool==="templates" || tool==="music");
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";

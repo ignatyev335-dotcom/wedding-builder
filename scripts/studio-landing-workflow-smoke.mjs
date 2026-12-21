@@ -38,10 +38,10 @@ try {
     await fitting.getByLabel("Первое имя", {exact:true}).fill("Лада");
     await fitting.getByLabel("Второе имя", {exact:true}).fill("Глеб");
     await fitting.getByLabel("Дата свадьбы", {exact:true}).fill("2031-07-14");
-    await fitting.getByRole("button",{name:"Marck Script",exact:true}).click();
-    await fitting.getByRole("button",{name:"Олива",exact:true}).click();
-    const tuned = '[data-invitation-cover="in-frame"][data-cover-font="MARCK"][data-composer-tone="OLIVE"]';
-    await fitting.locator(tuned).waitFor();
+    assert.equal(await fitting.getByText(/Шрифт имён|Палитра ·/).count(),0);
+    const cover = fitting.locator('[data-invitation-cover="in-frame"]');
+    await cover.waitFor();
+    assert.match(await cover.textContent(), /ЛадаиГлеб/);
     await fitting.getByRole("link",{name:"Продолжить с этим шаблоном",exact:true}).click();
     await page.locator('[data-testid="studio-create"][data-create-ready="true"]').waitFor();
     await page.waitForFunction(()=>document.querySelector('input[name="partnerOneName"]')?.value==="Лада");
@@ -58,4 +58,4 @@ try {
     await page.close();
   }
 } finally { await browser.close(); }
-console.log("PASS first action usable, fitting carries names, date, font and palette without creating an invitation");
+console.log("PASS first action usable, fitting carries names and date without creating an invitation");

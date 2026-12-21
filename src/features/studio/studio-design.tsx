@@ -59,7 +59,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const previousFrame = !!composer && !composer.edition;
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
   const legacyMinimal = v.currentTheme === "WHISPER" && !v.minimalEdition;
-  const oldPrint = composer?.edition === "AMALFI" || composer?.edition === "FIELDS";
+  const oldPrint = composer?.edition === "DUET" || composer?.edition === "AMALFI" || composer?.edition === "FIELDS";
   const selectedName = oldPrint ? selected.name + " · прежняя версия" : previousFrame ? "Фотоприглашение · прежняя версия" : legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
   const priorSlug = previous?.code==="EDITORIAL" && fixedSlug(previous.composer?.edition);
   const previousName = priorSlug ? editorialThemes.find(item=>item.slug===priorSlug)?.name :
@@ -82,7 +82,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     coverPhoto.current?.focus({ preventScroll:true });
     coverPhoto.current?.scrollIntoView({ block:"start", behavior:"instant" });
   };
-  function choose(code: ThemeCode, undo = false, target: NonNullable<PhotoComposer["edition"]> = "DUET") {
+  function choose(code: ThemeCode, undo = false, target: NonNullable<PhotoComposer["edition"]> = "MINIMAL") {
     const leavingArchive = composer?.edition === "OPERA" || (code !== v.currentTheme && !canSelectTemplate(v.currentTheme));
     if (leavingArchive && !window.confirm("Перейти на новое оформление? Тексты и фотографии сохранятся, но вернуть архивный шаблон из каталога уже нельзя.")) return;
     const next = code !== "EDITORIAL" ? v.photoComposer
@@ -142,7 +142,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
                 item.slug === "evening-fields" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
                   weddingDate="" photo="/invitations/meadow/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"MEADOW"}}/> :
                 <InvitationCover compact {...designProof(v, item.code, "catalog")}
-                  photoComposer={fixedDesign ? {...newPhotoStudioComposer,edition:"DUET"} : composer}/>}
+                  photoComposer={{...newPhotoStudioComposer,edition:"MINIMAL"}}/>}
               </span>
               <span className={d.themeTitle}>{item.name}</span>
               {edition !== "legacy" && !freeCollection && <span className={d.tier} id={"tier-" + item.slug} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
@@ -175,7 +175,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
           setPrevious(undefined);
           useWeddingStore.setState({
             designPolicy: "TEMPLATE_TIERS",
-            ...(v.currentTheme === "EDITORIAL" && !v.photoComposer && {photoComposer:newPhotoStudioComposer}),
+            ...(v.currentTheme === "EDITORIAL" && !v.photoComposer && {photoComposer:{...newPhotoStudioComposer,edition:"MINIMAL"}}),
           });
           focus("HERO");
         }}>Применить новый режим</button>
@@ -227,7 +227,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     {edition !== "author" && composer && !fixedDesign && <section className={d.coverText} aria-label="Оформление обложки" data-inactive={split && tool !== "text" || undefined}>
       <PhotoComposerEditor slug={selected.slug} settings={composer} focus={focus} openMedia={openMedia}/>
     </section>}
-    {edition === "legacy" && <StyleMixer area="cover" focus={focus} preview={preview} openMedia={openMedia}/>}
+    {edition === "legacy" && !fixedDesign && <StyleMixer area="cover" focus={focus} preview={preview} openMedia={openMedia}/>}
   </>;
 
   const date = section === "date" && <>
