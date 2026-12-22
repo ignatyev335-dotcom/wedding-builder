@@ -15,7 +15,6 @@ type Props = {
   stage: PublicationStage;
   coverRequired: boolean;
   premiumLocked: boolean;
-  publishedFilter: boolean;
 };
 
 const publicationLabels = {
@@ -26,7 +25,7 @@ const publicationLabels = {
   unverified: "Проверить публикацию",
 };
 
-export function ProjectActions({ siteId, slug, stage, coverRequired, premiumLocked, publishedFilter }: Props) {
+export function ProjectActions({ siteId, slug, stage, coverRequired, premiumLocked }: Props) {
   const router = useRouter();
   const [copy, setCopy] = useState<"idle" | "done" | "manual">("idle");
   const [confirm, setConfirm] = useState(false);
@@ -77,9 +76,9 @@ export function ProjectActions({ siteId, slug, stage, coverRequired, premiumLock
       }
       setHidden(true);
       transition(() => {
-        // Keep the couple on this invitation instead of selecting the next live project.
-        if (publishedFilter) router.replace("/dashboard?state=archived&project=" + id, { scroll: false });
-        else router.refresh();
+        // Pin an implicitly selected invitation before the next non-archived one becomes the default.
+        if (new URL(window.location.href).searchParams.get("project") === siteId) router.refresh();
+        else router.replace("/dashboard?project=" + id, { scroll: false });
       });
     } catch {
       setError("Нет ответа от сервера. Обновите страницу, чтобы проверить настройки.");

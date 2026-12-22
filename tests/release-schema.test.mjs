@@ -44,15 +44,17 @@ const workspaceRelations = ["CrewWorkspace:r", "CrewWorkspaceMember:r"];
 const stateAt = count => ({
   rows: applied.slice(0, count),
   columns: [...(count >= 14 ? releaseColumns : []), ...(count >= 21 ? workspaceColumns : []), ...(count >= 22 ? profileColumns : []),
+    ...(count >= 30 ? ["PlanningTool.userId:text:NO", "PlanningTool.tool:text:NO", "PlanningTool.values:jsonb:NO",
+      "PlanningTool.revision:int4:NO", "PlanningTool.createdAt:timestamp:NO", "PlanningTool.updatedAt:timestamp:NO"] : []),
     ...(count >= 29 ? ["Guest.salutation:varchar:YES"] : []),
     ...(count >= 27 ? ["StudioVisit.createdAt:timestamp:NO", "StudioVisit.step:text:NO", "StudioVisit.weddingSiteId:text:NO"] : [])],
-  crewRelations: count >= 27 ? [...workspaceRelations, "StudioVisit:r"] : count >= 21 ? workspaceRelations : [],
+  crewRelations: count >= 27 ? [...workspaceRelations, ...(count >= 30 ? ["PlanningTool:r"] : []), "StudioVisit:r"] : count >= 21 ? workspaceRelations : [],
   themes: count >= 26 ? [...labelsAt[24], "FIREBIRD"] : labelsAt[Math.min(count, 24)] ?? originalThemes,
   schema: "public", version: 170000, baseline: true,
 });
 const before = stateAt(13);
 const prior = stateAt(16);
-const after = stateAt(29);
+const after = stateAt(30);
 
 test("no connection in local builds, Preview or custom environments, even with --apply", () => {
   for (const env of [
@@ -80,8 +82,8 @@ test("production refuses missing direct or runtime settings and never prints cre
   assert.ok(!(result.stderr+result.stdout).includes(fake));
 });
 
-test("only exact, fully applied migration prefixes 13 through 28 can advance to 29", () => {
-  assert.equal(manifest.length, 29);
+test("only exact, fully applied migration prefixes 13 through 29 can advance to 30", () => {
+  assert.equal(manifest.length, 30);
   const digestAt = n => createHash("sha256")
     .update(JSON.stringify(manifest.slice(0, n).map(({name, checksum}) => [name, checksum]))).digest("hex");
   assert.equal(digestAt(18), "15926dee9ded028c78505be3b05e6f3c7a99cc3346de84d946a2e8ffba0cad73");
@@ -92,6 +94,7 @@ test("only exact, fully applied migration prefixes 13 through 28 can advance to 
   assert.equal(digestAt(25), "320b0229b7636498152737e1fe3db452a00f47cc7c1674d68352978c6c0a4043");
   assert.equal(digestAt(27), "3a49816eedda2714a4304867394176f9b313e73599f26a439f550e202aba88e0");
   assert.equal(digestAt(28), "3cd5c3b841da0015a2a35642a9ad6b93ef7d83472af77f637a0a1bb198c70541");
+  assert.equal(digestAt(29), "ad35165126a1906ed8d67fc492789c027c8a07ed8c5289b0f1bbfa72c9b15766");
   assert.deepEqual(manifest.slice(13).map(row => row.name), [
     "20261213150000_safe_publication",
     "20261213151000_original_vowly_soundtracks",
@@ -109,10 +112,11 @@ test("only exact, fully applied migration prefixes 13 through 28 can advance to 
     "20261217190000_studio_visits",
     "20261217210000_suite_soundtracks",
     "20261218122000_guest_salutation",
+    "20261222120000_add_planning_tool",
   ]);
-  for (let n = 13; n <= 29; n++) {
+  for (let n = 13; n <= 30; n++) {
     const state = stateAt(n);
-    const plan = n === 29 ? "current" : "pending";
+    const plan = n === 30 ? "current" : "pending";
     assert.equal(releasePlan(manifest, state), plan);
     const rows = state.rows.map((r, i) => ({...r, checksum: manifest[i].crlfChecksum}));
     assert.equal(releasePlan(manifest, {...state, rows}), plan);

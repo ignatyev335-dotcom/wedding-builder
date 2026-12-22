@@ -1,61 +1,124 @@
 "use client";
 
 import { useEffect, useState, useRef, useMemo } from "react";
-import { Download, Plus, X } from "lucide-react";
-import type { tools } from "./catalog";
-import { bottles, budget, quantity, settlement, deadline } from "./math";
+import { Download, Plus, X, Lock, LockOpen, ArrowRight, Check, Save } from "lucide-react";
+import { quantity, settlement, deadline } from "./math";
+import { localKey, estimate, rub, shopping, tasks, palettes, swatches, planLabel, type Tool, type Values, type Saved } from "./plan";
+import { readDraft, usePlans } from "./planning-shelf";
 import { Copy } from "./copy";
 import s from "./planning.module.css";
 
-type Values = Record<string, string>;
 type Form = { values: Values; update: (patch: Values) => void };
-type Tool = typeof tools[number]["slug"];
 
 export function Planner({ tool }: { tool: Tool }) {
-  const key = "parazovet:planning:v1:" + tool;
-  const [values, setValues] = useState<Values>({});
-  const [storage, setStorage] = useState<"loading" | "ready" | "blocked">("loading");
+  const { status, plans, owner } = usePlans();
+  if (status === "loading") return <p role="status">Открываем инструмент…</p>;
+  if (status === "error") return <p role="alert">Не удалось проверить сохранённые данные. <a href={"/tools/" + tool}>Повторить</a></p>;
+  return <Editor tool={tool} owner={owner} saved={plans[tool] ?? { revision: 0, values: {} }}
+    guests={plans.budget?.values[1]}/>;
+}
+
+function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; saved: Saved; guests?: string}) {
+  const [initial] = useState(() => {
+    try { return { draft: readDraft(tool), guests: readDraft("budget")[1], blocked: false }; }
+    catch { return { draft: {}, guests: "", blocked: true }; }
+  });
+  const [base, setBase] = useState(saved);
+  const [values, setValues] = useState<Values>(owner ? saved.values : initial.draft);
+  const [blocked, setBlocked] = useState(initial.blocked);
   const [confirm, setConfirm] = useState(false);
-
+  const [imported, setImported] = useState(false);
+  const [offer, setOffer] = useState(Boolean(owner && Object.keys(initial.draft).length));
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [conflict, setConflict] = useState<Saved | null>(null);
+  const dirty = Boolean(owner && JSON.stringify(values) !== JSON.stringify(base.values));
   useEffect(() => {
-    function restore() {
-      try {
-        const data = JSON.parse(localStorage.getItem(key) ?? "{}");
-        if (data && typeof data === "object" && !Array.isArray(data)) {
-          setValues(Object.fromEntries(Object.entries(data).filter(([, v]) => typeof v === "string")) as Values);
-        }
-        setStorage("ready");
-      } catch {
-        setStorage("blocked");
-      }
-    }
-    restore();
-  }, [key]);
+    if (!dirty) return;
+    function warn(e: BeforeUnloadEvent) { e.preventDefault(); e.returnValue = true; }
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
 
-  function save(next: Values) {
+  function change(next: Values) {
     setValues(next);
     setConfirm(false);
+    setNotice("");
+    if (owner) return;
     try {
-      if (Object.keys(next).length) localStorage.setItem(key, JSON.stringify(next));
-      else localStorage.removeItem(key);
-      setStorage("ready");
-    } catch {
-      setStorage("blocked");
-    }
+      if (Object.keys(next).length) localStorage.setItem(localKey(tool), JSON.stringify(next));
+      else localStorage.removeItem(localKey(tool));
+      setBlocked(false);
+    } catch { setBlocked(true); }
+  }
+
+  async function persist() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const result = await fetch("/api/planning", { method: "PUT", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ tool, values, owner, revision: base.revision }) });
+      if (result.status === 409) {
+        const response = await fetch("/api/planning", { cache: "no-store" });
+        if (!response.ok) throw new Error();
+        const latest = await response.json();
+        if (latest.owner !== owner || !latest.plans[tool]) throw new Error();
+        setConflict(latest.plans[tool]);
+      } else if (result.ok) {
+        const next: Saved = await result.json();
+        setBase(next);
+        setValues(next.values);
+        if (imported) {
+          try {
+            if (JSON.stringify(readDraft(tool)) === JSON.stringify(initial.draft)) localStorage.removeItem(localKey(tool));
+          } catch { /* the account copy was saved */ }
+          setImported(false);
+        }
+        setNotice("Сохранено в кабинете");
+      } else if ([401,403].includes(result.status)) {
+        setNotice("Сеанс изменился. Войдите в исходный аккаунт в другой вкладке.");
+      } else if ([400,413,422].includes(result.status)) {
+        setNotice("Проверьте значения и длину записей. Изменения не сохранены.");
+      } else throw new Error();
+    } catch { setNotice("Не удалось сохранить. Проверьте соединение и повторите."); }
+    finally { setBusy(false); }
   }
 
   const Widget = { budget: Estimate, drinks: Drinks, checklist: Checklist, palette: Palette }[tool];
-  return <div className={s.sheet}>
-    <fieldset disabled={storage === "loading"}>
-      <Widget values={values} update={patch => save({ ...values, ...patch })}/>
+  const count = owner ? guests : initial.guests;
+  return <div className={s.sheet} data-tool={tool}>
+    <div className={s.sync}>
+      <span role="status">{notice || (owner ? dirty ? "Есть несохранённые изменения" : base.revision ? "В личном кабинете" : "Можно сохранить в кабинете" :
+        blocked ? "Браузер не сохраняет изменения" : "Сохранение на этом устройстве")}</span>
+      {owner ? <button className={s.action} disabled={busy || !!conflict || (!dirty && !!base.revision)}
+        onClick={persist}>{!dirty && base.revision ? <Check size={16}/> : <Save size={16}/>}{busy ? "Сохраняем…" : !dirty && base.revision ? "Сохранено" : "Сохранить"}</button> :
+        <a href={"/login?next=" + encodeURIComponent("/tools/" + tool)}>Войти и сохранить <ArrowRight size={15}/></a>}
+    </div>
+    {offer && !dirty && <div className={s.prompt}>
+      <p>На устройстве есть отдельный черновик: {planLabel(tool, initial.draft)}. Загрузить его в форму?</p>
+      <button disabled={busy} onClick={() => { change(initial.draft); setImported(true); setOffer(false); }}>Открыть черновик</button>
+      <button onClick={() => setOffer(false)}>Пропустить</button>
+    </div>}
+    {conflict && <div className={s.prompt} role="alert">
+      <p>В кабинете уже есть изменения: {planLabel(tool, conflict.values) || "данные сброшены"}. Выберите версию. Для замены сохраните ещё раз.</p>
+      <button onClick={() => { setBase(conflict); setImported(false); change(conflict.values); setConflict(null); }}>Открыть из кабинета</button>
+      <button onClick={() => { setBase(conflict); setConflict(null); }}>Оставить мою</button>
+    </div>}
+    {tool !== "palette" && <div className={s.live} aria-live="polite">
+      {planLabel(tool, values) || (tool === "budget" ? "Всего расходов: 0 ₽" : tool === "drinks" ? "Покупки: 0 шт." : "Готово 0 из " + tasks(values).all.length)}
+    </div>}
+    <fieldset disabled={busy || !!conflict}>
+      {tool === "drinks" && Number(count) > 0 && <button className={s.quick}
+        onClick={() => change({ ...values, "0:0": count!, "1:0": count! })}>Вода и сок для всех из сметы ({count})</button>}
+      <Widget values={values} update={patch => change({ ...values, ...patch })}/>
     </fieldset>
+    {dirty && <button className={s.action} disabled={busy || !!conflict} onClick={persist}>Сохранить в кабинете</button>}
     <div className={s.storage}>
-      <span>{storage === "blocked" ? "Сохранение недоступно. Скопируйте результат до закрытия страницы." :
-        "Изменения сохраняются только в этом браузере."}</span>
+      <a href="/dashboard#planning">В личный кабинет <ArrowRight size={16}/></a>
       {confirm ? <div>
-        <button onClick={() => save({})}>Сбросить всё</button>
+        <button onClick={() => change({})}>Сбросить всё</button>
         <button onClick={() => setConfirm(false)}>Отмена</button>
-      </div> : <button onClick={() => setConfirm(true)}>Сбросить</button>}
+      </div> : <button disabled={busy || !!conflict} onClick={() => setConfirm(true)}>Сбросить</button>}
     </div>
   </div>;
 }
@@ -69,23 +132,19 @@ function Amount({ label, value, onChange, max = 99999999 }: {
       const input = event.target.value.replace(/\s/g, "");
       const valid = quantity(input, max) !== null;
       setWarn(!valid);
-      if (valid) onChange(input);
+      if (valid) onChange(input.replace(/^0+(?=\d)/, ""));
     }} onBlur={() => setWarn(false)}/>
     {warn && <small role="alert">Введите целое число от 0 до {max}</small>}
   </label>;
 }
 
-const rub = (value: number) => value.toLocaleString("ru-RU") + " ₽";
-const costs = ["Аренда площадки", "Фото и видео", "Ведущий и музыка", "Декор и цветы", "Образы пары", "Транспорт", "Прочие расходы"];
-
 function Estimate({ values, update }: Form) {
-  const fields = ["Бюджет, ₽", "Гостей за столом", "Меню на гостя, ₽", ...costs];
-  const amounts = fields.map((_, i) => Number(values[i]) || 0);
-  const [limit, guests, menu, ...extras] = amounts;
-  const { total, balance } = budget(limit, guests, menu, extras);
+  const [custom, setCustom] = useState("");
+  const fields = ["Бюджет, ₽", "Гостей за столом", "Меню на гостя, ₽"];
+  const { guests, menu, service, limit, rows, total, balance, banquet } = estimate(values);
   const result = limit ? (balance < 0 ? "Сверх бюджета: " : "Остаток: ") + rub(Math.abs(balance)) : "";
-  const summary = ["Смета свадьбы", "Банкет: " + guests + " × " + rub(menu) + " = " + rub(guests * menu),
-    ...costs.map((title, i) => title + ": " + rub(extras[i])).filter((_, i) => extras[i]),
+  const summary = ["Смета свадьбы", "Банкет: " + guests + " × " + rub(menu) + " = " + rub(banquet),
+    "Обслуживание: " + rub(service), ...rows.filter(r => Number(values[r.id])).map(r => r.name + ": " + rub(Number(values[r.id]))),
     "Всего: " + rub(total), result].join("\n");
   const paid = Number(values.paid) || 0;
   const { due, over } = settlement(total, paid);
@@ -93,46 +152,59 @@ function Estimate({ values, update }: Form) {
   const perGuest = guests ? "На человека: " + rub(Math.round(total / guests)) : "";
   return <>
     <div className={s.grid}>
-      {fields.slice(0, 3).map((label, i) => <Amount key={label} label={label}
+      {fields.map((label, i) => <Amount key={label} label={label}
         value={values[i] ?? ""} max={i === 1 ? 10000 : undefined} onChange={v => update({ [i]: v })}/>)}
       <Amount label="Уже оплачено, ₽" value={values.paid ?? ""} onChange={paid => update({ paid })}/>
     </div>
-    <div className={s.summary} aria-live="polite">
+    <div className={s.summary} aria-live="polite" data-over={balance < 0 && limit > 0}>
       <span>Всего расходов</span><strong>{rub(total)}</strong>
-      <span>Банкет: {rub(guests * menu)}</span>
+      {limit > 0 && <progress aria-label="Расходы от бюджета" max={limit} value={Math.min(total,limit)}/>}
+      <span>Банкет: {rub(banquet)}{service > 0 && " + " + rub(service) + " за обслуживание"}</span>
       {perGuest && <span>{perGuest}</span>}
       {result && <b>{result}</b>}
       <b>{payment}</b>
     </div>
+    <div className={s.grid}>
+      <Amount label="Обслуживание, %" max={100} value={values.service ?? ""} onChange={service => update({ service })}/>
+      <div className={s.figure}>Банкет с обслуживанием<strong>{rub(banquet + service)}</strong></div>
+    </div>
     <section>
       <h2>Кроме банкета</h2>
       <div className={s.grid}>
-        {costs.map((label, i) => <Amount key={label} label={label + ", ₽"}
-          value={values[i + 3] ?? ""} onChange={v => update({ [i + 3]: v })}/>)}
+        {rows.map(({name,id}) => <div key={id} className={s.expense}>
+          <Amount label={name + ", ₽"} value={values[id] ?? ""} onChange={v => update({ [id]: v })}/>
+          {id.startsWith("cost:") && <button aria-label={"Удалить: " + name} onClick={() => update({[id]:"", [id.replace("cost:","expense:")]:""})}><X size={16}/></button>}
+        </div>)}
       </div>
+      <form className={s.add} onSubmit={e => {
+        e.preventDefault();
+        if (!custom.trim()) return;
+        update({ ["expense:" + Date.now()]: custom.trim() });
+        setCustom("");
+      }}>
+        <input aria-label="Новая статья расходов" placeholder="Например, торт" maxLength={60} value={custom} onChange={e => setCustom(e.target.value)}/>
+        <button className={s.action} aria-label="Добавить расход" disabled={!custom.trim()}><Plus size={20}/></button>
+      </form>
     </section>
     <Copy text={[summary.trim(), perGuest, "Оплачено: " + rub(paid), payment].filter(Boolean).join("\n")} label="Скопировать смету"/>
   </>;
 }
 
-const drinks = [
-  ["Вода", 250, 500], ["Сок или лимонад", 200, 1000], ["Игристое", 125, 750],
-  ["Вино", 150, 750], ["Крепкие напитки", 50, 500],
-] as const;
-
 function Drinks({ values, update }: Form) {
-  const reserve = Number(values.reserve) || 0;
-  const rows = drinks.map(([name, ml, capacity], i) => {
-    const amounts = ["", "1", String(ml), String(capacity)].map((fallback, j) => values[i + ":" + j] ?? fallback);
-    const [people, servings, size, volume] = amounts.map(Number);
-    const count = people ? servings ? bottles(people, servings, size, volume, reserve) : null : 0;
-    return { name, amounts, count, volume };
-  });
-  const result = rows.filter(row => row.count).map(row => row.name + ": " + row.count + " шт. по " + row.volume + " мл");
-  const incomplete = rows.filter(row => row.count === null);
-  const liters = rows.reduce((sum, row) => sum + (row.count ?? 0) * row.volume, 0) / 1000;
+  const { rows, incomplete, units, liters, cost } = shopping(values);
+  const partial = rows.some(r => r.count && !r.amounts[4]);
+  const result = rows.filter(r => r.count).map(r => r.name + ": " + r.count + " шт. по " + r.volume + " мл" +
+    (r.price ? " · " + rub(r.count! * r.price) : ""));
+  const price = (partial ? "По указанным ценам: " : "К покупке: ") + rub(cost);
   return <>
-    <p>Укажите число гостей для нужных напитков. Для алкоголя учитывайте только взрослых. Размер порции и бутылки можно изменить.</p>
+    <div className={s.summary} aria-live="polite">
+      <span>Список покупок</span>
+      {incomplete.length ? <b>Проверьте порции и объёмы: {incomplete.map(r => r.name).join(", ")}</b> :
+        units ? <><strong>{units} шт. · {liters.toLocaleString("ru-RU")} л</strong>
+        {result.map(line => <span key={line}>{line}</span>)}{cost > 0 && <b>{price}</b>}</> : "Укажите число гостей хотя бы для одного напитка"}
+    </div>
+    <Amount label="Запас на все напитки, %" max={100} value={values.reserve ?? ""} onChange={reserve => update({ reserve })}/>
+    <p>Для алкоголя учитывайте только взрослых. Введите цену за бутылку, чтобы посчитать расходы.</p>
     {rows.map(({ name, amounts, count }, i) => <section key={name}>
       <h2>{name} <small>{count === null ? "Проверьте поля" : count ? count + " бут." : ""}</small></h2>
       <div className={s.grid}>
@@ -140,6 +212,7 @@ function Drinks({ values, update }: Form) {
           <Amount label={label} key={label} value={amounts[j]} max={j ? 100 : 10000}
             onChange={v => update({ [i + ":" + j]: v })}/>)}
       </div>
+      <Amount label="Цена за бутылку, ₽" value={amounts[4]} max={999999} onChange={v => update({[i + ":4"]:v})}/>
       <details>
         <summary>Порция {amounts[2] || 0} мл · бутылка {amounts[3] || 0} мл</summary>
         <div className={s.grid}>
@@ -149,31 +222,13 @@ function Drinks({ values, update }: Form) {
         </div>
       </details>
     </section>)}
-    <Amount label="Запас на все напитки, %" max={100} value={values.reserve ?? ""} onChange={reserve => update({ reserve })}/>
-    <div className={s.summary} aria-live="polite">
-      <span>Список покупок</span>
-      {incomplete.length ? "Укажите порции и объёмы больше нуля для напитков «" + incomplete.map(row => row.name).join("», «") + "»" :
-        result.length ? <><strong>{liters.toLocaleString("ru-RU")} л</strong>{result.map(line => <b key={line}>{line}</b>)}</> : "Укажите число гостей хотя бы для одного напитка"}
-    </div>
-    {result.length > 0 && !incomplete.length && <Copy text={result.join("\n")} label="Скопировать список"/>}
+    {result.length > 0 && !incomplete.length && <Copy text={[...result, cost ? price : ""].join("\n").trim()} label="Скопировать список"/>}
   </>;
 }
 
-const stages = [
-  ["В начале", "Согласовать бюджет", "Выбрать дату", "Составить список гостей", "Забронировать площадку"],
-  ["До приглашений", "Выбрать фотографа и ведущего", "Продумать программу дня", "Определиться с дресс-кодом", "Отправить приглашения"],
-  ["За неделю", "Проверить ответы гостей", "Подтвердить меню и рассадку", "Отправить маршрут и время трансфера"],
-  ["Накануне", "Собрать документы и кольца", "Передать контакты координатору", "Договориться, кто заберёт вещи"],
-];
-
 function Checklist({ values, update }: Form) {
   const [task, setTask] = useState("");
-  const custom = Object.keys(values).filter(id => id.startsWith("item:") && values[id]);
-  const groups = [...stages.map(([title, ...items]) => ({ title, items: items.map(label => ({ id: label, label })) })),
-    { title: "Свои дела", items: custom.map(id => ({ id, label: values[id] })) }];
-  const all = groups.flatMap(group => group.items);
-  const done = (id: string) => values["done:" + id] === "yes";
-  const progress = all.filter(item => done(item.id)).length;
+  const { groups, all, done, progress } = tasks(values);
   const [pending, setPending] = useState(false);
   const date = values.wedding ?? "";
   const schedule = [180, 90, 7, 1];
@@ -186,8 +241,10 @@ function Checklist({ values, update }: Form) {
     title: heading(title, index),
     items: items.filter(item => !pending || !done(item.id)),
   })).filter(group => group.items.length);
+  const own = visible.findIndex(group => group.title === "Свои дела");
+  if (own > 0) visible.unshift(...visible.splice(own, 1));
   const list = visible.map(group => [group.title, ...group.items.map(({ id, label }) =>
-    (done(id) ? "✓ " : "□ ") + label)].join("\n")).join("\n\n");
+    (done(id) ? "✓ " : "□ ") + label + (values["date:" + id] ? " · до " + values["date:" + id].split("-").reverse().join(".") : ""))].join("\n")).join("\n\n");
   return <>
     <label className={s.amount}>Дата свадьбы
       <input type="date" value={date} max="9999-12-31" onChange={e => update({ wedding: e.target.value })}/>
@@ -199,17 +256,6 @@ function Checklist({ values, update }: Form) {
     <div className={s.task}>
       <label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)}/>Только оставшиеся дела</label>
     </div>
-    {date && <p>Примерные сроки для этапов рассчитаны от даты свадьбы.</p>}
-    {!visible.length && <p>Все дела выполнены. Снимите фильтр, чтобы увидеть весь список.</p>}
-    {visible.map(({ title, items }) => <section key={title}>
-      <h2>{title}</h2>
-      {items.map(({ id, label }) => <div className={s.task} key={id}>
-        <label><input type="checkbox" checked={done(id)} onChange={e => update({ ["done:" + id]: e.target.checked ? "yes" : "" })}/>
-          <span>{label}</span></label>
-        {id.startsWith("item:") && <button aria-label={"Удалить: " + label}
-          onClick={() => update({ [id]: "", ["done:" + id]: "" })}><X size={18}/></button>}
-      </div>)}
-    </section>)}
     <form className={s.add} onSubmit={e => {
       e.preventDefault();
       if (!task.trim()) return;
@@ -219,19 +265,25 @@ function Checklist({ values, update }: Form) {
       <input placeholder="Новое дело" aria-label="Новое дело" value={task} maxLength={140} onChange={e => setTask(e.target.value)}/>
       <button className={s.action} aria-label="Добавить дело" disabled={!task.trim()}><Plus size={20}/></button>
     </form>
+    {date && <p>Примерные сроки для этапов рассчитаны от даты свадьбы.</p>}
+    {!visible.length && <p>Все дела выполнены. Снимите фильтр, чтобы увидеть весь список.</p>}
+    {visible.map(({ title, items }) => <section key={title}>
+      <h2>{title}</h2>
+      {items.map(({ id, label }) => <div className={s.task} key={id}>
+        <label><input type="checkbox" checked={done(id)} onChange={e => update({ ["done:" + id]: e.target.checked ? "yes" : "" })}/>
+          <span>{label}</span></label>
+        {id.startsWith("item:") && <><input aria-label={"Срок: " + label} type="date" max="9999-12-31"
+          value={values["date:" + id] ?? ""} onChange={e => update({ ["date:" + id]: e.target.value })}/>
+          <button aria-label={"Удалить: " + label}
+          onClick={() => update({ [id]: "", ["done:" + id]: "", ["date:" + id]: "" })}><X size={18}/></button></>}
+      </div>)}
+    </section>)}
     {list && <Copy label={pending ? "Скопировать оставшиеся дела" : "Скопировать дела"} text={list}/>}
   </>;
 }
 
-const palettes = [
-  { title: "Шалфей", colors: ["#eee6d4", "#d0bfab", "#b2b99d", "#738269", "#374f40"] },
-  { title: "Вишня", colors: ["#f3dbd6", "#d2a4a2", "#ac555c", "#803549", "#50252d"] },
-  { title: "У моря", colors: ["#e8dcc3", "#d7e1df", "#9abac1", "#58788e", "#253d57"] },
-  { title: "Персик", colors: ["#fff1d2", "#ffd3aa", "#eda385", "#bc7152", "#7d493b"] },
-];
-
 function Palette({ values, update }: Form) {
-  const colors = useMemo(() => palettes[0].colors.map((fallback, i) => /^#[0-9a-f]{6}$/i.test(values[i]) ? values[i] : fallback), [values]);
+  const colors = useMemo(() => swatches(values), [values]);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const caption = values.caption ?? "Будем рады видеть вас в этих оттенках";
   useEffect(() => {
@@ -261,21 +313,24 @@ function Palette({ values, update }: Form) {
     link.click();
   }
   return <>
-    <h2>Выберите сочетание</h2>
+    <h2>Сочетания оттенков</h2>
     <div className={s.presets}>
       {palettes.map(item => <button key={item.title} aria-pressed={item.colors.join() === colors.join()}
-        onClick={() => update({ ...Object.fromEntries(item.colors.entries()) })}>
+        disabled={colors.every((_, i) => values["locked:" + i])}
+        onClick={() => update(Object.fromEntries([...item.colors.entries()].filter(([i]) => !values["locked:" + i])))}>
         <span>{item.colors.map(color => <i key={color} style={{ backgroundColor: color }}/>)}</span>
         {item.title}
       </button>)}
     </div>
-    <p>Нажмите на любой оттенок ниже, чтобы заменить его.</p>
+    <p>Меняйте оттенки касанием. Закройте замок под цветом, чтобы сохранить его при смене сочетания.</p>
     <div className={s.colors}>
       {colors.map((color, i) => <label key={i} style={{ backgroundColor: color }}>
         <input aria-label={"Оттенок " + (i + 1)} type="color" value={color} onChange={e => update({ [i]: e.target.value })}/>
       </label>)}
     </div>
-    <div className={s.codes}>{colors.map((color, i) => <span key={i}>{color.toUpperCase()}</span>)}</div>
+    <div className={s.codes}>{colors.map((color, i) => <button key={i} aria-pressed={!!values["locked:" + i]} aria-label={"Закрепить оттенок " + (i + 1)}
+      onClick={() => update({ ["locked:" + i]: values["locked:" + i] ? "" : "yes" })}>
+        {values["locked:" + i] ? <Lock size={16}/> : <LockOpen size={16}/>}{color.toUpperCase()}</button>)}</div>
     <label className={s.amount}>Подпись для гостей
       <input type="text" maxLength={54} value={caption} onChange={e => update({ caption: e.target.value })}/>
     </label>

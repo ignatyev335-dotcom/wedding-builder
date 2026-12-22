@@ -13,7 +13,7 @@ const pg = process.env.VOWLY_TEST_PG_BIN;
 const root = fileURLToPath(new URL("../", import.meta.url));
 const manifest = migrationManifest();
 
-test("PostgreSQL: verified prefixes 13 through 28 to 29, preserved data, wrong-target guard and schema parity", {
+test("PostgreSQL: verified prefixes 13 through 29 to 30, preserved data, wrong-target guard and schema parity", {
   skip: !pg && "Set VOWLY_TEST_PG_BIN for isolated PostgreSQL integration",
   timeout: process.platform === "win32" ? 300000 : 120000,
 }, async t => {
@@ -65,6 +65,7 @@ test("PostgreSQL: verified prefixes 13 through 28 to 29, preserved data, wrong-t
     await client.$executeRaw`CREATE DATABASE release26`;
     await client.$executeRaw`CREATE DATABASE release27`;
     await client.$executeRaw`CREATE DATABASE release28`;
+    await client.$executeRaw`CREATE DATABASE release29`;
   });
   const suiteAudio = [
     ["dew", "Капли на стекле"], ["canal", "Двое на набережной"],
@@ -98,7 +99,7 @@ test("PostgreSQL: verified prefixes 13 through 28 to 29, preserved data, wrong-t
     guests: await client.guest.findMany({omit: {salutation:true}, where: {siteId: "existing"}}),
     audio: await client.audioTrack.findMany({orderBy: {id: "asc"}}),
   });
-  for (let n = 13; n <= 28; n++) {
+  for (let n = 13; n <= 29; n++) {
     const db = n === 13 ? "postgres" : "release" + n;
     installBaseline(db, n);
     const previousTheme = ({16: "ALPINE", 17: "BLOSSOM", 18: "FOLK", 19: "FOLK_LINEN", 20: "FOLK_LINEN", 21: "FOLK_LINEN", 22: "FOLK_LINEN"})[n] ?? "BOHO";
@@ -173,7 +174,7 @@ test("PostgreSQL: verified prefixes 13 through 28 to 29, preserved data, wrong-t
     assert.match(result, /applied and verified/);
     for (const [i, row] of manifest.entries()) assert.equal(result.includes(row.name), i >= n);
     assert.match(release(db), /already applied/);
-    assert.equal(await count(db), 29);
+    assert.equal(await count(db), 30);
     await connect(db, async client => {
       assert.equal(await client.studioVisit.count(), 0, "No visits invented for existing projects");
       assert.equal(await client.crewWorkspace.count(), n === 21 ? 1 : 0, "No existing projects are backfilled");

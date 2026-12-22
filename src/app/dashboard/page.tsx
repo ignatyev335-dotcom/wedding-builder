@@ -1,9 +1,8 @@
-import { publishedLayout } from "@/features/admin/server/template-layout";
 import { installMetadata } from "@/features/studio/install";
 import { InstallTip } from "@/features/studio/install-tip";
-import { fixedSlug, editionForSlug } from "@/invitations/registry";
+import { fixedSlug } from "@/invitations/registry";
 import {
-  ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, FolderOpen, LockKeyhole, PanelLeft, Plus, UserRound, UsersRound,
+  ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, LockKeyhole, Plus, UserRound, UsersRound,
 } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -12,8 +11,8 @@ import { redirect } from "next/navigation";
 import { LogoutButton } from "@/features/auth/ui/logout-button";
 import { parseSiteExtras } from "@/features/constructor/lib/site-extras";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { editorialThemes, isPhotoTheme, requiresCoverPhoto, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { PlanningShelf } from "@/features/planning/planning-shelf";
 import { readPublicationState } from "@/features/wedding/server/publication";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -35,11 +34,6 @@ const calendar = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric", month: "long", year: "numeric", timeZone: "UTC",
 });
 
-const filters = [
-  ["all", "Все", null], ["published", "Опубликованные", "PUBLISHED"],
-  ["draft", "Черновики", "DRAFT"], ["archived", "Скрытые", "ARCHIVED"],
-] as const;
-type Filter = (typeof filters)[number][0];
 const dateSelect = { partnerOneName: true, partnerTwoName: true, weddingDate: true } as const;
 
 async function projectsFor(userId: string) {
@@ -76,13 +70,9 @@ async function selectedProject(userId: string, id: string) {
 type Project = NonNullable<Awaited<ReturnType<typeof selectedProject>>>;
 type Entry = Awaited<ReturnType<typeof projectsFor>>[number];
 
-function accountHref(filter: Filter, id?: string) {
-  const params = new URLSearchParams();
-  if (filter !== "all") params.set("state", filter);
-  if (id) params.set("project", id);
-  return params.size ? "/dashboard?" + params : "/dashboard";
+function accountHref(id: string) {
+  return "/dashboard?project=" + encodeURIComponent(id);
 }
-
 function projectName(data: Entry["data"]) {
   return [data?.partnerOneName, data?.partnerTwoName].filter(Boolean).join(" и ") || "Приглашение";
 }
@@ -239,8 +229,7 @@ function publicationStage(site: Project, state: Publication): PublicationStage {
   return state.hasUnpublishedChanges ? "dirty" : "clean";
 }
 
-function ProjectOverview({ site, publication, filter }: { site: Project; publication: Publication; filter: Filter }) {
-  const builder = "/builder/" + encodeURIComponent(site.id);
+function ProjectOverview({ site, publication }: { site: Project; publication: Publication }) {
   const edition = site.theme==="EDITORIAL" && parseSiteExtras(site.data?.customContent ?? null).photoComposer?.edition;
   const slug = fixedSlug(edition || undefined);
   const theme = editorialThemes.find(item => slug ? item.slug===slug : item.code===site.theme);
@@ -249,7 +238,7 @@ function ProjectOverview({ site, publication, filter }: { site: Project; publica
   const second = data?.partnerTwoName ?? "";
   const stage = publicationStage(site, publication);
   return (
-    <div className={s.overview} id="overview" tabIndex={-1} data-account-overview={site.id} key={site.id}>
+    <div className={s.overview}>
       <section className={s.feature} aria-labelledby="project-heading">
         <div className={s.about}>
           <div className={s.labels}>
@@ -267,38 +256,19 @@ function ProjectOverview({ site, publication, filter }: { site: Project; publica
         <CoverPrint site={site} />
         <ProjectActions key={site.id + stage} siteId={site.id} slug={site.slug} stage={stage}
           premiumLocked={publication?.premiumLocked ?? false}
-          coverRequired={publication?.coverRequired ?? false} publishedFilter={filter === "published"} />
+          coverRequired={publication?.coverRequired ?? false} />
       </section>
-      <div className={s.sheets}>
-        <GuestReport site={site} builder={builder} />
-        <TeamBrief site={site} builder={builder} />
-      </div>
     </div>
   );
 }
 
-function ProjectList({ sites, visible, filter, chosen, guest }: {
-  sites: Entry[]; visible: Entry[]; filter: Filter; chosen?: string; guest: boolean;
-}) {
-  const totals = new Map<string, number>();
-  for (const site of sites) totals.set(site.status, (totals.get(site.status) ?? 0) + 1);
+function InvitationChooser({ sites, chosen }: { sites: Entry[]; chosen: string }) {
   return (
-    <aside className={shell.files} id="projects" tabIndex={-1} aria-labelledby="files-title">
-      <div className={shell.railHeading}>
-        <span className={shell.railIcon}><FolderOpen size={19} strokeWidth={1.6} aria-hidden /></span>
-        <div><h2 id="files-title">Проекты</h2></div>
-      </div>
-      <a className={shell.returnToProject} href="#overview">Вернуться к приглашению <ArrowRight size={14} aria-hidden /></a>
-      <nav className={shell.filters} aria-label="Фильтр приглашений">
-        {filters.map(([id, label, status]) => (
-          <a key={id} href={accountHref(id) + "#projects"} aria-current={filter === id ? "page" : undefined}>
-            <span>{label}</span><small>{status ? totals.get(status) ?? 0 : sites.length}</small>
-          </a>
-        ))}
-      </nav>
-      {visible.length ? <ul className={shell.fileList}>{visible.map((site) => (
+    <details className={shell.chooser}>
+      <summary data-account-project-toggle="">Сменить приглашение ({sites.length}) <ChevronDown size={16} aria-hidden /></summary>
+      <ul className={shell.fileList}>{sites.map((site) => (
         <li key={site.id}>
-          <a href={accountHref(filter, site.id) + "#overview"} data-account-project={site.id}
+          <a href={accountHref(site.id)} data-account-project={site.id}
             aria-current={site.id === chosen ? "true" : undefined}>
             <span className={shell.fileTitle}>{projectName(site.data)}</span>
             <span className={shell.fileMeta}>
@@ -308,70 +278,42 @@ function ProjectList({ sites, visible, filter, chosen, guest }: {
             <ArrowRight className={shell.fileArrow} size={16} aria-hidden />
           </a>
         </li>
-      ))}</ul> : <p className={shell.fileEmpty}>Здесь пока нет приглашений.</p>}
-      {guest && <div className={shell.access}>
-        <LockKeyhole size={15} aria-hidden />
-        <p>Войдите, чтобы открывать приглашения с других устройств.</p>
-      </div>}
-    </aside>
+      ))}</ul>
+    </details>
   );
 }
 
-async function FirstProject({ guest }: { guest: boolean }) {
-  const layout = await publishedLayout().catch(() => undefined);
+function FirstProject({ guest }: { guest: boolean }) {
   return (
-    <section className={shell.empty} aria-labelledby="first-project-title">
-      <div className={shell.welcome}>
-        <h2 id="first-project-title">Создайте первое приглашение</h2>
-        <p>Начните с имён и даты свадьбы. Здесь вы сможете менять приглашение и следить за ответами гостей.</p>
-        <Link href="/create" className={shell.primary}>Создать приглашение <ArrowRight size={17} aria-hidden /></Link>
-        {guest && <p className={shell.accessInline}><LockKeyhole size={14} aria-hidden /> Можно начать без регистрации</p>}
-      </div>
-      <div className={shell.catalog}>
-        <h3 className={shell.catalogHead}>Коллекция приглашений</h3>
-        <div className={shell.catalogGrid}>
-          {selectableEditorialThemes.map((theme) => {
-            const demo = makeEditorialDemo(theme);
-            return <Link key={theme.slug} className={shell.catalogCard} href={"/demo/" + theme.slug} prefetch={false}
-              data-style={theme.slug} data-photo-required={requiresCoverPhoto(theme.code,editionForSlug(theme.slug))}>
-              <span className={shell.catalogCover} aria-hidden="true">
-                <InvitationCover compact theme={theme.code} partnerOneName={demo.partnerOneName} partnerTwoName={demo.partnerTwoName}
-                  weddingDate={demo.weddingDate} photo={demo.coverPhoto} photoComposer={demo.photoComposer}
-                  templateLayout={theme.slug==="eshche-kadr" ? layout : undefined} stripPhotos={demo.stripPhotos} />
-              </span>
-              <span className={shell.catalogName}>{theme.name} <ArrowUpRight size={15} aria-hidden /></span>
-            </Link>;
-          })}
-        </div>
-      </div>
+    <section className={shell.welcome} aria-labelledby="first-project-title">
+      <h2 id="first-project-title">Создайте первое приглашение</h2>
+      <p>Начните с имён и даты свадьбы. Здесь вы сможете менять приглашение и следить за ответами гостей.</p>
+      <Link href="/create" className={shell.primary}>Создать приглашение <ArrowRight size={17} aria-hidden /></Link>
+      {guest && <p className={shell.accessInline}><LockKeyhole size={14} aria-hidden /> Можно начать без регистрации</p>}
     </section>
   );
 }
-
 export default async function DashboardPage({ searchParams }: {
-  searchParams: Promise<{ state?: string | string[]; project?: string | string[] }>;
+  searchParams: Promise<{ project?: string | string[] }>;
 }) {
   const [user, params] = await Promise.all([getCurrentUser(), searchParams]);
   if (user?.role === "ADMIN") redirect("/admin/dashboard");
   const guest = !user || user.provider === "ANONYMOUS";
   const sites = user ? await projectsFor(user.id) : [];
-  const [filter, , status] = filters.find(entry => entry[0] === params.state) ?? filters[0];
-  const next = encodeURIComponent(accountHref(filter, typeof params.project === "string" ? params.project : undefined));
-  const visible = status ? sites.filter(site => site.status === status) : sites;
-  const choice = visible.find(site => site.id === params.project) ?? visible[0];
+  const choice = sites.find(site => site.id === params.project)
+    ?? sites.find(site => site.status !== "ARCHIVED") ?? sites[0];
+  const next = encodeURIComponent(typeof params.project === "string" ? accountHref(params.project) : "/dashboard");
   const [active, publication] = user && choice ? await Promise.all([
     selectedProject(user.id, choice.id),
     readPublicationState(choice.id, user).catch(() => null),
   ]) : [null, null];
+  const builder = active ? "/builder/" + encodeURIComponent(active.id) : "";
   return (
     <main className={s.desk + " " + shell.page} data-testid="studio-dashboard" data-account-layout="atelier-ledger">
       <InstallTip anonymous={guest && sites.length > 0} />
       <header className={shell.mast}>
         <div className={shell.mastInner}>
-          <div className={shell.mastBrand}>
-            <Link href="/" className={shell.wordmark} aria-label="Пара зовёт, на главную">пара зовёт<span>.</span></Link>
-            <span className={shell.mastCaption}>Личный кабинет</span>
-          </div>
+          <Link href="/" className={shell.wordmark} aria-label="Пара зовёт, на главную">пара зовёт<span>.</span></Link>
           <div className={shell.identity}>
             {guest ? <>
               <Link className={shell.signIn} href={"/login?next=" + next}>
@@ -385,30 +327,27 @@ export default async function DashboardPage({ searchParams }: {
       <div className={shell.inner}>
         <div className={shell.heading}>
           <div>
-            <h1>Мои <i>приглашения</i></h1>
+            <h1>Личный <i>кабинет</i></h1>
             {guest && sites.length > 0 && <p className={shell.kicker}><LockKeyhole size={13} aria-hidden /> Только в этом браузере</p>}
           </div>
           {sites.length > 0 && <div className={shell.headingTools}>
-            <a className={shell.switcher} href="#projects"><PanelLeft size={16} aria-hidden /> Проекты ({sites.length})</a>
+            <a className={shell.planningLink} href="#planning">Подготовка <ChevronDown size={16} aria-hidden /></a>
             <Link className={shell.topCreate} href="/create" aria-label="Новое приглашение">
               <Plus size={16} aria-hidden /><span>Создать<span className={shell.desktopWord}> приглашение</span></span>
             </Link>
           </div>}
         </div>
-        {sites.length ? (
-          <div className={shell.workspace}>
-            <ProjectList sites={sites} visible={visible} filter={filter} chosen={active?.id} guest={guest} />
-            <div className={shell.active}>
-              {active ? <ProjectOverview site={active} publication={publication} filter={filter} />
-                : <section id="overview" tabIndex={-1} className={shell.emptyFilter} aria-labelledby="empty-filter-title">
-                  <FolderOpen size={27} strokeWidth={1.4} aria-hidden />
-                  <h2 id="empty-filter-title">В этой категории пока пусто</h2>
-                  <p>Выберите другое приглашение или начните новое.</p>
-                  <Link className={shell.allProjects} href="/dashboard">Все приглашения <ArrowRight size={15} aria-hidden /></Link>
-                </section>}
+        {sites.length > 1 && choice && <InvitationChooser key={choice.id} sites={sites} chosen={choice.id} />}
+        <div className={shell.workspace} id="overview" tabIndex={-1} data-account-overview={active?.id}>
+          {active ? <ProjectOverview site={active} publication={publication} /> : <FirstProject guest={guest} />}
+          <PlanningShelf />
+          {active && <div className={s.overview} key={active.id}>
+            <div className={s.sheets}>
+              <GuestReport site={active} builder={builder} />
+              <TeamBrief site={active} builder={builder} />
             </div>
-          </div>
-        ) : <FirstProject guest={guest} />}
+          </div>}
+        </div>
         <footer className={shell.footer}>
           <span>Пара зовёт <i /> Кабинет пары</span>
           <Link href="/privacy">Конфиденциальность</Link>

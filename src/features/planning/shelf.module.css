@@ -1,0 +1,16 @@
+.shelf {
+  scroll-margin-top: 80px;
+  min-width: 0;
+  background: #fffefa;
+  padding: 22px 18px 10px;
+  border: 1px solid var(--studio-rule);
+  border-radius: 12px;
+  color: #233e36;
+}
+.shelf h2 { font: 400 21px/1.26 var(--studio-display); letter-spacing: -.03em; }
+.shelf p { margin: 7px 0 16px; font-size: 13px; color: #586661; }
+.shelf a { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; min-height: 64px; padding: 10px 0; border-top: 1px solid #deded5; font: 500 15px/1.4 var(--studio-sans); color: inherit; }
+.shelf small { display:flex; flex-wrap:wrap; align-items:center; gap:3px; color:#57635b; font-size:13px; margin-top:3px; }
+.shelf i { width:13px; height:13px; border-radius:50%; border:1px solid #0001; }
+.shelf i:first-child { margin-left:4px; }
+.shelf a:hover { color: #92533f; }

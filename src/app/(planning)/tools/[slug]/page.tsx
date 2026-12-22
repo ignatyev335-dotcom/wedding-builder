@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { ToolArt, hints } from "@/features/planning/tool-art";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { articles, tools } from "@/features/planning/catalog";
@@ -24,14 +23,11 @@ export default async function ToolPage(props: Props) {
   const tool = await getTool(props);
   const related = articles.find(item => item.tool === (tool.slug === "drinks" ? "budget" : tool.slug));
   return <>
-    <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17}/> Все инструменты</Link>
     <div className={s.workbench}>
-      <div>
-        <h1>{tool.title}</h1><p>{hints[tool.slug][0]}</p>
-        <ToolArt slug={tool.slug}/>
-      </div>
+      <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17}/> Все инструменты</Link>
+      <h1>{tool.title}</h1>
       <Planner key={tool.slug} tool={tool.slug}/>
+      {related && <Link prefetch={false} className={s.back} href={"/articles/" + related.slug}>{related.title} <ArrowRight size={18}/></Link>}
     </div>
-    {related && <Link prefetch={false} className={s.back} href={"/articles/" + related.slug}>{related.title} <ArrowRight size={18}/></Link>}
   </>;
 }

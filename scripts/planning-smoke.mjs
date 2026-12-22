@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { chromium } from "playwright";
+
+const origin = new URL(process.argv[2]);
+assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
+  && process.env.VOWLY_DISPOSABLE_DB === "1", "Use an isolated local database");
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH });
+const account = { identity: randomUUID() + "@example.test", password: randomUUID() };
+async function open(width) {
+  const page = await browser.newPage({ baseURL: origin.origin, viewport: { width, height: 840 } });
+  page.setDefaultTimeout(45000);
+  await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
+  return page;
+}
+const button = (page, name) => page.getByRole("button", { name, exact: true }).first();
+async function save(page) {
+  await button(page, "Сохранить").click();
+  await page.getByText("Сохранено в кабинете", { exact: true }).waitFor();
+}
+async function auth(page, mode) {
+  const res = await page.request.post("/api/auth/password", { data: { ...account, mode, acceptedTerms: true } });
+  assert.equal(res.status(), mode === "login" ? 200 : 201);
+}
+async function fit(page) {
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
+}
+
+try {
+  const phone = await open(360);
+  await phone.goto("/tools/budget");
+  await phone.getByLabel("Гостей за столом").fill("40");
+  await phone.getByLabel("Меню на гостя").fill("3000");
+  await phone.getByLabel("Обслуживание").fill("10");
+  await phone.getByLabel("Новая статья расходов").fill("Торт");
+  await button(phone, "Добавить расход").click();
+  await phone.getByLabel("Торт, ₽").fill("8000");
+  await phone.reload();
+  assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "8000");
+  await phone.getByText("Войти и сохранить").click();
+  await phone.waitForURL(/login\?next=/);
+  await auth(phone, "register");
+  await phone.goto("/tools/budget");
+  await button(phone, "Открыть черновик").click();
+  await save(phone);
+  await fit(phone);
+  await phone.goto("/tools/drinks");
+  await button(phone, "Вода и сок для всех из сметы (40)").click();
+  await phone.getByLabel("Цена за бутылку").first().fill("100");
+  await phone.getByText(/По указанным ценам: 2\s000/).first().waitFor();
+  await save(phone);
+  await fit(phone);
+  await phone.goto("/tools/checklist");
+  await phone.getByLabel("Новое дело").fill("Выбрать торт");
+  await button(phone, "Добавить дело").click();
+  await phone.getByLabel("Срок: Выбрать торт").fill("2028-03-16");
+  await phone.getByText("Выбрать торт", { exact: true }).click();
+  await save(phone);
+  await fit(phone);
+  await phone.goto("/tools/palette");
+  await button(phone, "Закрепить оттенок 1").click();
+  await button(phone, "Вишня").click();
+  await save(phone);
+  await fit(phone);
+  const download = phone.waitForEvent("download");
+  await button(phone, "Скачать палитру PNG").click();
+  assert.equal((await download).suggestedFilename(), "palitra.png");
+
+  const desktop = await open(1366);
+  await auth(desktop, "login");
+  await desktop.goto("/dashboard");
+  await desktop.locator("#planning").getByText(/140\s000/).waitFor();
+  assert.equal(await desktop.locator("#planning a small").count(), 4);
+  await desktop.goto("/tools/checklist");
+  assert.equal(await desktop.getByLabel("Срок: Выбрать торт").inputValue(), "2028-03-16");
+  assert.equal(await desktop.getByRole("checkbox", { name: "Выбрать торт" }).isChecked(), true);
+  await desktop.goto("/tools/palette");
+  assert.equal(await desktop.getByLabel("Оттенок 1", { exact: true }).inputValue(), "#eee6d4");
+  assert.equal(await desktop.getByLabel("Оттенок 2", { exact: true }).inputValue(), "#d2a4a2");
+  await desktop.goto("/tools/drinks");
+  assert.equal(await desktop.getByLabel("Человек").first().inputValue(), "40");
+  await desktop.goto("/tools/budget");
+  assert.equal(await desktop.getByLabel("Торт, ₽").inputValue(), "8000");
+  await phone.goto("/tools/budget");
+  await phone.getByLabel("Торт, ₽").fill("9000");
+  await desktop.getByLabel("Торт, ₽").fill("10000");
+  await save(desktop);
+  await button(phone, "Сохранить").click();
+  await button(phone, "Открыть из кабинета").click();
+  assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "10000");
+  console.log("PASS: browser draft, four saved tools, PNG, second device and collision");
+} finally {
+  await browser.close();
+}

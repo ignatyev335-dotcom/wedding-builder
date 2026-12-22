@@ -11,7 +11,8 @@ const root = fileURLToPath(new URL("../", import.meta.url));
 const sha = value => createHash("sha256").update(value).digest("hex");
 // SHA-256 of JSON.stringify(sorted [directory, SHA256(LF-normalized migration.sql)] pairs).
 // Any new or changed SQL requires a new review. Never migrate arbitrary pending files.
-const reviewedDigest = "ad35165126a1906ed8d67fc492789c027c8a07ed8c5289b0f1bbfa72c9b15766";
+const reviewedDigest = "1fe07594dd81a013c0ef26a5a752ab0e2c3f9a03a798d2edf101f3f823d997ad";
+const planningMigration = "20261222120000_add_planning_tool";
 const greetingMigration = "20261218122000_guest_salutation";
 const visitMigration = "20261217190000_studio_visits";
 const crewMigration = "20261215230600_add_crew_workspace";
@@ -33,6 +34,7 @@ const approved = [
   visitMigration,
   "20261217210000_suite_soundtracks",
   greetingMigration,
+  planningMigration,
 ];
 const originalThemes = ["MINIMAL", "BOHO", "CLASSIC", "MODERN", "ROMANTIC", "BOTANICAL", "EDITORIAL"];
 const themeAdditions = [
@@ -111,7 +113,7 @@ export function releasePlan(manifest, state) {
   requireSafe(history.size === rows.length, "Duplicate migration records need manual review");
   const pending = manifest.length - history.size;
   // An interrupted deploy may stop BETWEEN migrations. Only a complete, verified
-  // prefix (13 through 29) is resumable; never repair or resolve a failed migration.
+  // prefix (13 through 30) is resumable; never repair or resolve a failed migration.
   requireSafe(pending >= 0 && pending <= approved.length, "Unrecognized or incomplete migration history");
   for (const migration of manifest.slice(0, history.size)) {
     const row = history.get(migration.name);
@@ -121,7 +123,10 @@ export function releasePlan(manifest, state) {
   }
   const hasWorkspace = history.has(crewMigration);
   const visits = history.has(visitMigration);
+  const planning = history.has(planningMigration);
   const expected = [
+    ...(planning ? ["PlanningTool.userId:text:NO", "PlanningTool.tool:text:NO", "PlanningTool.values:jsonb:NO",
+      "PlanningTool.revision:int4:NO", "PlanningTool.createdAt:timestamp:NO", "PlanningTool.updatedAt:timestamp:NO"] : []),
     ...(visits ? ["StudioVisit.createdAt:timestamp:NO", "StudioVisit.step:text:NO", "StudioVisit.weddingSiteId:text:NO"] : []),
     ...(history.has(approved[0]) ? releaseColumns : []),
     ...(history.has(greetingMigration) ? ["Guest.salutation:varchar:YES"] : []),
@@ -130,7 +135,7 @@ export function releasePlan(manifest, state) {
   ];
   requireSafe(JSON.stringify([...columns].sort()) === JSON.stringify(expected.sort()),
     "Schema columns and migration history do not agree");
-  const tables = [...(hasWorkspace ? crewTableNames : []), ...(visits ? ["StudioVisit"] : [])];
+  const tables = [...(hasWorkspace ? crewTableNames : []), ...(planning ? ["PlanningTool"] : []), ...(visits ? ["StudioVisit"] : [])];
   requireSafe(Array.isArray(crewRelations) &&
     JSON.stringify([...crewRelations].sort()) === JSON.stringify(tables.map(name => name + ":r")),
   "Crew workspace tables and migration history do not agree");
@@ -173,12 +178,12 @@ async function inspect(db) {
            is_nullable AS nullable, udt_schema::text AS "typeSchema"
       FROM information_schema.columns
      WHERE table_schema = current_schema()
-       AND table_name IN ('WeddingSite','WeddingData','Guest','AudioTrack','CrewWorkspace','CrewWorkspaceMember','StudioVisit')`;
+       AND table_name IN ('WeddingSite','WeddingData','Guest','AudioTrack','CrewWorkspace','CrewWorkspaceMember','StudioVisit','PlanningTool')`;
   const crewRelations = await db.$queryRaw`
     SELECT c.relname::text AS name, c.relkind::text AS kind
       FROM pg_catalog.pg_class c
       JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace
-     WHERE n.nspname = current_schema() AND c.relname IN ('CrewWorkspace', 'CrewWorkspaceMember', 'StudioVisit')`;
+     WHERE n.nspname = current_schema() AND c.relname IN ('CrewWorkspace', 'CrewWorkspaceMember', 'StudioVisit','PlanningTool')`;
   const available = new Set(columns.map(c => c.relation + "." + c.field));
   const theme = columns.find(c => c.relation === "WeddingSite" && c.field === "theme");
   const baseline = theme?.kind === "ThemeCode" && theme.typeSchema === schema && theme.nullable === "NO" && [
@@ -190,7 +195,7 @@ async function inspect(db) {
   const names = new Set(releaseColumns.map(value => value.split(":")[0]));
   names.add("Guest.salutation");
   const modified = columns
-    .filter(c => c.relation === "StudioVisit" || crewTableNames.includes(c.relation) || names.has(c.relation + "." + c.field))
+    .filter(c => c.relation === "PlanningTool" || c.relation === "StudioVisit" || crewTableNames.includes(c.relation) || names.has(c.relation + "." + c.field))
     .map(c => [c.relation + "." + c.field, c.kind, c.nullable].join(":"));
   return {
     rows, baseline, columns: modified, themes: labels.map(e => e.label), schema, version,
