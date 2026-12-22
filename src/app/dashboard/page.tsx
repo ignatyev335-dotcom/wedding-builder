@@ -210,7 +210,7 @@ function CoverPrint({ site }: { site: Project }) {
             photo={photo} coverLayout={extras.coverLayout} coverFont={extras.coverFont}
             casketCrop={site.heroImageMobile && site.heroImageMobile !== site.heroImageDesktop ? extras.casketMobileCrop : extras.casketCrop}
             coverFocusMobile={extras.coverFocusMobile} coverFocusDesktop={extras.coverFocusDesktop}
-            templateLayout={extras.templateLayout} stripPhotos={extras.stripPhotos}
+            templateLayout={extras.photoComposer?.edition==="KADR" ? extras.templateLayout : extras.templateLayouts?.[extras.photoComposer?.edition ?? ""]} stripPhotos={extras.stripPhotos}
             photoComposer={extras.photoComposer} composerDevice="mobile" postWedding={extras.postWeddingMode} />
         </span>
       </span>

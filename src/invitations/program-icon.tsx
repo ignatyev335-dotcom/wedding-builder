@@ -1,8 +1,11 @@
 import Image from "next/image";
+import iconStyle from "./layout-layers.module.css";
 import { CakeSlice, Camera, CarFront, Flower2, Heart, Music2, PartyPopper, Sparkles, Utensils, Wine } from "lucide-react";
 import type { EventIconCode } from "@/entities/wedding/model";
 import { SvetDrawing } from "./svet/drawing";
 import { EventDrawing } from "./zemlyanika/event-drawing";
+import { designLayers } from "./layout-layers";
+import type { Layout } from "./kadr/layout";
 import { eventArt, programArt } from "./program-art";
 
 export const eventLabels: Record<EventIconCode,string> = {
@@ -25,11 +28,15 @@ export function EventSymbol({icon,size=30}:{icon:EventIconCode;size?:number}) {
   return <Icon size={size} strokeWidth={1.4} aria-hidden="true"/>;
 }
 
-export function ProgramIcon({icon,title,theme,size=34}:{
+export function ProgramIcon({icon,title,theme,size=34,layout}:{
+  layout?:Layout;
   icon?:EventIconCode;title:string;theme:Parameters<typeof programArt>[0];size?:number;
 }) {
   if (icon==="none") return null;
   const kind = icon ?? eventArt(title);
+  if (layout) return <i className={iconStyle.event} {...designLayers(layout).part("TIMELINE",kind)}>
+    <ProgramIcon {...{icon,title,theme,size}}/>
+  </i>;
   if (theme==="svet") return <SvetDrawing icon={!icon && /финал|конец вечера/i.test(title) ? "moon" : kind} size={size}/>;
   if (theme==="zemlyanika") return <EventDrawing icon={kind} size={size}/>;
   const src = programArt(theme,kind);

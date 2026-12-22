@@ -11,6 +11,7 @@ type Drag = {
 };
 
 type CanvasProps = {
+  data:import("@/entities/wedding/model").WeddingBuilderData; boundary:number; demoMode:boolean;
   active:boolean; sample:Sample; write:()=>void; line:number;
   width: number; full: boolean; selected: Layer; count: number; names: [string,string]; welcome: boolean;
   preview: boolean; layout: Layout; group: Partial<Record<Layer,Tuning>>;
@@ -18,7 +19,7 @@ type CanvasProps = {
   select: (block:Block,layer: Layer,index:number, width:number) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
 };
 
-export function CoverCanvas({ active, sample, write, line, block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
+export function CoverCanvas({ data, boundary, demoMode, active, sample, write, line, block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -41,7 +42,7 @@ export function CoverCanvas({ active, sample, write, line, block, jump, allEvent
   const scale = full ? 1 : Math.max(.05,fit);
   useLayoutEffect(() => {
     const target = scene.current?.querySelector('[data-vowly-block="'+block+'"]');
-    if (!target || preview || !active) return;
+    if (!target || demoMode || preview || !active) return;
     const items = target.querySelectorAll('[data-layer="'+selected+'"]');
     items.forEach(item=>item.setAttribute("data-focused",""));
     if (block==="FAQ" && selected==="copy") {
@@ -49,7 +50,7 @@ export function CoverCanvas({ active, sample, write, line, block, jump, allEvent
       if (row) row.open = true;
     }
     return () => items.forEach(item=>item.removeAttribute("data-focused"));
-  },[active,block,selected,preview,count,welcome,layout,allEvents,line]);
+  },[demoMode,active,block,selected,preview,count,welcome,layout,allEvents,line]);
   useLayoutEffect(() => {
     if (!jump || jump.skipWidth===width || !box.current || !scene.current) return;
     const section = scene.current.querySelector('[data-vowly-block="'+jump.block+'"]');
@@ -70,7 +71,7 @@ export function CoverCanvas({ active, sample, write, line, block, jump, allEvent
     const section = (event.target as Element).closest<HTMLElement>("[data-vowly-block]");
     const code = section?.dataset.vowlyBlock as Block | undefined;
     if (!section || !code) return;
-    if (!node) { select(code,code==="HERO" ? "names" : "title",0,width); return; }
+    if (demoMode || !node) { select(code,code==="HERO" ? "names" : "title",0,width); return; }
     const layer = node.dataset.layer as Layer;
     const page = event.currentTarget.getBoundingClientRect();
     const rect = node.getBoundingClientRect();
@@ -81,7 +82,7 @@ export function CoverCanvas({ active, sample, write, line, block, jump, allEvent
     select(code,layer,index,width);
     drag.current = {
       id: event.pointerId, left: event.clientX, top: event.clientY, layer, width: page.width,
-      initial: layout[variant(width>=760,count,code)]?.[layer] ?? {}, inverse: axes(node.parentElement, event.currentTarget).inverse(),
+      initial: layout[variant(width>=boundary,count,code)]?.[layer] ?? {}, inverse: axes(node.parentElement, event.currentTarget).inverse(),
       centerX: page.left + page.width/2 - rect.left - rect.width/2,
     };
   }
@@ -110,18 +111,18 @@ export function CoverCanvas({ active, sample, write, line, block, jump, allEvent
           onClickCapture={event=>{
             if (!preview) { event.preventDefault(); event.stopPropagation(); }
           }}
-          data-selected={preview ? undefined : selected} onPointerDown={down} onPointerMove={move}
+          data-selected={preview || demoMode ? undefined : selected} onPointerDown={down} onPointerMove={move}
           onLostPointerCapture={stop} onPointerCancel={stop} onKeyDown={event => {
-            if (preview || !active || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) return;
+            if (demoMode || preview || !active || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) return;
             event.preventDefault();
             const step = (event.shiftKey ? 10 : 1)*100/width;
             const key = ["ArrowLeft","ArrowRight"].includes(event.key) ? "x" : "y";
             const sign = ["ArrowLeft","ArrowUp"].includes(event.key) ? -1 : 1;
             update(selected, { [key]: (group[selected]?.[key] ?? 0) + step*sign }, event.repeat);
           }}>
-          <WorkshopExample desktop={width>=760} {...{sample,layout,names,count,welcome,after,allEvents}}/>
+          <WorkshopExample desktop={width>=boundary} {...{data,sample,layout,names,count,welcome,after,allEvents}}/>
         </div>
-        {active && !preview && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
+        {active && !preview && !demoMode && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
         {snap && <i className={s.guide}/>}
       </div>
     </div>

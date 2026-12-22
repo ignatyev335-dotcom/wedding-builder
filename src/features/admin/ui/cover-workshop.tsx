@@ -1,10 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Clock, Copy, Gift, Heart, HelpCircle, Images, Mail, MapPin, Palette, Phone, List, Bus, Film, ClipboardCheck } from "lucide-react";
 import { ArrowLeft, ChevronDown, Columns2, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
-import { blockIds, blocks, drawings, isTextSlot, limits, photoCounts, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
-import { CoverSamples, sampleValues } from "./workshop-example";
+import { blockIds, blocks, drawings, isTextSlot, limits, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
+import { CoverSamples, exampleValues, schedule } from "./workshop-example";
+import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { showcase, type DemoContent } from "@/features/onboarding/lib/demo-content";
+import { coverPhotoCounts, desktopWidth } from "@/invitations/presets";
+import { editionForSlug } from "@/invitations/registry";
+import { DemoPanel } from "./demo-panel";
 import { useLayoutChecks } from "./use-layout-checks";
 import { DecalAnchor } from "./decal-anchor";
 import { CoverCanvas } from "./cover-canvas";
@@ -22,10 +28,20 @@ const blockIcons = {
   HERO:Film, WELCOME:Mail, COUNTDOWN:Clock, GALLERY:Images, TIMELINE:List, MAP:MapPin, TRANSFER:Bus,
   DRESS_CODE:Palette, WISHLIST:Gift, COORDINATOR:Phone, FAQ:HelpCircle, RSVP:ClipboardCheck, FOOTER:Heart, POST_WEDDING:Camera,
 };
-const actionPath = "/api/admin/templates/eshche-kadr";
-
-export function CoverWorkshop({ initial }: { initial: Workshop }) {
+export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Workshop;slug?:string }) {
+  const theme=selectableEditorialThemes.find(t=>t.slug===slug)!;
+  const edition=editionForSlug(slug);
+  const boundary=desktopWidth(edition);
+  const router=useRouter();
+  const photoCounts=coverPhotoCounts(edition);
+  const maxCount=photoCounts[photoCounts.length-1];
+  const actionPath="/api/admin/templates/"+slug;
   const [server, setServer] = useState(initial);
+  const [demoMode,mode]=useState(false);
+  const [demo,setDemo]=useState<DemoContent>(initial.demoDraft ?? initial.demo ?? {});
+  const published=useMemo(()=>showcase(theme,{...server.demo,count:undefined}),[server.demo,theme]);
+  const data=useMemo(()=>demoMode ? showcase(theme,{...demo,count:undefined}) : published,[demoMode,theme,demo,published]);
+  const sampleValues=useMemo(()=>exampleValues(data),[data]);
   const [prepared] = useState(()=>prepareDecorations(initial.draft));
   const [history, record] = useState(() => clean(prepared));
   const [busy, saving] = useState(false);
@@ -44,9 +60,10 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     return ()=>wide.removeEventListener("change",restore);
   },[]);
   const [full, zoom] = useState(false);
-  const [count, photos] = useState(photoCounts[photoCounts.length-1]);
+  const [photoCount, photos] = useState(initial.demo?.count ?? maxCount);
+  const count=demoMode ? demo.count ?? maxCount : photoCount;
   const [preview, show] = useState(false);
-  const [names, sample] = useState<[string,string]>(["Анна","Лев"]);
+  const [names, sample] = useState<[string,string]>([data.partnerOneName,data.partnerTwoName]);
   const [example, test] = useState(sampleValues);
   const [line, chooseLine] = useState(0);
   const [copied, copy] = useState<Tuning>();
@@ -62,15 +79,19 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const workarea = useRef<HTMLDivElement>(null);
   const issues=useLayoutChecks(workarea);
   const merging = useRef("");
-  const desktop = width >= 760;
+  const desktop = width >= boundary;
   const key = variant(desktop,count,block);
   const { current, past, future } = history;
   const group = current[key] ?? {};
-  const dirty = !equal(server.draft,current);
-  const adapted = dirty && current===prepared && server.revision===initial.revision;
+  const layoutDirty = !equal(server.draft,current);
+  const demoDirty=JSON.stringify(server.demoDraft ?? server.demo ?? {})!==JSON.stringify(demo);
+  const dirty=demoMode ? demoDirty : layoutDirty;
+  const adapted = !demoMode && layoutDirty && current===prepared && server.revision===initial.revision;
   const release = server.releases[0];
-  const unpublished = !equal(release?.layout ?? {},current);
-  const list = availableLayers(block,desktop,count,group,allEvents);
+  const unpublished = demoMode ? JSON.stringify(server.demo ?? {})!==JSON.stringify(demo) : !equal(release?.layout ?? {},current);
+  const list = availableLayers(block,desktop,count,group,allEvents,edition,schedule(data,false).flatMap(({icon})=>icon==="none"?[]:[icon]));
+  if (block==="GALLERY" && !example.story.trim() && list.includes("copy") && edition!=="SEA")
+    list.splice(list.indexOf("copy"),1);
   const selected = list.includes(chosen) ? chosen : list[0];
   const value = group[selected] ?? {};
   const selectedArt = group[target]?.art;
@@ -78,7 +99,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const decoration = isSticker(selected) ? value.art : undefined;
   const paired = decoration ? partnerSlot(current,key,selected) : selected;
   const shared = decoration && current[otherDevice(key)]?.[paired]?.art===decoration;
-  const spread = decoration && block==="HERO" ? extendCoverArt(current,decoration) : current;
+  const spread = decoration && block==="HERO" ? extendCoverArt(current,decoration,undefined,photoCounts) : current;
   const onCover = (n:number) => stickerSlots.some(id=>{
     const art = current[variant(desktop,n)]?.[id]?.art;
     return decoration && block==="HERO" ? art===decoration : !!art;
@@ -86,17 +107,18 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const missing = photoCounts.filter(n=>!onCover(n)).length;
   function activate(next:number) {
     setWidth(next);
-    remember(prev=>({...prev,[next>=760 ? "desktop" : "phone"]:next}));
+    remember(prev=>({...prev,[next>=boundary ? "desktop" : "phone"]:next}));
   }
   function resize(next:number) {
-    if (desktop!==(next>=760)) {
+    if (desktop!==(next>=boundary)) {
       if (decoration) choose(paired);
       scroll({block,layer:decoration ? paired : undefined});
     }
     activate(next);
   }
   function changeCount(next:number) {
-    photos(next);
+    if (busy) return;
+    if (demoMode) {setDemo({...demo,count:next});notify("");} else photos(next);
     if (block==="HERO") scroll({block,layer:current[variant(desktop,next)]?.[selected] ? selected : undefined});
   }
   const spareText = textSlots.find(id=>!group[id]);
@@ -132,16 +154,23 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     setTarget(id);
     popup("graphics");
   }
-  function title(id:Layer) { return layerTitle(block,id); }
-  const dialogTitle = dialog==="history" ? "История версий" : dialog==="publish" ? "Опубликовать шаблон?"
+  function title(id:Layer) {
+    if (edition!=="KADR") {
+      if (id==="strip") return "Обложка";
+      if (id==="label") return "Подпись";
+      if (id==="picture" && block==="COUNTDOWN") return "Календарь";
+    }
+    return layerTitle(block,id);
+  }
+  const dialogTitle = dialog==="history" ? "История версий" : dialog==="publish" ? (demoMode ? "Опубликовать демо?" : "Опубликовать шаблон?")
     : dialog==="checks" ? "Проверка вёрстки" : dialog==="graphics" ? "Библиотека рисунков" : "Данные примера";
 
   useEffect(() => {
-    if (!dirty || adapted) return;
+    if (!demoDirty && (!layoutDirty || adapted)) return;
     function leave(event: BeforeUnloadEvent) { event.preventDefault(); event.returnValue = true; }
     window.addEventListener("beforeunload",leave);
     return () => window.removeEventListener("beforeunload",leave);
-  },[dirty,adapted]);
+  },[demoDirty,layoutDirty,adapted]);
 
   function change(layout: Layout, merge = "") {
     if (busy || equal(layout,current)) return;
@@ -204,19 +233,27 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     try {
       const res = await fetch(actionPath, {
         method:"PATCH", headers:{"Content-Type":"application/json"},
-        body: JSON.stringify({ action, revision:server.revision, layout:current }),
+        body: JSON.stringify(demoMode ? {action:action+"Demo",demo,revision:server.revision} : { action, revision:server.revision, layout:current }),
       });
       const response = await res.json();
       if (!res.ok) throw new Error(response.error || "Не удалось записать изменения.");
       setServer(response);
-      record({ ...history, current:response.draft });
+      if (demoMode) {
+        setDemo(response.demoDraft);
+        if (action==="publish") {
+          const updated=showcase(theme,response.demo);
+          sample([updated.partnerOneName,updated.partnerTwoName]);
+          photos(response.demo.count ?? maxCount);
+          test(exampleValues(updated));
+        }
+      } else record({ ...history, current:response.draft });
       notify(action === "publish" ? "Опубликовано" : "Черновик сохранён");
     } catch (e) {
-      notify(e instanceof Error && e.message.startsWith("В другой") ? e.message : "Не удалось сохранить. Попробуйте ещё раз.");
+      notify(e instanceof Error && (e.message.startsWith("В другой") || e.message.startsWith("Проверьте")) ? e.message : "Не удалось сохранить. Попробуйте ещё раз.");
     } finally { saving(false); }
   }
   const state = busy ? "Сохраняю…" : message || (adapted ? "Декор перенесён" : dirty ? "Есть изменения" : unpublished ? "Черновик" :
-    release ? "Опубликовано · " + release.number : "Исходный макет");
+    demoMode ? "Демо на сайте" : release ? "Опубликовано · " + release.number : "Исходный макет");
   return <main className={s.root} data-preview={preview}
     onPointerDownCapture={() => { merging.current = ""; }}
     onKeyDown={event => {
@@ -226,6 +263,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         if (dirty) void save("save");
         return;
       }
+      if (demoMode) return;
       if ((event.target as Element).closest("input,select,textarea")) return;
       if (!preview && (isTextSlot(selected) || stickerSlots.some(id=>id===selected))) {
         if (event.key==="Delete") { event.preventDefault(); edit(selected,{}); return; }
@@ -238,14 +276,21 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     <div className={s.header}>
       <a href="/admin/dashboard" aria-label="В админку" title="В админку"><ArrowLeft size={20}/></a>
       <div className={s.title}>
-        <h1>Ещё кадр</h1>
+        <h1 aria-label={theme.name}><b>{theme.name}</b><ChevronDown size={16}/>
+          <select aria-label="Шаблон" disabled={busy} value={slug} onChange={event=>{
+            if ((demoDirty || (layoutDirty && !adapted)) && !window.confirm("Выйти без сохранения правок?")) return;
+            router.push("/admin/templates/"+event.target.value);
+          }}>
+            {selectableEditorialThemes.map(t=><option key={t.slug} value={t.slug}>{t.name}</option>)}
+          </select>
+        </h1>
         <select value={block} aria-label="Блок приглашения" onChange={event=>visit(event.target.value as Block)}>
           {blockIds.map(id=><option key={id} value={id}>{blocks[id]}</option>)}
         </select>
       </div>
       <span className={s.status} role="status" data-long={state.length>30}>{state}</span>
       <div className={s.actions}>
-        {!preview && <>
+        {!preview && !demoMode && <>
           <button title="Отменить" aria-label="Отменить" onClick={()=>revert(false)} disabled={busy || !past.length}><Undo2/></button>
           <button title="Повторить" aria-label="Повторить" onClick={()=>revert(true)} disabled={busy || !future.length}><Redo2/></button>
           <button title="История версий" aria-label="История версий" onClick={()=>popup("history")} disabled={busy}><History/></button>
@@ -277,17 +322,19 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
       <div className={s.width}>
         <input aria-label="Ширина экрана" type="range" min={320} max={1920} step={1} value={width} onChange={event=>resize(+event.target.value)}/>
         <select aria-label="Ширина макета" value={width} onChange={event=>resize(+event.target.value)}>
-          {Array.from(new Set([320,360,375,390,430,600,759,760,1024,1280,1440,1920,width])).sort((a,b)=>a-b).map(n=>
+          {Array.from(new Set([320,360,375,390,430,600,boundary-1,boundary,1024,1280,1440,1920,width])).sort((a,b)=>a-b).map(n=>
             <option key={n} value={n}>{n} px</option>)}
         </select>
         <button aria-pressed={full} onClick={()=>zoom(!full)} title={full?"Вписать в окно":"Реальный размер"}>{full?"Вписать":"100%"}</button>
       </div>
-      <div className={s.tabs} aria-label="Число фотографий на обложке" title="Фотографии на обложке">
+      {photoCounts.length>1 && <div className={s.tabs} aria-label="Число фотографий на обложке" title="Фотографии на обложке">
         {photoCounts.map(n=><button key={n} aria-label={n ? n+" фото" : "Без фото"} aria-pressed={count===n}
           data-decorated={onCover(n)} onClick={()=>changeCount(n)}>{n || "Без фото"}</button>)}
-      </div>
+      </div>}
       <div className={s.samples}>
-        <button onClick={()=>popup("samples")}>Пример <ChevronDown/></button>
+        {!preview && <button className={s.mode} disabled={busy} aria-pressed={demoMode}
+          onClick={()=>{mode(!demoMode);notify("");visit(block);}}>{demoMode?"К макету":"Демо"}</button>}
+        {!demoMode && <button onClick={()=>popup("samples")}>Пример <ChevronDown/></button>}
         <button className={s.checks} aria-label="Проверка вёрстки" title="Проверка вёрстки" data-issues={issues.length>0}
           onClick={()=>popup("checks")}><ClipboardCheck/><span>Проверка</span>{issues.length>0 && <b>{issues.length}</b>}</button>
       </div>
@@ -302,24 +349,28 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
             <Icon aria-hidden/>{blocks[id]}{modified && <i title="Есть правки"/>}
           </button>;
         })}
-        <p>Стрелки сдвигают слой на 1 px, с Shift — на 10 px. Удерживайте Alt для движения без привязки.</p>
+        {demoMode ? <p>Выберите блок, чтобы изменить фотографии и тексты примера. Здесь видна опубликованная вёрстка.</p> : <p>Стрелки сдвигают слой на 1 px, с Shift — на 10 px. Удерживайте Alt для движения без привязки.</p>}
       </aside>}
       <div className={s.boards} data-twin={twin}>
         {(twin ? [widths.phone,widths.desktop] : [width]).map(screen=>{
           const active=screen===width;
-          const wide=screen>=760;
+          const wide=screen>=boundary;
           const Icon=wide ? Monitor : Smartphone;
           const device=wide ? "Компьютер" : "Телефон";
           return <div key={twin ? device : "single"} className={s.board} data-screen={wide?"desktop":"phone"} data-active={active}>
             {twin && <button className={s.device} aria-pressed={active} onClick={()=>resize(screen)}>
               <Icon size={15}/>{device} · {screen} px
             </button>}
-            <CoverCanvas {...{active,full,count,selected,names,welcome,preview,group,block,jump,allEvents,line}}
-              width={screen} layout={current} select={select} update={edit} sample={example} write={focusWriting}/>
+            <CoverCanvas {...{data,boundary,demoMode,active,full,count,selected,preview,group,block,jump,line}}
+              names={demoMode ? [data.partnerOneName,data.partnerTwoName] : names} welcome={demoMode || welcome}
+              width={screen} layout={demoMode ? release?.layout ?? {} : current} allEvents={!demoMode && allEvents}
+              select={select} update={edit} sample={demoMode ? sampleValues : example} write={focusWriting}/>
           </div>;
         })}
       </div>
-      {!preview && <aside className={s.panel} aria-label="Параметры слоя">
+      {!preview && demoMode && <DemoPanel key={block} {...{data,block,slug,count,demo,busy,notify}} lock={saving}
+        change={next=>{setDemo(next);notify("");}}/>}
+      {!preview && !demoMode && <aside className={s.panel} aria-label="Параметры слоя">
         <div className={s.blockTools}>
           <label className={s.paper} title="Изменить фон блока">
             <input type="color" aria-label="Фон блока" value={group.background?.color ?? paper(block)}
@@ -338,7 +389,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
             <strong>{shared ? "На обоих экранах" : "Разные рисунки"}</strong>
           </div>
           <p>{shared ? "Положение и размер свои. Замена и удаление общие." : "В другой версии уже есть свой декор. Правки только здесь."}</p>
-          {block==="HERO" && <button type="button" disabled={spread===current}
+          {block==="HERO" && photoCounts.length>1 && <button type="button" disabled={spread===current}
             title="Добавить копии в свободные слои других вариантов. Дальше их можно менять отдельно."
             onClick={()=>place(true)}>
             {!missing ? "На всех обложках" : spread===current ? "Нет свободных слоёв" : "На все обложки"}
@@ -348,7 +399,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>visit(block,event.target.value as Layer)}>
           {list.map(id=><option key={id} value={id}>{title(id)}</option>)}
         </select>
-        <Controls line={line} chooseLine={chooseLine} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected} layer={selected} value={value} width={width}
+        <Controls board={workarea} label={title(selected)} {...{sampleValues,edition}} eventCount={data.timelineEvents.length} line={line} chooseLine={chooseLine} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected} layer={selected} value={value} width={width}
           reset={()=>edit(selected,{})} update={(values,merge)=>edit(selected,values,merge)}>
           {decoration && <DecalAnchor host={workarea} {...{value,list,block,count}} update={patch=>edit(selected,patch)}/>}
         </Controls>
@@ -370,7 +421,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         </div>
       </aside>}
     </div>
-    {placing && decoration && <CoverSamples layout={current} art={decoration} names={names} sample={example}
+    {placing && decoration && <CoverSamples {...{data,photoCounts}} layout={current} art={decoration} names={names} sample={example}
       welcome={welcome} done={next=>{place(false);change(next);}}/>}
     <dialog className={s.dialog} ref={modal} aria-label={dialogTitle} data-library={dialog==="graphics"}>
       <div className={s.row}>
@@ -387,10 +438,10 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
             activate(screen);
             visit(id,layer,index);
           }}>
-            <small>{screen>=760?"Компьютер":"Телефон"} · {screen} px · {blocks[id]}</small>
+            <small>{screen>=boundary?"Компьютер":"Телефон"} · {screen} px · {blocks[id]}</small>
             <strong>{layerTitle(id,layer)}{index>0 && " №"+(index+1)}</strong>{reason}
           </button>)}
-      </> : dialog === "graphics" ? <ArtMenu key={key+target} current={selectedArt}
+      </> : dialog === "graphics" ? <ArtMenu edition={edition} key={key+target} current={selectedArt}
         icons={selectedArt ? Object.hasOwn(drawings,selectedArt) : isIcon(target)}
         onChoose={art=>{
           const position = target===spare ? suggestPlacement(workarea.current,block,target,desktop) : {};
@@ -398,7 +449,8 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
           visit(block,target);
           modal.current?.close();
         }}/> : dialog === "publish" ? <>
-        <p>Все варианты «Ещё кадра» станут доступны в демо и при создании новых проектов. Существующие приглашения останутся как есть.</p>
+        <p>{demoMode ? "Обновится только пример на сайте и в коллекции. Макет не изменится." :
+          "Макет «"+theme.name+"» появится в демо и новых проектах. Существующие приглашения не изменятся."}</p>
         {issues.length>0 && <p>Замечаний на открытых макетах — {issues.length}. Проверьте их перед публикацией.</p>}
         <button className={s.primary} onClick={()=>save("publish")}>Подтвердить публикацию</button>
       </> : dialog === "history" ? <>

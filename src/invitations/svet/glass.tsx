@@ -36,12 +36,12 @@ function Glass({color}:{color:string}) {
   </span>;
 }
 
-export function Palette({colors}:{colors:string[]}) {
+export function Palette({colors,layer}:{colors:string[];layer?:React.HTMLAttributes<HTMLDivElement>}) {
   const cols=colors.length;
   const narrow=cols>5 ? Math.ceil(cols/2) : cols;
   const side=(n:number)=>((89.4-(n-1)*1.45)/n)+"cqw";
-  return <div className={s.tiles} role="img" aria-label="Палитра дресс-кода"
-    style={{"--wide":side(cols),"--small":side(narrow)} as CSSProperties}>
+  return <div {...layer} className={s.tiles} role="img" aria-label="Палитра дресс-кода"
+    style={{...layer?.style,"--wide":side(cols),"--small":side(narrow)} as CSSProperties}>
     {colors.map((color,i)=><Glass key={i} color={color}/>)}
   </div>;
 }

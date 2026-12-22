@@ -4,7 +4,7 @@ import { studioScrollPort } from "./studio-scroll-port";
 import {
   ArrowRight, Check, Eye, Undo2,
 } from "lucide-react";
-import { useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { archivedDesign, canSelectTemplate, fixedSlug, editionForSlug } from "@/invitations/registry";
@@ -12,14 +12,15 @@ import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { MusicPanel } from "@/features/constructor/ui/music-panel";
-import { KadrCard } from "@/invitations/kadr/card";
+import { CollectionCard } from "@/invitations/collection-card";
+import { CollectionContext } from "./collection-context";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
   editorialThemes, isPhotoTheme, selectableEditorialThemes, type EditorialTheme,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
-import { designPortrait, designProof } from "./design-proof";
+import { designPortrait } from "./design-proof";
 import { PhotoComposerEditor } from "./photo-composer-editor";
 import type { LookSnapshot } from "./photo-looks";
 import { type DesignEdition, type DesignSection, type StudioTab } from "./sections";
@@ -109,6 +110,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     focus("HERO");
   }
 
+  const covers=useContext(CollectionContext);
   const freeCollection = selectableEditorialThemes.every(item => item.code === "EDITORIAL");
   const templates = section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
       <header className={d.collection}>
@@ -126,19 +128,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               aria-label={(chosen ? "Выбрано: " : "Выбрать: ") + item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
               onClick={() => choose(item.code,false,editionForSlug(item.slug))}>
               <span className={d.thumb} aria-hidden="true">
-                {item.slug === "eshche-kadr" ? <KadrCard layout={v.templateLayout} first="Анна" second="Лев" date="2027-06-19" photos={["one","two","three"].map(n=>"/invitations/kadr/"+n+".webp")}/> :
-                item.slug === "svet" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Александр" partnerTwoName="Валентина"
-                  weddingDate="" photo="/invitations/svet/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"SVET"}}/> :
-                item.slug === "vspyshka" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Никита" partnerTwoName="Дарья"
-                  weddingDate="" photo="/invitations/flash/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"FLASH"}}/> :
-                item.slug === "oranzhereya" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Александр" partnerTwoName="Валентина"
-                  weddingDate="" photo="/invitations/orangerie/couple.webp" photoComposer={{...newPhotoStudioComposer,edition:"ORANGERIE"}}/> :
-                item.slug === "more-na-dvoih" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Марина" partnerTwoName="Лев"
-                  weddingDate="" photo="/invitations/sea/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:"SEA"}}/> :
-                item.slug === "limoni-amalfi" ? <InvitationCover compact theme="EDITORIAL" partnerOneName="Алиса" partnerTwoName="Даниил"
-                  weddingDate="" photo="/invitations/limonaia/cover.webp" photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/> :
-                <InvitationCover compact {...designProof(v, item.code, "catalog")}
-                  photoComposer={{...newPhotoStudioComposer,edition:"MINIMAL"}}/>}
+                {covers[item.slug] ? <CollectionCard slug={item.slug} cover={{...covers[item.slug],
+                  layout:item.slug==="eshche-kadr" ? v.templateLayout : v.templateLayouts?.[editionForSlug(item.slug)]}}/> :
+                  <InvitationCover compact theme={item.code} partnerOneName={v.partnerOneName} partnerTwoName={v.partnerTwoName}
+                    weddingDate={v.weddingDate} photoComposer={{...newPhotoStudioComposer,edition:editionForSlug(item.slug)}}/>}
               </span>
               <span className={d.themeTitle}>{item.name}</span>
               {edition !== "legacy" && !freeCollection && <span className={d.tier} id={"tier-" + item.slug} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>

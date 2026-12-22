@@ -6,7 +6,7 @@ import s from "./cover-workshop.module.css";
 
 // Convert the pinned origin into the normal block-relative offset when releasing a pin.
 function release(host:HTMLElement|null,value:Tuning) {
-  const page=host?.querySelector<HTMLElement>("[data-active=true] [data-edition=kadr]");
+  const page=host?.querySelector<HTMLElement>("[data-active=true] article[data-edition]");
   const node=page?.querySelector<HTMLElement>("[data-focused][data-pin=ready]");
   if (!node || !page?.offsetWidth) return {x:0,y:0};
   const {offsetLeft,offsetTop}=node;

@@ -3,7 +3,7 @@ import { isTextSlot, type Block, type Layer, type Tuning } from "@/invitations/k
 // Measure the sample once on insertion. Replacement never moves an existing layer.
 export function suggestPlacement(host: HTMLElement | null, block: Block, layer: Layer, desktop: boolean): Tuning {
   const scope=host?.querySelector('[data-screen="'+(desktop?"desktop":"phone")+'"]') ?? host;
-  const page = scope?.querySelector<HTMLElement>("[data-edition=kadr]");
+  const page = scope?.querySelector<HTMLElement>("article[data-edition]");
   const chapter = page?.querySelector<HTMLElement>('[data-vowly-block="'+block+'"]');
   if (!page || !chapter) return {};
   const frame = chapter.getBoundingClientRect();
@@ -58,7 +58,7 @@ export function suggestPlacement(host: HTMLElement | null, block: Block, layer: 
 
 // Measure the other device once, without changing the open canvas or mounting a second invitation.
 export function suggestOtherPlacement(host:HTMLElement|null, block:Block, layer:Layer, desktop:boolean):Tuning {
-  const page = host?.querySelector<HTMLElement>("[data-edition=kadr]");
+  const page = host?.querySelector<HTMLElement>("article[data-edition]");
   if (!page) return {};
   if (host?.querySelector('[data-screen="'+(desktop?"desktop":"phone")+'"]')) {
     return suggestPlacement(host,block,layer,desktop);

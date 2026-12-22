@@ -38,6 +38,7 @@ export type Invitation = {
   signature?: string;
 };
 export type Presentation = {
+  layout?: import("./kadr/layout").Layout;
   invitation: Invitation;
   prefix: string;
   editing?: boolean;

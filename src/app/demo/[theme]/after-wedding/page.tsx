@@ -2,8 +2,7 @@ import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
-import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
+import { DemoInvitation } from "../demo-invitation";
 import { getEditorialTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "../page.module.css";
 
@@ -21,7 +20,6 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
   const design = getEditorialTheme(theme);
   if (!design || !selectableEditorialThemes.includes(design)) notFound();
   const selectable = selectableEditorialThemes.includes(design);
-  const data = makeEditorialDemo(design);
   return (
     <div className={styles.photoDemo}>
       <header className={`${styles.bar} ${theme === "red-window" ? styles.folkBar : ""}`}>
@@ -31,22 +29,7 @@ export default async function AfterWeddingDemo({params}: {params: Promise<{theme
           {selectable ? "Выбрать стиль" : "К шаблонам"} <ArrowUpRight size={16} aria-hidden="true"/>
         </Link>
       </header>
-      <PublicInvitation personalizedGuest={null} initialData={{
-        ...data,
-        siteId: theme !== "red-window" ? "quiz-draft" : "demo-folk-after",
-        postWeddingMode: true,
-        postWeddingHeroImage: theme==="eshche-kadr" ? "/invitations/kadr/wedding.webp" : theme==="svet" ? "/invitations/svet/wedding.webp"
-          : theme==="in-frame" ? "/vowly/landing/cover-2027.webp"
-          : theme==="vspyshka" ? "/invitations/flash/kiss.webp"
-          : theme==="oranzhereya" ? "/invitations/orangerie/walk.webp"
-          : theme==="more-na-dvoih" ? "/invitations/sea/kiss.webp"
-          : theme==="limoni-amalfi" ? "/invitations/amalfi/lake.webp"
-          : theme==="vecher-v-opere" ? "/invitations/opera/gallery.webp" : theme === "firebird" ? "/vowly/firebird/after.webp" : data.coverPhoto,
-        postWeddingThankYouText: theme==="eshche-kadr" ? "Мы до сих пор вспоминаем, как вы пели хором. Обнимаем каждого!" : theme==="svet" ? "Всё ещё слышим, как вы поёте хором. Спасибо за этот вечер и за ваши объятия!"
-          : theme === "firebird"
-          ? "Теперь в нашей книге есть ваши рецепты, а в альбоме тот самый вечер. Спасибо за танцы до темноты и за каждое объятие!"
-          : "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",
-      }} />
+      <DemoInvitation theme={design} after/>
     </div>
   );
 }

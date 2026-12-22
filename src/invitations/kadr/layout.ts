@@ -87,10 +87,18 @@ export const drawings = {
   gift: "Подарок", call: "Телефон", letter: "Письмо", ask: "Вопрос",
   clock: "Будильник", dress: "Платье", heart: "Сердечко", flight: "Полёт",
 };
-export const artwork = { ...objects, ...drawings };
+export const themedArt = {
+  "sea/boat":"Парусник", "sea/beacon":"Маяк", "sea/compass":"Компас", "sea/letter":"Письмо с моря", "sea/gulls":"Чайки",
+  "limonaia/branch":"Лимонная ветка", "limonaia/pitcher":"Кувшин", "limonaia/slice":"Лимон", "limonaia/bowl":"Майолика",
+  "orangerie/iris":"Ирис", "orangerie/brooch":"Брошь", "orangerie/key":"Ключ", "orangerie/dragon":"Стрекоза",
+  "flash/lip":"Отпечаток", "flash/star":"Вспышка", "flash/clip":"Скрепка", "flash/cherries":"Вишня",
+  "svet/rings":"Кольца на свету", "svet/ring":"Кольцо",
+};
+export const artwork = { ...objects, ...drawings, ...themedArt };
 export type Art = keyof typeof artwork;
 export const artKeys = Object.keys(artwork) as Art[];
 export function sprite(id: Art) {
+  if (Object.hasOwn(themedArt,id)) return "url(/invitations/"+id+".webp) center / contain no-repeat";
   const pos = artKeys.indexOf(id);
   const index = pos % 16;
   const url = "/invitations/kadr/" + (pos < 16 ? "objects" : "doodles") + ".webp";
@@ -101,7 +109,8 @@ export type Property = keyof typeof limits;
 export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art; anchor?: Anchor; text?: string; align?: typeof alignments[number] };
 export type Layout = Partial<Record<Variant, Partial<Record<Layer, Tuning>>>>;
 export type Revision = { number: number; at: string; layout: Layout };
-export type Workshop = { revision: number; draft: Layout; releases: Revision[] };
+type Demo = import("@/features/onboarding/lib/demo-content").DemoContent;
+export type Workshop = { revision: number; draft: Layout; releases: Revision[]; demoDraft?:Demo; demo?:Demo };
 
 export function backgroundProps(layout: Layout | undefined, block: Block, count = 0) {
   const phone = layout?.[variant(false,count,block)]?.background?.color;

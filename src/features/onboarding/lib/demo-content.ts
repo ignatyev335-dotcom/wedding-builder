@@ -1,0 +1,68 @@
+import type { WeddingBuilderData } from "@/entities/wedding/model";
+import type { Layout } from "@/invitations/kadr/layout";
+import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
+import { selectableEditorialThemes,type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+
+export type DemoContent = {
+  first?: string; second?: string; date?: string; time?: string; message?: string; greeting?: string;
+  photo?: string; desktop?: string; frames?: string[]; count?: number; gallery?: string[]; story?: string;
+  venue?: string; name?: string; address?: string; from?: string; transfer?: string; details?: string;
+  looks?: string[]; wishes?: string; coordinator?: string; portrait?: string; wedding?: string; thanks?: string;
+  events?: {time:string; title:string}[]; faq?: {question:string; answer:string}[];
+};
+export type Catalogue = Record<string,{layout?:Layout; demo?:DemoContent}>;
+export type DemoCover = {first:string;second:string;date:string;photos:string[];layout?:Layout};
+
+const afterPhotos:Record<string,string> = {
+  "eshche-kadr":"/invitations/kadr/wedding.webp", svet:"/invitations/svet/wedding.webp",
+  "in-frame":"/vowly/landing/cover-2027.webp", vspyshka:"/invitations/flash/kiss.webp",
+  oranzhereya:"/invitations/orangerie/walk.webp", "more-na-dvoih":"/invitations/sea/kiss.webp",
+  "limoni-amalfi":"/invitations/amalfi/lake.webp",
+};
+const afterText:Record<string,string> = {
+  "eshche-kadr":"Мы до сих пор вспоминаем, как вы пели хором. Обнимаем каждого!",
+  svet:"Всё ещё слышим, как вы поёте хором. Спасибо за этот вечер и за ваши объятия!",
+};
+
+// A sample can only change display content. Never merge arbitrary fields into a real invitation.
+export function showcase(theme:EditorialTheme, demo:DemoContent = {}, after=false):WeddingBuilderData {
+  const d = makeEditorialDemo(theme);
+  const photo = demo.photo ?? d.coverPhoto ?? d.heroImageMobile ?? d.heroImageDesktop ?? null;
+  const hasPhoto = demo.count!==0;
+  const frames = demo.frames ?? d.stripPhotos;
+  return {
+    ...d, postWeddingMode:after, postWeddingAutoEnabled:false,
+    partnerOneName:demo.first ?? d.partnerOneName,partnerTwoName:demo.second ?? d.partnerTwoName,
+    weddingDate:demo.date || d.weddingDate, ceremonyTime:demo.time || d.ceremonyTime,
+    invitationText:demo.message ?? d.invitationText,
+    blockHeadings:demo.greeting ? {...d.blockHeadings,WELCOME:demo.greeting} : d.blockHeadings,
+    coverPhoto:hasPhoto ? photo : null,
+    heroImageDesktop:hasPhoto ? demo.desktop ?? demo.photo ?? d.heroImageDesktop : null,
+    heroImageMobile:hasPhoto ? demo.photo ?? d.heroImageMobile ?? photo : null,
+    stripPhotos:frames?.slice(0,Math.max(0,(demo.count ?? 3)-1)),
+    galleryPhotos:demo.gallery ?? d.galleryPhotos, storyText:demo.story ?? (theme.slug==="in-frame" && !d.storyText ? "Однажды мы свернули не на ту улицу и нашли маленькое кафе. Теперь каждый год возвращаемся туда в день знакомства." : d.storyText),
+    venuePhoto:demo.venue ?? d.venuePhoto, venueName:demo.name ?? d.venueName,venueAddress:demo.address ?? d.venueAddress,
+    ...(demo.address!==undefined && {mapLatitude:null,mapLongitude:null}),
+    transferMeetingPoint:demo.from ?? d.transferMeetingPoint, transferTime:demo.transfer ?? d.transferTime,
+    transferDescription:demo.details ?? d.transferDescription, dressMoodboard:demo.looks ?? d.dressMoodboard,
+    wishlistText:demo.wishes ?? d.wishlistText,coordinatorName:demo.coordinator ?? d.coordinatorName,
+    coordinatorPhoto:demo.portrait ?? d.coordinatorPhoto,
+    timelineEvents:demo.events?.map((row,i)=>({...row,id:"sample-"+i,icon:d.timelineEvents[i]?.icon})) ?? d.timelineEvents,
+    faqItems:demo.faq?.map((row,i)=>({...row,id:"sample-"+i})) ?? d.faqItems,
+    postWeddingHeroImage:demo.wedding ?? afterPhotos[theme.slug] ?? d.coverPhoto,
+    postWeddingThankYouText:demo.thanks ?? afterText[theme.slug] ??
+      "Спасибо, что были рядом: за ваши объятия, танцы и истории за большим столом. Оставили здесь кадры, к которым хочется возвращаться.",
+  };
+}
+
+export function collectionCovers(catalogue:Catalogue):Record<string,DemoCover> {
+  return Object.fromEntries(selectableEditorialThemes.map(theme=>{
+    const entry=catalogue[theme.slug];
+    return [theme.slug,demoCover(showcase(theme,entry?.demo),entry?.layout)];
+  }));
+}
+
+export function demoCover(data:WeddingBuilderData,layout?:Layout):DemoCover {
+  return {first:data.partnerOneName,second:data.partnerTwoName,date:data.weddingDate,layout,
+    photos:[data.coverPhoto,...data.stripPhotos ?? []].filter((url):url is string=>!!url)};
+}

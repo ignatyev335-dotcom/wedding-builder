@@ -1,5 +1,6 @@
 "use client";
 
+import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
@@ -30,14 +31,14 @@ function portrait(photo?:Portrait, mobile=false) {
     style={{objectFit:photo.fit,objectPosition:photo.position,transformOrigin:photo.position,transform:"scale("+photo.zoom+")"}}/>;
 }
 
-function Plate({date}:{date:string}) {
+function Plate({date,layer}:{date:string;layer?:React.HTMLAttributes<HTMLDivElement>}) {
   const day = new Date(date.slice(0,10)+"T00:00:00Z");
   if (!Number.isFinite(day.getTime())) return null;
   const month=day.getUTCMonth(), year=day.getUTCFullYear();
   const offset=(new Date(Date.UTC(year,month,1)).getUTCDay()+6)%7;
   const days=new Date(Date.UTC(year,month+1,0)).getUTCDate();
   const weeks=Math.ceil((offset+days)/7);
-  return <div className={s.plate}>
+  return <div {...layer} className={s.plate}>
     <table data-weeks={weeks}>
       <caption>{day.toLocaleDateString("ru",{month:"long",timeZone:"UTC"})} {year}</caption>
       <thead><tr>{["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(text=><th key={text}>{text}</th>)}</tr></thead>
@@ -54,7 +55,7 @@ function Plate({date}:{date:string}) {
 const units = [["день","дня","дней"],["час","часа","часов"],["минута","минуты","минут"],["секунда","секунды","секунд"]];
 const plural=new Intl.PluralRules("ru");
 
-function Tiles({start,title}:{start:number;title:string}) {
+function Tiles({start,title,headingProps,timerProps}:{start:number;title:ReactNode;headingProps?:React.HTMLAttributes<HTMLHeadingElement>;timerProps?:React.HTMLAttributes<HTMLDivElement>}) {
   const [left,setLeft]=useState<number>();
   useEffect(()=>{
     function tick(){
@@ -69,8 +70,8 @@ function Tiles({start,title}:{start:number;title:string}) {
   const sec=left??0;
   const parts=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];
   return <div className={s.count}>
-    {art("sail")}<h2>{left===0?"Наш день настал!":title}</h2>
-    {left!==0 && <div role="timer" className={s.tiles}>
+    {art("sail")}<h2 {...headingProps}>{left===0?"Наш день настал!":title}</h2>
+    {left!==0 && <div role="timer" {...timerProps} className={s.tiles}>
       {parts.map((n,i)=>{
         const form=plural.select(n);
         return <div key={i}>
@@ -82,7 +83,7 @@ function Tiles({start,title}:{start:number;title:string}) {
   </div>;
 }
 
-function Postcard({photos}:{photos:string[]}) {
+function Postcard({photos,layer}:{photos:string[];layer?:React.HTMLAttributes<HTMLElement>}) {
   const {index,select,frame,editing}=useGalleryFrame(photos.length);
   const dialog=useRef<HTMLDialogElement>(null);
   const [open,setOpen]=useState(false);
@@ -103,7 +104,7 @@ function Postcard({photos}:{photos:string[]}) {
     if(e.key==="ArrowLeft") move(-1);
     if(e.key==="ArrowRight") move(1);
   }}>
-    <figure onTouchStart={e=>{start.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
+    <figure {...layer} onTouchStart={e=>{start.current=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null}}
       onTouchCancel={()=>{start.current=null}}
       onTouchEnd={e=>{
         if (!start.current) return;
@@ -147,7 +148,8 @@ const glazes:Record<string,string> = {
 };
 const pairs:Partial<Record<Chapter,Chapter>>={GALLERY:"TIMELINE",MAP:"TRANSFER",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
-export function LimonaiaInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
+export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
+  const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact,venue,travel,dress,wishes,thanks,couple}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
@@ -155,24 +157,24 @@ export function LimonaiaInvitation({invitation:d,prefix,map,reply,edit,rehearsal
   const role=contact.role.trim();
   const contactTitle=h.COORDINATOR || role || "Координатор";
   const scenes:Record<Chapter,[string,ReactNode]>={
-    WELCOME:[s.welcome,<>{art("pitcher")}<div><h2>{d.greeting}</h2><p>{d.message}</p></div>{art("bowl")}</>],
-    COUNTDOWN:[s.date,<><Plate date={d.date}/><Tiles start={d.startsAt} title={d.countdown}/></>],
-    GALLERY:[s.memory,<><h2>{h.GALLERY||"Наша история"}</h2>
-      {d.gallery.length>0 && <Postcard key={d.gallery.length} photos={d.gallery}/>}
-      {d.storyText && <div className={s.note}><Story text={d.storyText}/></div>}</>],
-    TIMELINE:[s.menu,<><h2>{h.TIMELINE||"Программа дня"}</h2>
+    WELCOME:[s.welcome,<>{art("pitcher")}<div><h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2><p {...part("WELCOME","copy")}>{d.message}</p></div>{art("bowl")}</>],
+    COUNTDOWN:[s.date,<><Plate layer={part("COUNTDOWN","picture")} date={d.date}/><Tiles headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}/></>],
+    GALLERY:[s.memory,<><h2 {...part("GALLERY","title")}>{words("GALLERY","title",h.GALLERY||"Наша история",!demo && !!h?.GALLERY)}</h2>
+      {d.gallery.length>0 && <Postcard layer={part("GALLERY","picture")} key={d.gallery.length} photos={d.gallery}/>}
+      {d.storyText && <div className={s.note}><Story text={d.storyText} layer={part("GALLERY","copy")}/></div>}</>],
+    TIMELINE:[s.menu,<><h2 {...part("TIMELINE","title")}>{words("TIMELINE","title",h.TIMELINE||"Программа дня",!demo && !!h?.TIMELINE)}</h2>
       <ol>{d.schedule.map(({time,title,icon},i)=><li key={i}>
-        {icon==="none"?<span/>:<ProgramIcon title={title} icon={icon} theme="limonaia"/>}
-        <time>{time}</time><span>{title}</span>
+        {icon==="none"?<span/>:<ProgramIcon layout={layout} title={title} icon={icon} theme="limonaia"/>}
+        <time {...part("TIMELINE","caption")}>{time}</time><span {...part("TIMELINE","copy")}>{title}</span>
       </li>)}</ol>{art("sun",s.divider)}</>],
-    MAP:[s.place,<><h2>{h.MAP||"Место встречи"}</h2>
-      {venue.photo ? <figure><Image data-venue-photo="" unoptimized width={860} height={640} alt="Фото площадки" src={venue.photo}/>{art("branch")}</figure> : art("village",s.village)}
-      <h3>{venue.name||"Место уточняется"}</h3><p>{venue.address||"Адрес сообщим позже"}</p>{map}</>],
-    TRANSFER:[s.ride,<>{art("car")}<h2>{h.TRANSFER||"Трансфер"}</h2><time>{travel.time}</time>
-      <h3>{travel.from}</h3><p>{travel.details}</p></>],
-    DRESS_CODE:[s.style,<><div><h2>{h.DRESS_CODE||"Дресс-код"}</h2>
-      {dress.colors.length>0 && <><p>Будем рады видеть вас в этих оттенках.</p>
-        <div className={s.palette}>{dress.colors.map((color,i)=>{
+    MAP:[s.place,<><h2 {...part("MAP","title")}>{words("MAP","title",h.MAP||"Место встречи",!demo && !!h?.MAP)}</h2>
+      {venue.photo ? <figure><Image {...part("MAP","picture")} data-venue-photo="" unoptimized width={860} height={640} alt="Фото площадки" src={venue.photo}/>{art("branch")}</figure> : art("village",s.village)}
+      <h3 {...part("MAP","caption")}>{venue.name||"Место уточняется"}</h3><p {...part("MAP","copy")}>{venue.address||"Адрес сообщим позже"}</p>{layout && map ? <div {...part("MAP","action")}>{map}</div> : map}</>],
+    TRANSFER:[s.ride,<>{art("car")}<h2 {...part("TRANSFER","title")}>{words("TRANSFER","title",h.TRANSFER||"Трансфер",!demo && !!h?.TRANSFER)}</h2><time>{travel.time}</time>
+      <h3 {...part("TRANSFER","copy")}>{travel.from}</h3><p {...part("TRANSFER","copy")}>{travel.details}</p></>],
+    DRESS_CODE:[s.style,<><div><h2 {...part("DRESS_CODE","title")}>{words("DRESS_CODE","title",h.DRESS_CODE||"Дресс-код",!demo && !!h?.DRESS_CODE)}</h2>
+      {dress.colors.length>0 && <><p {...part("DRESS_CODE","copy")}>{words("DRESS_CODE","copy","Будем рады видеть вас в этих оттенках.")}</p>
+        <div className={s.palette} {...part("DRESS_CODE","picture")}>{dress.colors.map((color,i)=>{
           const label=glazes[color.toLowerCase()];
           return <figure key={i}><span role="img" aria-label={label || "Оттенок "+(i+1)} style={{color}}/>
             {label && <figcaption>{label}</figcaption>}</figure>;
@@ -180,44 +182,44 @@ export function LimonaiaInvitation({invitation:d,prefix,map,reply,edit,rehearsal
       {art("ribbon")}</div>
       {dress.photos.length>0 && <div className={s.looks}>{dress.photos.map((src,i)=>
         <figure key={i}><Image unoptimized src={src} width={480} height={640} alt={"Пример образа "+(i+1)}/></figure>)}</div>}</>],
-    WISHLIST:[s.gifts,<>{art("letter")}<h2>{h.WISHLIST||"Наши пожелания"}</h2>
-      <p>{wishes.text}</p>{wishes.flowers&&<p>{wishes.flowers}</p>}
+    WISHLIST:[s.gifts,<>{art("letter")}<h2 {...part("WISHLIST","title")}>{words("WISHLIST","title",h.WISHLIST||"Наши пожелания",!demo && !!h?.WISHLIST)}</h2>
+      <p {...part("WISHLIST","copy")}>{wishes.text}</p>{wishes.flowers&&<p {...part("WISHLIST","copy")}>{wishes.flowers}</p>}
       {wishes.gifts.map(({href,title},i)=><p key={i}>{href?<a href={href} target="_blank" rel="noopener noreferrer">{title} ↗</a>:title}</p>)}</>],
-    COORDINATOR:[s.contact,<>{contact.photo && <figure><Image unoptimized src={contact.photo} alt={contact.name} width={380} height={380}/>{art("blossom")}</figure>}
-      <small>{contactTitle}</small><h2>{contact.name}</h2>
+    COORDINATOR:[s.contact,<>{contact.photo && <figure><Image {...part("COORDINATOR","picture")} unoptimized src={contact.photo} alt={contact.name} width={380} height={380}/>{art("blossom")}</figure>}
+      <small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",contactTitle,!demo && !!h.COORDINATOR)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
       {role && role.toLowerCase()!==contactTitle.trim().toLowerCase() && <p>{role}</p>}
       <Contacts phone={contact.phone} demo={demo}/></>],
-    FAQ:[s.faq,<><h2>{h.FAQ||"Вопросы и ответы"}</h2>
-      {d.faq.map(({question,answer},i)=><details key={i}><summary>{question||"Вопрос"}</summary><p>{answer||"Ответ появится позже"}</p></details>)}
+    FAQ:[s.faq,<><h2 {...part("FAQ","title")}>{words("FAQ","title",h.FAQ||"Вопросы и ответы",!demo && !!h?.FAQ)}</h2>
+      {d.faq.map(({question,answer},i)=><details key={i}><summary {...part("FAQ","caption")}>{question||"Вопрос"}</summary><p {...part("FAQ","copy")}>{answer||"Ответ появится позже"}</p></details>)}
       {art("beach")}</>],
-    RSVP:[s.reply,<>{art("vows")}<h2>{h.RSVP||d.question}</h2>
-      {rehearsal&&!d.chapters.includes("RSVP")&&<p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}{reply}</>],
+    RSVP:[s.reply,<>{art("vows")}<h2 {...part("RSVP","title")}>{words("RSVP","title",h.RSVP||d.question,!demo && !!h?.RSVP)}</h2>
+      {rehearsal&&!d.chapters.includes("RSVP")&&<p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}{layout ? <div {...part("RSVP","copy")}>{reply}</div> : reply}</>],
   };
-  return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="limonaia" lang="ru">
-    {!rehearsal && !thanks && <section data-vowly-block="HERO" id={prefix+"HERO"} className={s.hero}>
-      <div className={s.shot}>
+  return <article className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="limonaia" lang="ru">
+    {!rehearsal && !thanks && <section data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"} className={s.hero}>
+      <div className={s.shot} {...part("HERO","strip")}>
         <div className={s.crop}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
         <LemonEdge/><LemonEdge desktop/></div>
       <div className={s.title}>
-        <small>Приглашение на свадьбу</small>
-        <h1><Names s={s} couple={couple}/></h1>
+        <small {...part("HERO","label")}>{words("HERO","label","Приглашение на свадьбу")}</small>
+        <h1 {...part("HERO","names")}><Names s={s} couple={couple}/></h1>
         {art("sun",s.divider)}
       </div>
       {art("branch",s.branch)}
-      {choose && <button className={s.choose} type="button" onClick={choose}>Пример фото</button>}{edit?.("HERO")}
+      {choose && <button className={s.choose} type="button" onClick={choose}>Пример фото</button>}{extras("HERO")}{edit?.("HERO")}
     </section>}
-    {!rehearsal && thanks && <section data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"} className={s.thanks}>
-      {d.portrait && <Image unoptimized width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
-      <div>{art("heart")}<h2>{h.POST_WEDDING||"Спасибо, что были рядом!"}</h2><p>{thanks.text}</p>
-        {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}{brand}</div>
+    {!rehearsal && thanks && <section data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} id={prefix+"POST_WEDDING"} className={s.thanks}>
+      {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
+      <div>{art("heart")}<h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING||"Спасибо, что были рядом!",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
+        {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}{brand}</div>{extras("POST_WEDDING")}
     </section>}
     {chapters.map((code,i)=>{
       const side=pairs[code] && pairs[code]===chapters[i+1]?"left":pairs[chapters[i-1]]===code?"right":undefined;
-      return <section key={code} id={prefix+code} data-vowly-block={code} data-side={side}
-        style={{"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
-        {scenes[code][1]}{edit?.(code)}
+      return <section key={code} id={prefix+code} data-vowly-block={code} {...sheet(code)} data-side={side}
+        style={{...sheet(code).style,"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
+        {scenes[code][1]}{extras(code)}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" id={prefix+"FOOTER"}><h2 className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</h2><p><Names s={s} couple={couple}/></p>{brand}{art("coast")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}><h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><p><Names layer={part("FOOTER","caption")} s={s} couple={couple}/></p>{brand}{art("coast")}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
   </article>;
 }

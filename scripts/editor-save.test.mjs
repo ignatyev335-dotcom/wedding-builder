@@ -22,7 +22,7 @@ Object.defineProperty(globalThis, "localStorage", {
 const stubs = new Map([
   ["next/server", "export const NextResponse=Response"],
   ["@/lib/auth/session", "export const getCurrentUser=async()=>({id:'owner'}), isSiteOwnerOrAdmin=async()=>true, setSessionCookie=()=>{}"],
-  ["@/lib/prisma", "export const prisma={ systemSetting:{findUnique:async()=>null}, $transaction:cb=>cb(globalThis.__editorDB), get weddingSite(){ return globalThis.__editorDB.weddingSite; } }"],
+  ["@/lib/prisma", "export const prisma={ systemSetting:{findUnique:async()=>null,findMany:async()=>[]}, $transaction:cb=>cb(globalThis.__editorDB), get weddingSite(){ return globalThis.__editorDB.weddingSite; } }"],
   ["@/features/notifications/server/send-wedding-welcome-email", "export const sendWeddingWelcomeEmail=async()=>{}"],
   ["@/features/wedding/server/publication", "export const preserveLegacyPublication=async()=>{}, savedGuestView=async()=>null, syncLiveInvitation=async()=>{}"],
 ]);

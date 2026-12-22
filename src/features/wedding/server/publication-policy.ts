@@ -132,6 +132,9 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     heroImageDesktop: media(data.heroImageDesktop) ?? null,
     heroImageMobile: media(data.heroImageMobile) ?? null,
     coverPhoto: media(data.coverPhoto) ?? null,
+    ...(composer?.edition && data.templateLayouts?.[composer.edition] && {
+      templateLayouts:{[composer.edition]:data.templateLayouts[composer.edition]},
+    }),
     ...(composer?.edition === "KADR" && { templateLayout: data.templateLayout, stripPhotos: photos(data.stripPhotos ?? []).slice(0, 2) }),
     galleryPhotos: hidden.has("GALLERY") ? [] : photos(data.galleryPhotos),
     ...(data.currentTheme === "EDITORIAL" && !hidden.has("GALLERY") && data.galleryPhotos?.length && data.galleryFocus &&

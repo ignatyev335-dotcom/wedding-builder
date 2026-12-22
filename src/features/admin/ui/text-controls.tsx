@@ -1,6 +1,7 @@
+import { useEffect, useState, type RefObject } from "react";
 import { AlignCenter, AlignLeft, AlignRight, RotateCcw } from "lucide-react";
 import { alignments, isTextSlot, templateText, type Block, type Layer, type Tuning } from "@/invitations/kadr/layout";
-import { sampleValues, type Sample } from "./workshop-example";
+import type { Sample } from "./workshop-example";
 import s from "./cover-workshop.module.css";
 
 const align = { left:[AlignLeft,"По левому краю"], center:[AlignCenter,"По центру"], right:[AlignRight,"По правому краю"] } as const;
@@ -12,17 +13,29 @@ const samples:Partial<Record<Block,Partial<Record<Layer,keyof Sample>>>> = {
 
 export type SampleControls = {
   line:number; chooseLine:(n:number)=>void; allEvents:boolean;
+  board:RefObject<HTMLDivElement|null>;
+  sampleValues:Sample; eventCount:number; edition:string;
   sample:Sample; updateSample:(s:Sample)=>void; names:[string,string]; rename:(names:[string,string])=>void;
 };
 type TextProps = SampleControls & {
   block:Block; layer:Layer; value:Tuning; update:(values:Tuning,merge?:boolean)=>void;
 };
 
-export function TextControls({block,layer,value,update,sample,updateSample,names,rename,line,chooseLine,allEvents}:TextProps) {
-  const base = templateText(block,layer);
+export function TextControls({board,sampleValues,eventCount,edition,block,layer,value,update,sample,updateSample,names,rename,line,chooseLine,allEvents}:TextProps) {
+  const fallback=templateText(block,layer);
+  const [original,remember]=useState("");
+  useEffect(()=>{
+    if (value.text!==undefined || fallback===undefined) return;
+    const frame=requestAnimationFrame(()=>{
+      const node=board.current?.querySelector<HTMLElement>('[data-active=true] [data-vowly-block="'+block+'"] [data-layer="'+layer+'"]');
+      remember(node?.innerText.trim() ?? "");
+    });
+    return ()=>cancelAnimationFrame(frame);
+  },[board,block,layer,fallback,value.text,edition,sampleValues]);
+  const base = original || fallback;
   const input = samples[block]?.[layer];
   const field = input && sample[input];
-  const rows = Array.isArray(field) ? (block==="TIMELINE" && !allEvents ? field.slice(0,4) : field) : null;
+  const rows = Array.isArray(field) ? (block==="TIMELINE" && !allEvents ? field.slice(0,eventCount) : field) : null;
   const index = rows && rows[line]!==undefined ? line : 0;
   function setText(next:string) {
     if (!input) return;

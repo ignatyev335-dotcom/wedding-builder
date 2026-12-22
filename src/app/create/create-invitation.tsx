@@ -2,12 +2,7 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import { LemonCard } from "@/invitations/limonaia/card";
-import { KadrCard } from "@/invitations/kadr/card";
-import { SvetCard } from "@/invitations/svet/card";
-import { FlashCard } from "@/invitations/flash/card";
-import { OrangerieCard } from "@/invitations/orangerie/card";
-import { SeaCard } from "@/invitations/sea/card";
+import { CollectionCard } from "@/invitations/collection-card";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
@@ -26,8 +21,8 @@ const serverRender = () => false;
 const exampleGroom = "Михаил";
 const exampleBride = "Анна";
 
-export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview, layout }: {
-  layout?: import("@/invitations/kadr/layout").Layout;
+export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview, covers }: {
+  covers: Record<string,import("@/features/onboarding/lib/demo-content").DemoCover>;
   copy: Partial<Omit<ProductVisualConfig["quiz"], "sections">>; preview: boolean;
   initialTheme: CreationDraft["theme"]; signedIn: boolean; resume: boolean;
 }) {
@@ -121,17 +116,10 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
           <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Введите имена, дату и время. Дальше выберете оформление и добавите фото."}</p>
         </header>
 
-        <aside className={s.stationery} data-illustrated={draft.theme==="eshche-kadr"||draft.theme==="svet"||draft.theme==="vspyshka"||draft.theme==="oranzhereya"||draft.theme==="more-na-dvoih"||draft.theme==="limoni-amalfi"||undefined} aria-label="Ваши имена на приглашении">
-          {draft.theme==="eshche-kadr" ? <KadrCard layout={layout} first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride} date={draft.weddingDate}/> :
-          draft.theme==="svet" ? <SvetCard first={draft.partnerOneName.trim()||exampleGroom} second={draft.partnerTwoName.trim()||exampleBride}/> :
-          draft.theme==="vspyshka" ? <FlashCard first={draft.partnerOneName.trim()||exampleGroom}
-            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/flash/couple.webp"/> :
-          draft.theme==="oranzhereya" ? <OrangerieCard first={draft.partnerOneName.trim()||exampleGroom}
-            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/orangerie/couple.webp"/> :
-          draft.theme==="limoni-amalfi" ? <LemonCard first={draft.partnerOneName.trim()||exampleGroom}
-            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/limonaia/cover.webp"/> :
-          draft.theme==="more-na-dvoih" ? <SeaCard first={draft.partnerOneName.trim()||exampleGroom}
-            second={draft.partnerTwoName.trim()||exampleBride} photo="/invitations/sea/cover.webp"/> : <>
+        <aside className={s.stationery} data-illustrated={!!covers[draft.theme] || undefined} aria-label="Ваши имена на приглашении">
+          {covers[draft.theme] ? <CollectionCard slug={draft.theme} cover={{...covers[draft.theme],
+            first:draft.partnerOneName.trim() || exampleGroom,second:draft.partnerTwoName.trim() || exampleBride,
+            date:draft.weddingDate}}/> : <>
           <span>Приглашение на свадьбу</span>
           <strong>{draft.partnerOneName.trim() || exampleGroom}<i>и</i>{draft.partnerTwoName.trim() || exampleBride}</strong>
           <time>{draft.weddingDate ? draft.weddingDate.split("-").reverse().join(" · ") + "   /   " + draft.ceremonyTime : "День нашей свадьбы"}</time>

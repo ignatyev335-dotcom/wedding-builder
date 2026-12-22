@@ -47,11 +47,11 @@ function readingAreas(section:HTMLElement) {
 export function inspectLayout(host:HTMLElement) {
   const issues:LayoutIssue[]=[];
   const marked=new Set<HTMLElement>();
-  for (const page of host.querySelectorAll<HTMLElement>("[data-screen] [data-edition=kadr]")) {
+  for (const page of host.querySelectorAll<HTMLElement>("[data-screen] article[data-edition]")) {
     const width=page.offsetWidth;
     const scale=page.getBoundingClientRect().width/width;
     if (!width || !scale) continue;
-    const selector=width>=760 ? "[data-desktop=true]" : "[data-phone=true]";
+    const selector=page.closest("[data-screen]")?.getAttribute("data-screen")==="desktop" ? "[data-desktop=true]" : "[data-phone=true]";
     for (const section of page.querySelectorAll<HTMLElement>("[data-vowly-block]")) {
       const nodes=section.querySelectorAll<HTMLElement>("[data-layer]"+selector);
       if (!nodes.length) continue;

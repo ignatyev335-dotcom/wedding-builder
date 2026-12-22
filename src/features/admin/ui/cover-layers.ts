@@ -30,14 +30,25 @@ export const isSticker = (id: Layer) => stickerSlots.some(slot=>slot===id);
 export const isIcon = (id: Layer) => id==="symbol" || events.some(kind=>kind===id);
 export const layerTitle = (block:Block, id:Layer) => (block!=="HERO" && panels[block][id]) || names[id];
 
-export function availableLayers(block:Block, desktop:boolean, count:number, group:Partial<Record<Layer,Tuning>>, allEvents:boolean) {
+export function availableLayers(block:Block, desktop:boolean, count:number, group:Partial<Record<Layer,Tuning>>, allEvents:boolean, edition="KADR", icons:Layer[]=events.slice(0,4)) {
   const result: Layer[] = block === "HERO" ? coverLayers.filter(layer => {
     if (layer === "clip") return !count;
     if (layer === "arrow") return !desktop && count === 3;
     if (layer === "strip" || layer === "tape") return !!count;
     return true;
   }) : (Object.keys(panels[block]) as Layer[]).filter(layer=>!(block==="FOOTER" && !count && layer==="picture"));
-  if (block==="TIMELINE") result.push(...(allEvents ? events : events.slice(0,4)));
+  if (edition!=="KADR") {
+    if (block==="HERO") result.splice(0,result.length,"names","label",...count ? ["strip" as const] : []);
+    if (block==="COUNTDOWN") result.push("picture");
+    for (let i=result.length-1;i>=0;i--) {
+      const layer=result[i];
+      if (layer==="symbol" || (layer==="action" && block!=="MAP") ||
+          (block==="FOOTER" && layer==="picture") || (block==="POST_WEDDING" && layer==="caption") ||
+          (block==="DRESS_CODE" && layer==="copy" && !["MINIMAL","LIMONAIA","SVET"].includes(edition)))
+        result.splice(i,1);
+    }
+  }
+  if (block==="TIMELINE") result.push(...(allEvents ? events : new Set(icons)));
   return [...result,...textSlots.filter(id=>group[id]),...stickerSlots.filter(id=>group[id]?.art)];
 }
 

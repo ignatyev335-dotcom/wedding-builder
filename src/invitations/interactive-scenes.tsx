@@ -3,10 +3,12 @@
 import Image from "next/image";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useGalleryFrame } from "./gallery-frame";
+import type { Layout } from "./kadr/layout";
+import { designLayers } from "./layout-layers";
 import { Story } from "./story";
 
 type Styles = Record<string,string>;
-export function Names({s,couple:[first,second]}:{s:Styles;couple:[string,string]}) {
+export function Names({s,couple:[first,second],layer}:{layer?:React.HTMLAttributes<HTMLSpanElement>;s:Styles;couple:[string,string]}) {
   const box=useRef<HTMLSpanElement>(null);
   useEffect(()=>{
     const el=box.current;
@@ -30,18 +32,18 @@ export function Names({s,couple:[first,second]}:{s:Styles;couple:[string,string]
     document.fonts.ready.then(fit);
     return ()=>{observer.disconnect();cancelAnimationFrame(raf)};
   },[first,second]);
-  return <span className={s.names} ref={box}>
+  return <span className={s.names} ref={box} {...layer}>
     {first && <span>{first}</span>}{first && second && <span className={s.and}>и</span>}{second && <span>{second}</span>}
   </span>;
 }
 
-export function Calendar({s,date}:{s:Styles;date:string}) {
+export function Calendar({s,date,layer}:{s:Styles;date:string;layer?:React.HTMLAttributes<HTMLDivElement>}) {
   const day=new Date(date.slice(0,10)+"T00:00:00Z");
   const m=day.getUTCMonth(), year=day.getUTCFullYear();
   const offset=(new Date(Date.UTC(year,m,1)).getUTCDay()+6)%7;
   const length=new Date(Date.UTC(year,m+1,0)).getUTCDate();
   const month=day.toLocaleDateString("ru",{month:"long",timeZone:"UTC"});
-  return <div className={s.month}><div>
+  return <div className={s.month} {...layer}><div>
     <h2>{month} {year}</h2>
     <table><thead><tr>{["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(label=><th key={label}>{label}</th>)}</tr></thead>
       <tbody>{Array.from({length:Math.ceil((offset+length)/7)},(_,row)=><tr key={row}>
@@ -82,12 +84,13 @@ export function Countdown({s,start,title,background,headingProps,timerProps}:{s:
   </div>;
 }
 
-export function Album({s,photos,title,text,frameArt,ornament}:{s:Styles;frameArt?:ReactNode;ornament?:ReactNode;photos:string[];title:string;text?:string}) {
+export function Album({s,photos,title,text,frameArt,ornament,layout}:{layout?:Layout;s:Styles;frameArt?:ReactNode;ornament?:ReactNode;photos:string[];title:ReactNode;text?:string}) {
+  const {part}=designLayers(layout);
   const {index,select,frame}=useGalleryFrame(photos.length);
   const start=useRef<[number,number] | null>(null);
   const move=(by:number)=>select(i=>(i+by+photos.length)%photos.length);
   return <>
-    {photos.length>0 && <figure className={s.album} onTouchStart={e=>{start.current=[e.touches[0].clientX,e.touches[0].clientY]}}
+    {photos.length>0 && <figure {...part("GALLERY","picture")} className={s.album} onTouchStart={e=>{start.current=[e.touches[0].clientX,e.touches[0].clientY]}}
       onTouchEnd={e=>{
         if(!start.current)return;
         const dx=start.current[0]-e.changedTouches[0].clientX;
@@ -97,7 +100,7 @@ export function Album({s,photos,title,text,frameArt,ornament}:{s:Styles;frameArt
       <Image data-story-frame="" className={s.snapshot} unoptimized width={559} height={591} alt={"Кадр "+(index+1)} src={photos[index]} style={frame(index)}/>
       {frameArt}
     </figure>}
-    <div>{ornament}<h2>{title}</h2><Story text={text}/>
+    <div>{ornament}<h2 {...part("GALLERY","title")}>{title}</h2><Story text={text} layer={part("GALLERY","copy")}/>
       {photos.length>1 && <>
         <div className={s.thumbs}>{photos.map((src,i)=>
           <button type="button" key={i} aria-pressed={i===index} onClick={()=>select(i)}>

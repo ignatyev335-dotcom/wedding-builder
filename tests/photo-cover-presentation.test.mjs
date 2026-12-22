@@ -17,10 +17,10 @@ registerHooks({
     if (name === "@/invitations/wind/card") return {shortCircuit:true,url:new URL("../src/invitations/wind/card.tsx",import.meta.url).href};
     if (name === "@/invitations/duet/minimal")
       return { shortCircuit:true, url:new URL("../src/invitations/duet/minimal.tsx",import.meta.url).href };
-    if (["../interactive-scenes","./gallery-frame","./story","./anchored-decal"].includes(name)) return next(name+".tsx",context);
+    if (["./layout-layers","../layout-layers","./kadr/anchored-decal","../interactive-scenes","./gallery-frame","./story","./anchored-decal"].includes(name)) return next(name+".tsx",context);
     if (name.startsWith("@/"))
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".ts", import.meta.url).href };
-    if (["./anchors", "./invitation-time", "../theme/invitation-time", "./photo-composer", "./studio-cover-device", "./design-proof"].includes(name))
+    if (["./kadr/layout","./anchors", "./invitation-time", "../theme/invitation-time", "./photo-composer", "./studio-cover-device", "./design-proof"].includes(name))
       return next(name + ".ts", context);
     if (name === "../villa-narrative-hero" || name === "../firebird/cover") return next(name + ".tsx", context);
     if (context.parentURL?.startsWith(themeDir.href) && name.startsWith("./") && !name.endsWith(".module.css"))
@@ -32,7 +32,7 @@ registerHooks({
   load(url, context, next) {
     if (url.endsWith(".module.css"))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    const minimal = ["/kadr/card.tsx","/kadr/anchored-decal.tsx","/svet/card.tsx","/wind/card.tsx","/duet/minimal.tsx","/interactive-scenes.tsx","/gallery-frame.tsx","/story.tsx"].some(path=>url.endsWith(path));
+    const minimal = ["/layout-layers.tsx","/kadr/card.tsx","/kadr/anchored-decal.tsx","/svet/card.tsx","/wind/card.tsx","/duet/minimal.tsx","/interactive-scenes.tsx","/gallery-frame.tsx","/story.tsx"].some(path=>url.endsWith(path));
     if (!minimal && !(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx") && !url.endsWith("/firebird/cover.tsx") && !url.endsWith("/binding.tsx") && !url.endsWith("/paper/card.tsx") && !url.endsWith("/zemlyanika/card.tsx") && !url.endsWith("/flash/card.tsx") && !url.endsWith("/orangerie/card.tsx") && !url.endsWith("/sea/card.tsx") && !url.endsWith("/limonaia/card.tsx") && !url.endsWith("/meadow/card.tsx"))
       return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
@@ -62,6 +62,20 @@ test("Kadr compact cover waits for a pin measurement only on an anchored decorat
   assert.match(html,/data-layer="decal1"[^>]*data-pin="pending"/);
   assert.match(html,/data-layer="decal2"/);
   assert.equal(html.match(/data-pin=/g)?.length,1);
+});
+
+test("all collection cards keep the selected layout without replacing a couple's own names", () => {
+  for (const edition of ["SEA","FLASH","LIMONAIA","MINIMAL","ORANGERIE","SVET","KADR"]) {
+    const html = renderToStaticMarkup(createElement(InvitationCover, {
+      theme:"EDITORIAL", compact:true, partnerOneName:scene.first, partnerTwoName:scene.second,
+      weddingDate:scene.weddingDate, photo, photoComposer:{...defaultPhotoComposer,edition},
+      templateLayout:{phone1:{names:{size:93},free1:{text:"Проверка"}}},
+    }));
+    assert.match(html,/data-layer="names"/,edition);
+    assert.match(html,/--phone-scale:0\.93/,edition);
+    assert.match(html,/Проверка/,edition);
+    assert.match(html,/Мария/,edition);
+  }
 });
 
 test("Sea uses the chosen portrait and names instead of demo assets in compact covers", () => {

@@ -3,7 +3,24 @@ import { prisma } from "@/lib/prisma";
 import { canPin, points, targets, type Point } from "@/invitations/kadr/anchors";
 import { stickerSlots, alignments, artKeys, fonts, layers, limits, variants, isTextSlot, templateText, type Block, type Layer, type Workshop } from "@/invitations/kadr/layout";
 
-const key = "TEMPLATE_LAYOUT_KADR_V1";
+import { cleanSeedDate, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { editionForSlug } from "@/invitations/registry";
+import { coverPhotoCounts } from "@/invitations/presets";
+import type { Catalogue } from "@/features/onboarding/lib/demo-content";
+
+const keyFor = (slug:string) => "TEMPLATE_LAYOUT_" + editionForSlug(slug) + "_V1";
+const photo = z.string().max(180).regex(/^\/(?:uploads\/admin\/image-\d{13}-[a-f0-9-]{36}\.jpg|(?:invitations|vowly)\/[a-z\d_/-]+\.(?:webp|jpg|png))$/i);
+const title = z.string().trim().min(1).max(120);
+const message = z.string().max(1600);
+const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
+const demo = z.strictObject({
+  first:title.max(32), second:title.max(32), date:z.string().refine(v=>!!cleanSeedDate(v)), time,
+  message, greeting:title, photo, desktop:photo, frames:z.array(photo).length(2), count:z.number().int().min(0).max(3),
+  gallery:z.array(photo).min(1).max(20), story:message, venue:photo, name:title, address:title.max(260), from:title.max(260),
+  transfer:time, details:message, looks:z.array(photo).min(1).max(8), wishes:message, coordinator:title, portrait:photo,
+  wedding:photo, thanks:message, events:z.array(z.strictObject({time,title})).min(1).max(25),
+  faq:z.array(z.strictObject({question:title,answer:message})).min(1).max(15),
+}).partial();
 const bound = ([min,max]: readonly [number,number]) => z.number().min(min).max(max).optional();
 const tuning = z.strictObject({
   x: bound(limits.x), y: bound(limits.y), size: bound(limits.size), angle: bound(limits.angle),
@@ -29,13 +46,24 @@ const layout = z.partialRecord(z.enum(variants), z.partialRecord(z.enum(layers),
     });
   }));
 const revision = z.number().int().nonnegative();
-export const command = z.strictObject({ action: z.enum(["save","publish"]), revision, layout });
+export const command = z.union([
+  z.strictObject({ action: z.enum(["save","publish"]), revision, layout }),
+  z.strictObject({ action: z.enum(["saveDemo","publishDemo"]), revision, demo }),
+]);
+
+export function validVariant(slug:string, input:z.infer<typeof command>) {
+  const counts=coverPhotoCounts(editionForSlug(slug));
+  if ("demo" in input) return (input.demo.count===undefined || counts.includes(input.demo.count)) &&
+    (!input.demo.frames || slug==="eshche-kadr") && (!input.demo.desktop || slug!=="eshche-kadr");
+  return Object.keys(input.layout).every(key=>key.includes("-") || counts.includes(Number(key.slice(-1))));
+}
 const documentSchema = z.strictObject({
-  revision, draft: layout,
+  revision, draft: layout, demo:demo.optional(),demoDraft:demo.optional(),
   releases: z.array(z.strictObject({ number: revision, at: z.string().max(40), layout })).max(8),
 });
 
-export async function readWorkshop(): Promise<{ state: Workshop; value: string | null }> {
+export async function readWorkshop(slug="eshche-kadr"): Promise<{ state: Workshop; value: string | null }> {
+  const key=keyFor(slug);
   const setting = await prisma.systemSetting.findUnique({ where: { key }, select: { value: true } });
   if (!setting) return { state: { revision: 0, draft: {}, releases: [] }, value: null };
   return { state: documentSchema.parse(JSON.parse(setting.value)), value: setting.value };
@@ -46,18 +74,38 @@ export async function publishedLayout() {
   return (await readWorkshop()).state.releases[0]?.layout;
 }
 
-export async function saveWorkshop(input: z.infer<typeof command>, updatedById?: string | null) {
-  const { state, value } = await readWorkshop();
+export async function publishedCatalogue():Promise<Catalogue> {
+  const entries = selectableEditorialThemes.map(theme=>[keyFor(theme.slug),theme.slug] as const);
+  const keys = new Map<string,string>(entries);
+  const rows = await prisma.systemSetting.findMany({where:{key:{in:[...keys.keys()]}},select:{key:true,value:true}});
+  const result:Catalogue={};
+  for (const row of rows) {
+    const slug = keys.get(row.key);
+    if (!slug) continue;
+    const state = documentSchema.parse(JSON.parse(row.value));
+    result[slug] = {layout:state.releases[0]?.layout,demo:state.demo};
+  }
+  return result;
+}
+
+export async function saveWorkshop(input: z.infer<typeof command>, updatedById?: string | null, slug="eshche-kadr") {
+  const key=keyFor(slug);
+  const { state, value } = await readWorkshop(slug);
   if (state.revision !== input.revision) return null;
   const releases = state.releases.slice();
   if (input.action === "publish") {
     releases.unshift({ number: (releases[0]?.number ?? 0) + 1, at: new Date().toISOString(), layout: input.layout });
   }
-  const next: Workshop = { revision: state.revision + 1, draft: input.layout, releases: releases.slice(0,8) };
+  const next: Workshop = { ...state, revision: state.revision + 1, releases: releases.slice(0,8) };
+  if ("layout" in input) next.draft = input.layout;
+  else {
+    next.demoDraft = input.demo;
+    if (input.action==="publishDemo") next.demo = input.demo;
+  }
   const data = { updatedById, value: JSON.stringify(next) };
   if (value === null) {
     try {
-      await prisma.systemSetting.create({ data: { key, label: "Ещё кадр · вёрстка", category: "TEMPLATES", isSecret: false, ...data } });
+      await prisma.systemSetting.create({ data: { key, label: slug+" · вёрстка", category: "TEMPLATES", isSecret: false, ...data } });
     } catch (error) {
       if (error && typeof error === "object" && "code" in error && error.code === "P2002") return null;
       throw error;

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { thumbnail } from "./art-menu";
-import { defaultInk, isIcon, isSticker, layerTitle } from "./cover-layers";
+import { defaultInk, isIcon, isSticker } from "./cover-layers";
 import { TextControls, type SampleControls } from "./text-controls";
 import { isTextSlot, fonts, fontLabels, drawings, limits, type Block, type Layer, type Property, type Tuning } from "@/invitations/kadr/layout";
 import s from "./cover-workshop.module.css";
@@ -13,7 +13,7 @@ export function normal(key: Property) {
 }
 
 type ControlsProps = SampleControls & {
-  children?:ReactNode;
+  children?:ReactNode;label:string;
   block: Block; pick: () => void; layer: Layer; value: Tuning; width: number;
   update: (values: Tuning, continuous?: boolean) => void; reset: () => void;
 };
@@ -35,13 +35,13 @@ function NumberField({ name, value, unit, apply }: {
   </label>;
 }
 
-export function Controls({ children, block, pick, layer, value, width, update, reset, ...sample }: ControlsProps) {
+export function Controls({ label, children, block, pick, layer, value, width, update, reset, ...sample }: ControlsProps) {
   const text = isTextSlot(layer) || ["names","date","label","title","copy","caption","action"].includes(layer);
   const graphic = isIcon(layer) || isSticker(layer);
   const recolor = graphic && (!value.art || Object.hasOwn(drawings,value.art));
   return <div className={s.controls}>
     <div className={s.row}>
-      <strong>{layerTitle(block,layer)}</strong>
+      <strong>{label}</strong>
       <button type="button" className={s.clear} onClick={reset} disabled={!Object.keys(value).length}>
         <RotateCcw size={14}/>{isSticker(layer) || isTextSlot(layer)?"Удалить":"Сбросить"}
       </button>

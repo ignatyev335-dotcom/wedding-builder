@@ -12,10 +12,11 @@ export function AnchoredDecal({phone,desktop,...props}:{
   useLayoutEffect(()=>{
     const node=ref.current!;
     const root=node.parentElement!;
-    const page=root.closest<HTMLElement>("[data-edition=kadr],[data-invitation-cover=kadr]")!;
+    const page=root.closest<HTMLElement>("article[data-edition],[data-invitation-cover]")!;
     function align() {
       const anchor=getComputedStyle(node).getPropertyValue("--wide-pin").trim()==="1" ? desktop : phone;
-      const target=anchor && root.querySelector<HTMLElement>('[data-layer="'+anchor.target+'"]');
+      const target=anchor && Array.from(root.querySelectorAll<HTMLElement>('[data-layer="'+anchor.target+'"]'))
+        .find(item=>item.getBoundingClientRect().width>0);
       const box=target?.getBoundingClientRect();
       const scale=page.getBoundingClientRect().width/page.offsetWidth;
       if (!anchor || !box?.width || !box.height || !scale || getComputedStyle(target!).opacity==="0") {

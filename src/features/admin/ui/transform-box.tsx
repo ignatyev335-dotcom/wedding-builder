@@ -38,7 +38,7 @@ export function TransformBox({scene,line,block,selected,value,update}:Props) {
   useLayoutEffect(()=>{
     const root=scene.current!, box=frame.current!;
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-vowly-block="'+block+'"] [data-layer="'+selected+'"]'));
-    const node = items[line] ?? items[0];
+    const node = items[line]?.offsetWidth ? items[line] : items.find(item=>item.offsetWidth) ?? items[0];
     target.current = node ?? null;
     box.hidden = true;
     if (!node) return;

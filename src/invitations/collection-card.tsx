@@ -1,0 +1,21 @@
+import type { DemoCover } from "@/features/onboarding/lib/demo-content";
+import { LemonCard } from "./limonaia/card";
+import { MinimalCard } from "./duet/minimal";
+import { KadrCard } from "./kadr/card";
+import { SvetCard } from "./svet/card";
+import { FlashCard } from "./flash/card";
+import { OrangerieCard } from "./orangerie/card";
+import { SeaCard } from "./sea/card";
+
+export function CollectionCard({slug,cover,wide=false}:{slug:string;cover:DemoCover;wide?:boolean}) {
+  if (slug==="eshche-kadr") return <KadrCard {...cover}/>;
+  const props={first:cover.first,second:cover.second,photo:cover.photos[0],layout:cover.layout};
+  switch (slug) {
+    case "svet":return <SvetCard {...props}/>;
+    case "vspyshka":return <FlashCard {...props}/>;
+    case "oranzhereya":return <OrangerieCard wide={wide} {...props}/>;
+    case "limoni-amalfi":return <LemonCard {...props}/>;
+    case "more-na-dvoih":return <SeaCard wide={wide} {...props}/>;
+    default:return <MinimalCard {...props}/>;
+  }
+}

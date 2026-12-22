@@ -154,7 +154,7 @@ export function PublicInvitation({
           {...initialCover}
           coverFont={initialData.coverFont}
           coverLayout={initialData.coverLayout}
-          templateLayout={initialData.templateLayout} stripPhotos={initialData.stripPhotos}
+          templateLayout={initialData.photoComposer?.edition==="KADR" ? initialData.templateLayout : initialData.templateLayouts?.[initialData.photoComposer?.edition ?? ""]} stripPhotos={initialData.stripPhotos}
           photoComposer={initialData.photoComposer}
         />
       ) : (

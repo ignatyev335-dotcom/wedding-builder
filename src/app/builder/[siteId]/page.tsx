@@ -6,6 +6,9 @@ import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding
 import { studioDesignSection, studioDestination, studioGuestSection, studioTab, type TabParam } from "@/features/studio/sections";
 import { getProductVisualConfig } from "@/features/platform-visual/config";
 import { studioCopy } from "@/features/studio/studio-copy";
+import { StudioCollection } from "@/features/studio/collection-context";
+import { collectionCovers } from "@/features/onboarding/lib/demo-content";
+import { publishedCatalogue } from "@/features/admin/server/template-layout";
 import { WeddingStudio } from "@/features/studio/wedding-studio";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import { activeBot } from "@/features/notifications/server/telegram-bot";
@@ -34,20 +37,23 @@ export default async function BuilderPage({ params, searchParams }: Props) {
   // check ownership before reading private RSVP or team data.
   // Give the publication panel its first complete view on slow connections.
   // Read only the owner-scoped summary, never the underlying guest snapshot.
-  const [data, visual, publication, telegramBot] = await Promise.all([
+  const [data, visual, publication, telegramBot, catalogue] = await Promise.all([
     getWeddingBuilderData(siteId),
     getProductVisualConfig().catch(() => null),
     readPublicationState(siteId, user).catch(() => null),
     activeBot().catch(() => null),
+    publishedCatalogue().catch(()=>({})),
   ]);
   if (!data) notFound();
 
   return <>
     <InstallTip anonymous={user.provider === "ANONYMOUS"} />
+    <StudioCollection covers={collectionCovers(catalogue)}>
     <WeddingStudio key={siteId} anonymous={user.provider === "ANONYMOUS"} initialData={data} initialTab={page}
       initialDesign={studioDesignSection(section,page)}
       initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
       initialGallery={page === "media" && section === "gallery"}
       copy={studioCopy(visual?.constructor)} initialPublication={publication} telegramBot={telegramBot ?? ""} />
+    </StudioCollection>
   </>;
 }

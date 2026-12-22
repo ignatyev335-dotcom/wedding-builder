@@ -147,27 +147,27 @@ export function InvitationCover({
       coverFont={coverFont} coverLayout={coverLayout} compact={compact} postWedding={postWedding} />;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "LIMONAIA") {
-    return <LemonCard first={first} second={second} photo={mobilePhoto||image}/>;
+    return <LemonCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MEADOW") {
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
-  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MINIMAL") return <MinimalCard first={first} second={second} photo={mobilePhoto||image}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MINIMAL") return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard layout={templateLayout} first={first} second={second} date={weddingDate} photos={[image||mobilePhoto,...stripPhotos??[]]}/>;
-  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SVET") return <SvetCard first={first} second={second} photo={mobilePhoto||image}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SVET") return <SvetCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "WIND") return <WindCard first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "PAPER") return <PaperCard first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "ZEMLYANIKA") {
     return <SummerCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "FLASH") {
-    return <FlashCard first={first} second={second} photo={mobilePhoto||image}/>;
+    return <FlashCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "ORANGERIE") {
-    return <OrangerieCard first={first} second={second} photo={mobilePhoto||image}/>;
+    return <OrangerieCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SEA") {
-    return <SeaCard first={first} second={second} photo={mobilePhoto||image}/>;
+    return <SeaCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "GARDEN") {
     return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:"#f9ebd7",height:"100%",width:"100%",containerType:"inline-size"}}>

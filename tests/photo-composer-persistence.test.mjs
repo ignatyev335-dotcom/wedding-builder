@@ -22,7 +22,7 @@ registerHooks({
 let row;
 const db = globalThis.__studioDb = {
   $transaction: fn => fn(db),
-  systemSetting: { findUnique: async () => null },
+  systemSetting: { findUnique: async () => null, findMany: async () => [] },
   platformContent: { findUnique: async () => null },
   crewTiming: { findMany: async () => row.crewTimings },
   weddingSite: {
@@ -135,11 +135,11 @@ test("gallery positions follow individual copies through reorder, deletion, savi
 test("Kadr pins the opening and only shares extra frames in its own design", async () => {
   const { designOrder } = await import("@/invitations/presets");
   const pinned = { desktop1: { names: { size: 87, font: "Georgia" } } };
-  db.systemSetting.findUnique = async () => ({ value: JSON.stringify({
+  db.systemSetting.findMany = async () => [{ key:"TEMPLATE_LAYOUT_KADR_V1", value: JSON.stringify({
     draft: { phone2: { date: { x: 12 } } }, revision: 3, releases: [{ number: 1, at: "2026-01-01", layout: pinned }],
-  }) });
+  }) }];
   const draft = await create("EDITORIAL","eshche-kadr");
-  db.systemSetting.findUnique = async () => null;
+  db.systemSetting.findMany = async () => [];
   assert.deepEqual(draft.templateLayout, pinned);
   assert.equal(draft.photoComposer.edition,"KADR");
   store.getState().initialize(draft);
@@ -500,6 +500,65 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   assert.equal(JSON.parse(value).releases.length,8);
 });
 
+test("Workshop isolates each active design, demo drafts and owner snapshots", async t => {
+  const { PATCH } = await import("@/app/api/admin/templates/[theme]/route");
+  const { readWorkshop, publishedCatalogue } = await import("@/features/admin/server/template-layout");
+  const initial = db.systemSetting;
+  const records = new Map();
+  t.after(() => {
+    db.systemSetting = initial;
+    delete globalThis.__studioAdmin;
+    delete db.adminAuditLog;
+  });
+  db.adminAuditLog = { create: async () => {} };
+  db.systemSetting = {
+    findUnique: async ({where}) => records.get(where.key),
+    findMany: async () => [...records.values()],
+    create: async ({data}) => records.set(data.key,data),
+    updateMany: async ({where,data}) => {
+      if (records.get(where.key)?.value!==where.value) return {count:0};
+      records.set(where.key,{...data,key:where.key});
+      return {count:1};
+    },
+  };
+  const submit = (theme, body) => PATCH(new Request("http://localhost", {
+    method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body),
+  }),{params:Promise.resolve({theme})});
+  const sea = "more-na-dvoih";
+  const layout = {phone1:{names:{size:90}}};
+  const demo = {first:"Роза",second:"Павел",gallery:["/uploads/admin/image-1234567890123-12345678-1234-4234-8234-123456789abc.jpg"]};
+  const publish = {action:"publish",layout,revision:0};
+  assert.equal((await submit(sea,publish)).status,403);
+  globalThis.__studioAdmin = {id:"admin"};
+  assert.equal((await submit("veter",publish)).status,404);
+  assert.equal((await submit(sea,{...publish,layout:{phone0:{names:{x:1}}}})).status,400);
+  assert.equal((await submit(sea,publish)).status,200);
+  assert.equal((await readWorkshop("svet")).state.revision,0);
+  const edit = {action:"saveDemo",demo,revision:1};
+  for (const bad of [{photo:"https://other.invalid/a.png"},{first:""},{date:"2027-02-31"},{siteId:"real"},{gallery:["/api/invitation-media/private/a.jpg"]}]) {
+    assert.equal((await submit(sea,{...edit,demo:bad})).status,400);
+  }
+  assert.equal((await submit(sea,edit)).status,200);
+  assert.deepEqual((await readWorkshop(sea)).state.demoDraft,demo);
+  assert.equal((await publishedCatalogue())[sea].demo,undefined);
+  assert.equal((await submit(sea,{...edit,action:"publishDemo"})).status,409);
+  assert.equal((await submit(sea,{...edit,action:"publishDemo",revision:2})).status,200);
+  assert.deepEqual((await publishedCatalogue())[sea],{layout,demo});
+  const draft = await create("EDITORIAL","photo-studio");
+  assert.equal(draft.templateLayouts.SEA.phone1.names.size,90);
+  assert.doesNotMatch(JSON.stringify(draft),/Роза|123456789abc/);
+  assert.equal((await submit(sea,{...publish,revision:3,layout:{}})).status,200);
+  assert.deepEqual((await publishedCatalogue())[sea].demo,demo);
+  store.getState().initialize(draft);
+  const content = editorContent(store.getState());
+  const forged = {templateLayouts:{SEA:{phone1:{names:{size:160}}}}};
+  assert.equal((await save({...content,...forged,photoComposer:{...content.photoComposer,edition:"SEA"}})).status,200);
+  const guest = await readPreviewInvitation(row.id);
+  assert.deepEqual(guest.templateLayouts,{SEA:layout});
+  assert.equal(guest.templateLayout,undefined);
+  assert.equal("templateLayouts" in content,false);
+});
+
 test("Kadr pins follow the target in scaled previews and stay local to the selected device", async () => {
   const { pinPosition } = await import("@/invitations/kadr/anchors");
   const { editDecoration } = await import("@/features/admin/ui/paired-decor");
@@ -589,7 +648,9 @@ test("Kadr supports every chapter and isolates photo variants from shared scenes
   assert.equal(title["data-desktop-align"],"right");
   assert.equal(title["data-phone-align"],undefined);
   assert.equal(new Set(variants).size,34);
-  assert.equal(new Set(artKeys).size,32);
+  assert.equal(new Set(artKeys).size,artKeys.length);
+  assert.ok(artKeys.length>=32);
+  assert.match(layerProps({phone1:{decal1:{art:"sea/boat"}}},1,"decal1").style["--phone-image"],/sea\/boat\.webp/);
   assert.equal(Object.keys(fonts).length,19);
   for (const id of blockIds) {
     for (const count of [0,1,2,3]) {

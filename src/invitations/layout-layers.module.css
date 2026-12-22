@@ -1,0 +1,103 @@
+.root{container-name:invite}
+.root:is([data-edition=flash],[data-edition=orangerie]){container-name:magazine}
+.root[data-edition=svet]{container-name:light}
+.root[data-invitation-cover],.root [data-vowly-block]{position:relative}
+.root .free,.root .decal{position:absolute;display:none;pointer-events:none;z-index:5;margin:0}
+.root .free{left:8%;top:9%;width:48%;font:400 6.4cqw/1.12 Pen,cursive;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:normal;text-align:left}
+.root .free[data-layer=free2]{left:42%;top:44%}
+.root .free[data-layer=free3]{top:72%}
+.root .decal{aspect-ratio:1;width:19cqw;left:6%;top:6%}
+.root .decal[data-layer=decal2]{left:auto;top:auto;right:6%;bottom:7%}
+.root .decal[data-layer=decal3]{top:38%;left:42%}
+.root .decal:is([data-pin=pending],[data-pin=missing]){visibility:hidden}
+.root[data-paper-phone=true]{background:var(--paper-phone)!important}
+.root [data-layer]:is(small,time,em){display:inline-block}
+
+/* Each invitation establishes its own container, even inside a scaled comparison view. */
+@container invite (width < 760px){
+  .root .wide{display:none}
+  .root [data-layer][data-phone=true]{translate:var(--phone-move);rotate:var(--phone-angle);scale:var(--phone-scale);opacity:var(--phone-opacity)}
+  .root [data-phone-font=true],.root [data-phone-font=true] :is(span,i,b,strong,p,a,button,input,textarea,select){font-family:var(--phone-font)!important}
+  .root [data-phone-color=true],.root [data-phone-color=true] :is(span,i,b,strong,p,a,button,svg){color:var(--phone-color)!important}
+  .root [data-phone-leading=true]{line-height:var(--phone-leading)!important}
+  .root [data-phone-align],.root [data-phone-align] span{text-align:var(--phone-align)!important;justify-items:var(--phone-justify);align-items:var(--phone-justify)}
+  .root [data-paper-phone=true]{background:var(--paper-phone)!important}
+  .root [data-layer][data-phone-art=true]{display:block;mask:var(--phone-mask);background:var(--phone-image);aspect-ratio:1}
+  .root [data-phone-art=true]>*{visibility:hidden}
+  .root .free[data-phone-text=true]{display:block}
+}
+@container invite (width >= 760px){
+  .root .narrow{display:none}
+  .root .decal{--wide-pin:1;width:9cqw}
+  .root .free{font-size:2.6cqw}
+  .root [data-layer][data-desktop=true]{translate:var(--desktop-move);rotate:var(--desktop-angle);scale:var(--desktop-scale);opacity:var(--desktop-opacity)}
+  .root [data-desktop-font=true],.root [data-desktop-font=true] :is(span,i,b,strong,p,a,button,input,textarea,select){font-family:var(--desktop-font)!important}
+  .root [data-desktop-color=true],.root [data-desktop-color=true] :is(span,i,b,strong,p,a,button,svg){color:var(--desktop-color)!important}
+  .root [data-desktop-leading=true]{line-height:var(--desktop-leading)!important}
+  .root [data-desktop-align],.root [data-desktop-align] span{text-align:var(--desktop-align)!important;justify-items:var(--desktop-justify);align-items:var(--desktop-justify)}
+  .root [data-paper-desktop=true]{background:var(--paper-desktop)!important}
+  .root [data-layer][data-desktop-art=true]{display:block;mask:var(--desktop-mask);background:var(--desktop-image);aspect-ratio:1}
+  .root [data-desktop-art=true]>*{visibility:hidden}
+  .root .free[data-desktop-text=true]{display:block}
+}
+@container magazine (width < 900px){
+  .root .wide{display:none}
+  .root [data-layer][data-phone=true]{translate:var(--phone-move);rotate:var(--phone-angle);scale:var(--phone-scale);opacity:var(--phone-opacity)}
+  .root [data-phone-font=true],.root [data-phone-font=true] :is(span,i,b,strong,p,a,button,input,textarea,select){font-family:var(--phone-font)!important}
+  .root [data-phone-color=true],.root [data-phone-color=true] :is(span,i,b,strong,p,a,button,svg){color:var(--phone-color)!important}
+  .root [data-phone-leading=true]{line-height:var(--phone-leading)!important}
+  .root [data-phone-align],.root [data-phone-align] span{text-align:var(--phone-align)!important;justify-items:var(--phone-justify);align-items:var(--phone-justify)}
+  .root [data-paper-phone=true]{background:var(--paper-phone)!important}
+  .root [data-layer][data-phone-art=true]{display:block;mask:var(--phone-mask);background:var(--phone-image);aspect-ratio:1}
+  .root [data-phone-art=true]>*{visibility:hidden}
+  .root .free[data-phone-text=true]{display:block}
+}
+@container magazine (width >= 900px){
+  .root .narrow{display:none}
+  .root .decal{--wide-pin:1;width:9cqw}
+  .root .free{font-size:2.6cqw}
+  .root [data-layer][data-desktop=true]{translate:var(--desktop-move);rotate:var(--desktop-angle);scale:var(--desktop-scale);opacity:var(--desktop-opacity)}
+  .root [data-desktop-font=true],.root [data-desktop-font=true] :is(span,i,b,strong,p,a,button,input,textarea,select){font-family:var(--desktop-font)!important}
+  .root [data-desktop-color=true],.root [data-desktop-color=true] :is(span,i,b,strong,p,a,button,svg){color:var(--desktop-color)!important}
+  .root [data-desktop-leading=true]{line-height:var(--desktop-leading)!important}
+  .root [data-desktop-align],.root [data-desktop-align] span{text-align:var(--desktop-align)!important;justify-items:var(--desktop-justify);align-items:var(--desktop-justify)}
+  .root [data-paper-desktop=true]{background:var(--paper-desktop)!important}
+  .root [data-layer][data-desktop-art=true]{display:block;mask:var(--desktop-mask);background:var(--desktop-image);aspect-ratio:1}
+  .root [data-desktop-art=true]>*{visibility:hidden}
+  .root .free[data-desktop-text=true]{display:block}
+}
+@container light (width < 721px){
+  .root .wide{display:none}
+  .root [data-layer][data-phone=true]{translate:var(--phone-move);rotate:var(--phone-angle);scale:var(--phone-scale);opacity:var(--phone-opacity)}
+  .root [data-phone-font=true],.root [data-phone-font=true] :is(span,i,b,strong,p,a,button,input,textarea,select){font-family:var(--phone-font)!important}
+  .root [data-phone-color=true],.root [data-phone-color=true] :is(span,i,b,strong,p,a,button,svg){color:var(--phone-color)!important}
+  .root [data-phone-leading=true]{line-height:var(--phone-leading)!important}
+  .root [data-phone-align],.root [data-phone-align] span{text-align:var(--phone-align)!important;justify-items:var(--phone-justify);align-items:var(--phone-justify)}
+  .root [data-paper-phone=true]{background:var(--paper-phone)!important}
+  .root [data-layer][data-phone-art=true]{display:block;mask:var(--phone-mask);background:var(--phone-image);aspect-ratio:1}
+  .root [data-phone-art=true]>*{visibility:hidden}
+  .root .free[data-phone-text=true]{display:block}
+}
+@container light (width >= 721px){
+  .root .narrow{display:none}
+  .root .decal{--wide-pin:1;width:9cqw}
+  .root .free{font-size:2.6cqw}
+  .root [data-layer][data-desktop=true]{translate:var(--desktop-move);rotate:var(--desktop-angle);scale:var(--desktop-scale);opacity:var(--desktop-opacity)}
+  .root [data-desktop-font=true],.root [data-desktop-font=true] :is(span,i,b,strong,p,a,button,input,textarea,select){font-family:var(--desktop-font)!important}
+  .root [data-desktop-color=true],.root [data-desktop-color=true] :is(span,i,b,strong,p,a,button,svg){color:var(--desktop-color)!important}
+  .root [data-desktop-leading=true]{line-height:var(--desktop-leading)!important}
+  .root [data-desktop-align],.root [data-desktop-align] span{text-align:var(--desktop-align)!important;justify-items:var(--desktop-justify);align-items:var(--desktop-justify)}
+  .root [data-paper-desktop=true]{background:var(--paper-desktop)!important}
+  .root [data-layer][data-desktop-art=true]{display:block;mask:var(--desktop-mask);background:var(--desktop-image);aspect-ratio:1}
+  .root [data-desktop-art=true]>*{visibility:hidden}
+  .root .free[data-desktop-text=true]{display:block}
+}
+.event{display:inline-grid;place-items:center;vertical-align:middle;line-height:1;font-style:normal}
+.root[data-edition=sea] .event{width:65%;height:4.55cqw;margin-bottom:1.38cqw}
+.root[data-edition=sea] .event img,.root[data-edition=svet] .event svg{width:100%;height:100%;margin:0}
+.root[data-edition=svet] .event{width:100%;aspect-ratio:1}
+.root[data-edition=duet] .event{width:24px;margin-right:.35em}
+.root[data-edition=duet] .event svg{margin:0}
+@container invite (width < 760px){.root[data-edition=sea] .event{height:11cqw;margin-bottom:4cqw}}
+.root [data-layer=copy]:is(span,bdi){display:inline-block}
+.root [data-layer=strip]:is(img){pointer-events:auto}

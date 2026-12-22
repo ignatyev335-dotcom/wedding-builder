@@ -73,7 +73,9 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       if (url && settings?.edition==="MEADOW" && demo && !phone) return {url,fit:"cover",position:"50% 19%",zoom:1};
       return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:opera && (demo || sample) ? "50% 36%" : amalfi && (demo || sample) ? "50% 8%" : cropPosition(crop) } : undefined;
     }
+    const layout = settings.edition && data.templateLayouts?.[settings.edition];
     const props = {
+      layout,
       invitation:after ? d : {...d,portrait:portrait(false),mobilePortrait:portrait(true)},
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
@@ -82,7 +84,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       palette={{}} ornament={()=>null} calendar={null} clock={null}
       album={<LoveStoryGallery photos={d.gallery}/>}
       cover={<>
-        <MinimalCover data={props.invitation}/>
+        <MinimalCover data={props.invitation} layout={layout}/>
         {sample && <button type="button" onClick={onChooseCover}>Выбрать фото</button>}
       </>}/>;
     if (settings.edition==="UZOR" || settings.edition==="UZOR7") {

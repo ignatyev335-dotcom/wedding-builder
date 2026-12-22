@@ -1,15 +1,9 @@
 import { MenuLabel } from "@/features/search/menu-label";
 import Image from "next/image";
-import { LemonCard } from "@/invitations/limonaia/card";
-import { MinimalCard } from "@/invitations/duet/minimal";
-import { KadrCard } from "@/invitations/kadr/card";
-import { SvetCard } from "@/invitations/svet/card";
-import { FlashCard } from "@/invitations/flash/card";
-import { OrangerieCard } from "@/invitations/orangerie/card";
-import { SeaCard } from "@/invitations/sea/card";
+import { CollectionCard } from "@/invitations/collection-card";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
-import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
+import { showcase, demoCover, type Catalogue } from "@/features/onboarding/lib/demo-content";
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
@@ -28,9 +22,9 @@ const questions = [
   ["Увидят ли другие гости мой ответ?", "Нет, ответ получит организатор. На странице приглашения ответы гостей не публикуются."],
 ];
 
-export function Landing({ copy = {}, layout }: { copy?: Copy; layout?: import("@/invitations/kadr/layout").Layout }) {
+export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?: Catalogue }) {
   const theme = selectableEditorialThemes[0];
-  const sample = makeEditorialDemo(theme);
+  const sample = showcase(theme,catalogue[theme.slug]?.demo);
   return <main className={s.page} id="top" data-collection="lake">
     <ProductPreviewBridge screen="landing"/>
     <PageMotion/>
@@ -58,17 +52,11 @@ export function Landing({ copy = {}, layout }: { copy?: Copy; layout?: import("@
       </div>
       <div className={s.editions}>
         {selectableEditorialThemes.map(item => {
-          const demo = makeEditorialDemo(item);
+          const demo = showcase(item,catalogue[item.slug]?.demo);
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>
             <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
-              {item.slug==="eshche-kadr" ? <KadrCard layout={layout} first={demo.partnerOneName} second={demo.partnerTwoName} date={demo.weddingDate} photos={[demo.coverPhoto,...demo.stripPhotos??[]]}/> :
-              item.slug==="svet" ? <SvetCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="vspyshka" ? <FlashCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="oranzhereya" ? <OrangerieCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="limoni-amalfi" ? <LemonCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              item.slug==="more-na-dvoih" ? <SeaCard wide first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/> :
-              <MinimalCard first={demo.partnerOneName} second={demo.partnerTwoName} photo={demo.coverPhoto}/>}
+              <CollectionCard slug={item.slug} wide cover={demoCover(demo,catalogue[item.slug]?.layout)}/>
             </span>
             <strong>{item.name}<ArrowUpRight size={18}/></strong>
           </Link>;

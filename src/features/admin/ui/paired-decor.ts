@@ -59,9 +59,9 @@ export function prepareDecorations(layout:Layout) {
 
 // The same photo count remains a pair. Other counts are independent compositions.
 type Placement = (count:number,desktop:boolean,slot:Layer)=>Tuning;
-export function extendCoverArt(layout:Layout,art:Art,place?:Placement) {
+export function extendCoverArt(layout:Layout,art:Art,place?:Placement,counts:readonly number[]=photoCounts) {
   let next = layout;
-  for (const n of photoCounts) {
+  for (const n of counts) {
     const key = variant(false,n);
     const peer = variant(true,n);
     if (stickerSlots.some(id=>layout[key]?.[id]?.art===art || layout[peer]?.[id]?.art===art)) continue;

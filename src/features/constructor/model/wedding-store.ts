@@ -299,7 +299,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       hiddenBlocks: [],
       blockHeadings: undefined,
       storyText: "",
-      templateLayout: undefined,
+      templateLayout: undefined, templateLayouts: undefined,
       stripPhotos: undefined,
       galleryFocus: undefined,
       coverFont: null,

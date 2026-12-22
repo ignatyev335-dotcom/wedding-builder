@@ -4,6 +4,10 @@ type Design = Pick<WeddingBuilderData, "currentTheme" | "photoComposer" | "block
 const pinned: ContentBlockCode[] = ["WELCOME", "COUNTDOWN"];
 const kadrOrder: ContentBlockCode[] = [...pinned, "GALLERY", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"];
 
+export function desktopWidth(edition?:string) {
+  return edition==="FLASH" || edition==="ORANGERIE" ? 900 : edition==="SVET" ? 721 : 760;
+}
+
 export function designPreset(edition?: string) {
   if (edition === "KADR") return { coverLimit: 3, optionalPhoto: true, calendar: false, pinned };
   return { coverLimit: 1, optionalPhoto: edition === "WIND" || edition === "SVET", calendar: true, pinned: [] as ContentBlockCode[] };

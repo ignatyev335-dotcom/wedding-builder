@@ -1,5 +1,5 @@
 import { homeSearch, jsonLd } from "@/features/search/public-search";
-import { publishedLayout } from "@/features/admin/server/template-layout";
+import { publishedCatalogue } from "@/features/admin/server/template-layout";
 import type { Metadata } from "next";
 import { Landing } from "@/features/landing/landing";
 import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/platform-visual/config";
@@ -28,6 +28,6 @@ export default async function HomePage() {
   ));
   return <>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeSearch.schema) }} />
-    <Landing copy={copy} layout={await publishedLayout().catch(() => undefined)} />
+    <Landing copy={copy} catalogue={await publishedCatalogue().catch(() => ({}))} />
   </>;
 }
