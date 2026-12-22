@@ -322,3 +322,41 @@
   }
   .page [data-desktop-art=true]>*{display:none}
 }
+.free{position:absolute;display:none;pointer-events:none;z-index:4;left:8%;top:9%;width:48%;font:400 6.4cqw/1.12 Pen,cursive;white-space:pre-wrap;overflow-wrap:anywhere;letter-spacing:normal;text-align:left}
+.free[data-layer=free2]{left:42%;top:44%}
+.free[data-layer=free3]{top:72%}
+@container kadr (min-width:760px){.free{font-size:2.6cqw}}
+@container kadr (width < 760px) {
+  :is(.page,.card) .wideText{display:none}
+  :is(.page,.card) .free[data-phone-text=true]{display:block}
+  :is(.page,.card) [data-phone-text=true]:not(.free){white-space:pre-line;overflow-wrap:anywhere}
+  :is(.page,.card) [data-phone-align]{
+    text-align:var(--phone-align)!important;justify-content:var(--phone-justify);
+  }
+  :is(.page,.card) .names[data-phone-align]{justify-self:var(--phone-justify);margin-inline:0}
+  :is(.page,.card) .names[data-phone-align] .type{width:90%}
+  :is(.page,.card) .names[data-phone-align=center] .type{margin-inline:auto}
+  :is(.page,.card) .names[data-phone-align=right] .type{margin-left:auto}
+  :is(.page,.card) :is(.date,.label)[data-phone-align]{justify-self:var(--phone-justify);margin-inline:0}
+  .page :is(.dress p,.final em,.contact h3)[data-phone-align]{width:100%}
+  .page .questions summary[data-phone-align],.page .plan h2[data-phone-align]{justify-content:var(--phone-justify)}
+  .page [data-phone-align] :is(p,summary,[data-location-actions]){text-align:inherit;justify-content:var(--phone-justify)}
+  :is(.page,.card) [data-phone-leading=true],.page [data-phone-leading=true] p{line-height:var(--phone-leading)!important}
+}
+@container kadr (min-width:760px) {
+  :is(.page,.card) .mobileText{display:none}
+  :is(.page,.card) .free[data-desktop-text=true]{display:block}
+  :is(.page,.card) [data-desktop-text=true]:not(.free){white-space:pre-line;overflow-wrap:anywhere}
+  :is(.page,.card) [data-desktop-align]{
+    text-align:var(--desktop-align)!important;justify-content:var(--desktop-justify);
+  }
+  :is(.page,.card) .names[data-desktop-align]{justify-self:var(--desktop-justify);margin-inline:0}
+  :is(.page,.card) .names[data-desktop-align] .type{width:90%}
+  :is(.page,.card) .names[data-desktop-align=center] .type{margin-inline:auto}
+  :is(.page,.card) .names[data-desktop-align=right] .type{margin-left:auto}
+  :is(.page,.card) :is(.date,.label)[data-desktop-align]{justify-self:var(--desktop-justify);margin-inline:0}
+  .page :is(.dress p,.final em,.contact h3)[data-desktop-align]{width:100%}
+  .page .questions summary[data-desktop-align],.page .plan h2[data-desktop-align]{justify-content:var(--desktop-justify)}
+  .page [data-desktop-align] :is(p,summary,[data-location-actions]){text-align:inherit;justify-content:var(--desktop-justify)}
+  :is(.page,.card) [data-desktop-leading=true],.page [data-desktop-leading=true] p{line-height:var(--desktop-leading)!important}
+}

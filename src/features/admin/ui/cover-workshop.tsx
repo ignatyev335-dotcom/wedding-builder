@@ -1,8 +1,10 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { Camera, Check, Clock, Copy, Gift, Heart, HelpCircle, Images, Mail, MapPin, Palette, Phone, List, Bus, Film, ClipboardCheck } from "lucide-react";
 import { ArrowLeft, ChevronDown, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
-import { blockIds, blocks, drawings, limits, stickerSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
+import { blockIds, blocks, drawings, isTextSlot, limits, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
+import { sampleValues } from "./workshop-example";
 import { CoverCanvas } from "./cover-canvas";
 import { ArtMenu } from "./art-menu";
 import { suggestPlacement } from "./suggest-placement";
@@ -13,6 +15,10 @@ import s from "./cover-workshop.module.css";
 type Steps = { past: Layout[]; current: Layout; future: Layout[] };
 const clean = (current: Layout): Steps => ({ past: [], current, future: [] });
 const equal = (a: Layout,b: Layout) => JSON.stringify(a) === JSON.stringify(b);
+const blockIcons = {
+  HERO:Film, WELCOME:Mail, COUNTDOWN:Clock, GALLERY:Images, TIMELINE:List, MAP:MapPin, TRANSFER:Bus,
+  DRESS_CODE:Palette, WISHLIST:Gift, COORDINATOR:Phone, FAQ:HelpCircle, RSVP:ClipboardCheck, FOOTER:Heart, POST_WEDDING:Camera,
+};
 const actionPath = "/api/admin/templates/eshche-kadr";
 
 export function CoverWorkshop({ initial }: { initial: Workshop }) {
@@ -25,6 +31,9 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const [count, photos] = useState(3);
   const [preview, show] = useState(false);
   const [names, sample] = useState<[string,string]>(["Анна","Лев"]);
+  const [example, test] = useState(sampleValues);
+  const [line, chooseLine] = useState(0);
+  const [copied, copy] = useState<Tuning>();
   const [welcome, greet] = useState(true);
   const [block, focus] = useState<Block>("HERO");
   const [jump, scroll] = useState<{block: Block; layer?: Layer} | null>(null);
@@ -47,13 +56,30 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const value = group[selected] ?? {};
   const selectedArt = group[target]?.art;
   const spare = stickerSlots.find(id=>!group[id]?.art);
+  const spareText = textSlots.find(id=>!group[id]);
+  function focusWriting() {
+    requestAnimationFrame(()=>{
+      const input = workarea.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>("aside textarea,aside ."+s.writing+" input");
+      if (!input) return;
+      input.focus({preventScroll:true});
+      input.select();
+      input.scrollIntoView({block:"nearest"});
+    });
+  }
+  function revealControls(next:Block,layer?:Layer) {
+    if (block!==next || selected!==layer) workarea.current?.querySelector("."+s.panel)?.scrollTo(0,0);
+  }
   function visit(next: Block, layer?:Layer) {
+    revealControls(next,layer);
+    chooseLine(0);
     if (next==="WELCOME") greet(true);
     focus(next);
     choose(layer ?? (next==="HERO" ? "names" : "title"));
     scroll({block:next,layer});
   }
-  function select(next:Block,layer:Layer) {
+  function select(next:Block,layer:Layer,index:number) {
+    revealControls(next,layer);
+    chooseLine(index);
     focus(next);
     choose(layer);
     scroll(null);
@@ -91,18 +117,32 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     const tuning: Tuning = { ...group[layer], ...values };
     for (const prop of Object.keys(limits) as Property[]) {
       const n = tuning[prop];
-      if (n === undefined) continue;
+      if (n === undefined) { delete tuning[prop]; continue; }
       const [min,max] = limits[prop];
       tuning[prop] = Math.min(max,Math.max(min, Math.round(n*100)/100));
-      if (tuning[prop] === normal(prop)) delete tuning[prop];
+      if (prop!=="leading" && tuning[prop] === normal(prop)) delete tuning[prop];
     }
     if (!tuning.font) delete tuning.font;
     if (tuning.color===undefined) delete tuning.color;
+    if (tuning.align===undefined) delete tuning.align;
+    if (tuning.text===undefined) delete tuning.text;
     if (Object.keys(values).length && Object.keys(tuning).length) next[layer] = tuning;
     else delete next[layer];
     const layout = { ...current, [key]:next };
     if (!Object.keys(next).length) delete layout[key];
     change(layout, merge ? key + layer + Object.keys(values).join() : "");
+  }
+  function insertText() {
+    if (!spareText) return;
+    edit(spareText,{...suggestPlacement(workarea.current,block,spareText,desktop),text:"Новая надпись"});
+    visit(block,spareText);
+    focusWriting();
+  }
+  function duplicate() {
+    const next = isTextSlot(selected) ? spareText : spare;
+    if (!next) return;
+    edit(next,{...value,x:(value.x ?? 0)+3,y:(value.y ?? 0)+3});
+    visit(block,next);
   }
   function popup(type: typeof dialog) {
     open(type);
@@ -133,11 +173,20 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   return <main className={s.root} data-preview={preview}
     onPointerDownCapture={() => { merging.current = ""; }}
     onKeyDown={event => {
-      if (busy || modal.current?.open || (event.target as Element).closest("dialog,input,select,textarea")) return;
+      if (busy || modal.current?.open || (event.target as Element).closest("dialog")) return;
+      if ((event.metaKey || event.ctrlKey) && event.code==="KeyS") {
+        event.preventDefault();
+        if (dirty) void save("save");
+        return;
+      }
+      if ((event.target as Element).closest("input,select,textarea")) return;
+      if (!preview && (isTextSlot(selected) || stickerSlots.some(id=>id===selected))) {
+        if (event.key==="Delete") { event.preventDefault(); edit(selected,{}); return; }
+        if ((event.metaKey || event.ctrlKey) && event.code==="KeyD") { event.preventDefault(); duplicate(); return; }
+      }
       if (event.key === "Escape") show(false);
       if (!event.metaKey && !event.ctrlKey) return;
       if (event.code === "KeyZ") { event.preventDefault(); revert(event.shiftKey); }
-      if (event.code === "KeyS") { event.preventDefault(); if (dirty) void save("save"); }
     }}>
     <div className={s.header}>
       <a href="/admin/dashboard" aria-label="В админку" title="В админку"><ArrowLeft size={20}/></a>
@@ -185,16 +234,18 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
       <button className={s.samples} onClick={()=>popup("samples")}>Пример <ChevronDown/></button>
     </div>
     <div ref={workarea} className={s.body}>
-      {!preview && <aside className={s.layers}>
-        <button className={s.blockLink} aria-label={"К началу блока «"+blocks[block]+"»"} onClick={()=>visit(block)}>{blocks[block]}</button>
-        <h2>Слои</h2>
-        {list.map(id=><button key={id} onClick={()=>visit(block,id)} aria-pressed={selected===id}
-          data-child={["arrow","underline","tape","clip"].includes(id) || id === "label" && count>0}>
-          {title(id)}{group[id] && <i title="Изменён"/>}
-        </button>)}
-        <p>Двигайте слой мышью или стрелками. С Shift шаг 10 px. Alt отключает привязку к центру.</p>
+      {!preview && <aside className={s.layers} aria-label="Блоки приглашения">
+        <h2>Блоки приглашения</h2>
+        {blockIds.map(id=>{
+          const Icon = blockIcons[id];
+          const modified = current[variant(desktop,count,id)];
+          return <button key={id} type="button" aria-pressed={id===block} onClick={()=>visit(id)} data-block={id}>
+            <Icon aria-hidden/>{blocks[id]}{modified && <i title="Есть правки"/>}
+          </button>;
+        })}
+        <p>Стрелки сдвигают слой на 1 px, с Shift — на 10 px. Удерживайте Alt для движения без привязки.</p>
       </aside>}
-      <CoverCanvas {...{width,full,count,selected,names,welcome,preview,group,block,jump,allEvents}} layout={current} select={select} update={edit}/>
+      <CoverCanvas {...{width,full,count,selected,names,welcome,preview,group,block,jump,allEvents,line}} layout={current} select={select} update={edit} sample={example} write={focusWriting}/>
       {!preview && <aside className={s.panel} aria-label="Параметры слоя">
         <div className={s.blockTools}>
           <label className={s.paper} title="Изменить фон блока">
@@ -204,18 +255,32 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
           </label>
           {group.background && <button className={s.clearPaper} aria-label="Вернуть исходный фон"
             title="Вернуть исходный фон" onClick={()=>edit("background",{})}><RotateCcw/></button>}
+          <button type="button" className={s.add} disabled={!spareText} onClick={insertText}
+            title={spareText ? "Добавить надпись" : "Заняты все три надписи"}>+ Текст</button>
           <button type="button" className={s.add} disabled={!spare} title={spare ? "Добавить декор" : "Заняты все три слоя декора"}
             onClick={()=>spare && graphics(spare)}>+ Декор</button>
         </div>
+        <div className={s.layerName}>Слой</div>
         <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>visit(block,event.target.value as Layer)}>
           {list.map(id=><option key={id} value={id}>{title(id)}</option>)}
         </select>
-        <Controls block={block} pick={()=>graphics(selected)} key={key+selected} layer={selected} value={value} width={width}
+        <Controls line={line} chooseLine={chooseLine} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected} layer={selected} value={value} width={width}
           reset={()=>edit(selected,{})} update={(values,merge)=>edit(selected,values,merge)}/>
+        <div className={s.shortcuts}>
+          {(isTextSlot(selected) || stickerSlots.some(id=>id===selected)) &&
+            <button type="button" onClick={duplicate} disabled={!(isTextSlot(selected)?spareText:spare)} title="Ctrl+D">
+              <Copy/>Дублировать
+            </button>}
+          <button type="button" onClick={()=>{
+            const {font,color,align,size,angle,opacity,stretchX,stretchY,leading}=value;
+            copy({font,color,align,size,angle,opacity,stretchX,stretchY,leading});
+          }}>Копировать стиль</button>
+          {copied && <button type="button" onClick={()=>edit(selected,copied)}><Check/>Применить стиль</button>}
+        </div>
         <div className={s.note}>
           <b>{desktop?"Компьютер":"Телефон"} · {block==="HERO" ? (count ? count+" фото" : "без фото") : blocks[block]}</b>
           <p>{block==="HERO" ? "Правки относятся к выбранному числу снимков." : "Правки сохранятся при любом числе фото на обложке."}</p>
-          {block==="TIMELINE" && <label><input type="checkbox" checked={allEvents} onChange={e=>expand(e.target.checked)}/> Все типы событий в примере</label>}
+          {block==="TIMELINE" && <label><input type="checkbox" checked={allEvents} onChange={e=>{expand(e.target.checked);chooseLine(0);}}/> Все типы событий в примере</label>}
         </div>
       </aside>}
     </div>

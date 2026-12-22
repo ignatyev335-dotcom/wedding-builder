@@ -56,7 +56,7 @@ export function Calendar({s,date}:{s:Styles;date:string}) {
 
 const units=[["день","дня","дней"],["час","часа","часов"],["минута","минуты","минут"],["секунда","секунды","секунд"]];
 const plural=new Intl.PluralRules("ru");
-export function Countdown({s,start,title,background,headingProps,timerProps}:{s:Styles;headingProps?:import("react").HTMLAttributes<HTMLHeadingElement>;timerProps?:import("react").HTMLAttributes<HTMLDivElement>;background?:(i:number)=>string;start:number;title:string}) {
+export function Countdown({s,start,title,background,headingProps,timerProps}:{s:Styles;headingProps?:import("react").HTMLAttributes<HTMLHeadingElement>;timerProps?:import("react").HTMLAttributes<HTMLDivElement>;background?:(i:number)=>string;start:number;title:ReactNode}) {
   const [left,setLeft]=useState<number>();
   useEffect(()=>{
     function tick(){

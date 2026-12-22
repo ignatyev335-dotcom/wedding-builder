@@ -17,9 +17,23 @@ export function variant(desktop: boolean, count: number, block: Block = "HERO"):
 }
 export const variants = [...covers, ...blockIds.slice(1).flatMap(id => [variant(false,0,id), variant(true,0,id)])];
 export const coverLayers = ["names","date","underline","arrow","strip","tape","label","clip"] as const;
+export const textSlots = ["free1","free2","free3"] as const;
+export const isTextSlot = (id: Layer) => textSlots.some(slot=>slot===id);
+export const defaultTitles: Partial<Record<Block,string>> = {
+  WELCOME:"Дорогие друзья!", COUNTDOWN:"До свадьбы", GALLERY:"Наша история", TIMELINE:"Программа",
+  MAP:"Где встречаемся", TRANSFER:"Трансфер", DRESS_CODE:"Дресс-код", WISHLIST:"Пожелания",
+  COORDINATOR:"Координатор", FAQ:"Вопросы и ответы", RSVP:"Вы с нами?", FOOTER:"До встречи!", POST_WEDDING:"Спасибо!",
+};
+export function templateText(block:Block, layer:Layer) {
+  if (layer==="title") return defaultTitles[block];
+  if (block==="HERO" && layer==="label") return "Мы женимся";
+  if (block==="DRESS_CODE" && layer==="copy") return "Будем рады, если вы поддержите эту палитру.";
+  if (block==="DRESS_CODE" && layer==="action") return "Примеры образов";
+}
+export const alignments = ["left","center","right"] as const;
 export const stickerSlots = ["decal1","decal2","decal3"] as const;
 export const events = ["welcome","vows","dinner","dance","cake","photo","travel","flowers","party","heart","neutral"] as const;
-export const layers = [...coverLayers, ...stickerSlots, ...events, "title","copy","picture","caption","action","symbol","background"] as const;
+export const layers = [...coverLayers, ...stickerSlots, ...textSlots, ...events, "title","copy","picture","caption","action","symbol","background"] as const;
 export type Layer = typeof layers[number];
 export const fontLabels = {
   Kadr: "Oswald", Pen: "Caveat", Georgia: "Georgia", Arial: "Arial",
@@ -78,9 +92,9 @@ export function sprite(id: Art) {
   const url = "/invitations/kadr/" + (pos < 16 ? "objects" : "doodles") + ".webp";
   return `url(${url}) ${index%4*100/3}% ${Math.floor(index/4)*100/3}% / 400% 400% no-repeat`;
 }
-export const limits = { x: [-65,65], y: [-85,85], size: [40,180], angle: [-90,90], opacity: [0,100] } as const;
+export const limits = { x: [-65,65], y: [-85,85], size: [40,180], stretchX: [25,250], stretchY: [25,250], leading: [75,240], angle: [-90,90], opacity: [0,100] } as const;
 export type Property = keyof typeof limits;
-export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art };
+export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art; text?: string; align?: typeof alignments[number] };
 export type Layout = Partial<Record<Variant, Partial<Record<Layer, Tuning>>>>;
 export type Revision = { number: number; at: string; layout: Layout };
 export type Workshop = { revision: number; draft: Layout; releases: Revision[] };
@@ -106,7 +120,20 @@ export function layerProps(layout: Layout | undefined, count: number, layer: Lay
     const flow = layer==="title" || (layer==="copy" && block!=="COUNTDOWN" && block!=="RSVP");
     const mixed = layer==="title" && tuning.font && tuning.font!=="Kadr";
     const scale = (tuning.size ?? 100)/100;
-    values[prefix+"scale"] = flow ? "none" : String(scale);
+    const zoom = flow ? 1 : scale;
+    const axis = (amount = 100) => String(Math.round(zoom*amount*100)/10000);
+    values[prefix+"scale"] = tuning.stretchX || tuning.stretchY
+      ? axis(tuning.stretchX)+" "+axis(tuning.stretchY) : flow ? "none" : String(scale);
+    if (tuning.align) {
+      data["data-"+device+"-align"] = tuning.align;
+      values[prefix+"align"] = tuning.align;
+      values[prefix+"justify"] = tuning.align==="center" ? "center" : tuning.align==="right" ? "end" : "start";
+    }
+    if (tuning.leading) {
+      data["data-"+device+"-leading"] = true;
+      values[prefix+"leading"] = String(tuning.leading/100);
+    }
+    if (tuning.text?.trim()) data["data-"+device+"-text"] = true;
     values[prefix+"type-size"] = String(scale*(mixed ? .82 : 1));
     if (mixed) data["data-"+device+"-mixed"] = true;
     values[prefix+"angle"] = (tuning.angle ?? 0)+"deg";

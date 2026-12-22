@@ -8,7 +8,7 @@ import { Countdown } from "../interactive-scenes";
 import { eventArt } from "../program-art";
 import { EventSymbol } from "../program-icon";
 import { backgroundProps, layerProps, type Block, type Layer } from "./layout";
-import { Decals, Poster, Snapshot } from "./card";
+import { Decals, Poster, Snapshot, wording } from "./card";
 import { Prints } from "./album";
 import s from "./kadr.module.css";
 
@@ -34,16 +34,21 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
   const names=couple.filter(Boolean).join(" и ");
   const layer = (block:Block, id:Layer) => layerProps(layout,0,id,block);
+  function heading(code:Exclude<Block,"HERO"|"COUNTDOWN"|"WELCOME">) {
+    if (!demo && h?.[code]) return h[code];
+    if (code==="COORDINATOR" && c.role && c.role!=="Координатор") return h?.[code] || c.role;
+    return wording(layout,code,"title",h?.[code]);
+  }
   const chapters:Record<Chapter,ReactNode>={
-    WELCOME:<div className={s.welcome}><h2 {...layer("WELCOME","title")}>{d.greeting}</h2><p {...layer("WELCOME","copy")}>{d.message}</p></div>,
-    COUNTDOWN:<Countdown start={d.startsAt} title={d.countdown} s={s} headingProps={layer("COUNTDOWN","title")} timerProps={layer("COUNTDOWN","copy")}/>,
+    WELCOME:<div className={s.welcome}><h2 {...layer("WELCOME","title")}>{demo || d.greeting==="Дорогие гости!" ? wording(layout,"WELCOME","title",d.greeting) : d.greeting}</h2><p {...layer("WELCOME","copy")}>{d.message}</p></div>,
+    COUNTDOWN:<Countdown start={d.startsAt} title={demo || d.countdown==="До нашей встречи" ? wording(layout,"COUNTDOWN","title",d.countdown) : d.countdown} s={s} headingProps={layer("COUNTDOWN","title")} timerProps={layer("COUNTDOWN","copy")}/>,
     GALLERY:<div className={s.story} data-photos={!!d.gallery.length}>
-      <h2 {...layer("GALLERY","title")}>{h?.GALLERY||"Наша история"}</h2>
+      <h2 {...layer("GALLERY","title")}>{heading("GALLERY")}</h2>
       <Prints layer={layer("GALLERY","picture")} photos={d.gallery}/>
       {d.storyText && <p {...layer("GALLERY","copy")} data-story="">{d.storyText}</p>}
     </div>,
     TIMELINE:<div className={s.plan}>
-      <h2 {...layer("TIMELINE","title")}>{h?.TIMELINE||"Программа"}{ink("neutral",layer("TIMELINE","symbol"))}</h2>
+      <h2 {...layer("TIMELINE","title")}>{heading("TIMELINE")}{ink("neutral",layer("TIMELINE","symbol"))}</h2>
       <ol>{d.schedule.map(({title,time,icon},i)=>{
         const kind=icon??eventArt(title);
         return <li key={i}>
@@ -53,17 +58,17 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
       })}</ol>
     </div>,
     MAP:<div className={s.venue}>
-      <h2 {...layer("MAP","title")}>{h?.MAP||"Где встречаемся"}</h2>
+      <h2 {...layer("MAP","title")}>{heading("MAP")}</h2>
       {venue.photo && <Image {...layer("MAP","picture")} data-venue-photo="" unoptimized src={venue.photo} width={760} height={475} alt="Место встречи"/>}
       <p {...layer("MAP","caption")}>{venue.name}</p><p {...layer("MAP","copy")}>{venue.address}</p>
       {map && <div {...layer("MAP","action")}>{map}</div>}
     </div>,
-    TRANSFER:<div className={s.bus}>{ink("travel",layer("TRANSFER","symbol"))}<h2 {...layer("TRANSFER","title")}>{h?.TRANSFER||"Трансфер"}</h2>
+    TRANSFER:<div className={s.bus}>{ink("travel",layer("TRANSFER","symbol"))}<h2 {...layer("TRANSFER","title")}>{heading("TRANSFER")}</h2>
       <div {...layer("TRANSFER","copy")}><p>{[travel.time,travel.from].filter(Boolean).join(" · ")}</p><p>{travel.details}</p></div>
     </div>,
     DRESS_CODE:<div className={s.dress}>
-      <div><h2 {...layer("DRESS_CODE","title")}>{h?.DRESS_CODE||"Дресс-код"}</h2>
-        {!!dress.colors.length && <p {...layer("DRESS_CODE","copy")}>Будем рады, если вы поддержите эту палитру.</p>}</div>
+      <div><h2 {...layer("DRESS_CODE","title")}>{heading("DRESS_CODE")}</h2>
+        {!!dress.colors.length && <p {...layer("DRESS_CODE","copy")}>{wording(layout,"DRESS_CODE","copy")}</p>}</div>
       {!!dress.colors.length && <div className={s.fan} {...layer("DRESS_CODE","picture")}>
         {dress.colors.map((color,i)=>{
           const turn=50*(i/Math.max(1,dress.colors.length-1)-.5);
@@ -73,31 +78,31 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
         })}
       </div>}
       {!!dress.photos.length && <details {...layer("DRESS_CODE","action")} className={s.outfits} open={!dress.colors.length}>
-        <summary>Примеры образов</summary><div className={s.looks}>{dress.photos.map((src,i)=>
+        <summary>{wording(layout,"DRESS_CODE","action")}</summary><div className={s.looks}>{dress.photos.map((src,i)=>
         <Image key={i} unoptimized src={src} width={720} height={720} alt={"Пример наряда "+(i+1)}/>)}</div>
       </details>}
     </div>,
     WISHLIST:<div className={s.wishes}>
-      <h2 {...layer("WISHLIST","title")}>{h?.WISHLIST||"Пожелания"}</h2>
+      <h2 {...layer("WISHLIST","title")}>{heading("WISHLIST")}</h2>
       {ink("photo",layer("WISHLIST","symbol"))}<div {...layer("WISHLIST","copy")}><p>{wishes.text}</p><p>{wishes.flowers}</p>
         {wishes.gifts.map((gift,i)=><p key={i}>{gift.href?<a href={gift.href} target="_blank" rel="noopener noreferrer">{gift.title} ↗</a>:gift.title}</p>)}
       </div>
     </div>,
     COORDINATOR:<div className={s.contact}>
-      <h2 {...layer("COORDINATOR","title")}>{h?.COORDINATOR||c.role||"Координатор"}</h2>
+      <h2 {...layer("COORDINATOR","title")}>{heading("COORDINATOR")}</h2>
       {c.photo && <Image {...layer("COORDINATOR","picture")} unoptimized src={c.photo} width={433} height={433} alt=""/>}
       <div>{h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
         <h3 {...layer("COORDINATOR","caption")}>{c.name}</h3>
         <div {...layer("COORDINATOR","action")}><Contact demo={demo} phone={c.phone}/></div></div>
     </div>,
     FAQ:<div className={s.questions}>
-      <h2 {...layer("FAQ","title")}>{h?.FAQ||"Вопросы и ответы"}</h2>
+      <h2 {...layer("FAQ","title")}>{heading("FAQ")}</h2>
       {d.faq.map((q,i)=><details key={i} open={demo && i===0}>
         <summary {...layer("FAQ","caption")}>{q.question}</summary><p {...layer("FAQ","copy")}>{q.answer}</p>
       </details>)}
     </div>,
     RSVP:<div className={s.reply}>
-      <h2 {...layer("RSVP","title")}>{h?.RSVP||"Вы с нами?"}</h2>
+      <h2 {...layer("RSVP","title")}>{heading("RSVP")}</h2>
       {rehearsal && !d.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}
       <div {...layer("RSVP","copy")}>{reply}</div>
     </div>,
@@ -116,7 +121,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   return <article className={s.page} data-edition="kadr" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...backgroundProps(layout,"POST_WEDDING")} data-vowly-block="POST_WEDDING" data-photo={!!portrait} id={prefix+"POST_WEDDING"}>
-        <h1 {...layer("POST_WEDDING","title")}>{h?.POST_WEDDING||"Спасибо!"}</h1>
+        <h1 {...layer("POST_WEDDING","title")}>{heading("POST_WEDDING")}</h1>
         {portrait && <div className={s.print} {...layer("POST_WEDDING","picture")}><Snapshot frame={portrait} eager/><em {...layer("POST_WEDDING","caption")}>{names}</em></div>}
         <div><p {...layer("POST_WEDDING","copy")}>{thanks.text}</p>
           {portrait && thanks.url && <a className={s.action} href={thanks.url} target="_blank" rel="noopener noreferrer">Открыть альбом ↗</a>}
@@ -130,7 +135,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
       </section>)}
     {rows}
     {!rehearsal && !thanks && <footer className={s.final} {...backgroundProps(layout,"FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
-      <h2 {...layer("FOOTER","title")}>{h?.FOOTER||"До встречи!"}</h2><em {...layer("FOOTER","caption")}>{names}</em>
+      <h2 {...layer("FOOTER","title")}>{heading("FOOTER")}</h2><em {...layer("FOOTER","caption")}>{names}</em>
       {strip.length>0 && <div className={s.print} {...layer("FOOTER","picture")}><Snapshot frame={strip[strip.length-1]}/></div>}
       <Decals block="FOOTER" layout={layout}/>
       {edit?.("FOOTER")}

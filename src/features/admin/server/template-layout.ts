@@ -1,18 +1,25 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { artKeys, fonts, layers, limits, variants, type Workshop } from "@/invitations/kadr/layout";
+import { alignments, artKeys, fonts, layers, limits, variants, isTextSlot, templateText, type Block, type Layer, type Workshop } from "@/invitations/kadr/layout";
 
 const key = "TEMPLATE_LAYOUT_KADR_V1";
 const bound = ([min,max]: readonly [number,number]) => z.number().min(min).max(max).optional();
 const tuning = z.strictObject({
   x: bound(limits.x), y: bound(limits.y), size: bound(limits.size), angle: bound(limits.angle),
+  stretchX: bound(limits.stretchX), stretchY: bound(limits.stretchY), leading: bound(limits.leading),
+  text: z.string().max(400).optional(), align: z.enum(alignments).optional(),
   opacity: bound(limits.opacity), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
   font: z.enum(fontsAsKeys()).optional(), art: z.enum(artKeys).optional(),
 });
 function fontsAsKeys() {
   return Object.keys(fonts) as (keyof typeof fonts)[];
 }
-const layout = z.partialRecord(z.enum(variants), z.partialRecord(z.enum(layers), tuning));
+const layout = z.partialRecord(z.enum(variants), z.partialRecord(z.enum(layers), tuning)).refine(layout =>
+  Object.entries(layout).every(([key, group]) => {
+    const block = (key.split("-")[1] ?? "HERO") as Block;
+    return Object.entries(group).every(([key,entry]) => entry.text===undefined || isTextSlot(key as Layer)
+      || (templateText(block,key as Layer)!==undefined && entry.text.length <= 120));
+  }));
 const revision = z.number().int().nonnegative();
 export const command = z.strictObject({ action: z.enum(["save","publish"]), revision, layout });
 const documentSchema = z.strictObject({

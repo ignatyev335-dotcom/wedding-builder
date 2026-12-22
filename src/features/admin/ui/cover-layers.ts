@@ -1,6 +1,7 @@
-import { coverLayers, events, stickerSlots, type Block, type Layer, type Tuning } from "@/invitations/kadr/layout";
+import { coverLayers, events, stickerSlots, textSlots, type Block, type Layer, type Tuning } from "@/invitations/kadr/layout";
 
 const names: Record<Layer,string> = {
+  free1:"Надпись 1", free2:"Надпись 2", free3:"Надпись 3",
   names: "Имена", date: "Дата", strip: "Фотоплёнка", tape: "Скотч",
   label: "Мы женимся", clip: "Скрепка", arrow: "Стрелка", underline: "Росчерк",
   title: "Заголовок", copy: "Текст", picture: "Фото", action: "Кнопки", caption: "Подпись",
@@ -37,7 +38,7 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
     return true;
   }) : (Object.keys(panels[block]) as Layer[]).filter(layer=>!(block==="FOOTER" && !count && layer==="picture"));
   if (block==="TIMELINE") result.push(...(allEvents ? events : events.slice(0,4)));
-  return [...result,...stickerSlots.filter(id=>group[id]?.art)];
+  return [...result,...textSlots.filter(id=>group[id]),...stickerSlots.filter(id=>group[id]?.art)];
 }
 
 export function paper(block:Block) {

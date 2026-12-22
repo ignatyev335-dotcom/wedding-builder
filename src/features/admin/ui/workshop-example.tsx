@@ -15,18 +15,35 @@ const extras = events.slice(4).map((icon,i) => ({
   icon, title:layerTitle("TIMELINE",icon), time:(20+Math.floor(i/2))+":"+(i%2?"30":"00"),
 }));
 
-export function WorkshopExample({ layout, names, count, welcome, after, allEvents }: {
+export const sampleValues = {
+  date:base.date, message:base.message, story:base.storyText ?? "", name:base.venue.name,
+  address:base.venue.address, from:base.travel.from, wishes:base.wishes.text, coordinator:base.contact.name,
+  thanks:afterParty.thanks?.text ?? "",
+  times:[...base.schedule,...extras].map(item=>item.time),
+  events:[...base.schedule,...extras].map(item=>item.title),
+  questions:base.faq.map(item=>item.question), answers:base.faq.map(item=>item.answer),
+};
+export type Sample = typeof sampleValues;
+export function WorkshopExample({ layout, names, count, welcome, after, allEvents, sample }: {
+  sample:Sample;
   layout:Layout; names:[string,string]; count:number; welcome:boolean; after:boolean; allEvents:boolean;
 }) {
   const d = after ? afterParty : base;
   const invitation = {
-    ...d, couple:names, signature:undefined, strip:base.strip?.slice(0,count),
+    ...d, date:sample.date || base.date, message:sample.message, storyText:sample.story || " ",
+    venue:{...d.venue, name:sample.name, address:sample.address},
+    travel:{...d.travel, from:sample.from}, wishes:{...d.wishes,text:sample.wishes},
+    contact:{...d.contact,name:sample.coordinator}, thanks:d.thanks && {...d.thanks,text:sample.thanks},
+    couple:names, signature:undefined, strip:base.strip?.slice(0,count),
     portrait:after ? base.strip?.[0] : undefined,
-    schedule:allEvents ? [...base.schedule,...extras] : base.schedule,
+    schedule:(allEvents ? [...base.schedule,...extras] : base.schedule).map((item,i)=>({
+      ...item,time:sample.times[i],title:sample.events[i],
+    })),
+    faq:base.faq.map((_,i)=>({question:sample.questions[i],answer:sample.answers[i]})),
     chapters:d.chapters.filter(id=>welcome || id!=="WELCOME"),
   };
   return <KadrInvitation invitation={invitation} layout={layout} demo prefix="sample-" exampleAlbum={base.gallery}
     reply={<RsvpQuestionnaire languageOverride="RU" isPublic={false} personalizedGuest={null} onComplete={()=>{}}
       fallbackErrorText="Ответ не отправлен."/>}
-    map={<InteractiveYandexMap address={d.venue.address} language="RU" latitude={null} longitude={null}/>}/>;
+    map={<InteractiveYandexMap address={sample.address} language="RU" latitude={null} longitude={null}/>}/>;
 }

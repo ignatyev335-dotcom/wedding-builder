@@ -466,7 +466,8 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   }));
   const draft = {
     phone3: { names: { x:3, color:"#135789" }, decal1:{art:"camera"} },
-    "phone-GALLERY": { background:{color:"#ABC123"}, title:{font:"Prata"}, decal1:{art:"foil",angle:25} },
+    "phone-GALLERY": { background:{color:"#ABC123"}, title:{font:"Prata",align:"center",text:"Как всё началось",leading:125},
+      free1:{text:"Плёнка № 7",stretchX:135,stretchY:80,angle:-5}, decal1:{art:"foil",angle:25} },
     "desktop-TIMELINE": { dinner:{art:"plate",color:"#123456"} },
     "desktop-POST_WEDDING": { copy:{size:88} },
   };
@@ -474,6 +475,13 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   globalThis.__studioAdmin = {id:"admin"};
   for (const bad of [{ invalid: {} }, { phone3:{ date:{x:999} } }, { phone1:{ tape:{ css:"display:none" } } },
     { "phone-FAQ":{ decal1:{ art:"unknown" } } },
+    { phone3:{ names:{ text:"Подменить имена" } } },
+    { "phone-GALLERY":{ copy:{ text:"Подменить историю пары" } } },
+    { "phone-FAQ":{ title:{ text:"Я".repeat(121) } } },
+    { phone3:{ free1:{ text:"x".repeat(401) } } },
+    { phone3:{ free1:{ align:"justify" } } },
+    { "desktop-MAP":{ picture:{ stretchX:-1 } } },
+    { "phone-RSVP":{ title:{ leading:600 } } },
     { "desktop-MAP":{ background:{ color:"url(invalid)" } } },
     { desktop1:{ names:{ font:"url(evil)" } } }]) assert.equal((await submit(bad)).status,400);
   const two = await Promise.all([submit(draft),submit(draft)]);
@@ -488,8 +496,22 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   assert.equal(JSON.parse(value).releases.length,8);
 });
 
+test("Kadr handles resize from either side and rotate through the angle boundary", async () => {
+  const {rotation,stretch} = await import("@/features/admin/ui/transform-math");
+  assert.equal(stretch(100,25,200,1),125);
+  assert.equal(stretch(125,10,100,-1),100);
+  assert.equal(rotation(0,{x:1,y:0},{x:0,y:1},false),90);
+  assert.equal(rotation(5,{x:-1,y:.1},{x:-1,y:-.1},true),15);
+});
+
 test("Kadr supports every chapter and isolates photo variants from shared scenes", async () => {
   const { variant, variants, blockIds, layerProps, backgroundProps, artKeys, fonts } = await import("@/invitations/kadr/layout");
+  const custom = { "desktop-MAP":{title:{size:90,align:"right",leading:135,stretchX:134,stretchY:80}} };
+  const title = layerProps(custom,0,"title","MAP");
+  assert.equal(title.style["--desktop-scale"],"1.34 0.8");
+  assert.equal(title.style["--desktop-leading"],"1.35");
+  assert.equal(title["data-desktop-align"],"right");
+  assert.equal(title["data-phone-align"],undefined);
   assert.equal(new Set(variants).size,34);
   assert.equal(new Set(artKeys).size,32);
   assert.equal(Object.keys(fonts).length,19);

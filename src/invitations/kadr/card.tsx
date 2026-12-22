@@ -1,7 +1,7 @@
 import Image from "next/image";
 import type { Portrait } from "../contract";
 import "./kadr-fonts.module.css";
-import { backgroundProps, layerProps, stickerSlots, variant, type Block, type Layer, type Layout } from "@/invitations/kadr/layout";
+import { backgroundProps, layerProps, stickerSlots, templateText, textSlots, variant, type Block, type Layer, type Layout } from "@/invitations/kadr/layout";
 import s from "./kadr.module.css";
 
 export function Snapshot({frame, eager}: {frame: Portrait; eager?: boolean}) {
@@ -11,10 +11,23 @@ export function Snapshot({frame, eager}: {frame: Portrait; eager?: boolean}) {
   </span>;
 }
 
+// The preview container can be much narrower than the browser window.
+export function wording(layout:Layout | undefined, block:Block, id:Layer, fallback?:string, count=0) {
+  const base = fallback ?? templateText(block,id);
+  const read = (desktop:boolean) => layout?.[variant(desktop,count,block)]?.[id]?.text?.trim() || base;
+  const phone = read(false), desktop = read(true);
+  if (phone===desktop) return phone;
+  return <><span className={s.mobileText}>{phone}</span><span className={s.wideText}>{desktop}</span></>;
+}
+
 export function Decals({ layout, block, count = 0 }: { layout?: Layout; block: Block; count?: number }) {
   if (!layout) return null;
-  return stickerSlots.map(id => ([false,true].some(desktop => layout[variant(desktop,count,block)]?.[id]?.art)
-    ? <span key={id} className={s.decal} aria-hidden="true" {...layerProps(layout,count,id,block)}/> : null));
+  return <>
+    {textSlots.map(id => ([false,true].some(desktop=>layout[variant(desktop,count,block)]?.[id]?.text?.trim())
+      ? <span key={id} className={s.free} {...layerProps(layout,count,id,block)}>{wording(layout,block,id,"",count)}</span> : null))}
+    {stickerSlots.map(id => ([false,true].some(desktop => layout[variant(desktop,count,block)]?.[id]?.art)
+    ? <span key={id} className={s.decal} aria-hidden="true" {...layerProps(layout,count,id,block)}/> : null))}
+  </>;
 }
 
 // Fixed cap height for the two lines of type on the original poster.
@@ -34,7 +47,7 @@ export function Poster({couple:[a,b], date, frames, card, layout}: {
   const stamp = date.match(/^(\d{4})-(\d{2})-(\d{2})/);
   const props = (id: Layer) => layerProps(layout, frames.length, id);
   const title = <span className={s.label} {...props("label")}>
-    {!frames.length && <span aria-hidden className={s.clip} {...props("clip")}/>}Мы женимся
+    {!frames.length && <span aria-hidden className={s.clip} {...props("clip")}/>}{wording(layout,"HERO","label",undefined,frames.length)}
   </span>;
   const Wrapper = card?"span":"div";
   return <Wrapper {...backgroundProps(layout,"HERO",frames.length)} className={s.poster} data-count={frames.length} data-long={long}>

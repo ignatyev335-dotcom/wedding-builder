@@ -1,6 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
 import { variant, type Block, type Layer, type Layout, type Tuning } from "@/invitations/kadr/layout";
-import { WorkshopExample } from "./workshop-example";
+import { WorkshopExample, type Sample } from "./workshop-example";
+import { axes } from "./transform-math";
+import { TransformBox } from "./transform-box";
 import s from "./cover-workshop.module.css";
 
 type Drag = {
@@ -8,26 +10,15 @@ type Drag = {
   inverse: DOMMatrix; centerX: number;
 };
 
-function parentTransform(node: HTMLElement, root: HTMLElement) {
-  let matrix = new DOMMatrix();
-  for (let parent = node.parentElement; parent && parent !== root; parent = parent.parentElement) {
-    if (!parent.dataset.layer) continue;
-    const style = getComputedStyle(parent);
-    const scale = parseFloat(style.scale) || 1;
-    const transform = style.transform === "none" ? new DOMMatrix() : new DOMMatrix(style.transform);
-    matrix = new DOMMatrix().rotate(parseFloat(style.rotate) || 0).scale(scale).multiply(transform).multiply(matrix);
-  }
-  return matrix.inverse();
-}
-
 type CanvasProps = {
+  sample:Sample; write:()=>void; line:number;
   width: number; full: boolean; selected: Layer; count: number; names: [string,string]; welcome: boolean;
   preview: boolean; layout: Layout; group: Partial<Record<Layer,Tuning>>;
   block: Block; jump: { block: Block; layer?: Layer } | null; allEvents: boolean;
-  select: (block:Block,layer: Layer) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
+  select: (block:Block,layer: Layer,index:number) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
 };
 
-export function CoverCanvas({ block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
+export function CoverCanvas({ sample, write, line, block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -53,8 +44,12 @@ export function CoverCanvas({ block, jump, allEvents, width, full, selected, cou
     if (!target || preview) return;
     const items = target.querySelectorAll('[data-layer="'+selected+'"]');
     items.forEach(item=>item.setAttribute("data-focused",""));
+    if (block==="FAQ" && selected==="copy") {
+      const row = items[line]?.closest("details");
+      if (row) row.open = true;
+    }
     return () => items.forEach(item=>item.removeAttribute("data-focused"));
-  },[block,selected,preview,count,welcome,layout,allEvents]);
+  },[block,selected,preview,count,welcome,layout,allEvents,line]);
   useLayoutEffect(() => {
     if (!jump || !box.current || !scene.current) return;
     const section = scene.current.querySelector('[data-vowly-block="'+jump.block+'"]');
@@ -72,17 +67,18 @@ export function CoverCanvas({ block, jump, allEvents, width, full, selected, cou
     const section = (event.target as Element).closest<HTMLElement>("[data-vowly-block]");
     const code = section?.dataset.vowlyBlock as Block | undefined;
     if (!section || !code) return;
-    if (!node) { select(code,code==="HERO" ? "names" : "title"); return; }
+    if (!node) { select(code,code==="HERO" ? "names" : "title",0); return; }
     const layer = node.dataset.layer as Layer;
     const page = event.currentTarget.getBoundingClientRect();
     const rect = node.getBoundingClientRect();
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
-    select(code,layer);
+    const index = Array.from(section.querySelectorAll('[data-layer="'+layer+'"]')).indexOf(node);
+    select(code,layer,index);
     drag.current = {
       id: event.pointerId, left: event.clientX, top: event.clientY, layer, width: page.width,
-      initial: layout[variant(width>=760,count,code)]?.[layer] ?? {}, inverse: parentTransform(node, event.currentTarget),
+      initial: layout[variant(width>=760,count,code)]?.[layer] ?? {}, inverse: axes(node.parentElement, event.currentTarget).inverse(),
       centerX: page.left + page.width/2 - rect.left - rect.width/2,
     };
   }
@@ -91,6 +87,7 @@ export function CoverCanvas({ block, jump, allEvents, width, full, selected, cou
     if (!start || event.pointerId !== start.id) return;
     const dx = event.clientX - start.left;
     const dy = event.clientY - start.top;
+    if (Math.hypot(dx,dy)<2 && !snap) return;
     const centered = !event.altKey && Math.abs(start.centerX - dx) < 4;
     guide(centered);
     const vec = new DOMPoint((centered ? start.centerX : dx)*100/start.width, dy*100/start.width,0,0)
@@ -106,6 +103,7 @@ export function CoverCanvas({ block, jump, allEvents, width, full, selected, cou
       <div className={s.frame} style={{width:width*scale,height:area.page*scale}}>
         <div className={s.scene} ref={scene} style={{ width, transform: "scale("+scale+")" }}
           tabIndex={preview ? -1 : 0} aria-label="Приглашение. Выберите слой и двигайте стрелками"
+          onDoubleClickCapture={()=>{if (!preview) write();}}
           onClickCapture={event=>{
             if (!preview) { event.preventDefault(); event.stopPropagation(); }
           }}
@@ -118,8 +116,9 @@ export function CoverCanvas({ block, jump, allEvents, width, full, selected, cou
             const sign = ["ArrowLeft","ArrowUp"].includes(event.key) ? -1 : 1;
             update(selected, { [key]: (group[selected]?.[key] ?? 0) + step*sign }, event.repeat);
           }}>
-          <WorkshopExample {...{layout,names,count,welcome,after,allEvents}}/>
+          <WorkshopExample {...{sample,layout,names,count,welcome,after,allEvents}}/>
         </div>
+        {!preview && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
         {snap && <i className={s.guide}/>}
       </div>
     </div>
