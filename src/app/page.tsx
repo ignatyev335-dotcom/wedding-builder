@@ -1,3 +1,4 @@
+import { homeSearch, jsonLd } from "@/features/search/public-search";
 import { publishedLayout } from "@/features/admin/server/template-layout";
 import type { Metadata } from "next";
 import { Landing } from "@/features/landing/landing";
@@ -5,17 +6,18 @@ import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/p
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "Свадебное приглашение онлайн · Пара зовёт",
+  title: homeSearch.title,
   verification: { yandex: "d0280a3817075613" },
   alternates: { canonical: "https://parazovet.ru/" },
   openGraph: {
-    title: "Пара зовёт · Свадебные приглашения онлайн",
-    description: "Выберите дизайн, добавьте фото и отправьте гостям одну ссылку.",
+    title: homeSearch.title,
+    description: homeSearch.description,
+    siteName: homeSearch.schema.name,
     url: "https://parazovet.ru/",
     images: ["https://parazovet.ru/vowly/landing/veil.webp"],
     locale: "ru_RU",
   },
-  description: "Создайте бесплатное свадебное приглашение с вашими фотографиями, музыкой и программой дня. Отправьте ссылку и соберите ответы гостей.",
+  description: homeSearch.description,
 };
 
 export default async function HomePage() {
@@ -24,5 +26,8 @@ export default async function HomePage() {
   const copy = Object.fromEntries(Object.entries(visual.landing).filter(([field, value]) =>
     typeof value === "string" && value !== defaults[field as keyof typeof defaults],
   ));
-  return <Landing copy={copy} layout={await publishedLayout().catch(() => undefined)} />;
+  return <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(homeSearch.schema) }} />
+    <Landing copy={copy} layout={await publishedLayout().catch(() => undefined)} />
+  </>;
 }

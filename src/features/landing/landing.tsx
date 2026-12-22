@@ -1,3 +1,4 @@
+import { MenuLabel } from "@/features/search/menu-label";
 import Image from "next/image";
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
@@ -34,7 +35,7 @@ export function Landing({ copy = {}, layout }: { copy?: Copy; layout?: import("@
     <ProductPreviewBridge screen="landing"/>
     <PageMotion/>
     <section className={s.hero} data-product-section="hero">
-      <div className={s.heroImage}><Image src="/vowly/landing/veil.webp" fill preload unoptimized alt=""/><span aria-hidden="true">Вдвоём</span></div>
+      <div className={s.heroImage}><Image src="/vowly/landing/veil.webp" fill preload unoptimized alt=""/><MenuLabel decorative>Вдвоём</MenuLabel></div>
       <SiteHeader/>
       <div className={s.words} data-enter>
         <p className={s.label} data-product-field="landing.badge">{copy.badge || "Онлайн-конструктор"}</p>
@@ -110,32 +111,32 @@ export function Landing({ copy = {}, layout }: { copy?: Copy; layout?: import("@
         <summary>{question}<Plus size={19} aria-hidden /></summary><p>{answer}</p>
       </details>)}</div>
     </section>
-    <section className={s.finale} data-product-section="final">
+    <section data-nosnippet="" className={s.finale} data-product-section="final">
       <h2>Теперь <em>ваша история</em></h2>
       <a href="/create" className={s.primary}>Создать приглашение <ArrowRight size={18}/></a>
     </section>
     <footer className={s.footer}>
       <div>
-        <a className={s.brand} href="#top" aria-label="Пара зовёт, наверх">пара зовёт.</a>
-        <span>Свадебные приглашения онлайн</span>
+        <a className={s.brand} href="#top" aria-label="Пара зовёт, наверх"><MenuLabel>пара зовёт.</MenuLabel></a>
+        <MenuLabel>Свадебные приглашения онлайн</MenuLabel>
       </div>
       <nav aria-label="О сервисе">
-        <strong>Сервис</strong>
-        <a href="#templates">Оформление</a>
-        <a href="#how">Как это работает</a>
-        <a href="#faq">Частые вопросы</a>
-        <Link prefetch={false} href="/articles">Статьи</Link>
-        <Link prefetch={false} href="/tools">Полезные инструменты</Link>
-        <a href="/dashboard">Личный кабинет</a>
+        <strong><MenuLabel>Сервис</MenuLabel></strong>
+        <a href="#templates"><MenuLabel>Оформление</MenuLabel></a>
+        <a href="#how"><MenuLabel>Как это работает</MenuLabel></a>
+        <a href="#faq"><MenuLabel>Частые вопросы</MenuLabel></a>
+        <Link prefetch={false} href="/articles"><MenuLabel>Статьи</MenuLabel></Link>
+        <Link prefetch={false} href="/tools"><MenuLabel>Полезные инструменты</MenuLabel></Link>
+        <a href="/dashboard"><MenuLabel>Личный кабинет</MenuLabel></a>
       </nav>
       <nav aria-label="Документы">
-        <strong>Документы</strong>
-        <a href="/privacy">Политика конфиденциальности</a>
-        <a href="/terms">Условия использования</a>
-        <a href="/privacy#guests">Данные гостей</a>
-        <a href="/privacy#cookies">Cookie и статистика</a>
+        <strong><MenuLabel>Документы</MenuLabel></strong>
+        <a href="/privacy"><MenuLabel>Политика конфиденциальности</MenuLabel></a>
+        <a href="/terms"><MenuLabel>Условия использования</MenuLabel></a>
+        <a href="/privacy#guests"><MenuLabel>Данные гостей</MenuLabel></a>
+        <a href="/privacy#cookies"><MenuLabel>Cookie и статистика</MenuLabel></a>
       </nav>
-      <div className={s.baseline}><span>© Пара зовёт</span><a href="#top">Наверх ↑</a></div>
+      <div className={s.baseline}><MenuLabel>© Пара зовёт</MenuLabel><a href="#top"><MenuLabel>Наверх ↑</MenuLabel></a></div>
     </footer>
   </main>;
 }

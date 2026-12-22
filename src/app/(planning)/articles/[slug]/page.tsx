@@ -1,3 +1,4 @@
+import { articleSearch, jsonLd } from "@/features/search/public-search";
 import { Fragment } from "react";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,20 +17,23 @@ async function getArticle({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props) {
-  const { title, intro, slug, image, published } = await getArticle(props);
-  const canonical = "https://parazovet.ru/articles/" + slug;
+  const article = await getArticle(props);
+  const { title, intro, published } = article;
+  const { canonical, schema } = articleSearch(article);
   return { title: title + " · Пара зовёт", description: intro, alternates: { canonical },
     openGraph: { type: "article", url: canonical, title, description: intro, publishedTime: published,
-      images: image ? ["https://parazovet.ru" + image.src] : [] } };
+      siteName: schema.isPartOf.name, images: schema.image ?? [] } };
 }
 
 export default async function ArticlePage(props: Props) {
   const article = await getArticle(props);
+  const { schema } = articleSearch(article);
   const related = articles.filter(item => item.topic === article.topic);
   const pool = related.length > 1 ? related : articles;
   const next = pool.length > 1 ? pool[(pool.indexOf(article) + 1) % pool.length] : null;
   const tool = tools.find(item => item.slug === article.tool);
   return <article className={s.story}>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
     <Link prefetch={false} className={s.back} href="/articles"><ArrowLeft size={16}/> Все статьи</Link>
     <h1>{article.title}</h1>
     <p>{article.lead}</p>

@@ -1,3 +1,4 @@
+import { MenuLabel } from "@/features/search/menu-label";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { SiteHeader } from "@/features/landing/site-header";
@@ -8,10 +9,10 @@ export default function PlanningLayout({ children }: { children: ReactNode }) {
     <SiteHeader/>
     <main>{children}</main>
     <footer>
-      <Link prefetch={false} href="/">Пара зовёт</Link>
-      <Link prefetch={false} href="/create">Создать приглашение</Link>
-      <Link prefetch={false} href="/privacy">Конфиденциальность</Link>
-      <Link prefetch={false} href="/terms">Условия</Link>
+      <Link prefetch={false} href="/"><MenuLabel>Пара зовёт</MenuLabel></Link>
+      <Link prefetch={false} href="/create"><MenuLabel>Создать приглашение</MenuLabel></Link>
+      <Link prefetch={false} href="/privacy"><MenuLabel>Конфиденциальность</MenuLabel></Link>
+      <Link prefetch={false} href="/terms"><MenuLabel>Условия</MenuLabel></Link>
     </footer>
   </div>;
 }
