@@ -1,5 +1,7 @@
 "use client";
 
+import { blockSpacing } from "../block-spacing";
+import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import Link from "next/link";
@@ -40,7 +42,7 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
   const {contact,venue,travel,dress,wishes,thanks,couple}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
-  if(thanks && !rehearsal)return <article className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" lang="ru">
+  if(thanks && !rehearsal)return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" lang="ru">
     <section data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} id={prefix+"POST_WEDDING"} className={s.after}>
       {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
       <div>{art("star",s.star)}<h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING||"Спасибо!",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
@@ -54,7 +56,7 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
     TIMELINE:[s.agenda,<><h2 {...part("TIMELINE","title")}>{words("TIMELINE","title",h.TIMELINE||"Программа дня",!demo && !!h?.TIMELINE)}</h2>
       <ol>{d.schedule.map(({time,title,icon},i)=><li key={i}>
         <div><ProgramIcon layout={layout} title={title} icon={icon} theme="flash"/></div>
-        <time {...part("TIMELINE","caption")}>{time}</time><span {...part("TIMELINE","copy")}>{title}</span></li>)}</ol></>],
+        <time {...part("TIMELINE","caption",i)}>{time}</time><span {...part("TIMELINE","copy",i)}>{title}</span></li>)}</ol></>],
     DRESS_CODE:[s.dress,<><h2 {...part("DRESS_CODE","title")}>{words("DRESS_CODE","title",h.DRESS_CODE||"Дресс-код",!demo && !!h?.DRESS_CODE)}</h2>
       {dress.colors.length>0 && <div className={s.fabrics} {...part("DRESS_CODE","picture")}>
         {dress.colors.map((color,i)=><span key={i} style={{backgroundColor:color}} role="img"
@@ -82,7 +84,7 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
   const looks=dress.photos.length>0 && <div className={s.looks}>
     {dress.photos.map((src,i)=><Image key={i} unoptimized src={src} width={376} height={1024} alt={"Пример наряда "+(i+1)}/>)}
   </div>;
-  return <article className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" lang="ru">
+  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" lang="ru">
     {!rehearsal && <section data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"} className={s.hero}>
       <div className={s.picture} {...part("HERO","strip")}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
       {art("lip",s.lip)}{art("star",s.star)}
@@ -93,7 +95,7 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
       const side=pairs[code]===chapters[i+1] && pairs[code]?"left":pairs[chapters[i-1]]===code?"right":undefined;
       return <section key={code} id={prefix+code} data-vowly-block={code} {...sheet(code)} data-side={side}
         style={{...sheet(code).style,"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
-        {scenes[code][1]}{code==="DRESS_CODE" && looks}{extras(code)}{edit?.(code)}
+        {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{code==="DRESS_CODE" && looks}{extras(code)}{edit?.(code)}
       </section>;
     })}
     {!rehearsal && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>{art("star",s.star)}<h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/>{art("lip",s.stamp)}{brand}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}

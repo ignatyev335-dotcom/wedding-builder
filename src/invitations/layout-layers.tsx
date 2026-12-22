@@ -1,15 +1,16 @@
 import type { ReactNode } from "react";
 import { AnchoredDecal } from "./kadr/anchored-decal";
-import { backgroundProps, layerProps, variant, textSlots, stickerSlots, type Block, type Layout, type Layer } from "./kadr/layout";
+import { isTimelineRow, rowValue, backgroundProps, layerProps, variant, textSlots, stickerSlots, type Block, type Layout, type Layer } from "./kadr/layout";
 import "./kadr/kadr-fonts.module.css";
 import s from "./layout-layers.module.css";
 
 // Use the original elements, including the calendar, rather than replacing the design with a generic poster.
 export function designLayers(layout?:Layout, count=1) {
-  const part = (block:Block, id:Layer) => {
-    const p = layerProps(layout,count,id,block);
+  const part = (block:Block, id:Layer, index=0) => {
+    const p = layerProps(layout,count,id,block,index);
     for(const device of ["phone","desktop"] as const) {
-      const t=layout?.[variant(device==="desktop",count,block)]?.[id];
+      const entry=layout?.[variant(device==="desktop",count,block)]?.[id];
+      const t=isTimelineRow(block,id) ? rowValue(entry,index) : entry;
       if(!t) continue;
       const scale=(t.size??100)/100;
       Object.assign(p.style,{["--"+device+"-scale"]:scale*(t.stretchX??100)/100+" "+scale*(t.stretchY??100)/100});

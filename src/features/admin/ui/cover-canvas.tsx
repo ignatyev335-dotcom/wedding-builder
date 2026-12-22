@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { variant, type Block, type Layer, type Layout, type Tuning } from "@/invitations/kadr/layout";
+import { isTimelineRow, rowValue, variant, type Block, type Layer, type Layout, type Tuning } from "@/invitations/kadr/layout";
 import { WorkshopExample, type Sample } from "./workshop-example";
 import { axes } from "./transform-math";
 import { TransformBox } from "./transform-box";
@@ -44,7 +44,9 @@ export function CoverCanvas({ data, boundary, demoMode, active, sample, write, l
     const target = scene.current?.querySelector('[data-vowly-block="'+block+'"]');
     if (!target || demoMode || preview || !active) return;
     const items = target.querySelectorAll('[data-layer="'+selected+'"]');
-    items.forEach(item=>item.setAttribute("data-focused",""));
+    items.forEach((item,i)=>{
+      if (!isTimelineRow(block,selected) || i===line) item.setAttribute("data-focused","");
+    });
     if (block==="FAQ" && selected==="copy") {
       const row = items[line]?.closest("details");
       if (row) row.open = true;
@@ -79,10 +81,11 @@ export function CoverCanvas({ data, boundary, demoMode, active, sample, write, l
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     const index = Array.from(section.querySelectorAll('[data-layer="'+layer+'"]')).indexOf(node);
+    const entry=layout[variant(width>=boundary,count,code)]?.[layer];
     select(code,layer,index,width);
     drag.current = {
       id: event.pointerId, left: event.clientX, top: event.clientY, layer, width: page.width,
-      initial: layout[variant(width>=boundary,count,code)]?.[layer] ?? {}, inverse: axes(node.parentElement, event.currentTarget).inverse(),
+      initial: (isTimelineRow(code,layer) ? rowValue(entry,index) : entry) ?? {}, inverse: axes(node.parentElement, event.currentTarget).inverse(),
       centerX: page.left + page.width/2 - rect.left - rect.width/2,
     };
   }

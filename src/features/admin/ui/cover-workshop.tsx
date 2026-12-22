@@ -4,7 +4,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Camera, Check, Clock, Copy, Gift, Heart, HelpCircle, Images, Mail, MapPin, Palette, Phone, List, Bus, Film, ClipboardCheck } from "lucide-react";
 import { ArrowLeft, ChevronDown, Columns2, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
-import { blockIds, blocks, drawings, isTextSlot, limits, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
+import { StoryPhotos } from "@/invitations/story-gallery";
+import { galleryStyles, spacingRange, type GalleryStyle, isTimelineRow, rowValue, withRow, blockIds, blocks, drawings, isTextSlot, limits, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
 import { CoverSamples, exampleValues, schedule } from "./workshop-example";
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { showcase, type DemoContent } from "@/features/onboarding/lib/demo-content";
@@ -82,7 +83,10 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
   const desktop = width >= boundary;
   const key = variant(desktop,count,block);
   const { current, past, future } = history;
-  const group = current[key] ?? {};
+  const raw = current[key] ?? {};
+  const group = block==="TIMELINE" ? {
+    ...raw, caption:rowValue(raw.caption,line), copy:rowValue(raw.copy,line),
+  } : raw;
   const layoutDirty = !equal(server.draft,current);
   const demoDirty=JSON.stringify(server.demoDraft ?? server.demo ?? {})!==JSON.stringify(demo);
   const dirty=demoMode ? demoDirty : layoutDirty;
@@ -90,7 +94,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
   const release = server.releases[0];
   const unpublished = demoMode ? JSON.stringify(server.demo ?? {})!==JSON.stringify(demo) : !equal(release?.layout ?? {},current);
   const list = availableLayers(block,desktop,count,group,allEvents,edition,schedule(data,false).flatMap(({icon})=>icon==="none"?[]:[icon]));
-  if (block==="GALLERY" && !example.story.trim() && list.includes("copy") && edition!=="SEA")
+  if (block==="GALLERY" && !example.story.trim() && list.includes("copy") && (edition!=="SEA" || group.background?.gallery))
     list.splice(list.indexOf("copy"),1);
   const selected = list.includes(chosen) ? chosen : list[0];
   const value = group[selected] ?? {};
@@ -185,8 +189,23 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
     if (redo && future.length) record({ current:future[0], past:[...past,current], future:future.slice(1) });
     notify("");
   }
+  function setGallery(mode?:GalleryStyle) {
+    const layout={...current};
+    for (const device of ["phone-GALLERY","desktop-GALLERY"] as const) {
+      const group={...current[device]};
+      const background={...group.background};
+      if (mode) background.gallery=mode;
+      else delete background.gallery;
+      if (Object.keys(background).length) group.background=background;
+      else delete group.background;
+      if (Object.keys(group).length) layout[device]=group;
+      else delete layout[device];
+    }
+    change(layout);
+    scroll({block:"GALLERY",layer:"picture"});
+  }
   function edit(layer: Layer, values: Tuning, merge = false) {
-    const next = { ...group };
+    const next = { ...raw };
     const tuning: Tuning = { ...group[layer], ...values };
     for (const prop of Object.keys(limits) as Property[]) {
       const n = tuning[prop];
@@ -195,18 +214,34 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
       tuning[prop] = Math.min(max,Math.max(min, Math.round(n*100)/100));
       if (prop!=="leading" && tuning[prop] === normal(prop)) delete tuning[prop];
     }
+    if (tuning.spacing===100) delete tuning.spacing;
     if (!tuning.anchor) delete tuning.anchor;
     if (!tuning.font) delete tuning.font;
     if (tuning.color===undefined) delete tuning.color;
     if (tuning.align===undefined) delete tuning.align;
     if (tuning.text===undefined) delete tuning.text;
-    if (Object.keys(values).length && Object.keys(tuning).length) next[layer] = tuning;
+    if (isTimelineRow(block,layer)) {
+      const entry=withRow(raw[layer],line,Object.keys(values).length ? tuning : undefined);
+      if (entry) next[layer]=entry;
+      else delete next[layer];
+    } else if (Object.keys(values).length && Object.keys(tuning).length) next[layer] = tuning;
     else delete next[layer];
     const placement = isSticker(layer) && !group[layer]?.art && next[layer]?.art
       ? suggestOtherPlacement(workarea.current,block,layer,!desktop) : undefined;
     const layout = isSticker(layer) ? editDecoration(current,key,layer,next[layer],placement) : { ...current,[key]:next };
     if (!Object.keys(next).length) delete layout[key];
-    change(layout, merge ? key + layer + Object.keys(values).join() : "");
+    if (edition==="SVET" && desktop && (block==="FAQ" || block==="RSVP") && values.spacing!==undefined) {
+      const pair=block==="FAQ" ? "desktop-RSVP" : "desktop-FAQ";
+      const sibling={...layout[pair]};
+      const bg={...sibling.background};
+      if (tuning.spacing) bg.spacing=tuning.spacing;
+      else delete bg.spacing;
+      if (Object.keys(bg).length) sibling.background=bg;
+      else delete sibling.background;
+      if (Object.keys(sibling).length) layout[pair]=sibling;
+      else delete layout[pair];
+    }
+    change(layout, merge ? key + layer + line + Object.keys(values).join() : "");
   }
   function insertText() {
     if (!spareText) return;
@@ -377,13 +412,40 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
               onChange={event=>edit("background",{color:event.target.value},true)}/>
             Фон
           </label>
-          {group.background && <button className={s.clearPaper} aria-label="Вернуть исходный фон"
-            title="Вернуть исходный фон" onClick={()=>edit("background",{})}><RotateCcw/></button>}
+          {group.background?.color && <button className={s.clearPaper} aria-label="Вернуть исходный фон"
+            title="Вернуть исходный фон" onClick={()=>edit("background",{color:undefined})}><RotateCcw/></button>}
           <button type="button" className={s.add} disabled={!spareText} onClick={insertText}
             title={spareText ? "Добавить надпись" : "Заняты все три надписи"}>+ Текст</button>
           <button type="button" className={s.add} disabled={!spare} title={spare ? "Добавить декор" : "Заняты все три слоя декора"}
             onClick={()=>spare && graphics(spare)}>+ Декор</button>
         </div>
+        <div className={s.blockSpace}>
+          <label>Высота блока
+            <input type="range" min={spacingRange[0]} max={spacingRange[1]} step={5}
+              aria-label="Высота блока" value={group.background?.spacing ?? 100}
+              onChange={e=>edit("background",{spacing:Number(e.target.value)},true)}/>
+          </label>
+          <button type="button" disabled={!group.background?.spacing} aria-label="Вернуть исходную высоту"
+            title="Вернуть исходную высоту" onClick={()=>edit("background",{spacing:100})}>
+            {group.background?.spacing ?? 100}% <RotateCcw/>
+          </button>
+        </div>
+        {desktop && group.background?.spacing && block!=="HERO" && block!=="POST_WEDDING" && block!=="FOOTER" && <small className={s.spacingNote}>
+          В двух колонках меняются отступы. Общая высота ряда зависит от большей колонки.
+        </small>}
+        {block==="GALLERY" && <details className={s.compositions} open>
+          <summary>Фотоистория · {group.background?.gallery ? galleryStyles[group.background.gallery] : "Как в шаблоне"}</summary>
+          <div>
+            <button type="button" aria-pressed={!group.background?.gallery} onClick={()=>setGallery()}>
+              <Images/>Как в шаблоне
+            </button>
+            {(Object.keys(galleryStyles) as GalleryStyle[]).map(mode=>
+              <button type="button" key={mode} aria-pressed={group.background?.gallery===mode} onClick={()=>setGallery(mode)}>
+                <span><StoryPhotos photos={data.galleryPhotos} mode={mode}/></span>{galleryStyles[mode]}
+              </button>)}
+          </div>
+          <small>Для телефона и компьютера. Состав зависит от числа фото.</small>
+        </details>}
         {decoration && <div className={s.screens}>
           <div><Smartphone/><Monitor/>
             <strong>{shared ? "На обоих экранах" : "Разные рисунки"}</strong>
@@ -396,10 +458,10 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
           </button>}
         </div>}
         <div className={s.layerName}>Слой</div>
-        <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>visit(block,event.target.value as Layer)}>
+        <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>visit(block,event.target.value as Layer,isTimelineRow(block,selected) && isTimelineRow(block,event.target.value as Layer) ? line : 0)}>
           {list.map(id=><option key={id} value={id}>{title(id)}</option>)}
         </select>
-        <Controls board={workarea} label={title(selected)} {...{sampleValues,edition}} eventCount={data.timelineEvents.length} line={line} chooseLine={chooseLine} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected} layer={selected} value={value} width={width}
+        <Controls board={workarea} label={title(selected)} {...{sampleValues,edition}} eventCount={data.timelineEvents.length} line={line} chooseLine={i=>visit(block,selected,i)} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected+line} layer={selected} value={value} width={width}
           reset={()=>edit(selected,{})} update={(values,merge)=>edit(selected,values,merge)}>
           {decoration && <DecalAnchor host={workarea} {...{value,list,block,count}} update={patch=>edit(selected,patch)}/>}
         </Controls>

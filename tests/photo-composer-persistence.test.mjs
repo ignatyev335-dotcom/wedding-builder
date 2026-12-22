@@ -667,3 +667,26 @@ test("Kadr supports every chapter and isolates photo variants from shared scenes
   assert.equal(layerProps(opts,0,"title","WELCOME").style["--phone-font"],fonts.Marck);
   assert.deepEqual(layerProps(opts,0,"title","FAQ").style,{});
 });
+
+test("workshop isolates schedule rows and restores inherited column settings", async () => {
+  const { layerProps, withRow } = await import("@/invitations/kadr/layout");
+  const { command } = await import("@/features/admin/server/template-layout");
+  const column = { x: 2, color: "#012345" };
+  const entry = withRow(column, 1, { ...column, x: 9 });
+  const layout = { "phone-TIMELINE": { caption: entry }, "desktop-TIMELINE": { caption: column } };
+  const style = i => layerProps(layout, 0, "caption", "TIMELINE", i).style;
+  assert.deepEqual([0,1,2].map(i=>style(i)["--phone-move"]), ["2cqw 0cqw","9cqw 0cqw","2cqw 0cqw"]);
+  assert.equal(style(1)["--desktop-move"], "2cqw 0cqw");
+  assert.deepEqual(withRow(entry, 1), column);
+  assert.equal(withRow(withRow(undefined, 2, {y:3}), 2), undefined);
+  const valid = layout => command.safeParse({ action:"publish", revision:0, layout }).success;
+  assert.ok(valid(layout));
+  const album = {"phone-GALLERY":{background:{gallery:"arch",spacing:125}}};
+  assert.ok(!valid(album));
+  assert.ok(valid({...album,"desktop-GALLERY":{background:{gallery:"arch"}}}));
+  assert.ok(!valid({"phone-MAP":{caption:entry}}));
+  assert.ok(!valid({"phone-TIMELINE":{copy:{rows:{"-1":{x:1}}}}}));
+  assert.ok(!valid({"phone-TIMELINE":{copy:{rows:{0:{x:999}}}}}));
+  assert.ok(!valid({"phone-MAP":{background:{gallery:"arch"}}}));
+  assert.ok(!valid({"phone-GALLERY":{background:{spacing:999}}}));
+});

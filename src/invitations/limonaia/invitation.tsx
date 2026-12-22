@@ -1,5 +1,7 @@
 "use client";
 
+import { blockSpacing } from "../block-spacing";
+import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import { useGalleryFrame } from "../gallery-frame";
@@ -165,7 +167,7 @@ export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,re
     TIMELINE:[s.menu,<><h2 {...part("TIMELINE","title")}>{words("TIMELINE","title",h.TIMELINE||"Программа дня",!demo && !!h?.TIMELINE)}</h2>
       <ol>{d.schedule.map(({time,title,icon},i)=><li key={i}>
         {icon==="none"?<span/>:<ProgramIcon layout={layout} title={title} icon={icon} theme="limonaia"/>}
-        <time {...part("TIMELINE","caption")}>{time}</time><span {...part("TIMELINE","copy")}>{title}</span>
+        <time {...part("TIMELINE","caption",i)}>{time}</time><span {...part("TIMELINE","copy",i)}>{title}</span>
       </li>)}</ol>{art("sun",s.divider)}</>],
     MAP:[s.place,<><h2 {...part("MAP","title")}>{words("MAP","title",h.MAP||"Место встречи",!demo && !!h?.MAP)}</h2>
       {venue.photo ? <figure><Image {...part("MAP","picture")} data-venue-photo="" unoptimized width={860} height={640} alt="Фото площадки" src={venue.photo}/>{art("branch")}</figure> : art("village",s.village)}
@@ -195,7 +197,7 @@ export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,re
     RSVP:[s.reply,<>{art("vows")}<h2 {...part("RSVP","title")}>{words("RSVP","title",h.RSVP||d.question,!demo && !!h?.RSVP)}</h2>
       {rehearsal&&!d.chapters.includes("RSVP")&&<p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}{layout ? <div {...part("RSVP","copy")}>{reply}</div> : reply}</>],
   };
-  return <article className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="limonaia" lang="ru">
+  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="limonaia" lang="ru">
     {!rehearsal && !thanks && <section data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"} className={s.hero}>
       <div className={s.shot} {...part("HERO","strip")}>
         <div className={s.crop}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
@@ -217,7 +219,7 @@ export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,re
       const side=pairs[code] && pairs[code]===chapters[i+1]?"left":pairs[chapters[i-1]]===code?"right":undefined;
       return <section key={code} id={prefix+code} data-vowly-block={code} {...sheet(code)} data-side={side}
         style={{...sheet(code).style,"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
-        {scenes[code][1]}{extras(code)}{edit?.(code)}
+        {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
       </section>;
     })}
     {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}><h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><p><Names layer={part("FOOTER","caption")} s={s} couple={couple}/></p>{brand}{art("coast")}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}

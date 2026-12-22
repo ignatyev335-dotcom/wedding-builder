@@ -2,6 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { blockSpacing } from "../block-spacing";
+import { StoryGallery } from "../story-gallery";
 import { useState, type ReactNode } from "react";
 import type { Chapter, Presentation } from "../contract";
 import { Countdown } from "../interactive-scenes";
@@ -33,7 +35,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple,strip=[]}=d;
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
   const names=couple.filter(Boolean).join(" и ");
-  const layer = (block:Block, id:Layer) => layerProps(layout,0,id,block);
+  const layer = (block:Block, id:Layer, index=0) => layerProps(layout,0,id,block,index);
   function heading(code:Exclude<Block,"HERO"|"COUNTDOWN"|"WELCOME">) {
     if (!demo && h?.[code]) return h[code];
     if (code==="COORDINATOR" && c.role && c.role!=="Координатор") return h?.[code] || c.role;
@@ -53,7 +55,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
         const kind=icon??eventArt(title);
         return <li key={i}>
           <span {...(kind!=="none" && layer("TIMELINE",kind))}>{ink(kind)??<EventSymbol icon={kind}/>}</span>
-          <time {...layer("TIMELINE","caption")}>{time}</time><span {...layer("TIMELINE","copy")}>{title}</span>
+          <time {...layer("TIMELINE","caption",i)}>{time}</time><span {...layer("TIMELINE","copy",i)}>{title}</span>
         </li>;
       })}</ol>
     </div>,
@@ -108,7 +110,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
     </div>,
   };
   const page=(code:Chapter)=><section key={code} className={s.chapter} {...backgroundProps(layout,code)} data-vowly-block={code} id={prefix+code}>
-    {chapters[code]}<Decals block={code} layout={layout}/>{edit?.(code)}
+    {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{chapters[code]}</StoryGallery> : chapters[code]}<Decals block={code} layout={layout}/>{edit?.(code)}
   </section>;
   const rows:ReactNode[]=[];
   for(let i=0;i<order.length;i++){
@@ -118,7 +120,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
       i++;
     } else rows.push(page(a));
   }
-  return <article className={s.page} data-edition="kadr" lang="ru">
+  return <article ref={blockSpacing(layout)} className={s.page} data-edition="kadr" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...backgroundProps(layout,"POST_WEDDING")} data-vowly-block="POST_WEDDING" data-photo={!!portrait} id={prefix+"POST_WEDDING"}>
         <h1 {...layer("POST_WEDDING","title")}>{heading("POST_WEDDING")}</h1>

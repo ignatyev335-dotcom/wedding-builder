@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { canPin, points, targets, type Point } from "@/invitations/kadr/anchors";
-import { stickerSlots, alignments, artKeys, fonts, layers, limits, variants, isTextSlot, templateText, type Block, type Layer, type Workshop } from "@/invitations/kadr/layout";
+import { galleryStyles, isTimelineRow, spacingRange, stickerSlots, alignments, artKeys, fonts, layers, limits, variants, isTextSlot, templateText, type Block, type Layer, type Workshop } from "@/invitations/kadr/layout";
 
 import { cleanSeedDate, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { editionForSlug } from "@/invitations/registry";
@@ -22,7 +22,7 @@ const demo = z.strictObject({
   faq:z.array(z.strictObject({question:title,answer:message})).min(1).max(15),
 }).partial();
 const bound = ([min,max]: readonly [number,number]) => z.number().min(min).max(max).optional();
-const tuning = z.strictObject({
+const adjustment = z.strictObject({
   x: bound(limits.x), y: bound(limits.y), size: bound(limits.size), angle: bound(limits.angle),
   stretchX: bound(limits.stretchX), stretchY: bound(limits.stretchY), leading: bound(limits.leading),
   anchor: z.strictObject({target:z.enum(targets),point:z.enum(Object.keys(points) as Point[])}).optional(),
@@ -30,15 +30,25 @@ const tuning = z.strictObject({
   opacity: bound(limits.opacity), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
   font: z.enum(fontsAsKeys()).optional(), art: z.enum(artKeys).optional(),
 });
+const tuning = adjustment.extend({
+  rows: z.record(z.string().regex(/^(?:[0-9]|[1-4][0-9])$/),
+    adjustment.omit({art:true, anchor:true, text:true})).optional(),
+  spacing: bound(spacingRange),
+  gallery: z.enum(Object.keys(galleryStyles) as (keyof typeof galleryStyles)[]).optional(),
+});
 function fontsAsKeys() {
   return Object.keys(fonts) as (keyof typeof fonts)[];
 }
 const layout = z.partialRecord(z.enum(variants), z.partialRecord(z.enum(layers), tuning)).refine(layout =>
+  layout["phone-GALLERY"]?.background?.gallery===layout["desktop-GALLERY"]?.background?.gallery &&
   Object.entries(layout).every(([key, group]) => {
     if (!group) return false;
     const block = (key.split("-")[1] ?? "HERO") as Block;
     const count = Number(key.slice(-1));
     return Object.entries(group).every(([id,entry]) => {
+      if (entry.rows && !isTimelineRow(block,id as Layer)) return false;
+      if (entry.spacing!==undefined && id!=="background") return false;
+      if (entry.gallery && (block!=="GALLERY" || id!=="background")) return false;
       if (entry.anchor && (!entry.art || !stickerSlots.some(slot=>slot===id)
         || !canPin(block,count,entry.anchor.target))) return false;
       return entry.text===undefined || isTextSlot(id as Layer)

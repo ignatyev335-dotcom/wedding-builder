@@ -53,8 +53,9 @@ export function TextControls({board,sampleValues,eventCount,edition,block,layer,
           onClick={()=>input ? updateSample({...sample,[input]:sampleValues[input]}) : update({text:undefined})}><RotateCcw/></button>}
       </div>
       {rows && <select aria-label="Строка примера" value={index} onChange={event=>chooseLine(+event.target.value)}>
-        {rows.map((_,i)=><option key={i} value={i}>{block==="TIMELINE" ? "Событие " : "Вопрос "}{i+1}</option>)}
+        {rows.map((_,i)=><option key={i} value={i}>{block==="TIMELINE" ? "Событие " : "Вопрос "}{i+1}{block==="TIMELINE" && " · "+rows[i].slice(0,32)}</option>)}
       </select>}
+      {rows && block==="TIMELINE" && <small>Стиль и позиция только для строки №{index+1}.</small>}
       {personal ? <div className={s.fields}>{names.map((n,i)=><input key={i} maxLength={32}
         aria-label={i ? "Имя 2" : "Имя 1"} value={n} onChange={e=>rename(i ? [names[0],e.target.value] : [e.target.value,n])}/>)}</div>
         : input==="date" ? <input type="date" aria-label="Дата в примере" value={sample.date}

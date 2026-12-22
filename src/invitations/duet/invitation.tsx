@@ -1,3 +1,5 @@
+import { blockSpacing } from "../block-spacing";
+import { StoryGallery } from "../story-gallery";
 import { MessageCircle, Phone } from "lucide-react";
 import { Calendar, Countdown, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -5,7 +7,7 @@ import Image from "next/image";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
 import Link from "next/link";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
 import type { Chapter, Presentation } from "../contract";
 import s from "./duet.module.css";
@@ -49,7 +51,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
     TIMELINE:<div className={s.program}>
       <div>{title("TIMELINE","Программа дня")}</div>
       <ol>{d.schedule.map(({time,title,icon},index)=>
-        <li key={index}><time {...part("TIMELINE","caption")}>{time}</time><span><ProgramIcon layout={layout} theme="duet" icon={icon} title={title} size={24}/>{layout ? <bdi {...part("TIMELINE","copy")}>{title}</bdi> : title}</span></li>)}</ol>
+        <li key={index}><time {...part("TIMELINE","caption",index)}>{time}</time><span><ProgramIcon layout={layout} theme="duet" icon={icon} title={title} size={24}/>{layout ? <bdi {...part("TIMELINE","copy",index)}>{title}</bdi> : title}</span></li>)}</ol>
     </div>,
     MAP:<div className={s.venue}>
       {venue.photo && <Image {...part("MAP","picture")} data-venue-photo="" src={venue.photo} width={1100} height={780} alt="Фото площадки" unoptimized/>}
@@ -95,7 +97,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
       {layout ? <div {...part("RSVP","copy")}>{reply}</div> : reply}
     </div>,
   };
-  return <article className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="duet"
+  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="duet"
       data-finish={finish} style={palette} lang="ru">
     {!rehearsal && (!thanks || (finish!=="MINIMAL" && d.portrait)) && <section className={s.hero} data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"}>{cover}{extras("HERO")}{edit?.("HERO")}</section>}
     {!rehearsal && thanks && <section className={s.scene} data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} id={prefix+"POST_WEDDING"}>
@@ -106,7 +108,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
       </div>{extras("POST_WEDDING")}
     </section>}
     {chapters.map(code=><section className={s.scene} data-vowly-block={code} {...sheet(code)} key={code} id={prefix+code}>
-      <Fragment key={code}>{scenes[code]}</Fragment>{extras(code)}{edit?.(code)}
+      {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code]}</StoryGallery> : scenes[code]}{extras(code)}{edit?.(code)}
     </section>)}
     {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>
       <small {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</small><p><Names layer={part("FOOTER","caption")} s={s} couple={d.couple}/></p>

@@ -106,7 +106,36 @@ export function sprite(id: Art) {
 }
 export const limits = { x: [-65,65], y: [-85,85], size: [40,180], stretchX: [25,250], stretchY: [25,250], leading: [75,240], angle: [-90,90], opacity: [0,100] } as const;
 export type Property = keyof typeof limits;
-export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art; anchor?: Anchor; text?: string; align?: typeof alignments[number] };
+export const galleryStyles = {
+  panorama:"Панорама", arch:"Арка", pair:"Диптих", trio:"Триптих",
+  mosaic:"Мозаика", film:"Киноплёнка", stack:"Внахлёст", grid:"Фотосетка",
+} as const;
+export type GalleryStyle = keyof typeof galleryStyles;
+export const spacingRange = [50,180] as const;
+type Adjustment = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art; anchor?: Anchor; text?: string; align?: typeof alignments[number] };
+type Row = Omit<Adjustment, "art" | "anchor" | "text">;
+export type Tuning = Adjustment & { rows?: Record<string,Row>; spacing?:number; gallery?:GalleryStyle };
+
+export function isTimelineRow(block:Block, layer:Layer) {
+  return block==="TIMELINE" && (layer==="caption" || layer==="copy");
+}
+
+// A row is a snapshot, not an additive transform. Resetting it restores the original column.
+export function rowValue(entry:Tuning | undefined, index:number):Tuning | undefined {
+  if (!entry?.rows) return entry;
+  const {rows,...base}=entry;
+  return rows[index] ?? (Object.keys(base).length ? base : undefined);
+}
+
+export function withRow(entry:Tuning | undefined, index:number, value?:Row):Tuning | undefined {
+  const {rows:previous,...base}=entry ?? {};
+  const rows={...previous};
+  if (value) rows[index]=value;
+  else delete rows[index];
+  if (Object.keys(rows).length) return {...base,rows};
+  return Object.keys(base).length ? base : undefined;
+}
+
 export type Layout = Partial<Record<Variant, Partial<Record<Layer, Tuning>>>>;
 export type Revision = { number: number; at: string; layout: Layout };
 type Demo = import("@/features/onboarding/lib/demo-content").DemoContent;
@@ -115,16 +144,19 @@ export type Workshop = { revision: number; draft: Layout; releases: Revision[]; 
 export function backgroundProps(layout: Layout | undefined, block: Block, count = 0) {
   const phone = layout?.[variant(false,count,block)]?.background?.color;
   const desktop = layout?.[variant(true,count,block)]?.background?.color;
-  return { "data-paper-phone": !!phone, "data-paper-desktop": !!desktop,
+  return { "data-space-phone":layout?.[variant(false,count,block)]?.background?.spacing,
+    "data-space-desktop":layout?.[variant(true,count,block)]?.background?.spacing,
+    "data-paper-phone": !!phone, "data-paper-desktop": !!desktop,
     style: { "--paper-phone": phone, "--paper-desktop": desktop } as import("react").CSSProperties };
 }
 
 // Only emit style values from the supported vocabulary. Distances follow the cover, not the browser.
-export function layerProps(layout: Layout | undefined, count: number, layer: Layer, block: Block = "HERO") {
+export function layerProps(layout: Layout | undefined, count: number, layer: Layer, block: Block = "HERO", index=0) {
   const values: Record<string,string> = {};
   const data: Record<string,boolean|string> = { "data-layer": layer };
   for (const device of ["phone","desktop"] as const) {
-    const tuning = layout?.[variant(device === "desktop", count, block)]?.[layer];
+    const entry = layout?.[variant(device === "desktop", count, block)]?.[layer];
+    const tuning = isTimelineRow(block,layer) ? rowValue(entry,index) : entry;
     if (!tuning) continue;
     data[device === "phone" ? "data-phone" : "data-desktop"] = true;
     data[device === "phone" ? "data-phone-font" : "data-desktop-font"] = !!tuning.font;

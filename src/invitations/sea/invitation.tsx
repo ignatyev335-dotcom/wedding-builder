@@ -1,5 +1,7 @@
 "use client";
 
+import { blockSpacing } from "../block-spacing";
+import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import { useGalleryFrame } from "../gallery-frame";
@@ -193,7 +195,7 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
       <ol>{d.schedule.map(({time,title,icon},i)=>{
         return <li key={i}>
           {icon==="none"?<span/>:<ProgramIcon layout={layout} theme="sea" title={title} icon={icon}/>}
-          <time {...part("TIMELINE","caption")}>{time}</time>{layout ? <bdi {...part("TIMELINE","copy")}>{title}</bdi> : title}
+          <time {...part("TIMELINE","caption",i)}>{time}</time>{layout ? <bdi {...part("TIMELINE","copy",i)}>{title}</bdi> : title}
         </li>;
       })}</ol>
     </>],
@@ -236,7 +238,7 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
   };
   const order=(code:Chapter)=>({"--mobile-order":d.chapters.indexOf(code)} as CSSProperties);
   const section=(code:Chapter)=><section key={code} className={scenes[code][0]} data-vowly-block={code} {...sheet(code)} id={prefix+code} style={{...sheet(code).style,...order(code)}}>
-    {scenes[code][1]}{extras(code)}{edit?.(code)}
+    {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
   </section>;
   const rows:ReactNode[]=[];
   for(let i=0;i<chapters.length;i++){
@@ -251,7 +253,7 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
         {demo && <div><h2>У самого моря</h2><p>Будем рады видеть вас в этих оттенках. К вечеру у воды прохладно, захватите что-нибудь тёплое.</p></div>}
       </section>);
   }
-  return <article className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="sea" lang="ru">
+  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="sea" lang="ru">
     {!rehearsal && !thanks && <section className={s.hero} data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"} data-panorama={demo||undefined}>
       <div className={s.shot} {...part("HERO","strip")}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
       <div className={s.sail}>

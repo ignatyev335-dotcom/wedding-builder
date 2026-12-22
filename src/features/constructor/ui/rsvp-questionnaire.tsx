@@ -659,7 +659,6 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
         )}
       </div>
       {error && <p className="rsvp-error" role="alert">{error}</p>}
-      <small>Ответ получит организатор. <a href="/privacy#guests" target="_blank" rel="noopener noreferrer" style={{ color: "inherit", textDecoration: "underline" }}>Как используются данные</a></small>
     </div>
   );
 }

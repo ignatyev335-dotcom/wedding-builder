@@ -1,5 +1,7 @@
 "use client";
 
+import { blockSpacing } from "../block-spacing";
+import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import Link from "next/link";
@@ -68,7 +70,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
     TIMELINE:<div className={s.plan}>
       <h2 {...part("TIMELINE","title")}>{words("TIMELINE","title",h?.TIMELINE||"Программа",!demo && !!h?.TIMELINE)}</h2>
       <ol>{d.schedule.map(({title,time,icon},i)=><li key={i}>
-        <time {...part("TIMELINE","caption")}>{time}</time><ProgramIcon layout={layout} theme="svet" title={title} icon={icon}/><span {...part("TIMELINE","copy")}>{title}</span>
+        <time {...part("TIMELINE","caption",i)}>{time}</time><ProgramIcon layout={layout} theme="svet" title={title} icon={icon}/><span {...part("TIMELINE","copy",i)}>{title}</span>
       </li>)}</ol>
     </div>,
     MAP:<div className={s.venue} data-photo={!!venue.photo}>
@@ -112,7 +114,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
     </div>,
   };
   const page=(code:Chapter)=><section key={code} className={s.chapter} data-vowly-block={code} {...sheet(code)} id={prefix+code}>
-    {chapters[code]}{extras(code)}{edit?.(code)}
+    {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{chapters[code]}</StoryGallery> : chapters[code]}{extras(code)}{edit?.(code)}
   </section>;
   const rows:ReactNode[]=[];
   for(let i=0;i<order.length;i++){
@@ -122,7 +124,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
       i++;
     } else rows.push(page(a));
   }
-  return <article className={s.page+" "+root} data-edition="svet" lang="ru">
+  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="svet" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} data-photo={!!portrait} id={prefix+"POST_WEDDING"}>
         {portrait && <Image {...part("POST_WEDDING","picture")} unoptimized loading="eager" src={portrait.url} width={1100} height={600} alt="Свадебная фотография"/>}
