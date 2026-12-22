@@ -50,13 +50,13 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
 
 test("only the current release may create new invitations", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore"]);
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko"]);
   for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
-    assert.equal(parsed.data.templateStyle, ["limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
+    assert.equal(parsed.data.templateStyle, ["limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
     for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
       assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
     }

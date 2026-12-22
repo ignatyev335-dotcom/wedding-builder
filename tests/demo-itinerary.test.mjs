@@ -150,6 +150,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "svet", "Свет"],
     ["EDITORIAL", "eshche-kadr", "Ещё кадр"],
     ["EDITORIAL", "na-povtore", "На повторе"],
+    ["EDITORIAL", "sladko", "Сладко!"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -157,7 +158,7 @@ test("the public catalog offers all current editions", async () => {
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
-  for (const [slug, edition] of [["na-povtore","VINYL"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
+  for (const [slug, edition] of [["sladko","SWEET"],["na-povtore","VINYL"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     assert.equal(editionForSlug(slug), edition);
     assert.equal(fixedSlug(demo.photoComposer.edition), slug);
@@ -180,7 +181,7 @@ test("Zemlyanika keeps its own artwork and uses portraits only in the demo", asy
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 36);
+  assert.equal(editorialThemes.length, 37);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

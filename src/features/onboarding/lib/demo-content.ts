@@ -16,12 +16,14 @@ export type DemoCover = {name?:string;first:string;second:string;date:string;pho
 
 const afterPhotos:Record<string,string> = {
   "na-povtore":"/invitations/vinyl/party.webp",
+  sladko:"/invitations/sweet/dance.webp",
   "eshche-kadr":"/invitations/kadr/wedding.webp", svet:"/invitations/svet/wedding.webp",
   "in-frame":"/vowly/landing/cover-2027.webp", vspyshka:"/invitations/flash/kiss.webp",
   oranzhereya:"/invitations/orangerie/walk.webp", "more-na-dvoih":"/invitations/sea/kiss.webp",
   "limoni-amalfi":"/invitations/amalfi/lake.webp",
 };
 const afterText:Record<string,string> = {
+  sladko:"Утром мы съели последний кусочек торта прямо из коробки и до обеда пересматривали фотографии. Спасибо, что разделили с нами этот день!",
   "na-povtore":"Утром мы нашли в кармане список песен, которые вы заказывали за ужином. Включили первую и снова танцуем. Спасибо, что были с нами!",
   "eshche-kadr":"Мы до сих пор вспоминаем, как вы пели хором. Обнимаем каждого!",
   svet:"Всё ещё слышим, как вы поёте хором. Спасибо за этот вечер и за ваши объятия!",

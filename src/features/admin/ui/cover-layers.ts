@@ -45,7 +45,7 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
       const layer=result[i];
       if (layer==="symbol" || (layer==="action" && block!=="MAP") ||
           (block==="FOOTER" && layer==="picture") || (block==="POST_WEDDING" && layer==="caption") ||
-          (block==="DRESS_CODE" && layer==="copy" && !isCanvas(edition) && !["MINIMAL","LIMONAIA","SVET","VINYL"].includes(edition)))
+          (block==="DRESS_CODE" && layer==="copy" && !isCanvas(edition) && !["MINIMAL","LIMONAIA","SVET","VINYL","SWEET"].includes(edition)))
         result.splice(i,1);
     }
   }

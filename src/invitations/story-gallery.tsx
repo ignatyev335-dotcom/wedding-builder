@@ -28,10 +28,10 @@ export function StoryPhotos({photos, mode, start=0, frame, open}:{
   </span>;
 }
 
-export function StoryGallery({invitation,layout,demo,children}:{
-  invitation:Invitation;layout?:Layout;demo?:boolean;children:ReactNode;
+export function StoryGallery({invitation,layout,demo,children,defaultMode}:{
+  invitation:Invitation;layout?:Layout;demo?:boolean;children:ReactNode;defaultMode?:GalleryStyle;
 }) {
-  const mode=layout?.["phone-GALLERY"]?.background?.gallery;
+  const mode=layout?.["phone-GALLERY"]?.background?.gallery ?? defaultMode;
   if (!mode || !invitation.gallery.length) return children;
   const {part,words}=designLayers(layout);
   const title=invitation.headings?.GALLERY;

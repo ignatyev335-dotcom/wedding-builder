@@ -3,6 +3,7 @@ import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
 import { KadrCard } from "@/invitations/kadr/card";
+import { SweetCard } from "@/invitations/sweet/card";
 import { VinylCard } from "@/invitations/vinyl/card";
 import { SvetCard } from "@/invitations/svet/card";
 import { WindCard } from "@/invitations/wind/card";
@@ -156,6 +157,7 @@ export function InvitationCover({
   }
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "MINIMAL" || isCanvas(photoComposer?.edition))) return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard layout={templateLayout} first={first} second={second} date={weddingDate} photos={[image||mobilePhoto,...stripPhotos??[]]}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SWEET") return <SweetCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "VINYL") return <VinylCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SVET") return <SvetCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "WIND") return <WindCard first={first} second={second} photo={mobilePhoto||image}/>;
