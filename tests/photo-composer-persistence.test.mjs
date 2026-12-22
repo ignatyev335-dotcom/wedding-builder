@@ -740,3 +740,18 @@ test("Independent canvases stay private until publication and retain their own s
   assert.deepEqual(covers[id].layout,layout);
   assert.equal(covers["in-frame"].layout,undefined);
 });
+
+test("Decoration upload checks type and size without a native image codec", async t => {
+  const { POST:upload }=await import("@/app/api/admin/decor/route");
+  const submit=(body,type="image/png")=>upload(new Request("http://localhost",{method:"POST",headers:{"Content-Type":type},body}));
+  assert.equal((await submit("invalid")).status,403);
+  globalThis.__studioAdmin={id:"admin"};
+  t.after(()=>delete globalThis.__studioAdmin);
+  assert.equal((await submit("bad")).status,400);
+  assert.equal((await submit("bad","text/html")).status,415);
+  assert.equal((await submit(Buffer.alloc(4194305))).status,413);
+  const png=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/lFEAAAAASUVORK5CYII=","base64");
+  assert.equal((await submit(png,"image/webp")).status,400);
+  png.writeUInt32BE(5000,16);
+  assert.equal((await submit(png)).status,400);
+});

@@ -95,11 +95,11 @@ export const themedArt = {
   "svet/rings":"Кольца на свету", "svet/ring":"Кольцо",
 };
 export const artwork = { ...objects, ...drawings, ...themedArt };
-export type Upload = `/uploads/admin/decor-${string}.webp`;
+export type Upload = `/uploads/admin/decor-${string}.${"webp"|"png"}`;
 export type Art = keyof typeof artwork | Upload;
 export const artKeys = Object.keys(artwork) as (keyof typeof artwork)[];
 export function isUpload(value:string): value is Upload {
-  return /^\/uploads\/admin\/decor-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.webp$/.test(value);
+  return /^\/uploads\/admin\/decor-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(?:webp|png)$/.test(value);
 }
 export function sprite(id: Art) {
   if (isUpload(id)) return "url("+id+") center / contain no-repeat";

@@ -6,9 +6,40 @@ export type Reference={url:string; opacity:number; board:Variant};
 const format="parazovet/layout-1";
 const limit=64*1024*1024;
 
+// The VPS does not expose SIMD instructions. Convert in the editor and preserve alpha.
+async function prepare(file:Blob) {
+  const url=URL.createObjectURL(file);
+  const image=new Image(), canvas=document.createElement("canvas");
+  try {
+    await new Promise<void>((resolve,reject)=>{
+      image.onload=()=>resolve();
+      image.onerror=()=>reject(Error("Не удалось прочитать изображение."));
+      image.src=url;
+    });
+    if(!image.naturalWidth || !image.naturalHeight || image.naturalWidth*image.naturalHeight>24_000_000)
+      throw Error("Выберите рисунок до 24 Мп.");
+    let scale=Math.min(1,2200/Math.max(image.naturalWidth,image.naturalHeight));
+    for(let i=0;i<5;i++) {
+      canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));
+      canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+      const ctx=canvas.getContext("2d");
+      if(!ctx) throw Error("Не удалось подготовить рисунок.");
+      ctx.drawImage(image,0,0,canvas.width,canvas.height);
+      const result=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/webp",.94));
+      if(result && result.size<=4194304) return result;
+      scale*=.75;
+    }
+    throw Error("Уменьшите размер рисунка.");
+  } finally {
+    URL.revokeObjectURL(url);
+    canvas.width=canvas.height=0;
+  }
+}
+
 export async function uploadArt(file:Blob):Promise<Upload> {
+  if(file.type!=="image/png" && file.type!=="image/webp") throw Error("Выберите PNG или WebP.");
   if(file.size>4194304) throw Error("Выберите изображение до 4 МБ.");
-  const res=await fetch("/api/admin/decor",{method:"POST",body:file});
+  const res=await fetch("/api/admin/decor",{method:"POST",body:await prepare(file)});
   const data=await res.json();
   if(!res.ok || !isUpload(data.url)) throw Error(data.error||"Ошибка загрузки декора.");
   return data.url;
@@ -35,7 +66,7 @@ async function download(layout:Layout,slug:string) {
     const url=item!.art!;
     if (assets[url]) continue;
     const res=await fetch(url);
-    if(!res.ok || !res.headers.get("content-type")?.startsWith("image/webp")) throw Error("Не удалось получить рисунок "+url);
+    if(!res.ok || !/^image\/(webp|png)\b/.test(res.headers.get("content-type")??"")) throw Error("Не удалось получить рисунок "+url);
     assets[url]=await encode(await res.blob());
     size+=assets[url].length;
     if(size>limit) throw Error("Пак больше 64 МБ. Уменьшите изображения.");

@@ -23,13 +23,13 @@
   "dependencies": {
     "@auth/prisma-adapter": "2.11.3",
     "@prisma/client": "6.19.3",
+    "image-size": "2.4.0",
     "lucide-react": "1.17.0",
     "next": "16.5.1",
     "next-auth": "5.0.0-beta.32",
     "qrcode.react": "^4.2.0",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "sharp": "0.35.6",
     "three": "^0.187.0",
     "zod": "4.6.7",
     "zustand": "5.0.14"
