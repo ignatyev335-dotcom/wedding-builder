@@ -1,7 +1,8 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import type { Layout } from "@/invitations/kadr/layout";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
-import { selectableEditorialThemes,type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { isCanvas } from "@/invitations/registry";
+import { editorialThemes,themesFor,type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
 export type DemoContent = {
   first?: string; second?: string; date?: string; time?: string; message?: string; greeting?: string;
@@ -10,8 +11,8 @@ export type DemoContent = {
   looks?: string[]; wishes?: string; coordinator?: string; portrait?: string; wedding?: string; thanks?: string;
   events?: {time:string; title:string}[]; faq?: {question:string; answer:string}[];
 };
-export type Catalogue = Record<string,{layout?:Layout; demo?:DemoContent}>;
-export type DemoCover = {first:string;second:string;date:string;photos:string[];layout?:Layout};
+export type Catalogue = Record<string,{name?:string;layout?:Layout; demo?:DemoContent}>;
+export type DemoCover = {name?:string;first:string;second:string;date:string;photos:string[];layout?:Layout};
 
 const afterPhotos:Record<string,string> = {
   "eshche-kadr":"/invitations/kadr/wedding.webp", svet:"/invitations/svet/wedding.webp",
@@ -26,7 +27,8 @@ const afterText:Record<string,string> = {
 
 // A sample can only change display content. Never merge arbitrary fields into a real invitation.
 export function showcase(theme:EditorialTheme, demo:DemoContent = {}, after=false):WeddingBuilderData {
-  const d = makeEditorialDemo(theme);
+  const d = makeEditorialDemo(isCanvas(theme.slug)?editorialThemes[1]:theme);
+  if(isCanvas(theme.slug) && d.photoComposer) d.photoComposer={...d.photoComposer,edition:theme.slug};
   const photo = demo.photo ?? d.coverPhoto ?? d.heroImageMobile ?? d.heroImageDesktop ?? null;
   const hasPhoto = demo.count!==0;
   const frames = demo.frames ?? d.stripPhotos;
@@ -56,9 +58,9 @@ export function showcase(theme:EditorialTheme, demo:DemoContent = {}, after=fals
 }
 
 export function collectionCovers(catalogue:Catalogue):Record<string,DemoCover> {
-  return Object.fromEntries(selectableEditorialThemes.map(theme=>{
+  return Object.fromEntries(themesFor(catalogue).map(theme=>{
     const entry=catalogue[theme.slug];
-    return [theme.slug,demoCover(showcase(theme,entry?.demo),entry?.layout)];
+    return [theme.slug,{...demoCover(showcase(theme,entry?.demo),entry?.layout),name:theme.name}];
   }));
 }
 

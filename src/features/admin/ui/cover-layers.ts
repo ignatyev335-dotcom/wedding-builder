@@ -1,3 +1,4 @@
+import { isCanvas } from "@/invitations/registry";
 import { coverLayers, events, stickerSlots, textSlots, type Block, type Layer, type Tuning } from "@/invitations/kadr/layout";
 
 const names: Record<Layer,string> = {
@@ -28,7 +29,7 @@ const panels: Record<Exclude<Block,"HERO">,Partial<Record<Layer,string>>> = {
 };
 export const isSticker = (id: Layer) => stickerSlots.some(slot=>slot===id);
 export const isIcon = (id: Layer) => id==="symbol" || events.some(kind=>kind===id);
-export const layerTitle = (block:Block, id:Layer) => (block!=="HERO" && panels[block][id]) || names[id];
+export const layerTitle = (block:Block, id:Layer) => (block!=="HERO" && panels[block][id]) || names[id] || id.replace(/^free/,"Надпись ").replace(/^decal/,"Декор ");
 
 export function availableLayers(block:Block, desktop:boolean, count:number, group:Partial<Record<Layer,Tuning>>, allEvents:boolean, edition="KADR", icons:Layer[]=events.slice(0,4)) {
   const result: Layer[] = block === "HERO" ? coverLayers.filter(layer => {
@@ -44,7 +45,7 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
       const layer=result[i];
       if (layer==="symbol" || (layer==="action" && block!=="MAP") ||
           (block==="FOOTER" && layer==="picture") || (block==="POST_WEDDING" && layer==="caption") ||
-          (block==="DRESS_CODE" && layer==="copy" && !["MINIMAL","LIMONAIA","SVET"].includes(edition)))
+          (block==="DRESS_CODE" && layer==="copy" && !isCanvas(edition) && !["MINIMAL","LIMONAIA","SVET"].includes(edition)))
         result.splice(i,1);
     }
   }

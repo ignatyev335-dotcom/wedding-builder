@@ -273,6 +273,8 @@
   .page [data-layer=copy][data-phone=true]:not(.lamps){font-size:calc(1em * var(--phone-type-size))}
   .page .lamps[data-phone-font=true] strong{letter-spacing:-.04em}
   .page .lamps[data-phone-font=true]>div{font-size:min(30cqw,180px)}
+  :is(.free,.decal)[data-layer][data-phone-depth=true]{z-index:var(--phone-depth)}
+  :is(.free,.decal)[data-layer][data-phone-shadow=true]{filter:var(--phone-shadow)}
   :is(.page,.card) [data-layer][data-phone=true]{
     translate:var(--phone-move);scale:var(--phone-scale);rotate:var(--phone-angle);
     opacity:var(--phone-opacity)
@@ -302,6 +304,8 @@
   .page [data-layer=copy][data-desktop=true]:not(.lamps){font-size:calc(1em * var(--desktop-type-size))}
   .page .lamps[data-desktop-font=true] strong{letter-spacing:-.04em}
   .page .lamps[data-desktop-font=true]>div{font-size:min(16cqw,248px)}
+  :is(.free,.decal)[data-layer][data-desktop-depth=true]{z-index:var(--desktop-depth)}
+  :is(.free,.decal)[data-layer][data-desktop-shadow=true]{filter:var(--desktop-shadow)}
   :is(.page,.card) [data-layer][data-desktop=true]{
     translate:var(--desktop-move);scale:var(--desktop-scale);rotate:var(--desktop-angle);
     opacity:var(--desktop-opacity)

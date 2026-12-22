@@ -5,7 +5,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DemoInvitation } from "./demo-invitation";
-import { getEditorialTheme, isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { visibleTheme } from "@/features/admin/server/template-layout";
+import { isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "./page.module.css";
 import { FolkMusicSamples } from "./folk-music-samples";
 
@@ -16,8 +17,8 @@ export function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const theme = getEditorialTheme((await params).theme.replace(/^vowly-/, ""));
-  if (!theme || !selectableEditorialThemes.includes(theme)) return { robots: { index: false } };
+  const theme = await visibleTheme((await params).theme.replace(/^vowly-/, ""));
+  if (!theme) return { robots: { index: false } };
   const title = theme.slug === "more-na-dvoih"
     ? "Приглашение на свадьбу в морском стиле «Море на двоих» | Пара зовёт"
     : `Свадебное приглашение «${theme.name}» | Пара зовёт`;
@@ -27,17 +28,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function EditorialDemoPage({ params }: Props) {
-  const theme = getEditorialTheme((await params).theme.replace(/^vowly-/, ""));
-  if (!theme || !selectableEditorialThemes.includes(theme)) notFound();
+  const theme = await visibleTheme((await params).theme.replace(/^vowly-/, ""));
+  if (!theme) notFound();
   const folk = isFolkCollectionTheme(theme.code);
-  const selectable = selectableEditorialThemes.includes(theme);
 
   return (
     <div data-folk-demo={folk ? "" : undefined}>
       <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
-        <span className={styles.note}>Пример · {theme.name} · {!selectable ? "Архив" : theme.code === "WHISPER" || theme.slug === "svet" || theme.slug === "eshche-kadr" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
-        <a href={selectable ? `/create?theme=${theme.slug}` : "/create"} className={styles.use}>
+        <span className={styles.note}>Пример · {theme.name} · {theme.code === "WHISPER" || theme.slug === "svet" || theme.slug === "eshche-kadr" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <a href={`/create?theme=${theme.slug}`} className={styles.use}>
           Создать своё <ArrowUpRight size={16} aria-hidden="true" />
         </a>
       </header>

@@ -690,3 +690,53 @@ test("workshop isolates schedule rows and restores inherited column settings", a
   assert.ok(!valid({"phone-MAP":{background:{gallery:"arch"}}}));
   assert.ok(!valid({"phone-GALLERY":{background:{spacing:999}}}));
 });
+
+test("Workshop accepts a full composition, not arbitrary CSS or remote assets", async () => {
+  const { command } = await import("@/features/admin/server/template-layout");
+  const { layerProps, sprite } = await import("@/invitations/kadr/layout");
+  const art="/uploads/admin/decor-12345678-1234-4234-8234-123456789abc.webp";
+  const layer={ art, depth:12, locked:true, group:2, shadow:8, flipX:true, angle:135 };
+  const submit=patch=>command.safeParse({revision:0,action:"save",layout:{phone1:{
+    decal64:{...layer,...patch}, free20:{text:"Весна",group:2},
+  }}});
+  const result=submit({anchor:{target:"free20",point:"n"}});
+  assert.equal(result.success,true);
+  assert.match(sprite(art),/decor-/);
+  const props=layerProps(result.data.layout,1,"decal64");
+  assert.equal(props.style["--phone-scale"],"-1 1");
+  assert.equal(props.style["--phone-depth"],"12");
+  for (const patch of [{art:"https://bad.example/x.png"},{art:"/uploads/admin/../secret"},{depth:5000},{shadow:-2},{group:0},{flipX:"true"}])
+    assert.equal(submit(patch).success,false);
+});
+
+test("Independent canvases stay private until publication and retain their own slug", async t => {
+  const { newCanvas, visibleTheme, saveWorkshop, publishedCatalogue } = await import("@/features/admin/server/template-layout");
+  const { showcase, collectionCovers } = await import("@/features/onboarding/lib/demo-content");
+  const { fixedSlug, rendererFor } = await import("@/invitations/registry");
+  const initial=db.systemSetting;
+  const records=new Map();
+  t.after(()=>{db.systemSetting=initial});
+  db.systemSetting={
+    findUnique:async({where})=>records.get(where.key),
+    findMany:async()=>[...records.values()],
+    create:async({data})=>records.set(data.key,data),
+    updateMany:async({where,data})=>{
+      records.set(where.key,{...records.get(where.key),...data});
+      return {count:1};
+    },
+  };
+  const id=await newCanvas("Февраль","admin");
+  assert.equal(await visibleTheme(id),undefined);
+  assert.deepEqual(await publishedCatalogue(),{});
+  const layout={phone1:{decal5:{art:"heart",anchor:{target:"background",point:"n"}}}};
+  await saveWorkshop({action:"publish",layout,revision:0},"admin",id);
+  await saveWorkshop({action:"save",layout:{},revision:1},"admin",id);
+  const theme=await visibleTheme(id);
+  assert.equal(theme.name,"Февраль");
+  const sample=showcase(theme);
+  assert.equal(fixedSlug(sample.photoComposer.edition),id);
+  assert.equal(rendererFor(sample),"duet");
+  const covers=collectionCovers(await publishedCatalogue());
+  assert.deepEqual(covers[id].layout,layout);
+  assert.equal(covers["in-frame"].layout,undefined);
+});

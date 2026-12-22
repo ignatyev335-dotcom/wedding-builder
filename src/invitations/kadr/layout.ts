@@ -21,7 +21,7 @@ export const variantPairs = blockIds.flatMap(block => (block==="HERO" ? photoCou
   .map(count=>[variant(false,count,block),variant(true,count,block)] as const));
 export const variants = variantPairs.flat();
 export const coverLayers = ["names","date","underline","arrow","strip","tape","label","clip"] as const;
-export const textSlots = ["free1","free2","free3"] as const;
+export const textSlots = Array.from({length:24},(_,i)=>`free${i+1}` as const);
 export const isTextSlot = (id: Layer) => textSlots.some(slot=>slot===id);
 export const defaultTitles: Partial<Record<Block,string>> = {
   WELCOME:"Дорогие друзья!", COUNTDOWN:"До свадьбы", GALLERY:"Наша история", TIMELINE:"Программа",
@@ -35,7 +35,7 @@ export function templateText(block:Block, layer:Layer) {
   if (block==="DRESS_CODE" && layer==="action") return "Примеры образов";
 }
 export const alignments = ["left","center","right"] as const;
-export const stickerSlots = ["decal1","decal2","decal3"] as const;
+export const stickerSlots = Array.from({length:64},(_,i)=>`decal${i+1}` as const);
 export const events = ["welcome","vows","dinner","dance","cake","photo","travel","flowers","party","heart","neutral"] as const;
 export const layers = [...coverLayers, ...stickerSlots, ...textSlots, ...events, "title","copy","picture","caption","action","symbol","background"] as const;
 export type Layer = typeof layers[number];
@@ -95,16 +95,21 @@ export const themedArt = {
   "svet/rings":"Кольца на свету", "svet/ring":"Кольцо",
 };
 export const artwork = { ...objects, ...drawings, ...themedArt };
-export type Art = keyof typeof artwork;
-export const artKeys = Object.keys(artwork) as Art[];
+export type Upload = `/uploads/admin/decor-${string}.webp`;
+export type Art = keyof typeof artwork | Upload;
+export const artKeys = Object.keys(artwork) as (keyof typeof artwork)[];
+export function isUpload(value:string): value is Upload {
+  return /^\/uploads\/admin\/decor-[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.webp$/.test(value);
+}
 export function sprite(id: Art) {
+  if (isUpload(id)) return "url("+id+") center / contain no-repeat";
   if (Object.hasOwn(themedArt,id)) return "url(/invitations/"+id+".webp) center / contain no-repeat";
   const pos = artKeys.indexOf(id);
   const index = pos % 16;
   const url = "/invitations/kadr/" + (pos < 16 ? "objects" : "doodles") + ".webp";
   return `url(${url}) ${index%4*100/3}% ${Math.floor(index/4)*100/3}% / 400% 400% no-repeat`;
 }
-export const limits = { x: [-65,65], y: [-85,85], size: [40,180], stretchX: [25,250], stretchY: [25,250], leading: [75,240], angle: [-90,90], opacity: [0,100] } as const;
+export const limits = { x: [-65,65], y: [-85,85], size: [40,180], stretchX: [25,250], stretchY: [25,250], leading: [75,240], angle: [-180,180], opacity: [0,100] } as const;
 export type Property = keyof typeof limits;
 export const galleryStyles = {
   panorama:"Панорама", arch:"Арка", pair:"Диптих", trio:"Триптих",
@@ -112,7 +117,7 @@ export const galleryStyles = {
 } as const;
 export type GalleryStyle = keyof typeof galleryStyles;
 export const spacingRange = [50,180] as const;
-type Adjustment = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art; anchor?: Anchor; text?: string; align?: typeof alignments[number] };
+type Adjustment = Partial<Record<Property, number>> & { locked?:boolean; group?:number; depth?:number; flipX?:boolean; flipY?:boolean; shadow?:number; font?: keyof typeof fonts; color?: string; art?: Art; anchor?: Anchor; text?: string; align?: typeof alignments[number] };
 type Row = Omit<Adjustment, "art" | "anchor" | "text">;
 export type Tuning = Adjustment & { rows?: Record<string,Row>; spacing?:number; gallery?:GalleryStyle };
 
@@ -139,7 +144,7 @@ export function withRow(entry:Tuning | undefined, index:number, value?:Row):Tuni
 export type Layout = Partial<Record<Variant, Partial<Record<Layer, Tuning>>>>;
 export type Revision = { number: number; at: string; layout: Layout };
 type Demo = import("@/features/onboarding/lib/demo-content").DemoContent;
-export type Workshop = { revision: number; draft: Layout; releases: Revision[]; demoDraft?:Demo; demo?:Demo };
+export type Workshop = { name?:string; revision: number; draft: Layout; releases: Revision[]; demoDraft?:Demo; demo?:Demo };
 
 export function backgroundProps(layout: Layout | undefined, block: Block, count = 0) {
   const phone = layout?.[variant(false,count,block)]?.background?.color;
@@ -167,8 +172,16 @@ export function layerProps(layout: Layout | undefined, count: number, layer: Lay
     const scale = (tuning.size ?? 100)/100;
     const zoom = flow ? 1 : scale;
     const axis = (amount = 100) => String(Math.round(zoom*amount*100)/10000);
-    values[prefix+"scale"] = tuning.stretchX || tuning.stretchY
-      ? axis(tuning.stretchX)+" "+axis(tuning.stretchY) : flow ? "none" : String(scale);
+    if (tuning.depth!==undefined) {
+      data["data-"+device+"-depth"]=true;
+      values[prefix+"depth"]=String(tuning.depth);
+    }
+    if (tuning.shadow) {
+      data["data-"+device+"-shadow"]=true;
+      values[prefix+"shadow"]="drop-shadow(0 "+tuning.shadow/2+"px "+tuning.shadow+"px rgb(22 16 11 / 32%))";
+    }
+    values[prefix+"scale"] = tuning.stretchX || tuning.stretchY || tuning.flipX || tuning.flipY
+      ? axis((tuning.stretchX??100)*(tuning.flipX?-1:1))+" "+axis((tuning.stretchY??100)*(tuning.flipY?-1:1)) : flow ? "none" : String(scale);
     if (tuning.align) {
       data["data-"+device+"-align"] = tuning.align;
       values[prefix+"align"] = tuning.align;

@@ -7,10 +7,12 @@ import { ArrowLeft, ChevronDown, Columns2, Eye, History, Monitor, Redo2, RotateC
 import { StoryPhotos } from "@/invitations/story-gallery";
 import { galleryStyles, spacingRange, type GalleryStyle, isTimelineRow, rowValue, withRow, blockIds, blocks, drawings, isTextSlot, limits, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
 import { CoverSamples, exampleValues, schedule } from "./workshop-example";
-import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { themesFor } from "@/features/onboarding/lib/editorial-themes";
 import { showcase, type DemoContent } from "@/features/onboarding/lib/demo-content";
 import { coverPhotoCounts, desktopWidth } from "@/invitations/presets";
 import { editionForSlug } from "@/invitations/registry";
+import { DesignPack, type Reference } from "./design-pack";
+import { CompositionTools, moveGroup } from "./composition-tools";
 import { DemoPanel } from "./demo-panel";
 import { useLayoutChecks } from "./use-layout-checks";
 import { DecalAnchor } from "./decal-anchor";
@@ -29,8 +31,9 @@ const blockIcons = {
   HERO:Film, WELCOME:Mail, COUNTDOWN:Clock, GALLERY:Images, TIMELINE:List, MAP:MapPin, TRANSFER:Bus,
   DRESS_CODE:Palette, WISHLIST:Gift, COORDINATOR:Phone, FAQ:HelpCircle, RSVP:ClipboardCheck, FOOTER:Heart, POST_WEDDING:Camera,
 };
-export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Workshop;slug?:string }) {
-  const theme=selectableEditorialThemes.find(t=>t.slug===slug)!;
+export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial: Workshop;slug?:string;canvases:Record<string,{name:string}> }) {
+  const designs=useMemo(()=>themesFor(canvases),[canvases]);
+  const theme=designs.find(t=>t.slug===slug)!;
   const edition=editionForSlug(slug);
   const boundary=desktopWidth(edition);
   const router=useRouter();
@@ -68,6 +71,9 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
   const [example, test] = useState(sampleValues);
   const [line, chooseLine] = useState(0);
   const [copied, copy] = useState<Tuning>();
+  const [reference,overlay]=useState<Reference>();
+  const referenceUrl=reference?.url;
+  useEffect(()=>()=>{if(referenceUrl) URL.revokeObjectURL(referenceUrl);},[referenceUrl]);
   const [placing, place] = useState(false);
   const [welcome, greet] = useState(true);
   const [block, focus] = useState<Block>("HERO");
@@ -75,7 +81,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
   const [allEvents, expand] = useState(false);
   const [target, setTarget] = useState<Layer>("decal1");
   const [chosen, choose] = useState<Layer>("names");
-  const [dialog, open] = useState<"publish" | "history" | "samples" | "graphics" | "checks">("samples");
+  const [dialog, open] = useState<"new" | "publish" | "history" | "samples" | "graphics" | "checks">("samples");
   const modal = useRef<HTMLDialogElement>(null);
   const workarea = useRef<HTMLDivElement>(null);
   const issues=useLayoutChecks(workarea);
@@ -166,7 +172,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
     }
     return layerTitle(block,id);
   }
-  const dialogTitle = dialog==="history" ? "История версий" : dialog==="publish" ? (demoMode ? "Опубликовать демо?" : "Опубликовать шаблон?")
+  const dialogTitle = dialog==="new" ? "Новый шаблон" : dialog==="history" ? "История версий" : dialog==="publish" ? (demoMode ? "Опубликовать демо?" : "Опубликовать шаблон?")
     : dialog==="checks" ? "Проверка вёрстки" : dialog==="graphics" ? "Библиотека рисунков" : "Данные примера";
 
   useEffect(() => {
@@ -205,6 +211,12 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
     scroll({block:"GALLERY",layer:"picture"});
   }
   function edit(layer: Layer, values: Tuning, merge = false) {
+    if(group[layer]?.locked && values.locked!==false) return;
+    if(isSticker(layer) && current[otherDevice(key)]?.[partnerSlot(current,key,layer)]?.locked &&
+      (!Object.keys(values).length || (values.art && values.art!==group[layer]?.art))) {
+      notify("Сначала разблокируйте рисунок на втором экране.");
+      return;
+    }
     const next = { ...raw };
     const tuning: Tuning = { ...group[layer], ...values };
     for (const prop of Object.keys(limits) as Property[]) {
@@ -214,6 +226,8 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
       tuning[prop] = Math.min(max,Math.max(min, Math.round(n*100)/100));
       if (prop!=="leading" && tuning[prop] === normal(prop)) delete tuning[prop];
     }
+    if (!tuning.group) delete tuning.group;
+    if (!tuning.locked) delete tuning.locked;
     if (tuning.spacing===100) delete tuning.spacing;
     if (!tuning.anchor) delete tuning.anchor;
     if (!tuning.font) delete tuning.font;
@@ -229,6 +243,9 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
     const placement = isSticker(layer) && !group[layer]?.art && next[layer]?.art
       ? suggestOtherPlacement(workarea.current,block,layer,!desktop) : undefined;
     const layout = isSticker(layer) ? editDecoration(current,key,layer,next[layer],placement) : { ...current,[key]:next };
+    if (!("anchor" in values) && (values.x!==undefined || values.y!==undefined) && layout[key] && group[layer]?.group) {
+      moveGroup(layout[key],layer,group[layer],tuning);
+    }
     if (!Object.keys(next).length) delete layout[key];
     if (edition==="SVET" && desktop && (block==="FAQ" || block==="RSVP") && values.spacing!==undefined) {
       const pair=block==="FAQ" ? "desktop-RSVP" : "desktop-FAQ";
@@ -258,6 +275,19 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
   function popup(type: typeof dialog) {
     open(type);
     modal.current?.showModal();
+  }
+  async function create(name:string) {
+    if (!name.trim() || busy) return;
+    saving(true);
+    notify("");
+    try {
+      const result=await fetch("/api/admin/templates",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name})});
+      if(!result.ok) throw Error();
+      const {slug:created}=await result.json();
+      modal.current?.close();
+      router.push("/admin/templates/"+created);
+    } catch { notify("Не удалось создать шаблон."); modal.current?.close(); }
+    finally { saving(false); }
   }
   async function save(action: "publish" | "save") {
     if (busy) return;
@@ -314,9 +344,11 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
         <h1 aria-label={theme.name}><b>{theme.name}</b><ChevronDown size={16}/>
           <select aria-label="Шаблон" disabled={busy} value={slug} onChange={event=>{
             if ((demoDirty || (layoutDirty && !adapted)) && !window.confirm("Выйти без сохранения правок?")) return;
+            if(event.target.value==="new") return popup("new");
             router.push("/admin/templates/"+event.target.value);
           }}>
-            {selectableEditorialThemes.map(t=><option key={t.slug} value={t.slug}>{t.name}</option>)}
+            <option value="new">+ Новый шаблон</option>
+            {designs.map(t=><option key={t.slug} value={t.slug}>{t.name}</option>)}
           </select>
         </h1>
         <select value={block} aria-label="Блок приглашения" onChange={event=>visit(event.target.value as Block)}>
@@ -396,7 +428,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
             {twin && <button className={s.device} aria-pressed={active} onClick={()=>resize(screen)}>
               <Icon size={15}/>{device} · {screen} px
             </button>}
-            <CoverCanvas {...{data,boundary,demoMode,active,full,count,selected,preview,group,block,jump,line}}
+            <CoverCanvas reference={reference?.board===key?reference:undefined} {...{data,boundary,demoMode,active,full,count,selected,preview,group,block,jump,line}}
               names={demoMode ? [data.partnerOneName,data.partnerTwoName] : names} welcome={demoMode || welcome}
               width={screen} layout={demoMode ? release?.layout ?? {} : current} allEvents={!demoMode && allEvents}
               select={select} update={edit} sample={demoMode ? sampleValues : example} write={focusWriting}/>
@@ -415,10 +447,12 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
           {group.background?.color && <button className={s.clearPaper} aria-label="Вернуть исходный фон"
             title="Вернуть исходный фон" onClick={()=>edit("background",{color:undefined})}><RotateCcw/></button>}
           <button type="button" className={s.add} disabled={!spareText} onClick={insertText}
-            title={spareText ? "Добавить надпись" : "Заняты все три надписи"}>+ Текст</button>
-          <button type="button" className={s.add} disabled={!spare} title={spare ? "Добавить декор" : "Заняты все три слоя декора"}
+            title={spareText ? "Добавить надпись" : "Заняты все 24 надписи"}>+ Текст</button>
+          <button type="button" className={s.add} disabled={!spare} title={spare ? "Добавить декор" : "Заняты все 64 слоя декора"}
             onClick={()=>spare && graphics(spare)}>+ Декор</button>
         </div>
+        <DesignPack {...{current,slug,actionPath,reference,overlay,busy}} board={key} lock={saving}
+          apply={next=>{change(prepareDecorations(next));visit(block);}}/>
         <div className={s.blockSpace}>
           <label>Высота блока
             <input type="range" min={spacingRange[0]} max={spacingRange[1]} step={5}
@@ -459,9 +493,11 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
         </div>}
         <div className={s.layerName}>Слой</div>
         <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>visit(block,event.target.value as Layer,isTimelineRow(block,selected) && isTimelineRow(block,event.target.value as Layer) ? line : 0)}>
-          {list.map(id=><option key={id} value={id}>{title(id)}</option>)}
+          {list.map(id=><option key={id} value={id}>{group[id]?.locked?"Закреплён · ":""}{title(id)}{group[id]?.group?" · гр. "+group[id]?.group:""}</option>)}
         </select>
-        <Controls board={workarea} label={title(selected)} {...{sampleValues,edition}} eventCount={data.timelineEvents.length} line={line} chooseLine={i=>visit(block,selected,i)} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected+line} layer={selected} value={value} width={width}
+        <CompositionTools extra={isSticker(selected) || isTextSlot(selected)} value={value}
+          update={(patch,merge)=>edit(selected,patch,merge)}/>
+        {!value.locked && <><Controls board={workarea} label={title(selected)} {...{sampleValues,edition}} eventCount={data.timelineEvents.length} line={line} chooseLine={i=>visit(block,selected,i)} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected+line} layer={selected} value={value} width={width}
           reset={()=>edit(selected,{})} update={(values,merge)=>edit(selected,values,merge)}>
           {decoration && <DecalAnchor host={workarea} {...{value,list,block,count}} update={patch=>edit(selected,patch)}/>}
         </Controls>
@@ -476,6 +512,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
           }}>Копировать стиль</button>
           {copied && <button type="button" onClick={()=>edit(selected,copied)}><Check/>Применить стиль</button>}
         </div>
+        </>}
         <div className={s.note}>
           <b>{desktop?"Компьютер":"Телефон"} · {block==="HERO" ? (count ? count+" фото" : "без фото") : blocks[block]}</b>
           <p>{block==="HERO" ? "У каждого варианта обложки своя вёрстка. Точки отмечают обложки с декором." : "Правки сохранятся при любом числе фото на обложке."}</p>
@@ -503,7 +540,14 @@ export function CoverWorkshop({ initial,slug="eshche-kadr" }: { initial: Worksho
             <small>{screen>=boundary?"Компьютер":"Телефон"} · {screen} px · {blocks[id]}</small>
             <strong>{layerTitle(id,layer)}{index>0 && " №"+(index+1)}</strong>{reason}
           </button>)}
-      </> : dialog === "graphics" ? <ArtMenu edition={edition} key={key+target} current={selectedArt}
+      </> : dialog === "new" ? <form onSubmit={event=>{
+        event.preventDefault();
+        void create(String(new FormData(event.currentTarget).get("name")??""));
+      }}>
+        <p>Чистый макет с полями для фото, имён и всех разделов свадьбы. До публикации его видите только вы.</p>
+        <div className={s.fields}><input name="name" required maxLength={48} aria-label="Название шаблона" placeholder="Название шаблона"/>
+          <button type="submit" className={s.primary} disabled={busy}>Создать шаблон</button></div>
+      </form> : dialog === "graphics" ? <ArtMenu edition={edition} key={key+target} current={selectedArt}
         icons={selectedArt ? Object.hasOwn(drawings,selectedArt) : isIcon(target)}
         onChoose={art=>{
           const position = target===spare ? suggestPlacement(workarea.current,block,target,desktop) : {};

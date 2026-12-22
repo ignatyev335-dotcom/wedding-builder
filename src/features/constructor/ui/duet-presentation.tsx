@@ -1,4 +1,4 @@
-import { fixedSlug } from "@/invitations/registry";
+import { isCanvas, fixedSlug } from "@/invitations/registry";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
@@ -80,7 +80,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };
-    if (settings.edition==="MINIMAL") return <Duet {...props} finish="MINIMAL"
+    if (settings.edition==="MINIMAL" || isCanvas(settings.edition)) return <Duet {...props} finish="MINIMAL"
       palette={{}} ornament={()=>null} calendar={null} clock={null}
       album={<LoveStoryGallery photos={d.gallery}/>}
       cover={<>

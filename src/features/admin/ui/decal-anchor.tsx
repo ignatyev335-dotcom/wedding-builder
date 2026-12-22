@@ -22,7 +22,7 @@ export function DecalAnchor({host,value,list,block,count,update}:{
   host:RefObject<HTMLElement|null>; value:Tuning; list:Layer[]; block:Block; count:number; update:(patch:Tuning)=>void;
 }) {
   const anchor=value.anchor;
-  const targets=list.filter(id=>canPin(block,count,id));
+  const targets:Anchor["target"][]=["background",...list.filter(id=>canPin(block,count,id))];
   return <div className={s.pin}>
     <label>Привязать к
       <select aria-label="Привязать к" value={anchor?.target ?? ""} onChange={event=>{
@@ -32,7 +32,7 @@ export function DecalAnchor({host,value,list,block,count,update}:{
       }}>
         <option value="">Без привязки</option>
         {anchor && !targets.includes(anchor.target) && <option value={anchor.target}>{layerTitle(block,anchor.target)} · скрыт</option>}
-        {targets.map(id=><option key={id} value={id}>{layerTitle(block,id)}</option>)}
+        {targets.map(id=><option key={id} value={id}>{id==="background"?"Границы блока":layerTitle(block,id)}</option>)}
       </select>
     </label>
     {anchor && <div className={s.pinBody}>

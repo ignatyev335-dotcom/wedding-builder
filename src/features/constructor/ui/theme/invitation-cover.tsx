@@ -14,6 +14,7 @@ import type { CSSProperties } from "react";
 import Image from "next/image";
 
 import type { CoverFocus, CoverLayoutCode, FontCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
+import { isCanvas } from "@/invitations/registry";
 import { editorialThemes, getEditorialTheme, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { BindingPrint, BookOpening } from "@/invitations/russian-book/binding";
 import { FirebirdCover } from "../firebird/cover";
@@ -152,7 +153,7 @@ export function InvitationCover({
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MEADOW") {
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
-  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "MINIMAL") return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
+  if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "MINIMAL" || isCanvas(photoComposer?.edition))) return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard layout={templateLayout} first={first} second={second} date={weddingDate} photos={[image||mobilePhoto,...stripPhotos??[]]}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SVET") return <SvetCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "WIND") return <WindCard first={first} second={second} photo={mobilePhoto||image}/>;

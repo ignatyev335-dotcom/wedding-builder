@@ -5,12 +5,33 @@ import { axes } from "./transform-math";
 import { TransformBox } from "./transform-box";
 import s from "./cover-workshop.module.css";
 
+type Lines = {x?:number;y?:number};
+type Bounds = {left:number;top:number;width:number;height:number};
+const stops = (r:Bounds,horizontal:boolean) => {
+  const pos=horizontal?r.left:r.top, size=horizontal?r.width:r.height;
+  return [pos+size/2,pos,pos+size];
+};
+function align(start:Drag,offset:number,horizontal:boolean,off:boolean) {
+  let nearest=4, delta=offset, line:number|undefined;
+  if (!off) for(const edge of stops(start.rect,horizontal)) {
+    for(const target of horizontal?start.x:start.y) {
+      const diff=target-edge-offset;
+      if(Math.abs(diff)>=nearest) continue;
+      nearest=Math.abs(diff);
+      line=target-(horizontal?start.page.left:start.page.top);
+      delta=target-edge;
+    }
+  }
+  return {delta,line};
+}
+
 type Drag = {
   id: number; left: number; top: number; width: number; layer: Layer; initial: Tuning;
-  inverse: DOMMatrix; centerX: number;
+  inverse: DOMMatrix; rect:Bounds; page:Bounds; x:number[]; y:number[];
 };
 
 type CanvasProps = {
+  reference?:{url:string; opacity:number};
   data:import("@/entities/wedding/model").WeddingBuilderData; boundary:number; demoMode:boolean;
   active:boolean; sample:Sample; write:()=>void; line:number;
   width: number; full: boolean; selected: Layer; count: number; names: [string,string]; welcome: boolean;
@@ -19,13 +40,26 @@ type CanvasProps = {
   select: (block:Block,layer: Layer,index:number, width:number) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
 };
 
-export function CoverCanvas({ data, boundary, demoMode, active, sample, write, line, block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
+export function CoverCanvas({ reference, data, boundary, demoMode, active, sample, write, line, block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [area, measure] = useState({ width: 0, height: 0, page: 0, hero: 0 });
   const after = block==="POST_WEDDING";
-  const [snap, guide] = useState(false);
+  const [snap, guide] = useState<Lines>();
+  const overlay=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const image=overlay.current, canvas=scene.current;
+    const target=canvas?.querySelector('[data-vowly-block="'+block+'"]');
+    if (!target || !image || !canvas) return;
+    const place=()=>{
+      const frame=canvas.getBoundingClientRect(), r=target.getBoundingClientRect();
+      Object.assign(image.style,{left:r.left-frame.left+"px",top:r.top-frame.top+"px",width:r.width+"px",height:r.height+"px"});
+    };
+    const observer=new ResizeObserver(place);
+    observer.observe(target); observer.observe(canvas); place();
+    return ()=>observer.disconnect();
+  },[reference,block,full,width,area.width,area.height,area.hero,active,preview,demoMode,layout]);
   useEffect(() => {
     const viewport = box.current!;
     const content = scene.current!;
@@ -83,10 +117,18 @@ export function CoverCanvas({ data, boundary, demoMode, active, sample, write, l
     const index = Array.from(section.querySelectorAll('[data-layer="'+layer+'"]')).indexOf(node);
     const entry=layout[variant(width>=boundary,count,code)]?.[layer];
     select(code,layer,index,width);
+    const initial=(isTimelineRow(code,layer) ? rowValue(entry,index) : entry) ?? {};
+    if (initial.locked) return;
+    const siblings=Array.from(section.querySelectorAll<HTMLElement>("[data-layer]")).filter(item=>{
+      if(item===node || item.contains(node) || node.contains(item)) return false;
+      const peer=layout[variant(width>=boundary,count,code)]?.[item.dataset.layer as Layer];
+      return !initial.group || peer?.group!==initial.group;
+    }).map(item=>item.getBoundingClientRect()).filter(r=>r.width && r.height);
+    const targets=[section.getBoundingClientRect(), ...siblings];
     drag.current = {
       id: event.pointerId, left: event.clientX, top: event.clientY, layer, width: page.width,
-      initial: (isTimelineRow(code,layer) ? rowValue(entry,index) : entry) ?? {}, inverse: axes(node.parentElement, event.currentTarget).inverse(),
-      centerX: page.left + page.width/2 - rect.left - rect.width/2,
+      initial, inverse: axes(node.parentElement, event.currentTarget).inverse(),
+      rect,page,x:targets.flatMap(r=>stops(r,true)),y:targets.flatMap(r=>stops(r,false)),
     };
   }
   function move(event: PointerEvent<HTMLDivElement>) {
@@ -95,15 +137,15 @@ export function CoverCanvas({ data, boundary, demoMode, active, sample, write, l
     const dx = event.clientX - start.left;
     const dy = event.clientY - start.top;
     if (Math.hypot(dx,dy)<2 && !snap) return;
-    const centered = !event.altKey && Math.abs(start.centerX - dx) < 4;
-    guide(centered);
-    const vec = new DOMPoint((centered ? start.centerX : dx)*100/start.width, dy*100/start.width,0,0)
+    const x=align(start,dx,true,event.altKey), y=align(start,dy,false,event.altKey);
+    guide({x:x.line,y:y.line});
+    const vec = new DOMPoint(x.delta*100/start.width, y.delta*100/start.width,0,0)
       .matrixTransform(start.inverse);
     update(start.layer, { x: (start.initial.x ?? 0)+vec.x, y: (start.initial.y ?? 0)+vec.y }, true);
   }
   function stop() {
     drag.current = null;
-    guide(false);
+    guide(undefined);
   }
   return <div ref={box} className={s.viewport}>
     <div className={s.mat}>
@@ -125,8 +167,11 @@ export function CoverCanvas({ data, boundary, demoMode, active, sample, write, l
           }}>
           <WorkshopExample desktop={width>=boundary} {...{data,sample,layout,names,count,welcome,after,allEvents}}/>
         </div>
-        {active && !preview && !demoMode && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
-        {snap && <i className={s.guide}/>}
+        {active && !preview && !demoMode && !group[selected]?.locked && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
+        {active && !preview && !demoMode && reference &&
+          <div aria-hidden ref={overlay} className={s.overlay} style={{backgroundImage:"url("+reference.url+")",opacity:reference.opacity/100}}/>}
+        {snap?.x!==undefined && <i className={s.guide} style={{left:snap.x}}/>}
+        {snap?.y!==undefined && <i className={s.guideY} style={{top:snap.y}}/>}
       </div>
     </div>
   </div>;

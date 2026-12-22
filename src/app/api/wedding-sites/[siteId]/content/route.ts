@@ -4,7 +4,8 @@ import { z } from "zod";
 
 import { isCoverPhoto, isDemoCover } from "@/features/constructor/lib/cover-photo";
 import { coverCropSchema, photoComposerSchema } from "@/features/constructor/lib/photo-composer";
-import { archivedDesign, canSelectTemplate, fixedSlug } from "@/invitations/registry";
+import { readWorkshop } from "@/features/admin/server/template-layout";
+import { isCanvas, archivedDesign, canSelectTemplate, fixedSlug } from "@/invitations/registry";
 import { maxMusicUrlLength, musicLimitMB, musicPrefix } from "@/features/constructor/lib/music-upload";
 import { updateModuleVisibility } from "@/features/constructor/server/update-module-visibility";
 import { crewTimingDelta } from "@/features/crew/crew-timing-delta";
@@ -330,6 +331,14 @@ export async function PATCH(
     const savedEdition = (existing.photoComposer as { edition?: unknown } | null)?.edition;
     if (archivedDesign(fixedSlug(requestedEdition)) && requestedEdition !== savedEdition) return "RETIRED";
     const mergedContent = { ...existing, ...customContent, blockOrder: savedBlockOrder(customContent.blockOrder, existing) };
+    if(isCanvas(requestedEdition)) {
+      const layouts=existing.templateLayouts as Record<string,unknown>|undefined;
+      if(!layouts?.[requestedEdition]) {
+        const {state}=await readWorkshop(requestedEdition);
+        if(!state.name || !state.releases.length) return "RETIRED";
+        Object.assign(mergedContent,{templateLayouts:{...layouts,[requestedEdition]:state.releases[0].layout}});
+      }
+    }
     if (customContent.photoComposer === null) delete mergedContent.photoComposer;
     const nextVersion = new Date(Math.max(Date.now(), prior.updatedAt.getTime() + 1));
     const { count } = await tx.weddingData.updateMany({

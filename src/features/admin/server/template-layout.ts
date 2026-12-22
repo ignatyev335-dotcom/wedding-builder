@@ -1,10 +1,10 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { canPin, points, targets, type Point } from "@/invitations/kadr/anchors";
-import { galleryStyles, isTimelineRow, spacingRange, stickerSlots, alignments, artKeys, fonts, layers, limits, variants, isTextSlot, templateText, type Block, type Layer, type Workshop } from "@/invitations/kadr/layout";
+import { galleryStyles, isTimelineRow, spacingRange, stickerSlots, alignments, isUpload, artKeys, type Upload, fonts, layers, limits, variants, isTextSlot, templateText, type Block, type Layer, type Workshop } from "@/invitations/kadr/layout";
 
-import { cleanSeedDate, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
-import { editionForSlug } from "@/invitations/registry";
+import { canvasTheme, cleanSeedDate, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { isCanvas, editionForSlug, type CanvasSlug } from "@/invitations/registry";
 import { coverPhotoCounts } from "@/invitations/presets";
 import type { Catalogue } from "@/features/onboarding/lib/demo-content";
 
@@ -28,7 +28,9 @@ const adjustment = z.strictObject({
   anchor: z.strictObject({target:z.enum(targets),point:z.enum(Object.keys(points) as Point[])}).optional(),
   text: z.string().max(400).optional(), align: z.enum(alignments).optional(),
   opacity: bound(limits.opacity), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
-  font: z.enum(fontsAsKeys()).optional(), art: z.enum(artKeys).optional(),
+  font: z.enum(fontsAsKeys()).optional(), art: z.union([z.enum(artKeys),z.string().refine(isUpload).transform(value=>value as Upload)]).optional(),
+  depth:z.number().int().min(0).max(100).optional(), group:z.number().int().min(1).max(16).optional(),
+  locked:z.boolean().optional(), flipX:z.boolean().optional(), flipY:z.boolean().optional(), shadow:bound([0,40]),
 });
 const tuning = adjustment.extend({
   rows: z.record(z.string().regex(/^(?:[0-9]|[1-4][0-9])$/),
@@ -46,6 +48,7 @@ const layout = z.partialRecord(z.enum(variants), z.partialRecord(z.enum(layers),
     const block = (key.split("-")[1] ?? "HERO") as Block;
     const count = Number(key.slice(-1));
     return Object.entries(group).every(([id,entry]) => {
+      if (!entry) return false;
       if (entry.rows && !isTimelineRow(block,id as Layer)) return false;
       if (entry.spacing!==undefined && id!=="background") return false;
       if (entry.gallery && (block!=="GALLERY" || id!=="background")) return false;
@@ -68,7 +71,7 @@ export function validVariant(slug:string, input:z.infer<typeof command>) {
   return Object.keys(input.layout).every(key=>key.includes("-") || counts.includes(Number(key.slice(-1))));
 }
 const documentSchema = z.strictObject({
-  revision, draft: layout, demo:demo.optional(),demoDraft:demo.optional(),
+  name:title.max(48).optional(), revision, draft: layout, demo:demo.optional(),demoDraft:demo.optional(),
   releases: z.array(z.strictObject({ number: revision, at: z.string().max(40), layout })).max(8),
 });
 
@@ -84,16 +87,42 @@ export async function publishedLayout() {
   return (await readWorkshop()).state.releases[0]?.layout;
 }
 
+const canvasPrefix="TEMPLATE_LAYOUT_canvas-";
+const slugFromKey=(key:string)=>key.slice("TEMPLATE_LAYOUT_".length,-3);
+
+export async function newCanvas(name:string,actor:string) {
+  const slug="canvas-"+crypto.randomUUID().replaceAll("-","").slice(0,12);
+  await prisma.systemSetting.create({data:{
+    key:keyFor(slug), label:name, category:"TEMPLATES", isSecret:false, updatedById:actor,
+    value:JSON.stringify({name,revision:0,draft:{},releases:[]}),
+  }});
+  return slug;
+}
+
+export async function listCanvases() {
+  const rows=await prisma.systemSetting.findMany({
+    where:{key:{startsWith:canvasPrefix}},select:{key:true,label:true},orderBy:{key:"asc"},
+  });
+  return Object.fromEntries(rows.map(row=>[slugFromKey(row.key),{name:row.label}])) as Record<CanvasSlug,{name:string}>;
+}
+
+export async function visibleTheme(slug:string) {
+  if(!isCanvas(slug)) return selectableEditorialThemes.find(t=>t.slug===slug);
+  const {state}=await readWorkshop(slug);
+  return state.name && state.releases.length ? canvasTheme(slug,state.name) : undefined;
+}
+
 export async function publishedCatalogue():Promise<Catalogue> {
   const entries = selectableEditorialThemes.map(theme=>[keyFor(theme.slug),theme.slug] as const);
   const keys = new Map<string,string>(entries);
-  const rows = await prisma.systemSetting.findMany({where:{key:{in:[...keys.keys()]}},select:{key:true,value:true}});
+  const rows = await prisma.systemSetting.findMany({where:{OR:[{key:{in:[...keys.keys()]}},{key:{startsWith:canvasPrefix}}]},select:{key:true,value:true}});
   const result:Catalogue={};
   for (const row of rows) {
-    const slug = keys.get(row.key);
-    if (!slug) continue;
+    const slug = keys.get(row.key) ?? slugFromKey(row.key);
+    if (!keys.has(row.key) && !isCanvas(slug)) continue;
     const state = documentSchema.parse(JSON.parse(row.value));
-    result[slug] = {layout:state.releases[0]?.layout,demo:state.demo};
+    if (isCanvas(slug) && (!state.releases.length || !state.name)) continue;
+    result[slug] = {layout:state.releases[0]?.layout,demo:state.demo,...(state.name && {name:state.name})};
   }
   return result;
 }

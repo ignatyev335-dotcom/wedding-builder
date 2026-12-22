@@ -107,7 +107,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
         {d.signature !== undefined && <p><Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link></p>}
       </div>{extras("POST_WEDDING")}
     </section>}
-    {chapters.map(code=><section className={s.scene} data-vowly-block={code} {...sheet(code)} key={code} id={prefix+code}>
+    {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} {...sheet(code)} id={prefix+code}>
       {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code]}</StoryGallery> : scenes[code]}{extras(code)}{edit?.(code)}
     </section>)}
     {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>

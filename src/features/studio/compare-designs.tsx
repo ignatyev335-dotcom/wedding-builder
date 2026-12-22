@@ -2,10 +2,11 @@
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { selectableEditorialThemes as designs, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import d from "./studio-design.module.css";
 
 type Props = {
+  designs:EditorialTheme[];
   candidate: EditorialTheme;
   change: (item: EditorialTheme) => void;
   dismiss: () => void;
@@ -13,9 +14,9 @@ type Props = {
 };
 
 // An isolated demo has its own wedding store. Browsing never initializes the live draft.
-export function CompareDesigns({ candidate, change, dismiss, apply }: Props) {
+export function CompareDesigns({ designs, candidate, change, dismiss, apply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const index = designs.indexOf(candidate);
+  const index = designs.findIndex(item=>item.slug===candidate.slug);
   useEffect(() => {
     const node = dialog.current;
     node?.showModal();

@@ -7,6 +7,7 @@ import { studioDesignSection, studioDestination, studioGuestSection, studioTab, 
 import { getProductVisualConfig } from "@/features/platform-visual/config";
 import { studioCopy } from "@/features/studio/studio-copy";
 import { StudioCollection } from "@/features/studio/collection-context";
+import { isCanvas } from "@/invitations/registry";
 import { collectionCovers } from "@/features/onboarding/lib/demo-content";
 import { publishedCatalogue } from "@/features/admin/server/template-layout";
 import { WeddingStudio } from "@/features/studio/wedding-studio";
@@ -45,6 +46,11 @@ export default async function BuilderPage({ params, searchParams }: Props) {
     publishedCatalogue().catch(()=>({})),
   ]);
   if (!data) notFound();
+  // Older drafts can try newly released canvases; pin one only when it is selected.
+  for(const [key,item] of Object.entries(catalogue)) {
+    if(isCanvas(key) && item.layout && !data.templateLayouts?.[key])
+      data.templateLayouts={...data.templateLayouts,[key]:item.layout};
+  }
 
   return <>
     <InstallTip anonymous={user.provider === "ANONYMOUS"} />

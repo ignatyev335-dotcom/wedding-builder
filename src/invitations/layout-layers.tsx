@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { AnchoredDecal } from "./kadr/anchored-decal";
 import { isTimelineRow, rowValue, backgroundProps, layerProps, variant, textSlots, stickerSlots, type Block, type Layout, type Layer } from "./kadr/layout";
 import "./kadr/kadr-fonts.module.css";
@@ -13,7 +13,7 @@ export function designLayers(layout?:Layout, count=1) {
       const t=isTimelineRow(block,id) ? rowValue(entry,index) : entry;
       if(!t) continue;
       const scale=(t.size??100)/100;
-      Object.assign(p.style,{["--"+device+"-scale"]:scale*(t.stretchX??100)/100+" "+scale*(t.stretchY??100)/100});
+      Object.assign(p.style,{["--"+device+"-scale"]:scale*(t.stretchX??100)/(t.flipX?-100:100)+" "+scale*(t.stretchY??100)/(t.flipY?-100:100)});
     }
     return p;
   };
@@ -26,7 +26,8 @@ export function designLayers(layout?:Layout, count=1) {
   function extras(block:Block) {
     if (!layout) return null;
     const phone=layout[variant(false,count,block)], desktop=layout[variant(true,count,block)];
-    return <>
+    if (!phone && !desktop) return null;
+    return <Fragment key={"extras-"+block}>
       {textSlots.map(id=>(phone?.[id]?.text?.trim() || desktop?.[id]?.text?.trim()) &&
         <span key={id} className={s.free} {...part(block,id)}>{words(block,id,"")}</span>)}
       {stickerSlots.map(id=>{
@@ -37,7 +38,7 @@ export function designLayers(layout?:Layout, count=1) {
           ? <AnchoredDecal key={id} phone={a?.anchor} desktop={b?.anchor} {...props}/>
           : <span key={id} aria-hidden="true" {...props}/>;
       })}
-    </>;
+    </Fragment>;
   }
   const sheet=(block:Block)=>backgroundProps(layout,block,count);
   return {part,words,extras,sheet,root:layout ? s.root : ""};

@@ -4,7 +4,7 @@ import { CollectionCard } from "@/invitations/collection-card";
 import Link from "next/link";
 import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { showcase, demoCover, type Catalogue } from "@/features/onboarding/lib/demo-content";
-import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { themesFor, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
 import { CinemaDialog } from "./cinema-dialog";
@@ -51,7 +51,7 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
         <p>Откройте любой пример и посмотрите, что увидят гости.</p>
       </div>
       <div className={s.editions}>
-        {selectableEditorialThemes.map(item => {
+        {themesFor(catalogue).map(item => {
           const demo = showcase(item,catalogue[item.slug]?.demo);
           return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
             prefetch={false} aria-label={"Открыть приглашение " + item.name}>

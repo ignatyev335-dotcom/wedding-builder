@@ -6,12 +6,12 @@ export const points = {
   sw:"Слева снизу", s:"Снизу", se:"Справа снизу",
 } as const;
 export type Point = keyof typeof points;
-export const targets = ["names","date","strip","label","title","picture","copy","action","caption","symbol","free1","free2","free3"] as const;
+export const targets = ["background","names","date","strip","label","title","picture","copy","action","caption","symbol",...Array.from({length:24},(_,i)=>`free${i+1}` as const)] as const;
 export type Anchor = {target:typeof targets[number]; point:Point};
 
 // Repeated rows (programme, FAQ) have no stable identity in a guest's invitation.
 export function canPin(block:Block, count:number, id:Layer):id is Anchor["target"] {
-  if (id==="free1" || id==="free2" || id==="free3") return true;
+  if (id==="background" || id.startsWith("free")) return true;
   if (block==="HERO") return id==="names" || id==="date" || id==="label" || (id==="strip" && count>0);
   if (id==="title") return true;
   if (id==="symbol") return ["TIMELINE","TRANSFER","WISHLIST"].includes(block);

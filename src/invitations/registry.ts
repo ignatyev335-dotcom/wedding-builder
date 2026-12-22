@@ -15,13 +15,19 @@ const archivedSlugs = new Set<string>([
 export function archivedDesign(slug?:string) {
   return slug !== undefined && archivedSlugs.has(slug);
 }
+export type CanvasSlug = `canvas-${string}`;
+export function isCanvas(slug?:string|null):slug is CanvasSlug {
+  return typeof slug==="string" && /^canvas-[0-9a-f]{12}$/.test(slug);
+}
 export function fixedSlug(edition?:string) {
+  if(isCanvas(edition)) return edition;
   if (edition === "AMALFI") return fixedEditions.LIMONAIA;
   if (edition === "FIELDS") return fixedEditions.MEADOW;
   if (edition === "UZOR") return fixedEditions.UZOR7;
   return edition && Object.hasOwn(fixedEditions,edition) ? fixedEditions[edition as keyof typeof fixedEditions] : undefined;
 }
 export function editionForSlug(slug:string) {
+  if(isCanvas(slug)) return slug;
   return (Object.keys(fixedEditions) as (keyof typeof fixedEditions)[]).find(key=>fixedEditions[key]===slug) ?? "DUET";
 }
 const portraitTools = ["templates","cover"] as const;
@@ -53,7 +59,7 @@ export function rendererFor(data:Selection) {
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "LIMONAIA") return "limonaia";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
-  if (data.currentTheme === "EDITORIAL" && (data.photoComposer?.edition === "DUET" || data.photoComposer?.edition === "MINIMAL")) return "duet";
+  if (data.currentTheme === "EDITORIAL" && (isCanvas(data.photoComposer?.edition) || data.photoComposer?.edition === "DUET" || data.photoComposer?.edition === "MINIMAL")) return "duet";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "KADR") return "kadr";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SVET") return "svet";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "WIND") return "wind";

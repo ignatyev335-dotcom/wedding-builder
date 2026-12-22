@@ -2,10 +2,12 @@ import { z } from "zod";
 
 import { fontCodes } from "@/entities/wedding/model";
 import { photoPaletteCodes } from "@/features/constructor/lib/photo-composer";
-import { editorialThemes, getEditorialTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { isCanvas, type CanvasSlug } from "@/invitations/registry";
+import { canvasTheme, editorialThemes, getEditorialTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 
 function selectableTheme(value: unknown) {
+  if(typeof value==="string" && isCanvas(value)) return canvasTheme(value,"Авторский шаблон");
   const theme = typeof value === "string" ? getEditorialTheme(value) : undefined;
   return theme && selectableEditorialThemes.includes(theme) ? theme : undefined;
 }
@@ -17,7 +19,7 @@ export function normalizeTheme(value: unknown) {
 const defaultCeremonyTime = "17:00";
 
 const draftSchema = z.object({
-  theme: z.enum(editorialThemes.map((theme) => theme.slug)),
+  theme: z.enum(editorialThemes.map((theme) => theme.slug)).or(z.string().refine(isCanvas).transform(value=>value as CanvasSlug)),
   photoPalette: z.enum(photoPaletteCodes).optional(),
   coverFont: z.enum(fontCodes).optional(),
   partnerOneName: z.string().max(60),

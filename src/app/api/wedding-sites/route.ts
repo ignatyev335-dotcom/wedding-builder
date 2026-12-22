@@ -1,5 +1,5 @@
 import { publishedCatalogue } from "@/features/admin/server/template-layout";
-import { editionForSlug } from "@/invitations/registry";
+import { isCanvas, editionForSlug } from "@/invitations/registry";
 import { randomInt } from "node:crypto";
 
 import { ModuleType, Prisma } from "@prisma/client";
@@ -63,7 +63,7 @@ export async function POST(request: Request) {
     }
 
     if (!selectableEditorialThemes.some(({ code }) => code === parsed.data.theme)
-      || (editionForSlug(parsed.data.templateStyle) !== "DUET" &&
+      || (editionForSlug(parsed.data.templateStyle) !== "DUET" && !isCanvas(parsed.data.templateStyle) &&
         !selectableEditorialThemes.some(theme => theme.slug === parsed.data.templateStyle && theme.code === parsed.data.theme))) {
       return NextResponse.json({ error: "Выберите дизайн из текущего каталога." }, { status: 400 });
     }
@@ -109,9 +109,10 @@ export async function POST(request: Request) {
       defaultInvitationText;
     // Pin at creation, including projects that later switch to this design in the studio.
     const catalogue = photoStudio ? await publishedCatalogue() : {};
+    if(isCanvas(edition) && !catalogue[edition]?.layout) return NextResponse.json({error:"Дизайн не опубликован."},{status:400});
     const templateLayout = catalogue["eshche-kadr"]?.layout;
     const templateLayouts = Object.fromEntries(Object.entries(catalogue)
-      .filter(([slug,entry])=>slug!=="eshche-kadr" && entry.layout && Object.keys(entry.layout).length)
+      .filter(([slug,entry])=>slug!=="eshche-kadr" && entry.layout && (isCanvas(slug) || Object.keys(entry.layout).length))
       .map(([slug,entry])=>[editionForSlug(slug),entry.layout]));
     const site = await prisma.weddingSite.create({
       data: {

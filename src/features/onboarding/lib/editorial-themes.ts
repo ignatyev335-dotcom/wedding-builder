@@ -1,5 +1,5 @@
 import { designPreset } from "@/invitations/presets";
-import {activeTemplates, archivedDesign, releaseFor} from "@/invitations/registry";
+import {type CanvasSlug, isCanvas, activeTemplates, archivedDesign, releaseFor} from "@/invitations/registry";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { asDemoTrack, folkSoundtracks } from "@/features/onboarding/lib/folk-soundtracks";
 
@@ -52,7 +52,15 @@ export function requiresCoverPhoto(theme: ThemeCode, edition?: string): boolean 
   return releaseFor(theme)?.required ?? (isPhotoTheme(theme) && theme !== "VILLA_TOSCANA");
 }
 
-export type EditorialTheme = (typeof editorialThemes)[number];
+export function canvasTheme(slug:CanvasSlug,name:string) {
+  return {...editorialThemes[1],slug,name,note:"Авторское оформление с вашим портретом"};
+}
+export type EditorialTheme = (typeof editorialThemes)[number] | ReturnType<typeof canvasTheme>;
+
+export function themesFor(catalogue:Record<string,{name?:string}>) {
+  return [...selectableEditorialThemes,...Object.entries(catalogue).flatMap(([slug,item])=>
+    isCanvas(slug) && item.name ? [canvasTheme(slug,item.name)] : [])];
+}
 
 // The public collection drives demos, creation and the picker. Saved projects use the full registry.
 export const selectableEditorialThemes: readonly EditorialTheme[] = activeTemplates.flatMap(

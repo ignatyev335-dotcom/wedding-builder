@@ -17,7 +17,7 @@ import { CollectionContext } from "./collection-context";
 import { MediaPanel } from "@/features/constructor/ui/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
-  editorialThemes, isPhotoTheme, selectableEditorialThemes, type EditorialTheme,
+  editorialThemes, isPhotoTheme, themesFor, type EditorialTheme,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
 import { designPortrait } from "./design-proof";
@@ -56,7 +56,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const toolSwitch = useRef<HTMLDivElement>(null);
   const composer = v.currentTheme === "EDITORIAL" ? v.photoComposer : undefined;
   const fixedDesign = fixedSlug(composer?.edition);
-  const selected = editorialThemes.find(item=>fixedDesign ? item.slug===fixedDesign : item.code===v.currentTheme) ?? editorialThemes[0];
+  const covers=useContext(CollectionContext);
+  const designs=themesFor(covers);
+  const all=[...designs,...editorialThemes];
+  const selected = all.find(item=>fixedDesign ? item.slug===fixedDesign : item.code===v.currentTheme) ?? editorialThemes[0];
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
   const previousFrame = !!composer && !composer.edition;
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
@@ -64,11 +67,11 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const oldPrint = composer?.edition === "DUET" || composer?.edition === "AMALFI" || composer?.edition === "FIELDS";
   const selectedName = oldPrint ? selected.name + " · прежняя версия" : previousFrame ? "Фотоприглашение · прежняя версия" : legacyPhoto ? "В кадре" : legacyMinimal ? "Минимализм · прежняя версия" : legacyRussian ? "Русская свадьба · прежняя версия" : selected.name;
   const priorSlug = previous?.code==="EDITORIAL" && fixedSlug(previous.composer?.edition);
-  const previousName = priorSlug ? editorialThemes.find(item=>item.slug===priorSlug)?.name :
+  const previousName = priorSlug ? all.find(item=>item.slug===priorSlug)?.name :
     previous?.code === "EDITORIAL" && !previous.composer ? "В кадре" :
     editorialThemes.find((item) => item.code === previous?.code)?.name;
   // Archived projects retain their current design outside the picker and comparison.
-  const archived = oldPrint || previousFrame || legacyPhoto || legacyRussian || legacyMinimal || !selectableEditorialThemes.includes(selected);
+  const archived = oldPrint || previousFrame || legacyPhoto || legacyRussian || legacyMinimal || !designs.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
   const split = edition === "free" && !!composer && !fixedDesign;
   const changeTool = (next: typeof tool) => {
@@ -110,15 +113,14 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     focus("HERO");
   }
 
-  const covers=useContext(CollectionContext);
-  const freeCollection = selectableEditorialThemes.every(item => item.code === "EDITORIAL");
+  const freeCollection = designs.every(item => item.code === "EDITORIAL");
   const templates = section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
       <header className={d.collection}>
         <h1>Выберите дизайн</h1>
         {freeCollection && edition !== "legacy" && <span>Все бесплатные</span>}
       </header>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
-        {selectableEditorialThemes.map((item) => {
+        {designs.map((item) => {
           const chosen = item.slug === selected.slug && !archived;
           const withPhoto = isPhotoTheme(item.code);
           return <div key={item.slug} className={d.tile}>
@@ -178,7 +180,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
           : "Палитра, календарь и таймер уже подобраны. Ваши имена, дата, тексты и фото остаются редактируемыми."}</span>
         {selected.music.url && <span>Музыка приглашения: «{selected.music.title}». Гость может выключить её вверху страницы.</span>}
       </div>}
-      {compare && <CompareDesigns candidate={compare} dismiss={() => setCompare(undefined)}
+      {compare && <CompareDesigns designs={designs} candidate={compare} dismiss={() => setCompare(undefined)}
         change={setCompare} apply={() => {
           choose(compare.code,false,editionForSlug(compare.slug));
           setCompare(undefined);

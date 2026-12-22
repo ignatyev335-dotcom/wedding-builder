@@ -2,7 +2,7 @@
 
 import { LemonEdge } from "@/invitations/limonaia/card";
 import { MeadowEdge } from "@/invitations/meadow/card";
-import { fixedSlug } from "@/invitations/registry";
+import { isCanvas, fixedSlug } from "@/invitations/registry";
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
 import { book } from "@/invitations/russian-book/settings";
 import { useStudioCoverDevice } from "./studio-cover-device";
@@ -203,7 +203,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
         borderRadius: summer ? "49%" : undefined,
-        aspectRatio: composer?.edition==="SVET" ? (device==="mobile" ? "100 / 124" : "52 / 51") : composer?.edition==="WIND" ? (device==="mobile" ? "1" : "79 / 59.6") : composer?.edition==="MINIMAL" ? "4 / 5" : composer?.edition==="PAPER" ? "1.26" : summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
+        aspectRatio: composer?.edition==="SVET" ? (device==="mobile" ? "100 / 124" : "52 / 51") : composer?.edition==="WIND" ? (device==="mobile" ? "1" : "79 / 59.6") : (composer?.edition==="MINIMAL" || isCanvas(composer?.edition)) ? "4 / 5" : composer?.edition==="PAPER" ? "1.26" : summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}

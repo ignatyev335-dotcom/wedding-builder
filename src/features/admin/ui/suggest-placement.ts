@@ -30,7 +30,7 @@ export function suggestPlacement(host: HTMLElement | null, block: Block, layer: 
   const width = caption ? w*.48 : side, height = caption ? unit*(desktop ? 2.92 : 7.17) : side;
   const second = layer==="decal2", third = layer==="decal3";
   const x0 = caption ? w*(layer==="free2" ? .42 : .08) : second ? w*.94-side : w*(third ? .42 : .06);
-  const y0 = caption ? h*(layer==="free1" ? .09 : layer==="free2" ? .44 : .72) : second ? h*.93-side : h*(third ? .38 : .06);
+  const y0 = caption ? h*(layer==="free3" ? .72 : layer==="free2" ? .44 : .09) : second ? h*.93-side : h*(third ? .38 : .06);
   let cost = Infinity;
   let best: Tuning = {};
   for (const size of caption ? [100,85] : [100,80,60,45]) {

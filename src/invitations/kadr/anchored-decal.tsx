@@ -15,7 +15,7 @@ export function AnchoredDecal({phone,desktop,...props}:{
     const page=root.closest<HTMLElement>("article[data-edition],[data-invitation-cover]")!;
     function align() {
       const anchor=getComputedStyle(node).getPropertyValue("--wide-pin").trim()==="1" ? desktop : phone;
-      const target=anchor && Array.from(root.querySelectorAll<HTMLElement>('[data-layer="'+anchor.target+'"]'))
+      const target=anchor?.target==="background" ? root : anchor && Array.from(root.querySelectorAll<HTMLElement>('[data-layer="'+anchor.target+'"]'))
         .find(item=>item.getBoundingClientRect().width>0);
       const box=target?.getBoundingClientRect();
       const scale=page.getBoundingClientRect().width/page.offsetWidth;
@@ -32,7 +32,10 @@ export function AnchoredDecal({phone,desktop,...props}:{
     const observer=new ResizeObserver(align);
     observer.observe(page);
     observer.observe(root);
-    for (const child of root.querySelectorAll("[data-layer]")) observer.observe(child);
+    const targets=new Set([phone?.target,desktop?.target]);
+    for (const id of targets) if (id && id!=="background") {
+      for (const child of root.querySelectorAll('[data-layer="'+id+'"]')) observer.observe(child);
+    }
     root.addEventListener("load",align,true);
     return ()=>{
       observer.disconnect();
