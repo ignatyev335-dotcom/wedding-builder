@@ -1,20 +1,17 @@
 import { useState } from "react";
 import { RotateCcw } from "lucide-react";
-import { fonts, limits, type Layer, type Property, type Tuning } from "@/invitations/kadr/layout";
+import { thumbnail } from "./art-menu";
+import { defaultInk, isIcon, isSticker, layerTitle } from "./cover-layers";
+import { fonts, fontLabels, drawings, limits, type Block, type Layer, type Property, type Tuning } from "@/invitations/kadr/layout";
 import s from "./cover-workshop.module.css";
 
-export const titles: Record<Layer,string> = {
-  names: "Имена", date: "Дата", strip: "Фотоплёнка", tape: "Скотч",
-  label: "Мы женимся", clip: "Скрепка", arrow: "Стрелка", underline: "Росчерк",
-};
 const labels = { x: "Сдвиг X", y: "Сдвиг Y", size: "Размер", angle: "Поворот", opacity: "Видимость" };
-const typefaces = { Kadr: "Oswald", Pen: "Caveat", Georgia: "Georgia", Arial: "Arial" };
 export function normal(key: Property) {
   return key === "size" || key === "opacity" ? 100 : 0;
 }
 
 type ControlsProps = {
-  layer: Layer; value: Tuning; width: number;
+  block: Block; pick: () => void; layer: Layer; value: Tuning; width: number;
   update: (values: Tuning, continuous?: boolean) => void; reset: () => void;
 };
 
@@ -35,21 +32,29 @@ function NumberField({ name, value, unit, apply }: {
   </label>;
 }
 
-export function Controls({ layer, value, width, update, reset }: ControlsProps) {
-  const text = ["names","date","label"].includes(layer);
+export function Controls({ block, pick, layer, value, width, update, reset }: ControlsProps) {
+  const text = ["names","date","label","title","copy","caption","action"].includes(layer);
+  const graphic = isIcon(layer) || isSticker(layer);
+  const recolor = graphic && (!value.art || Object.hasOwn(drawings,value.art));
   return <div className={s.controls}>
     <div className={s.row}>
-      <strong>{titles[layer]}</strong>
+      <strong>{layerTitle(block,layer)}</strong>
       <button type="button" className={s.clear} onClick={reset} disabled={!Object.keys(value).length}>
-        <RotateCcw size={14}/>Сбросить
+        <RotateCcw size={14}/>{isSticker(layer)?"Удалить":"Сбросить"}
       </button>
     </div>
-    {text && <div className={s.type}>
-      <select aria-label="Шрифт" value={value.font ?? (layer === "names" ? "Kadr" : "Pen")}
-        onChange={event => update({font:event.target.value as keyof typeof fonts})}>
-        {Object.entries(typefaces).map(([id,name]) => <option key={id} value={id}>{name}</option>)}
-      </select>
-      <input type="color" aria-label="Цвет текста" value={value.color ?? "#0a1389"} onChange={event => update({color:event.target.value})}/>
+    {(text || graphic) && <div className={s.type}>
+      {text ? <select aria-label="Шрифт" value={value.font ?? ""}
+        onChange={event => update({font:(event.target.value || undefined) as Tuning["font"]})}>
+        <option value="">Как в шаблоне</option>
+        {Object.entries(fontLabels).map(([id,name]) =>
+          <option style={{fontFamily:fonts[id as keyof typeof fonts]}} key={id} value={id}>{name}</option>)}
+      </select> :
+        <button type="button" className={s.replace} onClick={pick}>
+          {value.art && <i style={thumbnail(value.art)}/>}Сменить рисунок
+        </button>}
+      {(text || recolor) && <input type="color" aria-label={text?"Цвет текста":"Цвет рисунка"}
+        value={value.color ?? defaultInk(block,layer)} onChange={event => update({color:event.target.value},true)}/>}
     </div>}
     <div className={s.positions}>{(["x","y"] as const).map(key =>
       <div key={key}><span>{labels[key]}</span>

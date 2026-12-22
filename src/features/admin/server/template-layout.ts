@@ -1,13 +1,13 @@
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { fonts, layers, limits, variants, type Workshop } from "@/invitations/kadr/layout";
+import { artKeys, fonts, layers, limits, variants, type Workshop } from "@/invitations/kadr/layout";
 
 const key = "TEMPLATE_LAYOUT_KADR_V1";
 const bound = ([min,max]: readonly [number,number]) => z.number().min(min).max(max).optional();
 const tuning = z.strictObject({
   x: bound(limits.x), y: bound(limits.y), size: bound(limits.size), angle: bound(limits.angle),
   opacity: bound(limits.opacity), color: z.string().regex(/^#[0-9a-f]{6}$/i).optional(),
-  font: z.enum(fontsAsKeys()).optional(),
+  font: z.enum(fontsAsKeys()).optional(), art: z.enum(artKeys).optional(),
 });
 function fontsAsKeys() {
   return Object.keys(fonts) as (keyof typeof fonts)[];
@@ -42,7 +42,7 @@ export async function saveWorkshop(input: z.infer<typeof command>, updatedById?:
   const data = { updatedById, value: JSON.stringify(next) };
   if (value === null) {
     try {
-      await prisma.systemSetting.create({ data: { key, label: "Ещё кадр · обложка", category: "TEMPLATES", isSecret: false, ...data } });
+      await prisma.systemSetting.create({ data: { key, label: "Ещё кадр · вёрстка", category: "TEMPLATES", isSecret: false, ...data } });
     } catch (error) {
       if (error && typeof error === "object" && "code" in error && error.code === "P2002") return null;
       throw error;

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import type { Portrait } from "../contract";
-import { layerProps, type Layer, type Layout } from "@/invitations/kadr/layout";
+import "./kadr-fonts.module.css";
+import { backgroundProps, layerProps, stickerSlots, variant, type Block, type Layer, type Layout } from "@/invitations/kadr/layout";
 import s from "./kadr.module.css";
 
 export function Snapshot({frame, eager}: {frame: Portrait; eager?: boolean}) {
@@ -8,6 +9,12 @@ export function Snapshot({frame, eager}: {frame: Portrait; eager?: boolean}) {
     <Image unoptimized loading={eager?"eager":"lazy"} width={650} height={650} alt="Фото пары" src={frame.url}
       style={{objectFit:frame.fit,objectPosition:frame.position,transformOrigin:frame.position,transform:"scale("+frame.zoom+")"}}/>
   </span>;
+}
+
+export function Decals({ layout, block, count = 0 }: { layout?: Layout; block: Block; count?: number }) {
+  if (!layout) return null;
+  return stickerSlots.map(id => ([false,true].some(desktop => layout[variant(desktop,count,block)]?.[id]?.art)
+    ? <span key={id} className={s.decal} aria-hidden="true" {...layerProps(layout,count,id,block)}/> : null));
 }
 
 // Fixed cap height for the two lines of type on the original poster.
@@ -30,7 +37,7 @@ export function Poster({couple:[a,b], date, frames, card, layout}: {
     {!frames.length && <span aria-hidden className={s.clip} {...props("clip")}/>}Мы женимся
   </span>;
   const Wrapper = card?"span":"div";
-  return <Wrapper className={s.poster} data-count={frames.length} data-long={long}>
+  return <Wrapper {...backgroundProps(layout,"HERO",frames.length)} className={s.poster} data-count={frames.length} data-long={long}>
     {!frames.length && title}
     <Tag {...props("names")} className={s.names} aria-label={names}>
       {Math.max(a.length,b.length)>12 ? <span className={s.extra}>{names}</span> : <>
@@ -48,6 +55,7 @@ export function Poster({couple:[a,b], date, frames, card, layout}: {
       {frames.map((frame,i)=><Snapshot key={i} frame={frame} eager/>)}
       {title}
     </span>}
+    <Decals layout={layout} block="HERO" count={frames.length}/>
   </Wrapper>;
 }
 

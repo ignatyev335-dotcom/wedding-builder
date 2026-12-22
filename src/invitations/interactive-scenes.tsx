@@ -56,7 +56,7 @@ export function Calendar({s,date}:{s:Styles;date:string}) {
 
 const units=[["день","дня","дней"],["час","часа","часов"],["минута","минуты","минут"],["секунда","секунды","секунд"]];
 const plural=new Intl.PluralRules("ru");
-export function Countdown({s,start,title,background}:{s:Styles;background?:(i:number)=>string;start:number;title:string}) {
+export function Countdown({s,start,title,background,headingProps,timerProps}:{s:Styles;headingProps?:import("react").HTMLAttributes<HTMLHeadingElement>;timerProps?:import("react").HTMLAttributes<HTMLDivElement>;background?:(i:number)=>string;start:number;title:string}) {
   const [left,setLeft]=useState<number>();
   useEffect(()=>{
     function tick(){
@@ -71,8 +71,8 @@ export function Countdown({s,start,title,background}:{s:Styles;background?:(i:nu
   const sec=left??0;
   const parts=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];
   return <div className={s.count}>
-    <h2>{left===0?"День настал!":title}</h2>
-    <div role="timer" className={s.lamps}>{parts.map((n,i)=>{
+    <h2 {...headingProps}>{left===0?"День настал!":title}</h2>
+    <div role="timer" className={s.lamps} {...timerProps}>{parts.map((n,i)=>{
       const form=plural.select(n);
       return <div key={i} style={{backgroundImage:background?.(i)}}>
         <strong style={{fontSize:Math.min(32,96/String(n).length)+"%"}}>{left===undefined?"··":String(n).padStart(2,"0")}</strong>

@@ -464,10 +464,17 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   const submit = (layout, revision = 0, action = "save") => edit(new Request("http://localhost", {
     method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ layout, revision, action }),
   }));
-  const draft = { phone3: { names: { x: 3, color: "#135789" } } };
+  const draft = {
+    phone3: { names: { x:3, color:"#135789" }, decal1:{art:"camera"} },
+    "phone-GALLERY": { background:{color:"#ABC123"}, title:{font:"Prata"}, decal1:{art:"foil",angle:25} },
+    "desktop-TIMELINE": { dinner:{art:"plate",color:"#123456"} },
+    "desktop-POST_WEDDING": { copy:{size:88} },
+  };
   assert.equal((await submit(draft)).status,403);
   globalThis.__studioAdmin = {id:"admin"};
   for (const bad of [{ invalid: {} }, { phone3:{ date:{x:999} } }, { phone1:{ tape:{ css:"display:none" } } },
+    { "phone-FAQ":{ decal1:{ art:"unknown" } } },
+    { "desktop-MAP":{ background:{ color:"url(invalid)" } } },
     { desktop1:{ names:{ font:"url(evil)" } } }]) assert.equal((await submit(bad)).status,400);
   const two = await Promise.all([submit(draft),submit(draft)]);
   assert.deepEqual(two.map(r => r.status).sort(),[200,409]);
@@ -479,4 +486,25 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   assert.deepEqual(logs,["template.save","template.publish","template.save"]);
   for(let n=3;n<12;n++) assert.equal((await submit({},n,"publish")).status,200);
   assert.equal(JSON.parse(value).releases.length,8);
+});
+
+test("Kadr supports every chapter and isolates photo variants from shared scenes", async () => {
+  const { variant, variants, blockIds, layerProps, backgroundProps, artKeys, fonts } = await import("@/invitations/kadr/layout");
+  assert.equal(new Set(variants).size,34);
+  assert.equal(new Set(artKeys).size,32);
+  assert.equal(Object.keys(fonts).length,19);
+  for (const id of blockIds) {
+    for (const count of [0,1,2,3]) {
+      const phone = variant(false,count,id);
+      assert.ok(variants.includes(phone));
+      assert.notEqual(phone,variant(true,count,id));
+      assert.equal(phone===variant(false,3,id), id!=="HERO" || count===3);
+    }
+  }
+  const opts = { "phone-WELCOME":{title:{font:"Marck"}, background:{color:"#113366"}, decal1:{art:"heart"}} };
+  assert.equal(backgroundProps(opts,"WELCOME").style["--paper-phone"],"#113366");
+  assert.equal(backgroundProps(opts,"WELCOME").style["--paper-desktop"],undefined);
+  assert.match(layerProps(opts,0,"decal1","WELCOME").style["--phone-mask"],/doodles\.webp/);
+  assert.equal(layerProps(opts,0,"title","WELCOME").style["--phone-font"],fonts.Marck);
+  assert.deepEqual(layerProps(opts,0,"title","FAQ").style,{});
 });

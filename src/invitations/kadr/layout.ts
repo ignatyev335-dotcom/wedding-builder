@@ -1,39 +1,126 @@
-export const variants = ["phone0","phone1","phone2","phone3","desktop0","desktop1","desktop2","desktop3"] as const;
-export type Variant = typeof variants[number];
-export const layers = ["names","date","underline","arrow","strip","tape","label","clip"] as const;
+import type { Chapter } from "../contract";
+
+export const blocks = {
+  HERO: "Обложка", WELCOME: "Приветствие", COUNTDOWN: "Таймер", GALLERY: "Наша история",
+  TIMELINE: "Программа", MAP: "Место встречи", TRANSFER: "Трансфер", DRESS_CODE: "Дресс-код",
+  WISHLIST: "Пожелания", COORDINATOR: "Координатор", FAQ: "Вопросы и ответы", RSVP: "Анкета",
+  FOOTER: "До встречи", POST_WEDDING: "После свадьбы",
+} satisfies Record<Chapter | "HERO" | "FOOTER" | "POST_WEDDING", string>;
+export type Block = keyof typeof blocks;
+export const blockIds = Object.keys(blocks) as Block[];
+const covers = ["phone0","phone1","phone2","phone3","desktop0","desktop1","desktop2","desktop3"] as const;
+type Device = "phone" | "desktop";
+export type Variant = typeof covers[number] | `${Device}-${Exclude<Block,"HERO">}`;
+export function variant(desktop: boolean, count: number, block: Block = "HERO"): Variant {
+  if (block === "HERO") return covers[(desktop ? 4 : 0) + count];
+  return `${desktop ? "desktop" : "phone"}-${block}`;
+}
+export const variants = [...covers, ...blockIds.slice(1).flatMap(id => [variant(false,0,id), variant(true,0,id)])];
+export const coverLayers = ["names","date","underline","arrow","strip","tape","label","clip"] as const;
+export const stickerSlots = ["decal1","decal2","decal3"] as const;
+export const events = ["welcome","vows","dinner","dance","cake","photo","travel","flowers","party","heart","neutral"] as const;
+export const layers = [...coverLayers, ...stickerSlots, ...events, "title","copy","picture","caption","action","symbol","background"] as const;
 export type Layer = typeof layers[number];
+export const fontLabels = {
+  Kadr: "Oswald", Pen: "Caveat", Georgia: "Georgia", Arial: "Arial",
+  Golos: "Golos Text",
+  Inter: "Inter",
+  Montserrat: "Montserrat",
+  Playfair: "Playfair Display",
+  Oranienbaum: "Oranienbaum",
+  Prata: "Prata",
+  Noto: "Noto Serif Display",
+  NotoItalic: "Noto Serif · курсив",
+  OldStandard: "Old Standard TT",
+  OldItalic: "Old Standard · курсив",
+  BadScript: "Bad Script",
+  Marck: "Marck Script",
+  Vibes: "Great Vibes",
+  Ponomar: "Ponomar",
+  Triodion: "Triodion",
+} as const;
 export const fonts = {
-  Kadr: "Kadr, Impact, sans-serif",
-  Pen: "Pen, cursive",
-  Georgia: "Georgia, serif",
-  Arial: "Arial, sans-serif",
+  Kadr: "Kadr, Impact, sans-serif", Pen: "Pen, cursive", Georgia: "Georgia, serif", Arial: "Arial, sans-serif",
+  Golos: "KadrGolos, sans-serif",
+  Inter: "KadrInter, sans-serif",
+  Montserrat: "KadrMontserrat, sans-serif",
+  Playfair: "KadrPlayfair, serif",
+  Oranienbaum: "KadrOranienbaum, serif",
+  Prata: "KadrPrata, serif",
+  Noto: "KadrNoto, serif",
+  NotoItalic: "KadrNotoItalic, serif",
+  OldStandard: "KadrOldStandard, serif",
+  OldItalic: "KadrOldItalic, serif",
+  BadScript: "KadrBadScript, cursive",
+  Marck: "KadrMarck, cursive",
+  Vibes: "KadrVibes, cursive",
+  Ponomar: "KadrPonomar, serif",
+  Triodion: "KadrTriodion, serif",
 };
+export const objects = {
+  foil: "Сердце из фольги", binder: "Зажим", camera: "Мыльница", bow: "Бант",
+  blueTape: "Синий скотч", negative: "Негатив", sticker: "Сердце", pin: "Булавка",
+  stamp: "Марка", disco: "Зеркальный шар", check: "Клетчатая лента", rings: "Обручальные кольца",
+  roll: "Катушка", star: "Стеклянная звезда", lips: "Поцелуй", plane: "Самолётик",
+};
+export const drawings = {
+  toast: "Бокалы", vows: "Кольца", plate: "Ужин", dance: "Танцы",
+  cake: "Торт", flash: "Фотоаппарат", bus: "Микроавтобус", map: "Карта",
+  gift: "Подарок", call: "Телефон", letter: "Письмо", ask: "Вопрос",
+  clock: "Будильник", dress: "Платье", heart: "Сердечко", flight: "Полёт",
+};
+export const artwork = { ...objects, ...drawings };
+export type Art = keyof typeof artwork;
+export const artKeys = Object.keys(artwork) as Art[];
+export function sprite(id: Art) {
+  const pos = artKeys.indexOf(id);
+  const index = pos % 16;
+  const url = "/invitations/kadr/" + (pos < 16 ? "objects" : "doodles") + ".webp";
+  return `url(${url}) ${index%4*100/3}% ${Math.floor(index/4)*100/3}% / 400% 400% no-repeat`;
+}
 export const limits = { x: [-65,65], y: [-85,85], size: [40,180], angle: [-90,90], opacity: [0,100] } as const;
 export type Property = keyof typeof limits;
-export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string };
+export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art };
 export type Layout = Partial<Record<Variant, Partial<Record<Layer, Tuning>>>>;
 export type Revision = { number: number; at: string; layout: Layout };
 export type Workshop = { revision: number; draft: Layout; releases: Revision[] };
 
-export function variant(desktop: boolean, count: number): Variant {
-  return variants[(desktop ? 4 : 0) + count];
+export function backgroundProps(layout: Layout | undefined, block: Block, count = 0) {
+  const phone = layout?.[variant(false,count,block)]?.background?.color;
+  const desktop = layout?.[variant(true,count,block)]?.background?.color;
+  return { "data-paper-phone": !!phone, "data-paper-desktop": !!desktop,
+    style: { "--paper-phone": phone, "--paper-desktop": desktop } as import("react").CSSProperties };
 }
 
 // Only emit style values from the supported vocabulary. Distances follow the cover, not the browser.
-export function layerProps(layout: Layout | undefined, count: number, layer: Layer) {
+export function layerProps(layout: Layout | undefined, count: number, layer: Layer, block: Block = "HERO") {
   const values: Record<string,string> = {};
-  const data = { "data-layer": layer, "data-phone": false, "data-desktop": false, "data-phone-font": false, "data-desktop-font": false };
+  const data: Record<string,boolean|string> = { "data-layer": layer };
   for (const device of ["phone","desktop"] as const) {
-    const tuning = layout?.[variant(device === "desktop", count)]?.[layer];
+    const tuning = layout?.[variant(device === "desktop", count, block)]?.[layer];
     if (!tuning) continue;
     data[device === "phone" ? "data-phone" : "data-desktop"] = true;
     data[device === "phone" ? "data-phone-font" : "data-desktop-font"] = !!tuning.font;
     const prefix = "--" + device + "-";
     values[prefix+"move"] = (tuning.x ?? 0)+"cqw "+(tuning.y ?? 0)+"cqw";
-    values[prefix+"scale"] = String((tuning.size ?? 100)/100);
+    const flow = layer==="title" || (layer==="copy" && block!=="COUNTDOWN" && block!=="RSVP");
+    const mixed = layer==="title" && tuning.font && tuning.font!=="Kadr";
+    const scale = (tuning.size ?? 100)/100;
+    values[prefix+"scale"] = flow ? "none" : String(scale);
+    values[prefix+"type-size"] = String(scale*(mixed ? .82 : 1));
+    if (mixed) data["data-"+device+"-mixed"] = true;
     values[prefix+"angle"] = (tuning.angle ?? 0)+"deg";
     values[prefix+"opacity"] = String((tuning.opacity ?? 100)/100);
-    values[prefix+"color"] = tuning.color ?? "inherit";
+    if (tuning.color) {
+      data["data-"+device+"-color"] = true;
+      values[prefix+"color"] = tuning.color;
+    }
+    if (tuning.art) {
+      const drawing = Object.hasOwn(drawings,tuning.art);
+      data["data-"+device+"-art"] = true;
+      values[prefix+"mask"] = drawing ? sprite(tuning.art) : "none";
+      values[prefix+"image"] = drawing ? "currentColor" : sprite(tuning.art);
+    }
     values[prefix+"font"] = tuning.font ? fonts[tuning.font] : "inherit";
   }
   return { ...data, style: values as import("react").CSSProperties };

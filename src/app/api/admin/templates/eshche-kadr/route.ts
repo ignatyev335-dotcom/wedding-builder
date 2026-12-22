@@ -10,7 +10,7 @@ export async function PATCH(request: Request) {
   if (!actor || request.headers.get("sec-fetch-site") === "cross-site") return fail("Нужен вход в админку.", 403);
   if (!request.headers.get("content-type")?.startsWith("application/json")) return fail("Ожидается JSON.", 415);
   const body = await request.text();
-  if (body.length > 24000) return fail("Слишком большой макет.", 413);
+  if (body.length > 128000) return fail("Слишком большой макет.", 413);
   let input;
   try { input = command.parse(JSON.parse(body)); }
   catch { return fail("Проверьте параметры слоёв.", 400); }
@@ -18,8 +18,8 @@ export async function PATCH(request: Request) {
   if (!state) return fail("В другой вкладке уже есть изменения. Обновите страницу для загрузки новой версии.", 409);
   await writeAdminAuditLog({
     actor, action: "template." + input.action, targetType: "Template", targetId: "eshche-kadr",
-    description: input.action === "save" ? "Сохранён черновик обложки «Ещё кадр»"
-      : "Опубликована обложка «Ещё кадр» №" + state.releases[0].number,
+    description: input.action === "save" ? "Сохранён черновик шаблона «Ещё кадр»"
+      : "Опубликован шаблон «Ещё кадр» №" + state.releases[0].number,
   });
   return Response.json(state, { headers });
 }

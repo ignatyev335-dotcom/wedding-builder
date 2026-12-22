@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import { useGalleryFrame } from "../gallery-frame";
 import s from "./kadr.module.css";
 
-export function Prints({photos, album=false}:{photos:string[];album?:boolean}) {
+export function Prints({photos, album=false, layer}:{photos:string[];album?:boolean;layer?:import("react").HTMLAttributes<HTMLElement>}) {
   const {frame,index,editing} = useGalleryFrame(photos.length);
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<[number,number] | null>(null);
@@ -19,7 +19,7 @@ export function Prints({photos, album=false}:{photos:string[];album?:boolean}) {
   if (!photos.length) return null;
   return <>
     {album ? <button className={s.action} type="button" onClick={()=>open(0)}>Открыть альбом ↗</button> :
-      <span className={s.prints} data-single={photos.length===1}>
+      <span {...layer} className={s.prints} data-single={photos.length===1}>
         {(editing && index>1 ? [0,index] : photos.length>1 ? [0,1] : [0]).map(i=>
           <button type="button" className={s.print} key={i} aria-haspopup="dialog"
             aria-label={"Открыть кадр "+(i+1)+" из "+photos.length} onClick={()=>open(i)}>

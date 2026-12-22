@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronDown, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
-import { layers, limits, variant, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
+import { blockIds, blocks, drawings, limits, stickerSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
 import { CoverCanvas } from "./cover-canvas";
-import { Controls, normal, titles } from "./cover-controls";
+import { ArtMenu } from "./art-menu";
+import { suggestPlacement } from "./suggest-placement";
+import { availableLayers, isIcon, layerTitle, paper } from "./cover-layers";
+import { Controls, normal } from "./cover-controls";
 import s from "./cover-workshop.module.css";
 
 type Steps = { past: Layout[]; current: Layout; future: Layout[] };
@@ -23,25 +26,45 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const [preview, show] = useState(false);
   const [names, sample] = useState<[string,string]>(["Анна","Лев"]);
   const [welcome, greet] = useState(true);
+  const [block, focus] = useState<Block>("HERO");
+  const [jump, scroll] = useState<{block: Block; layer?: Layer} | null>(null);
+  const [allEvents, expand] = useState(false);
+  const [target, setTarget] = useState<Layer>("decal1");
   const [chosen, choose] = useState<Layer>("names");
-  const [dialog, open] = useState<"publish" | "history" | "samples">("samples");
+  const [dialog, open] = useState<"publish" | "history" | "samples" | "graphics">("samples");
   const modal = useRef<HTMLDialogElement>(null);
+  const workarea = useRef<HTMLDivElement>(null);
   const merging = useRef("");
   const desktop = width >= 760;
-  const key = variant(desktop,count);
+  const key = variant(desktop,count,block);
   const { current, past, future } = history;
   const group = current[key] ?? {};
   const dirty = !equal(server.draft,current);
   const release = server.releases[0];
   const unpublished = !equal(release?.layout ?? {},current);
-  const list = layers.filter(layer => {
-    if (layer === "clip") return !count;
-    if (layer === "arrow") return !desktop && count === 3;
-    if (layer === "strip" || layer === "tape") return !!count;
-    return true;
-  });
-  const selected = list.includes(chosen) ? chosen : "names";
+  const list = availableLayers(block,desktop,count,group,allEvents);
+  const selected = list.includes(chosen) ? chosen : list[0];
   const value = group[selected] ?? {};
+  const selectedArt = group[target]?.art;
+  const spare = stickerSlots.find(id=>!group[id]?.art);
+  function visit(next: Block, layer?:Layer) {
+    if (next==="WELCOME") greet(true);
+    focus(next);
+    choose(layer ?? (next==="HERO" ? "names" : "title"));
+    scroll({block:next,layer});
+  }
+  function select(next:Block,layer:Layer) {
+    focus(next);
+    choose(layer);
+    scroll(null);
+  }
+  function graphics(id:Layer) {
+    setTarget(id);
+    popup("graphics");
+  }
+  function title(id:Layer) { return layerTitle(block,id); }
+  const dialogTitle = dialog==="history" ? "История версий" : dialog==="publish" ? "Опубликовать шаблон?"
+    : dialog==="graphics" ? "Библиотека рисунков" : "Данные примера";
 
   useEffect(() => {
     if (!dirty) return;
@@ -73,8 +96,8 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
       tuning[prop] = Math.min(max,Math.max(min, Math.round(n*100)/100));
       if (tuning[prop] === normal(prop)) delete tuning[prop];
     }
-    if (tuning.font === (layer === "names" ? "Kadr" : "Pen")) delete tuning.font;
-    if (tuning.color === "#0a1389") delete tuning.color;
+    if (!tuning.font) delete tuning.font;
+    if (tuning.color===undefined) delete tuning.color;
     if (Object.keys(values).length && Object.keys(tuning).length) next[layer] = tuning;
     else delete next[layer];
     const layout = { ...current, [key]:next };
@@ -110,7 +133,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   return <main className={s.root} data-preview={preview}
     onPointerDownCapture={() => { merging.current = ""; }}
     onKeyDown={event => {
-      if (busy || modal.current?.open || (event.target as Element).matches("input,select")) return;
+      if (busy || modal.current?.open || (event.target as Element).closest("dialog,input,select,textarea")) return;
       if (event.key === "Escape") show(false);
       if (!event.metaKey && !event.ctrlKey) return;
       if (event.code === "KeyZ") { event.preventDefault(); revert(event.shiftKey); }
@@ -118,7 +141,12 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     }}>
     <div className={s.header}>
       <a href="/admin/dashboard" aria-label="В админку" title="В админку"><ArrowLeft size={20}/></a>
-      <div className={s.title}><h1>Ещё кадр</h1><span>Обложка</span></div>
+      <div className={s.title}>
+        <h1>Ещё кадр</h1>
+        <select value={block} aria-label="Блок приглашения" onChange={event=>visit(event.target.value as Block)}>
+          {blockIds.map(id=><option key={id} value={id}>{blocks[id]}</option>)}
+        </select>
+      </div>
       <span className={s.status} role="status" data-long={state.length>30}>{state}</span>
       <div className={s.actions}>
         {!preview && <>
@@ -150,40 +178,60 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         </select>
         <button aria-pressed={full} onClick={()=>zoom(!full)} title={full?"Вписать в окно":"Реальный размер"}>{full?"Вписать":"100%"}</button>
       </div>
-      <div className={s.tabs} aria-label="Число фотографий">
+      <div className={s.tabs} aria-label="Число фотографий на обложке" title="Фотографии на обложке">
         {[0,1,2,3].map(n=><button key={n} aria-label={n ? n+" фото" : "Без фото"} aria-pressed={count===n}
           onClick={()=>photos(n)}>{n || "Без фото"}</button>)}
       </div>
       <button className={s.samples} onClick={()=>popup("samples")}>Пример <ChevronDown/></button>
     </div>
-    <div className={s.body}>
+    <div ref={workarea} className={s.body}>
       {!preview && <aside className={s.layers}>
+        <button className={s.blockLink} aria-label={"К началу блока «"+blocks[block]+"»"} onClick={()=>visit(block)}>{blocks[block]}</button>
         <h2>Слои</h2>
-        {list.map(id=><button key={id} onClick={()=>choose(id)} aria-pressed={selected===id}
+        {list.map(id=><button key={id} onClick={()=>visit(block,id)} aria-pressed={selected===id}
           data-child={["arrow","underline","tape","clip"].includes(id) || id === "label" && count>0}>
-          {titles[id]}{group[id] && <i title="Изменён"/>}
+          {title(id)}{group[id] && <i title="Изменён"/>}
         </button>)}
         <p>Двигайте слой мышью или стрелками. С Shift шаг 10 px. Alt отключает привязку к центру.</p>
       </aside>}
-      <CoverCanvas {...{width,full,count,selected,names,welcome,preview,group}} layout={current} select={choose} update={edit}/>
+      <CoverCanvas {...{width,full,count,selected,names,welcome,preview,group,block,jump,allEvents}} layout={current} select={select} update={edit}/>
       {!preview && <aside className={s.panel} aria-label="Параметры слоя">
-        <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>choose(event.target.value as Layer)}>
-          {list.map(id=><option key={id} value={id}>{titles[id]}</option>)}
+        <div className={s.blockTools}>
+          <label className={s.paper} title="Изменить фон блока">
+            <input type="color" aria-label="Фон блока" value={group.background?.color ?? paper(block)}
+              onChange={event=>edit("background",{color:event.target.value},true)}/>
+            Фон
+          </label>
+          {group.background && <button className={s.clearPaper} aria-label="Вернуть исходный фон"
+            title="Вернуть исходный фон" onClick={()=>edit("background",{})}><RotateCcw/></button>}
+          <button type="button" className={s.add} disabled={!spare} title={spare ? "Добавить декор" : "Заняты все три слоя декора"}
+            onClick={()=>spare && graphics(spare)}>+ Декор</button>
+        </div>
+        <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>visit(block,event.target.value as Layer)}>
+          {list.map(id=><option key={id} value={id}>{title(id)}</option>)}
         </select>
-        <Controls key={key+selected} layer={selected} value={value} width={width}
+        <Controls block={block} pick={()=>graphics(selected)} key={key+selected} layer={selected} value={value} width={width}
           reset={()=>edit(selected,{})} update={(values,merge)=>edit(selected,values,merge)}/>
         <div className={s.note}>
-          <b>{desktop?"Компьютер":"Телефон"} · {count ? count+" фото" : "без фото"}</b>
-          <p>Правки относятся только к этому варианту. При смене ширины сдвиг меняется пропорционально.</p>
+          <b>{desktop?"Компьютер":"Телефон"} · {block==="HERO" ? (count ? count+" фото" : "без фото") : blocks[block]}</b>
+          <p>{block==="HERO" ? "Правки относятся к выбранному числу снимков." : "Правки сохранятся при любом числе фото на обложке."}</p>
+          {block==="TIMELINE" && <label><input type="checkbox" checked={allEvents} onChange={e=>expand(e.target.checked)}/> Все типы событий в примере</label>}
         </div>
       </aside>}
     </div>
-    <dialog className={s.dialog} ref={modal} aria-label={dialog==="history"?"История версий":dialog==="publish"?"Выпуск макета":"Пример"}>
+    <dialog className={s.dialog} ref={modal} aria-label={dialogTitle} data-library={dialog==="graphics"}>
       <div className={s.row}>
-        <h2>{dialog==="history"?"История версий":dialog==="publish"?"Опубликовать обложку?":"Данные примера"}</h2>
+        <h2>{dialogTitle}</h2>
         <button onClick={()=>modal.current?.close()} aria-label="Закрыть"><X/></button>
       </div>
-      {dialog === "publish" ? <>
+      {dialog === "graphics" ? <ArtMenu key={key+target} current={selectedArt}
+        icons={selectedArt ? Object.hasOwn(drawings,selectedArt) : isIcon(target)}
+        onChoose={art=>{
+          const position = target===spare ? suggestPlacement(workarea.current,block,target,desktop) : {};
+          edit(target,{...position,art});
+          visit(block,target);
+          modal.current?.close();
+        }}/> : dialog === "publish" ? <>
         <p>Все варианты «Ещё кадра» станут доступны в демо и при создании новых проектов. Существующие приглашения останутся как есть.</p>
         <button className={s.primary} onClick={()=>save("publish")}>Подтвердить публикацию</button>
       </> : dialog === "history" ? <>
@@ -203,7 +251,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
           <button onClick={()=>sample(["Анна","Лев"])}>Короткие имена</button>
           <button onClick={()=>sample(["Александра","Константин"])}>Длинные имена</button>
         </div>
-        <label><input type="checkbox" checked={welcome} onChange={event=>greet(event.target.checked)}/> С приветствием</label>
+        <label><input type="checkbox" checked={welcome} onChange={event=>{greet(event.target.checked);if(block==="WELCOME" && !event.target.checked) visit("HERO");}}/> С приветствием</label>
         <button className={s.primary} onClick={()=>modal.current?.close()}>Посмотреть</button>
       </>}
     </dialog>

@@ -1,12 +1,7 @@
-import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { Poster } from "@/invitations/kadr/card";
-import type { Layer, Layout, Tuning } from "@/invitations/kadr/layout";
-import art from "@/invitations/kadr/kadr.module.css";
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
+import { variant, type Block, type Layer, type Layout, type Tuning } from "@/invitations/kadr/layout";
+import { WorkshopExample } from "./workshop-example";
 import s from "./cover-workshop.module.css";
-
-const photos = ["one","two","three"].map(id => ({
-  url: "/invitations/kadr/" + id + ".webp", fit: "cover" as const, position: "center", zoom: 1,
-}));
 
 type Drag = {
   id: number; left: number; top: number; width: number; layer: Layer; initial: Tuning;
@@ -28,14 +23,16 @@ function parentTransform(node: HTMLElement, root: HTMLElement) {
 type CanvasProps = {
   width: number; full: boolean; selected: Layer; count: number; names: [string,string]; welcome: boolean;
   preview: boolean; layout: Layout; group: Partial<Record<Layer,Tuning>>;
-  select: (layer: Layer) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
+  block: Block; jump: { block: Block; layer?: Layer } | null; allEvents: boolean;
+  select: (block:Block,layer: Layer) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
 };
 
-export function CoverCanvas({ width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
+export function CoverCanvas({ block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
   const [area, measure] = useState({ width: 0, height: 0, page: 0, hero: 0 });
+  const after = block==="POST_WEDDING";
   const [snap, guide] = useState(false);
   useEffect(() => {
     const viewport = box.current!;
@@ -46,25 +43,46 @@ export function CoverCanvas({ width, full, selected, count, names, welcome, prev
     }));
     [viewport, content, hero].forEach(node => observer.observe(node));
     return () => observer.disconnect();
-  }, []);
+  }, [after]);
   // A full-height fit makes tall covers too small to edit on a short phone.
   const heightFit = (area.height - 42)/(area.hero || 1);
   const fit = Math.min(1, (area.width - 36)/width, Math.max(heightFit, 300/width));
   const scale = full ? 1 : Math.max(.05,fit);
+  useLayoutEffect(() => {
+    const target = scene.current?.querySelector('[data-vowly-block="'+block+'"]');
+    if (!target || preview) return;
+    const items = target.querySelectorAll('[data-layer="'+selected+'"]');
+    items.forEach(item=>item.setAttribute("data-focused",""));
+    return () => items.forEach(item=>item.removeAttribute("data-focused"));
+  },[block,selected,preview,count,welcome,layout,allEvents]);
+  useLayoutEffect(() => {
+    if (!jump || !box.current || !scene.current) return;
+    const section = scene.current.querySelector('[data-vowly-block="'+jump.block+'"]');
+    if (!section) return;
+    const item = jump.layer && section.querySelector('[data-layer="'+jump.layer+'"]');
+    const boxRect = box.current.getBoundingClientRect();
+    const rect = (item || section).getBoundingClientRect();
+    const dy = item && rect.height<boxRect.height ? (boxRect.height-rect.height)/2 : 28;
+    box.current.scrollTop += rect.top - boxRect.top - dy;
+    box.current.scrollLeft += rect.x + rect.width/2 - boxRect.x - boxRect.width/2;
+  },[jump,scale,width,preview,after,area.width,area.height]);
   function down(event: PointerEvent<HTMLDivElement>) {
     if (preview || !event.isPrimary || event.button !== 0) return;
     const node = (event.target as Element).closest<HTMLElement>("[data-layer]");
-    if (!node) return;
+    const section = (event.target as Element).closest<HTMLElement>("[data-vowly-block]");
+    const code = section?.dataset.vowlyBlock as Block | undefined;
+    if (!section || !code) return;
+    if (!node) { select(code,code==="HERO" ? "names" : "title"); return; }
     const layer = node.dataset.layer as Layer;
     const page = event.currentTarget.getBoundingClientRect();
     const rect = node.getBoundingClientRect();
     event.preventDefault();
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
-    select(layer);
+    select(code,layer);
     drag.current = {
       id: event.pointerId, left: event.clientX, top: event.clientY, layer, width: page.width,
-      initial: group[layer] ?? {}, inverse: parentTransform(node, event.currentTarget),
+      initial: layout[variant(width>=760,count,code)]?.[layer] ?? {}, inverse: parentTransform(node, event.currentTarget),
       centerX: page.left + page.width/2 - rect.left - rect.width/2,
     };
   }
@@ -87,7 +105,10 @@ export function CoverCanvas({ width, full, selected, count, names, welcome, prev
     <div className={s.mat}>
       <div className={s.frame} style={{width:width*scale,height:area.page*scale}}>
         <div className={s.scene} ref={scene} style={{ width, transform: "scale("+scale+")" }}
-          tabIndex={preview ? -1 : 0} aria-label="Обложка. Выберите слой и двигайте стрелками"
+          tabIndex={preview ? -1 : 0} aria-label="Приглашение. Выберите слой и двигайте стрелками"
+          onClickCapture={event=>{
+            if (!preview) { event.preventDefault(); event.stopPropagation(); }
+          }}
           data-selected={preview ? undefined : selected} onPointerDown={down} onPointerMove={move}
           onLostPointerCapture={stop} onPointerCancel={stop} onKeyDown={event => {
             if (preview || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) return;
@@ -97,14 +118,7 @@ export function CoverCanvas({ width, full, selected, count, names, welcome, prev
             const sign = ["ArrowLeft","ArrowUp"].includes(event.key) ? -1 : 1;
             update(selected, { [key]: (group[selected]?.[key] ?? 0) + step*sign }, event.repeat);
           }}>
-          <article className={art.page} data-edition="kadr" lang="ru">
-            <section className={art.hero} data-vowly-block="HERO" data-photo={count>0}>
-              <Poster couple={names} date="2027-06-19" frames={photos.slice(0,count)} layout={layout}/>
-            </section>
-            {welcome && <section className={art.chapter} data-vowly-block="WELCOME">
-              <div className={art.welcome}><h2>Дорогие гости!</h2><p>Мы женимся! Очень хотим, чтобы в этот день вы были рядом.</p></div>
-            </section>}
-          </article>
+          <WorkshopExample {...{layout,names,count,welcome,after,allEvents}}/>
         </div>
         {snap && <i className={s.guide}/>}
       </div>

@@ -3,17 +3,17 @@
   color:var(--ink); background:white; font:400 14px/1.4 var(--studio-sans,Arial),sans-serif;
   font-variant-numeric:tabular-nums; height:100dvh; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr);
 }
-.root :is(button,input,select,a){font:inherit; color:inherit; accent-color:var(--blue)}
-.root :is(button,select,a){cursor:pointer; min-height:36px; border-radius:8px; white-space:nowrap; font-weight:500}
-.root :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:7px; padding:0 10px}
-.root button:disabled{opacity:.42;cursor:default}
-.root :is(button:not(:disabled),a):hover{background:var(--quiet); color:var(--blue)}
-.root :is(button,a,select,input):focus-visible{outline:2px solid #2978b7;outline-offset:1px}
-.root button svg,.root a svg{width:18px;height:18px}
-.root button.primary{background:var(--blue);color:white;padding:0 15px}
-.root button.primary:enabled:hover{background:#163f63;color:white}
-.root select,.root input:not([type=range],[type=checkbox]){background:white;border:1px solid var(--line);border-radius:8px;min-width:0;padding:0 8px}
-.root input[type=range]{width:100%; min-width:0;cursor:pointer;height:22px}
+:is(.header,.tools,.layers,.panel,.dialog) :is(button,input,select,a){font:inherit; color:inherit; accent-color:var(--blue)}
+:is(.header,.tools,.layers,.panel,.dialog) :is(button,select,a){cursor:pointer; min-height:36px; border-radius:8px; white-space:nowrap; font-weight:500}
+:is(.header,.tools,.layers,.panel,.dialog) :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:7px; padding:0 10px}
+:is(.header,.tools,.layers,.panel,.dialog) button:disabled{opacity:.42;cursor:default}
+:is(.header,.tools,.layers,.panel,.dialog) :is(button:not(:disabled),a):hover{background:var(--quiet); color:var(--blue)}
+:is(.header,.tools,.layers,.panel,.dialog) :is(button,a,select,input):focus-visible{outline:2px solid #2978b7;outline-offset:1px}
+:is(.header,.tools,.layers,.panel,.dialog) button svg,:is(.header,.tools,.layers,.panel,.dialog) a svg{width:18px;height:18px}
+:is(.header,.tools,.layers,.panel,.dialog) button.primary{background:var(--blue);color:white;padding:0 15px}
+:is(.header,.tools,.layers,.panel,.dialog) button.primary:enabled:hover{background:#163f63;color:white}
+:is(.header,.tools,.layers,.panel,.dialog) select,:is(.header,.tools,.layers,.panel,.dialog) input:not([type=range],[type=checkbox]){background:white;border:1px solid var(--line);border-radius:8px;min-width:0;padding:0 8px}
+:is(.header,.tools,.layers,.panel,.dialog) input[type=range]{width:100%; min-width:0;cursor:pointer;height:22px}
 .row,.header,.title,.actions,.tools,.tabs,.width,.fields,.type{display:flex;align-items:center;gap:8px}
 .header,.tools{border-bottom:1px solid var(--line);padding:12px 20px;gap:16px}
 .header{min-height:68px}
@@ -71,14 +71,11 @@
 .scene[data-selected] [data-layer]{cursor:move;touch-action:none;pointer-events:auto}
 .scene[data-selected] [data-layer]:hover{outline:1px dashed #007acf;outline-offset:3px}
 .scene[data-selected] [data-layer] img{pointer-events:none}
-.scene[data-selected=names] [data-layer=names],
-.scene[data-selected=date] [data-layer=date],
-.scene[data-selected=label] [data-layer=label],
-.scene[data-selected=arrow] [data-layer=arrow],
-.scene[data-selected=underline] [data-layer=underline],
-.scene[data-selected=tape] [data-layer=tape],
-.scene[data-selected=clip] [data-layer=clip],
-.scene[data-selected=strip] [data-layer=strip]{outline:2px solid #0074bf;outline-offset:3px}
+.scene[data-selected] [data-focused]{outline:2px solid #0074bf;outline-offset:3px}
+.scene[data-selected] :is(button,input,summary,select,textarea,a){pointer-events:none}
+.scene[data-selected] [data-layer]{pointer-events:auto}
+.scene[data-selected] [data-layer] :is(button,input,summary,select,textarea,a):not([data-layer]){pointer-events:none}
+.scene[data-selected] [data-vowly-block]{scroll-margin-top:24px}
 .guide{position:absolute;inset:0 auto 0 50%;border-left:1px dashed #0074bf;pointer-events:none}
 .dialog{width:min(410px,94%);margin:auto;color:var(--ink);background:white;border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 18px 50px #12274120}
 .dialog::backdrop{background:#112e4a55}
@@ -139,8 +136,81 @@
   .panel{padding-inline:9px}
   .positions span{font-size:11px}
 }
-@media(max-height:560px) and (max-width:820px){
+@media(max-height:560px) and (max-width:820px) and (min-width:540px){
   .body{grid-template-columns:minmax(0,1fr) 270px;grid-template-rows:minmax(0,1fr)}
   .panel{height:auto;max-height:100%}
   .positions>div{display:grid}
+}
+
+.root .title select{max-width:205px;font-size:14px;font-weight:600;color:var(--blue)}
+.layers button.blockLink{padding:0 10px 10px;font-size:17px;font-weight:600;color:var(--ink);white-space:normal;text-align:left}
+.layers button{white-space:normal;text-align:left;overflow-wrap:anywhere}
+.panel .controls strong{overflow-wrap:anywhere}
+.panel .type select{width:0}
+.blockTools{display:flex;align-items:center;gap:4px;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:10px}
+.paper{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.panel .paper input[type=color]{width:32px;height:32px;padding:2px;cursor:pointer}
+.paper input::-webkit-color-swatch-wrapper{padding:0}
+.paper input::-webkit-color-swatch{border:0;border-radius:5px}
+.panel button.clearPaper{padding:4px}
+.panel button.clearPaper svg{width:15px}
+.panel .add{margin-left:auto;background:var(--active);color:var(--blue);font-weight:600;padding:0 12px}
+.panel .replace{flex:1;background:var(--quiet);padding:4px 6px;font-size:13px;white-space:normal;line-height:1.15}
+.replace i{display:block;width:28px;height:28px;flex-shrink:0}
+.note label{display:flex;gap:8px;align-items:center;margin-top:12px}
+.dialog[data-library=true]{width:min(580px,95vw);max-height:92dvh;overflow:auto}
+.dialog .tabs{margin:12px 0}
+.dialog .tabs button{flex:1}
+.library{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.dialog .library button{display:flex;flex-direction:column;justify-content:start;padding:9px 3px 6px;gap:5px;border:1px solid var(--line);border-radius:11px;white-space:normal}
+.library button[aria-pressed=true]{background:var(--active);border-color:var(--blue)}
+.library small{font-size:12px;line-height:1.15;overflow-wrap:anywhere}
+.library span{width:70%;aspect-ratio:1;display:block;color:#0a1389}
+@media(max-width:1060px) {
+  .header{gap:6px;padding-inline:12px}
+  .header .actions{gap:1px}
+  .header .status{font-size:12px}
+  .root .title select{max-width:170px}
+}
+@media(max-width:920px) and (min-width:821px){
+  .header .actions button{padding-inline:7px}
+  .title h1{font-size:20px}
+  .root .title select{max-width:150px}
+}
+@media(max-width:820px) {
+  .blockTools{padding-bottom:8px;margin-bottom:8px}
+  .panel{height:clamp(195px,36dvh,350px);max-height:44dvh}
+  .root .title select{min-width:0;width:100%;max-width:190px}
+  .header .title{min-width:0}
+  .header .status{max-width:112px;text-align:right}
+  .header .status[data-long=true]{max-width:none;text-align:left}
+  .controls .type,.controls .positions{min-width:0}
+  .panel .type select{font-size:16px}
+}
+@media(max-width:500px){
+  .header{gap:4px 6px}
+  .title h1{font-size:18px}
+  .root .title select{font-size:13px;padding:0 4px;max-width:152px}
+  .header .status{max-width:87px;line-height:1.2}
+  .dialog[data-library=true]{padding:12px}
+  .library{gap:4px}
+  .library small{font-size:11px}
+  .dialog .library button{padding:7px 2px}
+  .library span{width:85%}
+}
+@media(max-width:430px){
+  .header .title{grid-column:2/-1;justify-content:space-between}
+  .header .status:not([data-long=true]){grid-column:1/-1;grid-row:3;max-width:none;line-height:1.1;margin:0 auto}
+  .root[data-preview=true] .header .actions{grid-row:2;grid-column:1/-1;justify-self:end}
+  .root .title select{max-width:180px}
+}
+@media(max-width:370px){
+  .header .status{font-size:11px;max-width:65px}
+  .title h1{font-size:16px}
+  .header .title{gap:4px}
+  .root .title select{max-width:166px}
+  .library{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-height:560px) and (max-width:820px) and (min-width:540px){
+  .panel{height:auto;max-height:100%}
 }
