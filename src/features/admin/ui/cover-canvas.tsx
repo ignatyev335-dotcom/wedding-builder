@@ -11,14 +11,14 @@ type Drag = {
 };
 
 type CanvasProps = {
-  sample:Sample; write:()=>void; line:number;
+  active:boolean; sample:Sample; write:()=>void; line:number;
   width: number; full: boolean; selected: Layer; count: number; names: [string,string]; welcome: boolean;
   preview: boolean; layout: Layout; group: Partial<Record<Layer,Tuning>>;
-  block: Block; jump: { block: Block; layer?: Layer } | null; allEvents: boolean;
-  select: (block:Block,layer: Layer,index:number) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
+  block: Block; jump: { block: Block; layer?: Layer; index?:number; skipWidth?:number } | null; allEvents: boolean;
+  select: (block:Block,layer: Layer,index:number, width:number) => void; update: (layer: Layer, values: Tuning, continuous: boolean) => void;
 };
 
-export function CoverCanvas({ sample, write, line, block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
+export function CoverCanvas({ active, sample, write, line, block, jump, allEvents, width, full, selected, count, names, welcome, preview, layout, group, select, update }: CanvasProps) {
   const box = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const drag = useRef<Drag | null>(null);
@@ -41,7 +41,7 @@ export function CoverCanvas({ sample, write, line, block, jump, allEvents, width
   const scale = full ? 1 : Math.max(.05,fit);
   useLayoutEffect(() => {
     const target = scene.current?.querySelector('[data-vowly-block="'+block+'"]');
-    if (!target || preview) return;
+    if (!target || preview || !active) return;
     const items = target.querySelectorAll('[data-layer="'+selected+'"]');
     items.forEach(item=>item.setAttribute("data-focused",""));
     if (block==="FAQ" && selected==="copy") {
@@ -49,15 +49,18 @@ export function CoverCanvas({ sample, write, line, block, jump, allEvents, width
       if (row) row.open = true;
     }
     return () => items.forEach(item=>item.removeAttribute("data-focused"));
-  },[block,selected,preview,count,welcome,layout,allEvents,line]);
+  },[active,block,selected,preview,count,welcome,layout,allEvents,line]);
   useLayoutEffect(() => {
-    if (!jump || !box.current || !scene.current) return;
+    if (!jump || jump.skipWidth===width || !box.current || !scene.current) return;
     const section = scene.current.querySelector('[data-vowly-block="'+jump.block+'"]');
     if (!section) return;
-    const item = jump.layer && section.querySelector('[data-layer="'+jump.layer+'"]');
+    const item = jump.layer && section.querySelectorAll('[data-layer="'+jump.layer+'"]')[jump.index ?? 0];
     const boxRect = box.current.getBoundingClientRect();
-    const rect = (item || section).getBoundingClientRect();
-    const dy = item && rect.height<boxRect.height ? (boxRect.height-rect.height)/2 : 28;
+    const frame=section.getBoundingClientRect();
+    const bounds=item && item.getBoundingClientRect();
+    const rect=bounds && bounds.width && bounds.bottom>frame.top && bounds.top<frame.bottom &&
+      bounds.right>frame.left && bounds.left<frame.right && item && item.getAttribute("data-pin")!=="missing" ? bounds : frame;
+    const dy = rect!==frame && rect.height<boxRect.height ? (boxRect.height-rect.height)/2 : 28;
     box.current.scrollTop += rect.top - boxRect.top - dy;
     box.current.scrollLeft += rect.x + rect.width/2 - boxRect.x - boxRect.width/2;
   },[jump,scale,width,preview,after,area.width,area.height]);
@@ -67,7 +70,7 @@ export function CoverCanvas({ sample, write, line, block, jump, allEvents, width
     const section = (event.target as Element).closest<HTMLElement>("[data-vowly-block]");
     const code = section?.dataset.vowlyBlock as Block | undefined;
     if (!section || !code) return;
-    if (!node) { select(code,code==="HERO" ? "names" : "title",0); return; }
+    if (!node) { select(code,code==="HERO" ? "names" : "title",0,width); return; }
     const layer = node.dataset.layer as Layer;
     const page = event.currentTarget.getBoundingClientRect();
     const rect = node.getBoundingClientRect();
@@ -75,7 +78,7 @@ export function CoverCanvas({ sample, write, line, block, jump, allEvents, width
     event.currentTarget.focus({ preventScroll: true });
     event.currentTarget.setPointerCapture(event.pointerId);
     const index = Array.from(section.querySelectorAll('[data-layer="'+layer+'"]')).indexOf(node);
-    select(code,layer,index);
+    select(code,layer,index,width);
     drag.current = {
       id: event.pointerId, left: event.clientX, top: event.clientY, layer, width: page.width,
       initial: layout[variant(width>=760,count,code)]?.[layer] ?? {}, inverse: axes(node.parentElement, event.currentTarget).inverse(),
@@ -102,23 +105,23 @@ export function CoverCanvas({ sample, write, line, block, jump, allEvents, width
     <div className={s.mat}>
       <div className={s.frame} style={{width:width*scale,height:area.page*scale}}>
         <div className={s.scene} ref={scene} style={{ width, transform: "scale("+scale+")" }}
-          tabIndex={preview ? -1 : 0} aria-label="Приглашение. Выберите слой и двигайте стрелками"
+          tabIndex={preview || !active ? -1 : 0} aria-label="Приглашение. Выберите слой и двигайте стрелками"
           onDoubleClickCapture={()=>{if (!preview) write();}}
           onClickCapture={event=>{
             if (!preview) { event.preventDefault(); event.stopPropagation(); }
           }}
           data-selected={preview ? undefined : selected} onPointerDown={down} onPointerMove={move}
           onLostPointerCapture={stop} onPointerCancel={stop} onKeyDown={event => {
-            if (preview || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) return;
+            if (preview || !active || !["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(event.key)) return;
             event.preventDefault();
             const step = (event.shiftKey ? 10 : 1)*100/width;
             const key = ["ArrowLeft","ArrowRight"].includes(event.key) ? "x" : "y";
             const sign = ["ArrowLeft","ArrowUp"].includes(event.key) ? -1 : 1;
             update(selected, { [key]: (group[selected]?.[key] ?? 0) + step*sign }, event.repeat);
           }}>
-          <WorkshopExample {...{sample,layout,names,count,welcome,after,allEvents}}/>
+          <WorkshopExample desktop={width>=760} {...{sample,layout,names,count,welcome,after,allEvents}}/>
         </div>
-        {!preview && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
+        {active && !preview && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
         {snap && <i className={s.guide}/>}
       </div>
     </div>

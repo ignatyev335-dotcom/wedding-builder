@@ -2,9 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Clock, Copy, Gift, Heart, HelpCircle, Images, Mail, MapPin, Palette, Phone, List, Bus, Film, ClipboardCheck } from "lucide-react";
-import { ArrowLeft, ChevronDown, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
+import { ArrowLeft, ChevronDown, Columns2, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
 import { blockIds, blocks, drawings, isTextSlot, limits, photoCounts, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
 import { CoverSamples, sampleValues } from "./workshop-example";
+import { useLayoutChecks } from "./use-layout-checks";
+import { DecalAnchor } from "./decal-anchor";
 import { CoverCanvas } from "./cover-canvas";
 import { ArtMenu } from "./art-menu";
 import { editDecoration, extendCoverArt, otherDevice, partnerSlot, prepareDecorations, vacantSlot } from "./paired-decor";
@@ -29,6 +31,18 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const [busy, saving] = useState(false);
   const [message, notify] = useState("");
   const [width, setWidth] = useState(390);
+  const [widths, remember] = useState({phone:390,desktop:1440});
+  const [twin, compare] = useState(false);
+  useEffect(()=>{
+    const wide=window.matchMedia("(min-width:1061px)");
+    function restore() {
+      try { compare(wide.matches && window.localStorage.getItem("kadr-two-screens")==="yes"); }
+      catch { compare(false); }
+    }
+    restore();
+    wide.addEventListener("change",restore);
+    return ()=>wide.removeEventListener("change",restore);
+  },[]);
   const [full, zoom] = useState(false);
   const [count, photos] = useState(photoCounts[photoCounts.length-1]);
   const [preview, show] = useState(false);
@@ -39,13 +53,14 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const [placing, place] = useState(false);
   const [welcome, greet] = useState(true);
   const [block, focus] = useState<Block>("HERO");
-  const [jump, scroll] = useState<{block: Block; layer?: Layer} | null>(null);
+  const [jump, scroll] = useState<{block: Block; layer?: Layer; index?:number; skipWidth?:number} | null>(null);
   const [allEvents, expand] = useState(false);
   const [target, setTarget] = useState<Layer>("decal1");
   const [chosen, choose] = useState<Layer>("names");
-  const [dialog, open] = useState<"publish" | "history" | "samples" | "graphics">("samples");
+  const [dialog, open] = useState<"publish" | "history" | "samples" | "graphics" | "checks">("samples");
   const modal = useRef<HTMLDialogElement>(null);
   const workarea = useRef<HTMLDivElement>(null);
+  const issues=useLayoutChecks(workarea);
   const merging = useRef("");
   const desktop = width >= 760;
   const key = variant(desktop,count,block);
@@ -69,12 +84,16 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     return decoration && block==="HERO" ? art===decoration : !!art;
   });
   const missing = photoCounts.filter(n=>!onCover(n)).length;
-  function resize(next:number) {
-    if (desktop!==(next>=760) && decoration) {
-      choose(paired);
-      scroll({block,layer:paired});
-    }
+  function activate(next:number) {
     setWidth(next);
+    remember(prev=>({...prev,[next>=760 ? "desktop" : "phone"]:next}));
+  }
+  function resize(next:number) {
+    if (desktop!==(next>=760)) {
+      if (decoration) choose(paired);
+      scroll({block,layer:decoration ? paired : undefined});
+    }
+    activate(next);
   }
   function changeCount(next:number) {
     photos(next);
@@ -93,20 +112,21 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   function revealControls(next:Block,layer?:Layer) {
     if (block!==next || selected!==layer) workarea.current?.querySelector("."+s.panel)?.scrollTo(0,0);
   }
-  function visit(next: Block, layer?:Layer) {
+  function visit(next: Block, layer?:Layer, index=0) {
     revealControls(next,layer);
-    chooseLine(0);
+    chooseLine(index);
     if (next==="WELCOME") greet(true);
     focus(next);
     choose(layer ?? (next==="HERO" ? "names" : "title"));
-    scroll({block:next,layer});
+    scroll({block:next,layer,index});
   }
-  function select(next:Block,layer:Layer,index:number) {
+  function select(next:Block,layer:Layer,index:number,screen:number) {
+    if (screen!==width) activate(screen);
     revealControls(next,layer);
     chooseLine(index);
     focus(next);
     choose(layer);
-    scroll(null);
+    scroll(twin && next!==block ? {block:next,skipWidth:screen} : null);
   }
   function graphics(id:Layer) {
     setTarget(id);
@@ -114,7 +134,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   }
   function title(id:Layer) { return layerTitle(block,id); }
   const dialogTitle = dialog==="history" ? "История версий" : dialog==="publish" ? "Опубликовать шаблон?"
-    : dialog==="graphics" ? "Библиотека рисунков" : "Данные примера";
+    : dialog==="checks" ? "Проверка вёрстки" : dialog==="graphics" ? "Библиотека рисунков" : "Данные примера";
 
   useEffect(() => {
     if (!dirty || adapted) return;
@@ -146,6 +166,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
       tuning[prop] = Math.min(max,Math.max(min, Math.round(n*100)/100));
       if (prop!=="leading" && tuning[prop] === normal(prop)) delete tuning[prop];
     }
+    if (!tuning.anchor) delete tuning.anchor;
     if (!tuning.font) delete tuning.font;
     if (tuning.color===undefined) delete tuning.color;
     if (tuning.align===undefined) delete tuning.align;
@@ -242,8 +263,16 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     </div>
     <div className={s.tools}>
       <div className={s.tabs} aria-label="Версия обложки">
-        <button onClick={()=>resize(390)} aria-pressed={!desktop} aria-label="Телефон"><Smartphone/><span>Телефон</span></button>
-        <button onClick={()=>resize(1440)} aria-pressed={desktop} aria-label="Компьютер"><Monitor/><span>Компьютер</span></button>
+        <button onClick={()=>resize(twin ? widths.phone : 390)} aria-pressed={!desktop} aria-label="Телефон"><Smartphone/><span>Телефон</span></button>
+        <button onClick={()=>resize(twin ? widths.desktop : 1440)} aria-pressed={desktop} aria-label="Компьютер"><Monitor/><span>Компьютер</span></button>
+        <button className={s.twin} aria-label="Рядом" aria-pressed={twin} title="Телефон и компьютер рядом"
+          onClick={()=>{
+            compare(!twin);
+            zoom(false);
+            scroll({block,layer:selected});
+            try { window.localStorage.setItem("kadr-two-screens",twin ? "no" : "yes"); }
+            catch { /* The current session still supports side-by-side editing. */ }
+          }}><Columns2/><span>Рядом</span></button>
       </div>
       <div className={s.width}>
         <input aria-label="Ширина экрана" type="range" min={320} max={1920} step={1} value={width} onChange={event=>resize(+event.target.value)}/>
@@ -257,7 +286,11 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         {photoCounts.map(n=><button key={n} aria-label={n ? n+" фото" : "Без фото"} aria-pressed={count===n}
           data-decorated={onCover(n)} onClick={()=>changeCount(n)}>{n || "Без фото"}</button>)}
       </div>
-      <button className={s.samples} onClick={()=>popup("samples")}>Пример <ChevronDown/></button>
+      <div className={s.samples}>
+        <button onClick={()=>popup("samples")}>Пример <ChevronDown/></button>
+        <button className={s.checks} aria-label="Проверка вёрстки" title="Проверка вёрстки" data-issues={issues.length>0}
+          onClick={()=>popup("checks")}><ClipboardCheck/><span>Проверка</span>{issues.length>0 && <b>{issues.length}</b>}</button>
+      </div>
     </div>
     <div ref={workarea} className={s.body}>
       {!preview && <aside className={s.layers} aria-label="Блоки приглашения">
@@ -271,7 +304,21 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         })}
         <p>Стрелки сдвигают слой на 1 px, с Shift — на 10 px. Удерживайте Alt для движения без привязки.</p>
       </aside>}
-      <CoverCanvas {...{width,full,count,selected,names,welcome,preview,group,block,jump,allEvents,line}} layout={current} select={select} update={edit} sample={example} write={focusWriting}/>
+      <div className={s.boards} data-twin={twin}>
+        {(twin ? [widths.phone,widths.desktop] : [width]).map(screen=>{
+          const active=screen===width;
+          const wide=screen>=760;
+          const Icon=wide ? Monitor : Smartphone;
+          const device=wide ? "Компьютер" : "Телефон";
+          return <div key={twin ? device : "single"} className={s.board} data-screen={wide?"desktop":"phone"} data-active={active}>
+            {twin && <button className={s.device} aria-pressed={active} onClick={()=>resize(screen)}>
+              <Icon size={15}/>{device} · {screen} px
+            </button>}
+            <CoverCanvas {...{active,full,count,selected,names,welcome,preview,group,block,jump,allEvents,line}}
+              width={screen} layout={current} select={select} update={edit} sample={example} write={focusWriting}/>
+          </div>;
+        })}
+      </div>
       {!preview && <aside className={s.panel} aria-label="Параметры слоя">
         <div className={s.blockTools}>
           <label className={s.paper} title="Изменить фон блока">
@@ -302,7 +349,9 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
           {list.map(id=><option key={id} value={id}>{title(id)}</option>)}
         </select>
         <Controls line={line} chooseLine={chooseLine} allEvents={allEvents} sample={example} updateSample={test} names={names} rename={sample} block={block} pick={()=>graphics(selected)} key={key+selected} layer={selected} value={value} width={width}
-          reset={()=>edit(selected,{})} update={(values,merge)=>edit(selected,values,merge)}/>
+          reset={()=>edit(selected,{})} update={(values,merge)=>edit(selected,values,merge)}>
+          {decoration && <DecalAnchor host={workarea} {...{value,list,block,count}} update={patch=>edit(selected,patch)}/>}
+        </Controls>
         <div className={s.shortcuts}>
           {(isTextSlot(selected) || stickerSlots.some(id=>id===selected)) &&
             <button type="button" onClick={duplicate} disabled={!(isTextSlot(selected)?spareText:spare)} title="Ctrl+D">
@@ -328,7 +377,20 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         <h2>{dialogTitle}</h2>
         <button onClick={()=>modal.current?.close()} aria-label="Закрыть"><X/></button>
       </div>
-      {dialog === "graphics" ? <ArtMenu key={key+target} current={selectedArt}
+      {dialog === "checks" ? <>
+        <p>Проверяем изменённые слои {twin ? "на обоих экранах" : "на открытом экране"} при текущем числе фото.
+          {" "}Учитываем края блока, текст, кнопки и привязки. Прозрачные области рисунка входят в его рамку.</p>
+        {!issues.length && <strong>Замечаний нет</strong>}
+        {issues.map(({block:id,layer,width:screen,reason,index})=>
+          <button key={[screen,id,layer,index].join("-")} className={s.issue} onClick={()=>{
+            modal.current?.close();
+            activate(screen);
+            visit(id,layer,index);
+          }}>
+            <small>{screen>=760?"Компьютер":"Телефон"} · {screen} px · {blocks[id]}</small>
+            <strong>{layerTitle(id,layer)}{index>0 && " №"+(index+1)}</strong>{reason}
+          </button>)}
+      </> : dialog === "graphics" ? <ArtMenu key={key+target} current={selectedArt}
         icons={selectedArt ? Object.hasOwn(drawings,selectedArt) : isIcon(target)}
         onChoose={art=>{
           const position = target===spare ? suggestPlacement(workarea.current,block,target,desktop) : {};
@@ -337,6 +399,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
           modal.current?.close();
         }}/> : dialog === "publish" ? <>
         <p>Все варианты «Ещё кадра» станут доступны в демо и при создании новых проектов. Существующие приглашения останутся как есть.</p>
+        {issues.length>0 && <p>Замечаний на открытых макетах — {issues.length}. Проверьте их перед публикацией.</p>}
         <button className={s.primary} onClick={()=>save("publish")}>Подтвердить публикацию</button>
       </> : dialog === "history" ? <>
         <p>Загрузите версию в рабочий макет. Публикация останется прежней, пока вы не выпустите изменения.</p>

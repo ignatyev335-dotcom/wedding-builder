@@ -2,6 +2,7 @@ import Image from "next/image";
 import type { Portrait } from "../contract";
 import "./kadr-fonts.module.css";
 import { backgroundProps, layerProps, stickerSlots, templateText, textSlots, variant, type Block, type Layer, type Layout } from "@/invitations/kadr/layout";
+import { AnchoredDecal } from "./anchored-decal";
 import s from "./kadr.module.css";
 
 export function Snapshot({frame, eager}: {frame: Portrait; eager?: boolean}) {
@@ -25,8 +26,15 @@ export function Decals({ layout, block, count = 0 }: { layout?: Layout; block: B
   return <>
     {textSlots.map(id => ([false,true].some(desktop=>layout[variant(desktop,count,block)]?.[id]?.text?.trim())
       ? <span key={id} className={s.free} {...layerProps(layout,count,id,block)}>{wording(layout,block,id,"",count)}</span> : null))}
-    {stickerSlots.map(id => ([false,true].some(desktop => layout[variant(desktop,count,block)]?.[id]?.art)
-    ? <span key={id} className={s.decal} aria-hidden="true" {...layerProps(layout,count,id,block)}/> : null))}
+    {stickerSlots.map(id => {
+      const phone=layout[variant(false,count,block)]?.[id];
+      const desktop=layout[variant(true,count,block)]?.[id];
+      if (!phone?.art && !desktop?.art) return null;
+      const props={className:s.decal,...layerProps(layout,count,id,block)};
+      return phone?.anchor || desktop?.anchor
+        ? <AnchoredDecal key={id} {...props} phone={phone?.anchor} desktop={desktop?.anchor}/>
+        : <span key={id} {...props} aria-hidden="true"/>;
+    })}
   </>;
 }
 

@@ -46,7 +46,7 @@ export function TransformBox({scene,line,block,selected,value,update}:Props) {
       if (!node.isConnected) return;
       const {center,width,height,basis} = geometry(node,root);
       const canvas = root.getBoundingClientRect();
-      box.hidden = !width || !height;
+      box.hidden = !width || !height || node.dataset.pin==="missing";
       box.dataset.small = String(width<76 || height<55);
       Object.assign(box.style,{
         left:center.x-canvas.x+"px", top:center.y-canvas.y+"px",

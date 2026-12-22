@@ -1,4 +1,5 @@
 import { coverPhotoCounts } from "@/invitations/presets";
+import type { Anchor } from "@/invitations/kadr/anchors";
 import type { Chapter } from "../contract";
 
 export const blocks = {
@@ -97,7 +98,7 @@ export function sprite(id: Art) {
 }
 export const limits = { x: [-65,65], y: [-85,85], size: [40,180], stretchX: [25,250], stretchY: [25,250], leading: [75,240], angle: [-90,90], opacity: [0,100] } as const;
 export type Property = keyof typeof limits;
-export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art; text?: string; align?: typeof alignments[number] };
+export type Tuning = Partial<Record<Property, number>> & { font?: keyof typeof fonts; color?: string; art?: Art; anchor?: Anchor; text?: string; align?: typeof alignments[number] };
 export type Layout = Partial<Record<Variant, Partial<Record<Layer, Tuning>>>>;
 export type Revision = { number: number; at: string; layout: Layout };
 export type Workshop = { revision: number; draft: Layout; releases: Revision[] };

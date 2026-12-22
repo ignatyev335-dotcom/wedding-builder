@@ -465,7 +465,7 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
     method:"PATCH", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ layout, revision, action }),
   }));
   const draft = {
-    phone3: { names: { x:3, color:"#135789" }, decal1:{art:"camera"} },
+    phone3: { names: { x:3, color:"#135789" }, decal1:{art:"camera",anchor:{target:"strip",point:"ne"}} },
     "phone-GALLERY": { background:{color:"#ABC123"}, title:{font:"Prata",align:"center",text:"Как всё началось",leading:125},
       free1:{text:"Плёнка № 7",stretchX:135,stretchY:80,angle:-5}, decal1:{art:"foil",angle:25} },
     "desktop-TIMELINE": { dinner:{art:"plate",color:"#123456"} },
@@ -475,6 +475,10 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   globalThis.__studioAdmin = {id:"admin"};
   for (const bad of [{ invalid: {} }, { phone3:{ date:{x:999} } }, { phone1:{ tape:{ css:"display:none" } } },
     { "phone-FAQ":{ decal1:{ art:"unknown" } } },
+    { phone3:{decal1:{art:"camera",anchor:{target:"decal2",point:"n"}}} },
+    { phone3:{decal1:{art:"camera",anchor:{target:"strip",point:"bogus"}}} },
+    { phone3:{names:{anchor:{target:"date",point:"ne"}}} },
+    { phone0:{decal1:{art:"camera",anchor:{target:"strip",point:"n"}}} },
     { phone3:{ names:{ text:"Подменить имена" } } },
     { "phone-GALLERY":{ copy:{ text:"Подменить историю пары" } } },
     { "phone-FAQ":{ title:{ text:"Я".repeat(121) } } },
@@ -494,6 +498,32 @@ test("Only admins can release a typed template, a stale draft cannot replace it"
   assert.deepEqual(logs,["template.save","template.publish","template.save"]);
   for(let n=3;n<12;n++) assert.equal((await submit({},n,"publish")).status,200);
   assert.equal(JSON.parse(value).releases.length,8);
+});
+
+test("Kadr pins follow the target in scaled previews and stay local to the selected device", async () => {
+  const { pinPosition } = await import("@/invitations/kadr/anchors");
+  const { editDecoration } = await import("@/features/admin/ui/paired-decor");
+  const base = {left:20,top:50}, box = {left:40,top:60,width:90,height:25};
+  assert.deepEqual(pinPosition("ne",base,box,.5),{x:220,y:20});
+  assert.deepEqual(pinPosition("s",base,{...box,height:50},.5),{x:130,y:120});
+  const anchor = {target:"strip",point:"sw"};
+  const pair = {phone3:{decal1:{art:"roll"}},desktop3:{decal1:{art:"roll",x:7}}};
+  const moved = editDecoration(pair,"phone3","decal1",{art:"roll",anchor,y:4});
+  assert.deepEqual(moved.desktop3,pair.desktop3);
+  assert.deepEqual(editDecoration(moved,"desktop3","decal1",{art:"pin"}).phone3.decal1,{art:"pin",anchor,y:4});
+});
+
+test("Layout checks tolerate touching edges and flag clipped or obscured content at any zoom", async () => {
+  const { clips, obscures } = await import("@/features/admin/ui/layout-checks");
+  const frame = {left:0,top:10,right:100,bottom:200};
+  const text = {left:25,top:15,right:75,bottom:25};
+  assert.equal(clips(frame,text,1),false);
+  assert.equal(clips(frame,{...text,top:9.75},.5),false);
+  assert.equal(clips(frame,{...text,right:103},.5),true);
+  assert.equal(obscures({...frame,bottom:15},text),false);
+  assert.equal(obscures({...frame,bottom:16},text),false);
+  assert.equal(obscures({...frame,bottom:22},text),true);
+  assert.equal(obscures({left:35,right:40,top:17,bottom:22},text),true);
 });
 
 test("Kadr handles resize from either side and rotate through the angle boundary", async () => {

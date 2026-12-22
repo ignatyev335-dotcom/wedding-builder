@@ -263,7 +263,8 @@
 .decal{position:absolute;display:none;pointer-events:none;aspect-ratio:1;width:19cqw;z-index:3;left:6%;top:6%}
 .decal[data-layer=decal2]{left:auto;top:auto;right:6%;bottom:7%}
 .decal[data-layer=decal3]{top:38%;left:42%}
-@container kadr (min-width:760px){.decal{width:9cqw}}
+.decal:is([data-pin=pending],[data-pin=missing]){visibility:hidden}
+@container kadr (min-width:760px){.decal{width:9cqw;--wide-pin:1}}
 @container kadr (width < 760px) {
   .page [data-layer=title][data-phone=true]{--title-size:var(--phone-type-size)}
   .page [data-layer=title][data-phone-mixed=true]{

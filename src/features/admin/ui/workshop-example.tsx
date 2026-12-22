@@ -29,8 +29,8 @@ export const sampleValues = {
   questions:base.faq.map(item=>item.question), answers:base.faq.map(item=>item.answer),
 };
 export type Sample = typeof sampleValues;
-export function WorkshopExample({ layout, names, count, welcome, after, allEvents, sample }: {
-  sample:Sample;
+export function WorkshopExample({ desktop, layout, names, count, welcome, after, allEvents, sample }: {
+  desktop:boolean; sample:Sample;
   layout:Layout; names:[string,string]; count:number; welcome:boolean; after:boolean; allEvents:boolean;
 }) {
   const d = after ? afterParty : base;
@@ -47,7 +47,7 @@ export function WorkshopExample({ layout, names, count, welcome, after, allEvent
     faq:base.faq.map((_,i)=>({question:sample.questions[i],answer:sample.answers[i]})),
     chapters:d.chapters.filter(id=>welcome || id!=="WELCOME"),
   };
-  return <KadrInvitation invitation={invitation} layout={layout} demo prefix="sample-" exampleAlbum={base.gallery}
+  return <KadrInvitation invitation={invitation} layout={layout} demo prefix={desktop?"sample-desktop-":"sample-phone-"} exampleAlbum={base.gallery}
     reply={<RsvpQuestionnaire languageOverride="RU" isPublic={false} personalizedGuest={null} onComplete={()=>{}}
       fallbackErrorText="Ответ не отправлен."/>}
     map={<InteractiveYandexMap address={sample.address} language="RU" latitude={null} longitude={null}/>}/>;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { RotateCcw } from "lucide-react";
 import { thumbnail } from "./art-menu";
 import { defaultInk, isIcon, isSticker, layerTitle } from "./cover-layers";
@@ -13,6 +13,7 @@ export function normal(key: Property) {
 }
 
 type ControlsProps = SampleControls & {
+  children?:ReactNode;
   block: Block; pick: () => void; layer: Layer; value: Tuning; width: number;
   update: (values: Tuning, continuous?: boolean) => void; reset: () => void;
 };
@@ -34,7 +35,7 @@ function NumberField({ name, value, unit, apply }: {
   </label>;
 }
 
-export function Controls({ block, pick, layer, value, width, update, reset, ...sample }: ControlsProps) {
+export function Controls({ children, block, pick, layer, value, width, update, reset, ...sample }: ControlsProps) {
   const text = isTextSlot(layer) || ["names","date","label","title","copy","caption","action"].includes(layer);
   const graphic = isIcon(layer) || isSticker(layer);
   const recolor = graphic && (!value.art || Object.hasOwn(drawings,value.art));
@@ -45,6 +46,7 @@ export function Controls({ block, pick, layer, value, width, update, reset, ...s
         <RotateCcw size={14}/>{isSticker(layer) || isTextSlot(layer)?"Удалить":"Сбросить"}
       </button>
     </div>
+    {children}
     {text && <TextControls {...{block,layer,value,update,...sample}}/>}
     {(text || graphic) && <div className={s.type}>
       {text ? <select aria-label="Шрифт" value={value.font ?? ""}
