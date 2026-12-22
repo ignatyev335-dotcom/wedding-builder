@@ -504,6 +504,52 @@ test("Kadr handles resize from either side and rotate through the angle boundary
   assert.equal(rotation(5,{x:-1,y:.1},{x:-1,y:-.1},true),15);
 });
 
+test("The workshop derives cover states from the same rules as the builder", async () => {
+  const { designPreset, coverPhotoCounts } = await import("@/invitations/presets");
+  const { photoCounts } = await import("@/invitations/kadr/layout");
+  assert.deepEqual(coverPhotoCounts("KADR"),[0,1,2,3]);
+  assert.deepEqual(coverPhotoCounts("SVET"),[0,1]);
+  assert.deepEqual(coverPhotoCounts("FLASH"),[1]);
+  assert.deepEqual(photoCounts,coverPhotoCounts("KADR"));
+  assert.equal(photoCounts.at(-1),designPreset("KADR").coverLimit);
+});
+
+test("The same decoration belongs to both screens but retains independent geometry", async () => {
+  const { editDecoration, prepareDecorations, extendCoverArt } = await import("@/features/admin/ui/paired-decor");
+  const phone="phone-GALLERY", desktop="desktop-GALLERY";
+  const old = { [phone]:{decal1:{art:"camera",x:26,y:53,angle:18}},[desktop]:{title:{font:"Prata"}} };
+  const joined = prepareDecorations(old);
+  assert.equal(old[desktop].decal1,undefined);
+  assert.equal(joined[desktop].decal1.art,"camera");
+  assert.equal(joined[desktop].decal1.x,undefined);
+  assert.equal(joined[desktop].title.font,"Prata");
+  assert.equal(prepareDecorations(joined),joined);
+  const moved = editDecoration(joined,desktop,"decal1",{art:"camera",x:-13,size:92});
+  assert.deepEqual(moved[phone],old[phone]);
+  const changed = editDecoration(moved,phone,"decal1",{art:"roll",x:4});
+  assert.deepEqual(changed[desktop].decal1,{art:"roll",x:-13,size:92});
+  assert.deepEqual(editDecoration(changed,phone,"decal1",undefined),{[desktop]:{title:{font:"Prata"}}});
+  const manual = { ...old, [desktop]:{decal2:{art:"camera",x:4}} };
+  assert.equal(prepareDecorations(manual),manual);
+  assert.deepEqual(editDecoration(manual,phone,"decal1",{art:"pin"})[desktop],{decal2:{art:"pin",x:4}});
+  assert.deepEqual(editDecoration(manual,desktop,"decal2",undefined),{});
+  const conflict = { ...old, [desktop]:{decal1:{art:"pin",angle:-20}} };
+  assert.equal(prepareDecorations(conflict),conflict);
+  assert.deepEqual(editDecoration(conflict,phone,"decal1",{art:"roll"})[desktop],conflict[desktop]);
+  const single = editDecoration({},"desktop2","decal1",{art:"camera",x:20},{x:-6});
+  assert.deepEqual(single.phone2.decal1,{art:"camera",x:-6});
+  assert.equal(single.phone1,undefined);
+  const spread = extendCoverArt({...single,phone0:{decal1:{art:"roll"}}},"camera",
+    (count,desktop)=>({x:count+(desktop ? 10 : 0)}));
+  assert.equal(spread.phone3.decal1.x,3);
+  assert.equal(spread.desktop3.decal1.x,13);
+  assert.equal(spread.phone0.decal1.art,"roll");
+  assert.equal(spread.desktop0.decal2.art,"camera");
+  assert.equal(spread.desktop2.decal1.x,20);
+  assert.equal(spread.phone3.decal1.art,"camera");
+  assert.equal(extendCoverArt(spread,"camera"),spread);
+});
+
 test("Kadr supports every chapter and isolates photo variants from shared scenes", async () => {
   const { variant, variants, blockIds, layerProps, backgroundProps, artKeys, fonts } = await import("@/invitations/kadr/layout");
   const custom = { "desktop-MAP":{title:{size:90,align:"right",leading:135,stretchX:134,stretchY:80}} };

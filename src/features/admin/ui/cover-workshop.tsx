@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { Camera, Check, Clock, Copy, Gift, Heart, HelpCircle, Images, Mail, MapPin, Palette, Phone, List, Bus, Film, ClipboardCheck } from "lucide-react";
 import { ArrowLeft, ChevronDown, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
-import { blockIds, blocks, drawings, isTextSlot, limits, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
-import { sampleValues } from "./workshop-example";
+import { blockIds, blocks, drawings, isTextSlot, limits, photoCounts, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
+import { CoverSamples, sampleValues } from "./workshop-example";
 import { CoverCanvas } from "./cover-canvas";
 import { ArtMenu } from "./art-menu";
-import { suggestPlacement } from "./suggest-placement";
-import { availableLayers, isIcon, layerTitle, paper } from "./cover-layers";
+import { editDecoration, extendCoverArt, otherDevice, partnerSlot, prepareDecorations, vacantSlot } from "./paired-decor";
+import { suggestPlacement, suggestOtherPlacement } from "./suggest-placement";
+import { availableLayers, isIcon, isSticker, layerTitle, paper } from "./cover-layers";
 import { Controls, normal } from "./cover-controls";
 import s from "./cover-workshop.module.css";
 
@@ -23,17 +24,19 @@ const actionPath = "/api/admin/templates/eshche-kadr";
 
 export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const [server, setServer] = useState(initial);
-  const [history, record] = useState(() => clean(initial.draft));
+  const [prepared] = useState(()=>prepareDecorations(initial.draft));
+  const [history, record] = useState(() => clean(prepared));
   const [busy, saving] = useState(false);
   const [message, notify] = useState("");
-  const [width, resize] = useState(390);
+  const [width, setWidth] = useState(390);
   const [full, zoom] = useState(false);
-  const [count, photos] = useState(3);
+  const [count, photos] = useState(photoCounts[photoCounts.length-1]);
   const [preview, show] = useState(false);
   const [names, sample] = useState<[string,string]>(["Анна","Лев"]);
   const [example, test] = useState(sampleValues);
   const [line, chooseLine] = useState(0);
   const [copied, copy] = useState<Tuning>();
+  const [placing, place] = useState(false);
   const [welcome, greet] = useState(true);
   const [block, focus] = useState<Block>("HERO");
   const [jump, scroll] = useState<{block: Block; layer?: Layer} | null>(null);
@@ -49,13 +52,34 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
   const { current, past, future } = history;
   const group = current[key] ?? {};
   const dirty = !equal(server.draft,current);
+  const adapted = dirty && current===prepared && server.revision===initial.revision;
   const release = server.releases[0];
   const unpublished = !equal(release?.layout ?? {},current);
   const list = availableLayers(block,desktop,count,group,allEvents);
   const selected = list.includes(chosen) ? chosen : list[0];
   const value = group[selected] ?? {};
   const selectedArt = group[target]?.art;
-  const spare = stickerSlots.find(id=>!group[id]?.art);
+  const spare = vacantSlot(current,key);
+  const decoration = isSticker(selected) ? value.art : undefined;
+  const paired = decoration ? partnerSlot(current,key,selected) : selected;
+  const shared = decoration && current[otherDevice(key)]?.[paired]?.art===decoration;
+  const spread = decoration && block==="HERO" ? extendCoverArt(current,decoration) : current;
+  const onCover = (n:number) => stickerSlots.some(id=>{
+    const art = current[variant(desktop,n)]?.[id]?.art;
+    return decoration && block==="HERO" ? art===decoration : !!art;
+  });
+  const missing = photoCounts.filter(n=>!onCover(n)).length;
+  function resize(next:number) {
+    if (desktop!==(next>=760) && decoration) {
+      choose(paired);
+      scroll({block,layer:paired});
+    }
+    setWidth(next);
+  }
+  function changeCount(next:number) {
+    photos(next);
+    if (block==="HERO") scroll({block,layer:current[variant(desktop,next)]?.[selected] ? selected : undefined});
+  }
   const spareText = textSlots.find(id=>!group[id]);
   function focusWriting() {
     requestAnimationFrame(()=>{
@@ -93,11 +117,11 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     : dialog==="graphics" ? "Библиотека рисунков" : "Данные примера";
 
   useEffect(() => {
-    if (!dirty) return;
+    if (!dirty || adapted) return;
     function leave(event: BeforeUnloadEvent) { event.preventDefault(); event.returnValue = true; }
     window.addEventListener("beforeunload",leave);
     return () => window.removeEventListener("beforeunload",leave);
-  },[dirty]);
+  },[dirty,adapted]);
 
   function change(layout: Layout, merge = "") {
     if (busy || equal(layout,current)) return;
@@ -128,7 +152,9 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
     if (tuning.text===undefined) delete tuning.text;
     if (Object.keys(values).length && Object.keys(tuning).length) next[layer] = tuning;
     else delete next[layer];
-    const layout = { ...current, [key]:next };
+    const placement = isSticker(layer) && !group[layer]?.art && next[layer]?.art
+      ? suggestOtherPlacement(workarea.current,block,layer,!desktop) : undefined;
+    const layout = isSticker(layer) ? editDecoration(current,key,layer,next[layer],placement) : { ...current,[key]:next };
     if (!Object.keys(next).length) delete layout[key];
     change(layout, merge ? key + layer + Object.keys(values).join() : "");
   }
@@ -168,7 +194,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
       notify(e instanceof Error && e.message.startsWith("В другой") ? e.message : "Не удалось сохранить. Попробуйте ещё раз.");
     } finally { saving(false); }
   }
-  const state = busy ? "Сохраняю…" : message || (dirty ? "Есть изменения" : unpublished ? "Черновик" :
+  const state = busy ? "Сохраняю…" : message || (adapted ? "Декор перенесён" : dirty ? "Есть изменения" : unpublished ? "Черновик" :
     release ? "Опубликовано · " + release.number : "Исходный макет");
   return <main className={s.root} data-preview={preview}
     onPointerDownCapture={() => { merging.current = ""; }}
@@ -228,8 +254,8 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         <button aria-pressed={full} onClick={()=>zoom(!full)} title={full?"Вписать в окно":"Реальный размер"}>{full?"Вписать":"100%"}</button>
       </div>
       <div className={s.tabs} aria-label="Число фотографий на обложке" title="Фотографии на обложке">
-        {[0,1,2,3].map(n=><button key={n} aria-label={n ? n+" фото" : "Без фото"} aria-pressed={count===n}
-          onClick={()=>photos(n)}>{n || "Без фото"}</button>)}
+        {photoCounts.map(n=><button key={n} aria-label={n ? n+" фото" : "Без фото"} aria-pressed={count===n}
+          data-decorated={onCover(n)} onClick={()=>changeCount(n)}>{n || "Без фото"}</button>)}
       </div>
       <button className={s.samples} onClick={()=>popup("samples")}>Пример <ChevronDown/></button>
     </div>
@@ -260,6 +286,17 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
           <button type="button" className={s.add} disabled={!spare} title={spare ? "Добавить декор" : "Заняты все три слоя декора"}
             onClick={()=>spare && graphics(spare)}>+ Декор</button>
         </div>
+        {decoration && <div className={s.screens}>
+          <div><Smartphone/><Monitor/>
+            <strong>{shared ? "На обоих экранах" : "Разные рисунки"}</strong>
+          </div>
+          <p>{shared ? "Положение и размер свои. Замена и удаление общие." : "В другой версии уже есть свой декор. Правки только здесь."}</p>
+          {block==="HERO" && <button type="button" disabled={spread===current}
+            title="Добавить копии в свободные слои других вариантов. Дальше их можно менять отдельно."
+            onClick={()=>place(true)}>
+            {!missing ? "На всех обложках" : spread===current ? "Нет свободных слоёв" : "На все обложки"}
+          </button>}
+        </div>}
         <div className={s.layerName}>Слой</div>
         <select className={s.layerSelect} aria-label="Слой" value={selected} onChange={event=>visit(block,event.target.value as Layer)}>
           {list.map(id=><option key={id} value={id}>{title(id)}</option>)}
@@ -279,11 +316,13 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         </div>
         <div className={s.note}>
           <b>{desktop?"Компьютер":"Телефон"} · {block==="HERO" ? (count ? count+" фото" : "без фото") : blocks[block]}</b>
-          <p>{block==="HERO" ? "Правки относятся к выбранному числу снимков." : "Правки сохранятся при любом числе фото на обложке."}</p>
+          <p>{block==="HERO" ? "У каждого варианта обложки своя вёрстка. Точки отмечают обложки с декором." : "Правки сохранятся при любом числе фото на обложке."}</p>
           {block==="TIMELINE" && <label><input type="checkbox" checked={allEvents} onChange={e=>{expand(e.target.checked);chooseLine(0);}}/> Все типы событий в примере</label>}
         </div>
       </aside>}
     </div>
+    {placing && decoration && <CoverSamples layout={current} art={decoration} names={names} sample={example}
+      welcome={welcome} done={next=>{place(false);change(next);}}/>}
     <dialog className={s.dialog} ref={modal} aria-label={dialogTitle} data-library={dialog==="graphics"}>
       <div className={s.row}>
         <h2>{dialogTitle}</h2>
@@ -303,7 +342,7 @@ export function CoverWorkshop({ initial }: { initial: Workshop }) {
         <p>Загрузите версию в рабочий макет. Публикация останется прежней, пока вы не выпустите изменения.</p>
         {[...server.releases,{ number:0,at:"",layout:{} }].map(item=>
           <button className={s.version} disabled={equal(item.layout,current)} key={item.number}
-            onClick={()=>{ change(item.layout); modal.current?.close(); }}>
+            onClick={()=>{ change(prepareDecorations(item.layout)); modal.current?.close(); }}>
             <RotateCcw/>{item.number ? "Версия "+item.number+" · "+new Date(item.at).toLocaleDateString("ru-RU") : "Исходный макет"}
           </button>)}
       </> : <>

@@ -54,3 +54,19 @@ export function suggestPlacement(host: HTMLElement | null, block: Block, layer: 
   }
   return best;
 }
+
+// Measure the other device once, without changing the open canvas or mounting a second invitation.
+export function suggestOtherPlacement(host:HTMLElement|null, block:Block, layer:Layer, desktop:boolean):Tuning {
+  const page = host?.querySelector<HTMLElement>("[data-edition=kadr]");
+  if (!page) return {};
+  const frame = document.createElement("div");
+  const sample = page.cloneNode(true) as HTMLElement;
+  sample.querySelectorAll("iframe,video,audio,script,dialog").forEach(node=>node.remove());
+  sample.querySelectorAll("[id]").forEach(node=>node.removeAttribute("id"));
+  frame.inert = true;
+  Object.assign(frame.style,{position:"fixed",visibility:"hidden",top:"0",left:"0",width:desktop?"1440px":"390px"});
+  frame.append(sample);
+  document.body.append(frame);
+  try { return suggestPlacement(frame,block,layer,desktop); }
+  finally { frame.remove(); }
+}

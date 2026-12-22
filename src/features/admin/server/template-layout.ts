@@ -16,6 +16,7 @@ function fontsAsKeys() {
 }
 const layout = z.partialRecord(z.enum(variants), z.partialRecord(z.enum(layers), tuning)).refine(layout =>
   Object.entries(layout).every(([key, group]) => {
+    if (!group) return false;
     const block = (key.split("-")[1] ?? "HERO") as Block;
     return Object.entries(group).every(([key,entry]) => entry.text===undefined || isTextSlot(key as Layer)
       || (templateText(block,key as Layer)!==undefined && entry.text.length <= 120));

@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from "react";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
 import { getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
@@ -5,7 +6,11 @@ import { InteractiveYandexMap } from "@/features/constructor/ui/theme/guest-expe
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { toInvitation } from "@/invitations/adapt";
 import { KadrInvitation } from "@/invitations/kadr/invitation";
-import { events, type Layout } from "@/invitations/kadr/layout";
+import { events, photoCounts, type Art, type Layout } from "@/invitations/kadr/layout";
+import { Poster } from "@/invitations/kadr/card";
+import sheet from "@/invitations/kadr/kadr.module.css";
+import { extendCoverArt } from "./paired-decor";
+import { suggestPlacement } from "./suggest-placement";
 import { layerTitle } from "./cover-layers";
 
 const data = makeEditorialDemo(getEditorialTheme("eshche-kadr")!);
@@ -46,4 +51,33 @@ export function WorkshopExample({ layout, names, count, welcome, after, allEvent
     reply={<RsvpQuestionnaire languageOverride="RU" isPublic={false} personalizedGuest={null} onComplete={()=>{}}
       fallbackErrorText="Ответ не отправлен."/>}
     map={<InteractiveYandexMap address={sample.address} language="RU" latitude={null} longitude={null}/>}/>;
+}
+
+// Mount only for the copy action. The measurements use the actual cover, fonts and container queries.
+export function CoverSamples({layout,art,names,sample,welcome,done}:{
+  layout:Layout; art:Art; names:[string,string]; sample:Sample; welcome:boolean; done:(value:Layout)=>void;
+}) {
+  const box=useRef<HTMLDivElement>(null);
+  useLayoutEffect(()=>{
+    const tick=requestAnimationFrame(()=>{
+      if (!box.current) return;
+      done(extendCoverArt(layout,art,(count,desktop,slot)=>{
+        const host=box.current!.querySelector<HTMLElement>('[data-size="'+count+'-'+desktop+'"]');
+        return suggestPlacement(host,"HERO",slot,desktop);
+      }));
+    });
+    return ()=>cancelAnimationFrame(tick);
+  },[layout,art,done]);
+  return <div ref={box} inert style={{position:"fixed",inset:0,visibility:"hidden",overflow:"hidden",pointerEvents:"none"}}>
+    {photoCounts.flatMap(n=>[false,true].map(desktop=>
+      <div key={n+"-"+desktop} data-size={n+"-"+desktop} style={{width:desktop?1440:390}}>
+        <article className={sheet.page} data-edition="kadr">
+          <section className={sheet.hero} data-vowly-block="HERO" data-photo={n>0}>
+            <Poster layout={layout} couple={names} date={sample.date || base.date} frames={base.strip?.slice(0,n) ?? []}/>
+          </section>
+          {welcome && <section data-vowly-block="WELCOME"/>}
+        </article>
+      </div>
+    ))}
+  </div>;
 }

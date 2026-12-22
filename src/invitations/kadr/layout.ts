@@ -1,3 +1,4 @@
+import { coverPhotoCounts } from "@/invitations/presets";
 import type { Chapter } from "../contract";
 
 export const blocks = {
@@ -8,14 +9,16 @@ export const blocks = {
 } satisfies Record<Chapter | "HERO" | "FOOTER" | "POST_WEDDING", string>;
 export type Block = keyof typeof blocks;
 export const blockIds = Object.keys(blocks) as Block[];
-const covers = ["phone0","phone1","phone2","phone3","desktop0","desktop1","desktop2","desktop3"] as const;
+export const photoCounts = coverPhotoCounts("KADR");
 type Device = "phone" | "desktop";
-export type Variant = typeof covers[number] | `${Device}-${Exclude<Block,"HERO">}`;
+export type Variant = `${Device}${number}` | `${Device}-${Exclude<Block,"HERO">}`;
 export function variant(desktop: boolean, count: number, block: Block = "HERO"): Variant {
-  if (block === "HERO") return covers[(desktop ? 4 : 0) + count];
-  return `${desktop ? "desktop" : "phone"}-${block}`;
+  const device = desktop ? "desktop" : "phone";
+  return block==="HERO" ? `${device}${count}` : `${device}-${block}`;
 }
-export const variants = [...covers, ...blockIds.slice(1).flatMap(id => [variant(false,0,id), variant(true,0,id)])];
+export const variantPairs = blockIds.flatMap(block => (block==="HERO" ? photoCounts : [0])
+  .map(count=>[variant(false,count,block),variant(true,count,block)] as const));
+export const variants = variantPairs.flat();
 export const coverLayers = ["names","date","underline","arrow","strip","tape","label","clip"] as const;
 export const textSlots = ["free1","free2","free3"] as const;
 export const isTextSlot = (id: Layer) => textSlots.some(slot=>slot===id);

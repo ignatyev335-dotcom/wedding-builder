@@ -9,6 +9,13 @@ export function designPreset(edition?: string) {
   return { coverLimit: 1, optionalPhoto: edition === "WIND" || edition === "SVET", calendar: true, pinned: [] as ContentBlockCode[] };
 }
 
+// The workshop must offer exactly the photo counts a couple can publish.
+export function coverPhotoCounts(edition?: string) {
+  const {coverLimit,optionalPhoto} = designPreset(edition);
+  const first = optionalPhoto ? 0 : 1;
+  return Array.from({length:coverLimit-first+1},(_,i)=>first+i);
+}
+
 // Project the saved order without rewriting the draft on template changes.
 export function designOrder(v: Design) {
   const order = v.blockOrder;
