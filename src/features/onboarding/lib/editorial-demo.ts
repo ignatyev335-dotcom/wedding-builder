@@ -4,6 +4,7 @@ import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
 import { kadrDemo } from "@/invitations/kadr/demo-data";
+import { vinylDemo } from "@/invitations/vinyl/demo-data";
 import { svetDemo } from "@/invitations/svet/demo-data";
 import { windDemo } from "@/invitations/wind/demo-data";
 import { paperDemo } from "@/invitations/paper/demo-data";
@@ -102,6 +103,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
   vspyshka: "vowly-suite-stairs",
   veter: "vowly-suite-horizon",
   "eshche-kadr": "vowly-suite-ribbon",
+  "na-povtore": "vowly-suite-hush",
   svet: "vowly-suite-candle",
 };
 
@@ -250,6 +252,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     return {...base, photoComposer:{...newPhotoStudioComposer,...base.photoComposer,edition}};
   }
   if (edition === "KADR") return kadrDemo(demo);
+  if (edition === "VINYL") return vinylDemo(demo);
   if (edition === "SVET") return svetDemo(demo);
   if (edition === "WIND") return windDemo(demo);
   if (edition === "PAPER") return paperDemo(demo);

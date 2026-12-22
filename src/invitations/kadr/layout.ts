@@ -92,6 +92,9 @@ export const themedArt = {
   "limonaia/branch":"Лимонная ветка", "limonaia/pitcher":"Кувшин", "limonaia/slice":"Лимон", "limonaia/bowl":"Майолика",
   "orangerie/iris":"Ирис", "orangerie/brooch":"Брошь", "orangerie/key":"Ключ", "orangerie/dragon":"Стрекоза",
   "flash/lip":"Отпечаток", "flash/star":"Вспышка", "flash/clip":"Скрепка", "flash/cherries":"Вишня",
+  "vinyl/vinyl":"Пластинка", "vinyl/glint":"Хромированная искра", "vinyl/charm":"Подвеска",
+  "vinyl/phones":"Наушники", "vinyl/tape":"Кассета", "vinyl/rings":"Кольца из серебра",
+  "vinyl/mirror":"Диско-шар", "vinyl/pick":"Медиатор", "vinyl/cherries":"Вишни с бантом",
   "svet/rings":"Кольца на свету", "svet/ring":"Кольцо",
 };
 export const artwork = { ...objects, ...drawings, ...themedArt };

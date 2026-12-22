@@ -11,6 +11,7 @@ import { themesFor } from "@/features/onboarding/lib/editorial-themes";
 import { showcase, type DemoContent } from "@/features/onboarding/lib/demo-content";
 import { coverPhotoCounts, desktopWidth } from "@/invitations/presets";
 import { editionForSlug } from "@/invitations/registry";
+import { vinylLayout } from "@/invitations/vinyl/pack";
 import { DesignPack, type Reference } from "./design-pack";
 import { CompositionTools, moveGroup } from "./composition-tools";
 import { DemoPanel } from "./demo-panel";
@@ -97,8 +98,9 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
   const demoDirty=JSON.stringify(server.demoDraft ?? server.demo ?? {})!==JSON.stringify(demo);
   const dirty=demoMode ? demoDirty : layoutDirty;
   const adapted = !demoMode && layoutDirty && current===prepared && server.revision===initial.revision;
+  const original = edition==="VINYL" ? vinylLayout : {};
   const release = server.releases[0];
-  const unpublished = demoMode ? JSON.stringify(server.demo ?? {})!==JSON.stringify(demo) : !equal(release?.layout ?? {},current);
+  const unpublished = demoMode ? JSON.stringify(server.demo ?? {})!==JSON.stringify(demo) : !equal(release?.layout ?? original,current);
   const list = availableLayers(block,desktop,count,group,allEvents,edition,schedule(data,false).flatMap(({icon})=>icon==="none"?[]:[icon]));
   if (block==="GALLERY" && !example.story.trim() && list.includes("copy") && (edition!=="SEA" || group.background?.gallery))
     list.splice(list.indexOf("copy"),1);
@@ -430,7 +432,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
             </button>}
             <CoverCanvas reference={reference?.board===key?reference:undefined} {...{data,boundary,demoMode,active,full,count,selected,preview,group,block,jump,line}}
               names={demoMode ? [data.partnerOneName,data.partnerTwoName] : names} welcome={demoMode || welcome}
-              width={screen} layout={demoMode ? release?.layout ?? {} : current} allEvents={!demoMode && allEvents}
+              width={screen} layout={demoMode ? release?.layout ?? original : current} allEvents={!demoMode && allEvents}
               select={select} update={edit} sample={demoMode ? sampleValues : example} write={focusWriting}/>
           </div>;
         })}
@@ -561,7 +563,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
         <button className={s.primary} onClick={()=>save("publish")}>Подтвердить публикацию</button>
       </> : dialog === "history" ? <>
         <p>Загрузите версию в рабочий макет. Публикация останется прежней, пока вы не выпустите изменения.</p>
-        {[...server.releases,{ number:0,at:"",layout:{} }].map(item=>
+        {[...server.releases,{ number:0,at:"",layout:original }].map(item=>
           <button className={s.version} disabled={equal(item.layout,current)} key={item.number}
             onClick={()=>{ change(prepareDecorations(item.layout)); modal.current?.close(); }}>
             <RotateCcw/>{item.number ? "Версия "+item.number+" · "+new Date(item.at).toLocaleDateString("ru-RU") : "Исходный макет"}

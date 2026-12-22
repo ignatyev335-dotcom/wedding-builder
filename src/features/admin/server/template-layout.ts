@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { vinylLayout } from "@/invitations/vinyl/pack";
 import { prisma } from "@/lib/prisma";
 import { canPin, points, targets, type Point } from "@/invitations/kadr/anchors";
 import { galleryStyles, isTimelineRow, spacingRange, stickerSlots, alignments, isUpload, artKeys, type Upload, fonts, layers, limits, variants, isTextSlot, templateText, type Block, type Layer, type Workshop } from "@/invitations/kadr/layout";
@@ -78,7 +79,7 @@ const documentSchema = z.strictObject({
 export async function readWorkshop(slug="eshche-kadr"): Promise<{ state: Workshop; value: string | null }> {
   const key=keyFor(slug);
   const setting = await prisma.systemSetting.findUnique({ where: { key }, select: { value: true } });
-  if (!setting) return { state: { revision: 0, draft: {}, releases: [] }, value: null };
+  if (!setting) return { state: { revision: 0, draft: slug==="na-povtore" ? vinylLayout : {}, releases: [] }, value: null };
   return { state: documentSchema.parse(JSON.parse(setting.value)), value: setting.value };
 }
 

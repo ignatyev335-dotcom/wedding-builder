@@ -7,6 +7,7 @@ import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
 import { designPreset } from "@/invitations/presets";
 import { KadrInvitation } from "@/invitations/kadr/invitation";
+import { VinylInvitation } from "@/invitations/vinyl/invitation";
 import { SvetInvitation } from "@/invitations/svet/invitation";
 import { WindInvitation } from "@/invitations/wind/invitation";
 import { PaperInvitation } from "@/invitations/paper/invitation";
@@ -94,6 +95,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     if (settings.edition==="LIMONAIA") return <LimonaiaInvitation {...props}/>;
     if (settings.edition==="MEADOW") return <MeadowInvitation {...props}/>;
     if (settings.edition==="KADR") return <KadrInvitation {...props} layout={data.templateLayout} exampleAlbum={demo && after && !d.thanks?.url ? [data.postWeddingHeroImage,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
+    if (settings.edition==="VINYL") return <VinylInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.coverPhoto,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
     if (settings.edition==="SVET") return <SvetInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.coverPhoto,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
     if (settings.edition==="WIND") return <WindInvitation {...props}/>;
     if (settings.edition==="PAPER") return <PaperInvitation {...props}/>;

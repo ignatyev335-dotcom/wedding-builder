@@ -42,7 +42,7 @@ async function checkSeaNames(sea,width) {
   }),"Keep the caption on one line below the rope at "+width);
 }
 try {
-  for (const width of [392,1442,391,1439,412,1281,414,1441,375,1366,390,1440,1280,320,768,1024,360,1380,393,1320]) {
+  for (const width of [394,1443,392,1442,391,1439,412,1281,414,1441,375,1366,390,1440,1280,320,768,1024,360,1380,393,1320]) {
     const mobile = width < 880;
     const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", reducedMotion:"reduce",
       isMobile:mobile,hasTouch:mobile,viewport:{width,height:width===320 ? 660 : 844}});
@@ -65,10 +65,10 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
+    const edition = [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
       : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
       : [360,375,1366,1380].includes(width) ? "sea" : [393,768,1024,1320].includes(width) ? "limonaia" : "duet";
-    const slug = {kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",limonaia:"limoni-amalfi",duet:"in-frame"}[edition];
+    const slug = {vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",limonaia:"limoni-amalfi",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "limonaia" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -80,7 +80,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);

@@ -223,7 +223,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
           {(scope === "all" || !desktop) && (
             <header className={s.intro}>
               {scope === "all" && <h2>Фото на обложке</h2>}
-              {!hasPhoto && <p>{composer?.edition === "SVET" ? "Без фотографии на обложке будут ваши имена и залитая солнцем лестница." : composer?.edition === "WIND" ? "Фото необязательно. Без него останутся ваши имена на синем фоне с белой тканью." : sharedCover
+              {!hasPhoto && <p>{composer?.edition === "VINYL" ? "Добавьте фото на конверт пластинки или оставьте обложку с винилом." : composer?.edition === "SVET" ? "Без фотографии на обложке будут ваши имена и залитая солнцем лестница." : composer?.edition === "WIND" ? "Фото необязательно. Без него останутся ваши имена на синем фоне с белой тканью." : sharedCover
                 ? "Одного фото хватит для телефона и компьютера."
                 : currentTheme === "VILLA_TOSCANA" ? "Фото необязательно. Без снимка в арке останется тосканский пейзаж."
                 : currentTheme === "WHISPER" ? "Без снимка на обложке останется льняная бумага."
