@@ -15,6 +15,7 @@ export type Catalogue = Record<string,{name?:string;layout?:Layout; demo?:DemoCo
 export type DemoCover = {name?:string;first:string;second:string;date:string;photos:string[];layout?:Layout};
 
 const afterPhotos:Record<string,string> = {
+  "barhatny-sezon":"/invitations/riviera/dance-floor.webp",
   "na-povtore":"/invitations/vinyl/party.webp",
   sladko:"/invitations/sweet/dance.webp",
   "eshche-kadr":"/invitations/kadr/wedding.webp", svet:"/invitations/svet/wedding.webp",
@@ -23,6 +24,7 @@ const afterPhotos:Record<string,string> = {
   "limoni-amalfi":"/invitations/amalfi/lake.webp",
 };
 const afterText:Record<string,string> = {
+  "barhatny-sezon":"Весь обратный путь мы читали ваши открытки. Теперь у нас есть планы на десять лет вперёд.",
   sladko:"Утром мы съели последний кусочек торта прямо из коробки и до обеда пересматривали фотографии. Спасибо, что разделили с нами этот день!",
   "na-povtore":"Утром мы нашли в кармане список песен, которые вы заказывали за ужином. Включили первую и снова танцуем. Спасибо, что были с нами!",
   "eshche-kadr":"Мы до сих пор вспоминаем, как вы пели хором. Обнимаем каждого!",

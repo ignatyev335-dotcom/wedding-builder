@@ -88,6 +88,9 @@ export const drawings = {
   clock: "Будильник", dress: "Платье", heart: "Сердечко", flight: "Полёт",
 };
 export const themedArt = {
+  "riviera/key":"Ключ от номера", "riviera/sun":"Восход над морем", "riviera/stamp":"Марка с поездом",
+  "riviera/vine":"Бугенвиллея", "riviera/gulls":"Чайки над бухтой", "riviera/corner":"Латунный уголок",
+  "riviera/parasol":"Бумажный зонтик", "riviera/dance":"Граммофон", "riviera/travel":"Кабриолет",
   "sea/boat":"Парусник", "sea/beacon":"Маяк", "sea/compass":"Компас", "sea/letter":"Письмо с моря", "sea/gulls":"Чайки",
   "limonaia/branch":"Лимонная ветка", "limonaia/pitcher":"Кувшин", "limonaia/slice":"Лимон", "limonaia/bowl":"Майолика",
   "orangerie/iris":"Ирис", "orangerie/brooch":"Брошь", "orangerie/key":"Ключ", "orangerie/dragon":"Стрекоза",

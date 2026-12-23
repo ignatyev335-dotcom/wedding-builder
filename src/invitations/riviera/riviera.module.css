@@ -1,0 +1,246 @@
+.page,.card {
+  --ink:#073732;--red:#a42412;--cream:#fff0d3;--pen:KadrVibes,"Times New Roman",serif;
+  --theme-body:KadrOranienbaum,Georgia,serif;--theme-accent:var(--red);--theme-ink:var(--ink);--theme-bg:var(--cream);
+  container:invite / inline-size;position:relative;display:block;width:100%;isolation:isolate;overflow:clip;
+  color:var(--ink);background:var(--cream);font:400 18px/1.35 var(--theme-body);
+  text-align:center;letter-spacing:normal;overflow-wrap:anywhere;hyphens:none;-webkit-text-size-adjust:100%
+}
+.page :is(section,footer){position:relative;min-width:0;isolation:isolate}
+.page :is(h1,h2,h3,p,ol,figure){margin:0}
+.page :is(button,input,textarea,a,summary):focus-visible{outline:3px solid currentColor;outline-offset:3px}
+.page p{white-space:pre-line;text-wrap:pretty;hyphens:none}
+.page :is(h1,h2,h3,span,li,time,details,summary){hyphens:none}
+.page p+p{margin-top:.7em}
+.page :is(h2,h3),.note h1{font-weight:400;text-wrap:balance}
+.page h2,.note h1{font:400 clamp(36px,12cqw,86px)/1.07 var(--pen);margin:0 auto .32em;color:var(--red);-webkit-text-stroke:.008em}
+.page h3{font:400 clamp(24px,6cqw,48px)/1.13 var(--theme-body);margin-bottom:.4em}
+.page summary{cursor:pointer}
+.page>a{display:block;color:var(--cream);background:var(--ink);padding:16px;font:500 14px/1.5 "Vowly UI",sans-serif}
+.page [data-layer^=decal]{filter:drop-shadow(.15em .24em .2em #45180840)}
+
+/* The opening in the stone surround matches both editor crops. */
+.hero,.final{display:block;position:relative;isolation:isolate;background:center / 100% 100% no-repeat;aspect-ratio:504/1020}
+.hero{background-image:url(/invitations/riviera/coast.webp)}
+.hero:has(.portico){background-image:url(/invitations/riviera/arch.webp)}
+.portico{display:block;position:absolute;inset:0}
+.window{display:block;position:absolute;left:10%;width:77%;bottom:0;height:55.64%;overflow:hidden;border-radius:50% 50% 0 0 / 35% 35% 0 0;background:#003b40}
+.window img{width:100%;height:100%;display:block}
+.window img:has(+img){display:none}
+.intro{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-content:center;position:absolute;left:4%;width:92%;top:12%;height:28%;z-index:1;gap:3cqw}
+.label,.page .final h2{color:#082e32;text-shadow:0 1px 5px #fff3da;font:700 3.55cqw/1.2 var(--theme-body);letter-spacing:.16em;text-transform:uppercase;max-width:100%;margin:0}
+.hero .headline{color:inherit;width:100%;font:inherit}
+.names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;width:100%;min-width:0;color:#a21c0b;
+  font:400 22cqw/.92 var(--pen);letter-spacing:0;-webkit-text-stroke:.015em;text-shadow:0 .014em .06em #fff0c1}
+.names>span{width:max-content;white-space:nowrap;overflow-wrap:normal;padding-inline:.15em .1em}
+.names .and{font-size:.46em;line-height:.95;position:relative;padding-inline:.38em}
+.and:before,.and:after{content:"";position:absolute;top:48%;height:.035em;width:1.55em;background:currentColor;border-radius:100%}
+.and:before{right:100%;transform:rotate(-5deg)}
+.and:after{left:100%;transform:rotate(5deg)}
+.final{background-image:url(/invitations/riviera/train.webp);aspect-ratio:504/905}
+.final .intro{height:27%;top:12.3%}
+.final .names{font-size:19.8cqw;color:#8e180a}
+.final .intro:before{content:"";position:absolute;inset:-10% -4%;z-index:-1;background:radial-gradient(ellipse,#ffe3b9c9,transparent 71%)}
+.final:after{content:"";position:absolute;left:5%;top:40%;width:18%;aspect-ratio:1;background:url(/invitations/riviera/gulls.webp) center/contain no-repeat}
+.card{container-type:size;height:100%}
+.card .hero{height:100%;aspect-ratio:auto}
+.card .names{font-size:min(22cqw,11.3cqh)}
+.card .label{font-size:min(3.55cqw,1.9cqh)}
+.card .intro{gap:min(2.5cqw,1.25cqh)}
+@container invite (width < 760px){
+  .hero .headline{width:88%}
+  .hero .names{font-size:20.8cqw}
+}
+@container invite (width >= 760px) {
+  .hero,.hero:has(.portico){background-image:url(/invitations/riviera/daylight.webp);aspect-ratio:2}
+  .hero .intro,.final .intro{left:14%;width:38%;top:15.5%;height:53%;gap:1.5cqw}
+  .hero .names,.final .names{font-size:9.55cqw}
+  .hero .label,.page .final h2{font-size:1.65cqw;letter-spacing:.22em}
+  .portico{inset:10.8% 0 0 auto;width:48%;overflow:clip;background:url(/invitations/riviera/portico.webp) center/100% 100% no-repeat;
+    mask-image:linear-gradient(90deg,transparent 0,#000 8%);border-top-left-radius:47% 42%}
+  .window{left:9.25%;width:80%;bottom:0;height:80%;border-radius:50% 50% 0 0 / 36% 36% 0 0}
+  .window img:has(+img){display:block}
+  .window img+img{display:none}
+  .portico:after{content:"";position:absolute;right:3%;bottom:3.2%;width:25%;aspect-ratio:1;transform:rotate(10deg);
+    background:url(/invitations/riviera/key.webp) center/contain no-repeat;filter:drop-shadow(3px 4px 3px #44250588);pointer-events:none}
+  .final{background-image:url(/invitations/riviera/sunset.webp);aspect-ratio:2.35}
+  .final .intro{left:14%;top:13%;height:53%}
+  .final .names{font-size:8.45cqw}
+  .final:after{top:14%;left:55%;width:7%}
+  .card .names{font-size:min(10cqw,20cqh)}
+  .card .label{font-size:min(1.6cqw,3.8cqh)}
+}
+@container invite (aspect-ratio <= 1.3) and (aspect-ratio > .63){
+  .card .hero{background-size:cover;background-position:50% top}
+  .card .hero:has(.portico){background-size:100% 100%}
+  .card .intro{height:28%;top:12%;gap:1.55cqh}
+  .card .names{font-size:min(21cqw,10cqh)}
+  .card .window{width:77%}
+}
+
+/* Keep illustrated edges at their original proportions as the centre grows. */
+.chapter{container-type:inline-size;display:grid;grid-template-columns:minmax(0,1fr);background:#073834}
+.chapter>div:first-child,.note{font:400 clamp(18px,5.25cqw,30px)/1.32 var(--theme-body);min-width:0;position:relative;isolation:isolate}
+.postcard,.menu,.wishes,.host,.faq,.reply,.shore,.ticket,.address,.note{display:flex;flex-direction:column;justify-content:center;align-items:center}
+.postcard:before,.menu:before,.wishes:before,.host:before,.faq:before,.reply:before,.shore:before,.ticket:before,.address:before,.note:before{
+  content:"";position:absolute;inset:0;z-index:-1;border-image:var(--scene) var(--cuts) fill / var(--edges) stretch;pointer-events:none
+}
+.postcard{--scene:url(/invitations/riviera/greeting.webp);--cuts:48% 16% 12%;--edges:42cqw 16cqw 12cqw;
+  min-height:107cqw;padding:26cqw 14% 15cqw 12%}
+.postcard h2{color:var(--ink);max-width:84%;font-size:clamp(31px,10.5cqw,78px)}
+.postcard p{max-width:42ch}
+.page [data-vowly-block=GALLERY]{padding:10cqw 6% 15cqw;color:var(--cream);background:#004341;border-image:url(/invitations/riviera/album.webp) 20% 5% 29% fill / 12cqw 5cqw 14cqw stretch}
+.page [data-vowly-block=GALLERY] h2{color:var(--cream);margin:0 auto .2em}
+.page [data-story]{max-width:40ch;margin:.5em auto 0}
+.page [data-vowly-block=GALLERY]>div:first-child{width:100%;display:grid;align-content:center;grid-template-columns:minmax(0,1fr)}
+.page [data-vowly-block=GALLERY] [data-layer=picture]{grid-row:3;min-width:0;margin:6cqw auto 0;width:100%}
+.page [data-composition=stack][data-count="2"]{aspect-ratio:1.55;padding:5% 2%}
+.page [data-composition=stack][data-count]>button{
+  overflow:visible;outline:0;background:#fff0d4;box-shadow:0 6px 12px #0007;border:solid clamp(4px,.9cqw,12px) #ffefd5
+}
+.page [data-composition=stack][data-count="2"]>button:first-child{width:57%;height:96%;place-self:center start;transform:rotate(-5deg);z-index:2}
+.page [data-composition=stack][data-count="2"]>button+button{width:52%;height:88%;place-self:center end;transform:rotate(8deg);outline:0}
+.page [data-composition=stack] button:before,.page [data-composition=stack] button:after{
+  content:"";position:absolute;z-index:1;top:-6%;left:-6%;width:21%;aspect-ratio:1;background:url(/invitations/riviera/corner.webp) center/contain no-repeat
+}
+.page [data-composition=stack] button:after{inset:auto -6% -6% auto;transform:rotate(180deg)}
+.page [data-vowly-block=GALLERY] [data-layer=picture]>div>div>button{color:var(--ink);background:var(--cream);border:2px solid #c18b3e}
+.page [data-vowly-block=GALLERY] [data-layer=picture]>div>div>button:hover{background:#ffcf80}
+
+/* The registered calendar and timer are keyed to the two 887 px halves of the render. */
+.desk{display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;background:#d7ad77}
+.month,.count{container-type:inline-size;position:relative;aspect-ratio:1;background:url(/invitations/riviera/desk.webp) 0 center/200% 100% no-repeat}
+.month{width:104%;margin-left:-2%}
+.count{width:100%;aspect-ratio:auto;background:#093e35}
+.count:before{content:"";position:absolute;inset:auto 0 0;height:100cqw;background:url(/invitations/riviera/desk.webp) right center/200% 100% no-repeat}
+.page .month h2,.page .count h2{position:absolute;font:bold italic 6.55cqw/1 Georgia,serif;letter-spacing:-.044em;text-align:center;white-space:nowrap;
+  top:20.15%;left:49.9%;translate:-50% -50%;color:#9e2713;text-shadow:0 .12cqw #fff6db;text-transform:capitalize}
+.month table{position:absolute;top:31.3%;left:19.2%;width:61.4%;height:49.2%;table-layout:fixed;border-spacing:0;border-collapse:collapse;font:400 5.05cqw/1 var(--theme-body);color:#102e2a}
+.month :is(td,th){padding:0;text-align:center;vertical-align:middle}
+.month th{height:6.7cqw;font-size:3.75cqw;color:#912614}
+.month td[aria-current]{background:radial-gradient(circle,#ad2410 3.02cqw,#ffebc5 3.09cqw 3.21cqw,#ae331e 3.24cqw 3.4cqw,transparent 3.48cqw);color:white}
+.page .count h2{position:relative;font-size:6.95cqw;top:auto;left:auto;width:90%;min-height:33cqw;margin:0 auto 67cqw;padding:4cqw 0;translate:none;display:grid;place-content:center;color:#fff0c6;
+  text-shadow:0 .38cqw .38cqw #0009;white-space:normal;text-transform:none;text-wrap:balance}
+.lamps{position:absolute;inset:auto 0 25cqw;height:27cqw}
+.lamps>div{position:absolute;top:0;width:16%;height:100%;translate:-50%;line-height:1;font-size:27.5cqw}
+.lamps>div:nth-child(1){left:17.45%}
+.lamps>div:nth-child(2){left:39.03%}
+.lamps>div:nth-child(3){left:60.62%}
+.lamps>div:nth-child(4){left:82.39%}
+.lamps :is(strong,span){position:absolute;left:50%;top:9.4cqw;font-weight:400;translate:-50% -50%;color:#fff4d2;white-space:nowrap;text-shadow:0 .15cqw firebrick,0 .22cqw .45cqw #360f0099}
+.lamps span{font-size:4.08cqw;top:21.45cqw;letter-spacing:-.025em}
+@container invite (width >= 760px) {
+  .postcard{--scene:url(/invitations/riviera/card.webp);--cuts:26% 40% 15% 6%;--edges:9cqw 40cqw 5cqw 6cqw;
+    min-height:36cqw;padding:9cqw 43% 5cqw 7%}
+  .page .postcard h2{max-width:100%;font-size:5.15cqw}
+  .page .postcard p{font-size:clamp(19px,2.4cqw,40px)}
+  .page [data-vowly-block=GALLERY]{padding:4cqw 6% 10cqw;border-image-width:6cqw 5cqw 9.5cqw}
+  .page [data-vowly-block=GALLERY]>div:first-child:has([data-layer=picture]){grid-template-columns:37% 59%;gap:0 4%;align-items:center;text-align:left}
+  .page [data-vowly-block=GALLERY] h2{font-size:7.6cqw;align-self:end;margin:0}
+  .page [data-vowly-block=GALLERY] [data-story]{align-self:start;font-size:clamp(19px,2.32cqw,34px)}
+  .page [data-vowly-block=GALLERY] [data-layer=picture]{grid-area:1/2/3/3;margin:0}
+  .page [data-vowly-block=GALLERY]>div:not(:has([data-story])) h2{grid-row:1/3;align-self:center}
+  .desk,.spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .month{width:100%;margin:0;align-self:center}
+}
+
+.menu{--scene:url(/invitations/riviera/menu.webp);--cuts:18% 10% 45%;--edges:17cqw 10cqw 43cqw;padding:17cqw 11% 44cqw}
+.menu h2{font-size:clamp(34px,10.6cqw,82px)}
+.menu ol{list-style:none;padding:0;width:95%;max-width:530px;text-align:left}
+.menu li{display:grid;grid-template-columns:29% minmax(0,1fr);align-content:center;min-height:17cqw;padding:2.6cqw 0;line-height:1.13}
+.menu li+li{border-top:1px solid #a17335aa}
+.menu li>:not(.symbol){grid-column:2}
+.menu li:not(:has(.symbol))>:not(.symbol){grid-column:1/-1;text-align:center}
+.menu time,.ticket b{color:var(--red);font:bold italic 1.04em/1.1 Georgia,serif}
+.symbol{grid-column:1;grid-row:1/3;align-self:center;justify-self:start;width:78%}
+.symbol img,.symbol i{display:block;width:100%;height:auto;aspect-ratio:1}
+.shore{--scene:url(/invitations/riviera/sand.webp);--cuts:30% 5% 29%;--edges:29cqw 5cqw 27cqw;
+  padding:28cqw 6% 27cqw;min-height:101cqw}
+.shore h2,.ticket h2,.faq h2,.address h2{color:var(--ink)}
+.shore p{width:85%;max-width:32ch}
+.parasols{display:flex;flex-wrap:wrap;width:100%;justify-content:center;gap:4cqw 1.4%;margin:5cqw auto 0}
+.parasols span{width:18.8%;aspect-ratio:1;position:relative;isolation:isolate;border-radius:50%;
+  box-shadow:.8cqw 2.3cqw 1.2cqw #37200766}
+.parasols:is([data-count="3"],[data-count="4"],[data-count="6"],[data-count="7"],[data-count="8"]) span{width:23%}
+.parasols span:before,.parasols span:after{content:"";position:absolute;inset:-1.3%;border-radius:50%}
+.parasols span:before{background:url(/invitations/riviera/parasol.webp) center/contain no-repeat;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.3)}
+.parasols span:after{background:radial-gradient(circle,#fff5c3 0%,#c48129 8%,#613206 10%,transparent 11%),repeating-conic-gradient(#fff4 0deg,transparent 11deg 15deg)}
+.looks{display:grid;width:100%;grid-template-columns:repeat(2,minmax(0,1fr));gap:4cqw 2cqw;margin-top:8cqw}
+.looks img{width:100%;height:100%;min-height:0;object-fit:cover;aspect-ratio:.77;border:1.3cqw solid #fff3da;box-shadow:0 .6cqw 1.3cqw #351e1259;rotate:-4deg}
+.looks img:nth-child(even){rotate:5deg}
+.looks img:only-child{grid-column:1/3;width:64%;margin:auto}
+.venue{display:grid;background:#8d1d0f;grid-template-columns:minmax(0,1fr)}
+.frame{position:relative;display:grid;min-height:0;align-items:stretch}
+.frame img{width:100%;height:100%;object-fit:cover;border:1.7cqw solid #ffdb9c;aspect-ratio:1.25}
+.frame:after{content:"";position:absolute;inset:0;background:
+  url(/invitations/riviera/corner.webp) left top/14% no-repeat,url(/invitations/riviera/vine.webp) right bottom/24% no-repeat;pointer-events:none}
+.address{--scene:url(/invitations/riviera/stationery.webp);--cuts:20% 12% 46%;--edges:14cqw 12cqw 41cqw;
+  padding:14cqw 10% 43cqw;min-height:97cqw}
+.address h3{color:var(--red);font-style:italic;font-weight:bold}
+.address [data-layer=action]{width:100%;margin-top:1em;font-size:16px}
+.address [data-layer=action] :is(button,a),.contacts :is(button,a),.note :is(a,summary){display:inline-flex;align-items:center;justify-content:center;
+  gap:.5em;max-width:100%;padding:.55em 1em;color:var(--cream);background:var(--ink);border:1px solid #b88a49;box-shadow:0 2px 6px #633f213d;min-height:44px;
+  font:500 clamp(16px,4.2cqw,23px)/1.2 var(--theme-body);text-decoration:none;border-radius:3em;cursor:pointer}
+.ticket{--scene:url(/invitations/riviera/coach.webp);--cuts:14% 12% 44%;--edges:20cqw 12cqw 63cqw;padding:22cqw 13% 65cqw}
+.ticket b{font-size:1.6em}
+.ticket p{border-top:1px solid #99601d;padding-top:.45em}
+.wishes{--scene:url(/invitations/riviera/wishes.webp);--cuts:18% 11% 48%;--edges:18cqw 11cqw 47cqw;padding:18cqw 14% 49cqw}
+.host{--scene:url(/invitations/riviera/phone.webp);--cuts:12% 7% 40%;--edges:12cqw 7cqw 40cqw;
+  padding:10cqw 8% 41cqw;color:var(--cream)}
+.host h2{color:var(--cream);font-size:clamp(36px,11cqw,84px)}
+.host img{width:54%;height:auto;aspect-ratio:1.36;object-fit:cover;object-position:50% 20%;border-radius:50%;border:4px double #e9b55b;margin:0 auto 2cqw}
+.host h3{font-size:clamp(30px,8cqw,54px)}
+.contacts{display:grid;gap:10px;width:min(78%,330px)}
+.contacts :is(a,button){background:var(--cream);color:var(--ink)}
+.contacts :is(a,button):hover,.address [data-layer=action] :is(button,a):hover,.note :is(a,summary):hover{background:#ffcf80;color:var(--ink)}
+.faq{--scene:url(/invitations/riviera/beach.webp);--cuts:16% 12% 41%;--edges:20cqw 12cqw 41cqw;padding:27cqw 13% 42cqw 10%}
+.page .faq h2{max-width:79%;font-size:clamp(35px,10.6cqw,76px)}
+.faq details{width:100%;margin:.19em 0;background:#fff2d6;color:#14312a;border-radius:5px;text-align:left;
+  border:1px solid #a65d22;box-shadow:0 .16em .4em #75432061}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:.45em;padding:.6em;min-height:46px;font-weight:bold;font-style:italic}
+.faq summary:after{content:"+";font:400 1.1em/1 Georgia;color:var(--red)}
+.faq summary::-webkit-details-marker{display:none}
+.faq details[open] summary:after{content:"−"}
+.faq details p{padding:0 .6em .7em}
+.reply{--scene:url(/invitations/riviera/reply.webp);--cuts:20% 16% 21%;--edges:20cqw 16cqw 21cqw;padding:21cqw 17% 22cqw 14%;min-height:110cqw}
+.reply>div{width:100%}
+.reply :global(.rsvp-form){width:100%;max-width:500px;background:transparent;color:var(--ink);font:500 clamp(17px,4.9cqw,24px)/1.32 var(--theme-body);
+  border:none;box-shadow:none;padding:0;margin:auto;text-align:left}
+.reply :global(.rsvp-step){min-width:0}
+.reply :global(.rsvp-form) p{color:var(--ink);font-size:1em}
+.reply :global(.rsvp-status){display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
+.reply :global(.rsvp-status) button{justify-content:flex-start;text-align:left;display:flex;gap:.6em;align-items:center;color:var(--ink);
+  background:transparent;box-shadow:none;border:1px solid #78402270;padding:.62em;border-radius:6px}
+.reply :global(.rsvp-status) button:before{content:"";width:1em;height:1em;border-radius:50%;border:1px solid currentColor;flex:none}
+.reply :global(.rsvp-status) button[aria-pressed=true]:before{background:var(--red);box-shadow:inset 0 0 0 3px var(--cream)}
+.reply :is(input,textarea,select,button){min-height:44px;font-size:max(16px,.96em);min-width:0;max-width:100%}
+.reply :global(.rsvp-navigation){flex-wrap:wrap}
+.reply :global(.rsvp-navigation) button:last-child,.note :is(a,summary){color:white;background:var(--red);border-radius:40px;padding:.72em 1.14em}
+.reply :global(.rsvp-navigation) button:disabled{opacity:.63}
+.after{display:grid;grid-template-columns:minmax(0,1fr);background:#133e44}
+.after>img{width:100%;height:100%;aspect-ratio:1.22;object-fit:cover;object-position:center 36%}
+.note{--scene:url(/invitations/riviera/thanks.webp);--cuts:19% 10% 34%;--edges:22cqw 10cqw 39cqw;
+  padding:24cqw 13% 40cqw;min-height:112cqw}
+.note :is(a,summary){margin-top:1em}
+.note details{width:100%}
+.note .looks img{aspect-ratio:1}
+@container invite (width >= 760px){
+  .venue:has(.frame),.after:has(>img){grid-template-columns:repeat(2,minmax(0,1fr))}
+  .frame{min-height:43cqw}
+  .frame img,.after>img{position:absolute;inset:0;aspect-ratio:auto}
+  .after:has(>img){position:relative}
+  .after>img{width:50%}
+  .after:has(>img) .note{grid-column:2}
+  .address{--edges:7cqw 6cqw 18cqw;padding:8cqw 10% 20cqw;min-height:44cqw}
+  .address h2,.ticket h2,.page .note h1{font-size:clamp(43px,6.1cqw,90px)}
+  .page .venue,.page .ticket,.page .note{font-size:clamp(18px,2.1cqw,32px)}
+  .address h3,.ticket h3{font-size:clamp(22px,2.9cqw,45px)}
+  .ticket{--scene:url(/invitations/riviera/ticket.webp);--cuts:26% 53% 14% 6%;--edges:8cqw 53cqw 5cqw 6cqw;
+    align-items:flex-start;text-align:left;padding:8cqw 54% 5cqw 8%;min-height:36cqw}
+  .ticket h2{margin:0 0 .11em}
+  .note{--edges:10cqw 5cqw 16cqw;min-height:48cqw;padding:11cqw 14% 17cqw}
+  .venue:not(:has(.frame)) .address,.note:only-child{width:min(100%,840px);margin:auto}
+  .after:has(.note:only-child){max-width:950px;margin:auto}
+  .chapter:not(.spread>*):is([data-vowly-block=TIMELINE],[data-vowly-block=DRESS_CODE],[data-vowly-block=WISHLIST],[data-vowly-block=COORDINATOR],[data-vowly-block=FAQ],[data-vowly-block=RSVP]){
+    max-width:760px;margin:auto
+  }
+}
