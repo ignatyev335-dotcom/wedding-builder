@@ -9,13 +9,42 @@ import { Copy } from "./copy";
 import s from "./planning.module.css";
 
 type Form = { values: Values; update: (patch: Values) => void };
+const widgets = { budget: Estimate, drinks: Drinks, checklist: Checklist, palette: Palette };
 
 export function Planner({ tool }: { tool: Tool }) {
   const { status, plans, owner } = usePlans();
-  if (status === "loading") return <p role="status">Открываем инструмент…</p>;
-  if (status === "error") return <p role="alert">Не удалось проверить сохранённые данные. <a href={"/tools/" + tool}>Повторить</a></p>;
+  if (status === "loading" || status === "error") return <PublicTool tool={tool} loading={status === "loading"}/>;
   return <Editor tool={tool} owner={owner} saved={plans[tool] ?? { revision: 0, values: {} }}
     guests={plans.budget?.values[1]}/>;
+}
+
+function ResultLink({ tool, values }: { tool: Tool; values: Values }) {
+  if (tool === "palette") return null;
+  return <a className={s.live} href="#plan-result" aria-live="polite">
+    {planLabel(tool, values) || (tool === "budget" ? "Всего расходов: 0 ₽" : tool === "drinks" ? "Покупки: 0 шт." : "Готово 0 из " + tasks(values).all.length)}
+    <ArrowDown size={18} aria-hidden/>
+  </a>;
+}
+
+// Until the session is known, never load or replace a local or account draft.
+function PublicTool({ tool, loading }: { tool: Tool; loading: boolean }) {
+  const [values, setValues] = useState<Values>({});
+  const Widget = widgets[tool];
+  return <div className={s.sheet} data-tool={tool}>
+    <div className={s.sync} data-nosnippet="">
+      {loading ? <span role="status">Проверяем сохранённые данные…</span> : <>
+        <span role="status">Работа без сохранения. При обновлении страницы изменения исчезнут.</span>
+        <a href={"/tools/" + tool} target="_blank" rel="noopener">Повторить загрузку в новой вкладке</a>
+      </>}
+      <noscript>Чтобы вводить данные, включите JavaScript.</noscript>
+    </div>
+    <ResultLink tool={tool} values={values}/>
+    <fieldset disabled={loading}>
+      <div className={s.workspace}>
+        <Widget values={values} update={patch => setValues(prev => ({ ...prev, ...patch }))}/>
+      </div>
+    </fieldset>
+  </div>;
 }
 
 function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; saved: Saved; guests?: string}) {
@@ -84,7 +113,7 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
     finally { setBusy(false); }
   }
 
-  const Widget = { budget: Estimate, drinks: Drinks, checklist: Checklist, palette: Palette }[tool];
+  const Widget = widgets[tool];
   const count = owner ? guests : initial.guests;
   return <div className={s.sheet} data-tool={tool}>
     <div className={s.sync}>
@@ -104,10 +133,7 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
       <button onClick={() => { setBase(conflict); setImported(false); change(conflict.values); setConflict(null); }}>Открыть из кабинета</button>
       <button onClick={() => { setBase(conflict); setConflict(null); }}>Оставить мою</button>
     </div>}
-    {tool !== "palette" && <a className={s.live} href="#plan-result" aria-live="polite">
-      {planLabel(tool, values) || (tool === "budget" ? "Всего расходов: 0 ₽" : tool === "drinks" ? "Покупки: 0 шт." : "Готово 0 из " + tasks(values).all.length)}
-      <ArrowDown size={18} aria-hidden/>
-    </a>}
+    <ResultLink tool={tool} values={values}/>
     <fieldset disabled={busy || !!conflict}>
       <div className={s.workspace}>
         {tool === "drinks" && Number(count) > 0 && <button className={s.quick}

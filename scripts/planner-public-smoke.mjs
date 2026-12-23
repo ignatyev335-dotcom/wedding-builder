@@ -1,0 +1,72 @@
+import assert from "node:assert/strict";
+import { chromium } from "playwright";
+
+const { origin, hostname } = new URL(process.argv[2] || "http://127.0.0.1:3100");
+assert.ok(["127.0.0.1", "localhost"].includes(hostname) || origin === "https://parazovet.ru");
+const labels = {
+  budget: "Гостей за столом",
+  drinks: "Запас на все напитки, %",
+  checklist: "Выбрать дату",
+  palette: "Сочетания оттенков",
+};
+const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH || undefined });
+try {
+  for (const width of [360, 1440]) {
+    const viewport = { width, height: 840 };
+    const html = await browser.newPage({ viewport, javaScriptEnabled: false });
+    const page = await browser.newPage({ viewport, locale: "ru-RU" });
+    const writes = [];
+    let mode = "blocked";
+    await page.route("**/*", route => {
+      const request = route.request();
+      if (request.method() !== "GET") {
+        if (new URL(request.url()).pathname === "/api/planning") writes.push(request.method());
+        return route.abort();
+      }
+      if (request.url() === origin + "/api/planning") {
+        if (mode === "guest") return route.fulfill({ status: 401 });
+        if (mode === "account") return route.fulfill({ json: {
+          owner: "test", plans: { budget: { revision: 1, values: { 1: "33" } } },
+        } });
+        return route.abort();
+      }
+      return new URL(request.url()).origin === origin ? route.continue() : route.abort();
+    });
+    const key = "parazovet:planning:v1:budget";
+    await page.addInitScript(k => {
+      if (!localStorage.getItem(k)) localStorage.setItem(k, JSON.stringify({ 1: "17" }));
+    }, key);
+    for (const [tool, label] of Object.entries(labels)) {
+      const url = origin + "/tools/" + tool;
+      await html.goto(url, { waitUntil: "domcontentloaded" });
+      assert.ok((await html.locator("main").innerText()).includes(label), tool + " missing from initial HTML");
+      await page.goto(url, { waitUntil: "domcontentloaded" });
+      const form = page.locator("main [data-tool]");
+      await form.getByText(/без сохранения/i).first().waitFor();
+      assert.ok((await form.innerText()).includes(label));
+      assert.equal(await form.locator("fieldset input").first().isEnabled(), true);
+      assert.equal(await form.getByText("Сохранить", { exact: true }).count(), 0);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+      if (tool === "budget") {
+        const guests = page.getByLabel(label);
+        assert.equal(await guests.inputValue(), "");
+        await guests.fill("12");
+        await page.getByLabel("Меню на гостя, ₽").fill("2500");
+        assert.match(await page.locator("#plan-result").innerText(), /30\s*000 ₽/);
+        assert.equal(await page.evaluate(k => localStorage.getItem(k), key), JSON.stringify({ 1: "17" }));
+      }
+    }
+    for (mode of ["guest", "account"]) {
+      await page.goto(origin + "/tools/budget", { waitUntil: "domcontentloaded" });
+      const guests = page.getByLabel(labels.budget);
+      await page.locator("main fieldset:not([disabled])").waitFor();
+      assert.equal(await guests.inputValue(), mode === "guest" ? "17" : "33");
+    }
+    assert.deepEqual(writes, []);
+    await html.close();
+    await page.close();
+    console.log("Public tools OK at", width);
+  }
+} finally {
+  await browser.close();
+}
