@@ -36,6 +36,23 @@ async function live(path) {
   return response.text();
 }
 
+export async function snapshot(xml, root, previous, load = live) {
+  const current = Object.fromEntries([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => [m[1], ""]));
+  if (!(base + "/" in current) || !(base + "/articles" in current)) throw Error("Incomplete sitemap");
+  plan(previous, current);
+  for (const url of Object.keys(current)) {
+    const path = url.slice(base.length);
+    // Dynamic listings are discovery pages. Ignore routine list reordering.
+    if (path === "/" || path === "/articles") continue;
+    // Demos are rendered on request. Keep the much larger static catalog local.
+    const html = path.startsWith("/demo/")
+      ? await load(path)
+      : readFileSync(root + path + ".html", "utf8");
+    current[url] = fingerprint(html);
+  }
+  return current;
+}
+
 async function run() {
   const state = readFileSync(0, "utf8");
   const previous = state ? JSON.parse(state) : null;
@@ -46,15 +63,7 @@ async function run() {
   const xml = await live("/sitemap.xml");
   if (xml.trim() !== readFileSync(root + "/sitemap.xml.body", "utf8").trim())
     throw Error("Sitemap release mismatch");
-  const current = Object.fromEntries([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => [m[1], ""]));
-  if (!(base + "/" in current) || !(base + "/articles" in current)) throw Error("Incomplete sitemap");
-  plan(previous, current);
-  for (const url of Object.keys(current)) {
-    const path = url.slice(base.length);
-    // Dynamic listings are discovery pages. Ignore routine list reordering.
-    if (path === "/" || path === "/articles") continue;
-    current[url] = fingerprint(readFileSync(root + path + ".html", "utf8"));
-  }
+  const current = await snapshot(xml, root, previous);
   const changes = plan(previous, current);
   const removed = changes.filter(url => !(url in current));
   if (removed.length > 20 || changes.length > 1000 ||

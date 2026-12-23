@@ -1,10 +1,33 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { plan, fingerprint, submit } from "../scripts/indexnow.mjs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { plan, fingerprint, snapshot, submit } from "../scripts/indexnow.mjs";
 
 const base = "https://parazovet.ru";
 const page = base + "/articles/guests-rsvp";
 const other = base + "/tools/budget";
+
+test("dynamic demo without build HTML does not block article changes", async t => {
+  const root = mkdtempSync(join(tmpdir(), "indexnow-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, "articles"));
+  writeFileSync(join(root, "articles", "guests-rsvp.html"), "New article");
+  const demo = base + "/demo/eshche-kadr";
+  const previous = { [base + "/"]: "", [base + "/articles"]: "", [demo]: fingerprint("Demo"), [page]: "old" };
+  const xml = Object.keys(previous).map(url => "<loc>" + url + "</loc>").join("");
+  const calls = [];
+  const current = await snapshot(xml, root, previous, async path => {
+    calls.push(path);
+    return "Demo";
+  });
+  assert.deepEqual(calls, ["/demo/eshche-kadr"]);
+  assert.deepEqual(plan(previous, current), [page]);
+  const updated = await snapshot(xml, root, current, async () => "Changed demo");
+  assert.deepEqual(plan(current, updated), [demo]);
+  await assert.rejects(snapshot(xml + "<loc>" + other + "</loc>", root, current, async () => "Demo"), { code: "ENOENT" });
+});
 
 test("baseline selects only the recent pilot, later releases send deltas once", () => {
   const initial = { [page]: "a", [other]: "b" };
