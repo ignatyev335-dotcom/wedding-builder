@@ -2,14 +2,20 @@
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Download, Plus, X, Lock, LockOpen, ArrowDown, ArrowRight, Check, ChevronDown, Save } from "lucide-react";
-import { quantity, settlement, deadline } from "./math";
+import { Amount, type Form } from "./plan-controls";
+import { Cake, Menu, Seating, Transfer } from "./banquet";
+import { Payments, Photos, Timeline, Venues } from "./organizer";
+import { settlement, deadline } from "./math";
 import { localKey, estimate, rub, shopping, tasks, palettes, swatches, planLabel, type Tool, type Values, type Saved } from "./plan";
 import { readDraft, usePlans } from "./planning-shelf";
 import { Copy } from "./copy";
 import s from "./planning.module.css";
 
-type Form = { values: Values; update: (patch: Values) => void };
-const widgets = { budget: Estimate, drinks: Drinks, checklist: Checklist, palette: Palette };
+const widgets = {
+  budget: Estimate, drinks: Drinks, checklist: Checklist, palette: Palette,
+  venues: Venues, payments: Payments, seating: Seating, menu: Menu,
+  cake: Cake, transfer: Transfer, timeline: Timeline, photos: Photos,
+};
 
 export function Planner({ tool }: { tool: Tool }) {
   const { status, plans, owner } = usePlans();
@@ -21,7 +27,7 @@ export function Planner({ tool }: { tool: Tool }) {
 function ResultLink({ tool, values }: { tool: Tool; values: Values }) {
   if (tool === "palette") return null;
   return <a className={s.live} href="#plan-result" aria-live="polite">
-    {planLabel(tool, values) || (tool === "budget" ? "Всего расходов: 0 ₽" : tool === "drinks" ? "Покупки: 0 шт." : "Готово 0 из " + tasks(values).all.length)}
+    {planLabel(tool, values, true)}
     <ArrowDown size={18} aria-hidden/>
   </a>;
 }
@@ -138,6 +144,9 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
       <div className={s.workspace}>
         {tool === "drinks" && Number(count) > 0 && <button className={s.quick}
           onClick={() => change({ ...values, "0:0": count!, "1:0": count! })}>Вода и сок для всех из сметы ({count})</button>}
+        {["venues", "seating", "menu", "cake", "transfer"].includes(tool) && count && Number(count) > 0 &&
+          values.guests !== count && <button className={s.quick}
+            onClick={() => change({ ...values, guests: count })}>Взять число гостей из сметы ({count})</button>}
         <Widget values={values} update={patch => change({ ...values, ...patch })}/>
       </div>
     </fieldset>
@@ -152,31 +161,16 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
   </div>;
 }
 
-function Amount({ label, value, onChange, max = 99999999 }: {
-  label: string; value: string; onChange: (value: string) => void; max?: number;
-}) {
-  const [warn, setWarn] = useState(false);
-  return <label className={s.amount}>{label}
-    <input type="text" inputMode="numeric" aria-invalid={warn} value={value} placeholder="0" onChange={event => {
-      const input = event.target.value.replace(/\s/g, "");
-      const valid = quantity(input, max) !== null;
-      setWarn(!valid);
-      if (valid) onChange(input.replace(/^0+(?=\d)/, ""));
-    }} onBlur={() => setWarn(false)}/>
-    {warn && <small role="alert">Введите целое число от 0 до {max}</small>}
-  </label>;
-}
-
 function Estimate({ values, update }: Form) {
   const [custom, setCustom] = useState("");
   const fields = ["Бюджет, ₽", "Гостей за столом", "Меню на гостя, ₽"];
-  const { guests, menu, service, limit, rows, total, balance, banquet } = estimate(values);
+  const { guests, menu, service, limit, rows, total, balance, banquet, expenses, reserve } = estimate(values);
   const result = limit ? (balance < 0 ? "Сверх бюджета: " : "Остаток: ") + rub(Math.abs(balance)) : "";
   const summary = ["Смета свадьбы", "Банкет: " + guests + " × " + rub(menu) + " = " + rub(banquet),
     "Обслуживание: " + rub(service), ...rows.filter(r => Number(values[r.id])).map(r => r.name + ": " + rub(Number(values[r.id]))),
-    "Всего: " + rub(total), result].join("\n");
+    ...(reserve ? ["Резерв: " + rub(reserve)] : []), "Всего: " + rub(total), result].join("\n");
   const paid = Number(values.paid) || 0;
-  const { due, over } = settlement(total, paid);
+  const { due, over } = settlement(expenses, paid);
   const payment = over ? "Переплата: " + rub(over) : "К оплате: " + rub(due);
   const perGuest = guests ? "На человека: " + rub(Math.round(total / guests)) : "";
   return <>
@@ -187,6 +181,7 @@ function Estimate({ values, update }: Form) {
           value={values[i] ?? ""} max={i === 1 ? 10000 : undefined} onChange={v => update({ [i]: v })}/>)}
         <Amount label="Уже оплачено, ₽" value={values.paid ?? ""} onChange={paid => update({ paid })}/>
         <Amount label="Обслуживание, %" max={100} value={values.service ?? ""} onChange={service => update({ service })}/>
+        <Amount label="Резерв сметы, %" max={100} value={values.reserve ?? ""} onChange={reserve => update({ reserve })}/>
         <div className={s.figure}>Банкет с обслуживанием<strong>{rub(banquet + service)}</strong></div>
       </div>
       <section>
@@ -210,11 +205,12 @@ function Estimate({ values, update }: Form) {
     </div>
     <aside id="plan-result" className={s.summary} aria-label="Смета" data-over={balance < 0 && limit > 0}>
       <div aria-live="polite">
-        <h2>Всего расходов</h2>
+        <h2>{reserve ? "Сумма с резервом" : "Всего расходов"}</h2>
         <strong>{rub(total)}</strong>
         {limit > 0 && <progress aria-label="Расходы от бюджета" max={limit} value={Math.min(total,limit)}/>}
         {result && <b>{result}</b>}
         <span>Банкет: {rub(banquet)}{service > 0 && " + " + rub(service) + " за обслуживание"}</span>
+        {reserve > 0 && <span>Резерв: {rub(reserve)}. Не входит в сумму к оплате.</span>}
         {perGuest && <span>{perGuest}</span>}
         <b>{payment}</b>
       </div>
@@ -225,6 +221,7 @@ function Estimate({ values, update }: Form) {
 
 function Drinks({ values, update }: Form) {
   const { rows, incomplete, units, liters, cost } = shopping(values);
+  const softOnly = values.softOnly === "yes";
   const partial = rows.some(r => r.count && !r.amounts[4]);
   const result = rows.filter(r => r.count).map(r => r.name + ": " + r.count + " шт. по " + r.volume + " мл" +
     (r.price ? " · " + rub(r.count! * r.price) : ""));
@@ -233,6 +230,10 @@ function Drinks({ values, update }: Form) {
     <div className={s.fields}>
       <Amount label="Запас на все напитки, %" max={100} value={values.reserve ?? ""} onChange={reserve => update({ reserve })}/>
       <p>Для алкоголя учитывайте только взрослых. Введите цену за бутылку, чтобы посчитать расходы.</p>
+      <div className={s.task}>
+        <label><input type="checkbox" checked={softOnly} onChange={e => update({ softOnly: e.target.checked ? "yes" : "" })}/>Только безалкогольные напитки</label>
+      </div>
+      {softOnly && <p>Алкоголь исключён из списка и стоимости. Снимите отметку, чтобы вернуть введённые порции.</p>}
       {rows.map(({ name, amounts, count }, i) => <section key={name}>
         <h2>{name} <small>{count === null ? "Проверьте поля" : count ? count + " бут." : ""}</small></h2>
         <div className={s.portions}>
@@ -256,6 +257,7 @@ function Drinks({ values, update }: Form) {
         <h2>Список покупок</h2>
         {incomplete.length ? <b>Проверьте порции и объёмы: {incomplete.map(r => r.name).join(", ")}</b> :
           units ? <><strong>{units} шт. · {liters.toLocaleString("ru-RU")} л</strong>
+          {!softOnly && <span>Из них без алкоголя: {(rows.slice(0, 2).reduce((sum, r) => sum + (r.count ?? 0) * r.volume, 0) / 1000).toLocaleString("ru-RU")} л</span>}
           {result.map(line => <span key={line}>{line}</span>)}{cost > 0 && <b>{price}</b>}</> : "Укажите число гостей хотя бы для одного напитка"}
       </div>
       {result.length > 0 && !incomplete.length && <Copy text={[...result, cost ? price : ""].join("\n").trim()} label="Скопировать список"/>}
@@ -266,6 +268,7 @@ function Drinks({ values, update }: Form) {
 function Checklist({ values, update }: Form) {
   const [task, setTask] = useState("");
   const { groups, all, done, progress } = tasks(values);
+  const [editDates, setEditDates] = useState(false);
   const [pending, setPending] = useState(false);
   const date = values.wedding ?? "";
   const schedule = [180, 90, 7, 1];
@@ -291,6 +294,9 @@ function Checklist({ values, update }: Form) {
       <div className={s.task}>
         <label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)}/>Только оставшиеся дела</label>
       </div>
+      <div className={s.task}>
+        <label><input type="checkbox" checked={editDates} onChange={e => setEditDates(e.target.checked)}/>Задать сроки для отдельных дел</label>
+      </div>
       <form className={s.add} onSubmit={e => {
         e.preventDefault();
         if (!task.trim()) return;
@@ -306,10 +312,10 @@ function Checklist({ values, update }: Form) {
         {items.map(({ id, label }) => <div className={s.task} key={id}>
           <label><input type="checkbox" checked={done(id)} onChange={e => update({ ["done:" + id]: e.target.checked ? "yes" : "" })}/>
             <span>{label}</span></label>
-          {id.startsWith("item:") && <><input aria-label={"Срок: " + label} type="date" max="9999-12-31"
-            value={values["date:" + id] ?? ""} onChange={e => update({ ["date:" + id]: e.target.value })}/>
-            <button aria-label={"Удалить: " + label}
-            onClick={() => update({ [id]: "", ["done:" + id]: "", ["date:" + id]: "" })}><X size={18}/></button></>}
+          {(editDates || id.startsWith("item:") || values["date:" + id]) && <input aria-label={"Срок: " + label} type="date" max="9999-12-31"
+            value={values["date:" + id] ?? ""} onChange={e => update({ ["date:" + id]: e.target.value })}/>}
+          {id.startsWith("item:") && <button aria-label={"Удалить: " + label}
+            onClick={() => update({ [id]: "", ["done:" + id]: "", ["date:" + id]: "" })}><X size={18}/></button>}
         </div>)}
       </section>)}
     </div>
@@ -322,6 +328,20 @@ function Checklist({ values, update }: Form) {
       {list && <Copy label={pending ? "Скопировать оставшиеся дела" : "Скопировать дела"} text={list}/>}
     </aside>
   </>;
+}
+
+function ColorCode({ index, color, change }: { index: number; color: string; change: (hex: string) => void }) {
+  const [draft, setDraft] = useState<string | null>(null);
+  const valid = draft === null || /^#?[a-f0-9]{6}$/i.test(draft);
+  return <label className={s.amount}>Цвет {index + 1}
+    <input type="text" value={draft ?? color.toUpperCase()} maxLength={7} spellCheck={false} aria-invalid={!valid}
+      onChange={e => {
+        const code = e.target.value.trim();
+        setDraft(code);
+        if (/^#?[a-f0-9]{6}$/i.test(code)) change("#" + code.replace("#", "").toLowerCase());
+      }} onBlur={() => setDraft(null)}/>
+    {!valid && <small>Пример: #704456</small>}
+  </label>;
 }
 
 function Palette({ values, update }: Form) {
@@ -374,6 +394,11 @@ function Palette({ values, update }: Form) {
       <div className={s.codes}>{colors.map((color, i) => <button key={i} aria-pressed={!!values["locked:" + i]} aria-label={"Закрепить оттенок " + (i + 1)}
         onClick={() => update({ ["locked:" + i]: values["locked:" + i] ? "" : "yes" })}>
           {values["locked:" + i] ? <Lock size={16}/> : <LockOpen size={16}/>}{color.toUpperCase()}</button>)}</div>
+      <details>
+        <summary>Ввести коды цветов <ChevronDown size={16} aria-hidden/></summary>
+        <div className={s.grid}>{colors.map((color, i) => <ColorCode key={i} index={i} color={color}
+          change={code => update({ [i]: code })}/>)}</div>
+      </details>
       <label className={s.amount}>Подпись для гостей
         <input type="text" maxLength={54} value={caption} onChange={e => update({ caption: e.target.value })}/>
       </label>

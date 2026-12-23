@@ -1,13 +1,18 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
-import { ArrowUpRight, Calculator, ListChecks, Palette, Wine } from "lucide-react";
+import { ArrowUpRight, Calculator, ListChecks, Palette, Wine, Cake, Bus, Camera, Clock, Utensils, Armchair, CalendarDays, MapPin, LayoutGrid } from "lucide-react";
 import { localKey, planLabel, swatches, type Plans, type Tool, type Values } from "./plan";
 import s from "./shelf.module.css";
 
 const entries = [
   ["budget", "Бюджет свадьбы", Calculator], ["drinks", "Напитки", Wine],
   ["checklist", "Чек-лист", ListChecks], ["palette", "Палитра", Palette],
+  ["venues", "Сравнение площадок", MapPin], ["payments", "График платежей", CalendarDays],
+  ["seating", "Рассадка гостей", Armchair], ["menu", "Банкетное меню", Utensils],
+  ["cake", "Свадебный торт", Cake], ["transfer", "Трансфер гостей", Bus],
+  ["timeline", "Расписание дня", Clock], ["photos", "Список кадров", Camera],
 ] as const;
 
 export function readDraft(tool: Tool): Values {
@@ -47,11 +52,13 @@ export function usePlans() {
 
 export function PlanningShelf() {
   const { plans, status } = usePlans();
+  const started = entries.filter(([tool]) => Object.keys(plans[tool]?.values ?? {}).length);
+  const visible = started.length ? started : entries.slice(0, 4);
   return <aside className={s.shelf} id="planning">
     <h2>Подготовка к свадьбе</h2>
     <p>{status === "account" ? "Ваши расчёты и планы" : status === "guest" ? "Без входа доступны только на этом устройстве." :
       status === "error" ? "Не удалось загрузить результаты. Обновите страницу." : "Загружаем…"}</p>
-    {entries.map(([key, title, Icon]) => {
+    {visible.map(([key, title, Icon]) => {
       const values = plans[key]?.values ?? {};
       const label = planLabel(key, values);
       return <a key={key} href={"/tools/" + key}>
@@ -60,5 +67,6 @@ export function PlanningShelf() {
         <ArrowUpRight size={16} aria-hidden/>
       </a>;
     })}
+    <Link prefetch={false} href="/tools"><LayoutGrid size={20} aria-hidden/><span>Все инструменты</span><ArrowUpRight size={16} aria-hidden/></Link>
   </aside>;
 }

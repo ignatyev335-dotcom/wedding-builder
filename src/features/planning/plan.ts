@@ -1,4 +1,5 @@
 import type { tools } from "./catalog";
+import { cake, catering, payments, photos, schedule, seating, shuttles, venues } from "./calculators";
 import { bottles, budget } from "./math";
 
 export type Tool = typeof tools[number]["slug"];
@@ -19,8 +20,10 @@ export function estimate(v: Values) {
   const rows = costs.map((name, i) => ({ name, id: String(i + 3) }))
     .concat(extra.map(k => ({ name: v[k], id: k.replace("expense:", "cost:") })));
   const limit = Number(v[0]) || 0;
-  return { guests, menu, banquet, service, limit, rows,
-    ...budget(limit, guests, menu, [service, ...rows.map(({ id }) => Number(v[id]) || 0)]) };
+  const actual = budget(limit, guests, menu, [service, ...rows.map(({ id }) => Number(v[id]) || 0)]);
+  const reserve = Math.round(actual.total * (Number(v.reserve) || 0) / 100);
+  return { guests, menu, banquet, service, limit, rows, reserve, expenses: actual.total,
+    total: actual.total + reserve, balance: actual.balance - reserve };
 }
 
 const drinks = [
@@ -29,7 +32,7 @@ const drinks = [
 ] as const;
 
 export function shopping(values: Values) {
-  const rows = drinks.map(([name, ml, capacity], i) => {
+  const rows = drinks.slice(0, values.softOnly === "yes" ? 2 : drinks.length).map(([name, ml, capacity], i) => {
     const amounts = ["", "1", String(ml), String(capacity), ""].map((fallback, j) => values[i + ":" + j] ?? fallback);
     const [people, servings, size, volume, price] = amounts.map(Number);
     const count = people ? servings ? bottles(people, servings, size, volume, Number(values.reserve) || 0) : null : 0;
@@ -69,8 +72,8 @@ export const palettes = [
 ];
 export const swatches = (v: Values) => palettes[0].colors.map((fallback, i) => /^#[0-9a-f]{6}$/i.test(v[i]) ? v[i] : fallback);
 
-export function planLabel(tool: Tool, v: Values) {
-  if (!Object.keys(v).length) return "";
+export function planLabel(tool: Tool, v: Values, showEmpty = false) {
+  if (!showEmpty && !Object.keys(v).length) return "";
   switch (tool) {
     case "budget": return rub(estimate(v).total) + " расходов";
     case "drinks": {
@@ -80,6 +83,26 @@ export function planLabel(tool: Tool, v: Values) {
     case "checklist": {
       const { progress, all } = tasks(v);
       return "Готово " + progress + " из " + all.length;
+    }
+    case "venues": {
+      const offer = venues(v).best;
+      return offer ? "Зал от " + rub(offer.total) : "Сравнить площадки";
+    }
+    case "payments": return "К оплате: " + rub(payments(v).due);
+    case "seating": {
+      const { tables } = seating(v);
+      return tables.length ? "Столов: " + tables.length : "План рассадки";
+    }
+    case "transfer": return "Всего рейсов: " + shuttles(v).trips;
+    case "timeline": {
+      const { end } = schedule(v);
+      return end ? "Финал в " + end : "Проверьте время";
+    }
+    case "photos": return "Выбрано сюжетов: " + photos(v).length;
+    case "cake": return "Торт: " + (cake(v).weight / 1000).toLocaleString("ru-RU") + " кг";
+    case "menu": {
+      const { weight, invalid } = catering(v);
+      return invalid ? "Проверьте вес блюд" : "Меню: " + (weight / 1000).toLocaleString("ru-RU") + " кг";
     }
     case "palette": return palettes.find(p => p.colors.join() === swatches(v).join())?.title ?? "Своя палитра";
   }

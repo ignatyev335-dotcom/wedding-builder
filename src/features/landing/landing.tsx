@@ -62,7 +62,8 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
       <div>
         <p className={s.label}>Инструменты для пары</p>
         <h2 id="plan-heading">Пока гости <em>отвечают</em></h2>
-        <p>Начните с любого расчёта. Войдите в личный кабинет, чтобы сохранить план и вернуться к нему с другого устройства.</p>
+        <p>Сравните площадки, рассадите гостей и составьте расписание для ведущего. Планы можно сохранить в личном кабинете.</p>
+        <Link prefetch={false} className={s.lineLink} href="/tools">Все инструменты <ArrowUpRight size={16} aria-hidden/></Link>
       </div>
       <nav aria-label="Подготовка к свадьбе">
         {planning.map(([slug, Icon, title, caption]) =>

@@ -22,15 +22,23 @@ registerHooks({
 });
 
 const samples = {
-  budget: { 0: "99999999", 1: "10000", 2: "0", 9: "3", paid: "", service: "100",
+  budget: { 0: "99999999", 1: "10000", 2: "0", 9: "3", paid: "", reserve: "12", service: "100",
     "expense:1798112345678": "Заказ такси", "cost:1798112345678": "800" },
-  drinks: { "0:0": "10000", "1:1": "100", "2:2": "250", "3:3": "10000", "4:4": "999999", reserve: "100" },
-  checklist: { wedding: "2028-02-29", "done:Выбрать дату": "yes", "item:1798112345678": "Позвонить",
+  drinks: { softOnly: "yes", "0:0": "10000", "1:1": "100", "2:2": "250", "3:3": "10000", "4:4": "999999", reserve: "100" },
+  checklist: { wedding: "2028-02-29", "date:Выбрать дату": "2027-04-04", "done:Выбрать дату": "yes", "item:1798112345678": "Позвонить",
     "done:item:1798112345678": "yes", "date:item:1798112345678": "2027-01-01" },
+  venues: { guests: "30", "name:1": "Зал", "minimum:1": "60000", "service:1": "10", "seats:1": "30" },
+  payments: { rows: "30", "name:29": "Ведущий", "date:29": "2027-01-03", "paid:29": "5000" },
+  seating: { rows: "1", guests: "30", seats: "8", "size:0": "4", "name:0": "Друзья" },
+  timeline: { start: "23:20", rows: "2", "minutes:0": "100", "gap:0": "10", "name:1": "Фото" },
+  transfer: { guests: "11", back: "12", seats: "5", rate: "950" },
+  menu: { guests: "17", "portion:4": "100", "dish:4": "500", reserve: "10" },
+  cake: { guests: "12", minimum: "2000", grams: "150", step: "500", price: "5000" },
+  photos: { "shot:16": "yes", "own:4": "Все вместе" },
   palette: { 0: "#a1BC01", 4: "#000000", caption: "Цвета", "locked:4": "yes" },
 };
 
-test("planner accepts the four forms, individual clears and full resets", async () => {
+test("planner accepts all forms, individual clears and full resets", async () => {
   const { parsePlan } = await import("@/features/planning/server/validation");
   for (const [tool, sample] of Object.entries(samples)) {
     const cleared = Object.fromEntries(Object.keys(sample).map(key => [key, ""]));
@@ -52,9 +60,17 @@ test("planner rejects unknown fields, malformed values and unsafe revisions", as
   const invalid = {
     budget: { 0: "100000000", 1: "10001", 2: "-1", 10: "", service: "101", paid: "1.5",
       "expense:1798112345678": "я".repeat(61), "cost:1798112345678": "1e2", "expense:abc": "" },
-    drinks: { "5:0": "", "0:5": "", "1:1": "101", "3:3": "10001", "0:4": "1000000", reserve: "101" },
+    drinks: { softOnly: "no", "5:0": "", "0:5": "", "1:1": "101", "3:3": "10001", "0:4": "1000000", reserve: "101" },
     checklist: { wedding: "2027-02-29", "done:Чужая задача": "yes", "done:item:123": "no",
       "item:123": "a".repeat(141), "date:item:123": "2027-04-31", "item:bad": "" },
+    venues: { "name:3": "Зал", "service:0": "150" },
+    payments: { "cost:30": "1", "date:0": "2028-02-31", rows: "31" },
+    seating: { "size:0": "-2", "name:1": "\n" },
+    timeline: { start: "24:01", "minutes:10": "1441", rows: "0" },
+    transfer: { guests: "10001", rate: "-1" },
+    menu: { "portion:5": "1", "dish:0": "250.5" },
+    cake: { grams: "-150", reserve: "105" },
+    photos: { "shot:17": "yes", "own:5": "нет", "shot:0": "on" },
     palette: { 5: "", 0: "#abc", caption: "x".repeat(55), "locked:5": "", "locked:0": "true" },
   };
   for (const [tool, fields] of Object.entries(invalid)) {
@@ -119,7 +135,7 @@ test("private planning API isolates accounts and detects concurrent creates, edi
     assert.deepEqual(await results[winner].json(), plans.budget);
     assert.deepEqual(await get(), { owner: owner.id, plans });
   }
-  for (const tool of ["drinks", "checklist", "palette"]) {
+  for (const tool of Object.keys(samples).filter(key => key !== "budget")) {
     plans[tool] = { values: samples[tool], revision: 1 };
     assert.deepEqual(await (await put(samples[tool], 0, tool)).json(), plans[tool]);
   }

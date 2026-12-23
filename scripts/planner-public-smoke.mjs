@@ -4,6 +4,14 @@ import { chromium } from "playwright";
 const { origin, hostname } = new URL(process.argv[2] || "http://127.0.0.1:3100");
 assert.ok(["127.0.0.1", "localhost"].includes(hostname) || origin === "https://parazovet.ru");
 const labels = {
+  venues: "Площадка 1",
+  payments: "Срок оплаты",
+  timeline: "Начало дня",
+  transfer: "Пассажирских мест",
+  menu: "Заказ для ресторана",
+  cake: "Условия кондитера",
+  seating: "Кого посадить вместе",
+  photos: "До церемонии",
   budget: "Гостей за столом",
   drinks: "Запас на все напитки, %",
   checklist: "Выбрать дату",
