@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import test from "node:test";
+import arrange from "./issues/arrange.json" with { type: "json" };
 import { articles } from "./catalog.ts";
 import { findArticles } from "./article-search.ts";
 
@@ -62,4 +63,18 @@ test("cover is independent of the order of the story photographs", () => {
   const frames = story.sections.flatMap(s => s.photo ? [s.photo.src] : []);
   assert.equal(frames.length, 2);
   assert.equal(story.image.src, frames[1]);
+});
+
+test("story captions follow their photographs and historical illustrations stay labelled", () => {
+  const ferry = articles.find(item => item.slug === "parom");
+  const frame = ferry.sections.find(section => section.photo);
+  const source = arrange.find(item => item.slug === ferry.slug);
+  assert.ok(source.shots[0].caption?.trim());
+  assert.equal(frame.photo.caption, source.shots[0].caption);
+  assert.deepEqual(frame.photo, ferry.image);
+  for (const story of articles.filter(item => item.topic === "История и обычаи")) {
+    for (const { photo } of story.sections) {
+      if (photo) assert.match(photo.caption, /реконструкция, не архивный снимок/, story.slug);
+    }
+  }
 });

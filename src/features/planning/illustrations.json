@@ -2,7 +2,7 @@
   "kak-vybrat-datu-svadby": {
     "src": "/articles/101.webp",
     "alt": "Пара за столом выбирает дату свадьбы",
-    "after": 2
+    "after": 3
   },
   "svadba-vdvoem": {
     "src": "/articles/102.webp",
@@ -10,16 +10,18 @@
     "after": 1,
     "more": [
       {
-        "after": 4,
+        "after": 5,
         "alt": "Молодожёны вдвоём за маленьким столиком у окна в городском кафе",
-        "src": "/articles/frames/0-0.webp"
+        "src": "/articles/frames/0-0.webp",
+        "caption": "За этим столиком можно наконец показать друг другу утренние снимки."
       }
     ]
   },
   "svadba-zimoy": {
     "src": "/articles/103.webp",
     "alt": "Невеста в шерстяном пальто на заснеженной набережной",
-    "after": 2
+    "after": 1,
+    "caption": "Снег на набережной даёт светлый фон. В оттепель похожий свет для портрета можно поискать у большого окна."
   },
   "dozhd-na-vyezdnoy-tseremonii": {
     "src": "/articles/104.webp",
@@ -27,26 +29,27 @@
     "after": 1,
     "more": [
       {
-        "after": 4,
+        "after": 5,
         "alt": "Стулья и свадебная арка на крытой террасе во время ливня",
-        "src": "/articles/frames/0-1.webp"
+        "src": "/articles/frames/0-1.webp",
+        "caption": "Сухой комплект стульев под крышей даёт время дождаться решения, даже когда гости уже в пути."
       }
     ]
   },
   "tayming-svadebnogo-dnya": {
     "src": "/articles/105.webp",
     "alt": "Наручные часы жениха на фоне свадебного кортежа",
-    "after": 1
+    "after": 2
   },
   "nuzhen-li-koordinator": {
     "src": "/articles/106.webp",
     "alt": "Координатор с планшетом беседует с молодожёнами",
-    "after": 3
+    "after": 2
   },
   "transfer-za-gorod": {
     "src": "/articles/107.webp",
     "alt": "Белый микроавтобус у деревянной загородной усадьбы",
-    "after": 2
+    "after": 3
   },
   "zags-i-prazdnik-v-raznye-dni": {
     "src": "/articles/108.webp",
@@ -56,29 +59,32 @@
   "plan-morning-wedding": {
     "src": "/articles/109.webp",
     "alt": "Утренний свадебный завтрак на террасе",
-    "after": 1
+    "after": 2
   },
   "plan-dacha-wedding": {
     "src": "/articles/110.webp",
     "alt": "Длинный стол под яблонями у дачного дома",
-    "after": 1,
+    "after": 2,
     "more": [
       {
-        "after": 4,
+        "after": 5,
         "alt": "Родные спасают дачный свадебный ужин от дождя под навесом",
         "src": "/articles/frames/0-2.webp"
       }
-    ]
+    ],
+    "caption": "Между спинками стульев и яблоней стоит оставить место для человека с подносом."
   },
   "plan-riverboat-wedding": {
     "src": "/articles/111.webp",
     "alt": "Молодожёны на палубе речного теплохода",
-    "after": 2
+    "after": 2,
+    "caption": "Для приглашения нужны два адреса. Посадка и высадка могут оказаться на разных набережных."
   },
   "plan-sunset-ceremony": {
     "src": "/articles/112.webp",
     "alt": "Силуэты пары у реки в лучах заката",
-    "after": 1
+    "after": 1,
+    "caption": "Для фотографии хорош силуэт. Из первого ряда хочется видеть лица."
   },
   "plan-weekday-wedding": {
     "src": "/articles/113.webp",
@@ -88,12 +94,12 @@
   "plan-bachelorette-party": {
     "src": "/articles/114.webp",
     "alt": "Подруги на пикнике у воды",
-    "after": 1
+    "after": 2
   },
   "plan-ceremony-rehearsal": {
     "src": "/articles/115.webp",
     "alt": "Репетиция прохода к арке в повседневной одежде",
-    "after": 2
+    "after": 3
   },
   "plan-choosing-between-venues": {
     "src": "/articles/116.webp",
@@ -103,39 +109,43 @@
   "degustatsiya-banketnogo-menyu": {
     "src": "/articles/117.webp",
     "alt": "Шеф-повар подаёт пробные блюда паре",
-    "after": 1
+    "after": 3
   },
   "furshet-ili-uzhin": {
     "src": "/articles/118.webp",
     "alt": "Гости у фуршетного стола с канапе",
-    "after": 2
+    "after": 1
   },
   "dlinnyy-stol-ili-kruglye": {
     "src": "/articles/119.webp",
     "alt": "Круглые столы в зале старой усадьбы",
-    "after": 4
+    "after": 3,
+    "caption": "При выборе круглого стола попробуйте поговорить с человеком напротив обычным голосом."
   },
   "eda-na-svadebnuyu-progulku": {
-    "src": "/articles/120.webp",
-    "alt": "Молодожёны едят сэндвичи на траве в парке",
-    "after": 5,
+    "src": "/articles/park-lunch.webp",
+    "alt": "Невеста ест пирожок на скамейке в парке, жених держит бумажный пакет",
+    "after": 7,
     "more": [
       {
-        "after": 2,
-        "alt": "Гости с букетами выходят из свадебного микроавтобуса в парке",
-        "src": "/articles/frames/0-3.webp"
+        "src": "/articles/park-arrival.webp",
+        "alt": "Гости идут от микроавтобуса у входа в летний парк",
+        "after": 2
       }
-    ]
+    ],
+    "caption": "Бумажный пакет у жениха тоже часть плана. Проголодавшейся паре бывает труднее всех отлучиться со съёмки."
   },
   "podacha-svadebnogo-torta": {
     "src": "/articles/121.webp",
     "alt": "Свадебный торт разрезают при гостях",
-    "after": 3
+    "after": 2,
+    "caption": "Время на нарезку отсчитывают с этого момента. У последнего столика чай ещё даже не заказали."
   },
   "bezalkogolnyy-bar": {
     "src": "/articles/122.webp",
     "alt": "Стеклянный кувшин с ягодным напитком",
-    "after": 1
+    "after": 2,
+    "caption": "В двух похожих по цвету кувшинах могут оказаться совсем разные напитки. Гостям пригодятся названия и состав."
   },
   "zakrytie-zala-na-svadbu": {
     "src": "/articles/123.webp",
@@ -145,22 +155,22 @@
   "kak-chitat-banketnuyu-smetu": {
     "src": "/articles/124.webp",
     "alt": "Записи карандашом в смете рядом с тарелкой",
-    "after": 2
+    "after": 3
   },
   "dinner-family-style": {
     "src": "/articles/125.webp",
     "alt": "Передача блюда с печёными овощами за общим столом",
-    "after": 1
+    "after": 3
   },
   "dinner-late-supper": {
     "src": "/articles/126.webp",
     "alt": "Горячие пирожки на подносе в конце танцевального вечера",
-    "after": 1
+    "after": 3
   },
   "dinner-wedding-reserve": {
     "src": "/articles/127.webp",
     "alt": "Домашний блокнот с расчётами и конверт на кухне",
-    "after": 2
+    "after": 3
   },
   "dinner-guest-count": {
     "src": "/articles/128.webp",
@@ -170,7 +180,8 @@
   "dinner-ceremony-costs": {
     "src": "/articles/129.webp",
     "alt": "Монтаж арки на лугу у пруда",
-    "after": 1
+    "after": 2,
+    "caption": "Свободный газон может входить в стоимость площадки. Время бригады, которая дважды перенесёт мебель, стоит уточнить отдельно."
   },
   "dinner-decor-rent-or-buy": {
     "src": "/articles/130.webp",
@@ -185,32 +196,34 @@
   "dinner-team-tips": {
     "src": "/articles/132.webp",
     "alt": "Сотрудники ресторана в фартуках после банкета",
-    "after": 3
+    "after": 2
   },
   "dinner-extra-hours": {
     "src": "/articles/133.webp",
     "alt": "Полупустой танцпол поздней ночью",
-    "after": 2
+    "after": 3,
+    "caption": "Условия продления полезно выяснить, когда за аппаратурой ещё не выехала машина."
   },
   "dinner-budget-priorities": {
     "src": "/articles/134.webp",
     "alt": "Будущие супруги обсуждают планы за домашним столом",
-    "after": 3
+    "after": 2
   },
   "svadba-na-rusi-pri-romanovyh": {
     "src": "/articles/135.webp",
     "alt": "Реконструкция царского свадебного стола XVII века в московских палатах",
-    "after": 3
+    "after": 3,
+    "caption": "Расположение вещей на столе можно восстановить по письменному описанию свадебного чина."
   },
   "kto-hodil-v-svaty": {
     "src": "/articles/136.webp",
     "alt": "Реконструкция встречи сватов в русской избе XIX века",
-    "after": 1
+    "after": 2
   },
   "pridanoe-nevesty-v-lipovke": {
     "src": "/articles/137.webp",
     "alt": "Вышитое приданое в открытом деревянном сундуке",
-    "after": 5
+    "after": 4
   },
   "svadebnyi-poezd-v-pervomaiskom": {
     "src": "/articles/138.webp",
@@ -220,47 +233,49 @@
   "svadebnye-prichitaniya-na-uste": {
     "src": "/articles/139.webp",
     "alt": "Реконструкция северного обряда с невестой и женщинами в платках",
-    "after": 3
+    "after": 2,
+    "caption": "О том, кто в такую минуту вёл причитание, в деревнях на Устье расспрашивали и самих исполнительниц."
   },
   "svadebnyi-karavai-na-donu": {
     "src": "/articles/140.webp",
     "alt": "Объёмный каравай с веточками на белой скатерти",
-    "after": 4
+    "after": 3
   },
   "komu-dostavalos-zolotoe-koltso": {
     "src": "/articles/141.webp",
     "alt": "Два кольца на церковном подносе",
-    "after": 3
+    "after": 2
   },
   "pervye-dvortsy-brakosochetaniya": {
     "src": "/articles/142.webp",
     "alt": "Чёрно-белая иллюстрация регистрации брака в 1960-е годы",
-    "after": 3
+    "after": 3,
+    "caption": "Архивные подписи называют и профессию каждого из молодожёнов, и место работы. Так в истории одного воскресенья оказались сразу три ленинградских предприятия."
   },
   "history-svadebnyy-rushnik": {
     "src": "/articles/143.webp",
     "alt": "Белое полотенце с красной вышивкой на деревянной лавке",
-    "after": 2
+    "after": 1
   },
   "history-devichnik-v-lipovke": {
     "src": "/articles/144.webp",
     "alt": "Девушки в сарафанах расплетают косу невесты в избе XIX века",
-    "after": 2
+    "after": 4
   },
   "history-pervyy-zavtrak-vdvoem": {
     "src": "/articles/145.webp",
     "alt": "Молодожёны завтракают у окна",
-    "after": 1
+    "after": 2
   },
   "history-blagodarnost-gostyam": {
     "src": "/articles/146.webp",
     "alt": "Открытка к семейной фотографии на столе",
-    "after": 2
+    "after": 1
   },
   "history-pervaya-godovshchina": {
     "src": "/articles/147.webp",
     "alt": "Пара за ужином в годовщину свадьбы",
-    "after": 3
+    "after": 1
   },
   "history-veshchi-na-pamyat": {
     "src": "/articles/148.webp",
@@ -268,7 +283,7 @@
     "after": 1,
     "more": [
       {
-        "after": 4,
+        "after": 5,
         "alt": "Свадебное платье в раскрытом чехле на дверце шкафа",
         "src": "/articles/frames/0-4.webp"
       }
@@ -282,7 +297,8 @@
   "svadba-bez-detey": {
     "src": "/articles/150.webp",
     "alt": "Вечерний приём для взрослых на террасе",
-    "after": 2
+    "after": 2,
+    "caption": "Для родителей важна и та часть вечера, которая начнётся за воротами ресторана."
   },
   "neznakomyy-sputnik": {
     "src": "/articles/151.webp",
@@ -297,7 +313,8 @@
   "inogorodnie-gosti": {
     "src": "/articles/153.webp",
     "alt": "Гости с чемоданом у входа в гостиницу",
-    "after": 1
+    "after": 1,
+    "caption": "На вокзале пригодится адрес, по которому можно принять душ и переодеться. Адрес ночлега может быть другим."
   },
   "otkaz-ot-priglasheniya": {
     "src": "/articles/154.webp",
@@ -312,22 +329,23 @@
   "gosti-opazdyvayut": {
     "src": "/articles/156.webp",
     "alt": "Гость в костюме спешит по ступеням с букетом",
-    "after": 2
+    "after": 3
   },
   "guests-sibling-wedding": {
     "src": "/articles/157.webp",
     "alt": "Невеста беседует с братом на балконе",
-    "after": 2
+    "after": 3
   },
   "guests-generations": {
     "src": "/articles/158.webp",
     "alt": "Бабушка танцует с внуком на свадьбе",
-    "after": 4
+    "after": 5
   },
   "guests-paper-or-digital": {
     "src": "/articles/159.webp",
     "alt": "Бумажное приглашение рядом со смартфоном",
-    "after": 2
+    "after": 3,
+    "caption": "Дата важна на обоих приглашениях. Время обратного автобуса можно сообщить ближе к свадьбе."
   },
   "guests-when-to-invite": {
     "src": "/articles/160.webp",
@@ -337,7 +355,8 @@
   "guests-rsvp": {
     "src": "/articles/161.webp",
     "alt": "Девушка сверяет ответы гостей на ноутбуке",
-    "after": 2
+    "after": 2,
+    "caption": "Полезнее всего здесь пустая ячейка. Она отличает гостя, который пока не ответил, от того, кто точно не придёт."
   },
   "guests-two-events": {
     "src": "/articles/162.webp",
@@ -352,17 +371,18 @@
   "guests-old-friend": {
     "src": "/articles/164.webp",
     "alt": "Мужчина дома пересматривает старые фотографии",
-    "after": 1
+    "after": 2
   },
   "guests-venue-change": {
     "src": "/articles/165.webp",
     "alt": "Девушка звонит гостям с улицы",
-    "after": 2
+    "after": 1
   },
   "guests-invitation-map": {
     "src": "/articles/166.webp",
     "alt": "Схема проезда к усадьбе рядом с ключами от машины",
-    "after": 1
+    "after": 3,
+    "caption": "По схеме усадьбы гости пройдут от ворот до беседки. Поворот с шоссе лучше показать отдельной меткой."
   },
   "svadba-bez-vedushchego": {
     "src": "/articles/167.webp",
@@ -372,101 +392,113 @@
   "kak-vybrat-vedushchego": {
     "src": "/articles/168.webp",
     "alt": "Ведущий общается с парой в кафе",
-    "after": 4
+    "after": 2
   },
   "pleylist-dlya-tantsev": {
     "src": "/articles/169.webp",
     "alt": "Диджей в наушниках выбирает музыку",
-    "after": 2
+    "after": 3
   },
   "pervyy-tanets": {
     "src": "/articles/170.webp",
     "alt": "Первый танец молодожёнов на паркете",
-    "after": 1
+    "after": 2
   },
   "tosty-bez-ocheredi": {
     "src": "/articles/171.webp",
     "alt": "Пожилой мужчина произносит тост",
-    "after": 2
+    "after": 1
   },
   "final-svadebnogo-vechera": {
     "src": "/articles/172.webp",
     "alt": "Молодожёны покидают вечерний праздник",
-    "after": 3
+    "after": 4,
+    "caption": "Уходить вместе с родителями до ворот куда приятнее, когда в зале в это время антракт."
   },
   "gosti-vo-vremya-fotosessii": {
     "src": "/articles/173.webp",
     "alt": "Гости играют на лужайке у дома",
-    "after": 4
+    "after": 2,
+    "caption": "Партию приятно начинать, когда знаешь, что до следующего общего сбора ещё час."
   },
   "igry-bez-prinuzhdeniya": {
     "src": "/articles/174.webp",
     "alt": "Гости смеются за настольной игрой",
-    "after": 3
+    "after": 1
   },
   "party-bridal-bouquet": {
     "src": "/articles/175.webp",
     "alt": "Букет невесты с полевыми цветами",
-    "after": 1
+    "after": 2,
+    "caption": "Чтобы выбрать размер букета, подержите его так, как будете нести по дороге к церемонии."
   },
   "party-flowers-across-the-table": {
     "src": "/articles/176.webp",
     "alt": "Низкие композиции из цветов между бокалами",
-    "after": 3,
+    "after": 4,
     "more": [
       {
-        "after": 1,
+        "after": 2,
         "alt": "Гости беседуют друг с другом поверх низких вазочек с цветами",
-        "src": "/articles/frames/0-5.webp"
+        "src": "/articles/frames/0-5.webp",
+        "caption": "Своё место напротив лучше проверить и по диагонали, через одного гостя."
       }
-    ]
+    ],
+    "caption": "Графин, хлеб и большое блюдо займут место в середине стола. Куда теперь поместятся цветы?"
   },
   "party-ceremony-view": {
     "src": "/articles/177.webp",
     "alt": "Минималистичная арка с видом на озеро",
-    "after": 3
+    "after": 3,
+    "caption": "На берегу озера стоит проверить и крайние места в последнем ряду. Оттуда стойки и линия берега будут совсем в другом месте относительно пары."
   },
   "party-candlelight": {
     "src": "/articles/178.webp",
     "alt": "Свечи на столе в сумерках",
-    "after": 2
+    "after": 2,
+    "caption": "Проверять отражения удобнее с места гостя, когда в зале уже включили вечерний свет."
   },
   "party-ornate-restaurant": {
     "src": "/articles/179.webp",
     "alt": "Свадебный ужин в ресторане с цветными витражами",
-    "after": 1
+    "after": 2,
+    "caption": "Там, где рисунок создают витражи, у стола к вечеру поменяется и цвет. Дневную сервировку стоит увидеть ещё раз при включённых люстрах."
   },
   "party-table-numbers": {
     "src": "/articles/180.webp",
     "alt": "Номер стола на латунной подставке",
-    "after": 2
+    "after": 3
   },
   "party-table-stationery": {
     "src": "/articles/181.webp",
     "alt": "Льняная салфетка с бумажным меню и веточкой",
-    "after": 4
+    "after": 2,
+    "caption": "Узел, которым скреплено меню, гостю придётся развязать раньше, чем он положит салфетку на колени."
   },
   "party-autumn-palette": {
     "src": "/articles/182.webp",
     "alt": "Осенняя сервировка с грушами и георгинами",
-    "after": 3,
+    "after": 2,
     "more": [
       {
         "after": 4,
         "alt": "Ноябрьская сервировка в серебристых тонах с сухими травами",
-        "src": "/articles/frames/0-6.webp"
+        "src": "/articles/frames/0-6.webp",
+        "caption": "У сухих трав тоже есть цвет. На белой ткани особенно заметно, какие из них отливают серебром, а какие золотом."
       }
-    ]
+    ],
+    "caption": "Румяный бок груши подхватывает цвет лепестков. Чтобы сохранить эту перекличку, за фруктами можно отправиться в последнюю неделю."
   },
   "party-photo-corner": {
     "src": "/articles/183.webp",
     "alt": "Подруги позируют у большого зеркала",
-    "after": 2
+    "after": 2,
+    "caption": "Зеркало добавляет снимку глубины. С края комнаты в нём бывает видно и тех, кто совсем не собирался позировать."
   },
   "full-wedding-gallery": {
     "src": "/articles/184.webp",
     "alt": "Фотограф отбирает свадебные кадры на мониторе",
-    "after": 1
+    "after": 2
   },
   "family-wedding-portraits": {
     "src": "/articles/185.webp",
@@ -476,27 +508,28 @@
   "wedding-morning-photos": {
     "src": "/articles/186.webp",
     "alt": "Невеста перед зеркалом ранним утром",
-    "after": 2
+    "after": 3
   },
   "wedding-film-or-photos": {
     "src": "/articles/187.webp",
     "alt": "Видеограф с камерой снимает свадьбу",
-    "after": 3
+    "after": 2
   },
   "phones-at-the-wedding": {
     "src": "/articles/188.webp",
     "alt": "Гости наблюдают за церемонией без телефонов",
-    "after": 2
+    "after": 1
   },
   "veil-for-the-ceremony": {
     "src": "/articles/189.webp",
     "alt": "Невеста в фате у окна",
-    "after": 1
+    "after": 2
   },
   "second-wedding-dress": {
     "src": "/articles/190.webp",
     "alt": "Невеста в коротком платье на танцполе",
-    "after": 2
+    "after": 3,
+    "caption": "На иллюстрации короткое платье. Для танцев иногда достаточно и лёгкой длинной юбки."
   },
   "wedding-photo-archive": {
     "src": "/articles/191.webp",
@@ -508,7 +541,8 @@
         "alt": "Семья рассматривает отпечатки свадебных фотографий на кухне",
         "src": "/articles/frames/0-7.webp"
       }
-    ]
+    ],
+    "caption": "У альбома и файла разные задачи. Удачный разворот можно показать родным, а из исходного кадра напечатать большой портрет."
   },
   "photo-wedding-shoes": {
     "src": "/articles/192.webp",
@@ -518,7 +552,8 @@
   "photo-groom-suit-fit": {
     "src": "/articles/193.webp",
     "alt": "Мужчине поправляют пиджак во время примерки",
-    "after": 1
+    "after": 2,
+    "caption": "Небольшую щель между воротником пиджака и рубашкой со спины разглядеть проще, чем в зеркале."
   },
   "photo-short-hair-bridal-look": {
     "src": "/articles/194.webp",
@@ -528,28 +563,71 @@
   "photo-long-train-dress": {
     "src": "/articles/195.webp",
     "alt": "Платье с длинным шлейфом на лестнице",
-    "after": 3,
+    "after": 4,
     "more": [
       {
         "after": 1,
         "alt": "Невеста с длинным шлейфом поворачивается в дверях",
-        "src": "/articles/frames/0-8.webp"
+        "src": "/articles/frames/0-8.webp",
+        "caption": "У двери видны сразу две траектории. Следом за невестой через проём ещё предстоит пройти шлейфу."
       }
-    ]
+    ],
+    "caption": "На лестнице свободная рука нужна ещё и для перил. Способ подхватить ткань удобнее выбрать на примерке."
   },
   "photo-bridal-cape": {
     "src": "/articles/196.webp",
     "alt": "Светлая накидка на плечах невесты осенью",
-    "after": 1
+    "after": 2
   },
   "photo-family-jewellery": {
     "src": "/articles/197.webp",
     "alt": "Старинная брошь в бархатной коробочке",
-    "after": 2
+    "after": 3,
+    "caption": "У семейного украшения есть и оборотная сторона. Ещё до примерки стоит взглянуть на застёжку."
   },
   "photo-bouquet-dress-silhouette": {
     "src": "/articles/198.webp",
     "alt": "Невеста с букетом у окна",
     "after": 1
+  },
+  "wedding-album": {
+    "src": "/articles/album-dance.webp",
+    "alt": "На развороте фотокниги молодожёны танцуют слева, гости аплодируют справа, сгиб проходит по свободной части зала",
+    "after": 4
+  },
+  "dva-yazyka": {
+    "src": "/articles/table-conversation.webp",
+    "alt": "За свадебным столом женщина в синем платье показывает соседу старую фотографию",
+    "after": 2
+  },
+  "drug-vedet": {
+    "src": "/articles/friend-toast.webp",
+    "alt": "Друг с микрофоном рассказывает историю за столом, жених и невеста смеются",
+    "after": 1
+  },
+  "camera-shy": {
+    "src": "/articles/market-apricot.webp",
+    "alt": "У прилавка с фруктами жених показывает невесте абрикос",
+    "after": 1
+  },
+  "wedding-film": {
+    "src": "/articles/film-earring.webp",
+    "alt": "Пара смотрит дома свой свадебный фильм. На стене проекция кадра, в котором молодожёны заглядывают под стол",
+    "after": 1
+  },
+  "bridal-pockets": {
+    "src": "/articles/dress-pocket.webp",
+    "alt": "На примерке невеста держит руку в боковом кармане платья с широкими складками",
+    "after": 1
+  },
+  "dorozhka": {
+    "src": "/articles/linen-runner.webp",
+    "alt": "Зелёная льняная дорожка заканчивается перед белой тарелкой на торце деревянного стола",
+    "after": 2
+  },
+  "kovyor": {
+    "src": "/articles/garden-rug.webp",
+    "alt": "На траве под ногами молодожёнов лежит красный ковёр, светлый шлейф закрывает часть синего медальона",
+    "after": 2
   }
 }
