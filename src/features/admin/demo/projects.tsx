@@ -101,15 +101,14 @@ export function DemoProjects({ ownerId }: { ownerId?: string }) {
         <Link className={directory.listLink} href="/admin/demo?section=projects" prefetch={false}>Все приглашения</Link>
       </div>}
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <label className="visual-field min-w-0 flex-1 basis-64">
+        <label className={directory.search}>
           <span>Поиск по приглашениям</span>
           <input type="search" value={query} placeholder="Пара, клиент, адрес или место" onChange={event => setQuery(event.target.value)} />
         </label>
       </div>
-      <div className="mb-4 flex flex-wrap items-center gap-2" role="group" aria-label="Статус приглашения">
+      <div className={directory.filters} role="group" aria-label="Статус приглашения">
         {Object.entries({ ALL: "Все", DRAFT: "Черновики", PUBLISHED: "Опубликованные", ARCHIVED: "Архив" }).map(([id, label]) => (
           <button key={id} type="button" aria-pressed={status === id}
-            className={status === id ? "admin-primary-button" : "admin-secondary-button"}
             onClick={() => { setStatus(id); setMessage(""); }}>{label}</button>
         ))}
       </div>
@@ -144,7 +143,7 @@ export function DemoProjects({ ownerId }: { ownerId?: string }) {
       ))}
       {!filtered.length && (
         query || status !== "ALL"
-          ? <button type="button" className="admin-secondary-button"
+          ? <button type="button" className={s.editorLink}
               onClick={() => { setQuery(""); setStatus("ALL"); setMessage(""); }}>Сбросить фильтры</button>
           : scopedClient && <p className={s.empty}>У клиента пока нет приглашений.</p>
       )}
@@ -163,7 +162,7 @@ export function DemoClients() {
 
   return (
     <section className={s.paper} data-demo-clients="">
-      <label className="visual-field">
+      <label className={directory.search}>
         <span>Поиск клиентов</span>
         <input type="search" placeholder="Имя или почта" value={query} onChange={event => setQuery(event.target.value)} />
       </label>

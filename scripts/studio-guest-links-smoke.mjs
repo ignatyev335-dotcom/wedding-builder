@@ -52,7 +52,10 @@ try {
   const save = page.waitForResponse(r=>r.url().endsWith(api+"/guests") && r.request().method()==="PATCH");
   await page.getByRole("button",{name:"Сохранить обращение"}).click();
   assert.equal((await save).status(),200);
-  await page.locator("[data-guest-publication-note]").getByRole("button", { name: "К публикации" }).click();
+  await page.locator("[data-guest-publication-note]").waitFor();
+  const publishStep = page.getByRole("button", { name: "К публикации", exact: true });
+  assert.equal(await publishStep.count(), 1);
+  await publishStep.click();
   await page.locator('[data-studio-page="publish"]').waitFor();
   assert.equal(await page.getByRole("switch",{name:"Скрыть подпись Vowly",includeHidden:true}).count(),0);
   assert.equal(await page.getByText("Подпись Vowly",{exact:true}).count(),0);

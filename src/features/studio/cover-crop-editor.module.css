@@ -2,10 +2,9 @@
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  gap: 12px;
 }
-.editor .caption, .note p { font-size: 13px; }
-.editor .caption { color:var(--soft); }
+.editor .caption, .note p { font-size: 14px; line-height: 1.45; color: var(--soft); }
 .devices, .modes, .zoom {
   display: grid;
   align-items: center;
@@ -13,21 +12,21 @@
   min-width: 0;
 }
 .devices { grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
-.modes { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); border-radius: 8px; background: var(--tint); padding: 3px; }
+.modes { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); border-radius: calc(var(--pz-button) + 4px); background: var(--ivory); padding: 4px; }
 .editor :is(.devices, .modes, .zoom) button, .editor .command {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   min-width: 0; min-height: 44px; padding: 5px 3px;
   color: var(--wine); font: inherit; font-size: 14px; line-height: 1.25;
-  border-radius: 6px;
+  border-radius: var(--pz-button);
 }
 .editor .devices button { color: var(--soft); border-radius: 0; }
 .editor .devices button[aria-pressed="true"] {
   box-shadow: inset 0 -2px var(--wine); color: var(--wine); font-weight: 600;
 }
-.editor .modes button[aria-pressed="true"] { color: var(--sheet); background: var(--wine); }
+.editor .modes button[aria-pressed="true"] { color: var(--wine); background: var(--sheet); box-shadow: 0 1px 5px #2c21271a; font-weight: 550; }
 .editor svg { flex: none; }
 .zoom { grid-template-columns: 44px minmax(0, 1fr) 44px 4ch; gap: 8px; }
-.editor .zoom button { border-radius: 50%; border: 1px solid var(--rule); }
+.editor .zoom button { border-radius: var(--pz-button); border: 1px solid var(--rule); }
 .zoom input {
   display: block; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0;
   accent-color: var(--wine); cursor: ew-resize; touch-action: pan-y;
@@ -38,7 +37,7 @@
 }
 .editor .frame {
   position: relative; display: block; justify-self: center; isolation: isolate;
-  width: min(100%, clamp(116px, 20svh, 208px)); padding: 0; border: 0; border-radius: 9px; overflow: hidden;
+  width: min(100%, clamp(116px, 20svh, 208px)); padding: 0; border: 0; border-radius: var(--pz-button); overflow: hidden;
   touch-action: none; user-select: none; -webkit-user-select: none;
   box-shadow: 0 0 0 1px #6b423d40, 0 8px 26px #4127241b;
 }

@@ -116,9 +116,19 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const freeCollection = designs.every(item => item.code === "EDITORIAL");
   const templates = section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
       <header className={d.collection}>
-        <h1>Выберите дизайн</h1>
+        <h1 className={s.heading}>Выберите <em>дизайн</em></h1>
         {freeCollection && edition !== "legacy" && <span>Все бесплатные</span>}
       </header>
+      <div className={d.selection}>
+        <div role="status" aria-atomic="true">
+          <small>{archived ? "Текущий шаблон · из архива" : "Выбрано"}</small>
+          <strong title={selectedName}>{selectedName}</strong>
+        </div>
+        {previous && <button className={d.action} type="button"
+          aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
+          onClick={() => choose(previous.code, true)}><Undo2 size={18}/></button>}
+        {preview && <button type="button" className={d.mobileView} aria-label="Посмотреть приглашение" onClick={() => preview("HERO")}><Eye size={18}/></button>}
+      </div>
       <div className={d.designs} role="group" aria-label="Выберите дизайн">
         {designs.map((item) => {
           const chosen = item.slug === selected.slug && !archived;
@@ -143,21 +153,12 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
               <span className={d.pick}>{chosen ? <><Check size={16} aria-hidden/>Выбрано</> : "Выбрать"}</span>
             </button>
             <button type="button" className={d.compare} aria-haspopup="dialog"
+              title={"Смотреть шаблон «" + item.name + "»"}
               aria-label={"Смотреть шаблон «" + item.name + "»"} onClick={() => setCompare(item)}>
-              <Eye size={16} aria-hidden/>Смотреть
+              <Eye size={18} aria-hidden/><span>Смотреть</span>
             </button>
           </div>;
         })}
-      </div>
-      <div className={d.selection}>
-        <div role="status" aria-atomic="true">
-          <small>{archived ? "Текущий шаблон · из архива" : "Выбрано"}</small>
-          <strong>{selectedName}</strong>
-        </div>
-        {previous && <button className={d.action} type="button"
-          aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
-          onClick={() => choose(previous.code, true)}><Undo2 size={18}/></button>}
-        {preview && <button type="button" className={d.mobileView} aria-label="Посмотреть приглашение" onClick={() => preview("HERO")}><Eye size={18}/></button>}
       </div>
       {edition === "legacy" && canUpgrade && <div className={d.editionNote}>
         <strong>Новый режим дизайна</strong>
@@ -193,7 +194,9 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
         <button type="button" data-cover-tool="photo" aria-pressed={tool === "photo"} onClick={() => changeTool("photo")}>Фото</button>
         <button type="button" data-cover-tool="text" aria-pressed={tool === "text"} onClick={() => changeTool("text")}>Надпись</button>
       </div>
-    ) : fixedDesign || selected.code === "FIREBIRD" && !legacyRussian ? null : <header className={d.chapter}>
+    ) : fixedDesign || selected.code === "FIREBIRD" && !legacyRussian ? (
+      <h1 className={s.heading}>{fixedDesign ? "Обложка" : "Портрет"}</h1>
+    ) : <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
       {isPhotoTheme(selected.code) && <p>{composer?.edition === "KADR" ? "Имена и дата будут на обложке с фотографиями или без них." : selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
         : "Фото и надпись на первом экране. Сейчас выбран шаблон «" + selectedName + "»."}</p>}
@@ -234,7 +237,10 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     decor: section === "decor" && <div className={d.toolSheet}>
       <StudioDecorPanel previous={beforeLooks} remember={rememberLook}/>
     </div>,
-    music: section === "music" && <div className={d.toolSheet}><MusicPanel/></div>,
+    music: section === "music" && <>
+      <h1 className={s.heading}>Музыка</h1>
+      <div className={d.toolSheet}><MusicPanel/></div>
+    </>,
   };
 
   return <>

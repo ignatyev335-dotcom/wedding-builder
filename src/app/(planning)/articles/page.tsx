@@ -26,26 +26,28 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
     return params.size ? "/articles?" + params : "/articles";
   };
   return <div className={s.index}>
-    <h1>Статьи <em>о свадьбе</em></h1>
-    <form className={s.search} role="search" action="/articles" method="get" key={href(page)}>
-      <label>
-        <Search size={19} aria-hidden/>
-        <input type="search" aria-label="Поиск по статьям" name="q" maxLength={100}
-          defaultValue={q} placeholder="Например, дресс-код"/>
-      </label>
-      <button className={s.find} type="submit" name="topic" value={topic}>Найти</button>
-      <TopicPicker topic={topic} topics={topics}/>
-    </form>
-    {(q || topic) && <div className={s.results}>
+    <header className={s.mast}>
+      <h1>Статьи <em>о свадьбе</em></h1>
+      <form className={s.search} role="search" action="/articles" method="get" key={href(page)}>
+        <label>
+          <Search size={20} aria-hidden/>
+          <input type="search" aria-label="Поиск по статьям" name="q" maxLength={100}
+            defaultValue={q} placeholder="Например, дресс-код"/>
+        </label>
+        <button className={s.find} type="submit" name="topic" value={topic}>Найти</button>
+        <TopicPicker topic={topic} topics={topics}/>
+      </form>
+    </header>
+    {(q || topic) && <div className={s.results} role="status">
       <span>{total ? "Найдено: " + total : "Ничего не нашли"}</span>
-      <Link href="/articles">Сбросить</Link>
+      <Link href="/articles">Сбросить фильтры</Link>
     </div>}
-    {!total && <p>Попробуйте другое слово или выберите «Все темы».</p>}
+    {!total && <p className={s.empty}>Попробуйте другое слово или выберите «Все темы».</p>}
     <div className={s.spread}>
     {items.map(({ slug, image, intro, title, topic: category }, i) =>
       <Link prefetch={false} key={slug} href={"/articles/" + slug} className={s.feature}>
         {image && <div className={s.cover}>
-          <Image src={image.src} alt={image.alt} fill sizes="(max-width:740px) 90vw, (max-width:1300px) 42vw, 536px" preload={i === 0}/>
+          <Image src={image.src} alt={image.alt} fill sizes="(max-width:740px) 90vw, (max-width:1466px) 44vw, 640px" preload={i === 0}/>
         </div>}
         <div className={s.caption}>
           <small>{category}</small>
@@ -56,9 +58,9 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
       </Link>)}
     </div>
     {pages > 1 && <nav aria-label="Страницы статей" className={s.pager}>
-      {page > 1 && <Link href={href(page - 1)}><ArrowLeft size={17}/> Назад</Link>}
+      {page > 1 && <Link rel="prev" href={href(page - 1)}><ArrowLeft size={17} aria-hidden/> Назад</Link>}
       <span aria-current="page">{page} из {pages}</span>
-      {page < pages && <Link href={href(page + 1)}>Далее <ArrowRight size={17}/></Link>}
+      {page < pages && <Link rel="next" href={href(page + 1)}>Далее <ArrowRight size={17} aria-hidden/></Link>}
     </nav>}
   </div>;
 }

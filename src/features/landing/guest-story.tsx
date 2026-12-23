@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight, Check, X } from "lucide-react";
+import { ArrowUpRight, Bus, Check, X } from "lucide-react";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import { useState } from "react";
@@ -14,9 +14,9 @@ import s from "./guest-story.module.css";
 
 type Props = { slug: string; date: string; events: TimelineEvent[]; venue: string; palette: string[] };
 const steps = [
-  ["day", "Программа", "Добавьте время церемонии и адрес ресторана. Гости смогут проложить маршрут, свериться с дресс-кодом и найти телефон координатора."],
-  ["share", "Ссылка", "Если дарите бумажные открытки, напечатайте на них QR-код. Он откроет ваш сайт прямо на телефоне. Гостям не придётся регистрироваться."],
-  ["answers", "Ответы", "Ответьте за Марину и посмотрите, как изменится список гостей. Так вы узнаете, сколько человек ждать на ужин, кто выбрал рыбу и кому нужен трансфер."],
+  ["answers", "Ответы", "Кто будет на ужине?", "Попробуйте ответить за Марину. Её выбор сразу появится в списке пары. Перед банкетом вы будете знать и количество гостей, и их предпочтения."],
+  ["day", "Программа", "Во сколько церемония?", "Программа, адрес, дресс-код и контакты координатора остаются под рукой. Если время изменится, просто обновите приглашение по прежней ссылке."],
+  ["share", "QR-код", "Как отправить?", "Поделитесь ссылкой в чате или напечатайте QR-код на бумажной открытке. Гость откроет ваш сайт в браузере, без приложения и регистрации."],
 ] as const;
 const days = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
 const copy = weddingCopy.RU;
@@ -45,32 +45,34 @@ function Agenda({ date, events, venue, palette }: Omit<Props, "slug">) {
 // The sample never submits data or touches the real invitation store.
 function Reply() {
   const [answer, setAnswer] = useState<boolean | null>(null);
+  const [ride, setRide] = useState(false);
   const [meal, setMeal] = useState("");
   return (
     <>
-      <span className={s.minor}>Пример анкеты</span>
+      <span className={s.minor}>Марина, приглашение для вас</span>
       <p className={s.title}>{copy.attendingQuestion}</p>
       <div className={s.vote} role="group" aria-label={copy.attendingQuestion}>
         <button type="button" onClick={() => setAnswer(true)} aria-pressed={answer === true}>
           <Check size={16} aria-hidden />{copy.accepted}
         </button>
-        <button type="button" onClick={() => { setAnswer(false); setMeal(""); }} aria-pressed={answer === false}>
+        <button type="button" onClick={() => { setAnswer(false); setMeal(""); setRide(false); }} aria-pressed={answer === false}>
           <X size={16} aria-hidden />{copy.declined}
         </button>
       </div>
-      {answer === true && <label className={s.sampleMeal}>Выбор блюда
+      {answer === true && <><label className={s.sampleMeal}>Выбор блюда
         <select value={meal} onChange={(event) => setMeal(event.currentTarget.value)}>
           <option value="">Не выбрано</option>
           <option>Ризотто</option>
           <option>Рыба</option>
           <option>Овощи</option>
         </select>
-      </label>}
+      </label>
+      <label className={s.ride}><Bus size={17} aria-hidden/>Нужен трансфер<input type="checkbox" checked={ride} onChange={event => setRide(event.currentTarget.checked)}/></label></>}
       <div className={s.result}>
-        <p>Кабинет пары · список гостей</p>
-        <p>Марина <span role="status">{answer === null ? "Ждём ответ" : answer ? ["Придёт", meal].filter(Boolean).join(" · ") : "Не придёт"}</span></p>
+        <p>В кабинете пары</p>
+        <p>Марина <span role="status">{answer === null ? "Ждём ответ" : answer ? ["Придёт", meal, ride && "Трансфер"].filter(Boolean).join(" · ") : "Не придёт"}</span></p>
       </div>
-      <span className={s.minor}>Это пример. Ответ никуда не отправится.</span>
+      <span className={s.minor}>Демо. Ваш ответ не сохраняется.</span>
     </>
   );
 }
@@ -82,11 +84,11 @@ export function GuestStory({ slug, ...agenda }: Props) {
   const step = steps.find(([id]) => id === selected) ?? steps[0];
 
   return (
-    <section className={s.features} id="features" aria-labelledby="guest-title" data-product-section="features">
-      <div className={s.spread}>
+    <section className={s.features} id="how" aria-labelledby="guest-title" data-product-section="features">
+      <div className={s.spread} id="features">
         <div className={s.words}>
-          <p className={s.eyebrow}>Попробуйте за гостя</p>
-          <h2 id="guest-title">Кто <em>придёт?</em></h2>
+          <p className={s.eyebrow}>Как это работает</p>
+          <h2 id="guest-title" aria-live="polite">{step[2]}</h2>
           <div className={s.steps} role="group" aria-label="Что можно сделать в «Пара зовёт»">
             {steps.map(([id, title]) => (
               <button key={id} type="button" aria-pressed={selected === id} aria-controls="guest-example"
@@ -96,7 +98,7 @@ export function GuestStory({ slug, ...agenda }: Props) {
                 }}>{title}</button>
             ))}
           </div>
-          <p aria-live="polite">{step[2]}</p>
+          <p aria-live="polite">{step[3]}</p>
           <a href={href} target="_blank" rel="noopener">
             Открыть пример целиком <ArrowUpRight size={17} aria-hidden />
           </a>
@@ -108,7 +110,7 @@ export function GuestStory({ slug, ...agenda }: Props) {
             <QRCodeSVG value={origin + href} marginSize={4} size={184} level="M" fgColor="#44172a" aria-hidden />
             <p>Наведите камеру или нажмите, чтобы открыть пример приглашения.</p>
           </Link>}
-          {selected === "answers" && <Reply />}
+          <div className={s.reply} hidden={selected !== "answers"}><Reply /></div>
         </div>
       </div>
     </section>

@@ -1,25 +1,20 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ChevronDown } from "lucide-react";
+import { Check, PencilLine, ArrowLeft, ArrowRight, ArrowUpRight, CalendarDays, ChevronDown } from "lucide-react";
 import Image from "next/image";
-import { useRef, useState, useSyncExternalStore } from "react";
+import { createContext, useContext, useRef, useState, useSyncExternalStore } from "react";
 import { blankDraft, saveHandoff } from "@/app/create/draft";
 import type { DemoCover } from "@/features/onboarding/lib/demo-content";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { CollectionCard } from "@/invitations/collection-card";
-import { Names } from "@/invitations/interactive-scenes";
+import { SiteHeader } from "./site-header";
 import { creationSeed, displayDate } from "./try-on";
 import previewStyles from "./cover-preview.module.css";
 import s from "./cover-trial.module.css";
 
 const subscribe = () => () => {};
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
-type Style = { slug: string; name: string; cover: DemoCover; snapshot?: string };
-const tints: Record<string, string> = {
-  vspyshka: "#efd5ce", "golubaya-gortenziya": "#d7e3ed", svet: "#e9dfcc",
-  oranzhereya: "#c5c6ab", "barhatny-sezon": "#f3d9b8", "siniy-chas": "#d0dbe0",
-  "more-na-dvoih": "#c4d6e0", sladko: "#edd2d3", "na-povtore": "#cee0ee",
-};
+type Style = { slug: string; name: string; cover: DemoCover };
 
 function invitation(style: Style, seed: ReturnType<typeof creationSeed>) {
   const personal = Boolean(seed.partnerOne || seed.partnerTwo);
@@ -29,31 +24,30 @@ function invitation(style: Style, seed: ReturnType<typeof creationSeed>) {
   };
 }
 
-function Stationery({ style, cover }: { style: Style; cover: DemoCover }) {
-  const flash = style.slug === "vspyshka";
-  const photo = (flash ? cover.photos[0] : style.snapshot) || cover.photos[0] || "/vowly/landing/lake.webp";
-  const date = displayDate(cover.date, "");
-  return <div className={s.table}>
-    <div className={s.print}>
-      <Image src={photo} width={500} height={600} loading="eager" unoptimized alt="" draggable={false}/>
-      <i>{flash ? "Это мы!" : date}</i>
-    </div>
-    <div className={s.letter + " " + previewStyles.compact} data-editor-theme={style.slug}>
-      {flash ? <>
-        <span className={s.mini}>Приглашение на свадьбу</span>
-        <Names s={s} couple={[cover.first,cover.second]}/>
-        <Image className={s.seal} src="/invitations/flash/lip.webp" alt="" width={140} height={100} unoptimized/>
-        <span className={s.dateword}>{date}</span>
-      </> : <CollectionCard slug={style.slug} cover={cover}/>}
+function Phone({ style, cover }: { style: Style; cover: DemoCover }) {
+  return <div className={s.phone}>
+    <div data-editor-theme={style.slug} className={s.screen}>
+      <CollectionCard slug={style.slug} cover={cover}/>
+      <div className={s.dayline}>{displayDate(cover.date, "День свадьбы")}</div>
     </div>
   </div>;
 }
 
-export function CoverTrial({ styles, copy }: { styles: Style[]; copy: Copy }) {
+const Start = createContext<{href:string; onClick?:React.MouseEventHandler<HTMLAnchorElement>}>({href:"/create"});
+
+export function StartLink({ className }: { className:string }) {
+  const start = useContext(Start);
+  return <a className={className} {...start}>Создать бесплатно <ArrowRight size={18}/></a>;
+}
+
+export function CoverTrial({ styles, copy, example, children }: {
+  styles: Style[]; copy: Copy; example: React.ReactNode; children: React.ReactNode;
+}) {
   const [index, setIndex] = useState(() => Math.max(0, styles.findIndex(item => item.slug === "vspyshka")));
   const [one, setOne] = useState("");
   const [two, setTwo] = useState("");
   const [day, setDay] = useState("");
+  const [trying, setTrying] = useState(false);
   const [blocked, setBlocked] = useState(false);
   const [expanded, setExpanded] = useState(false);
   const swipe = useRef<{x:number; y:number} | null>(null);
@@ -76,8 +70,11 @@ export function CoverTrial({ styles, copy }: { styles: Style[]; copy: Copy }) {
     } catch {
       event.preventDefault();
       setBlocked(true);
+      hero.current?.scrollIntoView();
     }
   }
+
+  const start = {href: carry ? url + "&resume=1" : url, onClick: proceed};
 
   function move(delta: number) {
     setIndex(i => (i + delta + styles.length) % styles.length);
@@ -85,24 +82,22 @@ export function CoverTrial({ styles, copy }: { styles: Style[]; copy: Copy }) {
 
   function choose(i: number) {
     setIndex(i);
+    setTrying(true);
     hero.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0 });
   }
 
-  return <>
+  return <Start.Provider value={start}>
+    <SiteHeader start={start}/>
     <section ref={hero} tabIndex={-1} aria-labelledby="trial-title" className={s.hero} data-product-section="hero">
       <div className={s.words}>
         {copy.badge && <p data-product-field="landing.badge">{copy.badge}</p>}
         <h1 id="trial-title" data-product-field="landing.title">{copy.title || <>
-          Свадебные<br/><em>приглашения</em>
-          <svg viewBox="0 0 84 80" aria-hidden fill="none" stroke="currentColor" strokeWidth="3.3">
-            <path d="M56 69 C38 58,-1 29,10 15 C22 1,44 28,50 41 C46 26,53 1,67 9 C88 19,62 65,54 72 M55 68L64 78"/>
-          </svg>
+          Свадебное<br/>приглашение<br/><em>и ответы гостей</em>
         </>}</h1>
-        <p data-product-field="landing.subtitle">{copy.subtitle || "Соберите сайт с вашей фотографией и музыкой. Гости откроют его по ссылке и сразу смогут ответить."}</p>
-        <p className={s.mobileLead}>Сайт с фото, музыкой и ответами гостей</p>
+        <p data-product-field="landing.subtitle">{copy.subtitle || "Отправьте близким одну ссылку с программой и маршрутом. Узнайте, кто придёт, что заказать на ужин и кому нужен трансфер."}</p>
       </div>
-      <div className={s.shelf} style={{ backgroundColor:tints[current.slug] ?? "#e6ded2" }}>
+      <div className={s.shelf}>
         <div className={s.stage}
           onTouchStart={e => {
             const touch = e.touches[0];
@@ -116,7 +111,12 @@ export function CoverTrial({ styles, copy }: { styles: Style[]; copy: Copy }) {
             const dy = e.changedTouches[0].clientY - start.y;
             if (Math.abs(dx) > Math.max(40, Math.abs(dy) * 1.5)) move(dx < 0 ? 1 : -1);
           }}>
-          <Stationery key={current.slug} style={current} cover={invitation(current, seed)}/>
+          <Image className={s.lake} fill src="/vowly/landing/lake.webp" loading="eager" fetchPriority="high" alt="" sizes="(max-width: 840px) 94vw, 48vw"/>
+          <Phone key={current.slug} style={current} cover={invitation(current, seed)}/>
+          <a className={s.response} href="#features" aria-label="Пример ответа гостя. Попробовать за Марину">
+            <span><Check size={18}/></span>
+            <span>Марина придёт<small>Рыба · Нужен трансфер</small></span>
+          </a>
         </div>
         <div className={s.browse}>
           <button type="button" onClick={() => move(-1)} aria-label="Предыдущий дизайн"><ArrowLeft/></button>
@@ -129,7 +129,7 @@ export function CoverTrial({ styles, copy }: { styles: Style[]; copy: Copy }) {
       </div>
       <fieldset className={s.form} disabled={!ready}>
         <legend className={s.hidden}>Примерка приглашения</legend>
-        <div className={s.fields}>
+        <div className={s.fields} hidden={!trying} id="try-names">
           <label>Имя жениха
             <input autoComplete="off" maxLength={60} value={one} placeholder="Даниил"
               onChange={e => setOne(e.currentTarget.value)}/>
@@ -145,19 +145,25 @@ export function CoverTrial({ styles, copy }: { styles: Style[]; copy: Copy }) {
             {displayDate(day, "Выберите дату свадьбы")}<ChevronDown size={17} aria-hidden/>
           </label>
         </div>
-        <a className={s.next} href={carry ? url + "&resume=1" : url} onClick={proceed}>
-          <span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span>
-          <ArrowRight size={23} aria-hidden/>
-        </a>
+        <div className={s.actions}>
+          <a className={s.next} {...start}>
+            <span data-product-field="landing.primaryCta">{copy.primaryCta || (carry ? "Продолжить" : "Создать бесплатно")}</span>
+            <ArrowRight size={23} aria-hidden/>
+          </a>
+        <button type="button" className={s.try} aria-controls="try-names" aria-expanded={trying} onClick={() => setTrying(!trying)}>
+          <PencilLine size={17} aria-hidden/>{trying ? "Скрыть поля" : "Вписать имена"}
+        </button>
+        </div>
         {blocked
           ? <p className={s.hint} role="alert">Браузер не разрешил перенести данные. <a href={url}>Заполнить заново</a></p>
-          : <p className={s.hint} data-product-section="stats">Бесплатно · Можно начать без регистрации</p>}
+          : <p className={s.hint} data-product-section="stats">Без регистрации · Публикация бесплатна</p>}
       </fieldset>
     </section>
+    {example}
     <section className={s.gallery} data-product-section="designs" id="templates">
       <div className={s.heading}>
-        <h2>Выберите <em>оформление</em></h2>
-        <p>Откройте пример, чтобы увидеть приглашение глазами гостя. Дизайн можно поменять и в редакторе.</p>
+        <h2>Примерьте <em>дизайн</em></h2>
+        <p>Выберите пример, чтобы пролистать его целиком. Меняйте дизайн, ваши имена и дата останутся на месте.</p>
       </div>
       <div className={s.editions} id="collection-list" data-expanded={expanded}>
         {styles.map((item, i) => <article key={item.slug} className={s.item} data-style={item.slug}>
@@ -178,5 +184,6 @@ export function CoverTrial({ styles, copy }: { styles: Style[]; copy: Copy }) {
         {expanded ? "Свернуть коллекцию" : "Все дизайны (" + styles.length + ")"}<ChevronDown size={17}/>
       </button>}
     </section>
-  </>;
+    {children}
+  </Start.Provider>;
 }

@@ -34,9 +34,14 @@ export default async function ArticlePage(props: Props) {
   const tool = tools.find(item => item.slug === article.tool);
   return <article className={s.story}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
-    <Link prefetch={false} className={s.back} href="/articles"><ArrowLeft size={16}/> Все статьи</Link>
-    <h1>{article.title}</h1>
-    <p>{article.lead}</p>
+    <header className={s.opening}>
+      <nav aria-label="Статьи по теме">
+        <Link prefetch={false} href="/articles"><ArrowLeft size={17} aria-hidden/> Все статьи</Link>
+        <Link prefetch={false} href={{ pathname: "/articles", query: { topic: article.topic } }}>{article.topic}</Link>
+      </nav>
+      <h1>{article.title}</h1>
+      <p>{article.lead}</p>
+    </header>
     {article.sections.map(({ title, paragraphs, example, photo }, index) => <Fragment key={index}>
       {title && <h2>{title}</h2>}
       {paragraphs.map(text => <p key={text}>{text}</p>)}
@@ -46,18 +51,23 @@ export default async function ArticlePage(props: Props) {
       </div>}
       {photo && <figure className={s.photo}>
         <div className={s.cover}>
-          <Image src={photo.src} alt={photo.alt} fill sizes="(max-width:740px) 90vw, 666px"/>
+          <Image src={photo.src} alt={photo.alt} fill sizes="(max-width:756px) 90vw, 680px"/>
         </div>
         {photo.caption && <figcaption>{photo.caption}</figcaption>}
       </figure>}
     </Fragment>)}
     <div className={s.end}>
-      <Link prefetch={false} href="/create">Создать приглашение <ArrowRight size={17}/></Link>
+      <Link prefetch={false} href="/create">Создать приглашение <ArrowRight size={17} aria-hidden/></Link>
       {tool && <Link prefetch={false} href={"/tools/" + tool.slug}>{tool.title}</Link>}
     </div>
     {next && <Link prefetch={false} href={"/articles/" + next.slug} className={s.next}>
-      <span>Читать дальше <ArrowRight size={17} aria-hidden/></span>
-      <strong>{next.title}</strong>
+      <div>
+        <span>Читать дальше <ArrowRight size={17} aria-hidden/></span>
+        <strong>{next.title}</strong>
+      </div>
+      {next.image && <div className={s.cover}>
+        <Image src={next.image.src} alt="" fill sizes="(max-width:520px) 24vw, 160px"/>
+      </div>}
     </Link>}
   </article>;
 }

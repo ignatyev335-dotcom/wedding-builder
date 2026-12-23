@@ -1,6 +1,24 @@
+@font-face {
+  font-family: ParaItalic;
+  src: url("/invitations/uzor/old-standard-tt-cyrillic-400-italic.woff2") format("woff2");
+  font-style:italic; font-display:swap;
+}
 @font-face { font-family: "Vowly Studio Sans"; src: url("/vowly/landing/GolosText.woff2") format("woff2"); font-display: swap; font-weight: 400 900; }
 @font-face { font-family: "Vowly Studio Display"; src: url("/vowly/landing/Prata-Regular.woff2") format("woff2"); font-display: swap; font-weight:400; }
 :root {
+  --pz-bg: #faf8f5;
+  --pz-surface: #fff;
+  --pz-ink: #2c2127;
+  --pz-muted: #72636a;
+  --pz-line: #e6deda;
+  --pz-accent: #982843;
+  --pz-hover: #771931;
+  --pz-tint: #f6e8eb;
+  --pz-radius: 18px;
+  --pz-button: 12px;
+  --pz-gutter: max(5vw, (100vw - 1320px) / 2);
+  --pz-sans: var(--studio-sans);
+  --pz-italic: ParaItalic, Georgia, serif;
   --vowly-serif: "Villa Noto Serif Display", Georgia, serif;
   --vowly-ink: #192e32;
   --vowly-mist: #e5eeec;
@@ -22,19 +40,19 @@
   padding: 14px 16px;
   grid-template-columns: minmax(0,1fr);
   gap: 12px;
-  background: var(--vowly-canvas);
-  color: var(--vowly-ink);
-  border: 1px solid var(--vowly-line);
+  background: var(--pz-surface);
+  color: var(--pz-ink);
+  border: 1px solid var(--pz-line);
   border-radius: 16px;
   font-family: var(--studio-sans);
 }
 .cookie-banner a { white-space:nowrap; text-decoration:underline; text-underline-offset:3px; }
-.cookie-banner p { hyphens:none; margin:0; color:var(--vowly-ink); font-size:13px; line-height:1.45; }
+.cookie-banner p { hyphens:none; margin:0; color:var(--pz-ink); font-size:13px; line-height:1.45; }
 .cookie-actions { display:grid; grid-template-columns:1.12fr 1fr; gap:8px; max-width:370px; }
 .cookie-actions button {
   min-width:0; padding:0 4px; min-height:44px; cursor:pointer; hyphens:none;
-  border:1px solid var(--vowly-ink); border-radius:24px;
-  font:500 13px/1.2 var(--studio-sans); color:white; background:var(--vowly-ink);
+  border:1px solid var(--pz-line); border-radius:var(--pz-button);
+  font:500 13px/1.2 var(--studio-sans); color:white; background:var(--pz-accent);
 }
-.cookie-actions button:first-child { color:var(--vowly-ink); background:transparent; }
-.cookie-actions button:hover { box-shadow:0 0 0 2px var(--vowly-line); }
+.cookie-actions button:first-child { color:var(--pz-ink); background:transparent; }
+.cookie-actions button:hover { box-shadow:0 0 0 2px var(--pz-line); }

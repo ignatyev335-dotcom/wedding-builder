@@ -98,11 +98,13 @@ function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
       <Line label="Имя невесты" name="partnerTwoName" value={v.partnerTwoName} change={(value) => v.setNames(v.partnerOneName, value)}
         limit={60} placeholder="Анна" onFocus={() => focus?.("HERO")}/>
     </div>
-    <label className={s.field}>
-      <span>Дата свадьбы</span>
-      <WeddingDateField value={v.weddingDate} onChange={v.setWeddingDate} onFocus={() => focus?.("HERO")}/>
-    </label>
-    <Line label="Время" type="time" name="ceremonyTime" value={v.ceremonyTime} change={v.setCeremonyTime}/>
+    <div className={c.when}>
+      <label className={s.field}>
+        <span>Дата свадьбы</span>
+        <WeddingDateField value={v.weddingDate} onChange={v.setWeddingDate} onFocus={() => focus?.("HERO")}/>
+      </label>
+      <Line label="Время" type="time" name="ceremonyTime" value={v.ceremonyTime} change={v.setCeremonyTime}/>
+    </div>
   </div>;
 }
 
@@ -361,13 +363,13 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
 
   return <div className={c.content} ref={panel}>
     <section className={c.wedding} aria-label="Имена и дата">
-      <h1 className={c.toolbar}>Имена и дата</h1>
+      <h1 className={s.heading}>Имена и <em>дата</em></h1>
       <WeddingFields v={v} focus={focus}/>
     </section>
     <section className={c.sections} data-section-list="">
       <h2 tabIndex={-1} className={c.toolbar}>{family ? "Главы книги" : "Разделы"}</h2>
       <span className={s.visuallyHidden} role="status">{moved}</span>
-      <div className={s.list}>
+      <div className={`${s.list} ${c.list}`}>
         {order.map(code => {
           const index = movable.indexOf(code);
           const active = blockEnabled(v, code);
@@ -384,7 +386,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
               data-visibility={!active ? "hidden" : note ? "pending" : "shown"}
               data-movable={index < 0 ? undefined : ""} data-drop-edge={edge}
               data-dragging={dragged === code || undefined}>
-              <div className={s.row}>
+              <div className={`${s.row} ${c.summary}`}>
                 {index < 0 ? <span className={c.drag} title="Закреплено под обложкой" style={{cursor:"default"}}><LockKeyhole size={15}/></span> :
                 <button type="button" className={c.drag} data-block-drag={code}
                   aria-label={"Переместить раздел «" + title + "»"} aria-pressed={options}
@@ -432,7 +434,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                   <ArrowDown size={16}/> Ниже
                 </button>
               </div>}
-              {shown && <div className={s.inset} id={id}>
+              {shown && <div className={`${s.inset} ${c.form}`} id={id}>
                 {!active && <p className={c.note}>Включите раздел, когда будете готовы показать его гостям.</p>}
                 <BlockForm code={code} state={v} go={go}/>
                 {!note && <button className={c.preview} data-block-preview={code} type="button"

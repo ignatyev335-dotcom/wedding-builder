@@ -1,9 +1,9 @@
 /* The Studio palette stays in the editor column. Invitation art has its own language. */
 .shell .panel {
-  --studio-ink: var(--vowly-brand-ink);
-  --studio-paper: var(--vowly-brand-paper);
+  --studio-ink: var(--pz-ink);
+  --studio-paper: var(--sheet);
   --studio-muted: var(--workspace-copy);
-  --studio-border: var(--vowly-brand-rule);
+  --studio-border: var(--rule);
   --studio-radius: var(--workspace-radius);
 }
 
@@ -22,12 +22,12 @@
 .shell .panel :global(.crew-editor-row input) {
   width: 100%;
   min-width: 0;
-  min-height: 47px;
+  min-height: 48px;
   padding: 10px 12px;
   color: var(--studio-ink);
   background: var(--studio-paper);
   border: 1px solid var(--studio-border);
-  border-radius: 9px;
+  border-radius: var(--pz-button);
   font: 400 16px/1.4 var(--studio-sans);
   transition: box-shadow .18s ease, border-color .18s ease;
 }
@@ -35,7 +35,7 @@
 .shell .panel:not([data-studio-page="media"]) :is(input:not([type="checkbox"],[type="color"],[type="radio"]), select, textarea):focus {
   outline: 0;
   border-color: var(--wine);
-  box-shadow: 0 0 0 3px #52614417;
+  box-shadow: 0 0 0 3px var(--tint);
 }
 .shell .panel :global(.switch) {
   --track: #cec3b8;
@@ -100,8 +100,8 @@
   font: 500 14px/1.3 var(--studio-sans);
   background: var(--tint);
   color: var(--wine);
-  border: 1px solid #e8d7ce;
-  border-radius: 26px;
+  border: 1px solid var(--rule);
+  border-radius: var(--pz-button);
   padding: 10px 14px;
 }
 .shell .panel :global(.post-wedding-control-card) { padding: 16px; gap: 14px; }
@@ -127,7 +127,7 @@
   grid-template-columns: repeat(4, minmax(0,1fr));
   border: none;
   background: var(--vowly-brand-tint);
-  border-radius: 28px;
+  border-radius: var(--workspace-radius);
   padding: 3px;
   gap: 2px;
   overflow: visible;
@@ -146,14 +146,46 @@
   font: 500 13px/1.4 var(--studio-sans);
 }
 .shell .panel :global(.font-option-card.is-selected), .shell .panel :global(.card-style-picker button.is-selected),
-.shell .panel :global(.photo-mask-picker button.is-selected) { border-color: #a6717a; color: var(--wine); background: var(--tint); box-shadow: none; }
+.shell .panel :global(.photo-mask-picker button.is-selected) { border-color: var(--wine); color: var(--wine); background: var(--tint); box-shadow: none; }
 .shell .panel :global(.card-style-picker strong), .shell .panel :global(.font-option-card strong) { font: 550 14px/1.35 var(--studio-sans); }
-.shell .panel :global(.style-note) { font: 400 13px/1.45 var(--studio-sans); color: var(--studio-muted); background-color: var(--ivory); border-radius: 9px; }
+.shell .panel :global(.style-note) { font: 400 13px/1.45 var(--studio-sans); color: var(--studio-muted); background-color: var(--ivory); border-radius: var(--pz-button); }
 .shell .panel :global(.constructor-theme-card) { grid-template-columns: minmax(60px,25%) minmax(0,1fr) 24px; gap: 10px; border-radius: var(--studio-radius); }
 
-/* Access, QR and sharing. No changes to the enabled/disabled states. */
-
-/* Preserve semantic RSVP colours; recolour only neutral and brand controls. */
+/* Shared media panels also render outside the studio. Keep these changes local. */
+.shell .panel [data-media-scope] {
+  --ink: var(--studio-ink);
+  font-size: 15px;
+}
+.shell .panel [data-media-scope] h2 {
+  color: var(--studio-ink);
+  font: 540 clamp(24px, 6cqi, 32px)/1.16 var(--studio-sans);
+  letter-spacing: -.045em;
+}
+.shell .panel [data-media-scope] label[data-disabled] {
+  border-radius: var(--pz-button);
+  border-color: var(--rule);
+  background: var(--ivory);
+  min-height: 48px;
+}
+.shell .panel [data-media-scope] label[data-disabled]:has(> strong + small) {
+  min-height: clamp(176px, 48cqi, 248px);
+  outline: 0;
+  border: 1px dashed color-mix(in srgb, var(--soft) 55%, var(--rule));
+}
+.shell .panel [data-media-scope] label[data-disabled]:has(> strong + small) strong {
+  font: 540 clamp(20px, 5cqi, 26px)/1.2 var(--studio-sans);
+  letter-spacing: -.035em;
+}
+.shell .panel [data-media-scope] label[data-disabled]:has(input:focus-visible) {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .shell .panel [data-media-scope] label[data-disabled="false"]:hover {
+    background: var(--tint);
+    border-color: var(--wine);
+  }
+}
 @container editor (max-width: 339px) {
   .shell .panel :global(.style-panel-tabs) { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 16px; }
   .shell .panel :global(.style-panel-tabs button) { border-radius: 14px; }

@@ -11,6 +11,7 @@ import { redirect } from "next/navigation";
 import { LogoutButton } from "@/features/auth/ui/logout-button";
 import { parseSiteExtras } from "@/features/constructor/lib/site-extras";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
+import { Wordmark } from "@/features/landing/site-header";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { PlanningShelf } from "@/features/planning/planning-shelf";
 import { readPublicationState } from "@/features/wedding/server/publication";
@@ -118,7 +119,7 @@ function GuestReport({ site, builder }: { site: Project; builder: string }) {
           <div className={s.emptyIcon}><UsersRound size={20} aria-hidden /></div>
           <div>
             <h3>Список пока пуст</h3>
-            <p className={s.note}>Добавьте гостей или отправьте общую ссылку. Ответы появятся здесь.</p>
+            <p className={s.note}>Добавьте гостей по именам или поделитесь общей ссылкой после публикации. Ответы появятся здесь.</p>
           </div>
         </div>
       )}
@@ -240,20 +241,18 @@ function ProjectOverview({ site, publication }: { site: Project; publication: Pu
   return (
     <div className={s.overview}>
       <section className={s.feature} aria-labelledby="project-heading">
-        <div className={s.about}>
-          <div className={s.labels}>
-            <ProjectStatus status={site.status} />
-            {theme && <span className={s.themeName}>{theme.name}</span>}
-          </div>
-          <h2 id="project-heading">{first && second ? <>{first} <i>&amp;</i> {second}</> : projectName(data)}</h2>
-          {data && <div className={s.date}>
-            <time dateTime={data.weddingDate.toISOString().slice(0,10)}>
-              <CalendarDays size={15} aria-hidden />{calendar.format(data.weddingDate)}
-            </time>
-            <span>{dayLabel(data.weddingDate)}</span>
-          </div>}
-        </div>
         <CoverPrint site={site} />
+        <div className={s.labels}>
+          <ProjectStatus status={site.status} />
+          {theme && <span>{theme.name}</span>}
+        </div>
+        <h2 id="project-heading">{first && second ? <>{first} <i>и</i> {second}</> : projectName(data)}</h2>
+        {data && <div className={s.date}>
+          <time dateTime={data.weddingDate.toISOString().slice(0,10)}>
+            <CalendarDays size={17} aria-hidden />{calendar.format(data.weddingDate)}
+          </time>
+          <span>{dayLabel(data.weddingDate)}</span>
+        </div>}
         <ProjectActions key={site.id + stage} siteId={site.id} slug={site.slug} stage={stage}
           premiumLocked={publication?.premiumLocked ?? false}
           coverRequired={publication?.coverRequired ?? false} />
@@ -265,7 +264,10 @@ function ProjectOverview({ site, publication }: { site: Project; publication: Pu
 function InvitationChooser({ sites, chosen }: { sites: Entry[]; chosen: string }) {
   return (
     <details className={shell.chooser}>
-      <summary data-account-project-toggle="">Сменить приглашение ({sites.length}) <ChevronDown size={16} aria-hidden /></summary>
+      <summary data-account-project-toggle="">
+        <span>Сменить<span className={shell.desktopWord}> приглашение</span> ({sites.length})</span>
+        <ChevronDown size={16} aria-hidden />
+      </summary>
       <ul className={shell.fileList}>{sites.map((site) => (
         <li key={site.id}>
           <a href={accountHref(site.id)} data-account-project={site.id}
@@ -273,7 +275,7 @@ function InvitationChooser({ sites, chosen }: { sites: Entry[]; chosen: string }
             <span className={shell.fileTitle}>{projectName(site.data)}</span>
             <span className={shell.fileMeta}>
               {site.data && <time dateTime={site.data.weddingDate.toISOString().slice(0, 10)}>{calendar.format(site.data.weddingDate)}</time>}
-              <span className={shell.fileStatus} data-rail-status={site.status}>{statuses[site.status]}</span>
+              <span data-rail-status={site.status}>{statuses[site.status]}</span>
             </span>
             <ArrowRight className={shell.fileArrow} size={16} aria-hidden />
           </a>
@@ -283,13 +285,19 @@ function InvitationChooser({ sites, chosen }: { sites: Entry[]; chosen: string }
   );
 }
 
-function FirstProject({ guest }: { guest: boolean }) {
+function FirstProject({ guest, next }: { guest: boolean; next: string }) {
   return (
     <section className={shell.welcome} aria-labelledby="first-project-title">
-      <h2 id="first-project-title">Создайте первое приглашение</h2>
-      <p>Начните с имён и даты свадьбы. Здесь вы сможете менять приглашение и следить за ответами гостей.</p>
-      <Link href="/create" className={shell.primary}>Создать приглашение <ArrowRight size={17} aria-hidden /></Link>
-      {guest && <p className={shell.accessInline}><LockKeyhole size={14} aria-hidden /> Можно начать без регистрации</p>}
+      <div className={shell.intro}>
+        <h2 id="first-project-title">Создайте первое приглашение</h2>
+        <p>Укажите ваши имена и дату свадьбы. Здесь вы сможете продолжить работу и посмотреть, кто из гостей придёт.</p>
+        <Link href="/create" className={shell.primary}>Создать приглашение <ArrowRight size={18} aria-hidden /></Link>
+        {guest && <p className={shell.accessInline}>Начать можно без регистрации.</p>}
+        {guest && <Link className={shell.recover} href={"/login?next=" + next}>
+          Уже есть приглашение? Войти <ArrowUpRight size={16} aria-hidden />
+        </Link>}
+      </div>
+      <div className={shell.picture} aria-hidden="true" />
     </section>
   );
 }
@@ -309,37 +317,42 @@ export default async function DashboardPage({ searchParams }: {
   ]) : [null, null];
   const builder = active ? "/builder/" + encodeURIComponent(active.id) : "";
   return (
-    <main className={s.desk + " " + shell.page} data-testid="studio-dashboard" data-account-layout="atelier-ledger">
+    <main className={shell.page} data-testid="studio-dashboard" data-account-layout="atelier-ledger">
       <InstallTip anonymous={guest && sites.length > 0} />
       <header className={shell.mast}>
-        <div className={shell.mastInner}>
-          <Link href="/" className={shell.wordmark} aria-label="Пара зовёт, на главную">пара зовёт<span>.</span></Link>
-          <div className={shell.identity}>
-            {guest ? <>
-              <Link className={shell.signIn} href={"/login?next=" + next}>
-                <UserRound size={17} aria-hidden /> Войти
-              </Link>
-              <Link className={shell.join} href={"/login?mode=register&next=" + next}>Регистрация</Link>
-            </> : <><span className={shell.accountName}>{user.name || user.email || "Аккаунт"}</span><LogoutButton /></>}
-          </div>
+        <Link href="/" className={shell.wordmark} aria-label="Пара зовёт, на главную"><Wordmark /></Link>
+        <div className={shell.identity}>
+          {guest ? <>
+            <Link className={shell.signIn} href={"/login?next=" + next}>
+              <UserRound size={18} aria-hidden /> Войти
+            </Link>
+            {!sites.length && <Link className={shell.join} href={"/login?mode=register&next=" + next}>Регистрация</Link>}
+          </> : <LogoutButton />}
         </div>
       </header>
-      <div className={shell.inner}>
+      <div>
         <div className={shell.heading}>
           <div>
             <h1>Личный <i>кабинет</i></h1>
-            {guest && sites.length > 0 && <p className={shell.kicker}><LockKeyhole size={13} aria-hidden /> Только в этом браузере</p>}
+            {!guest && <p className={shell.kicker}>{user.name || user.email || "Аккаунт"}</p>}
+            {guest && sites.length > 0 && <div className={shell.kicker}>
+              <span><LockKeyhole size={15} aria-hidden /> Только в этом браузере</span>
+              <Link href={"/login?mode=register&next=" + next}>Сохранить в аккаунте</Link>
+            </div>}
           </div>
           {sites.length > 0 && <div className={shell.headingTools}>
-            <a className={shell.planningLink} href="#planning">Подготовка <ChevronDown size={16} aria-hidden /></a>
+            {sites.length > 1 && choice && <InvitationChooser key={choice.id} sites={sites} chosen={choice.id} />}
             <Link className={shell.topCreate} href="/create" aria-label="Новое приглашение">
-              <Plus size={16} aria-hidden /><span>Создать<span className={shell.desktopWord}> приглашение</span></span>
+              <Plus size={18} aria-hidden /><span>Создать<span className={shell.desktopWord}> приглашение</span></span>
             </Link>
           </div>}
         </div>
-        {sites.length > 1 && choice && <InvitationChooser key={choice.id} sites={sites} chosen={choice.id} />}
+        {active && <nav className={shell.jumps} aria-label="Разделы кабинета">
+          <a href="#guests">Гости и ответы <ChevronDown size={16} aria-hidden /></a>
+          <a href="#planning">Подготовка <ChevronDown size={16} aria-hidden /></a>
+        </nav>}
         <div className={shell.workspace} id="overview" tabIndex={-1} data-account-overview={active?.id}>
-          {active ? <ProjectOverview site={active} publication={publication} /> : <FirstProject guest={guest} />}
+          {active ? <ProjectOverview site={active} publication={publication} /> : <FirstProject guest={guest} next={next} />}
           <PlanningShelf />
           {active && <div className={s.overview} key={active.id}>
             <div className={s.sheets}>
@@ -349,7 +362,7 @@ export default async function DashboardPage({ searchParams }: {
           </div>}
         </div>
         <footer className={shell.footer}>
-          <span>Пара зовёт <i /> Кабинет пары</span>
+          <Link href="/">На главную</Link>
           <Link href="/privacy">Конфиденциальность</Link>
           <Link href="/terms">Условия использования</Link>
         </footer>

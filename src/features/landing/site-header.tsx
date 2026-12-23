@@ -17,7 +17,9 @@ export function Wordmark() {
   </span>;
 }
 
-export function SiteHeader() {
+export function SiteHeader({ compact = false, start = {href:"/create"} }: {
+  compact?: boolean; start?: {href:string; onClick?:React.MouseEventHandler<HTMLAnchorElement>};
+}) {
   const [open, setOpen] = useState(false);
   const mast = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -43,21 +45,24 @@ export function SiteHeader() {
     };
   }, [open]);
 
-  return <header className={s.mast} ref={mast} onClick={event => {
+  return <header className={s.mast} data-compact={compact} ref={mast} onClick={event => {
     if ((event.target as Element).closest("a")) setOpen(false);
   }}>
     <Link href="/" prefetch={false} aria-label="Пара зовёт"><Wordmark/></Link>
     <Link className={s.account} href="/dashboard" prefetch={false} aria-label="Личный кабинет">
       <UserRound size={21} strokeWidth={1.5} aria-hidden/><MenuLabel>Личный кабинет</MenuLabel>
     </Link>
+    {!compact && <Link className={s.start} {...start} prefetch={false}>Создать приглашение</Link>}
     <button ref={toggle} type="button" className={s.toggle} aria-label={open ? "Закрыть меню" : "Меню"}
       aria-controls="site-menu" aria-expanded={open} onClick={() => setOpen(!open)}>
       {open ? <X size={24}/> : <Menu size={24}/>}
     </button>
     <nav id="site-menu" aria-label="Разделы сайта" data-open={open}>
       <Link href="/#templates" prefetch={false}><MenuLabel>Приглашения</MenuLabel></Link>
+      <Link href="/#how" prefetch={false}><MenuLabel>Как работает</MenuLabel></Link>
       <Link prefetch={false} href="/articles"><MenuLabel>Статьи</MenuLabel></Link>
       <Link prefetch={false} href="/tools"><MenuLabel>Инструменты</MenuLabel></Link>
+      <Link className={s.mobileStart} {...start} prefetch={false}>Создать приглашение</Link>
     </nav>
   </header>;
 }

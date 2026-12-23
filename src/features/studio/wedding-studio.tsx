@@ -359,7 +359,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                         anonymous={anonymous} onTemplates={() => openDesign("templates", true)}
                         savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} botUsername={telegramBot} />
                     </div>
-                  ) : guests ? <Guests onPublish={() => go("publish")} section={screen.step==="guests"?screen.area:undefined} onSectionChange={area=>navigate({step:"guests",area})}/> : (
+                  ) : guests ? <Guests section={screen.step==="guests"?screen.area:undefined} onSectionChange={area=>navigate({step:"guests",area})}/> : (
                     <div className={panels.tools} data-studio-tool={tab}>
                       {tab === "media" ? <>
                         <MediaPanel scope={tool === "gallery" ? "gallery" : "all"}/>

@@ -1,9 +1,9 @@
 .page {
-  --studio-cream:#f9f7f1;
-  --studio-ink:#301e20;
-  --studio-dim:#695759;
-  --studio-wine:#b5222f;
-  --studio-gutter:max(5.2vw, (100vw - 1720px)/2);
+  --studio-cream:var(--pz-bg);
+  --studio-ink:var(--pz-ink);
+  --studio-dim:var(--pz-muted);
+  --studio-wine:var(--pz-accent);
+  --studio-gutter:var(--pz-gutter);
   min-height: 100svh;
   padding-inline: var(--studio-gutter);
   padding-bottom: max(30px, env(safe-area-inset-bottom));
@@ -34,35 +34,36 @@
 }
 
 .create {
-  width:100%; max-width:1200px; margin:auto; display:grid;
-  grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); grid-template-areas:"heading fitting" "form fitting";
-  gap:28px clamp(36px,6.7vw,98px); padding:clamp(34px,6vh,80px) 0;
+  width:100%; max-width:1320px; margin:auto; display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-areas:"heading fitting" "form fitting";
+  gap:24px clamp(32px,5vw,80px); padding:clamp(34px,6vh,80px) 0;
 }
-.startHeading { grid-area:heading; align-self:end; }
+.startHeading { grid-area:heading; align-self:end; max-width:540px; }
 .eyebrow { font-weight:550; font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--studio-wine); }
 .startHeading .title { margin:14px 0; font:530 clamp(42px,4.35vw,76px)/1.08 var(--studio-sans); letter-spacing:-.064em; }
-.title i { font:italic 400 1.14em/1 ParaItalic,Georgia,serif; }
+.title i { font:italic 400 1.1em/1 var(--pz-italic); color:var(--pz-accent); }
 .minor,.hint { color:var(--studio-dim); text-wrap:pretty; font-size:15px; }
-.form { grid-area:form; display:grid; gap:24px; align-self:start; }
-.names { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
-.when { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(94px,1fr); gap:clamp(10px,3vw,24px); }
+.form { grid-area:form; display:grid; gap:20px; align-self:start; max-width:540px; }
+.names { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.when { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(94px,1fr); gap:14px; }
 .when input[type=time] { appearance:none; text-align:left; }
 .when input::-webkit-date-and-time-value { text-align:left; }
 .stationery {
   grid-area:fitting; display:grid; grid-template-columns:minmax(0,1fr);
   justify-items:center; text-align:center; align-content:center; gap:26px;
-  padding:50px 20px 30px; background:#edd7ce url('/invitations/hydrangea/linen.webp') repeat;
+  border-radius:24px; padding:50px 20px 30px; background:var(--pz-tint) url('/invitations/hydrangea/linen.webp') repeat;
   background-blend-mode:multiply; background-size:280px;
 }
 .card {
   width:min(80%,350px); aspect-ratio:.75; position:relative; container-type:inline-size;
-  background:#fffaf0; transform:rotate(3deg); box-shadow:1px 3px 4px #4e0d2418,6px 19px 24px #501b1b32;
+  background:#fffaf0; border-radius:8px; overflow:hidden; transform:rotate(3deg); box-shadow:1px 3px 4px #4e0d2418,6px 19px 24px #501b1b32;
 }
+.caption span { font-size:13px; color:var(--pz-muted); }
 .caption strong { font-size:19px; font-weight:540; letter-spacing:-.03em; display:block; }
-.caption a { display:inline-flex; min-height:40px; align-items:center; gap:6px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.caption a { display:inline-flex; min-height:44px; align-items:center; gap:6px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
 .caption a:hover { color:var(--studio-wine); }
-.field { display:grid; grid-template-columns:minmax(0,1fr); font-size:14px; font-weight:500; min-width:0; color:var(--studio-dim); }
-.field :is(input, [data-wedding-date-value]) { width:100%; min-width:0; border-radius:0; background:none; padding:9px 0; min-height:52px; border:0; border-bottom:1px solid #33171a59; font:400 20px/1.4 var(--studio-sans); color:var(--studio-ink); }
+.field { display:grid; grid-template-columns:minmax(0,1fr); font-size:14px; font-weight:500; gap:7px; min-width:0; color:var(--pz-ink); }
+.field :is(input, [data-wedding-date-value]) { width:100%; min-width:0; border-radius:var(--pz-button); background:white; padding:10px 12px; min-height:50px; border:1px solid #d5c9ca; font:400 17px/1.4 var(--studio-sans); color:var(--studio-ink); }
 .field input:focus-visible { outline:none; box-shadow:0 2px var(--studio-wine); }
 .field input:focus + [data-wedding-date-value] { box-shadow: inset 0 -1px var(--studio-wine); }
 .field input::placeholder { color:#816e6c; }
@@ -70,7 +71,7 @@
 .check a { text-decoration:underline; text-underline-offset:3px; }
 .check input { width:19px; height:19px; cursor:pointer; flex:none; margin:2px 0 0; accent-color:var(--studio-wine); }
 .primary { display:flex; align-items:center; justify-content:space-between; border:0; font:500 16px var(--studio-sans); border-radius:12px; background:var(--studio-wine); color:white; gap:24px; padding:0 18px; font-size:16px; height:58px; transition:background .3s; }
-.primary:hover { background:#98192a; }
+.primary:hover { background:var(--pz-hover); }
 .primary:disabled { opacity:.62; }
 .error { color:#933123; }
 .hint { text-align:center; font-size:13px; margin-top:-10px; text-wrap:balance; }
@@ -82,13 +83,15 @@
   .startHeading .title { font-size:clamp(34px,9vw,50px); margin:0 0 8px; }
   .startHeading .eyebrow { display:none; }
   .minor {font-size:14px}
-  .field :is(input, [data-wedding-date-value]) { font-size:17px; min-height:45px; }
+  .field :is(input, [data-wedding-date-value]) { font-size:16px; padding-inline:10px; min-height:48px; }
   .form { gap:18px; }
   .primary { height:52px; }
   .hint { margin-top:0; }
 }
 @media (max-width:365px) {
-  .when { grid-template-columns:minmax(0,1fr) 80px; gap:9px; }
-  .field :is(input, [data-wedding-date-value]) { font-size:16px; }
+  .when { grid-template-columns:minmax(0,1fr) 90px; gap:9px; }
+  .field :is(input, [data-wedding-date-value]) { padding-inline:7px; }
+  .names { gap:8px; }
+  .field { font-size:13px; }
   .stationery { padding-inline:15px; gap:8px; }
 }

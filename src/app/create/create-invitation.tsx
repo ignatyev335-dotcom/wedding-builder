@@ -104,7 +104,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   return (
     <main className={s.page} data-testid="studio-create" data-create-ready={ready}>
       {preview && <ProductPreviewBridge screen="quiz" />}
-      <SiteHeader/>
+      <SiteHeader compact/>
       <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>
       <form method="post" className={s.create} aria-busy={inactive} onSubmit={(event) => {
         event.preventDefault();
@@ -112,8 +112,8 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
       }}>
         <header className={s.startHeading} data-product-section="basis">
           <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Новое приглашение"}</p>
-          <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || <>Ваша <i>свадьба</i></>}</h1>
-          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Проверьте имена и время начала. В редакторе можно будет добавить фото, музыку и программу дня."}</p>
+          <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || <>Имена <i>и дата</i></>}</h1>
+          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Дальше вы сможете сменить оформление, добавить свою фотографию, музыку и программу дня."}</p>
         </header>
 
         <aside className={s.stationery} aria-label="Ваши имена на приглашении">
@@ -123,6 +123,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
               date:draft.weddingDate}}/>}
           </div>
           <div className={s.caption}>
+            <span>Ваш дизайн</span>
             <strong>{covers[draft.theme]?.name}</strong>
             <Link href={"/demo/" + draft.theme} target="_blank" rel="noopener" prefetch={false}>
               Посмотреть пример <ArrowUpRight size={15}/>

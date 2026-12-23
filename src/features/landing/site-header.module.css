@@ -1,40 +1,45 @@
-@font-face {
-  font-family: ParaItalic;
-  src: url("/invitations/uzor/old-standard-tt-cyrillic-400-italic.woff2") format("woff2");
-  font-style:italic; font-display:swap;
-}
 .mast {
-  position:relative; z-index:4; display:flex; align-items:center; justify-content:space-between;
-  min-height:clamp(78px,6.55vw,104px); color:#301e20; border-bottom:1px solid #4f19181c;
+  position:relative; z-index:12; display:flex; align-items:center; gap:clamp(12px,1.35vw,22px);
+  min-height:82px; color:var(--pz-ink); border-bottom:1px solid var(--pz-line);
 }
 .mast a,.mast button {
-  display:inline-flex; align-items:center; min-height:44px; gap:9px; color:inherit;
-  font:450 15px/1.2 var(--studio-sans); text-decoration:none; white-space:nowrap; hyphens:none;
+  display:inline-flex; align-items:center; min-height:44px; gap:8px; color:inherit;
+  font:500 14px/1.2 var(--pz-sans); text-decoration:none; white-space:nowrap; hyphens:none;
+  transition:background .16s,color .16s;
 }
 .mark {
-  display:inline-flex; align-items:center; white-space:nowrap; gap:.32em; letter-spacing:-.07em;
-  font:650 clamp(25px,2.2vw,38px)/1 var(--studio-sans);
+  display:inline-flex; align-items:center; white-space:nowrap; gap:.3em; letter-spacing:-.072em;
+  font:650 clamp(25px,2.1vw,32px)/1 var(--pz-sans);
 }
-.mark svg { color:var(--accent,#b5222f); width:1.48em; height:1.4em; }
-.mast nav { display:flex; gap:clamp(4px,1.35vw,30px); }
-.mast nav a { padding-inline:13px; border-radius:12px; }
-.mast .account { order:1; font-weight:500; padding-inline:10px; margin-right:-10px; border-radius:12px; }
-header.mast button.toggle { display:none; }
+.mark svg { color:var(--pz-accent); width:1.42em; height:1.35em; }
+.mast nav { display:flex; gap:clamp(2px,.55vw,10px); margin-inline:auto; }
+.mast nav a,.mast .account { padding-inline:10px; border-radius:var(--pz-button); }
+.mast .account { order:1; }
+.mast[data-compact=true] .account { margin-right:-10px; }
+.mast .start,.mast nav .mobileStart { order:2; color:white; background:var(--pz-accent); border-radius:var(--pz-button); padding-inline:18px; }
+header.mast button.toggle,.mast nav .mobileStart { display:none; }
 @media (hover:hover) {
-  .mast nav a:hover,.mast .account:hover,.mast button:hover { background:#5215250b; color:#a51d2e; }
+  .mast nav a:hover,.mast .account:hover,.mast button:hover { background:var(--pz-tint); color:var(--pz-hover); }
+  .mast .start:hover,.mast nav .mobileStart:hover { background:var(--pz-hover); color:white; }
 }
-@media (max-width:840px) {
-  .mast { min-height:62px; }
-  .mark { font-size:clamp(21px,6.2vw,26px); }
-  .mast .account,header.mast button.toggle { justify-content:center; width:44px; }
-  .mast .account { margin:0 0 0 auto; }
+@media (max-width:1180px) {
   .mast .account span { display:none; }
-  header.mast button.toggle { order:2; display:flex; background:none; border:none; margin:0 -8px 0 0; padding:0; cursor:pointer; }
+  .mast .account { width:44px; justify-content:center; }
+}
+@media (max-width:1050px) {
+  .mast { min-height:68px; gap:4px; }
+  .mark { font-size:clamp(21px,6.2vw,26px); }
+  .mast[data-compact] .account { margin:0 0 0 auto; }
+  header.mast button.toggle { order:3; display:flex; border-radius:12px; background:none; border:none; justify-content:center; width:44px; margin:0 -8px 0 0; padding:0; cursor:pointer; }
   .mast nav {
-    position:absolute; inset:100% -1% auto; background:#fffdf9; padding:10px; border:1px solid #4f19181c;
-    display:none; box-shadow:0 16px 35px #41110617; border-radius:14px;
+    position:absolute; inset:100% 0 auto; background:white; padding:10px; border:1px solid var(--pz-line);
+    display:none; box-shadow:0 16px 35px #41110617; border-radius:var(--pz-radius);
   }
   .mast nav[data-open=true] { display:grid; }
-  .mast nav a { min-height:50px; font-size:18px; }
+  .mast nav a { min-height:48px; font-size:16px; }
 }
-@media (max-height:720px) and (max-width:840px) { .mast { min-height:54px; } }
+@media (max-width:620px) {
+  .mast { min-height:62px; }
+  .mast .start { display:none; }
+  .mast nav .mobileStart { display:flex; justify-content:center; }
+}

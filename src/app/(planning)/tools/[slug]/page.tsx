@@ -22,12 +22,14 @@ export async function generateMetadata(props: Props) {
 export default async function ToolPage(props: Props) {
   const tool = await getTool(props);
   const related = articles.find(item => item.tool === (tool.slug === "drinks" ? "budget" : tool.slug));
-  return <>
-    <div className={s.workbench}>
-      <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17}/> Все инструменты</Link>
-      <h1>{tool.title}</h1>
-      <Planner key={tool.slug} tool={tool.slug}/>
-      {related && <Link prefetch={false} className={s.back} href={"/articles/" + related.slug}>{related.title} <ArrowRight size={18}/></Link>}
-    </div>
-  </>;
+  return <div className={s.workbench}>
+    <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17} aria-hidden/> Все инструменты</Link>
+    <h1>{tool.title}</h1>
+    <Planner key={tool.slug} tool={tool.slug}/>
+    {related && <Link prefetch={false} className={s.related} href={"/articles/" + related.slug}>
+      <span>Статья по теме</span>
+      <strong>{related.title}</strong>
+      <ArrowRight size={22} aria-hidden/>
+    </Link>}
+  </div>;
 }

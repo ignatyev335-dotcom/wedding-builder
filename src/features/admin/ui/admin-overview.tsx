@@ -1,5 +1,5 @@
 import {
-  ArrowRight, ChevronDown, Database, Eye, FlaskConical, MailCheck, PanelsTopLeft, RefreshCw, Users,
+  ArrowRight, ChartNoAxesCombined, ChevronDown, Database, Eye, FlaskConical, MailCheck, PanelsTopLeft, RefreshCw, Send, Users,
 } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -150,7 +150,7 @@ function Status({ totals, mode }: Pick<AdminOverviewProps, "mode"> & {totals: Ad
     { name:"Опубликованы", value:published, filter:"PUBLISHED" },
     { name:"В архиве", value:archived, filter:"ARCHIVED" },
   ];
-  return <section className={s.panel} aria-label="Статусы приглашений">
+  return <section className={s.panel + " " + s.status} aria-label="Статусы приглашений">
     <h2>Приглашения</h2>
     <p className={s.note}>{sites ? numbers(published) + " опубликовано из " + numbers(sites) + " созданных." : "Приглашений пока нет."}</p>
     {sites > 0 && <div className={s.share}>
@@ -233,11 +233,11 @@ export function AdminOverview(props: AdminOverviewProps) {
       {props.telegram === "Ошибка отправки" && <Link href="/admin/dashboard?section=telegram">Проверить отправку в Telegram</Link>}
     </div>}
     {mode === "live" && <nav className={s.services} aria-label="Состояние и отчёты">
-      <a href="#admin-health">База данных <b>{health ? databaseStatus[health.database] : "Нет данных"}</b><ChevronDown size={16} aria-hidden/></a>
-      <Link prefetch={false} href="/admin/dashboard?section=telegram">Telegram <b>{props.telegram ?? "Нет данных"}</b><ArrowRight size={16} aria-hidden/></Link>
-      <Link prefetch={false} href="/admin/dashboard?section=insights&report=traffic">Яндекс Метрика <b>Открыть отчёт</b><ArrowRight size={16} aria-hidden/></Link>
+      <a href="#admin-health"><Database size={20} aria-hidden/>База данных <b>{health ? databaseStatus[health.database] : "Нет данных"}</b><ChevronDown size={16} aria-hidden/></a>
+      <Link prefetch={false} href="/admin/dashboard?section=telegram"><Send size={20} aria-hidden/>Telegram <b>{props.telegram ?? "Нет данных"}</b><ArrowRight size={16} aria-hidden/></Link>
+      <Link prefetch={false} href="/admin/dashboard?section=insights&report=traffic"><ChartNoAxesCombined size={20} aria-hidden/>Яндекс Метрика <b>Открыть отчёт</b><ArrowRight size={16} aria-hidden/></Link>
     </nav>}
-    {props.children && <div className={s.gridPair}>
+    {props.children && <div className={s.gridPair + " " + s.recent}>
       {props.children}
       {metrics && <Status totals={metrics.totals} mode={mode}/>}
     </div>}

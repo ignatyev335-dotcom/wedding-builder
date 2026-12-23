@@ -1,16 +1,45 @@
 .shelf {
-  scroll-margin-top: 80px;
-  min-width: 0;
-  background: #fffefa;
-  padding: 22px 18px 10px;
-  border: 1px solid var(--studio-rule);
-  border-radius: 12px;
-  color: #233e36;
+  scroll-margin-top:80px;
+  min-width:0;
+  padding:24px 20px 8px;
+  border:1px solid var(--pz-line);
+  border-radius:var(--pz-radius);
+  background:var(--pz-surface);
+  color:var(--pz-ink);
+  font:400 15px/1.5 var(--pz-sans);
 }
-.shelf h2 { font: 400 21px/1.26 var(--studio-display); letter-spacing: -.03em; }
-.shelf p { margin: 7px 0 16px; font-size: 13px; color: #586661; }
-.shelf a { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; min-height: 64px; padding: 10px 0; border-top: 1px solid #deded5; font: 500 15px/1.4 var(--studio-sans); color: inherit; }
-.shelf small { display:flex; flex-wrap:wrap; align-items:center; gap:3px; color:#57635b; font-size:13px; margin-top:3px; }
-.shelf i { width:13px; height:13px; border-radius:50%; border:1px solid #0001; }
-.shelf i:first-child { margin-left:4px; }
-.shelf a:hover { color: #92533f; }
+.shelf h2 { margin:0; font:550 21px/1.2 var(--pz-sans); letter-spacing:-.03em; }
+.shelf p { margin:8px 0 20px; font-size:14px; color:var(--pz-muted); }
+.shelf a {
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto;
+  gap:12px;
+  align-items:center;
+  min-height:64px;
+  padding-block:12px;
+  border-top:1px solid var(--pz-line);
+  font-weight:500;
+  color:inherit;
+  text-decoration:none;
+}
+.shelf svg { color:var(--pz-accent); }
+.shelf small {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:4px;
+  margin-top:4px;
+  font-size:14px;
+  font-weight:400;
+  font-variant-numeric:tabular-nums;
+  color:var(--pz-muted);
+}
+.shelf i { width:14px; height:14px; border-radius:50%; border:1px solid #2c21271a; }
+.shelf a:focus-visible { outline:2px solid var(--pz-accent); outline-offset:2px; }
+@media (hover:hover) {
+  .shelf a:hover { color:var(--pz-hover); }
+}
+@media (max-width:480px) {
+  .shelf { padding:20px 16px 8px; }
+  .shelf a { gap:8px; }
+}

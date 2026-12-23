@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef, useMemo } from "react";
-import { Download, Plus, X, Lock, LockOpen, ArrowRight, Check, Save } from "lucide-react";
+import { Download, Plus, X, Lock, LockOpen, ArrowDown, ArrowRight, Check, ChevronDown, Save } from "lucide-react";
 import { quantity, settlement, deadline } from "./math";
 import { localKey, estimate, rub, shopping, tasks, palettes, swatches, planLabel, type Tool, type Values, type Saved } from "./plan";
 import { readDraft, usePlans } from "./planning-shelf";
@@ -104,13 +104,16 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
       <button onClick={() => { setBase(conflict); setImported(false); change(conflict.values); setConflict(null); }}>Открыть из кабинета</button>
       <button onClick={() => { setBase(conflict); setConflict(null); }}>Оставить мою</button>
     </div>}
-    {tool !== "palette" && <div className={s.live} aria-live="polite">
+    {tool !== "palette" && <a className={s.live} href="#plan-result" aria-live="polite">
       {planLabel(tool, values) || (tool === "budget" ? "Всего расходов: 0 ₽" : tool === "drinks" ? "Покупки: 0 шт." : "Готово 0 из " + tasks(values).all.length)}
-    </div>}
+      <ArrowDown size={18} aria-hidden/>
+    </a>}
     <fieldset disabled={busy || !!conflict}>
-      {tool === "drinks" && Number(count) > 0 && <button className={s.quick}
-        onClick={() => change({ ...values, "0:0": count!, "1:0": count! })}>Вода и сок для всех из сметы ({count})</button>}
-      <Widget values={values} update={patch => change({ ...values, ...patch })}/>
+      <div className={s.workspace}>
+        {tool === "drinks" && Number(count) > 0 && <button className={s.quick}
+          onClick={() => change({ ...values, "0:0": count!, "1:0": count! })}>Вода и сок для всех из сметы ({count})</button>}
+        <Widget values={values} update={patch => change({ ...values, ...patch })}/>
+      </div>
     </fieldset>
     {dirty && <button className={s.action} disabled={busy || !!conflict} onClick={persist}>Сохранить в кабинете</button>}
     <div className={s.storage}>
@@ -128,7 +131,7 @@ function Amount({ label, value, onChange, max = 99999999 }: {
 }) {
   const [warn, setWarn] = useState(false);
   return <label className={s.amount}>{label}
-    <input type="text" inputMode="numeric" value={value} placeholder="0" onChange={event => {
+    <input type="text" inputMode="numeric" aria-invalid={warn} value={value} placeholder="0" onChange={event => {
       const input = event.target.value.replace(/\s/g, "");
       const valid = quantity(input, max) !== null;
       setWarn(!valid);
@@ -151,42 +154,46 @@ function Estimate({ values, update }: Form) {
   const payment = over ? "Переплата: " + rub(over) : "К оплате: " + rub(due);
   const perGuest = guests ? "На человека: " + rub(Math.round(total / guests)) : "";
   return <>
-    <div className={s.grid}>
-      {fields.map((label, i) => <Amount key={label} label={label}
-        value={values[i] ?? ""} max={i === 1 ? 10000 : undefined} onChange={v => update({ [i]: v })}/>)}
-      <Amount label="Уже оплачено, ₽" value={values.paid ?? ""} onChange={paid => update({ paid })}/>
-    </div>
-    <div className={s.summary} aria-live="polite" data-over={balance < 0 && limit > 0}>
-      <span>Всего расходов</span><strong>{rub(total)}</strong>
-      {limit > 0 && <progress aria-label="Расходы от бюджета" max={limit} value={Math.min(total,limit)}/>}
-      <span>Банкет: {rub(banquet)}{service > 0 && " + " + rub(service) + " за обслуживание"}</span>
-      {perGuest && <span>{perGuest}</span>}
-      {result && <b>{result}</b>}
-      <b>{payment}</b>
-    </div>
-    <div className={s.grid}>
-      <Amount label="Обслуживание, %" max={100} value={values.service ?? ""} onChange={service => update({ service })}/>
-      <div className={s.figure}>Банкет с обслуживанием<strong>{rub(banquet + service)}</strong></div>
-    </div>
-    <section>
-      <h2>Кроме банкета</h2>
+    <div className={s.fields}>
+      <h2>Бюджет и банкет</h2>
       <div className={s.grid}>
-        {rows.map(({name,id}) => <div key={id} className={s.expense}>
-          <Amount label={name + ", ₽"} value={values[id] ?? ""} onChange={v => update({ [id]: v })}/>
-          {id.startsWith("cost:") && <button aria-label={"Удалить: " + name} onClick={() => update({[id]:"", [id.replace("cost:","expense:")]:""})}><X size={16}/></button>}
-        </div>)}
+        {fields.map((label, i) => <Amount key={label} label={label}
+          value={values[i] ?? ""} max={i === 1 ? 10000 : undefined} onChange={v => update({ [i]: v })}/>)}
+        <Amount label="Уже оплачено, ₽" value={values.paid ?? ""} onChange={paid => update({ paid })}/>
+        <Amount label="Обслуживание, %" max={100} value={values.service ?? ""} onChange={service => update({ service })}/>
+        <div className={s.figure}>Банкет с обслуживанием<strong>{rub(banquet + service)}</strong></div>
       </div>
-      <form className={s.add} onSubmit={e => {
-        e.preventDefault();
-        if (!custom.trim()) return;
-        update({ ["expense:" + Date.now()]: custom.trim() });
-        setCustom("");
-      }}>
-        <input aria-label="Новая статья расходов" placeholder="Например, торт" maxLength={60} value={custom} onChange={e => setCustom(e.target.value)}/>
-        <button className={s.action} aria-label="Добавить расход" disabled={!custom.trim()}><Plus size={20}/></button>
-      </form>
-    </section>
-    <Copy text={[summary.trim(), perGuest, "Оплачено: " + rub(paid), payment].filter(Boolean).join("\n")} label="Скопировать смету"/>
+      <section>
+        <h2>Кроме банкета</h2>
+        <div className={s.grid}>
+          {rows.map(({name,id}) => <div key={id} className={s.expense}>
+            <Amount label={name + ", ₽"} value={values[id] ?? ""} onChange={v => update({ [id]: v })}/>
+            {id.startsWith("cost:") && <button aria-label={"Удалить: " + name} onClick={() => update({[id]:"", [id.replace("cost:","expense:")]:""})}><X size={16}/></button>}
+          </div>)}
+        </div>
+        <form className={s.add} onSubmit={e => {
+          e.preventDefault();
+          if (!custom.trim()) return;
+          update({ ["expense:" + Date.now()]: custom.trim() });
+          setCustom("");
+        }}>
+          <input aria-label="Новая статья расходов" placeholder="Например, торт" maxLength={60} value={custom} onChange={e => setCustom(e.target.value)}/>
+          <button className={s.action} aria-label="Добавить расход" disabled={!custom.trim()}><Plus size={20}/></button>
+        </form>
+      </section>
+    </div>
+    <aside id="plan-result" className={s.summary} aria-label="Смета" data-over={balance < 0 && limit > 0}>
+      <div aria-live="polite">
+        <h2>Всего расходов</h2>
+        <strong>{rub(total)}</strong>
+        {limit > 0 && <progress aria-label="Расходы от бюджета" max={limit} value={Math.min(total,limit)}/>}
+        {result && <b>{result}</b>}
+        <span>Банкет: {rub(banquet)}{service > 0 && " + " + rub(service) + " за обслуживание"}</span>
+        {perGuest && <span>{perGuest}</span>}
+        <b>{payment}</b>
+      </div>
+      <Copy text={[summary.trim(), perGuest, "Оплачено: " + rub(paid), payment].filter(Boolean).join("\n")} label="Скопировать смету"/>
+    </aside>
   </>;
 }
 
@@ -197,32 +204,36 @@ function Drinks({ values, update }: Form) {
     (r.price ? " · " + rub(r.count! * r.price) : ""));
   const price = (partial ? "По указанным ценам: " : "К покупке: ") + rub(cost);
   return <>
-    <div className={s.summary} aria-live="polite">
-      <span>Список покупок</span>
-      {incomplete.length ? <b>Проверьте порции и объёмы: {incomplete.map(r => r.name).join(", ")}</b> :
-        units ? <><strong>{units} шт. · {liters.toLocaleString("ru-RU")} л</strong>
-        {result.map(line => <span key={line}>{line}</span>)}{cost > 0 && <b>{price}</b>}</> : "Укажите число гостей хотя бы для одного напитка"}
-    </div>
-    <Amount label="Запас на все напитки, %" max={100} value={values.reserve ?? ""} onChange={reserve => update({ reserve })}/>
-    <p>Для алкоголя учитывайте только взрослых. Введите цену за бутылку, чтобы посчитать расходы.</p>
-    {rows.map(({ name, amounts, count }, i) => <section key={name}>
-      <h2>{name} <small>{count === null ? "Проверьте поля" : count ? count + " бут." : ""}</small></h2>
-      <div className={s.grid}>
-        {["Человек", "Порций на одного"].map((label, j) =>
-          <Amount label={label} key={label} value={amounts[j]} max={j ? 100 : 10000}
-            onChange={v => update({ [i + ":" + j]: v })}/>)}
-      </div>
-      <Amount label="Цена за бутылку, ₽" value={amounts[4]} max={999999} onChange={v => update({[i + ":4"]:v})}/>
-      <details>
-        <summary>Порция {amounts[2] || 0} мл · бутылка {amounts[3] || 0} мл</summary>
-        <div className={s.grid}>
-          {["Порция, мл", "Бутылка, мл"].map((label, j) =>
-            <Amount label={label} key={label} value={amounts[j + 2]} max={10000}
-              onChange={v => update({ [i + ":" + (j + 2)]: v })}/>)}
+    <div className={s.fields}>
+      <Amount label="Запас на все напитки, %" max={100} value={values.reserve ?? ""} onChange={reserve => update({ reserve })}/>
+      <p>Для алкоголя учитывайте только взрослых. Введите цену за бутылку, чтобы посчитать расходы.</p>
+      {rows.map(({ name, amounts, count }, i) => <section key={name}>
+        <h2>{name} <small>{count === null ? "Проверьте поля" : count ? count + " бут." : ""}</small></h2>
+        <div className={s.portions}>
+          {["Человек", "Порций на одного"].map((label, j) =>
+            <Amount label={label} key={label} value={amounts[j]} max={j ? 100 : 10000}
+              onChange={v => update({ [i + ":" + j]: v })}/>)}
+          <Amount label="Цена за бутылку, ₽" value={amounts[4]} max={999999} onChange={v => update({[i + ":4"]:v})}/>
         </div>
-      </details>
-    </section>)}
-    {result.length > 0 && !incomplete.length && <Copy text={[...result, cost ? price : ""].join("\n").trim()} label="Скопировать список"/>}
+        <details>
+          <summary>Порция {amounts[2] || 0} мл · бутылка {amounts[3] || 0} мл <ChevronDown size={16} aria-hidden/></summary>
+          <div className={s.grid}>
+            {["Порция, мл", "Бутылка, мл"].map((label, j) =>
+              <Amount label={label} key={label} value={amounts[j + 2]} max={10000}
+                onChange={v => update({ [i + ":" + (j + 2)]: v })}/>)}
+          </div>
+        </details>
+      </section>)}
+    </div>
+    <aside id="plan-result" className={s.summary} aria-label="Покупки">
+      <div aria-live="polite">
+        <h2>Список покупок</h2>
+        {incomplete.length ? <b>Проверьте порции и объёмы: {incomplete.map(r => r.name).join(", ")}</b> :
+          units ? <><strong>{units} шт. · {liters.toLocaleString("ru-RU")} л</strong>
+          {result.map(line => <span key={line}>{line}</span>)}{cost > 0 && <b>{price}</b>}</> : "Укажите число гостей хотя бы для одного напитка"}
+      </div>
+      {result.length > 0 && !incomplete.length && <Copy text={[...result, cost ? price : ""].join("\n").trim()} label="Скопировать список"/>}
+    </aside>
   </>;
 }
 
@@ -246,39 +257,44 @@ function Checklist({ values, update }: Form) {
   const list = visible.map(group => [group.title, ...group.items.map(({ id, label }) =>
     (done(id) ? "✓ " : "□ ") + label + (values["date:" + id] ? " · до " + values["date:" + id].split("-").reverse().join(".") : ""))].join("\n")).join("\n\n");
   return <>
-    <label className={s.amount}>Дата свадьбы
-      <input type="date" value={date} max="9999-12-31" onChange={e => update({ wedding: e.target.value })}/>
-    </label>
-    <div className={s.summary}>
-      <span aria-live="polite">Готово: {progress} из {all.length}</span>
-      <progress aria-label="Готовность" value={progress} max={all.length}/>
+    <div className={s.fields}>
+      <label className={s.amount}>Дата свадьбы
+        <input type="date" value={date} max="9999-12-31" onChange={e => update({ wedding: e.target.value })}/>
+      </label>
+      {date && <p>Примерные сроки для этапов рассчитаны от даты свадьбы.</p>}
+      <div className={s.task}>
+        <label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)}/>Только оставшиеся дела</label>
+      </div>
+      <form className={s.add} onSubmit={e => {
+        e.preventDefault();
+        if (!task.trim()) return;
+        update({ ["item:" + Date.now()]: task.trim() });
+        setTask("");
+      }}>
+        <input placeholder="Новое дело" aria-label="Новое дело" value={task} maxLength={140} onChange={e => setTask(e.target.value)}/>
+        <button className={s.action} aria-label="Добавить дело" disabled={!task.trim()}><Plus size={20}/></button>
+      </form>
+      {!visible.length && <p>Все дела выполнены. Снимите фильтр, чтобы увидеть весь список.</p>}
+      {visible.map(({ title, items }) => <section key={title}>
+        <h2>{title}</h2>
+        {items.map(({ id, label }) => <div className={s.task} key={id}>
+          <label><input type="checkbox" checked={done(id)} onChange={e => update({ ["done:" + id]: e.target.checked ? "yes" : "" })}/>
+            <span>{label}</span></label>
+          {id.startsWith("item:") && <><input aria-label={"Срок: " + label} type="date" max="9999-12-31"
+            value={values["date:" + id] ?? ""} onChange={e => update({ ["date:" + id]: e.target.value })}/>
+            <button aria-label={"Удалить: " + label}
+            onClick={() => update({ [id]: "", ["done:" + id]: "", ["date:" + id]: "" })}><X size={18}/></button></>}
+        </div>)}
+      </section>)}
     </div>
-    <div className={s.task}>
-      <label><input type="checkbox" checked={pending} onChange={e => setPending(e.target.checked)}/>Только оставшиеся дела</label>
-    </div>
-    <form className={s.add} onSubmit={e => {
-      e.preventDefault();
-      if (!task.trim()) return;
-      update({ ["item:" + Date.now()]: task.trim() });
-      setTask("");
-    }}>
-      <input placeholder="Новое дело" aria-label="Новое дело" value={task} maxLength={140} onChange={e => setTask(e.target.value)}/>
-      <button className={s.action} aria-label="Добавить дело" disabled={!task.trim()}><Plus size={20}/></button>
-    </form>
-    {date && <p>Примерные сроки для этапов рассчитаны от даты свадьбы.</p>}
-    {!visible.length && <p>Все дела выполнены. Снимите фильтр, чтобы увидеть весь список.</p>}
-    {visible.map(({ title, items }) => <section key={title}>
-      <h2>{title}</h2>
-      {items.map(({ id, label }) => <div className={s.task} key={id}>
-        <label><input type="checkbox" checked={done(id)} onChange={e => update({ ["done:" + id]: e.target.checked ? "yes" : "" })}/>
-          <span>{label}</span></label>
-        {id.startsWith("item:") && <><input aria-label={"Срок: " + label} type="date" max="9999-12-31"
-          value={values["date:" + id] ?? ""} onChange={e => update({ ["date:" + id]: e.target.value })}/>
-          <button aria-label={"Удалить: " + label}
-          onClick={() => update({ [id]: "", ["done:" + id]: "", ["date:" + id]: "" })}><X size={18}/></button></>}
-      </div>)}
-    </section>)}
-    {list && <Copy label={pending ? "Скопировать оставшиеся дела" : "Скопировать дела"} text={list}/>}
+    <aside id="plan-result" className={s.summary} aria-label="Готовность">
+      <div aria-live="polite">
+        <h2>Выполнено дел</h2>
+        <strong>{progress} из {all.length}</strong>
+        <progress aria-label="Готовность" value={progress} max={all.length}/>
+      </div>
+      {list && <Copy label={pending ? "Скопировать оставшиеся дела" : "Скопировать дела"} text={list}/>}
+    </aside>
   </>;
 }
 
@@ -313,29 +329,33 @@ function Palette({ values, update }: Form) {
     link.click();
   }
   return <>
-    <h2>Сочетания оттенков</h2>
-    <div className={s.presets}>
-      {palettes.map(item => <button key={item.title} aria-pressed={item.colors.join() === colors.join()}
-        disabled={colors.every((_, i) => values["locked:" + i])}
-        onClick={() => update(Object.fromEntries([...item.colors.entries()].filter(([i]) => !values["locked:" + i])))}>
-        <span>{item.colors.map(color => <i key={color} style={{ backgroundColor: color }}/>)}</span>
-        {item.title}
-      </button>)}
+    <div className={s.fields}>
+      <h2>Сочетания оттенков</h2>
+      <div className={s.presets}>
+        {palettes.map(item => <button key={item.title} aria-pressed={item.colors.join() === colors.join()}
+          disabled={colors.every((_, i) => values["locked:" + i])}
+          onClick={() => update(Object.fromEntries([...item.colors.entries()].filter(([i]) => !values["locked:" + i])))}>
+          <span>{item.colors.map(color => <i key={color} style={{ backgroundColor: color }}/>)}</span>
+          {item.title}
+        </button>)}
+      </div>
+      <p>Нажмите на цвет, чтобы изменить его. Замок закрепит оттенок при смене палитры.</p>
+      <div className={s.colors}>
+        {colors.map((color, i) => <label key={i} style={{ backgroundColor: color }}>
+          <input aria-label={"Оттенок " + (i + 1)} type="color" value={color} onChange={e => update({ [i]: e.target.value })}/>
+        </label>)}
+      </div>
+      <div className={s.codes}>{colors.map((color, i) => <button key={i} aria-pressed={!!values["locked:" + i]} aria-label={"Закрепить оттенок " + (i + 1)}
+        onClick={() => update({ ["locked:" + i]: values["locked:" + i] ? "" : "yes" })}>
+          {values["locked:" + i] ? <Lock size={16}/> : <LockOpen size={16}/>}{color.toUpperCase()}</button>)}</div>
+      <label className={s.amount}>Подпись для гостей
+        <input type="text" maxLength={54} value={caption} onChange={e => update({ caption: e.target.value })}/>
+      </label>
     </div>
-    <p>Меняйте оттенки касанием. Закройте замок под цветом, чтобы сохранить его при смене сочетания.</p>
-    <div className={s.colors}>
-      {colors.map((color, i) => <label key={i} style={{ backgroundColor: color }}>
-        <input aria-label={"Оттенок " + (i + 1)} type="color" value={color} onChange={e => update({ [i]: e.target.value })}/>
-      </label>)}
-    </div>
-    <div className={s.codes}>{colors.map((color, i) => <button key={i} aria-pressed={!!values["locked:" + i]} aria-label={"Закрепить оттенок " + (i + 1)}
-      onClick={() => update({ ["locked:" + i]: values["locked:" + i] ? "" : "yes" })}>
-        {values["locked:" + i] ? <Lock size={16}/> : <LockOpen size={16}/>}{color.toUpperCase()}</button>)}</div>
-    <label className={s.amount}>Подпись для гостей
-      <input type="text" maxLength={54} value={caption} onChange={e => update({ caption: e.target.value })}/>
-    </label>
-    <canvas className={s.preview} ref={canvasRef} width={1200} height={760} aria-label="Предпросмотр палитры для гостей"/>
-    <button className={s.action} onClick={download}><Download size={18}/> Скачать палитру PNG</button>
-    <Copy text={colors.join(", ")} label="Скопировать коды цветов"/>
+    <aside className={s.preview} aria-label="Открытка для гостей">
+      <canvas ref={canvasRef} width={1200} height={760} aria-label="Предпросмотр палитры для гостей"/>
+      <button className={s.action} onClick={download}><Download size={18}/> Скачать палитру PNG</button>
+      <Copy text={colors.join(", ")} label="Скопировать коды цветов"/>
+    </aside>
   </>;
 }

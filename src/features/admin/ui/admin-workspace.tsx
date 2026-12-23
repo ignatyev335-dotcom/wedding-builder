@@ -2,15 +2,16 @@ import { ArrowUpRight, FlaskConical, LogOut, PanelsTopLeft } from "lucide-react"
 import Link from "next/link";
 import type { ReactNode } from "react";
 
+import { Wordmark } from "@/features/landing/site-header";
 import { AdminMobileMenu } from "./admin-mobile-menu";
 import { AdminLogoutButton } from "./admin-logout-button";
 import { demoHref, workspaceGroups, workspaceHref, type WorkspaceSection } from "./workspace-nav";
 import s from "./workspace.module.css";
 
-export function AdminBrand({ href = "/admin/dashboard" }: { href?: string }) {
+export function AdminBrand({ href = "/" }: { href?: string }) {
   return (
     <Link href={href} className={s.brand} prefetch={false}>
-      <strong>пара зовёт.</strong>
+      <Wordmark />
     </Link>
   );
 }
@@ -37,7 +38,6 @@ function Navigation({ active, demo, compact = false }: { active: Area; demo: boo
 }
 
 export function AdminWorkspace({ active, children, demo = false }: { active: Area; children: ReactNode; demo?: boolean }) {
-  const home = demo ? "/admin/demo" : "/admin/dashboard";
   const actions = <>
     <Link className={s.openSite} href="/" target="_blank" rel="noreferrer">Сайт <ArrowUpRight size={14} aria-hidden/></Link>
     {demo ? <Link className={s.logout} href="/admin" prefetch={false}><LogOut size={15} aria-hidden/> Выйти</Link> : <AdminLogoutButton />}
@@ -46,14 +46,14 @@ export function AdminWorkspace({ active, children, demo = false }: { active: Are
     <div data-admin-workspace="" className={s.workspace}>
       <a href="#admin-main" className={s.skip}>К содержимому</a>
       <aside className={s.rail} aria-label="Панель управления">
-        <AdminBrand href={home} />
+        <AdminBrand />
         {demo && <span className={s.demoLabel}><FlaskConical size={14} aria-hidden/>Учебные данные</span>}
         <Navigation active={active} demo={demo} />
         <div className={s.railFoot}>{actions}</div>
       </aside>
       <div className={s.surface}>
         <header className={s.mobileHeader}>
-          <div className={s.topbar}><AdminBrand href={home}/>{actions}</div>
+          <div className={s.topbar}><AdminBrand />{actions}</div>
           <div className={s.shortcuts}>
             {workspaceGroups[0].sections.map(({id, icon: Icon, label}) =>
               <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} prefetch={false}

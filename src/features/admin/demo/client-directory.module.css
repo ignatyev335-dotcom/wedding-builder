@@ -1,9 +1,23 @@
+.search { display:grid; gap:8px; width:100%; min-width:0; font-size:14px; font-weight:500; }
+.search input {
+  width:100%; min-width:0; min-height:48px; padding:8px 12px;
+  border:1px solid var(--line); border-radius:var(--control); font-size:16px; font-weight:400;
+}
+.filters { display:flex; flex-wrap:wrap; gap:4px; }
+.filters button { min-height:44px; padding:8px 12px; color:var(--muted); font-size:14px; border-radius:var(--control); }
+.filters button:hover { background:var(--paper); }
+.filters button[aria-pressed=true] { background:var(--ink); color:white; }
+@media (max-width:520px) {
+  .filters { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .filters button { padding-inline:4px; font-size:13px; }
+}
+
 .table {
   width: 100%;
   min-width: 0;
   border-collapse: collapse;
   table-layout: fixed;
-  font-size: 13px;
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
@@ -13,15 +27,15 @@
 }
 
 .table th:first-child { width: 51%; }
-.table thead { color: var(--muted, #52647a); background: #edf2fa; }
-.table tbody tr { border-bottom: 1px solid var(--line, #dce3ed); }
-.table tbody th { vertical-align: middle; font-weight: 650; }
+.table thead { color: var(--muted); background: var(--paper); }
+.table tbody tr { border-bottom: 1px solid var(--line); }
+.table tbody th { vertical-align: middle; font-weight: 550; }
 .table tbody td { vertical-align: middle; }
 
 .table small {
   display: block;
   margin-top: 3px;
-  color: var(--muted, #52647a);
+  color: var(--muted);
   font-size: 12px;
   font-weight: 400;
 }
@@ -35,7 +49,7 @@
 }
 
 .projectCount {
-  color: var(--muted, #52647a);
+  color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
 
@@ -44,14 +58,14 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 5px 8px;
-  border-radius: 7px;
-  color: var(--green, #334fc2);
-  font-weight: 650;
+  padding: 8px;
+  border-radius: var(--control);
+  color: var(--green);
+  font-weight: 550;
 }
 
 .listLink svg { flex: 0 0 auto; }
-.listLink:hover { background: #edf2fa; }
+.listLink:hover { background: var(--paper); }
 .listLink:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
 .ownerBanner {
@@ -62,17 +76,17 @@
   gap: 6px 12px;
   margin-bottom: 14px;
   padding: 7px 10px;
-  border: 1px solid var(--line, #dce3ed);
-  border-radius: 8px;
-  background: #f5f8fc;
-  font-size: 13px;
+  border: 1px solid var(--line);
+  border-radius: var(--control);
+  background: var(--paper);
+  font-size: 14px;
   overflow-wrap: anywhere;
 }
 
-.ownerBanner strong { color: var(--ink, #17273b); }
+.ownerBanner strong { color: var(--ink); }
 
 @media (max-width: 380px) {
   .projectCell { column-gap: 5px; }
-  .listLink { padding-inline: 3px; font-size: 12px; white-space: nowrap; overflow-wrap: normal; }
+  .listLink { padding-inline: 3px; font-size: 12px; white-space: normal; }
   .listLink svg { display: none; }
 }

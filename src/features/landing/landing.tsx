@@ -1,18 +1,25 @@
 import { MenuLabel } from "@/features/search/menu-label";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowUpRight, ClipboardCheck, GlassWater, Palette, Plus, Wallet } from "lucide-react";
 import { showcase, demoCover, type Catalogue } from "@/features/onboarding/lib/demo-content";
 import { themesFor, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
-import { CoverTrial } from "./cover-trial";
+import { CoverTrial, StartLink } from "./cover-trial";
 import { GuestStory } from "./guest-story";
 import { Envelope, PageMotion } from "./motion";
-import { SiteHeader, Wordmark } from "./site-header";
+import { Wordmark } from "./site-header";
 import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
+const planning = [
+  ["budget", Wallet, "Бюджет", "Сколько останется после оплаты банкета"],
+  ["drinks", GlassWater, "Напитки", "Сколько бутылок заказать на стол"],
+  ["checklist", ClipboardCheck, "Чек-лист", "Что уже сделано и что ещё успеть"],
+  ["palette", Palette, "Палитра", "Как показать гостям цвета дресс-кода"],
+] as const;
+
 const questions = [
   ["Сколько стоит приглашение?", "Создание, публикация и сбор ответов гостей бесплатны. Музыка, личные ссылки и обновления приглашения тоже включены."],
   ["Нужна ли регистрация?", "Начать можно без регистрации. Чтобы продолжить на другом устройстве, сначала войдите в кабинет в том браузере, где создали приглашение."],
@@ -30,28 +37,41 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
     const demo = showcase(item, entry?.demo);
     return {
       slug: item.slug, name: item.name, cover: demoCover(demo, entry?.layout),
-      snapshot: demo.galleryPhotos?.[0],
     };
   });
   return <main className={s.page} id="top" data-collection="lake">
     <ProductPreviewBridge screen="landing"/>
     <PageMotion/>
-    <SiteHeader/>
-    <CoverTrial styles={styles} copy={copy}/>
-    <section className={s.spread} id="how" data-product-section="how">
+    <CoverTrial styles={styles} copy={copy} example={
+      <GuestStory slug={theme.slug} date={sample.weddingDate} events={sample.timelineEvents}
+        venue={sample.venueName} palette={sample.colorPalette}/>
+    }>
+    <section className={s.spread} id="send" data-product-section="how">
       <Envelope/>
       <div>
-        <p className={s.label}>Как это работает</p>
-        <h2>Письмо <em>для своих</em></h2>
-        <p>Добавьте любимую фотографию и песню, расскажите, как вы познакомились. Оставьте только те разделы, которые нужны вашей паре.</p>
-        <p>Проверьте, как всё выглядит на телефоне, и опубликуйте сайт. В семейный чат можно отправить общую ссылку, а для каждого гостя создать именную.</p>
+        <p className={s.label}>Именные приглашения</p>
+        <h2>«Дорогие <em>Аня и Илья!»</em></h2>
+        <p>Пишите каждому так, как обращаетесь в жизни. По личной ссылке гость сразу увидит своё имя, а в анкете ему не придётся представляться заново.</p>
+        <p>Для семейного чата есть общая ссылка. А для ведущего, фотографа и координатора можно собрать отдельный закрытый план дня.</p>
         <Link className={s.lineLink} href={"/demo/" + theme.slug} prefetch={false} target="_blank" rel="noopener">
-          Посмотреть приглашение <ArrowUpRight size={17} aria-hidden/>
+          Посмотреть глазами гостя <ArrowUpRight size={17} aria-hidden/>
         </Link>
       </div>
     </section>
-    <GuestStory slug={theme.slug} date={sample.weddingDate} events={sample.timelineEvents}
-      venue={sample.venueName} palette={sample.colorPalette}/>
+    <section className={s.plans} aria-labelledby="plan-heading">
+      <div>
+        <p className={s.label}>Инструменты для пары</p>
+        <h2 id="plan-heading">Пока гости <em>отвечают</em></h2>
+        <p>Начните с любого расчёта. Войдите в личный кабинет, чтобы сохранить план и вернуться к нему с другого устройства.</p>
+      </div>
+      <nav aria-label="Подготовка к свадьбе">
+        {planning.map(([slug, Icon, title, caption]) =>
+          <Link key={slug} href={"/tools/" + slug} prefetch={false}>
+            <Icon size={24} strokeWidth={1.6} aria-hidden/>
+            <span>{title}<small>{caption}</small></span><ArrowUpRight size={19} aria-hidden/>
+          </Link>)}
+      </nav>
+    </section>
     <section className={s.after} id="after" data-product-section="after">
       <Image fill src="/vowly/landing/atelier-finale.webp" alt="" sizes="100vw"/>
       <div>
@@ -68,9 +88,10 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
       </details>)}</div>
     </section>
     <section data-nosnippet="" className={s.finale} data-product-section="final">
-      <h2>Теперь <em>ваша история</em></h2>
-      <a href="#top" className={s.primary}>Примерить приглашение <ArrowRight size={18}/></a>
+      <h2>Кого <em>пригласим?</em></h2>
+      <StartLink className={s.primary}/>
     </section>
+    </CoverTrial>
     <footer className={s.footer}>
       <div>
         <a className={s.brand} href="#top" aria-label="Пара зовёт, наверх"><Wordmark/></a>
@@ -80,6 +101,7 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
         <strong><MenuLabel>Сервис</MenuLabel></strong>
         <a href="#templates"><MenuLabel>Оформление</MenuLabel></a>
         <a href="#how"><MenuLabel>Как это работает</MenuLabel></a>
+        <a href="#send"><MenuLabel>Именные ссылки</MenuLabel></a>
         <a href="#faq"><MenuLabel>Частые вопросы</MenuLabel></a>
         <Link prefetch={false} href="/articles"><MenuLabel>Статьи</MenuLabel></Link>
         <Link prefetch={false} href="/tools"><MenuLabel>Полезные инструменты</MenuLabel></Link>

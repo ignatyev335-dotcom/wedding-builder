@@ -1,3 +1,4 @@
+import { SiteHeader } from "@/features/landing/site-header";
 import { AnalyticsChoice } from "./cookie-banner";
 import Link from "next/link";
 import s from "./legal-page.module.css";
@@ -12,10 +13,7 @@ type LegalProps = {
 export function LegalPage({ page, title, intro, sections }: LegalProps) {
   return <main className={s.page} id="top">
     <div className={s.wrap}>
-      <header>
-        <Link href="/" className={s.brand}>пара зовёт.</Link>
-        <Link href="/dashboard">Личный кабинет ↗</Link>
-      </header>
+      <SiteHeader/>
       <nav aria-label="Документы">
         <Link href="/privacy" aria-current={page === "privacy" ? "page" : undefined}>Конфиденциальность</Link>
         <Link href="/terms" aria-current={page === "terms" ? "page" : undefined}>Условия использования</Link>

@@ -1,8 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { ArrowLeft, CalendarClock, CalendarDays, LockKeyhole, UsersRound } from "lucide-react";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 
+import { Wordmark } from "@/features/landing/site-header";
 import { watchCrewSync } from "./crew-live-sync";
 import { CrewPeople } from "./crew-people";
 import { crewPlan, type CrewPlanScope } from "./crew-plan";
@@ -377,7 +379,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     <div className={s.paper}>
       <header>
         <div className={s.brand}>
-          <span className={s.wordmark}>Пара зовёт</span>
+          <Link href="/" className={s.wordmark} prefetch={false}><Wordmark/></Link>
           {view?.role === "OWNER" && <a className={s.back} href={`/dashboard?project=${encodeURIComponent(siteId)}`}>
             <ArrowLeft size={15} aria-hidden="true" /> Мои приглашения
           </a>}

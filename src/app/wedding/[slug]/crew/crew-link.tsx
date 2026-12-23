@@ -18,7 +18,6 @@ export function CrewLink({ path }: { path: string }) {
       <p>План ниже показывает черновик. По ссылке команда увидит только опубликованную версию.</p>
       <p>
         <a href={path} target="_blank" rel="noreferrer">Проверить ссылку для команды</a>
-        {" · "}
         <button type="button" onClick={copy}>Скопировать ссылку</button>
       </p>
       <small role="status">{message}</small>

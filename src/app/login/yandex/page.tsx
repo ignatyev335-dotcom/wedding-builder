@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { SiteHeader } from "@/features/landing/site-header";
 import { prisma } from "@/lib/prisma";
 import { adminCookieName } from "@/lib/auth/admin-session";
 import { authCookieName, createSessionToken, getCurrentUser } from "@/lib/auth/session";
@@ -40,21 +41,23 @@ export default async function YandexSignup({ searchParams }: { searchParams: Pro
   }
 
   return <main className={styles.page}>
-    <nav className={styles.nav}><Link href="/" className={styles.brand}>пара зовёт.</Link></nav>
-    <section className={styles.form}>
-      <h2>Первый вход через Яндекс</h2>
-      <p className={styles.note}>Сохраним ваши приглашения в кабинете {identity.email}.</p>
+    <SiteHeader compact />
+    <section className={styles.form + " " + styles.confirmation}>
+      <h1>Первый вход через <em>Яндекс</em></h1>
+      <p className={styles.note}>Сохраним ваши приглашения в кабинете для <strong>{identity.email}</strong>.</p>
       <div className="login-card">
         <form action={complete}>
           <label className={styles.consent}>
             <input type="checkbox" name="consent" value="yes" required />
-            <span>Даю согласие на <Link href="/privacy" target="_blank">обработку персональных данных</Link>.</span>
+            <span>Даю согласие на <Link href="/privacy" target="_blank" rel="noopener noreferrer">обработку персональных данных</Link>.</span>
           </label>
           <button type="submit" className="login-submit">Создать кабинет</button>
         </form>
       </div>
-      <div><Link href="/terms" target="_blank" rel="noopener noreferrer" className={styles.guestLink}>Условия использования</Link></div>
       <Link href="/login" className={styles.guestLink}>Выбрать другой способ входа</Link>
     </section>
+    <footer className={styles.footer}>
+      <Link href="/terms" target="_blank" rel="noopener noreferrer">Условия использования</Link>
+    </footer>
   </main>;
 }

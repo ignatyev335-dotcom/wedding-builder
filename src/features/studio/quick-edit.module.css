@@ -6,8 +6,8 @@
   flex-direction:column;
   max-height:46dvh;
   background:var(--sheet);
-  border-radius:20px 20px 0 0;
-  box-shadow:0 -1px 0 #183a4020, 0 -12px 40px #0f292e26;
+  border-radius:var(--pz-radius) var(--pz-radius) 0 0;
+  box-shadow:0 -1px 0 var(--rule), 0 -12px 40px #2c21271a;
   container: editor / inline-size;
   outline:none;
 }
@@ -31,11 +31,11 @@
   padding:0 16px;
   font:530 14px/1.2 var(--studio-sans);
   min-height:44px;
-  border-radius:40px;
+  border-radius:var(--pz-button);
   background:var(--wine);
   color:var(--sheet);
 }
-.sheet header h2 { font:400 25px/1.16 var(--studio-serif); letter-spacing:-.04em; }
+.sheet header h2 { margin:0; font:540 24px/1.16 var(--studio-sans); letter-spacing:-.04em; }
 .sheet header small { display:block; font-size:12px; color:var(--soft); margin-top:3px; }
 .sheet [data-studio-block] {
   min-height:0;
