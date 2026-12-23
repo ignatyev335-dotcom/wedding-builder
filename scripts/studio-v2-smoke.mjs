@@ -332,6 +332,12 @@ try {
     }
     if (edition==="riviera") {
       const paper=guest.locator("[data-edition=riviera]").first();
+      const shore=paper.locator("[data-vowly-block=DRESS_CODE] > div").first();
+      assert.ok(await shore.evaluate(el=>{
+        const layers=["::before","::after"].map(p=>getComputedStyle(el,p));
+        return layers.every(layer=>layer.backgroundImage.includes("sand.webp")
+          && layer.backgroundSize==="100% auto" && Math.abs(parseFloat(layer.height)-el.clientWidth)<2);
+      }),width+" surf and glasses keep the original square scale independently of the dress code height");
       await guest.evaluate(()=>document.fonts.ready);
       assert.equal(await paper.locator("[aria-current=date]").textContent(),"14");
       assert.ok(await paper.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
