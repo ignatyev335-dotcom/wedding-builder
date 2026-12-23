@@ -12,11 +12,11 @@ import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import { displayDate } from "./try-on";
 import s from "./guest-story.module.css";
 
-type Props = { slug: string; date: string; events: TimelineEvent[]; venue: string; palette: string[]; embedded?: boolean };
+type Props = { slug: string; date: string; events: TimelineEvent[]; venue: string; palette: string[] };
 const steps = [
-  ["day", "Программа", "Покажите, во сколько встречаемся и как добраться. Карта, календарь и таймер, дресс-код, музыка, подарки и контакты координатора: оставьте только нужные разделы."],
-  ["share", "Ссылка", "Отправьте одну ссылку всем или сделайте именные приглашения. QR-код можно напечатать, а для закрытой свадьбы включить PIN. Гостям не нужен аккаунт."],
-  ["answers", "Ответы", "Спросите, кто придёт, что подать на ужин и нужен ли трансфер. Добавьте свои вопросы и выберите обязательные. Ответы видны в кабинете пары и выгружаются в CSV."],
+  ["day", "Программа", "Добавьте время церемонии и адрес ресторана. Гости смогут проложить маршрут, свериться с дресс-кодом и найти телефон координатора."],
+  ["share", "Ссылка", "Если дарите бумажные открытки, напечатайте на них QR-код. Он откроет ваш сайт прямо на телефоне. Гостям не придётся регистрироваться."],
+  ["answers", "Ответы", "Ответьте за Марину и посмотрите, как изменится список гостей. Так вы узнаете, сколько человек ждать на ужин, кто выбрал рыбу и кому нужен трансфер."],
 ] as const;
 const days = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"];
 const copy = weddingCopy.RU;
@@ -75,18 +75,18 @@ function Reply() {
   );
 }
 
-export function GuestStory({ slug, embedded, ...agenda }: Props) {
-  const [selected, setSelected] = useState<(typeof steps)[number][0]>("day");
+export function GuestStory({ slug, ...agenda }: Props) {
+  const [selected, setSelected] = useState<(typeof steps)[number][0]>("answers");
   const [origin, setOrigin] = useState("");
   const href = "/demo/" + slug;
   const step = steps.find(([id]) => id === selected) ?? steps[0];
 
   return (
-    <section className={s.features} id={embedded ? undefined : "features"} aria-labelledby="guest-title" data-product-section={embedded ? undefined : "features"}>
+    <section className={s.features} id="features" aria-labelledby="guest-title" data-product-section="features">
       <div className={s.spread}>
         <div className={s.words}>
-          <p className={s.eyebrow}>Гость и пара</p>
-          <h2 id="guest-title">От приглашения до «Я приду»</h2>
+          <p className={s.eyebrow}>Попробуйте за гостя</p>
+          <h2 id="guest-title">Кто <em>придёт?</em></h2>
           <div className={s.steps} role="group" aria-label="Что можно сделать в «Пара зовёт»">
             {steps.map(([id, title]) => (
               <button key={id} type="button" aria-pressed={selected === id} aria-controls="guest-example"
@@ -97,8 +97,8 @@ export function GuestStory({ slug, embedded, ...agenda }: Props) {
             ))}
           </div>
           <p aria-live="polite">{step[2]}</p>
-          <a href={selected === "answers" ? "/dashboard" : href}>
-            {selected === "answers" ? "Открыть кабинет пары" : "Открыть пример целиком"} <ArrowUpRight size={17} aria-hidden />
+          <a href={href} target="_blank" rel="noopener">
+            Открыть пример целиком <ArrowUpRight size={17} aria-hidden />
           </a>
         </div>
         <div className={s.example} id="guest-example" role="group" aria-label={`Пример: ${step[1]}`}>
@@ -111,11 +111,6 @@ export function GuestStory({ slug, embedded, ...agenda }: Props) {
           {selected === "answers" && <Reply />}
         </div>
       </div>
-      <dl className={s.notes}>
-        <div><dt>Порядок блоков</dt><dd>Покажите главное первым, скрыв то, что не нужно.</dd></div>
-        <div><dt>Ссылка и доступ</dt><dd>Общее или именное приглашение, QR‑код и PIN.</dd></div>
-        <div><dt>Вопросы по вашему сценарию</dt><dd>Своё меню, вопросы и экспорт ответов в CSV.</dd></div>
-      </dl>
     </section>
   );
 }

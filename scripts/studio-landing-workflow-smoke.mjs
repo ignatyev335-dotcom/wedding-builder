@@ -13,18 +13,35 @@ try {
       unexpected.push(route.request().method());
       return route.abort();
     });
+    page.setDefaultTimeout(45000);
     await page.goto(origin.href);
     const primary = page.locator('[data-product-section="hero"] a[href^="/create"]').first();
     await primary.waitFor();
     assert.equal(await page.locator('[data-collection="lake"]').count(), 1);
     await page.locator(".cookie-banner").waitFor();
-    const available = await primary.evaluate(el => {
-      const r=el.getBoundingClientRect();
-      return r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
-    });
-    assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
+    const hero = page.locator('[data-product-section="hero"]');
+    const next = hero.getByRole("button", { name: "Следующий дизайн" });
+    for (const control of [primary, next]) {
+      const available = await control.evaluate(el => {
+        const r=el.getBoundingClientRect();
+        return r.top >= 0 && r.bottom <= innerHeight && el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height/2));
+      });
+      assert.ok(available, "Cookie notice must not cover the CTA or design selector at " + viewport.width);
+    }
+    const heading = await hero.locator("h1").boundingBox();
+    assert.ok(heading.x >= 0 && heading.x + heading.width < viewport.width);
+    if (viewport.width < 840) assert.ok(Math.abs((heading.x + heading.width / 2) - viewport.width / 2) < 2);
     await page.locator(".cookie-banner").getByRole("button", { name: "Только нужные" }).click();
+    assert.equal(await primary.getAttribute("href"), "/create?theme=vspyshka");
+    await hero.getByLabel("Имя жениха", {exact:true}).fill("Лада");
+    await hero.getByLabel("Имя невесты", {exact:true}).fill("Глеб");
+    await hero.getByLabel("Дата свадьбы", {exact:true}).fill("2031-07-14");
+    assert.equal(await hero.getByText("14 июля 2031", {exact:true}).count(), 2);
+    await next.click();
+    assert.equal(await primary.getAttribute("href"), "/create?theme=svet&resume=1");
+    assert.match(await hero.textContent(), /ЛадаиГлеб/);
     const fitting = page.locator("#how");
+    await page.getByRole("button", {name:/Все дизайны/}).click();
     const themes = ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya"];
     const cards = page.locator("#templates [data-style]");
     assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), themes);
@@ -42,15 +59,15 @@ try {
     await fitting.locator("[data-film-shot=open]").waitFor();
     await fitting.locator("[data-cinema-film]").click();
     await fitting.locator("[data-film-shot=closed]").waitFor();
-    await fitting.getByRole("button", {name: "Примерить обложку"}).click();
-    await fitting.getByLabel("Первое имя", {exact:true}).fill("Лада");
-    await fitting.getByLabel("Второе имя", {exact:true}).fill("Глеб");
-    await fitting.getByLabel("Дата свадьбы", {exact:true}).fill("2031-07-14");
-    assert.equal(await fitting.getByText(/Шрифт имён|Палитра ·/).count(),0);
-    const cover = fitting.locator('[data-invitation-cover="in-frame"]');
+    const features = page.locator("#features");
+    await features.getByRole("button",{name:"Да, буду"}).click();
+    await features.getByLabel("Выбор блюда").selectOption("Рыба");
+    assert.match(await features.getByRole("status").textContent(), /Придёт.*Рыба/);
+    await cards.first().getByRole("button", {name:"Примерить «Вдвоём»"}).click();
+    const cover = hero.locator('[data-invitation-cover="in-frame"]');
     await cover.waitFor();
     assert.match(await cover.textContent(), /ЛадаиГлеб/);
-    await fitting.getByRole("link",{name:"Продолжить с этим шаблоном",exact:true}).click();
+    await primary.click();
     await page.locator('[data-testid="studio-create"][data-create-ready="true"]').waitFor();
     await page.waitForFunction(()=>document.querySelector('input[name="partnerOneName"]')?.value==="Лада");
     assert.equal(await page.locator('input[name="partnerTwoName"]').inputValue(),"Глеб");
@@ -59,7 +76,7 @@ try {
     assert.equal(new URL(page.url()).searchParams.get("theme"),"in-frame");
     const stationery = page.getByLabel("Ваши имена на приглашении");
     assert.equal(await stationery.locator('[data-invitation-cover="in-frame"]').textContent(), "ЛадаиГлеб");
-    assert.equal(await stationery.isVisible(), viewport.width === 1440);
+    assert.equal(await stationery.isVisible(), true);
     assert.equal(await page.locator('input[name="acceptedTerms"]').isChecked(),false);
     assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);
     assert.deepEqual(unexpected,[],"preview and transfer must not create invitations");

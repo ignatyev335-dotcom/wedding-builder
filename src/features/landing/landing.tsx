@@ -1,15 +1,15 @@
 import { MenuLabel } from "@/features/search/menu-label";
 import Image from "next/image";
-import { CollectionCard } from "@/invitations/collection-card";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, ArrowUpRight, Plus } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus } from "lucide-react";
 import { showcase, demoCover, type Catalogue } from "@/features/onboarding/lib/demo-content";
 import { themesFor, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
-import { CinemaDialog } from "./cinema-dialog";
+import { CoverTrial } from "./cover-trial";
+import { GuestStory } from "./guest-story";
 import { Envelope, PageMotion } from "./motion";
-import { SiteHeader } from "./site-header";
+import { SiteHeader, Wordmark } from "./site-header";
 import s from "./cinema.module.css";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
@@ -25,87 +25,55 @@ const questions = [
 export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?: Catalogue }) {
   const theme = selectableEditorialThemes[0];
   const sample = showcase(theme,catalogue[theme.slug]?.demo);
+  const styles = themesFor(catalogue).map(item => {
+    const entry = catalogue[item.slug];
+    const demo = showcase(item, entry?.demo);
+    return {
+      slug: item.slug, name: item.name, cover: demoCover(demo, entry?.layout),
+      snapshot: demo.galleryPhotos?.[0],
+    };
+  });
   return <main className={s.page} id="top" data-collection="lake">
     <ProductPreviewBridge screen="landing"/>
     <PageMotion/>
-    <section className={s.hero} data-product-section="hero">
-      <div className={s.heroImage}><Image src="/vowly/landing/veil.webp" fill preload unoptimized alt=""/><MenuLabel decorative>Вдвоём</MenuLabel></div>
-      <SiteHeader/>
-      <div className={s.words} data-enter>
-        <p className={s.label} data-product-field="landing.badge">{copy.badge || "Онлайн-конструктор"}</p>
-        <h1 data-product-field="landing.title">{copy.title || <>Свадебные<br/><em>приглашения</em></>}</h1>
-        <p className={s.lead} data-product-field="landing.subtitle">{copy.subtitle || "Ваше фото, любимая песня и все детали свадьбы на одной странице."}</p>
-        <div className={s.actions}>
-          <a className={s.primary} href="/create"><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать приглашение"}</span><ArrowRight size={19}/></a>
-          <Link className={s.lineLink} href="/demo/in-frame" prefetch={false}><span data-product-field="landing.secondaryCta">{copy.secondaryCta || "Смотреть пример"}</span><ArrowUpRight size={17}/></Link>
-        </div>
-      </div>
-      <div className={s.note} data-product-section="stats">
-        <a href="#templates"><ArrowDown size={18}/>К оформлению</a>
-        <span>Бесплатные шаблоны · Без регистрации</span>
-      </div>
-    </section>
-    <section className={s.gallery} data-product-section="designs" id="templates">
-      <div className={s.heading}>
-        <h2>Коллекция <em>приглашений</em></h2>
-        <p>Откройте любой пример и посмотрите, что увидят гости.</p>
-      </div>
-      <div className={s.editions}>
-        {themesFor(catalogue).map(item => {
-          const demo = showcase(item,catalogue[item.slug]?.demo);
-          return <Link key={item.slug} className={s.print} data-style={item.slug} href={"/demo/" + item.slug}
-            prefetch={false} aria-label={"Открыть приглашение " + item.name}>
-            <span className={s.poster} style={{ backgroundColor:item.background, color:item.color }}>
-              <CollectionCard slug={item.slug} wide cover={demoCover(demo,catalogue[item.slug]?.layout)}/>
-            </span>
-            <strong>{item.name}<ArrowUpRight size={18}/></strong>
-          </Link>;
-        })}
-      </div>
-    </section>
+    <SiteHeader/>
+    <CoverTrial styles={styles} copy={copy}/>
     <section className={s.spread} id="how" data-product-section="how">
       <Envelope/>
       <div>
-        <p className={s.label}>Примерка обложки</p>
-        <h2>Впишите<br/><em>ваши имена</em></h2>
-        <p>Введите имена и дату свадьбы. В редакторе останется добавить фотографию.</p>
-        <CinemaDialog kind="cover" label="Примерить обложку" data={{ theme, photo:sample.coverPhoto, first:sample.partnerOneName, second:sample.partnerTwoName, date:sample.weddingDate }}/>
+        <p className={s.label}>Как это работает</p>
+        <h2>Письмо <em>для своих</em></h2>
+        <p>Добавьте любимую фотографию и песню, расскажите, как вы познакомились. Оставьте только те разделы, которые нужны вашей паре.</p>
+        <p>Проверьте, как всё выглядит на телефоне, и опубликуйте сайт. В семейный чат можно отправить общую ссылку, а для каждого гостя создать именную.</p>
+        <Link className={s.lineLink} href={"/demo/" + theme.slug} prefetch={false} target="_blank" rel="noopener">
+          Посмотреть приглашение <ArrowUpRight size={17} aria-hidden/>
+        </Link>
       </div>
     </section>
-    <section className={s.guests} id="features" data-product-section="features">
-      <div>
-        <p className={s.label}>В день свадьбы</p>
-        <h2>Вы будете<br/><em>с нами?</em></h2>
-        <p>Отправьте ссылку близким. Они увидят программу, откроют маршрут и отметят, с кем придут. Ответы соберутся у вас в кабинете.</p>
-        <CinemaDialog kind="guest" label="Открыть анкету гостя" data={{ slug:theme.slug,date:sample.weddingDate,events:sample.timelineEvents,venue:sample.venueName,palette:sample.colorPalette }}/>
-      </div>
-      <div className={s.album}>
-        <Image src="/vowly/firebird/estate.webp" alt="" width={506} height={506}/>
-        <Image src="/vowly/firebird/dance.webp" alt="" width={506} height={506}/>
-      </div>
-    </section>
+    <GuestStory slug={theme.slug} date={sample.weddingDate} events={sample.timelineEvents}
+      venue={sample.venueName} palette={sample.colorPalette}/>
     <section className={s.after} id="after" data-product-section="after">
       <Image fill src="/vowly/landing/atelier-finale.webp" alt="" sizes="100vw"/>
       <div>
         <p className={s.label}>После свадьбы</p>
-        <h2>Сохраните<br/><em>этот день</em></h2>
-        <p>По той же ссылке оставьте гостям фотографии и несколько слов благодарности.</p>
+        <h2>Спасибо, что <br/><em>были рядом</em></h2>
+        <p>Поменяйте приглашение на страницу с благодарностью и ссылкой на альбом. Гости откроют её по той же ссылке из чата.</p>
         <Link className={s.lineLink} href="/demo/in-frame/after-wedding" prefetch={false}>Открыть пример <ArrowUpRight size={16}/></Link>
       </div>
     </section>
     <section id="faq" className={s.faq} data-product-section="faq">
-      <h2>Вопросы<br/><em>и ответы</em></h2>
+      <h2>Вопросы <em>и ответы</em></h2>
       <div>{questions.map(([question, answer]) => <details key={question}>
         <summary>{question}<Plus size={19} aria-hidden /></summary><p>{answer}</p>
       </details>)}</div>
     </section>
     <section data-nosnippet="" className={s.finale} data-product-section="final">
       <h2>Теперь <em>ваша история</em></h2>
-      <a href="/create" className={s.primary}>Создать приглашение <ArrowRight size={18}/></a>
+      <a href="#top" className={s.primary}>Примерить приглашение <ArrowRight size={18}/></a>
     </section>
     <footer className={s.footer}>
       <div>
-        <a className={s.brand} href="#top" aria-label="Пара зовёт, наверх"><MenuLabel>пара зовёт.</MenuLabel></a>
+        <a className={s.brand} href="#top" aria-label="Пара зовёт, наверх"><Wordmark/></a>
         <MenuLabel>Свадебные приглашения онлайн</MenuLabel>
       </div>
       <nav aria-label="О сервисе">

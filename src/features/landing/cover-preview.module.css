@@ -1,0 +1,8 @@
+/* A compact 3:4 preview is shorter than the full phone invitation. */
+.compact [data-invitation-cover="vinyl"] [data-layer="names"] { width:80%; }
+.compact [data-invitation-cover="kadr"] [data-long=true] [data-layer="names"] {
+  width:90%; justify-self:center; margin-bottom:4cqw;
+}
+.compact [data-invitation-cover="kadr"] [data-long=true] svg { height:14cqw; }
+.compact [data-invitation-cover="kadr"] [data-long=true] [data-layer="strip"] { width:min(80%,21cqh); }
+.compact [data-invitation-cover="kadr"] [data-long=true] [data-layer="date"] { font-size:11cqw; }

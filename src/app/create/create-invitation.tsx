@@ -2,6 +2,8 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
+import previewStyles from "@/features/landing/cover-preview.module.css";
+import { SiteHeader } from "@/features/landing/site-header";
 import { CollectionCard } from "@/invitations/collection-card";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
@@ -18,8 +20,8 @@ import s from "./workspace.module.css";
 const subscribe = () => () => {};
 const hydrated = () => true;
 const serverRender = () => false;
-const exampleGroom = "Михаил";
-const exampleBride = "Анна";
+const exampleGroom = "Даниил";
+const exampleBride = "Алиса";
 
 export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview, covers }: {
   covers: Record<string,import("@/features/onboarding/lib/demo-content").DemoCover>;
@@ -29,6 +31,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   const [draft, setDraft] = useState(() => preview
     ? { ...blankDraft(), theme: initialTheme }
     : blankDraft(initialTheme));
+  const personal = Boolean(draft.partnerOneName.trim() || draft.partnerTwoName.trim());
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(resume);
   const ready = useSyncExternalStore(subscribe, hydrated, serverRender);
@@ -74,7 +77,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
     setBusy(false);
   }
 
-  // A return link from an older version may restore a draft, never submit it.
+  // Review the details transferred from the fitting before creating a draft.
   const resumed = useRef(false);
   useEffect(() => {
     if (!resume || resumed.current) return;
@@ -88,7 +91,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
       }
       window.history.replaceState(window.history.state, "", "/create?theme=" + (saved?.draft.theme ?? initialTheme));
       if (!saved) {
-        setError("Черновик для входа не найден или устарел. Введите имена и дату ещё раз.");
+        setError("Не удалось восстановить данные примерки. Введите имена и дату ещё раз.");
         setBusy(false);
         return;
       }
@@ -101,10 +104,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   return (
     <main className={s.page} data-testid="studio-create" data-create-ready={ready}>
       {preview && <ProductPreviewBridge screen="quiz" />}
-      <header className={s.bar}>
-        <Link className={s.logo} href="/" aria-label="Пара зовёт, на главную">пара зовёт.</Link>
-        <Link className={s.navLink} href="/dashboard">Личный кабинет <ArrowUpRight size={16} /></Link>
-      </header>
+      <SiteHeader/>
       <noscript>Включите JavaScript, чтобы заполнить приглашение.</noscript>
       <form method="post" className={s.create} aria-busy={inactive} onSubmit={(event) => {
         event.preventDefault();
@@ -113,17 +113,21 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         <header className={s.startHeading} data-product-section="basis">
           <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Новое приглашение"}</p>
           <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || <>Ваша <i>свадьба</i></>}</h1>
-          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Введите имена, дату и время. Дальше выберете оформление и добавите фото."}</p>
+          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Проверьте имена и время начала. В редакторе можно будет добавить фото, музыку и программу дня."}</p>
         </header>
 
-        <aside className={s.stationery} data-illustrated={!!covers[draft.theme] || undefined} aria-label="Ваши имена на приглашении">
-          {covers[draft.theme] ? <CollectionCard slug={draft.theme} cover={{...covers[draft.theme],
-            first:draft.partnerOneName.trim() || exampleGroom,second:draft.partnerTwoName.trim() || exampleBride,
-            date:draft.weddingDate}}/> : <>
-          <span>Приглашение на свадьбу</span>
-          <strong>{draft.partnerOneName.trim() || exampleGroom}<i>и</i>{draft.partnerTwoName.trim() || exampleBride}</strong>
-          <time>{draft.weddingDate ? draft.weddingDate.split("-").reverse().join(" · ") + "   /   " + draft.ceremonyTime : "День нашей свадьбы"}</time>
-          </>}
+        <aside className={s.stationery} aria-label="Ваши имена на приглашении">
+          <div className={s.card + " " + previewStyles.compact} data-editor-theme={draft.theme}>
+            {covers[draft.theme] && <CollectionCard slug={draft.theme} cover={{...covers[draft.theme],
+              first:personal ? draft.partnerOneName.trim() : exampleGroom, second:personal ? draft.partnerTwoName.trim() : exampleBride,
+              date:draft.weddingDate}}/>}
+          </div>
+          <div className={s.caption}>
+            <strong>{covers[draft.theme]?.name}</strong>
+            <Link href={"/demo/" + draft.theme} target="_blank" rel="noopener" prefetch={false}>
+              Посмотреть пример <ArrowUpRight size={15}/>
+            </Link>
+          </div>
         </aside>
 
         <fieldset className={s.form} disabled={inactive}>

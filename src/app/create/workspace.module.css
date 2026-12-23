@@ -1,15 +1,12 @@
 .page {
-  --studio-cream: var(--vowly-brand-linen);
-  --studio-paper: var(--vowly-brand-paper);
-  --studio-ink: var(--vowly-brand-ink);
-  --studio-dim: var(--vowly-brand-muted);
-  --studio-wine: var(--vowly-brand-olive);
-  --studio-rule: var(--vowly-brand-rule);
-  --studio-gutter: clamp(18px, 5vw, 72px);
-  --studio-width: 1200px;
+  --studio-cream:#f9f7f1;
+  --studio-ink:#301e20;
+  --studio-dim:#695759;
+  --studio-wine:#b5222f;
+  --studio-gutter:max(5.2vw, (100vw - 1720px)/2);
   min-height: 100svh;
   padding-inline: var(--studio-gutter);
-  padding-bottom: max(56px, env(safe-area-inset-bottom));
+  padding-bottom: max(30px, env(safe-area-inset-bottom));
   background: var(--studio-cream);
   color: var(--studio-ink);
   font: 400 16px/1.5 var(--studio-sans);
@@ -22,12 +19,12 @@
 .page :where(a,button,summary) { cursor: pointer; }
 .page :where(button,input):disabled { cursor: wait; }
 .page :where(a,button,summary,input):focus-visible {
-  outline: 2px solid #925210;
+  outline: 2px solid #a62132;
   outline-offset: 4px;
 }
 .page :where(fieldset,legend) { padding: 0; border: 0; min-width: 0; }
 
-.sr, .choice input {
+.sr {
   position: absolute;
   inline-size: 1px;
   block-size: 1px;
@@ -36,58 +33,62 @@
   white-space: nowrap;
 }
 
-.bar, .create { width:100%; max-width:1200px; margin:auto; }
-.bar { display:flex; align-items:center; justify-content:space-between; padding-block:22px; border-bottom:1px solid var(--studio-rule); }
-.logo { font:400 42px/1 var(--studio-display); letter-spacing:-.08em; padding-bottom:7px; }
-.navLink, .primary { display:inline-flex; align-items:center; justify-content:center; gap:9px; font-size:14px; font-weight:500; min-height:44px; }
-.create { display:grid; grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr); grid-template-areas:"heading fitting" "form fitting"; gap:32px clamp(36px,6.7vw,98px); padding:clamp(30px,5vh,80px) 0; }
+.create {
+  width:100%; max-width:1200px; margin:auto; display:grid;
+  grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr); grid-template-areas:"heading fitting" "form fitting";
+  gap:28px clamp(36px,6.7vw,98px); padding:clamp(34px,6vh,80px) 0;
+}
 .startHeading { grid-area:heading; align-self:end; }
-.eyebrow { font-weight:550; font-size:11px; text-transform:uppercase; letter-spacing:.14em; }
-.startHeading .title { margin:16px 0; font:400 clamp(42px,4.85vw,74px)/1.08 var(--studio-display); letter-spacing:-.05em; text-wrap:balance; }
-.minor, .cue, .photoNote, .hint { color:var(--studio-dim); text-wrap:pretty; font-size:15px; }
-.form { grid-area:form; display:grid; gap:25px; align-self:start; }
+.eyebrow { font-weight:550; font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--studio-wine); }
+.startHeading .title { margin:14px 0; font:530 clamp(42px,4.35vw,76px)/1.08 var(--studio-sans); letter-spacing:-.064em; }
+.title i { font:italic 400 1.14em/1 ParaItalic,Georgia,serif; }
+.minor,.hint { color:var(--studio-dim); text-wrap:pretty; font-size:15px; }
+.form { grid-area:form; display:grid; gap:24px; align-self:start; }
 .names { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
 .when { display:grid; grid-template-columns:minmax(0,1.8fr) minmax(94px,1fr); gap:clamp(10px,3vw,24px); }
 .when input[type=time] { appearance:none; text-align:left; }
 .when input::-webkit-date-and-time-value { text-align:left; }
 .stationery {
   grid-area:fitting; display:grid; grid-template-columns:minmax(0,1fr);
-  justify-items:center; text-align:center; align-content:end; gap:18px;
-  min-height:clamp(530px,44vw,680px); padding:52px 32px; color:#fffdf6;
-  background:linear-gradient(transparent 25%,#23191366 51%,#170e09c9),url('/vowly/landing/veil.webp') center 32%/cover;
-  outline:1px solid #fff9; outline-offset:-16px;
-  box-shadow:0 20px 50px #242b3412;
+  justify-items:center; text-align:center; align-content:center; gap:26px;
+  padding:50px 20px 30px; background:#edd7ce url('/invitations/hydrangea/linen.webp') repeat;
+  background-blend-mode:multiply; background-size:280px;
 }
-.stationery strong { max-width:100%; min-width:0; overflow-wrap:anywhere; font:400 clamp(40px,4.25vw,72px)/1.08 var(--studio-display); letter-spacing:-.05em; }
-.stationery i { display:block; font-size:.58em; margin:.08em; }
-.stationery>span:not([data-invitation-cover]),.stationery time { letter-spacing:.14em; text-transform:uppercase; font:500 12px/1.5 var(--studio-sans); }
-.stationery[data-illustrated]{padding:0;background:#faf5eb;align-content:stretch;outline:0}
+.card {
+  width:min(80%,350px); aspect-ratio:.75; position:relative; container-type:inline-size;
+  background:#fffaf0; transform:rotate(3deg); box-shadow:1px 3px 4px #4e0d2418,6px 19px 24px #501b1b32;
+}
+.caption strong { font-size:19px; font-weight:540; letter-spacing:-.03em; display:block; }
+.caption a { display:inline-flex; min-height:40px; align-items:center; gap:6px; font-size:14px; text-decoration:underline; text-underline-offset:4px; }
+.caption a:hover { color:var(--studio-wine); }
 .field { display:grid; grid-template-columns:minmax(0,1fr); font-size:14px; font-weight:500; min-width:0; color:var(--studio-dim); }
-.field :is(input, [data-wedding-date-value]) { width:100%; min-width:0; border-radius:0; background:none; padding:9px 0; min-height:52px; border:0; border-bottom:1px solid #97a6a4; font:400 20px/1.4 var(--studio-sans); color:var(--studio-ink); }
+.field :is(input, [data-wedding-date-value]) { width:100%; min-width:0; border-radius:0; background:none; padding:9px 0; min-height:52px; border:0; border-bottom:1px solid #33171a59; font:400 20px/1.4 var(--studio-sans); color:var(--studio-ink); }
 .field input:focus-visible { outline:none; box-shadow:0 2px var(--studio-wine); }
 .field input:focus + [data-wedding-date-value] { box-shadow: inset 0 -1px var(--studio-wine); }
-.field input::placeholder { color:#718182; }
+.field input::placeholder { color:#816e6c; }
 .check { display:flex; gap:12px; font-size:14px; cursor:pointer; }
 .check a { text-decoration:underline; text-underline-offset:3px; }
 .check input { width:19px; height:19px; cursor:pointer; flex:none; margin:2px 0 0; accent-color:var(--studio-wine); }
-.primary { border-radius:var(--studio-action-radius); background:var(--studio-wine); color:white; gap:24px; padding:0 18px; font-size:16px; height:58px; transition:background .3s; }
-.primary:hover { background:#355a5c; }
+.primary { display:flex; align-items:center; justify-content:space-between; border:0; font:500 16px var(--studio-sans); border-radius:12px; background:var(--studio-wine); color:white; gap:24px; padding:0 18px; font-size:16px; height:58px; transition:background .3s; }
+.primary:hover { background:#98192a; }
 .primary:disabled { opacity:.62; }
 .error { color:#933123; }
 .hint { text-align:center; font-size:13px; margin-top:-10px; text-wrap:balance; }
 .hint p+p {margin-top:5px}
-@media (max-width:800px) {
-  .bar, .create { max-width:560px; }
-  .bar { padding-block:8px; }
-  .logo { font-size:clamp(23px,7vw,34px); white-space:nowrap; }
-  .navLink { font-size:clamp(12px,3.55vw,14px); gap:5px; white-space:nowrap; }
-  .create { grid-template-columns:minmax(0,1fr); grid-template-areas:"heading" "form"; padding:21px 0; gap:20px; }
-  .stationery { display:none; }
-  .startHeading .title { font-size:clamp(35px,10vw,50px); margin:0 0 8px; }
+@media (max-width:840px) {
+  .create { max-width:540px; grid-template-columns:minmax(0,1fr); grid-template-areas:"heading" "fitting" "form"; padding:24px 0; gap:18px; }
+  .stationery { grid-template-columns:78px 1fr; gap:18px; align-items:center; text-align:left; justify-items:start; padding:14px 22px; border-radius:12px; }
+  .card { width:68px; box-shadow:1px 2px 3px #4e0d2418,3px 6px 14px #501b1b32; }
+  .startHeading .title { font-size:clamp(34px,9vw,50px); margin:0 0 8px; }
   .startHeading .eyebrow { display:none; }
   .minor {font-size:14px}
   .field :is(input, [data-wedding-date-value]) { font-size:17px; min-height:45px; }
   .form { gap:18px; }
   .primary { height:52px; }
   .hint { margin-top:0; }
+}
+@media (max-width:365px) {
+  .when { grid-template-columns:minmax(0,1fr) 80px; gap:9px; }
+  .field :is(input, [data-wedding-date-value]) { font-size:16px; }
+  .stationery { padding-inline:15px; gap:8px; }
 }
