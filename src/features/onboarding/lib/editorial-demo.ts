@@ -5,6 +5,7 @@ import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
 import { kadrDemo } from "@/invitations/kadr/demo-data";
 import { blueDemo } from "@/invitations/blue/demo-data";
+import { hydrangeaDemo } from "@/invitations/hydrangea/demo-data";
 import { rivieraDemo } from "@/invitations/riviera/demo-data";
 import { sweetDemo } from "@/invitations/sweet/demo-data";
 import { vinylDemo } from "@/invitations/vinyl/demo-data";
@@ -107,6 +108,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
   veter: "vowly-suite-horizon",
   "eshche-kadr": "vowly-suite-ribbon",
   "na-povtore": "vowly-suite-hush",
+  "golubaya-gortenziya": "vowly-suite-keepsake",
   "siniy-chas": "vowly-suite-lanterns",
   "barhatny-sezon": "vowly-suite-horizon",
   sladko: "vowly-suite-terrace",
@@ -259,6 +261,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   }
   if (edition === "KADR") return kadrDemo(demo);
   if (edition === "BLUE") return blueDemo(demo);
+  if (edition === "HYDRANGEA") return hydrangeaDemo(demo);
   if (edition === "RIVIERA") return rivieraDemo(demo);
   if (edition === "SWEET") return sweetDemo(demo);
   if (edition === "VINYL") return vinylDemo(demo);

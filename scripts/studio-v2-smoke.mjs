@@ -42,7 +42,7 @@ async function checkSeaNames(sea,width) {
   }),"Keep the caption on one line below the rope at "+width);
 }
 try {
-  for (const width of [396,1445,395,1444,394,1443,392,1442,391,1439,412,1281,414,1441,375,1366,390,1440,1280,320,768,1024,360,1380,393,1320]) {
+  for (const width of [396,1445,395,1444,394,1443,392,1442,391,1439,412,1281,414,1441,375,1366,390,1440,1280,320,768,1024,360,1380,393,1320,389,1330]) {
     const mobile = width < 880;
     const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", reducedMotion:"reduce",
       isMobile:mobile,hasTouch:mobile,viewport:{width,height:width===320 ? 660 : 844}});
@@ -65,10 +65,10 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = [393,1320].includes(width) ? "blue" : [396,768,1024,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
+    const edition = [389,1330].includes(width) ? "hydrangea" : [393,1320].includes(width) ? "blue" : [396,768,1024,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
       : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
       : [360,375,1366,1380].includes(width) ? "sea" : "duet";
-    const slug = {blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
+    const slug = {hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "riviera" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -80,8 +80,20 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
+    if (edition==="hydrangea") {
+      const sample=await browser.newPage({baseURL:origin.origin,viewport:{width,height:844},reducedMotion:"reduce"});
+      await sample.goto("/demo/"+slug+"?cover=plain");
+      const cover=sample.locator("article[data-edition=hydrangea] [data-vowly-block=HERO]");
+      await cover.waitFor();
+      assert.equal(await cover.locator("img").count(),0);
+      await sample.getByRole("link",{name:"С фото",exact:true}).click();
+      await cover.locator("img").first().waitFor({state:"attached"});
+      const shots=sample.locator("[data-composition=mosaic] button");
+      assert.ok(await shots.evaluateAll(items=>items.length===3 && items.every(el=>el.clientHeight>40)));
+      await sample.close();
+    }
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
     }
@@ -172,7 +184,7 @@ try {
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     const story = "Однажды в июле.\n\nМы встретились на вокзале.";
-    const added=edition==="blue" || edition==="riviera" || edition==="flash" || edition==="orangerie";
+    const added=edition==="hydrangea" || edition==="blue" || edition==="riviera" || edition==="flash" || edition==="orangerie";
     const heartArt="/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp");
     if (added) {
       const gallery=find("[data-studio-block=GALLERY]");
@@ -202,6 +214,7 @@ try {
       assert.equal(await mode.getAttribute("aria-pressed"),"true");
       await saved();
     }
+    if (edition==="hydrangea") await find("[data-cover-crop-frame] [data-lace-window]").first().waitFor();
     if (edition==="riviera") await find("[data-cover-crop-frame] [data-arch-window]").first().waitFor();
     if (edition==="sweet") await find("[data-cover-crop-frame] [data-cake-window]").first().waitFor();
     if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
@@ -352,6 +365,15 @@ try {
             return Math.abs(x-(.211+i*.1925))<.01 && Math.abs(y-.565)<.01 && n.scrollWidth<=n.clientWidth+1;
           });
       }),width+" timer values stay on the four pastries");
+    }
+    if (edition==="hydrangea") {
+      const letter = guest.locator("article[data-edition=hydrangea]").first();
+      await guest.evaluate(()=>document.fonts.ready);
+      assert.equal(await letter.locator("[aria-current=date]").textContent(),"14");
+      assert.equal(await letter.locator("footer [role=timer] strong").count(),4);
+      assert.ok(await letter.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
+        groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
+          && [...group.children].every(line=>line.scrollWidth<=group.clientWidth+1 && getComputedStyle(line).whiteSpace==="nowrap"))));
     }
     if (edition==="blue") {
       const blue=guest.locator("[data-edition=blue]").first();

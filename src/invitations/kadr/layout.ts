@@ -88,6 +88,7 @@ export const drawings = {
   clock: "Будильник", dress: "Платье", heart: "Сердечко", flight: "Полёт",
 };
 export const themedArt = {
+  "hydrangea/sprig":"Веточка гортензии", "hydrangea/rule":"Росчерк", "hydrangea/coach":"Карета",
   "blue/hills":"Берега", "blue/sun":"Закат", "blue/ferry":"Паром", "blue/cabin":"Пристань", "blue/book":"Альбом",
   "riviera/key":"Ключ от номера", "riviera/sun":"Восход над морем", "riviera/stamp":"Марка с поездом",
   "riviera/vine":"Бугенвиллея", "riviera/gulls":"Чайки над бухтой", "riviera/corner":"Латунный уголок",

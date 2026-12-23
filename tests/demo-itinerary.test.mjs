@@ -47,9 +47,9 @@ test("the complete programme sets have a distinct illustration for each selectab
   const { programArt, eventArt } = await import("@/invitations/program-art");
   const { eventIconCodes } = await import("@/entities/wedding/model");
   assert.equal(eventArt("ЗАГС"), "vows");
-  for (const theme of ["blue","riviera","flash","orangerie","limonaia","meadow","sea","fields","amalfi","opera","uzor"]) {
+  for (const theme of ["hydrangea","blue","riviera","flash","orangerie","limonaia","meadow","sea","fields","amalfi","opera","uzor"]) {
     const files = eventIconCodes.filter(code => code !== "none").map(code => programArt(theme,code));
-    if (theme === "blue" || theme === "riviera" || theme === "flash" || theme === "orangerie" || theme === "limonaia" || theme === "meadow" || theme === "sea") assert.equal(new Set(files.filter(Boolean)).size, files.length);
+    if (theme === "hydrangea" || theme === "blue" || theme === "riviera" || theme === "flash" || theme === "orangerie" || theme === "limonaia" || theme === "meadow" || theme === "sea") assert.equal(new Set(files.filter(Boolean)).size, files.length);
     for (const path of files.filter(Boolean)) assert.ok(existsSync(new URL("../public"+path,import.meta.url)),path);
   }
   assert.equal(programArt("meadow","heart"),"/invitations/meadow/love.webp");
@@ -154,6 +154,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "sladko", "Сладко!"],
     ["EDITORIAL", "barhatny-sezon", "Бархатный сезон"],
     ["EDITORIAL", "siniy-chas", "Синий час"],
+    ["EDITORIAL", "golubaya-gortenziya", "Голубая гортензия"],
   ]);
   assert.equal(selectableEditorialThemes, catalogThemes);
   assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
@@ -161,7 +162,7 @@ test("the public catalog offers all current editions", async () => {
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
-  for (const [slug, edition] of [["siniy-chas","BLUE"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","VINYL"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
+  for (const [slug, edition] of [["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","BLUE"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","VINYL"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     assert.equal(editionForSlug(slug), edition);
     assert.equal(fixedSlug(demo.photoComposer.edition), slug);
@@ -184,7 +185,7 @@ test("Zemlyanika keeps its own artwork and uses portraits only in the demo", asy
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 39);
+  assert.equal(editorialThemes.length, 40);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

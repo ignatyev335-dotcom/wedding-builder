@@ -66,9 +66,11 @@
   .poster [data-invitation-cover="in-frame"] {grid-template:100% / 1fr 1fr}
   .poster [data-invitation-cover="in-frame"] > span {grid-row:1;grid-column:2;font-size:6cqi}
 }
-.editions .print:is([data-style="svet"],[data-style="eshche-kadr"],[data-style="na-povtore"],[data-style="sladko"],[data-style="barhatny-sezon"],[data-style="siniy-chas"]) {grid-column:1/-1}
+.editions .print:is([data-style="svet"],[data-style="eshche-kadr"],[data-style="na-povtore"],[data-style="sladko"],[data-style="barhatny-sezon"],[data-style="siniy-chas"],[data-style="golubaya-gortenziya"]) {grid-column:1/-1}
 .print:is([data-style="svet"],[data-style="eshche-kadr"],[data-style="na-povtore"],[data-style="sladko"]) .poster {aspect-ratio:2.52}
-.print[data-style="siniy-chas"] {container-type:inline-size}
+.print:is([data-style="siniy-chas"],[data-style="golubaya-gortenziya"]) {container-type:inline-size}
+.print[data-style="golubaya-gortenziya"] .poster {aspect-ratio:1536/660}
+@container (width < 760px){.print[data-style="golubaya-gortenziya"] .poster {aspect-ratio:510/1024}}
 .print[data-style="siniy-chas"] .poster {aspect-ratio:1216/463}
 @container (width < 760px){.print[data-style="siniy-chas"] .poster {aspect-ratio:316/464}}
 .print[data-style="barhatny-sezon"] {container-type:inline-size}

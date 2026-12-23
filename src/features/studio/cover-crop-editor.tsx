@@ -56,6 +56,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const summer = composer?.edition === "ZEMLYANIKA";
   const flash = composer?.edition === "FLASH";
   const glass = composer?.edition === "ORANGERIE";
+  const hydrangea = composer?.edition === "HYDRANGEA";
   const blue = composer?.edition === "BLUE";
   const riviera = composer?.edition === "RIVIERA";
   const sea = composer?.edition === "SEA";
@@ -211,7 +212,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
         borderRadius: riviera ? (device==="mobile" ? "50% 50% 0 0 / 35% 35% 0 0" : "50% 50% 0 0 / 36% 36% 0 0") : summer ? "49%" : undefined,
-        aspectRatio: blue ? blueRatio : riviera ? (device==="mobile" ? "388 / 568" : "384 / 357") : composer?.edition==="SWEET" || composer?.edition==="VINYL" ? "1" : composer?.edition==="SVET" ? (device==="mobile" ? "100 / 124" : "52 / 51") : composer?.edition==="WIND" ? (device==="mobile" ? "1" : "79 / 59.6") : (composer?.edition==="MINIMAL" || isCanvas(composer?.edition)) ? "4 / 5" : composer?.edition==="PAPER" ? "1.26" : summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
+        aspectRatio: hydrangea ? (device==="mobile" ? "510 / 530" : "866 / 575") : blue ? blueRatio : riviera ? (device==="mobile" ? "388 / 568" : "384 / 357") : composer?.edition==="SWEET" || composer?.edition==="VINYL" ? "1" : composer?.edition==="SVET" ? (device==="mobile" ? "100 / 124" : "52 / 51") : composer?.edition==="WIND" ? (device==="mobile" ? "1" : "79 / 59.6") : (composer?.edition==="MINIMAL" || isCanvas(composer?.edition)) ? "4 / 5" : composer?.edition==="PAPER" ? "1.26" : summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}
@@ -241,6 +242,11 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
       </>}
+      {hydrangea && <span aria-hidden="true" data-lace-window="" style={{
+        position:"absolute",inset:0,pointerEvents:"none",
+        background:device==="mobile" ? "url(/invitations/hydrangea/lace.webp) center top / 100% auto no-repeat"
+          : "url(/invitations/hydrangea/wide.webp) right top / 177.37% auto no-repeat",
+      }}/>}
       {riviera && <span aria-hidden="true" data-arch-window="" style={{
         position:"absolute",inset:0,pointerEvents:"none",borderRadius:"inherit",boxShadow:"inset 0 0 0 3px #bb843d",
       }}/>}

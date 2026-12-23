@@ -25,10 +25,10 @@ try {
     assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
     await page.locator(".cookie-banner").getByRole("button", { name: "Только нужные" }).click();
     const fitting = page.locator("#how");
-    const themes = ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas"];
+    const themes = ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya"];
     const cards = page.locator("#templates [data-style]");
     assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), themes);
-    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём","Море на двоих","Оранжерея","Вспышка","Свет","Ещё кадр","На повторе","Сладко!","Бархатный сезон","Синий час"]);
+    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём","Море на двоих","Оранжерея","Вспышка","Свет","Ещё кадр","На повторе","Сладко!","Бархатный сезон","Синий час","Голубая гортензия"]);
     assert.ok(await cards.evaluateAll(items => {
       const grid = items[0].parentElement.getBoundingClientRect();
       return items.every((item,i) => {

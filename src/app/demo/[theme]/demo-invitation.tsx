@@ -1,3 +1,5 @@
+import Link from "next/link";
+import styles from "./page.module.css";
 import { connection } from "next/server";
 import { readWorkshop } from "@/features/admin/server/template-layout";
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
@@ -5,15 +7,28 @@ import { showcase } from "@/features/onboarding/lib/demo-content";
 import { editionForSlug } from "@/invitations/registry";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
-export async function DemoInvitation({theme,after=false}: {theme: EditorialTheme;after?:boolean}) {
+export async function DemoInvitation({theme,after=false,coverOptions}: {
+  theme: EditorialTheme;after?:boolean;coverOptions?:Promise<{cover?:string|string[]}>;
+}) {
   await connection();
   const state = (await readWorkshop(theme.slug).catch(()=>null))?.state;
   const layout = state?.releases[0]?.layout;
-  const data = showcase(theme,state?.demo,after);
+  const switchable = theme.slug==="golubaya-gortenziya" && coverOptions && !after;
+  const cover = switchable ? (await coverOptions)?.cover : undefined;
+  const demo = state?.demo;
+  const data = showcase(theme,switchable && (cover==="plain" || cover==="photo")
+    ? {...demo,count:cover==="plain" ? 0 : 1} : demo,after);
   if (theme.slug==="eshche-kadr") data.templateLayout=layout;
   else if (layout) data.templateLayouts = {[editionForSlug(theme.slug)]:layout};
-  return <PublicInvitation initialData={data} personalizedGuest={!after && (theme.slug==="siniy-chas" || theme.slug==="limoni-amalfi") ? {
-    id:"demo-couple", name:"Анна", partnerName:"Илья", isCouple:true,
-    salutation:state?.demo?.greeting ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
-  } : null} />;
+  return <>
+    {switchable && <nav className={styles.whisperChoices} aria-label="Варианты приглашения">
+      <Link aria-current={data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=photo`}>С фото</Link>
+      <Link aria-current={!data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=plain`}>Без фото</Link>
+      <Link href={`/demo/${theme.slug}/after-wedding`}>После свадьбы</Link>
+    </nav>}
+    <PublicInvitation initialData={data} personalizedGuest={!after && (theme.slug==="golubaya-gortenziya" || theme.slug==="siniy-chas" || theme.slug==="limoni-amalfi") ? {
+      id:"demo-couple", name:"Анна", partnerName:"Илья", isCouple:true,
+      salutation:state?.demo?.greeting ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
+    } : null} />
+  </>;
 }

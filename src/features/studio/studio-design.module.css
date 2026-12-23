@@ -156,6 +156,13 @@
   color: var(--vowly-brand-ink);
   isolation: isolate;
 }
+.theme[data-editor-theme="golubaya-gortenziya"] + .compare {
+  min-width: 44px;
+  font-size: 0;
+  gap: 0;
+  padding: 0;
+}
+.theme[data-editor-theme="golubaya-gortenziya"] + .compare::before { inset: 5px; }
 .compare::before {
   content: "";
   position: absolute;

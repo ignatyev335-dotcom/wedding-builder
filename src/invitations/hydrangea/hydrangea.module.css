@@ -1,0 +1,240 @@
+@font-face{font-family:Hydrangea;src:url(/invitations/uzor/great-vibes-cyrillic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:Hydrangea;src:url(/invitations/uzor/great-vibes-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-024F}
+
+.page,.card{
+  --ink:#142644;--cream:#f8f1eb;--blue:#314f71;--pen:Hydrangea,"Times New Roman",serif;
+  --theme-body:Georgia,"Times New Roman",serif;--theme-ink:var(--ink);--theme-text:var(--ink);
+  --theme-bg:var(--cream);--theme-muted:#435671;--theme-accent:var(--blue);
+  container:invite / inline-size;isolation:isolate;position:relative;display:block;width:100%;overflow:clip;
+  font:400 18px/1.26 var(--theme-body);text-align:center;letter-spacing:normal;color:var(--ink);
+  background:var(--cream) url(/invitations/hydrangea/linen.webp);overflow-wrap:anywhere;hyphens:none;-webkit-text-size-adjust:100%
+}
+.page :is(section,footer){position:relative;min-width:0;isolation:isolate}
+.page :is(h1,h2,h3,p,ol,figure){margin:0}
+.page :is(button,input,textarea,a,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.page p{white-space:pre-line;text-wrap:pretty;hyphens:none}
+.page p+p{margin-top:.7em}
+.page :is(h1,h2,h3,span,li,time,details,summary){hyphens:none}
+.page h2,.page .note h1{font:400 12cqw/1.06 var(--pen);letter-spacing:normal;text-wrap:balance;margin:0 auto .25em}
+.page h3{font:400 1.24em/1.15 var(--theme-body);margin-bottom:.24em}
+.page :is(summary,button){cursor:pointer}
+.page a{color:inherit;text-underline-offset:.2em}
+.page>a{display:block;color:var(--cream);background:var(--ink);padding:16px;font:500 14px/1.5 "Vowly UI",sans-serif}
+.page [data-layer^=decal]{filter:drop-shadow(.15em .24em .2em #12090136)}
+
+/* The photograph sits behind the openwork edge. Nothing is stretched to fill a different crop. */
+.hero,.scene{display:block;position:relative;width:100%;isolation:isolate}
+.scene{aspect-ratio:510/1024;--front:url(/invitations/hydrangea/paper.webp)}
+.scene[data-portrait=true]{--front:url(/invitations/hydrangea/lace.webp)}
+.scene:before,.manor:after,.locket:after{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--front) center/100% auto no-repeat
+}
+.frame{display:block;position:absolute;inset:0 0 auto;aspect-ratio:510/530;overflow:hidden;background:#d3d9dc}
+.frame img{width:100%;height:100%;display:block}
+.frame img:first-child:not(:only-child){display:none}
+.intro,.seal{position:absolute;z-index:2;translate:-50% -50%;width:82%;left:49%;top:50.5%}
+.seal{display:grid;place-content:center;top:23.4%;left:48%;color:#767579;font:400 14cqw/.57 var(--pen);text-shadow:1px 1px white}
+.seal span:first-child{margin-left:-4cqw}
+.seal span+span{margin-right:-4cqw}
+.scene[data-portrait=true] .seal{display:none}
+.scene[data-portrait=true] .intro{top:68%;left:46.5%;width:78%}
+.page .headline,.headline{display:block;width:100%;padding:0;margin:0}
+.names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;width:100%;font:400 22cqw/.86 var(--pen);letter-spacing:normal}
+.names>span{display:block;width:max-content;white-space:nowrap;line-height:inherit}
+.names .and{font-size:.6em;line-height:.85}
+.label{font-size:3.3cqw;letter-spacing:.1em;display:block}
+.card,.card .hero{height:100%}
+.card .hero{display:grid;align-content:center;overflow:hidden}
+/* The studio uses a 4:5 thumbnail instead of the full-height cover. */
+[data-editor-theme] .card .frame{top:18%;aspect-ratio:510/352}
+[data-editor-theme] .card .frame img{object-position:center 25%!important}
+[data-editor-theme] .card .intro{top:66.5%}
+[data-editor-theme] .card .names{font-size:18cqw}
+[data-editor-theme] .card .scene[data-portrait=false] .intro{top:51%}
+
+@container invite (width >= 760px){
+  .scene{aspect-ratio:1536/619;--front:url(/invitations/hydrangea/stationery.webp)}
+  .scene[data-portrait=true]{aspect-ratio:1536/660;--front:url(/invitations/hydrangea/wide.webp)}
+  .frame{inset:0 0 auto auto;width:56.38%;aspect-ratio:866/575}
+  .frame img:first-child:not(:only-child){display:block}
+  .frame img+img{display:none}
+  .intro{left:50%;top:61.5%;width:52%}
+  .scene[data-portrait=true] .intro{left:29%;top:50.4%;width:32%}
+  .seal,.scene[data-portrait=true] .seal{display:grid;top:25%;left:50%;font-size:5.5cqw}
+  .scene[data-portrait=true] .seal{top:18%;left:30.6%;font-size:4.7cqw}
+  .seal span:first-child{margin-left:-1.6cqw}
+  .seal span+span{margin-right:-1.6cqw}
+  .names{font-size:8cqw;line-height:.78}
+  .label{font-size:1.4cqw}
+}
+
+/* Fixed illustrated edges and a flexible centre of unprinted paper. */
+.chapter,.final,.after{container-type:inline-size}
+.chapter>div,.final>div,.after>div{font-size:clamp(16px,5.15cqw,26px)}
+.welcome{
+  border-image:url(/invitations/hydrangea/letter.webp) 212 0 310 fill / 41.82cqw 0 61.14cqw;
+  padding:38cqw 14% 48cqw;min-height:123cqw;display:grid;align-content:center
+}
+.page .welcome h2{font-size:11.9cqw;margin-bottom:.12em}
+.chapter .welcome{font-size:clamp(15px,4.75cqw,25px)}
+.date{padding:0 6% 3%}
+.date:after,.transfer:after,.transfer:before{
+  content:"";width:64%;aspect-ratio:275/60;display:block;margin:auto;
+  background:url(/invitations/hydrangea/rule.webp) center/contain no-repeat;mix-blend-mode:multiply
+}
+.month h2:first-letter{text-transform:uppercase}
+.month table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:5.1cqw;margin:auto}
+.month :is(th,td){padding:0;text-align:center;line-height:1;height:1.55em;border:none;background:none;color:inherit}
+.month th{font-weight:400;font-size:.95em;height:1.9em}
+.month [aria-current=date]{position:relative}
+.month [aria-current=date]:before{content:"";position:absolute;inset:0;margin:auto;height:1.22em;aspect-ratio:1.17;border:1.5px solid var(--blue);border-radius:50%;transform:rotate(-14deg)}
+.page .date p{font-style:italic;margin:.4em 0}
+.page [data-vowly-block=GALLERY]>div{
+  width:100%;max-width:none;padding:22cqw 6% 29cqw;
+  border-image:url(/invitations/hydrangea/story.webp) 198 0 166 fill / 39cqw 0 32.7cqw
+}
+.page [data-vowly-block=GALLERY] h2{margin-bottom:.36em;font-size:13.6cqw}
+.page [data-vowly-block=GALLERY] [data-story]{margin:.25em auto 0;max-width:90%}
+.page [data-vowly-block=GALLERY] [data-composition=mosaic][data-count="3"]{aspect-ratio:.79;grid-template-columns:1fr 1fr;grid-template-rows:3fr 1fr;gap:3%}
+.page [data-vowly-block=GALLERY] [data-composition=mosaic][data-count="3"]>button:first-child{grid-row:1;grid-column:span 2}
+.page [data-vowly-block=GALLERY] [data-composition=mosaic]>button{outline:1px solid #7691a8;outline-offset:3px;box-shadow:0 3px 8px #2f3b4730}
+.page [data-vowly-block=GALLERY] [data-composition=mosaic]>button:first-child:after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(135deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) top left,
+    linear-gradient(225deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) top right,
+    linear-gradient(45deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) bottom left,
+    linear-gradient(315deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) bottom right;
+  background-size:9cqw 9cqw;background-repeat:no-repeat
+}
+.program{padding:0 8% 15%}
+.program h2:before,.host h2:before,.faq h2:before,.reply>h2:before{
+  display:block;content:"";width:64%;aspect-ratio:250/57;margin:auto;
+  background:url(/invitations/hydrangea/sprig.webp) center/contain no-repeat;mix-blend-mode:multiply
+}
+.program ol{list-style:none;padding:0 3%;text-align:left}
+.program li{display:grid;grid-template-columns:26% auto 1fr;align-items:center;gap:4%;position:relative;padding:.18em 0;line-height:1.15}
+.symbol{display:block;aspect-ratio:1}
+.symbol img,.symbol svg{display:block;width:100%;height:100%;object-fit:contain}
+.program time{font:italic 1.27em/1 var(--theme-body);grid-column:2;white-space:nowrap}
+.program li:not(:has(.symbol)) time{grid-column:1}
+.program li:not(:has(.symbol)) span{grid-column:2/-1}
+.dress{
+  padding:42cqw 7% 19cqw;min-height:129cqw;
+  border-image:url(/invitations/hydrangea/dress.webp) 270 0 113 fill / 53.25cqw 0 22.29cqw
+}
+.chapter .dress{font-size:clamp(15px,4.4cqw,23px)}
+.fabrics,.looks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:4%}
+.fabrics>span{position:relative;isolation:isolate;width:25%;aspect-ratio:291/400;background:url(/invitations/hydrangea/satin.webp) var(--fold) center/500% auto no-repeat}
+.fabrics>span:after{content:"";position:absolute;inset:16.5% 14.5% 17%;border-radius:50%;background:var(--sample);mix-blend-mode:hard-light}
+.looks{gap:.65em}
+.looks img{width:42%;height:auto;object-fit:cover;outline:1px solid #8195ac;outline-offset:3px}
+.manor,.locket{position:relative;width:100%;aspect-ratio:507/521;--front:url(/invitations/hydrangea/manor.webp)}
+.manor img{position:absolute;left:1%;top:2%;width:98%;height:79%;object-fit:cover}
+.address{padding:0 7% 4cqw}
+.page .address h2{margin-top:-4cqw;position:relative}
+.page .address p{font-size:max(16px,.96em)}
+.address [data-layer=action]{margin-top:.8em}
+.transfer{padding:1cqw 9% 4cqw}
+.transfer h2{display:flex;justify-content:center;gap:.22em;align-items:center}
+.transfer h2:before{content:"";width:31%;flex:none;aspect-ratio:159/99;background:url(/invitations/hydrangea/coach.webp) center/contain no-repeat;mix-blend-mode:multiply}
+.wishes{padding:44cqw 13% 30cqw;border-image:url(/invitations/hydrangea/gift.webp) 214 0 144 fill / 42.21cqw 0 28.4cqw}
+.host{padding:0 6% 10cqw}
+.host h2:before{width:67%}
+@container invite (width < 760px){
+  .spread[data-pair=WISHLIST] .host h2:before{display:none}
+}
+.locket{aspect-ratio:507/268;--front:url(/invitations/hydrangea/locket.webp);margin:0 auto 2%;mask-image:linear-gradient(to right,transparent 4%,black 14% 85%,transparent 96%)}
+.locket img{position:absolute;left:30%;top:6%;width:40%;height:87%;object-fit:cover}
+.contacts{justify-content:center;gap:1em}
+.page .contacts :is(button,a){color:inherit;background:transparent;border:1px solid currentColor;border-radius:50%;width:2.55em;height:2.55em}
+.faq,.reply{padding:0 8% 7%}
+.faq h2:before,.reply>h2:before{width:100%;background-image:url(/invitations/hydrangea/ornament.webp);aspect-ratio:507/120}
+.reply>h2:before{background-image:url(/invitations/hydrangea/reply.webp);aspect-ratio:507/110}
+.page :is(.faq,.reply)>h2{font-size:10.9cqw}
+.faq details{text-align:left;border-bottom:1px solid #8392a5;padding:.1em 0}
+.faq details:first-of-type{border-top:3px double #8392a5}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.6em .2em;list-style:none;min-height:44px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font:400 1.15em Georgia,serif}
+.faq details[open] summary:after{content:"−"}
+.faq details p{padding:0 7% 4% 2%;font-size:.94em}
+.page .reply :global(.rsvp-form) label>span,.page .reply :global(.rsvp-question){font:inherit;font-size:max(16px,.88em)}
+.page .reply :global(.rsvp-options) button svg{display:none}
+.page .reply :global(.rsvp-partner-menu){background:transparent;padding:0}
+.page .reply :global(.rsvp-navigation) button{font:inherit}
+.page .reply :global(.rsvp-form) :is(select,input:not([type=checkbox]),textarea){background:#fffaf6;color:var(--ink);font:inherit;font-size:max(16px,.88em)}
+.reply :global(.rsvp-form){width:100%;max-width:560px;background:transparent;color:var(--ink);font:inherit;border:none;box-shadow:none;padding:0;margin:0;text-align:left}
+.reply :global(.rsvp-step){min-width:0}
+.reply :global(.rsvp-form) p{color:var(--ink);font-size:1em}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)){display:grid;grid-template-columns:minmax(0,1fr);gap:3px}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button{justify-content:flex-start;text-align:left;display:flex;gap:.6em;align-items:center;color:var(--ink);font:inherit;min-height:44px;background:transparent;border:none;padding:.15em 0}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button:before{content:"";width:1em;height:1em;border-radius:50%;border:1px solid currentColor;flex:none}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button[aria-pressed=true]:before{background:var(--blue);box-shadow:inset 0 0 0 3px var(--cream)}
+.page .reply :global(.rsvp-step) :is(p,label,legend){color:var(--ink);font-size:max(16px,.92em)}
+.page .reply :global(.rsvp-step) button[aria-pressed=true]{color:var(--blue);background:none}
+.page .reply :global(.rsvp-step) button:hover{color:var(--blue)}
+.reply :global(.rsvp-navigation){flex-wrap:wrap}
+
+.reply :global(.rsvp-navigation) button:disabled{opacity:.63}
+.page .reply :global(.rsvp-form){margin:auto}
+.page .reply :global(.rsvp-step) :is(input,textarea,select){min-height:44px;max-width:100%;border:1px solid #738398;padding:.5em}
+.page .reply :global(.rsvp-navigation) button:last-child,.page .address [data-layer=action] a[data-map-route]{
+  display:flex;align-items:center;justify-content:center;gap:.45em;width:100%;min-height:48px;
+  color:white;background:linear-gradient(110deg,#3b5774,#254463);padding:.6em .7em;margin:0;
+  font:400 1em/1.2 var(--theme-body);text-decoration:none;border:4px double var(--cream);border-radius:8px;
+  outline:1px solid #425675;box-shadow:0 3px 6px #2c39492b
+}
+.page .reply :global(.rsvp-navigation) button:last-child:hover,.page .address [data-layer=action] a[data-map-route]:hover{background:#1b3653;color:white}
+.note,.page .reply :is(:global(.rsvp-success),:global(.rsvp-form):has(>p[role=status])){
+  padding:38cqw 15% 33cqw;min-height:99cqw;
+  border-image:url(/invitations/hydrangea/thanks.webp) 177 0 168 fill / 34.91cqw 0 33.14cqw
+}
+.reply:has(:global(.rsvp-success),:global(.rsvp-form)>p[role=status]){padding:0}
+.reply:has(:global(.rsvp-success),:global(.rsvp-form)>p[role=status])>h2{display:none}
+.page .reply :is(:global(.rsvp-success),:global(.rsvp-form):has(>p[role=status])){text-align:center;max-width:none}
+.page .reply :global(.rsvp-success)>[role=status] strong{font:400 10cqw/1.1 var(--pen)}
+.page .reply :global(.rsvp-form)>p[role=status]{display:block;margin-bottom:.6em}
+.page .reply :global(.rsvp-form)>p[role=status] svg{margin:0 auto .5em}
+.final{width:min(100%,660px);margin:auto}
+.final .intro{
+  position:relative;translate:none;inset:auto;width:100%;padding:33cqw 12% 18cqw;min-height:128cqw;
+  border-image:url(/invitations/hydrangea/closing.webp) 171 0 324 fill / 33.72cqw 0 63.91cqw
+}
+.page .final h2{margin-bottom:.22em}
+.lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));line-height:1}
+.lamps>div{position:relative;font-size:22.5cqw}
+.lamps>div+div:before{content:":";font-size:28%;position:absolute;left:-.14em;top:.03em}
+.lamps strong{display:block;font-weight:400;font-style:italic;white-space:nowrap}
+.lamps span{display:block;font:400 max(12px,3.8cqw)/1.1 var(--theme-body)}
+.final .names{font-size:8.5cqw;margin:22cqw auto 0;width:66%;line-height:.83}
+.final .intro>h2+.names{margin-top:32cqw}
+.after{width:min(100%,680px);margin:auto}
+.after>img{display:block;width:100%;height:auto;max-height:85svh;object-fit:cover}
+.note summary,.note a{display:block;width:fit-content;margin:.65em auto 0;text-decoration:underline;text-underline-offset:.2em}
+.note .looks{align-items:flex-start}
+
+@container invite (width >= 760px){
+  .spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:min(100%,1160px);margin:0 auto}
+  .spread:not([data-pair=WELCOME]){column-gap:4%;padding:3cqw 3%;max-width:1280px}
+  .page>.chapter,.after,.final{width:min(100%,620px);margin-inline:auto}
+  .page>[data-vowly-block=GALLERY]{width:min(56%,680px)}
+  .spread[data-pair=WELCOME]{align-items:start}
+  .spread .date{padding-top:10cqw}
+  .page[data-portrait=true] .hero+[data-pair=WELCOME]{
+    width:100%;grid-template-columns:930fr 606fr
+  }
+  .page[data-portrait=true] .hero+[data-pair=WELCOME] .welcome{
+    min-height:39.14cqw;padding:6.5cqw 16% 18.4cqw;
+    border-image:url(/invitations/hydrangea/wide-letter.webp) 86 0 215 fill / 9.24cqw 0 23.12cqw;
+    font-size:clamp(15px,2.52cqw,30px)
+  }
+  .page[data-portrait=true] .hero+[data-pair=WELCOME] .welcome h2{font-size:6.6cqw}
+  .page[data-portrait=true] .hero+[data-pair=WELCOME] .date{padding:0 12% 3% 3%}
+  .page[data-portrait=true] .hero+[data-pair=WELCOME] .date h2{font-size:9.6cqw}
+  .page[data-portrait=true] .hero+[data-pair=WELCOME] .month table{font-size:4.25cqw}
+  .page[data-portrait=true] .hero+[data-pair=WELCOME] .month :is(th,td){height:1.3em}
+  .spread[data-pair=TIMELINE]{align-items:start}
+  .spread .program{padding-top:18cqw}
+  .spread[data-pair=GALLERY] .program{padding-top:6cqw}
+  .spread[data-pair=FAQ]{padding-top:4cqw}
+}
