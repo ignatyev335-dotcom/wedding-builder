@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { blockSpacing } from "../block-spacing";
 import { StoryGallery } from "../story-gallery";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import type { Chapter, Presentation } from "../contract";
 import { Countdown } from "../interactive-scenes";
 import { eventArt } from "../program-art";
@@ -12,6 +12,7 @@ import { EventSymbol } from "../program-icon";
 import { backgroundProps, layerProps, type Block, type Layer } from "./layout";
 import { Decals, Poster, Snapshot, wording } from "./card";
 import { Prints } from "./album";
+import { ContactActions } from "../contact-actions";
 import s from "./kadr.module.css";
 
 const art = ["photo","welcome","vows","dinner","dance","cake","travel","map","phone","mail","neutral"];
@@ -19,14 +20,6 @@ function ink(name:string, props?:ReturnType<typeof layerProps>) {
   const i = art.indexOf(name);
   if(i<0) return null;
   return <i className={s.ink} aria-hidden="true" {...props} style={{...props?.style, "--ink-position":(i%3)*50+"% "+Math.floor(i/3)*100/3+"%"} as React.CSSProperties}/>;
-}
-
-function Contact({demo,phone}:{demo?:boolean;phone?:string|null}) {
-  const [hint,show]=useState(false);
-  if(demo) return <><button type="button" className={s.action} onClick={()=>show(true)}>Написать ↗</button>
-    {hint && <p role="status">В приглашении откроются сообщения координатору.</p>}</>;
-  if(!phone) return null;
-  return <><a className={s.action} href={"sms:"+phone}>Написать ↗</a> <a className={s.action} href={"tel:"+phone}>Позвонить</a></>;
 }
 
 const pairs:Partial<Record<Chapter,Chapter>>={TIMELINE:"MAP",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
@@ -95,7 +88,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
       {c.photo && <Image {...layer("COORDINATOR","picture")} unoptimized src={c.photo} width={433} height={433} alt=""/>}
       <div>{h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
         <h3 {...layer("COORDINATOR","caption")}>{c.name}</h3>
-        <div {...layer("COORDINATOR","action")}><Contact demo={demo} phone={c.phone}/></div></div>
+        <div {...layer("COORDINATOR","action")}><ContactActions demo={demo} phone={c.phone}/></div></div>
     </div>,
     FAQ:<div className={s.questions}>
       <h2 {...layer("FAQ","title")}>{heading("FAQ")}</h2>

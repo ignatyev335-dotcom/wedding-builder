@@ -32,7 +32,21 @@ function render(props) {
   }));
 }
 
-test("before interaction the map is absent, with three independent visible actions in every language", () => {
+test("current invitations use one external map action with a precise marker or a safe address search", () => {
+  const marker = render({ direct: true, address: "" });
+  assert.match(marker, /ll=37\.63%2C55\.74.*pt=37\.63,55\.74/);
+  const search = render({ direct: true, longitude: null });
+  assert.ok(search.includes("text=" + encodeURIComponent("Сад & Парк")));
+  assert.equal(render({ direct: true, address: "  ", latitude: 93 }), "");
+  for (const html of [marker, search]) {
+    assert.equal(html.match(/<a /g)?.length, 1);
+    assert.match(html, /Показать в Яндекс Картах/);
+    assert.match(html, /rel="noopener noreferrer"/);
+    assert.doesNotMatch(html, /iframe|data-map-copy|<button|map-widget/);
+  }
+});
+
+test("in archived invitations before interaction the map is absent, with three independent visible actions in every language", () => {
   for (const [language, show, route, copy] of [
     ["RU", "Показать карту", "Построить маршрут", "Скопировать адрес"],
     ["EN", "Show map", "Get directions", "Copy address"],

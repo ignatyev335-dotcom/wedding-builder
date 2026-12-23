@@ -11,6 +11,7 @@ import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
+import { ContactActions } from "../contact-actions";
 import s from "./sea.module.css";
 
 const art = "/invitations/sea/";
@@ -151,30 +152,6 @@ function Knot({color,index}:{color:string;index:number}) {
 
 const partners:Partial<Record<Chapter,Chapter>> = {TIMELINE:"DRESS_CODE",MAP:"TRANSFER",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
-function ContactActions({phone,demo}:{phone?:string|null;demo?:boolean}) {
-  const [hint,setHint]=useState("");
-  if (!phone && !demo) return null;
-  return <>
-    <div className={s.actions}>
-      {(["tel","sms"] as const).map(method=>{
-        const call=method==="tel";
-        const content=<>
-          <svg aria-hidden="true" viewBox="0 0 32 32" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" strokeLinecap="round">
-            {call ? <path d="M7 4l4-1 4 8-4 3q2 5 7 7l3-4 8 4-1 4q-1 4-6 3C14 26 6 18 4 10Q3 6 7 4Z"/>
-              : <path d="M3 7h26v18H3z M3 7l13 11L29 7 M3 25l9-10m8 0 9 10"/>}
-          </svg>
-          {call?"Позвонить":"Написать"}
-        </>;
-        return demo ? <button type="button" key={method} onClick={()=>setHint(call
-          ?"В вашем приглашении здесь откроется набор номера координатора."
-          :"В вашем приглашении здесь откроется СМС координатору.")}>{content}</button>
-          : <a key={method} href={method+":"+phone}>{content}</a>;
-      })}
-    </div>
-    {demo && <p role="status">{hint}</p>}
-  </>;
-}
-
 export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact,venue,travel,dress,wishes,thanks}=d;
@@ -222,7 +199,7 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
       {contact.photo && <Image {...part("COORDINATOR","picture")} unoptimized src={contact.photo} alt={contact.name} width={190} height={190}/>}
       <div><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR||contact.role,!demo && !!h.COORDINATOR)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
         {demo && <p>Поможет с дорогой и подготовкой сюрпризов в день свадьбы.</p>}
-        <ContactActions phone={contact.phone} demo={demo}/>
+        <ContactActions className={s.actions} phone={contact.phone} demo={demo}/>
       </div>
     </>],
     FAQ:[s.questions,<>

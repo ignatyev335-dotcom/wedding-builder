@@ -74,7 +74,7 @@ try {
     await find("[data-create-ready=true]").waitFor();
     await find("[name=partnerOneName]").fill("Александр");
     await find("[name=partnerTwoName]").fill("Валентина");
-    await find("[name=weddingDate]").fill("2031-07-14");
+    await find("[name=weddingDate]").fill(width===395 ? "2031-03-14" : "2031-07-14");
     await find("[name=ceremonyTime]").fill("15:45");
     assert.equal(await find("[type=file], [data-create-style-picker]").count(),0);
     await find("[name=acceptedTerms]").check();
@@ -336,9 +336,28 @@ try {
       assert.ok(await glass.locator("feComponentTransfer").count()>=3);
       assert.doesNotMatch(await glass.innerText(),/#[0-9a-f]{6}/i);
     }
+    if (edition==="sweet") {
+      const scene=guest.locator("[data-edition=sweet] [data-vowly-block=COUNTDOWN]").first();
+      assert.equal(await scene.locator("tbody tr").count(),width===395 ? 6 : 5);
+      const heart=scene.locator("td[aria-current=date]");
+      assert.equal(await heart.textContent(),"14");
+      assert.match(await heart.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),/cherry-heart\.webp/);
+      assert.ok(await scene.locator("[role=timer]").evaluate(timer=>{
+        const tray=timer.parentElement, rect=tray.getBoundingClientRect();
+        return getComputedStyle(tray).backgroundImage.includes("pralines.webp") &&
+          [...timer.querySelectorAll("strong")].every((n,i)=>{
+            const box=n.getBoundingClientRect();
+            const x=(box.left+box.width/2-rect.left)/rect.width;
+            const y=(rect.bottom-box.top-box.height/2)/rect.width;
+            return Math.abs(x-(.211+i*.1925))<.01 && Math.abs(y-.565)<.01 && n.scrollWidth<=n.clientWidth+1;
+          });
+      }),width+" timer values stay on the four pastries");
+    }
     if (edition==="blue") {
       const blue=guest.locator("[data-edition=blue]").first();
       await guest.evaluate(()=>document.fonts.ready);
+      assert.doesNotMatch(await blue.locator("h1").first().locator("..").innerText(),/Мы женимся/i);
+      assert.match(await blue.locator("footer").evaluate(el=>getComputedStyle(el).backgroundImage),/print(-portrait)?\.webp/);
       assert.equal(await blue.locator("[aria-current=date]").textContent(),"14");
       assert.ok(await blue.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
         groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"

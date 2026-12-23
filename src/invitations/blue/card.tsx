@@ -19,6 +19,7 @@ export function BlueCover({couple,photo,phone=photo,layout,card=false,onPhoto,on
   couple:[string,string];photo?:Portrait;phone?:Portrait;layout?:Layout;card?:boolean;onPhoto?:boolean;onPhone?:boolean;
 }) {
   const {part,words,extras}=designLayers(layout,photo ? 1 : 0);
+  const label=words("HERO","label","");
   const Title=card?"span":"h1";
   // Only the catalogue portrait has a separate, art-directed vertical shot.
   const mobile=phone?.url===sample ? {...phone,url:"/invitations/blue/phone.webp"} : phone;
@@ -31,7 +32,7 @@ export function BlueCover({couple,photo,phone=photo,layout,card=false,onPhoto,on
       </span>}
       <span className={s.intro}>
         <Title className={s.headline} {...part("HERO","names")}><Names s={s} couple={couple}/></Title>
-        <span className={s.label} {...part("HERO","label")}>{words("HERO","label","Мы женимся")}</span>
+        {label && <span className={s.label} {...part("HERO","label")}>{label}</span>}
       </span>
     </span>
     {extras("HERO")}

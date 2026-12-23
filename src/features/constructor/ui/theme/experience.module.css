@@ -379,3 +379,21 @@ span.plate .plateMonth { font-size: 11cqi; letter-spacing: .07em; }
   text-shadow: 0 1px var(--stationery-high);
 }
 [data-chronology-finish="relief"] span.plate { padding-block: 5%; }
+
+/* Only the current editions use this single, self-contained map action. */
+[data-edition] [data-vowly-block=MAP] a.venueLink[data-map-route] {
+  display:inline-flex; align-items:center; justify-content:center; gap:.55em;
+  padding:.85em 1.15em; min-height:48px; max-width:100%; margin:.65em 0 0;
+  background:var(--theme-accent,#193e38); color:white; border:1px solid transparent;
+  font:500 clamp(15px,1.35cqw,20px)/1.3 "Vowly UI",Arial,sans-serif;
+  text-decoration:none; text-align:center; text-wrap:balance; border-radius:2em;
+}
+[data-edition] [data-vowly-block=MAP] a.venueLink[data-map-route] svg{flex:none}
+[data-edition=blue] [data-vowly-block=MAP] a.venueLink[data-map-route]{background:#edb366;color:#0c272e}
+[data-edition=sweet] [data-vowly-block=MAP] a.venueLink[data-map-route]{background:#fff5e3;color:#800916}
+[data-edition=vinyl] [data-vowly-block=MAP] a.venueLink[data-map-route]{background:#ffdf91;color:#261c18}
+[data-edition=flash] [data-vowly-block=MAP] a.venueLink[data-map-route]{background:#171717;border-color:#fff;border-radius:4px}
+[data-edition=svet] [data-vowly-block=MAP] a.venueLink[data-map-route]{background:#493124;color:white}
+[data-edition=sea] [data-vowly-block=MAP] a.venueLink[data-map-route]{background:#162e4b;color:#fff4df}
+[data-edition] [data-vowly-block=MAP] a.venueLink[data-map-route]:hover{filter:brightness(.91)}
+[data-edition] [data-vowly-block=MAP] a.venueLink[data-map-route]:focus-visible{outline:2px solid currentColor;outline-offset:3px}

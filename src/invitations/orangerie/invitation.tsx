@@ -5,11 +5,12 @@ import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, useState, type CSSProperties, type ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
+import { ContactActions } from "../contact-actions";
 import s from "./invitation.module.css";
 
 const path = "/invitations/orangerie/";
@@ -26,17 +27,6 @@ function art(name:keyof typeof sizes, className?:string) {
 function portrait(photo?:Portrait, mobile=false) {
   return photo && <Image fill unoptimized loading="eager" src={photo.url} alt="Портрет пары" className={mobile?s.mobile:s.wide}
     style={{objectFit:photo.fit,objectPosition:photo.position,transformOrigin:photo.position,transform:"scale("+photo.zoom+")"}}/>;
-}
-
-function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
-  const [hint,show]=useState(false);
-  if(!demo && !phone)return null;
-  const call=<>{art("phone")}Позвонить</>,write=<>{art("letter")}Написать</>;
-  return <><div className={s.contacts}>
-    {demo?<><button type="button" onClick={()=>show(true)}>{call}</button>
-      <button type="button" onClick={()=>show(true)}>{write}</button></>
-      :<><a href={"tel:"+phone}>{call}</a><a href={"sms:"+phone}>{write}</a></>}
-  </div>{demo && hint && <p role="status">В демо контакты не подключены.</p>}</>;
 }
 
 const labels:Record<string,string>={"#fff0d6":"Сливочный","#ceaae2":"Сиреневый","#602f78":"Аметист","#abb997":"Шалфей","#006244":"Изумрудный"};
@@ -85,7 +75,7 @@ export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,r
       {wishes.gifts.map(({href,title},i)=><p key={i}>{href?<a href={href} target="_blank" rel="noopener noreferrer">{title} ↗</a>:title}</p>)}</>],
     COORDINATOR:[s.host,<>{contact.photo && <figure className={s.locket}><Image {...part("COORDINATOR","picture")} className={s.snapshot} unoptimized src={contact.photo} alt={contact.name} width={380} height={380}/>{art("locket")}</figure>}
       <h2 {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR||contact.role||"Координатор",!demo && !!h?.COORDINATOR)}</h2><p {...part("COORDINATOR","caption")}>{contact.name}</p>
-      <Contacts phone={contact.phone} demo={demo}/></>],
+      <ContactActions call={art("phone")} message={art("letter")} phone={contact.phone} demo={demo}/></>],
     FAQ:[s.faq,<><h2 {...part("FAQ","title")}>{words("FAQ","title",h.FAQ||"Вопросы и ответы",!demo && !!h?.FAQ)}</h2>
       {d.faq.map(({question,answer},i)=><details key={i}><summary {...part("FAQ","caption")}>{question||"Вопрос"}</summary><p {...part("FAQ","copy")}>{answer||"Ответ появится позже"}</p></details>)}
       {art("pavilion")}</>],

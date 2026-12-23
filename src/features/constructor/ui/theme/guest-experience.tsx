@@ -2,7 +2,7 @@ import { Children, cloneElement, isValidElement, useEffect, useId, useRef, useSt
 import { ArrowDown, ArrowUpRight, Check, Copy, MapPin } from "lucide-react";
 
 import type { CalendarStyleCode, ContentBlockCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
-import { chapterOrder, directions, monthGrid, resolveCalendarStyle, singleMapPoint, weekStrip } from "./guest-flow";
+import { chapterOrder, directions, monthGrid, resolveCalendarStyle, singleMapPoint, venueUrl, weekStrip } from "./guest-flow";
 import { Keepsake, Pavilion } from "./illustrations";
 import css from "./experience.module.css";
 import { CalendarArt } from "./calendar-art";
@@ -203,9 +203,16 @@ type LocationProps = {
   longitude: number | null;
   language: LanguageCode;
   villa?: boolean;
+  direct?: boolean;
 };
 
 export function InteractiveYandexMap(props: LocationProps) {
+  if (props.direct) {
+    const url = venueUrl(props.address, props.latitude, props.longitude);
+    return url ? <a className={css.venueLink} data-map-route="" href={url} target="_blank" rel="noopener noreferrer">
+      <MapPin size={20} aria-hidden/>Показать в Яндекс Картах
+    </a> : null;
+  }
   // Changing the venue in the editor closes the old frame and clears its copy/lookup state.
   const key = [props.latitude, props.longitude, props.address].join(":");
   return <VenueMap key={key} {...props} address={props.address.trim()}/>;

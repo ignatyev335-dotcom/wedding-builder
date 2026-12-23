@@ -5,12 +5,13 @@ import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import Link from "next/link";
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
 import { ProgramIcon } from "../program-icon";
 import { SvetDrawing } from "./drawing";
 import { Palette } from "./glass";
+import { ContactActions } from "../contact-actions";
 import s from "./svet.module.css";
 
 function PortraitFrame({photo,phone,layer}:{layer?:React.HTMLAttributes<HTMLDivElement>;photo:Portrait; phone?:Portrait}) {
@@ -31,22 +32,6 @@ function PortraitFrame({photo,phone,layer}:{layer?:React.HTMLAttributes<HTMLDivE
       <clipPath id={edge+"d"} clipPathUnits="objectBoundingBox"><path d="M0 0 H1 C.97 .34 .83 .82 .48 1 H0Z"/></clipPath>
     </defs></svg>
     {frame(photo,false)}{frame(phone??photo,true)}
-  </>;
-}
-
-function Contact({demo,phone}:{demo?:boolean;phone?:string|null}) {
-  const [hint,setHint]=useState("");
-  if (!phone && !demo) return null;
-  const call=<><SvetDrawing icon="phone" size={24}/>Позвонить</>;
-  const write=<><SvetDrawing icon="message" size={24}/>Написать</>;
-  return <>
-    <div className={s.actions}>{demo ? <>
-      <button type="button" onClick={()=>setHint("В вашем приглашении откроется набор номера.")}>{call}</button>
-      <button type="button" onClick={()=>setHint("В вашем приглашении откроются сообщения.")}>{write}</button>
-    </> : <>
-      <a href={"tel:"+phone}>{call}</a><a href={"sms:"+phone}>{write}</a>
-    </>}</div>
-    {demo && <p role="status">{hint}</p>}
   </>;
 }
 
@@ -99,7 +84,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
       <h2 {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h?.COORDINATOR||c.role||"Координатор",!demo && !!h?.COORDINATOR)}</h2>
       {c.photo && <Image {...part("COORDINATOR","picture")} unoptimized src={c.photo} width={433} height={375} alt=""/>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-      <h3 {...part("COORDINATOR","caption")}>{c.name}</h3><Contact demo={demo} phone={c.phone}/>
+      <h3 {...part("COORDINATOR","caption")}>{c.name}</h3><ContactActions call={<SvetDrawing icon="phone" size={24}/>} message={<SvetDrawing icon="message" size={24}/>} demo={demo} phone={c.phone}/>
     </div>,
     FAQ:<div className={s.questions}>
       <h2 {...part("FAQ","title")}>{words("FAQ","title",h?.FAQ||"Вопросы и ответы",!demo && !!h?.FAQ)}</h2>

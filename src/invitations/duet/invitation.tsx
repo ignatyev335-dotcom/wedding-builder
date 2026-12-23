@@ -1,6 +1,5 @@
 import { blockSpacing } from "../block-spacing";
 import { StoryGallery } from "../story-gallery";
-import { MessageCircle, Phone } from "lucide-react";
 import { Calendar, Countdown, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
@@ -10,6 +9,7 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
 import type { Chapter, Presentation } from "../contract";
+import { ContactActions } from "../contact-actions";
 import s from "./duet.module.css";
 
 type Props = Presentation & {
@@ -82,9 +82,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
       {h.COORDINATOR ? <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR,!demo)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
         {contact.role && contact.role !== h.COORDINATOR && <p>{contact.role}</p>}</> :
         <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",contact.role || "Координатор свадьбы")}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2></>}
-      {contact.phone && <><a className={s.link} href={"tel:"+contact.phone}><Phone size={17} aria-hidden/>Позвонить</a>
-        <a className={s.link} href={"sms:"+contact.phone}><MessageCircle size={17} aria-hidden/>Написать</a></>}
-      {demo && <p>Здесь появятся контакты координатора.</p>}
+      <ContactActions demo={demo} phone={contact.phone}/>
     </div>,
     FAQ:<div className={s.questions}>{title("FAQ","Вопросы и ответы")}
       {d.faq.map(({question,answer},i)=><details key={i}>

@@ -91,6 +91,12 @@ export function singleMapPoint(suggestions: unknown) {
     item?.latitude === first.latitude && item?.longitude === first.longitude) ? first : null;
 }
 
+export function venueUrl(address: string, latitude: number | null, longitude: number | null) {
+  const point = mapPoint(latitude, longitude);
+  if (point) return `https://yandex.ru/maps/?ll=${point.longitude}%2C${point.latitude}&z=16&pt=${point.longitude},${point.latitude},pm2rdm`;
+  return address.trim() ? "https://yandex.ru/maps/?text=" + encodeURIComponent(address.trim()) : null;
+}
+
 export function directions(address: string, latitude: number | null, longitude: number | null) {
   // A plain pt sets a marker. A text search can open an object card, so keep it
   // outside the iframe. Yandex reverses coordinate order for route destinations.

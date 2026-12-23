@@ -2,8 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
-import { Mail, Phone } from "lucide-react";
+import { type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
 import type { Chapter, Presentation } from "../contract";
 import { Calendar, Countdown, Names } from "../interactive-scenes";
@@ -11,18 +10,8 @@ import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { Resort } from "./card";
+import { ContactActions } from "../contact-actions";
 import s from "./riviera.module.css";
-
-function Concierge({demo,phone}:{demo?:boolean;phone?:string|null}) {
-  const [hint,explain]=useState(false);
-  if (!phone && !demo) return null;
-  const call=<><Phone aria-hidden size={19}/>Позвонить</>, message=<><Mail aria-hidden size={19}/>Написать</>;
-  return <div className={s.contacts}>{demo ? <>
-    <button type="button" onClick={()=>explain(true)}>{call}</button>
-    <button type="button" onClick={()=>explain(true)}>{message}</button>
-    {hint && <p role="status">В вашем приглашении здесь будет связь с координатором.</p>}
-  </> : <><a href={"tel:"+phone}>{call}</a><a href={"sms:"+phone}>{message}</a></>}</div>;
-}
 
 const pairs:Partial<Record<Chapter,Chapter>>={TIMELINE:"DRESS_CODE",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
@@ -96,7 +85,7 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
       {c.photo && <Image {...part("COORDINATOR","picture")} unoptimized width={420} height={420} src={c.photo} alt=""/>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
       <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-      <Concierge demo={demo} phone={c.phone}/>
+      <ContactActions demo={demo} phone={c.phone}/>
     </div>,
     FAQ:<div className={s.faq}>
       <h2 {...part("FAQ","title")}>{heading("FAQ","Вопросы и ответы")}</h2>
