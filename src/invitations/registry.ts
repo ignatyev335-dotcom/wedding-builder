@@ -9,7 +9,7 @@ export const fixedEditions = {
 // Keep the renderer and assets for projects that still use these designs.
 // Resolve the old FIELDS and UZOR aliases through fixedSlug before checking a saved edition.
 const archivedSlugs = new Set<string>([
-  fixedEditions.OPERA, fixedEditions.MEADOW, fixedEditions.UZOR7,
+  fixedEditions.LIMONAIA, fixedEditions.OPERA, fixedEditions.MEADOW, fixedEditions.UZOR7,
   fixedEditions.GARDEN, fixedEditions.ZEMLYANIKA, fixedEditions.PAPER, fixedEditions.WIND,
 ]);
 export function archivedDesign(slug?:string) {

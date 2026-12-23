@@ -111,7 +111,7 @@ test("choosing a new recording keeps the catalog ID without changing old invitat
 });
 
 test("gallery positions follow individual copies through reorder, deletion, saving and publication", async () => {
-  const draft = await create("EDITORIAL","limoni-amalfi");
+  const draft = await create("EDITORIAL","barhatny-sezon");
   store.getState().initialize(draft);
   const edit = store.getState();
   edit.addGalleryPhotos(["/same.webp","/remove.webp","/same.webp"]);
@@ -179,13 +179,13 @@ test("creation rejects archived designs before writing a project", async t => {
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const insert = t.mock.method(db.weddingSite, "create");
   for (const { code, slug } of editorialThemes) {
-    if (code === "EDITORIAL" && !["vecher-v-opere","evening-fields","krasny-uzor","granatovy-sad","zemlyanika","bumazhnaya-skazka","veter"].includes(slug)) continue;
+    if (code === "EDITORIAL" && !["limoni-amalfi","vecher-v-opere","evening-fields","krasny-uzor","granatovy-sad","zemlyanika","bumazhnaya-skazka","veter"].includes(slug)) continue;
     assert.equal((await requestCreation(code, slug)).status, 400, slug);
   }
   assert.equal(insert.mock.callCount(), 0);
 });
 
-for (const edition of ["OPERA","MEADOW","FIELDS","UZOR7","UZOR","GARDEN","ZEMLYANIKA","PAPER","WIND"]) {
+for (const edition of ["LIMONAIA","AMALFI","OPERA","MEADOW","FIELDS","UZOR7","UZOR","GARDEN","ZEMLYANIKA","PAPER","WIND"]) {
   test(edition + " remains editable only while the project uses that archived edition", async () => {
     const draft = await create();
     const archived = { ...freshPhotoComposer, edition };

@@ -65,11 +65,11 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = [396,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
+    const edition = [393,396,768,1024,1320,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
       : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
-      : [360,375,1366,1380].includes(width) ? "sea" : [393,768,1024,1320].includes(width) ? "limonaia" : "duet";
-    const slug = {riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",limonaia:"limoni-amalfi",duet:"in-frame"}[edition];
-    const other = edition==="duet" ? "limonaia" : "duet";
+      : [360,375,1366,1380].includes(width) ? "sea" : "duet";
+    const slug = {riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
+    const other = edition==="duet" ? "riviera" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
     await find("[name=partnerOneName]").fill("Александр");
@@ -80,7 +80,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
@@ -130,7 +130,7 @@ try {
       assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-invitation-cover=sea]').count(),1);
       assert.equal(await find('[data-editor-theme="in-frame"] [data-invitation-cover=sea]').count(),0);
     }
-    await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="limoni-amalfi"]').click();
+    await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="barhatny-sezon"]').click();
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await page.reload();
@@ -173,8 +173,8 @@ try {
     await saved();
     const story = "Однажды в июле.\n\nМы встретились на вокзале.";
     const added=edition==="riviera" || edition==="flash" || edition==="orangerie";
-    const heartArt=added ? "/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp") : "/invitations/limonaia/heart.webp";
-    if (added || edition==="limonaia") {
+    const heartArt="/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp");
+    if (added) {
       const gallery=find("[data-studio-block=GALLERY]");
       await gallery.locator("button[aria-expanded]").first().click();
       const field=gallery.locator("textarea");
@@ -197,7 +197,6 @@ try {
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
     if (edition==="riviera") await find("[data-cover-crop-frame] [data-arch-window]").first().waitFor();
     if (edition==="sweet") await find("[data-cover-crop-frame] [data-cake-window]").first().waitFor();
-    if (mobile && edition==="limonaia") await find("[data-cover-crop-frame=mobile] [data-lemon-edge]").waitFor();
     if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
     await saved();
     await next();
@@ -289,7 +288,7 @@ try {
         return label.offsetParent===flag && bottom<=flag.offsetHeight*.72;
       })),width+" countdown captions clear the flag artwork");
     }
-    if (added || edition==="limonaia") {
+    if (added) {
       const paper=guest.locator("[data-edition="+edition+"]").first();
       assert.equal(await paper.locator("[data-story]").textContent(),story);
       assert.equal(await paper.locator("[data-vowly-block=TIMELINE] li img").first().getAttribute("src"),heartArt);
@@ -349,13 +348,13 @@ try {
         return box.width>0 && box.left>=tag.left-1 && box.right<=tag.right+1 && box.top>=tag.top && box.bottom<=tag.bottom;
       })),width+" countdown values stay inside the key tags");
     }
-    if (edition==="sea" || edition==="limonaia") {
+    if (edition==="sea") {
       assert.equal(await guest.locator("[data-vowly-block=HERO] time").count(),0);
       assert.equal(await guest.locator('[aria-current="date"]').textContent(),"14");
       assert.equal(await guest.locator('[data-vowly-block=HERO] img[src*="/invitations/'+edition+'/cover"]').count(),0);
     }
     assert.ok(await guest.locator('[data-vowly-block=HERO] img').first().evaluate(async img=>{await img.decode();return img.naturalWidth>0}));
-    if (added || edition==="limonaia") {
+    if (added) {
       await step("details");
       const gallery=find("[data-studio-block=GALLERY]");
       await gallery.locator("button[aria-expanded]").first().click();

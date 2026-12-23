@@ -100,8 +100,10 @@ test("Garden has a dedicated renderer and its wedding day lives in the calendar"
   assert.equal(demo.galleryPhotos.length,3);
 });
 
-test("Amalfi keeps the previous edition for saved links and uses Limonaia for new ones", async () => {
-  const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
+test("Both archived Amalfi editions still resolve for saved invitations", async () => {
+  const { archivedDesign, editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
+  assert.ok(archivedDesign(fixedSlug("AMALFI")));
+  assert.ok(archivedDesign(fixedSlug("LIMONAIA")));
   const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === "limoni-amalfi"));
   assert.equal(editionForSlug("limoni-amalfi"), "LIMONAIA");
   assert.equal(rendererFor(demo),"limonaia");
@@ -143,7 +145,6 @@ test("the public catalog offers all current editions", async () => {
   const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
   assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
     ["EDITORIAL", "in-frame", "Вдвоём"],
-    ["EDITORIAL", "limoni-amalfi", "Лимоны Амальфи"],
     ["EDITORIAL", "more-na-dvoih", "Море на двоих"],
     ["EDITORIAL", "oranzhereya", "Оранжерея"],
     ["EDITORIAL", "vspyshka", "Вспышка"],

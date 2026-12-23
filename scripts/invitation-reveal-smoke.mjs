@@ -7,7 +7,7 @@ const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMI
 
 try {
   for (const [slug, width, reducedMotion] of [
-    ["limoni-amalfi", 390, "no-preference"],
+    ["barhatny-sezon", 390, "no-preference"],
     ["svet", 1440, "no-preference"],
     ["in-frame", 390, "reduce"],
   ]) {

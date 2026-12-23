@@ -25,10 +25,10 @@ try {
     assert.ok(available, "first-visit cookie notice must leave the main call to action usable");
     await page.locator(".cookie-banner").getByRole("button", { name: "Только нужные" }).click();
     const fitting = page.locator("#how");
-    const themes = ["in-frame","limoni-amalfi","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon"];
+    const themes = ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon"];
     const cards = page.locator("#templates [data-style]");
     assert.deepEqual(await cards.evaluateAll(items => items.map(item => item.dataset.style)), themes);
-    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём","Лимоны Амальфи","Море на двоих","Оранжерея","Вспышка","Свет","Ещё кадр","На повторе","Сладко!"]);
+    assert.deepEqual(await cards.locator("strong").allTextContents(), ["Вдвоём","Море на двоих","Оранжерея","Вспышка","Свет","Ещё кадр","На повторе","Сладко!","Бархатный сезон"]);
     assert.ok(await cards.evaluateAll(items => {
       const grid = items[0].parentElement.getBoundingClientRect();
       return items.every((item,i) => {
@@ -58,7 +58,7 @@ try {
     assert.equal(new URL(page.url()).pathname,"/create");
     assert.equal(new URL(page.url()).searchParams.get("theme"),"in-frame");
     const stationery = page.getByLabel("Ваши имена на приглашении");
-    assert.match(await stationery.textContent(), /ЛадаиГлеб.*14 · 07 · 2031/);
+    assert.equal(await stationery.locator('[data-invitation-cover="in-frame"]').textContent(), "ЛадаиГлеб");
     assert.equal(await stationery.isVisible(), viewport.width === 1440);
     assert.equal(await page.locator('input[name="acceptedTerms"]').isChecked(),false);
     assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);

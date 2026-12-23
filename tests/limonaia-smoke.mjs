@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
 
-// Read-only: node tests/limonaia-smoke.mjs http://127.0.0.1:3100
-const url = new URL("/demo/limoni-amalfi", process.argv[2]);
+// Read-only: pass the URL of a saved LIMONAIA invitation in the local test database.
+const url = new URL(process.argv[2]);
+assert.ok(["localhost", "127.0.0.1"].includes(url.hostname) && url.pathname !== "/");
 for (const engine of [chromium, webkit]) {
   const browser = await engine.launch();
   try {

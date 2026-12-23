@@ -55,7 +55,7 @@ export async function assertNoClientPlans(section) {
 }
 
 const designs = [
-  ["Вдвоём", "in-frame"], ["Лимоны Амальфи", "limoni-amalfi"],
+  ["Вдвоём", "in-frame"],
   ["Море на двоих", "more-na-dvoih"], ["Оранжерея", "oranzhereya"],
   ["Вспышка", "vspyshka"], ["Свет", "svet"], ["Ещё кадр", "eshche-kadr"], ["На повторе", "na-povtore"], ["Сладко!", "sladko"], ["Бархатный сезон", "barhatny-sezon"],
 ];
