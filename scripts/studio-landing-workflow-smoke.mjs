@@ -17,6 +17,8 @@ try {
     await page.goto(origin.href);
     const primary = page.locator('[data-product-section="hero"] a[href^="/create"]').first();
     await primary.waitFor();
+    assert.equal(await primary.evaluate(el => getComputedStyle(el).color), "rgb(255, 255, 255)",
+      "Main action must retain white text on red after CSS bundling");
     assert.equal(await page.locator('[data-collection="lake"]').count(), 1);
     await page.locator(".cookie-banner").waitFor();
     const hero = page.locator('[data-product-section="hero"]');
