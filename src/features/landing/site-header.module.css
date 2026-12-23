@@ -19,17 +19,17 @@
 .mast nav { display:flex; gap:clamp(4px,1.35vw,30px); }
 .mast nav a { padding-inline:13px; border-radius:12px; }
 .mast .account { order:1; font-weight:500; padding-inline:10px; margin-right:-10px; border-radius:12px; }
-.mast .toggle { display:none; }
+header.mast button.toggle { display:none; }
 @media (hover:hover) {
   .mast nav a:hover,.mast .account:hover,.mast button:hover { background:#5215250b; color:#a51d2e; }
 }
 @media (max-width:840px) {
   .mast { min-height:62px; }
   .mark { font-size:clamp(21px,6.2vw,26px); }
-  .mast .account,.mast .toggle { justify-content:center; width:44px; }
+  .mast .account,header.mast button.toggle { justify-content:center; width:44px; }
   .mast .account { margin:0 0 0 auto; }
   .mast .account span { display:none; }
-  .mast .toggle { order:2; display:flex; background:none; border:none; margin-right:-8px; padding:0; cursor:pointer; }
+  header.mast button.toggle { order:2; display:flex; background:none; border:none; margin:0 -8px 0 0; padding:0; cursor:pointer; }
   .mast nav {
     position:absolute; inset:100% -1% auto; background:#fffdf9; padding:10px; border:1px solid #4f19181c;
     display:none; box-shadow:0 16px 35px #41110617; border-radius:14px;
