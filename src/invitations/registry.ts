@@ -2,7 +2,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
-  MINIMAL:"in-frame", WIND:"veter", SVET:"svet", KADR:"eshche-kadr", VINYL:"na-povtore", SWEET:"sladko", RIVIERA:"barhatny-sezon",
+  MINIMAL:"in-frame", WIND:"veter", SVET:"svet", KADR:"eshche-kadr", VINYL:"na-povtore", SWEET:"sladko", RIVIERA:"barhatny-sezon", BLUE:"siniy-chas",
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
   GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika", PAPER:"bumazhnaya-skazka",
 } as const;
@@ -61,6 +61,7 @@ export function rendererFor(data:Selection) {
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
   if (data.currentTheme === "EDITORIAL" && (isCanvas(data.photoComposer?.edition) || data.photoComposer?.edition === "DUET" || data.photoComposer?.edition === "MINIMAL")) return "duet";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "KADR") return "kadr";
+  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "BLUE") return "blue";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "RIVIERA") return "riviera";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SWEET") return "sweet";
   if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "VINYL") return "vinyl";

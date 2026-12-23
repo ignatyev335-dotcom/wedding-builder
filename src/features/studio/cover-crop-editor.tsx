@@ -56,6 +56,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const summer = composer?.edition === "ZEMLYANIKA";
   const flash = composer?.edition === "FLASH";
   const glass = composer?.edition === "ORANGERIE";
+  const blue = composer?.edition === "BLUE";
   const riviera = composer?.edition === "RIVIERA";
   const sea = composer?.edition === "SEA";
   const gesture = useRef<Gesture | null>(null);
@@ -66,6 +67,8 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const hint = useId();
   const current = value ?? centeredCrop;
   const preview = draft ?? current;
+  const nameMode = blue ? { onPhoto: current.onPhoto } : {};
+  const blueRatio = preview.onPhoto ? (device==="mobile" ? "316 / 464" : "1216 / 463") : (device==="mobile" ? "5 / 4" : "1.6");
   const position = cropPosition(preview);
   const percent = Math.round(cropZoom(preview) * 100);
   const contained = cropFit(preview) === "contain";
@@ -164,11 +167,15 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   }
 
   return <>
+    {blue && <div className={s.modes} role="group" aria-label="Расположение имён">
+      <button type="button" disabled={locked} aria-pressed={!current.onPhoto} onClick={()=>update({...current,onPhoto:false})}>Имена отдельно</button>
+      <button type="button" disabled={locked} aria-pressed={!!current.onPhoto} onClick={()=>update({...current,onPhoto:true})}>Имена на фото</button>
+    </div>}
     <div className={s.modes} role="group" aria-label="Как разместить фото">
       <button type="button" disabled={locked} aria-pressed={contained} data-crop-fit="CONTAIN"
-        onClick={() => update(wholePhotoCrop)}>Целиком</button>
+        onClick={() => update({ ...wholePhotoCrop, ...nameMode })}>Целиком</button>
       <button type="button" disabled={locked} aria-pressed={!contained} data-crop-fit="COVER"
-        onClick={() => update({ ...centeredCrop, fit: "COVER", zoom: 1 })}>{casket ? "По рамке" : "Заполнить экран"}</button>
+        onClick={() => update({ ...centeredCrop, ...nameMode, fit: "COVER", zoom: 1 })}>{casket ? "По рамке" : "Заполнить экран"}</button>
     </div>
     <div className={s.zoom} role="group" aria-label="Масштаб фото">
       <button type="button" data-crop-zoom-step="-1" aria-label="Уменьшить фото"
@@ -204,7 +211,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
         borderRadius: riviera ? (device==="mobile" ? "50% 50% 0 0 / 35% 35% 0 0" : "50% 50% 0 0 / 36% 36% 0 0") : summer ? "49%" : undefined,
-        aspectRatio: riviera ? (device==="mobile" ? "388 / 568" : "384 / 357") : composer?.edition==="SWEET" || composer?.edition==="VINYL" ? "1" : composer?.edition==="SVET" ? (device==="mobile" ? "100 / 124" : "52 / 51") : composer?.edition==="WIND" ? (device==="mobile" ? "1" : "79 / 59.6") : (composer?.edition==="MINIMAL" || isCanvas(composer?.edition)) ? "4 / 5" : composer?.edition==="PAPER" ? "1.26" : summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
+        aspectRatio: blue ? blueRatio : riviera ? (device==="mobile" ? "388 / 568" : "384 / 357") : composer?.edition==="SWEET" || composer?.edition==="VINYL" ? "1" : composer?.edition==="SVET" ? (device==="mobile" ? "100 / 124" : "52 / 51") : composer?.edition==="WIND" ? (device==="mobile" ? "1" : "79 / 59.6") : (composer?.edition==="MINIMAL" || isCanvas(composer?.edition)) ? "4 / 5" : composer?.edition==="PAPER" ? "1.26" : summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}

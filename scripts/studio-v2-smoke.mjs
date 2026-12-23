@@ -65,10 +65,10 @@ try {
         });
       }),true,width+" "+name+" controls");
     }
-    const edition = [393,396,768,1024,1320,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
+    const edition = [393,1320].includes(width) ? "blue" : [396,768,1024,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
       : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
       : [360,375,1366,1380].includes(width) ? "sea" : "duet";
-    const slug = {riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
+    const slug = {blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "riviera" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -80,7 +80,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
@@ -172,7 +172,7 @@ try {
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     const story = "Однажды в июле.\n\nМы встретились на вокзале.";
-    const added=edition==="riviera" || edition==="flash" || edition==="orangerie";
+    const added=edition==="blue" || edition==="riviera" || edition==="flash" || edition==="orangerie";
     const heartArt="/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp");
     if (added) {
       const gallery=find("[data-studio-block=GALLERY]");
@@ -195,6 +195,13 @@ try {
     await page.getByTestId("cover-photo-input").setInputFiles(edition==="kadr"
       ? ["one","two","three"].map(n=>"public/invitations/kadr/"+n+".webp") : "public/vowly/landing/cover-2027.webp");
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
+    if (edition==="blue") {
+      const mode=page.getByRole("button",{name:"Имена на фото",exact:true});
+      await mode.click();
+      await find('[data-crop-fit="COVER"]').click();
+      assert.equal(await mode.getAttribute("aria-pressed"),"true");
+      await saved();
+    }
     if (edition==="riviera") await find("[data-cover-crop-frame] [data-arch-window]").first().waitFor();
     if (edition==="sweet") await find("[data-cover-crop-frame] [data-cake-window]").first().waitFor();
     if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
@@ -328,6 +335,15 @@ try {
       const glass=paper.locator("[data-vowly-block=DRESS_CODE]");
       assert.ok(await glass.locator("feComponentTransfer").count()>=3);
       assert.doesNotMatch(await glass.innerText(),/#[0-9a-f]{6}/i);
+    }
+    if (edition==="blue") {
+      const blue=guest.locator("[data-edition=blue]").first();
+      await guest.evaluate(()=>document.fonts.ready);
+      assert.equal(await blue.locator("[aria-current=date]").textContent(),"14");
+      assert.ok(await blue.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
+        groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
+          && [...group.children].every(line=>line.scrollWidth<=group.clientWidth+1 && getComputedStyle(line).whiteSpace==="nowrap"))));
+      assert.ok(await blue.locator("[data-narrow][data-wide]").evaluate(el=>[el.dataset.narrow,el.dataset.wide].includes("over")));
     }
     if (edition==="riviera") {
       const paper=guest.locator("[data-edition=riviera]").first();

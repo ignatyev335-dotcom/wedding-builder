@@ -101,6 +101,7 @@ export function photoTextAlignment(position: Point | null) {
 // Do not add defaults to the schema: old drafts must round-trip without
 // acquiring new fields, and caption positions must stay plain points.
 export const coverCropSchema = photoComposerPointSchema.extend({
+  onPhoto: z.boolean().optional(),
   fit: z.enum(["CONTAIN", "COVER"]).optional(),
   zoom: z.number().min(1).max(3).optional(),
 });
@@ -168,7 +169,7 @@ export function moveCoverCrop(
 }
 
 export const photoComposerSchema = z.object({
-  edition: z.enum(["RIVIERA","SWEET","VINYL","KADR","SVET","WIND","MINIMAL","DUET","FIELDS","MEADOW","AMALFI","LIMONAIA","OPERA","UZOR","UZOR7","GARDEN","SEA","ORANGERIE","FLASH","ZEMLYANIKA","PAPER"]).or(z.string().regex(/^canvas-[0-9a-f]{12}$/).transform(s=>s as CanvasSlug)).optional(),
+  edition: z.enum(["BLUE","RIVIERA","SWEET","VINYL","KADR","SVET","WIND","MINIMAL","DUET","FIELDS","MEADOW","AMALFI","LIMONAIA","OPERA","UZOR","UZOR7","GARDEN","SEA","ORANGERIE","FLASH","ZEMLYANIKA","PAPER"]).or(z.string().regex(/^canvas-[0-9a-f]{12}$/).transform(s=>s as CanvasSlug)).optional(),
   soundtrack: z.boolean().optional(),
   palette: z.enum(photoPaletteCodes),
   overlay: z.enum(photoOverlayCodes),

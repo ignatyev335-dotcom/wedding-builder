@@ -12,7 +12,7 @@ export async function DemoInvitation({theme,after=false}: {theme: EditorialTheme
   const data = showcase(theme,state?.demo,after);
   if (theme.slug==="eshche-kadr") data.templateLayout=layout;
   else if (layout) data.templateLayouts = {[editionForSlug(theme.slug)]:layout};
-  return <PublicInvitation initialData={data} personalizedGuest={!after && theme.slug==="limoni-amalfi" ? {
+  return <PublicInvitation initialData={data} personalizedGuest={!after && (theme.slug==="siniy-chas" || theme.slug==="limoni-amalfi") ? {
     id:"demo-couple", name:"Анна", partnerName:"Илья", isCouple:true,
     salutation:state?.demo?.greeting ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
   } : null} />;

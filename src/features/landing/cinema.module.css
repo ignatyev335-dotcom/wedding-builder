@@ -66,8 +66,11 @@
   .poster [data-invitation-cover="in-frame"] {grid-template:100% / 1fr 1fr}
   .poster [data-invitation-cover="in-frame"] > span {grid-row:1;grid-column:2;font-size:6cqi}
 }
-.editions .print:is([data-style="svet"],[data-style="eshche-kadr"],[data-style="na-povtore"],[data-style="sladko"],[data-style="barhatny-sezon"]) {grid-column:1/-1}
+.editions .print:is([data-style="svet"],[data-style="eshche-kadr"],[data-style="na-povtore"],[data-style="sladko"],[data-style="barhatny-sezon"],[data-style="siniy-chas"]) {grid-column:1/-1}
 .print:is([data-style="svet"],[data-style="eshche-kadr"],[data-style="na-povtore"],[data-style="sladko"]) .poster {aspect-ratio:2.52}
+.print[data-style="siniy-chas"] {container-type:inline-size}
+.print[data-style="siniy-chas"] .poster {aspect-ratio:1216/463}
+@container (width < 760px){.print[data-style="siniy-chas"] .poster {aspect-ratio:316/464}}
 .print[data-style="barhatny-sezon"] {container-type:inline-size}
 .print[data-style="barhatny-sezon"] .poster {aspect-ratio:2}
 @container (width < 760px){.print[data-style="barhatny-sezon"] .poster {aspect-ratio:4/5}}
