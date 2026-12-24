@@ -3,10 +3,6 @@ export function creationSeed(one: string, two: string, date: string) {
   return { partnerOne: one.trim(), partnerTwo: two.trim(), date };
 }
 
-export function coverNames(one: string, two: string, example: string) {
-  return [one.trim(), two.trim()].filter(Boolean).join(" и ") || example;
-}
-
 const weddingDay = new Intl.DateTimeFormat("ru-RU", {
   day: "numeric",
   month: "long",

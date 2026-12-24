@@ -1,6 +1,6 @@
 "use client";
 
-import {useRef, useState} from 'react'
+import {useRef, useState, useSyncExternalStore} from 'react'
 import Link from 'next/link'
 import {useRouter} from 'next/navigation'
 import {Journey, type Poster} from './journey'
@@ -10,6 +10,7 @@ import type {ProductVisualConfig} from '@/features/platform-visual/config'
 import './atelier.css'
 import {ArrowLeft, ArrowRight, CalendarDays, Menu, X, UserRound} from 'lucide-react'
 
+const subscribe = () => () => {}
 const designs = ['Москва', 'Оливковая ветвь', 'На берегу']
 
 function Paper({index, names, date}:{index:number;names:string[];date:string}) {
@@ -26,6 +27,7 @@ function Paper({index, names, date}:{index:number;names:string[];date:string}) {
 }
 
 export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<ProductVisualConfig["landing"],"sections">>}) {
+  const ready=useSyncExternalStore(subscribe,()=>true,()=>false)
   const router=useRouter()
   const [values,setValues]=useState(['',''])
   const [day,setDay]=useState('')
@@ -95,10 +97,10 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
           <input aria-label="Дата свадьбы" type="date" value={day} onChange={e=>setDay(e.target.value)}
             onClick={e=>{if(e.currentTarget.showPicker) e.currentTarget.showPicker()}}/>
         </label>
-        <div className="actions"><button className="cta"><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать бесплатно"}</span> <ArrowRight/></button>{blocked ? <span role="alert">Не удалось перенести данные. <Link href="/create" prefetch={false}>Открыть форму без заполнения</Link></span> : "Без регистрации"}</div>
+        <div className="actions"><button className="cta" disabled={!ready}><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать бесплатно"}</span> <ArrowRight/></button>{blocked ? <span role="alert">Не удалось перенести данные. <Link href="/create" prefetch={false}>Открыть форму без заполнения</Link></span> : "Без регистрации"}</div>
       </form>
     </main>
-    <Journey date={date} names={missing<0 ? names : null} covers={covers} hasDate={!!day}
+    <Journey ready={ready} date={date} names={missing<0 ? names : null} covers={covers} hasDate={!!day}
       onStart={()=>form.current?.querySelectorAll('input')[missing<0 ? 2 : missing].focus()}/>
   </div>
 }

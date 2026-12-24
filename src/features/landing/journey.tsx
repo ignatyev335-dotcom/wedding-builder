@@ -118,7 +118,7 @@ function Tools(){
   </section>
 }
 
-export function Journey({date,names,hasDate,onStart,covers}:{date:string;names:string[]|null;hasDate:boolean;onStart:()=>void;covers:Poster[]}){
+export function Journey({ready,date,names,hasDate,onStart,covers}:{ready:boolean;date:string;names:string[]|null;hasDate:boolean;onStart:()=>void;covers:Poster[]}){
   return <div className="journey">
     <Gallery covers={covers}/>
     <Inside/>
@@ -138,7 +138,7 @@ export function Journey({date,names,hasDate,onStart,covers}:{date:string;names:s
         : <h2>Ваша свадьба<br/><em>начинается здесь</em></h2>}
       {names && hasDate
         ? <button form="trial" className="cta">Создать приглашение бесплатно <ArrowRight/></button>
-        : <button type="button" className="cta" onClick={onStart}>{names ? 'Создать' : 'Создайте'} приглашение бесплатно <ArrowRight/></button>}
+        : <button type="button" disabled={!ready} className="cta" onClick={onStart}>{names ? 'Создать' : 'Создайте'} приглашение бесплатно <ArrowRight/></button>}
       {names && <a href="#fitting">Изменить имена и дату</a>}
     </section>
     <footer><a href="#">пара зовёт</a><Link href="/articles" prefetch={false}>Статьи</Link><Link href="/tools" prefetch={false}>Инструменты</Link><Link href="/privacy" prefetch={false}>Конфиденциальность</Link><Link href="/terms" prefetch={false}>Условия использования</Link></footer>

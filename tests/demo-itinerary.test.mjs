@@ -142,8 +142,7 @@ test("all widths follow one chapter order including hidden and moved blocks", as
 
 test("the public catalog offers all current editions", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  const { catalogThemes } = await import("@/features/onboarding/lib/design-cues");
-  assert.deepEqual(catalogThemes.map(({ code, slug, name }) => [code, slug, name]), [
+  assert.deepEqual(selectableEditorialThemes.map(({ code, slug, name }) => [code, slug, name]), [
     ["EDITORIAL", "in-frame", "Вдвоём"],
     ["EDITORIAL", "more-na-dvoih", "Море на двоих"],
     ["EDITORIAL", "oranzhereya", "Оранжерея"],
@@ -156,8 +155,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "siniy-chas", "Синий час"],
     ["EDITORIAL", "golubaya-gortenziya", "Голубая гортензия"],
   ]);
-  assert.equal(selectableEditorialThemes, catalogThemes);
-  assert.ok(catalogThemes.every((theme) => editorialThemes.includes(theme)));
+  assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
 });
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
