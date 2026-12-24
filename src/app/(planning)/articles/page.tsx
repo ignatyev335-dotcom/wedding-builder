@@ -17,18 +17,11 @@ export async function generateMetadata({ searchParams }: PageProps) {
 }
 
 export default async function ArticlesPage({ searchParams }: PageProps) {
-  const { items, q, topic, topics, total, page, pages } = findArticles(articles, await searchParams);
-  const href = (number: number) => {
-    const params = new URLSearchParams();
-    if (q) params.set("q", q);
-    if (topic) params.set("topic", topic);
-    if (number > 1) params.set("page", String(number));
-    return params.size ? "/articles?" + params : "/articles";
-  };
+  const { items, q, topic, topics, total, page, pages, pageLinks } = findArticles(articles, await searchParams);
   return <div className={s.index}>
     <header className={s.mast}>
       <h1>Статьи <em>о свадьбе</em></h1>
-      <form className={s.search} role="search" action="/articles" method="get" key={href(page)}>
+      <form className={s.search} role="search" action="/articles" method="get" key={pageLinks[page - 1]?.href ?? JSON.stringify([q, topic])}>
         <label>
           <Search size={20} aria-hidden/>
           <input type="search" aria-label="Поиск по статьям" name="q" maxLength={100}
@@ -58,9 +51,17 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
       </Link>)}
     </div>
     {pages > 1 && <nav aria-label="Страницы статей" className={s.pager}>
-      {page > 1 && <Link rel="prev" href={href(page - 1)}><ArrowLeft size={17} aria-hidden/> Назад</Link>}
-      <span aria-current="page">{page} из {pages}</span>
-      {page < pages && <Link rel="next" href={href(page + 1)}>Далее <ArrowRight size={17} aria-hidden/></Link>}
+      {page > 1 && <Link rel="prev" href={pageLinks[page - 2].href}><ArrowLeft size={17} aria-hidden/> Назад</Link>}
+      <span>{page} из {pages}</span>
+      {page < pages && <Link rel="next" href={pageLinks[page].href}>Далее <ArrowRight size={17} aria-hidden/></Link>}
+      <details className={s.jump}>
+        <summary>Перейти к странице</summary>
+        <div>
+          {pageLinks.map(({ number, href }) => number === page
+            ? <strong key={number} aria-current="page">{number}</strong>
+            : <Link key={number} href={href} prefetch={false} aria-label={"Страница " + number}>{number}</Link>)}
+        </div>
+      </details>
     </nav>}
   </div>;
 }

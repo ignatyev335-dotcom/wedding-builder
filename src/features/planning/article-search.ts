@@ -42,5 +42,12 @@ export function findArticles(entries: Article[], params: Filters) {
   const pages = Math.ceil(matches.length / pageSize);
   const page = pageNumber(params, pages);
   const items = matches.slice((page - 1) * pageSize, page * pageSize);
-  return { items, total: matches.length, pages, page, q, topic, topics };
+  const pageLinks = Array.from({ length: pages }, (_, i) => {
+    const params = new URLSearchParams();
+    if (q) params.set("q", q);
+    if (topic) params.set("topic", topic);
+    if (i) params.set("page", String(i + 1));
+    return { number: i + 1, href: params.size ? "/articles?" + params : "/articles" };
+  });
+  return { items, total: matches.length, pages, page, pageLinks, q, topic, topics };
 }

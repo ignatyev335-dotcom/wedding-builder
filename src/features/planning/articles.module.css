@@ -186,6 +186,31 @@
   background:var(--pz-surface);
 }
 .pager a[rel=next] { grid-column:3; justify-self:end; }
+.jump { grid-column:1 / -1; text-align:center; }
+.jump summary {
+  width:fit-content;
+  margin:auto;
+  padding:14px 8px;
+  cursor:pointer;
+  color:var(--pz-muted);
+}
+.jump div {
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:6px;
+  max-width:750px;
+  margin:8px auto;
+}
+.pager .jump a, .jump strong {
+  display:grid;
+  place-items:center;
+  min-width:46px;
+  min-height:46px;
+  padding:0 6px;
+  border-radius:var(--pz-button);
+}
+.jump strong { background:var(--pz-tint); }
 
 .story {
   max-width:680px;
