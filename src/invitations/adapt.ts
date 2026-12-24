@@ -1,7 +1,5 @@
 import { defaultThanks, legacyThanks, cleanHeadings, normalizeBlockOrder, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
-import { contentBlockCodes } from "@/entities/wedding/model";
 import { designOrder } from "@/invitations/presets";
-import { desktopOrder } from "@/invitations/desktop";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import type { coverSources } from "@/features/constructor/lib/cover-sources";
@@ -38,9 +36,6 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   const order = designOrder({...d, blockOrder: normalizeBlockOrder(d.blockOrder)});
   const chapters = thankYouOnly ? [] : order.filter(key => visible[key] && (!after || key === "GALLERY"));
   const edition = d.photoComposer?.edition;
-  // Compare before filtering: hiding a moved chapter must not reset a custom layout.
-  const useDefault = !after && d.currentTheme === "EDITORIAL" &&
-    order.every((key, index) => key === contentBlockCodes[index]);
   const photo = thankYouOnly ? d.postWeddingHeroImage?.trim() : undefined;
   const url = (!thankYouOnly || photo) && d.postWeddingPhotoUrl?.trim();
   return {
@@ -68,8 +63,6 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     contact: { name:d.coordinatorName, role:d.coordinatorRole, photo:d.coordinatorPhoto,
       phone:demo ? undefined : coordinatorNumber(d.coordinatorPhone) },
     chapters,
-    desktopChapters: useDefault && (edition === "SVET" || edition === "WIND" || edition === "GARDEN" || edition === "UZOR7" || edition === "SEA" || edition === "MEADOW" || edition === "LIMONAIA" || edition === "ORANGERIE" || edition === "FLASH" || edition === "ZEMLYANIKA")
-      ? desktopOrder[edition].filter(key => visible[key]) : undefined,
     thanks: after ? { text:thankYouOnly && d.postWeddingThankYouText === legacyThanks ? defaultThanks : d.postWeddingThankYouText, url:url && /^https?:\/\//i.test(url) ? url : undefined } : undefined,
     signature:d.removeBranding ? undefined : platform.footerText,
   };

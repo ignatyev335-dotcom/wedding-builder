@@ -150,14 +150,13 @@ function Knot({color,index}:{color:string;index:number}) {
   </span>;
 }
 
-const partners:Partial<Record<Chapter,Chapter>> = {TIMELINE:"DRESS_CODE",MAP:"TRANSFER",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact,venue,travel,dress,wishes,thanks}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} href="/" prefetch={false}>{d.signature||"Пара зовёт"}</Link>;
-  const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters ?? d.chapters;
+  const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
   const scenes:Record<Chapter,[string,ReactNode]>={
     COUNTDOWN:[s.date,<><Calendar layer={part("COUNTDOWN","picture")} date={d.date}/><Countdown headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}/></>],
     WELCOME:[s.hello,<>
@@ -218,13 +217,9 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
     {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
   </section>;
   const rows:ReactNode[]=[];
-  for(let i=0;i<chapters.length;i++){
-    const code=chapters[i],next=chapters[i+1];
-    const pair=next && partners[code]===next;
-    rows.push(<div key={pair?code+"-"+next:code} className={s.row} data-pair={pair||undefined}>
-      {section(code)}{pair && section(chapters[++i])}
-    </div>);
-    if(chapters[i]==="DRESS_CODE" && dress.photos.length) rows.push(
+  for(const code of chapters){
+    rows.push(<div key={code} className={s.row}>{section(code)}</div>);
+    if(code==="DRESS_CODE" && dress.photos.length) rows.push(
       <section key="looks" className={s.looks} style={order("DRESS_CODE")}>
         {dress.photos.map((src,i)=><Image key={i} unoptimized width={500} height={620} src={src} alt={"Образ "+(i+1)}/>)}
         {demo && <div><h2>У самого моря</h2><p>Будем рады видеть вас в этих оттенках. К вечеру у воды прохладно, захватите что-нибудь тёплое.</p></div>}

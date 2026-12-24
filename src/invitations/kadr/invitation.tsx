@@ -22,7 +22,6 @@ function ink(name:string, props?:ReturnType<typeof layerProps>) {
   return <i className={s.ink} aria-hidden="true" {...props} style={{...props?.style, "--ink-position":(i%3)*50+"% "+Math.floor(i/3)*100/3+"%"} as React.CSSProperties}/>;
 }
 
-const pairs:Partial<Record<Chapter,Chapter>>={TIMELINE:"MAP",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum,layout}:Presentation & {layout?:import("./layout").Layout;exampleAlbum?:string[]}) {
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple,strip=[]}=d;
@@ -105,14 +104,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   const page=(code:Chapter)=><section key={code} className={s.chapter} {...backgroundProps(layout,code)} data-vowly-block={code} id={prefix+code}>
     {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{chapters[code]}</StoryGallery> : chapters[code]}<Decals block={code} layout={layout}/>{edit?.(code)}
   </section>;
-  const rows:ReactNode[]=[];
-  for(let i=0;i<order.length;i++){
-    const a=order[i],b=order[i+1];
-    if(b && pairs[a]===b) {
-      rows.push(<div className={s.spread} data-pair={a} key={a}>{page(a)}{page(b)}</div>);
-      i++;
-    } else rows.push(page(a));
-  }
+  const rows=order.map(page);
   return <article ref={blockSpacing(layout)} className={s.page} data-edition="kadr" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...backgroundProps(layout,"POST_WEDDING")} data-vowly-block="POST_WEDDING" data-photo={!!portrait} id={prefix+"POST_WEDDING"}>

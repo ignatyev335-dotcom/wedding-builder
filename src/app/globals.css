@@ -1,6 +1,16 @@
 @import "tailwindcss";
 @import "./design-system.css";
 
+article[data-edition]:has([data-vowly-block]) {
+  max-width: 1080px;
+  margin-inline: auto;
+}
+
+article[data-edition="hydrangea"]:has([data-vowly-block]) {
+  max-width: 1000px;
+  box-shadow: 0 0 36px #21375012;
+}
+
 :root {
   /* Product chrome only. Invitation artwork owns its --theme-* colors. */
   --vowly-brand-linen: #f7f6f2;

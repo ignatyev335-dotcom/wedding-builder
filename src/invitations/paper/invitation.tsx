@@ -59,14 +59,7 @@ export function PaperInvitation({invitation:d,edit,prefix,demo,reply,map,choose,
   const page=(code:Chapter)=><section key={code} className={s.sheet} data-vowly-block={code} id={prefix+code}>
     {scenes[code]}{edit?.(code)}
   </section>;
-  const rows:ReactNode[]=[];
-  for(let i=0;i<order.length;i++){
-    const a=order[i],b=order[i+1];
-    if((a==="TIMELINE"&&b==="MAP")||(a==="WISHLIST"&&b==="COORDINATOR")){
-      rows.push(<div key={a} className={s.spread}>{page(a)}{page(b)}</div>);
-      i++;
-    }else rows.push(page(a));
-  }
+  const rows=order.map(page);
   return <article className={s.page} data-edition="paper" lang="ru">
     {!rehearsal&&(thanks?<section className={s.sheet} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
       {d.portrait&&<Image className={s.keepsake} src={d.portrait.url} alt="Свадебная фотография" width={780} height={780} loading="eager" unoptimized/>}

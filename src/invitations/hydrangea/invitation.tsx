@@ -14,7 +14,6 @@ import { HydrangeaCover } from "./card";
 import { ContactActions } from "../contact-actions";
 import s from "./hydrangea.module.css";
 
-const pairs:Partial<Record<Chapter,Chapter>>={WELCOME:"COUNTDOWN",GALLERY:"TIMELINE",TIMELINE:"DRESS_CODE",DRESS_CODE:"MAP",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum,layout}:
   Presentation & {exampleAlbum?:string[]}) {
@@ -108,18 +107,8 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
       {chapters[code]}{extras(code)}{edit?.(code)}
     </section>;
   }
-  const rows:ReactNode[]=[];
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  for(let i=0;i<order.length;i++) {
-    const a=order[i],b=order[i+1];
-    if(b && pairs[a]===b) {
-      const withTransfer=b==="MAP" && order[i+2]==="TRANSFER";
-      rows.push(<div className={s.spread} data-pair={a} key={a}>
-        {chapter(a)}{withTransfer ? <div>{chapter(b)}{chapter("TRANSFER")}</div> : chapter(b)}
-      </div>);
-      i+=withTransfer ? 2 : 1;
-    } else rows.push(chapter(a));
-  }
+  const rows=order.map(chapter);
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="hydrangea" data-portrait={!!portrait} lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...sheet("POST_WEDDING")} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>

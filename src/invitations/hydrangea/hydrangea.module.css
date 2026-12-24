@@ -140,9 +140,7 @@
 .wishes{padding:44cqw 13% 30cqw;border-image:url(/invitations/hydrangea/gift.webp) 214 0 144 fill / 42.21cqw 0 28.4cqw}
 .host{padding:0 6% 10cqw}
 .host h2:before{width:67%}
-@container invite (width < 760px){
-  .spread[data-pair=WISHLIST] .host h2:before{display:none}
-}
+
 .locket{aspect-ratio:507/268;--front:url(/invitations/hydrangea/locket.webp);margin:0 auto 2%;mask-image:linear-gradient(to right,transparent 4%,black 14% 85%,transparent 96%)}
 .locket img{position:absolute;left:30%;top:6%;width:40%;height:87%;object-fit:cover}
 .contacts{justify-content:center;gap:1em}
@@ -214,27 +212,19 @@
 .note .looks{align-items:flex-start}
 
 @container invite (width >= 760px){
-  .spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:min(100%,1160px);margin:0 auto}
-  .spread:not([data-pair=WELCOME]){column-gap:4%;padding:3cqw 3%;max-width:1280px}
-  .page>.chapter,.after,.final{width:min(100%,620px);margin-inline:auto}
-  .page>[data-vowly-block=GALLERY]{width:min(56%,680px)}
-  .spread[data-pair=WELCOME]{align-items:start}
-  .spread .date{padding-top:10cqw}
-  .page[data-portrait=true] .hero+[data-pair=WELCOME]{
-    width:100%;grid-template-columns:930fr 606fr
-  }
-  .page[data-portrait=true] .hero+[data-pair=WELCOME] .welcome{
-    min-height:39.14cqw;padding:6.5cqw 16% 18.4cqw;
+  .page>.chapter,.after,.final{width:100%;margin-inline:auto}
+  .chapter,.final,.after{padding-inline:max(0px,(100% - 580px)/2)}
+  .page>[data-vowly-block=GALLERY]{padding-inline:max(0px,(100% - 660px)/2)}
+  .page>[data-vowly-block=WELCOME]{padding-inline:0}
+  .chapter .welcome{
+    min-height:39.14cqw;padding:6.5cqw 18% 18.4cqw;
     border-image:url(/invitations/hydrangea/wide-letter.webp) 86 0 215 fill / 9.24cqw 0 23.12cqw;
-    font-size:clamp(15px,2.52cqw,30px)
+    font-size:clamp(18px,2.4cqw,23px)
   }
-  .page[data-portrait=true] .hero+[data-pair=WELCOME] .welcome h2{font-size:6.6cqw}
-  .page[data-portrait=true] .hero+[data-pair=WELCOME] .date{padding:0 12% 3% 3%}
-  .page[data-portrait=true] .hero+[data-pair=WELCOME] .date h2{font-size:9.6cqw}
-  .page[data-portrait=true] .hero+[data-pair=WELCOME] .month table{font-size:4.25cqw}
-  .page[data-portrait=true] .hero+[data-pair=WELCOME] .month :is(th,td){height:1.3em}
-  .spread[data-pair=TIMELINE]{align-items:start}
-  .spread .program{padding-top:18cqw}
-  .spread[data-pair=GALLERY] .program{padding-top:6cqw}
-  .spread[data-pair=FAQ]{padding-top:4cqw}
+  .page .welcome h2{font-size:6.4cqw}
+  .chapter .date{padding:4cqw 10% 5cqw}
+  .page .month table{font-size:4.2cqw}
+  .page .month h2{font-size:10cqw}
+  .chapter+.chapter{border-top:1px solid #8195ac38}
+  .chapter>div{font-size:clamp(17px,4cqw,22px)}
 }

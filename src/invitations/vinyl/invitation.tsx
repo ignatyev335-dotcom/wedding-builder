@@ -15,7 +15,6 @@ import { vinylLayout } from "./pack";
 import { ContactActions } from "../contact-actions";
 import s from "./vinyl.module.css";
 
-const pairs:Partial<Record<Chapter,Chapter>>={WISHLIST:"COORDINATOR",FAQ:"RSVP",TIMELINE:"DRESS_CODE"};
 
 export function VinylInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum,layout=vinylLayout}:
   Presentation & {exampleAlbum?:string[]}) {
@@ -97,15 +96,8 @@ export function VinylInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
   const page=(code:Chapter)=><section key={code} {...sheet(code)} className={s.chapter} data-vowly-block={code} id={prefix+code}>
     {chapters[code]}{extras(code)}{edit?.(code)}
   </section>;
-  const rows:ReactNode[]=[];
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  for(let i=0;i<order.length;i++) {
-    const a=order[i],b=order[i+1];
-    if(b && pairs[a]===b) {
-      rows.push(<div className={s.spread} data-pair={a} key={a}>{page(a)}{page(b)}</div>);
-      i++;
-    } else rows.push(page(a));
-  }
+  const rows=order.map(page);
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="vinyl" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...sheet("POST_WEDDING")} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>

@@ -264,6 +264,6 @@
   .after:has(>img) .note{--edges:19.3cqw 5cqw 34.5cqw;min-height:54cqw;padding:17cqw 14% 34cqw}
   .venue:not(:has(.frame)),.after:has(.note:only-child){container-type:inline-size;width:min(100%,840px);margin:auto}
   .chapter:not(.spread>*):is([data-vowly-block=TIMELINE],[data-vowly-block=DRESS_CODE],[data-vowly-block=WISHLIST],[data-vowly-block=COORDINATOR],[data-vowly-block=FAQ],[data-vowly-block=RSVP]){
-    max-width:760px;margin:auto
+    padding-inline:max(0px,(100% - 760px)/2)
   }
 }

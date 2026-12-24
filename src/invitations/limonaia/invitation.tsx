@@ -148,14 +148,13 @@ function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
 const glazes:Record<string,string> = {
   "#f2dfbe":"Песок", "#e5b858":"Мёд", "#90a485":"Олива", "#88bde0":"Лазурь", "#204a92":"Кобальт",
 };
-const pairs:Partial<Record<Chapter,Chapter>>={GALLERY:"TIMELINE",MAP:"TRANSFER",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact,venue,travel,dress,wishes,thanks,couple}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
-  const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters??d.chapters;
+  const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
   const role=contact.role.trim();
   const contactTitle=h.COORDINATOR || role || "Координатор";
   const scenes:Record<Chapter,[string,ReactNode]>={
@@ -215,9 +214,8 @@ export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,re
       <div>{art("heart")}<h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING||"Спасибо, что были рядом!",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
         {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}{brand}</div>{extras("POST_WEDDING")}
     </section>}
-    {chapters.map((code,i)=>{
-      const side=pairs[code] && pairs[code]===chapters[i+1]?"left":pairs[chapters[i-1]]===code?"right":undefined;
-      return <section key={code} id={prefix+code} data-vowly-block={code} {...sheet(code)} data-side={side}
+    {chapters.map(code=>{
+      return <section key={code} id={prefix+code} data-vowly-block={code} {...sheet(code)}
         style={{...sheet(code).style,"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
         {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
       </section>;

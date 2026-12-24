@@ -250,17 +250,6 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
       moveGroup(layout[key],layer,group[layer],tuning);
     }
     if (!Object.keys(next).length) delete layout[key];
-    if (edition==="SVET" && desktop && (block==="FAQ" || block==="RSVP") && values.spacing!==undefined) {
-      const pair=block==="FAQ" ? "desktop-RSVP" : "desktop-FAQ";
-      const sibling={...layout[pair]};
-      const bg={...sibling.background};
-      if (tuning.spacing) bg.spacing=tuning.spacing;
-      else delete bg.spacing;
-      if (Object.keys(bg).length) sibling.background=bg;
-      else delete sibling.background;
-      if (Object.keys(sibling).length) layout[pair]=sibling;
-      else delete layout[pair];
-    }
     change(layout, merge ? key + layer + line + Object.keys(values).join() : "");
   }
   function insertText() {
@@ -467,9 +456,6 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
             {group.background?.spacing ?? 100}% <RotateCcw/>
           </button>
         </div>
-        {desktop && group.background?.spacing && block!=="HERO" && block!=="POST_WEDDING" && block!=="FOOTER" && <small className={s.spacingNote}>
-          В двух колонках меняются отступы. Общая высота ряда зависит от большей колонки.
-        </small>}
         {block==="GALLERY" && <details className={s.compositions} open>
           <summary>Фотоистория · {group.background?.gallery ? galleryStyles[group.background.gallery] : "Как в шаблоне"}</summary>
           <div>

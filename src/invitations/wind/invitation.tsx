@@ -18,7 +18,7 @@ function PortraitFrame({photo,phone}:{photo:Portrait;phone?:Portrait}) {
 export function WindInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal}:Presentation) {
   const [hint,setHint]=useState("");
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks}=d;
-  const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.desktopChapters??d.chapters;
+  const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
   const scenes:Record<Chapter,ReactNode>={
     WELCOME:<><h2>{d.greeting}</h2><p>{d.message}</p></>,
     COUNTDOWN:<div className={s.dates}>
@@ -61,14 +61,7 @@ export function WindInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   const page=(code:Chapter)=><section key={code} className={code==="WELCOME"?s.welcome:s.sheet} data-vowly-block={code} id={prefix+code}>
     {scenes[code]}{edit?.(code)}
   </section>;
-  const rows:ReactNode[]=[];
-  for(let i=0;i<order.length;i++){
-    const a=order[i],b=order[i+1];
-    if((a==="TIMELINE"&&b==="MAP")||(a==="WISHLIST"&&b==="COORDINATOR")){
-      rows.push(<div key={a} className={s.spread}>{page(a)}{page(b)}</div>);
-      i++;
-    }else rows.push(page(a));
-  }
+  const rows=order.map(page);
   return <article className={[s.page,d.portrait&&!thanks?s.has:"",demo?s.demo:""].join(" ")} data-edition="wind" lang="ru">
     {!rehearsal&&(thanks?<section className={s.sheet} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
       {d.portrait&&<Image className={s.keepsake} src={d.portrait.url} alt="Свадебная фотография" width={780} height={780} loading="eager" unoptimized/>}

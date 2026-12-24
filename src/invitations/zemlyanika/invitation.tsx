@@ -110,16 +110,7 @@ export function Zemlyanika({invitation:d, prefix, demo, edit, map, reply, rehear
     className={s.scene} style={{"--order":chapters.indexOf(code)} as CSSProperties}>
     {scenes[code]}{edit?.(code)}
   </section>;
-  const pairs: Partial<Record<Chapter,Chapter>> = {TIMELINE:"MAP", DRESS_CODE:"WISHLIST", COORDINATOR:"FAQ"};
-  const order = rehearsal || thanks ? chapters : d.desktopChapters ?? chapters;
-  const rows: ReactNode[] = [];
-  for (let i=0;i<order.length;i++) {
-    const code = order[i];
-    if (pairs[code] && pairs[code]===order[i+1]) {
-      rows.push(<div key={code} className={s.spread}>{section(code)}{section(order[++i])}</div>);
-    } else rows.push(section(code));
-  }
-
+  const rows = chapters.map(section);
   return <article className={s.page} data-edition="zemlyanika" lang="ru">
     {!rehearsal && !thanks && <section id={prefix+"HERO"} data-vowly-block="HERO" className={s.hero}>
       <div className={s.front}>

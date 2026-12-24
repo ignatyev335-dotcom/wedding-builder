@@ -35,12 +35,11 @@ function PortraitFrame({photo,phone,layer}:{layer?:React.HTMLAttributes<HTMLDivE
   </>;
 }
 
-const pairings:Partial<Record<Chapter,Chapter>>={MAP:"TRANSFER",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,rehearsal,exampleAlbum}:Presentation & {exampleAlbum?:string[]}) {
   const {part,words,sheet,extras,root}=designLayers(layout,d.portrait?1:0);
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple}=d;
-  const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.desktopChapters??d.chapters;
+  const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
   const chapters:Record<Chapter,ReactNode>={
     WELCOME:<div className={s.letter}>
       <h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2><p {...part("WELCOME","copy")}>{d.message}</p><em>{couple.filter(Boolean).join(" и ")}</em>
@@ -101,14 +100,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
   const page=(code:Chapter)=><section key={code} className={s.chapter} data-vowly-block={code} {...sheet(code)} id={prefix+code}>
     {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{chapters[code]}</StoryGallery> : chapters[code]}{extras(code)}{edit?.(code)}
   </section>;
-  const rows:ReactNode[]=[];
-  for(let i=0;i<order.length;i++){
-    const a=order[i],b=order[i+1];
-    if(b && pairings[a]===b) {
-      rows.push(<div className={s.spread} data-pair={a} key={a}>{page(a)}{page(b)}</div>);
-      i++;
-    } else rows.push(page(a));
-  }
+  const rows=order.map(page);
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="svet" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} data-photo={!!portrait} id={prefix+"POST_WEDDING"}>

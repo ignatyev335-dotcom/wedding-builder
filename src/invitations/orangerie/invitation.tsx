@@ -40,7 +40,6 @@ function Palette({colors}:{colors:string[]}) {
   )}</div>;
 }
 
-const pairs:Partial<Record<Chapter,Chapter>>={TIMELINE:"DRESS_CODE",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {part,words,sheet,extras,root}=designLayers(layout);
@@ -54,7 +53,7 @@ export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,r
         {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}{brand}</div>{extras("POST_WEDDING")}
     </section>
   </article>;
-  const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters??d.chapters;
+  const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
   const scenes:Record<Chapter,[string,ReactNode]>={
     WELCOME:[s.hello,<><div className={s.fan}/><h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2><p {...part("WELCOME","copy")}>{d.message}</p></>],
     COUNTDOWN:[s.date,<><Calendar layer={part("COUNTDOWN","picture")} s={s} date={d.date}/><Countdown headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} s={s} background={i=>"url("+path+"lamp"+i+".webp)"} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}/></>],
@@ -93,9 +92,8 @@ export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,r
       <div className={s.title}><small {...part("HERO","label")}>{words("HERO","label","Приглашение на свадьбу")}</small><h1 {...part("HERO","names")}><Names s={s} couple={couple}/></h1></div>
       {choose && <button className={s.choose} type="button" onClick={choose}>Пример фото</button>}{extras("HERO")}{edit?.("HERO")}
     </section>}
-    {chapters.map((code,i)=>{
-      const side=pairs[code]===chapters[i+1] && pairs[code]?"left":pairs[chapters[i-1]]===code?"right":undefined;
-      return <Fragment key={code}><section id={prefix+code} data-vowly-block={code} {...sheet(code)} data-side={side}
+    {chapters.map(code=>{
+      return <Fragment key={code}><section id={prefix+code} data-vowly-block={code} {...sheet(code)}
         style={{...sheet(code).style,"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
         {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
       </section>{code==="DRESS_CODE" && looks}</Fragment>;

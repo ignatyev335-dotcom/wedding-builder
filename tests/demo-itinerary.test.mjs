@@ -123,17 +123,17 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
   assert.ok(demo.venuePhoto && demo.coordinatorPhoto && demo.moduleVisibility.TRANSFER);
 });
 
-test("wide invitations follow the demo without moving mobile or custom chapters", async () => {
+test("all widths follow one chapter order including hidden and moved blocks", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes } = await import("@/entities/wedding/model");
   for (const slug of ["svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const standard = render([...contentBlockCodes]);
-    assert.deepEqual(standard.desktopChapters, render(demo.blockOrder).chapters);
+    assert.equal(standard.desktopChapters, undefined);
     assert.deepEqual(standard.chapters, contentBlockCodes.filter(key => standard.chapters.includes(key)));
     const hidden = render(contentBlockCodes, {moduleVisibility:{...demo.moduleVisibility, MAP:false}});
-    assert.deepEqual(hidden.desktopChapters, standard.desktopChapters.filter(key => key !== "MAP"));
+    assert.deepEqual(hidden.chapters, standard.chapters.filter(key => key !== "MAP"));
     const manual = render([...contentBlockCodes].reverse());
     assert.equal(manual.desktopChapters, undefined);
     assert.deepEqual(manual.chapters, [...standard.chapters].reverse());

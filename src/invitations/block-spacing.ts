@@ -37,10 +37,7 @@ function observe(page: HTMLElement | null) {
       const strip=section.querySelector<HTMLElement>('[data-layer="strip"]');
       const first=section.firstElementChild;
       const nested=(theme==="svet" && !hero && block!=="FOOTER" && block!=="POST_WEDDING") || (theme==="kadr" && hero);
-      const shared=wide && theme==="svet" && section.parentElement?.dataset.pair==="FAQ";
-      const box=shared ? section.parentElement! : nested && first instanceof HTMLElement ? first : section;
-      // This spread owns its whitespace jointly. Only measure and apply it once.
-      if (shared && section!==box.firstElementChild && box.firstElementChild?.hasAttribute("data-space-desktop")) continue;
+      const box=nested && first instanceof HTMLElement ? first : section;
       // Fixed photographic covers have a separate safe crop; preserve the text panel.
       if (hero && (theme==="sea" || wide && (theme==="flash" || theme==="orangerie"))) {
         const delta=(factor-1)*width*(wide ? .15 : .5);
@@ -99,6 +96,6 @@ function observe(page: HTMLElement | null) {
       [...r.addedNodes,...r.removedNodes].some(n=>n instanceof HTMLElement && (n.matches("[data-vowly-block]") ||
         n.querySelector("[data-vowly-block]") || n.parentElement?.hasAttribute("data-vowly-block"))))) update();
   });
-  changes.observe(page,{subtree:true,attributes:true,attributeFilter:["data-space-phone","data-space-desktop","data-count","data-side","data-pair","data-photo"],childList:true});
+  changes.observe(page,{subtree:true,attributes:true,attributeFilter:["data-space-phone","data-space-desktop","data-count","data-photo"],childList:true});
   return ()=>{resize.disconnect();changes.disconnect();restore();};
 }

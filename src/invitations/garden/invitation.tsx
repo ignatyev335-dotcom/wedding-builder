@@ -173,7 +173,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
   const {contact,venue,travel,dress,wishes,thanks}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} href="/" prefetch={false}>{d.signature||"Пара зовёт"}</Link>;
-  const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters ?? d.chapters;
+  const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
   const scenes:Record<Chapter,ReactNode>={
     COUNTDOWN:<div className={s.date}><Calendar date={d.date}/><div className={s.clock}><h2>{d.countdown}</h2><Clock start={d.startsAt}/></div></div>,
     WELCOME:<div className={s.greeting}>
@@ -227,16 +227,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
     style={d.desktopChapters ? {"--mobile-order":d.chapters.indexOf(code)} as CSSProperties : undefined}>
     {scenes[code]}{edit?.(code)}
   </section>;
-  const rows:ReactNode[]=[];
-  for(let i=0;i<chapters.length;i++){
-    const code=chapters[i],next=chapters[i+1];
-    if((code==="TIMELINE" && next==="MAP") || (code==="FAQ" && next==="RSVP")){
-      i++;
-      const transfer=next==="MAP" && chapters[i+1]==="TRANSFER";
-      if(transfer)i++;
-      rows.push(<div key={code} className={s.pair}>{section(code)}<div>{section(next)}{transfer && section("TRANSFER")}</div></div>);
-    }else rows.push(section(code));
-  }
+  const rows=chapters.map(section);
   return <article className={s.page} data-invitation-theme="EDITORIAL" data-edition="garden" lang="ru">
     {!rehearsal && !thanks && <section className={s.hero} data-vowly-block="HERO" id={prefix+"HERO"}>
       <div className={s.panel}>

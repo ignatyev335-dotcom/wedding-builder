@@ -13,7 +13,6 @@ import { Resort } from "./card";
 import { ContactActions } from "../contact-actions";
 import s from "./riviera.module.css";
 
-const pairs:Partial<Record<Chapter,Chapter>>={TIMELINE:"DRESS_CODE",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum,layout}:
   Presentation & {exampleAlbum?:string[]}) {
@@ -105,15 +104,8 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
       {chapters[code]}{extras(code)}{edit?.(code)}
     </section>;
   }
-  const rows:ReactNode[]=[];
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  for(let i=0;i<order.length;i++) {
-    const a=order[i],b=order[i+1];
-    if(b && pairs[a]===b) {
-      rows.push(<div className={s.spread} data-pair={a} key={a}>{chapter(a)}{chapter(b)}</div>);
-      i++;
-    } else rows.push(chapter(a));
-  }
+  const rows=order.map(chapter);
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="riviera" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...sheet("POST_WEDDING")} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>

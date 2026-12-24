@@ -121,13 +121,12 @@ function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
   </div>{demo && <p role="status">{hint}</p>}</>;
 }
 
-const pairs:Partial<Record<Chapter,Chapter>>={GALLERY:"TIMELINE",MAP:"TRANSFER",WISHLIST:"COORDINATOR",FAQ:"RSVP"};
 
 export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {contact,venue,travel,dress,wishes,thanks}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
-  const chapters:Chapter[]=rehearsal?["RSVP"]:d.desktopChapters??d.chapters;
+  const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
   const scenes:Record<Chapter,[string,ReactNode]>={
     WELCOME:[s.letter,<>{print("posy",s.posy)}<div><h2>{d.greeting}</h2><p>{d.message}</p>{print("heart",s.rule)}</div>
       <div className={s.mail}>{print("mail")}{print("seal")}<Postmark/></div></>],
@@ -178,9 +177,8 @@ export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
       <div>{print("rings")}<h2>{h.POST_WEDDING||"Спасибо, что были рядом!"}</h2><p>{thanks.text}</p>
         {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}{brand}</div>
     </section>}
-    {chapters.map((code,i)=>{
-      const side=pairs[code] && pairs[code]===chapters[i+1]?"left":pairs[chapters[i-1]]===code?"right":undefined;
-      return <section key={code} id={prefix+code} data-vowly-block={code} data-side={side}
+    {chapters.map(code=>{
+      return <section key={code} id={prefix+code} data-vowly-block={code}
         style={{"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
         {scenes[code][1]}{edit?.(code)}
       </section>;
