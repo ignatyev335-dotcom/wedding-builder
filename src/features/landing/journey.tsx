@@ -9,9 +9,9 @@ const plans=[
   ['День свадьбы', [['Расписание','timeline',CalendarDays],['Трансфер','transfer',Bus],['Список кадров','photos',Camera],['Палитра дресс-кода','palette',Palette]]]
 ] as const
 const questions=[
-  ['Что можно сделать бесплатно?', 'Создать и опубликовать свадебный сайт, отправить личные ссылки и собрать ответы гостей.'],
-  ['Можно начать без регистрации?', 'Да. Чтобы открыть проект с другого устройства, сначала войдите в личный кабинет в том браузере, где начали работу.'],
-  ['Что делать, если площадка или время изменились?', 'Исправьте адрес или программу в редакторе и проверьте статус на вкладке «Публикация». Ссылка останется прежней. О важных изменениях лучше написать гостям отдельно.'],
+  ['Можно ли бесплатно отправить приглашения?', 'Да. Вы можете бесплатно опубликовать приглашение, разослать ссылки и собрать ответы гостей.'],
+  ['Как продолжить с другого устройства?', 'Войдите в личный кабинет в том браузере, где начали делать приглашение. Затем откройте кабинет на другом устройстве под тем же аккаунтом.'],
+  ['Что делать, если площадка или время изменились?', 'Обновите адрес или время в редакторе и проверьте публикацию. Ссылка останется прежней, но об изменениях лучше сообщить гостям отдельно.'],
   ['Можно закрыть приглашение от посторонних?', 'Да. По умолчанию достаточно ссылки. Для закрытой свадьбы включите PIN и сообщите его гостям отдельно. Ответы гостей на странице не публикуются.'],
   ['Как отправить приглашение тем, кто не пользуется мессенджерами?', 'Напечатайте QR-код со ссылкой на бумажной открытке. Гость наведёт камеру телефона и откроет ваш свадебный сайт.']
 ]
@@ -24,7 +24,7 @@ function Gallery({covers}:{covers:Poster[]}){
       {!all&&<div className="arrows"><button aria-label="Предыдущие приглашения" onClick={()=>rotate(-1)}><ArrowLeft/></button>
       <button aria-label="Следующие приглашения" onClick={()=>rotate(1)}><ArrowRight/></button></div>}
     </div>
-    <p>Откройте любой пример целиком. В редакторе можно добавить свои фотографии, музыку и историю знакомства.</p>
+    <p>Откройте образец и посмотрите приглашение глазами гостя. Свои фотографии и музыку вы добавите в редакторе.</p>
     <div className={'posters '+(all?'all':'')} aria-live="polite">
       {[...covers.slice(start),...covers.slice(0,start)].slice(0,all?covers.length:4).map(({name,slug,image})=>
         <a key={slug} href={'/demo/'+slug} target="_blank" rel="noopener"><Image unoptimized width={720} height={720} src={image} alt="" loading="lazy"/><span>{name}<ArrowUpRight/></span></a>)}
@@ -38,12 +38,12 @@ function Inside(){
   const [photo,turn]=useState(0)
   const photos=['walk','pier','hands']
   const chapters=[
-    ['Наша история','Как вы познакомились, где впервые поцеловались или почему выбрали именно этот день. Добавьте любимые фотографии и музыку, которую узнаете с первых нот.'],
-    ['Место встречи','Покажите вход на площадку, укажите адрес и время отправления автобуса. Гости смогут открыть адрес в Яндекс Картах.'],
-    ['Дресс-код','Покажите, что вы имеете в виду под «летними оттенками». Добавьте палитру и фотографии нарядов, чтобы гостям было проще выбрать одежду.']
+    ['Наша история','С чего всё началось? Добавьте фото с первого свидания, пару строк о знакомстве и песню, которая стала вашей.'],
+    ['Место встречи','По фото гости узнают вход, а по кнопке откроют адрес в Яндекс Картах. Если заказали автобус, укажите место сбора и время выезда.'],
+    ['Дресс-код','«Летние оттенки» каждый представляет по-своему. Покажите палитру и пару примеров нарядов, чтобы гостям было проще выбрать свой.']
   ]
   return <section className="inside wrap">
-    <div><small>Внутри приглашения</small><h2>Всё, что хочется<br/><em>рассказать гостям</em></h2>
+    <div><small>Внутри приглашения</small><h2>От вашей истории<br/><em>до дресс-кода</em></h2>
       <div className="categories">{chapters.map(([name],i)=><button key={name} onClick={()=>choose(i)} aria-pressed={i===chapter}>{name}</button>)}</div>
       <p>{chapters[chapter][1]}</p>
       <a className="under" href={'/demo/golubaya-gortenziya'} target="_blank" rel="noopener">Открыть приглашение <ArrowUpRight/></a>
@@ -68,9 +68,9 @@ function Replies(){
   const detail=step===2?meal+' · '+(ride?'Нужен трансфер':'Приедет сама'):''
   return <section className="replies" id="how" data-product-section="how">
     <div className="story" id="send"><small>Именные приглашения</small>
-      <h2>Кто будет <em>за столом?</em></h2>
-      <p>В семейный чат можно отправить общую ссылку. А по личной ссылке Марина увидит своё имя, и ей не придётся вводить его в анкете.</p>
-      <p>Ответьте за Марину и посмотрите, как изменится ваш список гостей.</p>
+      <h2>Кто <em>придёт на свадьбу?</em></h2>
+      <p>В семейный чат отправьте общую ссылку. А по личной ссылке Марина увидит своё имя, и ей не придётся вводить его в анкете.</p>
+      <p>Ответьте за Марину и посмотрите, как изменится список гостей.</p>
     </div>
     <div className="letter">
       <div className="note" aria-live="polite">
@@ -86,7 +86,7 @@ function Replies(){
     <div className="result">
       <small>В вашем кабинете</small>
       <div role="status"><Users/><b>Марина</b><span>{response}{detail&&<sub>{detail}</sub>}</span>{answered&&<Check/>}</div>
-      {answered?<a download="primer.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFFИмя;Ответ;Детали\r\nМарина;'+response+';'+detail)}><Download/> Скачать пример списка</a>:<span>Демо. Ответ не сохраняется.</span>}
+      {answered?<a download="primer.csv" href={'data:text/csv;charset=utf-8,'+encodeURIComponent('\uFEFFИмя;Ответ;Детали\r\nМарина;'+response+';'+detail)}><Download/> Скачать пример списка</a>:<span>Это пример. Ответ останется только на этой странице.</span>}
     </div>
   </section>
 }
@@ -97,7 +97,7 @@ function Schedule({date}:{date:string}){
     [['16:00','Встреча в саду','Лимонад и фотографии с близкими'],['17:00','Церемония','У большой липы, за верандой'],['18:00','Ужин','В главном зале усадьбы']]
   return <section className="schedule wrap">
     <div><small>Программа дня</small><h2>Одна свадьба.<br/><em>Два расписания</em></h2>
-    <p>Гостям нужны время, адрес и маршрут. Ведущему и фотографу важны детали, которые лучше оставить за кулисами.</p>
+    <p>Гостям покажите время церемонии и ужина. Фотографу, ведущему и координатору отправьте отдельную ссылку с планом работы.</p>
     <div className="plan-toggle"><button aria-pressed={!crew} onClick={()=>show(false)}>Для гостей</button><button aria-pressed={crew} onClick={()=>show(true)}><LockKeyhole/>Для команды</button></div></div>
     <div className="dayplan" aria-live="polite"><small>{crew?'Закрытый план':'В приглашении'} · {date}</small>
       {events.map(([time,name,desc])=><div key={name}><time>{time}</time><div>{name}<p>{desc}</p></div></div>)}
@@ -108,8 +108,8 @@ function Schedule({date}:{date:string}){
 function Tools(){
   const [current,select]=useState(0)
   return <section className="tools wrap" id="tools">
-    <div><small>12 инструментов для пары</small><h2>Готовьтесь <em>вместе</em></h2>
-      <p>Сравните сметы, соберите меню и решите, кого посадить рядом. Планы можно сохранить в личном кабинете.</p>
+    <div><small>12 инструментов для пары</small><h2>Подготовка <em>к свадьбе</em></h2>
+      <p>Сравните площадки, спланируйте бюджет и рассадите гостей за столами. Сохраните расчёты в кабинете, чтобы вернуться к ним позже.</p>
       <Link className="under" href="/tools" prefetch={false}>Все инструменты <ArrowUpRight/></Link>
     </div>
     <div><div className="categories">{plans.map(([title],i)=><button key={title} aria-pressed={i===current} onClick={()=>select(i)}>{title}</button>)}</div>
@@ -127,7 +127,7 @@ export function Journey({date,names,hasDate,onStart,covers}:{date:string;names:s
     <Tools/>
     <section className="album" id="after" data-product-section="after"><Image unoptimized width={720} height={720} loading="lazy" src="/atelier/album.webp" alt="Молодожёны на прогулке у озера"/>
       <div><small>После свадьбы</small><h2>Спасибо, что<br/><em>были рядом</em></h2>
-      <p>Когда будут готовы фотографии, добавьте слова благодарности и ссылку на альбом. Гости найдут их по той же ссылке, по которой получили приглашение.</p>
+      <p>Когда фотографии будут готовы, добавьте пару тёплых слов и ссылку на альбом. Гостям достаточно снова открыть приглашение.</p>
       <a className="under" target="_blank" rel="noopener" href={'/demo/in-frame/after-wedding'}>Посмотреть пример <ArrowUpRight/></a></div>
     </section>
     <section className="faq wrap" id="faq" data-product-section="faq"><h2>Частые <em>вопросы</em></h2>

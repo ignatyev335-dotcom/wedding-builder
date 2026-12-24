@@ -70,8 +70,8 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
       <button className="menu" aria-label="Меню" aria-expanded={open} onClick={()=>toggle(!open)}>{open?<X/>:<Menu/>}</button>
     </header>
     <main id="fitting" data-product-section="hero">
-      <h1 data-product-field="landing.title">{copy.title || <>Ваше свадебное<br/>приглашение<em>с вашими именами</em></>}</h1>
-      <p data-product-field="landing.subtitle">{copy.subtitle || "Впишите имена и посмотрите, как их увидят гости."}</p>
+      <h1 data-product-field="landing.title">{copy.title || <>Свадебное<br/>приглашение<em>с вашими именами</em></>}</h1>
+      <p data-product-field="landing.subtitle">{copy.subtitle || "Введите имена и дату, чтобы примерить обложку."}</p>
       <div className="stage" onTouchStart={e=>swipe.current=e.touches[0].clientX} onTouchEnd={e=>{
         const dx=e.changedTouches[0].clientX-swipe.current
         if(Math.abs(dx)>55) step(dx<0?1:-1)
