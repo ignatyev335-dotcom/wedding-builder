@@ -2,6 +2,8 @@
 
 import { useEffect, useState, useRef, useMemo } from "react";
 import { Download, Plus, X, Lock, LockOpen, ArrowDown, ArrowRight, Check, ChevronDown, Save } from "lucide-react";
+import { harmonies } from "./calculators";
+import k from "./planner-kit.module.css";
 import { Amount, type Form } from "./plan-controls";
 import { Cake, Menu, Seating, Transfer } from "./banquet";
 import { Payments, Photos, Timeline, Venues } from "./organizer";
@@ -213,6 +215,13 @@ function Estimate({ values, update }: Form) {
         {reserve > 0 && <span>Резерв: {rub(reserve)}. Не входит в сумму к оплате.</span>}
         {perGuest && <span>{perGuest}</span>}
         <b>{payment}</b>
+        {menu > 0 && guests > 0 && <details>
+          <summary>Если гостей будет больше или меньше</summary>
+          {[guests - 5, guests + 5].filter(n => n > 0 && n <= 10000).map(n => {
+            const next = estimate({ ...values, 1: String(n) });
+            return <p key={n}>{n} чел.: {rub(next.total)}{limit > 0 && next.balance < 0 && " · сверх бюджета " + rub(-next.balance)}</p>;
+          })}
+        </details>}
       </div>
       <Copy text={[summary.trim(), perGuest, "Оплачено: " + rub(paid), payment].filter(Boolean).join("\n")} label="Скопировать смету"/>
     </aside>
@@ -241,6 +250,10 @@ function Drinks({ values, update }: Form) {
             <Amount label={label} key={label} value={amounts[j]} max={j ? 100 : 10000}
               onChange={v => update({ [i + ":" + j]: v })}/>)}
           <Amount label="Цена за бутылку, ₽" value={amounts[4]} max={999999} onChange={v => update({[i + ":4"]:v})}/>
+        </div>
+        <div className={k.tools}>
+          {[500, 750, 1000, 1500].map(ml => <button key={ml} className={k.control} aria-pressed={amounts[3] === String(ml)}
+            onClick={() => update({ [i + ":3"]: String(ml) })}>{ml} мл</button>)}
         </div>
         <details>
           <summary>Порция {amounts[2] || 0} мл · бутылка {amounts[3] || 0} мл <ChevronDown size={16} aria-hidden/></summary>
@@ -281,6 +294,9 @@ function Checklist({ values, update }: Form) {
     title: heading(title, index),
     items: items.filter(item => !pending || !done(item.id)),
   })).filter(group => group.items.length);
+  const upcoming = groups.flatMap((group, i) => group.items.filter(item => !done(item.id)).map(item => ({
+    ...item, due: values["date:" + item.id] || (date && i < schedule.length ? deadline(date, schedule[i]) : ""),
+  }))).filter(item => item.due).sort((a, b) => a.due.localeCompare(b.due)).slice(0, 3);
   const own = visible.findIndex(group => group.title === "Свои дела");
   if (own > 0) visible.unshift(...visible.splice(own, 1));
   const list = visible.map(group => [group.title, ...group.items.map(({ id, label }) =>
@@ -323,6 +339,8 @@ function Checklist({ values, update }: Form) {
       <div aria-live="polite">
         <h2>Выполнено дел</h2>
         <strong>{progress} из {all.length}</strong>
+        {upcoming.length > 0 && <b>Сначала по сроку</b>}
+        {upcoming.map(item => <span key={item.id}>{item.due.split("-").reverse().join(".")} · {item.label}</span>)}
         <progress aria-label="Готовность" value={progress} max={all.length}/>
       </div>
       {list && <Copy label={pending ? "Скопировать оставшиеся дела" : "Скопировать дела"} text={list}/>}
@@ -333,7 +351,7 @@ function Checklist({ values, update }: Form) {
 function ColorCode({ index, color, change }: { index: number; color: string; change: (hex: string) => void }) {
   const [draft, setDraft] = useState<string | null>(null);
   const valid = draft === null || /^#?[a-f0-9]{6}$/i.test(draft);
-  return <label className={s.amount}>Цвет {index + 1}
+  return <label className={s.amount}>{index < 0 ? "Основной цвет" : "Цвет " + (index + 1)}
     <input type="text" value={draft ?? color.toUpperCase()} maxLength={7} spellCheck={false} aria-invalid={!valid}
       onChange={e => {
         const code = e.target.value.trim();
@@ -346,6 +364,14 @@ function ColorCode({ index, color, change }: { index: number; color: string; cha
 
 function Palette({ values, update }: Form) {
   const colors = useMemo(() => swatches(values), [values]);
+  const anchor = values.anchor || colors[2];
+  const options = harmonies(anchor);
+  function paint(set: string[]) {
+    return set.map((color, i) => values["locked:" + i] ? colors[i] : color);
+  }
+  function choose(color: string) {
+    update({ anchor: color, 2: color, "locked:2": "" });
+  }
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const caption = values.caption ?? "Будем рады видеть вас в этих оттенках";
   useEffect(() => {
@@ -377,10 +403,28 @@ function Palette({ values, update }: Form) {
   return <>
     <div className={s.fields}>
       <h2>Сочетания оттенков</h2>
+      <div className={k.anchor}>
+        <input aria-label="Выбрать основной цвет" type="color" value={anchor} onChange={e => choose(e.target.value)}/>
+        <ColorCode index={-1} color={anchor} change={choose}/>
+      </div>
+      <p>Выберите цвет или вставьте его код. Он останется в центре. Нажмите на сочетание, чтобы примерить его на открытке.</p>
+      <div className={s.presets}>
+        {options.map(item => {
+          const set = paint(item.colors);
+          return <button key={item.title} aria-pressed={set.join() === colors.join()}
+            onClick={() => update(Object.fromEntries(set.entries()))}>
+            <span>{set.map((color, i) => <i key={i} style={{ backgroundColor: color }}/>)}</span>{item.title}
+          </button>;
+        })}
+      </div>
+      <a className={k.sample} href="#postcard">Посмотреть открытку
+        <span>{colors.map((color, i) => <i key={i} style={{ backgroundColor: color }}/>)}</span>
+      </a>
+      <h2>Готовые палитры</h2>
       <div className={s.presets}>
         {palettes.map(item => <button key={item.title} aria-pressed={item.colors.join() === colors.join()}
           disabled={colors.every((_, i) => values["locked:" + i])}
-          onClick={() => update(Object.fromEntries([...item.colors.entries()].filter(([i]) => !values["locked:" + i])))}>
+          onClick={() => update({ ...Object.fromEntries(paint(item.colors).entries()), anchor: paint(item.colors)[2] })}>
           <span>{item.colors.map(color => <i key={color} style={{ backgroundColor: color }}/>)}</span>
           {item.title}
         </button>)}
@@ -388,7 +432,7 @@ function Palette({ values, update }: Form) {
       <p>Нажмите на цвет, чтобы изменить его. Замок закрепит оттенок при смене палитры.</p>
       <div className={s.colors}>
         {colors.map((color, i) => <label key={i} style={{ backgroundColor: color }}>
-          <input aria-label={"Оттенок " + (i + 1)} type="color" value={color} onChange={e => update({ [i]: e.target.value })}/>
+          <input aria-label={"Оттенок " + (i + 1)} type="color" value={color} onChange={e => i === 2 ? choose(e.target.value) : update({ [i]: e.target.value })}/>
         </label>)}
       </div>
       <div className={s.codes}>{colors.map((color, i) => <button key={i} aria-pressed={!!values["locked:" + i]} aria-label={"Закрепить оттенок " + (i + 1)}
@@ -397,13 +441,13 @@ function Palette({ values, update }: Form) {
       <details>
         <summary>Ввести коды цветов <ChevronDown size={16} aria-hidden/></summary>
         <div className={s.grid}>{colors.map((color, i) => <ColorCode key={i} index={i} color={color}
-          change={code => update({ [i]: code })}/>)}</div>
+          change={code => i === 2 ? choose(code) : update({ [i]: code })}/>)}</div>
       </details>
       <label className={s.amount}>Подпись для гостей
         <input type="text" maxLength={54} value={caption} onChange={e => update({ caption: e.target.value })}/>
       </label>
     </div>
-    <aside className={s.preview} aria-label="Открытка для гостей">
+    <aside id="postcard" className={s.preview} aria-label="Открытка для гостей">
       <canvas ref={canvasRef} width={1200} height={760} aria-label="Предпросмотр палитры для гостей"/>
       <button className={s.action} onClick={download}><Download size={18}/> Скачать палитру PNG</button>
       <Copy text={colors.join(", ")} label="Скопировать коды цветов"/>

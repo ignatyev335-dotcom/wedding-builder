@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { cake, catering, schedule, seating, shuttles, venues, payments, photos, moveRow } from "./calculators.ts";
+import { harmonies, cake, catering, schedule, seating, shuttles, venues, payments, photos, moveRow } from "./calculators.ts";
 
 test("Площадки: минимум по кухне, обслуживание с него, аренда и вместимость", () => {
   const { offers, best } = venues({ guests: "20", "menu:0": "1000", "seats:0": "19",
@@ -61,4 +61,23 @@ test("Меню: целые блюда по каждой категории, мо
 test("В список фотографу попадают только отмеченные сюжеты и свои пожелания", () => {
   assert.deepEqual(photos({}), []);
   assert.equal(photos({ "shot:0": "yes", "shot:1": "", "own:0": "С бабушкой" }).length, 2);
+});
+
+test("Сочетания сохраняют выбранный оттенок, включая чёрный и белый", () => {
+  for (const base of ["#000000", "#FFFFFF", "#c31765", "#888888"]) {
+    const variants = harmonies(base);
+    assert.equal(new Set(variants.map(v => v.colors.join())).size, 4);
+    for (const { colors } of variants) {
+      assert.equal(colors[2], base);
+      assert.equal(colors.length, 5);
+      assert.ok(colors.every(hex => /^#[0-9a-f]{6}$/i.test(hex)));
+    }
+  }
+});
+
+test("Назначения столов сохраняют компании и выявляют конфликт", () => {
+  const v = { guests: "13", seats: "7", rows: "2", "size:0": "4", "size:1": "4", "table:0": "2" };
+  assert.deepEqual(seating(v).tables[1].groups, [0]);
+  assert.match(seating({ ...v, "table:1": "2" }).warning, /мест/);
+  assert.equal(seating({ ...v, "table:1": "3" }).tables.length, 3);
 });

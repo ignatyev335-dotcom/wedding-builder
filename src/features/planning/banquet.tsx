@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { cake, catering, seating, shuttles } from "./calculators";
 import { Copy } from "./copy";
 import { rub } from "./plan";
@@ -8,6 +9,7 @@ import k from "./planner-kit.module.css";
 const kg = (weight: number) => (weight / 1000).toLocaleString("ru-RU") + " кг";
 
 export function Cake(form: Form) {
+  const alternative = cake({ ...form.values, step: "100" });
   const { guests, grams, weight, portions, cost } = cake(form.values);
   return <>
     <div className={s.fields}>
@@ -17,6 +19,10 @@ export function Cake(form: Form) {
         <GuestCount form={form} label="Сколько человек попробуют торт"/>
         <NumberField form={form} field="grams" max={10000} label="Порция, г" initial={150}/>
         <NumberField form={form} field="reserve" max={100} label="Запас, %"/>
+      </div>
+      <div className={k.tools}>
+        {[100, 150, 200].map(size => <button key={size} className={k.control} aria-pressed={grams === size}
+          onClick={() => form.update({ grams: String(size) })}>{size} г</button>)}
       </div>
       <section>
         <h2>Условия кондитера</h2>
@@ -31,7 +37,9 @@ export function Cake(form: Form) {
     <Result title="Торт на заказ" value={weight ? kg(weight) : ""} hint="Укажите число гостей, вес порции и шаг заказа."
       lines={["Без запаса: " + guests + " × " + grams + " г = " + kg(guests * grams),
         "Целых порций: " + portions, ...(cost ? ["За торт без доставки и декора: " + rub(cost)] : [])]}
-      copy="Скопировать заказ"/>
+      copy="Скопировать заказ">
+      {weight > alternative.weight && <span>Если кондитер принимает заказ с шагом 100 г, хватит {kg(alternative.weight)}{cost > 0 && " (на " + rub(cost - alternative.cost) + " меньше)"}.</span>}
+    </Result>
   </>;
 }
 
@@ -46,9 +54,10 @@ export function Menu(form: Form) {
         <NumberField form={form} field="reserve" max={100} label="Запас, %"/>
       </div>
       <p>Здесь примерные порции. Подставьте выход блюда из меню ресторана. Для индивидуальной подачи укажите одинаковый вес в обоих полях. Чтобы убрать блюдо, поставьте 0 в первом поле.</p>
-      {items.map(({ id, name, portion, dish, count }) => <section key={id}>
-        <h2>{name}<small>{!portion ? "Без заказа" : !dish ? "Нужен вес блюда" : count ? count + " шт." : ""}</small></h2>
+      {items.map(({ id, category, portion, dish, count }) => <section key={id}>
+        <h2>{category}<small>{!portion ? "Без заказа" : !dish ? "Нужен вес блюда" : count ? count + " шт." : ""}</small></h2>
         <div className={s.grid}>
+          <div className={k.full}><TextField form={form} field={"dishName:" + id} label="Название блюда" placeholder="Из меню ресторана"/></div>
           <NumberField form={form} field={"portion:" + id} label="На человека, г" initial={portion} max={10000}/>
           <NumberField form={form} field={"dish:" + id} label="Одно блюдо, г" initial={dish} max={10000}/>
         </div>
@@ -56,7 +65,8 @@ export function Menu(form: Form) {
     </div>
     <Result title="Общий вес заказа" value={weight && !invalid ? kg(weight) : ""}
       hint={invalid ? "Проверьте вес блюд в меню." : "Укажите число гостей и выберите хотя бы одно блюдо."}
-      lines={["Гостей: " + guests, ...included.map(i => i.name + ": " + i.count + " × " + i.dish + " г = " + kg(i.weight)),
+      lines={["Гостей: " + guests, "Сверх порций с учётом запаса и округления: " +
+        kg(weight - guests * items.reduce((sum, item) => sum + item.portion, 0)), ...included.map(i => i.name + ": " + i.count + " × " + i.dish + " г = " + kg(i.weight)),
         "На человека с округлением: " + Math.round(weight / (guests || 1)) + " г"]} copy="Скопировать меню"/>
   </>;
 }
@@ -79,6 +89,13 @@ export function Transfer(form: Form) {
           <NumberField form={form} field="rate" label="Цена рейса, ₽"/>
         </div>
       </section>
+      {!!trips && <div className={k.stack}>
+        <h2>Сравнить машины</h2>
+        <p>Выберите вместимость, чтобы пересчитать рейсы. Для новой машины проверьте тариф.</p>
+        <div className={k.tools}>{[4, 7, 16, 20, 50].map(n => <button key={n} className={k.control}
+          aria-pressed={seats === n} onClick={() => form.update({ seats: String(n), ...(n !== seats ? { rate: "" } : {}) })}>
+          {n} мест · рейсов: {shuttles({ ...form.values, seats: String(n) }).trips}</button>)}</div>
+      </div>}
       <p>Один рейс везёт одну группу в одну сторону. При одновременном выезде каждой группе нужна отдельная машина. Ожидание и подача в стоимость не входят.</p>
     </div>
     <Result title="Всего рейсов" value={trips ? String(trips) : ""} hint="Укажите число пассажиров и вместимость машины."
@@ -89,9 +106,11 @@ export function Transfer(form: Form) {
 }
 
 export function Seating(form: Form) {
+  const [picked, setPicked] = useState(0);
   const v = form.values;
   const { guests, seats, tables, groups, warning, spare } = seating(v);
-  const actions = rowActions(form, groups.map(({ id }) => ({ name: v["name:" + id] ?? "", size: v["size:" + id] ?? "" })));
+  const actions = rowActions(form, groups.map(({ id }) => ({ name: v["name:" + id] ?? "", size: v["size:" + id] ?? "", table: v["table:" + id] ?? "" })));
+  const active = groups[picked] ?? groups[0];
   const lines = tables.map((table, i) => {
     const rest = table.count - table.groups.reduce((n, id) => n + groups[id].size, 0);
     const names = table.groups.map(id => groups[id].title + " (" + groups[id].size + ")");
@@ -108,20 +127,39 @@ export function Seating(form: Form) {
       <section className={k.stack}>
         <h2>Кого посадить вместе</h2>
         <p>Укажите компании из общего числа гостей, без имён и контактов. Остальных распределим по свободным местам.</p>
-        {groups.map(({ id, title }) => <div key={id} className={s.expense}>
+        {groups.map(({ id, title, table }) => <div key={id} className={s.expense}>
           <div className={s.grid}>
             <TextField form={form} field={"name:" + id} label={"Компания " + (id + 1)} placeholder="Друзья"/>
             <NumberField form={form} field={"size:" + id} label="Человек" max={100}/>
+            <label className={k.full}>Куда посадить
+              <select className={k.select} value={table || ""} aria-label={"Стол для компании " + (id + 1)}
+                onChange={e => form.update({ ["table:" + id]: e.target.value })}>
+                <option value="">Авто{!warning && " · стол " + (tables.findIndex(t => t.groups.includes(id)) + 1)}</option>
+                {Array.from({ length: Math.min(100, Math.max(1, tables.length, ...groups.map(g => g.table)) + 1) }, (_, n) =>
+                  <option key={n} value={n + 1}>Стол {n + 1}{!warning && n === tables.length ? " · новый" : ""}</option>)}
+              </select>
+            </label>
           </div>
           {actions.remove(id, title)}
         </div>)}
-        {actions.add("Добавить компанию", { name: "", size: "2" })}
+        {actions.add("Добавить компанию", { name: "", size: "2", table: "" })}
+        {groups.some(g => g.table) && <button className={k.control}
+          onClick={() => form.update(Object.fromEntries(groups.map(g => ["table:" + g.id, ""])))}>Вернуть автоматическую рассадку</button>}
+        {warning && <p role="status">{warning}</p>}
       </section>
     </div>
     <Result title="Столов в зале" value={warning ? "" : String(tables.length)} hint={warning}>
       <b>{guests} чел. · свободных мест: {spare}</b>
+      {active && <label>Выберите компанию, затем нажмите на стол
+        <select className={k.select} value={active.id} onChange={e => setPicked(Number(e.target.value))}>
+          {groups.map(g => <option key={g.id} value={g.id}>{g.title} · {g.size} чел.</option>)}
+        </select>
+      </label>}
       <div className={k.tables}>
         {tables.slice(0, 12).map((table, i) => <div key={i} className={k.table}>
+          {active && <button className={k.assign} type="button" aria-label={"Посадить за стол " + (i + 1)}
+            aria-pressed={table.groups.includes(active.id)}
+            onClick={() => form.update({ ["table:" + active.id]: String(i + 1) })}/>}
           <b>Стол {i + 1}</b>
           <small>{table.count} из {seats} мест</small>
           {seats <= 24 && <div aria-hidden>{Array.from({ length: seats }, (_, n) =>

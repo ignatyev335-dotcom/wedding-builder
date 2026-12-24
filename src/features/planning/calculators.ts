@@ -40,17 +40,27 @@ type Table = { count: number; groups: number[] };
 export function seating(v: Values) {
   const guests = people(v);
   const seats = num(v.seats, 8);
-  const groups = indices(v, 0).map(id => ({ id, size: num(v["size:" + id]),
+  const groups = indices(v, 0).map(id => ({ id, size: num(v["size:" + id]), table: Math.min(100, num(v["table:" + id])),
     title: v["name:" + id]?.trim() || "Компания " + (id + 1) }));
   const together = groups.reduce((s, group) => s + group.size, 0);
   const tables: Table[] = [];
-  const warning = !guests ? "Укажите общее число гостей" : !seats ? "Укажите число мест за столом" :
+  let warning = !guests ? "Укажите общее число гостей" : !seats ? "Укажите число мест за столом" :
     together > guests ? "В компаниях больше людей, чем указано в общем числе гостей" :
     groups.some(g => g.size > seats) ? "Одна из компаний больше целого стола" :
     groups.some(g => !g.size) ? "Укажите размер каждой компании" : "";
   if (!warning) {
+    for (const group of groups.filter(g => g.table)) {
+      while (tables.length < group.table) tables.push({ count: 0, groups: [] });
+      const target = tables[group.table - 1];
+      if (target.count + group.size > seats) {
+        warning = "За столом №" + group.table + " не хватает мест. Перенесите компанию или выберите «Авто».";
+        break;
+      }
+      target.count += group.size;
+      target.groups.push(group.id);
+    }
     // Pack the largest groups first, then balance free guests across all tables.
-    for (const group of [...groups].sort((a, b) => b.size - a.size)) {
+    for (const group of groups.filter(g => !g.table).sort((a, b) => b.size - a.size)) {
       let table = tables.find(t => t.count + group.size <= seats);
       if (!table) {
         table = { count: 0, groups: [] };
@@ -60,7 +70,7 @@ export function seating(v: Values) {
       table.groups.push(group.id);
     }
     while (tables.length < Math.ceil(guests / seats)) tables.push({ count: 0, groups: [] });
-    let left = guests - together;
+    let left = warning ? 0 : guests - together;
     for (let level = 1; left > 0; level++) {
       for (const table of tables) {
         if (table.count < level) { table.count++; left--; }
@@ -68,6 +78,7 @@ export function seating(v: Values) {
       }
     }
   }
+  if (warning) tables.length = 0;
   return { guests, seats, groups, warning, tables, spare: tables.length * seats - guests };
 }
 
@@ -140,7 +151,7 @@ export function catering(v: Values) {
     const portion = num(v["portion:" + id], portionSize);
     const dish = num(v["dish:" + id], servingSize);
     const count = dish ? Math.ceil(guests * portion * (100 + num(v.reserve)) / (100 * dish)) : 0;
-    return { id, name, portion, dish, count, weight: count * dish };
+    return { id, name: v["dishName:" + id]?.trim() || name, category: name, portion, dish, count, weight: count * dish };
   });
   return { items, guests, invalid: items.some(i => i.portion && !i.dish),
     weight: items.reduce((sum, i) => sum + i.weight, 0) };
@@ -156,4 +167,31 @@ export const shotGroups = [
 export function photos(v: Values) {
   const selected = shotGroups.flatMap(group => group.slice(1)).filter((_, i) => v["shot:" + i] === "yes");
   return selected.concat([0, 1, 2, 3, 4].map(i => v["own:" + i]?.trim()).filter(Boolean));
+}
+
+// Keep the anchor exact. Derive supporting colours from its hue, even at low saturation.
+export function harmonies(base: string) {
+  const [r, g, b] = [1, 3, 5].map(i => parseInt(base.slice(i, i + 2), 16) / 255);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const delta = max - min;
+  const hue = !delta ? 32 : 60 * (max === r ? (g - b) / delta :
+    max === g ? 2 + (b - r) / delta : 4 + (r - g) / delta);
+  const saturation = Math.min(.62, .18 + delta * .65);
+  function shade(angle: number, light: number, strength: number) {
+    const chroma = strength * saturation * Math.min(light, 1 - light);
+    return "#" + [0, 8, 4].map(n => {
+      const k = (n + (hue + angle + 720) / 30) % 12;
+      const value = light - chroma * Math.max(-1, Math.min(k - 3, 9 - k, 1));
+      return Math.round(255 * value).toString(16).padStart(2, "0");
+    }).join("");
+  }
+  return [
+    { title: "Тон в тон", angle: 0, accent: 0 },
+    { title: "Соседние тона", angle: -36, accent: 32 },
+    { title: "Тёплый лён", angle: 35 - hue, accent: 15 - hue },
+    { title: "Контраст", angle: 155, accent: 185 },
+  ].map(({ title, angle, accent }) => ({ title, colors: [
+    shade(angle, .94, .42), shade(angle, .77, .7), base, shade(accent, .48, .92), shade(accent, .23, .6),
+  ] }));
 }

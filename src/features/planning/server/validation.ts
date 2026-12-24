@@ -54,6 +54,7 @@ function validField(tool: Tool, key: string, value: string): boolean {
       if (rowField("date").test(key)) return validDate(value);
       return rowField("(?:paid|cost)").test(key) && amount(value);
     case "seating":
+      if (rowField("table").test(key)) return amount(value, 100);
       if (key === "rows") return amount(value, 30);
       if (rowName.test(key)) return label(value, 60);
       if (key === "guests") return amount(value, 10000);
@@ -67,6 +68,7 @@ function validField(tool: Tool, key: string, value: string): boolean {
       if (key === "rate") return amount(value);
       return ["guests", "back", "seats"].includes(key) && amount(value, 10000);
     case "menu":
+      if (/^dishName:[0-4]$/.test(key)) return label(value, 60);
       if (key === "reserve") return amount(value, 100);
       return (key === "guests" || /^(portion|dish):[0-4]$/.test(key)) && amount(value, 10000);
     case "cake":
@@ -78,6 +80,7 @@ function validField(tool: Tool, key: string, value: string): boolean {
       if (/^own:[0-4]$/.test(key)) return label(value, 140);
       return /^shot:([0-9]|1[0-6])$/.test(key) && flag(value);
     case "palette":
+      if (key === "anchor") return /^#[0-9a-f]{6}$/i.test(value);
       if (key === "caption") return label(value, 54);
       if (/^locked:[0-4]$/.test(key)) return flag(value);
       return /^[0-4]$/.test(key) && (value === "" || /^#[0-9a-f]{6}$/i.test(value));

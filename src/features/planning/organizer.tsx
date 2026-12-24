@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { moveRow, payments, photos, schedule, shotGroups, venues } from "./calculators";
 import { Copy } from "./copy";
@@ -22,7 +23,12 @@ export function Venues(form: Form) {
           <NumberField form={form} field={"service:" + id} label="Обслуживание, %" max={100}/>
           <NumberField form={form} field={"rent:" + id} label="Аренда и сборы, ₽"/>
         </div>
-        {ready && <p>До минимума: {rub(extra)} · Обслуживание: {rub(service)}</p>}
+        {ready && <p>Доплата до минимума: {rub(extra)} · Обслуживание: {rub(service)}</p>}
+        {ready && fits && extra > 0 && Number(form.values["menu:" + id]) > 0 && <div className={k.note}>
+          В пределах минимального заказа можно добавить гостей: {Math.min(
+            Math.floor(extra / Number(form.values["menu:" + id])), (offers[id].seats || 10000) - guests
+          )}. Уточните у площадки, можно ли вместо этого расширить меню.
+        </div>}
       </section>)}
     </div>
     <Result title="Стоимость площадки" value={best ? rub(best.total) : ""}
@@ -36,11 +42,19 @@ export function Venues(form: Form) {
 }
 
 export function Payments(form: Form) {
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const now = new Date();
+    const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+    const timer = setTimeout(() => setToday(local.toISOString().slice(0, 10)), 0);
+    return () => clearTimeout(timer);
+  }, []);
   const v = form.values;
   const { bills, open, due, paid, over } = payments(v);
   const actions = rowActions(form, bills.map(({ id, date }) => ({ name: v["name:" + id] ?? "",
     date, cost: v["cost:" + id] ?? "", paid: v["paid:" + id] ?? "" })));
-  const lines = open.map(b => (b.date ? b.date.split("-").reverse().join(".") : "Без срока") +
+  const late = open.filter(b => b.date && b.date < today).reduce((sum, b) => sum + b.due, 0);
+  const lines = open.map(b => (b.date && b.date < today ? "Просрочено · " : b.date && b.date === today ? "Сегодня · " : "") + (b.date ? b.date.split("-").reverse().join(".") : "Без срока") +
     " · " + b.title + ": " + rub(b.due));
   return <>
     <div className={s.fields}>
@@ -68,7 +82,7 @@ export function Payments(form: Form) {
       {actions.add("Добавить платёж", { name: "", date: "", cost: "", paid: "" })}
     </div>
     <Result title="Осталось оплатить" value={due || paid ? rub(due) : ""} hint="Добавьте сумму первого платежа."
-      lines={["Уже внесли: " + rub(paid), ...(over ? ["Переплата по отдельным строкам: " + rub(over)] : []),
+      lines={[...(late ? ["Из них просрочено: " + rub(late)] : []), "Уже внесли: " + rub(paid), ...(over ? ["Переплата по отдельным строкам: " + rub(over)] : []),
         ...(lines.length ? lines : ["Нет открытых платежей"])]} copy="Скопировать график"/>
   </>;
 }
@@ -107,6 +121,8 @@ export function Timeline(form: Form) {
       {actions.add("Добавить событие", { name: "", minutes: "30", gap: "0" })}
     </div>
     <Result title="Конец программы" value={end} hint="Укажите время начала и длительность каждого события.">
+      <span>На события: {events.reduce((sum, event) => sum + Number(event.duration), 0)} мин ·
+        Паузы и дорога: {events.slice(0, -1).reduce((sum, event) => sum + Number(event.gap), 0)} мин</span>
       <div className={k.results}>
         {events.map(({ id, name, start, gap }) => <div key={id}>
           <time>{start}</time><span>{name.trim() || "Событие " + (id + 1)}</span>
@@ -127,8 +143,13 @@ export function Photos(form: Form) {
       <p>Отметьте важные для вас кадры. В список для фотографа попадут только выбранные сюжеты и ваши пожелания.</p>
       {shotGroups.map(([title, ...shots], index) => {
         const offset = shotGroups.slice(0, index).reduce((sum, group) => sum + group.length - 1, 0);
+        const all = shots.every((_, i) => form.values["shot:" + (offset + i)] === "yes");
         return <section key={title}>
-          <h2>{title}</h2>
+          <div className={k.actions}><h2>{title}</h2>
+            <button type="button" className={k.control} onClick={() => form.update(Object.fromEntries(
+              shots.map((_, i) => ["shot:" + (offset + i), all ? "" : "yes"])
+            ))}>{all ? "Снять выбор" : "Выбрать все"}</button>
+          </div>
           {shots.map((shot, i) => <div className={s.task} key={shot}>
             <label><input type="checkbox" checked={form.values["shot:" + (offset + i)] === "yes"}
               onChange={e => form.update({ ["shot:" + (offset + i)]: e.target.checked ? "yes" : "" })}/>
