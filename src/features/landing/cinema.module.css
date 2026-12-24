@@ -77,6 +77,7 @@
 .faq summary::-webkit-details-marker { display:none; }
 .faq summary svg { color:var(--accent); flex:none; }
 .faq [open] svg { transform:rotate(45deg); }
+.faq details a { color:var(--accent); text-decoration:underline; text-underline-offset:.16em; }
 .faq details p { padding:0 28px 24px 0; color:#695955; max-width:62ch; }
 .finale {
   background:var(--pz-tint); display:grid; justify-items:center; text-align:center; gap:28px;

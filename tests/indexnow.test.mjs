@@ -15,18 +15,18 @@ test("dynamic demo without build HTML does not block article changes", async t =
   mkdirSync(join(root, "articles"));
   writeFileSync(join(root, "articles", "guests-rsvp.html"), "New article");
   const demo = base + "/demo/eshche-kadr";
-  const previous = { [base + "/"]: "", [base + "/articles"]: "", [demo]: fingerprint("Demo"), [page]: "old" };
+  const previous = { [base + "/"]: fingerprint("Heading"), [base + "/articles"]: fingerprint("Heading"), [demo]: fingerprint("Demo"), [page]: "old" };
   const xml = Object.keys(previous).map(url => "<loc>" + url + "</loc>").join("");
   const calls = [];
   const current = await snapshot(xml, root, previous, async path => {
     calls.push(path);
-    return "Demo";
+    return path.startsWith("/demo/") ? "Demo" : "<h1>Heading</h1>";
   });
-  assert.deepEqual(calls, ["/demo/eshche-kadr"]);
+  assert.deepEqual(calls, ["/", "/articles", "/demo/eshche-kadr"]);
   assert.deepEqual(plan(previous, current), [page]);
-  const updated = await snapshot(xml, root, current, async () => "Changed demo");
+  const updated = await snapshot(xml, root, current, async path => path.startsWith("/demo/") ? "Changed demo" : "<h1>Heading</h1>");
   assert.deepEqual(plan(current, updated), [demo]);
-  await assert.rejects(snapshot(xml + "<loc>" + other + "</loc>", root, current, async () => "Demo"), { code: "ENOENT" });
+  await assert.rejects(snapshot(xml + "<loc>" + other + "</loc>", root, current, async () => "<h1>Heading</h1>"), { code: "ENOENT" });
 });
 
 test("baseline selects only the recent pilot, later releases send deltas once", () => {
@@ -56,4 +56,18 @@ test("failed requests never count as accepted", async () => {
     assert.deepEqual(JSON.parse(options.body).urlList, [page]);
     return { status: 202 };
   }), 202);
+});
+
+test("dynamic listings notify on changed copy or navigation, ignoring reordered cards", async () => {
+  const urls = [base + "/", base + "/articles"];
+  const xml = urls.map(url => "<loc>" + url + "</loc>").join("");
+  const old = Object.fromEntries(urls.map(url => [url, ""]));
+  const take = (previous, copy, last, card) => snapshot(xml, "", previous, async path =>
+    path === "/" ? "<h1>" + copy + "</h1>" :
+      '<h1>Journal</h1><h2>' + card + '</h2><nav aria-label="Страницы статей">' + last + '</nav>');
+  const first = await take(old, "Create", 42, "First");
+  assert.deepEqual(plan(old, first), urls);
+  assert.deepEqual(plan(first, await take(first, "Create", 42, "Second")), []);
+  assert.deepEqual(plan(first, await take(first, "New", 42, "Second")), [urls[0]]);
+  assert.deepEqual(plan(first, await take(first, "Create", 43, "Second")), [urls[1]]);
 });

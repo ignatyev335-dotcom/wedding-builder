@@ -14,8 +14,8 @@ async function getTool({ params }: Props) {
 }
 
 export async function generateMetadata(props: Props) {
-  const { title, intro, slug } = await getTool(props);
-  return { title: title + " онлайн · Пара зовёт", description: intro,
+  const { heading, intro, slug } = await getTool(props);
+  return { title: heading + " · Пара зовёт", description: intro,
     alternates: { canonical: "https://parazovet.ru/tools/" + slug } };
 }
 
@@ -24,7 +24,7 @@ export default async function ToolPage(props: Props) {
   const related = articles.find(item => item.tool === (tool.slug === "drinks" ? "budget" : tool.slug));
   return <div className={s.workbench}>
     <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17} aria-hidden/> Все инструменты</Link>
-    <h1>{tool.title}</h1>
+    <h1>{tool.heading}</h1>
     <Planner key={tool.slug} tool={tool.slug}/>
     {related && <Link prefetch={false} className={s.related} href={"/articles/" + related.slug}>
       <span>Статья по теме</span>

@@ -51,3 +51,16 @@ export function findArticles(entries: Article[], params: Filters) {
   });
   return { items, total: matches.length, pages, page, pageLinks, q, topic, topics };
 }
+
+export function journalSearch(entries: Article[], params: Filters) {
+  const canonical = articleCanonical(entries.length, params);
+  const page = Number(new URL(canonical).searchParams.get("page") ?? 1);
+  const start = (page - 1) * pageSize;
+  const examples = entries.slice(start, start + 2).map(item => item.title).join(" · ");
+  return {
+    canonical,
+    title: "Подготовка к свадьбе" + (page > 1 ? " — статьи, страница " + page : " — советы и статьи") + " · Пара зовёт",
+    description: page > 1 ? examples :
+      "Как пригласить гостей, рассчитать бюджет свадьбы и составить программу дня. Советы для пары, примеры сообщений и ответы на вопросы о подготовке.",
+  };
+}

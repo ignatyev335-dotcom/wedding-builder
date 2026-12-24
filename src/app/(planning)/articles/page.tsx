@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, ArrowRight, Search } from "lucide-react";
-import { articleCanonical, findArticles, type Filters } from "@/features/planning/article-search";
+import { journalSearch, findArticles, type Filters } from "@/features/planning/article-search";
 import { articles } from "@/features/planning/catalog";
 import { TopicPicker } from "@/features/planning/topic-picker";
 import s from "@/features/planning/articles.module.css";
@@ -9,11 +9,8 @@ import s from "@/features/planning/articles.module.css";
 type PageProps = { searchParams: Promise<Filters> };
 
 export async function generateMetadata({ searchParams }: PageProps) {
-  return {
-    title: "Статьи о свадьбе · Пара зовёт",
-    description: "Статьи о подготовке к свадьбе, гостях, программе вечера, свадебных традициях и стиле.",
-    alternates: { canonical: articleCanonical(articles.length, await searchParams) },
-  };
+  const { title, description, canonical } = journalSearch(articles, await searchParams);
+  return { title, description, alternates: { canonical } };
 }
 
 export default async function ArticlesPage({ searchParams }: PageProps) {

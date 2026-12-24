@@ -20,6 +20,19 @@ export function fingerprint(html) {
   return createHash("sha256").update(text).digest("hex");
 }
 
+function listingFingerprint(path, html) {
+  // Ignore variable preview cards, session links and Next.js hydration data.
+  const source = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+  const heading = source.match(/<h1\b[^>]*>[\s\S]*?<\/h1>/i)?.[0];
+  if (!heading) throw Error("Missing listing heading: " + path);
+  const title = source.match(/<title>[^<]*<\/title>/i)?.[0] ?? "";
+  const description = source.match(/<meta\b[^>]*name="description"[^>]*>/i)?.[0] ?? "";
+  const section = path === "/"
+    ? source.match(/<section\b[^>]*id="faq"[^>]*>[\s\S]*?<\/section>/i)?.[0]
+    : source.match(/<nav\b[^>]*aria-label="Страницы статей"[^>]*>[\s\S]*?<\/nav>/i)?.[0];
+  return fingerprint([title, heading, section, description.replace(/[<>]/g, "")].join(" "));
+}
+
 export async function submit(urlList, key, request = fetch) {
   const { status } = await request("https://yandex.com/indexnow", {
     method: "POST", redirect: "error", signal: AbortSignal.timeout(15000),
@@ -42,8 +55,11 @@ export async function snapshot(xml, root, previous, load = live) {
   plan(previous, current);
   for (const url of Object.keys(current)) {
     const path = url.slice(base.length);
-    // Dynamic listings are discovery pages. Ignore routine list reordering.
-    if (path === "/" || path === "/articles") continue;
+
+    if (path === "/" || path === "/articles") {
+      current[url] = listingFingerprint(path, await load(path));
+      continue;
+    }
     // Demos are rendered on request. Keep the much larger static catalog local.
     const html = path.startsWith("/demo/")
       ? await load(path)

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { articles } from "../src/features/planning/catalog.ts";
+import { articles, tools } from "../src/features/planning/catalog.ts";
+import { journalSearch } from "../src/features/planning/article-search.ts";
 import { articleSearch, homeSearch, jsonLd } from "../src/features/search/public-search.ts";
 
 test("homepage names the service and explains the free offer", () => {
@@ -32,4 +33,21 @@ test("article text cannot break out of a structured data script", () => {
   assert.ok(!result.includes("<"));
   assert.equal(JSON.parse(result).headline, title);
   assert.equal("image" in JSON.parse(result), false);
+});
+
+test("the invitation constructor and each wedding tool have a specific search intent", () => {
+  assert.match(homeSearch.description, /конструктор свадебных приглашений/i);
+  assert.equal(new Set(tools.map(t => t.heading)).size, tools.length);
+  for (const tool of tools) assert.match(tool.heading, /свад[ье]/i);
+});
+
+test("journal metadata describes the displayed page without reflecting visitor queries", () => {
+  const count = Math.ceil(articles.length / 12);
+  const pages = Array.from({ length: count }, (_, i) => journalSearch(articles, { page: String(i + 1) }));
+  for (const key of ["title", "description", "canonical"]) {
+    assert.equal(new Set(pages.map(item => item[key])).size, count);
+  }
+  assert.deepEqual(journalSearch(articles, { page: "9999" }), pages.at(-1));
+  assert.deepEqual(journalSearch(articles, { page: "2", q: "private-name" }), pages[0]);
+  assert.deepEqual(journalSearch(articles, { topic: "Гости" }), pages[0]);
 });
