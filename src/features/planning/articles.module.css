@@ -276,6 +276,18 @@
   padding-top:28px;
   border-top:1px solid var(--pz-line);
 }
+.more { margin-top:24px; }
+.more a {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:16px 0;
+  border-top:1px solid var(--pz-line);
+  line-height:1.4;
+}
+.more svg { flex:none; }
+.more a:hover { color:var(--pz-accent); }
 .next strong { display:block; font-size:clamp(20px,2vw,26px); }
 .next .cover { flex:none; width:24%; aspect-ratio:1.25; }
 @media (hover:hover) {

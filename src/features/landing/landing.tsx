@@ -90,7 +90,7 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
       </details>)}
         <details>
           <summary>Что написать гостям?<Plus size={19} aria-hidden /></summary>
-          <p>Начните с обращения, укажите дату и место встречи. Если приглашаете пару, назовите обоих по имени. В журнале есть <Link prefetch={false} href="/articles/ty-vy">примеры обращения к паре</Link> и <Link prefetch={false} href="/articles/guests-rsvp">советы по сбору ответов гостей</Link>.</p>
+          <p>Начните с обращения, укажите дату и место встречи. Если приглашаете пару, назовите обоих по имени. В журнале есть <Link prefetch={false} href="/articles/ty-vy">примеры обращения к паре</Link>, <Link prefetch={false} href="/articles/tekst-priglasheniya-s-yumorom">тексты приглашений с юмором</Link> и <Link prefetch={false} href="/articles/guests-rsvp">советы по сбору ответов гостей</Link>.</p>
         </details>
       </div>
     </section>

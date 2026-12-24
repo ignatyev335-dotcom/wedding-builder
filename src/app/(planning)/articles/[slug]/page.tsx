@@ -1,3 +1,4 @@
+import { relatedArticles } from "@/features/planning/related-articles";
 import { articleSearch, jsonLd } from "@/features/search/public-search";
 import { Fragment } from "react";
 import Image from "next/image";
@@ -28,9 +29,7 @@ export async function generateMetadata(props: Props) {
 export default async function ArticlePage(props: Props) {
   const article = await getArticle(props);
   const { schema } = articleSearch(article);
-  const related = articles.filter(item => item.topic === article.topic);
-  const pool = related.length > 1 ? related : articles;
-  const next = pool.length > 1 ? pool[(pool.indexOf(article) + 1) % pool.length] : null;
+  const [next, ...more] = relatedArticles(articles, article);
   const tool = tools.find(item => item.slug === article.tool);
   return <article className={s.story}>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
@@ -69,5 +68,10 @@ export default async function ArticlePage(props: Props) {
         <Image src={next.image.src} alt="" fill sizes="(max-width:520px) 24vw, 160px"/>
       </div>}
     </Link>}
+    {more.length > 0 && <nav aria-label="Ещё по теме" className={s.more}>
+      {more.map(item => <Link key={item.slug} prefetch={false} href={"/articles/" + item.slug}>
+        {item.title}<ArrowRight size={17} aria-hidden/>
+      </Link>)}
+    </nav>}
   </article>;
 }

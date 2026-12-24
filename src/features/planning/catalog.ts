@@ -1,3 +1,4 @@
+import invitationExamples from "./issues/tekst-priglasheniya-s-yumorom.json" with { type: "json" };
 import frameIndex from "./frame-index.json" with { type: "json" };
 import arrange from "./issues/arrange.json" with { type: "json" };
 import feast from "./issues/feast.json" with { type: "json" };
@@ -128,6 +129,7 @@ function issue(published: string, groups: Story[][]): Article[] {
 }
 
 export const articles: Article[] = [
+  invitationExamples,
   {
     slug: "kak-obyasnit-dress-kod",
     topic: "Стиль",
