@@ -14,7 +14,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { MusicPanel } from "@/features/constructor/ui/music-panel";
 import { CollectionCard } from "@/invitations/collection-card";
 import { CollectionContext } from "./collection-context";
-import { MediaPanel } from "@/features/constructor/ui/media-panel";
+import { MediaPanel } from "./panels/media-panel";
 import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
 import {
   editorialThemes, isPhotoTheme, themesFor, type EditorialTheme,

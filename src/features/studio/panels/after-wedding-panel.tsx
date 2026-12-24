@@ -7,13 +7,13 @@ import { useState } from "react";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { flushPendingEdits, registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import styles from "./editor-controls.module.css";
-import studio from "@/features/studio/studio.module.css";
-import { ChapterHeading } from "@/features/studio/chapter-heading";
+import studio from "../studio.module.css";
+import { ChapterHeading } from "../chapter-heading";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 
-type SidebarProps = { activeTab: "after"; onPreview: (button: HTMLButtonElement) => void };
+type AfterWeddingProps = { onPreview: (button: HTMLButtonElement) => void };
 
-export function ConstructorSidebar(props: SidebarProps) {
+export function AfterWeddingPanel(props: AfterWeddingProps) {
   const [photoBusy, setPhotoBusy] = useState(false);
   const [photoError, setPhotoError] = useState("");
   const {

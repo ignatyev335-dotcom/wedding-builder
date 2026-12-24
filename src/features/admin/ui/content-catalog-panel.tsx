@@ -4,7 +4,7 @@ import { Loader2, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import type { InvitationTemplateOption } from "@/entities/wedding/model";
-import { isRetiredInvitationSample } from "@/features/studio/invitation-retired-samples";
+import { isRetiredInvitationSample } from "@/entities/wedding/invitation-retired-samples";
 import { CatalogCollection } from "./catalog-layout";
 import s from "./catalog.module.css";
 

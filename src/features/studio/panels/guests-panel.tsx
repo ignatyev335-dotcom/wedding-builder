@@ -18,12 +18,12 @@ import type {
 import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
 import { guestTagCodes } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import type { GuestSection } from "@/features/studio/sections";
+import type { GuestSection } from "../sections";
 
 import { csvRows, customAnswerRows, guestStats, shareableGuestLink } from "@/features/guests/guest-tools";
 
-import { CrewEditor } from "./crew-editor";
-import { RsvpRehearsal } from "./rsvp-rehearsal";
+import { CrewEditor } from "@/features/constructor/ui/crew-editor";
+import { RsvpRehearsal } from "@/features/constructor/ui/rsvp-rehearsal";
 import s from "./guests-panel.module.css";
 
 type GuestFilter = "ALL" | "ACCEPTED" | "DECLINED" | "PENDING";

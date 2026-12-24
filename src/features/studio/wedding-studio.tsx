@@ -15,21 +15,20 @@ import {
 } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
-import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { isPhotoTheme, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
-import { usePublicationState, type PublicationState } from "@/features/constructor/ui/use-publication-state";
+import { needsCoverPhoto } from "@/features/constructor/lib/cover-photo";
+import { usePublicationState, type PublicationState } from "./panels/use-publication-state";
 import { isBook } from "@/invitations/russian-book/settings";
 import { ContentEditor } from "./studio-content";
 import { DesignEditor } from "./studio-design";
 import { DesignTabs } from "./studio-design-tabs";
-import { MediaPanel } from "@/features/constructor/ui/media-panel";
+import { MediaPanel } from "./panels/media-panel";
 import { studioCopy, type StudioCopy } from "./studio-copy";
-import { designSectionsFor, type CoverTool, type DesignEdition, type DesignSection, type GuestSection, type StudioTab } from "./sections";
+import { availableDesignTools, type CoverTool, type DesignEdition, type DesignSection, type GuestSection, type StudioTab } from "./sections";
 import { usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
 import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
-import { fixedSlug, rendererFor } from "@/invitations/registry";
+import { rendererFor } from "@/invitations/registry";
 import { GalleryEditor, type GallerySelection } from "@/invitations/gallery-frame";
 import { initialScreen, nextScreen, destination, steps, type Screen, type Target } from "./workflow";
 import { useSession } from "./use-session";
@@ -40,9 +39,9 @@ import panels from "./panels.module.css";
 import polish from "./polish.module.css";
 
 const loading = () => <p role="status" className={s.caption}>Открываем настройки…</p>;
-const Extras = dynamic(() => import("@/features/constructor/ui/constructor-sidebar").then((m) => m.ConstructorSidebar), { loading });
-const Guests = dynamic(() => import("@/features/constructor/ui/guests-panel").then((m) => m.GuestsPanel), { loading });
-const Publish = dynamic(() => import("@/features/constructor/ui/packages-panel").then((m) => m.PackagesPanel), { loading });
+const AfterWedding = dynamic(() => import("./panels/after-wedding-panel").then((m) => m.AfterWeddingPanel), { loading });
+const Guests = dynamic(() => import("./panels/guests-panel").then((m) => m.GuestsPanel), { loading });
+const Publish = dynamic(() => import("./panels/publication-panel").then((m) => m.PublicationPanel), { loading });
 
 const nav = {
   design: ["Дизайн", Palette], details: ["Детали", Rows3],
@@ -95,9 +94,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const album = useWeddingStore(state => rendererFor(state) === "album");
   const canPick = (edition === "free" || album || bookMode) && (tab === "content" || tab === "design");
   const interactive = canPick && (!expanded || picking);
-  const fixedDesign = useWeddingStore(state=>state.currentTheme === "EDITORIAL" && !!fixedSlug(state.photoComposer?.edition));
-  const availableDesign = designSectionsFor(edition, designTheme, isPhotoTheme(designTheme))
-    .filter(tool=>!fixedDesign || tool==="cover" || tool==="templates" || tool==="music");
+  const artwork = useWeddingStore(state => state.photoComposer?.edition);
+  const availableDesign = availableDesignTools(edition, designTheme, artwork);
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
   const step = expanded ? "preview" : screen.step === "details" ? "details" : tab !== "design" ? tab
@@ -109,7 +107,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   // Publish can use it without waiting for another client-side request.
   const publication = usePublicationState(initialData.siteId, draftVersion,
     ready && tab === "publish" && !visualPreview, initialPublication);
-  const missingPhoto = useWeddingStore(state=>requiresCoverPhoto(state.currentTheme,state.photoComposer?.edition) && !hasCoverPhoto(state));
+  const missingPhoto = useWeddingStore(needsCoverPhoto);
   const next = nextScreen(screen.step === "design" ? {...screen,area:design} : screen, missingPhoto, availableDesign);
   const names = useWeddingStore((state) => [state.partnerOneName, state.partnerTwoName].filter(Boolean).join(" и "));
   const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
@@ -119,9 +117,10 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     bookMode ? "BOOK" : designTheme === "VILLA_TOSCANA" || designTheme === "FIREBIRD" ? designTheme : undefined);
   const { canvas, aim, sections } = view;
   const afterPhoto = useWeddingStore(state => state.postWeddingHeroImage);
+  const afterChapter = designTheme === "EDITORIAL" && !afterPhoto ? "POST_WEDDING" : "HERO";
   useEffect(() => {
-    if (tab === "after" && designTheme === "EDITORIAL") aim(afterPhoto ? "HERO" : "POST_WEDDING");
-  }, [tab, designTheme, afterPhoto, aim]);
+    if (tab === "after" && designTheme === "EDITORIAL") aim(afterChapter);
+  }, [tab, designTheme, afterChapter, aim]);
   // Aim once on entering Style (including a direct link). Switching palettes
   // or finishes must not pull the reader back to the first chapter.
   const decorChapter = sections.includes("WELCOME") ? "WELCOME" : sections.find(code => code !== "HERO");
@@ -363,7 +362,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                     <div className={panels.tools} data-studio-tool={tab}>
                       {tab === "media" ? <>
                         <MediaPanel scope={tool === "gallery" ? "gallery" : "all"}/>
-                      </> : <Extras key={tab} activeTab="after" onPreview={button => openPreview(designTheme === "EDITORIAL" && !afterPhoto ? "POST_WEDDING" : "HERO", button)}/>}
+                      </> : <AfterWedding onPreview={button => openPreview(afterChapter, button)}/>}
                     </div>
                   )}
               </div>

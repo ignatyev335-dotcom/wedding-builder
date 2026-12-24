@@ -33,8 +33,8 @@ import type {
 } from "@/entities/wedding/model";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import { defaultPhotoComposer, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
-import { defaultNoFlowersText, legacyNoFlowersText } from "@/features/studio/invitation-copy";
-import { retimeCeremony } from "@/features/studio/sections";
+import { defaultNoFlowersText, legacyNoFlowersText } from "@/entities/wedding/invitation-defaults";
+import { retimeCeremony } from "@/features/constructor/lib/ceremony-time";
 
 type WeddingStore = WeddingBuilderData & {
   initializedSiteId: string | null;

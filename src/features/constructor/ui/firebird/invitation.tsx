@@ -7,7 +7,6 @@ import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import {
   normalizeBlockOrder, type ContentBlockCode, type LanguageCode, type PersonalizedGuest, type WeddingBuilderData,
 } from "@/entities/wedding/model";
-import type { StudioBlock } from "@/features/studio/sections";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 import type { CoverPreviewFeed } from "../../lib/cover-preview-feed";
 import type { coverSources } from "../../lib/cover-sources";
@@ -31,7 +30,7 @@ type Props = {
   editing: boolean;
   rehearsal: boolean;
   after: boolean;
-  control?: (code: StudioBlock | "HERO") => ReactNode;
+  control?: (code: ContentBlockCode | "HERO") => ReactNode;
   question: string;
   reply: ReactNode;
 };
@@ -91,7 +90,7 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
   const showcase = d.siteId==="quiz-draft" && d.slug==="firebird-demo";
   const canReply = !after && platform.rsvpEnabled && show.RSVP;
 
-  function leaf(code:StudioBlock | "POST_WEDDING", content:ReactNode) {
+  function leaf(code:ContentBlockCode | "POST_WEDDING", content:ReactNode) {
     return <section key={code} id={prefix+code} data-vowly-block={code} className={s.leaf}>
       <div className={s.page}>{content}</div>
       {code !== "POST_WEDDING" && control?.(code)}

@@ -1,10 +1,6 @@
 import type { InvitationTemplateOption } from "@/entities/wedding/model";
-import { isRetiredInvitationSample } from "@/features/studio/invitation-retired-samples";
-
-export const defaultNoFlowersText = "Будем благодарны, если вы придёте без цветов. Вместо букета просто обнимите нас покрепче при встрече.";
-export const legacyNoFlowersText = "Пожалуйста, не дарите нам цветы: мы улетаем в путешествие. Будем рады, если вы замените их бутылочкой любимого вина или книгой.";
-
-export const defaultInvitationText = "Мы женимся! Наконец-то у нас есть повод собрать за одним столом всех, кого мы любим. Очень ждём вас на свадьбе!";
+import { isRetiredInvitationSample } from "@/entities/wedding/invitation-retired-samples";
+import { defaultInvitationText } from "@/entities/wedding/invitation-defaults";
 
 export const invitationMoods = [
   { value: "all", label: "Все тексты" },

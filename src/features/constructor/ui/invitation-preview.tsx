@@ -1,7 +1,7 @@
 "use client";
 
 import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
-import type { LanguageCode, PersonalizedGuest, WeddingBuilderData } from "@/entities/wedding/model";
+import type { EditableBlock, LanguageCode, PersonalizedGuest, WeddingBuilderData } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { effectiveDesign } from "@/features/constructor/lib/design-editions";
@@ -33,7 +33,7 @@ export type PreviewOptions = {
   previewMode?: "mobile" | "desktop";
   guestPreview?: boolean;
   onChooseCover?: () => void;
-  sectionControl?: (block: import("@/features/studio/workflow").Target["block"]) => ReactNode;
+  sectionControl?: (block: EditableBlock) => ReactNode;
   coverPreviewFeed?: CoverPreviewFeed;
   initial?: WeddingBuilderData;
 };

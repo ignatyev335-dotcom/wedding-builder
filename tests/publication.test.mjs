@@ -437,7 +437,7 @@ test("anonymous owners can publish; strangers cannot publish or archive", async 
   assert.equal((await patch("PUBLISHED")).status,403);
   assert.equal((await patch("ARCHIVED")).status,403);
   assert.equal(row.status,"PUBLISHED");
-  const panel=readFileSync(new URL("features/constructor/ui/packages-panel.tsx",root),"utf8");
+  const panel=readFileSync(new URL("features/studio/panels/publication-panel.tsx",root),"utf8");
   assert.doesNotMatch(panel,/Оплатить|СБП|Зарегистрироваться|AUTH_REQUIRED/);
   const page=readFileSync(new URL("app/wedding/[slug]/page.tsx",root),"utf8");
   assert.doesNotMatch(page,/guests: true|telegramProfile:|YandexMetrica/);
@@ -627,7 +627,7 @@ test("publishing two separate sources does not project an obsolete third cover p
 });
 
 test("owner publication controls no longer offer hiding the signature, but previously saved choices survive", async () => {
-  for (const file of ["features/constructor/ui/packages-panel.tsx","app/dashboard/project-actions.tsx"]) {
+  for (const file of ["features/studio/panels/publication-panel.tsx","app/dashboard/project-actions.tsx"]) {
     const source=readFileSync(new URL(file,root),"utf8");
     assert.doesNotMatch(source,/Скрыть подпись Vowly|\/branding\b/);
   }

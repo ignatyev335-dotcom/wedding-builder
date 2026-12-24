@@ -5,12 +5,11 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { hasCoverPhoto } from "@/features/constructor/lib/cover-photo";
-import { requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
+import { needsCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { openSavedView, persistSiteExtras, type EditorSaveStatus } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { QrCodeCard } from "@/features/constructor/ui/qr-code-card";
-import s from "@/features/studio/studio.module.css";
+import { QrCodeCard } from "./qr-code-card";
+import s from "../studio.module.css";
 import p from "./publication.module.css";
 import type { usePublicationState } from "./use-publication-state";
 
@@ -27,7 +26,7 @@ type Props = {
   publication: ReturnType<typeof usePublicationState>; botUsername: string;
 };
 
-export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
+export function PublicationPanel({ anonymous, onTemplates, label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
   const {
     siteId,
     slug,
@@ -50,7 +49,7 @@ export function PackagesPanel({ anonymous, onTemplates, label, previewOnly = fal
   const manualLink = useRef<HTMLInputElement>(null);
   const publishing = useRef(false);
 
-  const ownCoverMissing = useWeddingStore(state => requiresCoverPhoto(state.currentTheme,state.photoComposer?.edition) && !hasCoverPhoto(state));
+  const ownCoverMissing = useWeddingStore(needsCoverPhoto);
   const waitingForSave = savePhase === "saving" || savePhase === "dirty";
   const { result, failed: statusFailed, refresh, confirm } = publication;
   const currentStatus = result?.status ?? status;

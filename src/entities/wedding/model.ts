@@ -192,6 +192,7 @@ export const contentBlockCodes = [
   "RSVP",
 ] as const;
 export type ContentBlockCode = (typeof contentBlockCodes)[number];
+export type EditableBlock = ContentBlockCode | "HERO" | "FOOTER";
 
 // COUNTDOWN already has a title in older drafts and in the admin editor.
 export const headingCodes = [...contentBlockCodes.filter(code => code !== "COUNTDOWN"), "POST_WEDDING", "FOOTER"] as const;

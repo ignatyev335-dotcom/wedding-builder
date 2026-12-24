@@ -1,9 +1,9 @@
-import type { WeddingBuilderData } from "@/entities/wedding/model";
-import { blockEnabled, type StudioBlock } from "./sections";
+import type { ContentBlockCode, WeddingBuilderData } from "@/entities/wedding/model";
+import { blockEnabled } from "./sections";
 
 // The toggle is an author's preference. Some sections still need content
 // before InvitationPreview can render them; opening them must not toggle them.
-export function sectionNote(v: WeddingBuilderData, code: StudioBlock, previewSections?: readonly string[]) {
+export function sectionNote(v: WeddingBuilderData, code: ContentBlockCode, previewSections?: readonly string[]) {
   if (!blockEnabled(v, code)) return "Скрыт от гостей";
   if (previewSections?.includes(code)) return null;
   if ((code !== "GALLERY" || v.currentTheme === "EDITORIAL") && previewSections?.includes("POST_WEDDING")) return "Скрыт после свадьбы";
@@ -19,7 +19,7 @@ export function sectionNote(v: WeddingBuilderData, code: StudioBlock, previewSec
   return previewSections ? "Не виден в приглашении" : null;
 }
 
-export function sectionSummary(v: WeddingBuilderData, code: StudioBlock) {
+export function sectionSummary(v: WeddingBuilderData, code: ContentBlockCode) {
   switch (code) {
     case "WELCOME": return v.invitationText.trim() || "Добавьте обращение к гостям";
     case "GALLERY": return v.currentTheme === "EDITORIAL" && v.storyText?.trim()

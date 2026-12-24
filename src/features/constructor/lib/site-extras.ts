@@ -25,7 +25,7 @@ import { defaultThanks,
   type RsvpQuestionSettings,
   type WishlistItem,
 } from "@/entities/wedding/model";
-import { defaultNoFlowersText } from "@/features/studio/invitation-copy";
+import { defaultNoFlowersText } from "@/entities/wedding/invitation-defaults";
 import { sanitizeMealOptions, sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
 import { coverCropSchema, type CoverCrop, photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 

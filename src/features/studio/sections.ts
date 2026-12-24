@@ -1,8 +1,8 @@
-import type { BuilderModule, ContentBlockCode, ExtraBlockCode, TimelineEvent, WeddingBuilderData } from "@/entities/wedding/model";
-import { fullTools, releaseFor } from "@/invitations/registry";
+import { optionalModules, type BuilderModule, type ContentBlockCode, type WeddingBuilderData } from "@/entities/wedding/model";
+import { isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { fixedSlug, fullTools, releaseFor } from "@/invitations/registry";
 
-export type StudioBlock = ContentBlockCode | ExtraBlockCode;
-export const blockTitles: Record<StudioBlock, string> = {
+export const blockTitles: Record<ContentBlockCode, string> = {
   WELCOME: "Приглашение",
   GALLERY: "Love Story",
   COUNTDOWN: "Обратный отсчёт",
@@ -39,9 +39,14 @@ const portraitAuthorSections = ["templates", "cover"] as const;
 const illustratedAuthorSections = ["templates"] as const;
 export type DesignEdition = "legacy" | "free" | "author";
 
-export function designSectionsFor(edition: DesignEdition, theme: WeddingBuilderData["currentTheme"], portrait:boolean): readonly DesignSection[] {
+const fixedTools = ["templates", "cover", "music"] as const satisfies readonly DesignSection[];
+
+export function availableDesignTools(
+  edition: DesignEdition, theme: WeddingBuilderData["currentTheme"], artwork?: string,
+): readonly DesignSection[] {
+  if (theme === "EDITORIAL" && fixedSlug(artwork)) return fixedTools;
   if (edition === "legacy") return designSections;
-  return releaseFor(theme)?.tools ?? (portrait ? portraitAuthorSections : illustratedAuthorSections);
+  return releaseFor(theme)?.tools ?? (isPhotoTheme(theme) ? portraitAuthorSections : illustratedAuthorSections);
 }
 
 
@@ -68,12 +73,11 @@ export function studioDestination(siteId: TabParam, tab?: TabParam, section?: Ta
   return "/builder/" + id + (page === "content" ? "" : "?tab=" + page + detail);
 }
 
-export function isModule(code: StudioBlock): code is BuilderModule {
-  return code !== "WELCOME" && code !== "GALLERY" && code !== "WISHLIST"
-    && code !== "COORDINATOR" && code !== "FAQ";
+export function isModule(code: ContentBlockCode): code is BuilderModule {
+  return optionalModules.some(module => module === code);
 }
 
-export function blockEnabled(state: WeddingBuilderData, code: StudioBlock) {
+export function blockEnabled(state: WeddingBuilderData, code: ContentBlockCode) {
   return isModule(code) ? state.moduleVisibility[code] : !state.hiddenBlocks?.includes(code);
 }
 
@@ -89,13 +93,6 @@ export function moveBlock(
     if (!skipHidden || enabled(order[n])) return order[n];
   }
   return null;
-}
-
-export function retimeCeremony(events: TimelineEvent[], previous: string, next: string) {
-  if (!next || next === previous) return events;
-  const index = events.findIndex((event) => event.id === "ceremony" && event.time === previous);
-  if (index < 0) return events;
-  return events.map((event, n) => n === index ? { ...event, time: next } : event);
 }
 
 export type CoverTool = "photo" | "text";

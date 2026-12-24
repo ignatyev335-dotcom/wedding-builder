@@ -14,7 +14,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
 import {
   blockEnabled, blockTitles, isModule, moveBlock,
-  type StudioBlock, type StudioTab,
+  type StudioTab,
 } from "./sections";
 import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress, ReadyTexts } from "./studio-content-tools";
 import { sectionNote, sectionSummary } from "./studio-content-state";
@@ -25,7 +25,7 @@ import type { Target } from "./workflow";
 import { ChapterHeading } from "./chapter-heading";
 import { useSectionDrag } from "./use-section-drag";
 import { book, isBook } from "@/invitations/russian-book/settings";
-import { defaultNoFlowersText, legacyNoFlowersText } from "./invitation-copy";
+import { defaultNoFlowersText, legacyNoFlowersText } from "@/entities/wedding/invitation-defaults";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
 
@@ -120,7 +120,7 @@ function Note({ label, value, change, limit, placeholder, rows = 4 }: {
 }
 
 function Switch({ label, enabled, change, code }: {
-  label: string; enabled: boolean; change: (button: HTMLButtonElement) => void; code?: StudioBlock;
+  label: string; enabled: boolean; change: (button: HTMLButtonElement) => void; code?: ContentBlockCode;
 }) {
   return <button type="button" className={s.toggle} aria-label={label} data-block-switch={code}
     role="switch" aria-checked={enabled} onClick={(event) => change(event.currentTarget)}><span/></button>;
@@ -167,12 +167,12 @@ const commonQuestions = [
   { question:"Можно ли прийти с детьми?", answer:"Напишите нам заранее, если планируете приехать с детьми. Обсудим всё вместе." },
 ];
 
-function BlockForm(props: Pick<View, "go"> & {code: StudioBlock; state: Store}) {
+function BlockForm(props: Pick<View, "go"> & {code: ContentBlockCode; state: Store}) {
   return <><ChapterHeading code={props.code}/><BlockContent {...props}/></>;
 }
 
 function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
-  code: StudioBlock; state: Store;
+  code: ContentBlockCode; state: Store;
 }) {
   switch (code) {
     case "WELCOME":

@@ -37,8 +37,9 @@ test("saved notes survive reads and toggles, including an intentionally blank no
   assert.equal(store.getState().noFlowersText, parseSiteExtras("{}").noFlowersText);
 });
 
+const { defaultInvitationText } = await import("@/entities/wedding/invitation-defaults");
 const {
-  defaultInvitationText, invitationMoods, invitationChoices, personalizeInvitation,
+  invitationMoods, invitationChoices, personalizeInvitation,
 } = await import("@/features/studio/invitation-copy");
 
 test("each of five moods offers ten distinct, short invitations without a remote catalog", () => {

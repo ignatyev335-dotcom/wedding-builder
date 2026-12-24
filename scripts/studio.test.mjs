@@ -12,11 +12,43 @@ registerHooks({
   },
 });
 
+test("every section has one visibility source, including old invitations", async () => {
+  const { contentBlockCodes, extraBlockCodes, optionalModules } = await import("@/entities/wedding/model");
+  const { blockEnabled, blockTitles, isModule } = await import("../src/features/studio/sections.ts");
+  assert.deepEqual([...extraBlockCodes, ...optionalModules].sort(), [...contentBlockCodes].sort());
+  assert.deepEqual(Object.keys(blockTitles).sort(), [...contentBlockCodes].sort());
+  for (const code of contentBlockCodes) {
+    const optional = optionalModules.includes(code);
+    assert.equal(isModule(code), optional);
+    assert.equal(blockEnabled({moduleVisibility:{[code]:false}}, code), !optional);
+    assert.equal(blockEnabled({moduleVisibility:{[code]:true}, hiddenBlocks:[code]}, code), optional);
+  }
+});
+
+test("fixed artwork keeps only cover and music, including saved aliases", async () => {
+  const { availableDesignTools } = await import("@/features/studio/sections");
+  const { fixedEditions } = await import("@/invitations/registry");
+  for (const edition of [...Object.keys(fixedEditions), "AMALFI", "FIELDS", "UZOR", "canvas-123456abcdef"]) {
+    assert.deepEqual(availableDesignTools("free", "EDITORIAL", edition), ["templates","cover","music"]);
+  }
+  assert.deepEqual(availableDesignTools("legacy", "EDITORIAL"), ["templates","cover","date","decor","music"]);
+  assert.deepEqual(availableDesignTools("author", "FIREBIRD", "MINIMAL"), ["templates","cover"]);
+});
+
+test("only required covers without a real photograph trigger the photo prompt", async () => {
+  const { needsCoverPhoto } = await import("@/features/constructor/lib/cover-photo");
+  const invitation = {currentTheme:"EDITORIAL", photoComposer:{edition:"MINIMAL"}};
+  assert.equal(needsCoverPhoto(invitation), true);
+  assert.equal(needsCoverPhoto({...invitation,coverPhoto:"/vowly/landing/cover-2027.webp"}), true);
+  assert.equal(needsCoverPhoto({...invitation,heroImageMobile:"/uploads/real.jpg"}), false);
+  assert.equal(needsCoverPhoto({...invitation,photoComposer:{edition:"KADR"}}), false);
+});
+
 test("Author editions never inherit the free styling tools", async () => {
-  const { designSectionsFor } = await import("../src/features/studio/sections.ts");
-  assert.deepEqual(designSectionsFor("free","EDITORIAL",true),["templates","cover","date","decor","music"]);
+  const { availableDesignTools } = await import("../src/features/studio/sections.ts");
+  assert.deepEqual(availableDesignTools("free","EDITORIAL"),["templates","cover","date","decor","music"]);
   for (const code of ["FIREBIRD","WHISPER"]) {
-    assert.deepEqual(designSectionsFor("author",code,true),["templates","cover"]);
+    assert.deepEqual(availableDesignTools("author",code),["templates","cover"]);
   }
 });
 
@@ -60,7 +92,7 @@ test("reordering a visible block skips hidden sections, without dropping them", 
 });
 
 test("changing ceremony time keeps the default schedule consistent, not a bespoke one", async () => {
-  const { retimeCeremony } = await import("../src/features/studio/sections.ts");
+  const { retimeCeremony } = await import("../src/features/constructor/lib/ceremony-time.ts");
   const event = { id: "ceremony", time: "16:30", title: "Церемония" };
   const transfer = { id: "arrival", time: "16:30", title: "Трансфер" };
   const schedule = [event, transfer];

@@ -1,13 +1,13 @@
 "use client";
 
 import { designPreset } from "@/invitations/presets";
-import { StripEditor } from "./strip-editor";
+import { StripEditor } from "@/features/constructor/ui/strip-editor";
 import { fixedSlug } from "@/invitations/registry";
 import { isBook } from "@/invitations/russian-book/settings";
 
-import { useStudioCoverDevice } from "@/features/studio/studio-cover-device";
-import { CasketCropEditor, CoverCropEditor } from "@/features/studio/cover-crop-editor";
-import { CoverFocusEditor } from "@/features/studio/cover-focus-editor";
+import { useStudioCoverDevice } from "../studio-cover-device";
+import { CasketCropEditor, CoverCropEditor } from "../cover-crop-editor";
+import { CoverFocusEditor } from "../cover-focus-editor";
 import {
   ArrowLeft, ArrowRight, Check, GripVertical, ImagePlus, Images, LoaderCircle,
   Smartphone, Trash2, Upload,
@@ -15,7 +15,7 @@ import {
 import Image from "next/image";
 import { useContext, useRef, useState } from "react";
 import { GalleryEditor } from "@/invitations/gallery-frame";
-import { GalleryFraming } from "@/features/studio/gallery-framing";
+import { GalleryFraming } from "../gallery-framing";
 
 import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";

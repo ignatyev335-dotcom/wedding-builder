@@ -1,6 +1,6 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { demoPortraits } from "@/features/onboarding/lib/demo-portraits";
-import { editorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, requiresCoverPhoto } from "@/features/onboarding/lib/editorial-themes";
 
 type CoverFields = Pick<WeddingBuilderData, "heroImageDesktop" | "heroImageMobile" | "coverPhoto">;
 
@@ -52,4 +52,8 @@ export function isCoverPhoto(value: string | null | undefined): value is string 
 
 export function hasCoverPhoto(fields: CoverFields) {
   return [fields.heroImageDesktop, fields.heroImageMobile, fields.coverPhoto].some(isCoverPhoto);
+}
+
+export function needsCoverPhoto(state: CoverFields & Pick<WeddingBuilderData, "currentTheme" | "photoComposer">) {
+  return requiresCoverPhoto(state.currentTheme, state.photoComposer?.edition) && !hasCoverPhoto(state);
 }

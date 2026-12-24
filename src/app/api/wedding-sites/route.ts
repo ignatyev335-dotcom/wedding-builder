@@ -10,7 +10,7 @@ import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
 import { sendWeddingWelcomeEmail } from "@/features/notifications/server/send-wedding-welcome-email";
-import { defaultInvitationText } from "@/features/studio/invitation-copy";
+import { defaultInvitationText } from "@/entities/wedding/invitation-defaults";
 import { getCurrentUser, setSessionCookie } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
 

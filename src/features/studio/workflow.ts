@@ -1,9 +1,9 @@
-import type { ContentBlockCode } from "@/entities/wedding/model";
+import type { EditableBlock } from "@/entities/wedding/model";
 import { studioDestination, type DesignSection, type GuestSection, type StudioTab } from "@/features/studio/sections";
 
 export const steps = ["design","details","guests","publish"] as const;
 export type Step = typeof steps[number];
-export type Target = { block: ContentBlockCode | "HERO" | "FOOTER" };
+export type Target = { block: EditableBlock };
 export type Screen =
   | { step:"design"; area:DesignSection; from?:"publish" }
   | { step:"details"; target?:Target; tool?:"after" | "gallery" | "media" }

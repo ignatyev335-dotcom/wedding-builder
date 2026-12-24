@@ -3,7 +3,6 @@ import { ArrowDown, ArrowUpRight, Check, Copy, MapPin } from "lucide-react";
 
 import type { CalendarStyleCode, ContentBlockCode, LanguageCode, ThemeCode } from "@/entities/wedding/model";
 import { chapterOrder, directions, monthGrid, resolveCalendarStyle, singleMapPoint, venueUrl, weekStrip } from "./guest-flow";
-import { Keepsake, Pavilion } from "./illustrations";
 import css from "./experience.module.css";
 import { CalendarArt } from "./calendar-art";
 import art from "./calendar-art.module.css";
@@ -331,14 +330,6 @@ function VenueMap({ address, latitude, longitude, language, villa = false }: Loc
           </span>
         ))}
       </div>
-    </div>
-  );
-}
-
-export function SectionDrawing({ theme, place = false }: { theme: ThemeCode; place?: boolean }) {
-  return (
-    <div className={place ? css.venueDrawing : css.flourish} aria-hidden="true">
-      {place ? <Pavilion /> : <Keepsake theme={theme} />}
     </div>
   );
 }

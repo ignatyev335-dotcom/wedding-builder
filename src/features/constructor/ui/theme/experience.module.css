@@ -259,27 +259,13 @@
   .mapButtons { grid-template-columns: minmax(0, 1fr); gap: 8px; }
 }
 
-.flourish, .venueDrawing {
-  display: flex;
-  justify-content: center;
-  width: 100%;
-  margin: 0 auto 18px;
-  color: var(--theme-accent);
-}
-.flourish svg { width: clamp(85px, 20cqi, 135px); height: auto; }
-.venueDrawing svg { width: min(78%, 380px); height: auto; }
-[data-invitation-theme="EDITORIAL"] .flourish,
-[data-invitation-theme="EDITORIAL"] .venueDrawing { justify-content: flex-start; }
-[data-invitation-theme="EDITORIAL"] .flourish svg { width: 72px; }
 @container invite (max-width: 389px) {
   .guide a svg { display: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .guide a svg { transition: transform .25s ease; }
   .guide a:is(:hover, :focus-visible) svg { transform: translateY(3px); }
-  :global(.is-revealed) .weddingDay path,
-  :global(.is-revealed) .venueDrawing path[pathLength],
-  :global(.is-revealed) .flourish path[pathLength] {
+  :global(.is-revealed) .weddingDay path {
     stroke-dasharray: 1;
     animation: drawInk 1.1s .25s cubic-bezier(.27,.44,.28,1) both;
   }
