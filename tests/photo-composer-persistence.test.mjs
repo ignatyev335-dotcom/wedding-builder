@@ -132,6 +132,25 @@ test("gallery positions follow individual copies through reorder, deletion, savi
   assert.ok(!store.getState().galleryFocus?.length);
 });
 
+test("Welcome stays below the cover, dates move and a new coordinator starts hidden", async () => {
+  const { designOrder } = await import("@/invitations/presets");
+  const draft = await create("EDITORIAL","in-frame");
+  assert.ok(draft.hiddenBlocks.includes("COORDINATOR"));
+  const rest = draft.blockOrder.filter(code => code !== "WELCOME");
+  store.getState().initialize({...draft, blockOrder:[...rest, "WELCOME"]});
+  const expected = ["WELCOME", ...rest];
+  assert.deepEqual(designOrder(store.getState()), expected);
+  store.getState().reorderBlocks("WELCOME","GALLERY");
+  store.getState().reorderBlocks("MAP","WELCOME");
+  assert.deepEqual(designOrder(store.getState()), expected);
+  store.getState().reorderBlocks("COUNTDOWN","GALLERY");
+  store.getState().toggleExtraBlock("COORDINATOR");
+  assert.equal((await save(editorContent(store.getState()))).status,200);
+  const reopened = await readPreviewInvitation(row.id);
+  assert.deepEqual(reopened.blockOrder.slice(0,3),["WELCOME","COUNTDOWN","GALLERY"]);
+  assert.ok(!reopened.hiddenBlocks.includes("COORDINATOR"));
+});
+
 test("Kadr pins the opening and only shares extra frames in its own design", async () => {
   const { designOrder } = await import("@/invitations/presets");
   const pinned = { desktop1: { names: { size: 87, font: "Georgia" } } };

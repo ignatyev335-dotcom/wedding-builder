@@ -66,7 +66,7 @@ function chapter(markup, key) {
   return contents;
 }
 
-test("the greeting and its calendar follow the saved order in the preview and guest views", () => {
+test("the pinned greeting precedes the program in preview and guest views", () => {
   for (const theme of ["EDITORIAL", "WHISPER", "FIREBIRD", "VILLA_TOSCANA"]) {
     render({ theme });
     const data = globalThis.__chapterDraft;
@@ -76,8 +76,8 @@ test("the greeting and its calendar follow the saved order in the preview and gu
       const html = renderToStaticMarkup(createElement(InvitationPreview, { isPublic }));
       const chapters = [...html.matchAll(/data-vowly-block="([^"]+)"/g)].map(match => match[1]);
       assert.equal(chapters.filter(code => code === "WELCOME").length, 1, theme);
-      assert.ok(chapters.includes("TIMELINE") && chapters.indexOf("TIMELINE") < chapters.indexOf("WELCOME"), theme);
-      assert.ok(html.indexOf("data-vowly-block=\"TIMELINE\"") < html.indexOf("data-invitation-date"), theme);
+      assert.ok(chapters.includes("TIMELINE") && chapters.indexOf("WELCOME") < chapters.indexOf("TIMELINE"), theme);
+      assert.ok(html.includes("data-invitation-date"), theme);
     }
   }
 });

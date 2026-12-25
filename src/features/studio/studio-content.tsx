@@ -204,7 +204,12 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
         <Coordinates v={v}/>
         <Photos v={v} venue/>
       </>;
-    case "COUNTDOWN": return null;
+    case "COUNTDOWN": {
+      if (v.currentTheme !== "EDITORIAL" || !v.photoComposer?.edition || !designPreset(v.photoComposer.edition).calendar) return null;
+      return <p className={s.caption}>{v.photoComposer.edition === "HYDRANGEA"
+        ? "Календарь можно перемещать. Таймер остаётся в конце приглашения."
+        : "Перемещайте этот раздел вместе с календарём и таймером."} Дату и время можно изменить в разделе «Имена и дата».</p>;
+    }
     case "TIMELINE":
       return <>
         {!v.timelineEvents.length && <p className={s.caption}>Добавьте, например, сбор гостей или церемонию.</p>}
@@ -305,7 +310,8 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   const [local, setLocal] = useState<{ source?: Target; block: Selection }>({ block: null });
   const family = isBook(v);
   const selected = editTarget && editTarget !== local.source ? editTarget.block : local.block;
-  const titles = family ? book.chapters : blockTitles;
+  const titles = family ? book.chapters : v.currentTheme === "EDITORIAL" && v.photoComposer?.edition && preset.calendar
+    ? {...blockTitles, COUNTDOWN: "Календарь и таймер"} : blockTitles;
   const [moveOptions, setMoveOptions] = useState<ContentBlockCode>();
 
   useLayoutEffect(() => {

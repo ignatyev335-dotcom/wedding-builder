@@ -158,6 +158,7 @@ export async function POST(request: Request) {
                 edition: edition === "DUET" ? "MINIMAL" : edition,
               } : undefined,
               invitationText: welcomeText,
+              hiddenBlocks: ["COORDINATOR"],
               transferDescription: "",
               transferTime: "",
               transferMeetingPoint: "",

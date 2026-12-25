@@ -62,8 +62,8 @@ try {
     const [welcome, gallery, first] = before;
     assert.deepEqual([welcome, gallery], ["WELCOME", "GALLERY"]);
     assert.equal(await list.getByRole("button", { name: "Порядок" }).count(), 0);
-    assert.equal(await list.locator("[data-block-drag]").count(), before.length);
-    assert.ok(await grip(welcome).isVisible());
+    assert.equal(await list.locator("[data-block-drag]").count(), before.length - 1);
+    assert.equal(await grip(welcome).count(), 0);
     if (phone) await dateAligned(editor);
     else {
       assert.equal(await editor.locator("[data-wedding-date-value]").isVisible(), false);
@@ -176,20 +176,12 @@ try {
     if (phone) {
       await swipe(gallery,first);
       assert.deepEqual(await order(), before);
-      await swipe(welcome,first);
-      assert.deepEqual((await order()).slice(0,3),[gallery, first, welcome]);
-      assert.deepEqual((await previewOrder()).filter(code=>[welcome,gallery,first].includes(code)),[gallery, first, welcome]);
-      await page.reload();
-      await list.waitFor();
-      assert.deepEqual((await order()).slice(0,3),[gallery, first, welcome]);
-      await swipe(welcome,gallery);
-      assert.deepEqual(await order(), before);
-      await grip(welcome).tap();
+      await grip(gallery).tap();
       const next = saved();
-      await row(welcome).getByRole("button",{name:"Ниже"}).tap();
+      await row(gallery).getByRole("button",{name:"Ниже"}).tap();
       assert.ok((await next).ok());
-      assert.equal((await order())[1],welcome);
-      const dragToEnd = await grip(welcome).boundingBox();
+      assert.deepEqual((await order()).slice(0,3),[welcome,first,gallery]);
+      const dragToEnd = await grip(gallery).boundingBox();
       const nav = await page.locator("nav[aria-label*=Редактор]").boundingBox();
       const x = dragToEnd.x + dragToEnd.width / 2;
       await finger("touchStart", x, dragToEnd.y + dragToEnd.height / 2);
@@ -198,14 +190,14 @@ try {
       const saveLast = saved();
       await finger("touchEnd");
       assert.ok((await saveLast).ok());
-      assert.equal((await order()).at(-1),welcome);
-      assert.equal((await previewOrder()).at(-1),welcome);
+      assert.equal((await order()).at(-1),gallery);
+      assert.equal((await previewOrder()).filter(code=>code!=="FOOTER").at(-1),gallery);
     } else {
       await drag(gallery,first,"before");
       assert.deepEqual(await order(), before, "Dragging back up restores the original order");
-      await grip(welcome).press("ArrowDown");
-      assert.equal((await order())[1], welcome);
-      await grip(welcome).press("ArrowUp");
+      await grip(gallery).press("ArrowDown");
+      assert.deepEqual((await order()).slice(0,3),[welcome,first,gallery]);
+      await grip(gallery).press("ArrowUp");
       assert.deepEqual(await order(), before);
     }
     assert.deepEqual(errors, []);

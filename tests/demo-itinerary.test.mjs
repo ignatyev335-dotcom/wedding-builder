@@ -136,7 +136,7 @@ test("all widths follow one chapter order including hidden and moved blocks", as
     assert.deepEqual(hidden.chapters, standard.chapters.filter(key => key !== "MAP"));
     const manual = render([...contentBlockCodes].reverse());
     assert.equal(manual.desktopChapters, undefined);
-    assert.deepEqual(manual.chapters, [...standard.chapters].reverse());
+    assert.deepEqual(manual.chapters, ["WELCOME", ...standard.chapters.filter(code => code !== "WELCOME").reverse()]);
   }
 });
 

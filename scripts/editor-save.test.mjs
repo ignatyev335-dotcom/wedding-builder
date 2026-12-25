@@ -255,7 +255,7 @@ test("server saves the existing model, keeps a hidden section, adds missing tran
   assert.equal(JSON.parse(saved.timeline)[0].title, "У входа в парк");
   assert.deepEqual(parseSiteExtras(saved.customContent).hiddenBlocks, ["FAQ"]);
   assert.equal(JSON.parse(saved.customContent).quizFeatures.new, true);
-  assert.deepEqual(parseSiteExtras(saved.customContent).blockOrder.slice(0,3),["COUNTDOWN","TIMELINE","GALLERY"]);
+  assert.deepEqual(parseSiteExtras(saved.customContent).blockOrder.slice(0,4),["WELCOME","COUNTDOWN","TIMELINE","GALLERY"]);
   const oldForm = { ...body, blockOrder:body.blockOrder.filter(code => code !== "WELCOME" && code !== "GALLERY"), draftVersion:saved.updatedAt.toISOString() };
   assert.equal((await patch(oldForm)).status,200,"previous editors must still save while a release rolls out");
   assert.deepEqual(parseSiteExtras(saved.customContent).blockOrder,body.blockOrder,"an old client must not reset a moved greeting or gallery");

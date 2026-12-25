@@ -4,6 +4,7 @@ import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import type { EditableBlock, LanguageCode, PersonalizedGuest, WeddingBuilderData } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
+import { designOrder } from "@/invitations/presets";
 import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
@@ -46,7 +47,9 @@ export function InvitationPreview(options: PreviewOptions) {
   const store = useWeddingStore();
   const draft = options.initial ?? store;
   const edition = useMemo(() => {
-    const data = effectiveDesign(draft);
+    const design = effectiveDesign(draft);
+    const blockOrder = designOrder(design);
+    const data = blockOrder === design.blockOrder ? design : {...design, blockOrder};
     if (data.platformContent.footerText !== "Создано на Vowly") return data;
     return {...data, platformContent:{...data.platformContent, footerText:defaultPlatformContent.footerText}};
   }, [draft]);
