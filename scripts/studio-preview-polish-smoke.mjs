@@ -156,7 +156,8 @@ async function projectNavigation(page) {
   const title = page.locator("[data-studio-project-name]");
   for (const width of [320, 390, 880, 1121, 1440]) {
     await page.setViewportSize({ width, height: 844 });
-    assert.equal(await title.textContent(), "Глеб и Мила");
+    assert.match(await title.textContent(), /пара\s+зовёт/);
+    assert.equal(await title.getAttribute("title"), "Глеб и Мила");
     assert.equal(await page.getByRole("link", { name: "Личный кабинет", exact: true }).count(), 0);
     const exit = await projects.boundingBox();
     const preview = await toggle(page).boundingBox();
@@ -412,7 +413,8 @@ async function plainPreview(page, touch = false) {
   assert.equal(await oldNav(), 0, "Expanded preview has no chapter menu");
   assert.equal(await oldEdit(), 0, "Expanded preview has no edit shortcut");
   const devices = panel.getByRole("group", { name: "Устройство предпросмотра" });
-  assert.equal(await panel.locator("[data-preview-toolbar] button").count(), 3, "Only two devices and return remain in the toolbar");
+  assert.equal(await page.locator("[data-studio-topbar] button").count(), 0);
+  assert.equal(await panel.getByRole("button", { name: "К правкам", exact:true }).count(), 1);
   await activate(devices.getByRole("button", { name: "Телефон", exact:true }));
   assert.equal(await panel.getAttribute("data-preview-device"), "mobile");
   await layout(page, touch ? "switched-phone-on-touch" : "switched-phone-on-desktop");

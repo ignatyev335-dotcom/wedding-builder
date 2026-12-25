@@ -25,7 +25,7 @@ try {
   await page.waitForURL(/\/builder\//);
   const id = new URL(page.url()).pathname.split("/").pop();
   await page.locator("[data-preview-toggle]").tap();
-  await page.getByRole("button",{name:"Править",exact:true}).tap();
+  await page.getByRole("button",{name:"Выбрать раздел для правки",exact:true}).tap();
   await page.locator("[data-edit-chapter=HERO]").tap();
   const quick = page.locator("[data-quick-edit]");
   await quick.locator("[name=partnerOneName]").fill("Михаил");

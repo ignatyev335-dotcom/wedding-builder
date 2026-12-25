@@ -1,6 +1,6 @@
 import {useState} from "react";
 import size from "./preview-scale.module.css";
-import {ArrowLeft, Monitor, Pencil, Smartphone} from "lucide-react";
+import {ArrowLeft, Eye, Monitor, Pencil, Smartphone, ZoomIn, ZoomOut} from "lucide-react";
 import {InvitationPreview} from "@/features/constructor/ui/invitation-preview";
 import {type PreviewChapter, chapterTitles, usePreviewChapters} from "./use-preview-chapters";
 import {type StudioCoverDevice, useStudioCoverDevice} from "./studio-cover-device";
@@ -10,16 +10,18 @@ import s from "./studio.module.css";
 
 type Props={
   view:ReturnType<typeof usePreviewChapters>;
+  togglePicking?:()=>void;
   expanded:boolean; quick?:Target["block"]; interactive:boolean; picking:boolean;
   bookMode:boolean; after:boolean; intro:boolean; free:boolean;
   closePreview:()=>void; editSection:(block:Target["block"])=>void; openCover:()=>void;
 };
 
-export function PreviewSurface({view,expanded,quick,interactive,picking,bookMode,after,intro,free,closePreview,editSection,openCover}:Props) {
+export function PreviewSurface({view,togglePicking,expanded,quick,interactive,picking,bookMode,after,intro,free,closePreview,editSection,openCover}:Props) {
   const {canvas,unavailable,sections,aim}=view;
   const {device:coverDevice,setDevice,feed}=useStudioCoverDevice();
   const labelsForChapters=bookMode?{...chapterTitles,...book.chapters}:chapterTitles;
-  const [fitAll,setFitAll]=useState(false);
+  const [magnified,setMagnified]=useState(false);
+  const reading = expanded && magnified && coverDevice === "desktop";
   function focusSpread() {
     requestAnimationFrame(()=>{
       const area=canvas.current;
@@ -31,32 +33,36 @@ export function PreviewSurface({view,expanded,quick,interactive,picking,bookMode
     });
   }
   function switchDevice(device:StudioCoverDevice) {
-    setFitAll(false);
+    setMagnified(false);
     canvas.current?.scrollTo({left:0,behavior:"instant"});
     setDevice(device);
-    if(device==="desktop") focusSpread();
     aim();
   }
   return (
           <section id="studio-preview" className={s.canvas} data-wide={coverDevice === "desktop"}
-            data-reading={coverDevice==="desktop" && !fitAll || undefined}
+            data-reading={reading || undefined}
             data-preview-device={coverDevice} aria-label="Предпросмотр приглашения">
             <div className={s.viewbar} inert={!!quick} data-preview-toolbar>
-              {coverDevice==="desktop" && <div className={size.scale}>
-                <span>{fitAll ? "Весь разворот" : "100% · Листайте в стороны"}</span>
-                <button type="button" data-proof-fit onClick={()=>{
-                  setFitAll(!fitAll);
-                  canvas.current?.scrollTo({left:0,behavior:"instant"});
-                  if(fitAll) focusSpread();
-                  aim();
-                }}>{fitAll?"Увеличить":"Вместить"}</button>
-              </div>}
               <div className={s.previewDevices} role="group" aria-label="Устройство предпросмотра">
                 {([["mobile", "Телефон", Smartphone], ["desktop", "Компьютер", Monitor]] as const).map(([device, label, Icon]) =>
                   <button type="button" key={device} aria-pressed={coverDevice === device} onClick={()=>switchDevice(device)}><Icon size={15} aria-hidden="true"/>{label}</button>)}
       </div>
+      {expanded && <div className={size.shortcuts}>
+        {coverDevice === "desktop" && <button type="button" data-proof-fit
+          aria-label={reading ? "Вместить по ширине" : "Увеличить до 100%"}
+          onClick={() => {
+            setMagnified(!reading);
+            canvas.current?.scrollTo({left:0,behavior:"instant"});
+            if (!reading) focusSpread();
+            aim();
+          }}>{reading ? <ZoomOut size={18}/> : <ZoomIn size={18}/>}</button>}
+        {togglePicking && <button type="button" aria-pressed={picking}
+          aria-label="Выбрать раздел для правки" onClick={togglePicking}>
+          {picking ? <Eye size={17}/> : <Pencil size={17}/>}
+        </button>}
+      </div>}
       {expanded && <button type="button" className={s.resumeEditing} data-preview-toggle
-        aria-expanded="true" aria-controls="studio-preview" onClick={closePreview}>
+        aria-expanded="true" aria-controls="studio-preview" onClick={() => { setMagnified(false); closePreview(); }}>
         <ArrowLeft size={17} aria-hidden="true"/> К правкам
       </button>}
     </div>

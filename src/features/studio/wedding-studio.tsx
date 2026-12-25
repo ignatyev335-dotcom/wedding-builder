@@ -2,7 +2,7 @@
 
 import {
   ArrowLeft, ArrowRight, Check, CloudAlert, UserRound,
-  Eye, Pencil, LoaderCircle, Palette, Rows3, Send, UsersRound,
+  Eye, LoaderCircle, Palette, Rows3, Send, UsersRound,
 } from "lucide-react";
 import dynamic from "next/dynamic";
 import { QuickEdit } from "./quick-edit";
@@ -32,6 +32,8 @@ import { rendererFor } from "@/invitations/registry";
 import { GalleryEditor, type GallerySelection } from "@/invitations/gallery-frame";
 import { initialScreen, nextScreen, destination, steps, type Screen, type Target } from "./workflow";
 import { useSession } from "./use-session";
+import { Wordmark } from "@/features/landing/site-header";
+import { desktopWidth } from "@/invitations/presets";
 import { PreviewSurface } from "./preview-surface";
 import a from "./atelier.module.css";
 import s from "./studio.module.css";
@@ -144,24 +146,32 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   useEffect(() => {
     const paper = canvas.current;
     if (!ready || guests || !paper || coverDevice !== "desktop") return;
+    const mobile = window.matchMedia("(max-width:879px)");
     let lastWidth = 0;
     function fit() {
-      if (!paper?.clientWidth || paper.clientWidth === lastWidth) return;
+      if (!paper?.clientWidth) return;
       const available = paper.clientWidth;
+      // Keep the desktop composition above its container breakpoint, without scaling empty gutters.
+      const minimum = mobile.matches && designTheme === "EDITORIAL" && artwork
+        ? Math.max(768, desktopWidth(artwork) + 8) : 1024;
+      const width = Math.max(minimum, available);
+      if (lastWidth === available && paper.style.getPropertyValue("--studio-proof-width") === width + "px") return;
       lastWidth = available;
-      paper.style.setProperty("--studio-proof-width", available < 1024 ? "1024px" : "100%");
-      paper.style.setProperty("--studio-proof-zoom", String(Math.min(1, available / 1024)));
+      paper.style.setProperty("--studio-proof-width", width + "px");
+      paper.style.setProperty("--studio-proof-zoom", String(available / width));
       aim();
     }
     fit();
     const observer = new ResizeObserver(fit);
     observer.observe(paper);
+    mobile.addEventListener("change", fit);
     return () => {
       observer.disconnect();
+      mobile.removeEventListener("change", fit);
       paper.style.removeProperty("--studio-proof-width");
       paper.style.removeProperty("--studio-proof-zoom");
     };
-  }, [aim, canvas, coverDevice, guests, ready]);
+  }, [aim, artwork, canvas, coverDevice, designTheme, guests, ready]);
 
   useEffect(() => {
     let wasMoving = false;
@@ -285,16 +295,12 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
         {expanded ? (
           <header className={s.reviewBar} data-studio-topbar>
             <span className={s.reviewTitle}>{picking ? "Коснитесь нужного раздела" : tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>
-            {canPick && <button className={s.editMode} type="button" aria-pressed={picking}
-              onClick={() => { finishQuick(); setPicking(!picking); }}>
-              {picking ? <Eye size={16}/> : <Pencil size={16}/>}{picking ? "Просмотр" : "Править"}
-            </button>}
           </header>
         ) : <>
           <div className={s.topBar} data-studio-topbar>
             <header className={s.identity}>
               <div className={s.project}>
-                <span className={s.names} data-studio-project-name title={names || undefined}>{names || "Приглашение"}</span>
+                <span className={s.names} data-studio-project-name title={names || undefined}><Wordmark/></span>
                   <span className={s.status} data-save-state={sync.phase} role="status">
                   {problem ? <CloudAlert size={16}/> : sync.phase === "saving" ? <LoaderCircle size={15}/> :
                     sync.phase === "saved" ? <Check size={16}/> : <i />}
@@ -374,6 +380,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
             </div>}
           </section>
           {!guests && <PreviewSurface view={view} expanded={expanded} quick={quick} interactive={interactive}
+            togglePicking={canPick ? () => { finishQuick(); setPicking(!picking); } : undefined}
             picking={picking} bookMode={bookMode} after={tab==="after"} intro={playVillaIntro} free={edition==="free"}
             closePreview={closePreview} editSection={editSection} openCover={()=>openDesign("cover")}/>}
         </div>

@@ -31,23 +31,33 @@ try {
         const last = node("[name=partnerTwoName]");
         const date = node("[data-wedding-date-value]");
         const field = node("[name=weddingDate]");
+        const time = node("[data-wedding-time-value]");
+        const end = time.getBoundingClientRect();
         const bounds = date.getBoundingClientRect();
         const matches = el => Math.abs(el.getBoundingClientRect().height - bounds.height) < 1;
-        return [bounds.left === first.getBoundingClientRect().left, bounds.right === last.getBoundingClientRect().right,
+        const aligned = end.top === bounds.top
+          ? end.left > bounds.right
+          : end.top > bounds.bottom && end.left === bounds.left && end.right === bounds.right;
+        return [bounds.left === first.getBoundingClientRect().left, end.right === last.getBoundingClientRect().right,
+          aligned && matches(time), time.scrollWidth <= time.clientWidth,
+          getComputedStyle(time).paddingLeft === getComputedStyle(date).paddingLeft,
           matches(first), matches(last), matches(field), date.scrollWidth <= date.clientWidth,
           getComputedStyle(first).paddingLeft === getComputedStyle(date).paddingLeft, date.textContent];
       });
-      assert.deepEqual(stats, [true, true, true, true, true, true, true, "14 июля 2031"]);
+      assert.deepEqual(stats, [true, true, true, true, true, true, true, true, true, true, "14 июля 2031"]);
     };
     if (phone) await dateAligned(page.locator("form").filter({has:page.locator("[name=weddingDate]")}));
     await page.getByTestId("create-invitation").click();
     await page.waitForURL(/\/builder\//);
+    await page.goto(origin.origin + new URL(page.url()).pathname + "?tab=content&section=details");
+    await page.locator('[data-vowly-studio=ready]').waitFor();
     const editor = page.locator('[data-studio-page="content"]');
     const list = editor.locator("[data-section-list]");
     const row = code => list.locator('[data-studio-block="' + code + '"]');
-    const order = () => list.locator("[data-studio-block]").evaluateAll(nodes => nodes.map(n => n.dataset.studioBlock));
+    const order = () => list.locator('[data-studio-block]:not([data-studio-block="FOOTER"])').evaluateAll(nodes => nodes.map(n => n.dataset.studioBlock));
     const grip = code => row(code).locator("[data-block-drag]");
     await list.waitFor();
+    assert.equal(await grip("FOOTER").count(), 0);
     const before = await order();
     const [welcome, gallery, first] = before;
     assert.deepEqual([welcome, gallery], ["WELCOME", "GALLERY"]);

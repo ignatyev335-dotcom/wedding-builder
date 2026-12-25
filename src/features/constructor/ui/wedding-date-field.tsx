@@ -1,4 +1,4 @@
-import { CalendarDays } from "lucide-react";
+import { CalendarDays, Clock } from "lucide-react";
 import { invitationDay } from "./theme/invitation-time";
 import s from "./wedding-date-field.module.css";
 
@@ -25,4 +25,14 @@ export function WeddingDateField({ value, onChange, onFocus, required }: Props) 
       </span>
     </span>
   );
+}
+
+export function WeddingTimeField({ value, onChange, required }: Props) {
+  return <span className={s.control}>
+    <input type="time" name="ceremonyTime" required={required} value={value}
+      onChange={event => onChange(event.currentTarget.value)}/>
+    <span data-wedding-time-value="" aria-hidden="true">
+      {value || "–:–"}<Clock size={18} strokeWidth={1.6}/>
+    </span>
+  </span>;
 }

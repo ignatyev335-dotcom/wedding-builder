@@ -11,7 +11,7 @@ import type {
   ContentBlockCode,
 } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
+import { WeddingDateField, WeddingTimeField } from "@/features/constructor/ui/wedding-date-field";
 import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioTab,
@@ -103,7 +103,10 @@ function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
         <span>Дата свадьбы</span>
         <WeddingDateField value={v.weddingDate} onChange={v.setWeddingDate} onFocus={() => focus?.("HERO")}/>
       </label>
-      <Line label="Время" type="time" name="ceremonyTime" value={v.ceremonyTime} change={v.setCeremonyTime}/>
+      <label className={s.field}>
+        <span>Время</span>
+        <WeddingTimeField value={v.ceremonyTime} onChange={v.setCeremonyTime}/>
+      </label>
     </div>
   </div>;
 }

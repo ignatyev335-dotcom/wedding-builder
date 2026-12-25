@@ -82,26 +82,6 @@
   font: 540 clamp(28px, 6cqi, 40px)/1.12 var(--studio-sans);
   letter-spacing: -.055em;
 }
-.guests [data-guest-nav] {
-  margin-bottom: 20px;
-  padding: 0;
-  gap: 0;
-  border: 0;
-  border-bottom: 1px solid var(--rule);
-  border-radius: 0;
-  background: var(--ivory);
-}
-.guests [data-guest-nav] button {
-  border-radius: 0;
-  border: 0;
-  min-height: 52px;
-  font-size: 15px;
-}
-.guests [data-guest-nav] button[aria-current] {
-  color: var(--wine);
-  background: transparent;
-  box-shadow: inset 0 -2px currentColor;
-}
 .guests[data-studio-inner] [data-guest-publication-note] {
   padding: 4px 0;
   border: 0;
@@ -176,8 +156,6 @@
 .guests [id="guest-rsvp"] button:not([role="switch"]) { border-radius: var(--pz-button); }
 
 @container guest-desk (max-width: 540px) {
-  .guests [data-guest-nav] { margin-bottom: 16px; }
-  .guests [data-guest-nav] button { font-size: clamp(11px, 3.65cqi, 13px); padding: 8px 0; }
   .guests [id="guest-list"] > [role="group"] strong { font-size: 19px; }
   .guests [id="guest-list"] > [role="group"] button { gap: 6px; }
   .guests [id="guest-add"] [data-pair] { row-gap: 16px; }
@@ -264,7 +242,6 @@
 .publication aside a { color: var(--wine); justify-self: start; }
 
 @media (hover: hover) {
-  .guests [data-guest-nav] button:hover { color: var(--wine); }
   .guests [id="guest-add"] form > button[type="submit"]:enabled:hover,
   .guests [id="guest-list"] > div:first-child > button:enabled:hover,
   .publication [data-testid="publication-submit"]:enabled:hover { background: var(--pz-hover); }

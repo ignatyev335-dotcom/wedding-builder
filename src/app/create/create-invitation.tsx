@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
-import { WeddingDateField } from "@/features/constructor/ui/wedding-date-field";
+import { WeddingDateField, WeddingTimeField } from "@/features/constructor/ui/wedding-date-field";
 
 import {
   blankDraft, projectPayload, readHandoff, type CreationDraft,
@@ -154,8 +154,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
             </label>
             <label className={s.field}>
               Время
-              <input type="time" name="ceremonyTime" required value={draft.ceremonyTime}
-                onChange={event => update({ceremonyTime:event.currentTarget.value})}/>
+              <WeddingTimeField required value={draft.ceremonyTime} onChange={ceremonyTime => update({ceremonyTime})}/>
             </label>
           </div>
           <label className={s.check}>
