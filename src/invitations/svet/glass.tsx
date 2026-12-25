@@ -4,14 +4,13 @@ import s from "./svet.module.css";
 
 const clamp = (v:number) => Math.max(0, Math.min(1,v));
 
-// The neutral master has a midtone at .665. Keep reflected light white, even on black glass.
+// The glass has a pale centre. Map it to the selected colour, preserving white reflections.
 function transmission(channel:number) {
   return Array.from({length:65}, (_,i) => {
-    const t=i/64, u=clamp((t-.665)/.335), shadow=clamp((.668-t)/.668);
-    const surface=clamp((t-.827)/.159), reflection=.06*shadow*shadow+.022*Math.sin(t*7)**2;
-    const light=clamp(.24*u+.77*u**3+.24*surface**2+reflection);
-    const body=channel*(1-.46*shadow-1.42*shadow*shadow)+.018*shadow;
-    return clamp(clamp(body)*(1-light)+light).toFixed(4);
+    const t=i/64;
+    const body=channel*(.16+.84*clamp(t/.79)**2);
+    const highlight=clamp((t-.79)/.195)**1.6;
+    return clamp(body+(1-body)*highlight).toFixed(4);
   }).join(" ");
 }
 
@@ -32,14 +31,14 @@ function Glass({color}:{color:string}) {
         </feComponentTransfer>
       </filter></defs>
     </svg>
-    <Image unoptimized width={512} height={512} alt="" src="/invitations/svet/tile.webp" style={{filter:"url(#"+id+")"}}/>
+    <Image unoptimized width={338} height={515} alt="" src="/invitations/svet/facet.webp" style={{filter:"url(#"+id+")"}}/>
   </span>;
 }
 
 export function Palette({colors,layer}:{colors:string[];layer?:React.HTMLAttributes<HTMLDivElement>}) {
   const cols=colors.length;
   const narrow=cols>5 ? Math.ceil(cols/2) : cols;
-  const side=(n:number)=>((89.4-(n-1)*1.45)/n)+"cqw";
+  const side=(n:number)=>((94-(n-1)*1.6)/n)+"%";
   return <div {...layer} className={s.tiles} role="img" aria-label="Палитра дресс-кода"
     style={{...layer?.style,"--wide":side(cols),"--small":side(narrow)} as CSSProperties}>
     {colors.map((color,i)=><Glass key={i} color={color}/>)}

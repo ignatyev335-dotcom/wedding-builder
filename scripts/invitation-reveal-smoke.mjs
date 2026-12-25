@@ -14,6 +14,7 @@ try {
     ["golubaya-gortenziya", 389, "no-preference"],
     ["siniy-chas", 393, "no-preference"],
     ["barhatny-sezon", 390, "no-preference"],
+    ["svet", 390, "reduce"],
     ["svet", 1440, "no-preference"],
     ["in-frame", 390, "reduce"],
   ]) {
@@ -21,7 +22,7 @@ try {
     await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
     await page.locator('[data-invitation-ready="true"] article[data-edition]').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    if (slug === "svadebnaya-vecherinka" || slug === "mayskaya-siren") {
+    if (slug === "svet" || slug === "svadebnaya-vecherinka" || slug === "mayskaya-siren") {
       const stage = page.locator("article[data-edition]");
       const issues = await stage.evaluate(root => {
         const errors = [];
@@ -48,6 +49,20 @@ try {
           if (Math.abs(middle(digits) - middle(label)) > 1 || Math.abs(top(label) - top(labels[0])) > 1 ||
               label.scrollWidth > label.clientWidth + 1 || label.offsetHeight > 1.4 * parseFloat(getComputedStyle(label).fontSize))
             errors.push("timer label: " + label.textContent);
+        }
+        if (root.dataset.edition === "svet") {
+          const clock = timer.getBoundingClientRect();
+          for (const [i, digits] of [...timer.querySelectorAll("strong")].entries()) {
+            const box = digits.getBoundingClientRect();
+            const x = clock.left + clock.width * [.136, .378, .62, .861][i];
+            if (Math.abs(box.left + box.width / 2 - x) > 2 || digits.scrollWidth > digits.clientWidth + 1)
+              errors.push("digits outside glass " + i);
+          }
+          if (root.querySelector('[data-vowly-block="HERO"] time')) errors.push("duplicate date");
+          const photo = root.querySelector("[data-story-frame]");
+          if (!photo || !getComputedStyle(photo.parentElement, "::after").backgroundImage.includes("pt-frame.webp"))
+            errors.push("missing album frame");
+          return errors;
         }
         if (root.dataset.edition === "lilac") {
           const chapters = [...root.querySelectorAll("[data-vowly-block]")];

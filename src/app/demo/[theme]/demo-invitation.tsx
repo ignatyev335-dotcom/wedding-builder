@@ -14,7 +14,7 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const state = (await readWorkshop(theme.slug).catch(()=>null))?.state;
   const layout = state?.releases[0]?.layout;
   const party = theme.slug==="svadebnaya-vecherinka";
-  const switchable = (party || theme.slug==="golubaya-gortenziya" || theme.slug==="mayskaya-siren") && coverOptions && !after;
+  const switchable = (party || theme.slug==="svet" || theme.slug==="golubaya-gortenziya" || theme.slug==="mayskaya-siren") && coverOptions && !after;
   const cover = switchable ? (await coverOptions)?.cover : undefined;
   const demo = state?.demo;
   const data = showcase(theme,switchable && (cover==="plain" || cover==="photo")
@@ -27,7 +27,7 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
       <Link aria-current={!data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=plain`}>Без фото</Link>
       <Link href={`/demo/${theme.slug}/after-wedding`}>После свадьбы</Link>
     </nav>}
-    <PublicInvitation initialData={data} personalizedGuest={!after && (party || theme.slug==="mayskaya-siren" || theme.slug==="golubaya-gortenziya" || theme.slug==="siniy-chas" || theme.slug==="limoni-amalfi") ? {
+    <PublicInvitation initialData={data} personalizedGuest={!after && (party || theme.slug==="svet" || theme.slug==="mayskaya-siren" || theme.slug==="golubaya-gortenziya" || theme.slug==="siniy-chas" || theme.slug==="limoni-amalfi") ? {
       id:"demo-couple", name:party ? "Аня" : "Анна", partnerName:party ? "Лёша" : "Илья", isCouple:true,
       salutation:state?.demo?.greeting ?? (party ? data.blockHeadings?.WELCOME : undefined) ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
     } : null} />
