@@ -8,6 +8,7 @@ const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMI
 try {
   for (const [slug, width, reducedMotion] of [
     ["svadebnaya-vecherinka", 390, "no-preference"],
+    ["svadebnaya-vecherinka", 1440, "reduce"],
     ["mayskaya-siren", 390, "no-preference"],
     ["golubaya-gortenziya", 389, "no-preference"],
     ["siniy-chas", 393, "no-preference"],
@@ -19,6 +20,32 @@ try {
     await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
     await page.locator('[data-invitation-ready="true"] article[data-edition]').waitFor();
     await page.evaluate(() => document.fonts.ready);
+    if (slug === "svadebnaya-vecherinka") {
+      const stage = page.locator('article[data-edition="party"]');
+      const issues = await stage.evaluate(root => {
+        const errors = [];
+        for (const section of root.querySelectorAll('[data-vowly-block]')) {
+          if (section.offsetWidth < root.clientWidth - 1) errors.push(section.dataset.vowlyBlock + " shares a row");
+        }
+        const top = node => node.getBoundingClientRect().top;
+        const timer = root.querySelector('[role="timer"]');
+        const table = root.querySelector("table");
+        if (top(timer) < top(table) + table.offsetHeight) errors.push("timer beside calendar");
+        const labels = [...timer.querySelectorAll("span")];
+        for (const label of labels) {
+          const digits = label.parentElement.querySelector("strong");
+          const middle = el => el.getBoundingClientRect().left + el.getBoundingClientRect().width / 2;
+          if (Math.abs(middle(digits) - middle(label)) > 1 || Math.abs(top(label) - top(labels[0])) > 1 ||
+              label.scrollWidth > label.clientWidth + 1 || label.offsetHeight > 1.4 * parseFloat(getComputedStyle(label).fontSize))
+            errors.push("timer label: " + label.textContent);
+        }
+        const looks = root.querySelectorAll('[data-vowly-block="DRESS_CODE"] img');
+        if (looks.length < 2 || [...looks].some(img => !getComputedStyle(img.parentElement,"::after").backgroundImage.includes("clip.webp")))
+          errors.push("missing individual clips");
+        return errors;
+      });
+      assert.deepEqual(issues, [], slug + " " + width + ": " + issues.join(", "));
+    }
     const timeline = page.locator('[data-vowly-block="TIMELINE"]');
     assert.ok(await timeline.evaluate(el => el.getBoundingClientRect().top > innerHeight));
     await timeline.evaluate(el => {

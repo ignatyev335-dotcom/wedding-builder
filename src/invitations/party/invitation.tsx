@@ -20,12 +20,15 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
   function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">|"FOOTER"|"POST_WEDDING",fallback:string) {
     return words(code,"title",h?.[code]||fallback,!demo && !!h?.[code]);
   }
+  // One 8 x 4 sheet holds all 31 numbered glass hearts, in date order.
+  const day = Number(d.date.slice(8,10)) - 1;
+  const marker = {"--day-x":(day % 8) * 100 / 7 + "%","--day-y":Math.floor(day / 8) * 100 / 3 + "%"} as CSSProperties;
   const chapters:Record<Chapter,ReactNode>={
     WELCOME:<div className={s.welcome}>
       <h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2>
       <p {...part("WELCOME","copy")}>{d.message}</p>
     </div>,
-    COUNTDOWN:<div className={s.date}>
+    COUNTDOWN:<div className={s.date} style={marker}>
       <Calendar date={d.date} layer={part("COUNTDOWN","picture")} s={s}/>
       <Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown||"До свадьбы",!demo && !!d.countdown && d.countdown!=="До нашей встречи")}
         headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
@@ -71,7 +74,7 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
         </div>
       </>}
       {!!dress.photos.length && <div className={s.looks}>{dress.photos.map((src,i)=>
-        <Image key={i} unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/>)}</div>}
+        <span key={i}><Image unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/></span>)}</div>}
     </div>,
     WISHLIST:<div className={s.wishes}>
       <h2 {...part("WISHLIST","title")}>{heading("WISHLIST","Пожелания")}</h2>
@@ -112,7 +115,6 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
     </section>;
   }
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  const welcome=order[0]==="WELCOME";
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="party" data-portrait={!!portrait} lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...sheet("POST_WEDDING")} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
@@ -125,13 +127,10 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
             <Image key={i} src={url} alt={"Фото "+(i+1)} width={700} height={700} unoptimized/>)}</div></details>}
         </div>{extras("POST_WEDDING")}
       </section> :
-      <div className={s.opening}>
-        <section className={s.hero} {...sheet("HERO")} data-vowly-block="HERO" id={prefix+"HERO"}>
-          <PartyCover couple={couple} photo={portrait} phone={d.mobilePortrait} layout={layout}/>{edit?.("HERO")}
-        </section>
-        {welcome && chapter("WELCOME")}
-      </div>)}
-    {(welcome?order.slice(1):order).map(chapter)}
+      <section className={s.hero} {...sheet("HERO")} data-vowly-block="HERO" id={prefix+"HERO"}>
+        <PartyCover couple={couple} photo={portrait} phone={d.mobilePortrait} layout={layout}/>{edit?.("HERO")}
+      </section>)}
+    {order.map(chapter)}
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
       {extras("FOOTER")}{edit?.("FOOTER")}
