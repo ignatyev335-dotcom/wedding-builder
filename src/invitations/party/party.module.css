@@ -1,7 +1,6 @@
 @font-face{font-family:Party;src:url(/vowly/landing/GolosText.woff2);font-weight:400 900;font-display:swap}
 @font-face{font-family:PartyDisplay;src:url(/invitations/vinyl/unbounded-cyrillic-800-normal.woff2);font-weight:800;font-display:swap;unicode-range:U+0400-052F}
 @font-face{font-family:PartyDisplay;src:url(/invitations/vinyl/unbounded-latin-800-normal.woff2);font-weight:800;font-display:swap;unicode-range:U+0000-024F}
-@font-face{font-family:PartySign;src:url(/vowly/cover-fonts/marck-cyrillic.woff2);font-display:swap}
 @font-face{font-family:PartyDigits;src:url(/invitations/flash/oswald-latin-700-normal.woff2);font-weight:700;font-display:swap}
 .page,.card{
   --theme-bg:#afd2fc;--theme-ink:#040d69;--theme-text:var(--theme-ink);--theme-accent:#101ca4;--theme-muted:#25367b;
@@ -26,17 +25,7 @@
 .chapter,.note,.final{padding:min(8cqw,58px) 6%;font-size:clamp(16px,4.9cqw,22px)}
 .page .chapter>*:first-child{max-width:640px;margin:auto}
 .page :is(h1,h2,h3,p,span,li,summary,time){hyphens:none}
-.page .chapter .wishes{display:flow-root}
 .art,.month:before,.lamps:before,.loft:before{mask-image:linear-gradient(90deg,transparent,black 1.8% 98.2%,transparent),linear-gradient(transparent,black 1.3% 98.7%,transparent);mask-composite:intersect}
-.wishes:after,.dress:after,.album:after,.final:before{
-  content:"";position:absolute;bottom:-1.5em;right:5%;width:1em;aspect-ratio:2/1;
-  background:linear-gradient(30deg,#d9f134,#f7ff58 35%,#b5d000 55%);transform:rotate(-25deg);
-  box-shadow:0 3px 4px #36588f66,-1.7em -.85em #3454c7,-4.3em .1em #f7fbff
-}
-.dress:after{right:auto;left:12%;transform:rotate(22deg)}
-.final:before{bottom:20%;right:12%}
-
-
 /* The aperture is measured on the 512px square glass master; never stretch the portrait. */
 .page .hero,.card .hero{display:flex;flex-direction:column;align-items:center}
 .art{display:block;position:relative;width:100%;aspect-ratio:1;background:url(/invitations/party/frame.webp) center/contain no-repeat}
@@ -44,28 +33,36 @@
 .frame{display:block;position:absolute;left:24.6%;top:26.8%;width:62.6%;aspect-ratio:1;mask:url(/invitations/party/heart.svg) center/100% no-repeat;background:#a4b9d1}
 .frame img{width:100%;height:100%;position:absolute;inset:0;max-width:none;display:block;filter:grayscale(1)}
 .frame img:first-child:not(:only-child){display:none}
-.headline,.names,.names>span{display:block;color:inherit;text-transform:lowercase}
-.hero .headline{width:90%;margin:1cqw auto 0}
+.headline,.names,.names>span{display:block;color:inherit;text-transform:none}
+.hero .headline{container-type:inline-size;width:90%;margin:1cqw auto 0}
 .art[data-photo=false]+.headline{margin-top:8cqw}
-.names{font:800 33cqw/.88 PartyDisplay,var(--theme-body);letter-spacing:-.017em;text-align:center;white-space:nowrap;hyphens:none}
+.names{font:800 36.6cqw/.88 PartyDisplay,var(--theme-body);letter-spacing:-.017em;text-align:center;white-space:nowrap;hyphens:none}
 .names>span{padding-right:.03em}
-.names .and{font:400 .6em/.52 PartySign,cursive;letter-spacing:0;padding-top:.15em;-webkit-text-stroke:0}
+.names .and{
+  font-size:.62em;line-height:.77;letter-spacing:0;color:transparent;
+  background:url(/invitations/party/union.webp) center/auto 85% no-repeat
+}
+@media (forced-colors:active){.names .and{color:CanvasText;background:none}}
 .label{font-size:4cqw;padding:1em 0 0}
 .card{height:100%}
 .card .hero{min-height:100%;justify-content:center}
 .card .art{width:71%}
-.card .names{font-size:21cqw}
+.card .names{font-size:23.33cqw}
 .card .art[data-photo=false]+.headline{margin-top:0}
 .page [data-vowly-block=WELCOME]{padding:7cqw 6% 0}
-.page .welcome h2{word-spacing:normal;font-size:min(6.7cqw,42px);letter-spacing:-.028em;line-height:1.16;text-transform:none;font-family:var(--theme-body);font-weight:560;margin-bottom:.5em}
-.welcome p{font-size:1.17em;line-height:1.19;text-wrap:balance;letter-spacing:-.042em}
-.welcome:after,.note:after,.final:after,.badge:empty:before,.looks>span:after,.wishes:before,.transfer:after,
-.schedule h2:after,.album:before,.faq h2:after,.reply:after{
+.page .welcome h2{word-spacing:normal;font-size:min(6.7cqw,42px);letter-spacing:-.028em;line-height:1.16;text-transform:none;font-family:var(--theme-body);font-weight:680;margin-bottom:.5em}
+.welcome p{font-size:1.13em;line-height:1.24;text-wrap:balance;letter-spacing:-.035em}
+.welcome:after,.badge:empty:before,.looks>span:after,.stub:before{
   content:"";display:block;aspect-ratio:1;background:var(--art) center/contain no-repeat;
   mask-image:var(--soft);mask-composite:intersect
 }
-.welcome:after,.note:after{--art:url(/invitations/party/toast.webp);width:79%;margin:1cqw auto -3cqw}
-.page[data-portrait=false] .welcome:after{--art:url(/invitations/party/curls.webp);width:48%;margin:0 auto 0 -7%;aspect-ratio:1.09;transform:rotate(9deg)}
+.welcome:after{--art:url(/invitations/party/toast.webp);width:73%;margin:1cqw auto 0}
+.welcome h2{display:flex;align-items:center;justify-content:center;gap:.45em}
+.welcome h2:before,.welcome h2:after{
+  content:"";width:1.08em;flex:none;aspect-ratio:1;
+  background:linear-gradient(140deg,#172e61,#fff 32%,#7995bb 57%,#dcecff 62%,#1d3489);
+  clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%)
+}
 
 /* Real month grid and four running counters sit inside the optical edges. */
 .page .chapter[data-vowly-block=COUNTDOWN]{padding:2cqw 0}
@@ -76,7 +73,9 @@
 .month>div{position:absolute;inset:28.5% 18.5% 16.5% 12.9%;display:flex;flex-direction:column;justify-content:center}
 .page .month h2{font-size:5.8cqw;margin:0 auto .35em}
 .month table{table-layout:fixed;width:100%;font-size:4.75cqw;line-height:1.68;font-variant-numeric:tabular-nums}
-.month th{font-weight:600;font-size:.81em}
+.month th{font-weight:680;font-size:.84em}
+.month th:nth-last-child(-n+2){color:#1537b3}
+.month td:not(:empty):not([aria-current]):nth-last-child(-n+2){color:#123594}
 .month td{position:relative;isolation:isolate}
 .month td[aria-current]{color:transparent}
 .month td[aria-current]:before{
@@ -92,7 +91,7 @@
   .month td[aria-current]:before{display:none}
 }
 .count{container-type:inline-size;position:relative}
-.page .count h2{font-size:8.6cqw;margin:4% 5% 0;position:relative;z-index:1}
+.page .count h2{font-size:8cqw;margin:5% 5% 0;position:relative;z-index:1}
 .lamps{font-size:38cqw;line-height:1;margin-top:-7%}
 .lamps:before{background-image:url(/invitations/party/clock.webp)}
 /* Optical centres measured on the 512px clock face, not four equal columns. */
@@ -103,28 +102,54 @@
 .lamps strong,.lamps span{position:absolute;left:0;top:39%;width:100%;transform:translateY(-50%);text-align:center;white-space:nowrap}
 .lamps strong{color:white;font:700 1em/1 PartyDigits,sans-serif;letter-spacing:-.025em}
 .lamps strong:after{content:"";position:absolute;inset:50% 4% auto;border-top:1px solid #020d51a8}
-.lamps span{top:54.3%;font:650 3.18cqw/1 var(--theme-body);letter-spacing:-.018em}
+.lamps span{top:54.3%;font:650 3.42cqw/1 var(--theme-body);letter-spacing:-.018em}
 
-/* Story carousel, custom layouts and text-only stories keep the same editable layers. */
-.album:before{--art:url(/invitations/party/photo.webp);width:23%;position:absolute;right:-2%;top:0;transform:rotate(9deg)}
-.page .chapter .album h2{width:74%;margin:0 auto .55em 0;text-align:left;min-height:min(20cqw,124px);align-content:center}
-.page .album [data-composition=pair]{aspect-ratio:2.02;overflow:visible;gap:4%}
-.page .album [data-composition=pair][data-count="1"]{width:83%;aspect-ratio:1;margin:auto}
-.page .album [data-composition=pair] button{box-shadow:0 6px 12px #11255343;border:4px solid white;transform:rotate(-5deg)}
-.page .album [data-composition=pair] button+button{transform:rotate(5deg)}
-.page .album [data-composition=pair]+div{margin-top:1.4em}
+/* The photo strip starts in the camera slot. Alternate album layouts keep their own framing. */
+.album [data-layer=picture]:has([data-composition=pair]):before{
+  content:"";display:block;width:100%;aspect-ratio:1320/542;
+  background:url(/invitations/party/instant.webp) center/contain no-repeat;filter:var(--lift)
+}
+.page .album [data-composition=pair]{
+  width:84%;margin:-5% auto 0;aspect-ratio:1.86;padding:4% 2.5% 2.5%;gap:3%;
+  background:linear-gradient(#273350,#c7d2df 5%,white 11%);box-shadow:0 6px 12px #11255343
+}
+.page .album [data-composition=pair][data-count="1"]{width:72%;aspect-ratio:1}
 .page .album [data-story]{text-align:left;hyphens:none}
-.page .schedule h2,.page .faq h2{display:flex;align-items:center;text-align:left;justify-content:space-between;font-size:clamp(22px,7.3cqw,54px);gap:.1em;padding-right:4%}
-.page .host h2{font-size:clamp(24px,8cqw,56px)}
-.schedule h2:after{--art:url(/invitations/party/party.webp);flex:0 0 22%;transform:rotate(8deg)}
-.page .schedule ol{display:grid;gap:.45em;list-style:none}
-.schedule li{display:grid;grid-template-columns:26% 26% minmax(0,1fr);column-gap:3%;align-items:center;text-align:left;min-height:2em}
-.schedule li:not(:has(.icon)){grid-template-columns:30% minmax(0,1fr)}
-.schedule time{font:760 1.54em/1 var(--theme-body);letter-spacing:-.035em}
+.album>p[data-story]{border-left:3px solid #fff9;padding-left:1em}
+.page .album h2,.page .schedule h2,.page .faq h2,.page .host h2,.page .reply h2{font-size:clamp(23px,7.45cqw,52px)}
+.page .chapter .album h2{margin-bottom:.55em}
+
+/* The four beams start at the lamp centres, and fade before the first row. */
+.schedule:before{
+  content:"";display:block;width:100%;aspect-ratio:1320/240;position:relative;
+  background:url(/invitations/party/rig.webp) center/contain no-repeat;filter:var(--lift)
+}
+.schedule h2{padding:.62em 0;position:relative;isolation:isolate}
+.schedule h2:before{
+  content:"";position:absolute;inset:-1.6cqw 0 auto;aspect-ratio:2.75;z-index:-1;
+  background:conic-gradient(from 139deg at 11.6% 0,#fff0,#fff9 19deg,#fff0 39deg),
+    conic-gradient(from 156deg at 35.9% 0,#fff0,#fffc 17deg,#fff0 34deg),
+    conic-gradient(from 170deg at 64.1% 0,#fff0,#fffc 17deg,#fff0 34deg),
+    conic-gradient(from 182deg at 88.4% 0,#fff0,#fff9 19deg,#fff0 39deg);
+  mask-image:linear-gradient(black,transparent)
+}
+.page .schedule ol{display:grid;list-style:none}
+.schedule li{
+  display:grid;grid-template-columns:23% 26% minmax(0,1fr);column-gap:4%;align-items:center;
+  text-align:left;padding:.34em 0;min-height:3.5em;position:relative
+}
+.schedule li:not(:last-child):after{
+  content:"";position:absolute;bottom:0;left:25%;right:0;height:2px;
+  background:linear-gradient(90deg,transparent 1%,#3c65a544 16%,#f3fcff 54%,#7694c588 72%,transparent)
+}
+.schedule ol:has(.icon) time{grid-column:2}
+.schedule ol:not(:has(.icon)) li{grid-template-columns:30% minmax(0,1fr)}
+.schedule ol:not(:has(.icon)) li:after{left:0}
+.schedule time{font:760 1.49em/1 var(--theme-body);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
 .icon,.icon i,.icon img{display:block;width:100%;height:auto}
 .icon img,.contacts img{mask-image:var(--soft);mask-composite:intersect}
 .page .venue h2{position:relative;z-index:1;font-size:clamp(25px,8cqw,54px);margin-bottom:0}
-.venue .loft{position:relative;margin:0 -7% 0 -3%;aspect-ratio:1.19;isolation:isolate}
+.venue .loft{position:relative;margin:0 -6.5% 0 -2.5%;aspect-ratio:1.19;isolation:isolate}
 .loft:before{content:"";position:absolute;inset:-9% 0 auto;mask-image:linear-gradient(transparent,black 13% 92%,transparent);aspect-ratio:1;background:url(/invitations/party/venue.webp) center/contain no-repeat;z-index:-1}
 /* Match the inner glass bevel and let the photo show through the pin's eye. */
 .loft img{position:absolute;inset:15.1% auto auto 5.45%;width:85.7%;height:57.9%;border-radius:5% / 9%;object-fit:cover;
@@ -137,21 +162,52 @@
   background:linear-gradient(#1429bf,#050e78);color:white;padding:.85em 1.55em;border:1px solid #e8f4ff;border-radius:4em;
   font:600 .94em/1.18 var(--theme-body);text-decoration:none;margin:1em auto 0;cursor:pointer;box-shadow:0 5px 10px #09267355
 }
-.transfer:after{--art:url(/invitations/party/bus.webp);width:100%;aspect-ratio:512/554;grid-row:1/3;grid-column:1;justify-self:center}
-.page .chapter .transfer{display:grid;align-items:center;grid-template-columns:43% 54%;gap:0 3%;text-align:left}
-.page .transfer h2{font-size:clamp(22px,6.8cqw,46px);margin:0 0 .32em;grid-column:2}
-.transfer time{font-weight:800;display:block;font-size:1.3em}
-.transfer p{font-size:.9em;margin-top:.6em}
+.venue:not(:has(.loft)):before{
+  content:"";display:block;margin:0 auto .65em;width:min(23%,128px);aspect-ratio:1;
+  background:url(/invitations/party/pin.webp) center/contain no-repeat;filter:var(--lift)
+}
+.venue:not(:has(.loft)) h2{margin-bottom:.46em}
+.page .chapter .transfer{
+  display:grid;grid-template-columns:37% minmax(0,1fr);text-align:left;filter:var(--lift)
+}
+.stub,.ride{
+  --punch:radial-gradient(circle at var(--edge) 0,transparent 0 .45em,#000 calc(.45em + 1px)),
+    radial-gradient(circle at var(--edge) 100%,transparent 0 .45em,#000 calc(.45em + 1px));
+  mask-image:var(--punch);mask-composite:intersect;align-content:center;min-width:0
+}
+.stub{
+  --edge:100%;border-radius:.7em 0 0 .7em;text-align:center;padding:.9em .28em;
+  background:#afd2fc;box-shadow:inset 0 0 0 2px #eff7ff
+}
+.stub:before{--soft:linear-gradient(90deg,transparent,black 6% 94%,transparent),linear-gradient(transparent,black 12% 90%,transparent);--art:url(/invitations/party/bus.webp);width:96%;margin:auto;aspect-ratio:512/554}
+.stub:after{
+  content:"";display:block;width:69%;margin:.65em auto 0;height:.84em;
+  background:repeating-linear-gradient(90deg,#0d2374 0 2%,transparent 2% 5%,#0d2374 5% 6%,transparent 6% 8%,#0d2374 8% 12%,transparent 12% 14%)
+}
+.ride{
+  --edge:0%;border-left:2px dashed #85a7d4;border-radius:0 .7em .7em 0;
+  background:linear-gradient(118deg,#e1f1ff,#fff 66%,#e0eafb);padding:1.16em .76em 1.16em .88em
+}
+.page .transfer h2{font-size:clamp(18px,5.25cqw,38px);text-align:left;margin:0 0 .56em}
+.ride>div{font-size:.92em;line-height:1.24}
+.page .ride time{display:block;width:fit-content;font-weight:800;font-size:1.38em;margin-bottom:.2em}
+.ride p{margin-top:.7em}
+.page [data-vowly-block=DRESS_CODE]{
+  background:radial-gradient(ellipse 66% 43% at 50% 40%,#edf6ff,#d7edff88 54%,transparent 93%)
+}
 .page .dress h2{margin-bottom:.22em}
 .dress p{text-wrap:balance;line-height:1.23}
-.jewels{display:flex;justify-content:center;align-items:center;margin:3% -2% 10%}
-.jewels>span{display:block;position:relative;aspect-ratio:1;width:30%;margin-inline:-1.85%;transform:rotate(var(--tilt));filter:var(--lift)}
+.jewels{
+  position:relative;aspect-ratio:100/44;margin:0 -2%;
+  background:url(/invitations/party/neck.webp) center top/100% auto no-repeat;filter:var(--lift)
+}
+.jewels>span{position:absolute;aspect-ratio:10/13;background:url(/invitations/party/pendant.webp) center/contain no-repeat}
 .jewels>span:before{
-  content:"";position:absolute;inset:0;background:var(--sample) url(/invitations/party/jewel.webp) center/cover;
-  mask:url(/invitations/party/jewel.svg) center/contain no-repeat;background-blend-mode:hard-light
+  content:"";position:absolute;inset:0;background:var(--sample) url(/invitations/party/enamel.webp) center/contain no-repeat;
+  mask:url(/invitations/party/enamel.webp) center/contain no-repeat;background-blend-mode:hard-light
 }
 .looks{display:grid;position:relative;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.3em 3%;margin:1.5em auto 0;max-width:550px}
-.dress .looks{margin-top:17%;row-gap:min(17cqw,100px)}
+.dress .looks{margin-top:13%;row-gap:min(17cqw,100px)}
 .looks>span{display:block;position:relative;transform:rotate(-5deg)}
 .looks>span:nth-child(even){transform:rotate(5deg)}
 .looks>span:only-child{width:65%;grid-column:1/-1;margin:auto}
@@ -160,51 +216,103 @@
 .looks img{display:block;width:100%;height:auto;aspect-ratio:.63;object-position:center top;object-fit:cover;border:4px solid white;box-shadow:0 7px 10px #0f246f61}
 .note .looks img{transform:rotate(-5deg)}
 .note .looks img:nth-child(even){transform:rotate(5deg)}
-.wishes:before{--art:url(/invitations/party/present.webp);width:31%;float:right;margin:0 0 .35em .6em;transform:rotate(7deg)}
-.wishes{display:flow-root;text-align:left}
+.wishes{filter:var(--lift)}
+.wishes:before{
+  content:"";display:block;aspect-ratio:1620/583;
+  background:url(/invitations/party/gift-ribbon.webp) center/contain no-repeat;
+  filter:drop-shadow(1px 3px 2px #0f25624d)
+}
+/* The paper starts behind the knot. Both the eyelet and the cut corners follow the tag width. */
+.wishes:after{
+  content:"";position:absolute;inset:0;z-index:-1;margin-top:21%;
+  clip-path:polygon(0 2.45em,2.45em 0,calc(100% - 2.45em) 0,100% 2.45em,100% 100%,0 100%);
+  background:linear-gradient(112deg,#e1f1ff,#fff 25%,#edf6ff 49%,#e0e9fb 78%,#fdfaff);
+  border-bottom:2px solid #7c9bc0
+}
+.page .wishes h2{font-size:clamp(21px,7cqw,48px);padding-inline:7%}
+.wishes>div{padding:0 7% 8%;text-wrap:pretty}
 .wishes a{text-decoration:underline}
-.page .wishes h2{font-size:clamp(21px,7cqw,48px)}
-.page .chapter .host{display:grid;grid-template-columns:47% minmax(0,1fr);gap:0 5%;align-items:center}
-.page .host h2{grid-column:1/-1;margin-bottom:.62em}
-.badge{transform:rotate(-7deg);position:relative}
-.badge img{width:100%;aspect-ratio:1;object-fit:cover;border:5px solid white;box-shadow:0 6px 10px #0b297f4d}
+/* The rotary aperture is a separate layer so the phone still works without a portrait. */
+.page .chapter .host{display:grid;grid-template-columns:48% minmax(0,1fr);gap:0 4%;align-items:center}
+.page .host h2{grid-column:1/-1;margin-bottom:.6em}
+.badge{position:relative;min-width:0;align-self:center}
+.badge img{position:absolute;width:52%;left:24%;bottom:16%;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.badge:not(:empty):before,.badge:not(:empty):after{
+  content:"";display:block;width:100%;aspect-ratio:1200/420;
+  background:url(/invitations/party/handset.webp) center/contain no-repeat;filter:var(--lift)
+}
+.badge:not(:empty):after{
+  position:relative;width:80%;margin:-10% auto 0;aspect-ratio:1;background-image:url(/invitations/party/dial.webp)
+}
 .badge:empty:before{--art:url(/invitations/party/phone.webp)}
-.page .contacts :is(button,a){border:0}
-.faq h2:after{--art:url(/invitations/party/question.webp);flex:0 0 22%;transform:rotate(9deg)}
-.faq details{text-align:left;border-bottom:1px solid #09188338}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.7em 0;list-style:none;min-height:44px;cursor:pointer}
-.faq summary:after{content:"+";font-size:1.36em}
+.page .contacts :is(button,a){border:1px solid #fff9;background:linear-gradient(145deg,#fff8,#fff2);box-shadow:0 3px 5px #0f378331}
+.page .contacts :is(button,a):hover{background:#fffa}
+.page .host>div:last-child{min-width:0}
+.page .host p{font-size:.88em;margin-bottom:.36em}
+.page .faq h2{display:flex;align-items:center;text-align:left;gap:4%;margin-bottom:.75em}
+.faq h2:before{
+  content:"";flex:none;width:24%;aspect-ratio:428/323;background:url(/invitations/party/typing.webp) center/contain no-repeat;
+  transform:rotate(-8deg);filter:var(--lift)
+}
+.faq details{text-align:left}
+.faq details+details{margin-top:.64em}
+.faq summary,.page .faq details p{
+  width:fit-content;max-width:95%;padding:.69em .95em;background:#f6fbff;color:#081355;
+  border-radius:1.24em 1.24em 1.24em .28em;box-shadow:0 .2em .5em #10387318
+}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:.84em;list-style:none;min-height:44px;cursor:pointer}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:after{content:"+";font:600 1.16em/1 var(--theme-body)}
 .faq details[open] summary:after{content:"−"}
-.faq details p{padding-bottom:1em}
+.page .faq details p{margin:.44em 0 0 auto;background:#0a299d;color:white;border-radius:1.24em 1.24em .28em 1.24em}
+@media (hover:hover){.faq summary:hover{background:#fff;box-shadow:0 .22em .55em #11255336}}
+
+/* Leave the envelope below the form even when its active step grows. */
+.reply{
+  position:relative;isolation:isolate;padding:1.4em 5% 0;
+  background:linear-gradient(124deg,#fff,#edf7ff 60%,#d0e3ff) top/100% calc(100% - 1em) no-repeat;
+  border-radius:.7em .7em 0 0;filter:drop-shadow(0 6px 9px #05194230)
+}
+.reply:after{
+  content:"";display:block;margin:1em -10% 0;aspect-ratio:1350/390;
+  background:url(/invitations/party/pocket.webp) center/contain no-repeat
+}
+.page .reply h2{margin-bottom:.68em}
 .page .reply :global(.rsvp-form){width:100%;background:none;color:inherit;font:inherit;border:none;box-shadow:none;padding:0;text-align:left;margin:auto}
-.page .reply :global(.rsvp-step) :is(input,textarea,select){background:#f5fbffbd;border:1px solid #4054ac;min-height:44px;max-width:100%;color:inherit;font:inherit;padding:.45em}
+.page .reply :global(.rsvp-step) :is(input,textarea,select){background:white;border:1px solid #4054ac;min-height:44px;max-width:100%;color:inherit;font:inherit;padding:.45em}
 .page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)){display:grid;gap:.32em}
 .page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button{display:flex;align-items:center;justify-content:flex-start;gap:.6em;text-align:left;background:none;border:0;min-height:44px;font:inherit;color:inherit;padding:0}
 .page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button:before{content:"";width:1em;height:1em;border-radius:50%;border:1px solid;flex:none}
-.page .reply button[aria-pressed=true]:before{background:var(--theme-accent);box-shadow:inset 0 0 0 3px var(--theme-bg)}
+.page .reply button[aria-pressed=true]:before{background:var(--theme-accent);box-shadow:inset 0 0 0 3px #f4faff}
 .page .reply :global(.rsvp-step) label>span,.page .reply :global(.rsvp-navigation) button:first-child:not(:last-child){font-size:15px}
 .page .reply :global(.rsvp-options){grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr))}
 .page .reply :global(.rsvp-options) button svg{display:none}
 .page .reply :global(.rsvp-navigation){flex-wrap:wrap}
 .page .reply :global(.rsvp-navigation) button:last-child{width:100%}
-.reply:after{--art:url(/invitations/party/coil.webp);width:min(12%,56px);position:absolute;bottom:100%;right:0;z-index:-1}
-.final{padding-bottom:0}
-.final:after{--art:url(/invitations/party/ice.webp);width:min(90%,490px);aspect-ratio:490/554;margin:auto}
-.page>a{display:block;position:relative;padding:16px;color:inherit}
-.after>img{width:min(100%,660px);aspect-ratio:1;object-fit:cover;mask-image:linear-gradient(black 84%,transparent)}
-.note:after{width:min(65%,360px);margin:1em auto 0}
-.note .looks{margin-top:4.5em}
-.note .looks img{aspect-ratio:1}
-
-.welcome,.schedule,.final{position:relative}
-.page[data-portrait=false] .welcome:before{left:auto;right:4%;bottom:16%}
-.welcome:before,.schedule:before,.final h2:before{
-  content:"";position:absolute;aspect-ratio:1;background:var(--art) center/contain no-repeat;filter:var(--lift)
+.page .reply :global(.rsvp-form) button:disabled{opacity:.57}
+.final{background:radial-gradient(ellipse at 50% 50%,#ecfaffc4,transparent 65%)}
+.page .final h2{margin:0 auto .42em;max-width:15em}
+.final:before,.note:only-child:before{
+  content:"";display:block;width:min(100%,760px);margin:0 auto .55em;
+  aspect-ratio:1320/830;background:url(/invitations/party/last-dance.webp) center/contain no-repeat
 }
-.welcome:before{--art:url(/invitations/party/shine.webp);left:-4%;bottom:21%;width:15%;transform:rotate(13deg)}
-.schedule{padding-bottom:.5em}
-.schedule:before{--art:url(/invitations/party/tinsel.webp);right:0;top:calc(100% - .7em);width:14%;transform:rotate(28deg)}
-.final h2:before{--art:url(/invitations/party/mirror.webp);top:22%;right:5%;width:min(24%,154px);z-index:1;transform:rotate(-20deg)}
+.page>a{display:block;position:relative;padding:16px;color:inherit}
+.after{padding:min(11cqw,68px) 7% min(8cqw,60px) 10%}
+.book{
+  display:block;position:relative;max-width:640px;margin:auto;padding:5%;background:#fafcff;
+  transform:rotate(-3deg);box-shadow:0 3px #a0b7d9,0 6px #eff7ff,0 9px #1e3ba1,0 15px 20px #2549815e
+}
+.book img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.book:before,.book:after{
+  content:"";position:absolute;top:15%;bottom:15%;width:13%;left:-5%;
+  background:url(/invitations/party/binding.webp) center top/contain no-repeat;filter:var(--lift)
+}
+.book:after{background-position:center bottom}
+.note{max-width:740px;margin:auto;padding:2.55em 1% .6em}
+.note:only-child{padding-top:.56em}
+
+.note .looks{margin-top:2em}
+.note .looks img{aspect-ratio:1}
 
 /* Each chapter owns its full row, including when its neighbour is hidden. */
 @container invite (min-width:760px){
@@ -213,35 +321,27 @@
   .page .frame img:first-child:not(:only-child){display:block}
   .page .frame img+img{display:none}
   .page .hero .headline{width:49%;margin:0}
-  .page .names{font-size:16cqw}
+  .page .names{font-size:34cqw}
   .page .label{order:2;width:100%;font-size:2cqw}
   .page [data-vowly-block=WELCOME]{padding:2cqw 6% 0}
   .page .welcome h2{font-size:3.85cqw}
   .welcome p{font-size:2.6cqw}
-  .welcome:after{width:53%;margin:0 auto -2cqw}
-  .welcome:before{left:0;bottom:34%;width:16%}
-  .page[data-portrait=false] .welcome:after{margin:0 auto -2cqw;width:38%}
+  .welcome:after{width:53%;margin:0 auto}
   .chapter,.note,.final{padding:4.5cqw 8%}
   .page .chapter .date{max-width:570px}
-  .count{padding-top:2%}
-  .page .chapter .album{max-width:900px}
-  .page .chapter .album h2{min-height:0;margin-inline:auto;text-align:center;font-size:5cqw}
-  .album:before{width:12%;right:0;top:-4%}
-  .page .album [data-composition=pair]{width:89%;margin:0 auto}
+  .page .chapter .album{max-width:690px}
   .page .chapter .schedule,.page .chapter .transfer,.page .chapter .host{max-width:630px}
-  .page .schedule h2,.page .faq h2{justify-content:center;gap:.45em;padding:0 4%}
-  .schedule h2:after,.faq h2:after{flex-basis:16%}
+  .schedule h2:before{top:-12px}
   .schedule ol{max-width:570px;margin:auto}
   .page .chapter .venue{max-width:700px}
   .page .venue h2{margin-bottom:.2em}
   .page .venue .loft{margin:0 -2% 0 2%}
-  .page .chapter .transfer{grid-template-columns:39% 57%;gap:0 4%}
-  .page .transfer h2{align-self:end}
-  .transfer>div{align-self:start}
+  .page .transfer h2{margin-bottom:.24em}
   .page .dress h2{font-size:4.9cqw}
-  .dress .looks{margin-top:90px}
-  .page .chapter .host{grid-template-columns:38% 57%;gap:0 5%}
-  .wishes:after,.dress:after,.album:after{bottom:-1.2em}
+  .dress .looks{margin-top:74px}
+  .page .chapter .host{grid-template-columns:45% 51%}
+  .page .faq h2{font-size:4.3cqw}
+  .faq h2:before{width:19%}
   .final{padding-bottom:0}
-  .after>img{max-width:65%}
+  .book{padding:32px}
 }

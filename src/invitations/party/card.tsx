@@ -26,7 +26,7 @@ export function PartyCover({couple,photo,phone,layout,card=false}:{
         {phone && phone!==photo && <Picture frame={phone} card={card}/>}
       </span>}
     </span>
-    <Title className={s.headline} {...part("HERO","names")}><Names s={s} couple={couple}/></Title>
+    <Title className={s.headline} {...part("HERO","names")}><Names fluid s={s} couple={couple}/></Title>
     {label && <span className={s.label} {...part("HERO","label")}>{label}</span>}
     {extras("HERO")}
   </>;

@@ -13,6 +13,18 @@ import { StoryGallery } from "../story-gallery";
 import { PartyCover } from "./card";
 import s from "./party.module.css";
 
+// Match the 10 x 2.4 Blender strand: y = -0.67 + 1.41 * (x / 4.53)^2.
+function pendant(color:string,index:number,total:number):CSSProperties {
+  const pitch=Math.min(20.13,80.54/Math.max(1,total-1));
+  const x=(index-(total-1)/2)*pitch;
+  const depth=18.7-14.1*(x/45.3)**2;
+  return {
+    "--sample":color,
+    width:pitch*.95+"%",left:(50+x)+"%",top:depth/.44+"%",
+    transform:"translate(-50%, -12.8%)",
+  } as CSSProperties;
+}
+
 export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum,layout}:
   Presentation & {exampleAlbum?:string[]}) {
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple}=d;
@@ -59,20 +71,20 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       </div>
     </div>,
     TRANSFER:<div className={s.transfer}>
-      <h2 {...part("TRANSFER","title")}>{heading("TRANSFER","Трансфер")}</h2>
-      <div {...part("TRANSFER","copy")}>
-        {travel.time && <time>{travel.time}</time>}{travel.from}{travel.details && <p>{travel.details}</p>}
+      <div className={s.stub} aria-hidden="true"/>
+      <div className={s.ride}>
+        <h2 {...part("TRANSFER","title")}>{heading("TRANSFER","Трансфер")}</h2>
+        <div {...part("TRANSFER","copy")}>
+          {travel.time && <time>{travel.time}</time>}{travel.from}{travel.details && <p>{travel.details}</p>}
+        </div>
       </div>
     </div>,
     DRESS_CODE:<div className={s.dress}>
+      {!!dress.colors.length && <div className={s.jewels} {...part("DRESS_CODE","picture")}>
+        {dress.colors.map((color,i)=><span key={i} style={pendant(color,i,dress.colors.length)}/>)}
+      </div>}
       <h2 {...part("DRESS_CODE","title")}>{heading("DRESS_CODE","Дресс-код")}</h2>
-      {!!dress.colors.length && <>
-        <p {...part("DRESS_CODE","copy")}>{words("DRESS_CODE","copy","Будем рады видеть вас в этих оттенках.")}</p>
-        <div className={s.jewels} {...part("DRESS_CODE","picture")}>
-          {dress.colors.map((color,i)=><span key={i} style={{"--sample":color,
-            "--tilt":((i-(dress.colors.length-1)/2)*5)+"deg"} as CSSProperties}/>)}
-        </div>
-      </>}
+      {!!dress.colors.length && <p {...part("DRESS_CODE","copy")}>{words("DRESS_CODE","copy","Будем рады видеть вас в этих оттенках.")}</p>}
       {!!dress.photos.length && <div className={s.looks}>{dress.photos.map((src,i)=>
         <span key={i}><Image unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/></span>)}</div>}
     </div>,
@@ -118,7 +130,9 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="party" data-portrait={!!portrait} lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...sheet("POST_WEDDING")} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
-        {portrait && <Image {...part("POST_WEDDING","picture")} unoptimized loading="eager" src={portrait.url} width={850} height={850} alt="Свадебная фотография"/>}
+        {portrait && <div className={s.book} {...part("POST_WEDDING","picture")}>
+          <Image unoptimized loading="eager" src={portrait.url} width={850} height={850} alt="Свадебная фотография"/>
+        </div>}
         <div className={s.note}>
           <h1 {...part("POST_WEDDING","title")}>{heading("POST_WEDDING","Спасибо!")}</h1>
           <p {...part("POST_WEDDING","copy")}>{thanks.text}</p>

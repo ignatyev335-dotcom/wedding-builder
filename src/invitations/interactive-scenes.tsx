@@ -8,7 +8,9 @@ import { designLayers } from "./layout-layers";
 import { Story } from "./story";
 
 type Styles = Record<string,string>;
-export function Names({s,couple:[first,second],layer}:{layer?:React.HTMLAttributes<HTMLSpanElement>;s:Styles;couple:[string,string]}) {
+export function Names({s,couple:[first,second],layer,fluid=false}:{
+  layer?:React.HTMLAttributes<HTMLSpanElement>;s:Styles;couple:[string,string];fluid?:boolean;
+}) {
   const box=useRef<HTMLSpanElement>(null);
   useEffect(()=>{
     const el=box.current;
@@ -19,7 +21,11 @@ export function Names({s,couple:[first,second],layer}:{layer?:React.HTMLAttribut
       el.style.removeProperty("font-size");
       const max=Math.max(1,...Array.from(el.children,n=>n.scrollWidth));
       const ratio=el.clientWidth*.96/max;
-      if(ratio<1)el.style.fontSize=parseFloat(getComputedStyle(el).fontSize)*ratio+"px";
+      if(ratio<1){
+        const size=parseFloat(getComputedStyle(el).fontSize)*ratio;
+        // A full-width name stack can track its headline container between resize callbacks.
+        el.style.fontSize=fluid ? size*100/el.clientWidth+"cqw" : size+"px";
+      }
     }
     const observer=new ResizeObserver(([entry])=>{
       if(width===entry.contentRect.width)return;
@@ -31,7 +37,7 @@ export function Names({s,couple:[first,second],layer}:{layer?:React.HTMLAttribut
     fit();
     document.fonts.ready.then(fit);
     return ()=>{observer.disconnect();cancelAnimationFrame(raf)};
-  },[first,second]);
+  },[first,second,fluid]);
   return <span className={s.names} ref={box} {...layer}>
     {first && <span>{first}</span>}{first && second && <span className={s.and}>и</span>}{second && <span>{second}</span>}
   </span>;

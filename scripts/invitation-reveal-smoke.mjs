@@ -24,6 +24,15 @@ try {
       const stage = page.locator('article[data-edition="party"]');
       const issues = await stage.evaluate(root => {
         const errors = [];
+        const names = root.querySelector('[data-vowly-block="HERO"] h1');
+        if (names.innerText.replace(/\s/g,"") !== names.textContent.replace(/\s/g,"")) errors.push("cover changes name casing");
+        // Inspect the frame before ResizeObserver can refit the text after rotation.
+        const initialWidth = root.style.width;
+        for (const size of [844,320]) {
+          root.style.width = size + "px";
+          if (names.scrollWidth > names.clientWidth + 1) errors.push("cover names overflow on resize to " + size);
+        }
+        root.style.width = initialWidth;
         for (const section of root.querySelectorAll('[data-vowly-block]')) {
           if (section.offsetWidth < root.clientWidth - 1) errors.push(section.dataset.vowlyBlock + " shares a row");
         }
@@ -39,7 +48,25 @@ try {
               label.scrollWidth > label.clientWidth + 1 || label.offsetHeight > 1.4 * parseFloat(getComputedStyle(label).fontSize))
             errors.push("timer label: " + label.textContent);
         }
-        const looks = root.querySelectorAll('[data-vowly-block="DRESS_CODE"] img');
+        const gallery = root.querySelector('[data-vowly-block="GALLERY"] [data-layer="picture"]');
+        const strip = gallery.querySelector('[data-composition="pair"]');
+        const slot = getComputedStyle(gallery,"::before");
+        if (!strip || !slot.backgroundImage.includes("instant.webp") ||
+            Math.abs(top(strip) - top(gallery) - parseFloat(slot.height) * .88) > 2)
+          errors.push("photo strip detached from camera slot");
+        const rows = root.querySelectorAll('[data-vowly-block="TIMELINE"] li');
+        const icon = rows[0].querySelector("span:has(img)");
+        const anchor = icon.nextSibling;
+        icon.remove();
+        const times = Array.from(rows, row => row.querySelector("time").getBoundingClientRect().left);
+        rows[0].insertBefore(icon,anchor);
+        if (Math.max(...times) - Math.min(...times) > 1) errors.push("mixed timeline icons shift the time column");
+        const dress = root.querySelector('[data-vowly-block="DRESS_CODE"]');
+        const colors = dress.querySelectorAll('[data-layer="picture"] > span');
+        const titleTop = top(dress.querySelector("h2"));
+        if (!colors.length || [...colors].some(el => el.getBoundingClientRect().bottom > titleTop))
+          errors.push("palette missing or overlaps dress heading");
+        const looks = dress.querySelectorAll("img");
         if (looks.length < 2 || [...looks].some(img => !getComputedStyle(img.parentElement,"::after").backgroundImage.includes("clip.webp")))
           errors.push("missing individual clips");
         return errors;
