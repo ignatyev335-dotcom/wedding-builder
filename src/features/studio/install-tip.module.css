@@ -8,7 +8,7 @@
   max-height: 65dvh;
   overflow: auto;
   padding: 18px;
-  color: #192e32;
+  color: var(--pz-ink);
   background: #fffdf8;
   border: 1px solid #d3dbd8;
   border-radius: 22px;
@@ -20,7 +20,7 @@
 .tip svg { vertical-align: middle; }
 .tip button { min-height: 44px; border: 0; font: inherit; }
 .close { position: absolute; top: 5px; right: 4px; width: 44px; color: inherit; background: transparent; }
-.action { margin-top: 14px; width: 100%; color: white; background: #192e32; border-radius: 24px; }
+.action { margin-top: 14px; width: 100%; color: white; background: var(--pz-accent); border-radius: 24px; }
 :global(body:has([data-vowly-studio])) .tip { bottom: calc(82px + env(safe-area-inset-bottom)); }
 :global(body:has([data-studio-next])) .tip {
   bottom: calc(142px + env(safe-area-inset-bottom));
@@ -30,3 +30,17 @@
 @media (display-mode: standalone), (max-height: 440px) {
   .tip { display: none; }
 }
+.example {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:14px;
+  padding:12px;
+  border:1px solid var(--pz-line);
+  border-radius:14px;
+  background:white;
+}
+.example svg { flex:none; color:var(--pz-accent); }
+.example span { margin-left:auto; white-space:nowrap; font-size:12px; }
+.controls { display:grid; grid-template-columns:1fr 2fr; align-items:end; gap:8px; }
+.controls button:first-child { color:inherit; border-radius:24px; background:transparent; border:1px solid var(--pz-line); }

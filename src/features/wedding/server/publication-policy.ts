@@ -59,7 +59,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     FAQ: !hidden.has("FAQ") && !!data.faqItems?.some(item => item.question.trim() || item.answer.trim()),
     RSVP: flags.RSVP && platform.rsvpEnabled,
     POST_WEDDING: !!after,
-    FOOTER: data.currentTheme === "EDITORIAL" && !!data.photoComposer?.edition,
+    FOOTER: !hidden.has("FOOTER") && data.currentTheme === "EDITORIAL" && !!data.photoComposer?.edition,
   };
   for (const key of Object.keys(headings) as HeadingCode[]) if (!showTitle[key]) delete headings[key];
   // Snapshots can predate validation. Never publish an unused draft caption

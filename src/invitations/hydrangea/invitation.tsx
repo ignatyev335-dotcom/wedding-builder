@@ -124,15 +124,15 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
         <HydrangeaCover couple={couple} photo={portrait} phone={d.mobilePortrait} layout={layout}/>{edit?.("HERO")}
       </section>)}
     {rows}
-    {!rehearsal && !thanks && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && (!d.hideFooter || d.chapters.includes("COUNTDOWN")) && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block={d.hideFooter ? undefined : "FOOTER"} id={d.hideFooter ? undefined : prefix+"FOOTER"}>
       <div className={s.intro}>
         {d.chapters.includes("COUNTDOWN")
-          ? <Countdown s={s} start={d.startsAt} title={heading("FOOTER","До встречи!")}
+          ? <Countdown s={s} start={d.startsAt} title={d.hideFooter ? null : heading("FOOTER","До встречи!")}
               headingProps={part("FOOTER","title")} timerProps={part("COUNTDOWN","copy")}/>
           : <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>}
-        <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>
+        {!d.hideFooter && <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>}
       </div>
-      {extras("FOOTER")}{edit?.("FOOTER")}
+      {!d.hideFooter && <>{extras("FOOTER")}{edit?.("FOOTER")}</>}
     </footer>}
     {!rehearsal && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}
   </article>;

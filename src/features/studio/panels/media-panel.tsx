@@ -2,10 +2,10 @@
 
 import { designPreset } from "@/invitations/presets";
 import { StripEditor } from "@/features/constructor/ui/strip-editor";
-import { fixedSlug } from "@/invitations/registry";
 import { isBook } from "@/invitations/russian-book/settings";
 
 import { useStudioCoverDevice } from "../studio-cover-device";
+import { studioScrollPort, touchDocumentQuery } from "../studio-scroll-port";
 import { CasketCropEditor, CoverCropEditor } from "../cover-crop-editor";
 import { CoverFocusEditor } from "../cover-focus-editor";
 import {
@@ -19,7 +19,7 @@ import { GalleryFraming } from "../gallery-framing";
 
 import { hasCoverPhoto, isCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
-import { centeredCrop, wholePhotoCrop } from "@/features/constructor/lib/photo-composer";
+import { centeredCrop } from "@/features/constructor/lib/photo-composer";
 import { tieredDesignPolicy } from "@/entities/wedding/model";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
@@ -77,6 +77,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const { device, setDevice } = useStudioCoverDevice();
   const [phone, setPhone] = useState(false);
   const lock = useRef(false);
+  const coverPanel = useRef<HTMLElement>(null);
   const live = () => useWeddingStore.getState().siteId === siteId;
   const composer = currentTheme === "EDITORIAL" ? state.photoComposer : undefined;
   const sharedCover = currentTheme === "EDITORIAL" && state.designPolicy === tieredDesignPolicy;
@@ -123,13 +124,11 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       const alternate = isCoverPhoto(current.heroImageMobile) && current.heroImageMobile !== previous
         ? current.heroImageMobile : null;
       const framing = current.photoComposer;
-      const start = current.designPolicy === tieredDesignPolicy && current.currentTheme === "EDITORIAL" && !fixedSlug(current.photoComposer?.edition)
-        ? wholePhotoCrop : centeredCrop;
       return {
         ...(framing && { photoComposer: { ...framing,
           ...(framing.stripCrops && { stripCrops: [centeredCrop, ...framing.stripCrops.slice(1)] }),
-          cropDesktop: photo || alternate ? start : undefined,
-          cropMobile: alternate ? framing.cropMobile ?? start : photo ? start : undefined,
+          cropDesktop: photo || alternate ? centeredCrop : undefined,
+          cropMobile: alternate ? framing.cropMobile ?? centeredCrop : photo ? centeredCrop : undefined,
         }}),
         heroImageDesktop: photo,
         coverPhoto: null,
@@ -145,19 +144,28 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
       setPhone(phone);
       if (currentTheme === "FIREBIRD" && (phone || mobile)) setDevice(phone ? "mobile" : "desktop");
       if (phone) useWeddingStore.setState(state => {
-        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !fixedSlug(state.photoComposer?.edition)
-          ? wholePhotoCrop : centeredCrop;
         return {
           ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
             cropDesktop: isCoverPhoto(state.heroImageDesktop) || isCoverPhoto(state.coverPhoto)
-              ? state.photoComposer.cropDesktop : start,
-            cropMobile: start,
+              ? state.photoComposer.cropDesktop : centeredCrop,
+            cropMobile: centeredCrop,
           }}),
           heroImageMobile: photo, coverFocusMobile: null, casketMobileCrop: undefined, coverLayout: state.coverLayout ?? "AUTO",
           coverPhoto: state.heroImageDesktop && state.heroImageDesktop !== state.coverPhoto ? null : state.coverPhoto,
         };
       });
       else replaceCover(photo);
+      if (window.matchMedia(touchDocumentQuery).matches) requestAnimationFrame(() => {
+        const frame = coverPanel.current?.querySelector<HTMLElement>("[data-cover-crop-frame]");
+        const area = frame?.closest<HTMLElement>("[data-studio-page]");
+        if (!frame || !area) return;
+        const port = studioScrollPort(area);
+        const box = frame.getBoundingClientRect();
+        const space = port.bottom - port.top;
+        if (box.bottom > port.bottom || box.top < port.top) {
+          port.move(port.position + box.top - port.top - Math.max(0, (space - box.height) / 2));
+        }
+      });
     }, phone ? "Снимок для телефона сохранён." : "Обложка сохранена.");
   }
 
@@ -166,11 +174,9 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
     return save(() => {
       setPhone(false);
       useWeddingStore.setState(state => {
-        const start = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" && !fixedSlug(state.photoComposer?.edition)
-          ? wholePhotoCrop : centeredCrop;
         return {
           ...(state.photoComposer && { photoComposer: { ...state.photoComposer,
-            cropMobile: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? start : undefined,
+            cropMobile: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? centeredCrop : undefined,
             cropDesktop: [state.heroImageDesktop, state.coverPhoto].some(isCoverPhoto) ? state.photoComposer.cropDesktop : undefined,
           }}),
           heroImageMobile: null,
@@ -219,7 +225,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
     <div className={s.media} data-testid="studio-media" data-media-scope={scope} aria-busy={busy}>
       {showCover && portrait && designPreset(composer?.edition).coverLimit > 1 ?
         <StripEditor busy={busy} change={change}/> : showCover && portrait && (
-        <section className={s.lead} aria-label="Обложка приглашения">
+        <section ref={coverPanel} className={s.lead} aria-label="Обложка приглашения">
           {(scope === "all" || !desktop) && (
             <header className={s.intro}>
               {scope === "all" && <h2>Фото на обложке</h2>}

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Share, X } from "lucide-react";
+import { Share, EllipsisVertical, SquarePlus, Check, X } from "lucide-react";
 import s from "./install-tip.module.css";
 
 type InstallEvent = Event & { prompt(): Promise<unknown> };
@@ -11,7 +11,7 @@ let dismissed = false;
 export function InstallTip({ anonymous }: { anonymous: boolean }) {
   const request = useRef<InstallEvent | null>(null);
   const [platform, setPlatform] = useState<"ios" | "android" | null>(null);
-  const [instructions, setInstructions] = useState(false);
+  const [step, setStep] = useState(0);
 
   function close() {
     dismissed = true;
@@ -50,19 +50,40 @@ export function InstallTip({ anonymous }: { anonymous: boolean }) {
   if (!platform) return null;
   async function install() {
     const event = request.current;
-    if (!event) return setInstructions(true);
+    if (!event) return setStep(1);
     request.current = null;
     try { await event.prompt(); close(); }
-    catch { setInstructions(true); }
+    catch { setStep(1); }
   }
+
+  const ios = platform === "ios";
+  const steps = ios ? [
+    [Share, "Поделиться", "В Safari нажмите значок со стрелкой. Если его нет на панели, откройте меню «…»."],
+    [SquarePlus, "На экран «Домой»", "Прокрутите список действий и выберите этот пункт. Если его нет, откройте «Изменить действия»."],
+    [Check, "Добавить", "Включите «Открывать как веб-приложение», если есть такой пункт, и нажмите «Добавить»."],
+  ] as const : [
+    [EllipsisVertical, "Меню Chrome", "Откройте эту страницу в Chrome и нажмите три точки в верхнем углу."],
+    [SquarePlus, "Добавить на главный экран", "Найдите этот пункт в меню. Иногда он называется «Установить приложение»."],
+    [Check, "Подтвердить", "Нажмите «Установить» или «Создать ярлык» и подтвердите добавление."],
+  ] as const;
+  const [Icon, label, detail] = steps[step - 1] ?? steps[0];
 
   return <aside className={s.tip} aria-label="Добавить на экран Домой">
     <button className={s.close} type="button" aria-label="Закрыть подсказку" onClick={close}><X size={20}/></button>
     <strong>Пара зовёт на экране «Домой»</strong>
-    {instructions ? <>
-      {platform === "ios" ? <p>В Safari нажмите <Share size={16}/> «Поделиться», затем «На экран Домой». Если есть переключатель «Открывать как веб-приложение», включите его и нажмите «Добавить».</p>
-        : <p>Откройте страницу в Chrome. В меню ⋮ выберите «Добавить на главный экран», затем «Установить» или «Создать ярлык».</p>}
-      <button className={s.action} type="button" onClick={close}>Понятно</button>
+    {step > 0 ? <>
+      <div aria-live="polite" aria-atomic="true">
+        <div className={s.example}><Icon size={24} aria-hidden="true"/><b>{label}</b>
+          <span>{step} / {steps.length}</span>
+        </div>
+        <p>{detail}</p>
+      </div>
+      <div className={s.controls}>
+        <button type="button" onClick={() => setStep(step - 1)}>Назад</button>
+        <button className={s.action} type="button" onClick={() => step === steps.length ? close() : setStep(step + 1)}>
+          {step === steps.length ? "Понятно" : "Далее"}
+        </button>
+      </div>
     </> : <>
       <p>Открывайте приглашения и ответы гостей одним касанием.</p>
       {anonymous && <p>Сначала привяжите черновик к аккаунту в личном кабинете. Ярлык не сохраняет доступ.</p>}

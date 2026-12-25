@@ -15,9 +15,11 @@ registerHooks({
 test("every section has one visibility source, including old invitations", async () => {
   const { contentBlockCodes, extraBlockCodes, optionalModules } = await import("@/entities/wedding/model");
   const { blockEnabled, blockTitles, isModule } = await import("../src/features/studio/sections.ts");
-  assert.deepEqual([...extraBlockCodes, ...optionalModules].sort(), [...contentBlockCodes].sort());
+  const switchable = [...contentBlockCodes, "FOOTER"];
+  assert.ok(!contentBlockCodes.includes("FOOTER"), "the closing line stays pinned");
+  assert.deepEqual([...extraBlockCodes, ...optionalModules].sort(), switchable.slice().sort());
   assert.deepEqual(Object.keys(blockTitles).sort(), [...contentBlockCodes].sort());
-  for (const code of contentBlockCodes) {
+  for (const code of switchable) {
     const optional = optionalModules.includes(code);
     assert.equal(isModule(code), optional);
     assert.equal(blockEnabled({moduleVisibility:{[code]:false}}, code), !optional);

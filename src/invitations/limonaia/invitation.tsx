@@ -220,6 +220,7 @@ export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,re
         {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}><h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><p><Names layer={part("FOOTER","caption")} s={s} couple={couple}/></p>{brand}{art("coast")}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !thanks && !d.hideFooter && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}><h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><p><Names layer={part("FOOTER","caption")} s={s} couple={couple}/></p>{brand}{art("coast")}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !thanks && d.hideFooter && brand}
   </article>;
 }

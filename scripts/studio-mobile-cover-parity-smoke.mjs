@@ -160,7 +160,8 @@ async function exercise(viewport, portrait) {
   const editor = owner.locator("[data-photo-composer-editor]");
 
   const crop = owner.locator('[data-cover-crop-frame="mobile"]');
-  await waitSave(() => owner.locator('[data-crop-fit="COVER"]').tap());
+  assert.equal(await owner.locator("[data-crop-fit]").count(), 0);
+  assert.ok((await crop.boundingBox()).width >= 240);
   await crop.locator("img").evaluate(img => img.decode());
   const fingers = (x, y, spread) => [{ id: 1, x: x - spread, y }, { id: 2, x: x + spread, y }];
   await waitSave(() => touchOn(owner, crop, (x, y) => [fingers(x, y, 21), fingers(x + 13, y - 22, 32)]));

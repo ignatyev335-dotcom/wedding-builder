@@ -98,6 +98,7 @@ export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,r
         {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
       </section>{code==="DRESS_CODE" && looks}</Fragment>;
     })}
-    {!rehearsal && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>{art("dragon",s.wing)}<h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/>{art("garden",s.garden)}{brand}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !d.hideFooter && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>{art("dragon",s.wing)}<h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/>{art("garden",s.garden)}{brand}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && d.hideFooter && brand}
   </article>;
 }

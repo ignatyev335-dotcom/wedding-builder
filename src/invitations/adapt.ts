@@ -47,6 +47,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     }),
     portrait: thankYouOnly ? portrait(photo) : portrait(cover.photo,cover.casketCrop),
     mobilePortrait: thankYouOnly ? undefined : portrait(cover.mobilePhoto,cover.casketMobileCrop),
+    hideFooter: hidden?.includes("FOOTER"),
     headings: cleanHeadings(d.blockHeadings),
     greeting: guest?.salutation || names || d.blockHeadings?.WELCOME?.trim() || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
     message: d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",

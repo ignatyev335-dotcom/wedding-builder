@@ -24,9 +24,9 @@ function choice() {
   } catch { return "blocked"; }
 }
 
-export function CookieBanner({ templates }: { templates: string[] }) {
+export function CookieBanner({ templates = [], landing = false }: { templates?: string[]; landing?: boolean }) {
   const path = usePathname();
-  const view = publicView(path, templates);
+  const view = landing === (path === "/") ? publicView(path, templates) : null;
   const value = useSyncExternalStore(subscribe, choice, () => "pending");
   useEffect(() => {
     if (view && value === "yes") return startCounter(view);
@@ -34,7 +34,7 @@ export function CookieBanner({ templates }: { templates: string[] }) {
 
   if (!view || value !== "ask") return null;
   return <aside className="cookie-banner" aria-label="Настройки cookie">
-    <p>Технические cookie сохраняют доступ к проекту. Разрешить Яндекс Метрике собирать статистику витрины? <a href="/privacy#cookies">Подробнее</a></p>
+    <p>Cookie сохраняют доступ к приглашению. Разрешите также собирать статистику посещений? <a href="/privacy#cookies">Подробнее</a></p>
     <ChoiceButtons />
   </aside>;
 }
@@ -47,7 +47,7 @@ function ChoiceButtons() {
   }
   return <div className="cookie-actions">
     <button type="button" onClick={() => choose("no")}>Только нужные</button>
-    <button type="button" onClick={() => choose("yes")}>Разрешить</button>
+    <button type="button" onClick={() => choose("yes")}>Разрешить все</button>
   </div>;
 }
 

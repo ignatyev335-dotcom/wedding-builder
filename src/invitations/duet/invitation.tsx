@@ -108,10 +108,11 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
     {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} {...sheet(code)} id={prefix+code}>
       {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code]}</StoryGallery> : scenes[code]}{extras(code)}{edit?.(code)}
     </section>)}
-    {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.signoff} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>
       <small {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</small><p><Names layer={part("FOOTER","caption")} s={s} couple={d.couple}/></p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
+    {!rehearsal && !thanks && d.hideFooter && d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
   </article>;
 }

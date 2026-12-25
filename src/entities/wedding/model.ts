@@ -242,7 +242,7 @@ export function savedBlockOrder(order: ContentBlockCode[], existing: object) {
 }
 
 // Sections outside SiteModule can be hidden without deleting their contents.
-export const extraBlockCodes = ["WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ"] as const;
+export const extraBlockCodes = ["WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ", "FOOTER"] as const;
 export type ExtraBlockCode = (typeof extraBlockCodes)[number];
 
 export const defaultThanks = "Спасибо за ваши объятия, тёплые слова и за то, что разделили с нами этот день.";

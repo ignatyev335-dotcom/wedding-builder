@@ -115,7 +115,7 @@ export function SweetInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
         <Cake couple={couple} photo={portrait} phone={d.mobilePortrait} layout={layout}/>{edit?.("HERO")}
       </section>)}
     {rows}
-    {!rehearsal && !thanks && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
       <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>
       {extras("FOOTER")}{edit?.("FOOTER")}

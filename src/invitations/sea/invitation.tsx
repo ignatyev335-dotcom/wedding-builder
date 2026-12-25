@@ -241,7 +241,8 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
         {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии ↗</a>}{brand}</div>{extras("POST_WEDDING")}
     </section>}
     <div data-sea-chapters="" className={s.chapters}>{rows}</div>
-    {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}><div><h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} couple={d.couple} footer/>{brand}</div>
+    {!rehearsal && !thanks && !d.hideFooter && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}><div><h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} couple={d.couple} footer/>{brand}</div>
       <Image unoptimized src={art+"beacon.webp"} width={487} height={471} alt=""/>{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !thanks && d.hideFooter && brand}
   </article>;
 }

@@ -210,7 +210,6 @@ try {
     if (edition==="blue") {
       const mode=page.getByRole("button",{name:"Имена на фото",exact:true});
       await mode.click();
-      await find('[data-crop-fit="COVER"]').click();
       assert.equal(await mode.getAttribute("aria-pressed"),"true");
       await saved();
     }

@@ -246,10 +246,11 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии</a>}{brand}</div>
     </section>}
     {d.desktopChapters ? <div className={s.rows}>{rows}</div> : rows}
-    {!rehearsal && !thanks && <footer className={s.ending} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.ending} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <ClosingWreath text={h.FOOTER}/>
       <Names s={s} couple={d.couple}/>{brand}
       {edit?.("FOOTER")}
     </footer>}
+    {!rehearsal && !thanks && d.hideFooter && brand}
   </article>;
 }

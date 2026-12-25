@@ -64,7 +64,7 @@
   .editor .zoom button { background:var(--tint); touch-action:manipulation; }
   .editor .zoom button:disabled { opacity:.5; }
   .touchHint { display: inline; }
-  .editor .frame { -webkit-touch-callout: none; grid-row:3; }
+  .editor .frame { -webkit-touch-callout: none; }
 }
 @media (hover: hover) {
   .editor .zoom button:enabled:hover, .editor .command:enabled:hover { background: var(--tint); }
@@ -74,8 +74,9 @@
   .zoom { gap: 5px; }
 }
 @media (max-width:879px) {
-  .editor .frame { grid-row:3; }
-  .editor .frame[data-cover-crop-frame="mobile"] { width:min(88%,clamp(136px, calc((100svh - 470px - env(safe-area-inset-bottom)) * .46), 268px)); }
+  .editor .frame { order:1; }
+  .editor .zoom, .editor .note, .editor .caption { order:2; }
+  .editor .frame[data-cover-crop-frame="mobile"] { width:min(100%, 390px); }
   .editor .note { gap:6px; }
 }
 .editor .frame > [data-composer-stage] { pointer-events:none; min-height:0; height:100%; aspect-ratio:auto; }

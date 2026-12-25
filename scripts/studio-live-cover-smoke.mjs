@@ -96,7 +96,6 @@ try {
   await ownerCover(page).and(page.locator('[data-composer-shade="DEEP"]')).waitFor();
   await page.getByRole("group", {name: "Размер кадра"}).getByRole("button", {name: "Компьютер"}).click();
   await ownerCover(page).and(page.locator('[data-composer-device="desktop"]')).waitFor();
-  await page.locator('[data-crop-fit="COVER"]').click();
   await page.locator('[data-crop-zoom-step="1"]').click();
   await page.locator('[data-save-state="saved"]').waitFor();
   const writes = [];

@@ -73,7 +73,7 @@ export function Countdown({s,start,title,background,headingProps,timerProps}:{s:
   const sec=left??0;
   const parts=[Math.floor(sec/86400),Math.floor(sec/3600)%24,Math.floor(sec/60)%60,sec%60];
   return <div className={s.count}>
-    <h2 {...headingProps}>{left===0?"День настал!":title}</h2>
+    {title !== null && <h2 {...headingProps}>{left===0?"День настал!":title}</h2>}
     <div role="timer" className={s.lamps} {...timerProps}>{parts.map((n,i)=>{
       const form=plural.select(n);
       return <div key={i} style={{backgroundImage:background?.(i)}}>

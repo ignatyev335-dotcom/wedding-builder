@@ -19,6 +19,7 @@ export type Invitation = {
   portrait?: Portrait;
   mobilePortrait?: Portrait;
   greeting: string;
+  hideFooter?: boolean;
   headings?: BlockHeadings;
   message: string;
   countdown: string;

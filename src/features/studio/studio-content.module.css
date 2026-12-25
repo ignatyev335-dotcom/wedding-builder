@@ -4,7 +4,7 @@
   gap: 24px;
   hyphens: none;
 }
-.wedding, .closing {
+.wedding {
   display: grid;
   gap: 16px;
   min-width: 0;
@@ -14,7 +14,7 @@
   font: italic 400 1.12em/.95 var(--pz-italic);
   letter-spacing: -.045em;
 }
-.wedding > div, .closing, .after {
+.wedding > div, .after {
   min-width: 0;
   padding: var(--workspace-pad);
   border: 1px solid var(--rule);
@@ -30,7 +30,7 @@
 }
 @container editor (max-width: 349px) {
   .when { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .wedding > div, .closing { padding: 12px; }
+  .wedding > div { padding: 12px; }
 }
 .sections { min-width: 0; }
 .toolbar {

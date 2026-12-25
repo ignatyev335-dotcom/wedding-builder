@@ -67,6 +67,12 @@ test("only successful saves to a live invitation automatically replace its guest
     assert.deepEqual((await content(id)).blockHeadings,{FOOTER:"Ждём вас!"});
     await publish(id);
     assert.deepEqual((await live(id)).blockHeadings,{FOOTER:"Ждём вас!"});
+    assert.equal((await save(id,{hiddenBlocks:["FOOTER"]})).status,200);
+    assert.deepEqual((await live(id)).hiddenBlocks,["FOOTER"]);
+    assert.equal((await live(id)).blockHeadings?.FOOTER,undefined);
+    assert.equal((await content(id)).blockHeadings.FOOTER,"Ждём вас!");
+    assert.equal((await save(id,{hiddenBlocks:[]})).status,200);
+    assert.equal((await live(id)).blockHeadings.FOOTER,"Ждём вас!");
     assert.equal((await save(id,{blockHeadings:{FOOTER:"я".repeat(49)}})).status,400);
     assert.equal((await save(id,{blockHeadings:{FOOTER:" "}})).status,200);
     assert.equal((await live(id)).blockHeadings,undefined);

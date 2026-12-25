@@ -43,7 +43,7 @@ function Inside(){
     ['Дресс-код','«Летние оттенки» каждый представляет по-своему. Покажите палитру и пару примеров нарядов, чтобы гостям было проще выбрать свой.']
   ]
   return <section className="inside wrap">
-    <div><small>Внутри приглашения</small><h2>От вашей истории<br/><em>до дресс-кода</em></h2>
+    <div><h2>От вашей истории<br/><em>до дресс-кода</em></h2>
       <div className="categories">{chapters.map(([name],i)=><button key={name} onClick={()=>choose(i)} aria-pressed={i===chapter}>{name}</button>)}</div>
       <p>{chapters[chapter][1]}</p>
       <a className="under" href={'/demo/golubaya-gortenziya'} target="_blank" rel="noopener">Открыть приглашение <ArrowUpRight/></a>
@@ -67,7 +67,7 @@ function Replies(){
   const response=step===2?'Придёт':step===3?'Не придёт':'Ждём ответ'
   const detail=step===2?meal+' · '+(ride?'Нужен трансфер':'Приедет сама'):''
   return <section className="replies" id="how" data-product-section="how">
-    <div className="story" id="send"><small>Именные приглашения</small>
+    <div className="story" id="send">
       <h2>Кто <em>придёт на свадьбу?</em></h2>
       <p>В семейный чат отправьте общую ссылку. А по личной ссылке Марина увидит своё имя, и ей не придётся вводить его в анкете.</p>
       <p>Ответьте за Марину и посмотрите, как изменится список гостей.</p>
@@ -96,7 +96,7 @@ function Schedule({date}:{date:string}){
   const events=crew?[['14:00','Координатор','Проверить рассадку и карточки на столах'],['15:30','Фотограф','Снять зал до приезда гостей'],['16:45','Ведущий','Проводить гостей на церемонию']]:
     [['16:00','Встреча в саду','Лимонад и фотографии с близкими'],['17:00','Церемония','У большой липы, за верандой'],['18:00','Ужин','В главном зале усадьбы']]
   return <section className="schedule wrap">
-    <div><small>Программа дня</small><h2>Одна свадьба.<br/><em>Два расписания</em></h2>
+    <div><h2>Одна свадьба.<br/><em>Два расписания</em></h2>
     <p>Гостям покажите время церемонии и ужина. Фотографу, ведущему и координатору отправьте отдельную ссылку с планом работы.</p>
     <div className="plan-toggle"><button aria-pressed={!crew} onClick={()=>show(false)}>Для гостей</button><button aria-pressed={crew} onClick={()=>show(true)}><LockKeyhole/>Для команды</button></div></div>
     <div className="dayplan" aria-live="polite"><small>{crew?'Закрытый план':'В приглашении'} · {date}</small>
@@ -108,7 +108,7 @@ function Schedule({date}:{date:string}){
 function Tools(){
   const [current,select]=useState(0)
   return <section className="tools wrap" id="tools">
-    <div><small>12 инструментов для пары</small><h2>Подготовка <em>к свадьбе</em></h2>
+    <div><h2>Подготовка <em>к свадьбе</em></h2>
       <p>Сравните площадки, спланируйте бюджет и рассадите гостей за столами. Сохраните расчёты в кабинете, чтобы вернуться к ним позже.</p>
       <Link className="under" href="/tools" prefetch={false}>Все инструменты <ArrowUpRight/></Link>
     </div>
@@ -126,7 +126,7 @@ export function Journey({ready,date,names,hasDate,onStart,covers}:{ready:boolean
     <Schedule date={date}/>
     <Tools/>
     <section className="album" id="after" data-product-section="after"><Image unoptimized width={720} height={720} loading="lazy" src="/atelier/album.webp" alt="Молодожёны на прогулке у озера"/>
-      <div><small>После свадьбы</small><h2>Спасибо, что<br/><em>были рядом</em></h2>
+      <div><h2>Спасибо, что<br/><em>были рядом</em></h2>
       <p>Когда фотографии будут готовы, добавьте пару тёплых слов и ссылку на альбом. Гостям достаточно снова открыть приглашение.</p>
       <a className="under" target="_blank" rel="noopener" href={'/demo/in-frame/after-wedding'}>Посмотреть пример <ArrowUpRight/></a></div>
     </section>

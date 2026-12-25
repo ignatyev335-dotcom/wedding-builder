@@ -120,7 +120,7 @@ function Note({ label, value, change, limit, placeholder, rows = 4 }: {
 }
 
 function Switch({ label, enabled, change, code }: {
-  label: string; enabled: boolean; change: (button: HTMLButtonElement) => void; code?: ContentBlockCode;
+  label: string; enabled: boolean; change: (button: HTMLButtonElement) => void; code?: ContentBlockCode | "FOOTER";
 }) {
   return <button type="button" className={s.toggle} aria-label={label} data-block-switch={code}
     role="switch" aria-checked={enabled} onClick={(event) => change(event.currentTarget)}><span/></button>;
@@ -290,6 +290,8 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   const [moved, setMoved] = useState("");
   const order = designOrder(v);
   const preset = designPreset(v.currentTheme === "EDITORIAL" ? v.photoComposer?.edition : undefined);
+  const rows: (ContentBlockCode | "FOOTER")[] = v.currentTheme === "EDITORIAL" && v.photoComposer?.edition
+    ? [...order, "FOOTER"] : order;
   const movable = order.filter(code => !preset.pinned.includes(code));
   const drag = useSectionDrag(movable, move);
   const { dragged, over } = drag;
@@ -325,11 +327,6 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
     }
     const node = root.querySelector<HTMLElement>('[data-studio-block="' + selected + '"]');
     if (!node) return;
-    if (selected === "FOOTER") {
-      node.querySelector("input")?.focus({ preventScroll: true });
-      reveal(node, "nearest");
-      return;
-    }
     if (!node.contains(document.activeElement)) {
       node.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
     }
@@ -370,12 +367,15 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
       <h2 tabIndex={-1} className={c.toolbar}>{family ? "Главы книги" : "Разделы"}</h2>
       <span className={s.visuallyHidden} role="status">{moved}</span>
       <div className={`${s.list} ${c.list}`}>
-        {order.map(code => {
-          const index = movable.indexOf(code);
+        {rows.map(code => {
+          const footer = code === "FOOTER";
+          const index = footer ? -1 : movable.indexOf(code);
           const active = blockEnabled(v, code);
-          const title = titles[code];
+          const title = footer ? "Финальная фраза" : titles[code];
           const shown = code === selected;
-          const note = sectionNote(v, code, previewSections);
+          const note = footer
+            ? !active ? "Скрыта от гостей" : previewSections?.includes("POST_WEDDING") ? "Скрыта после свадьбы" : null
+            : sectionNote(v, code, previewSections);
           const id = prefix + code;
           const options = moveOptions === code;
           const edge = dragged && over === code
@@ -387,7 +387,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
               data-movable={index < 0 ? undefined : ""} data-drop-edge={edge}
               data-dragging={dragged === code || undefined}>
               <div className={`${s.row} ${c.summary}`}>
-                {index < 0 ? <span className={c.drag} title="Закреплено под обложкой" style={{cursor:"default"}}><LockKeyhole size={15}/></span> :
+                {footer || index < 0 ? <span className={c.drag} title={footer ? "Закреплено в конце" : "Закреплено под обложкой"} style={{cursor:"default"}}><LockKeyhole size={15}/></span> :
                 <button type="button" className={c.drag} data-block-drag={code}
                   aria-label={"Переместить раздел «" + title + "»"} aria-pressed={options}
                   aria-keyshortcuts="ArrowUp ArrowDown" title="Перетащите или нажмите для перемещения"
@@ -414,7 +414,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                       {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
                         {v.colorPalette.map((color, index) => <i key={index} style={{ backgroundColor: color }}/>)}
                       </span>}
-                      {note || (!shown && code !== "COUNTDOWN" && v.blockHeadings?.[code]?.trim()) || sectionSummary(v, code)}
+                      {note || (!shown && code !== "COUNTDOWN" && v.blockHeadings?.[code]?.trim()) || (footer ? "В конце приглашения" : sectionSummary(v, code))}
                     </small>
                   </span>
                   <ChevronDown size={16}/>
@@ -426,7 +426,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                     if (!active && !shown) select(code, button);
                   }}/>
               </div>
-              {options && !dragged && <div className={c.moveOptions}>
+              {!footer && options && !dragged && <div className={c.moveOptions}>
                 <button type="button" disabled={index === 0} onClick={() => step(code, -1)}>
                   <ArrowUp size={16}/> Выше
                 </button>
@@ -436,7 +436,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
               </div>}
               {shown && <div className={`${s.inset} ${c.form}`} id={id}>
                 {!active && <p className={c.note}>Включите раздел, когда будете готовы показать его гостям.</p>}
-                <BlockForm code={code} state={v} go={go}/>
+                {footer ? <ChapterHeading code="FOOTER"/> : <BlockForm code={code} state={v} go={go}/>}
                 {!note && <button className={c.preview} data-block-preview={code} type="button"
                   onClick={() => preview(code)}><Eye size={16}/> В приглашении</button>}
               </div>}
@@ -446,13 +446,6 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
       </div>
     </section>
 
-    {v.currentTheme === "EDITORIAL" && v.photoComposer?.edition && <section className={c.closing}
-      data-studio-block="FOOTER" onFocus={() => focus("FOOTER")}>
-      <ChapterHeading code="FOOTER"/>
-      <button className={c.preview} data-block-preview="FOOTER" type="button" onClick={() => preview("FOOTER")}>
-        <Eye size={16}/> В приглашении
-      </button>
-    </section>}
     <div className={c.after}>
       <Route click={() => go("after")} icon={<Heart size={17}/>}>После свадьбы</Route>
     </div>

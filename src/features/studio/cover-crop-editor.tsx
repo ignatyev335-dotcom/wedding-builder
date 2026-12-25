@@ -13,7 +13,7 @@ import Image from "next/image";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import {
   centeredCrop, coverFrameRatio, cropFit, cropOverflow, cropPosition, cropZoom,
-  moveCoverCrop, photoPalettes, wholePhotoCrop, type CoverCrop, type Point,
+  moveCoverCrop, photoPalettes, type CoverCrop, type Point,
 } from "@/features/constructor/lib/photo-composer";
 import s from "./cover-crop-editor.module.css";
 
@@ -68,7 +68,6 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const hint = useId();
   const current = value ?? centeredCrop;
   const preview = draft ?? current;
-  const nameMode = blue ? { onPhoto: current.onPhoto } : {};
   const blueRatio = preview.onPhoto ? (device==="mobile" ? "316 / 464" : "1216 / 463") : (device==="mobile" ? "5 / 4" : "1.6");
   const position = cropPosition(preview);
   const percent = Math.round(cropZoom(preview) * 100);
@@ -172,12 +171,6 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       <button type="button" disabled={locked} aria-pressed={!current.onPhoto} onClick={()=>update({...current,onPhoto:false})}>Имена отдельно</button>
       <button type="button" disabled={locked} aria-pressed={!!current.onPhoto} onClick={()=>update({...current,onPhoto:true})}>Имена на фото</button>
     </div>}
-    <div className={s.modes} role="group" aria-label="Как разместить фото">
-      <button type="button" disabled={locked} aria-pressed={contained} data-crop-fit="CONTAIN"
-        onClick={() => update({ ...wholePhotoCrop, ...nameMode })}>Целиком</button>
-      <button type="button" disabled={locked} aria-pressed={!contained} data-crop-fit="COVER"
-        onClick={() => update({ ...centeredCrop, ...nameMode, fit: "COVER", zoom: 1 })}>{casket ? "По рамке" : "Заполнить экран"}</button>
-    </div>
     <div className={s.zoom} role="group" aria-label="Масштаб фото">
       <button type="button" data-crop-zoom-step="-1" aria-label="Уменьшить фото"
         disabled={locked || percent <= 100} onClick={() => zoomTo(percent - 10)}>
@@ -273,16 +266,13 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
     </button>
     <div className={s.note}>
       <p id={hint}>{failed ? "Фото не открылось. Загрузите его ещё раз."
-        : casket ? "Двигайте снимок в рамке. Масштаб меняется двумя пальцами или кнопками." : whole ? <>
-          <span className={s.touchHint}>Разведите пальцы на фото или нажмите «+». Чтобы убрать поля, выберите «Заполнить экран».</span>
-          <span className={s.mouseHint}>Виден весь снимок. Чтобы убрать поля, выберите «Заполнить экран».</span>
-        </> : <>
+        : casket ? "Двигайте снимок в рамке. Масштаб меняется двумя пальцами или кнопками." : contained ? "Сохранён прежний кадр. Сбросьте его, чтобы заполнить рамку." : <>
         <span className={s.touchHint}>Меняйте масштаб двумя пальцами, двигайте фото одним.</span>
         <span className={s.mouseHint}>Подвиньте фото мышью или стрелками. Края могут обрезаться.</span>
       </>}</p>
       {!failed && <button type="button" className={s.command} data-crop-reset=""
-        disabled={disabled || (value?.x === .5 && value.y === .5 && percent === 100)}
-        onClick={() => update(value ? { ...value, ...centeredCrop, zoom: 1 } : centeredCrop)}>
+        disabled={disabled || (!contained && value?.x === .5 && value.y === .5 && percent === 100)}
+        onClick={() => update(value ? { ...value, ...centeredCrop, fit: "COVER", zoom: 1 } : centeredCrop)}>
         <RotateCcw size={15} aria-hidden="true" />{value ? "Сбросить" : "Применить кадр"}
       </button>}
     </div>

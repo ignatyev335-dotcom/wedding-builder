@@ -129,9 +129,10 @@ export function Zemlyanika({invitation:d, prefix, demo, edit, map, reply, rehear
       </div>
     </section>}
     <div className={s.rows} data-summer-chapters="">{rows}</div>
-    {!rehearsal && <footer className={s.final} id={prefix+"FOOTER"} data-vowly-block="FOOTER">
+    {!rehearsal && !d.hideFooter && <footer className={s.final} id={prefix+"FOOTER"} data-vowly-block="FOOTER">
       {!thanks && <><p>{h?.FOOTER || "До встречи!"}</p><div>{names}</div>{edit?.("FOOTER")}</>}
       {d.signature!==undefined && <Link prefetch={false} href="/">{d.signature || "Пара зовёт"}</Link>}
     </footer>}
+    {!rehearsal && d.hideFooter && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature || "Пара зовёт"}</Link>}
   </article>;
 }

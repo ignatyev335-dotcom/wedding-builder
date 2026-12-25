@@ -119,7 +119,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
         {extras("HERO")}{edit?.("HERO")}
       </section>)}
     {rows}
-    {!rehearsal && !thanks && <footer className={s.final} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>
       <div className={s.copy}><h2 {...part("FOOTER","title")}>{words("FOOTER","title",h?.FOOTER||"До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/></div>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

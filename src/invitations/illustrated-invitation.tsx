@@ -226,10 +226,11 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
       </div>
     </section>}
     {desktop ? <div className={s.rows}>{rows}</div> : rows}
-    {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.signoff} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <small className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "С любовью"}</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
       {edit?.("FOOTER")}
     </footer>}
+    {!rehearsal && !thanks && d.hideFooter && d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
   </article>;
 }

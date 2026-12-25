@@ -183,6 +183,7 @@ export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
         {scenes[code][1]}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && !thanks && <footer data-vowly-block="FOOTER" id={prefix+"FOOTER"}><h2 className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</h2><p><Names s={s} couple={d.couple}/></p>{brand}{print("sunset")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !thanks && !d.hideFooter && <footer data-vowly-block="FOOTER" id={prefix+"FOOTER"}><h2 className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "До встречи!"}</h2><p><Names s={s} couple={d.couple}/></p>{brand}{print("sunset")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !thanks && d.hideFooter && brand}
   </article>;
 }

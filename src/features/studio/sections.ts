@@ -73,11 +73,11 @@ export function studioDestination(siteId: TabParam, tab?: TabParam, section?: Ta
   return "/builder/" + id + (page === "content" ? "" : "?tab=" + page + detail);
 }
 
-export function isModule(code: ContentBlockCode): code is BuilderModule {
+export function isModule(code: ContentBlockCode | "FOOTER"): code is BuilderModule {
   return optionalModules.some(module => module === code);
 }
 
-export function blockEnabled(state: WeddingBuilderData, code: ContentBlockCode) {
+export function blockEnabled(state: WeddingBuilderData, code: ContentBlockCode | "FOOTER") {
   return isModule(code) ? state.moduleVisibility[code] : !state.hiddenBlocks?.includes(code);
 }
 

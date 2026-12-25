@@ -27,7 +27,8 @@ try {
     await names.last().fill("Глеб");
     assert.equal(await closing.locator("span").count(), 0, "sample date leaked");
     await trial.getByLabel("Дата свадьбы").fill("2031-07-14");
-    await page.getByRole("button", {name:"На берегу", exact:true}).click();
+    assert.equal(await page.locator("main .paper").count(), 1);
+    assert.equal(await page.locator("#designs").count(), 0);
     assert.match(await page.locator(".scene").textContent(), /Ладаи Глеб/);
     assert.match(await closing.innerText(), /14 июля 2031/);
     await names.last().fill(" ");
@@ -56,7 +57,7 @@ try {
     assert.equal(await page.locator('input[name="partnerTwoName"]').inputValue(), "Глеб");
     assert.equal(await page.locator('input[name="weddingDate"]').inputValue(), "2031-07-14");
     assert.equal(new URL(page.url()).pathname, "/create");
-    assert.equal(new URL(page.url()).searchParams.get("theme"), "more-na-dvoih");
+    assert.equal(new URL(page.url()).searchParams.get("theme"), "in-frame");
     assert.equal(await page.locator('input[name="acceptedTerms"]').isChecked(), false);
     assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);
     assert.deepEqual(unexpected, [], "preview and transfer must not create invitations");

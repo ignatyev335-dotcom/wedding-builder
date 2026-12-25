@@ -121,7 +121,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
         {edit?.("HERO")}
       </section>)}
     {rows}
-    {!rehearsal && !thanks && <footer className={s.final} {...backgroundProps(layout,"FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...backgroundProps(layout,"FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <h2 {...layer("FOOTER","title")}>{heading("FOOTER")}</h2><em {...layer("FOOTER","caption")}>{names}</em>
       {strip.length>0 && <div className={s.print} {...layer("FOOTER","picture")}><Snapshot frame={strip[strip.length-1]}/></div>}
       <Decals block="FOOTER" layout={layout}/>

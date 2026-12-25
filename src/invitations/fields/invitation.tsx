@@ -123,10 +123,11 @@ export function FieldsInvitation({invitation:d,prefix,album,map,reply,edit,rehea
     {chapters.map(code=><section className={s.scene} data-vowly-block={code} key={code} id={prefix+code}>
       {scenes[code]}{edit?.(code)}
     </section>)}
-    {!rehearsal && !thanks && <footer className={s.signoff} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.signoff} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <small className={h.FOOTER ? closing.line : undefined}>{h.FOOTER || "С любовью"}</small><p>{names}</p>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
       {edit?.("FOOTER")}
     </footer>}
+    {!rehearsal && !thanks && d.hideFooter && d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
   </article>;
 }

@@ -71,7 +71,7 @@ export function PaperInvitation({invitation:d,edit,prefix,demo,reply,map,choose,
       {choose&&<button type="button" className={s.change} onClick={choose}>Пример фото</button>}{edit?.("HERO")}
     </section>)}
     {rows}
-    {!rehearsal&&!thanks&&<footer className={s.final} id={prefix+"FOOTER"} data-vowly-block="FOOTER">
+    {!rehearsal&&!thanks&&!d.hideFooter && <footer className={s.final} id={prefix+"FOOTER"} data-vowly-block="FOOTER">
       <h2>{h?.FOOTER||"До встречи!"}</h2>{edit?.("FOOTER")}</footer>}
     {!rehearsal&&d.signature!==undefined&&<Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}
   </article>;
