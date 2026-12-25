@@ -50,13 +50,13 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
 
 test("only the current release may create new invitations", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren"]);
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka"]);
   for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
-    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
+    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
     for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
       assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
     }
@@ -225,6 +225,7 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
     ["SWEET", "1", "1"],
     ["RIVIERA", "388 / 568", "384 / 357"],
     ["BLUE", "5 / 4", "1.6"],
+    ["PARTY", "1", "1"],
     ["LILAC", "4 / 5", "4 / 5"],
     ["HYDRANGEA", "510 / 530", "866 / 575"],
     ["MEADOW", "1 / 1.16", "1.2 / 1"],

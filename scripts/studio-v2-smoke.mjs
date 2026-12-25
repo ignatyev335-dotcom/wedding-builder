@@ -68,7 +68,7 @@ try {
     const edition = [389,1330].includes(width) ? "hydrangea" : [393,1320].includes(width) ? "blue" : [396,768,1024,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
       : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
       : [360,375,1366,1380].includes(width) ? "sea" : "duet";
-    const slug = {lilac:"mayskaya-siren",hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
+    const slug = {party:"svadebnaya-vecherinka",lilac:"mayskaya-siren",hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "riviera" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -80,7 +80,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="hydrangea") {
       const sample=await browser.newPage({baseURL:origin.origin,viewport:{width,height:844},reducedMotion:"reduce"});

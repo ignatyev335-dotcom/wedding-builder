@@ -5,6 +5,7 @@ import { MinimalCard } from "@/invitations/duet/minimal";
 import { KadrCard } from "@/invitations/kadr/card";
 import { BlueCard } from "@/invitations/blue/card";
 import { HydrangeaCard } from "@/invitations/hydrangea/card";
+import { PartyCard } from "@/invitations/party/card";
 import { LilacCard } from "@/invitations/lilac/card";
 import { RivieraCard } from "@/invitations/riviera/card";
 import { SweetCard } from "@/invitations/sweet/card";
@@ -163,6 +164,7 @@ export function InvitationCover({
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard layout={templateLayout} first={first} second={second} date={weddingDate} photos={[image||mobilePhoto,...stripPhotos??[]]}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "BLUE") return <BlueCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "HYDRANGEA") return <HydrangeaCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "PARTY") return <PartyCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "LILAC") return <LilacCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "RIVIERA") return <RivieraCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SWEET") return <SweetCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;

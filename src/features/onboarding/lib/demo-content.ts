@@ -16,6 +16,7 @@ export type DemoCover = {name?:string;first:string;second:string;date:string;pho
 
 const afterPhotos:Record<string,string> = {
   "golubaya-gortenziya":"/invitations/hydrangea/evening.webp",
+  "svadebnaya-vecherinka":"/invitations/party/night.webp",
   "mayskaya-siren":"/invitations/lilac/evening.webp",
   "siniy-chas":"/invitations/blue/partyPhoto.webp",
   "barhatny-sezon":"/invitations/riviera/dance-floor.webp",
@@ -28,6 +29,7 @@ const afterPhotos:Record<string,string> = {
 };
 const afterText:Record<string,string> = {
   "golubaya-gortenziya":"Спасибо за тёплые слова и танцы до темноты. Мы собрали фотографии и хотим снова разделить этот день с вами.",
+  "svadebnaya-vecherinka":"Так и не выяснили, кто первым вышел на танцпол. Зато помним, как последнюю песню пели все вместе. Спасибо вам за этот вечер!",
   "mayskaya-siren":"Сирень уже отцвела, а мы всё ещё танцуем на кухне под песни с нашей свадьбы. Спасибо, что были рядом!",
   "siniy-chas":"Мы до сих пор слышим, как вы пели на причале.",
   "barhatny-sezon":"Весь обратный путь мы читали ваши открытки. Теперь у нас есть планы на десять лет вперёд.",

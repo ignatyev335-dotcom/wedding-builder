@@ -126,7 +126,7 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
 test("all widths follow one chapter order including hidden and moved blocks", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes } = await import("@/entities/wedding/model");
-  for (const slug of ["mayskaya-siren","svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
+  for (const slug of ["svadebnaya-vecherinka","mayskaya-siren","svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const standard = render([...contentBlockCodes]);
@@ -155,13 +155,14 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "siniy-chas", "Синий час"],
     ["EDITORIAL", "golubaya-gortenziya", "Голубая гортензия"],
     ["EDITORIAL", "mayskaya-siren", "Майская сирень"],
+    ["EDITORIAL", "svadebnaya-vecherinka", "Свадебная вечеринка"],
   ]);
   assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
 });
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
-  for (const [slug, edition] of [["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","BLUE"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","VINYL"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
+  for (const [slug, edition] of [["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","BLUE"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","VINYL"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     assert.equal(editionForSlug(slug), edition);
     assert.equal(fixedSlug(demo.photoComposer.edition), slug);
@@ -184,7 +185,7 @@ test("Zemlyanika keeps its own artwork and uses portraits only in the demo", asy
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 41);
+  assert.equal(editorialThemes.length, 42);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);
@@ -214,4 +215,16 @@ test("Вдвоём uses the fixed minimalist edition and preserves saved Duet li
   assert.equal(rendererFor(demo), "duet");
   assert.equal(fixedSlug("DUET"), undefined);
   assert.equal(rendererFor({...demo,photoComposer:{edition:"DUET"}}), "duet");
+});
+
+test("Party keeps the guest itinerary when the portrait is removed and has an independent thank-you scene", async () => {
+  const { showcase } = await import("@/features/onboarding/lib/demo-content");
+  const theme = editorialThemes.find(t => t.slug === "svadebnaya-vecherinka");
+  const data = showcase(theme);
+  const plain = showcase(theme, {count:0});
+  assert.equal(data.coverPhoto, "/invitations/party/couple.webp");
+  for (const key of ["coverPhoto","heroImageDesktop","heroImageMobile"]) assert.equal(plain[key], null);
+  for (const key of ["partnerOneName","partnerTwoName","blockOrder","timelineEvents","weddingDate"])
+    assert.deepEqual(plain[key], data[key]);
+  assert.equal(showcase(theme, {}, true).postWeddingHeroImage, "/invitations/party/night.webp");
 });

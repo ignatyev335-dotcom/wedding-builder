@@ -13,7 +13,7 @@ const square = { mobile: "1", desktop: "1" };
 const frames: Record<Exclude<CoverEdition, CanvasSlug | undefined>, Ratio> = {
   DUET: coverFrameRatio, FIELDS: coverFrameRatio, AMALFI: coverFrameRatio,
   OPERA: coverFrameRatio, UZOR: coverFrameRatio, UZOR7: coverFrameRatio, KADR: coverFrameRatio,
-  MINIMAL: portrait, ZEMLYANIKA: portrait, SWEET: square, VINYL: square,
+  MINIMAL: portrait, ZEMLYANIKA: portrait, SWEET: square, VINYL: square, PARTY: square,
   BLUE: { mobile: "5 / 4", desktop: "1.6" },
   LILAC: { mobile: "4 / 5", desktop: "4 / 5" },
   HYDRANGEA: { mobile: "510 / 530", desktop: "866 / 575" },
@@ -39,7 +39,7 @@ export function coverFrame(edition: CoverEdition, device: CoverDevice, onPhoto =
   const borderRadius = edition === "RIVIERA"
     ? mobile ? "50% 50% 0 0 / 35% 35% 0 0" : "50% 50% 0 0 / 36% 36% 0 0"
     : edition === "ZEMLYANIKA" ? "49%" : undefined;
-  return { aspectRatio, borderRadius, namePlacement, filter: edition === "FLASH" ? "grayscale(1)" : undefined };
+  return { aspectRatio, borderRadius, namePlacement, filter: edition === "FLASH" || edition === "PARTY" ? "grayscale(1)" : undefined };
 }
 
 export function coverPortrait(edition: CoverEdition, url: string, value: CoverCrop | undefined,

@@ -7,6 +7,7 @@ const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMI
 
 try {
   for (const [slug, width, reducedMotion] of [
+    ["svadebnaya-vecherinka", 390, "no-preference"],
     ["mayskaya-siren", 390, "no-preference"],
     ["golubaya-gortenziya", 389, "no-preference"],
     ["siniy-chas", 393, "no-preference"],

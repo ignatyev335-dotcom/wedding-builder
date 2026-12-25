@@ -24,7 +24,7 @@ export function programArt(theme:Theme, icon:Drawing) {
     const cutout:Partial<Record<Drawing,string>>={vows:"rings", dance:"phones", party:"mirror", heart:"charm", neutral:"glint"};
     return cutout[icon] ? "/invitations/vinyl/"+cutout[icon]+".webp" : undefined;
   }
-  if (theme==="riviera" || theme==="blue" || theme==="hydrangea") return "/invitations/"+theme+"/"+icon+".webp";
+  if (theme==="party" || theme==="riviera" || theme==="blue" || theme==="hydrangea") return "/invitations/"+theme+"/"+icon+".webp";
   if (theme==="paper") return "/invitations/paper/"+icon+".webp";
   if (theme==="meadow" && icon==="neutral") return "/invitations/meadow/sparks.svg";
   if (theme==="meadow") return "/invitations/meadow/"+(icon==="heart"?"love":icon)+".webp";
