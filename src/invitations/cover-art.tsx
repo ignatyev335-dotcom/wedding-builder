@@ -5,9 +5,10 @@ import type { CoverDevice, CoverEdition } from "@/invitations/cover-frame";
 
 export function CoverArt({ edition, device }: { edition: CoverEdition; device: CoverDevice }) {
   return <>
-  {edition === "LILAC" && <Image alt="" src="/invitations/lilac/branch.webp" width={418} height={418}
-    unoptimized draggable={false} style={{position:"absolute",pointerEvents:"none",transform:"rotate(11deg)",height:"auto",
-      ...(device==="mobile"?{width:"64%",right:"-7%",top:"56%"}:{width:"65.38%",right:"-1.92%",bottom:"-6.15%"})}}/>}
+  {edition === "LILAC" && <span aria-hidden="true" style={{
+    position:"absolute",pointerEvents:"none",width:"100%",left:0,bottom:0,height:"36%",overflow:"hidden",
+  }}><Image alt="" src="/invitations/lilac/veil.webp" width={1024} height={970} unoptimized draggable={false}
+    style={{width:"100%",height:"auto",mask:"url(/invitations/lilac/veil-mask.svg) center/100% 100% no-repeat"}}/></span>}
   {edition === "HYDRANGEA" && <span aria-hidden="true" data-lace-window="" style={{
     position:"absolute",inset:0,pointerEvents:"none",
     background:device==="mobile" ? "url(/invitations/hydrangea/lace.webp) center top / 100% auto no-repeat"

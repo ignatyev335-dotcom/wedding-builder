@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="970" viewBox="0 0 1024 970">
+  <!-- Follow the translucent ribbon, deckled paper and leaves above the portrait. -->
+  <path fill="white" d="M0 1 Q140 30 125 202
+    Q182 181 210 191 L255 188 284 191 331 207 390 237 439 249 481 238
+    L484 241 Q493 121 568 161 Q595 174 627 130
+    C691 -3 801 -15 806 90 Q811 61 829 55 Q807 35 805 0 Q890 8 913 43
+    L936 73 962 54 Q943 20 977 13 Q1002 16 1024 0 V970 H0 V386
+    C15 306 126 222 106 133 Q87 78 0 66 Z"/>
+</svg>
