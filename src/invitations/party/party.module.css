@@ -14,7 +14,7 @@
 .page :is(section,footer),.hero,.chapter>:first-child{display:block;position:relative;min-width:0}
 .page :is(h1,h2,h3,p,figure,ol),.headline{margin:0;padding:0}
 .page :is(h2,.note h1){
-  font:800 clamp(25px,9cqw,60px)/1.12 PartyDisplay,var(--theme-body);text-transform:lowercase;letter-spacing:-.028em;word-spacing:.08em;
+  font:800 clamp(25px,9cqw,60px)/1.12 PartyDisplay,var(--theme-body);text-transform:none;letter-spacing:-.028em;word-spacing:.08em;
   text-wrap:balance;color:inherit;margin:0 auto .42em
 }
 .page h3{font:700 1.36em/1.12 var(--theme-body);letter-spacing:-.045em;margin-bottom:.3em}
@@ -72,6 +72,7 @@
 .month:before{background-image:url(/invitations/party/calendar.webp)}
 .month>div{position:absolute;inset:28.5% 18.5% 16.5% 12.9%;display:flex;flex-direction:column;justify-content:center}
 .page .month h2{font-size:5.8cqw;margin:0 auto .35em}
+.month h2::first-letter{text-transform:uppercase}
 .month table{table-layout:fixed;width:100%;font-size:4.75cqw;line-height:1.68;font-variant-numeric:tabular-nums}
 .month th{font-weight:680;font-size:.84em}
 .month th:nth-last-child(-n+2){color:#1537b3}
