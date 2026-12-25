@@ -10,6 +10,7 @@ import { GardenInvitation } from "@/invitations/garden/invitation";
 import { KadrInvitation } from "@/invitations/kadr/invitation";
 import { BlueInvitation } from "@/invitations/blue/invitation";
 import { HydrangeaInvitation } from "@/invitations/hydrangea/invitation";
+import { LilacInvitation } from "@/invitations/lilac/invitation";
 import { RivieraInvitation } from "@/invitations/riviera/invitation";
 import { SweetInvitation } from "@/invitations/sweet/invitation";
 import { VinylInvitation } from "@/invitations/vinyl/invitation";
@@ -58,6 +59,7 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
     case "MEADOW": return <MeadowInvitation {...props}/>;
     case "KADR": return <KadrInvitation {...props} layout={stripLayout ?? undefined} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "HYDRANGEA": return <HydrangeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "LILAC": return <LilacInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "BLUE": return <BlueInvitation {...props} onPhoto={onPhoto} onPhone={onPhone}
       exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "RIVIERA": return <RivieraInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;

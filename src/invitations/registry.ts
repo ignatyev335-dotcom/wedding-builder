@@ -2,7 +2,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
-  MINIMAL:"in-frame", WIND:"veter", SVET:"svet", KADR:"eshche-kadr", VINYL:"na-povtore", SWEET:"sladko", RIVIERA:"barhatny-sezon", BLUE:"siniy-chas", HYDRANGEA:"golubaya-gortenziya",
+  MINIMAL:"in-frame", WIND:"veter", SVET:"svet", KADR:"eshche-kadr", VINYL:"na-povtore", SWEET:"sladko", RIVIERA:"barhatny-sezon", BLUE:"siniy-chas", LILAC:"mayskaya-siren", HYDRANGEA:"golubaya-gortenziya",
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
   GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika", PAPER:"bumazhnaya-skazka",
 } as const;
@@ -11,7 +11,7 @@ const savedAliases = { AMALFI:"LIMONAIA", FIELDS:"MEADOW", UZOR:"UZOR7" } as con
 
 type ComposerEdition = NonNullable<NonNullable<Selection["photoComposer"]>["edition"]>;
 const renderers = {
-  DUET:"duet", MINIMAL:"duet", KADR:"kadr", HYDRANGEA:"hydrangea", BLUE:"blue",
+  DUET:"duet", MINIMAL:"duet", KADR:"kadr", LILAC:"lilac", HYDRANGEA:"hydrangea", BLUE:"blue",
   RIVIERA:"riviera", SWEET:"sweet", VINYL:"vinyl", SVET:"svet", SEA:"sea",
   FLASH:"flash", ORANGERIE:"orangerie", WIND:"wind", PAPER:"paper", ZEMLYANIKA:"zemlyanika",
   GARDEN:"garden", LIMONAIA:"limonaia", MEADOW:"meadow", OPERA:"opera", UZOR7:"uzor",
@@ -24,7 +24,7 @@ export function isEditorialRenderer(renderer: string): renderer is EditorialRend
   return editorialRenderers.has(renderer);
 }
 
-const inlineReply = new Set<EditorialRenderer>(["wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea"]);
+const inlineReply = new Set<EditorialRenderer>(["wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea","lilac"]);
 const openDemo = new Set<ComposerEdition>(["GARDEN","FLASH","PAPER","ZEMLYANIKA","ORANGERIE","SEA","MEADOW"]);
 
 export function inlineRsvp(renderer: ReturnType<typeof rendererFor>) {

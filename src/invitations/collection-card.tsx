@@ -4,6 +4,7 @@ import { MinimalCard } from "./duet/minimal";
 import { KadrCard } from "./kadr/card";
 import { BlueCard } from "./blue/card";
 import { HydrangeaCard } from "./hydrangea/card";
+import { LilacCard } from "./lilac/card";
 import { RivieraCard } from "./riviera/card";
 import { SweetCard } from "./sweet/card";
 import { VinylCard } from "./vinyl/card";
@@ -18,6 +19,7 @@ export function CollectionCard({slug,cover,wide=false}:{slug:string;cover:DemoCo
   switch (slug) {
     case "siniy-chas":return <BlueCard {...props}/>;
     case "golubaya-gortenziya":return <HydrangeaCard {...props}/>;
+    case "mayskaya-siren":return <LilacCard {...props}/>;
     case "barhatny-sezon":return <RivieraCard {...props}/>;
     case "sladko":return <SweetCard {...props}/>;
     case "na-povtore":return <VinylCard {...props}/>;

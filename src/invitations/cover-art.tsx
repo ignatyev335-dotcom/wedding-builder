@@ -5,6 +5,9 @@ import type { CoverDevice, CoverEdition } from "@/invitations/cover-frame";
 
 export function CoverArt({ edition, device }: { edition: CoverEdition; device: CoverDevice }) {
   return <>
+  {edition === "LILAC" && <Image alt="" src="/invitations/lilac/branch.webp" width={418} height={418}
+    unoptimized draggable={false} style={{position:"absolute",pointerEvents:"none",transform:"rotate(11deg)",height:"auto",
+      ...(device==="mobile"?{width:"64%",right:"-7%",top:"56%"}:{width:"65.38%",right:"-1.92%",bottom:"-6.15%"})}}/>}
   {edition === "HYDRANGEA" && <span aria-hidden="true" data-lace-window="" style={{
     position:"absolute",inset:0,pointerEvents:"none",
     background:device==="mobile" ? "url(/invitations/hydrangea/lace.webp) center top / 100% auto no-repeat"

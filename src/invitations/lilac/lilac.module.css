@@ -1,0 +1,147 @@
+@font-face{font-family:Lilac;src:url(../../features/constructor/ui/theme/fonts/cormorant-cyrillic-italic.woff2);font-style:italic;font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:Lilac;src:url(../../features/constructor/ui/theme/fonts/cormorant-latin-italic.woff2);font-style:italic;font-display:swap;unicode-range:U+0000-024F}
+.page,.card{
+  --theme-body:Georgia,"Times New Roman",serif;--pen:Lilac,Georgia,serif;
+  --theme-bg:#f8efe4;--theme-ink:#3a1c30;--theme-text:var(--theme-ink);--theme-accent:#60344f;--theme-muted:#735865;
+  --grain:url(/invitations/lilac/paper.webp);--lift:drop-shadow(3px 6px 5px #44283838);
+  container:invite / inline-size;isolation:isolate;position:relative;display:block;width:100%;overflow:clip;
+  background:linear-gradient(#fff8ef77,#fff8ef77),var(--grain) center/400px;
+  color:var(--theme-ink);font:400 18px/1.4 var(--theme-body);text-align:center;letter-spacing:normal;
+  overflow-wrap:anywhere;hyphens:none;-webkit-text-size-adjust:100%
+}
+.page :is(section,footer),.hero,.scene,.frame,.intro{position:relative;display:block;min-width:0;isolation:isolate}
+.page :is(h1,h2,h3,p,ol,figure),.headline{margin:0}
+.page :is(button,input,textarea,a,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.page p{white-space:pre-line;text-wrap:pretty;max-width:34em;margin-inline:auto}
+.page p+p{margin-top:.65em}
+.page :is(h2,.note h1),.page .chapter [data-vowly-block] h2{
+  font:italic 400 clamp(30px,10.1cqw,63px)/1.14 var(--pen);letter-spacing:-.04em;
+  text-wrap:balance;margin:0 auto .48em;color:inherit
+}
+.page h3,.program time{font:italic 400 1.53em/1.17 var(--pen)}
+.chapter,.final,.note{font-size:clamp(16px,4.7cqw,21px);padding:clamp(24px,8cqw,65px) 7%}
+.page .chapter{isolation:isolate}
+.page .chapter>*:first-child{position:relative}
+.page :is(.chapter,.final,.note) :is(h2,p,h3){position:relative;z-index:1}
+.page :is(.chapter,.final,.note) ::before,.page ::after,.branch{pointer-events:none}
+.frame{aspect-ratio:4/5;overflow:hidden;mask-image:linear-gradient(171deg,black 66%,transparent 87%)}
+.frame img{width:100%;height:100%;position:absolute;inset:0;max-width:none;display:block}
+.frame img:first-child:not(:only-child){display:none}
+.frame:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 70%,#fff5edaa),var(--grain);opacity:.42;clip-path:polygon(0 70%,6% 71%,10% 70%,15% 76%,22% 78%,29% 83%,36% 84%,42% 86%,80% 79%,100% 78%,100% 100%,0 100%)}
+.branch{position:absolute;right:-7%;top:70cqw;width:64%;aspect-ratio:1;background:url(/invitations/lilac/branch.webp) center/contain no-repeat;transform:rotate(11deg);filter:drop-shadow(1cqw 4cqw 1.4cqw #41253744)}
+.scene[data-portrait=false]{padding-top:68cqw}
+.scene[data-portrait=false] .branch{inset:-9cqw 9% auto;width:82%;background-image:url(/invitations/lilac/bouquet.webp);transform:rotate(168deg)}
+.intro{padding:7cqw 6% 1cqw}
+.headline,.names,.names>span{display:block;color:inherit;text-transform:none}
+.names{font:italic 400 21cqw/1 var(--pen);letter-spacing:-.048em;text-align:center;white-space:nowrap;hyphens:none}
+.names .and{font-size:.52em;line-height:.98}
+.label{font-size:4cqw}
+.card{height:100%}
+.card .frame{aspect-ratio:1.04}
+.card .branch{top:48cqw;width:53%}
+.card .names{font-size:16cqw}
+.card .intro{padding-top:3cqw}
+.page .chapter[data-vowly-block=WELCOME]{padding-top:3cqw;padding-bottom:20cqw}
+.welcome:before,.note:before{content:"";display:block;width:24%;height:8cqw;max-height:58px;background:url(/invitations/lilac/rings.webp) center/contain no-repeat;margin:0 auto 4cqw;filter:var(--lift)}
+.welcome:after,.date:after,.date:before,.program:before,.manor:after,.final:after,.dress:before,.wishes:before,.chapter [data-composition=pair]:after{
+  content:"";position:absolute;aspect-ratio:1;background:center/contain no-repeat;filter:var(--lift);z-index:-1
+}
+.welcome:after{width:60%;left:-24%;bottom:-34cqw;transform:rotate(-18deg);background-image:url(/invitations/lilac/ribbon.webp)}
+.date:before{left:-20%;top:-15cqw;width:39%;background-image:url(/invitations/lilac/cluster.webp)}
+.date:after{right:-26%;width:40%;top:-17cqw;transform:rotate(22deg);background-image:url(/invitations/lilac/ribbon.webp)}
+.month{margin:auto;max-width:500px}
+.month h2:first-letter{text-transform:uppercase}
+.page .welcome h2{font-size:clamp(26px,8cqw,52px)}
+.page .month h2{font-size:clamp(26px,8.2cqw,52px);margin-bottom:.65em}
+.month table{table-layout:fixed;width:100%;font-size:1.05em;line-height:1.8}
+.month th{font-weight:400;font-variant:small-caps;font-size:.86em}
+.month td{position:relative;isolation:isolate}
+.month td[aria-current]:before{content:"";position:absolute;inset:-8% -4%;background:url(/invitations/lilac/flower.webp) center/contain no-repeat;opacity:.72;z-index:-1;filter:var(--lift)}
+.count{margin:9cqw auto 0}
+.page .count h2{font-size:clamp(25px,8cqw,48px)}
+.lamps{display:grid;grid-template-columns:repeat(4,1fr);font-size:min(36cqw,176px);line-height:1.16}
+.lamps strong{display:block;font-family:var(--pen);font-weight:400;font-style:italic}
+.lamps span{display:block;font-size:clamp(11px,3.2cqw,16px);text-transform:uppercase;letter-spacing:.08em}
+.chapter [data-composition=pair]:after{background-image:url(/invitations/lilac/bouquet.webp);width:33%;left:-13%;bottom:1%;transform:rotate(50deg)}
+.page .chapter [data-composition=pair]{position:relative;overflow:visible;display:block;aspect-ratio:1.04;width:100%;max-width:555px;margin:auto}
+.page .chapter [data-composition=pair]>button{position:absolute;inset:0 auto auto 0;width:63%;height:83%;border:3px solid ivory;box-shadow:0 6px 18px #41253722}
+.page .chapter [data-composition=pair]>button:first-child{z-index:1;border-radius:50%;transform:rotate(6deg)}
+.page .chapter [data-composition=pair]>button:nth-child(2){inset:auto 0 2% auto;transform:rotate(5deg);width:48%;height:60%}
+.page .chapter [data-composition=pair][data-count="1"]>button{inset:0 12%;width:76%;height:100%;transform:none}
+.page .chapter [data-story]{margin-top:1em;font:inherit;color:inherit}
+.program ol{display:grid;gap:1.45em;text-align:left;margin:1.5em auto 0;padding-left:34%;position:relative;min-height:min(86cqw,440px);align-content:space-evenly}
+.program:before{left:0;top:15%;bottom:0;width:38%;left:-5%;aspect-ratio:auto;background-image:url(/invitations/lilac/stem.webp)}
+.program li{display:grid;grid-template-columns:1fr auto;align-items:center;column-gap:.6em}
+.program time{grid-row:1;grid-column:1}
+.symbol{grid-column:2;grid-row:1/3;opacity:.75}
+.manor{position:relative;aspect-ratio:1.32;margin-inline:-7%}
+.manor img{width:100%;height:100%;object-fit:cover;mask-image:radial-gradient(ellipse,black 53%,transparent 73%)}
+.manor:after{right:0;width:33%;bottom:-2%;background-image:url(/invitations/lilac/key.webp);z-index:0}
+.address p,.note p{margin-block:1em}
+.page .address a[data-map-route],.page .reply :global(.rsvp-navigation) button:last-child,.note>a,.note summary{
+  display:flex;gap:.45em;justify-content:center;align-items:center;width:fit-content;max-width:100%;min-height:48px;
+  background:#552c46;color:white;padding:.85em 1.6em;border:0;border-radius:3em;font:400 .95em/1.2 var(--theme-body);
+  text-decoration:none;margin:1em auto 0;cursor:pointer;box-shadow:0 4px 9px #3a15241c
+}
+.transfer:before,.faq:before,.reply:before{content:"";display:block;height:1px;width:36%;background:linear-gradient(90deg,transparent,#916e58,transparent);margin:0 auto 1.65em}
+.dress:before{width:40%;left:-23%;top:-9cqw;background-image:url(/invitations/lilac/cluster.webp);transform:rotate(-32deg)}
+.fabrics{position:relative;width:min(100%,520px);margin:1em auto;aspect-ratio:1.6}
+.fabrics span{position:absolute;top:0;left:36%;width:28%;height:95%;transform-origin:50% 8%;transform:rotate(calc(-1 * var(--angle)));filter:var(--lift)}
+.fabrics span:before{content:"";position:absolute;inset:0;mask:url(/invitations/lilac/satin.webp) center/100% 100%;background:var(--sample) url(/invitations/lilac/satin.webp) center/100% 100%;background-blend-mode:multiply}
+.fabrics:after{content:"";position:absolute;left:47%;top:3%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#f6eadb 35%,#b89576 75%,#866352);filter:var(--lift)}
+.looks{display:grid;grid-template-columns:1fr 1fr;gap:4%;margin:1.5em auto;max-width:530px}
+.looks img{width:100%;aspect-ratio:.7;object-fit:cover;border-radius:50% 50% 0 0/34% 34% 0 0;box-shadow:0 5px 16px #30162320}
+.wishes:before{background-image:url(/invitations/lilac/rings.webp);width:25%;position:relative;display:block;margin:auto}
+.locket{margin:1em auto;max-width:170px;width:48%;position:relative}
+.locket img{width:100%;aspect-ratio:.82;object-fit:cover;border-radius:50%;outline:1px solid #97785b;outline-offset:5px}
+.contacts{display:flex;justify-content:center;gap:1em;margin-top:1em}
+.page .contacts :is(button,a){color:inherit;background:transparent;border:1px solid currentColor;border-radius:50%;width:48px;height:48px}
+.faq,.reply,.program{max-width:610px;margin:auto}
+.faq details{text-align:left;border-bottom:1px solid #aa87955c}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.7em 0;list-style:none;min-height:44px;cursor:pointer}
+.faq summary:after{content:"+"}
+.faq details[open] summary:after{content:"−"}
+.faq details p{padding-bottom:1em}
+.page .reply :global(.rsvp-form){width:100%;background:none;color:inherit;font:inherit;border:none;box-shadow:none;padding:0;text-align:left;margin:auto}
+.page .reply :global(.rsvp-step) :is(input,textarea,select){background:#ffffff80;border:1px solid #ad8d91;min-height:44px;max-width:100%;color:inherit;font:inherit;padding:.45em}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)){display:grid;gap:.35em}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button{display:flex;align-items:center;justify-content:flex-start;gap:.6em;text-align:left;background:none;border:0;min-height:44px;font:inherit;color:inherit;padding:0}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button:before{content:"";width:1em;height:1em;border-radius:50%;border:1px solid;flex:none}
+.page .reply button[aria-pressed=true]:before{background:var(--theme-accent);box-shadow:inset 0 0 0 3px var(--theme-bg)}
+.page .reply :global(.rsvp-navigation){flex-wrap:wrap}
+.page .reply :global(.rsvp-navigation) button:last-child{width:100%}
+.final{padding-bottom:0;overflow:hidden}
+.final:after{width:110%;position:relative;display:block;margin:0 -5% -36%;transform:rotate(-14deg);background-image:url(/invitations/lilac/bouquet.webp)}
+.page>a{display:block;position:relative;padding:14px;background:#fff9f0e0;color:inherit}
+.after>img{width:100%;max-height:80svh;object-fit:cover;mask-image:linear-gradient(black 80%,transparent)}
+.note{padding-bottom:15%}
+@container invite (min-width:760px){
+  .scene[data-portrait=true]{display:grid;grid-template-columns:52% 48%;align-items:center}
+  .frame{mask-image:linear-gradient(98deg,black 69%,transparent 96%),linear-gradient(black 88%,transparent);mask-composite:intersect}
+  .frame:after{display:none}
+  .frame img:first-child:not(:only-child){display:block}
+  .frame img+img{display:none}
+  .scene[data-portrait=true] .branch{top:auto;bottom:-4cqw;left:19%;width:34%}
+  .scene[data-portrait=false]{padding-top:36cqw}
+  .scene[data-portrait=false] .branch{width:43%;inset:-8cqw auto auto 29%}
+  .intro{padding:3cqw 3cqw 4cqw 0}
+  .names{font-size:9.1cqw}
+  .label{font-size:2cqw}
+  .chapter,.note{padding:5cqw 10%}
+  .page .chapter[data-vowly-block=WELCOME]{padding:1cqw 10% 8cqw}
+  .welcome:after{width:43%;bottom:-16cqw}
+  .welcome:before{margin-bottom:2cqw}
+  .date{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:5%}
+  .date:before{width:30%;top:-12cqw;left:-19%}
+  .date:after{width:27%;top:-9cqw;right:-21%}
+  .count{margin:0}
+  .lamps{font-size:13cqw}
+  .lamps span{font-size:1.28cqw}
+  .page .welcome h2{font-size:5.5cqw}
+  .page .chapter h2,.page .final h2{font-size:5.7cqw}
+  .page .chapter .date h2{font-size:4.1cqw}
+  .program:before{top:9%}
+  .manor{margin:auto;max-width:720px}
+  .dress:before{width:27%;left:-13%;top:-4cqw}
+  .final:after{width:72%;margin:0 auto -25%}
+}

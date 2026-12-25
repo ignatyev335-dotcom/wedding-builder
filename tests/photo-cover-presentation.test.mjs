@@ -12,7 +12,7 @@ registerHooks({
     if (name === "@/features/constructor/model/wedding-store")
       return { shortCircuit: true,
         url: "data:text/javascript,export function useWeddingStore() { return globalThis.__photoCoverTestState; }" };
-    if (name === "@/invitations/hydrangea/card" || name === "@/invitations/blue/card" || name === "@/invitations/riviera/card" || name === "@/invitations/sweet/card" || name === "@/invitations/vinyl/card" || name === "@/invitations/kadr/card" || name === "@/invitations/svet/card" || name === "@/invitations/paper/card" || name === "@/invitations/zemlyanika/card" || name === "@/invitations/flash/card" || name === "@/invitations/orangerie/card" || name === "@/invitations/limonaia/card" || name === "@/invitations/meadow/card" || name === "@/invitations/sea/card" || name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
+    if (name === "@/invitations/lilac/card" || name === "@/invitations/hydrangea/card" || name === "@/invitations/blue/card" || name === "@/invitations/riviera/card" || name === "@/invitations/sweet/card" || name === "@/invitations/vinyl/card" || name === "@/invitations/kadr/card" || name === "@/invitations/svet/card" || name === "@/invitations/paper/card" || name === "@/invitations/zemlyanika/card" || name === "@/invitations/flash/card" || name === "@/invitations/orangerie/card" || name === "@/invitations/limonaia/card" || name === "@/invitations/meadow/card" || name === "@/invitations/sea/card" || name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".tsx", import.meta.url).href };
     if (name === "@/invitations/wind/card") return {shortCircuit:true,url:new URL("../src/invitations/wind/card.tsx",import.meta.url).href};
     if (name === "@/invitations/duet/minimal")
@@ -32,7 +32,7 @@ registerHooks({
   load(url, context, next) {
     if (url.endsWith(".module.css"))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    const minimal = ["/layout-layers.tsx","/kadr/card.tsx","/kadr/anchored-decal.tsx","/hydrangea/card.tsx","/blue/card.tsx","/riviera/card.tsx","/sweet/card.tsx","/vinyl/card.tsx","/svet/card.tsx","/wind/card.tsx","/duet/minimal.tsx","/interactive-scenes.tsx","/gallery-frame.tsx","/story.tsx"].some(path=>url.endsWith(path));
+    const minimal = ["/layout-layers.tsx","/kadr/card.tsx","/kadr/anchored-decal.tsx","/lilac/card.tsx","/hydrangea/card.tsx","/blue/card.tsx","/riviera/card.tsx","/sweet/card.tsx","/vinyl/card.tsx","/svet/card.tsx","/wind/card.tsx","/duet/minimal.tsx","/interactive-scenes.tsx","/gallery-frame.tsx","/story.tsx"].some(path=>url.endsWith(path));
     if (!minimal && !(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx") && !url.endsWith("/firebird/cover.tsx") && !url.endsWith("/binding.tsx") && !url.endsWith("/paper/card.tsx") && !url.endsWith("/zemlyanika/card.tsx") && !url.endsWith("/flash/card.tsx") && !url.endsWith("/orangerie/card.tsx") && !url.endsWith("/sea/card.tsx") && !url.endsWith("/limonaia/card.tsx") && !url.endsWith("/meadow/card.tsx"))
       return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
@@ -65,7 +65,7 @@ test("Kadr compact cover waits for a pin measurement only on an anchored decorat
 });
 
 test("all collection cards keep the selected layout without replacing a couple's own names", () => {
-  for (const edition of ["SEA","FLASH","LIMONAIA","MINIMAL","ORANGERIE","SVET","KADR","VINYL","SWEET","RIVIERA","BLUE","HYDRANGEA"]) {
+  for (const edition of ["SEA","FLASH","LIMONAIA","MINIMAL","ORANGERIE","SVET","KADR","VINYL","SWEET","RIVIERA","BLUE","HYDRANGEA","LILAC"]) {
     const html = renderToStaticMarkup(createElement(InvitationCover, {
       theme:"EDITORIAL", compact:true, partnerOneName:scene.first, partnerTwoName:scene.second,
       weddingDate:scene.weddingDate, photo, photoComposer:{...defaultPhotoComposer,edition},
