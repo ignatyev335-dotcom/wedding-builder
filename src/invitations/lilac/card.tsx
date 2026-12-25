@@ -25,9 +25,9 @@ export function LilacCover({couple,photo,phone=photo,layout,card=false}:{
         <Photo frame={photo} card={card}/>
         {phone && phone!==photo && <Photo frame={phone} card={card}/>}
       </span>}
-      <span className={s.veil} aria-hidden="true"/>
+      <span data-lilac-veil="" className={s.veil} aria-hidden="true"/>
       <span className={s.intro}>
-        <Title className={s.headline} {...part("HERO","names")}><Names s={s} couple={couple}/></Title>
+        <Title className={s.headline} {...part("HERO","names")}><Names s={s} couple={couple} fluid/></Title>
         {label && <span className={s.label} {...part("HERO","label")}>{label}</span>}
       </span>
     </span>

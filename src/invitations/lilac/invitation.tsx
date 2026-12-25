@@ -42,6 +42,11 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
     TIMELINE:<div className={s.program}>
       <h2 {...part("TIMELINE","title")}>{heading("TIMELINE","Программа дня")}</h2>
       <ol>{d.schedule.map(({title,time,icon},i)=><li key={i}>
+        <i aria-hidden="true" className={s.sprig}>
+          <svg viewBox="0 0 40 100" preserveAspectRatio="none" fill="none">
+            <path d="M20 0 C32 38 8 64 20 100" vectorEffect="non-scaling-stroke" stroke="currentColor" strokeWidth="1.8"/>
+          </svg>
+        </i>
         {icon!=="none" && <span className={s.symbol}><ProgramIcon theme="lilac" size={23} layout={layout} title={title} icon={icon}/></span>}
         <time {...part("TIMELINE","caption",i)}>{time}</time>
         <span {...part("TIMELINE","copy",i)}>{title}</span>
@@ -51,11 +56,11 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       <h2 {...part("DRESS_CODE","title")}>{heading("DRESS_CODE","Дресс-код")}</h2>
       {!!dress.colors.length && <>
         <div className={s.fabrics} {...part("DRESS_CODE","picture")}>
-          {dress.colors.map((color,i)=><span key={i} style={{"--sample":color,"--angle":(i-(dress.colors.length-1)/2)*Math.min(24,100/Math.max(1,dress.colors.length-1))+"deg"} as CSSProperties}/>)}
+          {dress.colors.map((color,i)=><span key={i} style={{"--sample":color,"--samples":dress.colors.length} as CSSProperties}/>)}
         </div>
         <p {...part("DRESS_CODE","copy")}>{words("DRESS_CODE","copy","Будем рады видеть вас в этих оттенках.")}</p></>}
       {!!dress.photos.length && <div className={s.looks}>{dress.photos.map((src,i)=>
-        <Image key={i} unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/>)}</div>}
+        <span className={s.look} key={i}><Image unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/></span>)}</div>}
     </div>,
     MAP:<div className={s.venue}>
       <h2 {...part("MAP","title")}>{heading("MAP","Место встречи")}</h2>
@@ -111,9 +116,6 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
     </section>;
   }
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  // The introduction shares a paper backdrop but retains both editor targets.
-  const [first, ...rest] = order;
-  const rows = first === "WELCOME" ? rest : order;
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="lilac" data-portrait={!!portrait} lang="ru"
     style={{"--paper-ink":`url("#${ink}")`} as CSSProperties}>
     {/* Drop the white of the printed illustrations even inside isolated, animated editor layers. */}
@@ -132,13 +134,10 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
             <Image key={i} src={url} alt={"Фото "+(i+1)} width={700} height={700} unoptimized/>)}</div></details>}
         </div>{extras("POST_WEDDING")}
       </section> :
-      <div className={s.opening}>
-        <section className={s.hero} {...sheet("HERO")} data-vowly-block="HERO" id={prefix+"HERO"}>
-          <LilacCover couple={couple} photo={portrait} phone={d.mobilePortrait} layout={layout}/>{edit?.("HERO")}
-        </section>
-        {first === "WELCOME" && chapter(first)}
-      </div>)}
-    {rows.map(chapter)}
+      <section className={s.hero} {...sheet("HERO")} data-vowly-block="HERO" id={prefix+"HERO"}>
+        <LilacCover couple={couple} photo={portrait} phone={d.mobilePortrait} layout={layout}/>{edit?.("HERO")}
+      </section>)}
+    {order.map(chapter)}
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
       {extras("FOOTER")}{edit?.("FOOTER")}

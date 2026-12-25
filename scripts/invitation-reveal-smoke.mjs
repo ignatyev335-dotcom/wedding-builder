@@ -10,6 +10,7 @@ try {
     ["svadebnaya-vecherinka", 390, "no-preference"],
     ["svadebnaya-vecherinka", 1440, "reduce"],
     ["mayskaya-siren", 390, "no-preference"],
+    ["mayskaya-siren", 1440, "reduce"],
     ["golubaya-gortenziya", 389, "no-preference"],
     ["siniy-chas", 393, "no-preference"],
     ["barhatny-sezon", 390, "no-preference"],
@@ -20,8 +21,8 @@ try {
     await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
     await page.locator('[data-invitation-ready="true"] article[data-edition]').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    if (slug === "svadebnaya-vecherinka") {
-      const stage = page.locator('article[data-edition="party"]');
+    if (slug === "svadebnaya-vecherinka" || slug === "mayskaya-siren") {
+      const stage = page.locator("article[data-edition]");
       const issues = await stage.evaluate(root => {
         const errors = [];
         const names = root.querySelector('[data-vowly-block="HERO"] h1');
@@ -47,6 +48,44 @@ try {
           if (Math.abs(middle(digits) - middle(label)) > 1 || Math.abs(top(label) - top(labels[0])) > 1 ||
               label.scrollWidth > label.clientWidth + 1 || label.offsetHeight > 1.4 * parseFloat(getComputedStyle(label).fontSize))
             errors.push("timer label: " + label.textContent);
+        }
+        if (root.dataset.edition === "lilac") {
+          const chapters = [...root.querySelectorAll("[data-vowly-block]")];
+          for (const [i, section] of chapters.entries()) {
+            if (section.parentElement !== root || (i && section.offsetTop < chapters[i-1].offsetTop + chapters[i-1].offsetHeight - 1))
+              errors.push(section.dataset.vowlyBlock + " not on its own row");
+          }
+          if (root.clientWidth >= 760) {
+            const cover = chapters[0];
+            const edge = cover.querySelector("[data-lilac-veil]");
+            if (edge.getBoundingClientRect().right > names.getBoundingClientRect().left)
+              errors.push("lilac branch overlaps names");
+          }
+          // The dial centres are part of the rendered artwork, not just the grid.
+          const clock = timer.getBoundingClientRect();
+          for (const [i, digits] of [...timer.querySelectorAll("strong")].entries()) {
+            const box = digits.getBoundingClientRect();
+            const x = clock.left + clock.width * (.1625 + .225 * i);
+            const y = clock.top + clock.width * .216;
+            if (Math.abs(box.left + box.width / 2 - x) > 1 || Math.abs(box.top + box.height / 2 - y) > 1)
+              errors.push("digits outside dial " + i);
+          }
+          const program = root.querySelector('[data-vowly-block="TIMELINE"] ol');
+          const clone = program.cloneNode(true);
+          while (clone.children.length < 12) clone.append(program.firstElementChild.cloneNode(true));
+          clone.children[2].querySelector("span:last-child").textContent = "Поздравления и общая фотография у фонтана в саду. ".repeat(3);
+          program.after(clone);
+          const stems = [...clone.querySelectorAll("li > i[aria-hidden]")];
+          if (stems.length !== clone.children.length) errors.push("missing stems");
+          for (const [i, stem] of stems.entries()) {
+            const box = stem.getBoundingClientRect();
+            if ((i && Math.abs(top(stem) - stems[i-1].getBoundingClientRect().bottom) > 1) ||
+                box.left < root.getBoundingClientRect().left || box.height <= 0 ||
+                parseFloat(getComputedStyle(stem, "::before").height) > root.clientWidth * .4)
+              errors.push("gap or stretched flower at event " + i);
+          }
+          clone.remove();
+          return errors;
         }
         const gallery = root.querySelector('[data-vowly-block="GALLERY"] [data-layer="picture"]');
         const strip = gallery.querySelector('[data-composition="pair"]');

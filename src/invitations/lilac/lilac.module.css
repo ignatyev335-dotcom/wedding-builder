@@ -1,25 +1,28 @@
 @font-face{font-family:Lilac;src:url(../../features/constructor/ui/theme/fonts/cormorant-cyrillic-italic.woff2);font-style:italic;font-display:swap;unicode-range:U+0400-052F}
 @font-face{font-family:Lilac;src:url(../../features/constructor/ui/theme/fonts/cormorant-latin-italic.woff2);font-style:italic;font-display:swap;unicode-range:U+0000-024F}
+@font-face{font-family:LilacFigures;src:url(/vowly/villa/fonts/noto-serif-display-normal-latin.woff2);font-style:normal;font-display:swap;unicode-range:U+0030-003A}
 .page,.card{
+  --digits:LilacFigures,"Times New Roman",serif;
   --theme-body:Georgia,"Times New Roman",serif;--pen:Lilac,Georgia,serif;
   --theme-bg:#f8efe4;--theme-ink:#3a1c30;--theme-text:var(--theme-ink);--theme-accent:#60344f;--theme-muted:#735865;
   --grain:url(/invitations/lilac/paper.webp);--lift:drop-shadow(3px 6px 5px #44283838);
   container:invite / inline-size;isolation:isolate;position:relative;display:block;width:100%;overflow:clip;
   background:linear-gradient(#fff0e375,#fff0e375),var(--grain) center/400px;
-  color:var(--theme-ink);font:400 18px/1.4 var(--theme-body);text-align:center;letter-spacing:normal;
+  color:var(--theme-ink);font:400 18px/1.46 var(--theme-body);text-align:center;letter-spacing:normal;
   overflow-wrap:anywhere;hyphens:none;-webkit-text-size-adjust:100%
 }
 .page :is(section,footer),.hero,.scene,.frame,.intro{position:relative;display:block;min-width:0;isolation:isolate}
 .page :is(h1,h2,h3,p,ol,figure),.headline{margin:0}
 .page :is(button,input,textarea,a,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.page :is(h1,h2,h3,p,span,li,summary,time){hyphens:none}
 .page p{white-space:pre-line;text-wrap:pretty;max-width:34em;margin-inline:auto}
 .page p+p{margin-top:.65em}
-.page :is(h2,.note h1),.page .chapter [data-vowly-block] h2{
+.page :is(h2,.note h1){
   font:italic 400 clamp(32px,10.5cqw,65px)/1.14 var(--pen);letter-spacing:-.04em;
   text-wrap:balance;margin:0 auto .48em;color:inherit
 }
-.page h3,.program time{font:italic 400 1.53em/1.17 var(--pen)}
-.chapter,.final,.note{font-size:clamp(16px,4.7cqw,21px);padding:clamp(22px,7cqw,60px) 7%}
+.page h3{font:italic 400 1.53em/1.17 var(--pen)}
+.chapter,.final,.note{font-size:clamp(16px,4.7cqw,21px);padding:clamp(28px,8cqw,56px) 7%}
 .page .chapter{isolation:isolate}
 .page .chapter>*:first-child{position:relative}
 .page :is(.chapter,.final,.note) :is(h2,p,h3){position:relative;z-index:1}
@@ -27,7 +30,6 @@
 
 /* The sheet rises 45% of the page width over a 4:5 crop.
    Its top and bottom are independent prints; only the blank paper grows. */
-.opening{position:relative;isolation:isolate;padding-bottom:2cqw}
 .frame{aspect-ratio:4/5;overflow:hidden}
 .frame img{width:100%;height:100%;position:absolute;inset:0;max-width:none;display:block}
 .frame img:first-child:not(:only-child){display:none}
@@ -44,109 +46,191 @@
 }
 .intro{padding:1cqw 10% 0}
 .headline,.names,.names>span{display:block;color:inherit;text-transform:none}
-.names{font:italic 400 21.5cqw/.92 var(--pen);letter-spacing:-.048em;text-align:center;white-space:nowrap;hyphens:none}
+.headline{container-type:inline-size}
+.names{font:italic 400 26cqw/.94 var(--pen);letter-spacing:-.048em;text-align:center;white-space:nowrap;hyphens:none}
 .names .and{font-size:.51em;line-height:.96}
 .label{font-size:4cqw}
 .card{height:100%}
 .card .frame{aspect-ratio:1.04}
-.card .names{font-size:16cqw}
+.card .names{font-size:20cqw}
 .card .intro{padding-top:2cqw}
-.opening:after,.note:after,.welcome:before,.month:before,.count:before,.album:before,
-.album [data-composition=pair]:after,.program ol:before,.manor:after,.transfer:after,
-.dress:before,.wishes:before,.locket:before,.faq:before,.reply:before,.count:after{
+.note:after,.welcome:before,.month:before,
+.manor:after,.transfer:after,
+.wishes:before,.locket:before,.faq:before,.reply:before{
   content:"";display:block;background:var(--art) center/contain no-repeat;
   aspect-ratio:var(--shape,1);filter:var(--paper-ink);pointer-events:none
 }
-.page .opening .chapter{padding:0 11% 1cqw}
+.page .chapter[data-vowly-block=WELCOME]{padding:0 10% clamp(4px,2cqw,20px)}
+.page .hero{padding-bottom:3.2cqw}
+.welcome{display:flow-root;max-width:680px;margin:auto}
 .welcome:before{
-  --art:url(/invitations/lilac/vows.webp);--shape:616/414;width:53%;margin:1% auto -4%;
+  --art:url(/invitations/lilac/vows.webp);--shape:616/414;width:min(56%,260px);margin:0 auto -.6em;
   mask-image:linear-gradient(90deg,transparent,black 21% 79%,transparent)
 }
-.page .welcome h2{font-size:clamp(25px,8.35cqw,52px);margin-bottom:.32em}
-.welcome p{line-height:1.32;text-wrap:balance}
-.opening:after,.note:after{
-  --art:url(/invitations/lilac/seal.webp);--shape:614/463;width:45%;margin:0 0 -3cqw -5%;transform:rotate(9deg)
+.page .welcome h2{font-size:clamp(28px,8.9cqw,55px);margin-bottom:.36em}
+.welcome p{line-height:1.45;text-wrap:balance}
+.welcome:after{
+  content:"";display:block;width:min(45%,200px);aspect-ratio:2.1;margin:1.1em auto .6em;
+  background:url(/invitations/lilac/branch.webp) center/contain no-repeat;transform:rotate(32deg) scale(1.65);filter:var(--lift)
 }
-.opening:before{
-  content:"";position:absolute;right:-11%;bottom:-1%;width:41%;aspect-ratio:1;z-index:-1;
-  background:url(/invitations/lilac/cluster.webp) center/contain no-repeat;transform:rotate(216deg);filter:var(--lift)
+.page .intro:after{
+  content:"";position:absolute;right:2%;bottom:-1%;width:7%;aspect-ratio:1.2;
+  background:url(/invitations/lilac/petals.webp) center/contain no-repeat;transform:rotate(-25deg);filter:var(--paper-ink)
 }
-.opening:has(.welcome) .intro:after{
-  content:"";position:absolute;left:-9%;bottom:-26cqw;width:24%;aspect-ratio:1/1.6;
-  background:url(/invitations/lilac/ribbon.webp) center/contain no-repeat;transform:rotate(18deg);filter:var(--lift)
-}
-.opening .welcome:after{
-  content:"";position:absolute;right:-12%;top:34%;width:11%;aspect-ratio:1.2;
-  background:url(/invitations/lilac/petals.webp) center/contain no-repeat;filter:var(--paper-ink);transform:rotate(-25deg)
-}
+.note:after{--art:url(/invitations/lilac/seal.webp);--shape:614/463}
 
-/* The calendar always has a square safe area, including six-week months. */
-.page .chapter[data-vowly-block=COUNTDOWN]{padding:0 0 7cqw}
+/* Every centre follows the original 1500 x 780 dial plate, including four-digit days. */
+.page .chapter[data-vowly-block=COUNTDOWN]{
+  padding:clamp(22px,6cqw,42px) 0 clamp(32px,9cqw,64px);
+  background:radial-gradient(ellipse at 50% 30%,#fffcf4 10%,#fffbef40 58%,transparent 73%),linear-gradient(transparent,#cbd3ac59 24%,#d1d9b786 68%,#bdc9a264 92%,transparent)
+}
 .month{margin:auto;position:relative;width:min(100%,560px);aspect-ratio:1;display:grid;grid-template-columns:100%;place-items:center;container-type:inline-size}
 .month:before{--art:url(/invitations/lilac/wreath.webp);position:absolute;inset:0;z-index:-1}
-.month>div{width:52%;margin-top:-14%}
+.month>div{width:53%;margin-top:-14%}
 .month h2:first-letter{text-transform:uppercase}
-.page .month h2{font-size:8.1cqw;margin:0 auto .28em;line-height:1.1}
-.month table{table-layout:fixed;width:100%;font-size:4.3cqw;line-height:1.4}
-.month:has(tr:nth-child(6)) table{line-height:1.22}
-.month th{font-weight:400;font-variant:small-caps;font-size:.86em}
+.page .month h2{font-size:8.4cqw;margin:0 auto .28em;line-height:1.1}
+.month table{table-layout:fixed;width:100%;font:400 4.12cqw/1.49 var(--digits);font-variant-numeric:lining-nums tabular-nums;border-collapse:collapse}
+.month th,.month td{padding:0}
+.month:has(tr:nth-child(6)) table{line-height:1.29}
+.month th{font:400 3.42cqw/1.6 var(--theme-body);font-variant:small-caps;color:var(--theme-accent)}
 .month td{position:relative;isolation:isolate}
-.month td[aria-current]:before{content:"";position:absolute;width:1.52em;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;border:1px solid #975985;box-shadow:0 2px 6px #64335320;background:#e8cce4b5;z-index:-1}
-.count{margin:5cqw auto 0;width:90%;position:relative}
-.page .count h2{font-size:clamp(29px,8.8cqw,48px);margin:0 auto .33em;max-width:70%}
-.count:before{--art:url(/invitations/lilac/watch.webp);position:absolute;left:-9%;width:26%;top:-6cqw;transform:rotate(-17deg);mask-image:radial-gradient(closest-side,black 55%,transparent 100%)}
-.count:after{--art:url(/invitations/lilac/flower.webp);position:absolute;right:4%;top:0;width:10%;transform:rotate(22deg);filter:var(--lift)}
-.lamps{display:grid;grid-template-columns:repeat(4,1fr);font-size:min(34cqw,185px);line-height:1.1}
-.lamps strong{display:block;font-family:var(--pen);font-weight:400;font-style:italic;letter-spacing:-.035em}
-.lamps span{display:block;font-size:clamp(10px,3cqw,16px);text-transform:uppercase;letter-spacing:.08em}
+.month td[aria-current]{color:white}
+.month td[aria-current]:before{
+  content:"";position:absolute;width:1.52em;aspect-ratio:1;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;
+  box-shadow:inset 0 0 0 1px #925c23,0 1px 3px #64335340;background:#6c395b;z-index:-1
+}
+.month:has(tr:nth-child(6)) td[aria-current]:before{width:1.37em}
+.count{container-type:inline-size;width:min(97%,614px);margin:0 auto}
+.page .count h2{margin:0 auto .38em;max-width:91%;font-size:clamp(32px,9.3cqw,56px)}
+.lamps{
+  width:100%;aspect-ratio:1500/780;position:relative;display:grid;box-sizing:border-box;
+  background:url(/invitations/lilac/mantel.webp) center/contain no-repeat;filter:drop-shadow(0 6px 5px #50251f38);
+  grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:5%
+}
+.lamps>div{position:relative;font-size:24cqw;min-width:0}
+.lamps strong,.lamps span{position:absolute;inset-inline:0;text-align:center;line-height:1;white-space:nowrap;transform:translateY(-50%)}
+.lamps strong{top:41.54%;font-family:var(--digits);font-weight:400;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;color:#3c2132}
+.lamps span{top:72.7%;color:#fff8e9;font:italic 500 5.3cqw/1.1 var(--pen)}
 
-/* Two prints, one album. Only decorate the default pair, not custom gallery modes. */
-.page :is(.reply,.faq,.album,.dress) h2{min-height:min(20cqw,136px);align-content:center}
-.album:before{--art:url(/invitations/lilac/camera.webp);position:absolute;right:-4%;top:-1cqw;width:26%;transform:rotate(7deg)}
-.page .chapter .album h2{width:74%;margin:0 auto .2em 0;text-align:center}
-.page .album [data-composition=pair]{position:relative;overflow:visible;display:block;aspect-ratio:1.04;width:100%;max-width:555px;margin:auto}
+/* A bound album with a curved edge and two gilt sprigs. */
+.page .chapter[data-vowly-block=GALLERY]{
+  --theme-accent:#f6cb90;color:#fff4de;padding-block:clamp(56px,13cqw,96px)
+}
+.chapter[data-vowly-block=GALLERY]:before{
+  content:"";position:absolute;inset:0;z-index:-1;border-radius:50% 50% 48% 48%/min(7cqw,64px) min(7cqw,64px) min(5cqw,45px) min(5cqw,45px);
+  background:radial-gradient(ellipse at 50% 35%,#623c4fef,#3c2036f7),var(--grain) center/310px;
+  box-shadow:inset 0 0 0 5px #502b43,inset 0 0 0 6px #cead7794,0 5px 13px #432d372b
+}
+.album{margin:auto;max-width:740px}
+.page .chapter .album h2{margin:0 auto .55em}
+.album h2:before,.album h2:after{
+  content:"";position:absolute;bottom:calc(100% + .26em);width:min(30%,147px);aspect-ratio:800/268;
+  background:url(/invitations/lilac/gild.webp) center/contain no-repeat
+}
+.album h2:before{right:50%;transform:rotate(-9deg)}
+.album h2:after{left:50%;transform:scaleX(-1) rotate(-9deg)}
+.page .album [data-composition=pair]{
+  position:relative;display:block;aspect-ratio:1440/972;width:108%;max-width:615px;left:50%;transform:translateX(-50%);overflow:visible
+}
 .album [data-composition=pair]:after{
-  --art:url(/invitations/lilac/bouquet.webp);position:absolute;left:-18%;bottom:2%;width:46%;
-  transform:rotate(43deg);mix-blend-mode:normal;z-index:2;filter:var(--lift)
+  content:"";position:absolute;inset:0;background:url(/invitations/lilac/diptych.webp) center/contain no-repeat;z-index:1;filter:var(--lift)
 }
-.page .album [data-composition=pair]>button{position:absolute;inset:0 auto auto 0;width:63%;height:83%;border:4px solid ivory;box-shadow:0 6px 18px #41253730}
-.page .album [data-composition=pair]>button:first-child{z-index:1;border-radius:50%;transform:rotate(-6deg)}
-.page .album [data-composition=pair]>button:nth-child(2){inset:auto 0 2% auto;transform:rotate(5deg);width:48%;height:60%}
-.page .album [data-composition=pair][data-count="1"]>button{inset:0 12%;width:76%;height:100%;transform:none}
-.page .album [data-story]{margin:1em auto 0;font:inherit;color:inherit;text-align:left;padding:0 4%}
+.page .album [data-composition=pair]>button{position:absolute;left:5.93%;width:39.6%;height:76.8%;top:12.48%;border-radius:50%}
+.page .album [data-composition=pair]>button:nth-child(2){left:auto;right:5.93%}
+.page .album [data-composition=pair][data-count="1"]{width:60%;max-width:285px;aspect-ratio:540/729}
+.album [data-composition=pair][data-count="1"]:after{background-image:url(/invitations/lilac/miniature.webp)}
+.page .album [data-composition=pair][data-count="1"]>button{left:10.4%;width:79.2%}
+.page .album [data-story]{margin:1em auto 0;font:inherit;color:inherit;text-align:left;max-width:29em}
 .page .album [data-story]:first-letter{float:left;font:italic 2.7em/.9 var(--pen);padding:.04em .1em 0 0;color:var(--theme-accent)}
-.album [aria-live]{font:italic 19px/1 var(--pen)}
-.album [data-composition]+div button{border-color:#69405450}
-.album:not(:has([data-composition])) [data-story]{margin-top:1.75em}
+.album [aria-live]{font:italic 21px/1 var(--pen)}
+.album [data-composition]+div button{border-color:#e5c28d8c}
 
-/* A specimen stem beside the itinerary; time, icon and label remain a single row. */
-.program ol{display:grid;gap:1.25em;text-align:left;margin:1.4em auto 0;padding-left:34%;position:relative}
-.program ol:before{
-  --art:url(/invitations/lilac/twig.webp);--shape:386/619;position:absolute;left:-14%;width:48%;
-  top:0;bottom:0;margin:auto;max-height:100%;transform:rotate(4deg)
+/* A native-size flower at each joint. Only the segment between joints grows. */
+.program ol{
+  --joint:calc(var(--spray)*-.49);display:grid;text-align:left;position:relative;padding-left:28%;--spray:5.48em;
+  margin:calc(var(--spray)*.78) auto 0
 }
-.program li{display:grid;grid-template-columns:1.6em minmax(0,1fr);align-items:center;column-gap:.45em}
-.program time{grid-row:1;grid-column:2;font-size:1.7em}
-.program li>span:last-child{grid-column:2;line-height:1.2}
-.symbol{grid-column:1;grid-row:1;color:#916c4b;justify-self:center}
-.program ol:has(li:only-child){padding:0 0 0 21%}
-.program ol:has(li:only-child):before{left:-2%;width:17%}
+.program li{display:grid;grid-template-columns:1.6em minmax(0,1fr);align-items:center;column-gap:.45em;position:relative;padding-left:.4em}
+.program li:not(:last-child){padding-bottom:1.46em}
+.program li:after{content:"";position:absolute;left:var(--joint);top:1.04em;transform:translate(-50%,-50%);width:1em;aspect-ratio:1;background:url(/invitations/lilac/stud.webp) center/contain no-repeat}
+.program time{grid-row:1;grid-column:2;font:400 1.28em/1.55 var(--digits);font-variant-numeric:lining-nums tabular-nums}
+.program li>span:last-child{grid-column:2;line-height:1.28}
+.symbol{grid-column:1;grid-row:1;color:#805935;justify-self:center}
+.sprig{
+  position:absolute;left:var(--joint);top:1.04em;bottom:-1.04em;width:2em;transform:translateX(-50%);
+  pointer-events:none;--bloom:url(/invitations/lilac/crown.webp);container-type:size
+}
+.sprig svg{display:block;width:100%;height:100%;color:#795a2c;overflow:visible}
+li:nth-child(even)>.sprig svg{transform:scaleX(-1)}
+li:last-child>.sprig{bottom:0}
+li:last-child>.sprig svg{mask-image:linear-gradient(black 52%,transparent)}
+.sprig:before,.sprig:after{
+  content:"";position:absolute;bottom:100%;left:50%;width:var(--spray);aspect-ratio:1;
+  background:var(--bloom) center/contain no-repeat;filter:drop-shadow(1px 3px 2px #4e322e38);
+  transform-origin:50% 95%;transform:translate(-50%,5%) rotate(var(--turn,-12deg))
+}
+.program li:nth-child(4n+2)>.sprig{--bloom:url(/invitations/lilac/ivory.webp);--turn:29deg}
+.program li:nth-child(4n+3)>.sprig{--bloom:url(/invitations/lilac/panicle.webp);--turn:-26deg}
+.program li:nth-child(4n+4)>.sprig{--bloom:url(/invitations/lilac/buds.webp);--turn:24deg}
+.program li:first-child>.sprig:before{--turn:-6deg}
+.program li:not(:first-child)>.sprig:before{width:calc(var(--spray)*.89)}
+.sprig:after{display:none}
+@container (min-height:119px){
+  .sprig:after{display:block;--bloom:url(/invitations/lilac/buds.webp);width:3.3em;bottom:51%;--turn:-48deg}
+}
 
-.dress:before{--art:url(/invitations/lilac/tailoring.webp);width:30%;position:absolute;left:-9%;top:-3cqw;transform:rotate(-11deg)}
-.page .dress h2{margin-inline:24% 0;text-align:left}
-.fabrics{position:relative;width:min(92%,500px);margin:1.8cqw auto 1em;aspect-ratio:1.6}
-.fabrics span{position:absolute;top:0;left:36%;width:28%;height:95%;transform-origin:50% 8%;transform:rotate(calc(-1 * var(--angle)));filter:var(--lift)}
-.fabrics span:before{content:"";position:absolute;inset:0;mask:url(/invitations/lilac/satin.webp) center/100% 100%;background:var(--sample) url(/invitations/lilac/satin.webp) center/100% 100%;background-blend-mode:multiply}
-.fabrics:after{content:"";position:absolute;left:47%;top:3%;width:6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 34% 25%,white,#f6eadb 35%,#b89576 75%,#866352);filter:var(--lift)}
-.dress p{text-wrap:balance;font:italic 1.35em/1.1 var(--pen)}
-.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 4%;margin:1.5em auto 0;max-width:530px}
-.looks img{width:100%;aspect-ratio:.7;object-fit:cover;border:4px solid #fffaf3;box-shadow:0 5px 16px #30162320}
-.looks img:only-child{grid-column:1/-1;width:60%;margin:auto}
-.dress .looks img:nth-child(odd){transform:rotate(-4deg);border-radius:50% 50% 0 0/34% 34% 0 0}
-.dress .looks img:nth-child(even){transform:rotate(4deg);margin-top:12%}
-.dress:not(:has(.looks)):after{content:"";display:block;background:url(/invitations/lilac/fashion.webp) center/contain no-repeat;aspect-ratio:1;width:62%;margin:auto;filter:var(--paper-ink)}
+.page .chapter[data-vowly-block=DRESS_CODE]{
+  padding-block:clamp(54px,13cqw,90px);
+  background:linear-gradient(transparent,#cfa3be66 10%,#eacfd594 36%,#d4b8cd7d 84%,transparent),
+    radial-gradient(ellipse at 9% 51%,#e3bcca6b,transparent 71%)
+}
+.dress{margin:auto;max-width:730px}
+.chapter[data-vowly-block=DRESS_CODE]:before,.chapter[data-vowly-block=DRESS_CODE]:after{
+  content:"";position:absolute;top:clamp(35px,8cqw,60px);width:min(23cqw,174px);aspect-ratio:1;z-index:-1;
+  background:url(/invitations/lilac/cluster.webp) center/contain no-repeat;filter:var(--lift)
+}
+.chapter[data-vowly-block=DRESS_CODE]:before{right:calc(50% + min(32cqw,266px));transform:rotate(198deg)}
+.chapter[data-vowly-block=DRESS_CODE]:after{left:calc(50% + min(32cqw,266px));transform:rotate(-12deg)}
+.page .dress h2{width:75%;margin:0 auto .32em}
+.fabrics{
+  display:flex;align-items:flex-start;justify-content:center;position:relative;isolation:isolate;
+  width:min(109%,550px);left:50%;transform:translateX(-50%);box-sizing:border-box;padding-inline:0;margin:0 0 .58em;container-type:inline-size
+}
+.fabrics:before{
+  content:"";position:absolute;inset:0 0 auto;z-index:-1;aspect-ratio:1330/190;
+  background:url(/invitations/lilac/rail.webp) center/contain no-repeat;filter:drop-shadow(1px 5px 3px #4428383d)
+}
+.fabrics span{
+  width:min(40%,calc(148% / var(--samples)));aspect-ratio:474/800;flex:none;
+  margin-inline:max(-9.4%,calc(-34% / var(--samples)));margin-top:max(4.9cqw,calc(9cqw - 15cqw / var(--samples)));
+  filter:drop-shadow(1px 5px 4px #33202878);--silk:url(/invitations/lilac/pleat.webp);position:relative
+}
+.fabrics span:nth-child(3n+2){z-index:1;--silk:url(/invitations/lilac/satin-fall.webp)}
+.fabrics span:nth-child(3n+3){--silk:url(/invitations/lilac/satin-loop.webp)}
+.fabrics:has(span:only-child){max-width:348px;width:78%}
+.fabrics span:nth-child(even){transform:scaleX(-1)}
+.fabrics span:before,.fabrics span:after{content:"";position:absolute;inset:0;mask:var(--silk) center/contain no-repeat}
+.fabrics span:before{background:var(--sample) var(--silk) center/contain no-repeat;background-blend-mode:overlay}
+.fabrics span:after{background:var(--silk) center/contain no-repeat;opacity:.25}
+.page .dress p{max-width:14em;text-wrap:balance;font:italic 1.4em/1.1 var(--pen)}
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 4%;margin:1em auto 0;max-width:580px}
+.looks img{width:100%;aspect-ratio:.7;object-fit:cover;border:4px solid #fffaf3;box-shadow:0 6px 12px #371f2929}
+.looks>img:last-child:nth-child(odd),.look:last-child:nth-child(odd){grid-column:1/-1;width:58%;margin:auto}
+.look{position:relative;display:block}
+.look:before{content:"";display:block;aspect-ratio:100/22}
+.look:after{content:"";position:absolute;inset:0 0 auto;aspect-ratio:800/256;background:url(/invitations/lilac/hanger.webp) center/contain no-repeat;filter:drop-shadow(1px 3px 2px #4b372a35)}
+.dress:not(:has(.looks)):after{content:"";display:block;background:url(/invitations/lilac/fashion.webp) center/contain no-repeat;aspect-ratio:1;width:min(80%,390px);margin:.6em auto 0;filter:var(--paper-ink)}
+
+.venue{max-width:680px;margin:auto}
 .manor{position:relative;aspect-ratio:1.32;margin:-.2em -7% 1.35em}
-.manor img{width:100%;height:100%;object-fit:cover;mask-image:radial-gradient(ellipse,black 53%,transparent 73%)}
+.manor img{
+  display:block;width:100%;height:100%;object-fit:cover;border-radius:49% 49% 6% 6% / 54% 54% 8% 8%;
+  box-sizing:border-box;padding:5px;background:#fff9ef;outline:1px solid #bb9266;box-shadow:0 6px 15px #47293a36
+}
+.manor:has(img){margin:1em 2% 2.2em}
+.manor:has(img):before{content:"";position:absolute;left:-9%;width:31%;bottom:-6%;aspect-ratio:1;
+  background:url(/invitations/lilac/bouquet.webp) center/contain no-repeat;filter:var(--lift);transform:rotate(-25deg)}
+.manor:has(img):after{right:-8%;bottom:-14%}
 .manor:empty{background:url(/invitations/lilac/estate.webp) center/contain no-repeat;filter:var(--paper-ink)}
 .manor:after{--art:url(/invitations/lilac/manor.webp);--shape:615/490;position:absolute;right:3%;width:36%;bottom:-9%;transform:rotate(-10deg)}
 .address p,.note p{margin-block:1em}
@@ -156,34 +240,35 @@
   text-decoration:none;margin:1em auto 0;cursor:pointer;box-shadow:0 4px 9px #3a15241c
 }
 
-.transfer{text-align:left;display:grid;grid-template-columns:43% 1fr;align-items:center;gap:0 5%}
-.transfer:after{--art:url(/invitations/lilac/auto.webp);--shape:616/260;width:133%;margin-left:-32%;grid-column:1;grid-row:1/3}
-.page .transfer h2{font-size:clamp(26px,8.8cqw,52px);margin:0 0 .2em;grid-column:2}
-.transfer time{display:block;font-size:1.3em;font-variant-numeric:tabular-nums}
-.transfer p{margin-top:.7em}
-.wishes{display:flow-root;text-align:left}
-.wishes:before{--art:url(/invitations/lilac/letters.webp);float:right;width:36%;margin:0 -4% .45em .7em;transform:rotate(7deg)}
-.page .wishes h2{font-size:clamp(27px,9cqw,52px);text-align:left}
+.transfer{display:flex;flex-direction:column;align-items:center}
+.transfer:after{--art:url(/invitations/lilac/auto.webp);--shape:616/260;width:min(105%,460px);order:-1;margin-bottom:.6em}
+.page .transfer h2{margin-bottom:.22em}
+.transfer time{display:block;color:var(--theme-accent);font:italic 1.65em/1.25 var(--pen);margin-bottom:.1em}
+.transfer p{margin-top:.65em}
+.wishes{display:flow-root;padding:1.65em 1.25em 1.4em;background:linear-gradient(134deg,#fffdfa9e,#fffefa59 62%,#ffe8d759),var(--grain) center/320px;
+  box-shadow:inset 0 0 0 6px #fff3e7,inset 0 0 0 7px #caa67d85,1px 5px 13px #55342921}
+.wishes:before{--art:url(/invitations/lilac/letters.webp);width:min(58%,225px);margin:-2.75em auto .35em;transform:rotate(-6deg)}
+.page .wishes h2{font-size:clamp(31px,9cqw,52px);margin-bottom:.32em}
 .wishes a{text-decoration:underline;text-underline-offset:3px}
-.host{display:grid;grid-template-columns:48% 1fr;align-items:center}
-.page .host h2{grid-column:1/-1;margin-bottom:.3em}
-.locket{position:relative}
+.host{display:grid;grid-template-columns:49% minmax(0,1fr);align-items:center}
+.page .host h2{grid-column:1/-1;margin-bottom:.4em}
+.locket{position:relative;margin:-4% -13% -5% -20%}
 .locket:before{--art:url(/invitations/lilac/locket.webp)}
 .locket img{position:absolute;left:31.3%;top:21%;width:35.8%;height:52.6%;object-fit:cover;border-radius:50%}
-.locket:empty:before{--art:url(/invitations/lilac/rings.webp);filter:var(--lift)}
-.person h3{font-size:1.65em}
-.contacts{display:flex;justify-content:center;gap:.55em;margin-top:.7em}
-.page .contacts :is(button,a){color:inherit;background:transparent;border:1px solid #673f5780;border-radius:50%;width:46px;height:46px}
+.locket:empty:before{--art:url(/invitations/lilac/rings.webp);width:80%;margin:auto;filter:var(--lift)}
+.person h3{font-size:1.76em}
+.contacts{display:flex;justify-content:center;flex-wrap:wrap;gap:.55em;margin-top:.7em}
+.page .contacts :is(button,a){color:inherit;background:#fff9f26e;border:1px solid #673f5780;border-radius:50%;width:46px;height:46px}
 .faq,.reply,.program,.host,.transfer,.wishes{max-width:610px;margin:auto}
-.faq:before{--art:url(/invitations/lilac/phone.webp);--shape:614/555;width:28%;position:absolute;right:-4%;top:0;transform:rotate(10deg)}
-.page .faq h2{text-align:left;margin:0 26% .45em 0}
+.faq:before{--art:url(/invitations/lilac/phone.webp);--shape:614/555;width:28%;position:absolute;right:-2%;top:0;transform:rotate(8deg)}
+.page .faq h2{text-align:left;margin:0 26% .45em 0;min-height:min(22cqw,150px);align-content:center}
 .faq details{text-align:left;border-bottom:1px solid #aa87955c}
-.faq summary{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.7em 0;list-style:none;min-height:44px;cursor:pointer}
-.faq summary:after{content:"+"}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.84em 0;list-style:none;min-height:44px;cursor:pointer}
+.faq summary:after{content:"+";font:1.35em/1 var(--pen);color:var(--theme-accent)}
 .faq details[open] summary:after{content:"−"}
-.faq details p{padding-bottom:1em}
-.reply:before{--art:url(/invitations/lilac/quill.webp);position:absolute;left:-5%;width:32%;top:-3cqw}
-.page .reply h2{text-align:left;margin:0 0 .65em 31%}
+.faq details p{padding:0 1.4em 1em 0;color:var(--theme-muted)}
+.reply:before{--art:url(/invitations/lilac/quill.webp);position:absolute;left:2%;width:28%;top:1.26em}
+.page .reply h2{text-align:left;margin:0 0 .58em 29%;min-height:min(25cqw,174px);align-content:center}
 .page .reply :global(.rsvp-form){width:100%;background:none;color:inherit;font:inherit;border:none;box-shadow:none;padding:0;text-align:left;margin:auto}
 .page .reply :global(.rsvp-step) :is(input,textarea,select){background:#ffffff80;border:1px solid #ad8d91;min-height:44px;max-width:100%;color:inherit;font:inherit;padding:.45em}
 .page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)){display:grid;gap:.35em}
@@ -193,74 +278,85 @@
 .page .reply :global(.rsvp-navigation){flex-wrap:wrap}
 .page .reply :global(.rsvp-navigation) button:last-child{width:100%}
 
+
+/* Each vignette owns its ornaments, including when a neighbouring chapter is hidden. */
+.page .chapter[data-vowly-block=MAP]{padding-top:clamp(27px,6cqw,54px)}
+.venue h2:before{
+  content:"";display:block;width:1em;aspect-ratio:1;margin:0 auto .22em;transform:rotate(-22deg);
+  background:url(/invitations/lilac/flower.webp) center/contain no-repeat;filter:var(--lift)
+}
+.page .chapter[data-vowly-block=TRANSFER]{
+  background:linear-gradient(transparent,#b6bd9145 30%,#9099552b 82%,transparent)
+}
+.transfer:before{
+  content:"";position:absolute;top:0;left:50%;translate:-50%;width:115%;height:min(38cqw,194px);
+  background:url(/invitations/lilac/terrace.webp) center 12%/cover no-repeat;filter:sepia(.75) grayscale(.24);
+  opacity:.46;mask-image:radial-gradient(ellipse 66% 53%,black 6%,transparent 77%);z-index:-1
+}
+.transfer:after{margin-top:min(12cqw,62px)}
+.page .chapter[data-vowly-block=WISHLIST]{padding-top:clamp(54px,13cqw,91px)}
+.wishes:after{
+  content:"";position:absolute;inset:-1.5% 1.5% -1% -1.5%;transform:rotate(-3deg);border:1px solid #d6bd99;
+  background:var(--grain) center/336px;z-index:-1;box-shadow:0 6px 13px #48201824
+}
+.page .chapter[data-vowly-block=COORDINATOR]{padding-block:clamp(40px,11cqw,76px)}
+.chapter[data-vowly-block=COORDINATOR]:before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(ellipse 80% 56% at 50% 49%,#fff5eb88 13%,#e8cfd3ad 63%,transparent 92%)
+}
+.host:before{content:"";width:min(54%,240px);aspect-ratio:888/342;margin:0 auto .2em;grid-column:1/-1;
+  background:url(/invitations/lilac/bow.webp) center/contain no-repeat;filter:var(--lift)}
+.page .chapter[data-vowly-block=FAQ]{padding-bottom:clamp(44px,12cqw,82px)}
+.faq:after{content:"";display:block;width:3.5em;margin:1.55em auto 0;aspect-ratio:2.1;transform:rotate(11deg);
+  background:url(/invitations/lilac/petals.webp) center/contain no-repeat;filter:var(--paper-ink)}
+.page .chapter[data-vowly-block=RSVP]{
+  padding-inline:4.2%;background:linear-gradient(transparent,#8e9a6f69 15%,#adb69485 51%,#95a67252 88%,transparent)
+}
+.reply:after{content:"";position:absolute;left:50%;top:0;width:2em;aspect-ratio:1;transform:translate(-50%,-50%) rotate(18deg);
+  background:url(/invitations/lilac/pin.webp) center/contain no-repeat;filter:drop-shadow(1px 3px 2px #4323344f)}
+.reply{padding:1.45em max(16px,5%) 1.55em;box-sizing:border-box;
+  background:linear-gradient(#fffdf7bb,#fffaed9e),var(--grain) center/380px;
+  box-shadow:inset 0 0 0 6px #fff3e7,inset 0 0 0 7px #b288547d,1px 5px 15px #52374628}
+
 .final{padding:6cqw 0 0}
 .page .final h2{margin:0 5%;font-size:clamp(40px,14cqw,90px)}
 .final:after{content:"";display:block;aspect-ratio:1.1;margin-top:-3cqw;background:url(/invitations/lilac/terrace.webp) center/cover no-repeat;mask-image:linear-gradient(transparent,black 28%)}
 .page>a{display:block;position:relative;padding:14px;color:inherit}
 .after>img{width:100%;max-height:80svh;object-fit:cover;mask-image:linear-gradient(black 80%,transparent)}
-.note:after{margin:1em auto 0;transform:none;width:60%}
+.note:after{margin:1em auto 0;width:min(78%,330px)}
 
-/* The first spread shares one portrait and one text column. The chapter below
-   always clears both, even if the personal greeting takes several paragraphs. */
+/* The desktop portrait shares only its own row with the names. */
 @container invite (min-width:760px){
-  .opening{min-height:77cqw;padding-bottom:7cqw}
-  .opening:before{width:21%;right:-5%;top:-5cqw;bottom:auto;transform:rotate(25deg)}
-  .opening:after{width:26%;margin:1cqw 0 -7cqw auto;transform:rotate(-14deg)}
-  .opening .scene{display:block}
-  .frame{position:absolute;width:49%;left:0;top:0;mask-image:linear-gradient(90deg,black 88%,transparent),linear-gradient(black 80%,transparent);mask-composite:intersect}
+  .page .hero{padding-bottom:0}
+  .scene{display:grid;grid-template-columns:48% minmax(0,1fr);align-items:center}
+  .frame,.scene .veil{grid-area:1/1/2/2}
+  .frame{mask-image:linear-gradient(90deg,black 90%,transparent),linear-gradient(black 80%,transparent);mask-composite:intersect}
   .frame img:first-child:not(:only-child){display:block}
   .frame img+img{display:none}
   .scene[data-portrait=true] .veil{
-    position:absolute;top:39.2cqw;left:0;width:49%;margin:0;
-    mask-image:url(/invitations/lilac/veil-mask.svg),linear-gradient(black 49%,transparent 80%),linear-gradient(90deg,black 88%,transparent)
+    position:absolute;left:0;top:64%;margin:0;
+    mask-image:url(/invitations/lilac/veil-mask.svg),linear-gradient(black 37%,transparent 55%),linear-gradient(90deg,black 88%,transparent)
   }
-  .scene[data-portrait=false] .veil{position:absolute;top:12cqw;left:0;width:48%;aspect-ratio:1;margin:0;background-size:contain;transform:rotate(-19deg)}
-  .intro{padding:10cqw 5% 0 52%}
-  .opening:has(.welcome) .intro:after{display:none}
-  .names{font-size:min(10.2cqw,136px)}
-  .label{font-size:1.7cqw}
-  .page .opening .chapter{padding:0 6% 0 52%}
-  .page .welcome h2{font-size:clamp(34px,4.35cqw,58px)}
-  .welcome:before{width:42%;margin:1cqw auto -.6cqw}
-  .opening .welcome:after{top:15%;right:-10%}
-  .opening:not(:has(.welcome)) .intro{padding-top:18cqw}
-  .opening:not(:has(.welcome)):after{margin:2cqw 13% 0 auto}
-
-  .chapter,.note{padding:4cqw 8%}
-  .page .chapter[data-vowly-block=COUNTDOWN]{padding:1cqw 4% 4cqw}
-  .date{display:grid;grid-template-columns:52% 48%;align-items:center;margin:auto;max-width:1180px}
-  .count{margin:0 0 0 4%;width:96%;padding:7cqw 0 0}
-  .count:before{width:35%;top:-8cqw;left:32%;transform:rotate(-8deg)}
-  .count:after{right:7%;top:5cqw}
-  .page .count h2{font-size:min(4.5cqw,60px)}
-  .lamps{font-size:min(16cqw,200px)}
-  .lamps span{font-size:clamp(11px,1.35cqw,15px)}
-  .page :is(.reply,.faq,.album,.dress) h2{min-height:0}
-  .album,.dress,.venue{margin:auto;max-width:1040px}
-  .album:before{width:16%;top:0;right:5%}
-  .page .chapter .album h2{margin:0 auto .65em 0}
-  .album:has([data-story])>div:has([data-composition=pair]){
-    display:grid;grid-template-columns:51% 44%;gap:0 5%;align-items:center;text-align:left;max-width:none
+  .scene[data-portrait=false] .veil{aspect-ratio:1;margin:7% 0;background-size:90% auto;background-position:center;transform:rotate(-17deg)}
+  .intro{padding:14cqw 8% 7cqw 4%;grid-area:1/2}
+  .page .intro:after{right:13%;bottom:3%;width:11%}
+  .scene:before{
+    content:"";position:absolute;right:-4%;top:-4cqw;width:20%;aspect-ratio:1;z-index:-1;
+    background:url(/invitations/lilac/cluster.webp) center/contain no-repeat;transform:rotate(-9deg);filter:var(--lift)
   }
-  .album:has([data-story]) h2+div:has([data-composition=pair]){grid-area:1/1/3/2}
-  .album:has([data-story]):has([data-composition=pair]) h2{padding-top:12cqw}
-  .album:has([data-composition=pair]):has([data-story]):before{width:14%;right:0;top:0}
-  .page .album:has([data-composition=pair]):has([data-story]) h2{margin:0 0 .28em;align-self:end;text-align:left;width:100%;font-size:min(4.9cqw,60px)}
-  .page .album:has([data-composition=pair]) [data-story]{margin:0;padding:0;align-self:start}
-  .program ol{padding-left:40%}
-  .program ol:before{left:-6%;width:46%}
-  .program li{grid-template-columns:1.6em 4.5em minmax(0,1fr)}
-  .program li>span:last-child{grid-column:3}
-  .dress{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6%;align-items:center}
-  .dress:before{width:15%;left:-6%;top:-1cqw}
-  .page .dress h2{font-size:min(5cqw,58px);align-self:end;margin:0 0 0 22%;text-align:center}
-  .dress .looks,.dress:not(:has(.looks)):after{grid-area:1/2/4/3;width:100%;margin:auto}
-  .dress p{align-self:start}
-  .dress:not(:has(.fabrics)) h2{align-self:center}
-  .manor{max-width:760px;margin:0 auto 2em}
+  .names{font-size:24cqw}
+  .label{font-size:1.9cqw}
+  .welcome:before{width:34%;margin-top:0}
+  .welcome:after{margin-top:1em}
+  .page .chapter[data-vowly-block=WELCOME]{padding:0 12% 1em}
+  .chapter,.note{padding:clamp(34px,4.8cqw,60px) 9%}
+  .program li{grid-template-columns:1.6em 4.2em minmax(0,1fr);min-height:4.7em;align-content:start}
+  .program li>span:last-child{grid-column:3;align-self:start;padding-top:.36em}
+  .program time,.program .symbol{align-self:start}
+  .program .symbol{padding-top:.42em}
+  .reply{padding-inline:48px}
+  .manor:has(img){margin:1em auto 3.2em}
   .manor:after{width:30%}
-  .transfer:after{width:121%;margin-left:-23%}
-  .page .faq h2,.page .reply h2{min-height:150px}
-  .faq:before,.reply:before{top:0;width:26%}
   .final:after{aspect-ratio:16/9}
+  .after>img{display:block;width:auto;height:auto;max-width:100%;margin:auto}
 }
