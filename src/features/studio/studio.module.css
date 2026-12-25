@@ -220,9 +220,8 @@
   text-align: left;
 }
 h2.heading { font-size: 29px; }
-.inner > h2.heading, .headingRow { margin-top: 15px; }
-.headingRow, .pair, .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.headingRow { margin-bottom: -7px; }
+.inner > h2.heading { margin-top: 15px; }
+.pair, .row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .caption { color: var(--soft); font: 400 14px/1.55 var(--studio-sans); margin: 0; }
 .fields, .inset, .faq { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
 .split {

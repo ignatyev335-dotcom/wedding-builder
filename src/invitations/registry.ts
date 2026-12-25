@@ -6,6 +6,35 @@ export const fixedEditions = {
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
   GARDEN:"granatovy-sad", SEA:"more-na-dvoih", ORANGERIE:"oranzhereya", FLASH:"vspyshka", ZEMLYANIKA:"zemlyanika", PAPER:"bumazhnaya-skazka",
 } as const;
+// Old editions share catalogue URLs, not necessarily artwork or cropping rules.
+const savedAliases = { AMALFI:"LIMONAIA", FIELDS:"MEADOW", UZOR:"UZOR7" } as const;
+
+type ComposerEdition = NonNullable<NonNullable<Selection["photoComposer"]>["edition"]>;
+const renderers = {
+  DUET:"duet", MINIMAL:"duet", KADR:"kadr", HYDRANGEA:"hydrangea", BLUE:"blue",
+  RIVIERA:"riviera", SWEET:"sweet", VINYL:"vinyl", SVET:"svet", SEA:"sea",
+  FLASH:"flash", ORANGERIE:"orangerie", WIND:"wind", PAPER:"paper", ZEMLYANIKA:"zemlyanika",
+  GARDEN:"garden", LIMONAIA:"limonaia", MEADOW:"meadow", OPERA:"opera", UZOR7:"uzor",
+  AMALFI:"amalfi", FIELDS:"fields", UZOR:"uzor",
+} as const satisfies Record<Exclude<ComposerEdition, CanvasSlug>, string>;
+
+type EditorialRenderer = (typeof renderers)[keyof typeof renderers];
+const editorialRenderers = new Set<string>(Object.values(renderers));
+export function isEditorialRenderer(renderer: string): renderer is EditorialRenderer {
+  return editorialRenderers.has(renderer);
+}
+
+const inlineReply = new Set<EditorialRenderer>(["wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea"]);
+const openDemo = new Set<ComposerEdition>(["GARDEN","FLASH","PAPER","ZEMLYANIKA","ORANGERIE","SEA","MEADOW"]);
+
+export function inlineRsvp(renderer: ReturnType<typeof rendererFor>) {
+  return isEditorialRenderer(renderer) && inlineReply.has(renderer);
+}
+
+export function demoRsvpOpen(edition?: ComposerEdition) {
+  return !!edition && openDemo.has(edition);
+}
+
 // Keep the renderer and assets for projects that still use these designs.
 // Resolve the old FIELDS and UZOR aliases through fixedSlug before checking a saved edition.
 const archivedSlugs = new Set<string>([
@@ -21,9 +50,7 @@ export function isCanvas(slug?:string|null):slug is CanvasSlug {
 }
 export function fixedSlug(edition?:string) {
   if(isCanvas(edition)) return edition;
-  if (edition === "AMALFI") return fixedEditions.LIMONAIA;
-  if (edition === "FIELDS") return fixedEditions.MEADOW;
-  if (edition === "UZOR") return fixedEditions.UZOR7;
+  if (edition && Object.hasOwn(savedAliases, edition)) return fixedEditions[savedAliases[edition as keyof typeof savedAliases]];
   return edition && Object.hasOwn(fixedEditions,edition) ? fixedEditions[edition as keyof typeof fixedEditions] : undefined;
 }
 export function editionForSlug(slug:string) {
@@ -48,27 +75,11 @@ export function releaseFor(code:ThemeCode) {
 }
 
 export function rendererFor(data:Selection) {
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "MEADOW") return "meadow";
-  if (data.currentTheme === "EDITORIAL" && fixedSlug(data.photoComposer?.edition) === fixedEditions.UZOR7) return "uzor";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "OPERA") return "opera";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "GARDEN") return "garden";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SEA") return "sea";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "ORANGERIE") return "orangerie";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "ZEMLYANIKA") return "zemlyanika";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FLASH") return "flash";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "LIMONAIA") return "limonaia";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "AMALFI") return "amalfi";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "FIELDS") return "fields";
-  if (data.currentTheme === "EDITORIAL" && (isCanvas(data.photoComposer?.edition) || data.photoComposer?.edition === "DUET" || data.photoComposer?.edition === "MINIMAL")) return "duet";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "KADR") return "kadr";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "BLUE") return "blue";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "HYDRANGEA") return "hydrangea";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "RIVIERA") return "riviera";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SWEET") return "sweet";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "VINYL") return "vinyl";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "SVET") return "svet";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "WIND") return "wind";
-  if (data.currentTheme === "EDITORIAL" && data.photoComposer?.edition === "PAPER") return "paper";
+  const edition = data.photoComposer?.edition;
+  if (data.currentTheme === "EDITORIAL" && edition) {
+    if (isCanvas(edition)) return "duet";
+    if (Object.hasOwn(renderers, edition)) return renderers[edition];
+  }
   const release=releaseFor(data.currentTheme);
   if (release?.matches(data)) return release.renderer;
   return data.currentTheme==="FIREBIRD" ? "archived-book" : "classic";

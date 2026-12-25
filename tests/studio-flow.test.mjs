@@ -195,3 +195,70 @@ test("Rendering is pinned to each project's edition",async()=>{
   assert.equal(rendererFor({currentTheme:"EDITORIAL",photoComposer:{}}),"frame");
   assert.equal(rendererFor({currentTheme:"VILLA_TOSCANA"}),"classic");
 });
+
+test("saved variants retain their renderer even when the current catalogue uses another design", async () => {
+  const { fixedEditions, rendererFor, archivedDesign, fixedSlug, editionForSlug } = await import("@/invitations/registry");
+  const { photoComposerSchema, defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
+  const archived = ["LIMONAIA","OPERA","MEADOW","UZOR7","GARDEN","ZEMLYANIKA","PAPER","WIND"];
+  const aliases = { AMALFI:"LIMONAIA", FIELDS:"MEADOW", UZOR:"UZOR7" };
+  const expected = { MINIMAL:"duet", UZOR7:"uzor", "canvas-123456abcdef":"duet" };
+  for (const edition of [...Object.keys(fixedEditions), ...Object.keys(aliases), "DUET", "canvas-123456abcdef"]) {
+    const photoComposer = photoComposerSchema.parse({...defaultPhotoComposer, edition});
+    const renderer = rendererFor({currentTheme:"EDITORIAL", photoComposer});
+    assert.equal(renderer, expected[edition] ?? edition.toLowerCase(), edition);
+    if (edition === "DUET") continue;
+    const slug = fixedSlug(edition);
+    assert.equal(editionForSlug(slug), aliases[edition] ?? edition);
+    assert.equal(archivedDesign(slug), archived.includes(aliases[edition] ?? edition), edition);
+  }
+  assert.equal(rendererFor({currentTheme:"EDITORIAL", photoComposer:{edition:"unknown"}}), "frame");
+});
+
+test("mobile and desktop cover windows keep the proportions of saved invitations", async () => {
+  const { coverFrame } = await import("@/invitations/cover-frame");
+  for (const [edition, mobile, desktop] of [
+    ["MINIMAL", "4 / 5", "4 / 5"],
+    ["WIND", "1", "79 / 59.6"],
+    ["SVET", "100 / 124", "52 / 51"],
+    ["KADR", "390 / 844", "1440 / 900"],
+    ["VINYL", "1", "1"],
+    ["SWEET", "1", "1"],
+    ["RIVIERA", "388 / 568", "384 / 357"],
+    ["BLUE", "5 / 4", "1.6"],
+    ["HYDRANGEA", "510 / 530", "866 / 575"],
+    ["MEADOW", "1 / 1.16", "1.2 / 1"],
+    ["LIMONAIA", "5 / 6", "6 / 5"],
+    ["OPERA", "390 / 844", "1440 / 900"],
+    ["UZOR7", "390 / 844", "1440 / 900"],
+    ["GARDEN", "100 / 135", "1440 / 900"],
+    ["SEA", "100 / 124", "1.728 / 1"],
+    ["ORANGERIE", "1 / 1.16", "1.8582 / 1"],
+    ["FLASH", "1 / 1.12", "1.64 / 1"],
+    ["ZEMLYANIKA", "4 / 5", "4 / 5"],
+    ["PAPER", "1.26", "1.26"],
+    ["DUET", "390 / 844", "1440 / 900"],
+    ["AMALFI", "390 / 844", "1440 / 900"],
+    ["UZOR", "390 / 844", "1440 / 900"],
+    ["FIELDS", "390 / 844", "1440 / 900"],
+    ["canvas-123456abcdef", "4 / 5", "4 / 5"],
+  ]) {
+    assert.equal(coverFrame(edition,"mobile").aspectRatio, mobile, edition);
+    assert.equal(coverFrame(edition,"desktop").aspectRatio, desktop, edition);
+  }
+  assert.equal(coverFrame("BLUE","mobile",true).aspectRatio,"316 / 464");
+  assert.equal(coverFrame("BLUE","desktop",true).aspectRatio,"1216 / 463");
+  assert.equal(coverFrame(undefined,"mobile",false,true).aspectRatio,"2 / 3");
+  assert.equal(coverFrame("FLASH","desktop").filter,"grayscale(1)");
+});
+
+test("demo art direction never overrides a couple's own portrait", async () => {
+  const { coverPortrait } = await import("@/invitations/cover-frame");
+  const crop = {x:.25, y:.75, zoom:1.5};
+  for (const [edition, position] of [["OPERA","50% 36%"], ["AMALFI","50% 8%"],
+    ["ORANGERIE","50% 32%"], ["MEADOW","50% 19%"]]) {
+    const actual = coverPortrait(edition, "/photo", crop, false, false, false);
+    assert.deepEqual(actual, {url:"/photo", fit:"cover", position:"25% 75%", zoom:1.5});
+    assert.equal(coverPortrait(edition, "/photo", crop, false, true, false).position, position);
+  }
+  assert.equal(coverPortrait("MEADOW", "/photo", crop, true, true, false).position, "25% 75%");
+});

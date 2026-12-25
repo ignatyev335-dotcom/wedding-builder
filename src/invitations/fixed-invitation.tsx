@@ -1,0 +1,81 @@
+import type { ReactNode } from "react";
+import type { Presentation } from "./contract";
+import { isCanvas } from "./registry";
+import type { CoverEdition } from "./cover-frame";
+import { Duet } from "./duet/invitation";
+import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
+import uzor from "@/invitations/uzor/uzor.module.css";
+import { OperaInvitation } from "@/invitations/opera/invitation";
+import { GardenInvitation } from "@/invitations/garden/invitation";
+import { KadrInvitation } from "@/invitations/kadr/invitation";
+import { BlueInvitation } from "@/invitations/blue/invitation";
+import { HydrangeaInvitation } from "@/invitations/hydrangea/invitation";
+import { RivieraInvitation } from "@/invitations/riviera/invitation";
+import { SweetInvitation } from "@/invitations/sweet/invitation";
+import { VinylInvitation } from "@/invitations/vinyl/invitation";
+import { SvetInvitation } from "@/invitations/svet/invitation";
+import { WindInvitation } from "@/invitations/wind/invitation";
+import { PaperInvitation } from "@/invitations/paper/invitation";
+import { Zemlyanika } from "@/invitations/zemlyanika/invitation";
+import { FlashInvitation } from "@/invitations/flash/invitation";
+import { OrangerieInvitation } from "@/invitations/orangerie/invitation";
+import { SeaInvitation } from "@/invitations/sea/invitation";
+import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
+import { LimonaiaInvitation } from "@/invitations/limonaia/invitation";
+import { MeadowInvitation } from "@/invitations/meadow/invitation";
+import { FieldsInvitation } from "@/invitations/fields/invitation";
+import { MinimalCover } from "@/invitations/duet/minimal";
+
+type FixedEdition = Exclude<CoverEdition, undefined | "DUET">;
+type Options = {
+  edition: FixedEdition;
+  props: Presentation & {choose?: () => void};
+  album: ReactNode;
+  stripLayout?: Presentation["layout"] | null;
+  coverPhoto?: string | null;
+  thanksPhoto?: string | null;
+  gallery: string[];
+  after: boolean;
+  onPhoto?: boolean;
+  onPhone?: boolean;
+};
+
+export function FixedInvitation({edition, props, album, stripLayout, coverPhoto, thanksPhoto,
+  gallery, after, onPhoto, onPhone}: Options) {
+  function exampleAlbum(first?: string | null) {
+    return props.demo && after && !props.invitation.thanks?.url
+      ? [first, ...gallery].filter((src): src is string => !!src) : undefined;
+  }
+  if (edition === "MINIMAL" || isCanvas(edition)) return <Duet {...props} finish="MINIMAL"
+    palette={{}} ornament={()=>null} calendar={null} clock={null} album={album}
+    cover={<>
+      <MinimalCover data={props.invitation} layout={props.layout}/>
+      {props.choose && <button type="button" onClick={props.choose}>Выбрать фото</button>}
+    </>}/>;
+  switch (edition) {
+    case "GARDEN": return <GardenInvitation {...props}/>;
+    case "LIMONAIA": return <LimonaiaInvitation {...props}/>;
+    case "MEADOW": return <MeadowInvitation {...props}/>;
+    case "KADR": return <KadrInvitation {...props} layout={stripLayout ?? undefined} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "HYDRANGEA": return <HydrangeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "BLUE": return <BlueInvitation {...props} onPhoto={onPhoto} onPhone={onPhone}
+      exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "RIVIERA": return <RivieraInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "SWEET": return <SweetInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
+    case "VINYL": return <VinylInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
+    case "SVET": return <SvetInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
+    case "WIND": return <WindInvitation {...props}/>;
+    case "PAPER": return <PaperInvitation {...props}/>;
+    case "ZEMLYANIKA": return <Zemlyanika {...props}/>;
+    case "FLASH": return <FlashInvitation {...props}/>;
+    case "ORANGERIE": return <OrangerieInvitation {...props}/>;
+    case "SEA": return <SeaInvitation {...props}/>;
+    // Original artwork belongs to the saved edition, not the current catalogue alias.
+    case "UZOR":
+    case "UZOR7": return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={edition === "UZOR7"}/>;
+    case "OPERA": return <OperaInvitation {...props}/>;
+    case "AMALFI": return <AmalfiInvitation {...props}/>;
+    case "FIELDS": return <FieldsInvitation {...props} album={album}/>;
+    default: return edition satisfies never;
+  }
+}

@@ -1,0 +1,36 @@
+import Image from "next/image";
+import { LemonEdge } from "@/invitations/limonaia/card";
+import { MeadowEdge } from "@/invitations/meadow/card";
+import type { CoverDevice, CoverEdition } from "@/invitations/cover-frame";
+
+export function CoverArt({ edition, device }: { edition: CoverEdition; device: CoverDevice }) {
+  return <>
+  {edition === "HYDRANGEA" && <span aria-hidden="true" data-lace-window="" style={{
+    position:"absolute",inset:0,pointerEvents:"none",
+    background:device==="mobile" ? "url(/invitations/hydrangea/lace.webp) center top / 100% auto no-repeat"
+      : "url(/invitations/hydrangea/wide.webp) right top / 177.37% auto no-repeat",
+  }}/>}
+  {edition === "RIVIERA" && <span aria-hidden="true" data-arch-window="" style={{
+    position:"absolute",inset:0,pointerEvents:"none",borderRadius:"inherit",boxShadow:"inset 0 0 0 3px #bb843d",
+  }}/>}
+  {edition==="SWEET" && <span data-cake-window="" aria-hidden="true" style={{
+    position:"absolute",left:"-33.333%",top:"-27%",width:"166.667%",height:"166.667%",
+    pointerEvents:"none",background:"url(/invitations/sweet/cake.webp) center/100% no-repeat",
+  }}/>}
+  {edition==="PAPER" && <Image alt="" src="/invitations/paper/arch.webp" fill unoptimized draggable={false} style={{pointerEvents:"none"}}/>}
+  {edition === "LIMONAIA" && <LemonEdge desktop={device==="desktop"}/>}
+  {edition === "MEADOW" && <>
+    <MeadowEdge desktop={device==="desktop"}/>
+    {device==="mobile" ? <Image alt="" src="/invitations/meadow/poppy.webp" width={587} height={624}
+      unoptimized draggable={false} style={{position:"absolute",top:"85.345%",left:"-5%",width:"33%",height:"auto",transform:"rotate(-20deg)"}}/>
+      : <Image alt="" src="/invitations/meadow/grass.webp" width={1747} height={230}
+        unoptimized draggable={false} style={{position:"absolute",bottom:"-2%",right:"-3.45%",width:"179.31%",maxWidth:"none",height:"24%"}}/>}
+  </>}
+  {edition === "ORANGERIE" && device === "mobile" && <Image alt="" src="/invitations/orangerie/rim.webp" width={1531} height={668}
+    unoptimized draggable={false} style={{position:"absolute",top:"53.448%",left:"-5%",width:"110%",height:"50.862%",maxWidth:"none",pointerEvents:"none"}}/>}
+  {edition === "SEA" && device === "mobile" && <Image data-sea-edge="" alt="" src="/invitations/sea/sail.webp" width={1254} height={1254}
+    unoptimized loading="eager" draggable={false} style={{position:"absolute",top:"67.742%",left:"-2%",width:"104%",maxWidth:"none",height:"auto",pointerEvents:"none"}}/>}
+  {edition === "GARDEN" && device === "mobile" && <Image data-garden-edge="" alt="" src="/invitations/garden/edge.webp" width={1774} height={887}
+    unoptimized loading="eager" draggable={false} style={{position:"absolute",bottom:0,left:0,width:"100%",height:"auto"}}/>}
+  </>;
+}

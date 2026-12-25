@@ -1,31 +1,10 @@
-import { archivedDesign, isCanvas, fixedSlug } from "@/invitations/registry";
+import { FixedInvitation } from "@/invitations/fixed-invitation";
+import { archivedDesign, fixedSlug } from "@/invitations/registry";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
-import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
-import uzor from "@/invitations/uzor/uzor.module.css";
-import { OperaInvitation } from "@/invitations/opera/invitation";
-import { GardenInvitation } from "@/invitations/garden/invitation";
 import { designPreset } from "@/invitations/presets";
-import { KadrInvitation } from "@/invitations/kadr/invitation";
-import { BlueInvitation } from "@/invitations/blue/invitation";
-import { HydrangeaInvitation } from "@/invitations/hydrangea/invitation";
-import { RivieraInvitation } from "@/invitations/riviera/invitation";
-import { SweetInvitation } from "@/invitations/sweet/invitation";
-import { VinylInvitation } from "@/invitations/vinyl/invitation";
-import { SvetInvitation } from "@/invitations/svet/invitation";
-import { WindInvitation } from "@/invitations/wind/invitation";
-import { PaperInvitation } from "@/invitations/paper/invitation";
-import { Zemlyanika } from "@/invitations/zemlyanika/invitation";
-import { FlashInvitation } from "@/invitations/flash/invitation";
-import { OrangerieInvitation } from "@/invitations/orangerie/invitation";
-import { SeaInvitation } from "@/invitations/sea/invitation";
-import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
-import { LimonaiaInvitation } from "@/invitations/limonaia/invitation";
-import { MeadowInvitation } from "@/invitations/meadow/invitation";
-import { FieldsInvitation } from "@/invitations/fields/invitation";
-import { centeredCrop, cropFit, cropPosition, cropZoom } from "../lib/photo-composer";
+import { coverPortrait } from "@/invitations/cover-frame";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
-import { MinimalCover } from "@/invitations/duet/minimal";
 import { Duet } from "@/invitations/duet/invitation";
 import { toInvitation } from "@/invitations/adapt";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
@@ -60,61 +39,32 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     casketCrop:undefined, casketMobileCrop:undefined,
     coverFocusDesktop:null, coverFocusMobile:null,
   } : data, previewMode);
-  const opera = settings.edition==="OPERA";
-  const amalfi = settings.edition==="AMALFI";
-  const sample = !designPreset(settings.edition).optionalPhoto && onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL",fixedSlug(settings.edition)) : null;
+  const slug = fixedSlug(settings.edition);
+  const sample = !designPreset(settings.edition).optionalPhoto && onChooseCover && !isPublic && !after && !cover.photo ? demoPortraitFor("EDITORIAL",slug) : null;
   const d = toInvitation(data,cover,personalizedGuest ?? null,question,after,demo);
   const day = invitationDay(d.date);
   const icons = settings.chapterIcons ?? defaultPhotoChapterIcons;
   const venue = data.moduleVisibility.MAP && data.platformContent.mapEnabled && d.venue.name !== "Место проведения";
   const map = (d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
-    <InteractiveYandexMap direct={!archivedDesign(fixedSlug(settings.edition))} address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
-  if (fixedSlug(settings.edition)) {
+    <InteractiveYandexMap direct={!archivedDesign(slug)} address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
+  if (slug && settings.edition && settings.edition !== "DUET") {
     const crops: Partial<typeof settings> = after ? {} : {...settings,...live?.patch};
     function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
       const url = (phone && cover.mobilePhoto) || cover.photo || sample;
-      const crop = (phone ? crops.cropMobile : crops.cropDesktop) ?? centeredCrop;
-      if (url && settings?.edition==="ORANGERIE" && (demo || sample)) return {url,fit:"cover",position:"50% 32%",zoom:1};
-      if (url && settings?.edition==="MEADOW" && demo && !phone) return {url,fit:"cover",position:"50% 19%",zoom:1};
-      return url ? { url, fit:cropFit(crop), zoom:cropZoom(crop), position:opera && (demo || sample) ? "50% 36%" : amalfi && (demo || sample) ? "50% 8%" : cropPosition(crop) } : undefined;
+      const crop = phone ? crops.cropMobile : crops.cropDesktop;
+      return url ? coverPortrait(settings?.edition, url, crop, phone, demo, !!sample) : undefined;
     }
-    const layout = settings.edition && data.templateLayouts?.[settings.edition];
+    const layout = data.templateLayouts?.[settings.edition];
     const props = {
       layout,
       invitation:after ? d : {...d,portrait:portrait(false),mobilePortrait:portrait(true)},
       prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };
-    if (settings.edition==="MINIMAL" || isCanvas(settings.edition)) return <Duet {...props} finish="MINIMAL"
-      palette={{}} ornament={()=>null} calendar={null} clock={null}
-      album={<LoveStoryGallery photos={d.gallery}/>}
-      cover={<>
-        <MinimalCover data={props.invitation} layout={layout}/>
-        {sample && <button type="button" onClick={onChooseCover}>Выбрать фото</button>}
-      </>}/>;
-    if (settings.edition==="UZOR" || settings.edition==="UZOR7") {
-      return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={settings.edition==="UZOR7"}/>;
-    }
-    if (settings.edition==="GARDEN") return <GardenInvitation {...props}/>;
-    if (settings.edition==="LIMONAIA") return <LimonaiaInvitation {...props}/>;
-    if (settings.edition==="MEADOW") return <MeadowInvitation {...props}/>;
-    if (settings.edition==="KADR") return <KadrInvitation {...props} layout={data.templateLayout} exampleAlbum={demo && after && !d.thanks?.url ? [data.postWeddingHeroImage,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
-    if (settings.edition==="HYDRANGEA") return <HydrangeaInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.postWeddingHeroImage,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
-    if (settings.edition==="BLUE") return <BlueInvitation {...props} onPhoto={crops.cropDesktop?.onPhoto} onPhone={crops.cropMobile?.onPhoto}
-      exampleAlbum={demo && after && !d.thanks?.url ? [data.postWeddingHeroImage,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
-    if (settings.edition==="RIVIERA") return <RivieraInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.postWeddingHeroImage,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
-    if (settings.edition==="SWEET") return <SweetInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.coverPhoto,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
-    if (settings.edition==="VINYL") return <VinylInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.coverPhoto,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
-    if (settings.edition==="SVET") return <SvetInvitation {...props} exampleAlbum={demo && after && !d.thanks?.url ? [data.coverPhoto,...data.galleryPhotos].filter((src):src is string=>!!src) : undefined}/>;
-    if (settings.edition==="WIND") return <WindInvitation {...props}/>;
-    if (settings.edition==="PAPER") return <PaperInvitation {...props}/>;
-    if (settings.edition==="ZEMLYANIKA") return <Zemlyanika {...props}/>;
-    if (settings.edition==="FLASH") return <FlashInvitation {...props}/>;
-    if (settings.edition==="ORANGERIE") return <OrangerieInvitation {...props}/>;
-    if (settings.edition==="SEA") return <SeaInvitation {...props}/>;
-    if (opera) return <OperaInvitation {...props}/>;
-    return amalfi ? <AmalfiInvitation {...props}/> :
-      <FieldsInvitation {...props} album={<LoveStoryGallery photos={d.gallery}/>}/>;
+    return <FixedInvitation edition={settings.edition} props={props} after={after}
+      album={<LoveStoryGallery photos={d.gallery}/>} stripLayout={data.templateLayout}
+      gallery={data.galleryPhotos} coverPhoto={data.coverPhoto} thanksPhoto={data.postWeddingHeroImage}
+      onPhoto={crops.cropDesktop?.onPhoto} onPhone={crops.cropMobile?.onPhoto}/>;
   }
   return <Duet invitation={d} prefix={prefix} reply={reply} demo={demo} rehearsal={!!rehearsalLanguage}
     edit={isPublic ? undefined : sectionControl}

@@ -127,11 +127,11 @@
 [data-chronology-finish="relief"] .stationery[data-calendar-art="SEAL"] {
   filter: drop-shadow(1px 3px 1.5px #21131838) drop-shadow(2px 6px 6px #21131823);
 }
-[data-chronology-finish="relief"] :is(.satinFace, .ribbonFace) {
+[data-chronology-finish="relief"] .satinFace {
   filter: drop-shadow(0 2px 1px #2c172538);
 }
-[data-chronology-finish="relief"] :is(.stockFace, .laidPaper, .letterInsert, .sealStamp) { fill: var(--print-stock); }
-[data-chronology-finish="relief"] :is(.dyedFace, .envelopeBack, .envelopePocket, .ribbonFace) { fill: var(--print-dye); }
+[data-chronology-finish="relief"] :is(.stockFace, .laidPaper) { fill: var(--print-stock); }
+[data-chronology-finish="relief"] .dyedFace { fill: var(--print-dye); }
 [data-chronology-finish="relief"] :is(.orbitFoil, .ringGem) { fill: var(--print-foil); }
 [data-chronology-finish="relief"] .satinFace { fill: var(--print-satin); }
 [data-chronology-finish="relief"] .raisedWax { fill: var(--print-wax); }
@@ -141,10 +141,6 @@
 [data-chronology-finish="relief"] .emboss { filter: drop-shadow(0 1px 1px var(--print-shadow)); }
 [data-chronology-finish="relief"] .cutPaper { stroke: var(--print-paper-edge); stroke-width: 3px; }
 [data-chronology-finish="relief"] .laidPaper { filter: drop-shadow(1px 2px 1px var(--print-shadow)); }
-[data-chronology-finish="relief"] .envelopeBack { opacity: .63; }
-[data-chronology-finish="relief"] .letterInsert { filter: drop-shadow(2px 3px 2px #2417185a); }
-[data-chronology-finish="relief"] .envelopeFold { fill: var(--print-fold); opacity: .94; stroke: color-mix(in srgb, currentColor 55%, var(--theme-bg)); stroke-width: 1px; }
-[data-chronology-finish="relief"] .sealStamp { filter: drop-shadow(1px 2px 1px #2417187a); }
 [data-chronology-finish="relief"] .ribbonTag { filter: drop-shadow(1px 2px 1px #24171885); }
 [data-chronology-finish="relief"] .ringBand { stroke: var(--print-foil); }
 [data-chronology-finish="relief"] .ringRule { stroke: var(--print-foil-edge); }

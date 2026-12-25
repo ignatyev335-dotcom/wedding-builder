@@ -14,7 +14,7 @@ import { InvitationMusic } from "./invitation-music";
 import { BookPresentation } from "./book-presentation";
 import { FirebirdInvitation } from "./firebird/invitation";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
-import { rendererFor } from "@/invitations/registry";
+import { demoRsvpOpen, inlineRsvp, isEditorialRenderer, rendererFor } from "@/invitations/registry";
 import { defaultPlatformContent } from "../lib/platform-content";
 import { StandardInvitation } from "./standard-invitation";
 import { GalleryPositions } from "@/invitations/gallery-frame";
@@ -65,7 +65,7 @@ export function InvitationPreview(options: PreviewOptions) {
   // Static demos can be hours old. Start their clock only after hydration.
   const [now, setNow] = useState(() => options.initial ? 0 : Date.now());
   const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(rehearsalLanguage || personalizedGuest ||
-    (edition.siteId === "quiz-draft" && (edition.photoComposer?.edition === "GARDEN" || edition.photoComposer?.edition === "FLASH" || edition.photoComposer?.edition === "PAPER" || edition.photoComposer?.edition === "ZEMLYANIKA" || edition.photoComposer?.edition === "ORANGERIE" || edition.photoComposer?.edition === "SEA" || edition.photoComposer?.edition === "MEADOW"))));
+    (edition.siteId === "quiz-draft" && demoRsvpOpen(edition.photoComposer?.edition))));
   const [isRsvpSent, setIsRsvpSent] = useState(false);
 
   useEffect(() => {
@@ -85,7 +85,8 @@ export function InvitationPreview(options: PreviewOptions) {
     return now !== 0 && afterWedding(weddingDate, now);
   }, [isPublic, now, postWeddingAutoEnabled, postWeddingMode, previewAfterWedding, weddingDate]);
 
-  const reply = !isRsvpOpen && !["wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea"].includes(rendererFor(edition)) ? (
+  const renderer = rendererFor(edition);
+  const reply = !isRsvpOpen && !inlineRsvp(renderer) ? (
     <button
       type="button"
       onClick={(event) => {
@@ -130,8 +131,7 @@ export function InvitationPreview(options: PreviewOptions) {
       slug={slug}
     />
   );
-  const renderer=rendererFor(edition);
-  if (renderer === "duet" || renderer === "limonaia" || renderer === "meadow" || renderer === "fields" || renderer === "amalfi" || renderer === "opera" || renderer === "uzor" || renderer === "garden" || renderer === "flash" || renderer === "wind" || renderer === "kadr" || renderer === "vinyl" || renderer === "hydrangea" || renderer === "blue" || renderer === "riviera" || renderer === "sweet" || renderer === "svet" || renderer === "paper" || renderer === "zemlyanika" || renderer === "orangerie" || renderer === "sea") {
+  if (isEditorialRenderer(renderer)) {
     return <>{music}<GalleryPositions.Provider value={edition.galleryFocus}><DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
       reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", t.attendingQuestion)}/></GalleryPositions.Provider></>;
   }

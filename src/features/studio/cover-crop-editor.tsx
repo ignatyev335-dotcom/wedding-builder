@@ -1,10 +1,9 @@
 "use client";
 
-import { LemonEdge } from "@/invitations/limonaia/card";
-import { MeadowEdge } from "@/invitations/meadow/card";
-import { isCanvas, fixedSlug } from "@/invitations/registry";
+import { CoverArt } from "@/invitations/cover-art";
+import { coverFrame, type CoverDevice as Device } from "@/invitations/cover-frame";
+import { fixedSlug } from "@/invitations/registry";
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
-import { book } from "@/invitations/russian-book/settings";
 import { useStudioCoverDevice } from "./studio-cover-device";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { PhotoComposerCover } from "@/features/constructor/ui/theme/photo-composer-cover";
@@ -12,12 +11,11 @@ import { tieredDesignPolicy } from "@/entities/wedding/model";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
 import {
-  centeredCrop, coverFrameRatio, cropFit, cropOverflow, cropPosition, cropZoom,
+  centeredCrop, cropFit, cropOverflow, cropPosition, cropZoom,
   moveCoverCrop, photoPalettes, type CoverCrop, type Point,
 } from "@/features/constructor/lib/photo-composer";
 import s from "./cover-crop-editor.module.css";
 
-type Device = keyof typeof coverFrameRatio;
 type Palette = keyof typeof photoPalettes;
 type FramePointer = PointerEvent<HTMLButtonElement>;
 type Gesture = {
@@ -50,16 +48,6 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const frameRef = useRef<HTMLButtonElement>(null);
   const state = useWeddingStore();
   const composer = state.designPolicy === tieredDesignPolicy && state.currentTheme === "EDITORIAL" ? state.photoComposer : null;
-  const gardenMobile = composer?.edition === "GARDEN" && device === "mobile";
-  const lemon = composer?.edition === "LIMONAIA";
-  const meadow = composer?.edition === "MEADOW";
-  const summer = composer?.edition === "ZEMLYANIKA";
-  const flash = composer?.edition === "FLASH";
-  const glass = composer?.edition === "ORANGERIE";
-  const hydrangea = composer?.edition === "HYDRANGEA";
-  const blue = composer?.edition === "BLUE";
-  const riviera = composer?.edition === "RIVIERA";
-  const sea = composer?.edition === "SEA";
   const gesture = useRef<Gesture | null>(null);
   const zooming = useRef(false);
   const pendingZoom = useRef<CoverCrop | null>(null);
@@ -68,7 +56,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const hint = useId();
   const current = value ?? centeredCrop;
   const preview = draft ?? current;
-  const blueRatio = preview.onPhoto ? (device==="mobile" ? "316 / 464" : "1216 / 463") : (device==="mobile" ? "5 / 4" : "1.6");
+  const frameStyle = coverFrame(composer?.edition, device, preview.onPhoto, casket);
   const position = cropPosition(preview);
   const percent = Math.round(cropZoom(preview) * 100);
   const contained = cropFit(preview) === "contain";
@@ -167,7 +155,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   }
 
   return <>
-    {blue && <div className={s.modes} role="group" aria-label="Расположение имён">
+    {frameStyle.namePlacement && <div className={s.modes} role="group" aria-label="Расположение имён">
       <button type="button" disabled={locked} aria-pressed={!current.onPhoto} onClick={()=>update({...current,onPhoto:false})}>Имена отдельно</button>
       <button type="button" disabled={locked} aria-pressed={!!current.onPhoto} onClick={()=>update({...current,onPhoto:true})}>Имена на фото</button>
     </div>}
@@ -204,8 +192,8 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       data-cover-crop-frame={device} data-whole={whole}
       aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       style={{
-        borderRadius: riviera ? (device==="mobile" ? "50% 50% 0 0 / 35% 35% 0 0" : "50% 50% 0 0 / 36% 36% 0 0") : summer ? "49%" : undefined,
-        aspectRatio: hydrangea ? (device==="mobile" ? "510 / 530" : "866 / 575") : blue ? blueRatio : riviera ? (device==="mobile" ? "388 / 568" : "384 / 357") : composer?.edition==="SWEET" || composer?.edition==="VINYL" ? "1" : composer?.edition==="SVET" ? (device==="mobile" ? "100 / 124" : "52 / 51") : composer?.edition==="WIND" ? (device==="mobile" ? "1" : "79 / 59.6") : (composer?.edition==="MINIMAL" || isCanvas(composer?.edition)) ? "4 / 5" : composer?.edition==="PAPER" ? "1.26" : summer ? "4 / 5" : casket ? book.portraitRatio : lemon ? (device==="mobile" ? "5 / 6" : "6 / 5") : meadow ? (device==="mobile" ? "1 / 1.16" : "1.2 / 1") : flash ? (device==="mobile" ? "1 / 1.12" : "1.64 / 1") : glass ? (device==="mobile" ? "1 / 1.16" : "1.8582 / 1") : sea ? (device === "mobile" ? "100 / 124" : "1.728 / 1") : gardenMobile ? "100 / 135" : coverFrameRatio[device],
+        borderRadius: frameStyle.borderRadius,
+        aspectRatio: frameStyle.aspectRatio,
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       }}
       onPointerDown={begin}
@@ -231,37 +219,11 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       {contained && !failed && <span className={s.wash} style={{ backgroundImage: `url(${JSON.stringify(photo)})` }}/>}
       <Image src={photo} alt="Ваше фото внутри рамки первого экрана" fill unoptimized draggable={false}
         style={{
-          objectFit: cropFit(preview), objectPosition: position, filter:flash?"grayscale(1)":undefined,
+          objectFit: cropFit(preview), objectPosition: position, filter: frameStyle.filter,
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
       </>}
-      {hydrangea && <span aria-hidden="true" data-lace-window="" style={{
-        position:"absolute",inset:0,pointerEvents:"none",
-        background:device==="mobile" ? "url(/invitations/hydrangea/lace.webp) center top / 100% auto no-repeat"
-          : "url(/invitations/hydrangea/wide.webp) right top / 177.37% auto no-repeat",
-      }}/>}
-      {riviera && <span aria-hidden="true" data-arch-window="" style={{
-        position:"absolute",inset:0,pointerEvents:"none",borderRadius:"inherit",boxShadow:"inset 0 0 0 3px #bb843d",
-      }}/>}
-      {composer?.edition==="SWEET" && <span data-cake-window="" aria-hidden="true" style={{
-        position:"absolute",left:"-33.333%",top:"-27%",width:"166.667%",height:"166.667%",
-        pointerEvents:"none",background:"url(/invitations/sweet/cake.webp) center/100% no-repeat",
-      }}/>}
-      {composer?.edition==="PAPER" && <Image alt="" src="/invitations/paper/arch.webp" fill unoptimized draggable={false} style={{pointerEvents:"none"}}/>}
-      {lemon && <LemonEdge desktop={device==="desktop"}/>}
-      {meadow && <>
-        <MeadowEdge desktop={device==="desktop"}/>
-        {device==="mobile" ? <Image alt="" src="/invitations/meadow/poppy.webp" width={587} height={624}
-          unoptimized draggable={false} style={{position:"absolute",top:"85.345%",left:"-5%",width:"33%",height:"auto",transform:"rotate(-20deg)"}}/>
-          : <Image alt="" src="/invitations/meadow/grass.webp" width={1747} height={230}
-            unoptimized draggable={false} style={{position:"absolute",bottom:"-2%",right:"-3.45%",width:"179.31%",maxWidth:"none",height:"24%"}}/>}
-      </>}
-      {glass && device === "mobile" && <Image alt="" src="/invitations/orangerie/rim.webp" width={1531} height={668}
-        unoptimized draggable={false} style={{position:"absolute",top:"53.448%",left:"-5%",width:"110%",height:"50.862%",maxWidth:"none",pointerEvents:"none"}}/>}
-      {sea && device === "mobile" && <Image data-sea-edge="" alt="" src="/invitations/sea/sail.webp" width={1254} height={1254}
-        unoptimized loading="eager" draggable={false} style={{position:"absolute",top:"67.742%",left:"-2%",width:"104%",maxWidth:"none",height:"auto",pointerEvents:"none"}}/>}
-      {gardenMobile && <Image data-garden-edge="" alt="" src="/invitations/garden/edge.webp" width={1774} height={887}
-        unoptimized loading="eager" draggable={false} style={{position:"absolute",bottom:0,left:0,width:"100%",height:"auto"}}/>}
+      <CoverArt edition={composer?.edition} device={device}/>
       {!whole && !failed && <span className={s.grip} aria-hidden="true"><Move size={17} /></span>}
     </button>
     <div className={s.note}>

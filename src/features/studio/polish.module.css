@@ -60,7 +60,6 @@
 .shell .panel :global(.switch:focus-visible) { outline: 2px solid var(--wine); outline-offset: 4px; }
 
 /* Additional content, team itinerary and post-wedding mode. */
-.shell .panel :global(.crew-link-note),
 .shell .panel :global(.post-wedding-control-card),
 .shell .panel :global(.crew-editor-row) {
   min-width: 0;
@@ -69,14 +68,6 @@
   border-radius: var(--studio-radius);
   box-shadow: none;
 }
-.shell .panel :global(.crew-link-note) {
-  align-items: flex-start;
-  padding: 14px;
-  background: var(--ivory);
-  color: var(--wine);
-}
-.shell .panel :global(.crew-link-note svg) { margin-top: 2px; flex: none; }
-.shell .panel :global(.crew-link-note a) { text-decoration: underline; text-underline-offset: 4px; }
 .shell .panel :global(.crew-editor) { gap: 14px; }
 .shell .panel :global(.crew-editor-row) { padding: 12px; gap: 10px; grid-template-columns: 30px minmax(0,1fr) 44px; }
 .shell .panel :global(.crew-editor-row > span) {
@@ -95,7 +86,7 @@
   border-radius: 50%;
 }
 .shell .panel :global(.crew-editor-row > button svg) { width: 17px; height: 17px; }
-.shell .panel :global(.add-event-button), .shell .panel :global(.ghost-button) {
+.shell .panel :global(.ghost-button) {
   min-height: 44px;
   font: 500 14px/1.3 var(--studio-sans);
   background: var(--tint);
@@ -110,46 +101,11 @@
 .shell .panel :global(.post-wedding-control-main strong) { font: 550 16px/1.35 var(--studio-sans); color: var(--studio-ink); }
 .shell .panel :global(.post-wedding-settings) { gap: 19px; margin-top: 24px; }
 .shell .panel :global(.post-wedding-settings small),
-.shell .panel :global(.post-wedding-control-main small),
-.shell .panel :global(.crew-link-note small) { color: var(--studio-muted); font: 400 13px/1.5 var(--studio-sans); }
+.shell .panel :global(.post-wedding-control-main small) { color: var(--studio-muted); font: 400 13px/1.5 var(--studio-sans); }
 
 /* Music library and the keyboard-accessible MP3 dropzone. */
-.shell .panel :global(.catalog-message) {
-  padding: 0;
-  color: var(--studio-muted);
-  font: 400 13px/1.5 var(--studio-sans) !important;
-  margin-top: 16px;
-}
 
 /* Typeface, image mask and card samples keep the selected design's own artwork. */
-.shell .panel :global(.style-panel-tabs) {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0,1fr));
-  border: none;
-  background: var(--vowly-brand-tint);
-  border-radius: var(--workspace-radius);
-  padding: 3px;
-  gap: 2px;
-  overflow: visible;
-}
-.shell .panel :global(.style-panel-tabs button) { padding: 0 2px; min-height: 42px; color: var(--studio-muted); font-size: 13px; }
-.shell .panel :global(.style-panel-tabs button.is-active) { color: var(--wine); background: var(--sheet); box-shadow: 0 1px 5px #3b26131a; }
-.shell .panel :global(.style-tab-panel) { grid-template-columns: minmax(0,1fr); gap: 16px; }
-.shell .panel :global(.editor-section-heading > span) { color: var(--studio-ink); font: 550 16px/1.3 var(--studio-sans); text-transform: none; letter-spacing: 0; }
-.shell .panel :global(.editor-section-heading small) { color: var(--studio-muted); font: 400 13px/1.5 var(--studio-sans); }
-.shell .panel :global(.font-option-card), .shell .panel :global(.card-style-picker button),
-.shell .panel :global(.photo-mask-picker button) {
-  color: var(--studio-ink);
-  background-color: var(--studio-paper);
-  border: 1px solid var(--rule);
-  border-radius: var(--studio-radius);
-  font: 500 13px/1.4 var(--studio-sans);
-}
-.shell .panel :global(.font-option-card.is-selected), .shell .panel :global(.card-style-picker button.is-selected),
-.shell .panel :global(.photo-mask-picker button.is-selected) { border-color: var(--wine); color: var(--wine); background: var(--tint); box-shadow: none; }
-.shell .panel :global(.card-style-picker strong), .shell .panel :global(.font-option-card strong) { font: 550 14px/1.35 var(--studio-sans); }
-.shell .panel :global(.style-note) { font: 400 13px/1.45 var(--studio-sans); color: var(--studio-muted); background-color: var(--ivory); border-radius: var(--pz-button); }
-.shell .panel :global(.constructor-theme-card) { grid-template-columns: minmax(60px,25%) minmax(0,1fr) 24px; gap: 10px; border-radius: var(--studio-radius); }
 
 /* Shared media panels also render outside the studio. Keep these changes local. */
 .shell .panel [data-media-scope] {
@@ -186,14 +142,8 @@
     border-color: var(--wine);
   }
 }
-@container editor (max-width: 339px) {
-  .shell .panel :global(.style-panel-tabs) { grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 16px; }
-  .shell .panel :global(.style-panel-tabs button) { border-radius: 14px; }
-  .shell .panel :global(.photo-mask-picker) { grid-template-columns: repeat(2,minmax(0,1fr)); }
-}
 @media (hover: hover) {
   .shell .panel :global(.crew-editor-row > button:hover) { background: var(--tint); }
-  .shell .panel :global(.style-panel-tabs button:hover) { color: var(--wine); }
 }
 @media (prefers-reduced-motion: reduce) {
   .shell .panel *, .shell .panel *::before, .shell .panel *::after { transition: none !important; animation: none !important; }
@@ -205,5 +155,3 @@
 .shell .panel :global(.crew-editor-row > button) { grid-area: 1 / 3; }
 .shell .panel :global(.crew-editor-row > input:nth-of-type(2)),
 .shell .panel :global(.crew-editor-row > input:nth-of-type(3)) { grid-column: 2 / -1; }
-.shell .panel :global(.style-panel-tabs button) { min-height: 44px; white-space: normal; }
-.shell .panel :global(.style-panel-tabs button.is-active) { border: 1px solid var(--rule); box-shadow: none; }

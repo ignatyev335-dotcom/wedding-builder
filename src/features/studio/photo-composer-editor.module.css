@@ -10,18 +10,6 @@
 }
 .heading > div h1 { font-size: clamp(26px, 8.6cqi, 35px); margin: 0; }
 .heading > div button { margin: 0; padding-inline: 14px; }
-.upgrade {
-  display: flex;
-  grid-column: 1 / -1;
-  min-height: 44px;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  font: 500 14px/1.3 var(--studio-sans);
-  color: var(--wine);
-  border: 1px solid var(--rule);
-  border-radius: 6px;
-}
 .composer, .stage, .field {
   display: grid;
   min-width: 0;
@@ -128,7 +116,7 @@
   .field .label { flex-wrap: wrap; }
 }
 @media (hover: hover) {
-  .upgrade:hover, .devices button:hover, .jump:hover, .reset:enabled:hover { background: var(--tint); }
+  .devices button:hover, .jump:hover, .reset:enabled:hover { background: var(--tint); }
   .options button:hover { border-color: var(--wine); }
 }
 @media (prefers-reduced-motion: no-preference) {

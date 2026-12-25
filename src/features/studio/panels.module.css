@@ -27,24 +27,19 @@
   font: 400 13px/1.45 var(--studio-sans);
 }
 .tools :global(.constructor-field),
-.tools :global(.editor-section-heading > span),
 .tools :global(.post-wedding-control-main strong) {
   color: var(--pz-ink);
   font: 500 15px/1.4 var(--studio-sans);
 }
-.tools :global(.style-panel-tabs),
-.tools :global(.post-wedding-control-card),
-.tools :global(.crew-link-note) {
+.tools :global(.post-wedding-control-card) {
   border-radius: 8px;
   border-color: var(--rule);
   background: var(--sheet);
 }
-.tools :global(.style-panel-tabs button) { font: 500 13px/1.4 var(--studio-sans); padding-inline: 5px; }
-.tools :global(.style-panel-tabs button.is-active), .tools :global(.switch.is-on) { background: var(--wine); color: white; }
+.tools :global(.switch.is-on) { background: var(--wine); color: white; }
 .tools :global(.crew-editor-row) { grid-template-columns: auto minmax(0,1fr) auto; }
 .tools :global(.crew-editor-row input:not([type="time"])) { grid-column: 1 / -1; }
 .tools :global(.crew-editor-row button) { grid-column: 3; grid-row: 1; }
-.tools :global(.add-event-button) { font-size: 13px; }
 .tools :global(.constructor-field input),
 .tools :global(.constructor-field textarea),
 .tools :global(.crew-editor-row input) {
@@ -53,20 +48,10 @@
   border-radius: var(--pz-button);
 }
 .tools :global(.switch) { flex-shrink: 0; }
-@media (max-width: 520px) {
-  .tools :global(.style-panel-tabs) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
-}
-.tools :global(.crew-link-note) { margin-bottom: 14px; }
 .tools :global(.crew-editor-row) { border-color: var(--rule); background: var(--ivory); }
 .tools :global(.crew-editor-row input) { min-height: 44px; }
 .tools :global(.crew-editor-row > span) { font-size: 13px; color: var(--wine); }
 .tools :global(.crew-editor-row > button) { padding: 8px; }
-.tools :global(.add-event-button) {
-  min-height: 44px;
-  color: var(--wine);
-  background: var(--tint);
-  font-weight: 500;
-}
 .tools :global(.constructor-field input[type=file]) { padding: 8px 10px; height: auto; }
 .tools :global(.constructor-field input[type=file]::file-selector-button) {
   font: 500 13px/1.3 var(--studio-sans);
@@ -77,14 +62,13 @@
   border: none;
   border-radius: var(--pz-button);
 }
-.tools :global(.post-wedding-control-main > span), .tools :global(.crew-link-note a) {
+.tools :global(.post-wedding-control-main > span) {
   text-transform: none;
   letter-spacing: 0;
   color: var(--wine);
   font-size: 14px;
   font-weight: 500;
 }
-.tools :global(.editor-section-heading) { display: grid; grid-template-columns: minmax(0,1fr); gap: 6px; }
 .tools :global(.constructor-field textarea), .tools :global(.constructor-field input) { color: var(--pz-ink); font-weight: 400; }
 
 /* Guest navigation belongs to the studio. The day planner keeps its own controls. */
