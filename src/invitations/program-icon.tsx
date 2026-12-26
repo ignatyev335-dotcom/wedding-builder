@@ -2,6 +2,7 @@ import Image from "next/image";
 import iconStyle from "./layout-layers.module.css";
 import { CakeSlice, Camera, CarFront, Flower2, Heart, Music2, PartyPopper, Sparkles, Utensils, Wine } from "lucide-react";
 import type { EventIconCode } from "@/entities/wedding/model";
+import { Icon } from "./keepsakes/art";
 import { SweetDrawing } from "./sweet/drawing";
 import { SvetDrawing } from "./svet/drawing";
 import { EventDrawing } from "./zemlyanika/event-drawing";
@@ -38,6 +39,7 @@ export function ProgramIcon({icon,title,theme,size=34,layout}:{
   if (layout) return <i className={iconStyle.event} {...designLayers(layout).part("TIMELINE",kind)}>
     <ProgramIcon {...{icon,title,theme,size}}/>
   </i>;
+  if (theme==="record" || theme==="volga") return <Icon theme={theme} name={kind} size={size}/>;
   if (theme==="sweet") return <SweetDrawing icon={kind} size={size}/>;
   if (theme==="svet") return <SvetDrawing icon={!icon && /финал|конец вечера/i.test(title) ? "moon" : kind} size={size}/>;
   if (theme==="zemlyanika") return <EventDrawing icon={kind} size={size}/>;

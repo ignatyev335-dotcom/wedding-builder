@@ -12,7 +12,6 @@ import { showcase, type DemoContent } from "@/features/onboarding/lib/demo-conte
 import { coverPhotoCounts, desktopWidth } from "@/invitations/presets";
 import { editionForSlug } from "@/invitations/registry";
 import { sweetLayout } from "@/invitations/sweet/pack";
-import { vinylLayout } from "@/invitations/vinyl/pack";
 import { DesignPack, type Reference } from "./design-pack";
 import { CompositionTools, moveGroup } from "./composition-tools";
 import { DemoPanel } from "./demo-panel";
@@ -99,7 +98,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
   const demoDirty=JSON.stringify(server.demoDraft ?? server.demo ?? {})!==JSON.stringify(demo);
   const dirty=demoMode ? demoDirty : layoutDirty;
   const adapted = !demoMode && layoutDirty && current===prepared && server.revision===initial.revision;
-  const original = edition==="SWEET" ? sweetLayout : edition==="VINYL" ? vinylLayout : {};
+  const original = edition==="SWEET" ? sweetLayout : {};
   const release = server.releases[0];
   const unpublished = demoMode ? JSON.stringify(server.demo ?? {})!==JSON.stringify(demo) : !equal(release?.layout ?? original,current);
   const list = availableLayers(block,desktop,count,group,allEvents,edition,schedule(data,false).flatMap(({icon})=>icon==="none"?[]:[icon]));

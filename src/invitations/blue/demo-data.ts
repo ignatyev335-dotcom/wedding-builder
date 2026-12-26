@@ -6,7 +6,7 @@ const photo = (name:string) => "/invitations/blue/" + name + ".webp";
 export function blueDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
     ...base,slug:"siniy-chas-demo",partnerOneName:"Яна",partnerTwoName:"Лёша",
-    photoComposer:{...newPhotoStudioComposer,edition:"BLUE",soundtrack:true},
+    photoComposer:{...newPhotoStudioComposer,edition:"VOLGA",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-06-12",ceremonyTime:"17:00",countdownTitle:"До свадьбы",
     blockOrder:["WELCOME","COUNTDOWN","GALLERY","TIMELINE","DRESS_CODE","MAP","TRANSFER","WISHLIST","COORDINATOR","FAQ","RSVP"],

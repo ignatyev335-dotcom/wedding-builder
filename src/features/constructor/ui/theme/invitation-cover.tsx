@@ -3,6 +3,7 @@ import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
 import { KadrCard } from "@/invitations/kadr/card";
+import { KeepsakeCard } from "@/invitations/keepsakes/cover";
 import { BlueCard } from "@/invitations/blue/card";
 import { HydrangeaCard } from "@/invitations/hydrangea/card";
 import { PartyCard } from "@/invitations/party/card";
@@ -162,6 +163,10 @@ export function InvitationCover({
   }
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "MINIMAL" || isCanvas(photoComposer?.edition))) return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard layout={templateLayout} first={first} second={second} date={weddingDate} photos={[image||mobilePhoto,...stripPhotos??[]]}/>;
+  if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "RECORD" || photoComposer?.edition === "VOLGA")) {
+    return <KeepsakeCard compact={compact} theme={photoComposer.edition==="RECORD"?"record":"volga"} layout={templateLayout}
+      first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
+  }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "BLUE") return <BlueCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "HYDRANGEA") return <HydrangeaCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "PARTY") return <PartyCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;

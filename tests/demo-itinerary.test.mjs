@@ -162,7 +162,7 @@ test("the public catalog offers all current editions", async () => {
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
-  for (const [slug, edition] of [["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","BLUE"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","VINYL"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
+  for (const [slug, edition] of [["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","VOLGA"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","RECORD"],["svet","SVET"],["oranzhereya","ORANGERIE"],["vspyshka","FLASH"]]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     assert.equal(editionForSlug(slug), edition);
     assert.equal(fixedSlug(demo.photoComposer.edition), slug);

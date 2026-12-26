@@ -14,6 +14,7 @@ const frames: Record<Exclude<CoverEdition, CanvasSlug | undefined>, Ratio> = {
   DUET: coverFrameRatio, FIELDS: coverFrameRatio, AMALFI: coverFrameRatio,
   OPERA: coverFrameRatio, UZOR: coverFrameRatio, UZOR7: coverFrameRatio, KADR: coverFrameRatio,
   MINIMAL: portrait, ZEMLYANIKA: portrait, SWEET: square, VINYL: square, PARTY: square,
+  RECORD: square, VOLGA: { mobile: "100 / 93", desktop: "100 / 53" },
   BLUE: { mobile: "5 / 4", desktop: "1.6" },
   LILAC: { mobile: "4 / 5", desktop: "4 / 5" },
   HYDRANGEA: { mobile: "510 / 530", desktop: "866 / 575" },
@@ -49,6 +50,7 @@ export function coverPortrait(edition: CoverEdition, url: string, value: CoverCr
   const crop = value ?? centeredCrop;
   let position = cropPosition(crop);
   if (demo || sample) {
+    if (edition === "VOLGA") position = phone ? "90% 50%" : "50% 36%";
     if (edition === "LILAC") position = "50% 12%";
     if (edition === "OPERA") position = "50% 36%";
     if (edition === "AMALFI") position = "50% 8%";

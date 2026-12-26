@@ -264,13 +264,13 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     return {...base, photoComposer:{...newPhotoStudioComposer,...base.photoComposer,edition}};
   }
   if (edition === "KADR") return kadrDemo(demo);
-  if (edition === "BLUE") return blueDemo(demo);
+  if (edition === "VOLGA") return blueDemo(demo);
   if (edition === "HYDRANGEA") return hydrangeaDemo(demo);
   if (edition === "PARTY") return partyDemo(demo);
   if (edition === "LILAC") return lilacDemo(demo);
   if (edition === "RIVIERA") return rivieraDemo(demo);
   if (edition === "SWEET") return sweetDemo(demo);
-  if (edition === "VINYL") return vinylDemo(demo);
+  if (edition === "RECORD") return vinylDemo(demo);
   if (edition === "SVET") return svetDemo(demo);
   if (edition === "WIND") return windDemo(demo);
   if (edition === "PAPER") return paperDemo(demo);

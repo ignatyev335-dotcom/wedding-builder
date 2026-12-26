@@ -26,6 +26,7 @@ import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
 import { LimonaiaInvitation } from "@/invitations/limonaia/invitation";
 import { MeadowInvitation } from "@/invitations/meadow/invitation";
 import { FieldsInvitation } from "@/invitations/fields/invitation";
+import { KeepsakeInvitation } from "./keepsakes/invitation";
 import { MinimalCover } from "@/invitations/duet/minimal";
 
 type FixedEdition = Exclude<CoverEdition, undefined | "DUET">;
@@ -55,6 +56,8 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
       {props.choose && <button type="button" onClick={props.choose}>Выбрать фото</button>}
     </>}/>;
   switch (edition) {
+    case "RECORD": case "VOLGA": return <KeepsakeInvitation {...props}
+      theme={edition==="RECORD"?"record":"volga"} exampleAlbum={exampleAlbum(coverPhoto)}/>;
     case "GARDEN": return <GardenInvitation {...props}/>;
     case "LIMONAIA": return <LimonaiaInvitation {...props}/>;
     case "MEADOW": return <MeadowInvitation {...props}/>;
