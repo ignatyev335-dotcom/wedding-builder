@@ -56,7 +56,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const hint = useId();
   const current = value ?? centeredCrop;
   const preview = draft ?? current;
-  const frameStyle = coverFrame(composer?.edition, device, preview.onPhoto, casket, composer?.flashEdition);
+  const frameStyle = coverFrame(composer?.edition, device, preview.onPhoto, casket, composer?.edition === "SEA" ? composer.seaEdition : composer?.flashEdition);
   const position = cropPosition(preview);
   const percent = Math.round(cropZoom(preview) * 100);
   const contained = cropFit(preview) === "contain";
@@ -223,7 +223,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
       </>}
-      <CoverArt edition={composer?.edition} device={device}/>
+      <CoverArt edition={composer?.edition} device={device} pier={composer?.seaEdition === "PIER"}/>
       {!whole && !failed && <span className={s.grip} aria-hidden="true"><Move size={17} /></span>}
     </button>
     <div className={s.note}>

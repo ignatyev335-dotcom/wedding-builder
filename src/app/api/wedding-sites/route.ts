@@ -158,6 +158,7 @@ export async function POST(request: Request) {
                 ...newPhotoStudioComposer,
                 edition: edition === "DUET" ? "MINIMAL" : edition,
                 ...(edition === "FLASH" && { flashEdition: "LAB" }),
+                ...(edition === "SEA" && { seaEdition: "PIER" }),
               } : undefined,
               invitationText: welcomeText,
               hiddenBlocks: ["COORDINATOR"],

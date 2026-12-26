@@ -33,7 +33,8 @@ export function GalleryFraming({busy, move, remove, cover}: {
   const position = selection.focus ?? saved;
   const composer = useWeddingStore(v => v.photoComposer);
   const mono = (edition === "OPERA" || edition === "FLASH") && !composer?.colorPhotos;
-  const [aspect, setAspect] = useState(edition === "FLASH" && composer?.flashEdition === "LAB" ? .8 : ratios[edition] ?? 1);
+  const [aspect, setAspect] = useState(edition === "SEA" && composer?.seaEdition === "PIER" ? 1.04 :
+    edition === "FLASH" && composer?.flashEdition === "LAB" ? .8 : ratios[edition] ?? 1);
   const [loaded, setLoaded] = useState<{src:string;ratio:number}>();
   const natural = loaded?.src === photos[index] ? loaded.ratio : 0;
   const strip = useRef<HTMLDivElement>(null);

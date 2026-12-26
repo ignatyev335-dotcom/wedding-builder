@@ -31,12 +31,13 @@ const frames: Record<Exclude<CoverEdition, CanvasSlug | undefined>, Ratio> = {
   GARDEN: { mobile: "100 / 135", desktop: coverFrameRatio.desktop },
 };
 
-export function coverFrame(edition: CoverEdition, device: CoverDevice, onPhoto = false, casket = false, flash?: PhotoComposer["flashEdition"]) {
+export function coverFrame(edition: CoverEdition, device: CoverDevice, onPhoto = false, casket = false, version?: PhotoComposer["flashEdition" | "seaEdition"]) {
   const mobile = device === "mobile";
   const namePlacement = edition === "BLUE";
   const ratio = isCanvas(edition) ? portrait : edition && Object.hasOwn(frames, edition) ? frames[edition] : coverFrameRatio;
   let aspectRatio = ratio[device];
-  if (edition === "FLASH" && flash === "LAB") aspectRatio = mobile ? "1 / 1.12" : "55 / 57";
+  if (edition === "FLASH" && version === "LAB") aspectRatio = mobile ? "1 / 1.12" : "55 / 57";
+  if (edition === "SEA" && version === "PIER") aspectRatio = mobile ? "100 / 110" : "70 / 59";
   if (namePlacement && onPhoto) aspectRatio = mobile ? "316 / 464" : "1216 / 463";
   if (casket) aspectRatio = book.portraitRatio;
   const borderRadius = edition === "RIVIERA"

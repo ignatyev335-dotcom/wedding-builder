@@ -80,6 +80,28 @@ function save(content) {
   }), { params: Promise.resolve({ siteId: row.id }) });
 }
 
+test("Sea uses the pier for new invitations without upgrading saved links", async () => {
+  const draft = await create("EDITORIAL","more-na-dvoih");
+  assert.equal(draft.photoComposer.seaEdition, "PIER");
+  store.getState().initialize(draft);
+  const footerPhoto = "data:image/jpeg;base64,/9j/" + "abcd".repeat(12);
+  store.setState({ footerPhoto });
+  const content = editorContent(store.getState());
+  assert.equal((await save(content)).status,200);
+  const preview = await readPreviewInvitation(row.id);
+  assert.equal(preview.photoComposer.seaEdition, "PIER");
+  assert.equal(preview.footerPhoto,footerPhoto);
+  assert.equal((await save({...content,hiddenBlocks:["FOOTER"]})).status,200);
+  assert.equal((await readPreviewInvitation(row.id)).footerPhoto,undefined);
+  const legacy = {...content.photoComposer};
+  delete legacy.seaEdition;
+  assert.equal((await save({...content,photoComposer:legacy})).status,200);
+  const original = await readPreviewInvitation(row.id);
+  assert.equal(original.photoComposer.edition,"SEA");
+  assert.equal(original.photoComposer.seaEdition,undefined);
+  assert.equal(original.footerPhoto,undefined);
+});
+
 test("Flash keeps the final photo private when hidden or switched, and saves the photo treatment", async () => {
   const draft = await create("EDITORIAL","vspyshka");
   assert.equal(draft.photoComposer.flashEdition, "LAB");

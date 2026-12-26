@@ -191,7 +191,7 @@ export function InvitationCover({
     return <OrangerieCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SEA") {
-    return <SeaCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
+    return <SeaCard pier={photoComposer.seaEdition==="PIER"} layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "GARDEN") {
     return <Wrapper data-invitation-cover="" style={{display:"grid",gridTemplateRows:"1fr auto",background:"#f9ebd7",height:"100%",width:"100%",containerType:"inline-size"}}>

@@ -3,7 +3,7 @@ import { LemonEdge } from "@/invitations/limonaia/card";
 import { MeadowEdge } from "@/invitations/meadow/card";
 import type { CoverDevice, CoverEdition } from "@/invitations/cover-frame";
 
-export function CoverArt({ edition, device }: { edition: CoverEdition; device: CoverDevice }) {
+export function CoverArt({ edition, device, pier }: { edition: CoverEdition; device: CoverDevice; pier?: boolean }) {
   return <>
   {edition === "PARTY" && <span aria-hidden="true" style={{
     position:"absolute",inset:0,pointerEvents:"none",background:"#b3d4ff",
@@ -39,7 +39,12 @@ export function CoverArt({ edition, device }: { edition: CoverEdition; device: C
       top:device==="mobile"?"35.51%":"33.64%",left:device==="mobile"?0:"-3%",width:device==="mobile"?"100%":"103%"}}/>}
   {edition === "ORANGERIE" && device === "mobile" && <Image alt="" src="/invitations/orangerie/rim.webp" width={1531} height={668}
     unoptimized draggable={false} style={{position:"absolute",top:"53.448%",left:"-5%",width:"110%",height:"50.862%",maxWidth:"none",pointerEvents:"none"}}/>}
-  {edition === "SEA" && device === "mobile" && <Image data-sea-edge="" alt="" src="/invitations/sea/sail.webp" width={1254} height={1254}
+  {edition === "SEA" && pier && <span data-sea-edge="" aria-hidden="true" style={{
+    position:"absolute",inset:device==="mobile"?"60% 0 0":"0 0 0 -9%",pointerEvents:"none",background:device==="mobile"
+      ? "url(/invitations/sea/pier/canvas.webp) center top / 100% auto no-repeat"
+      : "url(/invitations/sea/pier/luff.webp) left top / auto 100% no-repeat",
+  }}/>}
+  {edition === "SEA" && !pier && device === "mobile" && <Image data-sea-edge="" alt="" src="/invitations/sea/sail.webp" width={1254} height={1254}
     unoptimized loading="eager" draggable={false} style={{position:"absolute",top:"67.742%",left:"-2%",width:"104%",maxWidth:"none",height:"auto",pointerEvents:"none"}}/>}
   {edition === "GARDEN" && device === "mobile" && <Image data-garden-edge="" alt="" src="/invitations/garden/edge.webp" width={1774} height={887}
     unoptimized loading="eager" draggable={false} style={{position:"absolute",bottom:0,left:0,width:"100%",height:"auto"}}/>}

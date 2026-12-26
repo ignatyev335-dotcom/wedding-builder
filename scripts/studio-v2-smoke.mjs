@@ -7,7 +7,7 @@ assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
 const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH});
 const errors = [];
 async function checkSeaNames(sea,width) {
-  const stacks=await sea.locator("[data-vowly-block=HERO] h1, footer p").evaluateAll(async nodes=>{
+  const stacks=await sea.locator("[data-vowly-block=HERO] h1>span, footer p>span").evaluateAll(async nodes=>{
     await document.fonts.ready;
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     return nodes.map(stack=>{
@@ -38,7 +38,7 @@ async function checkSeaNames(sea,width) {
     const box=el.getBoundingClientRect();
     const range=document.createRange();
     range.selectNodeContents(el);
-    return range.getClientRects().length===1 && (hero.width>=760 || box.top-hero.top>hero.width*1.2);
+    return range.getClientRects().length===1 && (hero.width>=800 || box.top-hero.top>hero.width*1.1);
   }),"Keep the caption on one line below the rope at "+width);
 }
 try {
@@ -316,8 +316,8 @@ try {
     if (edition==="sea") {
       const edge=guest.locator("[data-sea-edge]").first();
       assert.equal(await edge.isVisible(),mobile);
-      if (mobile) assert.ok(await edge.evaluate(async img=>{await img.decode();return img.clientWidth>310 && img.clientHeight>310}));
-      const sea=guest.locator('[data-edition=sea]').first();
+      if (mobile) assert.ok(await edge.evaluate(async img=>{await img.decode();return img.clientWidth>310 && Math.abs(img.clientHeight-img.clientWidth*1300/1980)<2}));
+      const sea=guest.locator('[data-edition=sea][data-pier]').first();
       assert.equal(await sea.locator("footer h2").textContent(),"До встречи!");
       assert.equal(await sea.locator("h1").innerText(),"Александр\nи\nВалентина");
       for (const w of mobile ? [320,360,375,390,393,402,412,414,428,430,440,759] : [760,768,820,1024,1280,1366,1440,1920]) {
@@ -327,11 +327,11 @@ try {
       await guest.setViewportSize({width,height:844});
       const labels=sea.locator('[role=timer] span');
       await labels.first().waitFor();
-      // The blue cross starts 72% down the fourth flag. Measure before rotation.
+      // Keep each caption inside the fabric, above the chevrons.
       assert.ok(await labels.evaluateAll(nodes=>nodes.length===4 && nodes.every(label=>{
-        const flag=label.parentElement;
-        const bottom=label.offsetTop+label.offsetHeight;
-        return label.offsetParent===flag && bottom<=flag.offsetHeight*.72;
+        const flag=label.parentElement.getBoundingClientRect();
+        const box=label.getBoundingClientRect();
+        return box.left>=flag.left && box.right<=flag.right && box.bottom<=flag.top+flag.height*.72;
       })),width+" countdown captions clear the flag artwork");
     }
     if (added) {

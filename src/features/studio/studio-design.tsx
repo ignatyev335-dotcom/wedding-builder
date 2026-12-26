@@ -93,6 +93,7 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     const next = code !== "EDITORIAL" ? v.photoComposer
       : undo ? previous?.composer : v.photoComposer?.edition === target ? v.photoComposer
       : { ...(v.photoComposer ?? newPhotoStudioComposer), edition: target,
+        ...(target === "SEA" && {seaEdition: "PIER" as const}),
         ...(target === "FLASH" && {flashEdition: "LAB" as const}) };
     const russianEdition = undo ? previous?.russianEdition : code === "FIREBIRD" ? "BOOK" : v.russianEdition;
     const minimalEdition = undo ? previous?.minimalEdition : code === "WHISPER" ? "ALBUM" : v.minimalEdition;

@@ -289,7 +289,7 @@ export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
   const v = useWeddingStore();
   if (block === "FOOTER") return <>
     <ChapterHeading code="FOOTER"/>
-    {v.currentTheme === "EDITORIAL" && v.photoComposer?.edition === "FLASH" && <Photos v={v} footer/>}
+    {v.currentTheme === "EDITORIAL" && (v.photoComposer?.edition === "FLASH" || (v.photoComposer?.edition === "SEA" && v.photoComposer.seaEdition === "PIER")) && <Photos v={v} footer/>}
   </>;
   return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
 }

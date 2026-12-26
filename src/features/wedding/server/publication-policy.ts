@@ -69,6 +69,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   // safeParse returns a clone: a hidden headline stays in the owner's draft only.
   if (composer && composer.edition !== "KADR") delete composer.stripCrops;
   if (composer && composer.edition !== "FLASH") delete composer.flashEdition;
+  if (composer && composer.edition !== "SEA") delete composer.seaEdition;
   if (composer && !["FLASH","PARTY","OPERA"].includes(composer.edition ?? "")) delete composer.colorPhotos;
   if (composer && composer.textMode !== "DETAILS") delete composer.kicker;
   // The straight divider is the historic default; choosing it explicitly
@@ -94,7 +95,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     venueName: map ? data.venueName : "",
     venueAddress: map ? data.venueAddress : "",
     ...(map && isCoverPhoto(venuePhoto) && { venuePhoto }),
-    ...(showTitle.FOOTER && composer?.edition === "FLASH" && isFooterPhoto(data.footerPhoto)
+    ...(showTitle.FOOTER && (composer?.edition === "FLASH" || composer?.seaEdition === "PIER") && isFooterPhoto(data.footerPhoto)
       && { footerPhoto: data.footerPhoto }),
     mapLatitude: map ? data.mapLatitude : null,
     mapLongitude: map ? data.mapLongitude : null,

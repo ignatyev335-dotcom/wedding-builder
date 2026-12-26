@@ -24,6 +24,7 @@ import { LabInvitation } from "@/invitations/flash/lab";
 import { IrisInvitation } from "@/invitations/iris/invitation";
 import { OrangerieInvitation } from "@/invitations/orangerie/invitation";
 import { SeaInvitation } from "@/invitations/sea/invitation";
+import { PierInvitation } from "@/invitations/sea/pier";
 import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
 import { LimonaiaInvitation } from "@/invitations/limonaia/invitation";
 import { MeadowInvitation } from "@/invitations/meadow/invitation";
@@ -81,7 +82,9 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
       : <FlashInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "IRIS": return <IrisInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
     case "ORANGERIE": return <OrangerieInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
-    case "SEA": return <SeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "SEA": return props.invitation.seaEdition==="PIER"
+      ? <PierInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>
+      : <SeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     // Original artwork belongs to the saved edition, not the current catalogue alias.
     case "UZOR":
     case "UZOR7": return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={edition === "UZOR7"}/>;

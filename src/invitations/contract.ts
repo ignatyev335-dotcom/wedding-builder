@@ -23,6 +23,7 @@ export type Invitation = {
   footerPhoto?: string;
   colorPhotos?: boolean;
   flashEdition?: "LAB";
+  seaEdition?: "PIER";
   headings?: BlockHeadings;
   message: string;
   countdown: string;
