@@ -5,11 +5,11 @@ import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import Link from "next/link";
-import { Fragment, type CSSProperties, type ReactNode } from "react";
+import { type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
-import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
+import { Album, Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { ContactActions } from "../contact-actions";
 import s from "./invitation.module.css";
 
@@ -41,16 +41,17 @@ function Palette({colors}:{colors:string[]}) {
 }
 
 
-export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
+export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose,exampleAlbum}:Presentation & {choose?:()=>void;exampleAlbum?:string[]}) {
   const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact,venue,travel,dress,wishes,thanks,couple}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
   if(thanks && !rehearsal)return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="orangerie" lang="ru">
     <section data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} id={prefix+"POST_WEDDING"} className={s.after}>
-      {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
+      {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized loading="eager" width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
       <div>{art("dragon",s.wing)}<h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING||"Спасибо!",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
-        {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}{brand}</div>{extras("POST_WEDDING")}
+        {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
+        {demo && <DemoAlbum photos={exampleAlbum}/>}{brand}</div>{extras("POST_WEDDING")}
     </section>
   </article>;
   const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
@@ -81,7 +82,7 @@ export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,r
     RSVP:[s.reply,<div key="reply" className={s.panel}>{art("brooch")}<h2 {...part("RSVP","title")}>{words("RSVP","title",h.RSVP||d.question,!demo && !!h?.RSVP)}</h2>
       {rehearsal&&!d.chapters.includes("RSVP")&&<p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}{layout ? <div {...part("RSVP","copy")}>{reply}</div> : reply}</div>],
   };
-  const looks=dress.photos.length>0 && <div className={s.looks} style={{"--order":d.chapters.indexOf("DRESS_CODE")} as CSSProperties}>
+  const looks=dress.photos.length>0 && <div className={s.looks}>
     {dress.photos.map((src,i)=><Image key={i} unoptimized src={src} width={376} height={1024} alt={"Пример наряда "+(i+1)}/>)}
     <div><div className={s.fan}/>Будем рады, если в вашем наряде прозвучит один из этих оттенков.</div>
   </div>;
@@ -93,10 +94,10 @@ export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,r
       {choose && <button className={s.choose} type="button" onClick={choose}>Пример фото</button>}{extras("HERO")}{edit?.("HERO")}
     </section>}
     {chapters.map(code=>{
-      return <Fragment key={code}><section id={prefix+code} data-vowly-block={code} {...sheet(code)}
+      return <section key={code} id={prefix+code} data-vowly-block={code} {...sheet(code)}
         style={{...sheet(code).style,"--order":d.chapters.indexOf(code)} as CSSProperties} className={scenes[code][0]}>
-        {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
-      </section>{code==="DRESS_CODE" && looks}</Fragment>;
+        {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{code==="DRESS_CODE" && looks}{extras(code)}{edit?.(code)}
+      </section>;
     })}
     {!rehearsal && !d.hideFooter && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>{art("dragon",s.wing)}<h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/>{art("garden",s.garden)}{brand}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
     {!rehearsal && d.hideFooter && brand}

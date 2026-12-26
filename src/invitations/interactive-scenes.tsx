@@ -7,6 +7,15 @@ import type { Layout } from "./kadr/layout";
 import { designLayers } from "./layout-layers";
 import { Story } from "./story";
 
+export function DemoAlbum({photos}:{photos?:string[]}) {
+  if (!photos?.length) return null;
+  return <details>
+    <summary>Смотреть альбом</summary>
+    <span>{photos.map((url,i)=>
+      <Image unoptimized key={url} src={url} alt={"Фото "+(i+1)} width={700} height={700}/>)}</span>
+  </details>;
+}
+
 type Styles = Record<string,string>;
 export function Names({s,couple:[first,second],layer,fluid=false}:{
   layer?:React.HTMLAttributes<HTMLSpanElement>;s:Styles;couple:[string,string];fluid?:boolean;

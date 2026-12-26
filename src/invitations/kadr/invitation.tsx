@@ -6,7 +6,7 @@ import { blockSpacing } from "../block-spacing";
 import { StoryGallery } from "../story-gallery";
 import { type ReactNode } from "react";
 import type { Chapter, Presentation } from "../contract";
-import { Countdown } from "../interactive-scenes";
+import { Calendar, Countdown, Names } from "../interactive-scenes";
 import { eventArt } from "../program-art";
 import { EventSymbol } from "../program-icon";
 import { backgroundProps, layerProps, type Block, type Layer } from "./layout";
@@ -26,7 +26,7 @@ function ink(name:string, props?:ReturnType<typeof layerProps>) {
 export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal,exampleAlbum,layout}:Presentation & {layout?:import("./layout").Layout;exampleAlbum?:string[]}) {
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple,strip=[]}=d;
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  const names=couple.filter(Boolean).join(" и ");
+  const names=<Names s={{names:s.autograph,and:s.amp}} couple={couple}/>;
   const layer = (block:Block, id:Layer, index=0) => layerProps(layout,0,id,block,index);
   function heading(code:Exclude<Block,"HERO"|"COUNTDOWN"|"WELCOME">) {
     if (!demo && h?.[code]) return h[code];
@@ -35,7 +35,10 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   }
   const chapters:Record<Chapter,ReactNode>={
     WELCOME:<div className={s.welcome}><h2 {...layer("WELCOME","title")}>{demo || d.greeting==="Дорогие гости!" ? wording(layout,"WELCOME","title",d.greeting) : d.greeting}</h2><p {...layer("WELCOME","copy")}>{d.message}</p></div>,
-    COUNTDOWN:<Countdown start={d.startsAt} title={demo || d.countdown==="До нашей встречи" ? wording(layout,"COUNTDOWN","title",d.countdown) : d.countdown} s={s} headingProps={layer("COUNTDOWN","title")} timerProps={layer("COUNTDOWN","copy")}/>,
+    COUNTDOWN:<div className={s.contactSheet}>
+      <Calendar date={d.date} layer={layer("COUNTDOWN","picture")} s={s}/>
+      <Countdown start={d.startsAt} title={demo || d.countdown==="До нашей встречи" ? wording(layout,"COUNTDOWN","title",d.countdown) : d.countdown} s={s} headingProps={layer("COUNTDOWN","title")} timerProps={layer("COUNTDOWN","copy")}/>
+    </div>,
     GALLERY:<div className={s.story} data-photos={!!d.gallery.length}>
       <h2 {...layer("GALLERY","title")}>{heading("GALLERY")}</h2>
       <Prints layer={layer("GALLERY","picture")} photos={d.gallery}/>
@@ -71,14 +74,14 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
           </span>;
         })}
       </div>}
-      {!!dress.photos.length && <details {...layer("DRESS_CODE","action")} className={s.outfits} open={!dress.colors.length}>
+      {!!dress.photos.length && <details {...layer("DRESS_CODE","action")} className={s.outfits} open>
         <summary>{wording(layout,"DRESS_CODE","action")}</summary><div className={s.looks}>{dress.photos.map((src,i)=>
         <Image key={i} unoptimized src={src} width={720} height={720} alt={"Пример наряда "+(i+1)}/>)}</div>
       </details>}
     </div>,
     WISHLIST:<div className={s.wishes}>
       <h2 {...layer("WISHLIST","title")}>{heading("WISHLIST")}</h2>
-      {ink("photo",layer("WISHLIST","symbol"))}<div {...layer("WISHLIST","copy")}><p>{wishes.text}</p><p>{wishes.flowers}</p>
+      <Image className={s.camera} src="/invitations/kadr/camera.webp" alt="" width={600} height={402} unoptimized {...layer("WISHLIST","symbol")}/><div {...layer("WISHLIST","copy")}><p>{wishes.text}</p><p>{wishes.flowers}</p>
         {wishes.gifts.map((gift,i)=><p key={i}>{gift.href?<a href={gift.href} target="_blank" rel="noopener noreferrer">{gift.title} ↗</a>:gift.title}</p>)}
       </div>
     </div>,

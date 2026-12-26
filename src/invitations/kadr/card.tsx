@@ -39,8 +39,8 @@ export function Decals({ layout, block, count = 0 }: { layout?: Layout; block: B
 }
 
 // Fixed cap height for the two lines of type on the original poster.
-function Line({text,wide}:{text:string;wide?:boolean}) {
-  const width = wide ? 425 : Math.max(108,Math.min(260, text.length*22 + 15));
+function Line({text}:{text:string}) {
+  const width = Math.max(108,Math.min(500, text.length*22 + 15));
   return <svg preserveAspectRatio="none" viewBox={"0 0 "+width+" 85"} aria-hidden="true" className={s.type}>
     <text x="0" y="81" fontSize="100" textLength={width} lengthAdjust="spacingAndGlyphs" fill="currentColor">{text.toUpperCase()}</text>
   </svg>;
@@ -50,7 +50,7 @@ export function Poster({couple:[a,b], date, frames, card, layout}: {
   couple:[string,string];date:string;frames:Portrait[];card?:boolean;layout?:Layout;
 }) {
   const names = [a,b].filter(Boolean).join(" и ");
-  const long = Math.max(a.length,b.length+1)>7;
+  const long = Math.max(a.length,b.length)>7;
   const Tag = card?"span":"h1";
   const stamp = date.match(/^(\d{4})-(\d{2})-(\d{2})/);
   const props = (id: Layer) => layerProps(layout, frames.length, id);
@@ -61,10 +61,11 @@ export function Poster({couple:[a,b], date, frames, card, layout}: {
   return <Wrapper {...backgroundProps(layout,"HERO",frames.length)} className={s.poster} data-count={frames.length} data-long={long}>
     {!frames.length && title}
     <Tag {...props("names")} className={s.names} aria-label={names}>
-      {Math.max(a.length,b.length)>12 ? <span className={s.extra}>{names}</span> : <>
-        <span className={s.lines}>{a && <Line text={a}/>}{b && <Line text={(a?"И ":"")+b}/>}</span>
-        {!frames.length && <span className={s.single}><Line text={names} wide/></span>}
-      </>}
+      <span className={s.lines}>
+        {a && <Line text={a}/>}
+        {a && b && <span className={s.join} aria-hidden="true">и</span>}
+        {b && <Line text={b}/>}
+      </span>
     </Tag>
     {stamp && <time dateTime={date} className={s.date} {...props("date")}>
       {stamp[3]}.{stamp[2]}.{stamp[1].slice(-2)}

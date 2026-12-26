@@ -46,9 +46,9 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
   gallery, after, onPhoto, onPhone}: Options) {
   function exampleAlbum(first?: string | null) {
     return props.demo && after && !props.invitation.thanks?.url
-      ? [first, ...gallery].filter((src): src is string => !!src) : undefined;
+      ? [...new Set([first, ...gallery])].filter((src): src is string => !!src && src !== props.invitation.portrait?.url) : undefined;
   }
-  if (edition === "MINIMAL" || isCanvas(edition)) return <Duet {...props} finish="MINIMAL"
+  if (edition === "MINIMAL" || isCanvas(edition)) return <Duet {...props} finish="MINIMAL" exampleAlbum={edition==="MINIMAL" ? exampleAlbum(thanksPhoto) : undefined}
     palette={{}} ornament={()=>null} calendar={null} clock={null} album={album}
     cover={<>
       <MinimalCover data={props.invitation} layout={props.layout}/>
@@ -71,9 +71,9 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
     case "WIND": return <WindInvitation {...props}/>;
     case "PAPER": return <PaperInvitation {...props}/>;
     case "ZEMLYANIKA": return <Zemlyanika {...props}/>;
-    case "FLASH": return <FlashInvitation {...props}/>;
-    case "ORANGERIE": return <OrangerieInvitation {...props}/>;
-    case "SEA": return <SeaInvitation {...props}/>;
+    case "FLASH": return <FlashInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "ORANGERIE": return <OrangerieInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "SEA": return <SeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     // Original artwork belongs to the saved edition, not the current catalogue alias.
     case "UZOR":
     case "UZOR7": return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={edition === "UZOR7"}/>;

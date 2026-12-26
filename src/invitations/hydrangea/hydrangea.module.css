@@ -70,6 +70,10 @@
 
 /* Fixed illustrated edges and a flexible centre of unprinted paper. */
 .chapter,.final,.after{container-type:inline-size}
+.page .hero:has(+ [data-vowly-block=WELCOME]) .scene{mask-image:linear-gradient(black 93%,transparent)}
+.page .hero:has(+ [data-vowly-block=WELCOME]){background:linear-gradient(160deg,transparent 80%,#a1adc3)}
+.page .welcome{position:relative}
+.page .welcome:before{content:"";position:absolute;inset:0 auto auto 50%;width:min(19%,100px);aspect-ratio:1;transform:translate(-50%,-44%) rotate(18deg);background:center/contain no-repeat url(/invitations/hydrangea/brooch.webp);filter:drop-shadow(0 .21em .12em #1723404d);pointer-events:none}
 .chapter>div,.final>div,.after>div{font-size:clamp(16px,5.15cqw,26px)}
 .welcome{
   border-image:url(/invitations/hydrangea/letter.webp) 212 0 310 fill / 41.82cqw 0 61.14cqw;
@@ -77,7 +81,10 @@
 }
 .page .welcome h2{font-size:11.9cqw;margin-bottom:.12em}
 .chapter .welcome{font-size:clamp(15px,4.75cqw,25px)}
-.date{padding:0 6% 3%}
+.date{padding:8% 6% 3%}
+.month{padding:10% 5% 7%;margin:1% auto 11%;border-radius:50% 50% 4px 4px / 22% 22% 4px 4px;background:linear-gradient(155deg,#fffdfa,#fff9f3c7);box-shadow:0 .45em 1em #31407624,0 4px 0 #fefbf5,0 6px 0 #cfd2da;outline:1px solid #7790ad8f;outline-offset:-.38em}
+.month h2{color:var(--blue)}
+.month [aria-current=date]{font-weight:600;color:var(--blue)}
 .date:after,.transfer:after,.transfer:before{
   content:"";width:64%;aspect-ratio:275/60;display:block;margin:auto;
   background:url(/invitations/hydrangea/rule.webp) center/contain no-repeat;mix-blend-mode:multiply
@@ -87,8 +94,9 @@
 .month :is(th,td){padding:0;text-align:center;line-height:1;height:1.55em;border:none;background:none;color:inherit}
 .month th{font-weight:400;font-size:.95em;height:1.9em}
 .month [aria-current=date]{position:relative}
-.month [aria-current=date]:before{content:"";position:absolute;inset:0;margin:auto;height:1.22em;aspect-ratio:1.17;border:1.5px solid var(--blue);border-radius:50%;transform:rotate(-14deg)}
-.page .date p{font-style:italic;margin:.4em 0}
+.month [aria-current=date]:before{content:"";position:absolute;inset:0;margin:auto;height:1.51em;width:1.51em;border:2px solid #9d815c;border-radius:50%;box-shadow:inset 1px 1px 1px #fff,0 1px 3px #312c2230}
+.page .count h2{font-size:10cqw}
+.page .count{margin:0 auto .8em}
 .page [data-vowly-block=GALLERY]>div{
   width:100%;max-width:none;padding:22cqw 6% 29cqw;
   border-image:url(/invitations/hydrangea/story.webp) 198 0 166 fill / 39cqw 0 32.7cqw
@@ -106,8 +114,15 @@
     linear-gradient(315deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) bottom right;
   background-size:9cqw 9cqw;background-repeat:no-repeat
 }
-.program{padding:0 8% 15%}
-.program h2:before,.host h2:before,.faq h2:before,.reply>h2:before{
+.program{padding:7% 7% 10%}
+.program ol{position:relative}
+.program ol:before{content:"";position:absolute;top:2em;bottom:2em;left:15%;border-left:2px dotted #8f9eb5;z-index:-1}
+.symbol{background:var(--cream);border-radius:50%}
+.program li{min-height:3.3em}
+.chapter .program li:not(:has(.symbol)){background:var(--cream);grid-template-columns:auto minmax(0,1fr)}
+.chapter .program li:not(:has(.symbol)) span{grid-column:2}
+.chapter .program li span{overflow-wrap:anywhere;min-width:0}
+.program h2:before,.faq h2:before,.reply>h2:before{
   display:block;content:"";width:64%;aspect-ratio:250/57;margin:auto;
   background:url(/invitations/hydrangea/sprig.webp) center/contain no-repeat;mix-blend-mode:multiply
 }
@@ -127,7 +142,7 @@
 .fabrics>span{position:relative;isolation:isolate;width:25%;aspect-ratio:291/400;background:url(/invitations/hydrangea/satin.webp) var(--fold) center/500% auto no-repeat}
 .fabrics>span:after{content:"";position:absolute;inset:16.5% 14.5% 17%;border-radius:50%;background:var(--sample);mix-blend-mode:hard-light}
 .looks{gap:.65em}
-.looks img{width:42%;height:auto;object-fit:cover;outline:1px solid #8195ac;outline-offset:3px}
+.looks img{width:44%;height:auto;aspect-ratio:.69;object-position:top;object-fit:cover;box-shadow:0 .38em .75em #25385330;outline:1px solid #8195ac;outline-offset:3px}
 .manor,.locket{position:relative;width:100%;aspect-ratio:507/521;--front:url(/invitations/hydrangea/manor.webp)}
 .manor img{position:absolute;left:1%;top:2%;width:98%;height:79%;object-fit:cover}
 .address{padding:0 7% 4cqw}
@@ -139,7 +154,12 @@
 .transfer h2:before{content:"";width:31%;flex:none;aspect-ratio:159/99;background:url(/invitations/hydrangea/coach.webp) center/contain no-repeat;mix-blend-mode:multiply}
 .wishes{padding:44cqw 13% 30cqw;border-image:url(/invitations/hydrangea/gift.webp) 214 0 144 fill / 42.21cqw 0 28.4cqw}
 .host{padding:0 6% 10cqw}
-.host h2:before{width:67%}
+.page .host{width:90%;margin:4% auto 10%;padding:9% 5%;border-radius:50% 50% 4px 4px / 25% 25% 4px 4px;box-shadow:0 .5em 1.25em #192c4820;outline:1px solid #5e749594;outline-offset:-6px;background:linear-gradient(150deg,#fffaf4,#dbe4ed)}
+.page .host h2{font-size:10.4cqw}
+.chapter .contacts :is(button,a){min-width:44px;min-height:44px;background:#fff9f2}
+.page .reply{padding:5% 8% 11%;background:linear-gradient(transparent,#b2c4dc59)}
+.page .faq{padding-block:4% 9%}
+.page .reply>h2:before{margin-bottom:.4em}
 
 .locket{aspect-ratio:507/268;--front:url(/invitations/hydrangea/locket.webp);margin:0 auto 2%;mask-image:linear-gradient(to right,transparent 4%,black 14% 85%,transparent 96%)}
 .locket img{position:absolute;left:30%;top:6%;width:40%;height:87%;object-fit:cover}
@@ -193,19 +213,22 @@
 .page .reply :global(.rsvp-success)>[role=status] strong{font:400 10cqw/1.1 var(--pen)}
 .page .reply :global(.rsvp-form)>p[role=status]{display:block;margin-bottom:.6em}
 .page .reply :global(.rsvp-form)>p[role=status] svg{margin:0 auto .5em}
-.final{width:min(100%,660px);margin:auto}
+.final{width:100%;margin:auto}
 .final .intro{
   position:relative;translate:none;inset:auto;width:100%;padding:33cqw 12% 18cqw;min-height:128cqw;
   border-image:url(/invitations/hydrangea/closing.webp) 171 0 324 fill / 33.72cqw 0 63.91cqw
 }
 .page .final h2{margin-bottom:.22em}
-.lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));line-height:1}
-.lamps>div{position:relative;font-size:22.5cqw}
-.lamps>div+div:before{content:":";font-size:28%;position:absolute;left:-.14em;top:.03em}
-.lamps strong{display:block;font-weight:400;font-style:italic;white-space:nowrap}
-.lamps span{display:block;font:400 max(12px,3.8cqw)/1.1 var(--theme-body)}
+.lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));line-height:1;font-variant-numeric:lining-nums tabular-nums;margin:.7em -4% 0}
+.lamps strong{height:23.4cqw;font-variant-numeric:tabular-nums;display:grid;place-items:center;background:url(/invitations/hydrangea/collar.webp) center/contain no-repeat;filter:drop-shadow(0 .05em .059em #28355744)}
+.lamps>div{position:relative;font-size:20.1cqw}
+.lamps strong{font-weight:400;white-space:nowrap}
+.lamps span{display:block;font:400 max(12px,3.85cqw)/1.1 var(--theme-body)}
 .final .names{font-size:8.5cqw;margin:22cqw auto 0;width:66%;line-height:.83}
-.final .intro>h2+.names{margin-top:32cqw}
+.final .intro>h2+.names{margin-top:2cqw;font-size:9.75cqw;line-height:1;width:70%}
+.page .final .intro{padding-bottom:53cqw;min-height:134cqw}
+.page .final .intro>h2{max-width:92%;font-size:10cqw}
+.page .chapter .locket{mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)}
 .after{width:min(100%,680px);margin:auto}
 .after>img{display:block;width:100%;height:auto;max-height:85svh;object-fit:cover}
 .note summary,.note a{display:block;width:fit-content;margin:.65em auto 0;text-decoration:underline;text-underline-offset:.2em}
@@ -225,6 +248,13 @@
   .chapter .date{padding:4cqw 10% 5cqw}
   .page .month table{font-size:4.2cqw}
   .page .month h2{font-size:10cqw}
-  .chapter+.chapter{border-top:1px solid #8195ac38}
+  .page>.chapter:not([data-vowly-block=WELCOME]){background:linear-gradient(90deg,#648ab221,transparent 21% 79%,#648ab221)}
+  .page>.chapter:is([data-vowly-block=GALLERY],[data-vowly-block=DRESS_CODE],[data-vowly-block=WISHLIST]){background:linear-gradient(103deg,#abc2d7,#d1dfed 21% 79%,#a2bad1);padding-block:5%}
+  .page>.chapter:is([data-vowly-block=GALLERY],[data-vowly-block=DRESS_CODE],[data-vowly-block=WISHLIST])>div:first-child{box-shadow:0 .55em 1.7em #162c5161}
+  .page .lamps strong{height:21cqw}
+  .page .lamps>div{font-size:18cqw}
+  .page .final,.page [data-vowly-block=RSVP]{background:linear-gradient(90deg,#a8bcd1,#d4e0ea 32% 68%,#9aafc9)}
+  .page [data-vowly-block=RSVP]{padding-top:5%}
+  .page .reply{background:var(--cream) url(/invitations/hydrangea/linen.webp)}
   .chapter>div{font-size:clamp(17px,4cqw,22px)}
 }

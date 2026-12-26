@@ -171,6 +171,13 @@ try {
       assert.equal(await find("[data-block-drag=WELCOME],[data-block-drag=COUNTDOWN]").count(),0);
       assert.equal(await find("[data-block-drag=GALLERY]").count(),1);
     }
+    const programHandle=find("[data-block-drag=TIMELINE]");
+    const sectionOrder=()=>find("[data-studio-block]").evaluateAll(nodes=>nodes.map(el=>el.dataset.studioBlock));
+    const previous=await sectionOrder();
+    await programHandle.press("ArrowDown");
+    await saved();
+    const reordered=await sectionOrder();
+    assert.equal(reordered.indexOf("TIMELINE"),previous.indexOf("TIMELINE")+1);
     const welcome = find("[data-studio-block=WELCOME]");
     await welcome.locator("button[aria-expanded]").click();
     const heading = welcome.locator('[name=heading-WELCOME]');
@@ -283,13 +290,33 @@ try {
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
     assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    const invitation=guest.locator("article[data-edition="+edition+"]").first();
+    await guest.evaluate(()=>document.fonts.ready);
+    const rows=await invitation.evaluate(el=>{
+      const width=el.clientWidth;
+      return [...el.querySelectorAll("[data-vowly-block]")].map(block=>{
+        let top=0;
+        for(let node=block;node;node=node.offsetParent) top+=node.offsetTop;
+        return {code:block.dataset.vowlyBlock,top,bottom:top+block.offsetHeight,full:Math.abs(block.offsetWidth-width)<=2};
+      });
+    });
+    const visible=rows.map(row=>row.code).filter(code=>reordered.includes(code));
+    assert.deepEqual(visible,reordered.filter(code=>visible.includes(code)),edition+" honours the saved order");
+    assert.deepEqual(rows.slice(0,2).map(row=>row.code),["HERO","WELCOME"]);
+    assert.ok(rows.every((row,i)=>row.full && (!i || row.top>=rows[i-1].bottom-2)),
+      edition+" sections need individual full rows at "+width+": "+JSON.stringify(rows));
+    const countdown=invitation.locator("[data-vowly-block=COUNTDOWN]");
+    assert.equal(await countdown.locator("[aria-current=date]").textContent(),"14");
+    await countdown.locator("[role=timer]").waitFor();
+    assert.ok(await countdown.evaluate(el=>{
+      const table=el.querySelector("table"), timer=el.querySelector("[role=timer]");
+      return table.getBoundingClientRect().bottom<=timer.getBoundingClientRect().top &&
+        timer.querySelectorAll("span").length===4;
+    }),edition+" calendar must sit above all four counters at "+width);
     if (edition==="sea") {
       const edge=guest.locator("[data-sea-edge]").first();
       assert.equal(await edge.isVisible(),mobile);
       if (mobile) assert.ok(await edge.evaluate(async img=>{await img.decode();return img.clientWidth>310 && img.clientHeight>310}));
-      const plan=await guest.locator("[data-vowly-block=TIMELINE]").boundingBox();
-      const dress=await guest.locator("[data-vowly-block=DRESS_CODE]").boundingBox();
-      assert.ok(mobile ? dress.y>plan.y : Math.abs(dress.y-plan.y)<2 && dress.x>plan.x);
       const sea=guest.locator('[data-edition=sea]').first();
       assert.equal(await sea.locator("footer h2").textContent(),"До встречи!");
       assert.equal(await sea.locator("h1").innerText(),"Александр\nи\nВалентина");
@@ -369,7 +396,7 @@ try {
       const letter = guest.locator("article[data-edition=hydrangea]").first();
       await guest.evaluate(()=>document.fonts.ready);
       assert.equal(await letter.locator("[aria-current=date]").textContent(),"14");
-      assert.equal(await letter.locator("footer [role=timer] strong").count(),4);
+      assert.equal(await letter.locator("[data-vowly-block=COUNTDOWN] [role=timer] strong").count(),4);
       assert.ok(await letter.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
         groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
           && [...group.children].every(line=>line.scrollWidth<=group.clientWidth+1 && getComputedStyle(line).whiteSpace==="nowrap"))));

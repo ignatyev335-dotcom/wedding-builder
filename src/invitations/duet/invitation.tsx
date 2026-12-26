@@ -1,6 +1,6 @@
 import { blockSpacing } from "../block-spacing";
 import { StoryGallery } from "../story-gallery";
-import { Calendar, Countdown, Names } from "../interactive-scenes";
+import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import { ProgramIcon } from "../program-icon";
@@ -17,6 +17,7 @@ type Props = Presentation & {
   calendar: ReactNode;
   clock: ReactNode;
   album: ReactNode;
+  exampleAlbum?: string[];
   finish: string;
   palette: CSSProperties;
   ornament: (code: Chapter) => ReactNode;
@@ -29,7 +30,7 @@ function Monogram({names}:{names:string[]}) {
 }
 
 export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album, map, reply, edit,
-  rehearsal, demo, palette, finish, ornament}:Props) {
+  rehearsal, demo, exampleAlbum, palette, finish, ornament}:Props) {
   const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact, venue, travel, dress, wishes, thanks} = d;
   const chapters:Chapter[] = rehearsal ? ["RSVP"] : d.chapters;
@@ -102,6 +103,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
       {finish==="MINIMAL" && d.portrait && <div {...part("POST_WEDDING","picture")}>{cover}</div>}
       <div><Monogram names={d.couple}/><h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING || "Спасибо, что были рядом",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
         {thanks.url && <a className={s.link} href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
+        {demo && <DemoAlbum photos={exampleAlbum}/>}
         {d.signature !== undefined && <p><Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link></p>}
       </div>{extras("POST_WEDDING")}
     </section>}

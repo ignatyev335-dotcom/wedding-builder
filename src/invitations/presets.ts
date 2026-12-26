@@ -10,7 +10,7 @@ export function desktopWidth(edition?:string) {
 }
 
 export function designPreset(edition?: string) {
-  if (edition === "KADR") return { coverLimit: 3, optionalPhoto: true, calendar: false, pinned };
+  if (edition === "KADR") return { coverLimit: 3, optionalPhoto: true, calendar: true, pinned };
   return { coverLimit: 1, optionalPhoto: edition === "PARTY" || edition === "LILAC" || edition === "HYDRANGEA" || edition === "BLUE" || edition === "RIVIERA" || edition === "SWEET" || edition === "VINYL" || edition === "WIND" || edition === "SVET", calendar: true, pinned: opening };
 }
 

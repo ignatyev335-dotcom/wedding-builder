@@ -3,8 +3,8 @@
 .page,.card{
   --wine:#800916;--ink:#530c12;--milk:#fff6e8;--pen:Chantilly,"Times New Roman",serif;
   --theme-accent:var(--wine);--theme-body:Georgia,"Times New Roman",serif;--theme-ink:var(--ink);--theme-bg:var(--milk);
-  --cream:#f6e8d8 url(/invitations/sweet/damask.webp) center/100% 100% no-repeat;
-  --velvet:#890a1f url(/invitations/sweet/satin.webp) center/100% 100% no-repeat;
+  --cream:#f6e8d8 url(/invitations/sweet/damask.webp) center/cover no-repeat;
+  --velvet:#890a1f url(/invitations/sweet/satin.webp) center/cover no-repeat;
   display:block;position:relative;container:invite / inline-size;width:100%;isolation:isolate;overflow:clip;
   font:400 18px/1.48 var(--theme-body);text-align:center;hyphens:none;overflow-wrap:anywhere;-webkit-text-size-adjust:100%;
   color:var(--ink);background:var(--milk);letter-spacing:normal
@@ -83,7 +83,7 @@
 .chapter{padding:10cqw 6%;display:grid;align-items:center;justify-items:center;grid-template-columns:minmax(0,1fr)}
 .chapter>div{width:100%;min-width:0;max-width:680px}
 .page [data-vowly-block=WELCOME]{background:var(--velvet);padding:4cqw 4% 14cqw}
-.napkin{position:relative;background:url(/invitations/sweet/lace.webp) center/100% 100% no-repeat;
+.napkin{position:relative;border-image:url(/invitations/sweet/lace.webp) 16% fill / min(15cqw,109px) / 0 round;
   padding:17% 17% 23% 13%;filter:drop-shadow(3px 6px 6px #26060b66)}
 .page .napkin h2{white-space:pre-line;font-size:clamp(32px,10.8cqw,72px);line-height:1.04}
 .napkin:after,.napkin:before{content:"";position:absolute;pointer-events:none;filter:drop-shadow(1px 3px 2px #41190466)}
@@ -114,8 +114,8 @@
 .lamps>div{position:relative;min-width:0}
 .lamps strong,.lamps span{position:absolute;left:0;width:100%;transform:translateY(-50%);white-space:nowrap;
   font:italic 600 7cqw/1 "Times New Roman",serif}
-.lamps strong{top:10.5cqw;color:#751219}
-.lamps span{top:29cqw;font-size:3.85cqw;color:#fffaf0;text-shadow:0 1px .6cqw #301400,0 0 1.4cqw #301400}
+.lamps strong{font-variant-numeric:lining-nums tabular-nums;top:10.5cqw;color:#751219}
+.lamps span{top:29cqw;font-size:3.55cqw;color:#fffaf0;text-shadow:0 1px .6cqw #301400,0 0 1.4cqw #301400}
 
 .page [data-vowly-block=GALLERY]{background:var(--cream)}
 .page [data-vowly-block=GALLERY]>div{max-width:680px}
@@ -135,7 +135,15 @@
 .page [data-composition=stack]:after{content:"";position:absolute;z-index:3;top:4%;left:39%;width:22%;height:9%;
   transform:rotate(14deg);background:repeating-linear-gradient(90deg,#9b1424a1 0 7%,transparent 7% 14%),repeating-linear-gradient(0deg,#90132180 0 30%,#fff7e6bf 30% 60%);pointer-events:none}
 .page [data-story],.recipe p,.ride p,.after p{max-width:39ch;margin-inline:auto}
-.page [data-vowly-block=TIMELINE]{padding:6cqw 4%;background:#fff7e9}
+.page [data-vowly-block=TIMELINE]{padding:13cqw 6%;background:var(--velvet)}
+.page .menu{background:#fff7e9;box-shadow:0 1em 2em #42070f73;transform:rotate(-1deg)}
+.page .menu h2:before{content:"";display:block;width:40%;aspect-ratio:700/380;background:url(/invitations/sweet/cherry.webp) center/contain no-repeat;margin:0 auto -.35em;filter:drop-shadow(.03em .07em .065em #4216094d)}
+.menu li time{white-space:nowrap}
+.page .ride{padding:9% 7%;border-radius:50% 50% 6px 6px / 18% 18% 6px 6px;background:#fff9efd9;border:4px double #8a202499;box-shadow:0 .7em 1em #5623131c}
+.page .dress .looks{gap:1.55em .78em}
+.page .dress .looks img{border-bottom-width:1.24em;object-position:top}
+.page .reply :global(.rsvp-form){box-shadow:0 1em 1.6em #2708095c}
+.page .contact>img{outline:2px solid #fff3cf;outline-offset:6px;box-shadow:0 .4em 1.3em #39041080}
 .menu,.faq,.recipe{position:relative;padding:10% 6%;border:1px solid var(--wine);outline:1px solid var(--wine);outline-offset:-6px}
 .menu:before,.recipe:before,.faq:before{content:"";position:absolute;inset:-2px;pointer-events:none;
   background:radial-gradient(circle at 0 0,#fff7e9 0 18px,var(--wine) 18.5px 20px,transparent 20.5px) left top,
@@ -150,10 +158,10 @@
 .menu time{font-variant-numeric:tabular-nums;font-weight:600;color:var(--wine)}
 .symbol{display:grid;place-items:center}
 .symbol :is(svg,img){width:clamp(38px,12cqw,70px);height:auto}
-.page [data-vowly-block=DRESS_CODE]{background:#e8e7c9 url(/invitations/sweet/stripe.webp) center/100% 100%}
+.page [data-vowly-block=DRESS_CODE]{background:#e8e7c9 url(/invitations/sweet/stripe.webp) center/auto clamp(390px,80cqw,790px)}
 .dress p{max-width:28ch;margin:auto;text-shadow:0 1px 3px #fff}
 .swatches{width:100%;aspect-ratio:2.08;display:flex;align-items:center;justify-content:center;padding-inline:9%;
-  margin:1.3em auto;background:url(/invitations/sweet/oval.webp) center/100% 100% no-repeat;filter:drop-shadow(.15em .35em .34em #481d164a)}
+  margin:1.3em auto;background:url(/invitations/sweet/oval.webp) center/contain no-repeat;filter:drop-shadow(.15em .35em .34em #481d164a)}
 .swatches span{display:block;position:relative;width:21%;min-width:0;aspect-ratio:.69;mask:url(/invitations/sweet/macaron.webp) center/150% 100% no-repeat}
 .swatches span:after,.swatches span:before{content:"";display:block;width:100%;height:100%;background:url(/invitations/sweet/macaron.webp) center/150% 100% no-repeat;mix-blend-mode:soft-light;filter:grayscale(1) contrast(1.6);opacity:.76}
 .swatches span:after{position:absolute;inset:0;mix-blend-mode:multiply;filter:grayscale(1) contrast(1.5)}
@@ -179,7 +187,8 @@
 .contact>img{width:36%;max-width:200px;border-radius:50%;aspect-ratio:1;object-fit:cover;margin:0 auto .5em;border:5px solid var(--milk)}
 .contact:before,.after h1:before{content:"";display:block;width:clamp(110px,29cqw,164px);aspect-ratio:1.15;
   margin:0 auto 1em;background:url(/invitations/sweet/phone.webp) center/contain no-repeat;filter:drop-shadow(.12em .25em .13em #42031170)}
-.page [data-vowly-block=FAQ]{background:#fff7e9}
+.page [data-vowly-block=FAQ]{background:var(--cream)}
+.page .faq{background:#fff9ef;box-shadow:0 .8em 1.3em #58181622}
 .faq details{text-align:left;border-top:1px solid #9817285c}
 .faq summary{display:flex;gap:.8em;align-items:center;justify-content:space-between;font-weight:600;padding:.75em 0;list-style:none}
 .faq summary:after{content:"+";font:400 1.25em/1 var(--theme-body);color:var(--wine)}
@@ -210,18 +219,23 @@
 @container invite (width >= 760px){
   .page [data-vowly-block=WELCOME]{padding:5cqw 4% 8cqw}
   .napkin{padding:100px 110px 146px 95px;transform:rotate(-2deg)}
-  .chapter .patisserie{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .page [data-vowly-block=COUNTDOWN]{background:linear-gradient(90deg,#491d0991,transparent 38% 62%,#491d0991),var(--velvet);padding-block:5cqw}
+  .chapter .patisserie{width:min(72%,600px);border:7px double #f1ddba;box-shadow:0 1.4em 3em #29071799,0 0 0 1px #fff3c6}
+  .page .hero:has(+ [data-vowly-block=WELCOME]){background:linear-gradient(175deg,transparent 83%,#7d1024 83.2%),var(--cream)}
+  .page [data-vowly-block=WELCOME]{background:linear-gradient(#7d1024,transparent 24%),var(--velvet)}
+  .page [data-vowly-block=TRANSFER] .ride{max-width:620px}
+  .menu li{padding-block:3.5%}
+  .page .chapter .contact{display:grid;grid-template-columns:40% minmax(0,1fr);align-items:center;justify-items:center}
+  .contact>img{grid-area:1/1/5/2;width:88%}
+  .contact:before{width:26%}
+  .page .chapter .contact:not(:has(>img)){display:block}
   .chapter,.page [data-vowly-block=TIMELINE],.after,.final{padding:5cqw}
   .page .chapter h2:not(.month h2,.count h2,.napkin h2){font-size:clamp(42px,5.4cqw,82px)}
-  .spread{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-  .spread .chapter{padding-inline:3.5cqw}
-  .spread .chapter :is(p,li,details){font-size:clamp(18px,1.58cqw,23px)}
   .page [data-vowly-block=GALLERY]>div:has([data-layer=picture]){width:100%;max-width:1320px;display:grid;grid-template-columns:50% 44%;gap:0 6%;align-items:center}
   .page [data-vowly-block=GALLERY] [data-layer=picture]{grid-area:1/1/3/2}
   .page [data-vowly-block=GALLERY] h2{align-self:end}
   .page [data-vowly-block=GALLERY] [data-story]{align-self:start;margin-top:1em}
   .page [data-vowly-block=GALLERY]>div:not(:has([data-story])) h2{align-self:center;grid-row:1/3}
-  .spread .menu h2{font-size:clamp(40px,5cqw,76px)}
   .page [data-vowly-block=WISHLIST]{padding-top:14cqw}
   .page .final{padding-bottom:23cqw}
   .after:has(>img){grid-template-columns:44% 49%;gap:7%;align-items:center}

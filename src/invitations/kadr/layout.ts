@@ -3,7 +3,7 @@ import type { Anchor } from "@/invitations/kadr/anchors";
 import type { Chapter } from "../contract";
 
 export const blocks = {
-  HERO: "Обложка", WELCOME: "Приветствие", COUNTDOWN: "Таймер", GALLERY: "Наша история",
+  HERO: "Обложка", WELCOME: "Приветствие", COUNTDOWN: "Календарь и таймер", GALLERY: "Наша история",
   TIMELINE: "Программа", MAP: "Место встречи", TRANSFER: "Трансфер", DRESS_CODE: "Дресс-код",
   WISHLIST: "Пожелания", COORDINATOR: "Координатор", FAQ: "Вопросы и ответы", RSVP: "Анкета",
   FOOTER: "До встречи", POST_WEDDING: "После свадьбы",

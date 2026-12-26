@@ -9,7 +9,7 @@ import { type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
-import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
+import { Album, Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { ContactActions } from "../contact-actions";
 import s from "./invitation.module.css";
 
@@ -26,16 +26,17 @@ function portrait(photo?:Portrait, mobile=false) {
 
 const labels:Record<string,string>={"#fff5dc":"Молочный","#bababa":"Серебро","#575452":"Графит","#161514":"Чёрный","#d3171b":"Алый"};
 
-export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
+export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose,exampleAlbum}:Presentation & {choose?:()=>void;exampleAlbum?:string[]}) {
   const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact,venue,travel,dress,wishes,thanks,couple}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
   if(thanks && !rehearsal)return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" lang="ru">
     <section data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} id={prefix+"POST_WEDDING"} className={s.after}>
-      {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
+      {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized loading="eager" width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
       <div>{art("star",s.star)}<h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING||"Спасибо!",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
-        {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}{brand}</div>{extras("POST_WEDDING")}
+        {thanks.url && <a href={thanks.url} target="_blank" rel="noopener noreferrer">Смотреть фотографии ↗</a>}
+        {demo && <DemoAlbum photos={exampleAlbum}/>}{brand}</div>{extras("POST_WEDDING")}
     </section>
   </article>;
   const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;

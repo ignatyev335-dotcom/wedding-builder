@@ -35,8 +35,9 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
     </StoryGallery>,
     COUNTDOWN:<div className={s.date}>
       <Calendar date={d.date} layer={part("COUNTDOWN","picture")} s={s}/>
-      {d.countdown && !["До нашей встречи","До свадьбы","До свадьбы осталось"].includes(d.countdown) &&
-        <p {...part("COUNTDOWN","title")}>{d.countdown}</p>}
+      <Countdown s={s} start={d.startsAt}
+        title={words("COUNTDOWN","title",d.countdown || "До свадьбы осталось",!demo && !!d.countdown && d.countdown!=="До нашей встречи")}
+        headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
     </div>,
     TIMELINE:<div className={s.program}>
       <h2 {...part("TIMELINE","title")}>{heading("TIMELINE","Программа дня")}</h2>
@@ -124,15 +125,12 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
         <HydrangeaCover couple={couple} photo={portrait} phone={d.mobilePortrait} layout={layout}/>{edit?.("HERO")}
       </section>)}
     {rows}
-    {!rehearsal && !thanks && (!d.hideFooter || d.chapters.includes("COUNTDOWN")) && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block={d.hideFooter ? undefined : "FOOTER"} id={d.hideFooter ? undefined : prefix+"FOOTER"}>
+    {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <div className={s.intro}>
-        {d.chapters.includes("COUNTDOWN")
-          ? <Countdown s={s} start={d.startsAt} title={d.hideFooter ? null : heading("FOOTER","До встречи!")}
-              headingProps={part("FOOTER","title")} timerProps={part("COUNTDOWN","copy")}/>
-          : <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>}
-        {!d.hideFooter && <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>}
+        <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
+        <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>
       </div>
-      {!d.hideFooter && <>{extras("FOOTER")}{edit?.("FOOTER")}</>}
+      {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
     {!rehearsal && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}
   </article>;

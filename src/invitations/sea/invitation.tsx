@@ -1,6 +1,7 @@
 "use client";
 
 import { blockSpacing } from "../block-spacing";
+import { DemoAlbum } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
@@ -151,7 +152,7 @@ function Knot({color,index}:{color:string;index:number}) {
 }
 
 
-export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
+export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehearsal,demo,choose,exampleAlbum}:Presentation & {choose?:()=>void;exampleAlbum?:string[]}) {
   const {part,words,sheet,extras,root}=designLayers(layout);
   const {contact,venue,travel,dress,wishes,thanks}=d;
   const h=d.headings??{};
@@ -179,6 +180,10 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
       <Image unoptimized className={s.stripe} src={art+"ribbon.webp"} alt="" width={583} height={232}/>
       <h2 {...part("DRESS_CODE","title")}>{words("DRESS_CODE","title",h.DRESS_CODE||"Дресс-код",!demo && !!h?.DRESS_CODE)}</h2>
       {!!dress.colors.length && <div className={s.knots} {...part("DRESS_CODE","picture")}>{dress.colors.map((color,i)=><Knot key={i} color={color} index={i}/>)}</div>}
+      {!!dress.photos.length && <div className={s.looks}>
+        {dress.photos.map((src,i)=><Image key={i} unoptimized width={500} height={620} src={src} alt={"Образ "+(i+1)}/>)}
+        {demo && dress.photos.length===2 && <div><p>К вечеру у воды прохладно, захватите что-нибудь тёплое.</p></div>}
+      </div>}
     </>],
     MAP:[s.club,<>
       {venue.photo && <Image {...part("MAP","picture")} data-venue-photo="" unoptimized src={venue.photo} width={760} height={760} alt="Фото площадки"/>}
@@ -195,7 +200,7 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
       <Image unoptimized src={art+"letter.webp"} width={433} height={265} alt=""/>
     </>],
     COORDINATOR:[s.contact,<>
-      {contact.photo && <Image {...part("COORDINATOR","picture")} unoptimized src={contact.photo} alt={contact.name} width={190} height={190}/>}
+      {contact.photo && <div className={s.float}><Image {...part("COORDINATOR","picture")} unoptimized src={contact.photo} alt={contact.name} width={190} height={190}/></div>}
       <div><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR||contact.role,!demo && !!h.COORDINATOR)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
         {demo && <p>Поможет с дорогой и подготовкой сюрпризов в день свадьбы.</p>}
         <ContactActions className={s.actions} phone={contact.phone} demo={demo}/>
@@ -212,19 +217,9 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
       {rehearsal && !d.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}{layout ? <div {...part("RSVP","copy")}>{reply}</div> : reply}
     </>],
   };
-  const order=(code:Chapter)=>({"--mobile-order":d.chapters.indexOf(code)} as CSSProperties);
-  const section=(code:Chapter)=><section key={code} className={scenes[code][0]} data-vowly-block={code} {...sheet(code)} id={prefix+code} style={{...sheet(code).style,...order(code)}}>
+  const section=(code:Chapter)=><section key={code} className={scenes[code][0]} data-vowly-block={code} {...sheet(code)} id={prefix+code}>
     {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{extras(code)}{edit?.(code)}
   </section>;
-  const rows:ReactNode[]=[];
-  for(const code of chapters){
-    rows.push(<div key={code} className={s.row}>{section(code)}</div>);
-    if(code==="DRESS_CODE" && dress.photos.length) rows.push(
-      <section key="looks" className={s.looks} style={order("DRESS_CODE")}>
-        {dress.photos.map((src,i)=><Image key={i} unoptimized width={500} height={620} src={src} alt={"Образ "+(i+1)}/>)}
-        {demo && <div><h2>У самого моря</h2><p>Будем рады видеть вас в этих оттенках. К вечеру у воды прохладно, захватите что-нибудь тёплое.</p></div>}
-      </section>);
-  }
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="sea" lang="ru">
     {!rehearsal && !thanks && <section className={s.hero} data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"} data-panorama={demo||undefined}>
       <div className={s.shot} {...part("HERO","strip")}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
@@ -236,11 +231,12 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
       {extras("HERO")}{edit?.("HERO")}
     </section>}
     {!rehearsal && thanks && <section className={s.thanks} data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} id={prefix+"POST_WEDDING"}>
-      {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized src={d.portrait.url} width={840} height={960} alt="Свадебная фотография"/>}
+      {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized loading="eager" src={d.portrait.url} width={840} height={960} alt="Свадебная фотография"/>}
       <div><h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING||"Спасибо, что были рядом!",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
-        {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии ↗</a>}{brand}</div>{extras("POST_WEDDING")}
+        {thanks.url && <a href={thanks.url} rel="noopener noreferrer" target="_blank">Смотреть фотографии ↗</a>}
+        {demo && <DemoAlbum photos={exampleAlbum}/>}{brand}</div>{extras("POST_WEDDING")}
     </section>}
-    <div data-sea-chapters="" className={s.chapters}>{rows}</div>
+    <div data-sea-chapters="" className={s.chapters}>{chapters.map(section)}</div>
     {!rehearsal && !thanks && !d.hideFooter && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}><div><h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} couple={d.couple} footer/>{brand}</div>
       <Image unoptimized src={art+"beacon.webp"} width={487} height={471} alt=""/>{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
     {!rehearsal && !thanks && d.hideFooter && brand}

@@ -206,9 +206,9 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
       </>;
     case "COUNTDOWN": {
       if (v.currentTheme !== "EDITORIAL" || !v.photoComposer?.edition || !designPreset(v.photoComposer.edition).calendar) return null;
-      return <p className={s.caption}>{v.photoComposer.edition === "HYDRANGEA"
-        ? "Календарь можно перемещать. Таймер остаётся в конце приглашения."
-        : "Перемещайте этот раздел вместе с календарём и таймером."} Дату и время можно изменить в разделе «Имена и дата».</p>;
+      return <p className={s.caption}>{designPreset(v.photoComposer.edition).pinned.includes("COUNTDOWN")
+        ? "Календарь и таймер идут сразу после приглашения."
+        : "Календарь и таймер перемещаются вместе."} Дату и время можно изменить в разделе «Имена и дата».</p>;
     }
     case "TIMELINE":
       return <>
