@@ -56,7 +56,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
   const hint = useId();
   const current = value ?? centeredCrop;
   const preview = draft ?? current;
-  const frameStyle = coverFrame(composer?.edition, device, preview.onPhoto, casket);
+  const frameStyle = coverFrame(composer?.edition, device, preview.onPhoto, casket, composer?.flashEdition);
   const position = cropPosition(preview);
   const percent = Math.round(cropZoom(preview) * 100);
   const contained = cropFit(preview) === "contain";
@@ -219,7 +219,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       {contained && !failed && <span className={s.wash} style={{ backgroundImage: `url(${JSON.stringify(photo)})` }}/>}
       <Image src={photo} alt="Ваше фото внутри рамки первого экрана" fill unoptimized draggable={false}
         style={{
-          objectFit: cropFit(preview), objectPosition: position, filter: frameStyle.filter,
+          objectFit: cropFit(preview), objectPosition: position, filter: composer?.colorPhotos ? undefined : frameStyle.filter,
           transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
         }} />
       </>}

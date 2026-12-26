@@ -132,6 +132,8 @@
   .panel :is(input:not([type=checkbox],[type=radio]),select,textarea){background:white;border:1px solid #b7aca4}
   .panel :global(.rsvp-navigation) button:only-child,.panel>button{background:var(--red)}
   footer{position:relative;padding:5% 0 0}
+  .finalPhoto{width:min(80%,560px);aspect-ratio:1.1;object-fit:cover;object-position:50% 3%;margin:0 auto 5%;filter:grayscale(1)}
+  &[data-color] :is(.picture,.snapshot,.thumbs img,.after>img,.finalPhoto){filter:none}
   footer .names{font-size:8cqw;width:70%;margin:auto}
   footer .star{left:10%;top:28%;width:14%}
   footer .stamp{width:14%;margin:.5em auto}

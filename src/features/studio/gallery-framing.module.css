@@ -8,7 +8,7 @@
 .edit .stage:active:not(:disabled) {cursor:grabbing}
 .edit .stage:active:not(:disabled):after {content:"";position:absolute;inset:0;background:linear-gradient(to right,#fff8 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(#fff8 1px,transparent 1px) 0 0/100% 33.333%;pointer-events:none}
 .edit img {object-fit:cover;pointer-events:none}
-.edit[data-opera] img {filter:grayscale(1)}
+.edit[data-mono] img {filter:grayscale(1)}
 .hint {justify-content:center;color:var(--muted);font-size:13px;text-align:center}
 .strip {position:relative;display:flex;gap:8px;padding:4px;overflow-x:auto;scrollbar-width:thin}
 .strip button {flex:0 0 60px;position:relative;aspect-ratio:1;overflow:hidden;cursor:grab}

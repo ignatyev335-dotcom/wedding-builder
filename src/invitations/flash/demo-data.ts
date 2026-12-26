@@ -6,18 +6,19 @@ export function flashDemo(base:WeddingBuilderData):WeddingBuilderData {
   const shot = (name:string)=>"/invitations/flash/"+name+".webp";
   return {
     ...base, slug:"vspyshka-demo", partnerOneName:"Никита", partnerTwoName:"Дарья",
-    photoComposer:{...newPhotoStudioComposer,edition:"FLASH",soundtrack:true},
+    photoComposer:{...newPhotoStudioComposer,edition:"FLASH",flashEdition:"LAB",soundtrack:true},
+    footerPhoto:shot("kiss"),
     blockOrder:[...desktopOrder.FLASH],
     moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
     coverPhoto:shot("couple"), heroImageDesktop:shot("couple"), heroImageMobile:shot("couple"),
-    invitationText:"Мы женимся! Ждём вас на нашей свадьбе.",
+    invitationText:"Мы женимся! Очень хотим, чтобы на фотографиях этого дня были вы. Ждём вас на нашей свадьбе!",
     weddingDate:"2027-08-14", ceremonyTime:"17:00", countdownTitle:"До свадьбы осталось",
-    galleryPhotos:["kiss","eyes","walk","hands"].map(shot),
+    galleryPhotos:["eyes","kiss","hands","walk"].map(shot),
     storyText:"У нас есть полоска из фотобудки с первого свидания. На первом кадре мы даже не смотрим друг на друга. На последнем уже не можем перестать смеяться.\n\nС тех пор прошло пять лет. Полоска всё так же висит на холодильнике.",
     timelineEvents:[
       {id:"arrival",time:"16:00",title:"Сбор гостей",icon:"welcome"},
       {id:"vows",time:"17:00",title:"Церемония",icon:"vows"},
-      {id:"meal",time:"18:00",title:"Праздничный ужин",icon:"cake"},
+      {id:"meal",time:"18:00",title:"Праздничный ужин",icon:"dinner"},
       {id:"dance",time:"22:00",title:"Танцы до утра",icon:"dance"},
     ],
     venueName:"Лофт на Трёхгорной мануфактуре",venueAddress:"Москва, Рочдельская улица, 15",venuePhoto:shot("venue"),
@@ -27,7 +28,7 @@ export function flashDemo(base:WeddingBuilderData):WeddingBuilderData {
     colorPalette:["#fff5dc","#bababa","#575452","#161514","#d3171b"],
     dressMoodboard:["look0","look1","look2","look3"].map(shot),
     wishlistText:"На столах будут плёночные камеры. Снимайте весь вечер, а на последнем кадре обязательно оставьте нам свой автопортрет!",
-    coordinatorName:"Аня",coordinatorRole:"Координатор",coordinatorPhoto:shot("host"),
+    coordinatorName:"Аня",coordinatorRole:"Координатор",coordinatorPhoto:shot("host"),coordinatorText:"Наш координатор поможет с любыми вопросами о свадьбе.",
     faqItems:[
       {id:"parking",question:"Где оставить машину?",answer:"Рядом есть городская парковка. Но если планируете остаться на танцы, лучше приезжайте на трансфере."},
       {id:"outfit",question:"Можно в кедах?",answer:"Да! Мы сами переобуемся перед первым танцем."},

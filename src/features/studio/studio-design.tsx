@@ -92,7 +92,8 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
     if (leavingArchive && !window.confirm("Перейти на новое оформление? Тексты и фотографии сохранятся, но вернуть архивный шаблон из каталога уже нельзя.")) return;
     const next = code !== "EDITORIAL" ? v.photoComposer
       : undo ? previous?.composer : v.photoComposer?.edition === target ? v.photoComposer
-      : { ...(v.photoComposer ?? newPhotoStudioComposer), edition: target };
+      : { ...(v.photoComposer ?? newPhotoStudioComposer), edition: target,
+        ...(target === "FLASH" && {flashEdition: "LAB" as const}) };
     const russianEdition = undo ? previous?.russianEdition : code === "FIREBIRD" ? "BOOK" : v.russianEdition;
     const minimalEdition = undo ? previous?.minimalEdition : code === "WHISPER" ? "ALBUM" : v.minimalEdition;
     if (code !== v.currentTheme || next !== v.photoComposer || russianEdition !== v.russianEdition || minimalEdition !== v.minimalEdition) {

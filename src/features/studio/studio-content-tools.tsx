@@ -189,12 +189,20 @@ export function Gifts({ v }: { v: Store }) {
   </Fold>;
 }
 
-export function Photos({ v, dress = false, venue = false }: { v: Store; dress?: boolean; venue?: boolean }) {
+export function Photos({ v, dress = false, venue = false, footer = false }: { v: Store; dress?: boolean; venue?: boolean; footer?: boolean }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const single = venue ? v.venuePhoto : v.coordinatorPhoto;
+  const single = footer ? v.footerPhoto : venue ? v.venuePhoto : v.coordinatorPhoto;
+  const mono = v.currentTheme === "EDITORIAL" && v.photoComposer?.edition === "FLASH" && !v.photoComposer.colorPhotos && !dress;
+  const alt = footer ? "Фото для финала" : venue ? "Фото площадки" : "Фото координатора";
+  function setSingle(photo: string | null) {
+    if (footer) useWeddingStore.setState({ footerPhoto: photo });
+    else if (venue) v.setVenuePhoto(photo);
+    else v.setCoordinatorField("coordinatorPhoto", photo);
+  }
   const photos = dress ? v.dressMoodboard : single ? [single] : [];
-  const label = dress ? "Загрузить примеры" : venue ? single ? "Заменить фото площадки" : "Добавить фото площадки" : "Фото координатора";
+  const label = dress ? "Загрузить примеры" : footer ? single ? "Заменить фото финала" : "Добавить фото в финал"
+    : venue ? single ? "Заменить фото площадки" : "Добавить фото площадки" : "Фото координатора";
   async function upload(input: HTMLInputElement) {
     const files = Array.from(input.files ?? []);
     input.value = "";
@@ -203,7 +211,7 @@ export function Photos({ v, dress = false, venue = false }: { v: Store; dress?: 
     try {
       await registerEditorMedia(v.siteId, async () => {
         files.forEach(checkPhotoFile);
-        if (!dress) return [await imageToDataUrl(files[0], 900)];
+        if (!dress) return [await imageToDataUrl(files[0], footer ? 1600 : 900)];
         const existing = useWeddingStore.getState().dressMoodboard;
         const available = 4 - existing.length;
         if (files.length > available) throw new Error("Сейчас можно добавить ещё " + available + " фото.");
@@ -215,19 +223,19 @@ export function Photos({ v, dress = false, venue = false }: { v: Store; dress?: 
         return prepared;
       }, selected => {
         if (dress) v.addDressMoodboardPhotos(selected);
-        else if (venue) v.setVenuePhoto(selected[0]);
-        else v.setCoordinatorField("coordinatorPhoto",selected[0]);
+        else setSingle(selected[0]);
       });
     } catch (reason) { setError(reason instanceof Error ? reason.message : "Не удалось загрузить фото."); }
     finally { setBusy(false); }
   }
   return <div className={t.body}>
-    {!!photos.length && <div className={t.images}>{photos.map((photo,index) => <figure key={index}>
-      <Image src={photo} alt={dress ? "Пример образа " + (index + 1) : venue ? "Фото площадки" : "Фото координатора"} fill unoptimized/>
-      <button type="button" aria-label={venue ? "Удалить фото площадки" : "Удалить фото " + (index + 1)} disabled={busy}
-        onClick={() => dress ? v.removeDressMoodboardPhoto(index) : venue ? v.setVenuePhoto(null) : v.setCoordinatorField("coordinatorPhoto",null)}><Trash2 size={16}/></button>
+    {!!photos.length && <div className={t.images}>{photos.map((photo,index) => <figure key={index} style={footer ? {aspectRatio:1.1} : undefined}>
+      <Image src={photo} alt={dress ? "Пример образа " + (index + 1) : alt} fill unoptimized
+        style={{filter:mono ? "grayscale(1)" : undefined,objectPosition:footer ? "50% 3%" : undefined}}/>
+      <button type="button" aria-label={footer ? "Удалить фото финала" : venue ? "Удалить фото площадки" : "Удалить фото " + (index + 1)} disabled={busy}
+        onClick={() => dress ? v.removeDressMoodboardPhoto(index) : setSingle(null)}><Trash2 size={16}/></button>
     </figure>)}</div>}
-    {(venue || photos.length < (dress ? 4 : 1)) && <label className={t.upload}><ImagePlus size={17} aria-hidden="true"/>
+    {(venue || footer || photos.length < (dress ? 4 : 1)) && <label className={t.upload}><ImagePlus size={17} aria-hidden="true"/>
       <span>{busy ? "Загружаем…" : label}</span><input type="file" accept={photoMimeTypes} multiple={dress} disabled={busy}
         onChange={event => void upload(event.currentTarget)}/></label>}
     {error && <p role="alert" className={t.error}>{error}</p>}

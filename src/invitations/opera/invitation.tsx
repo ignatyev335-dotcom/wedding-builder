@@ -2,5 +2,6 @@ import { IllustratedInvitation, type IllustratedProps } from "../illustrated-inv
 import styles from "./opera.module.css";
 
 export function OperaInvitation(props:IllustratedProps) {
-  return <IllustratedInvitation {...props} s={styles} edition="opera"/>;
+  const s = props.invitation.colorPhotos ? {...styles, page:styles.page+" "+styles.color} : styles;
+  return <IllustratedInvitation {...props} s={s} edition="opera"/>;
 }

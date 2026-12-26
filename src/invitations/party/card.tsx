@@ -32,11 +32,11 @@ export function PartyCover({couple,photo,phone,layout,card=false}:{
   </>;
 }
 
-export function PartyCard({layout,first,second,photo,crop=centeredCrop}:{
-  layout?:Layout;first:string;second:string;photo?:string|null;crop?:CoverCrop;
+export function PartyCard({layout,first,second,photo,crop=centeredCrop,colorPhotos}:{
+  layout?:Layout;first:string;second:string;photo?:string|null;crop?:CoverCrop;colorPhotos?:boolean;
 }) {
   const {root,sheet}=designLayers(layout,photo ? 1 : 0);
-  return <span data-invitation-cover="party" className={s.card+" "+root}>
+  return <span data-invitation-cover="party" data-color={colorPhotos || undefined} className={s.card+" "+root}>
     <span className={s.hero} {...sheet("HERO")}>
       <PartyCover card layout={layout} couple={[first,second]}
         photo={photo ? {url:photo,fit:cropFit(crop),position:cropPosition(crop),zoom:cropZoom(crop)} : undefined}/>

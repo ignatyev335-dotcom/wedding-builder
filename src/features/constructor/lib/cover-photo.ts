@@ -50,6 +50,11 @@ export function isCoverPhoto(value: string | null | undefined): value is string 
   return /\.(?:jpe?g|png|webp)$/i.test(imagePath(value));
 }
 
+export function isFooterPhoto(value: unknown): value is string {
+  return typeof value === "string" && (value.startsWith("data:image/") ||
+    /^\/api\/invitation-media\/[\w-]+\/[a-f0-9]{64}\.(?:jpg|png|webp)$/.test(value)) && isCoverPhoto(value);
+}
+
 export function hasCoverPhoto(fields: CoverFields) {
   return [fields.heroImageDesktop, fields.heroImageMobile, fields.coverPhoto].some(isCoverPhoto);
 }

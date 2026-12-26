@@ -469,6 +469,7 @@ export type WeddingBuilderData = {
   galleryFocus?: GalleryFocus[];
   storyText?: string;
   venuePhoto?: string | null;
+  footerPhoto?: string | null;
   dressMoodboard: string[];
   faqItems: FaqItem[];
   giftPaymentLink: string;

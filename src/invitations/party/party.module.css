@@ -32,6 +32,7 @@
 .art[data-photo=false]{order:1;background-image:url(/invitations/party/balloons.webp);margin:3cqw 0 0}
 .frame{display:block;position:absolute;left:24.6%;top:26.8%;width:62.6%;aspect-ratio:1;mask:url(/invitations/party/heart.svg) center/100% no-repeat;background:#a4b9d1}
 .frame img{width:100%;height:100%;position:absolute;inset:0;max-width:none;display:block;filter:grayscale(1)}
+:is(.card,.page)[data-color] .frame img{filter:none}
 .frame img:first-child:not(:only-child){display:none}
 .headline,.names,.names>span{display:block;color:inherit;text-transform:none}
 .hero .headline{container-type:inline-size;width:90%;margin:1cqw auto 0}

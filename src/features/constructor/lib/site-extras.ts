@@ -45,6 +45,7 @@ export type SiteExtras = {
   hiddenBlocks: ExtraBlockCode[];
   coverPhoto: string | null;
   venuePhoto?: string | null;
+  footerPhoto?: string | null;
   templateLayout?: import("@/invitations/kadr/layout").Layout;
   templateLayouts?: Record<string,import("@/invitations/kadr/layout").Layout>;
   stripPhotos?: string[];
@@ -91,6 +92,7 @@ export const defaultSiteExtras: SiteExtras = {
   hiddenBlocks: [],
   coverPhoto: null,
   venuePhoto: null,
+  footerPhoto: null,
   galleryPhotos: [],
   invitationText: "",
   wishlistText: "Лучший подарок для нас — вклад в нашу семейную мечту.",
@@ -174,6 +176,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
       coverPhoto:
         typeof parsed.coverPhoto === "string" ? parsed.coverPhoto : null,
       venuePhoto: typeof parsed.venuePhoto === "string" ? parsed.venuePhoto : null,
+      footerPhoto: typeof parsed.footerPhoto === "string" ? parsed.footerPhoto : null,
       templateLayout: parsed.templateLayout,
       templateLayouts: parsed.templateLayouts,
       stripPhotos: Array.isArray(parsed.stripPhotos)

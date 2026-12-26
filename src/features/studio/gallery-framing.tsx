@@ -31,7 +31,9 @@ export function GalleryFraming({busy, move, remove, cover}: {
   const saved = positions?.[index] ?? centeredGalleryFocus;
   const commit = useWeddingStore(v => v.setGalleryFocus);
   const position = selection.focus ?? saved;
-  const [aspect, setAspect] = useState(ratios[edition] ?? 1);
+  const composer = useWeddingStore(v => v.photoComposer);
+  const mono = (edition === "OPERA" || edition === "FLASH") && !composer?.colorPhotos;
+  const [aspect, setAspect] = useState(edition === "FLASH" && composer?.flashEdition === "LAB" ? .8 : ratios[edition] ?? 1);
   const [loaded, setLoaded] = useState<{src:string;ratio:number}>();
   const natural = loaded?.src === photos[index] ? loaded.ratio : 0;
   const strip = useRef<HTMLDivElement>(null);
@@ -75,7 +77,7 @@ export function GalleryFraming({busy, move, remove, cover}: {
     move(index, to);
   }
 
-  return <div className={s.edit} data-opera={edition==="OPERA" || undefined}>
+  return <div className={s.edit} data-mono={mono || undefined}>
     <div className={s.info}>
       <strong>Кадр {index+1} из {photos.length}</strong>
       <button type="button" disabled={busy || (position.x === 50 && position.y === 50)}

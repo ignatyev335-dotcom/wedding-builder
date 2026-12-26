@@ -3,7 +3,7 @@ import { eventIconCodes, storyLimit } from "@/entities/wedding/model";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 
-import { isCoverPhoto, isDemoCover } from "@/features/constructor/lib/cover-photo";
+import { isCoverPhoto, isDemoCover, isFooterPhoto } from "@/features/constructor/lib/cover-photo";
 import { coverCropSchema, photoComposerSchema } from "@/features/constructor/lib/photo-composer";
 import { readWorkshop } from "@/features/admin/server/template-layout";
 import { isCanvas, archivedDesign, canSelectTemplate, fixedSlug } from "@/invitations/registry";
@@ -74,6 +74,7 @@ const contentSchema = z.object({
   heroImageDesktop: cover,
   heroImageMobile: cover,
   venuePhoto: cover.refine(photo => photo == null || isCoverPhoto(photo)),
+  footerPhoto: cover.refine(photo => photo == null || isFooterPhoto(photo)),
   stripPhotos: z.array(z.string().max(3_000_000).refine(v => isCoverPhoto(v) && !isDemoCover(v))).max(2).optional(),
   galleryPhotos: z.array(z.string().max(4_000_000)).max(30).optional(),
   galleryFocus: z.array(z.object({
@@ -240,6 +241,7 @@ export async function PATCH(
       photoComposer: "Проверьте оформление и расположение текста на обложке.",
       customQuestions: "Проверьте вопросы и варианты ответов анкеты.",
       venuePhoto: "Для площадки выберите собственное фото размером до 3 МБ после обработки.",
+      footerPhoto: "Для финала выберите собственное фото размером до 3 МБ после обработки.",
       coverPhoto: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
       heroImageDesktop: "Для обложки выберите собственное фото размером до 3 МБ после обработки.",
       heroImageMobile: "Для мобильной обложки выберите собственное фото размером до 3 МБ после обработки.",

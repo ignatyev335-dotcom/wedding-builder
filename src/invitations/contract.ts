@@ -20,6 +20,9 @@ export type Invitation = {
   mobilePortrait?: Portrait;
   greeting: string;
   hideFooter?: boolean;
+  footerPhoto?: string;
+  colorPhotos?: boolean;
+  flashEdition?: "LAB";
   headings?: BlockHeadings;
   message: string;
   countdown: string;

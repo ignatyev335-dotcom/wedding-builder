@@ -127,7 +127,7 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
     </section>;
   }
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="party" data-portrait={!!portrait} lang="ru">
+  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-edition="party" data-portrait={!!portrait} data-color={d.colorPhotos || undefined} lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.after} {...sheet("POST_WEDDING")} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
         {portrait && <div className={s.book} {...part("POST_WEDDING","picture")}>

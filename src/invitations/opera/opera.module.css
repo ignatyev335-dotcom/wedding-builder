@@ -28,7 +28,7 @@
 .letter:before,.program:before {content:"";position:absolute;left:50%;top:var(--band);transform:translate(-50%,-50%);width:94px;height:66px;background:url(/invitations/opera/fan.webp) center/contain no-repeat;z-index:1;pointer-events:none}
 .hero {display:grid}
 .picture {position:relative;overflow:hidden;aspect-ratio:390/396}
-.picture img,.strip img,.album dialog img {filter:grayscale(1)}
+.page:not(.color) :is(.picture img,.strip img,.album dialog img) {filter:grayscale(1)}
 .desktop {display:none}
 .caption {position:relative;padding:26px 4% 16px;align-content:center;isolation:isolate}
 .picture+.caption {margin-top:-76px}

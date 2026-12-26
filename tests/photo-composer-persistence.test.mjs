@@ -80,6 +80,39 @@ function save(content) {
   }), { params: Promise.resolve({ siteId: row.id }) });
 }
 
+test("Flash keeps the final photo private when hidden or switched, and saves the photo treatment", async () => {
+  const draft = await create("EDITORIAL","vspyshka");
+  assert.equal(draft.photoComposer.flashEdition, "LAB");
+  assert.equal(draft.photoComposer.colorPhotos, undefined);
+  store.getState().initialize(draft);
+  const footerPhoto = "data:image/jpeg;base64,/9j/" + "abcd".repeat(12);
+  store.setState({ footerPhoto, photoComposer: {...draft.photoComposer, colorPhotos:true} });
+  const content = editorContent(store.getState());
+  assert.equal((await save({...content, footerPhoto:"/invitations/flash/kiss.webp"})).status,400);
+  assert.equal((await save(content)).status,200);
+  const owner = await getWeddingBuilderData(row.id);
+  const shown = await readPreviewInvitation(row.id);
+  assert.equal(owner.footerPhoto,footerPhoto);
+  assert.equal(shown.footerPhoto,footerPhoto);
+  assert.equal(shown.photoComposer.colorPhotos,true);
+  assert.equal(shown.postWeddingHeroImage,null);
+  assert.equal((await save({...content, hiddenBlocks:["FOOTER"], footerPhoto:undefined})).status,200);
+  assert.equal((await readPreviewInvitation(row.id)).footerPhoto,undefined);
+  assert.equal((await save({...content, photoComposer:{...content.photoComposer,edition:"PARTY"}, footerPhoto:undefined})).status,200);
+  const party = await readPreviewInvitation(row.id);
+  assert.equal(party.footerPhoto,undefined);
+  assert.equal(party.photoComposer.colorPhotos,true);
+  assert.equal((await getWeddingBuilderData(row.id)).footerPhoto,footerPhoto);
+  assert.equal((await save({...content, footerPhoto:null, photoComposer:{...content.photoComposer,colorPhotos:false}})).status,200);
+  assert.equal((await getWeddingBuilderData(row.id)).footerPhoto,null);
+  assert.equal((await readPreviewInvitation(row.id)).photoComposer.colorPhotos,false);
+  store.getState().initialize({...draft,footerPhoto});
+  const old = {...draft};
+  delete old.footerPhoto;
+  store.getState().initialize(old);
+  assert.equal(store.getState().footerPhoto,null);
+});
+
 test("choosing a new recording keeps the catalog ID without changing old invitations", async () => {
   const { weddingTracks } = await import("@/features/constructor/lib/wedding-tracks");
   const track = weddingTracks.find(track => track.id === "vowly-suite-dew");

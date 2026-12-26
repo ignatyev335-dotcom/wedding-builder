@@ -287,7 +287,10 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
 
 export function ChapterFields({ block, go }: Pick<View, "go"> & Target) {
   const v = useWeddingStore();
-  if (block === "FOOTER") return <ChapterHeading code="FOOTER"/>;
+  if (block === "FOOTER") return <>
+    <ChapterHeading code="FOOTER"/>
+    {v.currentTheme === "EDITORIAL" && v.photoComposer?.edition === "FLASH" && <Photos v={v} footer/>}
+  </>;
   return block === "HERO" ? <WeddingFields v={v}/> : <BlockForm code={block} state={v} go={go}/>;
 }
 
@@ -445,7 +448,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
               </div>}
               {shown && <div className={`${s.inset} ${c.form}`} id={id}>
                 {!active && <p className={c.note}>Включите раздел, когда будете готовы показать его гостям.</p>}
-                {footer ? <ChapterHeading code="FOOTER"/> : <BlockForm code={code} state={v} go={go}/>}
+                {footer ? <ChapterFields block="FOOTER" go={go}/> : <BlockForm code={code} state={v} go={go}/>}
                 {!note && <button className={c.preview} data-block-preview={code} type="button"
                   onClick={() => preview(code)}><Eye size={16}/> В приглашении</button>}
               </div>}

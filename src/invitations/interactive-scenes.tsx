@@ -52,14 +52,14 @@ export function Names({s,couple:[first,second],layer,fluid=false}:{
   </span>;
 }
 
-export function Calendar({s,date,layer}:{s:Styles;date:string;layer?:React.HTMLAttributes<HTMLDivElement>}) {
+export function Calendar({s,date,layer,accentYear}:{s:Styles;date:string;layer?:React.HTMLAttributes<HTMLDivElement>;accentYear?:boolean}) {
   const day=new Date(date.slice(0,10)+"T00:00:00Z");
   const m=day.getUTCMonth(), year=day.getUTCFullYear();
   const offset=(new Date(Date.UTC(year,m,1)).getUTCDay()+6)%7;
   const length=new Date(Date.UTC(year,m+1,0)).getUTCDate();
   const month=day.toLocaleDateString("ru",{month:"long",timeZone:"UTC"});
   return <div className={s.month} {...layer}><div>
-    <h2>{month} {year}</h2>
+    <h2>{month} {accentYear?<em>{year}</em>:year}</h2>
     <table><thead><tr>{["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(label=><th key={label}>{label}</th>)}</tr></thead>
       <tbody>{Array.from({length:Math.ceil((offset+length)/7)},(_,row)=><tr key={row}>
         {Array.from({length:7},(_,i)=>{
@@ -73,7 +73,7 @@ export function Calendar({s,date,layer}:{s:Styles;date:string;layer?:React.HTMLA
 
 const units=[["день","дня","дней"],["час","часа","часов"],["минута","минуты","минут"],["секунда","секунды","секунд"]];
 const plural=new Intl.PluralRules("ru");
-export function Countdown({s,start,title,background,headingProps,timerProps}:{s:Styles;headingProps?:import("react").HTMLAttributes<HTMLHeadingElement>;timerProps?:import("react").HTMLAttributes<HTMLDivElement>;background?:(i:number)=>string;start:number;title:ReactNode}) {
+export function Countdown({s,start,title,background,headingProps,timerProps,fitDigits}:{s:Styles;fitDigits?:boolean;headingProps?:import("react").HTMLAttributes<HTMLHeadingElement>;timerProps?:import("react").HTMLAttributes<HTMLDivElement>;background?:(i:number)=>string;start:number;title:ReactNode}) {
   const [left,setLeft]=useState<number>();
   useEffect(()=>{
     function tick(){
@@ -92,7 +92,8 @@ export function Countdown({s,start,title,background,headingProps,timerProps}:{s:
     <div role="timer" className={s.lamps} {...timerProps}>{parts.map((n,i)=>{
       const form=plural.select(n);
       return <div key={i} style={{backgroundImage:background?.(i)}}>
-        <strong style={{fontSize:Math.min(32,96/String(n).length)+"%"}}>{left===undefined?"··":String(n).padStart(2,"0")}</strong>
+        <strong data-digits={fitDigits ? Math.min(5,String(n).length) : undefined}
+          style={fitDigits ? undefined : {fontSize:Math.min(32,96/String(n).length)+"%"}}>{left===undefined?"··":String(n).padStart(2,"0")}</strong>
         <span>{units[i][form==="one"?0:form==="few"?1:2]}</span>
       </div>;
     })}</div>

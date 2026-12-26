@@ -164,6 +164,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       coverFocusDesktop: null,
       coverFocusMobile: null,
       venuePhoto: null,
+      footerPhoto: null,
       calendarStyle: "AUTO",
       timerStyle: undefined,
       ...data,

@@ -31,7 +31,7 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
   const {contact,venue,travel,dress,wishes,thanks,couple}=d;
   const h=d.headings??{};
   const brand=d.signature!==undefined && <Link className={s.brand} prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>;
-  if(thanks && !rehearsal)return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" lang="ru">
+  if(thanks && !rehearsal)return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" data-color={d.colorPhotos || undefined} lang="ru">
     <section data-vowly-block="POST_WEDDING" {...sheet("POST_WEDDING")} id={prefix+"POST_WEDDING"} className={s.after}>
       {d.portrait && <Image {...part("POST_WEDDING","picture")} unoptimized loading="eager" width={800} height={800} alt="Свадебная фотография" src={d.portrait.url}/>}
       <div>{art("star",s.star)}<h2 {...part("POST_WEDDING","title")}>{words("POST_WEDDING","title",h.POST_WEDDING||"Спасибо!",!demo && !!h?.POST_WEDDING)}</h2><p {...part("POST_WEDDING","copy")}>{thanks.text}</p>
@@ -74,7 +74,7 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
   const looks=dress.photos.length>0 && <div className={s.looks}>
     {dress.photos.map((src,i)=><Image key={i} unoptimized src={src} width={376} height={1024} alt={"Пример наряда "+(i+1)}/>)}
   </div>;
-  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" lang="ru">
+  return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="flash" data-color={d.colorPhotos || undefined} lang="ru">
     {!rehearsal && <section data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"} className={s.hero}>
       <div className={s.picture} {...part("HERO","strip")}>{portrait(d.portrait)}{portrait(d.mobilePortrait??d.portrait,true)}</div>
       {art("lip",s.lip)}{art("star",s.star)}
@@ -87,7 +87,7 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
         {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code][1]}</StoryGallery> : scenes[code][1]}{code==="DRESS_CODE" && looks}{extras(code)}{edit?.(code)}
       </section>;
     })}
-    {!rehearsal && !d.hideFooter && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>{art("star",s.star)}<h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/>{art("lip",s.stamp)}{brand}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
+    {!rehearsal && !d.hideFooter && <footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>{d.footerPhoto && <Image unoptimized className={s.finalPhoto} {...part("FOOTER","picture")} src={d.footerPhoto} alt="Фото пары" width={880} height={800}/>}{art("star",s.star)}<h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/>{art("lip",s.stamp)}{brand}{extras("FOOTER")}{edit?.("FOOTER")}</footer>}
     {!rehearsal && d.hideFooter && brand}
   </article>;
 }

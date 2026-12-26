@@ -242,6 +242,16 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
             </header>
           )}
 
+          {composer && (composer.edition === "FLASH" || composer.edition === "PARTY" || composer.edition === "OPERA") &&
+            <div className={s.tone} role="group" aria-label="Обработка фотографий">
+              <span>{composer.edition === "PARTY" ? "Фото обложки" : "Фотографии"}</span>
+              <div>{[false, true].map(colorPhotos =>
+                <button key={String(colorPhotos)} type="button" disabled={busy}
+                  aria-pressed={!!composer.colorPhotos === colorPhotos}
+                  onClick={() => state.setPhotoComposer({...composer, colorPhotos})}>
+                  {colorPhotos ? "Цвет" : "Ч/Б"}
+                </button>)}</div>
+            </div>}
           {currentTheme === "FIREBIRD" ? <CasketCropEditor desktop={desktop} mobile={mobile} disabled={busy} device={device} setDevice={setDevice}/>
             : composer ? <CoverCropEditor desktop={desktop} mobile={mobile} values={composer} disabled={busy}
             onChange={(device, point) => {
