@@ -2,6 +2,7 @@ type Story = { slug: string; topic: string };
 
 // Editorial links can cross categories, e.g. from a guest count to a banquet estimate.
 export const readingGroups = [
+  ["tekst-priglasheniya-na-svadbu", "tekst-priglasheniya-s-yumorom", "guests-rsvp", "roditelyam"],
   ["tekst-priglasheniya-s-yumorom", "ty-vy", "guests-rsvp", "golosovoe-priglashenie"],
   ["tekst-priglasheniya-s-yumorom", "roditelyam", "guests-old-friend", "lichno"],
   ["imya", "oshibka-imeni", "ty-vy", "prozvishche"],

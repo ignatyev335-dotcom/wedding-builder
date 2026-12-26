@@ -21,7 +21,7 @@ export async function generateMetadata(props: Props) {
 
 export default async function ToolPage(props: Props) {
   const tool = await getTool(props);
-  const related = articles.find(item => item.tool === (tool.slug === "drinks" ? "budget" : tool.slug));
+  const related = articles.find(item => item.tool === tool.slug);
   return <div className={s.workbench}>
     <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17} aria-hidden/> Все инструменты</Link>
     <h1>{tool.heading}</h1>

@@ -41,6 +41,14 @@ test("the invitation constructor and each wedding tool have a specific search in
   for (const tool of tools) assert.match(tool.heading, /свад[ье]/i);
 });
 
+test("each wedding tool has a matching article that points back to it", () => {
+  for (const { slug } of tools) {
+    const article = articles.find(item => item.tool === slug);
+    assert.ok(article, "Missing article for " + slug);
+    if (slug === "drinks") assert.equal(article.slug, "igristoe-na-vstreche");
+  }
+});
+
 test("journal metadata describes the displayed page without reflecting visitor queries", () => {
   const count = Math.ceil(articles.length / 12);
   const pages = Array.from({ length: count }, (_, i) => journalSearch(articles, { page: String(i + 1) }));

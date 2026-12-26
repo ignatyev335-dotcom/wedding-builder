@@ -1,3 +1,4 @@
+import invitationTexts from "./issues/tekst-priglasheniya-na-svadbu.json" with { type: "json" };
 import invitationExamples from "./issues/tekst-priglasheniya-s-yumorom.json" with { type: "json" };
 import frameIndex from "./frame-index.json" with { type: "json" };
 import arrange from "./issues/arrange.json" with { type: "json" };
@@ -87,6 +88,20 @@ type Article = {
 type Shot = { after: number; alt: string; src: string; caption?: string };
 type Story = Omit<Article, "published"> & { shots?: Omit<Shot, "src">[] };
 
+const toolByArticle: Partial<Record<string, Article["tool"]>> = {
+  "dinner-guest-count": "budget",
+  "pervaya-nedelya": "checklist",
+  "plan-choosing-between-venues": "venues",
+  "kalendar-oplat": "payments",
+  "guests-generations": "seating",
+  "ves-menyu": "menu",
+  "igristoe-na-vstreche": "drinks",
+  "ves-torta": "cake",
+  "tayming-svadebnogo-dnya": "timeline",
+  "transfer-za-gorod": "transfer",
+  "family-wedding-portraits": "photos",
+};
+
 function issue(published: string, groups: Story[][]): Article[] {
   const offsets: Record<string, number> = frameIndex;
   const covers: Record<string, Shot & { more?: Shot[] }> = illustrations;
@@ -94,6 +109,7 @@ function issue(published: string, groups: Story[][]): Article[] {
   return Array.from({ length: rows }, (_, i) =>
     groups.flatMap(group => group[i] ? [group[i]] : [])
   ).flat().map(({ shots, ...article }) => {
+    article.tool ??= toolByArticle[article.slug];
     const cover = covers[article.slug];
     const frames = shots?.map((shot, i) => {
       const n = offsets[article.slug] + i;
@@ -129,6 +145,7 @@ function issue(published: string, groups: Story[][]): Article[] {
 }
 
 export const articles: Article[] = [
+  invitationTexts,
   invitationExamples,
   {
     slug: "kak-obyasnit-dress-kod",
