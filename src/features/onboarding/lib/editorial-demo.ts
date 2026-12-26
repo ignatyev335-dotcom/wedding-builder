@@ -21,6 +21,7 @@ import { seaDemo } from "@/invitations/sea/demo-data";
 import { limonaiaDemo } from "@/invitations/limonaia/demo-data";
 import { meadowDemo } from "@/invitations/meadow/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
+import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
 import { defaultThanks, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
@@ -212,6 +213,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
     giftPaymentLink: "",
     giftQrCode: null,
     coordinatorName: "",
+    coordinatorText: defaultCoordinatorText,
     coordinatorRole: "Координатор свадьбы",
     coordinatorPhoto: null,
     coordinatorTelegram: "",

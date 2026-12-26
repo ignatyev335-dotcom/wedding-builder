@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { Mail, Phone } from "lucide-react";
+import { ContactActions } from "../contact-actions";
 import { useGalleryFrame } from "../gallery-frame";
 import { Names } from "../interactive-scenes";
 import Link from "next/link";
@@ -122,23 +122,6 @@ function Swatch({color,index}:{color:string;index:number}) {
   </div>;
 }
 
-function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
-  const [hint,setHint]=useState("");
-  if (!phone && !demo) return null;
-  return <div className={s.actions}>
-    {(["tel","sms"] as const).map(method=>{
-      const call=method==="tel";
-      const Icon=call?Phone:Mail;
-      const label=<><Icon size={21} strokeWidth={1.6} aria-hidden="true"/>{call?"Позвонить":"Написать"}</>;
-      return demo ? <button type="button" key={method} onClick={()=>setHint(call
-        ?"В вашем приглашении откроется набор номера координатора."
-        :"В вашем приглашении откроется СМС координатору.")}>{label}</button>
-        : <a key={method} href={method+":"+phone}>{label}</a>;
-    })}
-    {demo && <p role="status">{hint}</p>}
-  </div>;
-}
-
 function ClosingWreath({ text }: { text?: string }) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -212,7 +195,7 @@ export function GardenInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
     COORDINATOR:<div className={s.host}>
       {contact.photo && <Image unoptimized src={contact.photo} alt={contact.name} width={150} height={150}/>}
       <div><h2>{h.COORDINATOR||contact.role} {contact.name}</h2>{h.COORDINATOR && h.COORDINATOR!==contact.role && <p>{contact.role}</p>}</div>
-      <Contacts phone={contact.phone} demo={demo}/>
+      <ContactActions contact={contact} demo={demo}/>
     </div>,
     FAQ:<div className={s.questions}><h2>{h.FAQ||"Вопросы и ответы"}</h2>
       {d.faq.map(({question,answer},i)=><details key={i} open={demo && !i || undefined}>

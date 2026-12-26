@@ -40,6 +40,7 @@ export function editorContent(state: WeddingBuilderData) {
     giftQrCode: state.giftQrCode,
     coordinatorName: state.coordinatorName,
     coordinatorRole: state.coordinatorRole,
+    coordinatorText: state.coordinatorText ?? "",
     coordinatorPhoto: state.coordinatorPhoto,
     coordinatorTelegram: state.coordinatorTelegram,
     coordinatorWhatsapp: state.coordinatorWhatsapp,

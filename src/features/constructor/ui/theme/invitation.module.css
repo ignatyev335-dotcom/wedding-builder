@@ -540,8 +540,14 @@
   margin-inline: auto;
   gap: 10px;
 }
+.invitation [data-vowly-block="COORDINATOR"] [data-coordinator-text] {
+  margin: 12px auto;
+  max-width: 34em;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
 .invitation [data-vowly-block="COORDINATOR"] :global(.coordinator-actions) a {
-  min-height: 46px;
+  min-height: 56px;
   padding: 8px;
   border-radius: var(--chapter-button, 8px);
   font: 550 15px/1.35 "Vowly Studio Sans", "Segoe UI", sans-serif;

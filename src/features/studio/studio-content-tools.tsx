@@ -3,7 +3,7 @@
 import { ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { coordinatorNumber } from "@/entities/wedding/coordinator";
+import { coordinatorNumber, coordinatorTextLimit, defaultCoordinatorText } from "@/entities/wedding/coordinator";
 import { dressColorLimit, type InvitationTemplateOption } from "@/entities/wedding/model";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
@@ -282,6 +282,15 @@ export function CoordinatorTools({ v }: { v: Store }) {
       <input value={v.coordinatorRole} maxLength={160} placeholder="Координатор свадьбы"
         onChange={event => v.setCoordinatorField("coordinatorRole",event.target.value)}/>
     </label>
+    <label className={s.field}><span>Текст для гостей</span>
+      <textarea rows={4} maxLength={coordinatorTextLimit} value={v.coordinatorText ?? ""}
+        placeholder="Например, по каким вопросам можно обратиться"
+        onChange={event => v.setCoordinatorField("coordinatorText",event.target.value)}/>
+    </label>
+    {v.coordinatorText !== defaultCoordinatorText &&
+      <button type="button" className={s.textButton} onClick={() => v.setCoordinatorField("coordinatorText",defaultCoordinatorText)}>
+        Вернуть стандартный текст
+      </button>}
     <Photos v={v}/>
   </>;
 }

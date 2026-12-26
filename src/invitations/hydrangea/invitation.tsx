@@ -88,7 +88,7 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
       </div>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
       <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-      <ContactActions className={s.contacts} message={<Mail size={24} strokeWidth={1.5} aria-hidden/>} demo={demo} phone={c.phone}/>
+      <ContactActions className={s.contacts} message={<Mail size={24} strokeWidth={1.5} aria-hidden/>} demo={demo} contact={c}/>
     </div>,
     FAQ:<div className={s.faq}>
       <h2 {...part("FAQ","title")}>{heading("FAQ","Вопросы и ответы")}</h2>

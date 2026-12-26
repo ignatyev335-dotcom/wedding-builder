@@ -81,7 +81,7 @@ export function SweetInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       {c.photo && <Image {...part("COORDINATOR","picture")} unoptimized width={420} height={420} src={c.photo} alt=""/>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
       <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-      <ContactActions demo={demo} phone={c.phone}/>
+      <ContactActions demo={demo} contact={c}/>
     </div>,
     FAQ:<div className={s.faq}>
       <h2 {...part("FAQ","title")}>{heading("FAQ","Вопросы и ответы")}</h2>

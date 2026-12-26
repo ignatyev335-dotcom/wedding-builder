@@ -48,7 +48,7 @@ const packs = ["INK", "CUTOUT", "RELIEF", "PORCELAIN", "ETCHING"];
 function render({ theme = "EDITORIAL", pack, finish, free = true, published = true, postWedding = false, guest, language = "RU" } = {}) {
   const demo = makeEditorialDemo(editorialThemes.find(({ code }) => code === theme));
   globalThis.__chapterDraft = {
-    ...demo, siteId: guest ? "synthetic-wedding" : demo.siteId,
+    ...demo, siteId: guest || theme === "EDITORIAL" ? "synthetic-wedding" : demo.siteId,
     venuePhoto:null, coordinatorPhoto:null,
     designPolicy: free ? "TEMPLATE_TIERS" : undefined, postWeddingMode: postWedding, postWeddingAutoEnabled: false,
     photoComposer: { ...defaultPhotoComposer, chapterIcons: pack, chapterFinish: finish },
@@ -79,6 +79,23 @@ test("the pinned greeting precedes the program in preview and guest views", () =
       assert.ok(chapters.includes("TIMELINE") && chapters.indexOf("WELCOME") < chapters.indexOf("TIMELINE"), theme);
       assert.ok(html.includes("data-invitation-date"), theme);
     }
+  }
+});
+
+test("coordinator note and both contacts follow the same data in current and saved designs", async () => {
+  const { fixedEditions } = await import("@/invitations/registry");
+  render();
+  const data = globalThis.__chapterDraft;
+  const note = "Напишите, если понадобится трансфер.";
+  for (const edition of [undefined, ...Object.keys(fixedEditions), "DUET", "FIELDS", "VINYL", "BLUE", "AMALFI"]) {
+    globalThis.__chapterDraft = { ...data, coordinatorText:note, photoComposer:{ ...data.photoComposer, edition } };
+    const html = renderToStaticMarkup(createElement(InvitationPreview, { isPublic:true }));
+    const contact = chapter(html, "COORDINATOR");
+    assert.equal(contact.split(note).length, 2, String(edition));
+    for (const method of ["tel", "sms"]) assert.ok(contact.includes(method + ":+79991234567"), String(edition));
+    globalThis.__chapterDraft = { ...globalThis.__chapterDraft, siteId:"quiz-draft" };
+    const demo = renderToStaticMarkup(createElement(InvitationPreview, { isPublic:true }));
+    assert.doesNotMatch(chapter(demo, "COORDINATOR"), /href="(?:tel|sms):/, String(edition));
   }
 });
 

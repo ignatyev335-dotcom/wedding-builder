@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ContactActions } from "../contact-actions";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, MapPin, Plus } from "lucide-react";
 import { useState, type CSSProperties, type ReactNode } from "react";
@@ -107,8 +108,7 @@ export function MinimalAlbum({invitation:d,prefix,edit,reply,map,demo,rehearsal,
     COORDINATOR:[s.contact+" "+s.split,<>
       <div><small>{contact.role || "Координатор"}</small><h2>{contact.name}</h2></div>
       <div>{contact.photo && <Image src={contact.photo} alt={contact.name} unoptimized width={220} height={220}/>}
-        {contact.phone ? <><a href={"tel:"+contact.phone}>Позвонить</a> · <a href={"sms:"+contact.phone}>Написать</a></> :
-          demo && <p>Здесь появятся контакты координатора.</p>}</div>
+        <ContactActions contact={contact} demo={demo}/></div>
     </>],
     FAQ:[s.faq+" "+s.split,<>
       <h2>Вопросы и ответы</h2><div>{d.faq.map(({question,answer},i)=>

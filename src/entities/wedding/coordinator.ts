@@ -1,3 +1,6 @@
+export const defaultCoordinatorText = "Наш координатор поможет с любыми вопросами о свадьбе.";
+export const coordinatorTextLimit = 500;
+
 /** A single dialable destination for tel: and sms:. Never strip arbitrary text
  * (extensions, additional recipients or URL parameters) into a different number. */
 export function coordinatorNumber(value: unknown): string {

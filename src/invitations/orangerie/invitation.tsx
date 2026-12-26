@@ -75,7 +75,7 @@ export function OrangerieInvitation({invitation:d,layout,prefix,map,reply,edit,r
       {wishes.gifts.map(({href,title},i)=><p key={i}>{href?<a href={href} target="_blank" rel="noopener noreferrer">{title} ↗</a>:title}</p>)}</>],
     COORDINATOR:[s.host,<>{contact.photo && <figure className={s.locket}><Image {...part("COORDINATOR","picture")} className={s.snapshot} unoptimized src={contact.photo} alt={contact.name} width={380} height={380}/>{art("locket")}</figure>}
       <h2 {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR||contact.role||"Координатор",!demo && !!h?.COORDINATOR)}</h2><p {...part("COORDINATOR","caption")}>{contact.name}</p>
-      <ContactActions call={art("phone")} message={art("letter")} phone={contact.phone} demo={demo}/></>],
+      <ContactActions call={art("phone")} message={art("letter")} contact={contact} demo={demo}/></>],
     FAQ:[s.faq,<><h2 {...part("FAQ","title")}>{words("FAQ","title",h.FAQ||"Вопросы и ответы",!demo && !!h?.FAQ)}</h2>
       {d.faq.map(({question,answer},i)=><details key={i}><summary {...part("FAQ","caption")}>{question||"Вопрос"}</summary><p {...part("FAQ","copy")}>{answer||"Ответ появится позже"}</p></details>)}
       {art("pavilion")}</>],

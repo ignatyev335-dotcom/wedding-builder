@@ -90,7 +90,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
       {c.photo && <Image {...layer("COORDINATOR","picture")} unoptimized src={c.photo} width={433} height={433} alt=""/>}
       <div>{h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
         <h3 {...layer("COORDINATOR","caption")}>{c.name}</h3>
-        <div {...layer("COORDINATOR","action")}><ContactActions demo={demo} phone={c.phone}/></div></div>
+        <div {...layer("COORDINATOR","action")}><ContactActions demo={demo} contact={c}/></div></div>
     </div>,
     FAQ:<div className={s.questions}>
       <h2 {...layer("FAQ","title")}>{heading("FAQ")}</h2>

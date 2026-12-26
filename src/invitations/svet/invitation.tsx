@@ -121,7 +121,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
         <h2 {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h?.COORDINATOR||c.role||"Координатор",!demo && !!h?.COORDINATOR)}</h2>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
         <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-        <ContactActions className={s.action} call={<SvetDrawing icon="phone" size={24}/>} message={<SvetDrawing icon="message" size={24}/>} demo={demo} phone={c.phone}/>
+        <ContactActions className={s.action} call={<SvetDrawing icon="phone" size={24}/>} message={<SvetDrawing icon="message" size={24}/>} demo={demo} contact={c}/>
       </div>
     </div>,
     FAQ:<div className={s.faq}><div>

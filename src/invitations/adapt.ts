@@ -61,7 +61,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     wishes: { text:d.wishlistText, flowers, gifts:d.wishlistItems.map(item=>({
       title:item.title || "Подарок", href:giftDestination(item,d.giftPaymentLink),
     })) },
-    contact: { name:d.coordinatorName, role:d.coordinatorRole, photo:d.coordinatorPhoto,
+    contact: { name:d.coordinatorName, role:d.coordinatorRole, text:d.coordinatorText?.trim(), photo:d.coordinatorPhoto,
       phone:demo ? undefined : coordinatorNumber(d.coordinatorPhone) },
     chapters,
     thanks: after ? { text:thankYouOnly && d.postWeddingThankYouText === legacyThanks ? defaultThanks : d.postWeddingThankYouText, url:url && /^https?:\/\//i.test(url) ? url : undefined } : undefined,

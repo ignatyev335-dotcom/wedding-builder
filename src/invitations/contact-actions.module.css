@@ -1,18 +1,26 @@
 .row[data-contact-actions]{
+  --contact-size:clamp(56px, 11cqi, 64px);
   display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
-  gap:10px; margin:.65em 0 0; min-width:0;
+  gap:14px; margin:.8em 0 0; min-width:0;
 }
 .row[data-contact-actions] .action{
   display:inline-grid; place-items:center; box-sizing:border-box;
-  width:48px; height:48px; padding:0; margin:0; flex:none;
+  width:var(--contact-size); height:var(--contact-size); padding:0; margin:0; flex:none;
+  min-width:var(--contact-size); min-height:var(--contact-size);
   color:inherit; border:1px solid currentColor; border-radius:50%;
-  background:transparent; text-decoration:none; cursor:pointer;
+  background:transparent; text-decoration:none; cursor:pointer; touch-action:manipulation;
 }
 .row .action:is(:hover,:focus-visible){background:color-mix(in srgb,currentColor 12%,transparent)}
 .row .action:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-.row[data-contact-actions] .action img{display:block;width:32px;height:32px;object-fit:contain;margin:0}
+.row[data-contact-actions] .action :is(svg,i){width:54%;height:54%}
+.row[data-contact-actions] .action img{display:block;width:76%;height:76%;object-fit:contain;margin:0}
+.row[data-contact-actions] .note{
+  flex:0 0 100%;min-width:0;overflow-wrap:anywhere;white-space:pre-line;
+  text-wrap:pretty;font-size:clamp(16px,1em,22px);line-height:1.45;letter-spacing:normal;
+}
+.note span{display:block;max-width:34em;margin-inline:auto}
 .row[data-contact-actions]>p[role=status]{flex-basis:100%;margin:0;font:400 16px/1.35 "Vowly UI",sans-serif}
 [data-edition=sea] .row .action{border:0}
-[data-edition=sea] .row .action svg{height:48px;width:48px}
+[data-edition=sea] .row[data-contact-actions] .action svg{height:100%;width:100%}
 [data-edition=blue] .row{justify-content:start}
 [data-edition=flash] .row .action{background:#fffcf6;color:#111}

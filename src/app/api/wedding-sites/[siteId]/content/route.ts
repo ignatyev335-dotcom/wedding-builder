@@ -1,3 +1,4 @@
+import { coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { eventIconCodes, storyLimit } from "@/entities/wedding/model";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -181,6 +182,7 @@ const contentSchema = z.object({
   giftQrCode: z.string().max(4_000_000).nullable().optional(),
   coordinatorName: z.string().trim().max(160),
   coordinatorRole: z.string().trim().max(160),
+  coordinatorText: z.string().max(coordinatorTextLimit).optional(),
   coordinatorPhoto: z.string().max(4_000_000).nullable().optional(),
   coordinatorTelegram: z.string().trim().max(500),
   coordinatorWhatsapp: z.string().trim().max(500),

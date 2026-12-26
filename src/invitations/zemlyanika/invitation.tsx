@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
+import { ContactActions } from "../contact-actions";
 import Link from "next/link";
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
 import { eventArt } from "../program-art";
@@ -26,7 +27,6 @@ function Salute() {
 }
 
 export function Zemlyanika({invitation:d, prefix, demo, edit, map, reply, rehearsal, choose}: Presentation & {choose?:()=>void}) {
-  const [notice, setNotice] = useState("");
   const {contact, venue, travel, wishes, dress, thanks, headings:h} = d;
   const title = (id: Exclude<Chapter,"COUNTDOWN">, fallback:string) => h?.[id] || fallback;
   const names = <Names s={s} couple={d.couple}/>;
@@ -85,13 +85,7 @@ export function Zemlyanika({invitation:d, prefix, demo, edit, map, reply, rehear
         {h?.COORDINATOR && h.COORDINATOR!==contact.role && <p>{contact.role}</p>}
         <h3>{contact.name}</h3>
       </div>
-      {demo ? <>
-        <button type="button" onClick={()=>setNotice("В приглашении откроется набор номера.")}>Позвонить</button>
-        <button type="button" onClick={()=>setNotice("В приглашении откроются сообщения.")}>Написать</button>
-        {notice && <p role="status">{notice}</p>}
-      </> : contact.phone && <>
-        <a href={"tel:"+contact.phone}>Позвонить</a><a href={"sms:"+contact.phone}>Написать</a>
-      </>}
+      <ContactActions contact={contact} demo={demo}/>
     </div>,
     FAQ: <div className={s.faq}>
       <h2>{title("FAQ","Вопросы и ответы")}</h2>

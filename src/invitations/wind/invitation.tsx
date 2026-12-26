@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { Phone, Mail } from "lucide-react";
+import { ContactActions } from "../contact-actions";
 import Link from "next/link";
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Chapter, Portrait, Presentation } from "../contract";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
 import { ProgramIcon } from "../program-icon";
@@ -16,7 +16,6 @@ function PortraitFrame({photo,phone}:{photo:Portrait;phone?:Portrait}) {
 }
 
 export function WindInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsal}:Presentation) {
-  const [hint,setHint]=useState("");
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks}=d;
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
   const scenes:Record<Chapter,ReactNode>={
@@ -49,9 +48,7 @@ export function WindInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
     COORDINATOR:<><h2>{h?.COORDINATOR||c.role||"Координатор"}</h2>
       {c.photo&&<Image unoptimized src={c.photo} width={104} height={104} alt=""/>}
       {h?.COORDINATOR&&h.COORDINATOR!==c.role&&<p>{c.role}</p>}<h3>{c.name}</h3>
-      {demo?<><button type="button" onClick={()=>setHint("В приглашении откроется набор номера.")}><Phone size={18} aria-hidden/>Позвонить</button>
-        <button type="button" onClick={()=>setHint("В приглашении откроются сообщения.")}><Mail size={18} aria-hidden/>Написать</button>
-        <p role="status">{hint}</p></>:c.phone&&<><a href={"tel:"+c.phone}><Phone size={18} aria-hidden/>Позвонить</a><a href={"sms:"+c.phone}><Mail size={18} aria-hidden/>Написать</a></>}</>,
+      <ContactActions contact={c} demo={demo}/></>,
     FAQ:<><h2>{h?.FAQ||"Вопросы и ответы"}</h2>
       {d.faq.map((q,i)=><details key={i}><summary>{q.question}</summary><p>{q.answer}</p></details>)}</>,
     RSVP:<><h2>{h?.RSVP||d.question}</h2>

@@ -94,7 +94,7 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       <div className={s.person}>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
         <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-        <ContactActions className={s.contacts} message={<Mail size={24} strokeWidth={1.5} aria-hidden/>} demo={demo} phone={c.phone}/>
+        <ContactActions className={s.contacts} message={<Mail size={24} strokeWidth={1.5} aria-hidden/>} demo={demo} contact={c}/>
       </div>
     </div>,
     FAQ:<div className={s.faq}>

@@ -4,6 +4,7 @@ import { blockSpacing } from "../block-spacing";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
+import { ContactActions } from "../contact-actions";
 import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -134,17 +135,6 @@ function Postcard({photos,layer}:{photos:string[];layer?:React.HTMLAttributes<HT
   </div>;
 }
 
-function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
-  const [hint,show]=useState("");
-  if (!demo && !phone) return null;
-  const call=<>{art("phone")}Позвонить</>,write=<>{art("message")}Написать</>;
-  return <><div className={s.links}>
-    {demo?<><button type="button" onClick={()=>show("В приглашении откроется набор номера координатора.")}>{call}</button>
-      <button type="button" onClick={()=>show("В приглашении откроется СМС координатору.")}>{write}</button></>
-      :<><a href={"tel:"+phone}>{call}</a><a href={"sms:"+phone}>{write}</a></>}
-  </div>{demo && <p role="status">{hint}</p>}</>;
-}
-
 const glazes:Record<string,string> = {
   "#f2dfbe":"Песок", "#e5b858":"Мёд", "#90a485":"Олива", "#88bde0":"Лазурь", "#204a92":"Кобальт",
 };
@@ -189,7 +179,7 @@ export function LimonaiaInvitation({invitation:d,layout,prefix,map,reply,edit,re
     COORDINATOR:[s.contact,<>{contact.photo && <figure><Image {...part("COORDINATOR","picture")} unoptimized src={contact.photo} alt={contact.name} width={380} height={380}/>{art("blossom")}</figure>}
       <small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",contactTitle,!demo && !!h.COORDINATOR)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
       {role && role.toLowerCase()!==contactTitle.trim().toLowerCase() && <p>{role}</p>}
-      <Contacts phone={contact.phone} demo={demo}/></>],
+      <ContactActions contact={contact} demo={demo} call={art("phone")} message={art("message")}/></>],
     FAQ:[s.faq,<><h2 {...part("FAQ","title")}>{words("FAQ","title",h.FAQ||"Вопросы и ответы",!demo && !!h?.FAQ)}</h2>
       {d.faq.map(({question,answer},i)=><details key={i}><summary {...part("FAQ","caption")}>{question||"Вопрос"}</summary><p {...part("FAQ","copy")}>{answer||"Ответ появится позже"}</p></details>)}
       {art("beach")}</>],

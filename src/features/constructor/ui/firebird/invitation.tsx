@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { ContactActions } from "@/invitations/contact-actions";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import {
   normalizeBlockOrder, type ContentBlockCode, type LanguageCode, type PersonalizedGuest, type WeddingBuilderData,
@@ -174,14 +175,7 @@ export function FirebirdInvitation({data:d, language, cover, prefix, guest, edit
     </div>
     <h2>{d.coordinatorName}</h2>
     <p>{d.coordinatorRole || word("Координатор","Coordinator","婚礼统筹")}</p>
-    {showcase && <details className={s.sample}>
-      <summary>Связаться с Дарьей</summary>
-      <p>Это пример. В вашем приглашении гости смогут позвонить или написать координатору по указанному вами номеру.</p>
-    </details>}
-    {!showcase && phone && <div className={s.contact}>
-      <a href={"tel:"+phone}>{word("Позвонить","Call","致电")}</a>
-      <a href={"sms:"+phone}>{word("Написать","Message","发短信")}</a>
-    </div>}
+    <ContactActions demo={showcase} contact={{name:d.coordinatorName, role:d.coordinatorRole, text:d.coordinatorText, phone}}/>
   </>);
   const faqItems = d.faqItems.filter(item => item.question.trim() || item.answer.trim());
   if (!after && !hidden?.includes("FAQ") && faqItems.length) chapters.FAQ = leaf("FAQ",<>

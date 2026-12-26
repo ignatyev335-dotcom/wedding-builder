@@ -2,19 +2,22 @@
 
 import { useState, type ReactNode } from "react";
 import { MessageCircle, Phone } from "lucide-react";
+import type { Invitation } from "./contract";
 import s from "./contact-actions.module.css";
 
 type Props = {
   demo?: boolean;
-  phone?: string | null;
+  contact: Invitation["contact"];
   call?: ReactNode;
   message?: ReactNode;
   className?: string;
 };
 
-export function ContactActions({phone, demo, call, message, className = ""}: Props) {
+export function ContactActions({contact, demo, call, message, className = ""}: Props) {
   const [hint, setHint] = useState("");
-  if (!phone?.trim() && !demo) return null;
+  const { text, phone } = contact;
+  const showActions = demo || !!phone?.trim();
+  if (!showActions && !text) return null;
   function action(scheme: "tel" | "sms", label: string, icon: ReactNode) {
     const props = { className:s.action, "aria-label":label, title:label };
     return demo ? <button {...props} type="button" onClick={()=>setHint(scheme==="tel"
@@ -23,8 +26,9 @@ export function ContactActions({phone, demo, call, message, className = ""}: Pro
       : <a {...props} href={scheme+":"+phone?.trim()}>{icon}</a>;
   }
   return <div className={s.row+" "+className} data-contact-actions="">
-    {action("tel", "Позвонить координатору", call ?? <Phone size={23} strokeWidth={1.7} aria-hidden/>)}
-    {action("sms", "Написать координатору", message ?? <MessageCircle size={25} strokeWidth={1.7} aria-hidden/>)}
+    {text && <div className={s.note} data-coordinator-text=""><span>{text}</span></div>}
+    {showActions && action("tel", "Позвонить координатору", call ?? <Phone size={23} strokeWidth={1.7} aria-hidden/>)}
+    {showActions && action("sms", "Написать координатору", message ?? <MessageCircle size={25} strokeWidth={1.7} aria-hidden/>)}
     {hint && <p role="status">{hint}</p>}
   </div>;
 }

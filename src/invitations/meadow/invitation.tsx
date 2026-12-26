@@ -1,10 +1,10 @@
 "use client";
 
 import Image from "next/image";
+import { ContactActions } from "../contact-actions";
 import { Names } from "../interactive-scenes";
 import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
-import { Mail, Phone } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
 import type { Chapter, Portrait, Presentation } from "../contract";
@@ -110,17 +110,6 @@ function Album({photos}:{photos:string[]}) {
   </div>;
 }
 
-function Contacts({phone,demo}:{phone?:string|null;demo?:boolean}) {
-  const [hint,show]=useState("");
-  if (!phone && !demo) return null;
-  const call=<><Phone aria-hidden="true"/>Позвонить</>,write=<><Mail aria-hidden="true"/>Написать</>;
-  return <><div className={s.links}>
-    {demo?<><button type="button" onClick={()=>show("В приглашении откроется набор номера координатора.")}>{call}</button>
-      <button type="button" onClick={()=>show("В приглашении откроется СМС координатору.")}>{write}</button></>
-      :<><a href={"tel:"+phone}>{call}</a><a href={"sms:"+phone}>{write}</a></>}
-  </div>{demo && <p role="status">{hint}</p>}</>;
-}
-
 
 export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,demo,choose}:Presentation & {choose?:()=>void}) {
   const {contact,venue,travel,dress,wishes,thanks}=d;
@@ -157,7 +146,7 @@ export function MeadowInvitation({invitation:d,prefix,map,reply,edit,rehearsal,d
       {wishes.gifts.map(({href,title},i)=><p key={i}>{href?<a href={href} target="_blank" rel="noopener noreferrer">{title} ↗</a>:title}</p>)}</>],
     COORDINATOR:[s.contact,<>{contact.photo && <div className={s.locket}>{photo(contact.photo,contact.name)}{print("locket")}</div>}
       <div><small>{h.COORDINATOR||contact.role||"Координатор"}</small><h2>{contact.name}</h2>
-        <Contacts phone={contact.phone} demo={demo}/></div></>],
+        <ContactActions contact={contact} demo={demo}/></div></>],
     FAQ:[s.faq,<><h2>{h.FAQ||"Вопросы и ответы"}</h2>
       {d.faq.map(({question,answer},i)=><details key={i}><summary>{question||"Вопрос"}</summary><p>{answer||"Ответ появится позже"}</p></details>)}
       {print("ink")}</>],

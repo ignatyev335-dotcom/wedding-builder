@@ -83,7 +83,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
       {h.COORDINATOR ? <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR,!demo)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
         {contact.role && contact.role !== h.COORDINATOR && <p>{contact.role}</p>}</> :
         <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",contact.role || "Координатор свадьбы")}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2></>}
-      <ContactActions demo={demo} phone={contact.phone}/>
+      <ContactActions demo={demo} contact={contact}/>
     </div>,
     FAQ:<div className={s.questions}>{title("FAQ","Вопросы и ответы")}
       {d.faq.map(({question,answer},i)=><details key={i}>

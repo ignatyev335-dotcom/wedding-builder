@@ -30,7 +30,7 @@ export type Invitation = {
   travel: { time: string; from: string; details: string };
   dress: { colors: string[]; photos: string[] };
   wishes: { text: string; flowers: string; gifts: { title: string; href?: string }[] };
-  contact: { name: string; role: string; photo?: string | null; phone?: string | null };
+  contact: { name: string; role: string; text?: string; photo?: string | null; phone?: string | null };
   faq: { question: string; answer: string }[];
   question: string;
   chapters: Chapter[];

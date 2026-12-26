@@ -475,6 +475,7 @@ export type WeddingBuilderData = {
   giftQrCode: string | null;
   coordinatorName: string;
   coordinatorRole: string;
+  coordinatorText?: string;
   coordinatorPhoto: string | null;
   coordinatorTelegram: string;
   coordinatorWhatsapp: string;

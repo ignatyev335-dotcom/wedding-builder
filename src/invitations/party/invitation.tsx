@@ -103,7 +103,7 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       <div>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
         <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-        <ContactActions className={s.contacts} demo={demo} phone={c.phone}
+        <ContactActions className={s.contacts} demo={demo} contact={c}
           call={<Image unoptimized width={42} height={42} src="/invitations/party/receiver.webp" alt=""/>}
           message={<Image unoptimized width={42} height={42} src="/invitations/party/letter.webp" alt=""/>}/>
       </div>

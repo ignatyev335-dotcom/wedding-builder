@@ -84,6 +84,7 @@ type WeddingStore = WeddingBuilderData & GalleryActions & ScheduleActions & {
     field:
       | "coordinatorName"
       | "coordinatorRole"
+      | "coordinatorText"
       | "coordinatorPhoto"
       | "coordinatorTelegram"
       | "coordinatorWhatsapp"
@@ -151,6 +152,7 @@ export const useWeddingStore = create<WeddingStore>()((set) => ({
       hiddenBlocks: [],
       blockHeadings: undefined,
       storyText: "",
+      coordinatorText: undefined,
       templateLayout: undefined, templateLayouts: undefined,
       stripPhotos: undefined,
       galleryFocus: undefined,

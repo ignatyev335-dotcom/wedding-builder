@@ -1,3 +1,4 @@
+import { coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { defaultThanks,
   contentBlockCodes,
   cleanHeadings, storyLimit, type BlockHeadings,
@@ -50,6 +51,7 @@ export type SiteExtras = {
   galleryPhotos: string[];
   galleryFocus?: GalleryFocus[];
   storyText?: string;
+  coordinatorText?: string;
   invitationText: string;
   wishlistText: string;
   wishlistItems: WishlistItem[];
@@ -255,6 +257,7 @@ export function parseSiteExtras(value: string | null | undefined): SiteExtras {
         : null,
       blockOrder: normalizeBlockOrder(parsed.blockOrder),
       storyText: typeof parsed.storyText === "string" ? parsed.storyText.slice(0, storyLimit) : "",
+      coordinatorText: typeof parsed.coordinatorText === "string" ? parsed.coordinatorText.slice(0, coordinatorTextLimit) : undefined,
       ...(parsed.blockHeadings && { blockHeadings: cleanHeadings(parsed.blockHeadings) }),
       customMusicDataUrl:
         typeof parsed.customMusicDataUrl === "string"

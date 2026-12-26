@@ -1,3 +1,4 @@
+import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
 import { contentBlockCodes, defaultThanks, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import { defaultNoFlowersText } from "@/entities/wedding/invitation-defaults";
@@ -63,6 +64,7 @@ export const initialState: WeddingBuilderData = {
   giftPaymentLink: "",
   giftQrCode: null,
   coordinatorName: "",
+  coordinatorText: defaultCoordinatorText,
   coordinatorRole: "Координатор свадьбы",
   coordinatorPhoto: null,
   coordinatorTelegram: "",

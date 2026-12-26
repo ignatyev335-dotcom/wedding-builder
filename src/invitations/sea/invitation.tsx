@@ -202,8 +202,7 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
     COORDINATOR:[s.contact,<>
       {contact.photo && <div className={s.float}><Image {...part("COORDINATOR","picture")} unoptimized src={contact.photo} alt={contact.name} width={190} height={190}/></div>}
       <div><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR||contact.role,!demo && !!h.COORDINATOR)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
-        {demo && <p>Поможет с дорогой и подготовкой сюрпризов в день свадьбы.</p>}
-        <ContactActions className={s.actions} phone={contact.phone} demo={demo}/>
+        <ContactActions className={s.actions} contact={contact} demo={demo}/>
       </div>
     </>],
     FAQ:[s.questions,<>

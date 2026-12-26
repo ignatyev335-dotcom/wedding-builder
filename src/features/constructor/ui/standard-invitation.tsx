@@ -21,6 +21,7 @@ import type {
   WeddingBuilderData,
 } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
+import { ContactActions } from "@/invitations/contact-actions";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
@@ -487,15 +488,18 @@ export function StandardInvitation({
           {villa ? <h3>{coordinatorName}</h3> : <h2>{coordinatorName}</h2>}
           <p>{coordinatorRole?.trim() || { RU: "Координатор свадьбы", EN: "Wedding coordinator", ZH: "婚礼协调人" }[language]}</p>
           {modernChapters && coordinatorPortrait}
-          {contactNumber && (
+          {edition.coordinatorText?.trim() && <p data-coordinator-text="">{edition.coordinatorText.trim()}</p>}
+          {edition.siteId === "quiz-draft" ? (
+            <ContactActions demo contact={{name:coordinatorName, role:coordinatorRole}}/>
+          ) : contactNumber && (
             <div className="coordinator-actions">
               <a href={`tel:${contactNumber}`} onClick={event => event.stopPropagation()}>
-                <Phone size={17} aria-hidden="true"/>
+                <Phone size={22} aria-hidden="true"/>
                 {{ RU: "Позвонить", EN: "Call", ZH: "拨打电话" }[language]}
               </a>
               <a href={`sms:${contactNumber}`} onClick={event => event.stopPropagation()}
                 aria-label={{ RU: "Написать SMS", EN: "Text by SMS", ZH: "发送短信" }[language]}>
-                <MessageSquareText size={17} aria-hidden="true"/>
+                <MessageSquareText size={22} aria-hidden="true"/>
                 {{ RU: "Написать", EN: "Text", ZH: "发送短信" }[language]}
               </a>
             </div>

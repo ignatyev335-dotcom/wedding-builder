@@ -4,7 +4,7 @@ import type {
   WeddingBuilderData,
 } from "@/entities/wedding/model";
 import { cleanHeadings, galleryPositions, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
-import { coordinatorNumber } from "@/entities/wedding/coordinator";
+import { coordinatorNumber, coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { isCoverPhoto, isVillaSamplePhoto } from "@/features/constructor/lib/cover-photo";
 import { effectiveDesign } from "@/features/constructor/lib/design-editions";
@@ -146,6 +146,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     giftQrCode: gifts ? data.giftQrCode : null,
     coordinatorName: contact ? data.coordinatorName : "",
     coordinatorRole: contact ? data.coordinatorRole : "",
+    coordinatorText: contact && typeof data.coordinatorText === "string" ? data.coordinatorText.slice(0, coordinatorTextLimit).trim() : "",
     coordinatorPhoto: contact ? media(data.coordinatorPhoto) ?? null : null,
     coordinatorPhone: contact ? coordinatorNumber(data.coordinatorPhone) : "",
     // Legacy links remain in drafts only, including for previously published snapshots.

@@ -112,7 +112,7 @@ export function KeepsakeInvitation({theme,invitation:d,edit,prefix,demo,reply,ma
       <div><h2 {...part("COORDINATOR","title")}>{heading("COORDINATOR",c.role||"Координатор")}</h2>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
         <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-        <ContactActions className={s.buttons} demo={demo} phone={c.phone}/>
+        <ContactActions className={s.buttons} demo={demo} contact={c}/>
       </div>
     </>],
     FAQ:[s.faq,<>

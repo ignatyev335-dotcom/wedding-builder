@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ContactActions } from "../contact-actions";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
 import Link from "next/link";
@@ -93,9 +94,7 @@ export function FieldsInvitation({invitation:d,prefix,album,map,reply,edit,rehea
     COORDINATOR:<div>{title("COORDINATOR","Координатор")}
       {contact.photo ? <Image className={s.contact} src={contact.photo} alt="" width={160} height={160} unoptimized/> : null}
       <h3>{contact.name}</h3><p>{contact.role}</p>
-      {contact.phone && <><a className={s.link} href={"tel:"+contact.phone}>Позвонить</a>
-        <a className={s.link} href={"sms:"+contact.phone}>Написать</a></>}
-      {demo && <p>Здесь появятся контакты координатора.</p>}
+      <ContactActions contact={contact} demo={demo}/>
     </div>,
     FAQ:<div className={s.questions}>{title("FAQ","Вопросы и ответы")}
       {d.faq.map(({question,answer},i)=><details key={i}>

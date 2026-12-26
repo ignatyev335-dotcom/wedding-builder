@@ -5,6 +5,7 @@ import { randomInt } from "node:crypto";
 import { ModuleType, Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
+import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
 import { tieredDesignPolicy } from "@/entities/wedding/model";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
@@ -159,6 +160,7 @@ export async function POST(request: Request) {
               } : undefined,
               invitationText: welcomeText,
               hiddenBlocks: ["COORDINATOR"],
+              coordinatorText: defaultCoordinatorText,
               transferDescription: "",
               transferTime: "",
               transferMeetingPoint: "",

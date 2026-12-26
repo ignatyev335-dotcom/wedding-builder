@@ -98,6 +98,18 @@ test("coordinator actions use one normalized number, without accepting links, sh
     assert.equal(coordinatorNumber(phone), "", String(phone));
   }
 });
+test("coordinator note is optional, editable and private when the chapter is hidden", async () => {
+  const { parseSiteExtras } = await import("@/features/constructor/lib/site-extras");
+  const read = text => parseSiteExtras(JSON.stringify({ coordinatorText: text }));
+  const site = { ...draft, coordinatorName:"Анна", ...read("Помогу с трансфером.\nЗвоните после 12:00.") };
+  assert.equal(guestView(site).coordinatorText, "Помогу с трансфером.\nЗвоните после 12:00.");
+  assert.equal(read("").coordinatorText, "");
+  assert.equal(read("а".repeat(501)).coordinatorText.length, 500);
+  assert.ok(!guestView({ ...site, hiddenBlocks:["COORDINATOR"] }).coordinatorText);
+  assert.ok(!guestView({ ...site, coordinatorName:" " }).coordinatorText);
+  assert.ok(!guestView({ ...site, coordinatorText:42 }).coordinatorText);
+});
+
 test("public and legacy invitations never expose inactive coordinator links or incomplete contacts", () => {
   const legacy = { ...draft, coordinatorName:"Анна", coordinatorPhone:"8 (999) 123-45-67",
     coordinatorTelegram:privateValue, coordinatorWhatsapp:privateValue, coordinatorMapLink:privateValue };

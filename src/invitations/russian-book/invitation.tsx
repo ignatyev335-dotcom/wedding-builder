@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ContactActions } from "../contact-actions";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import type { Chapter, Presentation } from "../contract";
@@ -107,8 +108,7 @@ export function RussianBook({invitation:d,prefix,editing,rehearsal,map,reply,edi
       <div>
         <small>{contact.role || "Координатор свадьбы"}</small>
         <h2>{contact.name}</h2>
-        {demo ? <details><summary>Связаться с координатором</summary><p>Здесь появятся кнопки звонка и сообщения.</p></details> :
-          contact.phone && <p><a href={"tel:"+contact.phone}>Позвонить</a> · <a href={"sms:"+contact.phone}>Написать</a></p>}
+        <ContactActions contact={contact} demo={demo}/>
       </div>
     </div>,
     FAQ:<div className={s.faq}>

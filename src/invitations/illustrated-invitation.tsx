@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { ContactActions } from "./contact-actions";
 import { useGalleryFrame } from "./gallery-frame";
 import { Names } from "./interactive-scenes";
 import { ProgramIcon } from "./program-icon";
@@ -112,7 +113,6 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
 }) {
   const uzor = edition==="uzor";
   const redPattern = uzor && layered;
-  const [contactHint,setContactHint] = useState("");
   const opera = edition==="opera";
   const day = new Date(d.date.slice(0,10)+"T00:00:00Z");
   const valid = Number.isFinite(day.getTime());
@@ -165,13 +165,7 @@ export function IllustratedInvitation({invitation:d,prefix,map,reply,edit,rehear
       {contact.photo ? <Image className={s.contact} src={contact.photo} alt="" width={160} height={160} unoptimized/> : null}
       <div>{h.COORDINATOR && h.COORDINATOR!==contact.role && <strong>{h.COORDINATOR}</strong>}
         <p>{contact.role}</p><h3>{contact.name}</h3></div></div>
-      {contact.phone && <><a className={s.link} href={"tel:"+contact.phone}>Позвонить</a>
-        <a className={s.link} href={"sms:"+contact.phone}>Написать</a></>}
-      {demo && (redPattern ? <>
-        <button type="button" onClick={()=>setContactHint("В вашем приглашении откроется набор номера координатора.")}>Позвонить</button>
-        <button type="button" onClick={()=>setContactHint("В вашем приглашении откроется СМС координатору.")}>Написать</button>
-        {contactHint && <p role="status">{contactHint}</p>}
-      </> : <><button type="button" disabled>Позвонить</button><button type="button" disabled>Написать</button></>)}
+      <ContactActions contact={contact} demo={demo}/>
     </div>,
     FAQ:<div className={s.questions}>{title("FAQ","Вопросы и ответы")}
       {d.faq.map(({question,answer},i)=><details key={i} open={demo && !i ? true : undefined}>
