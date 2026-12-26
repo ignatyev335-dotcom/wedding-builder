@@ -406,7 +406,14 @@ try {
       await guest.evaluate(()=>document.fonts.ready);
       assert.doesNotMatch(await blue.locator("h1").first().locator("..").innerText(),/Мы женимся/i);
       assert.match(await blue.locator("footer").evaluate(el=>getComputedStyle(el).backgroundImage),/print(-portrait)?\.webp/);
-      assert.equal(await blue.locator("[aria-current=date]").textContent(),"14");
+      const selectedDay=blue.locator("[aria-current=date]");
+      assert.equal(await selectedDay.textContent(),"14");
+      assert.ok(await selectedDay.evaluate(cell=>{
+        const ring=getComputedStyle(cell,"::before");
+        const x=parseFloat(ring.marginLeft)+parseFloat(ring.width)/2;
+        const y=parseFloat(ring.marginTop)+parseFloat(ring.height)/2;
+        return Math.abs(x-cell.clientWidth/2)<1 && Math.abs(y-cell.clientHeight/2)<1;
+      }),"The date marker stays centred at "+width);
       assert.ok(await blue.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
         groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
           && [...group.children].every(line=>line.scrollWidth<=group.clientWidth+1 && getComputedStyle(line).whiteSpace==="nowrap"))));

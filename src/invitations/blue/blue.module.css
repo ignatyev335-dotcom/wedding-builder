@@ -79,7 +79,7 @@
 .month :is(th,td){padding:0;text-align:center;line-height:1;height:1.48em;border:none;background:none;color:inherit}
 .month th{font-weight:400;font-size:.95em;height:1.85em}
 .month [aria-current=date]{position:relative;color:#893815;font-weight:bold}
-.month [aria-current=date]:before{content:"";position:absolute;height:1.27em;width:1.43em;left:50%;top:50%;translate:-50% -50%;border:2px solid #aa4d24;border-radius:48% 54% 46% 55%;transform:rotate(-18deg)}
+.month [aria-current=date]:before{content:"";position:absolute;height:1.27em;width:1.43em;inset:0;margin:auto;border:2px solid #aa4d24;border-radius:48% 54% 46% 55%;transform:rotate(-18deg)}
 .count h2{font-size:clamp(30px,9cqw,57px)}
 .lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2%;line-height:1;margin:1.2em -3% 0;font-variant-numeric:tabular-nums}
 .lamps>div{border:1px solid #ffc4808c;border-radius:50% 50% 4% 4% / 40% 40% 4% 4%;padding:21% 0 16%;background:radial-gradient(ellipse at 42% 25%,#b78e6440,transparent 71%)}
