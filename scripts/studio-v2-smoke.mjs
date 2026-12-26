@@ -66,9 +66,9 @@ try {
       }),true,width+" "+name+" controls");
     }
     const edition = [389,1330].includes(width) ? "hydrangea" : [393,1320].includes(width) ? "blue" : [396,768,1024,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
-      : [412,1281].includes(width) ? "orangerie" : [414,1441].includes(width) ? "flash"
+      : [412,1281].includes(width) ? "iris" : [414,1441].includes(width) ? "flash"
       : [360,375,1366,1380].includes(width) ? "sea" : "duet";
-    const slug = {party:"svadebnaya-vecherinka",lilac:"mayskaya-siren",hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",orangerie:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
+    const slug = {party:"svadebnaya-vecherinka",lilac:"mayskaya-siren",hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",iris:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "riviera" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -101,7 +101,7 @@ try {
       await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();
       await page.frameLocator("dialog iframe").locator("[data-edition=flash] [data-vowly-block=TIMELINE]").waitFor({state:"attached"});
       await page.getByRole("button",{name:"Предыдущий шаблон"}).click();
-      await page.frameLocator("dialog iframe").locator("[data-edition=orangerie]").waitFor();
+      await page.frameLocator("dialog iframe").locator("[data-edition=iris]").waitFor();
       await page.getByRole("button",{name:"Закрыть пример"}).click();
       assert.equal(await find("[data-editor-theme][aria-pressed=true]").getAttribute("data-editor-theme"),slug);
       if (mobile) await find('[data-preview-toggle][aria-expanded=false]').first().click();
@@ -191,8 +191,8 @@ try {
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     const story = "Однажды в июле.\n\nМы встретились на вокзале.";
-    const added=edition==="hydrangea" || edition==="blue" || edition==="riviera" || edition==="flash" || edition==="orangerie";
-    const heartArt="/invitations/"+edition+"/heart."+(edition==="flash"?"svg":"webp");
+    const added=edition==="hydrangea" || edition==="blue" || edition==="riviera" || edition==="flash" || edition==="iris";
+    const heartArt="/invitations/"+(edition==="iris"?"orangerie":edition)+"/heart."+(edition==="flash"?"svg":"webp");
     if (added) {
       const gallery=find("[data-studio-block=GALLERY]");
       await gallery.locator("button[aria-expanded]").first().click();

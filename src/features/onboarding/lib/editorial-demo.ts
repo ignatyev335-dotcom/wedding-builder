@@ -279,7 +279,7 @@ export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   if (edition === "GARDEN") return gardenDemo(demo);
   if (edition === "ZEMLYANIKA") return zemlyanikaDemo(demo);
   if (edition === "FLASH") return flashDemo(demo);
-  if (edition === "ORANGERIE") return orangerieDemo(demo);
+  if (edition === "IRIS") return orangerieDemo(demo);
   if (edition === "SEA") return seaDemo(demo);
   if (edition === "LIMONAIA") return limonaiaDemo(demo);
   if (edition === "MEADOW") return meadowDemo(demo);

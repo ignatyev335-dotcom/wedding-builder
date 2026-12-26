@@ -25,6 +25,7 @@ const frames: Record<Exclude<CoverEdition, CanvasSlug | undefined>, Ratio> = {
   LIMONAIA: { mobile: "5 / 6", desktop: "6 / 5" },
   MEADOW: { mobile: "1 / 1.16", desktop: "1.2 / 1" },
   FLASH: { mobile: "1 / 1.12", desktop: "1.64 / 1" },
+  IRIS: { mobile: "10 / 11", desktop: "10 / 11" },
   ORANGERIE: { mobile: "1 / 1.16", desktop: "1.8582 / 1" },
   SEA: { mobile: "100 / 124", desktop: "1.728 / 1" },
   GARDEN: { mobile: "100 / 135", desktop: coverFrameRatio.desktop },

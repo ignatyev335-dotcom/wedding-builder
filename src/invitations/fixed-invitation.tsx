@@ -20,6 +20,7 @@ import { WindInvitation } from "@/invitations/wind/invitation";
 import { PaperInvitation } from "@/invitations/paper/invitation";
 import { Zemlyanika } from "@/invitations/zemlyanika/invitation";
 import { FlashInvitation } from "@/invitations/flash/invitation";
+import { IrisInvitation } from "@/invitations/iris/invitation";
 import { OrangerieInvitation } from "@/invitations/orangerie/invitation";
 import { SeaInvitation } from "@/invitations/sea/invitation";
 import { AmalfiInvitation } from "@/invitations/amalfi/invitation";
@@ -75,6 +76,7 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
     case "PAPER": return <PaperInvitation {...props}/>;
     case "ZEMLYANIKA": return <Zemlyanika {...props}/>;
     case "FLASH": return <FlashInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "IRIS": return <IrisInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
     case "ORANGERIE": return <OrangerieInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "SEA": return <SeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     // Original artwork belongs to the saved edition, not the current catalogue alias.

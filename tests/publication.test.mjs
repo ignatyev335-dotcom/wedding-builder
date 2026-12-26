@@ -807,7 +807,7 @@ test("Only the chosen author edition survives publication and a guest reload", (
   assert.equal(guestView({...draft,currentTheme:"WHISPER",minimalEdition:undefined}).minimalEdition,undefined);
 });
 
-for (const design of ["WIND", "SVET", "KADR", "VINYL", "RECORD", "VOLGA", "SWEET", "RIVIERA", "BLUE", "HYDRANGEA", "LILAC", "PARTY"]) test(`${design} publishes without a photo without exempting subsequent portrait templates`, async () => {
+for (const design of ["WIND", "SVET", "KADR", "VINYL", "RECORD", "IRIS", "VOLGA", "SWEET", "RIVIERA", "BLUE", "HYDRANGEA", "LILAC", "PARTY"]) test(`${design} publishes without a photo without exempting subsequent portrait templates`, async () => {
   const row = freshSite();
   row.heroImageDesktop = null;
   const policy = {designPolicy:"TEMPLATE_TIERS"};

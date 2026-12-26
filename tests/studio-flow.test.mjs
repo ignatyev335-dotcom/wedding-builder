@@ -200,7 +200,7 @@ test("saved variants retain their renderer even when the current catalogue uses 
   const { fixedEditions, rendererFor, archivedDesign, fixedSlug, editionForSlug } = await import("@/invitations/registry");
   const { photoComposerSchema, defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
   const archived = ["LIMONAIA","OPERA","MEADOW","UZOR7","GARDEN","ZEMLYANIKA","PAPER","WIND"];
-  const aliases = { VINYL:"RECORD", BLUE:"VOLGA", AMALFI:"LIMONAIA", FIELDS:"MEADOW", UZOR:"UZOR7" };
+  const aliases = { ORANGERIE:"IRIS", VINYL:"RECORD", BLUE:"VOLGA", AMALFI:"LIMONAIA", FIELDS:"MEADOW", UZOR:"UZOR7" };
   const expected = { MINIMAL:"duet", UZOR7:"uzor", "canvas-123456abcdef":"duet" };
   for (const edition of [...Object.keys(fixedEditions), ...Object.keys(aliases), "DUET", "canvas-123456abcdef"]) {
     const photoComposer = photoComposerSchema.parse({...defaultPhotoComposer, edition});
@@ -236,6 +236,7 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
     ["UZOR7", "390 / 844", "1440 / 900"],
     ["GARDEN", "100 / 135", "1440 / 900"],
     ["SEA", "100 / 124", "1.728 / 1"],
+    ["IRIS", "10 / 11", "10 / 11"],
     ["ORANGERIE", "1 / 1.16", "1.8582 / 1"],
     ["FLASH", "1 / 1.12", "1.64 / 1"],
     ["ZEMLYANIKA", "4 / 5", "4 / 5"],

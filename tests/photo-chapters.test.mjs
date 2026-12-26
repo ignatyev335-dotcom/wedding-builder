@@ -87,7 +87,7 @@ test("coordinator note and both contacts follow the same data in current and sav
   render();
   const data = globalThis.__chapterDraft;
   const note = "Напишите, если понадобится трансфер.";
-  for (const edition of [undefined, ...Object.keys(fixedEditions), "DUET", "FIELDS", "VINYL", "BLUE", "AMALFI"]) {
+  for (const edition of [undefined, ...Object.keys(fixedEditions), "DUET", "ORANGERIE", "FIELDS", "VINYL", "BLUE", "AMALFI"]) {
     globalThis.__chapterDraft = { ...data, coordinatorText:note, photoComposer:{ ...data.photoComposer, edition } };
     const html = renderToStaticMarkup(createElement(InvitationPreview, { isPublic:true }));
     const contact = chapter(html, "COORDINATOR");

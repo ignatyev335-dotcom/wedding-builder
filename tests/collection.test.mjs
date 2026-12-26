@@ -29,7 +29,7 @@ test("Optional cover designs permit portraits but publish without one", () => {
   assert.deepEqual(without, ["garden-plan", "porcelain"]);
   assert.equal(editorialThemes.filter(theme => isPhotoTheme(theme.code)).length, 40);
   assert.deepEqual(editorialThemes.filter(theme => !requiresCoverPhoto(theme.code, editionForSlug(theme.slug))).map(theme => theme.slug),
-    ["veter", "svet", "eshche-kadr", "na-povtore", "sladko", "barhatny-sezon", "siniy-chas", "golubaya-gortenziya", "mayskaya-siren", "svadebnaya-vecherinka", "garden-plan", "porcelain", "minimal-whisper", "villa-toscana"]);
+    ["oranzhereya", "veter", "svet", "eshche-kadr", "na-povtore", "sladko", "barhatny-sezon", "siniy-chas", "golubaya-gortenziya", "mayskaya-siren", "svadebnaya-vecherinka", "garden-plan", "porcelain", "minimal-whisper", "villa-toscana"]);
 });
 
 test("every photo design has its own existing example portrait", async () => {

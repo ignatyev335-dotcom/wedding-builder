@@ -34,6 +34,9 @@ export function CoverArt({ edition, device }: { edition: CoverEdition; device: C
       : <Image alt="" src="/invitations/meadow/grass.webp" width={1747} height={230}
         unoptimized draggable={false} style={{position:"absolute",bottom:"-2%",right:"-3.45%",width:"179.31%",maxWidth:"none",height:"24%"}}/>}
   </>}
+  {edition === "IRIS" && <Image alt="" src="/invitations/iris/lip.webp" width={1536} height={1536}
+    unoptimized draggable={false} style={{position:"absolute",pointerEvents:"none",height:"auto",maxWidth:"none",
+      top:device==="mobile"?"35.51%":"33.64%",left:device==="mobile"?0:"-3%",width:device==="mobile"?"100%":"103%"}}/>}
   {edition === "ORANGERIE" && device === "mobile" && <Image alt="" src="/invitations/orangerie/rim.webp" width={1531} height={668}
     unoptimized draggable={false} style={{position:"absolute",top:"53.448%",left:"-5%",width:"110%",height:"50.862%",maxWidth:"none",pointerEvents:"none"}}/>}
   {edition === "SEA" && device === "mobile" && <Image data-sea-edge="" alt="" src="/invitations/sea/sail.webp" width={1254} height={1254}

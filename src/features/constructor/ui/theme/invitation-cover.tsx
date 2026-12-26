@@ -16,6 +16,7 @@ import { WindCard } from "@/invitations/wind/card";
 import { PaperCard } from "@/invitations/paper/card";
 import { SummerCard } from "@/invitations/zemlyanika/card";
 import { FlashCard } from "@/invitations/flash/card";
+import { IrisCard } from "@/invitations/iris/cover";
 import { OrangerieCard } from "@/invitations/orangerie/card";
 import { SeaCard } from "@/invitations/sea/card";
 import type { CSSProperties } from "react";
@@ -182,6 +183,9 @@ export function InvitationCover({
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "FLASH") {
     return <FlashCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
+  }
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "IRIS") {
+    return <IrisCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
   }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "ORANGERIE") {
     return <OrangerieCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;

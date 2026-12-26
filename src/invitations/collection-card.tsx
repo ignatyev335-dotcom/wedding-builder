@@ -10,7 +10,7 @@ import { RivieraCard } from "./riviera/card";
 import { SweetCard } from "./sweet/card";
 import { SvetCard } from "./svet/card";
 import { FlashCard } from "./flash/card";
-import { OrangerieCard } from "./orangerie/card";
+import { IrisCard } from "./iris/cover";
 import { SeaCard } from "./sea/card";
 
 export function CollectionCard({slug,cover,wide=false}:{slug:string;cover:DemoCover;wide?:boolean}) {
@@ -26,7 +26,7 @@ export function CollectionCard({slug,cover,wide=false}:{slug:string;cover:DemoCo
     case "na-povtore":return <KeepsakeCard theme="record" {...props}/>;
     case "svet":return <SvetCard {...props}/>;
     case "vspyshka":return <FlashCard {...props}/>;
-    case "oranzhereya":return <OrangerieCard wide={wide} {...props}/>;
+    case "oranzhereya":return <IrisCard {...props}/>;
     case "limoni-amalfi":return <LemonCard {...props}/>;
     case "more-na-dvoih":return <SeaCard wide={wide} {...props}/>;
     default:return <MinimalCard {...props}/>;
