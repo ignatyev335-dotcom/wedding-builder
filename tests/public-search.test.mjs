@@ -26,6 +26,28 @@ test("each article uses its own canonical URL, text, date and available cover", 
   }
 });
 
+test("search copy can differ from the journal without replacing the visible headline", () => {
+  const story = { ...articles[0], search: undefined };
+  const fallback = articleSearch(story);
+  assert.equal(fallback.title, story.title + " · Пара зовёт");
+  assert.equal(fallback.description, story.intro);
+  const search = { title: "Имя гостя в приглашении", description: "Полное имя или короткое?" };
+  const result = articleSearch({ ...story, search });
+  assert.equal(result.title, search.title + " · Пара зовёт");
+  assert.equal(result.description, search.description);
+  assert.equal(result.schema.headline, story.title);
+  assert.equal(result.canonical, fallback.canonical);
+});
+
+test("each article has distinct search copy", () => {
+  const pages = articles.map(articleSearch);
+  for (const key of ["title", "description"]) {
+    const values = pages.map(page => page[key]?.trim());
+    assert.ok(values.every(Boolean));
+    assert.equal(new Set(values).size, pages.length);
+  }
+});
+
 test("article text cannot break out of a structured data script", () => {
   const title = "</script><script>alert(1)</script>";
   const { schema } = articleSearch({ ...articles[0], title, image: undefined });

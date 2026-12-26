@@ -15,10 +15,12 @@ export const homeSearch = {
   },
 };
 
-export function articleSearch({ slug, title, intro, published, image }: typeof articles[number]) {
+export function articleSearch({ slug, title, intro, published, image, search }: typeof articles[number]) {
   const canonical = origin + "/articles/" + slug;
   return {
     canonical,
+    title: (search?.title ?? title) + " · " + siteName,
+    description: search?.description ?? intro,
     schema: {
       "@context": "https://schema.org",
       "@type": "Article",

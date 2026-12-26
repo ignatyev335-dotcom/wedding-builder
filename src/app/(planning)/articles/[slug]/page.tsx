@@ -20,8 +20,8 @@ async function getArticle({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const article = await getArticle(props);
   const { title, intro, published } = article;
-  const { canonical, schema } = articleSearch(article);
-  return { title: title + " · Пара зовёт", description: intro, alternates: { canonical },
+  const { canonical, schema, title: searchTitle, description } = articleSearch(article);
+  return { title: searchTitle, description, alternates: { canonical },
     openGraph: { type: "article", url: canonical, title, description: intro, publishedTime: published,
       siteName: schema.isPartOf.name, images: schema.image ?? [] } };
 }

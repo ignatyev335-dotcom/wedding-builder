@@ -2,13 +2,21 @@ type Story = { slug: string; topic: string };
 
 // Editorial links can cross categories, e.g. from a guest count to a banquet estimate.
 export const readingGroups = [
+  ["svadba-bez-vedushchego", "tosty-bez-ocheredi", "syurpriz", "tayming-svadebnogo-dnya"],
+  ["old-blue", "photo-family-jewellery", "victoria-white"],
+  ["calling-parents", "znakomstvo-dvuh-semey", "rodnoe-blyudo"],
+  ["groom-socks", "groom-sneakers", "photo-groom-suit-fit"],
+  ["neznakomyy-sputnik", "spisok-gostey-na-svadbu", "odin-v-zale"],
+  ["bez-podarka", "bez-podarkov"],
+  ["svadba-bez-tsvetov", "vmesto-tsvetov", "history-blagodarnost-gostyam"],
+  ["vybor-goryachego", "anketa", "dinner-guest-count"],
+  ["guests-rsvp", "povtor", "anketa", "dinner-guest-count"],
   ["tekst-priglasheniya-na-svadbu", "tekst-priglasheniya-s-yumorom", "guests-rsvp", "roditelyam"],
   ["tekst-priglasheniya-s-yumorom", "ty-vy", "guests-rsvp", "golosovoe-priglashenie"],
   ["tekst-priglasheniya-s-yumorom", "roditelyam", "guests-old-friend", "lichno"],
   ["imya", "oshibka-imeni", "ty-vy", "prozvishche"],
   ["guests-paper-or-digital", "lichno", "tirazh-poligrafii", "peresylka"],
   ["guests-when-to-invite", "pozdno", "korotkiy-srok", "ustno"],
-  ["guests-rsvp", "povtor", "anketa", "dinner-guest-count"],
   ["guests-two-events", "zags-i-prazdnik-v-raznye-dni", "vremya"],
   ["guests-older-relatives", "roditelyam", "guests-generations"],
   ["guests-venue-change", "perenos-daty", "guests-invitation-map"],
