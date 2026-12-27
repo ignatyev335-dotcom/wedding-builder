@@ -7,7 +7,7 @@
   "svadba-vdvoem": {
     "src": "/articles/city-for-two.webp",
     "alt": "На залитой солнцем улице ветер подхватил фату невесты, молодожёны смеются",
-    "caption": "Иллюстрация к истории создана с помощью ИИ.",
+    "caption": "Куда пойдёте после загса, можно оставить в секрете. А вот про удобную обувь лучше намекнуть заранее.",
     "after": 1,
     "more": [
       {
@@ -95,7 +95,7 @@
   "plan-bachelorette-party": {
     "src": "/articles/114.webp",
     "alt": "Подруги на пикнике у воды",
-    "after": 2
+    "after": 1
   },
   "plan-ceremony-rehearsal": {
     "src": "/articles/115.webp",
@@ -120,13 +120,13 @@
   "dlinnyy-stol-ili-kruglye": {
     "src": "/articles/119.webp",
     "alt": "Круглые столы в зале старой усадьбы",
-    "after": 3,
+    "after": 4,
     "caption": "При выборе круглого стола попробуйте поговорить с человеком напротив обычным голосом."
   },
   "eda-na-svadebnuyu-progulku": {
     "src": "/articles/park-lunch.webp",
     "alt": "Невеста ест пирожок на скамейке в парке, жених держит бумажный пакет",
-    "after": 7,
+    "after": 8,
     "more": [
       {
         "src": "/articles/park-arrival.webp",
@@ -202,7 +202,7 @@
   "dinner-extra-hours": {
     "src": "/articles/133.webp",
     "alt": "Полупустой танцпол поздней ночью",
-    "after": 3,
+    "after": 4,
     "caption": "Условия продления полезно выяснить, когда за аппаратурой ещё не выехала машина."
   },
   "dinner-budget-priorities": {
@@ -388,7 +388,7 @@
   "svadba-bez-vedushchego": {
     "src": "/articles/table-at-dusk.webp",
     "alt": "Жених рассказывает историю, невеста и друзья смеются за длинным столом при свечах",
-    "caption": "Иллюстрация к сценарию вечера создана с помощью ИИ.",
+    "caption": "Посадите рядом двоих, которые знают одну и ту же историю с разных сторон.",
     "after": 1,
     "more": [
       {
