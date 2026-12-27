@@ -157,10 +157,11 @@ function issue(published: string, groups: Story[][]): Article[] {
   ).flat().map(({ shots, ...article }) => {
     article.tool ??= toolByArticle[article.slug];
     const cover = covers[article.slug];
-    const frames = shots?.map((shot, i) => {
+    const tiles = shots?.map((shot, i) => {
       const n = offsets[article.slug] + i;
       return { ...shot, src: `/articles/frames/${1 + Math.floor(n / 16)}-${n % 16}.webp` };
-    }) ?? (cover ? [cover, ...(cover.more ?? [])] : []);
+    }) ?? [];
+    const frames = cover ? [cover, ...(cover.more ?? []), ...tiles] : tiles;
     if (!frames.length) return { ...article, published };
     const notice = article.topic === "История и обычаи"
       ? "Художественная реконструкция, не архивный снимок." : "";

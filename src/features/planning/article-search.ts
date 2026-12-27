@@ -36,6 +36,7 @@ export function findArticles(entries: Article[], params: Filters) {
     if (topic && topic !== article.topic) return false;
     if (!terms.length) return true;
     const text = normalize([article.title, article.topic, article.intro, article.lead,
+      article.search?.title, article.search?.description,
       ...article.sections.flatMap(s => [s.title, ...s.paragraphs, s.example])].join(" "));
     return terms.every(term => text.includes(term));
   });

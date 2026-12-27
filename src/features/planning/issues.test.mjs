@@ -78,3 +78,13 @@ test("story captions follow their photographs and historical illustrations stay 
     }
   }
 });
+
+test("the linen comparison follows the fabric detail and remains the catalogue cover", () => {
+  const story = articles.find(item => item.slug === "monocvet");
+  const photos = story.sections.map(section => section.photo).filter(Boolean);
+  assert.equal(photos.length, 2);
+  assert.match(photos[0].src, /\/frames\//);
+  assert.equal(photos[1].src, "/articles/velvet-and-linen.webp");
+  assert.deepEqual(story.image, photos[1]);
+  assert.match(photos[1].caption, /ИИ/);
+});

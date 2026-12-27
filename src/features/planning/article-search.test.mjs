@@ -23,3 +23,12 @@ test("500 articles paginate without repeats, filters apply before slicing", () =
   assert.equal(page({ topic: "Стиль", page: "2" }).items[0].slug, "24");
   assert.deepEqual(Array.from({ length: 42 }, (_, i) => page({ page: String(i + 1) }).items).flat(), entries);
 });
+
+test("a magazine headline still matches the practical wording readers search for", () => {
+  const story = { ...articles[1], title: "Утром уже в отпуск", search: {
+    title: "Куда деть цветы после свадьбы", description: "Доставка букетов домой",
+  } };
+  const page = findArticles([story], { q: "цветы домой" });
+  assert.deepEqual(page.items, [story]);
+  assert.equal(page.items[0].title, "Утром уже в отпуск");
+});
