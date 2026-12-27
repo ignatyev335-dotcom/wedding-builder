@@ -1,0 +1,97 @@
+.fan {
+  --pin: 52.6%;
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  container-type: inline-size;
+  overflow: clip;
+  pointer-events: none;
+}
+
+.fan:is([data-count="1"], [data-count="2"], [data-count="3"], [data-count="4"]) {
+  --pin: 50%;
+}
+
+.layers {
+  position: relative;
+  top: 3.4cqw;
+  height: 58.5cqw;
+  transform-origin: var(--pin) top;
+  transform: scale(1);
+}
+
+.fan[data-count="5"] .layers {
+  height: 55cqw;
+}
+
+/* Pivot (140, 24) in the 280 x 460 render, relative to a 724-wide board. */
+.fold {
+  position: absolute;
+  top: 0;
+  left: var(--pin);
+  width: calc(28000cqw / 724);
+  aspect-ratio: 280 / 460;
+  translate: -50% calc(-100% * 24 / 460);
+  transform-origin: 50% calc(100% * 24 / 460);
+  filter: drop-shadow(0.18cqw 1cqw 0.9cqw rgb(75 29 6 / 42%));
+}
+
+.fabric {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-size: 100% 100%;
+  background-blend-mode: hard-light;
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
+}
+
+.fan::after {
+  content: "";
+  position: absolute;
+  top: 3.4cqw;
+  left: var(--pin);
+  translate: -50% -50%;
+  width: calc(4800cqw / 724);
+  aspect-ratio: 1;
+  background: url("/invitations/scarf/pearl.webp") center / contain no-repeat;
+  filter: drop-shadow(0 0.45cqw 0.34cqw rgb(78 29 1 / 55%));
+}
+
+@container (min-width: 600px) {
+  .layers {
+    height: 32.5cqw;
+    top: 2.4cqw;
+    transform: translateX(-1.6cqw) scale(0.86, 0.54);
+  }
+
+  .fan[data-count="5"] .layers {
+    height: 30cqw;
+  }
+
+  .fan::after {
+    top: 2.4cqw;
+    margin-left: -1.6cqw;
+    width: 4.2cqw;
+  }
+}
+
+.beads {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  pointer-events: none;
+}
+
+/* Three separate layers keep the loops registered without stretching the beads. */
+.beads::before {
+  content: "";
+  display: block;
+  width: 100%;
+  aspect-ratio: 1024 / 304;
+  background:
+    url("/invitations/scarf/beads.webp") center top / 81.25% auto no-repeat,
+    url("/invitations/scarf/beads-left.webp") left 0.78125cqw top / 12.5% auto no-repeat,
+    url("/invitations/scarf/beads-right.webp") right 0.78125cqw top / 12.5% auto no-repeat;
+  filter: drop-shadow(0.1cqw 0.8cqw 0.62cqw rgb(102 44 2 / 42%));
+}

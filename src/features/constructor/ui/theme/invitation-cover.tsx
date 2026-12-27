@@ -7,6 +7,7 @@ import { KeepsakeCard } from "@/invitations/keepsakes/cover";
 import { BlueCard } from "@/invitations/blue/card";
 import { HydrangeaCard } from "@/invitations/hydrangea/card";
 import { TeremCard } from "@/invitations/terem/card";
+import { ScarfCard } from "@/invitations/scarf/card";
 import { EmbossCard } from "@/invitations/emboss/card";
 import { PartyCard } from "@/invitations/party/card";
 import { LilacCard } from "@/invitations/lilac/card";
@@ -176,6 +177,7 @@ export function InvitationCover({
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "LILAC") return <LilacCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image} crop={photoComposer.cropMobile}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "RIVIERA") return <RivieraCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "TEREM") return <TeremCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SCARF") return <ScarfCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "EMBOSS") return <EmbossCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "SWEET") return <SweetCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "VINYL") return <VinylCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;

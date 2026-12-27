@@ -11,6 +11,7 @@ import { KadrInvitation } from "@/invitations/kadr/invitation";
 import { BlueInvitation } from "@/invitations/blue/invitation";
 import { HydrangeaInvitation } from "@/invitations/hydrangea/invitation";
 import { TeremInvitation } from "@/invitations/terem/invitation";
+import { ScarfInvitation } from "@/invitations/scarf/invitation";
 import { EmbossInvitation } from "@/invitations/emboss/invitation";
 import { PartyInvitation } from "@/invitations/party/invitation";
 import { LilacInvitation } from "@/invitations/lilac/invitation";
@@ -69,6 +70,7 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
     case "KADR": return <KadrInvitation {...props} layout={stripLayout ?? undefined} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "HYDRANGEA": return <HydrangeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "TEREM": return <TeremInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
+    case "SCARF": return <ScarfInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
     case "EMBOSS": return <EmbossInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "PARTY": return <PartyInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "LILAC": return <LilacInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;

@@ -7,6 +7,7 @@ import { kadrDemo } from "@/invitations/kadr/demo-data";
 import { blueDemo } from "@/invitations/blue/demo-data";
 import { hydrangeaDemo } from "@/invitations/hydrangea/demo-data";
 import { teremDemo } from "@/invitations/terem/demo-data";
+import { scarfDemo } from "@/invitations/scarf/demo-data";
 import { embossDemo } from "@/invitations/emboss/demo-data";
 import { partyDemo } from "@/invitations/party/demo-data";
 import { lilacDemo } from "@/invitations/lilac/demo-data";
@@ -112,6 +113,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
   zemlyanika: "vowly-suite-pears",
   vspyshka: "vowly-suite-stairs",
   "reznoy-terem": "vowly-suite-honey",
+  "alyy-platok": "vowly-suite-air",
   "beloe-tisnenie": "vowly-suite-snow",
   "svadebnaya-vecherinka": "vowly-suite-skyline",
   veter: "vowly-suite-horizon",
@@ -280,6 +282,7 @@ function sampleFor(theme: EditorialTheme): WeddingBuilderData {
   if (edition === "VOLGA") return blueDemo(demo);
   if (edition === "HYDRANGEA") return hydrangeaDemo(demo);
   if (edition === "TEREM") return teremDemo(demo);
+  if (edition === "SCARF") return scarfDemo(demo);
   if (edition === "EMBOSS") return embossDemo(demo);
   if (edition === "PARTY") return partyDemo(demo);
   if (edition === "LILAC") return lilacDemo(demo);

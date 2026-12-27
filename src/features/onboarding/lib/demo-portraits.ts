@@ -30,6 +30,7 @@ export function demoPortraitFor(theme: ThemeCode, slug?: string): string | null 
   if (slug === "siniy-chas") return "/invitations/blue/couple.webp";
   if (slug === "golubaya-gortenziya") return "/invitations/hydrangea/couple.webp";
   if (slug === "reznoy-terem") return "/invitations/terem/couple.webp";
+  if (slug === "alyy-platok") return "/invitations/scarf/couple.webp";
   if (slug === "beloe-tisnenie") return "/invitations/emboss/couple.webp";
   if (slug === "svadebnaya-vecherinka") return "/invitations/party/couple.webp";
   if (slug === "mayskaya-siren") return "/invitations/lilac/couple.webp";

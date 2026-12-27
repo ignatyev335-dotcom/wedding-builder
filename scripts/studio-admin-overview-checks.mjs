@@ -58,6 +58,7 @@ const designs = [
   ["Вдвоём", "in-frame"],
   ["Море на двоих", "more-na-dvoih"], ["Оранжерея", "oranzhereya"],
   ["Вспышка", "vspyshka"], ["Свет", "svet"], ["Ещё кадр", "eshche-kadr"], ["На повторе", "na-povtore"], ["Сладко!", "sladko"], ["Бархатный сезон", "barhatny-sezon"], ["Синий час", "siniy-chas"], ["Голубая гортензия", "golubaya-gortenziya"], ["Майская сирень", "mayskaya-siren"], ["Свадебная вечеринка", "svadebnaya-vecherinka"], ["Белое тиснение", "beloe-tisnenie"], ["Резной терем", "reznoy-terem"],
+  ["Алый платок", "alyy-platok"],
 ];
 export async function assertActiveCatalog(section, mode) {
   for (const label of ["Музыка", "Шрифты", "Темы", "Палитры", "Медиа"]) {

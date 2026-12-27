@@ -230,6 +230,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
             <header className={s.intro}>
               {scope === "all" && <h2>Фото на обложке</h2>}
               {!hasPhoto && <p>{composer?.edition === "TEREM" ? "Добавьте портрет или оставьте ваши имена в резном окне."
+                : composer?.edition === "SCARF" ? "Добавьте фото или оставьте на алом платке только ваши имена."
                 : composer?.edition === "EMBOSS" ? "Добавьте портрет в овальную раму или оставьте монограмму с вашими инициалами."
                 : composer?.edition === "PARTY" ? "Добавьте фото в стеклянное сердце или оставьте обложку с шарами и кольцами."
                 : composer?.edition === "IRIS" ? "Добавьте фото в витражную рамку или оставьте обложку с оранжереей."

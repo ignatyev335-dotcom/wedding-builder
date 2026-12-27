@@ -11,6 +11,10 @@ try {
     ["reznoy-terem", 390, "reduce"],
     ["reznoy-terem", 768, "reduce"],
     ["reznoy-terem", 1440, "reduce"],
+    ["alyy-platok", 320, "reduce"],
+    ["alyy-platok", 390, "reduce"],
+    ["alyy-platok", 768, "reduce"],
+    ["alyy-platok", 1440, "reduce"],
     ["beloe-tisnenie", 390, "reduce"],
     ["beloe-tisnenie", 1440, "reduce"],
     ["svadebnaya-vecherinka", 390, "no-preference"],
@@ -186,6 +190,28 @@ try {
     assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), "1");
     const faq = page.locator('[data-vowly-block="FAQ"] summary').first();
     const isOpen = () => faq.evaluate(el => el.parentElement.open);
+    if (slug === "alyy-platok") {
+      const root = page.locator("article[data-edition=scarf]");
+      const ratio = await root.locator("[data-story-frame]").first().evaluate(frame => frame.clientWidth / frame.clientHeight);
+      const expected = await root.evaluate(el => el.clientWidth >= 760 ? 1.13 : 1);
+      const issues = await root.evaluate(el => {
+        const errors = [];
+        for (const names of el.querySelectorAll("h1,footer [data-layer=caption]")) {
+          if (names.scrollWidth > names.clientWidth + 1) errors.push("name width");
+        }
+        const labels = [...el.querySelectorAll('[role=timer] span')];
+        if (labels.length !== 4 || labels.some(label =>
+          label.scrollWidth > label.clientWidth + 1 ||
+          Math.abs(label.getBoundingClientRect().top - labels[0].getBoundingClientRect().top) > 1
+        )) errors.push("timer alignment");
+        for (const section of el.querySelectorAll("[data-vowly-block]")) {
+          if (section.offsetWidth < el.clientWidth - 1) errors.push(section.dataset.vowlyBlock);
+        }
+        return errors;
+      });
+      assert.deepEqual(issues, [], "Scarf layout at " + width);
+      assert.ok(Math.abs(ratio - expected) < .01, "Scarf story frame at " + width + ": " + ratio);
+    }
     if (slug === "reznoy-terem") {
       const root = page.locator("article[data-edition=terem]");
       await page.evaluate(() => document.fonts.ready);
