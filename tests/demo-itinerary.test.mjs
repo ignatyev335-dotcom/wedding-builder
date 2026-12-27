@@ -146,7 +146,7 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
 test("all widths follow one chapter order including hidden and moved blocks", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes:legacy, studioBlockOrder } = await import("@/entities/wedding/model");
-  for (const slug of ["svadebnaya-vecherinka","mayskaya-siren","svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
+  for (const slug of ["beloe-tisnenie","svadebnaya-vecherinka","mayskaya-siren","svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const contentBlockCodes = demo.blockOrder.includes("CALENDAR") ? studioBlockOrder : legacy;
@@ -177,6 +177,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "golubaya-gortenziya", "Голубая гортензия"],
     ["EDITORIAL", "mayskaya-siren", "Майская сирень"],
     ["EDITORIAL", "svadebnaya-vecherinka", "Свадебная вечеринка"],
+    ["EDITORIAL", "beloe-tisnenie", "Белое тиснение"],
   ]);
   assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
 });
@@ -196,7 +197,7 @@ test("the public collection shows a different couple on every demo cover", async
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
-  for (const [slug, edition] of [["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","VOLGA"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","RECORD"],["svet","SVET"],["oranzhereya","IRIS"],["vspyshka","FLASH"]]) {
+  for (const [slug, edition] of [["beloe-tisnenie","EMBOSS"],["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","VOLGA"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","RECORD"],["svet","SVET"],["oranzhereya","IRIS"],["vspyshka","FLASH"]]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     assert.equal(editionForSlug(slug), edition);
     assert.equal(fixedSlug(demo.photoComposer.edition), slug);
@@ -219,7 +220,7 @@ test("Zemlyanika keeps its own artwork and uses portraits only in the demo", asy
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 42);
+  assert.equal(editorialThemes.length, 43);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);
@@ -261,4 +262,16 @@ test("Party keeps the guest itinerary when the portrait is removed and has an in
   for (const key of ["partnerOneName","partnerTwoName","blockOrder","timelineEvents","weddingDate"])
     assert.deepEqual(plain[key], data[key]);
   assert.equal(showcase(theme, {}, true).postWeddingHeroImage, "/invitations/party/night.webp");
+});
+
+test("emboss passes the couple’s own fabric palette and outfit images through unchanged", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === "beloe-tisnenie"));
+  const palette = ["#fcfcfc","#da8a93","#b47b52","#43709a","#cec5bb","#efeada","#555258","#080808"];
+  for (const n of [0,1,3,5,6,7,8]) {
+    const data = {...demo, colorPalette:palette.slice(0,n), dressMoodboard:["/portrait.webp"]};
+    const view = toInvitation(data,{},null,"",false,false);
+    assert.deepEqual(view.dress,{colors:palette.slice(0,n),photos:["/portrait.webp"]});
+    assert.ok(view.chapters.includes("DRESS_CODE"));
+  }
 });

@@ -229,7 +229,8 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
           {(scope === "all" || !desktop) && (
             <header className={s.intro}>
               {scope === "all" && <h2>Фото на обложке</h2>}
-              {!hasPhoto && <p>{composer?.edition === "PARTY" ? "Добавьте фото в стеклянное сердце или оставьте обложку с шарами и кольцами."
+              {!hasPhoto && <p>{composer?.edition === "EMBOSS" ? "Добавьте портрет в овальную раму или оставьте монограмму с вашими инициалами."
+                : composer?.edition === "PARTY" ? "Добавьте фото в стеклянное сердце или оставьте обложку с шарами и кольцами."
                 : composer?.edition === "IRIS" ? "Добавьте фото в витражную рамку или оставьте обложку с оранжереей."
                 : composer?.edition === "RECORD" ? "Поместите фото в сердце пластинки или оставьте обложку с кольцами."
                 : composer?.edition === "VOLGA" ? "На компьютере имена появятся слева. Для лиц оставьте правую часть кадра."

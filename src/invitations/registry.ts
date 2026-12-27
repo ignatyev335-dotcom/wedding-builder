@@ -2,6 +2,7 @@ import type { ThemeCode, WeddingBuilderData } from "@/entities/wedding/model";
 
 type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianEdition"|"photoComposer">;
 export const fixedEditions = {
+  EMBOSS:"beloe-tisnenie",
   PARTY:"svadebnaya-vecherinka",
   MINIMAL:"in-frame", WIND:"veter", SVET:"svet", KADR:"eshche-kadr", RECORD:"na-povtore", SWEET:"sladko", RIVIERA:"barhatny-sezon", VOLGA:"siniy-chas", LILAC:"mayskaya-siren", HYDRANGEA:"golubaya-gortenziya",
   MEADOW:"evening-fields", LIMONAIA:"limoni-amalfi", OPERA:"vecher-v-opere", UZOR7:"krasny-uzor",
@@ -13,7 +14,7 @@ const savedAliases = { ORANGERIE:"IRIS", VINYL:"RECORD", BLUE:"VOLGA", AMALFI:"L
 type ComposerEdition = NonNullable<NonNullable<Selection["photoComposer"]>["edition"]>;
 const renderers = {
   RECORD:"record", VOLGA:"volga",
-  PARTY:"party", DUET:"duet", MINIMAL:"duet", KADR:"kadr", LILAC:"lilac", HYDRANGEA:"hydrangea", BLUE:"blue",
+  EMBOSS:"emboss", PARTY:"party", DUET:"duet", MINIMAL:"duet", KADR:"kadr", LILAC:"lilac", HYDRANGEA:"hydrangea", BLUE:"blue",
   RIVIERA:"riviera", SWEET:"sweet", VINYL:"vinyl", SVET:"svet", SEA:"sea",
   FLASH:"flash", IRIS:"iris", ORANGERIE:"orangerie", WIND:"wind", PAPER:"paper", ZEMLYANIKA:"zemlyanika",
   GARDEN:"garden", LIMONAIA:"limonaia", MEADOW:"meadow", OPERA:"opera", UZOR7:"uzor",
@@ -26,7 +27,7 @@ export function isEditorialRenderer(renderer: string): renderer is EditorialRend
   return editorialRenderers.has(renderer);
 }
 
-const inlineReply = new Set<EditorialRenderer>(["iris","record","volga","wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea","lilac","party"]);
+const inlineReply = new Set<EditorialRenderer>(["iris","record","volga","wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea","lilac","party","emboss"]);
 const openDemo = new Set<ComposerEdition>(["GARDEN","FLASH","PAPER","ZEMLYANIKA","IRIS","ORANGERIE","SEA","MEADOW"]);
 
 export function inlineRsvp(renderer: ReturnType<typeof rendererFor>) {

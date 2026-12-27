@@ -18,6 +18,7 @@ const frames: Record<Exclude<CoverEdition, CanvasSlug | undefined>, Ratio> = {
   BLUE: { mobile: "5 / 4", desktop: "1.6" },
   LILAC: { mobile: "4 / 5", desktop: "4 / 5" },
   HYDRANGEA: { mobile: "510 / 530", desktop: "866 / 575" },
+  EMBOSS: { mobile: "223 / 263.5", desktop: "223 / 263.5" },
   RIVIERA: { mobile: "388 / 568", desktop: "384 / 357" },
   SVET: { mobile: "100 / 124", desktop: "52 / 51" },
   WIND: { mobile: "1", desktop: "79 / 59.6" },
@@ -42,6 +43,7 @@ export function coverFrame(edition: CoverEdition, device: CoverDevice, onPhoto =
   if (casket) aspectRatio = book.portraitRatio;
   const borderRadius = edition === "RIVIERA"
     ? mobile ? "50% 50% 0 0 / 35% 35% 0 0" : "50% 50% 0 0 / 36% 36% 0 0"
+    : edition === "EMBOSS" ? "50%"
     : edition === "ZEMLYANIKA" ? "49%" : undefined;
   return { aspectRatio, borderRadius, namePlacement, filter: edition === "FLASH" || edition === "PARTY" || edition === "OPERA" ? "grayscale(1)" : undefined };
 }
