@@ -310,12 +310,12 @@
 @media screen and (prefers-reduced-motion: no-preference) {
   .publicSurface .pending:not(:focus-within, :target, :has(:target)) { opacity: .38; }
   .publicSurface .pending:not(:target, :focus-within, :has(:target, a[href], button, input, select, textarea, summary)) {
-    translate: 0 28px;
+    translate: 0 var(--chapter-rise, 28px);
   }
   .publicSurface .rise, .publicSurface .fade {
     animation: chapter-entry 820ms cubic-bezier(.25, .6, .3, 1);
   }
-  .publicSurface .rise { --chapter-lift: 28px; }
+  .publicSurface .rise { --chapter-lift: var(--chapter-rise, 28px); }
   .publicSurface .fade { animation-duration: 680ms; }
   .publicSurface :is(.fade, .rise):focus-within { opacity: 1 !important; translate: none !important; }
 }

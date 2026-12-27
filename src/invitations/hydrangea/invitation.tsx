@@ -6,11 +6,11 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
-import { Calendar, Countdown, Names } from "../interactive-scenes";
+import { Calendar, Countdown } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
-import { HydrangeaCover } from "./card";
+import { HydrangeaCover, GardenNames } from "./card";
 import { ContactActions } from "../contact-actions";
 import s from "./hydrangea.module.css";
 
@@ -36,7 +36,7 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
     CALENDAR:<div className={s.date}>
       <Calendar date={d.date} layer={part("CALENDAR","picture")} s={s} accentYear/>
     </div>,
-    COUNTDOWN:<Countdown s={s} start={d.startsAt}
+    COUNTDOWN:<Countdown fitDigits s={s} start={d.startsAt}
       title={words("COUNTDOWN","title",d.countdown,!demo)}
       headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>,
     TIMELINE:<div className={s.program}>
@@ -52,10 +52,10 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
       {!!dress.colors.length && <>
         <p {...part("DRESS_CODE","copy")}>{words("DRESS_CODE","copy","Будем рады видеть вас в этих оттенках.")}</p>
         <div className={s.fabrics} {...part("DRESS_CODE","picture")}>
-          {dress.colors.map((color,i)=><span key={i} style={{"--sample":color,"--fold":(i%5)*25+"%"} as CSSProperties}/>)}
+          {dress.colors.map((color,i)=><span key={i} style={{"--sample":color,"--fold":(i%4)*100/3+"%"} as CSSProperties}/>)}
         </div></>}
       {!!dress.photos.length && <div className={s.looks}>{dress.photos.map((src,i)=>
-        <Image key={i} unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/>)}</div>}
+        <figure key={i}><Image unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/></figure>)}</div>}
     </div>,
     MAP:<div className={s.venue}>
       {venue.photo && <div className={s.manor} {...part("MAP","picture")}>
@@ -71,7 +71,7 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
     TRANSFER:<div className={s.transfer}>
       <h2 {...part("TRANSFER","title")}>{heading("TRANSFER","Трансфер")}</h2>
       <div {...part("TRANSFER","copy")}>
-        {travel.time && <span>Автобус отправится в {travel.time} </span>}{travel.from}{travel.details && <p>{travel.details}</p>}
+        {travel.time && <span>Автобус отправится в <time>{travel.time}</time> </span>}{travel.from}{travel.details && <p>{travel.details}</p>}
       </div>
     </div>,
     WISHLIST:<div className={s.wishes}>
@@ -93,7 +93,7 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
     FAQ:<div className={s.faq}>
       <h2 {...part("FAQ","title")}>{heading("FAQ","Вопросы и ответы")}</h2>
       {d.faq.map((q,i)=><details key={i}>
-        <summary {...part("FAQ","caption")}>{q.question}</summary><p {...part("FAQ","copy")}>{q.answer}</p>
+        <summary {...part("FAQ","caption")}><span>{q.question}</span></summary><p {...part("FAQ","copy")}>{q.answer}</p>
       </details>)}
     </div>,
     RSVP:<div className={s.reply}>
@@ -128,7 +128,7 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <div className={s.intro}>
         <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-        <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>
+        <span className={s.sign}><GardenNames layer={part("FOOTER","caption")} couple={couple}/></span>
       </div>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

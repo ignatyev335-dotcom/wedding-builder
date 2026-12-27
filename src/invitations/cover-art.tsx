@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { GardenEdge } from "@/invitations/hydrangea/card";
 import { LemonEdge } from "@/invitations/limonaia/card";
 import { MeadowEdge } from "@/invitations/meadow/card";
 import type { CoverDevice, CoverEdition } from "@/invitations/cover-frame";
@@ -13,11 +14,7 @@ export function CoverArt({ edition, device, pier }: { edition: CoverEdition; dev
     position:"absolute",pointerEvents:"none",width:"100%",left:0,bottom:0,height:"36%",overflow:"hidden",
   }}><Image alt="" src="/invitations/lilac/veil.webp" width={1024} height={970} unoptimized draggable={false}
     style={{width:"100%",height:"auto",mask:"url(/invitations/lilac/veil-mask.svg) center/100% 100% no-repeat"}}/></span>}
-  {edition === "HYDRANGEA" && <span aria-hidden="true" data-lace-window="" style={{
-    position:"absolute",inset:0,pointerEvents:"none",
-    background:device==="mobile" ? "url(/invitations/hydrangea/lace.webp) center top / 100% auto no-repeat"
-      : "url(/invitations/hydrangea/wide.webp) right top / 177.37% auto no-repeat",
-  }}/>}
+  {edition === "HYDRANGEA" && <GardenEdge device={device}/>}
   {edition === "RIVIERA" && <span aria-hidden="true" data-arch-window="" style={{
     position:"absolute",inset:0,pointerEvents:"none",borderRadius:"inherit",boxShadow:"inset 0 0 0 3px #bb843d",
   }}/>}

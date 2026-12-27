@@ -4,284 +4,349 @@
 @font-face{font-family:HydrangeaPrata;src:url(/vowly/landing/Prata-Regular.woff2) format("woff2");font-display:swap}
 
 .page,.card{
-  --ink:#162f50;--cream:#f8f2eb;--blue:#355b82;--pen:Hydrangea,"Times New Roman",serif;
+  --ink:#163550;--blue:#284e79;--gilt:#ae8852;--line:#ba9d6f91;--cream:#fcfaf3;
+  --pen:Hydrangea,"Times New Roman",serif;
   --theme-body:var(--vowly-cover-font-oranienbaum,Georgia,serif);--theme-ink:var(--ink);--theme-text:var(--ink);
+  --theme-bg:var(--cream);--theme-muted:#496078;--theme-accent:var(--blue);
   --paper:url(/invitations/hydrangea/linen.webp);
-  --silk:linear-gradient(115deg,#89a4c1,#d4e0ea 28%,#acbfd2 62%,#7d98b6);
-  --lift:0 .6em 1.3em -.35em #23395566,0 .12em .2em #15284329;
-  --theme-bg:var(--cream);--theme-muted:#435671;--theme-accent:var(--blue);
+  --branch:url(/invitations/hydrangea/garden/branch.webp);
+  --border:url(/invitations/hydrangea/garden/border.webp);
+  --corner:url(/invitations/hydrangea/garden/corner.webp);
+  --stem:url(/invitations/hydrangea/garden/stem.webp);
+  --arch:url(/invitations/hydrangea/garden/arch.webp);
+  --pendant:url(/invitations/hydrangea/garden/pendant.webp);
+  --lift:0 .55em 1.15em -.35em #23395536,0 .09em .2em #15284314;
+  --wash:radial-gradient(ellipse closest-side,#bad5ea99,#d5e5ee55 66%,transparent);
   container:invite / inline-size;isolation:isolate;position:relative;display:block;width:100%;overflow:clip;
-  font:400 18px/1.26 var(--theme-body);text-align:center;letter-spacing:normal;color:var(--ink);
-  background:var(--cream) var(--paper);overflow-wrap:anywhere;hyphens:none;-webkit-text-size-adjust:100%
+  font:400 18px/1.42 var(--theme-body);text-align:center;letter-spacing:normal;color:var(--ink);
+  background:linear-gradient(90deg,#c8e0f32b,transparent 16% 84%,#c8e0f32b),
+    linear-gradient(#fffffc82,#fffffc82),var(--paper) center top/420px auto var(--cream);
+  overflow-wrap:anywhere;hyphens:none;-webkit-text-size-adjust:100%
 }
+/* Fade the motifs in place so the painted edges never slide past each other. */
+.page{--chapter-rise:0px}
 .page :is(section,footer){position:relative;min-width:0;isolation:isolate}
 .page :is(h1,h2,h3,p,ol,figure){margin:0}
 .page :is(button,input,textarea,a,summary):focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .page p{white-space:pre-line;text-wrap:pretty;hyphens:none}
 .page p+p{margin-top:.7em}
 .page :is(h1,h2,h3,span,li,time,details,summary){hyphens:none}
-.page h2,.page .note h1{font:400 12cqw/1.06 var(--pen);letter-spacing:normal;text-wrap:balance;margin:0 auto .25em}
+.page h2,.page .note h1{
+  color:var(--blue);font:400 clamp(36px,11.4cqw,65px)/1.07 var(--pen);
+  letter-spacing:normal;text-wrap:balance;margin:0 auto .32em
+}
 .page h2:first-letter,.page .note h1:first-letter{text-transform:uppercase}
-.page h3{font:400 1.24em/1.15 var(--theme-body);margin-bottom:.24em}
+.page h3{font:400 1.1em/1.35 HydrangeaPrata,serif;margin-bottom:.3em}
 .page :is(summary,button){cursor:pointer}
 .page a{color:inherit;text-underline-offset:.2em}
-.page>a{display:block;color:var(--cream);background:var(--ink);padding:16px;font:500 14px/1.5 "Vowly UI",sans-serif}
+.page>a{display:block;color:var(--blue);padding:16px;font:500 14px/1.5 "Vowly UI",sans-serif}
 .page [data-layer^=decal]{filter:drop-shadow(.15em .24em .2em #12090136)}
+.chapter,.final,.after{container-type:inline-size}
+.chapter>div,.final>div,.after>div{
+  font-size:clamp(17px,4.95cqw,23px);line-height:1.43;position:relative;isolation:isolate;
+  margin-inline:auto;max-width:620px
+}
+/* Only a transparent wash reaches a chapter's edge. The paper never starts over. */
+.chapter:before,.final:before,.after:before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
+  background:var(--tint,none);mask-image:linear-gradient(transparent,black min(23%,130px) max(77%,100% - 130px),transparent)
+}
+.page [data-vowly-block=CALENDAR],.page [data-vowly-block=TIMELINE],.page [data-vowly-block=RSVP]{
+  --tint:var(--wash) center/155% 120% no-repeat
+}
+.page [data-vowly-block=GALLERY],.page [data-vowly-block=WISHLIST],.page [data-vowly-block=COUNTDOWN]{
+  --tint:var(--wash) -75cqw center/110cqw 100% no-repeat,var(--wash) 69cqw center/105cqw 100% no-repeat
+}
+.page :is(.chapter,.final,.after) :is(div,figure,h2):before,
+.page :is(.chapter,.final,.after) :is(div,figure,h2):after{pointer-events:none}
 
-/* The photograph sits behind the openwork edge. Nothing is stretched to fill a different crop. */
-.hero,.scene{display:block;position:relative;width:100%;isolation:isolate}
-.scene{aspect-ratio:510/1024;--front:url(/invitations/hydrangea/paper.webp)}
-.scene[data-portrait=true]{--front:url(/invitations/hydrangea/lace.webp)}
-.scene:before,.manor:after,.locket:after{
-  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:var(--front) center/100% auto no-repeat
+/* The editor renders this same edge over the two native cover crops. */
+.hero,.scene,.frame,.crop{display:block;position:relative;width:100%}
+.scene{isolation:isolate}
+.frame{aspect-ratio:510/530}
+.crop,.edge{position:absolute;inset:0;pointer-events:none}
+.crop{overflow:hidden}
+.crop img{width:100%;height:100%;display:block}
+.crop img:first-child:not(:only-child){display:none}
+.edge{display:block}
+.edge:before,.edge:after,.scene[data-portrait=false]:before,.scene[data-portrait=false]:after{
+  position:absolute;content:"";pointer-events:none;background:center/contain no-repeat
 }
-/* Keep the left point on the edge of the crop while lowering the flowers at the right. */
-@container invite (width < 760px){
-  .scene[data-portrait=true]:before{transform-origin:0 51.76%;transform:skewY(3deg)}
-  .page .scene[data-portrait=true]{
-    aspect-ratio:510/1074;background:var(--front) center bottom/100% auto no-repeat
-  }
-  .page .scene[data-portrait=true]:before{
-    aspect-ratio:510/1024;bottom:auto;mask-image:linear-gradient(black 68%,transparent 73%)
-  }
+.edge:before{width:34%;aspect-ratio:516/754;left:-9%;bottom:-17%;background-image:url(/invitations/hydrangea/garden/border.webp);transform:rotate(21deg)}
+.edge:after{width:38%;aspect-ratio:1;right:-6%;bottom:-6%;background-image:url(/invitations/hydrangea/garden/corner.webp)}
+.crop{mask-image:linear-gradient(black 74%,transparent)}
+.edge[data-device=mobile]{background:linear-gradient(transparent 74%,#fdfaf4)}
+.edge[data-device=mobile],.edge[data-device=desktop]{overflow:hidden}
+.intro,.seal,.headline,.page .headline{display:block;position:relative;padding:0;margin:0 auto}
+.intro{width:83%;color:#21456e}
+.label{
+  color:var(--blue);display:block;text-wrap:balance;margin:0 auto 4cqw;
+  font:400 min(3.03cqw,17px)/1.5 HydrangeaPrata,serif;letter-spacing:.13em;text-transform:uppercase
 }
-.scene{overflow:clip}
-.frame{display:block;position:absolute;inset:0 0 auto;aspect-ratio:510/530;overflow:hidden;background:#d3d9dc}
-.frame img{width:100%;height:100%;display:block}
-.frame img:first-child:not(:only-child){display:none}
-.intro,.seal{position:absolute;z-index:2;translate:-50% -50%;width:82%;left:49%;top:50.5%}
-.seal{display:grid;place-content:center;top:23.4%;left:48%;color:#767579;font:400 14cqw/.57 var(--pen);text-shadow:1px 1px white}
-.seal span:first-child{margin-left:-4cqw}
-.seal span+span{margin-right:-4cqw}
+.scene[data-portrait=true] .intro{padding-top:9cqw}
 .scene[data-portrait=true] .seal{display:none}
-.scene[data-portrait=true] .intro{top:68%;left:46.5%;width:78%}
-.page .headline,.headline{display:block;width:100%;padding:0;margin:0}
-.names{display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;width:100%;font:400 22cqw/.86 var(--pen);letter-spacing:normal}
+.headline,.sign{display:block;container-type:inline-size}
+.names{--signature:25.65cqw;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;width:100%;font:400 var(--signature)/.91 var(--pen);letter-spacing:normal}
 .names>span{display:block;width:max-content;white-space:nowrap;line-height:inherit}
-.names .and{font-size:.6em;line-height:.85}
-.label{font-size:3.3cqw;letter-spacing:.1em;display:block}
+.names .and{
+  font-size:.51em;line-height:.96;color:#9b7443;display:flex;align-items:center;gap:.44em
+}
+.names .and:before,.names .and:after{
+  content:"";width:1.15em;height:1px;background:linear-gradient(90deg,transparent,#ae8852)
+}
+.names .and:after{transform:rotate(180deg)}
+.scene[data-portrait=false]{padding:14cqw 0 6cqw;background:var(--wash) top/115% 75% no-repeat}
+.scene[data-portrait=false]:before{width:47%;aspect-ratio:516/754;left:-12%;top:-5cqw;background-image:var(--border);transform:rotate(16deg)}
+.scene[data-portrait=false]:after{width:41%;aspect-ratio:507/720;right:-10%;top:-3cqw;background-image:var(--branch);transform:rotate(-12deg)}
+.seal{
+  display:flex;align-items:center;justify-content:center;aspect-ratio:1;width:36%;margin-bottom:13%;
+  background:url(/invitations/hydrangea/garden/monogram.webp) center/contain no-repeat;
+  color:var(--blue);font:400 11cqw/1 var(--pen)
+}
+.seal span:first-child{margin:-.2em -.12em 0 0}
+.seal span+span{margin-top:.23em}
 .card,.card .hero{height:100%}
 .card .hero{display:grid;align-content:center;overflow:hidden;container:thumbnail / size}
-/* The thumbnail crops the paper, not the top of the photograph. */
-@container thumbnail (aspect-ratio > .51){
-  .card .scene[data-portrait=true] .frame{
-    top:calc(50% - 50cqh);width:100%;height:calc(50cqh - 4cqw)
-  }
-  .card .scene[data-portrait=true]:before{
-    transform:translateY(-7.5cqw) skewY(5deg) scaleY(.88);
-    mask-image:linear-gradient(black 68%,transparent 75%)
-  }
-}
-@container thumbnail (aspect-ratio >= .67){
-  .card .scene[data-portrait=true]:before{transform:translateY(-7.5cqw) skewY(7deg) scaleY(.78)}
-}
-[data-editor-theme] .card .intro{top:66.5%}
-[data-editor-theme] .card .names{font-size:18cqw}
-[data-editor-theme] .card .scene[data-portrait=false] .intro{top:51%}
-
-@container invite (width >= 760px){
-  .scene{aspect-ratio:1536/619;--front:url(/invitations/hydrangea/stationery.webp)}
-  .scene[data-portrait=true]{aspect-ratio:1536/660;--front:url(/invitations/hydrangea/wide.webp)}
-  .frame{inset:0 0 auto auto;width:56.38%;aspect-ratio:866/575}
-  .frame img:first-child:not(:only-child){display:block}
-  .frame img+img{display:none}
-  .intro{left:50%;top:61.5%;width:52%}
-  .scene[data-portrait=true] .intro{left:29%;top:50.4%;width:32%}
-  .seal,.scene[data-portrait=true] .seal{display:grid;top:25%;left:50%;font-size:5.5cqw}
-  .scene[data-portrait=true] .seal{top:18%;left:30.6%;font-size:4.7cqw}
-  .seal span:first-child{margin-left:-1.6cqw}
-  .seal span+span{margin-right:-1.6cqw}
-  .names{font-size:8cqw;line-height:.78}
-  .label{font-size:1.4cqw}
+.card .scene{display:flex;flex-direction:column;justify-content:center;height:100cqh}
+.card .scene[data-portrait=true] .frame{height:min(104cqw,59cqh);aspect-ratio:auto;flex:none}
+.card .scene[data-portrait=true] .intro{margin:auto;padding-top:3cqh}
+.card .names{--signature:min(25.3cqw,14.7cqh)}
+.card .label{display:none}
+.card .scene[data-portrait=false]{padding:0}
+.card .scene[data-portrait=false] .seal{margin-bottom:10%}
+@container thumbnail (aspect-ratio > .58){
+  .card .edge:before{width:31%;bottom:-20%}
+  .card .edge:after{width:33%;bottom:-10%}
 }
 
-/* Fixed illustrated edges and a flexible centre of unprinted paper. */
-.chapter,.final,.after{container-type:inline-size}
-.page .hero:has(+ [data-vowly-block=WELCOME]) .scene{mask-image:linear-gradient(black 93%,transparent)}
-.page .hero:has(+ [data-vowly-block=WELCOME]),.page .hero+[data-vowly-block=WELCOME]{
-  background:linear-gradient(100deg,#91a8c3,#c6d6e7 42%,#9fb5cd 78%,#c2d0df)
-}
-.page .hero+[data-vowly-block=WELCOME] .welcome:after{mask-image:linear-gradient(transparent,black 10cqw)}
-.chapter>div,.final>div,.after>div{font-size:clamp(16px,5.15cqw,26px);line-height:1.34}
-.welcome{
-  position:relative;isolation:isolate;display:grid;align-content:center;
-  padding:40cqw 13% 51cqw;min-height:123cqw
+/* Opening: a letter on unbroken paper, ending at the water's edge. */
+.chapter .welcome{max-width:none;padding-top:4cqw}
+.welcome:before{
+  display:block;content:"";width:min(53%,262px);aspect-ratio:474/254;margin:0 auto 2cqw;
+  background:url(/invitations/hydrangea/garden/ribbon.webp) center/contain no-repeat
 }
 .welcome:after{
-  content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;
-  border-image:url(/invitations/hydrangea/letter.webp) 212 0 310 fill / 41.82cqw 0 61.14cqw
+  content:"";display:block;width:111%;margin:1cqw 0 0 -5.5%;aspect-ratio:1700/550;
+  background:url(/invitations/hydrangea/garden/lake.webp) center/contain no-repeat;
+  mask-image:linear-gradient(transparent,black 10% 88%,transparent)
 }
-.welcome:before{
-  content:"";position:absolute;top:3cqw;left:50%;width:min(17%,92px);aspect-ratio:1;
-  transform:translateX(-50%) rotate(18deg);background:center/contain no-repeat url(/invitations/hydrangea/brooch.webp);
-  filter:drop-shadow(0 .21em .12em #1723404d);pointer-events:none
-}
-.page .welcome h2{font-size:11.2cqw;margin-bottom:.21em}
-.chapter .welcome{font-size:clamp(16px,4.95cqw,25px)}
-.date{padding:9cqw 6% 11cqw}
+.page .welcome h2{width:min(84%,730px);font-size:clamp(34px,10.6cqw,62px)}
+.page .welcome p{max-width:min(79%,36ch);margin-inline:auto}
+.date{padding:10% 8% 7%}
 .month{
-  position:relative;padding:8% 6% 6%;border-radius:50% 50% 6% 6% / 25% 25% 5% 5%;
-  background:linear-gradient(154deg,#ffffffe0,transparent 65%,#c8d6e78c),var(--paper);
-  box-shadow:inset 0 0 0 1px #8c9fb5,inset 0 0 0 4px #fffaf4,inset 0 0 0 5px #93a6bc,
-    0 3px #fffaf4,0 5px #93a5b8,0 7px #fffbf6,var(--lift)
+  position:relative;padding:18% 7% 6%;border-radius:50% 50% 6% 6% / 30% 30% 5% 5%;
+  background:linear-gradient(154deg,#fffffff2,#fffdf8d9 65%,#eef3f8dc),var(--paper);
+  box-shadow:inset 0 0 0 1px #b79459,inset 0 0 0 5px #fffdf6,inset 0 0 0 6px var(--line),
+    0 3px #fffaf4,0 4px #c5b99e,0 6px #fffbf6,var(--lift)
 }
 .month:before{
-  content:"";display:block;width:52%;margin:0 auto 2%;aspect-ratio:507/120;
-  background:center/contain no-repeat url(/invitations/hydrangea/ornament.webp);mix-blend-mode:multiply;
-  filter:brightness(1.11) contrast(1.15)
+  position:absolute;content:"";width:119%;aspect-ratio:1018/330;top:-3%;left:-9.5%;
+  background:center/contain no-repeat var(--arch)
 }
-.page .month h2{color:var(--blue);font-size:11.5cqw;line-height:1.05}
-.month em{font:400 .57em/1 HydrangeaPrata,serif;margin-left:.15em}
-.month table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:5.15cqw;font-variant-numeric:tabular-nums}
-.month :is(th,td){padding:0;text-align:center;line-height:1;height:1.88em;border:none;background:none;color:inherit}
-.month thead{border-block:1px solid #91a6be}
-.month th{font-weight:400;font-size:.86em;height:1.95em;color:var(--blue)}
+.page .month h2{font-size:clamp(35px,10.7cqw,65px);margin-bottom:.2em}
+.month em{font:400 .52em/1 HydrangeaPrata,serif;margin-left:.08em}
+.month table{table-layout:fixed;border-collapse:collapse;width:100%;font-size:clamp(16px,5.25cqw,28px);font-variant-numeric:tabular-nums}
+.month :is(th,td){padding:0;text-align:center;line-height:1;height:1.82em;border:none;background:none;color:inherit}
+.month thead{border-block:1px solid var(--line)}
+.month th{font-weight:400;font-size:.81em;height:2.05em;color:var(--blue)}
 .month [aria-current=date]{position:relative;isolation:isolate;color:#fff}
 .month [aria-current=date]:before{
-  content:"";position:absolute;inset:0;margin:auto;z-index:-1;width:1.85em;aspect-ratio:1;border-radius:50%;
-  background:center/contain no-repeat url(/invitations/hydrangea/collar.webp),radial-gradient(circle,#34587d 56%,transparent 58%);
+  content:"";position:absolute;inset:0;margin:auto;z-index:-1;width:1.92em;aspect-ratio:1;
+  background:center/contain no-repeat var(--pendant);
   filter:drop-shadow(.02em .08em .06em #18294d73)
 }
-.page .count{padding:10cqw 5% 5cqw}
-.page .count h2{font-size:10cqw;line-height:1.12}
-.lamps{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1%;line-height:1;
-  font-variant-numeric:lining-nums tabular-nums;margin:5cqw -2% 0
-}
-.lamps>div{font-size:19.2cqw}
-.lamps strong{
-  aspect-ratio:1;display:grid;place-items:center;padding-top:.12em;
-  font-family:HydrangeaPrata,serif;font-weight:400;white-space:nowrap;color:#fff9f1;
-  background:center/contain no-repeat url(/invitations/hydrangea/collar.webp),
-    radial-gradient(circle,#436a92 10%,#233f63 50%,#132948 54%,transparent 56%);
-  filter:drop-shadow(.02em .14em .11em #162b4870)
-}
-.lamps span{display:block;margin-top:.38em;font:400 max(13px,4.05cqw)/1.1 var(--theme-body)}
-.count:after,.transfer:after,.transfer:before{
-  content:"";width:57%;aspect-ratio:275/60;display:block;margin:4% auto 0;
-  background:url(/invitations/hydrangea/rule.webp) center/contain no-repeat;mix-blend-mode:multiply
-}
+
+/* A bound print album; all controls still belong to the live gallery. */
 .page [data-vowly-block=GALLERY]>div{
-  width:100%;max-width:none;padding:26cqw 7% 31cqw;
-  border-image:url(/invitations/hydrangea/story.webp) 198 0 166 fill / 39cqw 0 32.7cqw
+  width:100%;max-width:640px;padding:6% 8% 7%;position:relative
 }
-.page [data-vowly-block=GALLERY] h2{margin-bottom:.4em;font-size:12cqw}
-.page [data-vowly-block=GALLERY] [data-story]{margin:.75em auto 0;max-width:92%}
+.page [data-vowly-block=GALLERY] h2{margin-bottom:.49em}
+.page [data-vowly-block=GALLERY] [data-story]{margin:.75em auto 0;max-width:min(100%,36ch)}
+.page [data-vowly-block=GALLERY] [data-layer=picture]{position:relative}
+.page [data-vowly-block=GALLERY] [data-layer=picture]:before{
+  content:"";position:absolute;z-index:2;right:-11%;top:-12%;width:30%;aspect-ratio:507/720;
+  background:center/contain no-repeat var(--branch);transform:rotate(12deg)
+}
 .page [data-vowly-block=GALLERY] [data-composition=mosaic][data-count="3"]{
   aspect-ratio:.79;grid-template-columns:1fr 1fr;grid-template-rows:2.4fr 1fr;gap:4%
 }
 .page [data-vowly-block=GALLERY] [data-composition=mosaic][data-count="3"]>button:first-child{grid-row:1;grid-column:span 2}
 .page [data-vowly-block=GALLERY] [data-composition=mosaic]>button{
-  outline:1px solid #7691a8;outline-offset:3px;box-shadow:0 0 0 3px #fffaf3,var(--lift)
+  outline:1px solid var(--line);outline-offset:3px;box-shadow:0 0 0 4px #fffef9,var(--lift)
 }
 .page [data-vowly-block=GALLERY] [data-composition=mosaic]>button:focus-visible{outline:3px solid var(--blue)}
-.page [data-vowly-block=GALLERY] [data-composition=mosaic]>button:first-child:after{
-  content:"";position:absolute;inset:0;pointer-events:none;
-  background:linear-gradient(135deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) top left,
-    linear-gradient(225deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) top right,
-    linear-gradient(45deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) bottom left,
-    linear-gradient(315deg,#a4a8aa,white 42%,#9e9ea1 49%,transparent 50%) bottom right;
-  background-size:min(9cqw,44px) min(9cqw,44px);background-repeat:no-repeat
+.page [data-vowly-block=GALLERY] [data-composition=mosaic]>button:first-child{border-radius:49% 49% 2px 2px / 36% 36% 2px 2px}
+.page [data-vowly-block=GALLERY] [data-composition=mosaic]>button:nth-child(2){transform:rotate(-3deg)}
+.page [data-vowly-block=GALLERY] [data-composition=mosaic]>button:nth-child(3){transform:rotate(2deg)}
+.page [data-vowly-block=GALLERY] button:has(svg):not(dialog button){border-color:#b9a17c;color:var(--blue)}
+.page [data-vowly-block=GALLERY] button:has(svg):hover:not(dialog button){background:var(--blue);color:#fff}
+.venue{padding:5% 0 9%;background:var(--wash) center 5%/120% 68% no-repeat}
+.manor{position:relative;width:100%;aspect-ratio:1.55;margin-bottom:4%}
+.manor img{
+  position:absolute;inset:1% 14%;width:72%;height:95%;object-fit:cover;
+  border-radius:50% 50% 3% 3% / 52% 52% 5% 5%;outline:1px solid var(--gilt);outline-offset:4px;
+  box-shadow:0 0 0 6px var(--cream),var(--lift)
 }
-.page [data-vowly-block=TIMELINE]{
-  color:var(--cream);background:linear-gradient(130deg,#304e70,#183450 65%,#253f5a),var(--paper);
-  background-blend-mode:multiply;box-shadow:inset 0 0 1.7em #0d203947
+.manor:after{
+  position:absolute;content:"";bottom:-2%;left:-6%;width:112%;aspect-ratio:1024/571;
+  background:center/contain no-repeat url(/invitations/hydrangea/garden/gates.webp)
 }
-.program{padding:9cqw 9% 11cqw}
-.program h2:before,.faq h2:before{
-  display:block;content:"";width:57%;aspect-ratio:250/57;margin:0 auto .24em;
-  background:url(/invitations/hydrangea/sprig.webp) center/contain no-repeat;mix-blend-mode:multiply
+.address{padding:0 10%}
+.page .address p{font-size:max(16px,.96em)}
+.address [data-layer=action]{margin:1em auto 0;max-width:20em}
+.page .address [data-layer=action] a[data-map-route]{width:100%;font-size:.92em}
+.address:only-child:before{
+  content:"";display:block;width:100%;aspect-ratio:2.9;margin-bottom:4%;
+  background:var(--arch) center/contain no-repeat
 }
-.program h2:before{filter:grayscale(1) invert(1) brightness(1.7);mix-blend-mode:screen}
-.program ol{position:relative;list-style:none;padding:0;text-align:left}
+
+/* The silk cord grows with the rows, not with the image. */
+.program{padding:3% 13% 9% 8%}
+.program:after{
+  content:"";position:absolute;right:5%;top:46%;width:min(65cqw,320px);aspect-ratio:950/196;z-index:-1;
+  background:url(/invitations/hydrangea/garden/bough.webp) center/contain no-repeat;
+  transform-origin:right center;transform:rotate(-82deg) translateX(48%)
+}
+.program h2:before{
+  display:block;content:"";width:min(28%,132px);aspect-ratio:385/374;margin:0 auto .21em;
+  background:url(/invitations/hydrangea/garden/watch.webp) center/contain no-repeat;transform:rotate(-10deg)
+}
+.program ol{position:relative;list-style:none;padding:0;text-align:left;margin:0 auto;max-width:480px}
 .program li{
-  display:grid;grid-template-columns:21% auto minmax(0,1fr);align-items:center;gap:5%;
-  min-height:3.3em;padding:.57em 0;line-height:1.16
+  --icon:min(16cqw,76px);display:grid;grid-template-columns:var(--icon) 3.1em minmax(0,1fr);
+  align-items:center;gap:5%;min-height:3.58em;padding:.57em 0;line-height:1.19;position:relative
 }
-.program li+li{border-top:1px solid #aebed452}
-.program time{font:400 1.02em/1 HydrangeaPrata,serif;color:#e3ecf8;white-space:nowrap}
-.program li:not(:has(.symbol)){grid-template-columns:auto minmax(0,1fr)}
+.program li:not(:last-child):before,.program li:not(:first-child):after{
+  content:"";position:absolute;top:50%;bottom:0;left:calc(var(--icon)/2 - 1.5px);width:3px;
+  background:linear-gradient(90deg,#859ebd,#d8e6f4,#647e9c);z-index:-1
+}
+.program li:not(:first-child):after{top:0;bottom:50%}
+.program time{position:static;font:400 1em/1 HydrangeaPrata,serif;color:#25496f;white-space:nowrap;grid-column:2}
+.program li:not(:has(.symbol)):not(:first-child):after{bottom:calc(50% + 5px)}
+.program li:not(:has(.symbol)) time:before{
+  content:"";position:absolute;left:calc(var(--icon)/2 - 5px);top:calc(50% - 5px);
+  width:10px;height:10px;transform:rotate(45deg);background:#faf6ec;border:1px solid var(--gilt)
+}
 .program li span{overflow-wrap:anywhere;min-width:0}
 .symbol{
-  display:grid;place-items:center;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(circle,#fffdf9 47%,#c6d6e8 66%,#fdfaf2 69%);
-  box-shadow:inset 0 0 0 1px #fffdf7,0 .2em .4em #061d36a3
+  display:grid;place-items:center;aspect-ratio:1;border-radius:50%;background:#fffdfa;
+  box-shadow:0 0 0 2px #fdfcf8,0 0 0 3px var(--line),0 .12em .26em #2339552e
 }
 .symbol :is(i,img,svg){display:block;width:100%;height:100%;object-fit:contain}
 .symbol svg{color:var(--ink)}
-.dress{
-  padding:45cqw 8% 18cqw;min-height:90cqw;
-  border-image:url(/invitations/hydrangea/dress.webp) 270 0 113 fill / 53.25cqw 0 22.29cqw
+
+.chapter .dress{padding:5% 7% 9%;font-size:clamp(16px,4.8cqw,22px)}
+.dress h2:before{
+  content:"";display:block;width:36%;aspect-ratio:860/604;margin:0 auto 1%;
+  background:url(/invitations/hydrangea/garden/bow.webp) center/contain no-repeat;filter:drop-shadow(.02em .08em .06em #18294d38)
 }
-.chapter .dress{font-size:clamp(16px,4.9cqw,22px)}
-.fabrics,.looks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:4%}
-.fabrics>span{position:relative;isolation:isolate;width:25%;aspect-ratio:291/400;background:url(/invitations/hydrangea/satin.webp) var(--fold) center/500% auto no-repeat}
-.fabrics>span:after{content:"";position:absolute;inset:16.5% 14.5% 17%;border-radius:50%;background:var(--sample);mix-blend-mode:hard-light}
-.looks{gap:1em}
-.looks img{
-  width:44%;height:auto;aspect-ratio:.69;object-position:top;object-fit:cover;
-  box-shadow:0 0 0 3px #fffdf6,var(--lift);outline:1px solid #8195ac;outline-offset:3px
+.dress p{max-width:27ch;margin:auto}
+.fabrics,.looks{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:5%}
+.fabrics>span{
+  --silk:url(/invitations/hydrangea/garden/silks.webp);position:relative;isolation:isolate;width:23%;aspect-ratio:384/640;
+  transform:rotate(-4deg);filter:drop-shadow(0 .19em .11em #5339174d)
 }
+.fabrics>span:nth-child(even){transform:rotate(4deg)}
+.fabrics>span:nth-child(3n){transform:rotate(1deg)}
+.fabrics>span:before{
+  content:"";position:absolute;inset:0;background:var(--sample) var(--silk) var(--fold) center/400% auto no-repeat;
+  background-blend-mode:overlay;mask:var(--silk) var(--fold) center/400% auto no-repeat
+}
+.fabrics>span:after{
+  content:"";position:absolute;left:42%;top:13%;width:16%;aspect-ratio:1;border-radius:50%;
+  background:radial-gradient(circle at 34% 26%,white 8%,#f8ead2 30%,#aea699 63%,#fff5dc 77%);
+  box-shadow:.04em .07em .11em #221e1bb0
+}
+.looks{gap:.9em}
+.dress .looks{justify-content:space-evenly;gap:1.1em 4%;margin-top:8%}
+.looks img,.looks figure{display:block;width:44%;position:relative}
+.looks figure img,.looks>img{
+  width:100%;height:auto;aspect-ratio:.69;object-position:top;object-fit:cover;
+  box-shadow:0 0 0 4px #fffdf6,var(--lift);outline:1px solid #bba67c;outline-offset:3px
+}
+.looks>img{width:44%}
 .dress .looks img{border-radius:50% 50% 2px 2px / 31% 31% 2px 2px}
-.dress .looks img:only-child{width:63%}
-.venue{padding:6% 3% 10%}
-.manor,.locket{position:relative;width:100%;aspect-ratio:507/521;--front:url(/invitations/hydrangea/manor.webp)}
-.manor img{position:absolute;left:1%;top:2%;width:98%;height:79%;object-fit:cover}
-.address{padding:0 5%}
-.page .address h2{position:relative}
-.page .address p{font-size:max(16px,.96em)}
-.address [data-layer=action]{margin:1em auto 0;max-width:24em}
-.count:after,.transfer:after{mask-image:radial-gradient(ellipse closest-side,black 73%,transparent 100%)}
-.transfer{padding:5cqw 10% 8cqw}
-.transfer:before{
-  width:36%;aspect-ratio:159/99;margin:0 auto 2%;
-  background-image:url(/invitations/hydrangea/coach.webp)
+.dress .looks figure:only-child{width:60%}
+.dress .looks figure:nth-child(odd){transform:rotate(-3deg)}
+.dress .looks figure:nth-child(even){transform:rotate(3deg)}
+.dress .looks figure:after{
+  content:"";position:absolute;width:60%;aspect-ratio:1;bottom:-6%;left:-17%;
+  background:center/contain no-repeat var(--corner);transform:scaleX(-1)
 }
-.transfer p{margin-top:.65em}
-.wishes{padding:45cqw 12% 31cqw;border-image:url(/invitations/hydrangea/gift.webp) 214 0 144 fill / 42.21cqw 0 28.4cqw}
-.page .host{padding:10cqw 8% 7cqw}
-.page .host h2{font-size:11.2cqw}
-.page .host h3{margin:.35em auto .45em;font:400 1.3em/1.28 HydrangeaPrata,serif}
+.dress .looks figure:nth-child(even):after{left:auto;right:-17%;transform:none}
+.wishes{padding:8% 10%;background:var(--wash) center/120% 100% no-repeat}
+.wishes:before{
+  display:block;content:"";width:min(48%,184px);aspect-ratio:393/399;margin:0 auto 4%;
+  background:center/contain no-repeat url(/invitations/hydrangea/garden/gift.webp)
+}
+.wishes p{max-width:34ch;margin-inline:auto}
+.page .host{padding:7% 8% 5%}
+.page .host h3{margin:.5em auto .45em}
 .locket{
-  aspect-ratio:507/268;--front:url(/invitations/hydrangea/locket.webp);margin:0 auto 2%;
-  mask-image:radial-gradient(ellipse,#000 58%,transparent 73%)
+  width:43%;max-width:220px;aspect-ratio:1;position:relative;margin:3% auto;
+  background:url(/invitations/hydrangea/garden/monogram.webp) center/contain no-repeat
 }
-.locket img{position:absolute;left:30%;top:6%;width:40%;height:87%;object-fit:cover}
+.locket img{position:absolute;left:14%;top:14%;width:72%;height:72%;border-radius:50%;object-fit:cover;z-index:-1}
+.locket:before,.locket:after{
+  position:absolute;content:"";left:-57%;top:12%;height:95%;aspect-ratio:431/732;
+  background:var(--stem) center/contain no-repeat;transform:rotate(-35deg)
+}
+.locket:after{left:auto;right:-57%;transform:scaleX(-1) rotate(-35deg)}
 .contacts{justify-content:center;gap:.8em}
 .page .contacts :is(button,a){
-  color:var(--blue);background:#fffaf4;border:1px solid #758eaa;border-radius:50%;
-  width:2.55em;height:2.55em;min-width:44px;min-height:44px;
+  color:var(--blue);background:#fffaf4;border:1px solid #b6986c;border-radius:50%;
+  width:2.55em;height:2.55em;min-width:46px;min-height:46px;
   box-shadow:inset 0 0 0 3px #fffdf9,inset 0 0 0 4px #b1c2d5,0 .13em .35em #29446130
 }
 .page .contacts :is(button,a):hover{color:white;background:var(--blue)}
-.faq{padding:9cqw 8%}
-.faq h2:before{width:72%;background-image:url(/invitations/hydrangea/ornament.webp);aspect-ratio:507/120}
-.page :is(.faq,.reply)>h2{font-size:10.9cqw;margin-bottom:.43em}
-.faq details{text-align:left;border-bottom:1px solid #91a4bc;padding:.1em 0}
-.faq details:first-of-type{border-top:3px double #91a4bc}
+.page .transfer{max-width:none;padding:6% 0 8%}
+.transfer:before{
+  content:"";display:block;width:106%;margin-left:-3%;aspect-ratio:1024/503;
+  background:url(/invitations/hydrangea/garden/path.webp) center/contain no-repeat;
+  mask-image:linear-gradient(transparent,black 16% 86%,transparent)
+}
+.transfer h2:before{
+  display:block;content:"";width:48%;aspect-ratio:468/240;margin:-10% auto 5%;position:relative;
+  background:url(/invitations/hydrangea/garden/car.webp) center/contain no-repeat;filter:drop-shadow(0 .08em .08em #624d4240)
+}
+.transfer>div{max-width:min(78%,31ch);margin:auto}
+.transfer p{margin-top:.65em}
+.transfer time{font:400 .95em HydrangeaPrata,serif;color:var(--blue);white-space:nowrap}
+
+.faq{padding:10% 8% 7%}
+.faq h2:before{
+  content:"";display:block;width:64%;aspect-ratio:735/151;margin:0 auto .38em;
+  background:url(/invitations/hydrangea/garden/flourish.webp) center/contain no-repeat
+}
+.page :is(.faq,.reply)>h2{font-size:clamp(34px,10.4cqw,58px);margin-bottom:.49em}
+.faq details{text-align:left;border-bottom:1px solid var(--line);padding:.1em 0}
+.faq details:first-of-type{border-top:1px solid var(--line)}
 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.7em 0;list-style:none;min-height:46px}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary:after{
-  content:"+";display:grid;place-items:center;flex:none;width:1.42em;aspect-ratio:1;
+  content:"+";display:grid;place-items:center;flex:none;width:1.55em;aspect-ratio:1;
   font:400 1em/1 Georgia,serif;color:var(--blue);border:1px solid #9aacc4;border-radius:50%
 }
 .faq details[open] summary:after{content:"−";color:white;background:var(--blue)}
 .faq details p{padding:0 7% 5% 0;font-size:max(16px,.95em);color:var(--blue)}
-/* A reply slip pinned to the silk. Only the choice groups receive selection marks. */
-.page [data-vowly-block=RSVP]{background:var(--silk)}
-.reply{padding:12cqw 5% 8cqw;position:relative;isolation:isolate}
+/* A return envelope and a flexible reply insert. */
+.reply{padding:5% 6% 8%}
 .reply:before{
-  content:"";position:absolute;inset:10cqw 4% 7cqw;z-index:-1;pointer-events:none;
-  background:var(--cream) var(--paper);outline:1px solid #879eb6;outline-offset:-6px;
-  box-shadow:inset 0 0 0 3px #fffaf5,inset 0 0 0 4px #b1bbc2,0 .16em #d9d3cd,var(--lift)
+  content:"";position:absolute;inset:calc(min(23cqw,140px)) 5% 2%;z-index:-1;pointer-events:none;
+  background:linear-gradient(#fffdf7db,#fffefae0),var(--paper);outline:1px solid #c1a06f;outline-offset:-6px;
+  border-radius:5px;box-shadow:0 0 0 1px #cbb994,0 4px #fcf8ef,0 5px #cbb994,var(--lift)
 }
 .reply:after{
-  content:"";position:absolute;top:2cqw;left:42%;width:16%;aspect-ratio:1;pointer-events:none;
-  background:url(/invitations/hydrangea/brooch.webp) center/contain no-repeat;
-  filter:drop-shadow(0 .15em .13em #10294d66)
+  content:"";position:absolute;top:calc(min(23cqw,140px) - 5px);left:0;right:0;height:18cqw;max-height:106px;z-index:-1;
+  background:var(--branch) left top/20% auto no-repeat;transform:scaleX(-1)
 }
-.page .reply>h2{font-size:10.1cqw;margin:0 auto .36em;padding:9cqw 6% 0}
-.reply>[data-layer=copy]{padding:0 6% 7cqw}
+.reply>h2:before,.note h1:before{
+  content:"";display:block;width:min(53%,210px);aspect-ratio:429/337;margin:0 auto .19em;
+  background:url(/invitations/hydrangea/garden/envelope.webp) center/contain no-repeat;
+  filter:drop-shadow(0 .08em .06em #4a2d1633)
+}
+.page .reply>h2{margin:0 auto .37em;padding:0 6%}
+.reply>[data-layer=copy]{padding:0 7% 6%}
 .page .reply :global(.rsvp-form){
   width:100%;margin:auto;padding:0;min-width:0;grid-template-columns:minmax(0,1fr);gap:1em;
   font:400 clamp(17px,4.7cqw,21px)/1.28 var(--theme-body);text-align:left;color:var(--ink);
@@ -339,13 +404,12 @@
 .page .reply :global(.rsvp-navigation) button:last-child,.page .address [data-layer=action] a[data-map-route]{
   display:flex;align-items:center;justify-content:center;gap:.45em;width:100%;min-height:48px;
   color:white;background:linear-gradient(110deg,#3b5774,#254463);padding:.6em .7em;margin:0;
-  font:400 1em/1.2 var(--theme-body);text-decoration:none;border:4px double var(--cream);border-radius:8px;
-  outline:1px solid #425675;box-shadow:0 3px 6px #2c39492b
+  font:400 1em/1.2 var(--theme-body);text-decoration:none;border:4px double var(--cream);border-radius:28px;
+  outline:1px solid #af9066;box-shadow:0 3px 6px #2c39492b
 }
 .page .reply :global(.rsvp-navigation) button:last-child:enabled:hover,.page .address [data-layer=action] a[data-map-route]:hover{background:#1b3653;color:white}
 .note,.page .reply:has(:global(.rsvp-success),:global(.rsvp-form)>p[role=status]){
-  padding:38cqw 13% 35cqw;min-height:99cqw;
-  border-image:url(/invitations/hydrangea/thanks.webp) 177 0 168 fill / 34.91cqw 0 33.14cqw
+  padding:12% 10%;background:var(--wash) center/150% 100% no-repeat
 }
 .reply:has(:global(.rsvp-success),:global(.rsvp-form)>p[role=status]):before,
 .reply:has(:global(.rsvp-success),:global(.rsvp-form)>p[role=status]):after,
@@ -357,84 +421,137 @@
 .page .reply :global(.rsvp-form)>button,.page .reply :global(.rsvp-success) button{
   min-height:46px;border-radius:5px;font:inherit;white-space:normal;padding:.5em
 }
-.page .reply :global(.rsvp-success)>[role=status] strong{font:400 10cqw/1.1 var(--pen)}
+.page .reply :global(.rsvp-success)>[role=status] strong{font:400 clamp(36px,10cqw,58px)/1.1 var(--pen)}
 .page .reply :global(.rsvp-form)>p[role=status]{display:block;margin-bottom:.6em}
 .page .reply :global(.rsvp-form)>p[role=status] svg{margin:0 auto .5em}
-.final{width:100%;margin:auto}
-.final .intro{
-  position:relative;translate:none;inset:auto;width:100%;padding:33cqw 12% 18cqw;min-height:128cqw;
-  border-image:url(/invitations/hydrangea/closing.webp) 171 0 324 fill / 33.72cqw 0 63.91cqw
+
+.page .count{padding:8% 4% 2%;max-width:680px}
+.page .count h2{font-size:clamp(33px,10cqw,62px);line-height:1.15}
+.count h2:before{
+  content:"";display:block;width:65%;aspect-ratio:735/127;margin:0 auto .48em;
+  background:url(/invitations/hydrangea/garden/rings.webp) center/contain no-repeat
 }
-.page .final h2{margin-bottom:.22em}
-.final .names{font-size:8.5cqw;margin:22cqw auto 0;width:66%;line-height:.83}
-.final .intro>h2+.names{margin-top:2cqw;font-size:9.75cqw;line-height:1;width:70%}
-.page .final .intro{padding-bottom:53cqw;min-height:134cqw}
-.page .final .intro>h2{max-width:92%;font-size:10cqw}
-.after{width:min(100%,680px);margin:auto}
-.after>img{display:block;width:100%;height:auto;max-height:85svh;object-fit:cover}
-.note summary,.note a{display:block;width:fit-content;margin:.65em auto 0;text-decoration:underline;text-underline-offset:.2em}
+.lamps{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1%;line-height:1;
+  font-variant-numeric:lining-nums tabular-nums;margin:5% auto 0
+}
+.lamps>div{container-type:inline-size}
+.lamps strong{
+  aspect-ratio:1;display:grid;place-items:center;box-sizing:border-box;width:100%;padding-top:.12em;
+  font:400 34cqw/1 HydrangeaPrata,serif;white-space:nowrap;color:#fff9f1;
+  background:center/contain no-repeat var(--pendant);filter:drop-shadow(.02em .14em .11em #162b4847)
+}
+.lamps strong[data-digits="3"]{font-size:27cqw}
+.lamps strong[data-digits="4"]{font-size:21cqw}
+.lamps strong[data-digits="5"]{font-size:17cqw}
+.lamps span{display:block;margin-top:.38em;font:400 clamp(14px,19.5cqw,23px)/1.2 var(--theme-body)}
+.final,.after{--tint:var(--wash) center/120% 90% no-repeat}
+.final .intro{padding:4% 6% 15%}
+.final .intro:before{
+  content:"";display:block;width:min(63%,314px);aspect-ratio:516/303;margin:0 auto 5%;
+  background:url(/invitations/hydrangea/garden/swans.webp) center/contain no-repeat
+}
+.final:after,.after:after{
+  content:"";position:absolute;pointer-events:none;bottom:0;left:-9%;width:118%;height:100%;
+  background:var(--border) left bottom/23% auto no-repeat,var(--corner) right bottom/33% auto no-repeat
+}
+.page .final h2{margin-bottom:.44em;font-size:clamp(32px,9cqw,51px)}
+.sign{margin:auto;width:80%}
+.final .names{--signature:clamp(44px,24.6cqw,76px)}
+.after{padding:6% 0 15%}
+.after>img{display:block;width:min(84%,510px);height:auto;max-height:77svh;object-fit:cover;margin:0 auto;outline:1px solid var(--gilt);outline-offset:5px;border-radius:48% 48% 0 0 / 29% 29% 0 0;box-shadow:var(--lift)}
+.note summary,.note a{display:block;width:fit-content;margin:.9em auto 0;text-decoration:underline;text-underline-offset:.2em}
 .note .looks{align-items:flex-start}
+.note h1:before{width:min(44%,164px)}
+.after:has(>img) .note{padding-top:0}
+.after:has(>img) .note h1:before{margin-top:-10%}
 
+
+/* Crop window is also rendered on its own in the studio, outside the invitation. */
+.edge[data-device=desktop]{
+  background:linear-gradient(90deg,#fcfaf3,transparent 11%),linear-gradient(transparent 85%,#fcfaf3)
+}
+.edge[data-device=desktop]:before{width:28%;left:-12%;bottom:-10%;transform:rotate(8deg)}
+.edge[data-device=desktop]:after{width:32%;right:-6%;bottom:-9%}
 @container invite (width >= 760px){
-  .page>.chapter,.after,.final{width:100%;margin-inline:auto}
-  .chapter,.final,.after{padding-inline:max(0px,(100% - 580px)/2)}
-  .page>[data-vowly-block=WELCOME]{padding-inline:0}
-  .page .hero:has(+ [data-vowly-block=WELCOME]),.page .hero+[data-vowly-block=WELCOME]{background:var(--cream) var(--paper)}
-  .page .hero:has(+ [data-vowly-block=WELCOME]) .scene{mask-image:linear-gradient(black 84%,transparent 98%)}
-  .page .hero+[data-vowly-block=WELCOME] .welcome:after{mask-image:linear-gradient(transparent,black 3cqw)}
-  .chapter .welcome{
-    min-height:39.14cqw;padding:7cqw 20% 19cqw;font-size:clamp(18px,2.4cqw,23px)
+  .scene{display:grid;align-items:center;grid-template-columns:42% 58%;min-height:44cqw}
+  .frame{grid-area:1/2;width:100%;aspect-ratio:866/575;align-self:start}
+  .crop img:first-child:not(:only-child){display:block}
+  .crop img+img{display:none}
+  .crop{mask-image:linear-gradient(90deg,transparent,black 16%),linear-gradient(black 79%,transparent);mask-composite:intersect}
+  .edge:before{width:28%;left:-12%;bottom:-10%;transform:rotate(8deg)}
+  .edge:after{width:32%;right:-6%;bottom:-9%}
+  .scene .intro{grid-area:1/1;width:83%;margin-left:11%}
+  .scene[data-portrait=true] .intro{padding-top:0;align-self:center;margin-top:-3cqw}
+  .scene[data-portrait=true]:before{
+    content:"";position:absolute;top:-4cqw;left:-4.8cqw;width:13%;aspect-ratio:507/720;
+    background:var(--branch) center/contain no-repeat;transform:scaleX(-1);pointer-events:none
   }
-  .welcome:before{top:-3.2cqw;width:8%}
-  .welcome:after{border-image:url(/invitations/hydrangea/wide-letter.webp) 86 0 215 fill / 9.24cqw 0 23.12cqw}
-  .page .welcome h2{font-size:6.1cqw}
-  .date{padding:6cqw 10% 10cqw}
-  .month table{font-size:4.4cqw}
-  .page .month h2{font-size:10cqw}
-  .page>.chapter:where(:not([data-vowly-block=WELCOME],[data-vowly-block=TIMELINE])){
-    background:linear-gradient(90deg,#648ab221,transparent 21% 79%,#648ab221)
+  .scene[data-portrait=false]{display:block;padding:4cqw 0 2cqw}
+  .scene[data-portrait=false]:before{width:36%;left:-9%}
+  .scene[data-portrait=false]:after{width:33%;right:-7%}
+  .scene[data-portrait=false] .intro{width:50%;margin:auto}
+  .scene[data-portrait=false] .seal{width:14%;font-size:4.7cqw;margin-bottom:3%}
+  .scene .names{--signature:23.65cqw}
+  .scene[data-portrait=false] .names{--signature:16.5cqw}
+  .label{font-size:1.26cqw;margin-bottom:2cqw}
+  .chapter .welcome{padding-top:0}
+  .welcome:before{margin-bottom:1%}
+  .welcome:after{width:104%;margin:1% 0 0 -2%}
+  .chapter>div{font-size:clamp(19px,2.4cqw,23px)}
+  .date{padding:7% 6% 6%}
+  .page .month h2{font-size:6.25cqw}
+  .month table{font-size:2.6cqw}
+  .month:after{
+    content:"";position:absolute;inset:8% -48% -4%;z-index:-1;
+    background:var(--stem) 8% center/23% auto no-repeat,var(--border) 96% center/29% auto no-repeat
   }
-  .program{padding:6cqw 7%}
-  .program li{grid-template-columns:17% auto minmax(0,1fr)}
-  .page>[data-vowly-block=MAP]:has(.manor){padding-inline:3%}
-  .venue:has(.manor){display:grid;grid-template-columns:52% 46%;gap:2%;align-items:center;padding:5% 0}
-  .manor+.address h2{font-size:6.5cqw}
-  .manor+.address h3{font-size:1.15em}
-  .page>.chapter:is([data-vowly-block=GALLERY],[data-vowly-block=DRESS_CODE],[data-vowly-block=WISHLIST]){
-    background:var(--silk);padding-block:5%
+  .page [data-vowly-block=GALLERY]>div:has([data-composition]),.page .dress:has(.looks){
+    display:grid;max-width:none;grid-template-columns:minmax(0,42fr) minmax(0,49fr);
+    gap:0 6%;grid-template-rows:1fr auto auto auto 1fr;padding:6% 8%;align-items:center
   }
-  .page>.chapter:is([data-vowly-block=GALLERY],[data-vowly-block=DRESS_CODE],[data-vowly-block=WISHLIST])>div:first-child{box-shadow:var(--lift)}
-
-  /* Give the illustrated sheet one side of the spread only when it has photos. */
-  .page>[data-vowly-block=GALLERY]:has([data-composition]),.page>[data-vowly-block=DRESS_CODE]:has(.looks){
-    padding-inline:5%
-  }
-  .page>.chapter:is([data-vowly-block=GALLERY],[data-vowly-block=DRESS_CODE])>div:first-child:has([data-composition],.looks){
-    display:grid;position:relative;isolation:isolate;grid-template-columns:42% minmax(0,1fr);column-gap:5%;
-    grid-template-rows:minmax(12cqw,1fr) auto auto auto minmax(15cqw,1fr);
-    padding:0;min-height:56cqw;border-image:none;box-shadow:none
-  }
-  .page [data-vowly-block=GALLERY]>div:has([data-composition]):before,.dress:has(.looks):before{
-    content:"";position:absolute;inset:0 auto 0 0;z-index:-1;width:42%;box-shadow:var(--lift);
-    border-image:url(/invitations/hydrangea/story.webp) 198 0 166 fill / 16.35cqw 0 13.7cqw
-  }
-  .page>.chapter .dress:has(.looks):before{border-image:url(/invitations/hydrangea/dress.webp) 270 0 113 fill / 22.37cqw 0 9.36cqw}
   .page [data-vowly-block=GALLERY]:has([data-composition]) h2,.page .dress:has(.looks) h2{
-    grid-area:2/1;font-size:5.2cqw;max-width:86%
+    grid-area:2/1;font-size:5.7cqw;margin-bottom:.3em
   }
-  .page .dress:has(.looks) h2{margin-top:7cqw}
+  .page [data-vowly-block=GALLERY]:has([data-composition]) h2:before{
+    content:"";display:block;width:70%;margin:0 auto 6%;aspect-ratio:1018/330;background:var(--arch) center/contain no-repeat
+  }
   .page [data-vowly-block=GALLERY]:has([data-composition]) [data-story],.page .dress:has(.looks) p{
-    grid-area:3/1;margin:.25em auto 0;max-width:82%
+    grid-area:3/1;margin:.25em auto 0
   }
-  .dress:has(.looks) .fabrics{grid-area:4/1;padding-inline:9%}
+  .dress:has(.looks) .fabrics{grid-area:4/1}
   .page [data-vowly-block=GALLERY] [data-layer=picture],.dress .looks{
-    grid-area:1/2/-1;align-self:center;min-width:0;margin:0;padding:4% 0
+    grid-area:1/2/-1;min-width:0;margin:0
   }
-  .dress .looks img{width:45%}
-  .page .final,.page [data-vowly-block=COUNTDOWN]{background:linear-gradient(90deg,#9cb5cf,#d5e0ec 34% 66%,#9cb5cf)}
-  .page .count{background:var(--cream) var(--paper);padding:8cqw 5% 2cqw}
-  .page .final .intro,.page .count{box-shadow:0 0 1.4em -.3em #223f6633}
-  .page [data-vowly-block=RSVP]{background:var(--silk)}
+  .chapter .venue:has(.manor){
+    display:grid;max-width:none;grid-template-columns:56% minmax(0,1fr);
+    gap:5%;align-items:center;padding:5% 5% 6%;background-position:left center;background-size:65% 100%
+  }
+  .manor+.address{padding:0}
+  .manor+.address h2{font-size:5.9cqw}
+  .manor+.address h3{font-size:1.1em}
+  .chapter .program{max-width:none;padding:7% 9%;display:grid;grid-template-columns:41% minmax(0,1fr);gap:8%;align-items:center}
+  .program h2:before{width:56%}
+  .program:after{right:4%;top:49%;width:30cqw;transform:rotate(-90deg) translateX(50%)}
+  .program li{--icon:7.8cqw;gap:4%}
+  .page .program h2{font-size:5.72cqw}
+  .program ol{width:100%}
+  .page .dress:has(.looks) h2:before{width:48%}
+  .chapter .wishes{max-width:none;display:grid;grid-template-columns:35% minmax(0,1fr);gap:0 8%;padding:6% 13%}
+  .welcome:before{width:min(33%,300px)}
+  .wishes:before{width:100%;grid-row:1/3;align-self:center}
+  .wishes h2{align-self:end}
+  .chapter .host{padding:4% 5%}
+  .chapter .transfer{padding:3% 0 6%;max-width:900px}
+  .transfer:before{width:100%;margin:0;mask-image:radial-gradient(ellipse,#000 52%,transparent 73%)}
+  .transfer h2:before{width:36%;margin:-14% auto 2%}
+  .reply{padding:2% 5% 5%}
+  .reply:before{inset:12% 2% 2%;top:min(11cqw,105px)}
+  .reply:after{top:min(11cqw,105px)}
+  .reply>[data-layer=copy]{padding-inline:3%}
   .page .reply :global(.rsvp-options):not(:global(.rsvp-transport)){grid-template-columns:repeat(2,minmax(0,1fr))}
-  .chapter>div{font-size:clamp(17px,4cqw,22px)}
+  .page .faq{padding:6% 3%;max-width:690px}
+  .final .intro{padding:3% 4% 8%}
+  .final:after,.after:after{background-size:27% auto,38% auto}
+  .page .note{padding:6% 3%}
 }

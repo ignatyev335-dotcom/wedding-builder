@@ -12,6 +12,7 @@ try {
     ["mayskaya-siren", 390, "no-preference"],
     ["mayskaya-siren", 1440, "reduce"],
     ["golubaya-gortenziya", 389, "no-preference"],
+    ["golubaya-gortenziya", 1440, "reduce"],
     ["siniy-chas", 393, "no-preference"],
     ["barhatny-sezon", 390, "no-preference"],
     ["svet", 390, "reduce"],
@@ -22,7 +23,7 @@ try {
     await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
     await page.locator('[data-invitation-ready="true"] article[data-edition]').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    if (slug === "svet" || slug === "svadebnaya-vecherinka" || slug === "mayskaya-siren") {
+    if (slug === "svet" || slug === "svadebnaya-vecherinka" || slug === "mayskaya-siren" || slug === "golubaya-gortenziya") {
       const stage = page.locator("article[data-edition]");
       const issues = await stage.evaluate(root => {
         const errors = [];
@@ -49,6 +50,19 @@ try {
           if (Math.abs(middle(digits) - middle(label)) > 1 || Math.abs(top(label) - top(labels[0])) > 1 ||
               label.scrollWidth > label.clientWidth + 1 || label.offsetHeight > 1.4 * parseFloat(getComputedStyle(label).fontSize))
             errors.push("timer label: " + label.textContent);
+        }
+        if (root.dataset.edition === "hydrangea") {
+          const chapters = [...root.querySelectorAll("[data-vowly-block]")];
+          for (const [i, section] of chapters.entries()) {
+            const previous = chapters[i-1];
+            if (previous && Math.abs(top(section) - previous.getBoundingClientRect().bottom) > 1)
+              errors.push("break in paper before " + section.dataset.vowlyBlock);
+          }
+          for (const stack of [names.firstElementChild, root.querySelector('footer [data-layer="caption"]')]) {
+            if (!stack || stack.children[1]?.textContent !== "и" || stack.scrollWidth > stack.clientWidth + 1)
+              errors.push("name stack overflowing or missing");
+          }
+          return errors;
         }
         if (root.dataset.edition === "svet") {
           const clock = timer.getBoundingClientRect();
