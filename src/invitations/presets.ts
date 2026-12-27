@@ -34,7 +34,7 @@ export function desktopWidth(edition?:string) {
 
 export function designPreset(edition?: string) {
   if (edition === "KADR") return { coverLimit: 3, optionalPhoto: true, calendar: true, pinned: opening };
-  return { coverLimit: 1, optionalPhoto: edition === "EMBOSS" || edition === "IRIS" || edition === "RECORD" || edition === "VOLGA" || edition === "PARTY" || edition === "LILAC" || edition === "HYDRANGEA" || edition === "BLUE" || edition === "RIVIERA" || edition === "SWEET" || edition === "VINYL" || edition === "WIND" || edition === "SVET", calendar: true, pinned: opening };
+  return { coverLimit: 1, optionalPhoto: edition === "TEREM" || edition === "EMBOSS" || edition === "IRIS" || edition === "RECORD" || edition === "VOLGA" || edition === "PARTY" || edition === "LILAC" || edition === "HYDRANGEA" || edition === "BLUE" || edition === "RIVIERA" || edition === "SWEET" || edition === "VINYL" || edition === "WIND" || edition === "SVET", calendar: true, pinned: opening };
 }
 
 // The workshop must offer exactly the photo counts a couple can publish.

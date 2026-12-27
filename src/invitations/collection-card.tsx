@@ -4,6 +4,7 @@ import { MinimalCard } from "./duet/minimal";
 import { KadrCard } from "./kadr/card";
 import { KeepsakeCard } from "./keepsakes/cover";
 import { HydrangeaCard } from "./hydrangea/card";
+import { TeremCard } from "./terem/card";
 import { EmbossCard } from "./emboss/card";
 import { PartyCard } from "./party/card";
 import { LilacCard } from "./lilac/card";
@@ -20,6 +21,7 @@ export function CollectionCard({slug,cover,wide=false}:{slug:string;cover:DemoCo
   switch (slug) {
     case "siniy-chas":return <KeepsakeCard theme="volga" {...props}/>;
     case "golubaya-gortenziya":return <HydrangeaCard {...props}/>;
+    case "reznoy-terem":return <TeremCard {...props}/>;
     case "beloe-tisnenie":return <EmbossCard {...props}/>;
     case "svadebnaya-vecherinka":return <PartyCard {...props}/>;
     case "mayskaya-siren":return <LilacCard {...props}/>;

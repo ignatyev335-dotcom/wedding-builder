@@ -31,7 +31,7 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
     {(coverOptions || after) && <DemoNavigation>
       <header className={isFolkCollectionTheme(theme.code) ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
-        <span className={styles.note}>Пример · {theme.name} · {after ? "После свадьбы" : theme.code === "WHISPER" || theme.slug === "beloe-tisnenie" || theme.slug === "svadebnaya-vecherinka" || theme.slug === "mayskaya-siren" || theme.slug === "golubaya-gortenziya" || theme.slug === "siniy-chas" || theme.slug === "barhatny-sezon" || theme.slug === "sladko" || theme.slug === "na-povtore" || theme.slug === "svet" || theme.slug === "eshche-kadr" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <span className={styles.note}>Пример · {theme.name} · {after ? "После свадьбы" : theme.code === "WHISPER" || theme.slug === "reznoy-terem" || theme.slug === "beloe-tisnenie" || theme.slug === "svadebnaya-vecherinka" || theme.slug === "mayskaya-siren" || theme.slug === "golubaya-gortenziya" || theme.slug === "siniy-chas" || theme.slug === "barhatny-sezon" || theme.slug === "sladko" || theme.slug === "na-povtore" || theme.slug === "svet" || theme.slug === "eshche-kadr" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <a href={`/create?theme=${theme.slug}`} className={styles.use}>
           Создать своё <ArrowUpRight size={16} aria-hidden="true" />
         </a>

@@ -7,6 +7,10 @@ const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMI
 
 try {
   for (const [slug, width, reducedMotion] of [
+    ["reznoy-terem", 320, "reduce"],
+    ["reznoy-terem", 390, "reduce"],
+    ["reznoy-terem", 768, "reduce"],
+    ["reznoy-terem", 1440, "reduce"],
     ["beloe-tisnenie", 390, "reduce"],
     ["beloe-tisnenie", 1440, "reduce"],
     ["svadebnaya-vecherinka", 390, "no-preference"],
@@ -182,6 +186,21 @@ try {
     assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), "1");
     const faq = page.locator('[data-vowly-block="FAQ"] summary').first();
     const isOpen = () => faq.evaluate(el => el.parentElement.open);
+    if (slug === "reznoy-terem") {
+      const root = page.locator("article[data-edition=terem]");
+      await page.evaluate(() => document.fonts.ready);
+      const dials = await root.locator("[role=timer] > div").evaluateAll(nodes => nodes.map(node => {
+        const { x, y, width, height } = node.getBoundingClientRect();
+        return { center: x + width / 2, top: y, bottom: y + height, width };
+      }));
+      assert.equal(dials.length, 4);
+      const [days, hours, minutes, seconds] = dials;
+      assert.ok(days.bottom < hours.top && Math.abs(days.center - minutes.center) < 1);
+      assert.ok(Math.max(hours.top, minutes.top, seconds.top) - Math.min(hours.top, minutes.top, seconds.top) < 1);
+      assert.ok(hours.center + hours.width / 2 < minutes.center - minutes.width / 2);
+      assert.ok(minutes.center + minutes.width / 2 < seconds.center - seconds.width / 2);
+      assert.ok(await root.locator("h1").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    }
     if (slug === "beloe-tisnenie") {
       const offset = await page.locator('[data-vowly-block="FAQ"]').evaluate(async section => {
         const ornament = section.querySelector("img");
