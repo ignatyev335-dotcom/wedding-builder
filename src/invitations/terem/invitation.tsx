@@ -72,7 +72,7 @@ export function TeremInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
         {map && <div {...part("MAP","action")}>{map}</div>}
       </div>
     </>,
-    TIMELINE:<>
+    TIMELINE:<div className={s.scroll}>
       <h2 {...part("TIMELINE","title")}>{heading("TIMELINE","Программа дня")}</h2>
       <ol>{d.schedule.map(({title,time,icon},i)=>{
         const kind=icon??eventArt(title);
@@ -82,7 +82,7 @@ export function TeremInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
           <span {...part("TIMELINE","copy",i)}>{title}</span>
         </li>;
       })}</ol>
-    </>,
+    </div>,
     DRESS_CODE:<>
       <div>
         <h2 {...part("DRESS_CODE","title")}>{heading("DRESS_CODE","Дресс-код")}</h2>

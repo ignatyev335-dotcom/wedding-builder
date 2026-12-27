@@ -200,6 +200,31 @@ try {
       assert.ok(hours.center + hours.width / 2 < minutes.center - minutes.width / 2);
       assert.ok(minutes.center + minutes.width / 2 < seconds.center - seconds.width / 2);
       assert.ok(await root.locator("h1").evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+      const fit = await timeline.evaluate(section => {
+        const list = section.querySelector("ol");
+        const rows = Array.from(list.children);
+        const snapshot = () => {
+          const box = section.getBoundingClientRect();
+          const top = getComputedStyle(section, "::before");
+          const bottom = getComputedStyle(section, "::after");
+          return {
+            height: box.height,
+            cap: parseFloat(top.height),
+            clear: section.querySelector("h2").getBoundingClientRect().top >= box.top + parseFloat(top.top) + parseFloat(top.height)
+              && list.lastElementChild.getBoundingClientRect().bottom <= box.bottom - parseFloat(bottom.height),
+          };
+        };
+        try {
+          list.replaceChildren(rows[0]);
+          const short = snapshot();
+          for (let i = 0; i < 12; i++) list.append(rows[i % rows.length].cloneNode(true));
+          return [short, snapshot()];
+        } finally {
+          list.replaceChildren(...rows);
+        }
+      });
+      assert.ok(fit[0].cap > 0 && fit[0].cap === fit[1].cap && fit[1].height > fit[0].height);
+      assert.ok(fit.every(scene => scene.clear), "Scroll end overlaps the schedule at " + width);
     }
     if (slug === "beloe-tisnenie") {
       const offset = await page.locator('[data-vowly-block="FAQ"]').evaluate(async section => {
