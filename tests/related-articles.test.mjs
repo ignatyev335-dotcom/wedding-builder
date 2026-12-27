@@ -18,6 +18,12 @@ test("reading links point to other published articles without repetition", () =>
   }
 });
 
+test("every published story can be reached from another article's actual recommendations", () => {
+  const linked = new Set(articles.flatMap(item => relatedArticles(articles, item).map(next => next.slug)));
+  const missing = articles.filter(item => !linked.has(item.slug)).map(item => item.slug);
+  assert.deepEqual(missing, []);
+});
+
 test("invitation examples are discoverable from related reading and can be copied", () => {
   const samples = articles.find(item => item.slug === "tekst-priglasheniya-s-yumorom");
   assert.ok(samples?.sections.filter(section => section.example).length >= 4);
