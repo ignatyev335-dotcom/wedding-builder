@@ -181,6 +181,19 @@ test("the public catalog offers all current editions", async () => {
   assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
 });
 
+test("the public collection shows a different couple on every demo cover", async () => {
+  const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  const couples = new Set();
+  for (const theme of selectableEditorialThemes) {
+    const { partnerOneName, partnerTwoName } = makeEditorialDemo(theme);
+    const names = [partnerOneName, partnerTwoName].map(name => name.trim().toLowerCase());
+    assert.ok(names.every(Boolean), theme.slug);
+    const pair = names.sort().join(" / ");
+    assert.ok(!couples.has(pair), theme.slug + " repeats " + pair);
+    couples.add(pair);
+  }
+});
+
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
   for (const [slug, edition] of [["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","VOLGA"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","RECORD"],["svet","SVET"],["oranzhereya","IRIS"],["vspyshka","FLASH"]]) {
