@@ -1,3 +1,4 @@
+import december from "./issues/december.json" with { type: "json" };
 import invitationTexts from "./issues/tekst-priglasheniya-na-svadbu.json" with { type: "json" };
 import invitationExamples from "./issues/tekst-priglasheniya-s-yumorom.json" with { type: "json" };
 import frameIndex from "./frame-index.json" with { type: "json" };
@@ -192,6 +193,7 @@ function issue(published: string, groups: Story[][]): Article[] {
 }
 
 export const articles: Article[] = [
+  ...december,
   invitationTexts,
   invitationExamples,
   {

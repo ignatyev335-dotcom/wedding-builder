@@ -10,9 +10,9 @@ type PageProps = { searchParams: Promise<Filters> };
 
 // The same order feeds pagination, search and page descriptions.
 const front = [
-  "svadba-vdvoem", "mothers-dress", "monocvet", "mamin-drug",
-  "svadba-bez-vedushchego", "dinner-guest-count", "degustatsiya-banketnogo-menyu", "pleylist-dlya-tantsev",
-  "old-blue", "guests-rsvp", "otkaz-ot-priglasheniya", "history-veshchi-na-pamyat",
+  "svadba-vdvoem", "bumazhnaya-svadba", "first-dress-appointment", "devichnik-doma-pasta",
+  "menyu-ot-zakuski-do-torta", "dinner-guest-count", "uzhin-pered-vyborom-restorana", "bolshoi-tort-v-odin-yarus",
+  "tolko-na-rospis", "otvetim-za-dvoih", "che-imya-vperedi", "sitcevaya-svadba",
 ];
 const rank = new Map(front.map((slug, index) => [slug, index]));
 const journal = [...articles].sort((a, b) => (rank.get(a.slug) ?? front.length) - (rank.get(b.slug) ?? front.length));
