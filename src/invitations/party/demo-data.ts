@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/party/" + name + ".webp";
 
 export function partyDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base, slug:"svadebnaya-vecherinka-demo", partnerOneName:"Алина", partnerTwoName:"Роман",
+    ...base, slug:"svadebnaya-vecherinka-demo", partnerOneName:"Роман", partnerTwoName:"Алина",
     photoComposer:{...newPhotoStudioComposer,edition:"PARTY",soundtrack:true},
     coverPhoto:photo("couple"), heroImageDesktop:photo("couple"), heroImageMobile:null,
     weddingDate:"2027-02-20", ceremonyTime:"17:00", countdownTitle:"До свадьбы",

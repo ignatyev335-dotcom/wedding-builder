@@ -221,10 +221,9 @@ export function PierInvitation({invitation:d,layout,prefix,map,reply,edit,rehear
     {order.map(code=><section key={code} {...sheet(code)} className={chapters[code][0]} data-vowly-block={code} id={prefix+code}>
       {chapters[code][1]}{extras(code)}{edit?.(code)}
     </section>)}
-    {!rehearsal&&!thanks&&!d.hideFooter&&<footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"} className={s.end} data-wide-name={wideName}>
+    {!rehearsal&&!thanks&&!d.hideFooter&&<footer data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"} className={s.end}>
       {d.footerPhoto&&<Image data-footer-photo="" unoptimized className={s.last} {...part("FOOTER","picture")} src={d.footerPhoto} alt="Фото пары" width={880} height={670}/>}
       <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-      <p {...part("FOOTER","caption")}><Names s={s} couple={couple} fluid/></p>
       {illustration("gulls",s.flight)}<div className={s.tide}/>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

@@ -5,7 +5,7 @@ const shot=(name:string)=>"/invitations/sweet/"+name+".webp";
 
 export function sweetDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"sladko-demo",partnerOneName:"Майя",partnerTwoName:"Егор",
+    ...base,slug:"sladko-demo",partnerOneName:"Егор",partnerTwoName:"Майя",
     photoComposer:{...newPhotoStudioComposer,edition:"SWEET",soundtrack:true},
     coverPhoto:shot("kiss"),heroImageDesktop:shot("kiss"),heroImageMobile:null,
     weddingDate:"2027-02-14",ceremonyTime:"17:00",countdownTitle:"До свадьбы",

@@ -27,7 +27,6 @@
 .page .choose{position:absolute;top:2%;left:5%;border-radius:100px;border:0;background:#fffaf6;padding:12px 20px;color:var(--ink);font:500 15px Labnorm}
 .page .envelope h2{white-space:pre-line}
 .page .names>span{hyphens:none;overflow-wrap:normal;word-break:normal}
-.page .sign .names{color:inherit}
 .page .last h2{text-shadow:0 2px 6px #000b;max-width:90%}
 .page .last:not(:has(img)) h2{position:static;margin:auto}
 .page footer:not(:has(.goodbye)){padding:10% 5%}
@@ -189,11 +188,9 @@
 .page .send{width:100%;background:#171415}
 .page footer{padding-bottom:7%;background:#111011;color:#fffcf8}
 .page .last{position:relative}
+.page .mark{display:block;width:19%;margin:4% auto 0;transform:rotate(14deg)}
 .page .goodbye{aspect-ratio:1.1;object-position:50% 3%;mask-image:linear-gradient(black 63%,transparent)}
 .page .last h2{position:absolute;bottom:0;left:0;right:0;color:#fffbf2}
-.page .sign{position:relative;container-type:inline-size;margin:7% auto 0;width:77%}
-.page .sign .names{color:inherit;font-size:22cqw}
-.page .mark{width:33%;position:absolute;right:-8%;bottom:12%;transform:rotate(14deg)}
 .page .after{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:15% 8% 10%;gap:2.4em}
 .page .after .print{width:78%;max-width:400px}
 .page .thanks p{margin-top:1.46em}
@@ -264,11 +261,10 @@
 .page .answer{padding:9% 6%}
 .page .rsvp{padding:8% 6% 7%}
 .page footer{padding:0}
-.page .last{width:55%}
+.page .last{width:68%}
+.page .mark{width:16%;margin:0 auto}
 .page .goodbye{aspect-ratio:.95;mask-image:linear-gradient(100deg,black 65%,transparent)}
-.page .last h2{bottom:8%;left:10%;right:auto;font-size:7.4cqw}
-.page .sign{width:44%;margin:0}
-.page .mark{right:1%;bottom:-22%;width:26%}
+.page .last h2{bottom:8%;left:5%;right:5%;font-size:7.4cqw}
 .page .after{padding:7%;justify-content:center;gap:10%}
 .page .after .print{width:44%}
 .page .thanks{width:45%}
@@ -287,9 +283,6 @@
 .page .outfits img{object-position:50% 7%}
 .page .hello{padding-top:10%}
 .page .faq>div:first-child{left:-6%}
-.page .mark{width:27%;bottom:15%;right:-13%}
-.page .sign .names{width:80%}
-.page .sign{padding-bottom:2%}
 .page .hero:has(.names>span:only-child) .scribble{bottom:-23%}
 .page .history:only-child{display:block}
 .page .history:only-child p{margin:1.75em auto 0}
@@ -303,8 +296,6 @@
 .page .type .names{font-size:24cqw}
 .page .kiss{right:-8%}
 .page .hello{padding-top:7.3%}
-.page .sign .names{width:81%}
-.page .mark{right:4%;top:100%;bottom:auto;transform:translateY(-15%) rotate(14deg)}
 .page .faq>div:first-child{left:0}
 .page .swatches{margin-bottom:0}
 .page .after:not(:has(.print)) .thanks{width:75%}
@@ -335,6 +326,6 @@
 .page .outfits:only-child{margin:auto}
 @container magazine (min-width:900px){
  .page .contact:only-child{width:70%}
- .page .last:not(:has(img)){width:48%}
+ .page .last:not(:has(img)){width:74%}
  .page footer:not(:has(.goodbye)){padding:8% 5% 13%}
 }

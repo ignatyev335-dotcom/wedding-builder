@@ -5,7 +5,7 @@ import { desktopOrder } from "@/invitations/desktop";
 export function orangerieDemo(base:WeddingBuilderData):WeddingBuilderData {
   const shot = (name:string)=>"/invitations/orangerie/"+name+".webp";
   return {
-    ...base, slug:"oranzhereya-demo", partnerOneName:"Полина", partnerTwoName:"Андрей",
+    ...base, slug:"oranzhereya-demo", partnerOneName:"Андрей", partnerTwoName:"Полина",
     photoComposer:{...newPhotoStudioComposer,edition:"IRIS",soundtrack:true},
     blockOrder:[...desktopOrder.ORANGERIE],
     moduleVisibility:{...base.moduleVisibility,TRANSFER:true},

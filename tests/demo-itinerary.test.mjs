@@ -184,6 +184,31 @@ test("the public catalog offers all current editions", async () => {
   assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
 });
 
+test("catalog covers show the groom before the bride just like the editor", async () => {
+  const { collectionCovers } = await import("@/features/onboarding/lib/demo-content");
+  const covers = collectionCovers({});
+  for (const [slug, groom, bride] of [
+    ["in-frame", "Даниил", "Алиса"],
+    ["more-na-dvoih", "Лев", "Марина"],
+    ["oranzhereya", "Андрей", "Полина"],
+    ["vspyshka", "Никита", "Татьяна"],
+    ["svet", "Павел", "Вера"],
+    ["eshche-kadr", "Иван", "Юлия"],
+    ["na-povtore", "Марк", "Кира"],
+    ["sladko", "Егор", "Майя"],
+    ["barhatny-sezon", "Глеб", "Нина"],
+    ["siniy-chas", "Олег", "Яна"],
+    ["golubaya-gortenziya", "Степан", "Варвара"],
+    ["mayskaya-siren", "Артём", "Мария"],
+    ["svadebnaya-vecherinka", "Роман", "Алина"],
+    ["beloe-tisnenie", "Михаил", "Елизавета"],
+    ["reznoy-terem", "Иван", "Варвара"],
+    ["alyy-platok", "Иван", "Варвара"],
+  ]) {
+    assert.deepEqual([covers[slug].first, covers[slug].second], [groom, bride], slug);
+  }
+});
+
 test("only the two approved Plyos designs share names, with separate cover photos", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const couples = new Map();
@@ -210,7 +235,7 @@ test("Scarf uses the approved photos and copy across the catalog, invitation and
   const photo = name => "/invitations/scarf/" + name + ".webp";
   const demo = showcase(theme);
   const cover = collectionCovers({})[theme.slug];
-  assert.deepEqual([cover.first, cover.second, cover.date, demo.ceremonyTime], ["Варвара","Иван","2027-07-17","16:30"]);
+  assert.deepEqual([cover.first, cover.second, cover.date, demo.ceremonyTime], ["Иван","Варвара","2027-07-17","16:30"]);
   assert.deepEqual(cover.photos, [photo("couple")]);
   assert.equal(demo.heroImageMobile, cover.photos[0]);
   assert.equal(demo.heroImageDesktop, cover.photos[0]);

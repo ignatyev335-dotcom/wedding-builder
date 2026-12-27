@@ -150,11 +150,10 @@
 .page:where(.record) .bolt+.bolt{right:4cqw;left:auto}
 .page:where(.record) .form h2{font-size:10.4cqw}
 .page:where(.record) .form h3{font:400 9cqw/1.1 Pzscript;margin:3cqw auto 5cqw;color:var(--ink)}
-.page:where(.record) .end{padding:0 0 14cqw}
-.page:where(.record) .end>div:first-child{position:relative;width:65cqw;margin:0 auto 5cqw}
+.page:where(.record) .end{padding:0 0 8cqw}
+.page:where(.record) .end>div:first-child{position:relative;width:65cqw;margin:0 auto}
 .page:where(.record) .cable{filter:drop-shadow(.32cqw .67cqw .32cqw #14151f61)}
 .page:where(.record) .end h2{font:400 8.5cqw/1 Pzscript;letter-spacing:-.06em;position:absolute;top:32%;left:0;right:0;transform:rotate(-8deg)}
-.page:where(.record) .end .names{font-size:14cqw}
 .page:where(.record) .post{padding:13cqw 8cqw}
 .page:where(.record) .post h2{font:400 15cqw/.97 Pzscript}
 .page:where(.record) .post p{margin:4cqw auto 6cqw}
@@ -319,10 +318,9 @@
   .page:where(.record) .bolt+.bolt{right:2.7cqw}
   .page:where(.record) .form h2{font-size:6.5cqw}
   .page:where(.record) .form h3{font-size:4.8cqw;margin:2cqw 0 2.7cqw}
-  .page:where(.record) .end{padding:1cqw 0 9cqw;display:flex;align-items:center;justify-content:center;gap:5cqw}
-  .page:where(.record) .end>div:first-child{width:38cqw;margin:0}
+  .page:where(.record) .end{padding:1cqw 0 6cqw}
+  .page:where(.record) .end>div:first-child{width:38cqw}
   .page:where(.record) .end h2{font-size:4.6cqw}
-  .page:where(.record) .end .names{font-size:10cqw;max-width:42cqw}
   .page:where(.record) .post{padding:9cqw 10cqw}
   .page:where(.record) .post:has(.live){gap:6cqw}
   .page:where(.record) .post .live{width:35cqw;margin:auto;padding:1.1cqw}
@@ -420,7 +418,6 @@
   .page:where(.record) .lamps{padding:0 3.33cqw}
   .page:where(.record) .lamps>div{font-size:10.45cqw}
   .page:where(.record) .month h2{margin-bottom:.53cqw}
-  .page:where(.record) .end .names{flex:none}
   .page:where(.record) .facade img{height:100%;min-height:0}
   .page:where(.record) .story{min-height:59cqw}
 }
@@ -575,9 +572,8 @@
 .page:where(.volga) .form h2{font-size:9.3cqw}
 .page:where(.volga) .form h3{font:460 6.2cqw/1.2 Pzser;margin:3.4cqw auto 5.6cqw}
 .page:where(.volga) .fountain{position:absolute;right:-4cqw;bottom:-1.2cqw;width:57cqw;transform:rotate(-14deg);filter:drop-shadow(.45cqw .85cqw .36cqw #16192456)}
-.page:where(.volga) .end{background:linear-gradient(#08284c,#0f3964);color:var(--cream);padding:3cqw 0 0}
-.page:where(.volga) .end h2{font-size:8cqw;color:var(--gold);margin-bottom:7cqw}
-.page:where(.volga) .end .names{font-size:17cqw}
+.page:where(.volga) .end{background:linear-gradient(#08284c,#0f3964);color:var(--cream);padding:14cqw 0 0}
+.page:where(.volga) .end h2{font-size:10cqw;color:var(--gold);margin:0 auto 4cqw}
 .page:where(.volga) .end .stars{bottom:38%}
 .page:where(.volga) .bank{width:100%;height:52cqw;object-fit:cover;object-position:72% center;mask-image:linear-gradient(transparent,#000 30%);margin-top:1cqw}
 .page:where(.volga) .post{padding:10cqw 8cqw 12cqw;background:linear-gradient(#08325b,#092442);color:var(--cream)}
@@ -716,9 +712,8 @@
   .page:where(.volga) .form h3{font-size:4cqw;margin:2cqw 0 3cqw}
   .page:where(.volga) .form .cta{max-width:none}
   .page:where(.volga) .fountain{width:36cqw;right:-5cqw;bottom:0}
-  .page:where(.volga) .end{padding:3cqw 0 0}
+  .page:where(.volga) .end{padding:9cqw 0 0}
   .page:where(.volga) .end h2{font-size:5.67cqw;margin-bottom:3.6cqw}
-  .page:where(.volga) .end .names{font-size:9.5cqw}
   .page:where(.volga) .end .bank{height:33cqw;margin-top:-3cqw}
   .page:where(.volga) .end .stars{inset:0 8cqw 28cqw}
   .page:where(.volga) .post{padding:10cqw 9cqw;display:grid;grid-template-columns:48% auto;align-items:center;gap:6%}
@@ -748,7 +743,7 @@
 .page:where(.volga) .couple{position:relative}
 .page:where(.volga) .names .and:before,.page:where(.volga) .names .and:after{content:"";background:currentColor;width:.31em;height:.31em;clip-path:polygon(50% 0,58% 40%,100% 50%,58% 60%,50% 100%,42% 60%,0 50%,42% 40%)}
 .page:where(.volga) .names{isolation:isolate;max-width:92%;margin-inline:auto}
-.page.volga .title:has(.names[style]) .stars,.page.volga .end:has(.names[style]) .stars{opacity:.3}
+.page.volga .title:has(.names[style]) .stars{opacity:.3}
 .page:where(.volga) .month table{width:100%}
 .page:where(.volga) .month table:has(tbody tr:nth-child(6)){border-spacing:0 .4cqw}
 .page:where(.volga) .lamps>div:before{content:"";display:block;width:100%;aspect-ratio:1;background:url("/invitations/volga/counter.webp") center/contain no-repeat}
@@ -767,7 +762,6 @@
 .page:where(.volga) .venue:not(:has(.facade)){padding-top:16cqw}
 .page:where(.volga) .coordinator:not(:has(.badge)){padding-top:10cqw;background:var(--cream)}
 .page:where(.volga) .fountain{pointer-events:none}
-.page:where(.volga) .end .names{margin:auto}
 .page:where(.volga).card .mini{font-size:2.6cqw}
 @container (min-width:760px){
   .page:where(.volga) .lamps>div{font-size:10.625cqw}

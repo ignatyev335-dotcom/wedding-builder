@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/hydrangea/" + name + ".webp";
 
 export function hydrangeaDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"golubaya-gortenziya-demo",partnerOneName:"Варвара",partnerTwoName:"Степан",
+    ...base,slug:"golubaya-gortenziya-demo",partnerOneName:"Степан",partnerTwoName:"Варвара",
     photoComposer:{...newPhotoStudioComposer,edition:"HYDRANGEA",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-08-14",ceremonyTime:"17:00",countdownTitle:"До нашей встречи",

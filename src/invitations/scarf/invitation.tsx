@@ -38,6 +38,8 @@ export function ScarfInvitation({ invitation: d, prefix, edit, demo, reply, map,
   function title(code: Exclude<Chapter, "WELCOME" | "COUNTDOWN" | "CALENDAR"> | "FOOTER" | "POST_WEDDING", fallback: string) {
     return words(code, "title", headings?.[code] || fallback, !demo && !!headings?.[code]);
   }
+  const farewell = title("FOOTER","До встречи!");
+  const farewellLength = typeof farewell === "string" ? farewell.length : 0;
   const time = d.startsAt ? new Date(d.startsAt).toLocaleTimeString("ru", {
     timeZone:"Europe/Moscow", hour:"2-digit", minute:"2-digit",
   }) : "";
@@ -67,7 +69,7 @@ export function ScarfInvitation({ invitation: d, prefix, edit, demo, reply, map,
       <div className={s.manorBody}>
         <h2 {...part("MAP","title")}>{title("MAP","Место встречи")}</h2>
         {venue.photo && <figure className={s.garden} {...part("MAP","picture")}>
-          <Image unoptimized data-venue-photo="" src={venue.photo} width={1100} height={600} alt="Место встречи"/>
+          <Image unoptimized loading="eager" data-venue-photo="" src={venue.photo} width={1100} height={600} alt="Место встречи"/>
         </figure>}
         <h3 {...part("MAP","caption")}>{venue.name}</h3>
         <p {...part("MAP","copy")}>{venue.address}</p>
@@ -180,8 +182,7 @@ export function ScarfInvitation({ invitation: d, prefix, edit, demo, reply, map,
     {!rehearsal && !thanks && !d.hideFooter &&
       <footer className={s.farewell} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
         <div className={s.heart}>
-          <h2 {...part("FOOTER","title")}>{title("FOOTER","До встречи!")}</h2>
-          <div className={s.signature} {...part("FOOTER","caption")}><Names s={s} couple={couple} fluid/></div>
+          <h2 data-long={farewellLength > 24 ? "extended" : farewell !== "До встречи!" || undefined} {...part("FOOTER","title")}>{farewell}</h2>
         </div>
         <span className={s.trim} aria-hidden="true"/>{extras("FOOTER")}{edit?.("FOOTER")}
       </footer>}

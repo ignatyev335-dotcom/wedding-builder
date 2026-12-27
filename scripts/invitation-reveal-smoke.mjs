@@ -79,10 +79,9 @@ try {
               }
             }
           }
-          for (const stack of [names.firstElementChild, root.querySelector('footer [data-layer="caption"]')]) {
-            if (!stack || stack.children[1]?.textContent !== "и" || stack.scrollWidth > stack.clientWidth + 1)
-              errors.push("name stack overflowing or missing");
-          }
+          const stack = names.firstElementChild;
+          if (!stack || stack.children[1]?.textContent !== "и" || stack.scrollWidth > stack.clientWidth + 1)
+            errors.push("cover names overflowing or missing");
           return errors;
         }
         if (root.dataset.edition === "svet") {
@@ -162,6 +161,9 @@ try {
       });
       assert.deepEqual(issues, [], slug + " " + width + ": " + issues.join(", "));
     }
+    const footer = page.locator('[data-vowly-block="FOOTER"]');
+    assert.equal(await footer.locator('[data-layer="caption"]').count(), 0, slug + ": no automatic sign-off");
+    assert.equal((await footer.locator('[data-layer="title"]').innerText()).trim().toLowerCase(), "до встречи!", slug);
     const timeline = page.locator('[data-vowly-block="TIMELINE"]');
     assert.ok(await timeline.evaluate(el => el.getBoundingClientRect().top > innerHeight));
     await timeline.evaluate(el => {
@@ -196,9 +198,8 @@ try {
       const expected = await root.evaluate(el => el.clientWidth >= 760 ? 1.13 : 1);
       const issues = await root.evaluate(el => {
         const errors = [];
-        for (const names of el.querySelectorAll("h1,footer [data-layer=caption]")) {
-          if (names.scrollWidth > names.clientWidth + 1) errors.push("name width");
-        }
+        const names = el.querySelector("h1");
+        if (names.scrollWidth > names.clientWidth + 1) errors.push("name width");
         const labels = [...el.querySelectorAll('[role=timer] span')];
         if (labels.length !== 4 || labels.some(label =>
           label.scrollWidth > label.clientWidth + 1 ||

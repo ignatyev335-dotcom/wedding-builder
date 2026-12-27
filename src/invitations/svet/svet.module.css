@@ -232,9 +232,8 @@
 .reply :global(.rsvp-navigation) button:disabled{opacity:.55;cursor:default}
 .night{background:#06111f url("/invitations/svet/midnight.webp") bottom center/cover}
 .night:before{background:linear-gradient(#07111f,transparent 15%)}
-.goodbye{padding:13.85cqw 6% 96cqw 15%}
-.night h2{font-size:7.95cqw;color:#f6cd97;margin-bottom:7.95cqw}
-.night .names{font-size:11.54cqw}
+.goodbye{padding:34cqw 6% 96cqw}
+.night h2{font-size:11cqw;color:#f6cd97;margin:0}
 .page .after{min-height:100svh;display:flex;flex-direction:column;justify-content:center;align-items:center;background:linear-gradient(#f0dfc8,#fff9f2 72%,#f6eadb)}
 .after>img{width:100%;height:110cqw;max-height:62svh;mask-image:linear-gradient(#000 76%,transparent)}
 .after[data-photo=true]>div{margin-block:auto}
@@ -341,9 +340,8 @@
   .paper h2{font-size:47px}
   .night{min-height:70.39cqw;background-size:59.8cqw auto;background-position:left bottom;background-repeat:no-repeat}
   .night:before{background:linear-gradient(#07111f,transparent 22%),linear-gradient(to right,transparent 34%,#071222 60%,#0a1422)}
-  .goodbye{width:55%;margin-left:auto;padding:17% 6% 14% 0}
-  .night h2{font-size:4.12cqw;margin-bottom:3.04cqw}
-  .night .names{font-size:5.88cqw}
+  .goodbye{width:55%;margin-left:auto;padding:28% 6% 14% 0}
+  .night h2{font-size:5.7cqw}
   .page .after{min-height:60.78cqw;flex-direction:row;align-items:stretch}
   .after>div{align-self:center;padding:4em 5%}
   .after>img{width:50%;height:auto;min-width:0;max-height:none;mask-image:linear-gradient(to right,#000 82%,transparent)}

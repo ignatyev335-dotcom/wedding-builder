@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/scarf/" + name + ".webp";
 
 export function scarfDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"alyy-platok-demo",partnerOneName:"Варвара",partnerTwoName:"Иван",
+    ...base,slug:"alyy-platok-demo",partnerOneName:"Иван",partnerTwoName:"Варвара",
     photoComposer:{...newPhotoStudioComposer,edition:"SCARF",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-07-17",ceremonyTime:"16:30",countdownTitle:"До свадьбы осталось",

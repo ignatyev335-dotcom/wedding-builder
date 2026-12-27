@@ -6,7 +6,7 @@ const picture = (name:string) => "/invitations/svet/" + name + ".webp";
 
 export function svetDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base, slug:"svet-demo", partnerOneName:"Вера", partnerTwoName:"Павел",
+    ...base, slug:"svet-demo", partnerOneName:"Павел", partnerTwoName:"Вера",
     photoComposer:{...newPhotoStudioComposer, edition:"SVET", soundtrack:true},
     coverPhoto:picture("dawn"), heroImageDesktop:picture("dawn-wide"), heroImageMobile:picture("dawn"),
     galleryPhotos:["storyphoto","story2","story3"].map(picture),

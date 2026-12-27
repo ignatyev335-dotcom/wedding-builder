@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
-import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
+import { Calendar, Countdown, DemoAlbum } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { eventArt } from "../program-art";
@@ -156,7 +156,6 @@ export function KeepsakeInvitation({theme,invitation:d,edit,prefix,demo,reply,ma
     </section>)}
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.end} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       {vinyl?<div><Art src="record/cable" className={s.cable}/>{farewell}</div>:<><Stars s={s}/>{farewell}</>}
-      <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>
       {!vinyl && <Image unoptimized width={1536} height={509} src="/invitations/blue/evening.webp" alt="" className={s.bank}/>}
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

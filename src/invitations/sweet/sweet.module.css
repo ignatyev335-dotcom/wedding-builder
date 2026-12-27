@@ -222,8 +222,8 @@
 .reply :global(.rsvp-navigation) button:last-child{flex-grow:3;color:white;background:var(--wine);padding:.8em 1em;box-shadow:0 3px 6px #58081330,inset 0 0 0 3px var(--wine),inset 0 0 0 4px #ffdfa87a}
 .reply :global(.rsvp-navigation) button:disabled{opacity:.6}
 .final,.after{display:grid;grid-template-columns:minmax(0,1fr);align-content:center;justify-items:center;background:var(--cream);padding:14cqw 6%}
-.page .final{padding-bottom:42cqw}
-.final .names{font:400 clamp(58px,19cqw,118px)/1 var(--pen);color:var(--wine)}
+.page .final{padding-block:22cqw}
+.page .final h2{margin:0}
 .after{min-height:95svh;gap:2em}
 .after>img{width:min(90%,560px);box-shadow:0 .5em 1em #43160e55;transform:rotate(-4deg);border:9px solid var(--milk)}
 .after h1:before{background-image:url(/invitations/sweet/gift.webp);aspect-ratio:1;margin-bottom:.3em}
@@ -249,6 +249,6 @@
   .page [data-vowly-block=GALLERY] [data-story]{align-self:start;margin-top:1em}
   .page [data-vowly-block=GALLERY]>div:not(:has([data-story])) h2{align-self:center;grid-row:1/3}
   .page [data-vowly-block=WISHLIST]{padding-top:14cqw}
-  .page .final{padding-bottom:23cqw}
+  .page .final{padding-block:12cqw}
   .after:has(>img){grid-template-columns:44% 49%;gap:7%;align-items:center}
 }

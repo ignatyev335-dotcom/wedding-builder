@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/lilac/" + name + ".webp";
 
 export function lilacDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"mayskaya-siren-demo",partnerOneName:"Мария",partnerTwoName:"Артём",
+    ...base,slug:"mayskaya-siren-demo",partnerOneName:"Артём",partnerTwoName:"Мария",
     photoComposer:{...newPhotoStudioComposer,edition:"LILAC",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-05-22",ceremonyTime:"17:00",countdownTitle:"До свадьбы",

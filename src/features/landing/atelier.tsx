@@ -35,7 +35,7 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
   const [blocked,setBlocked]=useState(false)
   const form=useRef<HTMLFormElement>(null)
   const date=displayDate(day,"14 августа 2027")
-  const examples=['Алиса','Даниил']
+  const examples=['Даниил','Алиса']
   const names=values.map((v,i)=>v.trim() || examples[i])
   const missing=values.findIndex(v=>!v.trim())
   function proceed(event:React.FormEvent) {
@@ -75,7 +75,7 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
         <div className="scene"><Paper names={names} date={date}/></div>
       </div>
       <form id="trial" ref={form} onSubmit={proceed}>
-        {values.map((v,i)=><label key={i}>{i?'Второе имя':'Первое имя'}
+        {values.map((v,i)=><label key={i}>{i?'Имя невесты':'Имя жениха'}
           <input placeholder={examples[i]} maxLength={26} autoComplete="off" value={v} onFocus={e=>e.target.select()}
             onChange={e=>setValues(values.map((old,j)=>j===i?e.target.value:old))}/>
         </label>)}

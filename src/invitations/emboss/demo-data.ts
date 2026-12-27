@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/emboss/" + name + ".webp";
 
 export function embossDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"beloe-tisnenie-demo",partnerOneName:"Елизавета",partnerTwoName:"Михаил",
+    ...base,slug:"beloe-tisnenie-demo",partnerOneName:"Михаил",partnerTwoName:"Елизавета",
     photoComposer:{...newPhotoStudioComposer,edition:"EMBOSS",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-06-19",ceremonyTime:"16:30",countdownTitle:"До свадьбы осталось",

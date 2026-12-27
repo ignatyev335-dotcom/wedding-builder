@@ -5,7 +5,7 @@ import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-
 export function seaDemo(demo: WeddingBuilderData): WeddingBuilderData {
   const photo = (name:string) => "/invitations/sea/"+name+".webp";
   return {
-    ...demo, slug:"more-na-dvoih-demo", partnerOneName:"Марина", partnerTwoName:"Лев",
+    ...demo, slug:"more-na-dvoih-demo", partnerOneName:"Лев", partnerTwoName:"Марина",
     photoComposer:{...newPhotoStudioComposer,edition:"SEA",seaEdition:"PIER",soundtrack:true},
     blockOrder:[...desktopOrder.SEA],
     moduleVisibility:{...demo.moduleVisibility,TRANSFER:true},

@@ -25,7 +25,7 @@ const panels: Record<Exclude<Block,"HERO">,Partial<Record<Layer,string>>> = {
   COORDINATOR: {title:"Заголовок",picture:"Портрет",caption:"Имя",action:"Связаться"},
   FAQ: {title:"Заголовок",caption:"Вопросы",copy:"Ответы"},
   RSVP: {title:"Заголовок",copy:"Форма ответа"},
-  FOOTER: {title:"Заголовок",caption:"Имена",picture:"Снимок"},
+  FOOTER: {title:"Финальная фраза",picture:"Снимок"},
   POST_WEDDING: {title:"Заголовок",picture:"Снимок",caption:"Имена",copy:"Благодарность"},
 };
 export const isSticker = (id: Layer) => stickerSlots.some(slot=>slot===id);

@@ -9,7 +9,7 @@ import { Calendar, Countdown } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
-import { Resort, ResortNames } from "./card";
+import { Resort } from "./card";
 import { ContactActions } from "../contact-actions";
 import s from "./riviera.module.css";
 
@@ -126,7 +126,6 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <div className={s.intro}>
         <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-        <span className={s.sign}><ResortNames layer={part("FOOTER","caption")} couple={couple}/></span>
       </div>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

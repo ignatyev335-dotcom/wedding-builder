@@ -1,6 +1,6 @@
 import { blockSpacing } from "../block-spacing";
 import { StoryGallery } from "../story-gallery";
-import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
+import { Calendar, Countdown, DemoAlbum } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import { ProgramIcon } from "../program-icon";
@@ -113,7 +113,7 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
       {code==="GALLERY" ? <StoryGallery invitation={d} layout={layout} demo={demo}>{scenes[code]}</StoryGallery> : scenes[code]}{extras(code)}{edit?.(code)}
     </section>)}
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.signoff} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>
-      <small {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</small><p><Names layer={part("FOOTER","caption")} s={s} couple={d.couple}/></p>
+      <h2 {...part("FOOTER","title")} className={h.FOOTER ? closing.line : undefined}>{words("FOOTER","title",h.FOOTER || "До встречи!",!demo && !!h?.FOOTER)}</h2>
       {d.signature !== undefined && <Link href="/" prefetch={false}>{d.signature || "Пара зовёт"}</Link>}
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

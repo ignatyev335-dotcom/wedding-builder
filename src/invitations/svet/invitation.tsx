@@ -161,7 +161,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
       </section>)}
     {rows}
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.night} data-vowly-block="FOOTER" {...sheet("FOOTER")} id={prefix+"FOOTER"}>
-      <div className={s.goodbye}><h2 {...part("FOOTER","title")}>{words("FOOTER","title",<i>{h?.FOOTER||"До встречи!"}</i>,!demo && !!h?.FOOTER)}</h2><Names layer={part("FOOTER","caption")} s={s} couple={couple}/></div>
+      <div className={s.goodbye}><h2 {...part("FOOTER","title")}>{words("FOOTER","title",<i>{h?.FOOTER||"До встречи!"}</i>,!demo && !!h?.FOOTER)}</h2></div>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
     {!rehearsal && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}

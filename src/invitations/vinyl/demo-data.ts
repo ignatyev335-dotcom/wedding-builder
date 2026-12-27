@@ -5,7 +5,7 @@ const shot=(name:string)=>"/invitations/vinyl/"+name+".webp";
 
 export function vinylDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base, slug:"na-povtore-demo", partnerOneName:"Кира", partnerTwoName:"Марк",
+    ...base, slug:"na-povtore-demo", partnerOneName:"Марк", partnerTwoName:"Кира",
     photoComposer:{...newPhotoStudioComposer,edition:"RECORD",soundtrack:true},
     coverPhoto:shot("cover"), heroImageDesktop:shot("cover"), heroImageMobile:null,
     weddingDate:"2027-07-17", ceremonyTime:"17:30", countdownTitle:"До свадьбы",

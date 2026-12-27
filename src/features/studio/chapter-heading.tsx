@@ -40,7 +40,7 @@ export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" 
     {value && <button type="button" className={s.icon}
       title="Вернуть исходный заголовок" aria-label="Вернуть исходный заголовок"
       onClick={() => change("")}><RotateCcw size={17}/></button>}
-    {code === "FOOTER" && <small className={s.caption}>Имена добавятся автоматически. Очистите поле, чтобы вернуть «{fallback}».</small>}
+    {code === "FOOTER" && <small className={s.caption}>Очистите поле, чтобы вернуть «{fallback}».</small>}
     {code === "WELCOME" && <small className={s.caption}>По личной ссылке гость увидит своё обращение.</small>}
   </div>;
 }

@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/riviera/" + name + ".webp";
 
 export function rivieraDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"barhatny-sezon-demo",partnerOneName:"Нина",partnerTwoName:"Глеб",
+    ...base,slug:"barhatny-sezon-demo",partnerOneName:"Глеб",partnerTwoName:"Нина",
     photoComposer:{...newPhotoStudioComposer,edition:"RIVIERA",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-09-18",ceremonyTime:"17:00",countdownTitle:"До свадьбы",

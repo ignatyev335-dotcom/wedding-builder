@@ -5,7 +5,7 @@ import { desktopOrder } from "@/invitations/desktop";
 export function flashDemo(base:WeddingBuilderData):WeddingBuilderData {
   const shot = (name:string)=>"/invitations/flash/"+name+".webp";
   return {
-    ...base, slug:"vspyshka-demo", partnerOneName:"Татьяна", partnerTwoName:"Никита",
+    ...base, slug:"vspyshka-demo", partnerOneName:"Никита", partnerTwoName:"Татьяна",
     photoComposer:{...newPhotoStudioComposer,edition:"FLASH",flashEdition:"LAB",soundtrack:true},
     footerPhoto:shot("kiss"),
     blockOrder:[...desktopOrder.FLASH],

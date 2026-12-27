@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/terem/" + name + ".webp";
 
 export function teremDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"reznoy-terem-demo",partnerOneName:"Варвара",partnerTwoName:"Иван",
+    ...base,slug:"reznoy-terem-demo",partnerOneName:"Иван",partnerTwoName:"Варвара",
     photoComposer:{...newPhotoStudioComposer,edition:"TEREM",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-07-17",ceremonyTime:"16:30",countdownTitle:"До свадьбы осталось",

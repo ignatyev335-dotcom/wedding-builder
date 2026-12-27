@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef, type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation, Invitation } from "../contract";
-import { Calendar, Countdown, Names } from "../interactive-scenes";
+import { Calendar, Countdown } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { useGalleryFrame } from "../gallery-frame";
 import { designLayers } from "../layout-layers";
@@ -213,7 +213,6 @@ export function EmbossInvitation({invitation:d,edit,prefix,demo,reply,map,rehear
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.last} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       {ornament("doves",s.pair)}
       <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-      <Names s={s} layer={part("FOOTER","caption")} couple={couple}/>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
     {!rehearsal && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}

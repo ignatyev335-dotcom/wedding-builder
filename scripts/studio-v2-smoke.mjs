@@ -7,7 +7,7 @@ assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" &&
 const browser = await chromium.launch({executablePath:process.env.VOWLY_CHROMIUM_PATH});
 const errors = [];
 async function checkSeaNames(sea,width) {
-  const stacks=await sea.locator("[data-vowly-block=HERO] h1>span, footer p>span").evaluateAll(async nodes=>{
+  const stacks=await sea.locator("[data-vowly-block=HERO] h1>span").evaluateAll(async nodes=>{
     await document.fonts.ready;
     await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     return nodes.map(stack=>{
@@ -25,7 +25,8 @@ async function checkSeaNames(sea,width) {
       });
     });
   });
-  assert.equal(stacks.length,2);
+  assert.equal(stacks.length,1);
+  assert.equal(await sea.locator("footer [data-layer=caption]").count(),0);
   for (const lines of stacks) {
     assert.equal(lines.length,3,"Two names and a separate conjunction at "+width);
     assert.equal(lines[1].text,"и");
@@ -424,8 +425,8 @@ try {
       await guest.evaluate(()=>document.fonts.ready);
       assert.equal(await letter.locator("[aria-current=date]").textContent(),"14");
       assert.equal(await letter.locator("[data-vowly-block=COUNTDOWN] [role=timer] strong").count(),4);
-      assert.ok(await letter.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
-        groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
+      assert.ok(await letter.locator("h1>span").evaluateAll(groups=>
+        groups.length===1 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
           && [...group.children].every(line=>line.scrollWidth<=group.clientWidth+1 && getComputedStyle(line).whiteSpace==="nowrap"))));
     }
     if (edition==="blue") {
@@ -441,8 +442,8 @@ try {
         const y=parseFloat(ring.marginTop)+parseFloat(ring.height)/2;
         return Math.abs(x-cell.clientWidth/2)<1 && Math.abs(y-cell.clientHeight/2)<1;
       }),"The date marker stays centred at "+width);
-      assert.ok(await blue.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
-        groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
+      assert.ok(await blue.locator("h1>span").evaluateAll(groups=>
+        groups.length===1 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
           && [...group.children].every(line=>line.scrollWidth<=group.clientWidth+1 && getComputedStyle(line).whiteSpace==="nowrap"))));
       assert.ok(await blue.locator("[data-narrow][data-wide]").evaluate(el=>[el.dataset.narrow,el.dataset.wide].includes("over")));
     }
@@ -456,8 +457,8 @@ try {
       }),width+" surf and glasses keep the original square scale independently of the dress code height");
       await guest.evaluate(()=>document.fonts.ready);
       assert.equal(await paper.locator("[aria-current=date]").textContent(),"14");
-      assert.ok(await paper.locator("h1>span,footer [data-layer=caption]").evaluateAll(groups=>
-        groups.length===2 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
+      assert.ok(await paper.locator("h1>span").evaluateAll(groups=>
+        groups.length===1 && groups.every(group=>group.children.length===3 && group.children[1].textContent==="и"
           && [...group.children].every(line=>line.scrollWidth<=group.clientWidth+1 && getComputedStyle(line).whiteSpace==="nowrap"))),
       width+" names fit on separate lines on the cover and at the end");
       assert.ok(await paper.locator("[role=timer] strong").evaluateAll(digits=>digits.length===4 && digits.every(el=>{

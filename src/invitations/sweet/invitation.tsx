@@ -6,7 +6,7 @@ import { type ReactNode } from "react";
 import { BusFront } from "lucide-react";
 import { blockSpacing } from "../block-spacing";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
-import { Calendar, Countdown, Names } from "../interactive-scenes";
+import { Calendar, Countdown } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
@@ -115,7 +115,6 @@ export function SweetInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
     {rows}
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-      <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
     {!rehearsal && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}

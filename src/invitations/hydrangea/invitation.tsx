@@ -10,7 +10,7 @@ import { Calendar, Countdown } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
-import { HydrangeaCover, GardenNames } from "./card";
+import { HydrangeaCover } from "./card";
 import { ContactActions } from "../contact-actions";
 import s from "./hydrangea.module.css";
 
@@ -128,7 +128,6 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <div className={s.intro}>
         <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-        <span className={s.sign}><GardenNames layer={part("FOOTER","caption")} couple={couple}/></span>
       </div>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

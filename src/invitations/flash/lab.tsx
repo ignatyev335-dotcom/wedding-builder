@@ -211,7 +211,7 @@ export function LabInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
         {d.footerPhoto && <Image data-footer-photo="" unoptimized className={s.goodbye} {...part("FOOTER","picture")} src={d.footerPhoto} alt="Фото пары" width={880} height={800}/>}
         <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
       </div>
-      <div className={s.sign}><Names layer={part("FOOTER","caption")} s={s} couple={couple}/>{art("lip",s.mark)}</div>
+      {art("lip",s.mark)}
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
     {!rehearsal && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}

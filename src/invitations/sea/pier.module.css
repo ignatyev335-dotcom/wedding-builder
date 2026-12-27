@@ -38,7 +38,7 @@
 .luff{display:none}
 .mast{position:relative;padding:7cqw 3cqw 0;z-index:1}
 .mast small{margin-bottom:4cqw}
-.mast h1,.end p{container-type:inline-size}
+.mast h1{container-type:inline-size}
 .names{display:block;font-weight:485;font-size:20.3cqw;line-height:1.13}
 .names>span{display:block;white-space:nowrap;hyphens:none;letter-spacing:-.066em;padding-right:.057em}
 .names .and{display:flex;justify-content:center;align-items:center;color:var(--red);font-size:.46em;line-height:1.08;gap:.46em;margin:.12em auto .02em}
@@ -225,7 +225,7 @@
 
 .end{padding:15% 6% 22%;background:linear-gradient(#f1e9d8,#fff4db 48%,#ffd1a0)}
 .end h2{font-size:clamp(31px,8cqw,56px);color:var(--red);margin:0 0 .7em}
-.end .names{font-size:15.9cqw}
+
 .end .flight{position:absolute;right:6%;bottom:12%;width:16%}
 .end .tide{height:12cqw;transform:scaleX(-1)}
 .last{width:86%;aspect-ratio:1.32;object-fit:cover;box-shadow:var(--leaf);border:6px solid white;transform:rotate(-3deg);margin:0 auto 10%}
@@ -361,8 +361,8 @@
  .form>img{width:16%}
  .end{padding:6% 12% 13%}
  .end h2{font-size:4.6cqw}
- .end p{max-width:52cqw;margin:auto}
- .end .names{font-size:16.73cqw}
+
+
  .end .flight{bottom:32%;width:12%;right:8%}
  .end .tide{height:8cqw}
  .after{padding:8%}
@@ -382,8 +382,8 @@
  .hero[data-wide-name] .shore{height:36cqw}
  .hero[data-wide-name] .yacht{width:22%}
  .hero[data-wide-name] .light{width:28%}
- .end[data-wide-name]{padding-bottom:35%}
- .end[data-wide-name] .flight{bottom:13cqw}
+
+
  .mast:has(.names span:only-child){padding-top:8cqw}
 }
 @container sea (min-width:800px){

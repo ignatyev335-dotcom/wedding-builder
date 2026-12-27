@@ -8,7 +8,7 @@ import { blockSpacing } from "../block-spacing";
 import { ContactActions } from "../contact-actions";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
-import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
+import { Calendar, Countdown, DemoAlbum } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { StoryGallery } from "../story-gallery";
@@ -209,7 +209,7 @@ export function IrisInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
     </section>)}
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.fin} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <div className={s.farewell}><h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-        <Names layer={part("FOOTER","caption")} s={s} couple={couple}/></div>
+      </div>
       {art("evening",s.lastview)}{extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
     {!rehearsal && d.signature!==undefined && <Link prefetch={false} href="/">{d.signature||"Пара зовёт"}</Link>}

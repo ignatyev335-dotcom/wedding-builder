@@ -6,7 +6,7 @@ import { type ReactNode } from "react";
 import { CalendarPlus } from "lucide-react";
 import { blockSpacing } from "../block-spacing";
 import type { StudioChapter as Chapter, StudioPresentation, Invitation } from "../contract";
-import { Album, Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
+import { Album, Calendar, Countdown, DemoAlbum } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { eventArt } from "../program-art";
@@ -170,7 +170,6 @@ export function TeremInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.last} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <div>
         <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-        <Names fluid s={s} layer={part("FOOTER","caption")} couple={couple}/>
       </div>
       {picture("village","",s.village)}{extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}

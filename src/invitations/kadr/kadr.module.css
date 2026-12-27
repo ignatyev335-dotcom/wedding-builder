@@ -26,8 +26,7 @@
 .autograph>span{width:max-content;white-space:nowrap;hyphens:none}
 .autograph .amp{font-size:.68em}
 .camera{width:100%;height:auto;transform:rotate(-8deg);filter:drop-shadow(.06em .19em .16em #0003)}
-.page .final em,.page .after em{width:100%;min-width:0}
-.final em:after{top:94%;height:28%}
+.page .after em{width:100%;min-width:0}
 .page .final h2{text-align:center}
 .venue>img{outline:2px solid #fff;box-shadow:0 .35em .8em #01063329}
 .page .chapter:has(.contact){background:linear-gradient(174deg,#fff0 25%,#d1f6c6 25.2%),var(--paper)}
@@ -37,7 +36,7 @@
 .extra{display:block;font-size:12cqw;line-height:1.04}
 
 .date{display:block;position:relative;align-self:start;justify-self:start;margin:8cqw 0 7cqw -1cqw;font:400 12.3cqw/1 Pen,cursive;transform:rotate(-12deg);white-space:nowrap;letter-spacing:-.055em}
-.underline,.contact h3:after,.dress p:after,.final em:after{content:"";position:absolute;inset:70% 1% auto 5%;height:62%;background:currentColor;mask:var(--pencil) center/100% 100% no-repeat}
+.underline,.contact h3:after,.dress p:after{content:"";position:absolute;inset:70% 1% auto 5%;height:62%;background:currentColor;mask:var(--pencil) center/100% 100% no-repeat}
 .arrow{content:"";position:absolute;width:44%;aspect-ratio:1;left:28%;top:156%;background:currentColor;mask:url(/invitations/kadr/arrow.webp) center/contain no-repeat;transform:rotate(74deg) scaleY(-1)}
 .strip,.print,.label{position:relative;display:block;background:var(--paper) var(--grain);color:var(--blue);box-shadow:0 .2em .25em #100c0c33,0 .64em .75em -.2em #1512074d}
 .strip{width:85%;grid-area:1/2/3/3;justify-self:center;display:grid;gap:1.55cqw;padding:4.7%;transform:rotate(6deg);font-size:4cqw}
@@ -160,7 +159,7 @@
 .bus .ink{width:100%;clip-path:inset(10% 0 0);grid-row:1/3;color:var(--mint)}
 .page .bus h2{font-size:calc(10cqw * var(--title-size,1));margin-bottom:.3em}
 .bus p{margin-top:.35em}
-.dress p,.contact h3,.final em{position:relative;width:fit-content}
+.dress p,.contact h3{position:relative;width:fit-content}
 .dress p:after{top:100%;width:67%;height:1em}
 .fan{position:relative;aspect-ratio:1.5;width:95%;margin:12cqw auto 0}
 .fan span{position:absolute;inset:3% 35% 12%;transform-origin:50% 155%;filter:drop-shadow(.15em .4em .25em #100c0c60)}
@@ -176,7 +175,7 @@
 .wishes p+p:not(:empty){margin-top:.7em}
 .page .contact h2{font-size:calc(10.6cqw * var(--title-size,1))}
 .contact img{width:100%;height:auto;aspect-ratio:1;object-fit:cover;transform:rotate(-7deg)}
-.contact h3,.final em,.after em{display:block;font:400 12cqw/1 Pen,cursive;transform:rotate(-7deg);margin:0 0 .4em}
+.contact h3,.after em{display:block;font:400 12cqw/1 Pen,cursive;transform:rotate(-7deg);margin:0 0 .4em}
 .contact>div:only-of-type{grid-column:2}
 .contact h2+div:only-of-type{grid-column:1/-1}
 .action{display:inline-flex;align-items:center;justify-content:center;padding:.5em .9em;min-height:44px;border:1px solid currentColor;color:inherit;background:transparent;text-decoration:none;font-weight:600}
@@ -211,10 +210,10 @@
 .reply :global(.rsvp-navigation) button{border-radius:0}
 .reply :global(.rsvp-navigation) button:last-child,.after .action{background:var(--mint);color:var(--blue);min-height:48px;padding:.62em 1em;border:0;font-weight:700;flex:auto}
 .reply :global(.rsvp-navigation) button:disabled{opacity:.72}
-.page .final{grid-template-columns:minmax(0,1fr) 48%;background:var(--mint) var(--grain);padding-bottom:14cqw}
+.page .final{grid-template-columns:minmax(0,1fr);justify-items:center;background:var(--mint) var(--grain);padding-bottom:14cqw}
 .page .final h2{grid-column:1/-1;font-size:calc(14cqw * var(--title-size,1))}
-.final:not(:has(.print)) em{grid-column:1/-1}
 .final .print,.after .print{transform:rotate(7deg);cursor:auto}
+.final .print{width:56%}
 .after{padding:8cqw 6%;gap:6cqw;background:var(--mint) var(--grain)}
 .page .after h1{font-size:calc(17cqw * var(--title-size,1))}
 .after .print{width:83%;margin:0 auto 2cqw}
@@ -253,11 +252,11 @@
   .page .bus h2{margin:0}
   .fan{margin:0 auto;width:88%}
   .wishes,.contact{gap:0 6%}
-  .contact h3,.final em,.after em{font-size:5.2cqw}
-  .page .final{grid-template-columns:minmax(0,1fr) 22% 26%;padding:5cqw 6%}
+  .contact h3,.after em{font-size:5.2cqw}
+  .page .final{padding:5cqw 6%}
+  .page .final:has(.print){grid-template-columns:minmax(0,1fr) 32%}
   .page .final h2{grid-column:1;margin:0}
-  .page .final em{font-size:4.7cqw}
-  .final:not(:has(.print)) em{grid-column:2/-1}
+  .page .final .print{width:100%}
   .after{gap:3cqw;min-height:48cqw;grid-template-columns:1fr}
   .after[data-photo=true]{grid-template-columns:1fr 44%}
   .page .after h1{font-size:calc(9cqw * var(--title-size,1));align-self:end;margin:0}
@@ -373,7 +372,7 @@
   :is(.page,.card) .names[data-phone-align=center] .type{margin-inline:auto}
   :is(.page,.card) .names[data-phone-align=right] .type{margin-left:auto}
   :is(.page,.card) :is(.date,.label)[data-phone-align]{justify-self:var(--phone-justify);margin-inline:0}
-  .page :is(.dress p,.final em,.contact h3)[data-phone-align]{width:100%}
+  .page :is(.dress p,.contact h3)[data-phone-align]{width:100%}
   .page .questions summary[data-phone-align],.page .plan h2[data-phone-align]{justify-content:var(--phone-justify)}
   .page [data-phone-align] :is(p,summary,[data-location-actions]){text-align:inherit;justify-content:var(--phone-justify)}
   :is(.page,.card) [data-phone-leading=true],.page [data-phone-leading=true] p{line-height:var(--phone-leading)!important}
@@ -390,7 +389,7 @@
   :is(.page,.card) .names[data-desktop-align=center] .type{margin-inline:auto}
   :is(.page,.card) .names[data-desktop-align=right] .type{margin-left:auto}
   :is(.page,.card) :is(.date,.label)[data-desktop-align]{justify-self:var(--desktop-justify);margin-inline:0}
-  .page :is(.dress p,.final em,.contact h3)[data-desktop-align]{width:100%}
+  .page :is(.dress p,.contact h3)[data-desktop-align]{width:100%}
   .page .questions summary[data-desktop-align],.page .plan h2[data-desktop-align]{justify-content:var(--desktop-justify)}
   .page [data-desktop-align] :is(p,summary,[data-location-actions]){text-align:inherit;justify-content:var(--desktop-justify)}
   :is(.page,.card) [data-desktop-leading=true],.page [data-desktop-leading=true] p{line-height:var(--desktop-leading)!important}
