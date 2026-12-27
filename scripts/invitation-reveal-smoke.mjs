@@ -15,6 +15,7 @@ try {
     ["golubaya-gortenziya", 1440, "reduce"],
     ["siniy-chas", 393, "no-preference"],
     ["barhatny-sezon", 390, "no-preference"],
+    ["barhatny-sezon", 1440, "reduce"],
     ["svet", 390, "reduce"],
     ["svet", 1440, "no-preference"],
     ["in-frame", 390, "reduce"],
@@ -23,7 +24,7 @@ try {
     await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
     await page.locator('[data-invitation-ready="true"] article[data-edition]').waitFor();
     await page.evaluate(() => document.fonts.ready);
-    if (slug === "svet" || slug === "svadebnaya-vecherinka" || slug === "mayskaya-siren" || slug === "golubaya-gortenziya") {
+    if (slug === "svet" || slug === "svadebnaya-vecherinka" || slug === "mayskaya-siren" || slug === "golubaya-gortenziya" || slug === "barhatny-sezon") {
       const stage = page.locator("article[data-edition]");
       const issues = await stage.evaluate(root => {
         const errors = [];
@@ -51,12 +52,22 @@ try {
               label.scrollWidth > label.clientWidth + 1 || label.offsetHeight > 1.4 * parseFloat(getComputedStyle(label).fontSize))
             errors.push("timer label: " + label.textContent);
         }
-        if (root.dataset.edition === "hydrangea") {
+        if (root.dataset.edition === "hydrangea" || root.dataset.edition === "riviera") {
           const chapters = [...root.querySelectorAll("[data-vowly-block]")];
           for (const [i, section] of chapters.entries()) {
             const previous = chapters[i-1];
             if (previous && Math.abs(top(section) - previous.getBoundingClientRect().bottom) > 1)
               errors.push("break in paper before " + section.dataset.vowlyBlock);
+          }
+          if (root.dataset.edition === "riviera") {
+            for (const unit of timer.children) {
+              const tag = unit.getBoundingClientRect();
+              for (const value of unit.children) {
+                const box = value.getBoundingClientRect();
+                if (box.left < tag.left || box.right > tag.right || box.top < tag.top || box.bottom > tag.bottom)
+                  errors.push("text outside hotel tag: " + value.textContent);
+              }
+            }
           }
           for (const stack of [names.firstElementChild, root.querySelector('footer [data-layer="caption"]')]) {
             if (!stack || stack.children[1]?.textContent !== "и" || stack.scrollWidth > stack.clientWidth + 1)

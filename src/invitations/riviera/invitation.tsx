@@ -5,11 +5,11 @@ import Link from "next/link";
 import { type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
-import { Calendar, Countdown, Names } from "../interactive-scenes";
+import { Calendar, Countdown } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
-import { Resort } from "./card";
+import { Resort, ResortNames } from "./card";
 import { ContactActions } from "../contact-actions";
 import s from "./riviera.module.css";
 
@@ -36,7 +36,7 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
       <Calendar date={d.date} layer={part("CALENDAR","picture")} s={s}/>
     </div>,
     COUNTDOWN:<div className={s.desk}>
-      <Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}
+      <Countdown fitDigits s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}
         headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
     </div>,
     TIMELINE:<div className={s.menu}>
@@ -55,7 +55,7 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
           {dress.colors.map((color,i)=><span key={i} style={{backgroundColor:color}}/>)}
         </div></>}
       {!!dress.photos.length && <div className={s.looks}>{dress.photos.map((src,i)=>
-        <Image key={i} unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/>)}</div>}
+        <figure key={i}><Image unoptimized src={src} width={480} height={640} alt={"Образ "+(i+1)}/></figure>)}</div>}
     </div>,
     MAP:<div className={s.venue}>
       {venue.photo && <div className={s.frame} {...part("MAP","picture")}>
@@ -71,7 +71,7 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
     TRANSFER:<div className={s.ticket}>
       <h2 {...part("TRANSFER","title")}>{heading("TRANSFER","Трансфер")}</h2>
       <div {...part("TRANSFER","copy")}>
-        <b>{travel.time}</b><h3>{travel.from}</h3><p>{travel.details}</p>
+        {travel.time && <time>{travel.time}</time>}{travel.from && <h3>{travel.from}</h3>}{travel.details && <p>{travel.details}</p>}
       </div>
     </div>,
     WISHLIST:<div className={s.wishes}>
@@ -86,12 +86,12 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
       {c.photo && <Image {...part("COORDINATOR","picture")} unoptimized width={420} height={420} src={c.photo} alt=""/>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
       <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
-      <ContactActions demo={demo} contact={c}/>
+      <ContactActions className={s.contacts} demo={demo} contact={c}/>
     </div>,
     FAQ:<div className={s.faq}>
       <h2 {...part("FAQ","title")}>{heading("FAQ","Вопросы и ответы")}</h2>
       {d.faq.map((q,i)=><details key={i} open={demo && i===0}>
-        <summary {...part("FAQ","caption")}>{q.question}</summary><p {...part("FAQ","copy")}>{q.answer}</p>
+        <summary {...part("FAQ","caption")}><span>{q.question}</span></summary><p {...part("FAQ","copy")}>{q.answer}</p>
       </details>)}
     </div>,
     RSVP:<div className={s.reply}>
@@ -126,7 +126,7 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
     {!rehearsal && !thanks && !d.hideFooter && <footer className={s.final} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>
       <div className={s.intro}>
         <h2 {...part("FOOTER","title")}>{heading("FOOTER","До встречи!")}</h2>
-        <Names layer={part("FOOTER","caption")} s={s} couple={couple}/>
+        <span className={s.sign}><ResortNames layer={part("FOOTER","caption")} couple={couple}/></span>
       </div>
       {extras("FOOTER")}{edit?.("FOOTER")}
     </footer>}
