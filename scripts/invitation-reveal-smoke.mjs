@@ -7,6 +7,8 @@ const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMI
 
 try {
   for (const [slug, width, reducedMotion] of [
+    ["beloe-tisnenie", 390, "reduce"],
+    ["beloe-tisnenie", 1440, "reduce"],
     ["svadebnaya-vecherinka", 390, "no-preference"],
     ["svadebnaya-vecherinka", 1440, "reduce"],
     ["mayskaya-siren", 390, "no-preference"],
@@ -180,6 +182,15 @@ try {
     assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), "1");
     const faq = page.locator('[data-vowly-block="FAQ"] summary').first();
     const isOpen = () => faq.evaluate(el => el.parentElement.open);
+    if (slug === "beloe-tisnenie") {
+      const offset = await page.locator('[data-vowly-block="FAQ"]').evaluate(async section => {
+        const ornament = section.querySelector("img");
+        await ornament.decode();
+        const center = ({ left, width }) => left + width / 2;
+        return center(ornament.getBoundingClientRect()) - center(section.querySelector("h2").getBoundingClientRect());
+      });
+      assert.ok(Math.abs(offset) < 1, "FAQ ornament offset at " + width + ": " + offset);
+    }
     const initial = await isOpen();
     await faq.focus();
     await faq.press("Enter");
