@@ -86,5 +86,6 @@ test("the linen comparison follows the fabric detail and remains the catalogue c
   assert.match(photos[0].src, /\/frames\//);
   assert.equal(photos[1].src, "/articles/velvet-and-linen.webp");
   assert.deepEqual(story.image, photos[1]);
-  assert.match(photos[1].caption, /ИИ/);
+  assert.match(photos[1].caption, /Слева.*[сС]права/);
+  assert.doesNotMatch(photos[1].caption, /с помощью ИИ/);
 });
