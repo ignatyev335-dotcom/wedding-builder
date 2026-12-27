@@ -66,15 +66,19 @@
 }
 
 /* Real month grid and four running counters sit inside the optical edges. */
-.page .chapter[data-vowly-block=COUNTDOWN]{padding:2cqw 0}
+.page .chapter[data-vowly-block=CALENDAR]{padding:2cqw 0}
+.page .chapter[data-vowly-block=COUNTDOWN]{
+  padding:min(8cqw,58px) 0 0;background:radial-gradient(ellipse closest-side at 50% 55%,#ecfaffc4,transparent)
+}
 .month,.lamps{position:relative;margin:auto;aspect-ratio:1;width:100%}
 .month{container-type:inline-size}
 .month:before,.lamps:before{content:"";position:absolute;inset:0;background:center/contain no-repeat;z-index:-1}
 .month:before{background-image:url(/invitations/party/calendar.webp)}
-.month>div{position:absolute;inset:28.5% 18.5% 16.5% 12.9%;display:flex;flex-direction:column;justify-content:center}
+.month>div{position:absolute;inset:31% 18.5% 16% 12.9%;display:flex;flex-direction:column;justify-content:center}
 .page .month h2{font-size:5.8cqw;margin:0 auto .35em}
 .month h2::first-letter{text-transform:uppercase}
-.month table{table-layout:fixed;width:100%;font-size:4.75cqw;line-height:1.68;font-variant-numeric:tabular-nums}
+.month table{table-layout:fixed;border-spacing:0;width:100%;font-size:4.75cqw;line-height:1.68;font-variant-numeric:tabular-nums}
+.month :is(th,td){padding:0}
 .month th{font-weight:680;font-size:.84em}
 .month th:nth-last-child(-n+2){color:#1537b3}
 .month td:not(:empty):not([aria-current]):nth-last-child(-n+2){color:#123594}
@@ -86,14 +90,15 @@
   filter:drop-shadow(0 .4cqw .38cqw #18214e73)
 }
 .month:has(tr:nth-child(5)) table{font-size:4.6cqw;line-height:1.56}
+.month:has(tr:nth-child(5)) td[aria-current]:before{width:9.2cqw}
 .month:has(tr:nth-child(6)) table{font-size:4.4cqw;line-height:1.43}
-.month:has(tr:nth-child(6)) td[aria-current]:before{width:9.1cqw}
+.month:has(tr:nth-child(6)) td[aria-current]:before{width:8.2cqw}
 @media (forced-colors:active){
   .month td[aria-current]{color:CanvasText;outline:1px solid}
   .month td[aria-current]:before{display:none}
 }
-.count{container-type:inline-size;position:relative}
-.page .count h2{font-size:8cqw;margin:5% 5% 0;position:relative;z-index:1}
+.count{container-type:inline-size;position:relative;isolation:isolate}
+.page .count h2{font-size:7.45cqw;margin:0 5%;position:relative;z-index:1}
 .lamps{font-size:38cqw;line-height:1;margin-top:-7%}
 .lamps:before{background-image:url(/invitations/party/clock.webp)}
 /* Optical centres measured on the 512px clock face, not four equal columns. */
@@ -281,16 +286,32 @@
 }
 .page .reply h2{margin-bottom:.68em}
 .page .reply :global(.rsvp-form){width:100%;background:none;color:inherit;font:inherit;border:none;box-shadow:none;padding:0;text-align:left;margin:auto}
-.page .reply :global(.rsvp-step) :is(input,textarea,select){background:white;border:1px solid #4054ac;min-height:44px;max-width:100%;color:inherit;font:inherit;padding:.45em}
-.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)){display:grid;gap:.32em}
-.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button{display:flex;align-items:center;justify-content:flex-start;gap:.6em;text-align:left;background:none;border:0;min-height:44px;font:inherit;color:inherit;padding:0}
-.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)) button:before{content:"";width:1em;height:1em;border-radius:50%;border:1px solid;flex:none}
-.page .reply button[aria-pressed=true]:before{background:var(--theme-accent);box-shadow:inset 0 0 0 3px #f4faff}
+.page .reply :global(.rsvp-step) :is(input,textarea,select){
+  background:white;border:1px solid #859ecf;border-radius:.58em;min-height:48px;width:100%;min-width:0;
+  color:inherit;font:inherit;padding:.55em .7em;box-shadow:inset 0 2px 4px #172f691a
+}
+.page .reply :global(.rsvp-step) [aria-invalid=true]{border-color:#a45149}
+.page .reply :is(:global(.rsvp-status),:global(.rsvp-couple-attendance),:global(.rsvp-options)){
+  display:grid;gap:.5em;grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr))
+}
+.page .reply button[aria-pressed]{
+  display:flex;align-items:center;gap:.55em;text-align:left;min-height:48px;padding:.52em .65em;
+  font:inherit;color:inherit;border:1px solid #acc5e9;border-radius:.7em;cursor:pointer;
+  background:linear-gradient(#fff,#e4f0ff);box-shadow:0 2px 3px #172f691c
+}
+.page .reply button[aria-pressed]:before{
+  content:"";width:1em;height:1em;border-radius:50%;border:1px solid #728fc1;flex:none;
+  background:#fff;box-shadow:inset 0 2px 3px #172f6930
+}
+.page .reply button[aria-pressed=true]{border-color:var(--theme-accent);background:#d6e7ff;box-shadow:inset 0 2px 4px #172f6926}
+.page .reply button[aria-pressed=true]:before{
+  background:radial-gradient(circle at 34% 24%,white,#4264e7 24%,#050e78 70%);border:2px solid white;box-shadow:0 0 0 1px var(--theme-accent)
+}
 .page .reply :global(.rsvp-step) label>span,.page .reply :global(.rsvp-navigation) button:first-child:not(:last-child){font-size:15px}
-.page .reply :global(.rsvp-options){grid-template-columns:repeat(auto-fit,minmax(min(100%,11em),1fr))}
 .page .reply :global(.rsvp-options) button svg{display:none}
-.page .reply :global(.rsvp-navigation){flex-wrap:wrap}
-.page .reply :global(.rsvp-navigation) button:last-child{width:100%}
+.page .reply :global(.rsvp-navigation){flex-wrap:wrap;align-items:stretch;margin-top:.4em}
+.page .reply :global(.rsvp-navigation) button{min-height:48px}
+.page .reply :global(.rsvp-navigation) button:last-child{flex:1 1 11em;margin:0;padding-inline:.85em}
 .page .reply :global(.rsvp-form) button:disabled{opacity:.57}
 .final{background:radial-gradient(ellipse at 50% 50%,#ecfaffc4,transparent 65%)}
 .page .final h2{margin:0 auto .42em;max-width:15em}
@@ -330,7 +351,7 @@
   .welcome p{font-size:2.6cqw}
   .welcome:after{width:53%;margin:0 auto}
   .chapter,.note,.final{padding:4.5cqw 8%}
-  .page .chapter .date{max-width:570px}
+  .page .chapter :is(.date,.count){max-width:570px}
   .page .chapter .album{max-width:690px}
   .page .chapter .schedule,.page .chapter .transfer,.page .chapter .host{max-width:630px}
   .schedule h2:before{top:-12px}

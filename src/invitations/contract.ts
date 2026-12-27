@@ -1,17 +1,17 @@
 import type { ReactNode } from "react";
-import type { BlockHeadings, TimelineEvent } from "@/entities/wedding/model";
+import type { BlockHeadings, ContentBlockCode, TimelineEvent } from "@/entities/wedding/model";
 
 // The renderer can only see public, display-ready information. No editor,
 // authentication, response records, payment state or live store.
-export type Chapter = "WELCOME" | "COUNTDOWN" | "GALLERY" | "TIMELINE" | "MAP" |
-  "TRANSFER" | "DRESS_CODE" | "WISHLIST" | "COORDINATOR" | "FAQ" | "RSVP";
+export type StudioChapter = ContentBlockCode;
+export type Chapter = Exclude<StudioChapter,"CALENDAR">;
 export type Portrait = {
   url: string;
   position: string;
   fit: "contain" | "cover";
   zoom: number;
 };
-export type Invitation = {
+export type Invitation<C extends StudioChapter = StudioChapter> = {
   couple: [string, string];
   date: string;
   startsAt: number;
@@ -37,19 +37,33 @@ export type Invitation = {
   contact: { name: string; role: string; text?: string; photo?: string | null; phone?: string | null };
   faq: { question: string; answer: string }[];
   question: string;
-  chapters: Chapter[];
-  desktopChapters?: Chapter[];
+  chapters: C[];
+  desktopChapters?: C[];
   thanks?: { text: string; url?: string };
   signature?: string;
 };
-export type Presentation = {
+export type Presentation<C extends StudioChapter = Chapter> = {
   layout?: import("./kadr/layout").Layout;
-  invitation: Invitation;
+  invitation: Invitation<C>;
   prefix: string;
   editing?: boolean;
   rehearsal?: boolean;
   map?: ReactNode;
   reply?: ReactNode;
-  edit?: (code: Chapter | "HERO" | "FOOTER") => ReactNode;
+  edit?: (code: StudioChapter | "HERO" | "FOOTER") => ReactNode;
   demo?: boolean;
 };
+export type StudioPresentation = Presentation<StudioChapter>;
+
+// Historical editions draw the calendar inside their countdown section.
+export function archivedInvitation(data: Invitation): Invitation<Chapter> {
+  return {
+    ...data,
+    chapters: data.chapters.filter(code => code !== "CALENDAR"),
+    desktopChapters: data.desktopChapters?.filter(code => code !== "CALENDAR"),
+  };
+}
+
+export function archivedPresentation(props: StudioPresentation): Presentation {
+  return {...props, invitation: archivedInvitation(props.invitation)};
+}

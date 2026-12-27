@@ -4,7 +4,7 @@ import Image from "next/image";
 import { ContactActions } from "../contact-actions";
 import Link from "next/link";
 import { useId, type CSSProperties, type ReactNode } from "react";
-import type { Chapter, Portrait, Presentation } from "../contract";
+import type { Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
 import { eventArt } from "../program-art";
 import { EventDrawing } from "./event-drawing";
@@ -30,7 +30,7 @@ export function Zemlyanika({invitation:d, prefix, demo, edit, map, reply, rehear
   const {contact, venue, travel, wishes, dress, thanks, headings:h} = d;
   const title = (id: Exclude<Chapter,"COUNTDOWN">, fallback:string) => h?.[id] || fallback;
   const names = <Names s={s} couple={d.couple}/>;
-  const chapters: Chapter[] = rehearsal ? ["RSVP"] : thanks ? [] : d.chapters;
+  const chapters: Chapter[] = rehearsal ? ["RSVP"] : thanks ? [] : d.chapters.filter(code => code !== "CALENDAR");
   const scenes: Record<Chapter, ReactNode> = {
     WELCOME: <div className={s.welcome}>
       <h2>{d.greeting}</h2><p>{d.message}</p>

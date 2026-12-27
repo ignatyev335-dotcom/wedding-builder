@@ -7,6 +7,7 @@ import { flushPendingEdits, type EditorSaveStatus } from "@/features/constructor
 import { ChapterFields } from "./studio-content";
 import { book, isBook } from "@/invitations/russian-book/settings";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { separateCalendar } from "@/invitations/presets";
 import { chapterTitles } from "./use-preview-chapters";
 import { studioScrollPort } from "./studio-scroll-port";
 import type { Target } from "./workflow";
@@ -26,6 +27,7 @@ type Props = {
 // fields and save queue; the sheet never takes a second copy of the draft.
 export function QuickEdit({ block, sync, go, design, done }: Props) {
   const family = useWeddingStore(isBook);
+  const independent = useWeddingStore(separateCalendar);
   const album = useWeddingStore(v=>v.currentTheme==="WHISPER" && v.minimalEdition==="ALBUM");
   const panel = useRef<HTMLElement>(null);
   const fields = useRef<HTMLDivElement>(null);
@@ -91,7 +93,7 @@ export function QuickEdit({ block, sync, go, design, done }: Props) {
     onBlur={event => { if (event.target.matches("input,textarea,select")) flushPendingEdits(); }}>
     <header>
       <div>
-        <h2 id="quick-title">{block === "HERO" ? "Имена и дата" : family && block !== "FOOTER" ? book.chapters[block] : chapterTitles[block]}</h2>
+        <h2 id="quick-title">{block === "HERO" ? "Имена и дата" : family && block !== "FOOTER" && block !== "CALENDAR" ? book.chapters[block] : chapterTitles[block]}</h2>
         <small role="status">{sync.phase === "idle" ? "Автосохранение включено" : sync.message}</small>
       </div>
       <button type="button" onClick={done}><Check size={17} aria-hidden/>Готово</button>
@@ -101,7 +103,7 @@ export function QuickEdit({ block, sync, go, design, done }: Props) {
       {block === "HERO" && <button className={s.add} type="button" onClick={() => design("cover")}>
         <ImageIcon size={17} aria-hidden/>{family || album ? "Портрет" : "Фото и надпись"}
       </button>}
-      {!family && !album && block === "COUNTDOWN" && <button className={s.add} type="button" onClick={() => design("date")}>
+      {!family && !album && !independent && block === "COUNTDOWN" && <button className={s.add} type="button" onClick={() => design("date")}>
         <CalendarDays size={17} aria-hidden/>Календарь и таймер
       </button>}
     </div>

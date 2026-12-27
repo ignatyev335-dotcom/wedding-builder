@@ -6,7 +6,7 @@ import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useRef, type CSSProperties, type ReactNode, type TouchEvent } from "react";
 import { blockSpacing } from "../block-spacing";
 import { ContactActions } from "../contact-actions";
-import type { Chapter, Portrait, Presentation } from "../contract";
+import type { StudioChapter as Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
 import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -99,7 +99,7 @@ export function PierInvitation({invitation:d,layout,prefix,map,reply,edit,rehear
   Presentation & {choose?:()=>void;exampleAlbum?:string[]}) {
   const {headings:h,contact,venue,travel,dress,wishes,thanks,couple,portrait,gallery,storyText}=d;
   const {part,words,sheet,extras,root}=designLayers(layout,portrait?1:0);
-  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">|"FOOTER"|"POST_WEDDING",fallback:ReactNode){
+  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN"|"CALENDAR">|"FOOTER"|"POST_WEDDING",fallback:ReactNode){
     return words(code,"title",h?.[code]||fallback,!demo && !!h?.[code]);
   }
   const wideName=(couple[1]||couple[0]).length>=5 || undefined;
@@ -116,14 +116,13 @@ export function PierInvitation({invitation:d,layout,prefix,map,reply,edit,rehear
       <h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo&&d.greeting!=="Дорогие гости!")}</h2>
       <p {...part("WELCOME","copy")}>{d.message}</p>
     </div>{illustration("gulls",s.birds)}</>],
-    COUNTDOWN:[s.date,<><div className={s.chart}>
-      <div className={s.dial} {...part("COUNTDOWN","picture")}>
+    CALENDAR:[s.date,<div key="calendar" className={s.chart}>
+      <div className={s.dial} {...part("CALENDAR","picture")}>
         {prop("port")}<Calendar s={s} date={d.date} accentYear/>
       </div>{prop("compass")}
-    </div>
-    <Countdown s={s} fitDigits start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo&&d.countdown!=="До нашей встречи")}
-      background={i=>"url("+art+"pier/flag"+i+".webp)"} headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
-    </>],
+    </div>],
+    COUNTDOWN:[s.clock,<Countdown key="countdown" s={s} fitDigits start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo&&d.countdown!=="До нашей встречи")}
+      background={i=>"url("+art+"pier/flag"+i+".webp)"} headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>],
     TIMELINE:[s.program,<><h2 {...part("TIMELINE","title")}>{heading("TIMELINE","Программа дня")}</h2>
       <ol>{d.schedule.map(({time,title,icon},i)=><li key={i}>
         <time {...part("TIMELINE","caption",i)}>{time}</time>

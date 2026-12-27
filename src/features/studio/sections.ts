@@ -4,13 +4,14 @@ import { fixedSlug, fullTools, releaseFor } from "@/invitations/registry";
 
 export const blockTitles: Record<ContentBlockCode, string> = {
   WELCOME: "Приглашение",
+  CALENDAR: "Календарь",
   GALLERY: "Love Story",
   COUNTDOWN: "Обратный отсчёт",
   TIMELINE: "Программа дня",
   DRESS_CODE: "Дресс-код",
   MAP: "Место встречи",
   TRANSFER: "Трансфер",
-  WISHLIST: "Подарки",
+  WISHLIST: "Наши пожелания",
   COORDINATOR: "Координатор",
   FAQ: "Частые вопросы",
   RSVP: "Анкета гостей",

@@ -15,10 +15,10 @@ export function canPin(block:Block, count:number, id:Layer):id is Anchor["target
   if (block==="HERO") return id==="names" || id==="date" || id==="label" || (id==="strip" && count>0);
   if (id==="title") return true;
   if (id==="symbol") return ["TIMELINE","TRANSFER","WISHLIST"].includes(block);
-  if (id==="picture") return ["COUNTDOWN","GALLERY","MAP","DRESS_CODE","COORDINATOR","FOOTER","POST_WEDDING"].includes(block);
+  if (id==="picture") return ["CALENDAR","COUNTDOWN","GALLERY","MAP","DRESS_CODE","COORDINATOR","FOOTER","POST_WEDDING"].includes(block);
   if (id==="action") return ["MAP","DRESS_CODE","COORDINATOR"].includes(block);
   if (id==="caption") return ["MAP","COORDINATOR","FOOTER","POST_WEDDING"].includes(block);
-  return id==="copy" && !["TIMELINE","FAQ","COORDINATOR","FOOTER"].includes(block);
+  return id==="copy" && !["CALENDAR","TIMELINE","FAQ","COORDINATOR","FOOTER"].includes(block);
 }
 
 type Origin = Pick<DOMRect,"left"|"top">;

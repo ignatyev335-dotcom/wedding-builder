@@ -9,7 +9,7 @@
 .atelier button:where(:not(.cookie-actions button)),.atelier a:where(:not(.cookie-banner a)){cursor:pointer;transition:color .2s,background .2s,transform .2s}
 .atelier button:where(:not(.cookie-actions button)):hover,.atelier a:where(:not(.cookie-banner a)):hover{color:var(--red)}
 .atelier button:where(:not(.cookie-actions button)):focus-visible,.atelier a:where(:not(.cookie-banner a)):focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.atelier svg{width:1.35em;height:1.35em;stroke-width:1.55}
+.atelier svg:where(:not(.poster-cover *)){width:1.35em;height:1.35em;stroke-width:1.55}
 .atelier header{height:clamp(64px,5vw,74px);border-bottom:1px solid #39202033;background:#faf5f2;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 var(--gutter);font-size:clamp(15px,1.18vw,17px);position:relative;z-index:2}
 .atelier .atelier-brand,.atelier .account,.atelier nav,.atelier .cta,.atelier .day,.atelier .actions{display:flex;align-items:center}
 .atelier .atelier-brand{font-size:1.77em;font-weight:700;letter-spacing:-.075em;gap:.32em;white-space:nowrap;justify-self:start}
@@ -81,12 +81,12 @@
 .atelier .journey h2 em{display:inline;font-size:1em;line-height:inherit}
 .atelier .journey small{display:block;font:600 12px/1.45 Arial;letter-spacing:.11em;text-transform:uppercase;color:var(--red);margin-bottom:.85em}
 .atelier .journey .wrap{padding:clamp(38px,4.1vw,64px) min(5.35vw,88px);max-width:1480px;margin:auto}
-.atelier .journey svg{flex-shrink:0;width:1.2em;height:1.2em}
+.atelier .journey svg:where(:not(.poster-cover *)){flex-shrink:0;width:1.2em;height:1.2em}
 .atelier .journey button,.atelier .journey a,.atelier .journey summary{min-height:44px;display:inline-flex;align-items:center;gap:.55em}
 .atelier .journey .under{border-bottom:1px solid;color:var(--red);font-weight:500}
 .atelier .journey .under:hover{color:#4b0d1a}
-.atelier .heading,.atelier .arrows,.atelier .posters span,.atelier .plan-toggle,.atelier .categories,.atelier .result div,.atelier footer{display:flex;align-items:center}
-.atelier .heading,.atelier .posters span,.atelier footer{justify-content:space-between}
+.atelier .heading,.atelier .arrows,.atelier .posters a>span,.atelier .plan-toggle,.atelier .categories,.atelier .result div,.atelier footer{display:flex;align-items:center}
+.atelier .heading,.atelier .posters a>span,.atelier footer{justify-content:space-between}
 .atelier .heading{gap:20px}
 .atelier .arrows{gap:.65em}
 .atelier .arrows button{width:2.8em;height:2.8em;min-width:44px;justify-content:center;border-radius:50%;border:1px solid var(--line)}
@@ -94,9 +94,10 @@
 .atelier .collection p{max-width:62ch}
 .atelier .posters{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 2%;margin:1.4em auto .6em}
 .atelier .posters a{display:block;min-width:0}
-.atelier .posters img{height:auto;width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;display:block;border-radius:8px;box-shadow:0 6px 16px #42211816;transition:transform .28s}
-.atelier .posters span{margin-top:.65em;font-size:1em;letter-spacing:-.025em}
-.atelier .posters a:hover img{transform:translateY(-5px)}
+.atelier .poster-cover>img{width:100%;height:100%;object-fit:cover;display:block}
+.atelier .poster-cover{width:100%;aspect-ratio:3/4;display:block;overflow:hidden;container-type:inline-size;background:#f3eae1;border-radius:8px;box-shadow:0 6px 16px #42211816;transition:transform .28s}
+.atelier .posters a>span{margin-top:.65em;font-size:1em;letter-spacing:-.025em}
+.atelier .posters a:hover .poster-cover{transform:translateY(-5px)}
 .atelier .collection>p{max-width:64ch}
 .atelier .collection .under{display:flex;margin:.5em auto 0}
 .atelier .under[aria-expanded=true] svg,.atelier details[open] svg{transform:rotate(45deg)}
@@ -161,7 +162,7 @@
 .atelier .schedule,.atelier .tools,.atelier .faq{grid-template-columns:1fr 1fr;gap:4%}
 .atelier .categories{gap:1em}
 .atelier .dayplan>div{gap:1em}
-.atelier .posters span{font-size:.93em}
+.atelier .posters a>span{font-size:.93em}
 }
 @media(max-width:800px){
 .atelier .replies,.atelier .album,.atelier .schedule,.atelier .tools,.atelier .faq,.atelier .inside{display:flex;flex-direction:column;align-items:stretch;gap:16px}
@@ -170,7 +171,7 @@
 .atelier .heading{align-items:flex-end;gap:12px}
 .atelier .arrows{gap:6px}
 .atelier .posters{grid-template-columns:1fr 1fr;gap:18px 14px;margin:18px 0 10px}
-.atelier .posters span{margin-top:10px;line-height:1.25;align-items:start}
+.atelier .posters a>span{margin-top:10px;line-height:1.25;align-items:start}
 .atelier .replies{gap:0;align-items:center}
 .atelier .story,.atelier .result,.atelier .letter,.atelier .album>div{width:100%;max-width:600px}
 .atelier .story,.atelier .result,.atelier .album>div{padding-inline:5%}

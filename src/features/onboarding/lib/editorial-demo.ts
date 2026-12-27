@@ -22,7 +22,8 @@ import { limonaiaDemo } from "@/invitations/limonaia/demo-data";
 import { meadowDemo } from "@/invitations/meadow/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
-import { defaultThanks, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
+import { separateCalendar, timerTitle } from "@/invitations/presets";
+import { defaultThanks, studioBlockOrder, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
@@ -121,6 +122,12 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
 };
 
 export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
+  const demo = sampleFor(theme);
+  if (!separateCalendar(demo)) return demo;
+  return {...demo, blockOrder:[...studioBlockOrder], countdownTitle:timerTitle(demo.countdownTitle)};
+}
+
+function sampleFor(theme: EditorialTheme): WeddingBuilderData {
   const score = weddingTracks.find(track => track.id === demoScores[theme.slug]);
   const modules: BuilderModule[] = ["RSVP", "DRESS_CODE", "TIMELINE", "TRANSFER", "MAP", "COUNTDOWN"];
   const selected = new Set<BuilderModule>(modules.filter((module) => module !== "TRANSFER" || theme.code === "FOLK"));

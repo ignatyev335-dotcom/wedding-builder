@@ -6,7 +6,7 @@ const photo = (name:string) => "/invitations/kadr/" + name + ".webp";
 
 export function kadrDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base, slug:"eshche-kadr-demo", partnerOneName:"Анна", partnerTwoName:"Лев",
+    ...base, slug:"eshche-kadr-demo", partnerOneName:"Юлия", partnerTwoName:"Иван",
     photoComposer:{...newPhotoStudioComposer, edition:"KADR", soundtrack:true},
     coverPhoto:photo("one"), heroImageDesktop:photo("one"), heroImageMobile:null,
     stripPhotos:["two","three"].map(photo), galleryPhotos:["walk","cafe","two","one"].map(photo),

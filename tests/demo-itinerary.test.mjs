@@ -10,6 +10,26 @@ registerHooks({resolve(specifier, context, next) {
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
 
+test("every current design separates the wedding date from the closing countdown", async () => {
+  const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  const { toInvitation } = await import("@/invitations/adapt");
+  const order = ["WELCOME","CALENDAR","GALLERY","MAP","TIMELINE","DRESS_CODE","WISHLIST","COORDINATOR","TRANSFER","RSVP","FAQ","COUNTDOWN"];
+  for (const theme of selectableEditorialThemes) {
+    const data = makeEditorialDemo(theme);
+    const render = patch => toInvitation({...data,...patch}, {}, null, "", false, true);
+    assert.deepEqual(data.blockOrder, order, theme.slug);
+    const all = render({});
+    assert.equal(all.countdown,"До свадьбы осталось",theme.slug);
+    assert.deepEqual(all.chapters, order, theme.slug);
+    assert.deepEqual(render({hiddenBlocks:["CALENDAR"]}).chapters,order.filter(code=>code!=="CALENDAR"));
+    assert.deepEqual(render({moduleVisibility:{...data.moduleVisibility,COUNTDOWN:false}}).chapters,order.slice(0,-1));
+    assert.deepEqual(render({blockOrder:order.filter(code=>code!=="CALENDAR")}).chapters,order);
+    assert.equal(render({countdownTitle:"До нашей встречи осталось"}).countdown,"До свадьбы осталось");
+    assert.equal(render({countdownTitle:"До первого танца"}).countdown,"До первого танца");
+    assert.deepEqual(toInvitation(data,{},null,"",true,true).chapters,[]);
+  }
+});
+
 test("after the wedding only the new portrait can unlock an album link", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const data = makeEditorialDemo(editorialThemes.find(item => item.slug === "in-frame"));
@@ -125,10 +145,11 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
 
 test("all widths follow one chapter order including hidden and moved blocks", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
-  const { contentBlockCodes } = await import("@/entities/wedding/model");
+  const { contentBlockCodes:legacy, studioBlockOrder } = await import("@/entities/wedding/model");
   for (const slug of ["svadebnaya-vecherinka","mayskaya-siren","svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
+    const contentBlockCodes = demo.blockOrder.includes("CALENDAR") ? studioBlockOrder : legacy;
     const standard = render([...contentBlockCodes]);
     assert.equal(standard.desktopChapters, undefined);
     assert.deepEqual(standard.chapters, contentBlockCodes.filter(key => standard.chapters.includes(key)));

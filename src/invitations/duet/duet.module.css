@@ -147,7 +147,7 @@
   .lamps div {min-width:0;padding:16% 0 18%;border-radius:50% 50% 0 0 / 40% 40% 0 0;background:linear-gradient(135deg,#315951,#153e36);color:#fffefa;box-shadow:inset 0 0 0 3px #204438,inset 0 0 0 4px #b69a6880,0 .04em .1em #41321527}
   .lamps strong {font-weight:500;color:inherit}
   .lamps span {font-size:clamp(11px,3.55cqi,16px);color:#f4dfbb}
-  .scene[data-vowly-block="COUNTDOWN"] {background:linear-gradient(#21483e 0%,#21483e 25%,#faf9f5 25%)}
+  .scene[data-vowly-block="CALENDAR"] {background:linear-gradient(#21483e 0%,#21483e 25%,#faf9f5 25%)}
   .scene[data-vowly-block="GALLERY"] {background:linear-gradient(150deg,#385e50,#16342c);color:#fffefa}
   .program {grid-template-columns:1fr;max-width:690px}
   .program ol {margin:0;border-top:var(--edge)}
@@ -166,6 +166,17 @@
   .scene[data-vowly-block="WISHLIST"] h2 {font-style:italic}
   .contact {border-radius:50% 50% 5px 5px / 40% 40% 5px 5px;outline:var(--edge);outline-offset:6px;aspect-ratio:4/5}
   .scene:has(.answer) {background:linear-gradient(160deg,#f3efe2,#dedbc7)}
+  .scene .answer {
+    padding:clamp(34px,6cqi,64px) clamp(22px,6cqi,62px);
+    background:linear-gradient(115deg,#fffefa,#f9f6ec); outline:var(--edge);
+    box-shadow:0 6px 0 -2px #e3dcc7,0 8px 0 -3px #fffdfa,0 18px 30px #4d442829;
+  }
+  .answer h2 {font-style:italic; text-wrap:balance}
+  .answer h2:after {content:""; display:block; width:4em; height:12px; margin:.42em auto 0;
+    background:radial-gradient(circle at 48% 50%,transparent 4px,#ac8757 4.5px 5px,transparent 5.5px),
+      radial-gradient(circle at 52% 50%,transparent 4px,#ac8757 4.5px 5px,transparent 5.5px),
+      linear-gradient(90deg,transparent,#bd9c6d 41%,transparent 41% 59%,#bd9c6d 59%,transparent) center/100% 1px no-repeat}
+  .scene[data-vowly-block="COUNTDOWN"] {background:linear-gradient(#faf9f5,#eee9df)}
   .signoff {background:#163a32;color:#fffaf0}
   .signoff .and {color:#ebcfa5}
   .scene[data-vowly-block="POST_WEDDING"] .frame {margin-bottom:3em;box-shadow:0 12px 26px #152b2424;border:9px solid #fff}

@@ -7,7 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
-import type { Chapter, Portrait, Presentation } from "../contract";
+import type { StudioChapter as Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { Album, Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { ContactActions } from "../contact-actions";
@@ -42,7 +42,8 @@ export function FlashInvitation({invitation:d,layout,prefix,map,reply,edit,rehea
   const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
   const scenes:Record<Chapter,[string,ReactNode]>={
     WELCOME:[s.hello,<>{art("cherries")}<h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2><p {...part("WELCOME","copy")}>{d.message}</p></>],
-    COUNTDOWN:[s.date,<><Calendar layer={part("COUNTDOWN","picture")} s={s} date={d.date}/><Countdown headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}/></>],
+    CALENDAR:[s.date,<Calendar key="calendar" layer={part("CALENDAR","picture")} s={s} date={d.date}/>],
+    COUNTDOWN:[s.date,<Countdown key="countdown" headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}/>],
     TIMELINE:[s.agenda,<><h2 {...part("TIMELINE","title")}>{words("TIMELINE","title",h.TIMELINE||"Программа дня",!demo && !!h?.TIMELINE)}</h2>
       <ol>{d.schedule.map(({time,title,icon},i)=><li key={i}>
         <div><ProgramIcon layout={layout} title={title} icon={icon} theme="flash"/></div>

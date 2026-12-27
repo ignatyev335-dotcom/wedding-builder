@@ -6,7 +6,7 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
 import { ContactActions } from "../contact-actions";
-import type { Chapter, Portrait, Presentation } from "../contract";
+import type { StudioChapter as Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
 import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -84,7 +84,7 @@ export function LabInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
   Presentation & {choose?:()=>void;exampleAlbum?:string[]}) {
   const {headings:h,contact,venue,travel,dress,wishes,thanks,couple,portrait}=d;
   const {part,words,sheet,extras,root}=designLayers(layout,portrait?1:0);
-  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">|"FOOTER"|"POST_WEDDING",fallback:ReactNode) {
+  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN"|"CALENDAR">|"FOOTER"|"POST_WEDDING",fallback:ReactNode) {
     return words(code,"title",h?.[code]||fallback,!demo && !!h?.[code]);
   }
   const greeting=words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!");
@@ -98,15 +98,13 @@ export function LabInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
         {typeof greeting==="string"?greeting.replace(/^(Дорогие|Уважаемые) /,"$1\n"):greeting}</h2>
       <p {...part("WELCOME","copy")}>{d.message}</p>
     </div>],
-    COUNTDOWN:[s.date,<>
-      <div className={s.calendar} {...part("COUNTDOWN","picture")}>
+    CALENDAR:[s.date,<div key="calendar" className={s.calendar} {...part("CALENDAR","picture")}>
         <Calendar accentYear s={s} date={d.date}/>
         <div className={s.bind}>{Array.from({length:9},(_,i)=><span key={i}>{art("art-bind")}</span>)}</div>
         {art("art-heart",s.heart)}
-      </div>
-      <Countdown fitDigits s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}
-        headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
-    </>],
+    </div>],
+    COUNTDOWN:[s.clock,<Countdown key="countdown" fitDigits s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}
+        headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>],
     GALLERY:[s.story,<StoryGallery key="story" invitation={d} layout={layout} demo={demo}>
       <div className={s.history}><h2 {...part("GALLERY","title")}>{heading("GALLERY","Наша история")}{underline}</h2>
         {d.storyText && <p data-story="" {...part("GALLERY","copy")}>{d.storyText}</p>}

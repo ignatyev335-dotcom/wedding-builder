@@ -5,7 +5,7 @@ import Link from "next/link";
 import { blockSpacing } from "../block-spacing";
 import { StoryGallery } from "../story-gallery";
 import { type ReactNode } from "react";
-import type { Chapter, Presentation } from "../contract";
+import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { Calendar, Countdown, Names } from "../interactive-scenes";
 import { eventArt } from "../program-art";
 import { EventSymbol } from "../program-icon";
@@ -28,15 +28,17 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
   const names=<Names s={{names:s.autograph,and:s.amp}} couple={couple}/>;
   const layer = (block:Block, id:Layer, index=0) => layerProps(layout,0,id,block,index);
-  function heading(code:Exclude<Block,"HERO"|"COUNTDOWN"|"WELCOME">) {
+  function heading(code:Exclude<Block,"HERO"|"COUNTDOWN"|"CALENDAR"|"WELCOME">) {
     if (!demo && h?.[code]) return h[code];
     if (code==="COORDINATOR" && c.role && c.role!=="Координатор") return h?.[code] || c.role;
     return wording(layout,code,"title",h?.[code]);
   }
   const chapters:Record<Chapter,ReactNode>={
     WELCOME:<div className={s.welcome}><h2 {...layer("WELCOME","title")}>{demo || d.greeting==="Дорогие гости!" ? wording(layout,"WELCOME","title",d.greeting) : d.greeting}</h2><p {...layer("WELCOME","copy")}>{d.message}</p></div>,
-    COUNTDOWN:<div className={s.contactSheet}>
-      <Calendar date={d.date} layer={layer("COUNTDOWN","picture")} s={s}/>
+    CALENDAR:<div className={s.contactSheet}>
+      <Calendar date={d.date} layer={layer("CALENDAR","picture")} s={s}/>
+    </div>,
+    COUNTDOWN:<div className={s.clock}>
       <Countdown start={d.startsAt} title={demo || d.countdown==="До нашей встречи" ? wording(layout,"COUNTDOWN","title",d.countdown) : d.countdown} s={s} headingProps={layer("COUNTDOWN","title")} timerProps={layer("COUNTDOWN","copy")}/>
     </div>,
     GALLERY:<div className={s.story} data-photos={!!d.gallery.length}>

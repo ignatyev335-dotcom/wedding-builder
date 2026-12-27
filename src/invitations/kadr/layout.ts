@@ -1,12 +1,12 @@
 import { coverPhotoCounts } from "@/invitations/presets";
 import type { Anchor } from "@/invitations/kadr/anchors";
-import type { Chapter } from "../contract";
+import type { StudioChapter as Chapter } from "../contract";
 
 export const blocks = {
-  HERO: "Обложка", WELCOME: "Приветствие", COUNTDOWN: "Календарь и таймер", GALLERY: "Наша история",
-  TIMELINE: "Программа", MAP: "Место встречи", TRANSFER: "Трансфер", DRESS_CODE: "Дресс-код",
-  WISHLIST: "Пожелания", COORDINATOR: "Координатор", FAQ: "Вопросы и ответы", RSVP: "Анкета",
-  FOOTER: "До встречи", POST_WEDDING: "После свадьбы",
+  HERO: "Обложка", WELCOME: "Приветствие", CALENDAR: "Календарь", GALLERY: "Наша история",
+  MAP: "Место встречи", TIMELINE: "Программа", DRESS_CODE: "Дресс-код", WISHLIST: "Пожелания",
+  COORDINATOR: "Координатор", TRANSFER: "Трансфер", RSVP: "Анкета", FAQ: "Вопросы и ответы",
+  COUNTDOWN: "Обратный отсчёт", FOOTER: "До встречи", POST_WEDDING: "После свадьбы",
 } satisfies Record<Chapter | "HERO" | "FOOTER" | "POST_WEDDING", string>;
 export type Block = keyof typeof blocks;
 export const blockIds = Object.keys(blocks) as Block[];
@@ -24,7 +24,7 @@ export const coverLayers = ["names","date","underline","arrow","strip","tape","l
 export const textSlots = Array.from({length:24},(_,i)=>`free${i+1}` as const);
 export const isTextSlot = (id: Layer) => textSlots.some(slot=>slot===id);
 export const defaultTitles: Partial<Record<Block,string>> = {
-  WELCOME:"Дорогие друзья!", COUNTDOWN:"До свадьбы", GALLERY:"Наша история", TIMELINE:"Программа",
+  WELCOME:"Дорогие друзья!", COUNTDOWN:"До свадьбы осталось", GALLERY:"Наша история", TIMELINE:"Программа",
   MAP:"Где встречаемся", TRANSFER:"Трансфер", DRESS_CODE:"Дресс-код", WISHLIST:"Пожелания",
   COORDINATOR:"Координатор", FAQ:"Вопросы и ответы", RSVP:"Вы с нами?", FOOTER:"До встречи!", POST_WEDDING:"Спасибо!",
 };

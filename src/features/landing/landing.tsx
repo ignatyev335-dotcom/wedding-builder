@@ -12,9 +12,8 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
     const {slug,name} = theme;
     const demo = catalogue[slug]?.demo;
     const rank = featured.indexOf(slug);
-    const image = demo?.photo || (rank >= 0 ? "/atelier/"+slug+".jpg"
-      : demoCover(showcase(theme,demo)).photos[0] || "/atelier/walk.webp");
-    return {slug,name,image,rank:rank < 0 ? featured.length : rank};
+    const cover = demoCover(showcase(theme,demo),catalogue[slug]?.layout);
+    return {slug,name,cover,rank:rank < 0 ? featured.length : rank};
   }).sort((a,b)=>a.rank-b.rank);
   return <>
     <ProductPreviewBridge screen="landing"/>

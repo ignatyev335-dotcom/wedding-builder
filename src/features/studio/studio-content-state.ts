@@ -25,6 +25,7 @@ export function sectionSummary(v: WeddingBuilderData, code: ContentBlockCode) {
     case "GALLERY": return v.currentTheme === "EDITORIAL" && v.storyText?.trim()
       ? v.galleryPhotos.length ? "История и фото: " + v.galleryPhotos.length : "История без фото"
       : "Фотографий: " + v.galleryPhotos.length;
+    case "CALENDAR": return v.weddingDate ? v.weddingDate.split("-").reverse().join(".") : "Укажите дату свадьбы";
     case "COUNTDOWN": return v.countdownTitle;
     case "TIMELINE": {
       const first = v.timelineEvents[0];

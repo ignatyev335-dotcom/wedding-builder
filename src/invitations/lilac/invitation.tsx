@@ -5,7 +5,7 @@ import { Mail } from "lucide-react";
 import Link from "next/link";
 import { useId, type CSSProperties, type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
-import type { Chapter, Presentation } from "../contract";
+import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { Calendar, Countdown } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
@@ -20,7 +20,7 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
   const ink = useId();
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple}=d;
   const {part,sheet,words,extras,root}=designLayers(layout,portrait ? 1 : 0);
-  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">|"FOOTER"|"POST_WEDDING",fallback:string) {
+  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN"|"CALENDAR">|"FOOTER"|"POST_WEDDING",fallback:string) {
     return words(code,"title",h?.[code]||fallback,!demo && !!h?.[code]);
   }
   const chapters:Record<Chapter,ReactNode>={
@@ -34,11 +34,9 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
         {d.storyText && <p data-story="" {...part("GALLERY","copy")}>{d.storyText}</p>}
       </div>
     </StoryGallery></div>,
-    COUNTDOWN:<div className={s.date}>
-      <Calendar date={d.date} layer={part("COUNTDOWN","picture")} s={s}/>
-      <Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown || "До свадьбы",!demo && !!d.countdown && d.countdown!=="До нашей встречи")}
-        headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
-    </div>,
+    CALENDAR:<Calendar date={d.date} layer={part("CALENDAR","picture")} s={s}/>,
+    COUNTDOWN:<Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo)}
+      headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>,
     TIMELINE:<div className={s.program}>
       <h2 {...part("TIMELINE","title")}>{heading("TIMELINE","Программа дня")}</h2>
       <ol>{d.schedule.map(({title,time,icon},i)=><li key={i}>

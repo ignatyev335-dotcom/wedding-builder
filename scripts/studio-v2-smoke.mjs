@@ -48,7 +48,7 @@ try {
       isMobile:mobile,hasTouch:mobile,viewport:{width,height:width===320 ? 660 : 844}});
     await page.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     page.on("pageerror",error=>errors.push(error.message));
-    await page.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
+    await page.addInitScript(()=>localStorage.setItem("parazovet-analytics-v1","no"));
     const find = selector => page.locator(selector);
     const step = async name => {
       await find("[data-studio-tab="+name+"]").click();
@@ -168,12 +168,37 @@ try {
     await saved();
     await check("details");
     if (edition==="kadr") {
-      assert.equal(await find("[data-block-drag=WELCOME],[data-block-drag=COUNTDOWN]").count(),0);
+      assert.equal(await find("[data-block-drag=WELCOME]").count(),0);
+      assert.equal(await find("[data-block-drag=CALENDAR],[data-block-drag=COUNTDOWN]").count(),2);
       assert.equal(await find("[data-block-drag=GALLERY]").count(),1);
     }
     const programHandle=find("[data-block-drag=TIMELINE]");
     const sectionOrder=()=>find("[data-studio-block]").evaluateAll(nodes=>nodes.map(el=>el.dataset.studioBlock));
     const previous=await sectionOrder();
+    if (edition==="kadr" || edition==="hydrangea") {
+      assert.deepEqual(previous,["WELCOME","CALENDAR","GALLERY","MAP","TIMELINE","DRESS_CODE","WISHLIST",
+        "COORDINATOR","TRANSFER","RSVP","FAQ","COUNTDOWN","FOOTER"]);
+      for (const [key,other,arrow] of [["CALENDAR","COUNTDOWN","ArrowDown"],["COUNTDOWN","CALENDAR","ArrowUp"]]) {
+        const handle=find("[data-block-drag="+key+"]");
+        const toggle=find("[data-block-switch="+key+"]");
+        await handle.press(arrow);
+        await saved();
+        const moved=await sectionOrder();
+        assert.notDeepEqual(moved,previous);
+        await toggle.click();
+        await saved();
+        await page.reload();
+        await toggle.waitFor();
+        assert.deepEqual(await sectionOrder(),moved);
+        assert.equal(await toggle.getAttribute("aria-checked"),"false");
+        assert.equal(await find("[data-block-switch="+other+"]").getAttribute("aria-checked"),"true");
+        await toggle.click();
+        await saved();
+        await handle.press(arrow==="ArrowDown"?"ArrowUp":"ArrowDown");
+        await saved();
+        assert.deepEqual(await sectionOrder(),previous);
+      }
+    }
     await programHandle.press("ArrowDown");
     await saved();
     const reordered=await sectionOrder();
@@ -306,13 +331,14 @@ try {
     assert.ok(rows.every((row,i)=>row.full && (!i || row.top>=rows[i-1].bottom-2)),
       edition+" sections need individual full rows at "+width+": "+JSON.stringify(rows));
     const countdown=invitation.locator("[data-vowly-block=COUNTDOWN]");
-    assert.equal(await countdown.locator("[aria-current=date]").textContent(),"14");
+    const calendar=invitation.locator("[data-vowly-block=CALENDAR]");
+    assert.equal(await calendar.locator("[aria-current=date]").textContent(),"14");
     await countdown.locator("[role=timer]").waitFor();
-    assert.ok(await countdown.evaluate(el=>{
-      const table=el.querySelector("table"), timer=el.querySelector("[role=timer]");
-      return table.getBoundingClientRect().bottom<=timer.getBoundingClientRect().top &&
-        timer.querySelectorAll("span").length===4;
-    }),edition+" calendar must sit above all four counters at "+width);
+    assert.equal(await countdown.locator("[role=timer] span").count(),4);
+    assert.equal(await countdown.locator("table").count(),0);
+    assert.equal(await calendar.locator("[role=timer]").count(),0);
+    const order=await invitation.locator("[data-vowly-block]").evaluateAll(nodes=>nodes.map(el=>el.dataset.vowlyBlock));
+    assert.ok(order.indexOf("CALENDAR") < order.indexOf("COUNTDOWN"),edition+" at "+width);
     if (edition==="sea") {
       const edge=guest.locator("[data-sea-edge]").first();
       assert.equal(await edge.isVisible(),mobile);
@@ -376,12 +402,12 @@ try {
       assert.doesNotMatch(await glass.innerText(),/#[0-9a-f]{6}/i);
     }
     if (edition==="sweet") {
-      const scene=guest.locator("[data-edition=sweet] [data-vowly-block=COUNTDOWN]").first();
+      const scene=guest.locator("[data-edition=sweet] [data-vowly-block=CALENDAR]").first();
       assert.equal(await scene.locator("tbody tr").count(),width===395 ? 6 : 5);
       const heart=scene.locator("td[aria-current=date]");
       assert.equal(await heart.textContent(),"14");
       assert.match(await heart.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),/cherry-heart\.webp/);
-      assert.ok(await scene.locator("[role=timer]").evaluate(timer=>{
+      assert.ok(await countdown.locator("[role=timer]").evaluate(timer=>{
         const tray=timer.parentElement, rect=tray.getBoundingClientRect();
         return getComputedStyle(tray).backgroundImage.includes("pralines.webp") &&
           [...timer.querySelectorAll("strong")].every((n,i)=>{

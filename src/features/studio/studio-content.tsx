@@ -4,7 +4,7 @@ import {
   ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye,
   GripVertical, LockKeyhole, Heart, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
-import { designPreset, designOrder } from "@/invitations/presets";
+import { designPreset, designOrder, separateCalendar } from "@/invitations/presets";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
@@ -204,12 +204,11 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
         <Coordinates v={v}/>
         <Photos v={v} venue/>
       </>;
-    case "COUNTDOWN": {
-      if (v.currentTheme !== "EDITORIAL" || !v.photoComposer?.edition || !designPreset(v.photoComposer.edition).calendar) return null;
-      return <p className={s.caption}>{designPreset(v.photoComposer.edition).pinned.includes("COUNTDOWN")
-        ? "Календарь и таймер идут сразу после приглашения."
-        : "Календарь и таймер перемещаются вместе."} Дату и время можно изменить в разделе «Имена и дата».</p>;
-    }
+    case "CALENDAR":
+      return <p className={s.caption}>Дата отмечается автоматически. Изменить её можно в разделе «Имена и дата».</p>;
+    case "COUNTDOWN":
+      if (v.currentTheme !== "EDITORIAL" || !v.photoComposer?.edition) return null;
+      return <p className={s.caption}>Отсчёт идёт до даты и времени из раздела «Имена и дата».</p>;
     case "TIMELINE":
       return <>
         {!v.timelineEvents.length && <p className={s.caption}>Добавьте, например, сбор гостей или церемонию.</p>}
@@ -313,7 +312,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
   const [local, setLocal] = useState<{ source?: Target; block: Selection }>({ block: null });
   const family = isBook(v);
   const selected = editTarget && editTarget !== local.source ? editTarget.block : local.block;
-  const titles = family ? book.chapters : v.currentTheme === "EDITORIAL" && v.photoComposer?.edition && preset.calendar
+  const titles = family ? {...blockTitles, ...book.chapters} : v.currentTheme === "EDITORIAL" && v.photoComposer?.edition && !separateCalendar(v)
     ? {...blockTitles, COUNTDOWN: "Календарь и таймер"} : blockTitles;
   const [moveOptions, setMoveOptions] = useState<ContentBlockCode>();
 
@@ -426,7 +425,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
                       {!note && code === "DRESS_CODE" && <span className={c.colors} aria-hidden="true">
                         {v.colorPalette.map((color, index) => <i key={index} style={{ backgroundColor: color }}/>)}
                       </span>}
-                      {note || (!shown && code !== "COUNTDOWN" && v.blockHeadings?.[code]?.trim()) || (footer ? "В конце приглашения" : sectionSummary(v, code))}
+                      {note || (!shown && code !== "CALENDAR" && code !== "COUNTDOWN" && v.blockHeadings?.[code]?.trim()) || (footer ? "В конце приглашения" : sectionSummary(v, code))}
                     </small>
                   </span>
                   <ChevronDown size={16}/>

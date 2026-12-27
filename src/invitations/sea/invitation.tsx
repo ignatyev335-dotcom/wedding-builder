@@ -9,7 +9,7 @@ import { useGalleryFrame } from "../gallery-frame";
 import Link from "next/link";
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
-import type { Chapter, Portrait, Presentation } from "../contract";
+import type { StudioChapter as Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { ProgramIcon } from "../program-icon";
 import { Story } from "../story";
 import { ContactActions } from "../contact-actions";
@@ -159,7 +159,8 @@ export function SeaInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
   const brand=d.signature!==undefined && <Link className={s.brand} href="/" prefetch={false}>{d.signature||"Пара зовёт"}</Link>;
   const chapters:Chapter[]=rehearsal?["RSVP"]:d.chapters;
   const scenes:Record<Chapter,[string,ReactNode]>={
-    COUNTDOWN:[s.date,<><Calendar layer={part("COUNTDOWN","picture")} date={d.date}/><Countdown headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}/></>],
+    CALENDAR:[s.date,<Calendar key="calendar" layer={part("CALENDAR","picture")} date={d.date}/>],
+    COUNTDOWN:[s.date,<Countdown key="countdown" headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}/>],
     WELCOME:[s.hello,<>
       <Image unoptimized src={art+"boat.webp"} alt="" width={435} height={531}/>
       <div><h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2><p {...part("WELCOME","copy")}>{d.message}</p></div>

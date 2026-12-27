@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useRef, type ReactNode } from "react";
 import { useGalleryFrame } from "../gallery-frame";
-import type { Presentation } from "../contract";
+import type { StudioPresentation as Presentation } from "../contract";
 import { designLayers } from "../layout-layers";
 import { Art, Icon, type Artwork } from "./art";
 import s from "./keepsakes.module.css";

@@ -24,7 +24,6 @@ const dimensions = {
   "record/enamel": [480,480],
   "record/grommet": [160,160],
   "record/headset": [990,779],
-  "record/keys": [746,680],
   "record/knob": [260,260],
   "record/lacquer": [1872,1860],
   "record/mic": [517,900],
@@ -103,5 +102,28 @@ export function Wake({className}:{className:string}) {
 export function Underline({className}:{className:string}) {
   return <svg aria-hidden="true" className={className} viewBox="0 0 210 18">
     <path stroke="currentColor" strokeWidth="2.7" fill="none" d="M3 14 Q48 0 194 5 Q214 5 186 7 Q80 8 52 15"/>
+  </svg>;
+}
+
+export function TourBus({className}:{className:string}) {
+  return <svg className={className} viewBox="0 0 240 136" fill="none" aria-hidden="true">
+    <g stroke="#1e1b19" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M25 51h19M7 63h30M18 75h14M4 92h29" stroke="currentColor"/>
+      <path d="M72 33V21h84v12M66 21h97"/>
+      <rect x="84" y="6" width="62" height="15" rx="5" fill="#fff8e6"/>
+      <path d="M96 7v13m38-13v13M110 8V3h10v5"/>
+      <path d="M46 101V47q0-16 17-16h118q13 0 18 12l12 27q6 4 6 15v20H46Z" fill="#fff8e6"/>
+      <path d="M46 69h163q8 4 8 16v20H46Z" fill="currentColor"/>
+      <path d="M57 44h28v17H57zM96 44h28v17H96zM135 44h23v17h-23zM169 44h20l8 17h-28Z" fill="#1e1b19"/>
+      <path d="m67 47-6 10m45-10-6 10m45-10-6 10m42-10-6 10" stroke="#c6def9"/>
+      <path d="M47 77h143M52 87h11m-11 6h9" stroke="#fff8e6"/>
+      <path d="M217 85h-5a5 5 0 0 0 0 10h5M42 101h181v7H42Z" fill="#fff8e6"/>
+      <path d="M132 100q-16-10-8-16 4-3 8 2 4-5 8-2 8 6-8 16" stroke="none" fill="#fff8e6"/>
+    </g>
+    {[85,178].map(x=><g key={x} transform={"translate("+x+" 108)"}>
+      <circle r="22" fill="#1e1b19" stroke="#fff8e6" strokeWidth="3"/>
+      <path d="M-17 0a17 17 0 0 1 17-17M-13 0A13 13 0 0 1 0-13M17 0A17 17 0 0 1 0 17M13 0A13 13 0 0 1 0 13" stroke="#fff8e6"/>
+      <circle r="8" fill="currentColor"/><circle r="2" fill="#fff8e6"/>
+    </g>)}
   </svg>;
 }

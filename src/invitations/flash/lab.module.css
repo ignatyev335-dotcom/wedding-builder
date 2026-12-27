@@ -92,7 +92,8 @@
 .page .bind span{width:8%}
 .page .month h2{font:700 10cqw/1.25 Labcond;letter-spacing:-.032em}
 .page .heart{position:absolute;width:24%;top:-8%;right:-10%;filter:var(--prop);transform:rotate(14deg)}
-.page .count{width:96%;max-width:670px;margin:12cqw auto 0;container-type:inline-size}
+.page .clock{padding:clamp(42px,10cqw,86px) 0;background:linear-gradient(#efece5,var(--paper))}
+.page .count{width:96%;max-width:670px;margin:auto;container-type:inline-size}
 .page .count h2{font-size:clamp(34px,10.8cqw,60px)}
 .page [role=timer]{position:relative;margin:4% auto 0;width:100%;aspect-ratio:1610/597;padding:0 6.4%;background:url(/invitations/flash/art-counter.webp) center/contain no-repeat;filter:var(--prop);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;color:#fffaf0;line-height:1}
 .page [role=timer] div{display:grid;gap:3.3cqw;justify-items:center;align-content:center;position:relative}
@@ -179,10 +180,12 @@
 .faqList details[open] summary:after{content:'−'}
 .faqList details p{margin:-.2em 0 1.1em;max-width:none}
 .page .answer{padding:15% 7% 12%;background:var(--accent)}
-.page .rsvp{position:relative;background:#fffaf3;padding:13% 7.5% 10%;box-shadow:0 8px 18px #3a090542;max-width:566px;margin:auto}
+.page .rsvp{position:relative;background:linear-gradient(177deg,#f6e8d5,#fffcf6 26%,#fffaf3 96%);padding:13% 7.5% 10%;box-shadow:0 2px 3px #2408075c,0 13px 26px #370c0a55;max-width:566px;margin:auto}
 .page .rsvp:after{content:"";position:absolute;left:0;right:0;bottom:-6px;background:linear-gradient(-45deg,transparent 49%,#fffaf3 50%) 0 0/14px 14px,linear-gradient(45deg,transparent 49%,#fffaf3 50%) 0 0/14px 14px;height:7px}
 .page .tab{position:absolute;left:39%;top:0;width:22%;transform:translateY(-53%) rotate(11deg);background:#fffcf6;border-radius:100%;box-shadow:0 1px 3px #38110a21;padding:1.8%}
 .page .rsvp form{margin-top:.9em}
+.page .rsvp:before{content:"";position:absolute;inset:10px 0 auto;height:9px;background:radial-gradient(circle,#9c1724 3px,#6d0f18 3.5px,transparent 4px) center/17px 100%}
+.page .rsvp h2{text-wrap:balance}
 .page .send{width:100%;background:#171415}
 .page footer{padding-bottom:7%;background:#111011;color:#fffcf8}
 .page .last{position:relative}
@@ -216,7 +219,7 @@
 .page .envelope p{margin:0;text-align:left}
 .page .calendar{width:55%}
 .page .date{padding:5% 0 8%}
-.page .count{margin-top:6.4%}
+.page .clock{padding-block:6.4%}
 .page .story,.page .dress,.page .place,.page .wish,.page .host,.page .faq,.page .after,.page footer{display:flex;justify-content:space-between;align-items:center;flex-direction:row}
 .page .story{padding:2% 7% 10%;gap:6%}
 .page .history{display:block;order:2;width:44%}

@@ -1,3 +1,5 @@
+import { ArrowLeft, ArrowUpRight } from "lucide-react";
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import styles from "./page.module.css";
 import { connection } from "next/server";
@@ -6,7 +8,8 @@ import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { showcase } from "@/features/onboarding/lib/demo-content";
 import { designPreset } from "@/invitations/presets";
 import { archivedDesign, editionForSlug, isCanvas } from "@/invitations/registry";
-import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { isFolkCollectionTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { DemoNavigation } from "./demo-navigation";
 
 export async function DemoInvitation({theme,after=false,coverOptions}: {
   theme: EditorialTheme;after?:boolean;coverOptions?:Promise<{cover?:string|string[]}>;
@@ -18,21 +21,34 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const edition = editionForSlug(theme.slug);
   const preset = designPreset(edition);
   const active = theme.code==="EDITORIAL" && !archivedDesign(theme.slug) && !isCanvas(theme.slug);
-  const showChoices = active && coverOptions && !after;
-  const cover = showChoices && preset.optionalPhoto ? (await coverOptions)?.cover : undefined;
+  const cover = active && !after && preset.optionalPhoto ? (await coverOptions)?.cover : undefined;
   const demo = state?.demo;
   const data = showcase(theme,(cover==="plain" || cover==="photo")
     ? {...demo,count:cover==="plain" ? 0 : preset.coverLimit} : demo,after);
   if (theme.slug==="eshche-kadr") data.templateLayout=layout;
   else if (layout) data.templateLayouts = {[edition]:layout};
   return <>
-    {showChoices && <nav className={styles.whisperChoices} aria-label="Варианты приглашения">
-      {preset.optionalPhoto ? <>
-        <Link aria-current={data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=photo`}>С фото</Link>
-        <Link aria-current={!data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=plain`}>Без фото</Link>
-      </> : <Link aria-current="page" href={`/demo/${theme.slug}`}>Приглашение</Link>}
-      <Link href={`/demo/${theme.slug}/after-wedding`}>После свадьбы</Link>
-    </nav>}
+    {(coverOptions || after) && <DemoNavigation>
+      <header className={isFolkCollectionTheme(theme.code) ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
+        <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
+        <span className={styles.note}>Пример · {theme.name} · {after ? "После свадьбы" : theme.code === "WHISPER" || theme.slug === "svadebnaya-vecherinka" || theme.slug === "mayskaya-siren" || theme.slug === "golubaya-gortenziya" || theme.slug === "siniy-chas" || theme.slug === "barhatny-sezon" || theme.slug === "sladko" || theme.slug === "na-povtore" || theme.slug === "svet" || theme.slug === "eshche-kadr" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <a href={`/create?theme=${theme.slug}`} className={styles.use}>
+          Создать своё <ArrowUpRight size={16} aria-hidden="true" />
+        </a>
+      </header>
+      {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">
+        <Link href="/demo/minimal-whisper/plain">Без фото</Link>
+        <Link aria-current="page" href="/demo/minimal-whisper">Большое фото</Link>
+        <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>
+      </nav>}
+      {active && <nav className={styles.whisperChoices} aria-label="Варианты приглашения">
+        {preset.optionalPhoto ? <>
+          <Link aria-current={!after && data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=photo`}>С фото</Link>
+          <Link aria-current={!after && !data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=plain`}>Без фото</Link>
+        </> : <Link aria-current={after ? undefined : "page"} href={`/demo/${theme.slug}`}>Приглашение</Link>}
+        <Link aria-current={after ? "page" : undefined} href={`/demo/${theme.slug}/after-wedding`}>После свадьбы</Link>
+      </nav>}
+    </DemoNavigation>}
     <PublicInvitation initialData={data} personalizedGuest={!after && (active || theme.slug==="limoni-amalfi") ? {
       id:"demo-couple", name:party ? "Аня" : "Анна", partnerName:party ? "Лёша" : "Илья", isCouple:true,
       salutation:state?.demo?.greeting ?? (party ? data.blockHeadings?.WELCOME : undefined) ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",

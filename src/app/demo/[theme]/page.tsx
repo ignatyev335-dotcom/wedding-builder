@@ -1,12 +1,11 @@
-import { ArrowLeft, ArrowUpRight } from "lucide-react";
-import type { CSSProperties } from "react";
+import { ArrowUpRight } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { DemoInvitation } from "./demo-invitation";
 import { visibleTheme } from "@/features/admin/server/template-layout";
-import { isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
+import { isFolkCollectionTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "./page.module.css";
 import { FolkMusicSamples } from "./folk-music-samples";
 
@@ -34,18 +33,6 @@ export default async function EditorialDemoPage({ params, searchParams }: Props)
 
   return (
     <div data-folk-demo={folk ? "" : undefined}>
-      <header className={folk ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
-        <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
-        <span className={styles.note}>Пример · {theme.name} · {theme.code === "WHISPER" || theme.slug === "svadebnaya-vecherinka" || theme.slug === "mayskaya-siren" || theme.slug === "golubaya-gortenziya" || theme.slug === "siniy-chas" || theme.slug === "barhatny-sezon" || theme.slug === "sladko" || theme.slug === "na-povtore" || theme.slug === "svet" || theme.slug === "eshche-kadr" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
-        <a href={`/create?theme=${theme.slug}`} className={styles.use}>
-          Создать своё <ArrowUpRight size={16} aria-hidden="true" />
-        </a>
-      </header>
-      {theme.code === "WHISPER" && <nav className={styles.whisperChoices} aria-label="Обложки Минимализм">
-        <Link href="/demo/minimal-whisper/plain">Без фото</Link>
-        <Link aria-current="page" href="/demo/minimal-whisper">Большое фото</Link>
-        <Link href="/demo/minimal-whisper/frame">Фото в арке</Link>
-      </nav>}
       <DemoInvitation theme={theme} coverOptions={searchParams}/>
       {folk && <aside className={styles.folkCustomize} data-folk-customize="" aria-labelledby="folk-customize-title">
         <div>

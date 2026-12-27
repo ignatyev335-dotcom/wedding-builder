@@ -14,6 +14,7 @@ const names: Record<Layer,string> = {
 
 const panels: Record<Exclude<Block,"HERO">,Partial<Record<Layer,string>>> = {
   WELCOME: {title:"Приветствие",copy:"Приглашение"},
+  CALENDAR: {picture:"Календарь"},
   COUNTDOWN: {title:"Заголовок",copy:"Отсчёт"},
   GALLERY: {title:"Заголовок",picture:"Галерея",copy:"История"},
   TIMELINE: {title:"Заголовок",symbol:"Знак у заголовка",caption:"Время",copy:"События"},
@@ -40,7 +41,6 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
   }) : (Object.keys(panels[block]) as Layer[]).filter(layer=>!(block==="FOOTER" && !count && layer==="picture"));
   if (edition!=="KADR") {
     if (block==="HERO") result.splice(0,result.length,"names","label",...count ? ["strip" as const] : []);
-    if (block==="COUNTDOWN") result.push("picture");
     for (let i=result.length-1;i>=0;i--) {
       const layer=result[i];
       if (layer==="symbol" || (layer==="action" && block!=="MAP") ||
@@ -54,7 +54,7 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
 }
 
 export function paper(block:Block) {
-  if (["WELCOME","COUNTDOWN","TRANSFER","RSVP"].includes(block)) return "#0a1389";
+  if (["WELCOME","CALENDAR","COUNTDOWN","TRANSFER","RSVP"].includes(block)) return "#0a1389";
   if (["HERO","TIMELINE","DRESS_CODE","FOOTER","POST_WEDDING"].includes(block)) return "#cef2c5";
   return "#f9f6f1";
 }

@@ -34,9 +34,9 @@
 .film>img{pointer-events:none}
 .choose{position:absolute;top:3%;right:5%;z-index:3}
 .invite>a{padding:10px 0 16px;font-size:14px}
-.canvas{position:absolute;top:66cqw;left:0;filter:drop-shadow(0 -5px 5px #2321123b);mask-image:linear-gradient(black 80%,transparent)}
+.canvas{position:absolute;top:69cqw;left:0;filter:drop-shadow(0 -5px 5px #2321123b);mask-image:linear-gradient(black 80%,transparent)}
 .luff{display:none}
-.mast{position:relative;padding:4cqw 3cqw 0;z-index:1}
+.mast{position:relative;padding:7cqw 3cqw 0;z-index:1}
 .mast small{margin-bottom:4cqw}
 .mast h1,.end p{container-type:inline-size}
 .names{display:block;font-weight:485;font-size:20.3cqw;line-height:1.13}
@@ -57,7 +57,8 @@
 .birds{position:absolute;right:3.2%;top:3cqw;width:17%;transform:rotate(6deg)}
 
 .date{background:linear-gradient(#faf4e9 0%,#faf4e91a 25%,#faf4e95e 77%,#d1e2e5 100%),var(--atlas) 26% center / auto 100%;padding-bottom:10cqw}
-.chart{padding:5% 0 10%;position:relative}
+.chart{padding:5% 0 0;position:relative}
+.clock{padding:clamp(38px,9cqw,76px) 0 5%;background:linear-gradient(#faf4e9,#e4edf0 47%,#f1e9d8)}
 .dial{width:94%;margin:auto;position:relative;aspect-ratio:1;container-type:inline-size}
 .dial:before{content:"";position:absolute;inset:7%;border-radius:100%;background:radial-gradient(closest-side,#fffbf2,#fbf3df 76%,#aa8459);box-shadow:0 1.8cqw 3cqw #35180678}
 .port{position:absolute;inset:0;filter:drop-shadow(0 1cqw 1cqw #411d047a)}
@@ -202,8 +203,10 @@
 .faq details p{margin:0 0 1em;color:#3b4e5e;font-size:.96em}
 
 .reply{padding:16% 6% 8%;background:linear-gradient(#faf4e9,#f2e7d3 70%,#f1e9d8)}
-.form{background:#fffdf4;outline:1px solid #be985d;outline-offset:-7px;box-shadow:var(--leaf);padding:0 7% 10%;margin:auto;max-width:740px}
+.form{position:relative;background:linear-gradient(155deg,#fffefa,#fff9e8);outline:1px solid #be985d;outline-offset:-7px;box-shadow:var(--leaf);padding:0 7% 10%;margin:auto;max-width:740px}
 .form>img{margin:auto;transform:translateY(-44%);width:22%;filter:var(--shade)}
+.form:before,.form:after{content:"";position:absolute;inset:auto 16px 16px;width:clamp(21px,7%,40px);height:5px;background:repeating-linear-gradient(117deg,var(--red) 0 4px,transparent 4px 8px,var(--ink) 8px 12px,transparent 12px 16px)}
+.form:after{left:auto}
 .form h2{font-size:clamp(30px,8.3cqw,54px);margin:-4% auto .56em}
 .invite .answers :global(.rsvp-form){width:100%;color:var(--ink);background:none;border:none;box-shadow:none;padding:0;margin:1.6em auto 0;max-width:390px;text-align:left;font:inherit}
 .answers :global(.rsvp-step){min-width:0}

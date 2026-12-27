@@ -1,11 +1,11 @@
-import { defaultThanks, legacyThanks, cleanHeadings, normalizeBlockOrder, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
-import { designOrder } from "@/invitations/presets";
+import { defaultThanks, legacyThanks, cleanHeadings, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
+import { designOrder, separateCalendar, timerTitle } from "@/invitations/presets";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import type { coverSources } from "@/features/constructor/lib/cover-sources";
 import { giftDestination } from "@/features/constructor/ui/theme/guest-flow";
-import { ceremonyStart } from "@/features/constructor/ui/theme/invitation-time";
-import type { Chapter, Invitation, Portrait } from "./contract";
+import { ceremonyStart, invitationDay } from "@/features/constructor/ui/theme/invitation-time";
+import type { StudioChapter, Invitation, Portrait } from "./contract";
 
 function portrait(url?: string | null, crop?: CoverCrop): Portrait | undefined {
   return url ? { url, position: crop ? cropPosition(crop) : "50% 50%", zoom: cropZoom(crop), fit: cropFit(crop) } : undefined;
@@ -18,9 +18,10 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   const faq = d.faqItems.filter(item => item.question.trim() || item.answer.trim()).map(({question,answer})=>({question,answer}));
   const flowers = d.noFlowersEnabled ? d.noFlowersText : "";
   const story = d.currentTheme === "EDITORIAL" && !after && !hidden?.includes("GALLERY") ? d.storyText?.trim() : undefined;
-  const visible: Record<Chapter, boolean> = {
+  const visible: Record<StudioChapter, boolean> = {
     WELCOME: platform.greetingEnabled && !hidden?.includes("WELCOME"),
     GALLERY: !hidden?.includes("GALLERY") && !!(d.galleryPhotos.length || story),
+    CALENDAR: !hidden?.includes("CALENDAR") && !!invitationDay(d.weddingDate),
     COUNTDOWN: on.COUNTDOWN && !!ceremonyStart(d.weddingDate,d.ceremonyTime),
     TIMELINE: platform.timelineEnabled && on.TIMELINE && schedule.length > 0,
     DRESS_CODE: platform.dressCodeEnabled && on.DRESS_CODE && !!(d.colorPalette.length || d.dressMoodboard.length),
@@ -33,7 +34,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   };
   const names = guest ? [guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" и ") : "";
   const thankYouOnly = after && d.currentTheme === "EDITORIAL";
-  const order = designOrder({...d, blockOrder: normalizeBlockOrder(d.blockOrder)});
+  const order = designOrder(d);
   const chapters = thankYouOnly ? [] : order.filter(key => visible[key] && (!after || key === "GALLERY"));
   const edition = d.photoComposer?.edition;
   const photo = thankYouOnly ? d.postWeddingHeroImage?.trim() : undefined;
@@ -55,7 +56,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     headings: cleanHeadings(d.blockHeadings),
     greeting: guest?.salutation || names || d.blockHeadings?.WELCOME?.trim() || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
     message: d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",
-    countdown: d.countdownTitle || "До нашей встречи",
+    countdown: separateCalendar(d) ? timerTitle(d.countdownTitle) : d.countdownTitle || "До нашей встречи",
     gallery: !thankYouOnly && visible.GALLERY ? d.galleryPhotos : [],
     storyText: story || undefined,
     schedule, faq, question,

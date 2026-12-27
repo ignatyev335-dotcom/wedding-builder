@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Camera, Check, Clock, Copy, Gift, Heart, HelpCircle, Images, Mail, MapPin, Palette, Phone, List, Bus, Film, ClipboardCheck } from "lucide-react";
+import { CalendarDays, Camera, Check, Clock, Copy, Gift, Heart, HelpCircle, Images, Mail, MapPin, Palette, Phone, List, Bus, Film, ClipboardCheck } from "lucide-react";
 import { ArrowLeft, ChevronDown, Columns2, Eye, History, Monitor, Redo2, RotateCcw, Save, Smartphone, Undo2, X } from "lucide-react";
 import { StoryPhotos } from "@/invitations/story-gallery";
 import { galleryStyles, spacingRange, type GalleryStyle, isTimelineRow, rowValue, withRow, blockIds, blocks, drawings, isTextSlot, limits, stickerSlots, textSlots, variant, type Block, type Layer, type Layout, type Property, type Tuning, type Workshop } from "@/invitations/kadr/layout";
@@ -29,7 +29,7 @@ type Steps = { past: Layout[]; current: Layout; future: Layout[] };
 const clean = (current: Layout): Steps => ({ past: [], current, future: [] });
 const equal = (a: Layout,b: Layout) => JSON.stringify(a) === JSON.stringify(b);
 const blockIcons = {
-  HERO:Film, WELCOME:Mail, COUNTDOWN:Clock, GALLERY:Images, TIMELINE:List, MAP:MapPin, TRANSFER:Bus,
+  HERO:Film, WELCOME:Mail, CALENDAR:CalendarDays, COUNTDOWN:Clock, GALLERY:Images, TIMELINE:List, MAP:MapPin, TRANSFER:Bus,
   DRESS_CODE:Palette, WISHLIST:Gift, COORDINATOR:Phone, FAQ:HelpCircle, RSVP:ClipboardCheck, FOOTER:Heart, POST_WEDDING:Camera,
 };
 export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial: Workshop;slug?:string;canvases:Record<string,{name:string}> }) {
@@ -170,7 +170,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
     if (edition!=="KADR") {
       if (id==="strip") return "Обложка";
       if (id==="label") return "Подпись";
-      if (id==="picture" && block==="COUNTDOWN") return "Календарь";
+      if (id==="picture" && block==="CALENDAR") return "Календарь";
     }
     return layerTitle(block,id);
   }

@@ -187,6 +187,20 @@ test("gallery positions follow individual copies through reorder, deletion, savi
   assert.ok(!store.getState().galleryFocus?.length);
 });
 
+test("calendar and countdown can move and hide independently after saving", async () => {
+  const draft = await create("EDITORIAL","more-na-dvoih");
+  assert.deepEqual(draft.blockOrder.slice(0,5),["WELCOME","CALENDAR","GALLERY","MAP","TIMELINE"]);
+  assert.deepEqual(draft.blockOrder.slice(-3),["RSVP","FAQ","COUNTDOWN"]);
+  store.getState().initialize(draft);
+  store.getState().reorderBlocks("CALENDAR","MAP");
+  store.getState().toggleExtraBlock("CALENDAR");
+  assert.equal((await save(editorContent(store.getState()))).status,200);
+  const reopened = await readPreviewInvitation(row.id);
+  assert.deepEqual(reopened.blockOrder.slice(0,4),["WELCOME","GALLERY","MAP","CALENDAR"]);
+  assert.ok(reopened.hiddenBlocks.includes("CALENDAR"));
+  assert.equal(reopened.moduleVisibility.COUNTDOWN,true);
+});
+
 test("Welcome stays below the cover, dates move and a new coordinator starts hidden", async () => {
   const { designOrder } = await import("@/invitations/presets");
   const draft = await create("EDITORIAL","in-frame");
@@ -202,7 +216,7 @@ test("Welcome stays below the cover, dates move and a new coordinator starts hid
   store.getState().toggleExtraBlock("COORDINATOR");
   assert.equal((await save(editorContent(store.getState()))).status,200);
   const reopened = await readPreviewInvitation(row.id);
-  assert.deepEqual(reopened.blockOrder.slice(0,3),["WELCOME","COUNTDOWN","GALLERY"]);
+  assert.deepEqual(reopened.blockOrder.slice(0,4),["WELCOME","CALENDAR","COUNTDOWN","GALLERY"]);
   assert.ok(!reopened.hiddenBlocks.includes("COORDINATOR"));
 });
 
@@ -218,10 +232,11 @@ test("Kadr pins the opening and only shares extra frames in its own design", asy
   assert.equal(draft.photoComposer.edition,"KADR");
   store.getState().initialize(draft);
   const order = designOrder(draft);
-  assert.deepEqual(order.slice(0,4),["WELCOME","COUNTDOWN","GALLERY","TIMELINE"]);
+  assert.deepEqual(order.slice(0,4),["WELCOME","CALENDAR","GALLERY","MAP"]);
   store.getState().reorderBlocks("MAP","WELCOME");
-  store.getState().reorderBlocks("COUNTDOWN","RSVP");
   assert.deepEqual(designOrder(store.getState()),order);
+  store.getState().reorderBlocks("COUNTDOWN","RSVP");
+  assert.deepEqual(designOrder(store.getState()).slice(-3),["COUNTDOWN","RSVP","FAQ"]);
   store.getState().reorderBlocks("TIMELINE","GALLERY");
   assert.equal(store.getState().blockOrder[2],"TIMELINE");
   const stripPhotos = ["/second.webp","/third.webp"];
@@ -721,7 +736,7 @@ test("Kadr supports every chapter and isolates photo variants from shared scenes
   assert.equal(title.style["--desktop-leading"],"1.35");
   assert.equal(title["data-desktop-align"],"right");
   assert.equal(title["data-phone-align"],undefined);
-  assert.equal(new Set(variants).size,34);
+  assert.equal(new Set(variants).size,36);
   assert.equal(new Set(artKeys).size,artKeys.length);
   assert.ok(artKeys.length>=32);
   assert.match(layerProps({phone1:{decal1:{art:"sea/boat"}}},1,"decal1").style["--phone-image"],/sea\/boat\.webp/);

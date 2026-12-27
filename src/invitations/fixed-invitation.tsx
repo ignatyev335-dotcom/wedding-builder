@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { Presentation } from "./contract";
+import { archivedPresentation, type StudioPresentation } from "./contract";
 import { isCanvas } from "./registry";
 import type { CoverEdition } from "./cover-frame";
 import { Duet } from "./duet/invitation";
@@ -35,9 +35,9 @@ import { MinimalCover } from "@/invitations/duet/minimal";
 type FixedEdition = Exclude<CoverEdition, undefined | "DUET">;
 type Options = {
   edition: FixedEdition;
-  props: Presentation & {choose?: () => void};
+  props: StudioPresentation & {choose?: () => void};
   album: ReactNode;
-  stripLayout?: Presentation["layout"] | null;
+  stripLayout?: StudioPresentation["layout"] | null;
   coverPhoto?: string | null;
   thanksPhoto?: string | null;
   gallery: string[];
@@ -61,36 +61,36 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
   switch (edition) {
     case "RECORD": case "VOLGA": return <KeepsakeInvitation {...props}
       theme={edition==="RECORD"?"record":"volga"} exampleAlbum={exampleAlbum(coverPhoto)}/>;
-    case "GARDEN": return <GardenInvitation {...props}/>;
-    case "LIMONAIA": return <LimonaiaInvitation {...props}/>;
-    case "MEADOW": return <MeadowInvitation {...props}/>;
+    case "GARDEN": return <GardenInvitation {...archivedPresentation(props)}/>;
+    case "LIMONAIA": return <LimonaiaInvitation {...archivedPresentation(props)}/>;
+    case "MEADOW": return <MeadowInvitation {...archivedPresentation(props)}/>;
     case "KADR": return <KadrInvitation {...props} layout={stripLayout ?? undefined} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "HYDRANGEA": return <HydrangeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "PARTY": return <PartyInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "LILAC": return <LilacInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
-    case "BLUE": return <BlueInvitation {...props} onPhoto={onPhoto} onPhone={onPhone}
+    case "BLUE": return <BlueInvitation {...archivedPresentation(props)} onPhoto={onPhoto} onPhone={onPhone}
       exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "RIVIERA": return <RivieraInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "SWEET": return <SweetInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
-    case "VINYL": return <VinylInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
+    case "VINYL": return <VinylInvitation {...archivedPresentation(props)} exampleAlbum={exampleAlbum(coverPhoto)}/>;
     case "SVET": return <SvetInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
-    case "WIND": return <WindInvitation {...props}/>;
-    case "PAPER": return <PaperInvitation {...props}/>;
+    case "WIND": return <WindInvitation {...archivedPresentation(props)}/>;
+    case "PAPER": return <PaperInvitation {...archivedPresentation(props)}/>;
     case "ZEMLYANIKA": return <Zemlyanika {...props}/>;
     case "FLASH": return props.invitation.flashEdition==="LAB"
       ? <LabInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>
       : <FlashInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "IRIS": return <IrisInvitation {...props} exampleAlbum={exampleAlbum(coverPhoto)}/>;
-    case "ORANGERIE": return <OrangerieInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
+    case "ORANGERIE": return <OrangerieInvitation {...archivedPresentation(props)} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "SEA": return props.invitation.seaEdition==="PIER"
       ? <PierInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>
       : <SeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     // Original artwork belongs to the saved edition, not the current catalogue alias.
     case "UZOR":
-    case "UZOR7": return <IllustratedInvitation {...props} s={uzor} edition="uzor" layered={edition === "UZOR7"}/>;
-    case "OPERA": return <OperaInvitation {...props}/>;
-    case "AMALFI": return <AmalfiInvitation {...props}/>;
-    case "FIELDS": return <FieldsInvitation {...props} album={album}/>;
+    case "UZOR7": return <IllustratedInvitation {...archivedPresentation(props)} s={uzor} edition="uzor" layered={edition === "UZOR7"}/>;
+    case "OPERA": return <OperaInvitation {...archivedPresentation(props)}/>;
+    case "AMALFI": return <AmalfiInvitation {...archivedPresentation(props)}/>;
+    case "FIELDS": return <FieldsInvitation {...archivedPresentation(props)} album={album}/>;
     default: return edition satisfies never;
   }
 }

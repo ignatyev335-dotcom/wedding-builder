@@ -5,7 +5,7 @@ import { desktopOrder } from "@/invitations/desktop";
 export function flashDemo(base:WeddingBuilderData):WeddingBuilderData {
   const shot = (name:string)=>"/invitations/flash/"+name+".webp";
   return {
-    ...base, slug:"vspyshka-demo", partnerOneName:"Никита", partnerTwoName:"Дарья",
+    ...base, slug:"vspyshka-demo", partnerOneName:"Татьяна", partnerTwoName:"Никита",
     photoComposer:{...newPhotoStudioComposer,edition:"FLASH",flashEdition:"LAB",soundtrack:true},
     footerPhoto:shot("kiss"),
     blockOrder:[...desktopOrder.FLASH],
@@ -24,11 +24,11 @@ export function flashDemo(base:WeddingBuilderData):WeddingBuilderData {
     venueName:"Лофт на Трёхгорной мануфактуре",venueAddress:"Москва, Рочдельская улица, 15",venuePhoto:shot("venue"),
     mapLatitude:null,mapLongitude:null,
     transferMeetingPoint:"Метро «Улица 1905 года»",transferTime:"15:30",
-    transferDescription:"У первого выхода вас встретит Аня с красной табличкой. Если поедете с нами, отметьте это в анкете.",
+    transferDescription:"У первого выхода вас встретит Ольга с красной табличкой. Если поедете с нами, отметьте это в анкете.",
     colorPalette:["#fff5dc","#bababa","#575452","#161514","#d3171b"],
     dressMoodboard:["look0","look1","look2","look3"].map(shot),
     wishlistText:"На столах будут плёночные камеры. Снимайте весь вечер, а на последнем кадре обязательно оставьте нам свой автопортрет!",
-    coordinatorName:"Аня",coordinatorRole:"Координатор",coordinatorPhoto:shot("host"),coordinatorText:"Наш координатор поможет с любыми вопросами о свадьбе.",
+    coordinatorName:"Ольга",coordinatorRole:"Координатор",coordinatorPhoto:shot("host"),coordinatorText:"Наш координатор поможет с любыми вопросами о свадьбе.",
     faqItems:[
       {id:"parking",question:"Где оставить машину?",answer:"Рядом есть городская парковка. Но если планируете остаться на танцы, лучше приезжайте на трансфере."},
       {id:"outfit",question:"Можно в кедах?",answer:"Да! Мы сами переобуемся перед первым танцем."},

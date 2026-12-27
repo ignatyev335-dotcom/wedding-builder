@@ -11,6 +11,7 @@ import {
   parseSiteExtras,
 } from "@/features/constructor/lib/site-extras";
 import { prisma } from "@/lib/prisma";
+import { studioDefaults } from "@/invitations/presets";
 import { recordingUrl } from "@/features/constructor/lib/wedding-tracks";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
 import { toGuestResponse } from "@/features/guests/server/guest-response";
@@ -71,6 +72,9 @@ export async function getWeddingBuilderData(
   );
 
   const extras = parseSiteExtras(site.data.customContent);
+  const moduleVisibility = Object.fromEntries(
+    builderModules.map((module) => [module, enabledModules.has(module)]),
+  ) as Record<BuilderModule, boolean>;
 
   return {
     siteId: site.id,
@@ -91,9 +95,7 @@ export async function getWeddingBuilderData(
     designTheme: site.designTheme,
     decorativeAsset: site.decorativeAsset,
     platformContent,
-    moduleVisibility: Object.fromEntries(
-      builderModules.map((module) => [module, enabledModules.has(module)]),
-    ) as Record<BuilderModule, boolean>,
+    moduleVisibility,
     musicTrack: site.musicTrackId,
     musicTrackUrl: recordingUrl(site.musicTrack, extras.musicEdition),
     musicTrackTitle: site.musicTrack?.title ?? null,
@@ -125,6 +127,7 @@ export async function getWeddingBuilderData(
         : null,
     guests: site.guests.map((guest) => toGuestResponse(guest, site.slug)),
     ...extras,
+    ...studioDefaults({...extras, currentTheme: site.theme, moduleVisibility}),
     heroImageDesktop: site.heroImageDesktop ?? extras.coverPhoto,
     heroImageMobile: site.heroImageMobile ?? extras.coverPhoto,
     dressMoodboard: parseImageList(site.data.dressMoodboard, 4),

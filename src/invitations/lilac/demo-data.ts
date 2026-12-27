@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/lilac/" + name + ".webp";
 
 export function lilacDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"mayskaya-siren-demo",partnerOneName:"Алиса",partnerTwoName:"Даниил",
+    ...base,slug:"mayskaya-siren-demo",partnerOneName:"Мария",partnerTwoName:"Артём",
     photoComposer:{...newPhotoStudioComposer,edition:"LILAC",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-05-22",ceremonyTime:"17:00",countdownTitle:"До свадьбы",
@@ -14,7 +14,7 @@ export function lilacDemo(base:WeddingBuilderData):WeddingBuilderData {
     blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы будете с нами?"},
     invitationText:"Приглашаем вас провести этот день вместе с нами.",
     galleryPhotos:["kiss","hands","walk"].map(photo),
-    storyText:"В первый вечер мы трижды обошли один и тот же пруд. На четвёртом круге Даниил признался, что его дом остался по другую сторону парка.",
+    storyText:"В первый вечер мы трижды обошли один и тот же пруд. На четвёртом круге Артём признался, что его дом остался по другую сторону парка.",
     timelineEvents:[
       {id:"welcome",time:"16:00",title:"Сбор гостей",icon:"welcome"},
       {id:"ceremony",time:"17:00",title:"Церемония",icon:"vows"},

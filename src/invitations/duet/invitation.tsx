@@ -8,7 +8,7 @@ import { Story } from "../story";
 import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
-import type { Chapter, Presentation } from "../contract";
+import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { ContactActions } from "../contact-actions";
 import s from "./duet.module.css";
 
@@ -20,7 +20,7 @@ type Props = Presentation & {
   exampleAlbum?: string[];
   finish: string;
   palette: CSSProperties;
-  ornament: (code: Chapter) => ReactNode;
+  ornament: (code: Exclude<Chapter,"CALENDAR">) => ReactNode;
 };
 
 function Monogram({names}:{names:string[]}) {
@@ -35,14 +35,16 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
   const {contact, venue, travel, dress, wishes, thanks} = d;
   const chapters:Chapter[] = rehearsal ? ["RSVP"] : d.chapters;
   const h = d.headings ?? {};
-  const title = (code:Exclude<Chapter,"COUNTDOWN">, text:string) => <>{ornament(code)}<h2 {...part(code,"title")}>{words(code,"title",h[code] || text,!demo && !!h[code])}</h2></>;
+  const title = (code:Exclude<Chapter,"COUNTDOWN"|"CALENDAR">, text:string) => <>{ornament(code)}<h2 {...part(code,"title")}>{words(code,"title",h[code] || text,!demo && !!h[code])}</h2></>;
   const scenes:Record<Chapter,ReactNode> = {
     WELCOME:<div className={s.letter}>
       <Monogram names={d.couple}/><h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2><p {...part("WELCOME","copy")}>{d.message}</p>
       {ornament("WELCOME")}
     </div>,
+    CALENDAR:<div className={s.date}>
+      <Calendar layer={part("CALENDAR","picture")} s={s} date={d.date}/>
+    </div>,
     COUNTDOWN:finish==="MINIMAL" ? <div className={s.date}>
-      <Calendar layer={part("COUNTDOWN","picture")} s={s} date={d.date}/>
       <Countdown headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown.trim() || "До свадьбы осталось",!demo && d.countdown!=="До нашей встречи")}/>
     </div> : <div className={s.date}>
       {calendar}

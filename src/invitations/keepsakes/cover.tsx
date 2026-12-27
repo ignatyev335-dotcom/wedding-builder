@@ -19,6 +19,18 @@ type Cover = {
   card?:boolean;
 };
 
+function RiverEdge() {
+  return <svg className={s.arc} aria-hidden="true" viewBox="0 0 400 55" preserveAspectRatio="none">
+    <path fill="currentColor" d="M0 25 Q110 -6 216 27T400 24V55H0Z"/>
+    <path stroke="#eabd78" strokeWidth="1.5" d="M0 21 Q110 -10 216 23T400 20" fill="none"/>
+  </svg>;
+}
+
+export function KeepsakeEdge({theme,desktop}:{theme:Artwork;desktop:boolean}) {
+  if(theme==="record") return <span aria-hidden="true" className={s.heartEdge}/>;
+  return desktop?<span aria-hidden="true" className={s.shade}/>:<RiverEdge/>;
+}
+
 export function CoverArt({theme,couple,photo,phone,layout,card=false}:Cover) {
   const {part,words,extras}=designLayers(layout,photo ? 1 : 0);
   const Title=card?"span":"h1";
@@ -43,12 +55,7 @@ export function CoverArt({theme,couple,photo,phone,layout,card=false}:Cover) {
       <Art src="record/arm" className={s.needle} eager={!card}/>
     </span>
   </> : <>
-    {photo && <span className={s.land}>{image}
-      <svg className={s.arc} aria-hidden="true" viewBox="0 0 400 55" preserveAspectRatio="none">
-        <path fill="currentColor" d="M0 25 Q110 -6 216 27T400 24V55H0Z"/>
-        <path stroke="#eabd78" strokeWidth="1.5" d="M0 21 Q110 -10 216 23T400 20" fill="none"/>
-      </svg>
-    </span>}
+    {photo && <span className={s.land}>{image}<RiverEdge/><span className={s.shade} aria-hidden="true"/></span>}
     <span className={s.title}><Stars s={s}/><span className={s.mini} {...part("HERO","label")}>{label}</span>{names}</span>
   </>}{extras("HERO")}</>;
 }

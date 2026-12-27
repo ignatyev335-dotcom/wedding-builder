@@ -16,6 +16,7 @@ const defaults = {
 
 export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" | "FOOTER"}) {
   const v = useWeddingStore();
+  if (code === "CALENDAR") return null;
   if (v.currentTheme !== "EDITORIAL" && code !== "COUNTDOWN") return null;
   const duet = !!v.photoComposer?.edition;
   const edition = v.photoComposer?.edition;

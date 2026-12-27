@@ -1,3 +1,40 @@
+/* Keep the document, not body, as the sticky scroll container on demo pages. */
+:global(body):has(.navigation) { overflow-x: clip; }
+:global(html):has(.navigation) { scroll-padding-top: calc(8rem + env(safe-area-inset-top)); }
+.navigation {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  padding-top: env(safe-area-inset-top);
+  background: var(--pz-surface);
+}
+.navigation[data-hidden]:not(:has(:focus-visible)) {
+  transform: translateY(-100%);
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navigation { transition: transform .18s ease; }
+}
+
+/* Leave the player inside the invitation, with its own spot next to Home. */
+.navigation .bar {
+  padding-inline-start: max(var(--pz-gutter), calc(66px + env(safe-area-inset-left)));
+  padding-inline-end: max(.7rem, env(safe-area-inset-right));
+}
+.navigation + :global(.public-invitation) [data-cover-audio] {
+  position: fixed;
+  left: 0;
+  top: calc(8px + env(safe-area-inset-top));
+}
+@media (min-width: 42rem) {
+  .navigation .bar { padding-inline-end: max(var(--pz-gutter), env(safe-area-inset-right)); }
+}
+@media (max-width: 350px) {
+  .navigation .bar { column-gap: .3rem; }
+  .navigation .use { padding-inline: .5rem; }
+  .navigation .whisperChoices a { padding-inline: 7px; }
+}
+
 .bar {
   position: relative;
   z-index: 3;

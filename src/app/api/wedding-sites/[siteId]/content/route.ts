@@ -15,7 +15,7 @@ import { prisma } from "@/lib/prisma";
 import { InvalidMedia, musicPath, storeMedia } from "@/features/wedding/server/media";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
 import {
-  contentBlockCodes,
+  studioBlockOrder,
   headingCodes, headingLimit, closingLineLimit, cleanHeadings,
   dressColorLimit,
   completeBlockOrder,
@@ -154,7 +154,7 @@ const contentSchema = z.object({
     })
     .nullable()
     .optional(),
-  blockOrder: z.array(z.enum(contentBlockCodes)).refine(completeBlockOrder),
+  blockOrder: z.array(z.enum(studioBlockOrder)).refine(completeBlockOrder),
   blockHeadings: z.partialRecord(z.enum(headingCodes), z.string().max(headingLimit))
     .refine(fields => (fields.FOOTER?.length ?? 0) <= closingLineLimit)
     .transform(cleanHeadings).optional(),

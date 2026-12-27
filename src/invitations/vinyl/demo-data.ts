@@ -5,14 +5,14 @@ const shot=(name:string)=>"/invitations/vinyl/"+name+".webp";
 
 export function vinylDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base, slug:"na-povtore-demo", partnerOneName:"Ника", partnerTwoName:"Марк",
+    ...base, slug:"na-povtore-demo", partnerOneName:"Кира", partnerTwoName:"Марк",
     photoComposer:{...newPhotoStudioComposer,edition:"RECORD",soundtrack:true},
     coverPhoto:shot("cover"), heroImageDesktop:shot("cover"), heroImageMobile:null,
     weddingDate:"2027-07-17", ceremonyTime:"17:30", countdownTitle:"До свадьбы",
     blockOrder:[...contentBlockCodes], moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
     invitationText:"Помните, как мы танцевали у вас на кухне до утра? В этот раз мы нашли зал побольше и зовём вас на нашу свадьбу!",
     galleryPhotos:["shop","dance","city"].map(shot),
-    storyText:"В магазине пластинок на Покровке мы потянулись за одним и тем же альбомом. Марк уступил его Нике, а потом признался, что проигрыватель есть только у него.\n\nС тех пор мы дважды переезжали, а та пластинка так и стоит первой на полке. С неё начнём и наш вечер.",
+    storyText:"В магазине пластинок на Покровке мы потянулись за одним и тем же альбомом. Марк уступил его Кире, а потом признался, что проигрыватель есть только у него.\n\nС тех пор мы дважды переезжали, а та пластинка так и стоит первой на полке. С неё начнём и наш вечер.",
     timelineEvents:[
       {id:"hello",time:"17:00",title:"Встреча во дворе",icon:"welcome"},
       {id:"vows",time:"17:30",title:"Церемония на крыше",icon:"vows"},

@@ -6,7 +6,7 @@ import { useRef, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { blockSpacing } from "../block-spacing";
 import { ContactActions } from "../contact-actions";
-import type { Chapter, Presentation } from "../contract";
+import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
 import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -95,7 +95,7 @@ export function IrisInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
   Presentation & {exampleAlbum?:string[]}) {
   const {headings:h,contact,travel,venue,wishes,dress,thanks,portrait,couple}=d;
   const {part,sheet,words,extras,root}=designLayers(layout,portrait?1:0);
-  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">|"FOOTER"|"POST_WEDDING",fallback:string) {
+  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN"|"CALENDAR">|"FOOTER"|"POST_WEDDING",fallback:string) {
     return words(code,"title",h?.[code]||fallback,!demo && !!h?.[code]);
   }
   const greeting=words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!");
@@ -106,11 +106,9 @@ export function IrisInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
       </div>
       <p {...part("WELCOME","copy")}>{d.message}</p>{art("garden",s.panorama)}
     </>],
-    COUNTDOWN:[s.date,<>
-      <Calendar s={s} date={d.date} layer={part("COUNTDOWN","picture")}/>
-      <Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}
-        headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
-    </>],
+    CALENDAR:[s.date,<Calendar key="calendar" s={s} date={d.date} layer={part("CALENDAR","picture")}/>],
+    COUNTDOWN:[s.chimes,<Countdown key="timer" s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo)}
+      headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>],
     TIMELINE:[s.program,<>
       {art("bell",s.bell)}<h2 {...part("TIMELINE","title")}>{heading("TIMELINE","Программа дня")}</h2>
       <div className={s.listing}>{art("stand",s.stand)}
@@ -194,7 +192,7 @@ export function IrisInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
   return <article ref={blockSpacing(layout)} className={s.page+" "+root} data-invitation-theme="EDITORIAL" data-edition="iris" lang="ru">
     {!rehearsal && (thanks ?
       <section className={s.post} {...sheet("POST_WEDDING")} data-vowly-block="POST_WEDDING" id={prefix+"POST_WEDDING"}>
-        <PortraitWindow portrait={portrait} after layout={layout}/>
+        <PortraitWindow portrait={portrait} mobilePortrait={d.mobilePortrait} after layout={layout}/>
         <div className={s.thanks}>
           <h2 {...part("POST_WEDDING","title")}>{heading("POST_WEDDING","Спасибо!")}</h2>
           <p {...part("POST_WEDDING","copy")}>{thanks.text}</p>

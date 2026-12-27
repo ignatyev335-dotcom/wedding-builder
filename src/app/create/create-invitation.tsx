@@ -119,7 +119,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         <aside className={s.stationery} aria-label="Ваши имена на приглашении">
           <div className={s.card + " " + previewStyles.compact} data-editor-theme={draft.theme}>
             {covers[draft.theme] && <CollectionCard slug={draft.theme} cover={{...covers[draft.theme],
-              first:personal ? draft.partnerOneName.trim() : exampleGroom, second:personal ? draft.partnerTwoName.trim() : exampleBride,
+              ...(personal ? {first:draft.partnerOneName.trim(), second:draft.partnerTwoName.trim()} : {}),
               date:draft.weddingDate}}/>}
           </div>
           <div className={s.caption}>

@@ -5,7 +5,7 @@ const photo = (name:string) => "/invitations/riviera/" + name + ".webp";
 
 export function rivieraDemo(base:WeddingBuilderData):WeddingBuilderData {
   return {
-    ...base,slug:"barhatny-sezon-demo",partnerOneName:"Нина",partnerTwoName:"Лев",
+    ...base,slug:"barhatny-sezon-demo",partnerOneName:"Нина",partnerTwoName:"Глеб",
     photoComposer:{...newPhotoStudioComposer,edition:"RIVIERA",soundtrack:true},
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-09-18",ceremonyTime:"17:00",countdownTitle:"До свадьбы",
@@ -13,7 +13,7 @@ export function rivieraDemo(base:WeddingBuilderData):WeddingBuilderData {
     blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы с нами?"},
     invitationText:"В сентябре, когда море ещё тёплое, мы женимся! Приезжайте обнять нас, танцевать на террасе и встречать утро у воды.",
     galleryPhotos:["rail","swim","cafe"].map(photo),
-    storyText:"Мы познакомились в поезде. Лев уступил Нине нижнюю полку, а сам весь путь просидел рядом.",
+    storyText:"Мы познакомились в поезде. Глеб уступил Нине нижнюю полку, а сам весь путь просидел рядом.",
     timelineEvents:[
       {id:"welcome",time:"16:00",title:"Сбор гостей",icon:"welcome"},
       {id:"ceremony",time:"17:00",title:"Церемония",icon:"vows"},

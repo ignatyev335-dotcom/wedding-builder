@@ -191,7 +191,12 @@ export const contentBlockCodes = [
   "FAQ",
   "RSVP",
 ] as const;
-export type ContentBlockCode = (typeof contentBlockCodes)[number];
+// The original list is also the wire format of older editors and archive designs.
+export const studioBlockOrder = [
+  "WELCOME", "CALENDAR", "GALLERY", "MAP", "TIMELINE", "DRESS_CODE", "WISHLIST",
+  "COORDINATOR", "TRANSFER", "RSVP", "FAQ", "COUNTDOWN",
+] as const;
+export type ContentBlockCode = (typeof studioBlockOrder)[number];
 export type EditableBlock = ContentBlockCode | "HERO" | "FOOTER";
 
 // COUNTDOWN already has a title in older drafts and in the admin editor.
@@ -215,7 +220,11 @@ export function cleanHeadings(raw: unknown): BlockHeadings {
 // Only supply the missing prefix; keep the couple's saved sequence intact.
 export function normalizeBlockOrder(raw: unknown): ContentBlockCode[] {
   const values = Array.isArray(raw) ? raw : [];
-  const order = new Set(values.filter((code): code is ContentBlockCode => contentBlockCodes.includes(code)));
+  const order = new Set(values.filter((code): code is ContentBlockCode => studioBlockOrder.includes(code)));
+  if (order.has("CALENDAR")) {
+    order.delete("WELCOME");
+    return ["WELCOME", ...order, ...studioBlockOrder.slice(1).filter(code => !order.has(code))];
+  }
   if (!order.has("GALLERY")) {
     order.delete("WELCOME");
     return ["WELCOME", "GALLERY", ...order, ...contentBlockCodes.slice(2).filter(code => !order.has(code))];
@@ -227,13 +236,15 @@ export function normalizeBlockOrder(raw: unknown): ContentBlockCode[] {
 export function completeBlockOrder(order: ContentBlockCode[]) {
   return new Set(order).size === order.length &&
     (!order.includes("WELCOME") || order.includes("GALLERY")) &&
+    (!order.includes("CALENDAR") || order.includes("WELCOME")) &&
     contentBlockCodes.slice(2).every(code => order.includes(code));
 }
 
 export function savedBlockOrder(order: ContentBlockCode[], existing: object) {
-  if (order.includes("WELCOME")) return order;
+  if (order.includes("CALENDAR")) return order;
   // A stale tab cannot express a slot for a chapter that used to be fixed.
   const stored = normalizeBlockOrder("blockOrder" in existing ? existing.blockOrder : undefined);
+  if (order.includes("WELCOME") && !stored.includes("CALENDAR")) return order;
   const next = [...order];
   stored.forEach((code, index) => {
     if (!order.includes(code)) next.splice(index, 0, code);
@@ -242,7 +253,7 @@ export function savedBlockOrder(order: ContentBlockCode[], existing: object) {
 }
 
 // Sections outside SiteModule can be hidden without deleting their contents.
-export const extraBlockCodes = ["WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ", "FOOTER"] as const;
+export const extraBlockCodes = ["CALENDAR", "WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ", "FOOTER"] as const;
 export type ExtraBlockCode = (typeof extraBlockCodes)[number];
 
 export const defaultThanks = "Спасибо за ваши объятия, тёплые слова и за то, что разделили с нами этот день.";

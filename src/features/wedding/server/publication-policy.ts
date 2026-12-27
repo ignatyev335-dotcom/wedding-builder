@@ -3,6 +3,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
+import { studioDefaults } from "@/invitations/presets";
 import { cleanHeadings, galleryPositions, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber, coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
@@ -37,7 +38,8 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   const media = (value: string | null | undefined) => !isVilla || isVillaMedia(value) ? value : null;
   const photos = (values: string[]) => !isVilla ? values : Array.isArray(values) ? values.filter(isVillaMedia) : [];
   const venuePhoto = media(data.venuePhoto);
-  const hidden = new Set(data.hiddenBlocks ?? []);
+  const defaults = studioDefaults(data);
+  const hidden = new Set(defaults.hiddenBlocks ?? data.hiddenBlocks ?? []);
   const flags = data.moduleVisibility;
   const platform = data.platformContent;
   const map = flags.MAP && platform.mapEnabled;
@@ -121,16 +123,16 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     calendarStyle: data.calendarStyle,
     timerStyle: data.timerStyle,
     customFont: data.customFont,
-    blockOrder: normalizeBlockOrder(data.blockOrder),
+    blockOrder: defaults.blockOrder ?? normalizeBlockOrder(data.blockOrder),
     ...(Object.keys(headings).length && { blockHeadings: headings }),
-    hiddenBlocks: data.hiddenBlocks ?? [],
+    hiddenBlocks: [...hidden],
     moduleVisibility: flags,
     musicTrack: data.musicTrack,
     musicTrackUrl: data.musicTrackUrl,
     musicTrackTitle: data.musicTrackTitle,
     customMusicDataUrl: data.customMusicDataUrl,
     customMusicName: data.customMusicName,
-    countdownTitle: flags.COUNTDOWN ? data.countdownTitle : "",
+    countdownTitle: flags.COUNTDOWN ? defaults.countdownTitle ?? data.countdownTitle : "",
     countdownStyle: data.countdownStyle,
     timelineEvents: flags.TIMELINE && platform.timelineEnabled ? data.timelineEvents : [],
     colorPalette: data.colorPalette,

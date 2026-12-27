@@ -4,13 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
-import type { Chapter, Presentation } from "../contract";
+import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { eventArt } from "../program-art";
 import { ContactActions } from "../contact-actions";
-import { Art, Icon, Stars, Underline, Wake, type Artwork } from "./art";
+import { Art, Icon, Stars, TourBus, Underline, Wake, type Artwork } from "./art";
 import { CoverArt } from "./cover";
 import s from "./keepsakes.module.css";
 import { Corners, PhotoStory, Swatch } from "./gallery";
@@ -20,16 +20,14 @@ export function KeepsakeInvitation({theme,invitation:d,edit,prefix,demo,reply,ma
   const vinyl=theme==="record";
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple}=d;
   const {part,sheet,words,extras,root}=designLayers(layout,portrait ? 1 : 0);
-  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">|"FOOTER"|"POST_WEDDING",fallback:string) {
+  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN"|"CALENDAR">|"FOOTER"|"POST_WEDDING",fallback:string) {
     return words(code,"title",h?.[code]||fallback,!demo && !!h?.[code]);
   }
 
   const greeting=d.greeting.replace(/^(Дорогие|Уважаемые) (?=.{1,18}$)/u,"$1\n");
   const welcome=<><h2 {...part("WELCOME","title")}>{words("WELCOME","title",greeting,!demo && d.greeting!=="Дорогие гости!")}</h2>
     {vinyl && <Underline className={s.under}/>}<p {...part("WELCOME","copy")}>{d.message}</p></>;
-  const calendar=<Calendar s={s} date={d.date} layer={part("COUNTDOWN","picture")}/>;
-  const timer=<Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo && d.countdown!=="До нашей встречи")}
-    headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>;
+  const calendar=<Calendar s={s} date={d.date} layer={part("CALENDAR","picture")}/>;
   const program=<h2 {...part("TIMELINE","title")}>{heading("TIMELINE","Программа дня")}</h2>;
   const dressTitle=<><h2 {...part("DRESS_CODE","title")}>{heading("DRESS_CODE","Дресс-код")}</h2>
     {!!dress.colors.length && <p {...part("DRESS_CODE","copy")}>{words("DRESS_CODE","copy","Будем рады видеть вас в этих оттенках.")}</p>}</>;
@@ -63,13 +61,14 @@ export function KeepsakeInvitation({theme,invitation:d,edit,prefix,demo,reply,ma
         <Art src="volga/pin" className={s.pin}/>{welcome}<Wake className={s.wake}/>
       </div>
     </>],
-    COUNTDOWN:[s.date,vinyl?<div className={s.deck}>
-      <div className={s.console}><div><Icon theme={theme} className={s.icon} name="dance"/><b>На повторе</b></div>
+    CALENDAR:[s.date,vinyl?<div className={s.deck}>
+      <div className={s.console} aria-hidden="true"><Icon theme={theme} className={s.icon} name="dance"/>
         <i/><i/><i/><div className={s.dial}><Art src="record/knob"/></div>
       </div>
       <div className={s.turn}><Art src="record/wheel" className={s.wheel}/>{calendar}<Art src="record/arm" className={s.arm}/></div>
-      {timer}
-    </div>:<><div className={s.watch}><Art src="volga/calendar"/>{calendar}</div>{timer}</>],
+    </div>:<><Stars s={s}/><div className={s.watch}><Art src="volga/calendar"/>{calendar}</div></>],
+    COUNTDOWN:[s.countdown,<Countdown key="countdown" s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo)}
+      headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>],
     GALLERY:[s.story+(!d.gallery.length?" "+s.solo:!d.storyText?" "+s.photoonly:""),
       <StoryGallery key="story" invitation={d} layout={layout} demo={demo}>
         <PhotoStory theme={theme} layout={layout} invitation={d} title={heading("GALLERY","Наша история")}/>
@@ -97,8 +96,11 @@ export function KeepsakeInvitation({theme,invitation:d,edit,prefix,demo,reply,ma
     MAP:[s.venue,vinyl?<>{mapTitle}<div className={s.ticket}>{facade}<div className={s.stub}>{address}</div></div></>:
       <>{facade}<div className={s.address}><Art src="volga/compass" className={s.compass}/>{mapTitle}{address}</div></>],
     TRANSFER:[s.travel,vinyl?<div className={s.tag}>
-      <Art src="record/keys" className={s.keys}/><div>{ride}<strong>{travel.time}</strong></div>
-      <b>{travel.from}</b><p {...part("TRANSFER","copy")}>{travel.details}</p>
+      <TourBus className={s.bus}/>
+      <div className={s.departure}>{ride}{travel.time && <strong>{travel.time}</strong>}</div>
+      <div className={s.pickup} {...part("TRANSFER","copy")}>
+        {travel.from && <b>{travel.from}</b>}{travel.details && <p>{travel.details}</p>}
+      </div>
     </div>:<div className={s.ticket}>
       <div className={s.stub}><Art src="volga/eyelet" className={s.eye}/><Icon theme={theme} name="travel" className={s.icon}/></div>
       <div className={s.trip}>{ride}<strong>{travel.time}</strong><span {...part("TRANSFER","copy")}>

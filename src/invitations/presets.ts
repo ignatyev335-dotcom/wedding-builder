@@ -1,16 +1,39 @@
-import { contentBlockCodes, type ContentBlockCode, type WeddingBuilderData } from "@/entities/wedding/model";
+import { archivedDesign, editionForSlug, fixedSlug } from "@/invitations/registry";
+import { studioBlockOrder, normalizeBlockOrder, type ContentBlockCode, type WeddingBuilderData } from "@/entities/wedding/model";
 
 type Design = Pick<WeddingBuilderData, "currentTheme" | "photoComposer" | "blockOrder">;
 const opening: ContentBlockCode[] = ["WELCOME"];
-const pinned: ContentBlockCode[] = [...opening, "COUNTDOWN"];
-const kadrOrder: ContentBlockCode[] = [...pinned, "GALLERY", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE", "WISHLIST", "COORDINATOR", "FAQ", "RSVP"];
+export function separateCalendar(v: Pick<Design,"currentTheme"|"photoComposer">) {
+  if (v.currentTheme !== "EDITORIAL") return false;
+  const edition = v.photoComposer?.edition;
+  const slug = fixedSlug(edition);
+  return !!slug && !archivedDesign(slug) && editionForSlug(slug) === edition;
+}
+
+export function studioDefaults(v: Design & Pick<WeddingBuilderData, "countdownTitle" | "moduleVisibility" | "hiddenBlocks">): Partial<Pick<WeddingBuilderData, "blockOrder" | "countdownTitle" | "hiddenBlocks">> {
+  if (!separateCalendar(v)) return {};
+  const legacy = !v.blockOrder?.includes("CALENDAR");
+  return {
+    blockOrder: designOrder(v),
+    countdownTitle: timerTitle(v.countdownTitle),
+    ...(legacy && !v.moduleVisibility.COUNTDOWN && !v.hiddenBlocks?.includes("CALENDAR")
+      ? {hiddenBlocks: [...v.hiddenBlocks ?? [], "CALENDAR" as const]} : {}),
+  };
+}
+
+export const countdownLabel = "До свадьбы осталось";
+export function timerTitle(title?: string) {
+  const clean = title?.trim();
+  return !clean || /^до (?:нашей )?встречи(?: осталось)?[.!:…]*$/iu.test(clean) || clean === "До свадьбы"
+    ? countdownLabel : clean;
+}
 
 export function desktopWidth(edition?:string) {
   return edition==="FLASH" || edition==="ORANGERIE" ? 900 : edition==="SVET" ? 721 : 760;
 }
 
 export function designPreset(edition?: string) {
-  if (edition === "KADR") return { coverLimit: 3, optionalPhoto: true, calendar: true, pinned };
+  if (edition === "KADR") return { coverLimit: 3, optionalPhoto: true, calendar: true, pinned: opening };
   return { coverLimit: 1, optionalPhoto: edition === "IRIS" || edition === "RECORD" || edition === "VOLGA" || edition === "PARTY" || edition === "LILAC" || edition === "HYDRANGEA" || edition === "BLUE" || edition === "RIVIERA" || edition === "SWEET" || edition === "VINYL" || edition === "WIND" || edition === "SVET", calendar: true, pinned: opening };
 }
 
@@ -23,10 +46,9 @@ export function coverPhotoCounts(edition?: string) {
 
 // Project the saved order without rewriting the draft on template changes.
 export function designOrder(v: Design) {
-  const order = v.blockOrder;
-  if (v.currentTheme !== "EDITORIAL" || v.photoComposer?.edition !== "KADR") {
-    return order[0] === "WELCOME" ? order : [...opening, ...order.filter(code => code !== "WELCOME")];
-  }
-  if (contentBlockCodes.every((code, i) => order[i] === code)) return [...kadrOrder];
-  return [...pinned, ...order.filter(code => !pinned.includes(code))];
+  const order = normalizeBlockOrder(v.blockOrder);
+  // A separate calendar marks a saved order in the new editor. Until the first
+  // save, show the current default without writing to an invitation on read.
+  if (separateCalendar(v)) return order.includes("CALENDAR") ? order : [...studioBlockOrder];
+  return [...opening, ...order.filter(code => code !== "WELCOME" && code !== "CALENDAR")];
 }

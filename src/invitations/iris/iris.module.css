@@ -19,7 +19,7 @@
 :where(.page) img{display:block;width:100%;height:auto;object-fit:cover}
 .page>:is(section,footer,.hero){display:flow-root;position:relative;container-type:inline-size;font-size:clamp(18px,4.9cqw,24px)}
 .page :where(h1,h2,h3,p,ol){padding:0;margin:0}
-.page :where(h2){font:400 clamp(40px,11.9cqw,76px)/1.07 Irispen;color:#123920;text-wrap:balance;letter-spacing:normal}
+.page :where(h2){font:400 clamp(34px,10.2cqw,66px)/1.1 KadrOldItalic,serif;color:#123920;text-wrap:balance;letter-spacing:normal}
 .page :where(h3){font:460 clamp(23px,6.2cqw,32px)/1.14 Irisslope;letter-spacing:-.03em;text-wrap:balance}
 .page p{margin:1em auto 0;max-width:24em;white-space:pre-line}
 .page p+p{margin-top:.64em}
@@ -36,16 +36,17 @@
 .portrait,.couple,.mast,.label,.headline,.empty{display:block}
 .headline{margin:0}
 .portrait{width:100%;container-type:inline-size;position:relative;height:auto;pointer-events:none}
-.couple{width:100%;height:110cqw;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 69.7%,93% 73%,86% 76%,72% 83%,59% 85%,51% 83%,42% 81%,32% 83%,22% 87%,14% 93%,7% 94%,0 98%)}
+.couple{width:100%;height:110cqw;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 85%,92% 89%,83% 94%,72% 98%,60% 100%,0 100%);mask-image:linear-gradient(black 91%,transparent)}
 .couple img{width:100%;height:100%}
 .couple img:has(+img){display:none}
-.lip{position:absolute;left:0;top:39.06cqw;filter:drop-shadow(0 3px 2px #74511947)}
+.portrait{margin-bottom:21cqw}
+.lip{position:absolute;left:0;top:75%;height:74%;object-fit:fill;transform-origin:top left;transform:skewY(-12deg);filter:drop-shadow(0 3px 2px #74511947)}
 .label{font:745 clamp(10px,3.24cqw,17px)/1.25 Irisser;letter-spacing:.2em;text-transform:uppercase;text-wrap:balance;margin-left:6%}
 .mast{container-type:inline-size;position:relative;align-self:center}
 /* Names measures the text before the italic slant and horizontal scale. */
-.names{width:86%;margin-inline:auto;display:grid;justify-items:center;align-content:center;grid-template-columns:100%;font:400 23cqw/.898 Irispen;color:#142e16;letter-spacing:0;padding:5cqw 0 0}
+.names{width:86%;margin-inline:auto;display:grid;justify-items:center;align-content:center;grid-template-columns:100%;font:400 19cqw/1 KadrOldItalic,serif;color:#142e16;letter-spacing:-.036em;padding:4cqw 0 0}
 .names span{white-space:nowrap;display:block;width:max-content}
-.names .and{font:400 .64em/.58 Irispen;padding-bottom:.08em}
+.names .and{font:400 .56em/.8 Irispen;padding-bottom:.13em}
 .names>span:not(.and){transform:skewX(-9deg) scaleX(1.075)}
 .salute{position:relative;padding:8.6cqw 26% 17.8cqw 9%;display:flex;justify-content:center;min-height:43cqw;align-items:center}
 .salute h2{position:relative;font:435 5.2cqw/1.23 Irisslope;letter-spacing:-.03em;z-index:1}
@@ -53,15 +54,16 @@
 .salute[data-long] h2{font-size:clamp(22px,6cqw,38px)}
 .dawn{position:absolute;top:0;width:100%;left:0;filter:drop-shadow(0 1px 1.5px #5f381f3a)}
 .welcome p{padding:0 9%;margin:4.7cqw auto 0}
-.panorama{width:100%;margin:-.3cqw auto 0;mask-image:linear-gradient(transparent 0,#000 27%,#000 85%,transparent);pointer-events:none}
+.panorama{width:100%;margin:-.3cqw auto 0;mask-image:linear-gradient(transparent,#000 27%,#000 62%,#0009 81%,transparent 99%);pointer-events:none}
 .empty{position:relative;padding-bottom:7cqw}
 .empty .greenhouse{width:73%;margin:0 auto 2em;filter:var(--drop)}
 .empty{padding-top:2em}
 .brooch{width:17%;position:absolute;left:41.5%;bottom:7%;filter:var(--drop)}
 
 /* The inner table always fits inside the glass arch, including six-week months. */
+.date{padding-block:clamp(12px,4cqw,38px) 2%}
 .month{width:100%;max-width:800px;margin:0 auto;container-type:inline-size;position:relative;isolation:isolate}
-.month:before{content:'';position:absolute;inset:0;z-index:-1;background:url("/invitations/orangerie/arch.webp") center center/100% auto no-repeat;mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+.month:before{content:'';position:absolute;inset:0;z-index:-1;background:url("/invitations/orangerie/arch.webp") center/100% auto no-repeat;mask-image:linear-gradient(transparent,#000 17%,#000 93%,transparent),radial-gradient(ellipse at 50% 63%,#000 61%,transparent 90%);mask-composite:intersect}
 .month>div{width:57%;margin:auto;height:66.67cqw;padding:13cqw 0 4.5cqw}
 .month>div h2{font:460 5.85cqw/1.19 Irisslope;letter-spacing:-.045em;margin-bottom:.8cqw}
 .month table{width:100%;border-collapse:collapse;line-height:1;table-layout:fixed;color:inherit}
@@ -72,9 +74,9 @@
 .month tbody:not(:has(tr:nth-child(5))) td{height:8cqw}
 .month td[aria-current]{text-shadow:0 0 2px #fffaeb}
 .month td[aria-current]:before{content:"";position:absolute;inset:-1cqw 0;z-index:-1;background:url(/invitations/orangerie/heart.webp) center/6.5cqw auto no-repeat;filter:var(--drop)}
-.count{padding:7cqw 0 0;max-width:680px;margin:auto}
-.count h2{font-size:clamp(35px,10.6cqw,59px)}
-.count{container-type:inline-size}
+.chimes{padding:clamp(30px,8cqw,68px) 3% 3%;background:radial-gradient(ellipse at center,#ffe7b44d,transparent 70%)}
+.count{container-type:inline-size;max-width:620px;margin:auto}
+.count h2{font-size:clamp(35px,10.6cqw,59px);margin:0 auto .32em;max-width:94%}
 .lamps{width:98%;margin:0 auto;position:relative;display:grid;grid-template-columns:repeat(4,1fr);padding-top:8.92%;background:url(/invitations/iris/rack.webp) center top/100% auto no-repeat}
 .lamps>div{position:relative;background:url(/invitations/iris/chime0.webp) center/contain no-repeat;aspect-ratio:466/895;filter:var(--drop);font-size:22.82cqw}
 .lamps>div:nth-child(even){background-image:url(/invitations/iris/chime1.webp)}
@@ -178,20 +180,30 @@
 .faq p{margin:-.2em 0 1.3em;max-width:none}
 .faq details[open] .ask{color:var(--teal)}
 .faqcontent{border-bottom:1px solid #b09868a8}
-.rsvp{padding:14% 6% 10%;background:linear-gradient(#164f40,#093d31);border-block:3px double #cda75f}
-.answer{background:var(--alabaster) var(--milk) center/cover;max-width:594px;margin:auto;padding:1px 9% 2em;box-shadow:0 0 0 1px #b58f47,0 0 0 5px #1a5140,0 0 0 6px #cdaf66,0 10px 30px #172a206e;border-radius:50% 50% 7px 7px / 21% 21% 5px 5px}
+.rsvp{padding:14% 6% 10%;background:radial-gradient(ellipse at top,#316958,#093d31 78%);border-block:3px double #cda75f}
+.answer{background:var(--alabaster) var(--milk) center/cover;max-width:594px;margin:auto;padding:1px 7% 1.5em;box-shadow:inset 0 0 22px #be8f4338,0 0 0 1px #b58f47,0 0 0 5px #1a5140,0 0 0 6px #cdaf66,0 16px 32px #051f18a1;border-radius:50% 50% 7px 7px / min(21cqw,135px) min(21cqw,135px) 5px 5px}
+.answer:after{content:"";display:block;width:46%;max-width:170px;aspect-ratio:489/104;margin:1em auto 0;background:url(/invitations/orangerie/leaves.webp) center/contain no-repeat;filter:var(--drop)}
 .finial{width:66%;max-width:220px;margin:-1.67em auto 1.12em;filter:var(--drop)}
-.answers{padding-top:.7em}
+.answers{padding-top:.7em;--theme-bg:var(--alabaster);--theme-text:var(--ink);--theme-muted:var(--teal);--theme-accent:var(--leaf)}
 .page .answers :global(.rsvp-form){width:100%;color:var(--ink);background:none;border:none;box-shadow:none;padding:0;margin:auto;max-width:390px;text-align:left;font:inherit}
-.answers :global(.rsvp-step){min-width:0}
-.answers :global(.rsvp-form) p{color:inherit;font-size:clamp(16px,4.5cqw,21px);margin:0 auto .65em}
+.answers :is(:global(.rsvp-step),label,fieldset){min-width:0;grid-template-columns:100%}
+.answers :global(.rsvp-form) p:not(:global(.rsvp-error)){font-size:clamp(16px,4.5cqw,21px);margin:0 auto .65em}
+.answers :global(.rsvp-form) :is(label>span,legend){font:520 16px/1.35 Irissans,sans-serif}
+.answers :global(.rsvp-form) :is(input:not([type=checkbox],[type=radio]),select,textarea){min-height:48px;width:100%;min-width:0;padding:10px 12px;border:1px solid #aa8b52;border-radius:8px;background:#fffdf6de;color:var(--ink);box-shadow:inset 0 2px 5px #6049231a;font:400 16px/1.4 Irissans,sans-serif}
+.answers :global(.rsvp-form) :is(input,textarea,select,button):focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+.answers :global(.rsvp-form) :is(input,select,textarea)[aria-invalid=true]{border-color:#9c3625}
 .page .answers :global(.personal-rsvp-copy){font:460 1.2em/1.2 Irisslope;text-align:center}
 .page .answers :is(:global(.rsvp-status),:global(.rsvp-couple-attendance)){display:grid;grid-template-columns:100%;gap:0}
 .page .answers :is(:global(.rsvp-status),:global(.rsvp-couple-attendance)) button{display:flex;align-items:center;justify-content:start;gap:13px;border:0;border-bottom:1px solid #c7a86f8c;text-align:left;padding:.59em 0;box-shadow:none;border-radius:0;color:inherit;background:none;font:inherit}
 .page .answers :is(:global(.rsvp-status),:global(.rsvp-couple-attendance)) button:before{content:"";flex:none;width:18px;height:18px;border:1px solid #a68e7a;border-radius:50%}
 .page .answers :is(:global(.rsvp-status),:global(.rsvp-couple-attendance)) button[aria-pressed=true]:before{background:var(--leaf);box-shadow:inset 0 0 0 4px #fffaef;border-color:var(--leaf)}
-.answers :is(input,textarea,select,button){min-height:44px;font-size:16px;max-width:100%}
-.page .answers :global(.rsvp-navigation) button:last-child{max-width:none;width:100%;margin:0 auto}
+.answers :is(input,textarea,select,button){min-height:46px;font-size:16px;max-width:100%;min-width:0}
+.answers :global(.rsvp-form) button{overflow-wrap:anywhere;white-space:normal;line-height:1.24}
+.page .answers button[aria-pressed=true]{color:var(--teal);background:#d9e7ce75}
+.answers :global(.rsvp-options) button{font:400 18px/1.24 Irisroman,serif;border-color:#bc9f68;box-shadow:0 2px 3px #55351110}
+.answers :global(.rsvp-navigation){flex-wrap:wrap}
+.answers :global(.rsvp-navigation) button{flex:1 0 auto;font:500 15px Irissans;border-radius:30px}
+.page .answers :global(.rsvp-navigation) button:last-child{flex-grow:3;max-width:100%;margin:0;padding:10px 16px}
 .answers :global(.rsvp-navigation) button:disabled{opacity:.6}
 .answers :global(.rsvp-progress) i:global(.is-active){background:var(--teal)}
 .fin{padding:10% 0 0}
@@ -231,8 +243,9 @@
 .mast{width:47%;padding:0 0 0 2%;order:1}
 .portrait,.empty{width:52%;order:2}
 .portrait{container-type:inline-size;overflow:visible}
-.hero .portrait .couple,.post .portrait .couple{height:110cqw;mask-image:linear-gradient(99deg,transparent 9%,black 25%)}
-.lip{width:103%;left:-3%;top:37cqw;mask-image:linear-gradient(90deg,transparent 0%,black 7%,black 100%),linear-gradient(0deg,transparent 24%,black 38%);mask-composite:intersect}
+.portrait{margin-bottom:10%}
+.hero .portrait .couple,.post .portrait .couple{mask-image:linear-gradient(99deg,transparent 9%,black 25%),linear-gradient(black 91%,transparent);mask-composite:intersect}
+.lip{mask-image:linear-gradient(90deg,transparent,black 7%),linear-gradient(0deg,transparent 24%,black 38%);mask-composite:intersect}
 .label{margin:0;font-size:3.47cqw}
 .names{padding-top:8cqw}
 .empty{padding:0}
@@ -243,9 +256,7 @@
 .salute[data-long]{padding:2% 20% 0}
 .dawn{width:49%;left:auto;right:0;mask-image:linear-gradient(90deg,transparent 0%,transparent 48%,#000 77%);top:-2cqw}
 .welcome p{margin:1% auto 0;max-width:65%;padding:0 7%}
-.panorama{height:34cqw;object-position:center 55%;margin-top:0;mask-image:linear-gradient(transparent 0,#000 26%,#000 78%,transparent)}
-.month{margin:0 auto}
-.count{padding-top:3.6%}
+.panorama{height:37cqw;object-position:center 55%;margin-top:0}
 }
 @container invite (min-width:760px){
 .program{padding:5% 0 0}
@@ -305,15 +316,17 @@
 .salute[data-long]{padding-inline:20%}
 .farewell h2{margin-bottom:0}
 .fin{padding-top:4.5%}
-.month:before{border-radius:8px;mask-image:linear-gradient(transparent,#000 3%,#000 96%,transparent),linear-gradient(90deg,transparent,#000 7%,black 93%,transparent);mask-composite:intersect}}
+.month:before{mask-image:linear-gradient(transparent,#000 17%,#000 93%,transparent),linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
+}
 
 /* Catalogue crops are shorter than the full mobile cover. */
 .page.card{height:100%;container-name:iris-card}
 .page.card .hero{display:block;width:100%;min-height:125cqw}
 .card .portrait,.card .empty,.card .mast{width:100%;padding:0}
 .card .couple{height:77cqw}
-.card .lip{top:11cqw;mask-image:linear-gradient(black 62%,transparent 90%)}
+.card .portrait{margin-bottom:15cqw}
+.card .lip{transform:skewY(-8.5deg);mask-image:linear-gradient(black 62%,transparent 90%)}
 .card .label{font-size:2.6cqw;margin:0}
-.card .names{font-size:16cqw;padding:3cqw 0}
+.card .names{font-size:13.6cqw;padding:3cqw 0}
 .card .empty .greenhouse{width:64%;margin:4cqw auto 10cqw}
 .card .brooch{bottom:-10%}

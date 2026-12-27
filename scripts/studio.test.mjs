@@ -13,7 +13,7 @@ registerHooks({
 });
 
 test("every section has one visibility source, including old invitations", async () => {
-  const { contentBlockCodes, extraBlockCodes, optionalModules } = await import("@/entities/wedding/model");
+  const { studioBlockOrder:contentBlockCodes, extraBlockCodes, optionalModules } = await import("@/entities/wedding/model");
   const { blockEnabled, blockTitles, isModule } = await import("../src/features/studio/sections.ts");
   const switchable = [...contentBlockCodes, "FOOTER"];
   assert.ok(!contentBlockCodes.includes("FOOTER"), "the closing line stays pinned");

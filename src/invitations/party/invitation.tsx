@@ -5,7 +5,7 @@ import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
 import { ContactActions } from "../contact-actions";
-import type { Chapter, Presentation } from "../contract";
+import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { Calendar, Countdown } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
@@ -29,7 +29,7 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
   Presentation & {exampleAlbum?:string[]}) {
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple}=d;
   const {part,sheet,words,extras,root}=designLayers(layout,portrait ? 1 : 0);
-  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">|"FOOTER"|"POST_WEDDING",fallback:string) {
+  function heading(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN"|"CALENDAR">|"FOOTER"|"POST_WEDDING",fallback:string) {
     return words(code,"title",h?.[code]||fallback,!demo && !!h?.[code]);
   }
   // One 8 x 4 sheet holds all 31 numbered glass hearts, in date order.
@@ -40,11 +40,11 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       <h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2>
       <p {...part("WELCOME","copy")}>{d.message}</p>
     </div>,
-    COUNTDOWN:<div className={s.date} style={marker}>
-      <Calendar date={d.date} layer={part("COUNTDOWN","picture")} s={s}/>
-      <Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown||"До свадьбы",!demo && !!d.countdown && d.countdown!=="До нашей встречи")}
-        headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>
+    CALENDAR:<div className={s.date} style={marker}>
+      <Calendar date={d.date} layer={part("CALENDAR","picture")} s={s}/>
     </div>,
+    COUNTDOWN:<Countdown s={s} start={d.startsAt} title={words("COUNTDOWN","title",d.countdown,!demo)}
+      headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")}/>,
     GALLERY:<div className={s.album}>
       <StoryGallery invitation={d} layout={layout} demo={demo} defaultMode="pair">
         <h2 {...part("GALLERY","title")}>{heading("GALLERY","Наша история")}</h2>

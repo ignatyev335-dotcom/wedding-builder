@@ -72,7 +72,7 @@ export function DemoPanel({block,data:d,demo,change,slug,count,busy,lock,notify}
         {field("Первое имя","first",d.partnerOneName,"text",32)}
         {field("Второе имя","second",d.partnerTwoName,"text",32)}
       </>}
-      {(block==="HERO" || block==="COUNTDOWN") && <>
+      {(block==="HERO" || block==="CALENDAR" || block==="COUNTDOWN") && <>
         {field("Дата","date",d.weddingDate,"date")}
         {field("Начало","time",d.ceremonyTime,"time")}
       </>}

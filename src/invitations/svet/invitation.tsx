@@ -6,7 +6,7 @@ import { designLayers } from "../layout-layers";
 import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import type { Chapter, Portrait, Presentation } from "../contract";
+import type { StudioChapter as Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
 import { ProgramIcon } from "../program-icon";
 import { SvetDrawing } from "./drawing";
@@ -37,7 +37,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
   const {part,words,sheet,extras,root}=designLayers(layout,d.portrait?1:0);
   const {headings:h,contact:c,travel,venue,wishes,dress,thanks,portrait,couple}=d;
   const order:Chapter[]=rehearsal?["RSVP"]:thanks?[]:d.chapters;
-  const title=(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN">,fallback:string)=>
+  const title=(code:Exclude<Chapter,"WELCOME"|"COUNTDOWN"|"CALENDAR">,fallback:string)=>
     words(code,"title",accent(h?.[code]||fallback),!demo && !!h?.[code]);
   const back=travel.time && travel.details.match(/^((?:[01]\d|2[0-3]):[0-5]\d)\s*[·-]\s*(.+)$/);
   const chapters:Record<Chapter,ReactNode>={
@@ -47,8 +47,10 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
         <p {...part("WELCOME","copy")}>{d.message}</p>
       </div>
     </div>,
-    COUNTDOWN:<div className={s.dates}>
-      <Calendar layer={part("COUNTDOWN","picture")} date={d.date} s={s}/>
+    CALENDAR:<div className={s.dates}>
+      <Calendar layer={part("CALENDAR","picture")} date={d.date} s={s}/>
+    </div>,
+    COUNTDOWN:<div className={s.evening}>
       <Countdown headingProps={part("COUNTDOWN","title")} timerProps={part("COUNTDOWN","copy")} start={d.startsAt} title={words("COUNTDOWN","title",accent(d.countdown),!demo && d.countdown!=="До нашей встречи")} s={s}/>
     </div>,
     GALLERY:<div className={s.story} data-photos={d.gallery.length>0}>

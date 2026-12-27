@@ -9,8 +9,8 @@
   .card[data-wide] .names{inset:48% 56% 13% 3%;font-size:7cqi!important}
 }
 .pier.card .portrait{inset:0 0 41%;background:center 39%/cover}
-.pier.card .sail{inset:25% 0 auto;aspect-ratio:1980/1300;mask-image:linear-gradient(black 68%,transparent);background:url(/invitations/sea/pier/canvas.webp) center top/100% auto no-repeat}
-.pier.card .names{transform:none;inset:55% 4% 7%;font:italic 480 14cqi/1.05 PierCaptain,serif;letter-spacing:-.06em;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.pier.card .sail{inset:29% 0 auto;aspect-ratio:1980/1300;mask-image:linear-gradient(black 68%,transparent);background:url(/invitations/sea/pier/canvas.webp) center top/100% auto no-repeat}
+.pier.card .names{transform:none;inset:59% 4% 7%;font:italic 480 13.2cqi/1.05 PierCaptain,serif;letter-spacing:-.06em;display:flex;flex-direction:column;justify-content:center;text-align:center}
 .pier .names i{font-size:.52em;color:#a02b26}
 .pier:after{content:"";position:absolute;inset:auto 0 0;height:7%;background:url(/invitations/sea/waves.webp) center top/115% auto}
 @media(min-width:741px){

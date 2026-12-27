@@ -103,15 +103,15 @@
 .page h1:not(.names),.page h2{font-size:calc(12.9cqw * var(--title-size,1));margin:0 0 4cqw;text-wrap:balance}
 .page :is(p,h2,div,ol,li){min-width:0}
 .chapter>:where(div:first-child){max-width:min(100%,max(900px,66cqw));margin-inline:auto;width:100%}
-.page :is([data-vowly-block=WELCOME],[data-vowly-block=COUNTDOWN],[data-vowly-block=TRANSFER],[data-vowly-block=RSVP]){--sheet:var(--blue);color:white}
+.page :is([data-vowly-block=WELCOME],[data-vowly-block=CALENDAR],[data-vowly-block=COUNTDOWN],[data-vowly-block=TRANSFER],[data-vowly-block=RSVP]){--sheet:var(--blue);color:white}
 .page :is([data-vowly-block=TIMELINE],[data-vowly-block=DRESS_CODE],.final){--sheet:var(--mint)}
-.page :is([data-vowly-block=WELCOME],[data-vowly-block=COUNTDOWN]){text-align:center}
+.page :is([data-vowly-block=WELCOME],[data-vowly-block=CALENDAR],[data-vowly-block=COUNTDOWN]){text-align:center}
 .welcome p,.dress p,.story p,.after p{max-width:40ch}
 .welcome p{margin:auto;text-wrap:balance}
 .page .welcome h2,.page .count h2{color:var(--mint);font-size:calc(10cqw * var(--title-size,1))}
-.page [data-vowly-block=COUNTDOWN]{padding-inline:3%}
-.chapter .contactSheet{margin:auto;max-width:670px}
-.month{position:relative;width:min(87%,472px);margin:1em auto clamp(46px,9cqw,74px);color:var(--blue);background:var(--paper) var(--grain);padding:clamp(36px,6cqw,62px) 5% 6%;transform:rotate(-3deg);box-shadow:.28em .27em #bdc3b0,.54em .52em var(--mint),.55em .9em 1.4em #01054366}
+.page :is([data-vowly-block=CALENDAR],[data-vowly-block=COUNTDOWN]){padding-inline:3%}
+.chapter .contactSheet,.chapter .clock{margin:auto;max-width:670px}
+.month{position:relative;width:min(87%,472px);margin:1em auto 2em;color:var(--blue);background:var(--paper) var(--grain);padding:clamp(36px,6cqw,62px) 5% 6%;transform:rotate(-3deg);box-shadow:.28em .27em #bdc3b0,.54em .52em var(--mint),.55em .9em 1.4em #01054366}
 .month:before{content:"";position:absolute;inset:-1.64em 25% auto;height:3.4em;background:url(/invitations/kadr/tape.webp) center/contain no-repeat;transform:rotate(36deg)}
 .page .month h2{color:inherit;font:400 clamp(30px,8cqw,50px)/1 Pen,cursive;text-transform:none;text-align:center;margin:0 auto .42em}
 .month h2:first-letter{text-transform:uppercase}
@@ -187,6 +187,8 @@
 .questions summary:after{content:"+";font:400 1.4em/1 Arial}
 .questions details[open] summary:after{content:"−"}
 .questions details p{margin-top:.4em}
+.chapter .reply{position:relative;width:min(100%,580px);margin:1em auto;padding:clamp(36px,6cqw,60px) clamp(16px,5cqw,48px);background:#162b97 var(--grain);border:1px dashed #e2ffc5a6;box-shadow:4px 5px var(--mint),9px 16px 21px #03054366}
+.reply:before{content:"";position:absolute;inset:-1.6em 30% auto;height:3.1em;background:url(/invitations/kadr/tape.webp) center/contain no-repeat;transform:rotate(-6deg);pointer-events:none}
 .reply{--theme-muted:var(--mint);--theme-accent:var(--mint);--theme-text:white}
 .reply :global(.rsvp-form){width:100%;max-width:none;padding:0;background:transparent;box-shadow:none;border:0;margin:0;color:white}
 .reply :global(.rsvp-step){min-width:0}

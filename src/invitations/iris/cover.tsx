@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import type { CoverCrop } from "@/features/constructor/lib/photo-composer";
-import type { Invitation, Portrait, Presentation } from "../contract";
+import type { Invitation, Portrait, StudioPresentation as Presentation } from "../contract";
 import { coverPortrait } from "../cover-frame";
 import { Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
