@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 
 import { AdminWorkspace, WorkspaceHeading } from "@/features/admin/ui/admin-workspace";
+import { PostboxPanel } from "@/features/admin/ui/postbox-panel";
+import { postboxStatus } from "@/features/notifications/server/postbox";
 import { TelegramPanel } from "@/features/admin/ui/telegram-panel";
 import { telegramStatus } from "@/features/admin/server/telegram";
 import { getVisitReport } from "@/features/admin/server/visit-report";
@@ -49,6 +51,10 @@ export default async function AdminDashboardPage({ searchParams }: {
       {active === "projects" && <Projects ownerId={ownerId} filter={directoryFilter("projects", filter)} />}
       {active === "users" && <Clients filter={directoryFilter("users", filter)} />}
       {active === "catalog" && <Catalog />}
+      {active === "postbox" && <>
+        <WorkspaceHeading index="Платформа" title="Почта" description="Одноразовые коды для входа в личный кабинет."/>
+        <PostboxPanel initial={await postboxStatus()}/>
+      </>}
       {active === "telegram" && <>
         <WorkspaceHeading index="Платформа" title="Telegram" description="Один бот для сервиса. Отдельные уведомления для вас и для каждой пары."/>
         <TelegramPanel initial={await telegramStatus()}/>
@@ -138,7 +144,7 @@ async function Catalog() {
 }
 
 const sections: Record<string,string> = {
-  Analytics:"Аналитика", Telegram:"Telegram", User:"Клиенты", WeddingSite:"Приглашения",
+  Postbox:"Почта", Analytics:"Аналитика", Telegram:"Telegram", User:"Клиенты", WeddingSite:"Приглашения",
   Template:"Шаблоны", InvitationTemplate:"Каталог", SystemSetting:"Тексты сайта",
 };
 

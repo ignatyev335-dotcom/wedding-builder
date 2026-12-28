@@ -1,4 +1,4 @@
-import { BookOpen, ChartNoAxesCombined, ClipboardList, House, Send, Users } from "lucide-react";
+import { BookOpen, ChartNoAxesCombined, ClipboardList, House, Mail, Send, Users } from "lucide-react";
 
 export const workspaceGroups = [
   { label: "Работа", sections: [
@@ -8,6 +8,7 @@ export const workspaceGroups = [
     { id: "insights", label: "Аналитика", icon: ChartNoAxesCombined },
   ] },
   { label: "Сервис", sections: [
+    { id: "postbox", label: "Почта", icon: Mail },
     { id: "telegram", label: "Telegram", icon: Send },
     { id: "logs", label: "Журнал действий", icon: ClipboardList },
   ] },

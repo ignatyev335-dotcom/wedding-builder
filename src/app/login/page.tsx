@@ -1,6 +1,8 @@
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 
+import { postboxCredentials } from "@/features/notifications/server/postbox";
+import { EmailLogin } from "@/features/auth/ui/email-login";
 import { LoginForm } from "@/features/auth/ui/login-form";
 import { SiteHeader } from "@/features/landing/site-header";
 import { studioReturnTo } from "@/lib/auth/studio-return";
@@ -11,7 +13,9 @@ type Props = { searchParams: Promise<{ mode?: string; next?: string; callbackUrl
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
   const returnTo = studioReturnTo(params.next ?? params.callbackUrl);
-  const register = params.mode === "register";
+  const codes = !!await postboxCredentials();
+  const yandex = !!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET);
+  const register = !codes && params.mode === "register";
   const query = returnTo ? { next: returnTo } : {};
   return (
     <main className={styles.page}>
@@ -23,24 +27,24 @@ export default async function LoginPage({ searchParams }: Props) {
             {register ? "Создайте аккаунт" : "Войдите"}, чтобы открыть приглашение с другого устройства.
             Черновики из этого браузера сохранятся в кабинете.
           </p>
-          <nav className={styles.modes} aria-label="Доступ к кабинету">
+          {!codes && <nav className={styles.modes} aria-label="Доступ к кабинету">
             <Link href={{ pathname: "/login", query }}
               aria-current={!register ? "page" : undefined} scroll={false} replace>Войти</Link>
             <Link href={{ pathname: "/login", query: { mode: "register", ...query } }}
               aria-current={register ? "page" : undefined} scroll={false} replace>Регистрация</Link>
-          </nav>
+          </nav>}
           {!register && params.error && <p className="login-error" role="alert">
-            {params.error === "YandexConflict" ? "Не удалось создать кабинет. Если эта почта уже зарегистрирована, войдите с паролем."
+            {params.error === "YandexConflict" ? "Не удалось создать кабинет. Если эта почта уже зарегистрирована, войдите по почте."
               : params.error === "Expired" ? "Время подтверждения истекло. Войдите через Яндекс ещё раз."
-              : params.error === "YandexEmail" ? "Яндекс не передал адрес почты. Разрешите доступ к почте или зарегистрируйтесь с паролем."
+              : params.error === "YandexEmail" ? "Яндекс не передал адрес почты. Разрешите доступ к почте или войдите по почте."
               : "Не удалось войти. Используйте тот же способ, которым входили раньше."}
           </p>}
-          <LoginForm
+          {codes ? <EmailLogin returnTo={returnTo} yandex={yandex} /> : <LoginForm
             key={register ? "register" : "login"}
             mode={register ? "register" : "login"}
             returnTo={returnTo}
-            yandexAvailable={!!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET)}
-          />
+            yandexAvailable={yandex}
+          />}
           <Link className={styles.guestLink} href="/create">
             Создать приглашение без входа <ArrowUpRight size={16} aria-hidden />
           </Link>

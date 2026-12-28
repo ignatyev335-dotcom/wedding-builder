@@ -378,7 +378,7 @@ export default async function DashboardPage({ searchParams }: {
         </nav>}
         <div className={shell.workspace} id="overview" tabIndex={-1} data-account-overview={active?.id}>
           {active ? <ProjectOverview site={active} publication={publication} /> : <FirstProject guest={guest} next={next} />}
-          <PlanningShelf key={active?.id} project={active && active.status !== "ARCHIVED" && report ? {
+          <PlanningShelf key={"planning:" + active?.id} project={active && active.status !== "ARCHIVED" && report ? {
             id: active.id, accepted: report.stats.accepted, forms: report.parties.length, transfer: report.transfer,
             meals: report.stats.accepted - report.noMeal, drinks: report.parties.length - report.noDrink,
           } : undefined} />

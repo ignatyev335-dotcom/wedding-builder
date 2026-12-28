@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { postboxCredentials } from "@/features/notifications/server/postbox";
 import { z } from "zod";
 
 import {
@@ -39,6 +40,9 @@ export async function POST(request: Request) {
     { status: 429, headers: { "Retry-After": String(retry) } });
 
   if (parsed.data.mode === "register") {
+    if (await postboxCredentials()) {
+      return NextResponse.json({ error: "Для регистрации подтвердите почту кодом. Обновите страницу входа." }, { status: 409 });
+    }
     const current = await getCurrentUser();
     if (current && current.provider !== "ANONYMOUS") {
       return NextResponse.json({ error: "Вы уже вошли. Для создания другого аккаунта сначала выйдите." }, { status: 409 });

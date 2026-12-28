@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 import { creationRetryAfter } from "../src/app/api/wedding-sites/creation-limit.ts";
+import { mailRetryAfter } from "../src/lib/auth/password-limit.ts";
 import * as telegram from "../src/lib/auth/telegram-login-ticket.ts";
 
 const source = path => readFileSync(new URL("../src/" + path, import.meta.url), "utf8");
@@ -31,6 +32,21 @@ test("Caddy separates creation budgets without trusting forwarded chains", () =>
   }
 });
 
+test("one network cannot drain the entire mail budget by changing destinations", () => {
+  const prior = process.env.TRUST_CADDY;
+  process.env.TRUST_CADDY = "1";
+  try {
+    const req = ip => new Request("https://example.test", { headers: { "x-parazovet-client": ip } });
+    for (let n = 0; n < 20; n++) assert.equal(mailRetryAfter(req("192.0.2.1"), n * 60_000), 0);
+    assert.ok(mailRetryAfter(req("192.0.2.1"), 21 * 60_000) > 0);
+    assert.equal(mailRetryAfter(req("192.0.2.2"), 21 * 60_000), 0);
+    assert.equal(mailRetryAfter(req("192.0.2.1"), 3600_000), 0);
+  } finally {
+    if (prior === undefined) delete process.env.TRUST_CADDY;
+    else process.env.TRUST_CADDY = prior;
+  }
+});
+
 test("public signup requires a dedicated consent flow, never a generic OAuth callback", () => {
   const password = source("app/api/auth/password/route.ts");
   assert.match(password, /registrationSchema.safeParse/);
@@ -46,9 +62,12 @@ test("public signup requires a dedicated consent flow, never a generic OAuth cal
   }
   for (const route of ["request-code", "verify-code"]) {
     const legacy = source("app/api/auth/" + route + "/route.ts");
-    assert.match(legacy, /role: "USER", passwordHash: null/);
+    assert.doesNotMatch(legacy, /devCode/);
     assert.doesNotMatch(legacy, /setAdminSessionCookie/);
   }
+  const codes = source("lib/auth/login-code.ts");
+  assert.match(codes, /acceptedTerms: z.literal\(true\)/);
+  assert.match(codes, /provider: "EMAIL", role: "USER"/);
   assert.doesNotMatch(password + auth, /data: \{ role: "ADMIN" \}/);
 });
 

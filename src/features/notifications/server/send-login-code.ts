@@ -1,61 +1,21 @@
-﻿import { getSystemSettingValue } from "@/lib/system-settings";
+import { postboxSender, postboxTransport } from "@/features/notifications/server/postbox";
 
-type LoginCodeMessage = {
-  email?: string;
-  phone?: string;
-  code: string;
-};
-
-async function resolveMailSettings() {
-  const apiKey = await getSystemSettingValue("RESEND_API_KEY");
-  const from = await getSystemSettingValue("EMAIL_FROM");
-
-  return { apiKey, from };
-}
-
-export async function sendLoginCodeMessage(message: LoginCodeMessage) {
-  if (message.email) {
-    const { apiKey, from } = await resolveMailSettings();
-
-    if (!apiKey || !from) {
-      if (process.env.NODE_ENV === "production") {
-        throw new Error("Email delivery is not configured. Add RESEND_API_KEY and EMAIL_FROM.");
-      }
-
-      return;
-    }
-
-    const response = await fetch("https://api.resend.com/emails", {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        from,
-        to: [message.email],
-        subject: "Код входа в «Пара зовёт»",
-        html: `
-          <div style="margin:0;padding:32px 18px;background:#f4f1ea;font-family:Arial,sans-serif;color:#283028">
-            <div style="max-width:520px;margin:auto;padding:34px;background:#fff;border-radius:24px;border:1px solid #e4ded3">
-              <p style="margin:0 0 14px;color:#74806f;font-size:12px;letter-spacing:2px;text-transform:uppercase">Пара зовёт</p>
-              <h1 style="margin:0 0 18px;font-family:Georgia,serif;font-size:30px;font-weight:500">Ваш код входа</h1>
-              <p style="font-size:16px;line-height:1.65">Введите этот код на сайте, чтобы открыть личный кабинет и не потерять свадебный сайт.</p>
-              <div style="margin:26px 0;padding:18px;border-radius:18px;background:#f7f5f0;text-align:center;font-size:34px;letter-spacing:8px;font-weight:700">${message.code}</div>
-              <p style="margin:0;color:#7b8177;font-size:13px">Код действует 10 минут.</p>
-            </div>
-          </div>`,
-      }),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Resend rejected login code email: ${response.status}`);
-    }
-
-    return;
-  }
-
-  if (message.phone) {
-
-  }
+export async function sendLoginCodeMessage(
+  credentials: Parameters<typeof postboxTransport>[0], email: string, code: string,
+) {
+  const info = await postboxTransport(credentials).sendMail({
+    from: { name: "Пара зовёт", address: postboxSender },
+    to: email,
+    subject: "Код для входа в Пара зовёт",
+    text: `Ваш код для входа на parazovet.ru: ${code}\n\nОн действует 10 минут. Никому не сообщайте код. Если вы не запрашивали его, просто проигнорируйте письмо.`,
+    html: `<div lang="ru" style="background:#f7f5f0;padding:24px 12px;color:#21392f;font:16px/1.5 Arial,sans-serif">
+      <div style="max-width:440px;margin:auto;background:#fff;border-radius:20px;padding:24px">
+        <strong style="font:italic 26px Georgia,serif">Пара зовёт</strong>
+        <p>Введите этот код на parazovet.ru</p>
+        <div style="font-size:34px;font-weight:bold;letter-spacing:5px">${code}</div>
+        <p>Код действует 10 минут. Никому его не сообщайте.</p>
+        <p style="font-size:14px;color:#58685f">Не запрашивали код? Просто проигнорируйте письмо.</p>
+      </div></div>`,
+  });
+  if (!info.accepted.length) throw new Error("Mail rejected");
 }

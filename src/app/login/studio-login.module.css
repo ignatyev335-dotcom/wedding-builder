@@ -164,6 +164,29 @@
 }
 .form > :global(.login-error) { margin-bottom: 16px; }
 .form button:disabled { cursor: wait; opacity: .65; }
+.email { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.email :global(.auth-provider-section) { margin: 0; display: flex; flex-direction: column; gap: 16px; }
+.email :global(.auth-divider) { order: 1; margin: 0; }
+.email .textButton {
+  min-height: 44px;
+  padding: 8px 12px;
+  justify-self: center;
+  font: 500 15px/1.35 var(--pz-sans);
+  color: var(--pz-accent);
+  border-radius: var(--pz-button);
+  cursor: pointer;
+}
+.email .textButton:enabled:hover { background: var(--pz-tint); }
+.email .textButton:disabled { cursor: default; }
+.address { overflow-wrap: anywhere; font-size: 15px; }
+.address .textButton { display: block; padding-inline: 0; }
+.field .control .digits {
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .36em;
+  text-align: center;
+}
+.email + .guestLink { margin-top: 0; font-size: 14px; color: var(--pz-muted); }
 .guestLink, .footer a {
   display: inline-flex;
   align-items: center;

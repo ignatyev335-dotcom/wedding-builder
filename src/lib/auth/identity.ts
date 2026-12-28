@@ -45,7 +45,3 @@ export function formatRussianPhone(phone: string) {
 
   return `+7 ${digits.slice(1, 4)} ${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
 }
-
-export function generateLoginCode() {
-  return String(Math.floor(100000 + Math.random() * 900000));
-}

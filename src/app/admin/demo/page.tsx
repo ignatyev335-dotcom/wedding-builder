@@ -23,7 +23,7 @@ export default async function AdminDemoPage({ searchParams }: {
   const ownerId = typeof owner === "string" && /^[a-z0-9-]{1,48}$/.test(owner) ? owner : undefined;
   const entry = workspaceSections.find(item => item.id === section);
   const active = entry?.id ?? "overview";
-  if (active === "telegram") notFound();
+  if (active === "telegram" || active === "postbox") notFound();
   if (active === "projects" && owner !== undefined && !ownerId) notFound();
   return (
     <AdminWorkspace active={active} demo>

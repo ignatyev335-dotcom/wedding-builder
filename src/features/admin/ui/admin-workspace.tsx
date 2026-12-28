@@ -24,7 +24,7 @@ function Navigation({ active, demo, compact = false }: { active: Area; demo: boo
       {workspaceGroups.filter((_, i) => !compact || i > 0).map(group => (
         <div className={s.navGroup} key={group.label}>
           <div className={s.navLabel}>{group.label}</div>
-          {group.sections.filter(section => !demo || section.id !== "telegram").map(({ id, label, icon: Icon }) => (
+          {group.sections.filter(section => !demo || (section.id !== "telegram" && section.id !== "postbox")).map(({ id, label, icon: Icon }) => (
             <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} aria-current={id === active ? "page" : undefined} prefetch={false}>
               <Icon size={19} aria-hidden="true"/><span>{label}</span>
             </Link>
