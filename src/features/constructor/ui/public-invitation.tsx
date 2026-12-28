@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 
 import type {
   PersonalizedGuest,
@@ -35,21 +35,25 @@ export function PublicInvitation({
     return () => window.cancelAnimationFrame(frame);
   }, [initialData, initialize]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!ready || !rootRef.current) return;
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (reduce.matches) return;
-    const edition = rootRef.current.querySelector("article[data-edition]");
+    if (reduce.matches || !window.ResizeObserver || !CSS.supports("selector(:has(*))")) return;
+    const surface = rootRef.current;
+    const edition = surface.querySelector("article[data-edition]");
     const chapters = edition
       ? edition.querySelectorAll<HTMLElement>(
         'section[data-vowly-block]:not([data-vowly-block="HERO"], [data-vowly-block="POST_WEDDING"]), [data-sea-chapters] > section, :scope > footer',
       )
-      : rootRef.current.querySelectorAll<HTMLElement>(".wedding-welcome, .wedding-gallery, .wedding-sortable-blocks > .wedding-module");
-    const pending = new Set([...chapters].filter(node =>
-      node.getBoundingClientRect().top > window.innerHeight * .66));
-    if (!pending.size) return;
-    const entered = new Set<HTMLElement>();
+      : surface.querySelectorAll<HTMLElement>(".wedding-welcome, .wedding-gallery, .wedding-sortable-blocks > .wedding-module");
+    if (!chapters.length || edition?.querySelector('[data-vowly-block="POST_WEDDING"]')) return;
+
+    const pending = new Set(chapters);
+    const last = chapters[chapters.length - 1];
     let frame = 0;
+    let previousY = window.scrollY;
+    let previousTime = performance.now();
+    let started = previousY > 0;
 
     function stop() {
       window.cancelAnimationFrame(frame);
@@ -58,48 +62,67 @@ export function PublicInvitation({
       window.removeEventListener("hashchange", schedule);
       document.removeEventListener("focusin", schedule);
       reduce.removeEventListener("change", schedule);
+      resize.disconnect();
     }
-    function check() {
+
+    function check(now: number) {
       frame = 0;
       const height = window.innerHeight;
-      // A short final chapter may never reach the normal entry line.
-      const atEnd = window.scrollY + height >= document.documentElement.scrollHeight - 2;
+      const y = window.scrollY;
+      const atEnd = y + height >= document.documentElement.scrollHeight - 2;
+      // A pause to read shouldn't count towards the duration of the next swipe.
+      const elapsed = Math.min(64, Math.max(16, now - previousTime));
+      const fast = (y - previousY) / elapsed > height / 460;
+      previousTime = now;
+      previousY = y;
+      started ||= y > 0;
       const visible = [];
       for (const scene of pending) {
         const { top, bottom } = scene.getBoundingClientRect();
-        const skip = reduce.matches || top < 0 || scene.matches(":focus-within, :target, :has(:target)");
-        if (skip || atEnd || bottom <= height + 1 || top <= height * .66) visible.push({scene, skip});
+        const direct = reduce.matches || scene.matches(":focus-within, :target, :has(:target)");
+        // Keep a short cover alone until the first scroll. A short footer may
+        // never reach the entry line, especially in the demo under its toolbar.
+        if (direct || atEnd || (started && (top <= height * .75 || (scene === last && bottom <= height + 1)))) {
+          visible.push({scene, skip: direct || top < height * .16, quick: fast || top < height * .48});
+        }
       }
-      for (const {scene, skip} of visible) {
+      for (const {scene, skip, quick} of visible) {
         pending.delete(scene);
         scene.classList.remove(invitationStyle.pending);
         if (!skip) {
-          entered.add(scene);
           scene.classList.add(invitationStyle.enter);
-          scene.addEventListener("focusin", clearEntrance, {once:true});
+          if (quick) scene.classList.add(invitationStyle.quick);
         }
       }
       if (!pending.size) stop();
     }
-    function clearEntrance(event: FocusEvent) {
-      (event.currentTarget as HTMLElement).classList.remove(invitationStyle.enter);
-    }
+
     function schedule() {
       if (!frame) frame = window.requestAnimationFrame(check);
     }
+    function finish(event: FocusEvent) {
+      if (event.target instanceof Element) {
+        event.target.closest("." + invitationStyle.enter)?.classList.remove(invitationStyle.enter);
+      }
+    }
+
+    // Mark chapters before first paint; without JS or with reduced motion
+    // there is no hiding rule on the server-rendered page.
     for (const scene of pending) scene.classList.add(invitationStyle.pending);
+    const resize = new ResizeObserver(schedule);
+    resize.observe(surface);
     window.addEventListener("scroll", schedule, { passive:true });
     window.addEventListener("resize", schedule);
     window.addEventListener("hashchange", schedule);
     document.addEventListener("focusin", schedule);
+    surface.addEventListener("focusin", finish);
     reduce.addEventListener("change", schedule);
-    schedule();
+    check(previousTime);
     return () => {
       stop();
-      for (const scene of pending) scene.classList.remove(invitationStyle.pending);
-      for (const scene of entered) {
-        scene.removeEventListener("focusin", clearEntrance);
-        scene.classList.remove(invitationStyle.enter);
+      surface.removeEventListener("focusin", finish);
+      for (const scene of chapters) {
+        scene.classList.remove(invitationStyle.pending, invitationStyle.enter, invitationStyle.quick);
       }
     };
   }, [initialData, ready]);
