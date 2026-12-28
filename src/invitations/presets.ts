@@ -1,4 +1,4 @@
-import { archivedDesign, editionForSlug, fixedSlug } from "@/invitations/registry";
+import { hasLegacyLayout, editionForSlug, fixedSlug } from "@/invitations/registry";
 import { studioBlockOrder, normalizeBlockOrder, type ContentBlockCode, type WeddingBuilderData } from "@/entities/wedding/model";
 
 type Design = Pick<WeddingBuilderData, "currentTheme" | "photoComposer" | "blockOrder">;
@@ -7,7 +7,7 @@ export function separateCalendar(v: Pick<Design,"currentTheme"|"photoComposer">)
   if (v.currentTheme !== "EDITORIAL") return false;
   const edition = v.photoComposer?.edition;
   const slug = fixedSlug(edition);
-  return !!slug && !archivedDesign(slug) && editionForSlug(slug) === edition;
+  return !!slug && !hasLegacyLayout(slug) && editionForSlug(slug) === edition;
 }
 
 export function studioDefaults(v: Design & Pick<WeddingBuilderData, "countdownTitle" | "moduleVisibility" | "hiddenBlocks">): Partial<Pick<WeddingBuilderData, "blockOrder" | "countdownTitle" | "hiddenBlocks">> {

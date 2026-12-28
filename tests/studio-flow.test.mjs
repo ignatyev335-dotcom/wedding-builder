@@ -50,13 +50,13 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
 
 test("only the current release may create new invitations", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","reznoy-terem","alyy-platok"]);
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok"]);
   for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
-    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","reznoy-terem","alyy-platok"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
+    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
     for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
       assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
     }
@@ -72,7 +72,7 @@ test("only the current release may create new invitations", async () => {
 });
 
 test("retired links and handoffs keep the names but never submit the retired design", () => {
-  for (const theme of ["limoni-amalfi", "evening-fields", "krasny-uzor", "granatovy-sad", "zemlyanika", "bumazhnaya-skazka", "veter", "vecher-v-opere", "minimal-whisper", "firebird", "red-window", "villa-toscana"]) {
+  for (const theme of ["limoni-amalfi", "evening-fields", "krasny-uzor", "granatovy-sad", "zemlyanika", "bumazhnaya-skazka", "veter", "reznoy-terem", "vecher-v-opere", "minimal-whisper", "firebird", "red-window", "villa-toscana"]) {
     assert.equal(blankDraft(theme).theme, "in-frame");
     assert.equal(normalizeTheme("vowly-" + theme), "in-frame");
     const draft = { ...complete, theme };
@@ -199,7 +199,7 @@ test("Rendering is pinned to each project's edition",async()=>{
 test("saved variants retain their renderer even when the current catalogue uses another design", async () => {
   const { fixedEditions, rendererFor, archivedDesign, fixedSlug, editionForSlug } = await import("@/invitations/registry");
   const { photoComposerSchema, defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
-  const archived = ["LIMONAIA","OPERA","MEADOW","UZOR7","GARDEN","ZEMLYANIKA","PAPER","WIND"];
+  const archived = ["LIMONAIA","OPERA","MEADOW","UZOR7","GARDEN","ZEMLYANIKA","PAPER","WIND","TEREM"];
   const aliases = { ORANGERIE:"IRIS", VINYL:"RECORD", BLUE:"VOLGA", AMALFI:"LIMONAIA", FIELDS:"MEADOW", UZOR:"UZOR7" };
   const expected = { MINIMAL:"duet", UZOR7:"uzor", "canvas-123456abcdef":"duet" };
   for (const edition of [...Object.keys(fixedEditions), ...Object.keys(aliases), "DUET", "canvas-123456abcdef"]) {

@@ -195,6 +195,7 @@ test("Photo Studio shares audio only after an explicit selection and never overr
 for (const [slug, edition, renderer] of [
   ["bumazhnaya-skazka", "PAPER", "paper"],
   ["veter", "WIND", "wind"],
+  ["reznoy-terem", "TEREM", "terem"],
 ]) test(edition + " still renders saved invitations outside the catalog", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { photoComposerSchema } = await import("@/features/constructor/lib/photo-composer");

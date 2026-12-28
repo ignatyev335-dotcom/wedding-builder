@@ -70,7 +70,7 @@ try {
       : [397,1446].includes(width) ? "scarf"
       : [412,1281].includes(width) ? "iris" : [414,1441].includes(width) ? "flash"
       : [360,375,1366,1380].includes(width) ? "sea" : "duet";
-    const slug = {scarf:"alyy-platok",terem:"reznoy-terem",emboss:"beloe-tisnenie",party:"svadebnaya-vecherinka",lilac:"mayskaya-siren",hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",iris:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
+    const slug = {scarf:"alyy-platok",emboss:"beloe-tisnenie",party:"svadebnaya-vecherinka",lilac:"mayskaya-siren",hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",iris:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
     const other = edition==="duet" ? "riviera" : "duet";
     await page.goto(edition==="duet" ? "/create" : "/create?theme="+slug);
     await find("[data-create-ready=true]").waitFor();
@@ -82,7 +82,7 @@ try {
     await find("[name=acceptedTerms]").check();
     await page.getByTestId("create-invitation").click();
     await check("design");
-    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","reznoy-terem","alyy-platok"]);
+    assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok"]);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     if (edition==="hydrangea") {
       const sample=await browser.newPage({baseURL:origin.origin,viewport:{width,height:844},reducedMotion:"reduce"});

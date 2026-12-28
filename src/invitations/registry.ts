@@ -41,14 +41,16 @@ export function demoRsvpOpen(edition?: ComposerEdition) {
   return !!edition && openDemo.has(edition);
 }
 
-// Keep the renderer and assets for projects that still use these designs.
-// Resolve the old FIELDS and UZOR aliases through fixedSlug before checking a saved edition.
-const archivedSlugs = new Set<string>([
+// Retiring a design must not change its saved calendar, section order or map.
+const legacyLayouts = new Set<string>([
   fixedEditions.LIMONAIA, fixedEditions.OPERA, fixedEditions.MEADOW, fixedEditions.UZOR7,
   fixedEditions.GARDEN, fixedEditions.ZEMLYANIKA, fixedEditions.PAPER, fixedEditions.WIND,
 ]);
+export function hasLegacyLayout(slug?:string) {
+  return slug !== undefined && legacyLayouts.has(slug);
+}
 export function archivedDesign(slug?:string) {
-  return slug !== undefined && archivedSlugs.has(slug);
+  return hasLegacyLayout(slug) || slug === fixedEditions.TEREM;
 }
 export type CanvasSlug = `canvas-${string}`;
 export function isCanvas(slug?:string|null):slug is CanvasSlug {

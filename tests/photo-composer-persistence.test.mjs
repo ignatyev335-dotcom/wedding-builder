@@ -268,13 +268,13 @@ test("creation rejects archived designs before writing a project", async t => {
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const insert = t.mock.method(db.weddingSite, "create");
   for (const { code, slug } of editorialThemes) {
-    if (code === "EDITORIAL" && !["limoni-amalfi","vecher-v-opere","evening-fields","krasny-uzor","granatovy-sad","zemlyanika","bumazhnaya-skazka","veter"].includes(slug)) continue;
+    if (code === "EDITORIAL" && !["limoni-amalfi","vecher-v-opere","evening-fields","krasny-uzor","granatovy-sad","zemlyanika","bumazhnaya-skazka","veter","reznoy-terem"].includes(slug)) continue;
     assert.equal((await requestCreation(code, slug)).status, 400, slug);
   }
   assert.equal(insert.mock.callCount(), 0);
 });
 
-for (const edition of ["LIMONAIA","AMALFI","OPERA","MEADOW","FIELDS","UZOR7","UZOR","GARDEN","ZEMLYANIKA","PAPER","WIND"]) {
+for (const edition of ["LIMONAIA","AMALFI","OPERA","MEADOW","FIELDS","UZOR7","UZOR","GARDEN","ZEMLYANIKA","PAPER","WIND","TEREM"]) {
   test(edition + " remains editable only while the project uses that archived edition", async () => {
     const draft = await create();
     const archived = { ...freshPhotoComposer, edition };
@@ -620,6 +620,7 @@ test("Workshop isolates each active design, demo drafts and owner snapshots", as
   assert.equal((await submit(sea,publish)).status,403);
   globalThis.__studioAdmin = {id:"admin"};
   assert.equal((await submit("veter",publish)).status,404);
+  assert.equal((await submit("reznoy-terem",publish)).status,404);
   assert.equal((await submit(sea,{...publish,layout:{phone0:{names:{x:1}}}})).status,400);
   assert.equal((await submit(sea,publish)).status,200);
   assert.equal((await readWorkshop("svet")).state.revision,0);

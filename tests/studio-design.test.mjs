@@ -23,7 +23,7 @@ test("studio fits every current template to the couple without changing the save
     coverPhoto:null, templateLayouts:{SEA:{phone1:{names:{size:91}}}},
     photoComposer:{edition:"SCARF", cropMobile:{x:.25,y:.75,zoom:1.6}, colorPhotos:true} };
   const before = structuredClone(draft);
-  assert.equal(selectableEditorialThemes.length,16);
+  assert.ok(!selectableEditorialThemes.some(theme => theme.slug === "reznoy-terem"));
   for (const item of selectableEditorialThemes) {
     const proof = galleryProof(draft, item);
     const { card } = proof;

@@ -10,11 +10,12 @@ registerHooks({resolve(specifier, context, next) {
 const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
 
-test("every current design separates the wedding date from the closing countdown", async () => {
+test("current designs and saved Terem invitations keep the calendar separate from the countdown", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { toInvitation } = await import("@/invitations/adapt");
   const order = ["WELCOME","CALENDAR","GALLERY","MAP","TIMELINE","DRESS_CODE","WISHLIST","COORDINATOR","TRANSFER","RSVP","FAQ","COUNTDOWN"];
-  for (const theme of selectableEditorialThemes) {
+  const savedTerem = editorialThemes.find(theme => theme.slug === "reznoy-terem");
+  for (const theme of [...selectableEditorialThemes, savedTerem]) {
     const data = makeEditorialDemo(theme);
     const render = patch => toInvitation({...data,...patch}, {}, null, "", false, true);
     assert.deepEqual(data.blockOrder, order, theme.slug);
@@ -178,7 +179,6 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "mayskaya-siren", "Майская сирень"],
     ["EDITORIAL", "svadebnaya-vecherinka", "Свадебная вечеринка"],
     ["EDITORIAL", "beloe-tisnenie", "Белое тиснение"],
-    ["EDITORIAL", "reznoy-terem", "Резной терем"],
     ["EDITORIAL", "alyy-platok", "Алый платок"],
   ]);
   assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
@@ -187,6 +187,7 @@ test("the public catalog offers all current editions", async () => {
 test("catalog covers show the groom before the bride just like the editor", async () => {
   const { collectionCovers } = await import("@/features/onboarding/lib/demo-content");
   const covers = collectionCovers({});
+  assert.equal(covers["reznoy-terem"], undefined);
   for (const [slug, groom, bride] of [
     ["in-frame", "Даниил", "Алиса"],
     ["more-na-dvoih", "Лев", "Марина"],
@@ -202,27 +203,22 @@ test("catalog covers show the groom before the bride just like the editor", asyn
     ["mayskaya-siren", "Артём", "Мария"],
     ["svadebnaya-vecherinka", "Роман", "Алина"],
     ["beloe-tisnenie", "Михаил", "Елизавета"],
-    ["reznoy-terem", "Иван", "Варвара"],
     ["alyy-platok", "Иван", "Варвара"],
   ]) {
     assert.deepEqual([covers[slug].first, covers[slug].second], [groom, bride], slug);
   }
 });
 
-test("only the two approved Plyos designs share names, with separate cover photos", async () => {
+test("each design in the public collection has a different couple", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  const couples = new Map();
+  const couples = new Set();
   for (const theme of selectableEditorialThemes) {
-    const { partnerOneName, partnerTwoName, coverPhoto } = makeEditorialDemo(theme);
+    const { partnerOneName, partnerTwoName } = makeEditorialDemo(theme);
     const names = [partnerOneName, partnerTwoName].map(name => name.trim().toLowerCase());
     assert.ok(names.every(Boolean), theme.slug);
     const pair = names.sort().join(" / ");
-    const previous = couples.get(pair);
-    if (previous) {
-      assert.deepEqual([previous.slug, theme.slug, pair], ["reznoy-terem", "alyy-platok", "варвара / иван"]);
-      assert.notEqual(coverPhoto, previous.coverPhoto);
-    }
-    couples.set(pair, {slug:theme.slug, coverPhoto});
+    assert.ok(!couples.has(pair), theme.slug);
+    couples.add(pair);
   }
 });
 

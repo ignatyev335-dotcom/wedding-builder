@@ -52,12 +52,12 @@ test("catalog shows only current designs; demo cards never link out", async () =
   const { CatalogDesigns } = await import(location(files[0]));
   for (const mode of ["live", "demo"]) {
     const html = renderToStaticMarkup(createElement(CatalogDesigns, { mode }));
-    assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([,name]) => name), ["Вдвоём","Море на двоих","Оранжерея","Вспышка","Свет","Ещё кадр","На повторе","Сладко!","Бархатный сезон","Синий час","Голубая гортензия","Майская сирень","Свадебная вечеринка","Белое тиснение","Резной терем","Алый платок"]);
-    assert.equal((html.match(/Обложка/g) || []).length, 16);
-    assert.equal((html.match(/<article\b/g) || []).length, 16);
+    assert.deepEqual([...html.matchAll(/<h3>([^<]+)<\/h3>/g)].map(([,name]) => name), ["Вдвоём","Море на двоих","Оранжерея","Вспышка","Свет","Ещё кадр","На повторе","Сладко!","Бархатный сезон","Синий час","Голубая гортензия","Майская сирень","Свадебная вечеринка","Белое тиснение","Алый платок"]);
+    assert.equal((html.match(/Обложка/g) || []).length, 15);
+    assert.equal((html.match(/<article\b/g) || []).length, 15);
     assert.doesNotMatch(html, /Фотостудия|Красное окно|Villa Toscana|Фарфор(?![а-яё])|План сада|Legacy/ui);
     if (mode === "live") {
-      assert.deepEqual([...html.matchAll(/href="\/demo\/([^"]+)"/g)].map(([,slug]) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","reznoy-terem","alyy-platok"]);
+      assert.deepEqual([...html.matchAll(/href="\/demo\/([^"]+)"/g)].map(([,slug]) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok"]);
     } else assert.doesNotMatch(html, /\bhref=|\bsrc=|\/api\//u);
   }
 });

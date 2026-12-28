@@ -1,5 +1,5 @@
 import { FixedInvitation } from "@/invitations/fixed-invitation";
-import { archivedDesign, fixedSlug } from "@/invitations/registry";
+import { hasLegacyLayout, fixedSlug } from "@/invitations/registry";
 import type { ReactNode } from "react";
 import { useSyncExternalStore } from "react";
 import { designPreset } from "@/invitations/presets";
@@ -46,7 +46,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
   const icons = settings.chapterIcons ?? defaultPhotoChapterIcons;
   const venue = data.moduleVisibility.MAP && data.platformContent.mapEnabled && d.venue.name !== "Место проведения";
   const map = (d.venue.address.trim() || (data.mapLatitude != null && data.mapLongitude != null)) &&
-    <InteractiveYandexMap direct={!archivedDesign(slug)} address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
+    <InteractiveYandexMap direct={!hasLegacyLayout(slug)} address={d.venue.address} language="RU" latitude={data.mapLatitude} longitude={data.mapLongitude}/>;
   if (slug && settings.edition && settings.edition !== "DUET") {
     const crops: Partial<typeof settings> = after ? {} : {...settings,...live?.patch};
     function portrait(phone:boolean): import("@/invitations/contract").Portrait | undefined {
