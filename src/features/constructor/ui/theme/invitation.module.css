@@ -308,22 +308,54 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  .publicSurface .pending:not(:focus-within, :target, :has(:target)) { opacity: .38; }
-  .publicSurface .pending:not(:target, :focus-within, :has(:target, a[href], button, input, select, textarea, summary)) {
-    translate: 0 var(--chapter-rise, 28px);
+  .publicSurface .pending:not(:focus-within, :target, :has(:target)) { opacity: .48; }
+  .publicSurface .enter:not(:focus-within, :target, :has(:target)) {
+    animation: chapter-entry 700ms ease-out;
+    --flow: cubic-bezier(.19,.75,.22,1);
+    --drift: clamp(24px, 6vw, 52px);
   }
-  .publicSurface .rise, .publicSurface .fade {
-    animation: chapter-entry 820ms cubic-bezier(.25, .6, .3, 1);
+  .publicSurface .enter:nth-of-type(even) { --drift: clamp(-52px, -6vw, -24px); }
+
+  /* Add to the author's offsets and rotations. Never translate a live hit area. */
+  .enter:not(:focus-within, :target, :has(:target)) {
+    & :is(h2,h3,[data-layer="copy"],[data-layer="picture"],[data-layer="caption"],[data-layer="symbol"]):not(
+      a,button,summary,:has(a,button,input,textarea,select,summary),li *,[data-program-row] *,details *,[data-layer] *
+    ) {
+      animation: chapter-rise 800ms var(--flow) backwards;
+      animation-composition: add;
+    }
+    & [data-layer="copy"] { animation-delay: 105ms; }
+    & :is([data-layer="picture"],[data-layer="symbol"]):not(:has(a,button,input,summary)) {
+      animation-name: chapter-side;
+      animation-delay: 55ms;
+    }
+    & [data-composition] button img {
+      animation: chapter-photo 950ms var(--flow) 75ms backwards;
+      animation-composition: add;
+    }
+    & [data-composition] button:nth-child(even) img { animation-delay: 160ms; }
+    & :is(ol > li,[data-program-row]):not(:has(a,button,input,summary)) {
+      animation: chapter-row 720ms var(--flow) 80ms backwards;
+      animation-composition: add;
+    }
+    & :is(ol > li,[data-program-row]):nth-child(2) { animation-delay: 145ms; }
+    & :is(ol > li,[data-program-row]):nth-child(3) { animation-delay: 210ms; }
+    & :is(ol > li,[data-program-row]):nth-child(n+4) { animation-delay: 275ms; }
+    & > img[alt=""], & > div > img[alt=""]:not([data-layer]), & > [aria-hidden="true"][data-layer],
+    &::before, &::after, & > div:not([data-layer])::before, & > div:not([data-layer])::after {
+      animation: chapter-side 960ms var(--flow) backwards;
+      animation-composition: add;
+    }
+    &::after, & > div:not([data-layer])::after { animation-name: chapter-return; animation-delay: 80ms; }
   }
-  .publicSurface .rise { --chapter-lift: var(--chapter-rise, 28px); }
-  .publicSurface .fade { animation-duration: 680ms; }
-  .publicSurface :is(.fade, .rise):focus-within { opacity: 1 !important; translate: none !important; }
 }
 
-@keyframes chapter-entry {
-  from { opacity: .38; translate: 0 var(--chapter-lift, 0px); }
-  to { opacity: 1; translate: none; }
-}
+@keyframes chapter-entry { from { opacity: .48; } }
+@keyframes chapter-photo { from { scale: 1.09; } to { scale: 1; } }
+@keyframes chapter-rise { from { translate: 0 32px; } to { translate: 0 0; } }
+@keyframes chapter-row { from { translate: 0 18px; } to { translate: 0 0; } }
+@keyframes chapter-side { from { translate: var(--drift) 9px; } to { translate: 0 0; } }
+@keyframes chapter-return { from { translate: calc(-1 * var(--drift)) 14px; } to { translate: 0 0; } }
 
 .composed.invitation {
   --theme-body: "Vowly UI", "Segoe UI", sans-serif;

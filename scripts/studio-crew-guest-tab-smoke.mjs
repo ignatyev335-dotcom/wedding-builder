@@ -159,13 +159,37 @@ try {
         } finally { await plan.close(); }
       } finally { await guest.context().close(); }
       if (width === 320) {
+        const fromProgram = day.getByRole("button", { name: "Добавить из программы" });
+        await fromProgram.click();
+        const picker = owner.getByRole("dialog", { name: "События приглашения" });
+        await picker.getByRole("checkbox").first().check();
+        const persisted = owner.waitForResponse(r => r.url().endsWith("/content") && r.ok() &&
+          r.request().method() === "PATCH" && r.request().postDataJSON().crewTimings?.length === 2);
+        await picker.getByRole("button", { name: /Добавить в план/ }).click();
+        await persisted;
+        await owner.reload();
+        await fromProgram.click();
+        assert.ok(await picker.getByRole("checkbox").first().isDisabled(), "No duplicate tasks");
+        await owner.keyboard.press("Escape");
+        assert.equal(await desc.first().inputValue(), second);
         const name = "Анна Орлова";
         await sub("add").click();
         const form = owner.locator("#guest-add");
         await form.getByLabel("Имя гостя", { exact: true }).fill(name);
+        await form.getByText("Семья", {exact:true}).click();
         await form.getByRole("button", { name: "Добавить гостя", exact: true }).click();
+        await owner.getByRole("group", {name:"Фильтр по тегу"}).getByText("Семья").click();
         const row = owner.locator("#guest-list article").filter({hasText:name});
+        await owner.evaluate(() => Object.defineProperty(navigator, "clipboard", {
+          value: { writeText: async text => { window.qaCopied = text; } },
+        }));
+        await row.locator("[data-guest-copy-link]").click();
+        const personal = await owner.evaluate(() => window.qaCopied);
+        assert.ok(personal && personal !== publicUrl);
         await row.locator("button[aria-expanded]").click();
+        await row.getByText("Скопировать с личной ссылкой").click();
+        const message = await owner.evaluate(() => window.qaCopied);
+        assert.ok(message.includes(name) && message.endsWith(personal));
         assert.equal(await row.getByRole("combobox",{name:/Язык/}).count(),0);
         await owner.reload();
         await row.locator("button[aria-expanded]").click();

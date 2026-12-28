@@ -12,7 +12,6 @@ import { collectionCovers } from "@/features/onboarding/lib/demo-content";
 import { publishedCatalogue } from "@/features/admin/server/template-layout";
 import { WeddingStudio } from "@/features/studio/wedding-studio";
 import { getCurrentUser, isSiteOwnerOrAdmin } from "@/lib/auth/session";
-import { activeBot } from "@/features/notifications/server/telegram-bot";
 import { readPublicationState } from "@/features/wedding/server/publication";
 
 export const viewport = { viewportFit: "cover" };
@@ -38,11 +37,10 @@ export default async function BuilderPage({ params, searchParams }: Props) {
   // check ownership before reading private RSVP or team data.
   // Give the publication panel its first complete view on slow connections.
   // Read only the owner-scoped summary, never the underlying guest snapshot.
-  const [data, visual, publication, telegramBot, catalogue] = await Promise.all([
+  const [data, visual, publication, catalogue] = await Promise.all([
     getWeddingBuilderData(siteId),
     getProductVisualConfig().catch(() => null),
     readPublicationState(siteId, user).catch(() => null),
-    activeBot().catch(() => null),
     publishedCatalogue().catch(()=>({})),
   ]);
   if (!data) notFound();
@@ -59,7 +57,7 @@ export default async function BuilderPage({ params, searchParams }: Props) {
       initialDesign={studioDesignSection(section,page)}
       initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
       initialGallery={page === "media" && section === "gallery"}
-      copy={studioCopy(visual?.constructor)} initialPublication={publication} telegramBot={telegramBot ?? ""} />
+      copy={studioCopy(visual?.constructor)} initialPublication={publication} />
     </StudioCollection>
   </>;
 }

@@ -80,7 +80,7 @@ export function KeepsakeInvitation({theme,invitation:d,edit,prefix,demo,reply,ma
         const kind=icon??eventArt(title);
         const symbol=kind!=="none" && <i {...part("TIMELINE",kind)}><Icon theme={theme} name={kind} className={s.icon}/></i>;
         const hour=<strong {...part("TIMELINE","caption",i)}>{time}</strong>;
-        return <div key={i} className={s.track}>
+        return <div key={i} className={s.track} data-program-row="">
           {vinyl?symbol:<>{hour}<div>{symbol}</div></>}<span {...part("TIMELINE","copy",i)}>{title}</span>{vinyl && hour}
         </div>;
       })}</div>

@@ -1,7 +1,7 @@
 import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
 import { contentBlockCodes, defaultThanks, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
-import { defaultNoFlowersText } from "@/entities/wedding/invitation-defaults";
+import { defaultNoFlowersText, defaultWishlistText } from "@/entities/wedding/invitation-defaults";
 
 const defaultVisibility: Record<BuilderModule, boolean> = {
   RSVP: true,
@@ -78,7 +78,7 @@ export const initialState: WeddingBuilderData = {
   language: "RU",
   crewTimings: [],
   invitationText: "",
-  wishlistText: "Лучший подарок для нас — вклад в нашу семейную мечту.",
+  wishlistText: defaultWishlistText,
   wishlistItems: [],
   noFlowersEnabled: false,
   noFlowersText: defaultNoFlowersText,

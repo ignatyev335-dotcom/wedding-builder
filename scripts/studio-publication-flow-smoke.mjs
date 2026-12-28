@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-// Set NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=vowly_fixture_bot with dummy TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET on the disposable server.
 // Only run against a throwaway, migrated PostgreSQL instance and a local Next server.
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
@@ -96,7 +95,11 @@ async function stage(page, site, expected, coverRequired = false) {
   const reviews = pane(page).locator("details");
   assert.equal(await reviews.count(), live ? 1 : 0, "only the optional review can fold");
   if (live) assert.equal(await reviews.locator("summary").innerText(), "Проверить детали приглашения");
-  else assert.ok(await pane(page).locator("[data-review=HERO]").isVisible());
+  else {
+    const row = pane(page).locator("[data-review=HERO]");
+    assert.ok(await row.isVisible());
+    assert.ok((await submit(page).boundingBox()).y < (await row.boundingBox()).y);
+  }
   assert.ok(await pane(page).getByRole("switch",{name:"Закрытая свадьба",exact:true}).isVisible());
   if (live) {
     await link(page).waitFor();
@@ -106,6 +109,7 @@ async function stage(page, site, expected, coverRequired = false) {
     assert.equal(await link(page).count(), 0);
     assert.equal(await pane(page).getByTestId("publication-qr").count(), 0);
     assert.equal(await pane(page).getByTestId("publication-share").count(), 0);
+    assert.equal(await pane(page).getByTestId("publication-print").count(), 0);
   }
   if (live) assert.equal(await submit(page).count(), 0, "A live link never asks the owner to publish again");
   else if (coverRequired) assert.ok(!await submit(page).count() || await submit(page).isDisabled());
@@ -179,6 +183,17 @@ async function checkSharing(owner, site) {
   assert.match(download.suggestedFilename(), /\.png$/i);
   assert.equal(await download.failure(), null);
   await layout(owner, "qr-390");
+  await panel.getByTestId("publication-print").click();
+  const card = owner.getByTestId("print-card");
+  assert.equal(await card.locator("a").getAttribute("href"), site.href);
+  assert.equal(await card.locator("a svg").count(), 1);
+  assert.ok(await card.locator("time").last().innerText().then(text => text.includes("15 июля")));
+  await owner.emulateMedia({media:"print"});
+  assert.ok(await card.isVisible());
+  assert.equal(await panel.isVisible(), false);
+  await owner.emulateMedia({media:"screen"});
+  await owner.keyboard.press("Escape");
+  await card.waitFor({state:"detached"});
   await owner.evaluate(() => sessionStorage.setItem("qa-no-share", "1"));
   await owner.setViewportSize({ width: 1440, height: 940 });
   await owner.reload();
@@ -298,8 +313,7 @@ async function checkFirstPublicationPaint(owner, site) {
     await owner.evaluate(() => document.fonts.ready);
     assert.ok(await link(owner).isVisible(), "A published link must already be visible before the delayed recheck");
     assert.ok(await pane(owner).getByTestId("publication-qr").locator("canvas").isVisible(), "QR must render with the initial publication panel");
-    assert.ok(await pane(owner).getByRole("heading", { name: "Уведомления", exact: true }).isVisible(),
-      "Configured Telegram must not appear in a later layout pass");
+    assert.equal(await pane(owner).getByText(/Ответы гостей в Telegram/).count(), 0);
     const access = pane(owner).getByRole("heading", { name: "Доступ по ссылке", exact: true });
     const before = (await access.boundingBox()).y;
     await owner.waitForFunction(() => document.querySelector('[data-publication-stage="clean"]'));
@@ -323,8 +337,7 @@ async function full() {
   const photoSite = await create(photo, "in-frame", false);
   await tab(photo, "publish").click();
   await stage(photo, photoSite, "draft", true);
-  await pane(photo).getByRole("button", { name: "Подключить", exact: true }).waitFor();
-  assert.ok(await pane(photo).getByRole("heading",{name:"Уведомления",exact:true}).isVisible());
+  assert.equal(await pane(photo).getByText(/Ответы гостей в Telegram/).count(), 0);
   await layout(photo, "photo-required-320");
   await photo.getByTestId("publish-add-photo").click();
   await photo.locator('[data-studio-page="design"]').waitFor();
@@ -468,7 +481,7 @@ try {
     await publish(owner, site);
     await checkFirstPublicationPaint(owner, site);
     assert.deepEqual(errors, []);
-    console.log("PASS: publication renders the link, QR and configured Telegram before the delayed recheck.");
+    console.log("PASS: publication renders the link and QR without Telegram before the delayed recheck.");
   } else { await full(); }
 } finally {
   await browser.close();

@@ -319,6 +319,22 @@ try {
     await page.getByTestId("cover-photo-input").setInputFiles(edition==="kadr"
       ? ["one","two","three"].map(n=>"public/invitations/kadr/"+n+".webp") : "public/vowly/landing/cover-2027.webp");
     await page.getByText("Обложка сохранена.",{exact:true}).waitFor();
+    if (edition==="kadr") {
+      const strip = find("[data-cover-crop-frame=strip]");
+      const image = strip.locator("img");
+      await image.evaluate(el => el.decode());
+      assert.equal(await strip.locator("..").locator("input[type=range]").count(), 0);
+      await find('[data-crop-zoom-step="1"]').click();
+      await strip.press("ArrowRight");
+      const crop = await image.getAttribute("style");
+      assert.match(crop, /scale\(1\.1\)/);
+      await page.getByRole("button",{name:"Кадр 2", exact:true}).click();
+      assert.notEqual(await image.getAttribute("style"), crop);
+      await page.getByRole("button",{name:"Кадр 1", exact:true}).click();
+      assert.equal(await image.getAttribute("style"), crop);
+      await find("[data-crop-reset]").click();
+      await saved();
+    }
     if (edition==="blue") {
       const mode=page.getByRole("button",{name:"Имена на фото",exact:true});
       await mode.click();

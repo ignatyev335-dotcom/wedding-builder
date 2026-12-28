@@ -13,6 +13,7 @@ try {
     ["alyy-platok", 1440, "reduce"],
     ["beloe-tisnenie", 390, "reduce"],
     ["beloe-tisnenie", 1440, "reduce"],
+    ["eshche-kadr", 390, "no-preference"],
     ["svadebnaya-vecherinka", 390, "no-preference"],
     ["svadebnaya-vecherinka", 1440, "reduce"],
     ["mayskaya-siren", 390, "no-preference"],
@@ -25,6 +26,14 @@ try {
     ["svet", 390, "reduce"],
     ["svet", 1440, "no-preference"],
     ["in-frame", 390, "reduce"],
+    ["in-frame", 390, "no-preference"],
+    ["alyy-platok", 390, "no-preference"],
+    ["beloe-tisnenie", 390, "no-preference"],
+    ["oranzhereya", 390, "no-preference"],
+    ["sladko", 390, "no-preference"],
+    ["more-na-dvoih", 390, "no-preference"],
+    ["vspyshka", 390, "no-preference"],
+    ["na-povtore", 390, "no-preference"],
   ]) {
     const page = await browser.newPage({ viewport: { width, height: 840 }, reducedMotion });
     await page.goto(new URL("/demo/" + slug, origin).href, { waitUntil: "domcontentloaded" });
@@ -164,21 +173,24 @@ try {
     assert.ok(await timeline.evaluate(el => el.getBoundingClientRect().top > innerHeight));
     await timeline.evaluate(el => {
       window.entrances = [];
+      window.layers = new Set();
       el.addEventListener("animationstart", event => {
-        if (event.target === el) window.entrances.push(event.animationName);
+        if (event.target === el && !event.pseudoElement) window.entrances.push(event.animationName);
+        else window.layers.add(event.animationName);
       });
     });
     const enter = () => timeline.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
     // At a slow scroll the old animation finished before the title was visible.
     await timeline.evaluate(el => window.scrollBy({
-      top: el.getBoundingClientRect().top - innerHeight + 40, behavior: "instant",
+      top: el.getBoundingClientRect().top - innerHeight * .78, behavior: "instant",
     }));
     await page.waitForTimeout(800);
     assert.equal(await page.evaluate(() => window.entrances.length), 0);
-    await page.evaluate(() => window.scrollBy({ top: 110, behavior: "instant" }));
+    await page.evaluate(() => window.scrollBy({ top: innerHeight * .2, behavior: "instant" }));
     if (reducedMotion === "no-preference") {
       await page.waitForFunction(() => window.entrances.length > 0, null, { timeout: 3000 });
-      await timeline.evaluate(el => Promise.all(el.getAnimations().map(a => a.finished)));
+      await timeline.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true}).map(a => a.finished)));
+      assert.ok(await page.evaluate(() => window.layers.size >= 2), slug + ": title and programme move separately");
     }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(150);
@@ -186,6 +198,9 @@ try {
     await page.waitForTimeout(250);
     assert.equal(await page.evaluate(() => window.entrances.length), reducedMotion === "reduce" ? 0 : 1);
     assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), "1");
+    if (reducedMotion === "reduce") assert.equal(await page.evaluate(() => window.layers.size), 0);
+    await footer.evaluate(el => el.scrollIntoView({ behavior:"instant", block:"end" }));
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-vowly-block="FOOTER"]')).opacity === "1", null, {timeout:3000});
     const faq = page.locator('[data-vowly-block="FAQ"] summary').first();
     const isOpen = () => faq.evaluate(el => el.parentElement.open);
     if (slug === "alyy-platok") {

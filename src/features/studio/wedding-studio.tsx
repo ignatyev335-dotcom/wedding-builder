@@ -54,9 +54,9 @@ const nav = {
   guests: ["Гости", UsersRound], publish: ["Публикация", Send],
 } as const;
 
-type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean; anonymous?: boolean; initialPublication?: PublicationState | null; telegramBot?: string };
+type Props = { initialData: WeddingBuilderData; initialTab: StudioTab; initialDesign?: DesignSection; initialGuestSection?: GuestSection; initialGallery?: boolean; copy?: StudioCopy; visualPreview?: boolean; anonymous?: boolean; initialPublication?: PublicationState | null };
 
-export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false, anonymous = false, initialPublication, telegramBot = "" }: Props) {
+export function WeddingStudio({ initialData, initialTab, initialDesign, initialGuestSection, initialGallery, copy, visualPreview = false, anonymous = false, initialPublication }: Props) {
   const router = useRouter();
   const [previewLabels, setPreviewLabels] = useState(copy);
   const labels = visualPreview ? previewLabels : copy;
@@ -399,7 +399,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                     <div className={panels.publication}>
                       <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
                         anonymous={anonymous} onReview={correct} onTemplates={() => openDesign("templates", true)}
-                        savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} botUsername={telegramBot} />
+                        savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} />
                     </div>
                   ) : guests ? <Guests section={screen.step==="guests"?screen.area:undefined} onSectionChange={area=>navigate({step:"guests",area})}/> : (
                     <div className={panels.tools} data-studio-tool={tab}>

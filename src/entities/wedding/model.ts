@@ -256,7 +256,7 @@ export function savedBlockOrder(order: ContentBlockCode[], existing: object) {
 export const extraBlockCodes = ["CALENDAR", "WELCOME", "GALLERY", "WISHLIST", "COORDINATOR", "FAQ", "FOOTER"] as const;
 export type ExtraBlockCode = (typeof extraBlockCodes)[number];
 
-export const defaultThanks = "Спасибо за ваши объятия, тёплые слова и за то, что разделили с нами этот день.";
+export const defaultThanks = "Вспоминаем нашу свадьбу и улыбаемся. Спасибо, что так радовались за нас!";
 export const legacyThanks = "Спасибо, что разделили с нами этот день. Мы собрали здесь фотографии, к которым хочется возвращаться снова и снова.";
 
 export const storyLimit = 1000;

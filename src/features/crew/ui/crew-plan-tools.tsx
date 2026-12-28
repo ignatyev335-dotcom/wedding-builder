@@ -1,9 +1,9 @@
 "use client";
 
-import { ArrowDown, Check, Plus, X } from "lucide-react";
+import { ArrowDown, CalendarPlus, Check, Plus, X } from "lucide-react";
 
 import type { crewPlan, CrewPlanScope } from "./crew-plan";
-import { crewStatusLabels, type CrewStatus } from "./crew-workspace-types";
+import { crewStatusLabels, type CrewStatus, type CrewTask } from "./crew-workspace-types";
 import s from "./crew-workspace.module.css";
 
 type Props = {
@@ -18,11 +18,15 @@ type Props = {
   select: (scope: CrewPlanScope) => void;
   setStatus: (status: "all" | CrewStatus) => void;
   jump: () => void;
+  programHref?: string;
+  busy: boolean;
+  advance: (task: CrewTask) => void;
   create?: () => void;
   createDisabled: boolean;
 };
 
-export function CrewPlanTools({ plan, total, scope, memberName, nextAssignee, mine, personal, status, select, setStatus, jump, create, createDisabled }: Props) {
+export function CrewPlanTools({ plan, total, scope, memberName, nextAssignee, mine, personal, status,
+  select, setStatus, jump, create, createDisabled, programHref, busy, advance }: Props) {
   const { next, count, done, needsOwner } = plan;
   const queue = scope === "unassigned";
   const complete = count > 0 && done === count;
@@ -32,7 +36,8 @@ export function CrewPlanTools({ plan, total, scope, memberName, nextAssignee, mi
       {next ? <button type="button" className={s.nextTask} data-crew-jump="" onClick={jump}>
         <strong className={s.nextTime}>{next.time || "—"}</strong>
         <span>
-          <small>{queue ? "Нужен ответственный" : scope === "mine" ? "Ваша следующая задача" : "Дальше по плану"}
+          <small>{queue ? "Нужен ответственный" : scope !== "mine" ? "Дальше по плану"
+            : next.status === "DOING" ? "У вас в работе" : "Ваша следующая задача"}
             {scope !== "mine" && nextAssignee && <> · {nextAssignee}</>}
           </small>
           <span>{next.description.trim() || "Задача без описания"}</span>
@@ -47,10 +52,17 @@ export function CrewPlanTools({ plan, total, scope, memberName, nextAssignee, mi
           <strong>{done} из {count}</strong>
         </div>
         <progress value={done} max={count} aria-label="Выполнено задач" />
+        {scope === "mine" && next && <button type="button" className={s.advance} disabled={busy}
+          onClick={() => advance(next)}>{next.status === "TODO" ? "Начать задачу" : "Отметить готовой"}</button>}
       </div>}
     </div>}
 
-    <div className={s.filters}>
+    {(total > 0 || create) && <div className={total ? s.filters : s.start}>
+      {!total && <div>
+        <h3>Составьте план дня</h3>
+        <p>{programHref ? "Выберите события из приглашения в студии или начните со своей задачи."
+          : "Добавьте первую задачу, например встречу команды на площадке."} Ответственных можно назначить позже.</p>
+      </div>}
       {total > 0 && <>
         <div className={s.scope} role="group" aria-label="Ответственные">
           <button type="button" aria-label="Все задачи" aria-pressed={scope === "all"}
@@ -73,9 +85,13 @@ export function CrewPlanTools({ plan, total, scope, memberName, nextAssignee, mi
           </select>
         </label>}
       </>}
-      {create && <button type="button" className={s.primary} data-crew-new-task="" disabled={createDisabled} onClick={create}>
+      {programHref && <a className={total ? s.secondary : s.primary} href={programHref} target="_blank" rel="noopener noreferrer">
+        <CalendarPlus size={17} aria-hidden="true"/> Добавить из программы
+      </a>}
+      {create && <button type="button" className={!total && programHref ? s.secondary : s.primary}
+        data-crew-new-task="" disabled={busy || createDisabled} onClick={create}>
         <Plus size={18} aria-hidden="true" /> Новая задача
       </button>}
-    </div>
+    </div>}
   </>;
 }

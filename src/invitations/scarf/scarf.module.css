@@ -328,8 +328,9 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
 .heart h2 { color:inherit; font-size:10.4cqw; line-height:1.37; width:44%; text-align:center; overflow-wrap:anywhere }
 .heart h2[data-long] { font-size:6.25cqw; line-height:1.25 }
 .heart h2[data-long="extended"] { font-size:4.6cqw }
+.after { display:flex; flex-direction:column }
 .after figure img { width:100%; aspect-ratio:1.16; height:auto; object-fit:cover }
-.gratitude { padding:9% 8% 6%; isolation:isolate; position:relative }
+.gratitude { flex:1 0 auto; align-content:center; padding:9% 8% 6%; isolation:isolate; position:relative }
 .gratitude::before, .gratitude::after { top:-11cqw; height:23cqw }
 .gratitude:first-child { padding-top:24% }
 .gratitude:first-child::before, .gratitude:first-child::after { top:0 }
@@ -412,7 +413,7 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
   .lamps strong[data-digits="4"] { font-size:7.6cqw; line-height:calc(10/7.6) }
   .lamps strong[data-digits="5"] { font-size:6cqw; line-height:calc(10/6) }
   .lamps span { font-size:3.1cqw }
-  .after:has(figure) { display:grid; grid-template-columns:46% 54%; align-items:stretch }
+  .after:has(figure) { display:grid; grid-template:1fr auto / 46% 54%; align-items:stretch }
   .after figure { grid-area:1/2; position:relative }
   .after figure img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
   .gratitude { grid-area:1/1; padding-block:28% 7% }

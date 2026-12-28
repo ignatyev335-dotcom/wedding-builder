@@ -1,0 +1,52 @@
+.launch {
+  display:flex; align-items:center; gap:12px; width:100%; min-height:72px;
+  padding:12px 0; border-top:1px solid var(--rule); color:var(--wine);
+  text-align:left; font:550 15px/1.35 var(--studio-sans);
+}
+.launch span { flex:1; }
+.launch small { display:block; font-size:13px; font-weight:400; margin-top:3px; color:var(--studio-muted); }
+.launch:hover span { text-decoration:underline; text-underline-offset:4px; }
+.dialog {
+  color:#292522; background:#fffdfa; border:0; border-radius:20px; margin:auto; padding:0;
+  width:min(480px, 96vw); max-height:96dvh; overscroll-behavior:contain;
+  font:400 14px/1.4 "Vowly UI",sans-serif;
+}
+.dialog::backdrop { background:#211a18a6; }
+.dialog header, .dialog footer { display:flex; align-items:center; gap:12px; padding:10px 18px; }
+.dialog h2 { flex:1; font:550 19px/1.25 "Vowly UI",sans-serif; letter-spacing:-.03em; margin:0; }
+.dialog button {
+  display:flex; gap:8px; align-items:center; justify-content:center; border-radius:24px;
+  min-height:44px; min-width:44px; background:#f4efe9; color:inherit; cursor:pointer;
+}
+.dialog footer { flex-direction:column; padding:15px 20px max(16px, env(safe-area-inset-bottom)); }
+.dialog footer button { width:100%; background:#652632; color:white; font-weight:550; }
+.dialog button:hover { filter:brightness(.93); }
+.dialog p { margin:0; }
+.dialog footer p { font-size:13px; color:#655c56; text-wrap:pretty; }
+.frame { background:#ede9e2; padding:14px; }
+.paper {
+  box-sizing:border-box; container-type:inline-size; width:min(100%, max(245px, 42dvh));
+  aspect-ratio:148/210; margin:auto; color:#332920; background:#fffcf5;
+  box-shadow:0 6px 15px #52351017, 0 1px 3px #52351024;
+  font-family:Georgia,"Times New Roman",serif;
+}
+.kicker { text-align:center; font-size:3cqw; line-height:12cqw; text-transform:uppercase; letter-spacing:.2em; }
+.art { width:66cqw; height:94cqw; margin:auto; }
+.details {
+  margin:4cqw 6cqw 0; border-top:1px solid #c5b69f; padding-top:2cqw;
+  display:grid; grid-template-columns:1fr 25cqw; gap:2cqw; align-items:center;
+}
+.details time { display:block; font-size:4.65cqw; line-height:1.1; }
+.details p { margin:1.8cqw 0 0; font-size:3.1cqw; line-height:1.15; overflow-wrap:anywhere; }
+.details small { display:block; color:#64503e; margin-top:1.7cqw; font-size:2.9cqw; }
+.details svg { display:block; width:100%; height:auto; }
+
+@page wedding-card { size:148mm 210mm; margin:0; }
+@media print {
+  :global(body):has(> .dialog[open]) > :not(.dialog), .dialog header, .dialog footer, .dialog::backdrop { display:none !important; }
+  :global(body):has(> .dialog[open]), .dialog[open], .frame, .paper {
+    page:wedding-card; position:static; inset:auto; display:block; margin:0; padding:0;
+    width:148mm; height:210mm; max-width:none; max-height:none; overflow:hidden;
+    box-shadow:none; border:0; border-radius:0; print-color-adjust:exact; -webkit-print-color-adjust:exact;
+  }
+}

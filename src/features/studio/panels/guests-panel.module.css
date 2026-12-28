@@ -124,6 +124,17 @@
   grid-template-columns: minmax(0, 1fr) auto auto;
 }
 .tools { margin: 15px 0; }
+.tools .tags, .results { grid-column: 1 / -1; }
+.results {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--studio-muted);
+  font-size: 13px;
+  margin-block: -6px;
+}
+.panel .results .link { padding-inline: 0; }
 .tool, .copy {
   border: 1px solid var(--studio-border);
   border-radius: 24px;
@@ -145,6 +156,15 @@
 .answer { font-size: 13px; color: var(--studio-muted); }
 .answer[data-status="ACCEPTED"] { color: #416448; }
 .answer[data-status="DECLINED"] { color: var(--wine); }
+.remind { color: var(--wine); text-decoration: underline; text-underline-offset: 3px; }
+.reminder {
+  background: var(--tint);
+  border-radius: 10px;
+  padding: 12px 14px 6px;
+  font: 400 14px/1.5 var(--studio-sans);
+}
+.reminder p { margin: 0; white-space: pre-line; }
+.panel .reminder .link { padding-inline: 0; text-align: left; }
 .guest .field { margin-top: 12px; }
 .detail { padding: 14px 0 3px; }
 .delivery { display:grid; gap:8px; margin:14px 0; }
@@ -504,9 +524,12 @@
   .panel .header { align-items:center; }
   .panel .header span { font-size:12px; }
   .panel .header h1 { font-size:clamp(26px, 7.6cqi, 30px); }
-  .panel .seats { grid-template-columns:repeat(2,minmax(0,1fr)); }
-  .panel .seats button { flex-direction:row; justify-content:center; gap:8px; }
+  .panel .listAdd { display: none; }
+  .sectionHead { margin-bottom: 10px; }
+  .panel .seats button { padding: 7px 2px; justify-content: center; }
   .panel .seats strong { font-size:22px; }
+  .tools { margin: 10px 0; }
+  .tools .tags button { flex: 1; padding-inline: 3px; }
   .formHead { margin-bottom:16px; }
   .formHead h2, .sectionHead h2, .rsvpIntro h2 { font-size:23px; }
   .panel .nav button { flex-direction: column; justify-content:flex-start; padding:8px 0 5px; gap:4px; font-size:12px; min-height:55px; }
@@ -514,6 +537,11 @@
   .panel .publication { grid-template-columns:minmax(0,1fr) auto; gap:8px; margin-top:12px; }
   .panel .publication > svg { display:none; }
   .panel .roster .guest { padding-inline: 9px; }
+}
+@container guest-desk (max-width: 350px) {
+  .panel .seats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .panel .seats button { flex-direction: row; }
+  .panel .tools .tags button { padding-inline: 2px; }
 }
 @container guest-desk (max-width: 325px) {
   .panel .header { flex-direction:column; align-items:flex-start; }

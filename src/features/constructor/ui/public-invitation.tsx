@@ -36,82 +36,72 @@ export function PublicInvitation({
   }, [initialData, initialize]);
 
   useEffect(() => {
-    if (!ready || !rootRef.current || !("IntersectionObserver" in window)) return;
-
+    if (!ready || !rootRef.current) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (reduce.matches) return;
     const edition = rootRef.current.querySelector("article[data-edition]");
-    if (edition) {
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      // Percentage root margins use width, not height. Keep the trigger within
-      // the first lines of a chapter on both phones and landscape screens.
-      const inset = Math.min(112, Math.round(window.innerHeight * 0.12));
-      const pending = new Set<Element>();
-      const observer = new IntersectionObserver((entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const scene = entry.target;
-          observer.unobserve(scene);
-          pending.delete(scene);
-          scene.classList.remove(invitationStyle.pending);
-          if (scene.matches(":focus-within, :target") || scene.querySelector(":target")) continue;
-          const interactive = scene.querySelector("a[href], button, input, select, textarea, summary");
-          scene.classList.add(interactive ? invitationStyle.fade : invitationStyle.rise);
-        }
-      }, { rootMargin: `0px 0px -${inset}px 0px` });
-      for (const scene of edition.querySelectorAll(
+    const chapters = edition
+      ? edition.querySelectorAll<HTMLElement>(
         'section[data-vowly-block]:not([data-vowly-block="HERO"], [data-vowly-block="POST_WEDDING"]), [data-sea-chapters] > section, :scope > footer',
-      )) {
-        const bounds = scene.getBoundingClientRect();
-        if (bounds.top >= window.innerHeight && bounds.height > inset) pending.add(scene);
-      }
+      )
+      : rootRef.current.querySelectorAll<HTMLElement>(".wedding-welcome, .wedding-gallery, .wedding-sortable-blocks > .wedding-module");
+    const pending = new Set([...chapters].filter(node =>
+      node.getBoundingClientRect().top > window.innerHeight * .66));
+    if (!pending.size) return;
+    const entered = new Set<HTMLElement>();
+    let frame = 0;
+
+    function stop() {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("hashchange", schedule);
+      document.removeEventListener("focusin", schedule);
+      reduce.removeEventListener("change", schedule);
+    }
+    function check() {
+      frame = 0;
+      const height = window.innerHeight;
+      // A short final chapter may never reach the normal entry line.
+      const atEnd = window.scrollY + height >= document.documentElement.scrollHeight - 2;
+      const visible = [];
       for (const scene of pending) {
-        scene.classList.add(invitationStyle.pending);
-        observer.observe(scene);
+        const { top, bottom } = scene.getBoundingClientRect();
+        const skip = reduce.matches || top < 0 || scene.matches(":focus-within, :target, :has(:target)");
+        if (skip || atEnd || bottom <= height + 1 || top <= height * .66) visible.push({scene, skip});
       }
-      return () => {
-        observer.disconnect();
-        for (const scene of pending) scene.classList.remove(invitationStyle.pending);
-      };
-    }
-
-    // Animating a moving touch target can cause the first tap to miss. Leave real
-    // controls stable; the cover and non-interactive blocks retain their motion.
-    const elements = [...rootRef.current.querySelectorAll<HTMLElement>(
-      ".wedding-hero, .wedding-welcome, .wedding-gallery, .wedding-sortable-blocks > .wedding-module",
-    )].filter((element) => !element.querySelector("a[href], button, input, select, textarea, summary"));
-    const reduceMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-
-    // A tall RSVP, deep link or keyboard focus must never be stranded behind an entrance animation.
-    elements.forEach((element) => {
-      if (element.matches(".wedding-hero") || element.getBoundingClientRect().top <= window.innerHeight) {
-        element.classList.add("is-revealed");
+      for (const {scene, skip} of visible) {
+        pending.delete(scene);
+        scene.classList.remove(invitationStyle.pending);
+        if (!skip) {
+          entered.add(scene);
+          scene.classList.add(invitationStyle.enter);
+          scene.addEventListener("focusin", clearEntrance, {once:true});
+        }
       }
-      element.classList.add("scroll-reveal");
-    });
-
-    if (reduceMotion) {
-      elements.forEach((element) => element.classList.add("is-revealed"));
-      return;
+      if (!pending.size) stop();
     }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (!entry.isIntersecting) return;
-          entry.target.classList.add("is-revealed");
-          observer.unobserve(entry.target);
-        });
-      },
-      { rootMargin: "0px 0px -8% 0px", threshold: 0 },
-    );
-
-    elements.forEach((element, index) => {
-      element.style.setProperty("--reveal-delay", `${Math.min(index, 4) * 45}ms`);
-      observer.observe(element);
-    });
-
-    return () => observer.disconnect();
+    function clearEntrance(event: FocusEvent) {
+      (event.currentTarget as HTMLElement).classList.remove(invitationStyle.enter);
+    }
+    function schedule() {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    }
+    for (const scene of pending) scene.classList.add(invitationStyle.pending);
+    window.addEventListener("scroll", schedule, { passive:true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("hashchange", schedule);
+    document.addEventListener("focusin", schedule);
+    reduce.addEventListener("change", schedule);
+    schedule();
+    return () => {
+      stop();
+      for (const scene of pending) scene.classList.remove(invitationStyle.pending);
+      for (const scene of entered) {
+        scene.removeEventListener("focusin", clearEntrance);
+        scene.classList.remove(invitationStyle.enter);
+      }
+    };
   }, [initialData, ready]);
 
   const renderer = rendererFor(initialData);

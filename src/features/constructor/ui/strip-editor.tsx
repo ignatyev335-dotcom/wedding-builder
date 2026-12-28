@@ -1,25 +1,162 @@
 "use client";
 
-import { useState } from "react";
+import { useId, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ImagePlus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, ImagePlus, Minus, Move, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { designPreset } from "@/invitations/presets";
 import { useWeddingStore } from "../model/wedding-store";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "../lib/image-to-data-url";
-import { centeredCrop, cropPosition, type CoverCrop } from "../lib/photo-composer";
+import { centeredCrop, cropFit, cropPosition, cropZoom, moveCoverCrop, type CoverCrop, type Point } from "../lib/photo-composer";
 import { isCoverPhoto } from "../lib/cover-photo";
 import s from "./strip-editor.module.css";
 
 type Frame = { src: string; crop: CoverCrop };
 type Change = (prepare: () => Promise<Frame[]>, apply: (result: Frame[]) => void, message: string) => Promise<void>;
 
+function preview({ src, crop }: Frame) {
+  const position = cropPosition(crop);
+  return <Image alt="" src={src} fill unoptimized draggable={false} style={{
+    objectFit: cropFit(crop), objectPosition: position, transformOrigin: position, transform: "scale(" + cropZoom(crop) + ")",
+  }}/>;
+}
+
+function measure(frame: HTMLButtonElement | null) {
+  const image = frame?.querySelector("img");
+  if (!frame || !image?.naturalWidth || !image.naturalHeight) return null;
+  const { left, top, width, height } = frame.getBoundingClientRect();
+  return { left, top, width, height, naturalWidth: image.naturalWidth, naturalHeight: image.naturalHeight };
+}
+
+function sample(pointers: Map<number, Point>) {
+  const [a, b] = pointers.values();
+  if (!b) return { center: a, distance: 0 };
+  return {
+    center: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 },
+    distance: Math.hypot(a.x - b.x, a.y - b.y),
+  };
+}
+
+type FramePointer = PointerEvent<HTMLButtonElement>;
+type Gesture = {
+  bounds: NonNullable<ReturnType<typeof measure>>;
+  pointers: Map<number, Point>;
+  touch: boolean;
+  start: ReturnType<typeof sample>;
+  origin: CoverCrop;
+  latest: CoverCrop;
+};
+
+function StripCrop({ frame: { src, crop }, tall, busy, update }: {
+  frame: Frame; tall: boolean; busy: boolean; update: (crop: CoverCrop) => void;
+}) {
+  const hint = useId();
+  const surface = useRef<HTMLButtonElement>(null);
+  const gesture = useRef<Gesture | null>(null);
+  const [draft, setDraft] = useState<CoverCrop | null>(null);
+  const [failed, setFailed] = useState(false);
+  const locked = busy || failed;
+  const current = draft ?? crop;
+  const percent = Math.round(cropZoom(current) * 100);
+  const centered = crop.x === .5 && crop.y === .5 && cropZoom(crop) === 1 && cropFit(crop) === "cover";
+
+  function apply(next: CoverCrop) {
+    if (!locked && (next.x !== crop.x || next.y !== crop.y || cropZoom(next) !== cropZoom(crop))) update(next);
+  }
+
+  function adjust(dx: number, dy: number, zoomStep = 0) {
+    const bounds = measure(surface.current);
+    if (!bounds || gesture.current) return;
+    const center = { x: bounds.width / 2, y: bounds.height / 2 };
+    const scale = zoomStep ? (percent + zoomStep) / 100 / cropZoom(crop) : 1;
+    apply(moveCoverCrop(crop, bounds, center, { x: center.x + dx, y: center.y + dy }, scale));
+  }
+
+  function begin(event: FramePointer) {
+    const active = gesture.current;
+    const touch = event.pointerType === "touch";
+    if (locked || event.button !== 0 || (active ? !touch || !active.touch || active.pointers.size >= 2 : !event.isPrimary)) return;
+    const bounds = active?.bounds ?? measure(event.currentTarget);
+    if (!bounds) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const pointers = active?.pointers ?? new Map<number, Point>();
+    pointers.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+    const origin = active?.latest ?? crop;
+    gesture.current = { bounds, pointers, touch, start: sample(pointers), origin, latest: origin };
+    setDraft(origin);
+  }
+
+  function cancel(event?: FramePointer) {
+    if (event && !gesture.current?.pointers.has(event.pointerId)) return;
+    gesture.current = null;
+    setDraft(null);
+  }
+
+  function drag(event: FramePointer, release = false) {
+    const active = gesture.current;
+    if (!active?.pointers.has(event.pointerId)) return;
+    if (locked) return cancel();
+    const { bounds, pointers, start, origin } = active;
+    pointers.set(event.pointerId, { x: event.clientX - bounds.left, y: event.clientY - bounds.top });
+    const { center, distance } = sample(pointers);
+    const next = moveCoverCrop(origin, bounds, start.center, center, start.distance ? distance / start.distance : 1);
+    if (release) {
+      pointers.delete(event.pointerId);
+      if (!pointers.size) {
+        cancel();
+        return apply(next);
+      }
+      // Continue from the pinch result without saving until the last finger lifts.
+      active.start = sample(pointers);
+      active.origin = next;
+    }
+    active.latest = next;
+    setDraft(next);
+  }
+
+  return <>
+    <button ref={surface} type="button" className={s.frame} style={{ aspectRatio: tall ? ".86" : "1" }}
+      disabled={locked} data-cover-crop-frame="strip" aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
+      onErrorCapture={() => { cancel(); setFailed(true); }}
+      onPointerDown={begin} onPointerMove={event => drag(event)} onPointerUp={event => drag(event, true)}
+      onPointerCancel={cancel} onLostPointerCapture={cancel}
+      onKeyDown={event => {
+        if (event.key === "Escape") return cancel();
+        if (event.ctrlKey || event.metaKey || event.altKey || gesture.current) return;
+        const step = event.shiftKey ? 24 : 6;
+        const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
+        const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
+        const zoom = event.key === "+" ? 10 : event.key === "-" ? -10 : 0;
+        if (!dx && !dy && !zoom) return;
+        event.preventDefault();
+        adjust(dx, dy, zoom);
+      }}>
+      {preview({ src, crop: current })}
+      {!locked && !draft && <span className={s.grip} aria-hidden="true"><Move size={17}/></span>}
+    </button>
+    <div className={s.zoom} role="group" aria-label="Масштаб фото">
+      <button type="button" data-crop-zoom-step="-1" aria-label="Уменьшить фото"
+        disabled={locked || !!draft || percent <= 100} onClick={() => adjust(0, 0, -10)}><Minus size={20} aria-hidden/></button>
+      <output aria-live="off">{percent}%</output>
+      <button type="button" data-crop-zoom-step="1" aria-label="Увеличить фото"
+        disabled={locked || !!draft || percent >= 300} onClick={() => adjust(0, 0, 10)}><Plus size={20} aria-hidden/></button>
+      <button type="button" className={s.reset} data-crop-reset="" disabled={locked || !!draft || centered}
+        onClick={() => update(centeredCrop)}><RotateCcw size={15} aria-hidden/>Сбросить</button>
+    </div>
+    <p id={hint} className={s.hint}>{failed ? "Фото не открылось. Замените снимок."
+      : "Двигайте фото пальцем, мышью или стрелками. Масштаб меняйте двумя пальцами или кнопками + и −."}</p>
+    <span className={s.status} role="status">Масштаб {Math.round(cropZoom(crop) * 100)}%.
+      Положение по горизонтали {Math.round(crop.x * 100)}%, по вертикали {Math.round(crop.y * 100)}%.</span>
+  </>;
+}
+
 export function StripEditor({ busy, change }: { busy: boolean; change: Change }) {
   const v = useWeddingStore();
   const [selected, select] = useState(0);
   const limit = designPreset(v.photoComposer?.edition).coverLimit;
   const primary = [v.heroImageDesktop, v.coverPhoto, v.heroImageMobile].find(isCoverPhoto);
-  const frames = [primary, ...(v.stripPhotos ?? [])].flatMap((src, i) =>
-    src ? [{ src, crop: v.photoComposer?.stripCrops?.[i] ?? centeredCrop }] : []);
+  const sources = [primary, ...(v.stripPhotos ?? [])];
+  const crops = sources.map((_, i) => v.photoComposer?.stripCrops?.[i] ?? centeredCrop);
+  const frames = sources.flatMap((src, slot) => src ? [{ src, slot, crop: crops[slot] }] : []);
   const index = Math.max(0, Math.min(selected, frames.length - 1));
   const active = frames[index];
 
@@ -52,7 +189,7 @@ export function StripEditor({ busy, change }: { busy: boolean; change: Change })
           void change(async () => {
             if (start + files.length > limit) throw Error("На обложке помещается до трёх фото. Сейчас можно добавить ещё " + (limit-start) + ".");
             files.forEach(checkPhotoFile);
-            const next = [...frames];
+            const next: Frame[] = [...frames];
             for (const [i,file] of files.entries()) {
               next[start+i] = { src: await imageToDataUrl(file, 1600, 1_150_000), crop: centeredCrop };
             }
@@ -67,12 +204,6 @@ export function StripEditor({ busy, change }: { busy: boolean; change: Change })
     next.splice(to, 0, active);
     void change(async () => next, result => commit(result, to), "Порядок сохранён.");
   }
-  function preview({src, crop}: Frame) {
-    const position = cropPosition(crop);
-    return <Image alt="" src={src} width={480} height={480} unoptimized style={{
-      objectPosition: position, transformOrigin: position, transform: "scale(" + (crop.zoom ?? 1) + ")",
-    }}/>;
-  }
   return <section className={s.editor} aria-label="Обложка приглашения">
     <strong>Фотополоска · {frames.length} из {limit}</strong>
     {!active && <p>Выберите до трёх снимков сразу или оставьте обложку с именами и датой.</p>}
@@ -82,16 +213,12 @@ export function StripEditor({ busy, change }: { busy: boolean; change: Change })
       {frames.length < limit && pick(false)}
     </div>
     {active && <>
-      <div className={s.frame} style={{aspectRatio:frames.length===3?".86":"1"}}>{preview(active)}</div>
-      {(["zoom","x","y"] as const).map(key => <label key={key} className={s.range}>
-        {{zoom:"Масштаб",x:"По горизонтали",y:"По вертикали"}[key]}
-        <input type="range" min={key==="zoom"?1:0} max={key==="zoom"?3:1} step={0.01}
-          disabled={busy} value={active.crop[key] ?? 1} onChange={e => {
-            const crops = frames.map(item => item.crop);
-            crops[index] = {...active.crop,[key]:Number(e.currentTarget.value)};
-            if (v.photoComposer) v.setPhotoComposer({...v.photoComposer,stripCrops:crops});
-          }}/>
-      </label>)}
+      <StripCrop key={index + ":" + active.src} frame={active} tall={frames.length === 3} busy={busy}
+        update={crop => {
+          if (!v.photoComposer) return;
+          const stripCrops = crops.map((value, i) => i === active.slot ? crop : value);
+          v.setPhotoComposer({ ...v.photoComposer, stripCrops });
+        }}/>
       <div className={s.row}>
         {frames.length>1 && <>
           <button type="button" disabled={busy || !index} aria-label="Кадр раньше" onClick={()=>move(index-1)}><ArrowLeft size={18}/></button>

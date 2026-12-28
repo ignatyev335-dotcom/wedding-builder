@@ -54,7 +54,16 @@ test("each field offers distinct, ready-to-insert texts within the editor limits
       }
     }
   }
-  assert.ok(seen.size >= 150);
+  assert.ok(seen.size >= 200);
+});
+
+test("the default and every thank-you note stand alone without a photo or album link", async () => {
+  const { defaultThanks } = await import("@/entities/wedding/model");
+  const { fieldTexts } = await import("./field-texts.ts");
+  for (const text of [defaultThanks, ...Object.values(fieldTexts.thanks).flat()]) {
+    assert.match(text, /спасибо|благодар/iu);
+    assert.doesNotMatch(text, /фото|сним[ок]|кадр|альбом|галере|ссылк|скачать/iu);
+  }
 });
 
 test("dress suggestions only accompany a relevant FAQ answer", async () => {

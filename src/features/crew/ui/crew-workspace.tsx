@@ -360,6 +360,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
   }
 
   const total = view?.tasks ?? [];
+  const mine = view?.memberId ? total.filter(task => task.assigneeId === view.memberId).length : 0;
   const plan = crewPlan(total, view?.memberId ?? null, scope, status);
   const { visible } = plan;
   const selectedMember = typeof scope === "object" ? view?.members.find(member => member.id === scope.memberId) : undefined;
@@ -426,15 +427,25 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
         revoke={memberId => changeMember("revoke", { memberId })}
         invitation={link} dismiss={() => setLink(null)} />
       : <section className={s.plan} aria-labelledby="crew-plan-title" aria-busy={busy}>
-        {actor && (actor.responsibility || !manage) && <aside className={s.personalBrief}>
+        {actor && (actor.responsibility || (!manage && total.length > 0)) && <aside className={s.personalBrief}>
           {actor.responsibility && <><strong>Ваша зона ответственности</strong><p>{actor.responsibility}</p></>}
-          {!manage && <p className={s.accessLine}>Можно менять статус своих задач и обсуждать весь план.</p>}
+          {!manage && total.length > 0 && <p className={s.accessLine}>{mine
+            ? "Меняйте статус своих задач. Вопросы команде можно задать под любой задачей."
+            : "Личных задач пока нет. Вы можете посмотреть общий план и задать вопрос под любой задачей."}</p>}
         </aside>}
+        {view.role === "OWNER" && !view.members.length && total.length > 0 && !draft && <div className={s.teamHint}>
+          <p>Чтобы назначить ответственных, пригласите организатора или подрядчиков.</p>
+          <button type="button" className={s.minor} onClick={() => show("team")}>
+            <UsersRound size={16} aria-hidden="true"/> Собрать команду
+          </button>
+        </div>}
         <CrewPlanTools plan={plan} total={total.length} scope={scope} memberName={selectedMember?.name}
           nextAssignee={view.members.find(person => person.id === plan.next?.assigneeId)?.name}
-          mine={view.memberId ? total.filter(task => task.assigneeId === view.memberId).length : 0}
+          mine={mine} busy={busy} programHref={view.role === "OWNER" && !draft && total.length < taskLimit
+            ? "/builder/" + encodeURIComponent(siteId) + "?tab=guests&section=day#crew-program" : undefined}
+          advance={task => void mutate({ action: "status", taskId: task.id, status: task.status === "TODO" ? "DOING" : "DONE" })}
           status={status} setStatus={setStatus} personal={Boolean(view.memberId)} select={selectScope} jump={jumpToTask}
-          create={manage ? () => edit() : undefined} createDisabled={busy || total.length >= taskLimit || Boolean(draft)} />
+          create={manage && (total.length || !draft) ? () => edit() : undefined} createDisabled={total.length >= taskLimit || Boolean(draft)} />
 
         {draft && manage && <CrewTaskEditor key={draft.taskId ?? "new"} draft={draft} members={view.members}
           issue={editingIssue}
@@ -446,15 +457,16 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
             assignee={task.assigneeId ? names.get(task.assigneeId) : undefined}
             canEdit={manage} canSetStatus={manage || Boolean(view.memberId && task.assigneeId === view.memberId)}
             busy={busy} editLocked={Boolean(draft)} edit={() => edit(task)} mutate={mutate} />)}
-        </div> : !draft && <div className={s.empty}>
+        </div> : !draft && (!manage || total.length > 0) && <div className={s.empty}>
           <CalendarClock size={23} aria-hidden="true" />
-          <h3>{!total.length ? "Тайминг пока пуст" : scope === "unassigned" ? "Все задачи распределены"
+          <h3>{!total.length ? "План дня ещё готовят" : scope === "unassigned" ? "Все задачи распределены"
             : !plan.count && scope === "mine" ? "Вам пока не назначили задач" : "Задач не найдено"}</h3>
-          <p>{!total.length ? manage ? "Начните с первой задачи. Ответственного можно выбрать позже." : "Организатор ещё не добавил рабочие задачи."
+          <p>{!total.length ? "Сохраните ссылку из сообщения. Здесь появятся задачи и время. Пока можно познакомиться с командой."
             : scope === "unassigned" ? "У каждой открытой задачи есть ответственный."
             : !plan.count && scope === "mine" ? "Пока можно посмотреть общий план дня." : "Попробуйте изменить фильтры."}</p>
-          {total.length > 0 && <button type="button" className={s.secondary}
-            onClick={() => selectScope("all")}>Показать все задачи</button>}
+          {total.length > 0 ? <button type="button" className={s.secondary}
+            onClick={() => selectScope("all")}>Показать все задачи</button>
+            : <button type="button" className={s.secondary} onClick={() => show("team")}>Кто в команде</button>}
         </div>}
         {[...comments].filter(([id]) => !total.some(task => task.id === id)).map(([id, value]) => (
           <div className={s.comments} key={id}>

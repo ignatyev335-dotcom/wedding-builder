@@ -35,6 +35,7 @@ export function CrewTaskRow({ task, next, assignee, comment, onCommentChange: se
   // A changed task needs a fresh confirmation, even when the ID is stable.
   const deleting = deleteSnapshot !== null && deleteSnapshot === JSON.stringify(task);
   const heading = task.description.trim() || "Задача без описания";
+  const phone = task.contactPerson.replace(/[\s()-]/g, "");
   const commentLimit = task.comments.length >= 50;
   return <article className={s.task} data-crew-task={task.id} data-crew-task-status={task.status}
     tabIndex={-1} data-crew-next={next ? "" : undefined} aria-labelledby={statusId + "-title"}>
@@ -47,7 +48,8 @@ export function CrewTaskRow({ task, next, assignee, comment, onCommentChange: se
       <dl className={s.taskMeta}>
         <div><dt><UserRound size={14} aria-hidden="true" /><span className={s.srOnly}>Ответственный</span></dt>
           <dd>{assignee || (task.assigneeId ? "Бывший участник" : "Не назначен")}</dd></div>
-        {task.contactPerson && <div><dt>Контакт</dt><dd>{task.contactPerson}</dd></div>}
+        {task.contactPerson && <div><dt>Контакт</dt><dd>{/^\+?\d{7,15}$/.test(phone)
+          ? <a href={"tel:" + phone}>{task.contactPerson}</a> : task.contactPerson}</dd></div>}
       </dl>
     </div>
     <div className={s.actions}>

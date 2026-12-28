@@ -1,6 +1,18 @@
 /* Keep the document, not body, as the sticky scroll container on demo pages. */
 :global(body):has(.navigation) { overflow-x: clip; }
 :global(html):has(.navigation) { scroll-padding-top: calc(8rem + env(safe-area-inset-top)); }
+
+/* The after-wedding demo shares one viewport with its wrapping toolbar. */
+.photoDemo {
+  display: grid;
+  grid-template: auto 1fr / minmax(0, 1fr);
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+.photoDemo > :global(.public-invitation) {
+  min-height: 0;
+}
+
 .navigation {
   position: sticky;
   top: 0;

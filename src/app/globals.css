@@ -1071,6 +1071,31 @@ a {
   background: var(--theme-bg, #f7f6f2);
 }
 
+.public-invitation:where(:has(> article[data-edition] > [data-vowly-block="POST_WEDDING"])) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 100dvh;
+}
+
+/* Fill the guest page or studio frame. Only the thank-you grows, not the optional signature. */
+:where(.public-invitation, [data-preview-device]) article[data-edition]:has(> [data-vowly-block="POST_WEDDING"]) {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 100%;
+  margin-block: 0;
+
+  & > [data-vowly-block="POST_WEDDING"] {
+    flex: 1 0 auto;
+    min-height: auto;
+    align-content: center;
+  }
+
+  & > footer:empty {
+    display: none;
+  }
+}
+
 .wedding-module,
 .wedding-welcome {
   min-width: 0;

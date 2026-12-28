@@ -1,15 +1,15 @@
 "use client";
 
-import { Copy, ExternalLink, Eye, LockKeyhole, MessageSquareText, Plus, Share2, Trash2, UserRoundPlus, X } from "lucide-react";
+import { CalendarPlus, Copy, ExternalLink, Eye, LockKeyhole, MessageSquareText, Plus, Share2, Trash2, UserRoundPlus, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { flushPendingEdits, openSavedView, persistSiteExtras, syncCrewTimings } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { programAdditions, programOptions, timingLimit } from "@/features/crew/ui/crew-program";
 import { requestCrew } from "@/features/crew/ui/crew-workspace-access";
 import { crewStatusLabels, type CrewBoard } from "@/features/crew/ui/crew-workspace-types";
 import s from "./crew-editor.module.css";
 
-const timingLimit = 60;
 type OwnerBoard = CrewBoard & { draftVersion: string };
 type SyncState = "connecting" | "active" | "offline" | "blocked" | "deferred";
 
@@ -19,6 +19,71 @@ function currentField(panel: HTMLElement | null) {
   const id = input.closest<HTMLElement>("[data-crew-editor-row]")?.dataset.crewId;
   const field = input.dataset.crewField;
   if (id && (field === "description" || field === "time" || field === "contactPerson")) return { id, field } as const;
+}
+
+function ProgramPicker({ close, blocked }: { close: () => void; blocked: boolean }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const title = useId();
+  const siteId = useWeddingStore(state => state.siteId);
+  const timelineEvents = useWeddingStore(state => state.timelineEvents);
+  const crewTimings = useWeddingStore(state => state.crewTimings);
+  const options = programOptions({ siteId, timelineEvents, crewTimings });
+  const available = options.filter(row => !row.existing);
+  const free = timingLimit - crewTimings.length;
+  const [selected, setSelected] = useState(() => new Set(available.length <= free ? available.map(row => row.id) : []));
+  const count = available.filter(row => selected.has(row.id)).length;
+
+  useEffect(() => {
+    dialog.current?.showModal();
+    if (window.location.hash === "#crew-program") {
+      window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    }
+  }, []);
+
+  function apply() {
+    // The shared plan may have changed while the picker was open.
+    const current = useWeddingStore.getState();
+    if (blocked || current.siteId !== siteId) return;
+    const additions = programAdditions(current, selected);
+    if (!additions.length) return;
+    useWeddingStore.setState({ crewTimings: [...current.crewTimings, ...additions] });
+    flushPendingEdits();
+    dialog.current?.close();
+    requestAnimationFrame(() => document.getElementById("crew-row-" + additions[0].id)?.focus());
+  }
+
+  return <dialog ref={dialog} className={s.picker} aria-labelledby={title} onClose={close}>
+    <header>
+      <h3 id={title}>События приглашения</h3>
+      <p>{!options.length ? "Заполните время и название событий в разделе «Детали» → «Программа дня»."
+        : "Выбранные события добавятся в конец плана. Дальше программа и задачи редактируются отдельно."}</p>
+    </header>
+    <div className={s.choices}>
+      {options.map(({ id, time, description, existing }) => (
+        <label key={id}>
+          <input type="checkbox" checked={!existing && selected.has(id)}
+            disabled={Boolean(existing) || (!selected.has(id) && count >= free)}
+            onChange={event => {
+              const next = new Set(selected);
+              if (event.currentTarget.checked) next.add(id);
+              else next.delete(id);
+              setSelected(next);
+            }}/>
+          <time dateTime={time}>{time}</time>
+          <span>{description}{existing && <small>Уже в плане{existing.time !== time && " на " + existing.time}</small>}</span>
+        </label>
+      ))}
+    </div>
+    <footer>
+      {blocked ? <p role="alert">План изменился. Сверьте правки в студии.</p>
+        : available.length > free && <p role="status">Можно добавить ещё: {free}. В плане до {timingLimit} задач.</p>}
+      <button type="button" className={s.preview} onClick={() => dialog.current?.close()}>
+        {available.length ? "Отмена" : "Закрыть"}
+      </button>
+      {available.length > 0 && <button type="button" className={s.add} disabled={blocked || !count || count > free}
+        onClick={apply}>Добавить в план · {count}</button>}
+    </footer>
+  </dialog>;
 }
 
 /** Private owner workspace. Shares the same saved timings and publisher as the crew page. */
@@ -37,6 +102,7 @@ export function CrewEditor() {
   const handoffId = useId();
   const linkField = useRef<HTMLInputElement>(null);
   const [handoff, setHandoff] = useState(false);
+  const [picking, setPicking] = useState(() => typeof window !== "undefined" && window.location.hash === "#crew-program");
   const [name, setName] = useState("");
   const [invitation, setInvitation] = useState("");
   const [pending, setPending] = useState(false);
@@ -151,7 +217,7 @@ export function CrewEditor() {
       <div>
         <p className={s.private}><LockKeyhole size={15} aria-hidden/> Только для команды</p>
         <h2 id={title}>План для команды</h2>
-        <p>Здесь можно составить тайминг. В кабинете команды назначайте ответственных, обсуждайте задачи и следите за их выполнением.</p>
+        <p>Составьте тайминг здесь. В кабинете команды пригласите подрядчиков, назначьте ответственных и обсудите детали.</p>
       </div>
       {workspaceHref && <div className={s.entryActions}>
         <a className={s.add} target="_blank" rel="noopener noreferrer"
@@ -206,11 +272,23 @@ export function CrewEditor() {
         : "Изменения команды появятся после редактирования."}
     </p>}
     <section className={s.sheet} aria-labelledby={title}>
-      {items.length > 0 ? <ol className={s.rows} role="list">
+      <div className={s.sheetTop}>
+        <div>
+          <h3>{items.length ? "Рабочий тайминг" : "С чего начнётся день?"}</h3>
+          <p role="status">{items.length ? "Задач в плане: " + items.length
+            : "Выберите события из приглашения или добавьте свою задачу, например встречу декораторов."}</p>
+        </div>
+        <button type="button" className={items.length ? s.preview : s.add} aria-haspopup="dialog"
+          disabled={items.length >= timingLimit} onClick={() => setPicking(true)}>
+          <CalendarPlus size={17} aria-hidden/> Добавить из программы
+        </button>
+      </div>
+      {picking && <ProgramPicker close={() => setPicking(false)} blocked={sync === "blocked"}/>}
+      {items.length > 0 && <ol className={s.rows} role="list">
         {items.map((item, index) => {
           const task = progress.get(item.id);
           const assignee = task?.assigneeId && people.get(task.assigneeId);
-          return <li className={s.row} key={item.id} data-crew-editor-row data-crew-id={item.id}>
+          return <li className={s.row} key={item.id} id={"crew-row-" + item.id} tabIndex={-1} data-crew-editor-row data-crew-id={item.id}>
           <span className={s.index} aria-hidden>{String(index + 1).padStart(2, "0")}</span>
           <label className={s.time}><span>Время</span>
             <input data-crew-field="time" type="time" value={item.time} aria-label="Время"
@@ -237,12 +315,9 @@ export function CrewEditor() {
           )}
         </li>;
         })}
-      </ol> : <div className={s.empty}>
-        <h3>С чего начнётся день?</h3>
-        <p>Например, в 09:00 встретить декораторов у входа на площадку.</p>
-      </div>}
+      </ol>}
       <div className={s.actions}>
-        <button type="button" className={s.add} disabled={items.length >= timingLimit} onClick={() => {
+        <button type="button" className={items.length ? s.add : s.preview} disabled={items.length >= timingLimit} onClick={() => {
           add();
           requestAnimationFrame(() => panel.current?.querySelector<HTMLInputElement>(
             '[data-crew-editor-row]:last-child input[aria-label="Описание задачи"]',

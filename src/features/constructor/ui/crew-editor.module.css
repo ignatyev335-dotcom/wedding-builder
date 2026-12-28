@@ -3,10 +3,10 @@
   display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin-bottom: 18px;
   padding: clamp(14px, 3cqi, 24px); background: var(--tint); border-radius: 14px;
 }
-.intro h2, .empty h3 { margin: 0; color: var(--studio-ink); font: 400 30px/1.2 var(--studio-serif); }
+.intro h2, .sheetTop h3, .picker h3 { margin: 0; color: var(--studio-ink); font: 400 30px/1.2 var(--studio-serif); }
 .intro p { max-width: 62ch; }
 .entryActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.intro p, .shareNote, .empty p, .actions span {
+.intro p, .shareNote, .sheetTop p, .picker p, .actions span {
   margin: 6px 0 0;
   color: var(--studio-muted);
   font: 400 14px/1.45 var(--studio-sans);
@@ -30,7 +30,8 @@
   display: grid; grid-template-columns: 27px minmax(100px, 1fr) minmax(0, 3.1fr) minmax(0, 2fr) 44px;
   align-items: end; gap: 8px 12px; padding: 12px;
 }
-.row + .row, .rows + .actions { border-top: 1px solid var(--rule); }
+.row, .rows + .actions { border-top: 1px solid var(--rule); }
+.row:focus { outline: 2px solid var(--wine); outline-offset: -2px; scroll-margin-block: 60px; }
 .index {
   align-self: end; display: grid; place-items: center; min-height: 47px; color: var(--wine);
   font: 500 18px/1 var(--studio-serif); font-variant-numeric: tabular-nums;
@@ -40,8 +41,32 @@
 .crew .row input[type="time"] { min-width: 0; max-width: 100%; padding-inline: 8px; }
 .crew .remove { display: grid; place-items: center; color: var(--wine); border-radius: 8px; min-height: 47px; }
 .crew :is(.remove, .preview, .add):focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
-.empty { padding: 15px 13px 0; }
-.empty h3 { font-size: 23px; }
+.sheetTop { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 16px 13px; }
+.sheetTop > div { flex: 1 1 250px; }
+.sheetTop h3, .picker h3 { font-size: 23px; letter-spacing: -.025em; }
+.sheetTop p { margin-top: 4px; max-width: 52ch; }
+.sheetTop + .actions { padding-top: 0; }
+.picker {
+  width: min(460px, 94vw); max-height: 88dvh; padding: 0; margin: auto;
+  border: none; border-radius: 18px; color: var(--studio-ink); background: var(--studio-paper);
+  font: 400 15px/1.4 var(--studio-sans);
+}
+.picker[open] { display: flex; flex-direction: column; }
+.picker::backdrop { background: rgb(44 33 39 / 38%); }
+.picker header, .picker footer { padding: 18px; }
+.picker footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.picker footer p { flex: 1 0 100%; margin-top: 0; }
+.choices { overflow-y: auto; overscroll-behavior: contain; border-block: 1px solid var(--rule); }
+.choices:empty { display: none; }
+.choices label {
+  display: grid; align-items: center; grid-template-columns: 18px auto minmax(0, 1fr);
+  gap: 12px; min-height: 50px; padding: 10px 18px; cursor: pointer; overflow-wrap: anywhere;
+}
+.choices label + label { border-top: 1px solid var(--rule); }
+.choices label:has(:checked) { background: var(--tint); }
+.choices label:has(:disabled) { color: var(--studio-muted); cursor: default; }
+.choices time { font-weight: 600; font-variant-numeric: tabular-nums; }
+.choices small { display: block; font-size: 12px; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; padding: 13px; }
 @media (hover: hover) {
   .crew :is(.remove,.preview):hover { background: var(--tint); }
@@ -55,8 +80,13 @@
   .task, .contact, .row .progress { grid-column: 1 / -1; }
 }
 @container crew-desk (max-width: 460px) {
-  .crew :is(.entryActions,.shareActions,.handoffForm form,.actions) > :is(a,button) { width: 100%; }
+  .crew :is(.entryActions,.shareActions,.handoffForm form,.actions,.sheetTop) > :is(a,button) { width: 100%; }
   .intro h2 { font-size: 26px; }
+}
+@container crew-desk (min-width: 840px) {
+  .intro { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 20px; }
+  .handoffForm { grid-column: 1 / -1; }
+  .sheetTop, .actions { padding-inline: 20px; }
 }
 .handoffForm { padding-top: 14px; border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
 .handoffForm h3 { margin: 0; font: 400 21px/1.25 var(--studio-serif); color: var(--studio-ink); }

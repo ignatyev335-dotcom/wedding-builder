@@ -1,14 +1,15 @@
 ﻿"use client";
 
 import {
-  ArrowUpRight, Bell, CalendarDays, Camera, Check, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle,
+  ArrowUpRight, CalendarDays, Camera, Check, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle,
   LockKeyhole, MapPin, ClipboardList, Clock3, MessageCircleQuestion, Bus, Phone, Heart, Gift, Send, Share2,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 
 import { needsCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { openSavedView, persistSiteExtras, type EditorSaveStatus } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { PrintInvitation } from "./print-invitation";
 import { QrCodeCard } from "./qr-code-card";
 import s from "../studio.module.css";
 import p from "./publication.module.css";
@@ -26,7 +27,7 @@ type Props = {
   onReview: (block:ReviewBlock)=>void;
   anonymous?: boolean; onTemplates: () => void;
   label?: string; previewOnly?: boolean; savePhase?: EditorSaveStatus["phase"]; onPreview?: () => void;
-  publication: ReturnType<typeof usePublicationState>; botUsername: string;
+  publication: ReturnType<typeof usePublicationState>;
 };
 
 const icons = {
@@ -50,21 +51,16 @@ function Review({ onReview, photoRequired }: Pick<Props, "onReview"> & { photoRe
   </div>;
 }
 
-export function PublicationPanel({ onReview, anonymous, onTemplates, label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
+export function PublicationPanel({ onReview, anonymous, onTemplates, label, previewOnly = false, savePhase, onPreview, publication }: Props) {
   const {
     siteId,
     slug,
     status,
     draftVersion,
-    telegramProfile,
-    setTelegramProfile,
     isPrivate,
     pinCode,
   } = useWeddingStore();
 
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [telegramError, setTelegramError] = useState("");
-  const [telegramLink, setTelegramLink] = useState("");
   const [publishError, setPublishError] = useState("");
   const [photoRequired, setPhotoRequired] = useState(false);
   const [isPublishing, setIsPublishing] = useState(false);
@@ -145,78 +141,6 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
     ? new URL(publicPath, window.location.origin).href : "";
   const draftPath = !published && !previewOnly && slug ? "/wedding/" + encodeURIComponent(slug) + "?preview=1" : "";
 
-  const connectTelegram = async () => {
-    setIsConnecting(true);
-    setTelegramError("");
-
-    if (!siteId || siteId === "quiz-draft") {
-      setTelegramError("Сначала сохраните проект, затем подключите Telegram.");
-      setIsConnecting(false);
-      return;
-    }
-
-    if (telegramProfile || telegramLink) {
-      try {
-        const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", { method:"DELETE" });
-        if (!response.ok) throw new Error();
-        setTelegramProfile(null);
-        setTelegramLink("");
-      } catch { setTelegramError("Не удалось отключить уведомления. Повторите попытку."); }
-      finally { setIsConnecting(false); }
-      return;
-    }
-    if (!botUsername) {
-      setTelegramError("Бот временно недоступен.");
-      setIsConnecting(false);
-      return;
-    }
-
-    try {
-      const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
-      });
-      const result = await response.json() as { botUrl?: string; error?: string };
-      if (!response.ok || !result.botUrl?.startsWith("https://t.me/")) {
-        throw new Error(result.error ?? "Не удалось подключить уведомления.");
-      }
-      setTelegramLink(result.botUrl);
-    } catch (error) {
-      setTelegramError(error instanceof Error ? error.message : "Не удалось открыть Telegram.");
-    } finally {
-      setIsConnecting(false);
-    }
-  };
-
-  useEffect(() => {
-    if (!telegramLink || telegramProfile || !siteId) return;
-    const controller = new AbortController();
-    const check = () => {
-      void fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", {
-        cache: "no-store", signal: controller.signal,
-      }).then((response) => response.ok ? response.json() : null)
-        .then((result: { connected?: boolean } | null) => {
-          if (result?.connected && !controller.signal.aborted && useWeddingStore.getState().siteId === siteId) {
-            setTelegramProfile({ name: "Уведомления Telegram", telegramId: "", chatId: "" });
-            setTelegramLink("");
-          }
-        }).catch(() => undefined);
-    };
-    window.addEventListener("focus", check);
-    document.addEventListener("visibilitychange", check);
-    const poll = setInterval(() => { if (!document.hidden) check(); }, 6000);
-    const expiry = setTimeout(() => {
-      setTelegramLink("");
-      setTelegramError("Ссылка истекла. Нажмите «Подключить» ещё раз.");
-    }, 10 * 60 * 1000);
-    return () => {
-      controller.abort();
-      window.removeEventListener("focus", check);
-      document.removeEventListener("visibilitychange", check);
-      clearInterval(poll);
-      clearTimeout(expiry);
-    };
-  }, [siteId, telegramLink, telegramProfile, setTelegramProfile]);
-
   const copyPublishedUrl = async () => {
     if (!publishedUrl) return;
     try {
@@ -283,7 +207,6 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
     }
   };
 
-  const showTelegram = !previewOnly;
   const showPhoto = !previewOnly && (photoRequired ||
     (statusFresh && typeof result?.coverRequired === "boolean" ? result.coverRequired
       : !published && !archived && ownCoverMissing));
@@ -293,7 +216,7 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
     && savePhase !== "error" && savePhase !== "conflict" && !accessDirty && !accessSaving && !isPublishing
     ? "/login?mode=register&next=" + encodeURIComponent("/builder/" + siteId + "?tab=publish") : null;
   const labelByStage = {
-    draft: ["Перед отправкой", "Проверьте детали. Чтобы что-то изменить, нажмите на нужную строку."],
+    draft: ["Общая ссылка для гостей", "После публикации вы сможете отправить ссылку или распечатать приглашение."],
     archived: ["Снято с публикации", "Ссылка закрыта. Настройки и ответы гостей на месте."],
     dirty: !publicPath
       ? ["Ссылка пока недоступна", "Снимите приглашение с публикации в личном кабинете, затем опубликуйте его заново."]
@@ -331,8 +254,6 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
           <ChevronRight size={17} aria-hidden />
         </button>}
 
-        {canPublish && <Review onReview={onReview} photoRequired={!!showPhoto}/>}
-
         {canPublish && <div className={p.actionRow}>
           <button type="button" className={s.next + " " + p.publish} data-testid="publication-submit"
             disabled={savePhase === "error" || savePhase === "conflict" || previewOnly || isPublishing || showPhoto || accessBlocksPublish}
@@ -358,6 +279,13 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
         </a> : <button className={p.preview} type="button" data-testid="publication-preview" onClick={onPreview}>
           <Eye size={17} aria-hidden /> Посмотреть как гость
         </button>)}
+        {canPublish && <>
+          <div className={p.checkHeading}>
+            <h2>Всё ли верно?</h2>
+            <p>Нажмите на строку, чтобы изменить детали. После публикации ссылка останется прежней.</p>
+          </div>
+          <Review onReview={onReview} photoRequired={!!showPhoto}/>
+        </>}
       </section>}
 
       {publishedUrl && (
@@ -390,6 +318,8 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
           <div data-testid="publication-qr">
             <QrCodeCard siteUrl={publishedUrl} />
           </div>
+          {stage === "clean" && !previewOnly && !locked && !accessBlocksPublish &&
+            <PrintInvitation url={publishedUrl} privateLink={confirmedAccess.enabled}/>}
         </section>
       )}
 
@@ -452,27 +382,6 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
         {accessNotice && <p role="status" className={p.success}><Check size={16} aria-hidden />{accessNotice}</p>}
       </section>
 
-      {showTelegram && (
-        <section className={p.options} aria-label="Уведомления">
-          <h2 className={p.optionHeading}><Bell size={17} aria-hidden /> Уведомления</h2>
-          <div className={p.setting + " " + p.telegram}>
-            <div>
-              <strong>Ответы гостей в Telegram</strong>
-              <p role="status">{!botUsername ? (telegramProfile ? "Отправка приостановлена. Ответы доступны в разделе «Гости»." : "Подключение пока недоступно. Ответы можно посмотреть в разделе «Гости».")
-                : telegramProfile ? "Подключено. Бот сообщит о каждом новом ответе."
-                : telegramLink ? "Откройте Telegram и нажмите «Запустить». Ссылка действует 10 минут."
-                : "Telegram получит ID чата и сообщение о новом ответе. Имена и анкеты останутся на сайте."}</p>
-            </div>
-            {(botUsername || telegramProfile) && <div className={p.botActions}>
-              {telegramLink && !telegramProfile && <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram <ArrowUpRight size={16} aria-hidden/></a>}
-              <button type="button" disabled={isConnecting} onClick={connectTelegram}>
-                {isConnecting ? "Подождите…" : telegramProfile ? "Отключить" : telegramLink ? "Отменить" : "Подключить"}
-              </button>
-            </div>}
-          </div>
-          {telegramError && <p role="alert" className={p.error}>{telegramError}</p>}
-        </section>
-      )}
       <a className={p.subtle} href="/support" target="_blank" rel="noopener noreferrer">
         Написать в поддержку <ArrowUpRight size={16} aria-hidden />
       </a>

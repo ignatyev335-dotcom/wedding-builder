@@ -52,7 +52,7 @@ type Options = {
 export function FixedInvitation({edition, props, album, stripLayout, coverPhoto, thanksPhoto,
   gallery, after, onPhoto, onPhone}: Options) {
   function exampleAlbum(first?: string | null) {
-    return props.demo && after && !props.invitation.thanks?.url
+    return props.demo && after && props.invitation.portrait && !props.invitation.thanks?.url
       ? [...new Set([first, ...gallery])].filter((src): src is string => !!src && src !== props.invitation.portrait?.url) : undefined;
   }
   if (edition === "MINIMAL" || isCanvas(edition)) return <Duet {...props} finish="MINIMAL" exampleAlbum={edition==="MINIMAL" ? exampleAlbum(thanksPhoto) : undefined}

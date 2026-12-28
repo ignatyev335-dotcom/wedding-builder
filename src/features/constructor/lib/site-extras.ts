@@ -26,7 +26,7 @@ import { defaultThanks,
   type RsvpQuestionSettings,
   type WishlistItem,
 } from "@/entities/wedding/model";
-import { defaultNoFlowersText } from "@/entities/wedding/invitation-defaults";
+import { defaultNoFlowersText, defaultWishlistText } from "@/entities/wedding/invitation-defaults";
 import { sanitizeMealOptions, sanitizeRsvpLabels } from "@/entities/wedding/questionnaire";
 import { coverCropSchema, type CoverCrop, photoComposerSchema, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 
@@ -95,7 +95,7 @@ export const defaultSiteExtras: SiteExtras = {
   footerPhoto: null,
   galleryPhotos: [],
   invitationText: "",
-  wishlistText: "Лучший подарок для нас — вклад в нашу семейную мечту.",
+  wishlistText: defaultWishlistText,
   wishlistItems: [],
   noFlowersEnabled: false,
   noFlowersText: defaultNoFlowersText,

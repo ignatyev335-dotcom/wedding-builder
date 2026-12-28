@@ -24,6 +24,7 @@ import { csvRows, customAnswerRows, guestStats, shareableGuestLink } from "@/fea
 
 import { CrewEditor } from "@/features/constructor/ui/crew-editor";
 import { RsvpRehearsal } from "@/features/constructor/ui/rsvp-rehearsal";
+import { afterWedding } from "@/features/constructor/ui/theme/invitation-time";
 import s from "./guests-panel.module.css";
 
 type GuestFilter = "ALL" | "ACCEPTED" | "DECLINED" | "PENDING";
@@ -202,9 +203,43 @@ function AddressEditor({value, names, change}: {value: Address; names: string; c
   </div>;
 }
 
-function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedView, copy, toggleTag, saveAddress }: {
+function GuestReminder({ greeting, token, disabled }: { greeting: string; token: string; disabled: boolean }) {
+  const [copied, setCopied] = useState(false);
+  const [manualText, setManualText] = useState("");
+  const message = greeting + "\nСможете прийти на нашу свадьбу? Когда будет минутка, отметьте, пожалуйста, свой ответ в приглашении:";
+
+  async function copyReminder() {
+    const { status, slug } = useWeddingStore.getState();
+    const link = shareableGuestLink(status, window.location.origin, slug, token);
+    if (!link) return;
+    const text = message + "\n" + link;
+    try {
+      await navigator.clipboard.writeText(text);
+      setManualText("");
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+      setManualText(text);
+    }
+  }
+
+  return <div className={s.reminder}>
+    <p>{message}</p>
+    <button type="button" className={s.link} disabled={disabled} onClick={copyReminder} aria-live="polite">
+      {copied ? <Check size={16} aria-hidden/> : <Link2 size={16} aria-hidden/>}
+      {copied ? "Скопировано" : "Скопировать с личной ссылкой"}
+    </button>
+    {manualText && !disabled && <label className={s.field}>Скопируйте сообщение вручную
+      <textarea readOnly rows={5} value={manualText} onFocus={event => event.target.select()}/>
+    </label>}
+  </div>;
+}
+
+function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, declinedView, copy, toggleTag, saveAddress }: {
   guest: GuestResponse;
   linksReady: boolean;
+  canRemind: boolean;
   copied: boolean;
   manualLink?: string;
   disabled: boolean;
@@ -218,6 +253,7 @@ function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedVie
   const names=[guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" и ");
   const text=salutation(address,names);
   const changed=text!==(guest.salutation??null);
+  const reminderToken = canRemind && guest.status === "PENDING" ? guest.magicToken : null;
   const partner = guest.isCouple ? guest.partnerName : guest.plusOneName;
   const name = guest.name + (partner ? (guest.isCouple ? " и " : " + ") + partner : "");
   const seats = guestStats([guest]).accepted;
@@ -262,7 +298,10 @@ function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedVie
             <strong>{name}</strong>
             <span className={s.meta}>{meta}</span>
           </span>
-          <span className={s.answer} data-status={declinedView ? "DECLINED" : guest.status}>{statusText}</span>
+          <span className={s.answer} data-status={declinedView ? "DECLINED" : guest.status}>
+            {statusText}
+            {reminderToken && !expanded && !changed && <> · <span className={s.remind}>Напомнить</span></>}
+          </span>
           <ChevronDown size={16} aria-hidden/>
         </button>
         <button type="button" disabled={!linksReady || !guest.magicToken} data-guest-copy-link
@@ -280,6 +319,8 @@ function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedVie
       )}
       <div id={"guest-details-" + guest.id} hidden={!expanded}>
         {expanded && <div className={s.detail}>
+          {reminderToken && <GuestReminder key={guest.salutation} token={reminderToken} disabled={changed || disabled}
+            greeting={guest.salutation || names + ", здравствуйте!"}/>}
           <AddressEditor value={address} names={names} change={setAddress}/>
           <div className={s.delivery}>
             {changed && <button type="button" className={s.primary} disabled={disabled || text==="" || (text?.length??0)>120}
@@ -304,7 +345,8 @@ function GuestRow({ guest, linksReady, copied, manualLink, disabled, declinedVie
 
 export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const {
-    siteId, status, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
+    siteId, status, slug, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
+    moduleVisibility, platformContent, postWeddingMode, weddingDate,
     setRsvpQuestionSetting, setGuests, updateGuest,
   } = useWeddingStore();
   const linksReady = status === "PUBLISHED";
@@ -320,6 +362,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   const panel = useRef<HTMLDivElement>(null);
   const sectionChanges = useRef(0);
   const [filter, setFilter] = useState<GuestFilter>("ALL");
+  const [tagFilter, setTagFilter] = useState<GuestTagCode | null>(null);
   const [search, setSearch] = useState("");
   const [copiedToken, setCopiedToken] = useState<string | null>(null);
   const [manualLink, setManualLink] = useState<{ id: string; url: string } | null>(null);
@@ -333,6 +376,14 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   // Explicit navigation wins; the unsaved rehearsal starts on the questionnaire.
   const activeSection: GuestSection = section ?? (api ? "add" : "rsvp");
   const isLoading = guestLoadState === "loading" || mutating;
+  const canRemind = !!api && linksReady && !!slug && guestLoadState === "ready" &&
+    moduleVisibility.RSVP && platformContent.rsvpEnabled && !postWeddingMode && !afterWedding(weddingDate);
+
+  function resetFilters() {
+    setFilter("ALL");
+    setTagFilter(null);
+    setSearch("");
+  }
 
   function openSection(next: GuestSection) {
     sectionChanges.current++;
@@ -352,15 +403,19 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
   }
 
   const counts = useMemo(() => guestStats(guests), [guests]);
+  const replies = guests.filter(guest => guest.status !== "PENDING").length;
+  const usedTags = guestTagCodes.filter(tag => tag === tagFilter || guests.some(guest => guest.tags?.includes(tag)));
+  const hasFilters = filter !== "ALL" || tagFilter !== null || !!search.trim();
   const filteredGuests = useMemo(() => {
     const term = search.trim().toLocaleLowerCase();
     return guests.filter((guest) =>
+      (!tagFilter || guest.tags?.includes(tagFilter)) &&
       // A split couple contributes one seat to each answer, not two to "yes".
       (filter === "ALL" || guest.status === filter || (filter === "DECLINED" && guestStats([guest]).declined > 0)) &&
       [guest.name, guest.partnerName, guest.plusOneName, guest.phone]
         .some((value) => value?.toLocaleLowerCase().includes(term)),
     );
-  }, [filter, guests, search]);
+  }, [filter, tagFilter, guests, search]);
 
   useEffect(() => {
     if (!api) return;
@@ -427,16 +482,13 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       if (useWeddingStore.getState().siteId !== siteId) return;
       const created = result.guests ?? (result.guest ? [result.guest] : []);
       setGuests([...created, ...useWeddingStore.getState().guests]);
+      resetFilters();
       if (panel.current && sectionAtSubmit === sectionChanges.current) {
-        setFilter("ALL");
-        setSearch("");
         openSection("list");
       }
       setNotice("Добавлено приглашений: " + created.length + ".");
       if (batch) setBulkGuests("");
       else { setGuestForm(emptyGuestForm); setAddress(automaticAddress); }
-      setFilter("ALL");
-      setSearch("");
     } catch {
       setError("Нет подтверждения от сервера. Обновите список перед повтором.");
     } finally {
@@ -572,8 +624,8 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         {activeSection === "list" && <>
           <div className={s.sectionHead}>
             <div>
-              <h2>Список приглашённых</h2>
-              {counts.invitations > 0 && <p>Места считаются с учётом пар и спутников.</p>}
+              <h2>{counts.invitations ? `Ответов: ${replies} из ${counts.invitations}` : "Список приглашённых"}</h2>
+              {counts.invitations > 0 && <p>Места с учётом пар и спутников</p>}
             </div>
             {api && guests.length > 0 && <button className={s.listAdd} type="button" onClick={() => openSection("add")}>
               <Plus size={16} aria-hidden/> Добавить гостей
@@ -596,7 +648,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
           )}
           {guests.length > 0 && <div className={s.tools}>
             <input type="search" value={search} onChange={(event) => setSearch(event.target.value)}
-              aria-label="Поиск по гостям" placeholder="Поиск гостей" />
+              aria-label="Поиск по гостям" placeholder="Имя, телефон" />
             <button type="button" className={s.tool} disabled={!api || isLoading}
               aria-label="Обновить список" title="Обновить список"
               onClick={refreshGuestList}>
@@ -606,11 +658,20 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
               disabled={!guests.length} onClick={() => downloadCsv(guests, customQuestions)}>
               <Download size={17} aria-hidden/><span>Скачать CSV</span>
             </button>
+            {usedTags.length > 0 && <div className={s.tags} role="group" aria-label="Фильтр по тегу">
+              {usedTags.map(tag => <button key={tag} type="button" aria-pressed={tagFilter === tag}
+                onClick={() => setTagFilter(tagFilter === tag ? null : tag)}>{tagLabels[tag]}</button>)}
+            </div>}
+            {hasFilters && filteredGuests.length > 0 && <div className={s.results}>
+              <span role="status">Показано: {filteredGuests.length} из {counts.invitations}</span>
+              <button type="button" className={s.link} onClick={resetFilters}>Сбросить фильтры</button>
+            </div>}
           </div>}
           <div className={s.roster} aria-busy={isLoading}>
             {filteredGuests.map((guest) => (
               <GuestRow key={guest.id} guest={guest}
                 declinedView={filter === "DECLINED"}
+                canRemind={canRemind}
                 linksReady={linksReady} copied={!!copiedToken && copiedToken === guest.magicToken}
                 manualLink={manualLink?.id === guest.id ? manualLink.url : undefined}
                 disabled={isLoading || !api} copy={share => void copyGuestLink(guest,share)}
@@ -622,8 +683,8 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
               <h3 role={guestLoadState === "error" && !guests.length ? "alert" : undefined}>{isLoading ? "Обновляем список…" : guests.length ? "Никого не нашли"
                 : guestLoadState === "error" ? "Не удалось проверить список гостей" : "Список пока пуст"}</h3>
               {!isLoading && (guests.length
-                ? <><p>Попробуйте другое имя или снимите фильтр по ответу.</p>
-                  <button className={s.link} type="button" onClick={() => { setSearch(""); setFilter("ALL"); }}>Сбросить фильтры</button></>
+                ? <><p>Измените запрос или сбросьте фильтры.</p>
+                  <button className={s.link} type="button" onClick={resetFilters}>Сбросить фильтры</button></>
                 : guestLoadState === "error"
                   ? <button className={s.link} type="button" onClick={refreshGuestList}>Повторить загрузку</button>
                   : api && <><p>Создайте личное приглашение для одного гостя или пары.</p>
