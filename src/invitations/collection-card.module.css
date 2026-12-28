@@ -1,0 +1,316 @@
+@font-face {
+  font-family: PrintSlavic;
+  src: url(/invitations/scarf/platok.woff2);
+  font-display: swap;
+}
+@font-face {
+  font-family: PrintCondensed;
+  src: url(/invitations/flash/oswald-cyrillic-700-normal.woff2);
+  font-display: swap;
+  font-weight: 700;
+}
+.sheet {
+  display: block;
+  width: 100%;
+  height: 100%;
+  container-type: size;
+  position: relative;
+  color: #174e43;
+  --stock: #fffcf4;
+  --illustration: url(/invitations/duet/bands.webp);
+  --stamp: #af884f;
+  --ink: #315d50;
+  --paper: linear-gradient(130deg,#ffffff70,transparent 58%,#5f412409);
+  background: linear-gradient(118deg, #fffdfa 1%, #f6f0e2 65%, #fffaf0);
+  border-radius: 2px;
+  box-shadow: inset 1px 1px 0 white, inset -1px -1px 1px #58412542, inset 0 0 1.8cqw #94735129;
+  text-align: center;
+  font: 400 1rem/1 var(--studio-display);
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+  isolation: isolate;
+}
+.face {
+  display: block;
+  position: absolute;
+  inset: 3cqw;
+  background: var(--paper), var(--stock);
+  color: var(--ink);
+  overflow: hidden;
+  box-shadow: 0 1px 1px #fff, 0 -1px 1px #8f633f5c, inset 0 1px 4px #4027131c;
+}
+.face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(/invitations/lilac/paper.webp) center / cover;
+  mix-blend-mode: multiply;
+  opacity: .38;
+}
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 2.45cqw;
+  border: max(.34cqw, .65px) solid var(--stamp);
+  box-shadow: 0 0 0 .56cqw var(--stock), 0 0 0 .8cqw var(--stamp),
+    0 .45cqw .65cqw .68cqw #fff9, inset 0 .55cqw .8cqw #55331526;
+  opacity: .73;
+}
+.art {
+  position: absolute;
+  inset: 3% 5% 53%;
+  background: var(--illustration) center / contain no-repeat;
+}
+.names {
+  position: absolute;
+  inset: 46% 7% 17%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3cqh;
+  font: 400 min(13cqw,9cqh)/1.07 var(--studio-display);
+  letter-spacing: -.042em;
+  white-space: nowrap;
+}
+.names > span { flex: none; }
+.and {
+  font: italic 400 5.7cqw/.85 var(--pz-italic);
+  text-transform: lowercase;
+  letter-spacing: normal;
+  display: inline-flex;
+  align-items: center;
+  gap: 3.2cqw;
+}
+.and::before, .and::after {
+  content: "";
+  width: 11cqw;
+  height: max(.32cqw, .65px);
+  background: var(--stamp);
+}
+.date {
+  position: absolute;
+  inset: auto 5% 8.4%;
+  font: 400 4.65cqw/1.2 var(--studio-display);
+  letter-spacing: .055em;
+  white-space: nowrap;
+}
+.sheet[data-print="in-frame"] {
+  --stock: #fcf8ee;
+}
+.sheet[data-print="in-frame"] .art {
+  inset: 7% 19% 55%;
+  background: radial-gradient(ellipse at 42% 23%, #fffef9, #f8efdc);
+  border-radius: 50%;
+  border: .42cqw solid var(--stamp);
+  outline: .22cqw solid var(--stamp);
+  outline-offset: 1.6cqw;
+  box-shadow: inset 1cqw 2cqw 3cqw #65451a14, 0 1cqw 1cqw white;
+}
+.sheet[data-print="in-frame"] .art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--illustration) center / 83% auto no-repeat;
+  filter: drop-shadow(.75cqw 1.1cqw .65cqw #4430184d);
+}
+.sheet[data-print="more-na-dvoih"] {
+  --ink: #0e3457;
+  --stamp: #ad6944;
+  --stock: #fffbf1;
+  --illustration: url(/invitations/sea/boat.webp);
+}
+.sheet[data-print="more-na-dvoih"] .art {
+  inset-inline: 0;
+  background: url(/invitations/sea/gulls.webp) 13% 25% / 24% auto no-repeat,
+    var(--illustration) center 44% / auto 77% no-repeat,
+    url(/invitations/sea/waves.webp) center 95% / 105% auto no-repeat;
+  mask-image: linear-gradient(90deg, transparent 2%,black 7% 93%,transparent 98%);
+}
+.sheet[data-print="more-na-dvoih"] .names { font-family: var(--pz-italic); font-style: italic; }
+.sheet[data-print="vspyshka"] {
+  --ink: #201918;
+  --stock: #fffaf4;
+  --stamp: #b01820;
+  --illustration: url(/invitations/flash/art-camera.webp);
+}
+.sheet[data-print="vspyshka"] .art {
+  background: url(/invitations/flash/art-flash.webp) 90% 13% / 16% auto no-repeat,
+    url(/invitations/flash/star.webp) 1% 25% / 12% auto no-repeat,
+    var(--illustration) 49% 62% / 85% auto no-repeat;
+  transform: rotate(-7deg);
+  filter: drop-shadow(.5cqw 1.6cqw 1cqw #1c0b032e);
+}
+.sheet:is([data-print="vspyshka"],[data-print="eshche-kadr"]) .names {
+  text-transform: uppercase;
+  font: 700 min(13cqw,8.75cqh)/1 PrintCondensed, sans-serif;
+  letter-spacing: -.035em;
+}
+
+.sheet[data-print="oranzhereya"] {
+  --ink: #274c38;
+  --stock: #fff3d9;
+  --stamp: #996127;
+  --paper: url(/invitations/orangerie/paper.webp) center / cover;
+  --illustration: url(/invitations/orangerie/pavilion.webp);
+}
+.sheet[data-print="svet"] {
+  --ink: #252831;
+  --stock: #f7f6f4;
+  --stamp: #88837a;
+  --paper: linear-gradient(126deg, #eef1f8, #fffdfa 70%, #e8ebf2);
+}
+.sheet[data-print="svet"] .art {
+  inset: 0;
+  background: linear-gradient(transparent 27%, var(--stock) 47%),
+    url(/invitations/svet/nocover.webp) center 65% / cover no-repeat;
+}
+.sheet[data-print="svet"] .art::after {
+  content: "";
+  position: absolute;
+  inset: 26% 9% 56%;
+  background: url(/invitations/svet/pt-pearls.webp) center / contain no-repeat;
+}
+.sheet[data-print="eshche-kadr"] {
+  --stock: #d3f5cb;
+  --ink: #131887;
+  --stamp: #2e36b2;
+  --illustration: url(/invitations/kadr/camera.webp);
+}
+.sheet[data-print="eshche-kadr"] .art {
+  background: url(/invitations/kadr/tape.webp) 62% 6% / 37% auto no-repeat,
+    var(--illustration) center 57% / 80% auto no-repeat;
+  transform: rotate(6deg);
+  filter: drop-shadow(.4cqw 2cqw 1cqw #1f452644);
+}
+.sheet[data-print="na-povtore"] {
+  --stock: #e2eafa;
+  --ink: #97131b;
+  --stamp: #8e292d;
+  --illustration: url(/invitations/record/lacquer.webp);
+}
+.sheet[data-print="na-povtore"] .art {
+  background: url(/invitations/record/bands.webp) 46% 41% / 26% auto no-repeat,
+    url(/invitations/record/arm.webp) 83% 45% / auto 64% no-repeat,
+    var(--illustration) 45% 50% / auto 89% no-repeat;
+  filter: drop-shadow(.6cqw 1.5cqw 1cqw #39252235);
+}
+.sheet[data-print="sladko"] {
+  --stock: #fff5e8;
+  --ink: #841227;
+  --stamp: #b7896b;
+  --paper: url(/invitations/sweet/damask.webp) center / cover;
+  --illustration: url(/invitations/sweet/cake.webp);
+}
+.sheet[data-print="sladko"] .art {
+  background: url(/invitations/sweet/etching.webp) center 45% / auto 32% no-repeat,
+    var(--illustration) center / contain no-repeat;
+}
+.sheet[data-print="barhatny-sezon"] {
+  --ink: #932713;
+  --stock: #fff4db;
+  --stamp: #c78842;
+}
+.sheet[data-print="barhatny-sezon"] .art {
+  inset: 0 0 55%;
+  background: url(/invitations/riviera/promenade/hotel.webp) center 95% / 98% auto no-repeat,
+    url(/invitations/riviera/coast.webp) center top / 100% auto no-repeat;
+  mask-image: linear-gradient(black 80%,transparent);
+}
+.sheet[data-print="siniy-chas"] {
+  --ink: #fff1d2;
+  --stock: #0e294b;
+  --stamp: #ecc07a;
+  --paper: linear-gradient(120deg, #1d4167, #091e3c 92%);
+  --illustration: url(/invitations/volga/river.webp);
+}
+.sheet[data-print="siniy-chas"] .art {
+  inset: 0 0 52%;
+  background: var(--illustration) center 40% / cover;
+  mask-image: linear-gradient(black 63%,transparent);
+}
+.sheet[data-print="golubaya-gortenziya"] {
+  --stock: #f3f6f8;
+  --ink: #214766;
+  --stamp: #7d9bb1;
+  --illustration: url(/invitations/hydrangea/garden/swans.webp);
+}
+.sheet[data-print="golubaya-gortenziya"] .art {
+  background: url(/invitations/hydrangea/garden/arch.webp) center 9% / 96% auto no-repeat,
+    var(--illustration) center 85% / auto 66% no-repeat;
+}
+.sheet[data-print="mayskaya-siren"] {
+  --stock: #fcf4ea;
+  --ink: #5a3655;
+  --stamp: #a38b69;
+  --illustration: url(/invitations/lilac/bouquet.webp);
+}
+.sheet[data-print="mayskaya-siren"] .art {
+  background: var(--illustration) center / auto 93% no-repeat;
+  filter: drop-shadow(1.2cqw 1.7cqw 1.3cqw #52332738);
+}
+.sheet[data-print="svadebnaya-vecherinka"] {
+  --stock: #b2d4ff;
+  --paper: linear-gradient(#acd1ff,#b2d4ff);
+  --ink: #06196e;
+  --stamp: #344590;
+  --illustration: url(/invitations/party/balloons.webp);
+}
+.sheet[data-print="svadebnaya-vecherinka"] .art {
+  inset: 3% 0 auto;
+  height: 43%;
+  aspect-ratio: 1;
+  margin-inline: auto;
+  mask-image: linear-gradient(90deg, transparent, black 12% 88%, transparent),
+    linear-gradient(transparent, black 7% 93%, transparent);
+  mask-composite: intersect;
+}
+.sheet[data-print="beloe-tisnenie"] {
+  --stock: #faf7f3;
+  --ink: #504642;
+  --stamp: #bdb1a3;
+  --illustration: url(/invitations/emboss/cameo.webp);
+}
+.sheet[data-print="beloe-tisnenie"] .art {
+  background: url(/invitations/emboss/cipher.webp) center / auto 43% no-repeat,
+    var(--illustration) center / contain no-repeat;
+  filter: drop-shadow(.55cqw .8cqw .45cqw #5a442736);
+}
+.sheet[data-print="alyy-platok"] {
+  --stock: #a60c0b;
+  --ink: #fff0d6;
+  --stamp: #ffdaaa;
+  --paper: radial-gradient(ellipse at 38% 26%,#ce1810,transparent 58%),linear-gradient(120deg,#af120c,#820707);
+  --illustration: url(/invitations/scarf/heart.webp);
+}
+.sheet[data-print="alyy-platok"] .art {
+  background: var(--ink);
+  mask: var(--illustration) center / auto 88% no-repeat luminance;
+}
+.sheet:is([data-print="mayskaya-siren"],[data-print="sladko"],[data-print="oranzhereya"],[data-print="siniy-chas"],[data-print="golubaya-gortenziya"]) .names {
+  font-family: var(--pz-italic);
+  font-style: italic;
+}
+.sheet:is([data-print="na-povtore"],[data-print="svadebnaya-vecherinka"]) .names {
+  font: 800 min(10cqw,7.3cqh)/1 var(--pz-sans);
+}
+.sheet[data-print="alyy-platok"] .names {
+  font: 400 min(13cqw,9cqh)/1 PrintSlavic,serif;
+}
+
+.sheet[data-mini] .art { inset: 8% 7%; }
+.sheet[data-mini][data-print="svadebnaya-vecherinka"] .art { inset: 8% 0 auto; height: 84%; }
+.sheet[data-mini]:is([data-print="svet"],[data-print="barhatny-sezon"],[data-print="siniy-chas"]) .art {
+  inset: 0;
+  background-size: cover;
+}
+.sheet[data-mini][data-print="svet"] .art { background: url(/invitations/svet/nocover.webp) center 68% / cover; }
+.sheet[data-mini][data-print="svet"] .art::after { inset: 40% 15% 23%; }
+.sheet[data-mini][data-print="barhatny-sezon"] .art { background: url(/invitations/riviera/promenade/hotel.webp) center / contain no-repeat; }
+.sheet[data-mini][data-print="siniy-chas"] .art { background-image: var(--illustration); }
+.sheet[data-mini][data-print="eshche-kadr"] .art { inset: 12% 16%; }
+.sheet[data-mini][data-print="golubaya-gortenziya"] .art { background-size: 66% auto,auto 70%; }
+.sheet[data-mini][data-print="na-povtore"] .art { background-size: 20% auto,auto 58%,auto 91%; }
+.sheet[data-mini][data-print="in-frame"] .art { inset: 12% 21%; }
+.sheet[data-mini][data-print="vspyshka"] .art { inset: 12% 16%; }

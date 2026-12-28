@@ -8,7 +8,10 @@ import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes"
 import { comparisonDraft, galleryProof } from "./design-proof";
 import d from "./studio-design.module.css";
 
+export type Comparison = {item: EditorialTheme; demo: boolean};
+
 type Props = {
+  showDemo: boolean;
   data: WeddingBuilderData;
   designs: EditorialTheme[];
   first: EditorialTheme;
@@ -17,11 +20,11 @@ type Props = {
   apply: (item: EditorialTheme) => boolean;
 };
 
-export function CompareDesigns({ data, designs, first, selected, dismiss, apply }: Props) {
+export function CompareDesigns({ data, designs, first, showDemo, selected, dismiss, apply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<{ clientX: number; clientY: number } | null>(null);
   const [index, setIndex] = useState(() => designs.findIndex(item => item.slug === first.slug));
-  const [demo, setDemo] = useState(false);
+  const [demo, setDemo] = useState(showDemo);
   const candidate = designs[index];
   const chosen = selected === candidate.slug;
   const proof = galleryProof(data, candidate);

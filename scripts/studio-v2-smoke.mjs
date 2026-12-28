@@ -83,7 +83,18 @@ try {
     await page.getByTestId("create-invitation").click();
     await check("design");
     assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok"]);
-    await find("[data-edition="+edition+"]").waitFor({state:"attached"});
+    const checkPrint = async target => {
+      await find('[data-editor-theme="'+target+'"][aria-pressed=true] [data-print="'+target+'"]').waitFor({state:"attached"});
+      assert.equal(await find("[data-editor-theme] img").count(),0);
+      assert.equal(await find("#studio-preview article[data-edition]").count(),0);
+    };
+    await checkPrint(slug);
+    await find('[data-preview-toggle][aria-expanded=false]').first().click();
+    await find("#studio-preview article[data-edition="+edition+"]").waitFor({state:"attached"});
+    if (edition==="svet") {
+      assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
+    }
+    await find('[data-preview-toggle][aria-expanded=true]').click();
     if (edition==="hydrangea") {
       const sample=await browser.newPage({baseURL:origin.origin,viewport:{width,height:844},reducedMotion:"reduce"});
       await sample.goto("/demo/"+slug+"?cover=plain");
@@ -95,9 +106,6 @@ try {
       const shots=sample.locator("[data-composition=mosaic] button");
       assert.ok(await shots.evaluateAll(items=>items.length===3 && items.every(el=>el.clientHeight>40)));
       await sample.close();
-    }
-    if (edition==="svet") {
-      assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
     }
     const pick = async target => {
       if (!mobile) return find('[data-editor-theme="'+target+'"]').click();
@@ -112,6 +120,9 @@ try {
       assert.equal(await find("dialog[open]").count(),0);
     };
     if (width === 320) {
+      await find('[data-editor-theme][aria-pressed=true]').tap();
+      await page.frameLocator("dialog iframe").locator("[data-edition=duet] [data-vowly-block=HERO] img").first().waitFor({state:"attached"});
+      await page.getByRole("button",{name:"Закрыть пример"}).click();
       const touch = await page.context().newCDPSession(page);
       const send = (type,x,y) => touch.send("Input.dispatchTouchEvent", {
         type, touchPoints: x == null ? [] : [{x,y}]
@@ -150,7 +161,11 @@ try {
         const names = await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(el=>el.dataset.editorTheme));
         const steps = (names.indexOf(slug) - names.indexOf("vspyshka") + names.length) % names.length;
         for (let i=0;i<steps;i++) await prev.click();
-      } else await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();
+      } else {
+        await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();
+        await page.frameLocator("dialog iframe").locator("[data-edition=flash] [data-vowly-block=HERO] img").first().waitFor({state:"attached"});
+        await page.getByRole("button",{name:"Мои данные",exact:true}).click();
+      }
       const fitting = find("dialog [data-edition=flash] [data-vowly-block=HERO]");
       await fitting.waitFor();
       assert.match(await fitting.textContent(), /Александр/i);
@@ -197,17 +212,18 @@ try {
       assert.ok(Math.abs((await anchor.boundingBox()).y-before.y)<2, "Design picker jumped at "+width);
     }
     if (edition==="sea") {
-      assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-invitation-cover=sea]').count(),1);
-      assert.equal(await find('[data-editor-theme="in-frame"] [data-invitation-cover=sea]').count(),0);
+      assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-print=more-na-dvoih]').count(),1);
+      assert.equal(await find('[data-editor-theme="in-frame"] [data-print=more-na-dvoih]').count(),0);
     }
-    await pick(other==="duet" ? "in-frame" : "barhatny-sezon");
-    await find("[data-edition="+other+"]").waitFor({state:"attached"});
+    const alternate = other==="duet" ? "in-frame" : "barhatny-sezon";
+    await pick(alternate);
+    await checkPrint(alternate);
     await find("[data-save-state=saved]").waitFor();
     await page.reload();
-    await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await step("design");
+    await checkPrint(alternate);
     await pick(slug);
-    await find("[data-edition="+edition+"]").waitFor({state:"attached"});
+    await checkPrint(slug);
     await find("[data-save-state=saved]").waitFor();
     await step("details");
     assert.equal(await find("[name=ceremonyTime]").inputValue(),"15:45");
@@ -308,6 +324,15 @@ try {
     if (edition==="sweet") await find("[data-cover-crop-frame] [data-cake-window]").first().waitFor();
     if (mobile && edition==="sea") await find("[data-cover-crop-frame=mobile] [data-sea-edge]").waitFor();
     await saved();
+    if (width===320) {
+      await find('[data-design-tab="templates"]').click();
+      await checkPrint(slug);
+      await find('[data-editor-theme][aria-pressed=true]').tap();
+      await find("dialog [data-edition=duet] [data-vowly-block=HERO] img").first().waitFor({state:"attached"});
+      assert.equal(await find("dialog iframe").count(),0);
+      await page.getByRole("button",{name:"Закрыть пример"}).click();
+      await next();
+    }
     await next();
     await find('[data-design-tab="music"][aria-selected="true"]').waitFor();
     await next();

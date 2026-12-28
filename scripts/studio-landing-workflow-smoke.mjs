@@ -41,7 +41,15 @@ try {
     assert.match(await closing.innerText(), /Ваша свадьба/);
     await names.last().fill("Глеб");
 
+    const rail = page.locator("#templates .posters");
+    assert.equal(await rail.locator("img").count(), 0);
+    await page.getByRole("button", {name:"Следующие приглашения"}).click();
+    await page.waitForFunction(() => document.querySelector("#templates .posters").scrollLeft > 10);
+    await page.getByRole("button", {name:"Предыдущие приглашения"}).click();
+    await page.waitForFunction(() => document.querySelector("#templates .posters").scrollLeft < 1);
     await page.locator("#templates .under").click();
+    await page.locator("#templates .posters.all").waitFor();
+    assert.ok(await rail.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
     const demos = await page.locator("#templates a").evaluateAll(links => links.map(a => a.pathname));
     assert.ok(demos.includes("/demo/in-frame") && demos.includes("/demo/more-na-dvoih"));
     assert.equal(new Set(demos).size, demos.length);

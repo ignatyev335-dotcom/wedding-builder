@@ -2,7 +2,6 @@
 
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
-import previewStyles from "@/features/landing/cover-preview.module.css";
 import { SiteHeader } from "@/features/landing/site-header";
 import { CollectionCard } from "@/invitations/collection-card";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -117,7 +116,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         </header>
 
         <aside className={s.stationery} aria-label="Ваши имена на приглашении">
-          <div className={s.card + " " + previewStyles.compact} data-editor-theme={draft.theme}>
+          <div className={s.card} data-editor-theme={draft.theme}>
             {covers[draft.theme] && <CollectionCard slug={draft.theme} cover={{...covers[draft.theme],
               ...(personal ? {first:draft.partnerOneName.trim(), second:draft.partnerTwoName.trim()} : {}),
               date:draft.weddingDate}}/>}

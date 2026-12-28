@@ -1,38 +1,24 @@
 import type { DemoCover } from "@/features/onboarding/lib/demo-content";
-import { LemonCard } from "./limonaia/card";
-import { MinimalCard } from "./duet/minimal";
-import { KadrCard } from "./kadr/card";
-import { KeepsakeCard } from "./keepsakes/cover";
-import { HydrangeaCard } from "./hydrangea/card";
-import { ScarfCard } from "./scarf/card";
-import { EmbossCard } from "./emboss/card";
-import { PartyCard } from "./party/card";
-import { LilacCard } from "./lilac/card";
-import { RivieraCard } from "./riviera/card";
-import { SweetCard } from "./sweet/card";
-import { SvetCard } from "./svet/card";
-import { FlashCard } from "./flash/card";
-import { IrisCard } from "./iris/cover";
-import { SeaCard } from "./sea/card";
+import { displayDate } from "@/features/landing/try-on";
+import { Names } from "./interactive-scenes";
+import s from "./collection-card.module.css";
 
-export function CollectionCard({slug,cover,wide=false}:{slug:string;cover:DemoCover;wide?:boolean}) {
-  if (slug==="eshche-kadr") return <KadrCard {...cover}/>;
-  const props={first:cover.first,second:cover.second,photo:cover.photos[0],layout:cover.layout};
-  switch (slug) {
-    case "siniy-chas":return <KeepsakeCard theme="volga" {...props}/>;
-    case "golubaya-gortenziya":return <HydrangeaCard {...props}/>;
-    case "alyy-platok":return <ScarfCard {...props}/>;
-    case "beloe-tisnenie":return <EmbossCard {...props}/>;
-    case "svadebnaya-vecherinka":return <PartyCard {...props}/>;
-    case "mayskaya-siren":return <LilacCard {...props}/>;
-    case "barhatny-sezon":return <RivieraCard {...props}/>;
-    case "sladko":return <SweetCard {...props}/>;
-    case "na-povtore":return <KeepsakeCard theme="record" {...props}/>;
-    case "svet":return <SvetCard {...props}/>;
-    case "vspyshka":return <FlashCard {...props}/>;
-    case "oranzhereya":return <IrisCard {...props}/>;
-    case "limoni-amalfi":return <LemonCard {...props}/>;
-    case "more-na-dvoih":return <SeaCard wide={wide} {...props}/>;
-    default:return <MinimalCard {...props}/>;
-  }
+type Props = {
+  slug: string;
+  cover: Pick<DemoCover, "first" | "second" | "date">;
+  miniature?: boolean;
+};
+
+// A catalogue print deliberately accepts no demonstration or portrait photos.
+export function CollectionCard({slug, cover, miniature}: Props) {
+  const date = displayDate(cover.date, "");
+  return <span className={s.sheet} data-print={slug} data-mini={miniature || undefined} aria-hidden="true">
+    <span className={s.face}>
+      <span className={s.art}/>
+      {!miniature && <>
+        <Names s={s} couple={[cover.first,cover.second]}/>
+        {date && <time className={s.date} dateTime={cover.date}>{date}</time>}
+      </>}
+    </span>
+  </span>;
 }

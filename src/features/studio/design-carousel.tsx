@@ -1,22 +1,19 @@
 import { useRef, type PointerEvent } from "react";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
-import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { DesignThumbnail } from "./design-thumbnail";
-import { galleryProof } from "./design-proof";
 import d from "./studio-design.module.css";
 
 type Props = {
   designs: EditorialTheme[];
   selected?: EditorialTheme;
   apply: (item: EditorialTheme) => boolean;
-  compare: (item: EditorialTheme) => void;
+  openSample: (item: EditorialTheme) => void;
 };
 
-export function DesignCarousel({ designs, selected, apply, compare }: Props) {
-  const draft = useWeddingStore();
+export function DesignCarousel({ designs, selected, apply, openSample }: Props) {
   const index = Math.max(0, designs.findIndex(item => item.slug === selected?.slug));
   const count = designs.length;
-  const gesture = useRef<{ id: number; x: number; y: number; time: number } | null>(null);
+  const gesture = useRef<{ id: number; x: number; y: number; time: number; width: number; carry: number } | null>(null);
   const dragged = useRef(false);
 
   function choose(i: number) {
@@ -27,7 +24,9 @@ export function DesignCarousel({ designs, selected, apply, compare }: Props) {
   function start(e: PointerEvent<HTMLDivElement>) {
     if (!e.isPrimary || e.button !== 0) return;
     dragged.current = false;
-    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp };
+    const card = e.currentTarget.querySelector<HTMLElement>('[data-offset="0"]');
+    if (!card) return;
+    gesture.current = { id: e.pointerId, x: e.clientX, y: e.clientY, time: e.timeStamp, width: card.offsetWidth, carry: 0 };
   }
   function drag(e: PointerEvent<HTMLDivElement>) {
     const from = gesture.current;
@@ -42,11 +41,15 @@ export function DesignCarousel({ designs, selected, apply, compare }: Props) {
         return;
       }
       dragged.current = true;
+      // Pick up a still-moving card where it is, including during a fast reverse swipe.
+      const rail = e.currentTarget.getBoundingClientRect();
+      const card = e.currentTarget.querySelector<HTMLElement>('[data-offset="0"]')!.getBoundingClientRect();
+      from.carry = (card.left + card.right - rail.left - rail.right) / 2;
       e.currentTarget.setPointerCapture(e.pointerId);
       e.currentTarget.dataset.dragging = "true";
     }
-    const limit = e.currentTarget.clientWidth * .72;
-    e.currentTarget.style.setProperty("--drag", Math.min(limit, Math.max(-limit, dx)) + "px");
+    const progress = (from.carry + dx) / Math.max(1, from.width);
+    e.currentTarget.style.setProperty("--drag", String(Math.min(1, Math.max(-1, progress))));
   }
   function release(e: PointerEvent<HTMLDivElement>) {
     const from = gesture.current;
@@ -59,7 +62,7 @@ export function DesignCarousel({ designs, selected, apply, compare }: Props) {
     const dx = e.clientX - from.x;
     const distance = Math.abs(dx);
     const flick = distance > 25 && distance / Math.max(1, e.timeStamp - from.time) > .42;
-    if (distance > Math.abs(e.clientY - from.y) && (distance > Math.min(84, rail.clientWidth * .16) || flick)) choose(index + (dx < 0 ? 1 : -1));
+    if (distance > Math.abs(e.clientY - from.y) && (distance > Math.min(84, from.width * .23) || flick)) choose(index + (dx < 0 ? 1 : -1));
   }
 
   return <div className={d.carousel} role="group" aria-roledescription="Карусель" aria-label="Выберите дизайн"
@@ -79,15 +82,16 @@ export function DesignCarousel({ designs, selected, apply, compare }: Props) {
       if (offset < -count / 2) offset += count;
       const chosen = item.slug === selected?.slug;
       return <button key={item.slug} type="button" className={d.slide}
-        data-editor-theme={item.slug} data-offset={offset} hidden={Math.abs(offset) > 2} tabIndex={offset === 0 ? 0 : -1}
+        data-editor-theme={item.slug} data-offset={offset} hidden={Math.abs(offset) > 3} aria-hidden={Math.abs(offset) > 2 || undefined}
+        tabIndex={offset === 0 ? 0 : -1}
         aria-pressed={chosen}
-        aria-label={(chosen ? "Сравнить: " : "Выбрать: ") + item.name}
+        aria-label={(chosen ? "Открыть пример: " : "Выбрать: ") + item.name}
         onClick={event => {
           if (dragged.current && event.detail) return;
-          if (chosen) compare(item);
+          if (chosen) openSample(item);
           else choose(i);
         }}>
-        {Math.abs(offset) <= 2 && <DesignThumbnail proof={galleryProof(draft, item)} print/>}
+        {Math.abs(offset) <= 3 && <DesignThumbnail slug={item.slug}/>}
       </button>;
     })}
   </div>;

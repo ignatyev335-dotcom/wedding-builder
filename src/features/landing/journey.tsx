@@ -1,12 +1,10 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import {useEffect, useRef, useState} from 'react'
-import dynamic from 'next/dynamic'
+import {useRef, useState} from 'react'
+import {CollectionCard} from '@/invitations/collection-card'
 import type {DemoCover} from '@/features/onboarding/lib/demo-content'
-import previewStyles from './cover-preview.module.css'
 import {ArrowRight,ArrowUpRight,ArrowLeft,Check,Plus,LockKeyhole,Download,Users,CalendarDays,Wallet,Utensils,Palette,Bus,Camera,ClipboardCheck,CakeSlice,GlassWater,Landmark,Receipt} from 'lucide-react'
 export type Poster={name:string;slug:string;cover:DemoCover}
-const CollectionCard=dynamic(()=>import('@/invitations/collection-card').then(m=>m.CollectionCard))
 const plans=[
   ['С чего начать', [['Сравнение площадок','venues',Landmark],['Бюджет свадьбы','budget',Wallet],['График платежей','payments',Receipt],['Чек-лист подготовки','checklist',ClipboardCheck]]],
   ['Банкет', [['Рассадка гостей','seating',Users],['Банкетное меню','menu',Utensils],['Напитки','drinks',GlassWater],['Свадебный торт','cake',CakeSlice]]],
@@ -20,34 +18,28 @@ const questions=[
   ['Как отправить приглашение тем, кто не пользуется мессенджерами?', 'Напечатайте QR-код со ссылкой на бумажной открытке. Гость наведёт камеру телефона и откроет ваш свадебный сайт.']
 ]
 function Gallery({covers}:{covers:Poster[]}){
-  const gallery=useRef<HTMLDivElement>(null)
-  const [visible,show]=useState(false)
-  useEffect(()=>{
-    const node=gallery.current
-    if(!node)return
-    const observer=new IntersectionObserver(entries=>{
-      if(!entries.some(entry=>entry.isIntersecting))return
-      show(true)
-      observer.disconnect()
-    },{rootMargin:'650px'})
-    observer.observe(node)
-    return ()=>observer.disconnect()
-  },[])
   const [all,setAll]=useState(false)
-  const [start,move]=useState(0)
-  const rotate=(n:number)=>move(i=>(i+n+covers.length)%covers.length)
+  const rail=useRef<HTMLDivElement>(null)
+  function rotate(direction:number) {
+    const track=rail.current
+    if(!track || track.children.length<2)return
+    const [first,second]=track.children
+    const step=second.getBoundingClientRect().left-first.getBoundingClientRect().left
+    const end=track.scrollWidth-track.clientWidth
+    const left=track.scrollLeft
+    track.scrollTo({left: direction>0 && left>=end-1 ? 0 : direction<0 && left<=1 ? end : left+direction*step})
+  }
   return <section className="collection wrap" id="templates" data-product-section="designs">
     <div className="heading"><h2>Выберите <em>свой стиль</em></h2>
       {!all&&<div className="arrows"><button aria-label="Предыдущие приглашения" onClick={()=>rotate(-1)}><ArrowLeft/></button>
       <button aria-label="Следующие приглашения" onClick={()=>rotate(1)}><ArrowRight/></button></div>}
     </div>
     <p>Откройте образец и посмотрите приглашение глазами гостя. Свои фотографии и музыку вы добавите в редакторе.</p>
-    <div ref={gallery} className={'posters '+(all?'all':'')} aria-live="polite">
-      {[...covers.slice(start),...covers.slice(0,start)].slice(0,all?covers.length:4).map(({name,slug,cover})=>
+    <div ref={rail} className={'posters '+(all?'all':'')}>
+      {covers.map(({name,slug,cover})=>
         <a key={slug} href={'/demo/'+slug} target="_blank" rel="noopener">
-          <div className={'poster-cover '+previewStyles.compact} aria-hidden="true">
-            {visible ? <CollectionCard slug={slug} cover={cover}/> :
-              <Image unoptimized width={672} height={896} src={cover.photos[0] || '/atelier/walk.webp'} alt="" loading="lazy"/>}
+          <div className="poster-cover" aria-hidden="true">
+            <CollectionCard slug={slug} cover={cover}/>
           </div>
           <span>{name}<ArrowUpRight/></span>
         </a>)}

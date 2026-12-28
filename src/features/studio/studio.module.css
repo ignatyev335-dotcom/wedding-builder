@@ -700,8 +700,8 @@ h2.heading { font-size: 29px; }
     display: block;
     height: min(100%, 117cqw);
     aspect-ratio: 1 / 1.52;
-    border: 3px solid #fffaf1;
-    box-shadow: 1px 3px 3px #371f1680, 8px 10px 24px #4c231b47;
+    border-radius: 3px;
+    box-shadow: 0 1px #d5c4b1, 0 3px #f4e5cf, 0 4px #b79f84, 1px 6px 4px #371f1680, 9px 14px 26px #4c231b47;
   }
   .print button:focus-visible { outline: 3px solid var(--wine); outline-offset: 4px; }
   .print > span {

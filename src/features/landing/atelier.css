@@ -100,9 +100,15 @@
 .atelier .arrows button:hover{background:#f8eae6}
 .atelier .collection p{max-width:62ch}
 .atelier .posters{display:grid;grid-template-columns:repeat(4,1fr);gap:32px 2%;margin:1.4em auto .6em}
-.atelier .posters a{display:block;min-width:0}
-.atelier .poster-cover>img{width:100%;height:100%;object-fit:cover;display:block}
-.atelier .poster-cover{width:100%;aspect-ratio:3/4;display:block;overflow:hidden;container-type:inline-size;background:#f3eae1;border-radius:8px;box-shadow:0 6px 16px #42211816;transition:transform .28s}
+.atelier .posters:not(.all){
+  grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:23.5%;
+  overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;
+  scrollbar-width:none;padding:10px 0 20px;scroll-behavior:smooth;overflow-y:hidden
+}
+.atelier .posters a{display:block;min-width:0;scroll-snap-align:start}
+.atelier .posters:not(.all) .poster-cover{content-visibility:auto}
+.atelier .posters a:focus-visible{outline-offset:-1px}
+.atelier .poster-cover{width:100%;aspect-ratio:3/4;display:block;overflow:hidden;container-type:inline-size;background:#f3eae1;border-radius:3px;box-shadow:0 1px 0 #cebca7,0 3px 1px #e3d5c6,1px 5px 5px #44211233,4px 12px 22px #4221181f;transition:transform .28s}
 .atelier .posters a>span{margin-top:.65em;font-size:1em;letter-spacing:-.025em}
 .atelier .posters a:hover .poster-cover{transform:translateY(-5px)}
 .atelier .collection>p{max-width:64ch}
@@ -178,6 +184,7 @@
 .atelier .heading{align-items:flex-end;gap:12px}
 .atelier .arrows{gap:6px}
 .atelier .posters{grid-template-columns:1fr 1fr;gap:18px 14px;margin:18px 0 10px}
+.atelier .posters:not(.all){grid-auto-columns:calc(50% - 7px)}
 .atelier .posters a>span{margin-top:10px;line-height:1.25;align-items:start}
 .atelier .replies{gap:0;align-items:center}
 .atelier .story,.atelier .result,.atelier .letter,.atelier .album>div{width:100%;max-width:600px}
@@ -202,5 +209,5 @@
 .atelier footer{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2em;padding:22px 5%}
 .atelier footer a:first-child{grid-column:1/-1}
 }
-@media(prefers-reduced-motion:reduce){.atelier .journey *{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.atelier .journey *{transition:none!important;scroll-behavior:auto!important}}
 .atelier #trial input::placeholder{color:inherit;opacity:1}

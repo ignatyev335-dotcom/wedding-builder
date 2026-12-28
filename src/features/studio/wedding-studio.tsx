@@ -7,7 +7,7 @@ import {
 import dynamic from "next/dynamic";
 import { QuickEdit } from "./quick-edit";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { useCallback, useContext, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
 import type { ContentBlockCode, WeddingBuilderData } from "@/entities/wedding/model";
 import {
@@ -20,6 +20,9 @@ import { usePublicationState, type PublicationState } from "./panels/use-publica
 import type { ReviewBlock } from "./publication-checks";
 import { isBook } from "@/invitations/russian-book/settings";
 import { ContentEditor } from "./studio-content";
+import { themesFor } from "@/features/onboarding/lib/editorial-themes";
+import { CollectionContext } from "./collection-context";
+import type { Comparison } from "./compare-designs";
 import { DesignEditor } from "./studio-design";
 import { DesignTabs } from "./studio-design-tabs";
 import { MediaPanel } from "./panels/media-panel";
@@ -29,7 +32,7 @@ import { usePreviewChapters, type PreviewChapter } from "./use-preview-chapters"
 import { studioScrollPort } from "./studio-scroll-port";
 import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
-import { rendererFor } from "@/invitations/registry";
+import { fixedSlug, rendererFor } from "@/invitations/registry";
 import { GalleryEditor, type GallerySelection } from "@/invitations/gallery-frame";
 import { initialScreen, nextScreen, destination, steps, type Screen, type Target } from "./workflow";
 import { useSession } from "./use-session";
@@ -84,6 +87,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }, []);
   const [coverFeed] = useState(createCoverPreviewFeed);
   const [selection, select] = useState<GallerySelection>({index: 0});
+  const [compare, setCompare] = useState<Comparison>();
   const [coverDevice, setCoverDevice] = useState<StudioCoverDevice>("mobile");
   const form = useRef<HTMLDivElement>(null);
   const opener = useRef<HTMLElement | null>(null);
@@ -118,7 +122,12 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const accountHref = initialData.siteId ? "/dashboard?project=" + encodeURIComponent(initialData.siteId) : "/dashboard";
   const problem = sync.phase === "error" || sync.phase === "conflict";
   const guests = tab === "guests";
-  const view = usePreviewChapters(ready && !guests,
+  // Swiping should not render every chapter of an invisible invitation.
+  const slug = designTheme === "EDITORIAL" ? fixedSlug(artwork) : undefined;
+  const catalogue = useContext(CollectionContext);
+  const print = collection && coverDevice === "mobile" && slug
+    ? themesFor(catalogue).find(item => item.slug === slug) : undefined;
+  const view = usePreviewChapters(ready && !guests && !print,
     bookMode ? "BOOK" : designTheme === "VILLA_TOSCANA" || designTheme === "FIREBIRD" ? designTheme : undefined);
   const { canvas, aim, sections } = view;
   const afterPhoto = useWeddingStore(state => state.postWeddingHeroImage);
@@ -198,6 +207,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const guestArea = useRef<GuestSection | undefined>(screen.step==="guests" ? screen.area : undefined);
   const navigate = useCallback((to:Screen) => {
     flushPendingEdits();
+    setCompare(undefined);
     setExpanded(false);
     setQuick(undefined);
     setPicking(false);
@@ -381,7 +391,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                 {tool && <button className={s.back} type="button" onClick={()=>navigate({step:"details"})}><ArrowLeft size={17}/>К деталям</button>}
                 {tab === "content" ? <ContentEditor go={(page, block) => page === "design" ? openDesign("templates", true) : go(page, block)} focus={aim} preview={openPreview}
                   editTarget={screen.step==="details"?screen.target:undefined} previewSections={sections}/> :
-                  tab === "design" ? <DesignEditor section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={()=>navigate({step:"details"})} focus={aim} preview={openPreview}
+                  tab === "design" ? <DesignEditor compare={compare} setCompare={setCompare} section={design} available={availableDesign} edition={edition} canUpgrade={!visualPreview} go={()=>navigate({step:"details"})} focus={aim} preview={openPreview}
                     tool={coverTool} setTool={setCoverTool}
                     onChooseTemplate={() => { if (requestedDesign !== "templates") openDesign("templates"); }}
                     previewIntro={designTheme === "VILLA_TOSCANA" ? (button) => openPreview("HERO", button, true) : undefined}/> :
@@ -411,7 +421,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               }}>{next.label}<ArrowRight size={18}/></button>
             </div>}
           </section>
-          {!guests && <PreviewSurface collection={collection} view={view} expanded={expanded} quick={quick} interactive={interactive}
+          {!guests && <PreviewSurface print={print} setCompare={setCompare} view={view} expanded={expanded} quick={quick} interactive={interactive}
             togglePicking={canPick ? () => { finishQuick(); setPicking(!picking); } : undefined}
             picking={picking} bookMode={bookMode} after={tab==="after"} intro={playVillaIntro} free={edition==="free"}
             closePreview={closePreview} editSection={editSection} openCover={()=>openDesign("cover")}/>}
