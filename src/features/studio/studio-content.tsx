@@ -16,7 +16,9 @@ import {
   blockEnabled, blockTitles, isModule, moveBlock,
   type StudioTab,
 } from "./sections";
-import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress, ReadyTexts } from "./studio-content-tools";
+import { Coordinates, CoordinatorTools, DressTools, Gifts, Photos, PlaceAddress } from "./studio-content-tools";
+import { TextPicker } from "./text-picker";
+import { isDressQuestion } from "./text-picker-state";
 import { sectionNote, sectionSummary } from "./studio-content-state";
 import { eventIconCodes, storyLimit, type TimelineEvent } from "@/entities/wedding/model";
 import { ProgramIcon, eventLabels } from "@/invitations/program-icon";
@@ -182,7 +184,8 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
       return <>
         <Note label="Обращение к гостям" value={v.invitationText} change={v.setInvitationText} limit={1000}
           placeholder="Будем счастливы провести этот день вместе с вами."/>
-        <ReadyTexts v={v}/>
+        <TextPicker field="invitation" value={v.invitationText} change={v.setInvitationText}
+          one={v.partnerOneName} two={v.partnerTwoName}/>
       </>;
     case "GALLERY":
       return <>
@@ -236,7 +239,11 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
         </button>
       </>;
     case "DRESS_CODE":
-      return <DressTools v={v}/>;
+      return <>
+        {v.currentTheme === "EDITORIAL" && <TextPicker field="dressTitle" value={v.blockHeadings?.DRESS_CODE ?? ""}
+          change={text => v.setBlockHeading("DRESS_CODE", text)}/>}
+        <DressTools v={v}/>
+      </>;
     case "TRANSFER":
       return <>
         <p className={s.caption}>Время и место сбора можно указать позже.</p>
@@ -244,15 +251,18 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
         <Line label="Место сбора" value={v.transferMeetingPoint} change={v.setTransferMeetingPoint} limit={300}
           placeholder="Метро, площадь или отель"/>
         <Note label="Как добраться" value={v.transferDescription} change={v.setTransferDescription} limit={700}/>
+        <TextPicker field="transfer" value={v.transferDescription} change={v.setTransferDescription}/>
       </>;
     case "WISHLIST":
       return <>
         <Note label="Пожелания" value={v.wishlistText} change={v.setWishlistText} limit={500}/>
+        <TextPicker field="wishes" value={v.wishlistText} change={v.setWishlistText}/>
         <div className={s.pair}><span>Попросить прийти без цветов</span>
           <Switch label="Попросить прийти без цветов" enabled={v.noFlowersEnabled} change={() => v.setNoFlowersEnabled(!v.noFlowersEnabled)}/>
         </div>
         {v.noFlowersEnabled && <>
           <Note label="Текст о цветах" value={v.noFlowersText} change={v.setNoFlowersText} limit={700}/>
+          <TextPicker field="flowers" value={v.noFlowersText} change={v.setNoFlowersText}/>
           {(!v.noFlowersText.trim() || v.noFlowersText === legacyNoFlowersText) &&
           <button className={s.textButton} type="button" onClick={() => v.setNoFlowersText(defaultNoFlowersText)}>
             {v.noFlowersText.trim() ? "Заменить на новый пример" : "Вставить пример"}
@@ -270,6 +280,8 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
           <Note rows={2} label={"Вопрос " + (index + 1)} value={item.question} limit={240}
             change={(value) => v.updateFaqItem(item.id, "question", value)}/>
           <Note label="Ответ" value={item.answer} limit={1000} change={(value) => v.updateFaqItem(item.id, "answer", value)}/>
+          {isDressQuestion(item.question) && <TextPicker field="dressAnswer" value={item.answer}
+            change={text => v.updateFaqItem(item.id, "answer", text)}/>}
           <button type="button" className={s.remove} onClick={() => v.removeFaqItem(item.id)}><Trash2 size={14}/>Удалить вопрос</button>
         </div>)}
         <button type="button" className={s.add} onClick={(event) => {
@@ -341,7 +353,7 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
     if (!node.contains(document.activeElement)) {
       node.querySelector<HTMLElement>("button[aria-expanded]")?.focus({ preventScroll: true });
     }
-    reveal(node.querySelector<HTMLElement>("button[aria-expanded]") ?? node, "nearest");
+    reveal(node);
   }, [selected, editTarget, local]);
 
   function select(block: Selection, button?: HTMLElement) {

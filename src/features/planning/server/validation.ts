@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { guestToolKeys } from "@/features/planning/guest-plan";
 
 const input = z.strictObject({
+  project: z.string().regex(/^[a-zA-Z0-9_-]{1,128}$/).optional(),
   owner: z.string().min(1).max(128),
   tool: z.enum(["budget", "drinks", "checklist", "palette", "venues", "payments", "seating", "menu", "cake", "transfer", "timeline", "photos"]),
   revision: z.number().int().min(0).max(2_147_483_646),
@@ -87,16 +89,25 @@ function validField(tool: Tool, key: string, value: string): boolean {
   }
 }
 
-function validValues(tool: Tool, values: unknown): values is Record<string, string> {
+function projectField(tool: Tool, key: string, value: string) {
+  if (tool === "seating") {
+    if (/^party:[\w-]{1,128}$/.test(key)) return ["", "single", "both", "primary", "partner", "plus"].includes(value);
+    if (/^place:[\w-]{1,128}$/.test(key)) return amount(value, 100);
+  }
+  return tool === "menu" && key.startsWith("meal:") && label(key.slice(5), 160) && amount(value, 10000);
+}
+
+function validValues(tool: Tool, values: unknown, project?: string): values is Record<string, string> {
   if (!values || typeof values !== "object" || Array.isArray(values)) return false;
   const entries = Object.entries(values);
-  return entries.length <= 512 && entries.every(([key, value]) =>
-    typeof value === "string" && validField(tool, key, value));
+  return entries.length <= (project ? 1024 : 512) && entries.every(([key, value]) =>
+    typeof value === "string" && (validField(tool, key, value) || (!!project && projectField(tool, key, value))));
 }
 
 export function parsePlan(body: unknown) {
   const parsed = input.safeParse(body);
   if (!parsed.success) return null;
-  const { owner, tool, revision, values } = parsed.data;
-  return validValues(tool, values) ? { owner, tool, revision, values } : null;
+  const { owner, tool, revision, values, project } = parsed.data;
+  if (project && !guestToolKeys.some(key => tool === key)) return null;
+  return validValues(tool, values, project) ? { owner, tool, revision, values, ...(project && { project }) } : null;
 }

@@ -9,6 +9,7 @@ import { flushPendingEdits, registerEditorMedia } from "@/features/constructor/l
 import styles from "./editor-controls.module.css";
 import studio from "../studio.module.css";
 import { ChapterHeading } from "../chapter-heading";
+import { TextPicker } from "../text-picker";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 
 type AfterWeddingProps = { onPreview: (button: HTMLButtonElement) => void };
@@ -108,6 +109,7 @@ export function AfterWeddingPanel(props: AfterWeddingProps) {
                   onBlur={flushPendingEdits}
                 />
               </label>
+              <TextPicker field="thanks" value={postWeddingThankYouText} change={setPostWeddingThankYouText}/>
               <label className="constructor-field post-wedding-link-field">
                 <span>Ссылка на готовые фотографии</span>
                 <input

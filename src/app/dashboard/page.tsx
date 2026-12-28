@@ -14,6 +14,7 @@ import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cove
 import { Wordmark } from "@/features/landing/site-header";
 import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
 import { PlanningShelf } from "@/features/planning/planning-shelf";
+import { drinkKinds, drinkLabels, guestFields, type GuestReport as Report } from "@/features/planning/guest-answers";
 import { readPublicationState } from "@/features/wedding/server/publication";
 import { getCurrentUser } from "@/lib/auth/session";
 import { prisma } from "@/lib/prisma";
@@ -58,12 +59,7 @@ async function selectedProject(userId: string, id: string) {
       },
       guests: {
         orderBy: [{ respondedAt: { sort: "desc", nulls: "last" } }, { createdAt: "desc" }],
-        select: {
-          id: true, name: true, partnerName: true, plusOneName: true,
-          status: true, respondedAt: true, isCouple: true, attendanceChoice: true, hasPlusOne: true,
-          foodPreference: true, partnerFoodPreference: true, alcoholPreferences: true,
-          needsTransport: true, transportPreference: true,
-        },
+        select: guestFields,
       },
     },
   });
@@ -81,19 +77,17 @@ function ProjectStatus({ status }: Pick<Entry, "status">) {
   return <span className={s.state} data-account-status={status}>{statuses[status]}</span>;
 }
 
-const drinkLabels = { WINE: "Вино", CHAMPAGNE: "Шампанское", STRONG: "Крепкое", NONE: "Без алкоголя" };
-
-function GuestReport({ site, builder }: { site: Project; builder: string }) {
-  const { stats, replies, transfer, drinks, food } = guestSummary(site.guests);
+function GuestReport({ site, builder, report }: { site: Project; builder: string; report: Report }) {
+  const { stats, replies, transfer, passengers, drinks, food, parties, noMeal, noDrink, noTransport } = report;
   const recent = site.guests.filter((guest) => guest.respondedAt && guest.status !== "PENDING").slice(0, 4);
-  const beverages = (Object.keys(drinks) as (keyof typeof drinks)[]).filter(key => drinks[key] > 0);
+  const beverages = drinkKinds.filter(key => drinks[key] > 0);
   const progress = stats.invitations ? Math.round(replies * 100 / stats.invitations) : 0;
   return (
     <section className={s.report} id="guests" aria-labelledby="guest-heading">
       <div className={s.sectionHeading}>
         <div>
           <h2 id="guest-heading">Гости и ответы</h2>
-          {stats.total > 0 && <p className={s.sectionMeta}>Гостей в списке: {stats.total}</p>}
+          <p className={s.sectionMeta}>Приглашены: {stats.total} чел.</p>
         </div>
         {stats.total > 0 && <a className={s.export} href={"/api/wedding-sites/" + encodeURIComponent(site.id) + "/guests/export"}
           aria-label="Скачать CSV" title="Скачать CSV"><Download size={15} aria-hidden /> CSV</a>}
@@ -111,7 +105,7 @@ function GuestReport({ site, builder }: { site: Project; builder: string }) {
             <progress aria-label="Доля ответов" value={replies} max={stats.invitations} />
           </div>
           {stats.invitations !== stats.total && <p className={s.explainer}>
-            Пары и спутники посчитаны по людям. Одно приглашение может быть на двоих.
+            Пары и спутники учтены по людям. Если из пары придёт один, второе место отнесено к отказам.
           </p>}
         </>
       ) : (
@@ -123,6 +117,45 @@ function GuestReport({ site, builder }: { site: Project; builder: string }) {
           </div>
         </div>
       )}
+      {stats.accepted > 0 && <>
+        <details className={s.replies}>
+          <summary>Подтверждённые места: {stats.accepted} <ChevronDown size={16} aria-hidden /></summary>
+          <p className={s.note}>Анкет с подтверждением: {parties.length}. Напитки и транспорт указаны на анкету.</p>
+          <ul className={s.roster}>
+            {parties.map(({ id, people, drinks, transport, roles }) => <li key={id}>
+              {roles !== "single" && <span>{roles === "plus" ? "Со спутником" :
+                roles === "both" ? "Пара" : "Один гость из пары"}</span>}
+              {people.map(({ name, meal }, index) => <div key={index}>
+                <strong>{name}</strong> · {meal || "Меню не выбрано"}
+              </div>)}
+              <span>{drinks.map(kind => drinkLabels[kind]).join(", ") || "Напитки не выбраны"}
+                {" · "}{transport === "TRANSFER" ? "Нужен трансфер" : transport === "OWN_CAR" ? "Своя машина" :
+                  transport === "SELF" ? "Самостоятельно" : "Транспорт не указан"}</span>
+            </li>)}
+          </ul>
+        </details>
+        <dl className={s.preferences}>
+          <div><dt>Меню по людям</dt>
+            <dd>{[...food.map(([name, count]) => name + ": " + count), noMeal && "Без выбора: " + noMeal].filter(Boolean).join(" · ")}</dd>
+          </div>
+          <div><dt>Напитки по анкетам</dt>
+            <dd>{[...beverages.map(key => drinkLabels[key] + ": " + drinks[key]), noDrink && "Без выбора: " + noDrink].filter(Boolean).join(" · ")}</dd>
+            <dd>В анкете можно выбрать несколько напитков.</dd>
+          </div>
+          <div><dt>Трансфер: заявок {transfer}</dt>
+            <dd>Мест в этих приглашениях: {passengers}. Анкет без ответа о транспорте: {noTransport}.</dd>
+            {transfer > 0 && <details className={s.replies}>
+              <summary>Кому нужен трансфер <ChevronDown size={16} aria-hidden /></summary>
+              <ul className={s.roster}>
+                {parties.filter(p => p.transport === "TRANSFER").map(p =>
+                  <li key={p.id}>{p.people.map(person => person.name).join(" и ")}</li>)}
+              </ul>
+            </details>}
+          </div>
+        </dl>
+      </>}
+      {site.status === "ARCHIVED" ? <p className={s.note}>Приглашение в архиве. Ответы доступны для просмотра.</p> :
+        stats.accepted > 0 && <a className={s.textAction} href="#planning">Применить ответы в расчётах <ArrowRight size={16} aria-hidden /></a>}
       <div className={s.tools}>
         <Link className={s.outline} href={builder + "?tab=guests"} prefetch={false}>
           Управлять гостями
@@ -136,14 +169,14 @@ function GuestReport({ site, builder }: { site: Project; builder: string }) {
         {recent.length > 0 && (
           <ul className={s.responses}>
             {recent.map((guest) => {
-              const partner = guest.partnerName || guest.plusOneName;
+              const partner = guest.isCouple ? guest.partnerName : guest.plusOneName;
               const pair = Boolean(partner && (guest.isCouple || guest.hasPlusOne));
               const declined = guest.status === "DECLINED";
               const alone = !declined && guest.isCouple &&
                 (guest.attendanceChoice === "PRIMARY" || guest.attendanceChoice === "PARTNER");
               return (
                 <li key={guest.id}>
-                  <span>{guest.name}{pair ? " и " + partner : ""}</span>
+                  <span>{guest.name.trim() || "Без имени"}{pair ? " и " + partner : ""}</span>
                   <span>{declined ? (pair ? "Не придут" : "Не придёт") : alone
                     ? "Только " + (guest.attendanceChoice === "PARTNER" ? partner ?? "второй гость" : guest.name)
                     : pair ? "Придут оба" : guest.hasPlusOne ? "Придёт со спутником" : "Придёт"}</span>
@@ -152,15 +185,6 @@ function GuestReport({ site, builder }: { site: Project; builder: string }) {
             })}
           </ul>
         )}
-        {stats.accepted > 0 && <dl className={s.preferences}>
-          <div><dt>Заявок на трансфер</dt><dd>{transfer}</dd></div>
-          <div><dt>Меню</dt>
-            <dd>{food.length ? food.map(([name, count]) => name + ": " + count).join(" · ") : "Пока не выбрали"}</dd>
-          </div>
-          <div><dt>Напитки</dt>
-            <dd>{beverages.length ? beverages.map(key => drinkLabels[key] + ": " + drinks[key]).join(" · ") : "Пока не выбрали"}</dd>
-          </div>
-        </dl>}
       </details>}
     </section>
   );
@@ -316,6 +340,7 @@ export default async function DashboardPage({ searchParams }: {
     readPublicationState(choice.id, user).catch(() => null),
   ]) : [null, null];
   const builder = active ? "/builder/" + encodeURIComponent(active.id) : "";
+  const report = active && guestSummary(active.guests);
   return (
     <main className={shell.page} data-testid="studio-dashboard" data-account-layout="atelier-ledger">
       <InstallTip anonymous={guest && sites.length > 0} />
@@ -353,10 +378,13 @@ export default async function DashboardPage({ searchParams }: {
         </nav>}
         <div className={shell.workspace} id="overview" tabIndex={-1} data-account-overview={active?.id}>
           {active ? <ProjectOverview site={active} publication={publication} /> : <FirstProject guest={guest} next={next} />}
-          <PlanningShelf />
-          {active && <div className={s.overview} key={active.id}>
+          <PlanningShelf key={active?.id} project={active && active.status !== "ARCHIVED" && report ? {
+            id: active.id, accepted: report.stats.accepted, forms: report.parties.length, transfer: report.transfer,
+            meals: report.stats.accepted - report.noMeal, drinks: report.parties.length - report.noDrink,
+          } : undefined} />
+          {active && report && <div className={s.overview} key={active.id}>
             <div className={s.sheets}>
-              <GuestReport site={active} builder={builder} />
+              <GuestReport site={active} builder={builder} report={report} />
               <TeamBrief site={active} builder={builder} />
             </div>
           </div>}

@@ -1,0 +1,140 @@
+import { join } from "node:path";
+import sharp, { type OverlayOptions } from "sharp";
+
+import { getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import type { WeddingCard } from "@/features/wedding/server/og/card";
+import { portrait } from "@/features/wedding/server/og/portrait";
+
+type Style = {
+  art: string;
+  caption: string;
+  shape: "print" | "oval" | "arch" | "square" | "heart";
+  frame?: { asset: string; size: number; width: number; height: number; dy?: number };
+  paper?: string;
+  ink?: string;
+  folk?: boolean;
+  accent?: string;
+};
+const styles: Record<string, Style> = {
+  "in-frame": { art: "duet/bands", caption: "Мы женимся", shape: "square" },
+  "more-na-dvoih": { art: "sea/boat", caption: "На одной волне", shape: "oval", accent: "#b32828" },
+  oranzhereya: { art: "iris/bud", caption: "Наша свадьба", shape: "arch", accent: "#996628" },
+  vspyshka: { art: "flash/art-camera", caption: "Ловите момент!", shape: "print", accent: "#bb1c15" },
+  svet: { art: "svet/pt-clasp", caption: "В этот светлый день", shape: "oval",
+    frame: { asset: "svet/pt-portrait", size: 504, width: 468, height: 468 } },
+  "eshche-kadr": { art: "kadr/camera", caption: "Все в кадр!", shape: "print" },
+  "na-povtore": { art: "record/lacquer", caption: "Любовь на повторе", shape: "heart" },
+  sladko: { art: "sweet/cherries", caption: "Будет сладко!", shape: "oval" },
+  "barhatny-sezon": { art: "riviera/stamp", caption: "Открытка для вас", shape: "arch" },
+  "siniy-chas": { art: "volga/dawn", caption: "Наш вечер", shape: "oval", paper: "#082751", ink: "#ffedc8",
+    frame: { asset: "volga/portrait", size: 506, width: 456, height: 456 } },
+  "golubaya-gortenziya": { art: "hydrangea/ornament", caption: "Приглашение на свадьбу", shape: "oval" },
+  "mayskaya-siren": { art: "lilac/branch", caption: "Мы женимся", shape: "arch" },
+  "svadebnaya-vecherinka": { art: "party/balloons", caption: "Гуляем на свадьбе!", shape: "heart" },
+  "beloe-tisnenie": { art: "emboss/doves", caption: "В день нашей свадьбы", shape: "oval",
+    frame: { asset: "emboss/cameo", size: 570, width: 328, height: 388, dy: -17 } },
+  "reznoy-terem": { art: "terem/swans", caption: "Зовём на свадьбу", shape: "arch", folk: true,
+    frame: { asset: "terem/window", size: 574, width: 296, height: 394, dy: 18 } },
+  "alyy-platok": { art: "scarf/kerchief", caption: "Свадебное приглашение", shape: "oval", folk: true },
+};
+
+const geist = join(process.cwd(), "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf");
+const terem = join(process.cwd(), "public/invitations/terem/terem.otf");
+
+async function lettering(value: string, color: string, size: number, folk = false, tracking = 0) {
+  const escaped = value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+  return sharp({ text: {
+    text: '<span foreground="' + color + '" letter_spacing="' + tracking + '">' + escaped + "</span>",
+    font: (folk ? "Terem Display " : "Geist ") + size, fontfile: folk ? terem : geist, rgba: true,
+  } }).png().toBuffer({ resolveWithObject: true });
+}
+
+function svg(width: number, height: number, shapes: string) {
+  // Geometry and colors here are constants from the template, never user markup.
+  return Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '">' + shapes + "</svg>");
+}
+
+export async function renderCard(card: WeddingCard, site: { id: string; slug: string }) {
+  const template = styles[card.design] ?? styles["in-frame"];
+  // A shaped mask would cut away edges the couple explicitly kept.
+  const style: Style = card.crop?.fit === "CONTAIN"
+    ? { ...template, shape: "print", frame: undefined } : template;
+  const theme = getEditorialTheme(card.design) ?? getEditorialTheme("in-frame")!;
+  const ink = style.ink ?? theme.color;
+  const paper = style.paper ?? theme.background;
+  const accent = style.accent ?? ink;
+  const layers: OverlayOptions[] = [];
+  const width = style.frame?.width ?? (style.shape === "heart" ? 380 : 460);
+  const height = style.frame?.height ?? (style.shape === "arch" || style.shape === "oval" ? 530 : width);
+  const photo = await portrait(card, site, width, height);
+  const wideArt = ["terem/swans", "emboss/doves", "hydrangea/ornament"].includes(style.art);
+  const centered = !photo && wideArt;
+  const axis = centered ? 600 : 340;
+
+  function place(input: Buffer, w: number, h: number, x: number, y: number) {
+    layers.push({ input, left: Math.round(x - w / 2), top: Math.round(y - h / 2) });
+  }
+  async function art(asset: string, x: number, y: number, w: number, h: number) {
+    const { data, info } = await sharp(join(process.cwd(), "public/invitations", asset + ".webp"))
+      .resize(w, h, { fit: "inside" }).png().toBuffer({ resolveWithObject: true });
+    place(data, info.width, info.height, x, y);
+  }
+  if (card.design === "svet") await art("svet/organza-wide", 600, 315, 1200, 630);
+  if (style.shape !== "print" && style.shape !== "heart") {
+    layers.push({ input: svg(1200, 630, '<rect x="22" y="22" width="1156" height="586" fill="none" stroke="' +
+      accent + '" stroke-width="2" opacity=".45"/>') });
+  }
+  if (photo) {
+    const w = photo.info.width;
+    const h = photo.info.height;
+    const rx = style.shape === "oval" || style.shape === "arch" ? w / 2 : 0;
+    const ry = style.shape === "arch" ? Math.min(h / 2, rx) : rx ? h / 2 : 0;
+    const record = style.shape === "heart" && style.art === "record/lacquer";
+    const party = style.shape === "heart" && style.art === "party/balloons";
+    if (record) await art("record/portrait", 887, 315, 530, 548);
+    if (party) await art("party/frame", 870, 315, 612, 612);
+    const mask = style.shape === "heart"
+      ? await sharp(join(process.cwd(), "public/invitations/party/heart.svg")).resize(w, h, { fit: "fill" }).png().toBuffer()
+      : svg(w, h, '<rect width="100%" height="100%" rx="' + rx + '" ry="' + ry + '"/>' +
+        (style.shape === "arch" ? '<rect y="50%" width="100%" height="50%"/>' : ""));
+    const frame = style.shape === "print";
+    const y = frame ? 299 : party ? 365 : 315 + (style.frame?.dy ?? 0);
+    if (frame) place(svg(w + 36, h + 72, '<rect width="100%" height="100%" fill="white"/>'), w + 36, h + 72, 895, 315);
+    const clipped = await sharp(photo.data).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
+    place(clipped, w, h, party ? 906 : record ? 887 : 895, y);
+    if (style.frame) await art(style.frame.asset, 895, 315, style.frame.size, style.frame.size);
+    else if (!party && !record) await art(style.art, wideArt ? 895 : 706, 522, wideArt ? 420 : 170, 150);
+    if (record) await art("record/arm", 1093, 190, 130, 244);
+  } else if (centered) {
+    await art(style.art, 600, 115, 610, 148);
+  } else {
+    await art(style.art, 886, 315, 475, 500);
+    if (style.art === "record/lacquer") await art("record/bands", 886, 315, 164, 128);
+  }
+
+  async function line(value: string, y: number, size: number, color: string, maxWidth: number, tracking = 0) {
+    const { data, info } = await lettering(value, color, size, false, tracking);
+    const w = Math.min(maxWidth, info.width);
+    const h = Math.round(info.height * w / info.width);
+    place(w < info.width ? await sharp(data).resize(w).png().toBuffer() : data, w, h, axis, y);
+  }
+  const caption = card.after ? "Спасибо, что были с нами!" : style.caption;
+  await line(caption.toUpperCase(), centered ? 220 : 104, 29, accent, centered ? 880 : 542, 2200);
+  const names = [card.first, card.second].map(s => Array.from(s).length > 24 ? Array.from(s).slice(0, 23).join("") + "…" : s);
+  if (centered) {
+    const { data, info } = await lettering(names.join(" и "), ink, 108, style.folk);
+    const w = Math.min(info.width, 1040);
+    place(await sharp(data).resize(w).png().toBuffer(), w, Math.round(info.height * w / info.width), axis, 348);
+  } else {
+    const [one, two] = await Promise.all(names.map(n => lettering(n, ink, 108, style.folk)));
+    const scale = Math.min(1, 552 / Math.max(one.info.width, two.info.width));
+    for (const [i, name] of [one, two].entries()) {
+      const w = Math.round(name.info.width * scale);
+      place(await sharp(name.data).resize(w).png().toBuffer(), w, Math.round(name.info.height * scale), axis, 231 + 164 * i);
+    }
+    await line("и", 315, 42, accent, 72);
+  }
+  if (card.date) await line(card.date, 525, 46, ink, centered ? 800 : 540);
+  return sharp({ create: { width: 1200, height: 630, channels: 3, background: paper } })
+    .composite(layers).jpeg({ quality: 88 }).timeout({ seconds: 3 }).toBuffer();
+}

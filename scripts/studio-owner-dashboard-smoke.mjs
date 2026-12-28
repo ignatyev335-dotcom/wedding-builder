@@ -58,7 +58,12 @@ async function layout(page, label, width, height) {
   await page.getByRole("heading",{level:1,name:"Личный кабинет",exact:true}).waitFor();
   const shelf = page.locator("aside#planning");
   await shelf.getByRole("heading",{name:"Подготовка к свадьбе",exact:true}).waitFor();
-  assert.equal(await shelf.getByRole("link").count(),4);
+  const projectTools = shelf.locator('a[href^="/dashboard/plan?"]');
+  const eligible = !/^(empty|archived)-/.test(label);
+  assert.equal(await projectTools.count(), eligible ? 5 : 0);
+  assert.equal(await shelf.locator('a[href="/tools"]').count(), 1);
+  if (eligible) assert.deepEqual(await projectTools.evaluateAll(links =>
+    links.map(link => new URL(link.href).searchParams.get("tool"))), ["seating","drinks","menu","budget","transfer"]);
   assert.equal(await page.locator('#projects, nav[aria-label="Фильтр приглашений"], a[href*="state="]').count(),0);
   assert.equal(await page.getByText("Коллекция приглашений",{exact:true}).count(),0);
   const measure = await page.evaluate(() => {
@@ -83,7 +88,7 @@ async function layout(page, label, width, height) {
   } else {
     layoutProof(box.y >= invitation.bottom && (!guests || box.bottom <= guests.y),
       label + ": planning follows the invitation before guest reports");
-    if (guests) assert.ok(await page.locator('a[href="#planning"]').isVisible());
+    if (guests) assert.ok(await page.locator('a[href="#planning"]').first().isVisible());
   }
   if (screenshots) {
     await page.screenshot({path:join(screenshots,"owner-"+label+".jpg"),

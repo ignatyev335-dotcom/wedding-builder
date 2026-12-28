@@ -106,3 +106,49 @@
   .shell [data-preview-toggle][aria-expanded=false] span { display: none; }
   .shell [data-preview-toggle][aria-expanded=false] { width: 44px; height: 44px; padding: 0; }
 }
+
+.footer .pull { display: none; }
+@media (max-width: 879px) {
+  .footer:has(.pull) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 10px;
+  }
+  .footer .pull {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    background: var(--tint);
+    color: var(--wine);
+    font-size: 14px;
+    padding: 6px 14px;
+  }
+  .pull, .shell [data-preview-handle] { touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pull::before, .shell [data-preview-handle]::before {
+    content: "";
+    background: currentColor;
+    border-radius: 2px;
+    opacity: .52;
+    width: 32px;
+    height: 3px;
+  }
+  .shell [data-preview-handle] {
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+    color: var(--soft);
+    text-align: center;
+  }
+  .pull:active { background:var(--rule); }
+  @media (prefers-reduced-motion:no-preference) {
+    .shell[data-full="true"] [aria-label="Прокрутить приглашение"] {
+      animation: liftProof .25s cubic-bezier(.16,.88,.38,1);
+    }
+    @keyframes liftProof { from { opacity:.32; translate: 0 42px; } }
+  }
+}
+@media (max-width: 365px) {
+  .footer:has(.pull) { gap: 7px; }
+  .footer .pull { padding-inline: 9px; font-size: 13px; }
+  .footer:has(.pull) [data-studio-next] { font-size: 14px; padding-inline: 6px; gap: 5px; }
+}

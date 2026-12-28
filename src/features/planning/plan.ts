@@ -1,4 +1,5 @@
 import type { tools } from "./catalog";
+import type { LinkedGroup } from "./guest-plan";
 import { cake, catering, payments, photos, schedule, seating, shuttles, venues } from "./calculators";
 import { bottles, budget } from "./math";
 
@@ -72,7 +73,7 @@ export const palettes = [
 ];
 export const swatches = (v: Values) => palettes[0].colors.map((fallback, i) => /^#[0-9a-f]{6}$/i.test(v[i]) ? v[i] : fallback);
 
-export function planLabel(tool: Tool, v: Values, showEmpty = false) {
+export function planLabel(tool: Tool, v: Values, showEmpty = false, linked?: LinkedGroup[]) {
   if (!showEmpty && !Object.keys(v).length) return "";
   switch (tool) {
     case "budget": return rub(estimate(v).total) + " расходов";
@@ -90,7 +91,7 @@ export function planLabel(tool: Tool, v: Values, showEmpty = false) {
     }
     case "payments": return "К оплате: " + rub(payments(v).due);
     case "seating": {
-      const { tables } = seating(v);
+      const { tables } = seating(v, linked);
       return tables.length ? "Столов: " + tables.length : "План рассадки";
     }
     case "transfer": return "Всего рейсов: " + shuttles(v).trips;

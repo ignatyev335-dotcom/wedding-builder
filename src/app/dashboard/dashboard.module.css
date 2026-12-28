@@ -251,6 +251,18 @@
 .preferences { border-top: 1px solid var(--pz-line); }
 .preferences dt { font-weight: 500; }
 .preferences dd { color: var(--pz-muted); }
+.roster {
+  list-style: none;
+  padding: 0;
+  max-height: min(440px, 55svh);
+  overflow: auto;
+  font-size: 15px;
+}
+.roster li { padding-block: 10px; }
+.roster li + li { border-top: 1px solid var(--pz-line); }
+.roster strong { font-weight: 550; }
+.roster span { color: var(--pz-muted); font-size: 14px; }
+.preferences .replies { margin-top: 4px; padding-top: 0; border-top: 0; }
 
 @container (max-width: 375px) {
   .actionRow svg, .settings > summary small, .emptyIcon { display: none; }

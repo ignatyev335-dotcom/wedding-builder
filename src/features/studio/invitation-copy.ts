@@ -4,11 +4,11 @@ import { defaultInvitationText } from "@/entities/wedding/invitation-defaults";
 
 export const invitationMoods = [
   { value: "all", label: "Все тексты" },
-  { value: "warm", label: "Тёплые" },
-  { value: "classic", label: "Классика" },
-  { value: "modern", label: "Современные" },
+  { value: "romantic", label: "Романтично" },
+  { value: "warm", label: "Душевно" },
   { value: "funny", label: "С юмором" },
-  { value: "minimal", label: "Короткие" },
+  { value: "classic", label: "Официально" },
+  { value: "minimal", label: "Лаконично" },
 ] as const;
 
 // Names and a salutation are already rendered by the invitation. These are
@@ -23,12 +23,12 @@ const library: InvitationTemplateOption[] = [
     content: "Мы уже представляем, как скажем друг другу «да», обернёмся и увидим ваши улыбки. Очень хотим, чтобы в эту минуту вы были рядом.",
   },
   {
-    id: "warm-news", category: "warm", title: "Для самых близких",
-    content: "Вы одними из первых узнаёте наши хорошие новости. А сегодня у нас одна большая радость на двоих: мы женимся! Приезжайте, нам так хочется вас обнять.",
+    id: "warm-news", category: "warm", title: "Рассказать лично",
+    content: "Как же хочется сказать это каждому из вас лично: мы женимся! А ещё больше хочется встретиться в день свадьбы и обнять всех по очереди.",
   },
   {
     id: "classic-vows", category: "classic", title: "Торжественная церемония",
-    content: "С радостью приглашаем вас на церемонию нашего бракосочетания. Для нас большая честь произнести свадебные клятвы в присутствии родных и друзей.",
+    content: "Приглашаем вас на церемонию нашего бракосочетания. Для нас большая честь стать мужем и женой в присутствии родных и друзей.",
   },
   {
     id: "classic-family", category: "classic", title: "Рождение семьи",
@@ -36,23 +36,23 @@ const library: InvitationTemplateOption[] = [
   },
   {
     id: "classic-toast", category: "classic", title: "Свадебный ужин",
-    content: "Приглашаем вас на ужин в честь нашей свадьбы. Первый тост в этот вечер мы хотим произнести за вас, наших родных и друзей.",
+    content: "Мы будем рады видеть вас за ужином в честь нашей свадьбы. Приглашаем вас поднять вместе с нами бокалы за начало семейной жизни.",
   },
   {
-    id: "modern-frame", category: "modern", title: "Общая фотография",
+    id: "romantic-frame", category: "romantic", title: "Общая фотография",
     content: "Наша любимая фотография ещё не снята. На ней мы, только что ставшие мужем и женой, а рядом с нами вы. Приходите на нашу свадьбу!",
   },
   {
-    id: "modern-dance", category: "modern", title: "До последней песни",
-    content: "Оставьте этот вечер для нас. Начнём со свадебных клятв, а закончим, когда устанем танцевать. Уже выбираем музыку и ждём вас!",
+    id: "romantic-dance", category: "romantic", title: "Первый танец",
+    content: "Первый танец оставьте нам двоим, а на второй выходите все. Именно так мы и хотим начать семейную жизнь. Ждём вас на свадьбе!",
   },
   {
-    id: "modern-small", category: "modern", title: "Камерная свадьба",
-    content: "У нас будет маленькая свадьба. Хотим успеть поговорить с каждым, послушать любимые истории и никуда не спешить. Приходите, мы вас очень ждём.",
+    id: "romantic-small", category: "romantic", title: "Тихое «да»",
+    content: "Иногда самое важное говорят совсем тихо. Приходите на нашу свадьбу и встаньте поближе, чтобы услышать, как мы скажем друг другу «да».",
   },
   {
     id: "funny-dance", category: "funny", title: "Группа поддержки",
-    content: "Мы репетируем первый танец. Если что-то пойдёт не по плану, выходите к нам и делайте вид, что так и задумано. Ждём вас на свадьбе!",
+    content: "Если во время первого танца мы собьёмся с шага, выходите к нам и делайте вид, что так и задумано. Ждём вас на свадьбе!",
   },
   {
     id: "funny-question", category: "funny", title: "Тот самый вопрос",
@@ -83,20 +83,20 @@ const library: InvitationTemplateOption[] = [
     content: "Когда-нибудь мы откроем наш свадебный альбом и будем вспоминать, кто что сказал и над чем все так смеялись. Как же хочется увидеть на этих страницах вас!",
   },
   {
-    id: "warm-distance", category: "warm", title: "Издалека",
-    content: "Между нами не одна сотня километров. Мы знаем, что дорога неблизкая, и будем очень счастливы, если на нашу свадьбу у вас получится приехать.",
+    id: "warm-distance", category: "warm", title: "Утро после свадьбы",
+    content: "Хотим на следующее утро вспоминать, как здорово было наконец собраться вместе. Приезжайте к нам на свадьбу, а мы постараемся наговориться с каждым.",
   },
   {
-    id: "warm-thanks", category: "warm", title: "С благодарностью",
-    content: "Спасибо, что столько раз были рядом, когда нам это было нужно. А теперь мы зовём вас на свадьбу, чтобы вместе порадоваться!",
+    id: "warm-thanks", category: "warm", title: "Общее воспоминание",
+    content: "Представляете, сколько раз потом мы будем начинать разговор со слов «А помнишь, на нашей свадьбе…»? Приходите, будет что вспомнить!",
   },
   {
-    id: "warm-kitchen", category: "warm", title: "До поздней ночи",
-    content: "Помните наши долгие разговоры на кухне, когда никто не хотел расходиться? Вот такой душевной мы мечтаем сделать и нашу свадьбу. Очень ждём вас.",
+    id: "warm-kitchen", category: "warm", title: "Ещё пять минут",
+    content: "Знаете эти «ещё пять минуточек», когда все уже в прихожей, а разговор никак не закончится? Вот о такой свадьбе мы мечтаем. Приходите!",
   },
   {
-    id: "warm-friends", category: "warm", title: "Знакомство семей",
-    content: "В нашей жизни так много любимых людей, которые ещё не знакомы друг с другом. Наконец-то мы всех познакомим! Приглашаем вас на нашу свадьбу.",
+    id: "warm-friends", category: "warm", title: "За знакомство",
+    content: "Мечтаем, чтобы к концу свадьбы уже никто не помнил, кто со стороны жениха, а кто со стороны невесты. Приезжайте знакомиться и праздновать!",
   },
   {
     id: "warm-hands", category: "warm", title: "Перед церемонией",
@@ -111,56 +111,56 @@ const library: InvitationTemplateOption[] = [
     content: "В кругу самых близких мы обменяемся кольцами и пообещаем любить и беречь друг друга. Приглашаем вас на нашу свадебную церемонию.",
   },
   {
-    id: "classic-parents", category: "classic", title: "От двух семей",
-    content: "Вместе с нашими родителями приглашаем вас на свадебное торжество. Будем счастливы встретить вас в кругу родных и друзей обеих семей.",
+    id: "classic-parents", category: "classic", title: "Семейный праздник",
+    content: "В день нашей свадьбы за одним столом встретятся две семьи. Будем рады, если вы присоединитесь к этому семейному празднику.",
   },
   {
-    id: "classic-church", category: "classic", title: "Венчание",
-    content: "Приглашаем вас на наше венчание. Нам особенно дорого, что в этот день вместе с нами в храме будут люди, которых мы любим и почитаем.",
+    id: "classic-church", category: "classic", title: "Просьба о присутствии",
+    content: "Мы вступаем в брак и просим вас присутствовать при этом важном для нас событии. С благодарностью примем ваши напутствия.",
   },
   {
     id: "classic-reception", category: "classic", title: "Вечерний приём",
     content: "В честь нашего бракосочетания мы устраиваем праздничный приём. Будем рады провести этот вечер в вашем обществе.",
   },
   {
-    id: "classic-waltz", category: "classic", title: "Первый вальс",
-    content: "Приглашаем вас на свадебный вечер. По традиции мы откроем его первым вальсом в качестве мужа и жены, а затем пригласим на танец всех гостей.",
+    id: "classic-waltz", category: "classic", title: "Приглашение на танец",
+    content: "Примите наше приглашение на свадебный вечер. После первого танца жениха и невесты будем рады видеть вас на танцполе.",
   },
   {
-    id: "classic-registered", category: "classic", title: "После регистрации",
-    content: "Мы стали мужем и женой! Теперь хотим отметить это радостное событие вместе с вами. Примите наше приглашение на семейный праздник.",
+    id: "classic-registered", category: "classic", title: "Важная дата",
+    content: "Просим вас сохранить эту дату для нашей свадьбы. Будем признательны, если вы заранее сообщите, сможете ли присутствовать на торжестве.",
   },
   {
-    id: "modern-date", category: "modern", title: "Сохраните дату",
-    content: "В наших календарях уже стоит отметка «Свадьба». Предлагаем добавить её и в ваш. В этот день у нас с вами большие планы!",
+    id: "romantic-date", category: "romantic", title: "Будущая годовщина",
+    content: "Будем отмечать эту дату каждый год. В первый раз хотим отпраздновать её вместе с вами. Приглашаем вас на нашу свадьбу!",
   },
   {
-    id: "modern-garden", category: "modern", title: "Под открытым небом",
-    content: "Клятвы под деревьями, ужин за длинным столом и сотни огоньков в ветвях, когда стемнеет. Мы зовём вас на свадьбу в саду.",
+    id: "romantic-garden", category: "romantic", title: "Две руки",
+    content: "Сначала мы возьмём друг друга за руки. Потом на этих руках появятся кольца. А потом мы обнимем вас. Как же мы ждём этой встречи!",
   },
   {
-    id: "modern-brunch", category: "modern", title: "Свадебный завтрак",
-    content: "Как насчёт свадьбы за завтраком? Сначала мы распишемся, а потом встретимся с вами за чашкой кофе и поднимем бокалы за нашу семью.",
+    id: "romantic-brunch", category: "romantic", title: "На двоих",
+    content: "Хочется прожить вместе тысячи самых обычных дней. А этот, свадебный, хочется провести ещё и с вами. Приезжайте!",
   },
   {
-    id: "modern-weekend", category: "modern", title: "Целые выходные",
-    content: "Одного вечера нам с вами всегда мало. Поэтому на этот раз зовём за город на целые выходные. Повод серьёзный: у нас свадьба!",
+    id: "romantic-weekend", category: "romantic", title: "Через много лет",
+    content: "Когда нас спросят, какой была наша свадьба, мы хотим переглянуться с вами и сказать: «А давайте расскажем вместе». Будьте с нами в этот день.",
   },
   {
-    id: "modern-playlist", category: "modern", title: "Наш плейлист",
-    content: "Сейчас собираем музыку для свадьбы и то и дело говорим: «А помнишь, под эту песню мы…» Приходите, споём её вместе!",
+    id: "romantic-playlist", category: "romantic", title: "Песня про нас",
+    content: "Пусть у нас с вами появится песня, при первых звуках которой мы будем вспоминать нашу свадьбу. Приходите танцевать!",
   },
   {
-    id: "modern-city", category: "modern", title: "Городское свидание",
-    content: "У нас будет свидание в любимом городе. На этот раз зовём с собой друзей, надеваем кольца и бронируем весь ресторан. Мы женимся!",
+    id: "romantic-city", category: "romantic", title: "Свидание",
+    content: "Приглашаем вас на первое свидание с нашей будущей семьёй. Узнаете нас по двум совершенно счастливым лицам.",
   },
   {
-    id: "modern-sunset", category: "modern", title: "До заката",
-    content: "Хотим поймать последние лучи солнца, чтобы сказать друг другу самое важное. Приезжайте чуть раньше заката на нашу свадебную церемонию.",
+    id: "romantic-sunset", category: "romantic", title: "Новые слова",
+    content: "Как непривычно и как здорово будет говорить «мой муж» и «моя жена». Приходите услышать, как мы впервые назовём друг друга так.",
   },
   {
     id: "funny-practice", category: "funny", title: "На всякий случай",
-    content: "Мы выучили свои реплики на церемонии. Если от волнения забудем, подскажите из зала. Там всего одно слово: «Да!»",
+    content: "Если от волнения забудем свои реплики на церемонии, подскажите из зала. Там всего одно слово: «Да!»",
   },
   {
     id: "funny-plus", category: "funny", title: "Плюс один",
@@ -200,11 +200,11 @@ const library: InvitationTemplateOption[] = [
   },
   {
     id: "minimal-circle", category: "minimal", title: "Свой круг",
-    content: "На свадьбе будут только свои. Ждём вас!",
+    content: "Собираем самых близких. У нас свадьба!",
   },
   {
     id: "minimal-dinner", category: "minimal", title: "За ужином",
-    content: "Мы расписались! Отпразднуем вместе за ужином?",
+    content: "Отметим нашу свадьбу за ужином?",
   },
   {
     id: "minimal-toast", category: "minimal", title: "За любовь",
@@ -217,19 +217,26 @@ const library: InvitationTemplateOption[] = [
 ];
 
 const aliases: Record<string, string[]> = {
+  romantic: ["romantic", "романтично", "романтика"],
   classic: ["classic", "классика", "classic_text"], warm: ["warm", "теплые", "тёплые", "heartfelt", "soul"],
   modern: ["modern", "современные", "fresh", "new", "editorial"], funny: ["funny", "humor", "humour", "с юмором", "шутливые"],
   minimal: ["minimal", "minimalism", "минимализм"],
 };
 
-export function invitationChoices(catalog: InvitationTemplateOption[], mood: string) {
+export function invitationChoices(catalog: InvitationTemplateOption[], mood: string, names?: { one: string; two: string }) {
   const seen = new Set<string>();
-  return [...library, ...catalog].filter(item => {
-    const content = item?.content?.trim();
-    if (!content || seen.has(content) || isRetiredInvitationSample(content)) return false;
+  const choices: InvitationTemplateOption[] = [];
+  for (const item of [...library, ...catalog]) {
+    const raw = item?.content?.trim();
+    if (!raw || isRetiredInvitationSample(raw)) continue;
+    const content = names ? personalizeInvitation(raw, names.one, names.two).trim() : raw;
+    if (!content || seen.has(content)) continue;
     seen.add(content);
-    return mood === "all" || aliases[mood]?.includes((item.category || "classic").trim().toLowerCase());
-  });
+    if (mood === "all" || aliases[mood]?.includes((item.category || "classic").trim().toLowerCase())) {
+      choices.push({ ...item, content });
+    }
+  }
+  return choices;
 }
 
 export function personalizeInvitation(content: string, partnerOne: string, partnerTwo: string) {

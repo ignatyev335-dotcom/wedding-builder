@@ -1,14 +1,14 @@
 "use client";
 
-import { ChevronDown, ChevronLeft, ChevronRight, ImagePlus, Plus, Trash2 } from "lucide-react";
+import { ChevronDown, ImagePlus, Plus, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { coordinatorNumber, coordinatorTextLimit, defaultCoordinatorText } from "@/entities/wedding/coordinator";
-import { dressColorLimit, type InvitationTemplateOption } from "@/entities/wedding/model";
+import { dressColorLimit } from "@/entities/wedding/model";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { invitationChoices, invitationMoods, personalizeInvitation } from "./invitation-copy";
+import { TextPicker } from "./text-picker";
 import s from "./studio.module.css";
 import t from "./studio-content-tools.module.css";
 
@@ -106,68 +106,6 @@ const palettePresets = [
     colors: ["#F5F1E8", "#D7C6A3", "#A8894F", "#4A443B", "#171817"],
   },
 ] as const;
-
-function TextChoices({ v }: { v: Store }) {
-  const [catalog, setCatalog] = useState<InvitationTemplateOption[]>([]);
-  const [mood, setMood] = useState("all");
-  const [index, setIndex] = useState(0);
-  const [replacement, setReplacement] = useState<{ before: string; after: string }>();
-  useEffect(() => {
-    const controller = new AbortController();
-    void fetch("/api/catalog", { cache: "no-store", signal: controller.signal })
-      .then(async (response) => {
-        if (!response.ok) return;
-        const data = await response.json() as { templates: InvitationTemplateOption[] };
-        if (!controller.signal.aborted && Array.isArray(data.templates)) setCatalog(data.templates);
-      }).catch(() => { /* The built-in library is available without the catalog. */ });
-    return () => controller.abort();
-  }, []);
-
-  const choices = invitationChoices(catalog, mood);
-  const candidate = choices[index];
-  const text = personalizeInvitation(candidate.content, v.partnerOneName, v.partnerTwoName);
-  const example = text.slice(0, 1000);
-  const selected = v.invitationText === example;
-  function step(direction: number) {
-    setIndex(current => (current + direction + choices.length) % choices.length);
-  }
-
-  return <>
-    <div className={t.readerBar}>
-      <select aria-label="Настроение текста" value={mood} onChange={event => {
-        setMood(event.target.value);
-        setIndex(0);
-      }}>
-        {invitationMoods.map(item => <option key={item.value} value={item.value}>{item.label}</option>)}
-      </select>
-      <button type="button" aria-label="Предыдущий текст" onClick={() => step(-1)}><ChevronLeft size={18}/></button>
-      <button type="button" aria-label="Следующий текст" onClick={() => step(1)}><ChevronRight size={18}/></button>
-    </div>
-    <div className={t.example} aria-live="polite" aria-atomic="true">
-      <div><strong>{candidate.title}</strong><small>{index + 1} из {choices.length}</small></div>
-      <p data-ready-text>{example}</p>
-      {text.length > example.length && <small>Показаны первые 1 000 символов. Вставится только эта часть.</small>}
-    </div>
-    <button type="button" className={s.add} disabled={selected} onClick={() => {
-      setReplacement({ before: v.invitationText, after: example });
-      v.setInvitationText(example);
-    }}>
-      {selected ? "Уже в приглашении" : "Вставить текст"}
-    </button>
-    {replacement && v.invitationText === replacement.after && <button type="button" className={s.textButton}
-      onClick={() => { v.setInvitationText(replacement.before); setReplacement(undefined); }}>
-      Отменить замену
-    </button>}
-  </>;
-}
-
-export function ReadyTexts({ v }: { v: Store }) {
-  const [open, setOpen] = useState(false);
-  return <details className={t.fold} onToggle={event=>setOpen(event.currentTarget.open)}>
-    <summary>Готовые тексты<ChevronDown size={16} aria-hidden="true"/></summary>
-    {open && <div className={t.body}><TextChoices v={v}/></div>}
-  </details>;
-}
 
 export function Gifts({ v }: { v: Store }) {
   return <Fold title="Список подарков и ссылки">
@@ -295,6 +233,8 @@ export function CoordinatorTools({ v }: { v: Store }) {
         placeholder="Например, по каким вопросам можно обратиться"
         onChange={event => v.setCoordinatorField("coordinatorText",event.target.value)}/>
     </label>
+    <TextPicker field="coordinator" value={v.coordinatorText ?? ""}
+      change={text => v.setCoordinatorField("coordinatorText", text)}/>
     {v.coordinatorText !== defaultCoordinatorText &&
       <button type="button" className={s.textButton} onClick={() => v.setCoordinatorField("coordinatorText",defaultCoordinatorText)}>
         Вернуть стандартный текст

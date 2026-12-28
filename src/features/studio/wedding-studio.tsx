@@ -7,7 +7,7 @@ import {
 import dynamic from "next/dynamic";
 import { QuickEdit } from "./quick-edit";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
 
 import type { ContentBlockCode, WeddingBuilderData } from "@/entities/wedding/model";
 import {
@@ -17,6 +17,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { isAuthorDesign, isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { needsCoverPhoto } from "@/features/constructor/lib/cover-photo";
 import { usePublicationState, type PublicationState } from "./panels/use-publication-state";
+import type { ReviewBlock } from "./publication-checks";
 import { isBook } from "@/invitations/russian-book/settings";
 import { ContentEditor } from "./studio-content";
 import { DesignEditor } from "./studio-design";
@@ -88,6 +89,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const opener = useRef<HTMLElement | null>(null);
   const previewButton = useRef<HTMLButtonElement>(null);
   const editorTop = useRef(0);
+  const grip = useRef<{id:number; x:number; y:number} | null>(null);
   const designPolicy = useWeddingStore(state=>state.designPolicy);
   const designTheme = useWeddingStore(state=>state.currentTheme);
   const edition: DesignEdition = isAuthorDesign(designTheme, designPolicy) ? "author"
@@ -270,6 +272,29 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
     requestAnimationFrame(() => canvas.current?.focus({ preventScroll: true }));
   }
 
+  // Capture only the handles, never the invitation's native scroll surface.
+  function beginSlide(event: PointerEvent<HTMLElement>) {
+    if (!event.isPrimary || event.button !== 0 || quick) return;
+    event.currentTarget.setPointerCapture(event.pointerId);
+    grip.current = {id:event.pointerId,x:event.clientX,y:event.clientY};
+  }
+  function finishSlide(event: PointerEvent<HTMLElement>) {
+    const start = grip.current;
+    if (!start || start.id !== event.pointerId) return;
+    grip.current = null;
+    const dy = (event.clientY-start.y) * (expanded ? 1 : -1);
+    if (dy < 34 || dy < Math.abs(event.clientX-start.x) || quick) return;
+    if (expanded) closePreview();
+    else openPreview(undefined, event.currentTarget);
+  }
+
+  function correct(block: ReviewBlock) {
+    if (block === "COVER") openDesign("cover");
+    else if (block === "RSVP") go("guests", "RSVP");
+    else if (block === "POST_WEDDING") navigate({step:"details", tool:"after", from:"publish"});
+    else navigate({step:"details",target:{block},from:"publish"});
+  }
+
   function editSection(block: Target["block"]) {
     if (block === "RSVP") go("guests", "RSVP");
     else if (block === "GALLERY" && expanded && picking) go("media", "GALLERY");
@@ -293,7 +318,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
           });
         }}>
         {expanded ? (
-          <header className={s.reviewBar} data-studio-topbar>
+          <header className={s.reviewBar} data-studio-topbar data-preview-handle
+            onPointerDown={beginSlide} onPointerUp={finishSlide} onLostPointerCapture={()=>{grip.current=null}}>
             <span className={s.reviewTitle}>{picking ? "Коснитесь нужного раздела" : tab === "after" ? "Предпросмотр · После свадьбы" : "Предпросмотр приглашения"}</span>
           </header>
         ) : <>
@@ -361,7 +387,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   tab === "publish" ? (
                     <div className={panels.publication}>
                       <Publish label={labels?.publishButtonText} previewOnly={visualPreview}
-                        anonymous={anonymous} onTemplates={() => openDesign("templates", true)}
+                        anonymous={anonymous} onReview={correct} onTemplates={() => openDesign("templates", true)}
                         savePhase={sync.phase} onPreview={() => openPreview()} publication={publication} botUsername={telegramBot} />
                     </div>
                   ) : guests ? <Guests section={screen.step==="guests"?screen.area:undefined} onSectionChange={area=>navigate({step:"guests",area})}/> : (
@@ -373,7 +399,12 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                   )}
               </div>
             </div>
-            {next && !expanded && !tool && <div className={a.footer}>
+            {next && !expanded && (!tool || next.screen.step==="publish") && <div className={a.footer}>
+              {!guests && <button className={a.pull} type="button" data-preview-pull aria-label="Просмотр приглашения" aria-controls="studio-preview"
+                onPointerDown={beginSlide} onPointerUp={finishSlide} onLostPointerCapture={()=>{grip.current=null}}
+                onClick={event=>openPreview(undefined,event.currentTarget)}>
+                Просмотр
+              </button>}
               <button type="button" data-studio-next={next.screen.step} onClick={()=>{
                 if (!form.current?.querySelector('[data-media-scope="cover"][aria-busy="true"]')) navigate(next.screen);
               }}>{next.label}<ArrowRight size={18}/></button>

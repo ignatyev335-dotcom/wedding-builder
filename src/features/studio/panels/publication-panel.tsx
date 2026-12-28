@@ -1,7 +1,8 @@
 ﻿"use client";
 
 import {
-  ArrowUpRight, Bell, Check, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle, LockKeyhole, Send, Share2,
+  ArrowUpRight, Bell, CalendarDays, Camera, Check, ChevronRight, Copy, Eye, ImagePlus, Link2, LoaderCircle,
+  LockKeyhole, MapPin, ClipboardList, Clock3, MessageCircleQuestion, Bus, Phone, Heart, Gift, Send, Share2,
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
@@ -11,6 +12,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { QrCodeCard } from "./qr-code-card";
 import s from "../studio.module.css";
 import p from "./publication.module.css";
+import { publicationChecks, type ReviewBlock } from "../publication-checks";
 import type { usePublicationState } from "./use-publication-state";
 
 type PublishResponse = {
@@ -21,12 +23,34 @@ type PublishResponse = {
 };
 
 type Props = {
+  onReview: (block:ReviewBlock)=>void;
   anonymous?: boolean; onTemplates: () => void;
   label?: string; previewOnly?: boolean; savePhase?: EditorSaveStatus["phase"]; onPreview?: () => void;
   publication: ReturnType<typeof usePublicationState>; botUsername: string;
 };
 
-export function PublicationPanel({ anonymous, onTemplates, label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
+const icons = {
+  HERO: CalendarDays, COVER: Camera, TIMELINE: Clock3, MAP: MapPin, RSVP: ClipboardList,
+  FAQ: MessageCircleQuestion, COORDINATOR: Phone, TRANSFER: Bus, WISHLIST: Gift, POST_WEDDING: Heart,
+};
+
+function Review({ onReview, photoRequired }: Pick<Props, "onReview"> & { photoRequired:boolean }) {
+  const state = useWeddingStore();
+  const checks = publicationChecks(state).filter(row => !(photoRequired && row.block === "COVER"));
+  return <div className={p.review} role="group" aria-label="Проверка приглашения">
+    {checks.map(({block,label,note,attention}) => {
+      const Icon = icons[block];
+      return <button key={block} type="button" data-review={block} data-attention={attention || undefined}
+        onClick={()=>onReview(block)}>
+        <Icon size={20} aria-hidden />
+        <span><strong>{label}</strong><small>{note}</small></span>
+        <ChevronRight size={17} aria-hidden/>
+      </button>;
+    })}
+  </div>;
+}
+
+export function PublicationPanel({ onReview, anonymous, onTemplates, label, previewOnly = false, savePhase, onPreview, publication, botUsername }: Props) {
   const {
     siteId,
     slug,
@@ -271,7 +295,7 @@ export function PublicationPanel({ anonymous, onTemplates, label, previewOnly = 
     && savePhase !== "error" && savePhase !== "conflict" && !accessDirty && !accessSaving && !isPublishing
     ? "/login?mode=register&next=" + encodeURIComponent("/builder/" + siteId + "?tab=publish") : null;
   const labelByStage = {
-    draft: ["Черновик", "После публикации гости смогут открыть приглашение по ссылке."],
+    draft: ["Перед отправкой", "Проверьте детали. Чтобы что-то изменить, нажмите на нужную строку."],
     archived: ["Снято с публикации", "Ссылка закрыта. Настройки и ответы гостей на месте."],
     dirty: !publicPath
       ? ["Ссылка пока недоступна", "Снимите приглашение с публикации в личном кабинете, затем опубликуйте его заново."]
@@ -308,6 +332,8 @@ export function PublicationPanel({ anonymous, onTemplates, label, previewOnly = 
           <span><strong>Добавить фото</strong><small>Для этого шаблона нужен ваш снимок на обложке.</small></span>
           <ChevronRight size={17} aria-hidden />
         </button>}
+
+        {canPublish && <Review onReview={onReview} photoRequired={!!showPhoto}/>}
 
         {canPublish && <div className={p.actionRow}>
           <button type="button" className={s.next + " " + p.publish} data-testid="publication-submit"
@@ -368,6 +394,11 @@ export function PublicationPanel({ anonymous, onTemplates, label, previewOnly = 
           </div>
         </section>
       )}
+
+      {publishedUrl && !locked && <details className={p.reviewFold}>
+        <summary>Проверить детали приглашения</summary>
+        <Review onReview={onReview} photoRequired={!!showPhoto}/>
+      </details>}
 
       {connectAccount && <aside className={p.account}>
         <span>Сейчас проект доступен для редактирования только в этом браузере.</span>

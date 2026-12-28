@@ -49,6 +49,18 @@ test("planner accepts all forms, individual clears and full resets", async () =>
   }
 });
 
+test("Only a wedding plan can contain assignments and guest menu totals", async () => {
+  const { parsePlan } = await import("@/features/planning/server/validation");
+  const input = { owner: "owner", project: "site-A", tool: "seating", revision: 0,
+    values: { "party:g1": "plus", "place:g1": "3", guests: "2" } };
+  assert.deepEqual(parsePlan(input), input);
+  const menu = { ...input, tool: "menu", values: { "meal:Рыба": "2", "meal:": "0" } };
+  assert.deepEqual(parsePlan(menu), menu);
+  for (const patch of [{ project: "site:A" }, { project: "" }, { project: undefined }, { tool: "menu" },
+    { tool: "checklist", values: {} }, { values: { "party:g1": "Олег" } }, { values: { "place:g1": "-2" } },
+    { ...menu, values: { "meal:Рыба": "10001" } }]) assert.equal(parsePlan({ ...input, ...patch }), null);
+});
+
 test("planner rejects unknown fields, malformed values and unsafe revisions", async () => {
   const { parsePlan } = await import("@/features/planning/server/validation");
   const base = { owner: "account", tool: "budget", values: {}, revision: 0 };
@@ -151,6 +163,21 @@ test("private planning API isolates accounts and detects concurrent creates, edi
   assert.deepEqual(await (await put({}, 2)).json(), plans.budget);
   assert.equal((await put(samples.budget, 2)).status, 409);
   assert.deepEqual(await get(), { owner: owner.id, plans });
+  const project = "wedding-one";
+  await db.weddingSite.create({ data: { id: project, userId: owner.id, slug: project } });
+  const special = { ...input, project, values: { 1: "2" } };
+  assert.equal((await api("PUT", special)).status, 200);
+  assert.deepEqual(await get(), { owner: owner.id, plans }, "general plans never include wedding plans");
+  const stale = await api("PUT", special);
+  assert.equal(stale.status, 409);
+  assert.deepEqual((await stale.json()).current, { revision: 1, values: special.values });
+  assert.equal((await api("PUT", { ...special, project: "missing" })).status, 403);
+  login(other.id);
+  assert.equal((await api("PUT", { ...special, owner: other.id })).status, 403);
+  login(owner.id);
+  assert.equal((await api("PUT", { ...special, revision: 1, values: { 1: "3" } })).status, 200);
+  await db.weddingSite.update({ where: { id: project }, data: { status: "ARCHIVED" } });
+  assert.equal((await api("PUT", { ...special, revision: 2 })).status, 403);
   await db.user.delete({ where: { id: owner.id } });
   assert.equal(await db.planningTool.count(), 1);
   login(other.id);

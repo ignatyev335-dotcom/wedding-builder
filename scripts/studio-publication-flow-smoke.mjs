@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { createRequire } from "node:module";
 
-// Start the disposable server with NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=vowly_fixture_bot.
+// Set NEXT_PUBLIC_TELEGRAM_BOT_USERNAME=vowly_fixture_bot with dummy TELEGRAM_BOT_TOKEN and TELEGRAM_WEBHOOK_SECRET on the disposable server.
 // Only run against a throwaway, migrated PostgreSQL instance and a local Next server.
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && ["localhost", "127.0.0.1"].includes(origin.hostname)
@@ -93,7 +93,10 @@ async function stage(page, site, expected, coverRequired = false) {
   assert.equal(Boolean(state.publishedAt), live);
   assert.equal(await pane(page).getByRole("switch", { name: /подпись/i, includeHidden: true }).count(), 0);
   assert.equal(await pane(page).getByText(/подпись Пара зовёт/i).count(), 0);
-  assert.equal(await pane(page).locator("details, summary").count(), 0, "publication has no hidden submenus");
+  const reviews = pane(page).locator("details");
+  assert.equal(await reviews.count(), live ? 1 : 0, "only the optional review can fold");
+  if (live) assert.equal(await reviews.locator("summary").innerText(), "Проверить детали приглашения");
+  else assert.ok(await pane(page).locator("[data-review=HERO]").isVisible());
   assert.ok(await pane(page).getByRole("switch",{name:"Закрытая свадьба",exact:true}).isVisible());
   if (live) {
     await link(page).waitFor();
@@ -216,10 +219,12 @@ async function checkAccess(owner, guest, site, text) {
     assert.ok(await copy.isEnabled() && await share.isEnabled());
     await stage(owner, site, "clean");
   };
+  const meta = guest.locator('meta[property="og:image"][content*="/api/wedding-card/"]');
   const gate = async () => {
     await guest.goto(site.href);
     await guest.locator(".private-wedding-gate").waitFor();
     assert.equal(await welcome(guest).count(), 0);
+    assert.equal(await meta.count(), 0);
   };
 
   owner.on("request", count);
@@ -236,7 +241,12 @@ async function checkAccess(owner, guest, site, text) {
     }
     await apply.scrollIntoViewIfNeeded();
     await layout(owner, "pin-pending-320");
+    const imagePath = new URL(await meta.first().getAttribute("content")).pathname;
+    const card = await get(guest, imagePath);
+    assert.equal(card.status(), 200);
+    assert.equal(card.headers()["content-type"], "image/jpeg");
     await commit(apply, 1);
+    assert.equal((await get(guest, imagePath)).status(), 404, "PIN revokes the old preview image");
     await gate();
     await guest.getByLabel("PIN-код").fill("2098");
     await guest.getByRole("button", { name: "Открыть приглашение", exact: true }).click();
@@ -259,7 +269,7 @@ async function editGreeting(owner, site, text, revert = false) {
   await tab(owner, "details").click();
   const toggle = owner.locator('[data-studio-block="WELCOME"] button[aria-expanded]');
   if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
-  const field = owner.getByLabel("Обращение к гостям");
+  const field = owner.locator("textarea").and(owner.getByLabel("Обращение к гостям"));
   const save = owner.waitForResponse(r => r.url().endsWith(site.api + "/content")
     && r.request().method() === "PATCH" && r.request().postDataJSON().invitationText === text);
   if (revert) await field.fill(text + "!");
@@ -346,7 +356,9 @@ async function full() {
   await editGreeting(photo, photoSite, newText);
   await stage(photo, photoSite, "dirty", true);
   await checkGuest(photoGuest, photoSite, oldPhotoGreeting);
-  await photoGuest.locator("[data-cover-portrait] img").waitFor();
+  const portrait = photoGuest.locator("[data-vowly-block=HERO] [data-layer=strip] img");
+  await portrait.waitFor();
+  assert.ok(await portrait.evaluate(img => img.complete && img.naturalWidth > 0));
   await photo.getByTestId("publish-add-photo").click();
   await uploadCover();
   const restored = await stage(photo, photoSite, "clean");

@@ -1,3 +1,5 @@
+import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
+import { separateCalendar } from "@/invitations/presets";
 import type { ContentBlockCode, WeddingBuilderData } from "@/entities/wedding/model";
 import { blockEnabled } from "./sections";
 
@@ -7,13 +9,18 @@ export function sectionNote(v: WeddingBuilderData, code: ContentBlockCode, previ
   if (!blockEnabled(v, code)) return "Скрыт от гостей";
   if (previewSections?.includes(code)) return null;
   if ((code !== "GALLERY" || v.currentTheme === "EDITORIAL") && previewSections?.includes("POST_WEDDING")) return "Скрыт после свадьбы";
+  if (separateCalendar(v)) {
+    if (code === "MAP" && !guestVenue(v).visible) return "Появится, когда укажете площадку";
+    if (code === "TRANSFER" && !hasTransfer(v)) return "Добавьте детали поездки";
+    if (code === "FAQ" && v.faqItems.length && !v.faqItems.some(answered)) return "Заполните вопрос и ответ";
+  }
   if (code === "GALLERY" && !v.galleryPhotos.length) {
     if (v.currentTheme !== "EDITORIAL") return "Появится с первым фото";
     if (!v.storyText?.trim()) return "Добавьте фото или напишите историю";
   }
   if (code === "FAQ" && !v.faqItems.length) return "Появится с первым вопросом";
   if (code === "COORDINATOR" && !v.coordinatorName.trim()) return "Появится после ввода имени";
-  if (code === "WISHLIST" && !v.wishlistText && !v.wishlistItems.length && !v.noFlowersEnabled) {
+  if (code === "WISHLIST" && !guestWishes(v).visible) {
     return "Добавьте пожелание или подарок";
   }
   return previewSections ? "Не виден в приглашении" : null;

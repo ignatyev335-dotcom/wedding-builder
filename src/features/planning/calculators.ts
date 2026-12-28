@@ -1,4 +1,5 @@
 import type { Values } from "./plan";
+import type { LinkedGroup } from "./guest-plan";
 
 const num = (raw: string | undefined, fallback = 0) => {
   if (raw === undefined) return fallback;
@@ -37,11 +38,13 @@ export function payments(v: Values) {
 }
 
 type Table = { count: number; groups: number[] };
-export function seating(v: Values) {
+export function seating(v: Values, linked: LinkedGroup[] = []) {
   const guests = people(v);
   const seats = num(v.seats, 8);
-  const groups = indices(v, 0).map(id => ({ id, size: num(v["size:" + id]), table: Math.min(100, num(v["table:" + id])),
+  const manual = indices(v, 0).map(id => ({ id, size: num(v["size:" + id]), field: "table:" + id,
     title: v["name:" + id]?.trim() || "Компания " + (id + 1) }));
+  const groups = [...manual, ...linked.map((group, i) => ({ ...group, id: manual.length + i }))]
+    .map(group => ({ ...group, table: Math.min(100, num(v[group.field])) }));
   const together = groups.reduce((s, group) => s + group.size, 0);
   const tables: Table[] = [];
   let warning = !guests ? "Укажите общее число гостей" : !seats ? "Укажите число мест за столом" :
@@ -79,7 +82,7 @@ export function seating(v: Values) {
     }
   }
   if (warning) tables.length = 0;
-  return { guests, seats, groups, warning, tables, spare: tables.length * seats - guests };
+  return { guests, seats, groups, manual, warning, tables, spare: tables.length * seats - guests };
 }
 
 export const standardDay = [

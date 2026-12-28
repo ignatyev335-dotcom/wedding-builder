@@ -23,6 +23,15 @@
   text-decoration:none;
 }
 .shelf svg { color:var(--pz-accent); }
+.shelf summary {
+  border-top:1px solid var(--pz-line);
+  padding-block:14px;
+  cursor:pointer;
+  color:var(--pz-accent);
+  font-weight:500;
+}
+.shelf summary:focus-visible { outline:2px solid var(--pz-accent); }
+.shelf details[open] summary { padding-bottom:0; }
 .shelf small {
   display:flex;
   flex-wrap:wrap;

@@ -1,37 +1,84 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { comparisonDraft, galleryProof } from "./design-proof";
 import d from "./studio-design.module.css";
 
 type Props = {
-  designs:EditorialTheme[];
-  candidate: EditorialTheme;
-  change: (item: EditorialTheme) => void;
+  data: WeddingBuilderData;
+  designs: EditorialTheme[];
+  first: EditorialTheme;
+  selected?: string;
   dismiss: () => void;
-  apply: () => void;
+  apply: (item: EditorialTheme) => boolean;
 };
 
-// An isolated demo has its own wedding store. Browsing never initializes the live draft.
-export function CompareDesigns({ designs, candidate, change, dismiss, apply }: Props) {
+export function CompareDesigns({ data, designs, first, selected, dismiss, apply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
-  const index = designs.findIndex(item=>item.slug===candidate.slug);
-  useEffect(() => {
+  const start = useRef<{ clientX: number; clientY: number } | null>(null);
+  const [index, setIndex] = useState(() => designs.findIndex(item => item.slug === first.slug));
+  const [demo, setDemo] = useState(false);
+  const candidate = designs[index];
+  const chosen = selected === candidate.slug;
+  const proof = galleryProof(data, candidate);
+  useLayoutEffect(() => {
     const node = dialog.current;
     node?.showModal();
     return () => node?.close();
   }, []);
-  const step = (direction:number) => change(designs[(index + direction + designs.length) % designs.length]);
+  const step = (direction: number) => setIndex(i => (i + direction + designs.length) % designs.length);
+  function choose() {
+    if (chosen) return dismiss();
+    if (!apply(candidate)) return;
+    if (demo) setDemo(false);
+    else dismiss();
+  }
 
-  return <dialog ref={dialog} className={d.dialog} aria-labelledby="sample-title" onCancel={dismiss}>
+  return <dialog ref={dialog} className={d.dialog} aria-labelledby="sample-title" onCancel={dismiss}
+    onKeyDown={event => {
+      if (event.defaultPrevented || !(event.target instanceof HTMLElement) ||
+        event.target.closest("article,input,textarea,select")) return;
+      if (event.key === "ArrowLeft") step(-1);
+      if (event.key === "ArrowRight") step(1);
+    }}>
     <header>
       <button type="button" aria-label="Предыдущий шаблон" onClick={()=>step(-1)}><ChevronLeft/></button>
-      <h2 id="sample-title"><small>Пример · {index+1} из {designs.length}</small>{candidate.name}</h2>
+      <h2 id="sample-title" aria-live="polite" aria-atomic="true">
+        <small>{demo ? "Пример" : chosen ? "Выбрано" : "Ваши данные"} · {index+1} из {designs.length}</small>
+        {candidate.name}
+      </h2>
       <button type="button" aria-label="Следующий шаблон" onClick={()=>step(1)}><ChevronRight/></button>
       <button type="button" aria-label="Закрыть пример" onClick={dismiss}><X/></button>
     </header>
-    <iframe key={candidate.slug} title={"Пример: "+candidate.name} src={"/demo/"+candidate.slug+"/preview"} allow="autoplay 'none'"/>
-    <footer><button type="button" className={d.edit} onClick={apply}>Выбрать этот дизайн</button></footer>
+    {demo ? <iframe key={candidate.slug} title={"Пример: "+candidate.name}
+      src={"/demo/"+candidate.slug+"/preview"} allow="autoplay 'none'"/> :
+      <div key={candidate.slug} className={d.fitting} role="region" tabIndex={0} aria-label="Ваше приглашение"
+        onTouchStart={event => {
+          const target = event.target;
+          start.current = event.touches.length === 1 && target instanceof Element &&
+            target.closest('[data-vowly-block="HERO"]') && !target.closest("button,a") ? event.touches[0] : null;
+        }}
+        onTouchCancel={() => { start.current = null; }}
+        onTouchEnd={event => {
+          const from = start.current;
+          start.current = null;
+          if (!from || event.touches.length) return;
+          const end = event.changedTouches[0];
+          const dx = end.clientX - from.clientX;
+          if (Math.abs(dx) > Math.max(50, Math.abs(end.clientY - from.clientY) * 2)) step(dx < 0 ? 1 : -1);
+        }}>
+        {proof.sample && <span className={d.sample}>Демо-фото</span>}
+        <InvitationPreview initial={comparisonDraft(data, proof)} guestPreview/>
+      </div>}
+    <footer>
+      <button type="button" className={d.action} onClick={() => setDemo(!demo)}>
+        {demo ? "Мои данные" : "Полный пример"}
+      </button>
+      <button type="button" className={d.edit} onClick={choose}>{chosen ? "К шаблонам" : "Выбрать дизайн"}</button>
+    </footer>
   </dialog>;
 }

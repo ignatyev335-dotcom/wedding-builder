@@ -99,8 +99,15 @@ try {
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
     }
+    const returnToGallery = async () => {
+      if (mobile) await page.getByRole("button",{name:"К шаблонам",exact:true}).click();
+    };
     if (width===768 || width===1280) {
       await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();
+      const fitting = find("dialog [data-edition=flash] [data-vowly-block=HERO]");
+      await fitting.waitFor();
+      assert.match(await fitting.textContent(), /Александр/i);
+      await page.getByRole("button",{name:"Полный пример",exact:true}).click();
       await page.frameLocator("dialog iframe").locator("[data-edition=flash] [data-vowly-block=TIMELINE]").waitFor({state:"attached"});
       await page.getByRole("button",{name:"Предыдущий шаблон"}).click();
       await page.frameLocator("dialog iframe").locator("[data-edition=iris]").waitFor();
@@ -131,11 +138,13 @@ try {
     }
     if ([320,768,1280].includes(width)) {
       await find('[data-editor-theme="vspyshka"]').click();
+      await returnToGallery();
       await find("[data-save-state=saved]").waitFor();
       const sea = find('[data-editor-theme="more-na-dvoih"]');
       await sea.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
       const before = await sea.boundingBox();
       await sea.click();
+      await returnToGallery();
       await find('[data-editor-theme="more-na-dvoih"][aria-pressed=true]').waitFor();
       await find("[data-save-state=saved]").waitFor();
       assert.ok(Math.abs((await sea.boundingBox()).y-before.y)<2, "Design picker jumped at "+width);
@@ -145,12 +154,14 @@ try {
       assert.equal(await find('[data-editor-theme="in-frame"] [data-invitation-cover=sea]').count(),0);
     }
     await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="barhatny-sezon"]').click();
+    await returnToGallery();
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await page.reload();
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await step("design");
     await find('[data-editor-theme="'+slug+'"]').click();
+    await returnToGallery();
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await step("details");

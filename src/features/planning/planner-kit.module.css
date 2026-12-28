@@ -43,6 +43,19 @@
   background:var(--pz-surface);
 }
 .table small { color:var(--pz-muted); font-size:14px; }
+.guestList { max-height:min(480px,60svh); overflow:auto; padding:4px; }
+.guestList > div {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:end;
+  gap:12px;
+  padding-block:10px;
+  font-size:15px;
+  overflow-wrap:anywhere;
+}
+.guestList > div + div { border-top:1px solid var(--pz-line); }
+.guestList label { min-width:0; }
+.guestList .icon { font-size:22px; }
 .table div { display:flex; flex-wrap:wrap; gap:4px; }
 .table i { width:10px; height:10px; border:1px solid var(--pz-accent); border-radius:50%; }
 .table i[data-filled=true] { background:var(--pz-accent); }

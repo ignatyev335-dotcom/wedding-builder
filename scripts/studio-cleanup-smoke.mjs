@@ -22,25 +22,29 @@ try {
     await page.locator('input[name="partnerTwoName"]').fill("Глеб");
     await page.locator('input[name="weddingDate"]').fill("2031-07-14");
     await page.locator('input[name="acceptedTerms"]').check();
-    await createLegacyFixture(page);
+    await createLegacyFixture(page, undefined, { classic: true });
+    await page.locator('[data-studio-tab="details"]').click();
     const panel = page.locator('[data-studio-page="content"]');
     assert.equal(await panel.getByRole("button",{name:"Тексты и все настройки разделов"}).count(),0,"No second version of the content editor");
     const section = async (code) => {
       const row = panel.locator('[data-studio-block="' + code + '"]');
-      const toggle = row.getByRole("button").first();
+      const toggle = row.locator("button[aria-expanded]").first();
       if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
       return row;
     };
-    await (await section("WELCOME")).getByText("Готовые тексты", {exact:true}).click();
-    assert.equal(await panel.getByLabel("Обращение к гостям").count(),1);
-    const invitation = panel.getByLabel("Обращение к гостям");
+    await (await section("WELCOME")).getByText("Подобрать текст", {exact:true}).click();
+    const invitation = panel.locator("textarea").and(panel.getByLabel("Обращение к гостям"));
+    assert.equal(await invitation.count(),1);
     const previousText = await invitation.inputValue();
-    await panel.getByLabel("Настроение текста").selectOption("funny");
-    const sample = await panel.locator("[data-ready-text]").textContent();
+    const texts = panel.locator("dialog[open]");
+    await texts.locator("select").selectOption("funny");
+    const option = texts.locator("[data-ready-text]").first();
+    const sample = await option.textContent();
+    await option.click();
     assert.equal(await invitation.inputValue(),previousText,"browsing samples does not replace the draft");
-    await panel.getByRole("button",{name:"Вставить текст",exact:true}).click();
+    await texts.getByRole("button",{name:"Заменить текст",exact:true}).click();
     assert.equal(await invitation.inputValue(),sample);
-    await panel.getByRole("button",{name:"Отменить замену",exact:true}).click();
+    await panel.getByRole("button",{name:"Вернуть свой текст",exact:true}).click();
     assert.equal(await invitation.inputValue(),previousText);
     await (await section("WISHLIST")).getByText("Список подарков и ссылки", {exact:true}).click();
     await panel.getByRole("button",{name:"Добавить подарок"}).click();
@@ -50,13 +54,15 @@ try {
     await (await section("DRESS_CODE")).getByText("Палитры и примеры образов",{exact:true}).click();
     await panel.getByRole("button",{name:"Пыльная роза"}).click();
     assert.equal(await panel.getByLabel("Цвет 1",{exact:true}).count(),1);
+    const show = panel.locator('[data-block-switch="COORDINATOR"]');
+    if (await show.getAttribute("aria-checked") === "false") await show.click();
     const coordinator = await section("COORDINATOR");
     await coordinator.getByLabel("Имя координатора").fill("Анна");
     await coordinator.getByLabel("Телефон", {exact:true}).fill("8 (999) 123-45-67");
     assert.equal(await coordinator.getByLabel("Должность").count(),1);
     assert.equal(await coordinator.locator("details").count(),0);
     assert.equal(await coordinator.getByLabel(/WhatsApp|Telegram/).count(),0);
-    assert.deepEqual(await page.locator("#studio-preview .coordinator-actions a").evaluateAll(links => links.map(a=>a.getAttribute("href"))),
+    assert.deepEqual(await page.locator('#studio-preview a:is([href^="tel:"],[href^="sms:"])').evaluateAll(links => links.map(a=>a.getAttribute("href"))),
       ["tel:+79991234567", "sms:+79991234567"]);
     const map = await section("MAP");
     assert.equal(await page.locator('input[name="venueName"]').count(),1);
@@ -97,7 +103,7 @@ try {
       assert.ok(await advanced.evaluate(el=>el.scrollWidth <= el.clientWidth + 1),id);
     }
     if (shots) await page.screenshot({path:shots + "/" + width + "-advanced.jpg"});
-    await page.locator('[data-studio-tab="content"]').click();
+    await page.locator('[data-studio-tab="details"]').click();
     await (await section("RSVP")).getByRole("button",{name:"Настроить анкету гостей"}).click();
     const guest = page.locator('[data-studio-page="guests"]');
     await guest.locator('#guest-rsvp').waitFor();

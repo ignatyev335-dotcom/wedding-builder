@@ -1,3 +1,4 @@
+import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
 import { defaultThanks, legacyThanks, cleanHeadings, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
 import { designOrder, separateCalendar, timerTitle } from "@/invitations/presets";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
@@ -15,8 +16,10 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   guest: PersonalizedGuest | null, question: string, after: boolean, demo: boolean): Invitation {
   const { platformContent: platform, moduleVisibility: on, hiddenBlocks: hidden } = d;
   const schedule = d.timelineEvents.filter(event => event.title.trim()).map(({time,title,icon})=>({time,title,icon}));
-  const faq = d.faqItems.filter(item => item.question.trim() || item.answer.trim()).map(({question,answer})=>({question,answer}));
-  const flowers = d.noFlowersEnabled ? d.noFlowersText : "";
+  const current = separateCalendar(d);
+  const venue = guestVenue(d);
+  const faq = d.faqItems.filter(item => current ? answered(item) : item.question.trim() || item.answer.trim()).map(({question,answer})=>({question,answer}));
+  const wishes = current ? guestWishes(d) : { text:d.wishlistText, flowers:d.noFlowersEnabled ? d.noFlowersText : "", items:d.wishlistItems };
   const story = d.currentTheme === "EDITORIAL" && !after && !hidden?.includes("GALLERY") ? d.storyText?.trim() : undefined;
   const visible: Record<StudioChapter, boolean> = {
     WELCOME: platform.greetingEnabled && !hidden?.includes("WELCOME"),
@@ -25,9 +28,9 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     COUNTDOWN: on.COUNTDOWN && !!ceremonyStart(d.weddingDate,d.ceremonyTime),
     TIMELINE: platform.timelineEnabled && on.TIMELINE && schedule.length > 0,
     DRESS_CODE: platform.dressCodeEnabled && on.DRESS_CODE && !!(d.colorPalette.length || d.dressMoodboard.length),
-    MAP: platform.mapEnabled && on.MAP,
-    TRANSFER: on.TRANSFER,
-    WISHLIST: !hidden?.includes("WISHLIST") && !!(d.wishlistText || flowers || d.wishlistItems.length),
+    MAP: platform.mapEnabled && on.MAP && (!current || venue.visible),
+    TRANSFER: on.TRANSFER && (!current || hasTransfer(d)),
+    WISHLIST: !hidden?.includes("WISHLIST") && !!(wishes.text || wishes.flowers || wishes.items.length),
     COORDINATOR: !hidden?.includes("COORDINATOR") && !!d.coordinatorName.trim(),
     FAQ: !hidden?.includes("FAQ") && faq.length > 0,
     RSVP: platform.rsvpEnabled && on.RSVP,
@@ -56,14 +59,14 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     headings: cleanHeadings(d.blockHeadings),
     greeting: guest?.salutation || names || d.blockHeadings?.WELCOME?.trim() || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
     message: d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",
-    countdown: separateCalendar(d) ? timerTitle(d.countdownTitle) : d.countdownTitle || "До нашей встречи",
+    countdown: current ? timerTitle(d.countdownTitle) : d.countdownTitle || "До нашей встречи",
     gallery: !thankYouOnly && visible.GALLERY ? d.galleryPhotos : [],
     storyText: story || undefined,
     schedule, faq, question,
-    venue: { name:d.venueName, address:d.venueAddress, photo:d.venuePhoto },
+    venue: { name:current ? venue.name : d.venueName, address:current ? venue.address : d.venueAddress, photo:d.venuePhoto },
     travel: { time:d.transferTime, from:d.transferMeetingPoint, details:d.transferDescription },
     dress: { colors:d.colorPalette, photos:d.dressMoodboard },
-    wishes: { text:d.wishlistText, flowers, gifts:d.wishlistItems.map(item=>({
+    wishes: { text:wishes.text, flowers:wishes.flowers, gifts:wishes.items.map(item=>({
       title:item.title || "Подарок", href:giftDestination(item,d.giftPaymentLink),
     })) },
     contact: { name:d.coordinatorName, role:d.coordinatorRole, text:d.coordinatorText?.trim(), photo:d.coordinatorPhoto,

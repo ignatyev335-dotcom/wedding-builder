@@ -19,7 +19,7 @@ function disposableDatabase() {
 // Exercise compatibility without adding a way to opt out of tiers to the app.
 // Only the initial owner of a synthetic project created by this very action can
 // seed the unmarked historical format. No project ID is accepted as an argument.
-export async function createLegacyFixture(page, submit = () => page.getByTestId("create-invitation").click()) {
+export async function createLegacyFixture(page, submit = () => page.getByTestId("create-invitation").click(), { classic = false } = {}) {
   const datasourceUrl = disposableDatabase();
   const start = new URL(page.url());
   assert.ok(["http:", "https:"].includes(start.protocol) && loopback.has(start.hostname)
@@ -65,6 +65,8 @@ export async function createLegacyFixture(page, submit = () => page.getByTestId(
     const row = await db.weddingData.findFirstOrThrow({ where, select: { customContent: true } });
     const { designPolicy, ...legacy } = JSON.parse(row.customContent);
     assert.equal(designPolicy, "TEMPLATE_TIERS");
+    // Classic projects predate both the template policy and fixed artwork editions.
+    if (classic) delete legacy.photoComposer;
     const changed = await db.weddingData.updateMany({
       where: { ...where, customContent: row.customContent }, data: { customContent: JSON.stringify(legacy) },
     });

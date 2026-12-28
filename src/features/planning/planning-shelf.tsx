@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Calculator, ListChecks, Palette, Wine, Cake, Bus, Camera, Clock, Utensils, Armchair, CalendarDays, MapPin, LayoutGrid } from "lucide-react";
 import { localKey, planLabel, swatches, type Plans, type Tool, type Values } from "./plan";
+import { guestToolKeys, guestTools, planHref } from "./guest-plan";
 import s from "./shelf.module.css";
 
 const entries = [
@@ -50,12 +51,33 @@ export function usePlans() {
   return { plans, status, owner };
 }
 
-export function PlanningShelf() {
+type Project = { id: string; accepted: number; forms: number; meals: number; drinks: number; transfer: number };
+
+function ProjectLinks({ project }: { project: Project }) {
+  const { id, accepted, forms, meals, drinks, transfer } = project;
+  const hints = {
+    seating: "По именам · мест: " + accepted, drinks: "Анкет с выбором: " + drinks + " из " + forms,
+    menu: "Выбрали блюдо: " + meals + " из " + accepted, budget: "Гостей за столом: " + accepted,
+    transfer: "Заявок: " + transfer,
+  };
+  return <>
+    <p>{accepted ? "По ответам на это приглашение. Перед переносом вы увидите, что изменится." :
+      "Пока нет подтверждений. Можно начать вручную и добавить ответы позже."}</p>
+    {guestToolKeys.map(key => {
+      const Icon = entries.find(([slug]) => slug === key)![2];
+      return <a key={key} href={planHref(id, key)}>
+        <Icon size={20} aria-hidden/><span>{guestTools[key]}{accepted > 0 && <small>{hints[key]}</small>}</span>
+        <ArrowUpRight size={16} aria-hidden/>
+      </a>;
+    })}
+  </>;
+}
+
+export function PlanningShelf({ project }: { project?: Project }) {
   const { plans, status } = usePlans();
   const started = entries.filter(([tool]) => Object.keys(plans[tool]?.values ?? {}).length);
   const visible = started.length ? started : entries.slice(0, 4);
-  return <aside className={s.shelf} id="planning">
-    <h2>Подготовка к свадьбе</h2>
+  const general = <>
     <p>{status === "account" ? "Ваши расчёты и планы" : status === "guest" ? "Без входа доступны только на этом устройстве." :
       status === "error" ? "Не удалось загрузить результаты. Обновите страницу." : "Загружаем…"}</p>
     {visible.map(([key, title, Icon]) => {
@@ -68,5 +90,15 @@ export function PlanningShelf() {
       </a>;
     })}
     <Link prefetch={false} href="/tools"><LayoutGrid size={20} aria-hidden/><span>Все инструменты</span><ArrowUpRight size={16} aria-hidden/></Link>
+  </>;
+  return <aside className={s.shelf} id="planning">
+    <h2>Подготовка к свадьбе</h2>
+    {project ? <>
+      <ProjectLinks project={project}/>
+      <details>
+        <summary>Планы без привязки к приглашению</summary>
+        {general}
+      </details>
+    </> : general}
   </aside>;
 }

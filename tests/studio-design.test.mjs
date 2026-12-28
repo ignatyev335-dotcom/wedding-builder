@@ -12,8 +12,73 @@ registerHooks({
 });
 const { useWeddingStore: store } = await import("@/features/constructor/model/wedding-store");
 const { editorContent } = await import("@/features/constructor/lib/persist-site-extras");
-const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+const { editorialThemes, selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { makeEditorialDemo } = await import("@/features/onboarding/lib/editorial-demo");
+const { galleryProof, comparisonDraft } = await import("@/features/studio/design-proof");
+const { editionForSlug, rendererFor } = await import("@/invitations/registry");
+
+test("studio fits every current template to the couple without changing the saved design", () => {
+  const draft = { ...makeEditorialDemo(editorialThemes[1]), siteId:"fitting", partnerOneName:"Эрик",
+    partnerTwoName:"Агата", weddingDate:"2033-06-08", heroImageDesktop:"/wide.jpg", heroImageMobile:"/phone.jpg",
+    coverPhoto:null, templateLayouts:{SEA:{phone1:{names:{size:91}}}},
+    photoComposer:{edition:"SCARF", cropMobile:{x:.25,y:.75,zoom:1.6}, colorPhotos:true} };
+  const before = structuredClone(draft);
+  assert.equal(selectableEditorialThemes.length,16);
+  for (const item of selectableEditorialThemes) {
+    const proof = galleryProof(draft, item);
+    const { card } = proof;
+    const edition = editionForSlug(item.slug);
+    assert.equal(card.photoComposer.edition, edition);
+    assert.equal(card.photo, edition === "KADR" ? "/wide.jpg" : "/phone.jpg", item.slug);
+    assert.deepEqual(card.photoComposer.cropMobile, draft.photoComposer.cropMobile);
+    assert.equal(card.photoComposer.colorPhotos, true);
+    assert.equal(proof.sample, false);
+    assert.deepEqual([card.partnerOneName,card.partnerTwoName,card.weddingDate], ["Эрик","Агата","2033-06-08"]);
+    const preview = comparisonDraft(draft, proof);
+    assert.equal(rendererFor(preview), edition === "MINIMAL" ? "duet" : edition.toLowerCase());
+    assert.equal(preview.photoComposer, card.photoComposer);
+    assert.equal(preview.invitationText, draft.invitationText);
+    if (edition === "SEA") {
+      assert.equal(card.templateLayout, draft.templateLayouts.SEA);
+      assert.equal(preview.photoComposer.seaEdition, "PIER");
+    }
+    if (edition === "FLASH") assert.equal(preview.photoComposer.flashEdition, "LAB");
+  }
+  assert.deepEqual(draft, before);
+});
+
+test("only required portraits get a labelled sample, confined to the comparison", () => {
+  const draft = { ...makeEditorialDemo(editorialThemes[1]), siteId:"empty", heroImageDesktop:null,
+    heroImageMobile:null, coverPhoto:"/vowly/editorial-couple.webp", stripPhotos:[] };
+  const before = editorContent(draft);
+  const samples = [];
+  for (const item of selectableEditorialThemes) {
+    const proof = galleryProof(draft, item);
+    if (proof.sample) samples.push(item.slug);
+    assert.equal(Boolean(proof.card.photo), proof.sample);
+    const preview = comparisonDraft(draft, proof);
+    assert.equal(preview.heroImageDesktop, proof.card.photo);
+    assert.equal(preview.coverPhoto, null);
+    assert.equal(preview.partnerOneName, draft.partnerOneName);
+  }
+  assert.deepEqual(samples, ["in-frame","more-na-dvoih","vspyshka"]);
+  assert.deepEqual(editorContent(draft), before);
+});
+
+test("the strip matches the editor's frame order, separate crops and pinned layout", () => {
+  const item = selectableEditorialThemes.find(theme => theme.slug === "eshche-kadr");
+  const draft = { ...makeEditorialDemo(item), heroImageDesktop:null, heroImageMobile:"/mobile.jpg",
+    coverPhoto:"/one.jpg", stripPhotos:["/two.jpg","/three.jpg"], templateLayout:{phone3:{}},
+    photoComposer:{edition:"KADR", stripCrops:[{x:0,y:.5},{x:1,y:0,zoom:2},{x:.5,y:1,fit:"CONTAIN"}]} };
+  const proof = galleryProof(draft, item);
+  assert.equal(proof.card.templateLayout, draft.templateLayout);
+  assert.deepEqual(proof.frames, [
+    {url:"/one.jpg",position:"0% 50%",zoom:1,fit:"cover"},
+    {url:"/two.jpg",position:"100% 0%",zoom:2,fit:"cover"},
+    {url:"/three.jpg",position:"50% 100%",zoom:1,fit:"contain"},
+  ]);
+  assert.deepEqual(comparisonDraft(draft,proof).stripPhotos, draft.stripPhotos);
+});
 
 test("changing a layout only replaces the template, never the explicit palette, photos, controls or guest answers", () => {
   const draft = makeEditorialDemo(editorialThemes[0]);

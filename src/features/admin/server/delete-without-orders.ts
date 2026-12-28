@@ -1,3 +1,4 @@
+import { guestToolKeys, planPrefix } from "@/features/planning/guest-plan";
 import { prisma } from "@/lib/prisma";
 
 type Target = { userId: string } | { siteId: string };
@@ -36,6 +37,8 @@ export function deleteWithoutOrders(target: Target) {
     if ("userId" in target) {
       await tx.user.delete({ where: { id: target.userId }, select: { id: true } });
     } else {
+      const keys = guestToolKeys.map(tool => planPrefix(target.siteId) + tool);
+      await tx.planningTool.deleteMany({ where: { tool: { in: keys } } });
       await tx.weddingSite.delete({ where: { id: target.siteId }, select: { id: true } });
     }
     return "deleted";

@@ -6,7 +6,7 @@ export type Step = typeof steps[number];
 export type Target = { block: EditableBlock };
 export type Screen =
   | { step:"design"; area:DesignSection; from?:"publish" }
-  | { step:"details"; target?:Target; tool?:"after" | "gallery" | "media" }
+  | { step:"details"; target?:Target; from?:"publish"; tool?:"after" | "gallery" | "media" }
   | { step:"guests"; area?:GuestSection }
   | { step:"publish" };
 
@@ -40,13 +40,14 @@ export function nextScreen(screen:Screen, needsPhoto:boolean, tools:readonly Des
   switch(screen.step) {
     case "design":
       if (screen.area==="cover" && screen.from==="publish")
-        return {screen:{step:"publish"},label:"Вернуться к публикации"};
+        return {screen:{step:"publish"},label:"К публикации"};
       if (screen.area==="templates" && tools.includes("cover"))
         return {screen:{step:"design",area:"cover"},label:needsPhoto ? "Добавить фото" : "К обложке"};
       if (screen.area!=="music" && tools.includes("music"))
         return {screen:{step:"design",area:"music"},label:"К музыке"};
       return {screen:{step:"details"},label:"К деталям свадьбы"};
-    case "details": return screen.tool
+    case "details": return screen.from==="publish"
+      ? {screen:{step:"publish"},label:"К публикации"} : screen.tool
       ? {screen:{step:"details",target:screen.tool==="gallery"?{block:"GALLERY"}:undefined},label:"К деталям свадьбы"}
       : {screen:{step:"guests"},label:"К гостям"};
     case "guests": return {screen:{step:"publish"},label:"К публикации"};

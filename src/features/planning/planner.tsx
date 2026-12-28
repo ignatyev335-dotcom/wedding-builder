@@ -11,6 +11,7 @@ import { settlement, deadline } from "./math";
 import { localKey, estimate, rub, shopping, tasks, palettes, swatches, planLabel, type Tool, type Values, type Saved } from "./plan";
 import { readDraft, usePlans } from "./planning-shelf";
 import { Copy } from "./copy";
+import { linkedGroups, type Source } from "./guest-plan";
 import s from "./planning.module.css";
 
 const widgets = {
@@ -26,10 +27,22 @@ export function Planner({ tool }: { tool: Tool }) {
     guests={plans.budget?.values[1]}/>;
 }
 
-function ResultLink({ tool, values }: { tool: Tool; values: Values }) {
+export function ProjectFields({ source, values, update }: Form & { source: Source }) {
+  const linked = linkedGroups(source, values);
+  const Widget = widgets[source.tool];
+  return <>
+    <ResultLink tool={source.tool} values={values} linked={linked}/>
+    <div className={s.workspace}>
+      {source.tool === "seating" ? <Seating values={values} update={update} linked={linked}/> :
+        <Widget values={values} update={update}/>}
+    </div>
+  </>;
+}
+
+function ResultLink({ tool, values, linked }: { tool: Tool; values: Values; linked?: ReturnType<typeof linkedGroups> }) {
   if (tool === "palette") return null;
   return <a className={s.live} href="#plan-result" aria-live="polite">
-    {planLabel(tool, values, true)}
+    {planLabel(tool, values, true, linked)}
     <ArrowDown size={18} aria-hidden/>
   </a>;
 }

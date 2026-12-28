@@ -1,9 +1,10 @@
+import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
 import type {
   CrewTimingItem,
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { studioDefaults } from "@/invitations/presets";
+import { separateCalendar, studioDefaults } from "@/invitations/presets";
 import { cleanHeadings, galleryPositions, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber, coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
@@ -40,10 +41,17 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   const venuePhoto = media(data.venuePhoto);
   const defaults = studioDefaults(data);
   const hidden = new Set(defaults.hiddenBlocks ?? data.hiddenBlocks ?? []);
-  const flags = data.moduleVisibility;
+  const current = separateCalendar(data);
+  const venue = guestVenue(data);
+  const flags = current ? { ...data.moduleVisibility,
+    MAP: data.moduleVisibility.MAP && venue.visible,
+    TRANSFER: data.moduleVisibility.TRANSFER && hasTransfer(data),
+  } : data.moduleVisibility;
+  const faq = current ? data.faqItems?.filter(answered) ?? [] : data.faqItems;
   const platform = data.platformContent;
   const map = flags.MAP && platform.mapEnabled;
-  const gifts = !hidden.has("WISHLIST");
+  const wishes = guestWishes(data);
+  const gifts = !hidden.has("WISHLIST") && (!current || wishes.visible);
   const contact = !hidden.has("COORDINATOR") && typeof data.coordinatorName === "string" && data.coordinatorName.trim();
   const after = data.postWeddingAutoEnabled;
   // Titles belong to the same visibility boundary as their chapter's content.
@@ -58,7 +66,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     DRESS_CODE: flags.DRESS_CODE && platform.dressCodeEnabled,
     WISHLIST: gifts && !!(data.wishlistText || data.wishlistItems?.length || (data.noFlowersEnabled && data.noFlowersText)),
     COORDINATOR: !!contact,
-    FAQ: !hidden.has("FAQ") && !!data.faqItems?.some(item => item.question.trim() || item.answer.trim()),
+    FAQ: !hidden.has("FAQ") && !!faq?.some(item => item.question.trim() || item.answer.trim()),
     RSVP: flags.RSVP && platform.rsvpEnabled,
     POST_WEDDING: !!after,
     FOOTER: !hidden.has("FOOTER") && data.currentTheme === "EDITORIAL" && !!data.photoComposer?.edition,
@@ -94,8 +102,8 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     partnerTwoName: data.partnerTwoName,
     weddingDate: data.weddingDate,
     ceremonyTime: data.ceremonyTime,
-    venueName: map ? data.venueName : "",
-    venueAddress: map ? data.venueAddress : "",
+    venueName: map ? (current ? venue.name : data.venueName) : "",
+    venueAddress: map ? (current ? venue.address : data.venueAddress) : "",
     ...(map && isCoverPhoto(venuePhoto) && { venuePhoto }),
     ...(showTitle.FOOTER && (composer?.edition === "FLASH" || composer?.seaEdition === "PIER") && isFooterPhoto(data.footerPhoto)
       && { footerPhoto: data.footerPhoto }),
@@ -148,7 +156,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
       { galleryFocus: galleryPositions(data.galleryPhotos, data.galleryFocus) }),
     ...(story && { storyText: story }),
     dressMoodboard: flags.DRESS_CODE && platform.dressCodeEnabled ? photos(data.dressMoodboard) : [],
-    faqItems: hidden.has("FAQ") ? [] : data.faqItems,
+    faqItems: hidden.has("FAQ") ? [] : faq,
     giftPaymentLink: gifts ? data.giftPaymentLink : "",
     giftQrCode: gifts ? data.giftQrCode : null,
     coordinatorName: contact ? data.coordinatorName : "",
@@ -163,7 +171,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     language: data.language,
     invitationText: platform.greetingEnabled && !hidden.has("WELCOME") ? data.invitationText : "",
     wishlistText: gifts ? data.wishlistText : "",
-    wishlistItems: gifts ? data.wishlistItems : [],
+    wishlistItems: gifts ? (current ? wishes.items : data.wishlistItems) : [],
     noFlowersEnabled: gifts && data.noFlowersEnabled,
     noFlowersText: gifts && data.noFlowersEnabled ? data.noFlowersText : "",
     transferDescription: flags.TRANSFER ? data.transferDescription : "",
