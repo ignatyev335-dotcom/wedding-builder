@@ -66,7 +66,7 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
         <a href="#templates">Приглашения</a><Link href="/articles" prefetch={false}>Статьи</Link><Link href="/tools" prefetch={false}>Инструменты</Link>
       </nav>
       <Link className="account" href="/dashboard" prefetch={false} aria-label="Личный кабинет">
-        <UserRound aria-hidden/><span><span className="full-label">Личный </span>кабинет</span>
+        <UserRound aria-hidden/>Личный кабинет
       </Link>
       <button className="menu" aria-label="Меню" aria-expanded={open} onClick={()=>toggle(!open)}>{open?<X/>:<Menu/>}</button>
     </header>

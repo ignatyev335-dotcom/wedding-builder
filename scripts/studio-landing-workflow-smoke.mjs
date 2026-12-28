@@ -20,6 +20,7 @@ try {
     assert.equal(await header.locator("nav").getByText("Инструменты").getAttribute("href"), "/tools");
     const account = header.getByRole("link", {name:"Личный кабинет"});
     assert.equal(await account.getAttribute("href"), "/dashboard");
+    assert.equal((await account.innerText()).trim(), "Личный кабинет");
     assert.ok((await account.boundingBox()).height >= 44);
     const trial = page.locator("#trial");
     const closing = page.locator(".last");
