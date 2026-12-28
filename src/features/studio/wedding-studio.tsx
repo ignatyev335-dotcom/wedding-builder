@@ -102,6 +102,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const availableDesign = availableDesignTools(edition, designTheme, artwork);
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
+  const collection = tab === "design" && design === "templates" && !expanded;
   const step = expanded ? "preview" : screen.step === "details" ? "details" : tab !== "design" ? tab
     : design === "cover" && coverTool === "text" ? "text" : design;
   const {ready,sync} = useSession(initialData,visualPreview,step);
@@ -311,7 +312,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   return (
     <StudioCoverDeviceContext.Provider value={coverMode}>
       <GalleryEditor.Provider value={tab === "media" && designTheme === "EDITORIAL" ? {selection, select} : null}>
-      <main className={`${s.studio} ${polish.shell} ${a.shell}`} data-step={screen.step} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}
+      <main className={`${s.studio} ${polish.shell} ${a.shell}`} data-collection={collection || undefined} data-step={screen.step} data-vowly-studio="ready" data-native-scroll={!visualPreview ? "true" : undefined} data-full={expanded} data-editing={quick} data-guests={guests}
         onPlayCapture={event => {
           event.currentTarget.querySelectorAll("audio").forEach(track => {
             if (track !== event.target && !track.paused) track.pause();
@@ -400,7 +401,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               </div>
             </div>
             {next && !expanded && (!tool || next.screen.step==="publish") && <div className={a.footer}>
-              {!guests && <button className={a.pull} type="button" data-preview-pull aria-label="Просмотр приглашения" aria-controls="studio-preview"
+              {!guests && !collection && <button className={a.pull} type="button" data-preview-pull aria-label="Просмотр приглашения" aria-controls="studio-preview"
                 onPointerDown={beginSlide} onPointerUp={finishSlide} onLostPointerCapture={()=>{grip.current=null}}
                 onClick={event=>openPreview(undefined,event.currentTarget)}>
                 Просмотр
@@ -410,7 +411,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               }}>{next.label}<ArrowRight size={18}/></button>
             </div>}
           </section>
-          {!guests && <PreviewSurface view={view} expanded={expanded} quick={quick} interactive={interactive}
+          {!guests && <PreviewSurface collection={collection} view={view} expanded={expanded} quick={quick} interactive={interactive}
             togglePicking={canPick ? () => { finishQuick(); setPicking(!picking); } : undefined}
             picking={picking} bookMode={bookMode} after={tab==="after"} intro={playVillaIntro} free={edition==="free"}
             closePreview={closePreview} editSection={editSection} openCover={()=>openDesign("cover")}/>}

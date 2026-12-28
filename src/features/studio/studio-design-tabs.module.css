@@ -62,3 +62,12 @@
   .tabs button { min-height: 44px; }
   .tabs svg { display: none; }
 }
+
+.tabs[data-tab-count="3"] button { flex-direction: row; font-size: clamp(13px, 3.65cqi, 17px); gap: 6px; }
+.tabs[data-tab-count="3"] [data-design-tab="templates"] svg { display: none; }
+@media (min-width:880px) {
+  .rail { padding-top: clamp(8px,2.4vh,24px); }
+}
+@media (max-width:879px) {
+  .tabs[data-tab-count="3"] button { min-height: 50px; }
+}

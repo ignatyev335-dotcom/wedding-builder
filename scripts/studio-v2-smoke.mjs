@@ -99,11 +99,58 @@ try {
     if (edition==="svet") {
       assert.equal(await find("[data-edition=svet] [data-vowly-block=HERO] img").count(),0);
     }
-    const returnToGallery = async () => {
-      if (mobile) await page.getByRole("button",{name:"К шаблонам",exact:true}).click();
+    const pick = async target => {
+      if (!mobile) return find('[data-editor-theme="'+target+'"]').click();
+      const names = await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(el=>el.dataset.editorTheme));
+      const active = find("[data-editor-theme][aria-pressed=true]");
+      const current = names.indexOf(await active.getAttribute("data-editor-theme"));
+      const n = (names.indexOf(target) - current + names.length) % names.length;
+      for (let i=0; i<Math.min(n,names.length-n); i++) {
+        await active.press(n > names.length/2 ? "ArrowLeft" : "ArrowRight");
+      }
+      await find('[data-editor-theme="'+target+'"][aria-pressed=true]').waitFor();
+      assert.equal(await find("dialog[open]").count(),0);
     };
+    if (width === 320) {
+      const touch = await page.context().newCDPSession(page);
+      const send = (type,x,y) => touch.send("Input.dispatchTouchEvent", {
+        type, touchPoints: x == null ? [] : [{x,y}]
+      });
+      const swipe = async (dx,dy=0,cancel=false) => {
+        await send("touchStart",160,275);
+        for (let i=1;i<=5;i++) await send("touchMove",160+dx*i/5,275+dy*i/5);
+        await send(cancel ? "touchCancel" : "touchEnd");
+      };
+      await swipe(8,80);
+      await swipe(-88,0,true);
+      await swipe(-12);
+      await find('[data-editor-theme=in-frame][aria-pressed=true]').waitFor();
+      await swipe(-105);
+      await find('[data-editor-theme=more-na-dvoih][aria-pressed=true]').waitFor();
+      assert.equal(await find("dialog[open]").count(),0);
+      await find("[data-save-state=saved]").waitFor();
+      await page.reload();
+      await find('[data-editor-theme=more-na-dvoih][aria-pressed=true]').waitFor();
+      await swipe(105);
+      await find('[data-editor-theme=in-frame][aria-pressed=true]').waitFor();
+      await page.getByRole("button",{name:/Вернуть шаблон/}).click();
+      await find('[data-editor-theme=more-na-dvoih][aria-pressed=true]').waitFor();
+      await page.setViewportSize({width:844,height:390});
+      const farCard = find('[data-offset="2"]');
+      const farTheme = await farCard.getAttribute("data-editor-theme");
+      await farCard.tap();
+      await find('[data-editor-theme="'+farTheme+'"][aria-pressed=true]').waitFor();
+      await page.setViewportSize({width,height:844});
+      await pick("more-na-dvoih");
+    }
     if (width===768 || width===1280) {
-      await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();
+      if (mobile) {
+        await page.getByRole("button",{name:"Сравнить",exact:true}).click();
+        const prev = page.getByRole("button",{name:"Предыдущий шаблон"});
+        const names = await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(el=>el.dataset.editorTheme));
+        const steps = (names.indexOf(slug) - names.indexOf("vspyshka") + names.length) % names.length;
+        for (let i=0;i<steps;i++) await prev.click();
+      } else await page.getByRole("button",{name:"Смотреть шаблон «Вспышка»"}).click();
       const fitting = find("dialog [data-edition=flash] [data-vowly-block=HERO]");
       await fitting.waitFor();
       assert.match(await fitting.textContent(), /Александр/i);
@@ -133,35 +180,33 @@ try {
         await page.waitForFunction(()=>document.querySelector("#studio-preview article[data-edition]").getBoundingClientRect().width<=innerWidth+1);
       }
       await devices.getByText("Телефон").click();
-      assert.ok(await artboard.evaluate(el=>el.clientWidth<=460));
+      if (mobile) assert.ok(await artboard.evaluate(el=>el.clientWidth<=460));
+      else await find("#studio-preview [data-print]").waitFor();
       if (mobile) await find('[data-preview-toggle][aria-expanded=true]').click();
     }
     if ([320,768,1280].includes(width)) {
-      await find('[data-editor-theme="vspyshka"]').click();
-      await returnToGallery();
+      await pick("vspyshka");
       await find("[data-save-state=saved]").waitFor();
       const sea = find('[data-editor-theme="more-na-dvoih"]');
-      await sea.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
-      const before = await sea.boundingBox();
-      await sea.click();
-      await returnToGallery();
+      if (!mobile) await sea.evaluate(el=>el.scrollIntoView({block:"center",behavior:"instant"}));
+      const anchor = mobile ? find("[data-studio-next]") : sea;
+      const before = await anchor.boundingBox();
+      await pick("more-na-dvoih");
       await find('[data-editor-theme="more-na-dvoih"][aria-pressed=true]').waitFor();
       await find("[data-save-state=saved]").waitFor();
-      assert.ok(Math.abs((await sea.boundingBox()).y-before.y)<2, "Design picker jumped at "+width);
+      assert.ok(Math.abs((await anchor.boundingBox()).y-before.y)<2, "Design picker jumped at "+width);
     }
     if (edition==="sea") {
       assert.equal(await find('[data-editor-theme="more-na-dvoih"] [data-invitation-cover=sea]').count(),1);
       assert.equal(await find('[data-editor-theme="in-frame"] [data-invitation-cover=sea]').count(),0);
     }
-    await find(other==="duet" ? '[data-editor-theme="in-frame"]' : '[data-editor-theme="barhatny-sezon"]').click();
-    await returnToGallery();
+    await pick(other==="duet" ? "in-frame" : "barhatny-sezon");
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await page.reload();
     await find("[data-edition="+other+"]").waitFor({state:"attached"});
     await step("design");
-    await find('[data-editor-theme="'+slug+'"]').click();
-    await returnToGallery();
+    await pick(slug);
     await find("[data-edition="+edition+"]").waitFor({state:"attached"});
     await find("[data-save-state=saved]").waitFor();
     await step("details");

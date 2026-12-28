@@ -4,24 +4,23 @@ import { studioScrollPort } from "./studio-scroll-port";
 import {
   ArrowLeftRight, ArrowRight, Check, Eye, Undo2,
 } from "lucide-react";
-import { type CSSProperties, useContext, useRef, useState } from "react";
+import { useContext, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import type { ThemeCode } from "@/entities/wedding/model";
 import { archivedDesign, canSelectTemplate, fixedSlug, editionForSlug } from "@/invitations/registry";
-import { centeredCrop, cropFit, cropPosition, cropZoom, type PhotoComposer } from "@/features/constructor/lib/photo-composer";
+import { type PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { MusicPanel } from "@/features/constructor/ui/music-panel";
-import { InvitationCover } from "@/features/constructor/ui/theme/invitation-cover";
-import { Poster } from "@/invitations/kadr/card";
-import kadr from "@/invitations/kadr/kadr.module.css";
+import { DesignThumbnail } from "./design-thumbnail";
+import { DesignCarousel } from "./design-carousel";
 import { CollectionContext } from "./collection-context";
 import { MediaPanel } from "./panels/media-panel";
 import {
   editorialThemes, isPhotoTheme, themesFor, type EditorialTheme,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns } from "./compare-designs";
-import { composerForDesign, designPortrait, galleryProof, type GalleryProof } from "./design-proof";
+import { composerForDesign, designPortrait, galleryProof } from "./design-proof";
 import { PhotoComposerEditor } from "./photo-composer-editor";
 import type { LookSnapshot } from "./photo-looks";
 import { type DesignEdition, type DesignSection, type StudioTab } from "./sections";
@@ -48,32 +47,16 @@ type Props = {
   previewIntro?: (button: HTMLElement) => void;
 };
 
-function DesignThumbnail({ proof }: { proof: GalleryProof }) {
-  const { card, frames, sample } = proof;
-  const strip = card.photoComposer.edition === "KADR";
-  const crop = !strip && card.photo && !sample ? card.photoComposer.cropMobile ?? centeredCrop : undefined;
-  // The unwrapped photo in a minimal card must not grow over the names below it.
-  const inset = (fraction: number) => fraction * (1 - 1 / cropZoom(crop)) * 100 + "%";
-  const style = crop && {
-    "--photo-position": cropPosition(crop),
-    "--photo-fit": cropFit(crop),
-    "--photo-zoom": cropZoom(crop),
-    "--photo-clip": `inset(${inset(crop.y)} ${inset(1 - crop.x)} ${inset(1 - crop.y)} ${inset(crop.x)})`,
-  } as CSSProperties;
-
-  return <span className={d.thumb} data-framed={crop ? true : undefined} style={style}>
-    <span className={d.art} aria-hidden="true">
-      {strip ? <span className={kadr.card} data-invitation-cover="kadr">
-        <Poster card layout={card.templateLayout} frames={frames}
-          couple={[card.partnerOneName, card.partnerTwoName]} date={card.weddingDate}/>
-      </span> : <InvitationCover compact {...card}/>}
-    </span>
-    {sample && <span className={d.sample}>Демо-фото</span>}
-  </span>;
+const isPhone = () => window.matchMedia("(max-width:879px)").matches;
+function watchWidth(update: () => void) {
+  const phone = window.matchMedia("(max-width:879px)");
+  phone.addEventListener("change", update);
+  return () => phone.removeEventListener("change", update);
 }
 
 export function DesignEditor({ go, section, available, edition, canUpgrade, onChooseTemplate, focus, preview, previewIntro, tool, setTool }: Props) {
   const v = useWeddingStore();
+  const mobile = useSyncExternalStore(watchWidth, isPhone, () => false);
   const [compare, setCompare] = useState<EditorialTheme>();
   const [previous, setPrevious] = useState<Choice>();
   const [beforeLooks, rememberLook] = useState<LookSnapshot>();
@@ -85,6 +68,17 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const designs=themesFor(covers);
   const all=[...designs,...editorialThemes];
   const selected = all.find(item=>fixedDesign ? item.slug===fixedDesign : item.code===v.currentTheme) ?? editorialThemes[0];
+  const collectionList = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const list = collectionList.current;
+    const active = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!list?.clientHeight || !active) return;
+    const bounds = list.getBoundingClientRect();
+    const row = active.getBoundingClientRect();
+    if (row.top < bounds.top || row.bottom > bounds.bottom) {
+      list.scrollTop += row.top - bounds.top - (bounds.height - row.height) / 2;
+    }
+  }, [mobile, section, selected.slug]);
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
   const previousFrame = !!composer && !composer.edition;
   const legacyRussian = v.currentTheme === "FIREBIRD" && v.russianEdition !== "BOOK";
@@ -142,57 +136,53 @@ export function DesignEditor({ go, section, available, edition, canUpgrade, onCh
   const applyDesign = (item: EditorialTheme) => choose(item.code, false, editionForSlug(item.slug));
   const freeCollection = designs.every(item => item.code === "EDITORIAL");
   const templates = section === "templates" && <div className={d.gallery} aria-label="Выберите дизайн">
-      <header className={d.collection}>
-        <h1 className={s.heading}>Выберите <em>дизайн</em></h1>
-        {freeCollection && edition !== "legacy" && <span>Все бесплатные</span>}
-      </header>
+      <h1 className={mobile ? s.visuallyHidden : d.collection}>Коллекция</h1>
+      {mobile ? <DesignCarousel designs={designs} selected={archived ? undefined : selected}
+        apply={applyDesign} compare={setCompare}/> :
+        <div ref={collectionList} className={d.designs} role="group" aria-label="Выберите дизайн">
+          {designs.map(item => {
+            const chosen = item.slug === selected.slug && !archived;
+            const proof = chosen && current ? current : galleryProof(v, item);
+            return <div key={item.slug} className={d.tile}>
+              <button type="button" className={d.theme} aria-pressed={chosen}
+                data-editor-theme={item.slug} data-with-photo={isPhotoTheme(item.code)}
+                data-template-tier={edition === "legacy" ? undefined : item.code === "EDITORIAL" ? "free" : "author"}
+                aria-label={(chosen ? "Выбрано: " : "Выбрать: ") + item.name}
+                aria-describedby={"cover-kind-" + item.slug}
+                onClick={() => { if (!chosen) applyDesign(item); }}>
+                <DesignThumbnail proof={proof} print/>
+                <span className={d.themeTitle}>{item.name}</span>
+                {chosen && <Check size={23} strokeWidth={2.3} aria-hidden/>}
+                <span className={s.visuallyHidden} id={"cover-kind-" + item.slug}>
+                  {proof.sample && "Демо-фото. "}{item.note}
+                </span>
+              </button>
+              <button type="button" className={d.compare} aria-haspopup="dialog"
+                title={"Смотреть шаблон «" + item.name + "»"}
+                aria-label={"Смотреть шаблон «" + item.name + "»"} onClick={() => setCompare(item)}>
+                <Eye size={18} aria-hidden/>
+              </button>
+            </div>;
+          })}
+        </div>}
       <div className={d.selection}>
-        {current && <button type="button" className={d.current} aria-haspopup="dialog"
-          aria-label={"Посмотреть выбранный дизайн «" + selectedName + "»"} onClick={() => setCompare(selected)}>
-          <DesignThumbnail proof={current}/>
-        </button>}
-        <div role="status" aria-atomic="true">
-          <small>{archived ? "Текущий шаблон · из архива" : "Выбрано"}</small>
-          <strong title={selectedName}>{selectedName}</strong>
-          {v.weddingDate && <time dateTime={v.weddingDate}>{v.weddingDate.split("-").reverse().join(".")}</time>}
+        <div role="status" aria-atomic="true" className={!mobile && !archived ? s.visuallyHidden : undefined}>
+          {!archived && <Check size={22} strokeWidth={2.5} aria-hidden/>}
+          <div>
+            {archived && <small>Текущий шаблон · из архива</small>}
+            <strong title={selectedName}>{selectedName}</strong>
+            {mobile && current?.sample && <small>Фото для примера</small>}
+            {edition !== "legacy" && !freeCollection && <small>{selected.code === "EDITORIAL" ? "Бесплатный" : "Премиум"}</small>}
+          </div>
         </div>
+        {current ? <button type="button" className={d.compareLink} aria-haspopup="dialog" onClick={() => setCompare(selected)}>
+          <ArrowLeftRight size={19} aria-hidden/>Сравнить
+        </button> : preview && <button type="button" className={d.compareLink} aria-label="Посмотреть приглашение" onClick={() => preview("HERO")}>
+          <Eye size={18}/>
+        </button>}
         {previous && <button className={d.action} type="button"
           aria-label={"Вернуть шаблон «" + previousName + "»"} title={"Вернуть «" + previousName + "»"}
           onClick={() => choose(previous.code, true)}><Undo2 size={18}/></button>}
-        {current ? <button type="button" className={d.mobileView} aria-haspopup="dialog" onClick={() => setCompare(selected)}>
-          <ArrowLeftRight size={17} aria-hidden/>Сравнить
-        </button> : preview && <button type="button" className={d.mobileView} aria-label="Посмотреть приглашение" onClick={() => preview("HERO")}>
-          <Eye size={18}/>
-        </button>}
-      </div>
-      <div className={d.designs} role="group" aria-label="Выберите дизайн">
-        {designs.map((item) => {
-          const chosen = item.slug === selected.slug && !archived;
-          const withPhoto = isPhotoTheme(item.code);
-          const proof = chosen && current ? current : galleryProof(v, item);
-          return <div key={item.slug} className={d.tile}>
-            <button type="button" className={d.theme} aria-pressed={chosen}
-              data-editor-theme={item.slug} data-with-photo={withPhoto}
-              data-template-tier={edition === "legacy" ? undefined : item.code === "EDITORIAL" ? "free" : "author"}
-              aria-label={(chosen ? "Выбрано: " : "Выбрать: ") + item.name} aria-describedby={(edition === "legacy" || freeCollection ? "" : "tier-" + item.slug + " ") + "cover-kind-" + item.slug}
-              onClick={() => {
-                if (applyDesign(item) && window.matchMedia("(max-width:879px)").matches) setCompare(item);
-              }}>
-              <DesignThumbnail proof={proof}/>
-              <span className={d.themeTitle}>{item.name}</span>
-              {edition !== "legacy" && !freeCollection && <span className={d.tier} id={"tier-" + item.slug} data-tier={item.code === "EDITORIAL" ? "free" : "author"}>
-                {item.code === "EDITORIAL" ? "Бесплатный" : "Премиум"}
-              </span>}
-              <span className={s.visuallyHidden} id={"cover-kind-" + item.slug}>{proof.sample && "Демо-фото. "}{item.note}</span>
-              <span className={d.pick}>{chosen ? <><Check size={16} aria-hidden/>Выбрано</> : "Выбрать"}</span>
-            </button>
-            <button type="button" className={d.compare} aria-haspopup="dialog"
-              title={"Смотреть шаблон «" + item.name + "»"}
-              aria-label={"Смотреть шаблон «" + item.name + "»"} onClick={() => setCompare(item)}>
-              <Eye size={18} aria-hidden/><span>Смотреть</span>
-            </button>
-          </div>;
-        })}
       </div>
       {edition === "legacy" && canUpgrade && <div className={d.editionNote}>
         <strong>Новый режим дизайна</strong>

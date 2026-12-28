@@ -1,4 +1,10 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
+import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { themesFor } from "@/features/onboarding/lib/editorial-themes";
+import { fixedSlug } from "@/invitations/registry";
+import { CollectionContext } from "./collection-context";
+import { galleryProof } from "./design-proof";
+import { DesignThumbnail } from "./design-thumbnail";
 import size from "./preview-scale.module.css";
 import {ArrowLeft, Eye, Monitor, Pencil, Smartphone, ZoomIn, ZoomOut} from "lucide-react";
 import {InvitationPreview} from "@/features/constructor/ui/invitation-preview";
@@ -9,6 +15,7 @@ import type {Target} from "./workflow";
 import s from "./studio.module.css";
 
 type Props={
+  collection:boolean;
   view:ReturnType<typeof usePreviewChapters>;
   togglePicking?:()=>void;
   expanded:boolean; quick?:Target["block"]; interactive:boolean; picking:boolean;
@@ -16,7 +23,22 @@ type Props={
   closePreview:()=>void; editSection:(block:Target["block"])=>void; openCover:()=>void;
 };
 
-export function PreviewSurface({view,togglePicking,expanded,quick,interactive,picking,bookMode,after,intro,free,closePreview,editSection,openCover}:Props) {
+function PrintedCover({openCover}:{openCover:()=>void}) {
+  const data = useWeddingStore();
+  const designs = themesFor(useContext(CollectionContext));
+  const slug = data.currentTheme === "EDITORIAL" && fixedSlug(data.photoComposer?.edition);
+  const selected = designs.find(item => item.slug === slug);
+  if (!selected) return null;
+  const proof = galleryProof(data, selected);
+  return <div className={s.print}>
+    <button type="button" onClick={openCover} aria-label={"Настроить обложку «" + selected.name + "»"}>
+      <DesignThumbnail proof={proof} print/>
+    </button>
+    {proof.sample && <span>Фото для примера</span>}
+  </div>;
+}
+
+export function PreviewSurface({collection,view,togglePicking,expanded,quick,interactive,picking,bookMode,after,intro,free,closePreview,editSection,openCover}:Props) {
   const {canvas,unavailable,sections,aim}=view;
   const {device:coverDevice,setDevice,feed}=useStudioCoverDevice();
   const labelsForChapters=bookMode?{...chapterTitles,...book.chapters}:chapterTitles;
@@ -69,6 +91,7 @@ export function PreviewSurface({view,togglePicking,expanded,quick,interactive,pi
     {unavailable && <p className={s.missing} role="status">
       Раздел «{labelsForChapters[unavailable]}» пока не виден гостям.
     </p>}
+    {collection && coverDevice === "mobile" && <PrintedCover openCover={openCover}/>}
     <div ref={canvas} className={s.paper+" "+size.viewport} data-interactive={interactive || undefined}
       onClick={interactive ? event => {
         const node = event.target;

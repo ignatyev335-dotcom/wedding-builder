@@ -60,7 +60,7 @@
 }
 .footer button:active { background: var(--pz-hover); }
 
-@media (min-width: 1120px), (max-width: 879px) {
+@media (max-width: 879px) {
   .steps button {
     flex-direction: column;
     padding: 0;
@@ -73,16 +73,9 @@
   .steps [aria-current]::before { content: none; }
 }
 @media (min-width: 1120px) {
-  .steps {
-    flex-direction: column;
-    gap: 8px;
-    padding: 16px 8px;
-    border: 0;
-    border-right: 1px solid var(--rule);
-    min-height: 0;
-    overflow-y: auto;
-  }
-  .steps button { flex: none; min-height: 80px; }
+  .steps { gap: clamp(8px, 1.1vw, 24px); }
+  .steps button { font-size: 16px; color: var(--pz-ink); }
+  .steps button[aria-current] { color: var(--wine); }
 }
 @media (max-width: 879px) {
   .steps {
@@ -151,4 +144,24 @@
   .footer:has(.pull) { gap: 7px; }
   .footer .pull { padding-inline: 9px; font-size: 13px; }
   .footer:has(.pull) [data-studio-next] { font-size: 14px; padding-inline: 6px; gap: 5px; }
+}
+
+.shell[data-collection] .footer { border-top: none; }
+.shell[data-collection] .footer button { font-size: 18px; font-weight: 590; }
+@media (min-width:880px) {
+  .shell[data-collection] .footer { padding-block: 18px clamp(20px, 4.5vh, 50px); }
+  .shell[data-collection] .footer button { min-height: 56px; }
+}
+@media (max-width:879px) {
+  .shell[data-collection] .footer { position: static; }
+  .shell[data-collection] [data-preview-toggle][aria-expanded=false] { width: auto; padding-inline: 9px; }
+  .shell[data-collection] [data-preview-toggle][aria-expanded=false] span { display: inline; }
+}
+
+@media (min-width:540px) and (max-width:879px) and (max-height:520px) {
+  .shell[data-collection] { --step-height: 44px; }
+  .shell[data-collection] .steps button { flex-direction: row; font-size: 13px; }
+  .shell[data-collection] .steps svg { width: 18px; height: 18px; }
+  .shell[data-collection] .footer { padding-block: 4px; }
+  .shell[data-collection] .footer button { min-height: 44px; font-size: 16px; }
 }
