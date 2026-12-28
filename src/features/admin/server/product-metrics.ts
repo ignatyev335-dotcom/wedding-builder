@@ -9,7 +9,7 @@ import { editorialThemes, isPhotoTheme, requiresCoverPhoto } from "@/features/on
 import { prisma } from "@/lib/prisma";
 
 // WeddingData stores editor options as text; legacy rows may not be valid JSON.
-const designBucket = Prisma.sql`CASE WHEN w.theme = 'EDITORIAL' THEN
+export const designBucket = Prisma.sql`CASE WHEN w.theme = 'EDITORIAL' THEN
   CASE WHEN d."customContent" IS JSON OBJECT THEN
     coalesce(d."customContent"::json #>> '{photoComposer,edition}', 'LEGACY')
   ELSE 'LEGACY' END
@@ -100,7 +100,7 @@ const venueWhitespace = " \t\n\r\u00a0";
 // Match cover-photo.ts inside PostgreSQL: inspect only the signature of inline
 // images, and strip the host, query and fragment before checking catalog paths.
 // Legacy customContent is nullable text, not guaranteed to be valid JSON.
-const hasPhoto = Prisma.sql`w.theme::text NOT IN (${Prisma.join(illustrated)}) AND EXISTS (
+export const hasPhoto = Prisma.sql`w.theme::text NOT IN (${Prisma.join(illustrated)}) AND EXISTS (
   SELECT 1 FROM (VALUES
     (w."heroImageDesktop"),
     (w."heroImageMobile"),

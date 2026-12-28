@@ -121,3 +121,17 @@ test("the availability history samples the public endpoint without a bot or user
   assert.ok(!JSON.stringify([...settings]).includes(token));
   assert.equal(globalThis.fetch.mock.calls.length, 2);
 });
+
+test("operator can mute selected service messages but never the delivery test",async()=>{
+  const save=muted=>POST(new Request(process.env.AUTH_URL,{method:"POST",
+    headers:{"content-type":"application/json","sec-fetch-site":"same-origin"},
+    body:JSON.stringify({action:"notifications",muted})}));
+  fixture.admin=null;
+  assert.equal((await save(["support"])).status,403);
+  fixture.admin=actor;
+  assert.equal((await save(["test"])).status,400);
+  const response=await save(["draft","published"]);
+  assert.equal(response.status,200);
+  assert.deepEqual((await response.json()).state.muted,["draft","published"]);
+  assert.deepEqual((await (await save([])).json()).state.muted,[]);
+});

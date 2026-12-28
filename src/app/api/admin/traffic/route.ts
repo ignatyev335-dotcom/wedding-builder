@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { encryptSetting, getSystemSettingValue } from "@/lib/system-settings";
 import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
 import { analyticsRange, createProductMetricDays } from "@/features/admin/lib/product-metrics";
-import { getTraffic } from "@/features/admin/server/traffic";
+import { isGroup } from "@/features/admin/lib/traffic-groups";
+import { getTraffic, getBreakdown } from "@/features/admin/server/traffic";
 import { getAdminOverviewPeriod } from "@/features/admin/lib/overview-navigation";
 
 const key = "YANDEX_METRICA_READ_TOKEN";
@@ -29,6 +30,12 @@ export async function GET(request: Request) {
     const range = analyticsRange(dates, custom ? params.get("from") ?? "" : dates[dates.length - days],
       custom ? params.get("to") ?? "" : dates[dates.length - 1]);
     if (!range) return fail("Выберите даты за последние 90 дней.", 400);
+    const group = params.get("group");
+    if (group !== null) {
+      if(!isGroup(group)) return fail("Неизвестный отчёт.",400);
+      const detail = await getBreakdown(token,{date1:range.from,date2:range.to},group);
+      return Response.json({connected:true,detail},{headers});
+    }
     const compare = params.get("compare") === "1";
     const [report, previous] = await Promise.all([
       getTraffic(token, { date1:range.from, date2:range.to }),

@@ -208,3 +208,17 @@
   .missingPhoto { grid-template-columns:minmax(0,1fr); }
   .missingPhoto strong { grid-column:1; grid-row:auto; }
 }
+
+.period {flex-wrap:wrap;max-width:100%}
+.detail {border-top:1px solid var(--line);margin-top:24px;padding-top:22px;min-width:0}
+.detail :is(input,select) {border:1px solid var(--line);padding:10px;border-radius:8px;min-height:44px;background:white;max-width:100%;font-size:15px}
+.scroll {overflow:auto;max-height:520px;margin-top:12px}
+.scroll table {min-width:100%;border-spacing:0;text-align:right;font-size:14px}
+.scroll :is(td,th) {padding:12px 10px;white-space:nowrap;border-bottom:1px solid var(--line);background:white}
+.scroll :is(td,th):first-child {text-align:left;position:sticky;left:0;white-space:normal;min-width:116px;max-width:240px}
+.scroll th {position:sticky;top:0;background:var(--pale);z-index:1}
+.scroll th:first-child {z-index:2}
+@container (max-width:520px) {.period button {flex:1 1 32%}.detail .sort>* {flex:1 0 100%}}
+.compareList {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:8px;margin-block:12px}
+.compareList label {display:flex;align-items:center;gap:8px;min-height:40px}
+.compareList input {width:18px;height:18px;accent-color:var(--green)}

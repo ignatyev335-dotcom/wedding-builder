@@ -1,3 +1,7 @@
+import { SupportQueue } from "@/features/admin/ui/support-queue";
+import { events } from "@/features/admin/server/operations";
+import { HealthReport, ContentStats, Weddings, Templates } from "@/features/admin/ui/reports";
+import { Preferences } from "@/features/admin/ui/command-bar";
 import { ArrowRight, ArrowUpRight, BookOpen } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -20,7 +24,6 @@ import s from "@/features/admin/ui/workspace.module.css";
 import { AuditLogPanel } from "@/features/admin/ui/audit-log-panel";
 import { projects, clients } from "@/features/admin/server/directory";
 import { AdminSitesPanel } from "@/features/admin/ui/admin-sites-panel";
-import { CatalogWorkspace } from "@/features/admin/ui/catalog-workspace";
 import { ClientsDirectory } from "@/features/admin/ui/clients-directory";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
 import { prisma } from "@/lib/prisma";
@@ -31,7 +34,7 @@ export const metadata = { title: "Управление Пара зовёт", rob
 const statusLabels = { DRAFT: "Черновик", PUBLISHED: "Опубликован", ARCHIVED: "Архив" } as const;
 const overviewLinks = getAdminOverviewLinks("live");
 const formatter = new Intl.NumberFormat("ru-RU");
-const stamp = new Intl.DateTimeFormat("ru-RU", { dateStyle: "short", timeStyle: "short", timeZone: "Europe/Moscow" });
+
 
 export default async function AdminDashboardPage({ searchParams }: {
   searchParams: Promise<{ section?: string | string[]; period?: string | string[]; owner?: string | string[]; filter?: string | string[]; report?: string | string[] }>;
@@ -45,12 +48,11 @@ export default async function AdminDashboardPage({ searchParams }: {
   const ownerId = safeAdminOwnerFilter(owner);
   if (active === "projects" && owner !== undefined && !ownerId) notFound();
   return (
-    <AdminWorkspace active={active}>
+    <AdminWorkspace active={active === "insights" && report === "traffic" ? "traffic" : active}>
       {active === "overview" && <Overview period={getAdminOverviewPeriod(period)} />}
-      {active === "insights" && <Insights traffic={report === "traffic"} period={getAdminOverviewPeriod(period)}/>}
+      {(active === "insights" || active === "traffic") && <Insights traffic={active === "traffic" || report === "traffic"} period={getAdminOverviewPeriod(period)}/>}
       {active === "projects" && <Projects ownerId={ownerId} filter={directoryFilter("projects", filter)} />}
       {active === "users" && <Clients filter={directoryFilter("users", filter)} />}
-      {active === "catalog" && <Catalog />}
       {active === "postbox" && <>
         <WorkspaceHeading index="Платформа" title="Почта" description="Одноразовые коды для входа в личный кабинет."/>
         <PostboxPanel initial={await postboxStatus()}/>
@@ -59,6 +61,14 @@ export default async function AdminDashboardPage({ searchParams }: {
         <WorkspaceHeading index="Платформа" title="Telegram" description="Один бот для сервиса. Отдельные уведомления для вас и для каждой пары."/>
         <TelegramPanel initial={await telegramStatus()}/>
       </>}
+      {active === "templates" && <Templates/>}
+      {active === "weddings" && <Weddings/>}
+      {active === "health" && <HealthReport/>}
+      {(active === "articles" || active === "tools") && <ContentStats journal={active==="articles"} period={getAdminOverviewPeriod(period)}/>}
+      {active === "preferences" && <><WorkspaceHeading index="Система" title="Настройки"/><Preferences/></>}
+      {active === "support" && <SupportQueue filter={typeof filter==="string"?filter:""}/>}
+      {active === "errors" && <><WorkspaceHeading index="Система" title="Ошибки" description="Сбои публикации, отправки кодов входа, обработки обращений и настройки Telegram. Данные собираются с запуска журнала."/>
+        <AuditLogPanel scope="Failure" initial={await events(0,"Failure")}/></>}
       {active === "logs" && <Logs />}
     </AdminWorkspace>
   );
@@ -75,8 +85,9 @@ async function Insights({ traffic, period }: {traffic: boolean; period: ReturnTy
 }
 
 async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewPeriod>}) {
-  const [productMetrics, serviceHealth, bot, recentSites] = await Promise.all([
-    getAdminProductMetrics().catch(() => null),
+  const asOf = new Date();
+  const [productMetrics, serviceHealth, bot, recentSites, mail, failures, openTickets] = await Promise.all([
+    getAdminProductMetrics(prisma, asOf).catch(() => null),
     getAdminServiceHealth().catch(() => null),
     telegramStatus().catch(() => null),
     prisma.weddingSite.findMany({
@@ -89,12 +100,19 @@ async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewP
       },
       take: 5,
     }).catch(() => null),
+    postboxStatus().catch(()=>null),
+    prisma.adminAuditLog.count({where:{targetType:"Failure",createdAt:{gte:new Date(+asOf-86400000),lte:asOf}}}).catch(()=>null),
+    prisma.$queryRaw<{n:number}[]>`SELECT count(*)::int AS n FROM (
+      SELECT DISTINCT ON ("targetId") action FROM "AdminAuditLog" WHERE "targetType"='Support'
+      ORDER BY "targetId","createdAt" DESC,id DESC
+    ) latest WHERE action='support.new'`.then(rows=>rows[0].n).catch(()=>null),
   ]);
 
   return <>
     <AdminOverview {...overviewLinks} period={period} mode="live" heading="Обзор"
       telegram={!bot ? undefined : !bot.configured ? "Не подключён" : bot.paused ? "На паузе"
         : bot.latest?.ok === false || bot.service?.ok === false ? "Ошибка отправки" : "Настроен"}
+      attention={{failures,openTickets,mail:mail?Math.floor(mail.used/mail.limit*100):null}}
       metrics={productMetrics} health={serviceHealth} refreshHref={overviewLinks.periodHref[period]}>
       <section className={s.paper} aria-labelledby="projects-title">
         <header><div><h2 id="projects-title">Новые приглашения</h2></div>
@@ -134,36 +152,9 @@ async function Clients({ filter }: {filter:string}) {
   </>;
 }
 
-async function Catalog() {
-  const templates = await prisma.invitationTemplate.findMany({
-    where: { isActive: true },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
-    select: { id: true, title: true, category: true, content: true },
-  });
-  return <CatalogWorkspace templates={templates} />;
-}
-
-const sections: Record<string,string> = {
-  Postbox:"Почта", Analytics:"Аналитика", Telegram:"Telegram", User:"Клиенты", WeddingSite:"Приглашения",
-  Template:"Шаблоны", InvitationTemplate:"Каталог", SystemSetting:"Тексты сайта",
-};
-
 async function Logs() {
-  const logs = await prisma.adminAuditLog.findMany({
-    orderBy: { createdAt: "desc" }, take: 100,
-    select: { id: true, actorEmail: true, action: true, targetType: true, targetId: true, description: true, createdAt: true },
-  });
   return <>
-    <WorkspaceHeading index="Платформа" title="Журнал действий"
-      description="Последние 100 изменений в панели управления." />
-    <AuditLogPanel logs={logs.map(log => {
-      const current = Object.hasOwn(sections, log.targetType) && !/^(?:user\.plan|promo(?:code)?\.|monetization\.|settings?\.|email_template\.|cms\.|track\.|theme\.|font\.|media\.)/i.test(log.action);
-      return {
-        id:log.id, actorEmail:log.actorEmail, createdAt:stamp.format(log.createdAt) + " МСК",
-        targetType:current ? sections[log.targetType] : "Прежняя панель",
-        targetId:current && log.targetType === "WeddingSite" ? log.targetId?.slice(-8) ?? null : null,
-        description:current ? log.description || "Изменение в панели" : "Действие в прежней версии панели",
-      };
-    })} />
+    <WorkspaceHeading index="Система" title="Журнал действий" description="История операций по московскому времени. В каждой выборке по 50 записей на страницу."/>
+    <AuditLogPanel initial={await events()}/>
   </>;
 }

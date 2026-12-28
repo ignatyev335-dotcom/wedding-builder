@@ -1,4 +1,5 @@
-﻿import { timingSafeEqual } from "node:crypto";
+﻿import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
+import { timingSafeEqual } from "node:crypto";
 
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -47,6 +48,7 @@ export async function POST(request: Request) {
     redirectTo: "/admin/dashboard",
   });
 
+  await writeAdminAuditLog({actor:{id:"vowly-admin",email:adminEmail},action:"access.login",targetType:"Access",description:"Вход по паролю администратора"});
   setAdminSessionCookie(response, {
     id: "vowly-admin",
     email: adminEmail,

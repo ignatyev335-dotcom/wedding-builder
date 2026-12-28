@@ -10,7 +10,7 @@ export const supportSchema = z.strictObject({
   message: z.string().trim().min(5).max(2000),
   consent: z.literal(true),
 });
-const topics = { login: "Вход", editor: "Редактор", guests: "Гости и ответы", other: "Другой вопрос" };
+export const topics = { login: "Вход", editor: "Редактор", guests: "Гости и ответы", other: "Другой вопрос" };
 
 async function inbox() {
   const id = process.env.ADMIN_YANDEX_LINK_ID;

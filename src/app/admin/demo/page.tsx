@@ -23,11 +23,11 @@ export default async function AdminDemoPage({ searchParams }: {
   const ownerId = typeof owner === "string" && /^[a-z0-9-]{1,48}$/.test(owner) ? owner : undefined;
   const entry = workspaceSections.find(item => item.id === section);
   const active = entry?.id ?? "overview";
-  if (active === "telegram" || active === "postbox") notFound();
+  if (active !== "overview" && active !== "projects" && active !== "users" && active !== "logs" && active !== "insights") notFound();
   if (active === "projects" && owner !== undefined && !ownerId) notFound();
   return (
     <AdminWorkspace active={active} demo>
-      {active !== "overview" && active !== "insights" && active !== "catalog" && <WorkspaceHeading index="Пара зовёт / Демо" title={active === "projects" && ownerId ? "Приглашения клиента" : entry?.label ?? "Обзор Пара зовёт"}
+      {active !== "overview" && active !== "insights" && <WorkspaceHeading index="Пара зовёт / Демо" title={active === "projects" && ownerId ? "Приглашения клиента" : entry?.label ?? "Обзор Пара зовёт"}
         description={active === "projects" && ownerId ? "Приглашения выбранного тестового профиля." : descriptions[active]} />}
       <DemoNotice />
       <DemoContent key={active}

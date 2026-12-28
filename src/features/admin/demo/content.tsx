@@ -12,7 +12,6 @@ import { getAdminOverviewLinks, type AdminOverviewPeriod } from "../lib/overview
 import { createProductMetricDays, productMetricsTimeZone, type AdminProductMetrics } from "../lib/product-metrics";
 import { demoHref, type WorkspaceSection } from "../ui/workspace-nav";
 import s from "../ui/workspace.module.css";
-import { DemoCatalog } from "./catalog";
 import { DemoClients, DemoProjects, demoClients, demoProjects } from "./projects";
 import { emptyActions, resetDemoState, useDemoResetRevision, useDemoState } from "./state";
 
@@ -52,7 +51,6 @@ function DemoSection({ active, ownerId, period, sampleAsOf }: DemoContentProps) 
     case "insights": return <DemoInsights sampleAsOf={sampleAsOf} />;
     case "projects": return <DemoProjects ownerId={ownerId} />;
     case "users": return <DemoClients />;
-    case "catalog": return <DemoCatalog />;
     case "logs": return <DemoLog />;
     default: return <DemoOverview period={period} sampleAsOf={sampleAsOf} />;
   }

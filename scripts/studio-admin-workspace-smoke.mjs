@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
 import { createRequire } from "node:module";
-import { assertActiveCatalog, assertAdminNavigation, assertNoClientPlans, assertRetiredAdminRoutes, checkAdminOverview, retiredSections } from "./studio-admin-overview-checks.mjs";
+import { assertAdminNavigation, assertNoClientPlans, assertRetiredAdminRoutes, checkAdminOverview, retiredSections } from "./studio-admin-overview-checks.mjs";
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && origin.hostname === "127.0.0.1" && process.env.VOWLY_DISPOSABLE_DB === "1");
 const email = process.env.ADMIN_EMAIL;
@@ -84,15 +84,19 @@ try {
   assert.equal(await recent.getAttribute("href"), "/wedding/" + fixture.slug + "?preview=1");
   assert.equal((await page.request.get("/api/admin/metrika/summary", { maxRedirects: 0 })).status(), 404,
     "Retired traffic reports must no longer be reachable even while logged in");
-  for (const api of ["settings", "settings/test", "cms", "email-templates", "monetization", "promocodes", "users/retired-fixture/plan"]) {
+  for (const api of ["catalog/templates", "catalog/templates/demo", "catalog/tracks", "catalog/tracks/demo", "fonts", "design-themes", "media-assets", "product-visual-config", "settings", "settings/test", "cms", "email-templates", "monetization", "promocodes", "users/retired-fixture/plan"]) {
     assert.ok([404, 405].includes((await page.request.get("/api/admin/" + api, { maxRedirects: 0 })).status()), api);
   }
   await assertRetiredAdminRoutes(page, "/admin/dashboard");
   await assertAdminNavigation(page, "/admin/dashboard");
   const nav = shell.getByRole("navigation", { name: "Разделы админки" });
-  await page.goto("/admin/dashboard?section=catalog");
-  await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
   await page.goto("/admin/dashboard");
+  await page.locator("[data-admin-workspace][data-display]").waitFor();
+  await page.keyboard.press("Control+k");
+  const dialog=page.getByRole("dialog",{name:"Быстрый поиск"});
+  await dialog.getByRole("textbox").fill("Леонид");
+  await dialog.getByRole("link",{name:/Леонид и Анна/}).waitFor();
+  await page.keyboard.press("Escape");
   const shots = process.env.VOWLY_SCREEN_DIR;
   if (shots) {
     await mkdir(shots, { recursive: true });
@@ -117,6 +121,12 @@ try {
     assert.equal(await page.locator('.admin-tab-input').count(), 0);
     const content = page.locator('[data-admin-section="' + section + '"]');
     if (section === "projects") {
+      await content.getByText("Другие выборки", { exact: true }).click();
+      await content.getByRole("button", { name: "Без загруженной обложки" }).click();
+      await content.getByText("Григорий и Полина", { exact: true }).waitFor();
+      assert.equal(await content.getByText("Леонид и Анна", { exact: true }).count(), 0);
+      await content.getByRole("searchbox").fill("Григорий и Полина");
+      await content.getByText("Григорий и Полина", { exact: true }).waitFor();
       await content.getByRole("searchbox").fill("不存在");
       await content.getByText(/Ничего не найдено/u).waitFor();
     }
@@ -135,8 +145,10 @@ try {
       const projects = page.locator('[data-admin-section="projects"]');
       await projects.getByText(/Леонид и Анна|Григорий и Полина/u).waitFor();
       assert.equal(await projects.getByText(/Леонид и Анна|Григорий и Полина/u).count(), 1, "Filtered list excludes the other owner's project");
-      await projects.locator("summary").first().click();
+      await projects.locator("li summary").first().click();
       assert.match(await projects.getByRole("link", { name: /^Посмотреть: /u }).getAttribute("href"), /^\/wedding\//u);
+      await projects.getByRole("button",{name:"Проверить публикацию"}).click();
+      await projects.getByRole("status").filter({hasText:/обложки|совпадают|правки|препятствий/}).waitFor();
       await projects.getByRole("link", { name:"К клиентам" }).click();
       await content.getByRole("button", { name:"Без аккаунта", pressed:true }).waitFor();
       await ownerLinks.first().click();
@@ -164,19 +176,17 @@ try {
       await page.setViewportSize({ width: 390, height: 844 });
       await assertAdminNavigation(page, "/admin/dashboard");
       await checkAdminOverview(page, "live");
-      await page.goto("/admin/dashboard?section=catalog");
-      await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
       await page.goto("/admin/dashboard");
       await page.setViewportSize({ width: 320, height: 820 });
     }
 
   }
-  await page.goto("/admin/dashboard?section=catalog");
-  await assertActiveCatalog(page.locator('[data-admin-section="catalog"]'), "live");
   await page.goto("/admin/dashboard?section=telegram");
   await page.getByRole("heading",{name:"Telegram",exact:true}).waitFor();
   await page.getByText("Ещё", { exact:true }).click();
   await shell.getByRole("link", { name: "Шаблоны", exact: true }).filter({ visible:true }).first().click();
+  await page.waitForURL("**/admin/dashboard?section=templates");
+  await page.locator('a[href="/admin/templates/eshche-kadr"]').click();
   await page.waitForURL("**/admin/templates/eshche-kadr");
   await page.getByRole("heading", { name: "Ещё кадр", exact: true }).waitFor();
   const workshop = page.locator("main");
@@ -188,10 +198,12 @@ try {
   await layerSize.fill(next);
   await layerSize.press("Enter");
   const block = workshop.getByLabel("Блок приглашения", {exact:true});
-  assert.equal(await block.locator("option").count(),14);
+  const expectedBlocks = ["HERO", "WELCOME", "CALENDAR", "GALLERY", "MAP", "TIMELINE", "DRESS_CODE", "WISHLIST",
+    "COORDINATOR", "TRANSFER", "RSVP", "FAQ", "COUNTDOWN", "FOOTER", "POST_WEDDING"];
+  assert.deepEqual(await block.locator("option").evaluateAll(options => options.map(o => o.value)), expectedBlocks);
   await page.setViewportSize({width:1366,height:900});
   const blockNav = workshop.getByRole("complementary",{name:"Блоки приглашения"});
-  assert.equal(await blockNav.getByRole("button").count(),14);
+  assert.deepEqual(await blockNav.getByRole("button").evaluateAll(items => items.map(b => b.dataset.block)), expectedBlocks);
   await blockNav.getByRole("button",{name:"Наша история",exact:true}).click();
   const writing = workshop.getByLabel("Текст слоя",{exact:true});
   await writing.fill("Как всё началось");
@@ -308,7 +320,7 @@ try {
   await page.getByRole("link", { name: "В админку" }).click();
   await shell.waitFor();
   await page.goto("/admin/dashboard?section=logs");
-  await page.getByText("Сохранён черновик шаблона «Ещё кадр»", {exact:true}).first().waitFor();
+  await page.getByText("Сохранение макета «Ещё кадр»", {exact:true}).first().waitFor();
   const guest = await browser.newPage({ baseURL: origin.origin });
   await guest.goto("/wedding/" + fixture.slug);
   await guest.getByText(/Леонид/iu).first().waitFor();
@@ -338,6 +350,8 @@ try {
   await signedInDemo.close();
 
   await page.waitForLoadState("load");
+  await page.locator("[data-admin-workspace][data-display]").waitFor();
+  await shell.locator('aside[aria-label="Панель управления"]').waitFor({ state: "hidden" });
   const exit = page.getByRole("button", { name:"Выйти", exact:true });
   await page.getByRole("banner").getByRole("button", { name:"Выйти", exact:true }).waitFor();
   assert.equal(await exit.count(), 1, "Only the mobile logout should be visible");
@@ -345,5 +359,5 @@ try {
   await page.waitForURL("**/admin");
   assert.deepEqual(unexpectedRequests, [], "Admin must not contact retired or external services");
   assert.deepEqual(errors, []);
-  console.log("PASS protected admin, legacy redirects, live graphs, active navigation/catalog at 320/390/1440, client projects, isolated template drafts and logout");
+  console.log("PASS protected admin, legacy redirects, live graphs, active navigation at 320/390/1440, client projects, isolated template drafts and logout");
 } finally { await browser.close(); }

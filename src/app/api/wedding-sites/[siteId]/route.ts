@@ -1,4 +1,5 @@
-﻿import { after, NextResponse } from "next/server";
+﻿import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
+import { after, NextResponse } from "next/server";
 import { sendAdminAlert } from "@/features/notifications/server/admin-telegram";
 import { z } from "zod";
 
@@ -71,7 +72,13 @@ export async function PATCH(
       return NextResponse.json({ error: "Проект не найден." }, { status: 404 });
     }
     const { site } = result;
-    if (result.opened) after(async () => { await sendAdminAlert("published").catch(() => undefined); });
+    const event=site.status==="PUBLISHED"
+      ? result.opened ? ["open","Открыт доступ гостям"] : ["update","Обновлена публикация"]
+      : site.status==="DRAFT" ? ["withdraw","Публикация снята"] : ["close","Отправлено в архив владельцем"];
+    after(async()=>{
+      await writeAdminAuditLog({targetType:"WeddingSite",targetId:site.id,action:"site."+event[0],description:event[1]});
+      if(result.opened)await sendAdminAlert("published").catch(()=>undefined);
+    });
     return NextResponse.json({
       ...site,
       publicUrl: site.status === "PUBLISHED"
@@ -82,6 +89,7 @@ export async function PATCH(
     if (error && typeof error === "object" && "code" in error && error.code === "P2034") {
       return conflict();
     }
+    await writeAdminAuditLog({targetType:"Failure",targetId:siteId,action:"site.error",description:"Ошибка смены статуса приглашения"});
     return NextResponse.json({
       error: "Не удалось изменить публикацию. Проверьте соединение и попробуйте ещё раз.",
     }, { status: 500 });

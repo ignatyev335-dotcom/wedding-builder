@@ -1,3 +1,4 @@
+import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
 import { createHmac, randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import { z } from "zod";
 
@@ -65,6 +66,7 @@ export async function issueCode(identity: string, credentials: Parameters<typeof
     return { challenge };
   } catch {
     await prisma.loginCode.updateMany({ where: { id }, data: { codeHash: "" } });
+    await writeAdminAuditLog({targetType:"Failure",action:"postbox.code",description:"Не удалось отправить письмо с кодом входа"});
     return { failed: true };
   }
 }

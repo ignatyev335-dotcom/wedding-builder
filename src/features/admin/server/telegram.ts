@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { encryptSetting, getSystemSettingValue } from "@/lib/system-settings";
 import { couplesEnabled, inspectBot, telegram } from "@/features/notifications/server/telegram-bot";
 import { probeTelegram, readTelegramSamples } from "@/features/notifications/server/telegram-monitor";
-import { adminChatConnected, adminResult } from "@/features/notifications/server/admin-telegram";
+import { mutedKey, mutedEvents, adminChatConnected, adminResult } from "@/features/notifications/server/admin-telegram";
 import { writeAdminAuditLog } from "./audit-log";
 
 const tokenKey = "TELEGRAM_BOT_TOKEN";
@@ -28,9 +28,15 @@ export async function telegramStatus() {
     couplesEnabled(),
     readTelegramSamples(),
   ]);
-  return { name, samples, adminConnected, couplesEnabled:enabled, service: service ? { ok: service.value === "ok", at:service.updatedAt.toISOString() } : null,
+  return { name, samples, muted:await mutedEvents(), adminConnected, couplesEnabled:enabled, service: service ? { ok: service.value === "ok", at:service.updatedAt.toISOString() } : null,
     configured: Boolean(name && token && secret), paused: paused === "yes", sites,
     latest: latest ? { ok: latest.value === "ok", at: latest.updatedAt.toISOString() } : null };
+}
+
+export async function saveMuted(muted:string[],actor:{id:string;email:string}){
+  await setting(mutedKey,muted.join(","),false,actor.id);
+  await writeAdminAuditLog({actor,action:"telegram.notifications",targetType:"Telegram",
+    description:"Служебные уведомления · выключено типов: "+muted.length});
 }
 
 export async function configureBot(action: "connect"|"check"|"pause"|"resume"|"enableCouples"|"disableCouples", input: string, actor: { id: string; email: string }) {

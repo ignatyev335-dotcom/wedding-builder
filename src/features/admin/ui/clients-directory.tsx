@@ -39,13 +39,16 @@ export function ClientsDirectory({ initial, filter }: { filter:string; initial: 
   }
 
   return <section className={s.directory} aria-label="Список клиентов">
-    {search("Поиск клиентов", "Имя или почта", { "":"Все", accounts:"С аккаунтом", anonymous:"Без аккаунта" })}
+    {search("Поиск клиентов", "Имя или почта", { "":"Все", accounts:"С аккаунтом", anonymous:"Без аккаунта",
+      recent:"За 7 дней", published:"Есть публикации", draft:"Только черновики и архив", none:"Без приглашений", tools:"Сохраняли расчёты" })}
     {feedback && <p className={s.feedback} data-error={feedback.error} role={feedback.error ? "alert" : "status"}>{feedback.text}</p>}
     <ul className={s.rows}>
       {visible.map(client => <li key={client.id}>
         <div className={s.identity}><UserRound className={s.icon} size={30} aria-hidden="true"/>
           <span><strong>{client.name || (client.anonymous ? "Профиль без аккаунта" : client.email || "Аккаунт без имени")}</strong>
-            <small>{client.name && client.email && client.email !== client.name ? client.email : client.anonymous ? "Вход не требуется" : "Зарегистрированный аккаунт"}</small></span>
+            <small>{client.name && client.email && client.email !== client.name ? client.email : client.anonymous ? "Вход не требуется" : "Зарегистрированный аккаунт"}</small>
+            <small>Профиль от {client.created} · Инструментов с сохранениями: {client.tools}</small>
+            {client.changed && <small>Изменения проекта · {client.changed}</small>}</span>
         </div>
         <span className={s.projectCount}>Приглашений: <b>{client.sitesCount}</b></span>
         <div className={s.actions}>

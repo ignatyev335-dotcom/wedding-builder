@@ -1,11 +1,12 @@
-import { ArrowUpRight, FlaskConical, LogOut, PanelsTopLeft } from "lucide-react";
+import { ArrowUpRight, FlaskConical, LogOut } from "lucide-react";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { Wordmark } from "@/features/landing/site-header";
+import { CommandBar } from "./command-bar";
 import { AdminMobileMenu } from "./admin-mobile-menu";
 import { AdminLogoutButton } from "./admin-logout-button";
-import { demoHref, workspaceGroups, workspaceHref, type WorkspaceSection } from "./workspace-nav";
+import { shortcuts, demoHref, workspaceGroups, workspaceHref, type WorkspaceSection } from "./workspace-nav";
 import s from "./workspace.module.css";
 
 export function AdminBrand({ href = "/" }: { href?: string }) {
@@ -21,18 +22,18 @@ type Area = WorkspaceSection;
 function Navigation({ active, demo, compact = false }: { active: Area; demo: boolean; compact?: boolean }) {
   return (
     <nav className={s.navigation} aria-label="Разделы админки">
-      {workspaceGroups.filter((_, i) => !compact || i > 0).map(group => (
-        <div className={s.navGroup} key={group.label}>
-          <div className={s.navLabel}>{group.label}</div>
-          {group.sections.filter(section => !demo || (section.id !== "telegram" && section.id !== "postbox")).map(({ id, label, icon: Icon }) => (
-            <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} aria-current={id === active ? "page" : undefined} prefetch={false}>
-              <Icon size={19} aria-hidden="true"/><span>{label}</span>
-            </Link>
-          ))}
-          {!demo && group.sections.some(section => section.id === "logs") &&
-            <Link href="/admin/templates/eshche-kadr" prefetch={false}><PanelsTopLeft size={19} aria-hidden/><span>Шаблоны</span></Link>}
-        </div>
-      ))}
+      {workspaceGroups.map(group => {
+        const items = group.sections.filter(({id}) =>
+          (!demo || ["overview","projects","users","insights","logs"].includes(id)) &&
+          (!compact || !shortcuts.some(item=>item.id===id)));
+        return items.length ? <details className={s.navGroup} key={group.label} open>
+          <summary className={s.navLabel}>{group.label}</summary>
+          {items.map(({id,label,icon:Icon}) =>
+            <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} aria-current={id===active ? "page" : undefined} prefetch={false}>
+              <Icon size={17} aria-hidden/><span>{label}</span>
+            </Link>)}
+        </details> : null;
+      })}
     </nav>
   );
 }
@@ -55,16 +56,17 @@ export function AdminWorkspace({ active, children, demo = false }: { active: Are
         <header className={s.mobileHeader}>
           <div className={s.topbar}><AdminBrand />{actions}</div>
           <div className={s.shortcuts}>
-            {workspaceGroups[0].sections.map(({id, icon: Icon, label}) =>
+            {shortcuts.map(({id, icon: Icon, label}) =>
               <Link key={id} href={demo ? demoHref(id) : workspaceHref(id)} prefetch={false}
                 aria-current={active === id ? "page" : undefined}>
-                <Icon size={18} aria-hidden/>{label}
+                <Icon size={18} aria-hidden/>{id==="insights" ? "Этапы" : label}
               </Link>)}
-            <AdminMobileMenu key={active} current={!workspaceGroups[0].sections.some(item => item.id === active)}>
+            <AdminMobileMenu key={active} current={!shortcuts.some(item => item.id === active)}>
               <Navigation active={active} demo={demo} compact/>
             </AdminMobileMenu>
           </div>
         </header>
+        {!demo && <CommandBar active={active}/>}
         <main className={s.main} id="admin-main" data-admin-section={active}>
           {children}
         </main>

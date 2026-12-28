@@ -1,7 +1,10 @@
 "use client";
 
+import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import type { Traffic } from "../server/traffic";
+import { downloadTable } from "./download-table";
+import { groups, isGroup } from "../lib/traffic-groups";
+import type { getBreakdown, Traffic } from "../server/traffic";
 import { counterId } from "@/features/analytics/metrics";
 import s from "./invitation-insights.module.css";
 
@@ -16,7 +19,8 @@ function metrics(report: Traffic) {
     ["Визиты", fmt(report.visits)], ["Просмотры", fmt(report.views)],
     ["Отказы", report.visits ? fmt(report.bounce) + "%" : "—"],
     ["Средний визит", report.visits ? fmt(Math.round(report.duration)) + " с" : "—"],
-    ["Переходы к созданию", fmt(report.starts)], ["Доля визитов с переходом", report.visits ? fmt(report.rate) + "%" : "—"],
+    ["Глубина просмотра",report.visits?fmt(report.views/report.visits):"—"],
+    ["Нажатия «Создать»", fmt(report.starts)], ["Визиты с нажатием",fmt(report.goalVisits)], ["Доля визитов с переходом", report.visits ? fmt(report.rate) + "%" : "—"],
   ];
 }
 
@@ -32,7 +36,7 @@ function Report({ report, previous }: { report: Traffic; previous?: Traffic | nu
         {prior && <small className={s.rate}>Было {prior[i][1]}</small>}</dd></div>)}
     </dl>
     <p className={s.note}>С {date(report.date1)} по {date(report.date2)} МСК. После согласия посетителя. Журнал и инструменты учитываются с 28 декабря 2026 года.
-      Переход к созданию означает нажатие кнопки, а не сохранённый проект.{report.sampled && " Яндекс использовал выборку."}</p>
+      Один визит может включать несколько нажатий. Создание проекта учитывается отдельно.{report.sampled && " Яндекс использовал выборку."}</p>
     {!report.visits ? <p role="status">За этот период Метрика пока не зафиксировала визитов.</p> :
       <>
         <label className={s.sort}>Разбивка трафика
@@ -76,13 +80,14 @@ export function TrafficPanel({ from, to, compare }: { from:string; to:string; co
   }
   return <section className={s.sheet} aria-label="Статистика Яндекса">
     <header className={s.toolbar}>
-      <h2>Яндекс Метрика</h2>
+      <h2>Посещаемость</h2>
       <a target="_blank" rel="noreferrer" href={"https://metrika.yandex.ru/dashboard?id=" + counterId}>Счётчик №{counterId} ↗</a>
       {data && <button className={s.export} disabled={busy} onClick={reload}>Обновить</button>}
     </header>
     {!data && <p role="status">Загружаем отчёт…</p>}
     {data?.error && <p role="alert">{data.error}</p>}
     {data?.report && <Report report={data.report} previous={data.previous} />}
+    {data?.report && <TrafficDetails from={from} to={to}/>}
     {data && <details className={s.visits} open={!data.connected}>
       <summary>{data.connected ? "Настройки подключения" : "Подключить отчёты"}</summary>
       <form className={s.trafficForm} onSubmit={async event => {
@@ -108,5 +113,57 @@ export function TrafficPanel({ from, to, compare }: { from:string; to:string; co
         {problem && <p role="alert">{problem}</p>}
       </form>
     </details>}
+  </section>;
+}
+
+type Breakdown=Awaited<ReturnType<typeof getBreakdown>>;
+export function TrafficDetails({from,to,initial="",prefix=""}:{from:string;to:string;initial?:string;prefix?:string}){
+  const params=useSearchParams();
+  const requested=params.get("group") || "";
+  const [group,select]=useState(initial || (isGroup(requested)?requested:""));
+  const [term,search]=useState("");
+  const [data,set]=useState<{detail?:Breakdown;error?:string}>();
+  const [sort,order]=useState("default");
+  const [revision,retry]=useState(0);
+  useEffect(()=>{
+    if(!group)return;
+    const controller=new AbortController();
+    fetch("/api/admin/traffic?"+new URLSearchParams({from,to,group}),{signal:controller.signal,cache:"no-store"})
+      .then(res=>res.json()).then(value=>{
+        if(!controller.signal.aborted)set(value.connected===false?{error:"Подключите Яндекс Метрику в разделе аналитики."}:value);
+      }).catch(()=>{if(!controller.signal.aborted)set({error:"Отчёт временно недоступен."});});
+    return ()=>controller.abort();
+  },[group,from,to,revision]);
+  const rows=(data?.detail?.rows??[]).filter(row=>row.name.startsWith(prefix)&&row.name.toLowerCase().includes(term.trim().toLowerCase()));
+  if(sort==="goals"||sort==="visits"||sort==="rate") rows.sort((a,b)=>b[sort]-a[sort]);
+  const titles=["Группа","Визиты","Посетители","Просмотры","Отказы, %","Время, с","Нажатия","Целевые визиты","Конверсия, %"];
+  const cells=rows.map(r=>[r.name,r.visits,r.users,r.views,r.bounce,r.seconds,r.starts,r.goals,r.rate]);
+  return <section className={s.detail}>
+    <h2>{prefix?"Входы из Метрики":"Подробный отчёт"}</h2>
+    <div className={s.sort}>
+      {!prefix && <select aria-label="Группировка" value={group} onChange={e=>{const value=e.target.value;
+          const url=new URL(location.href);
+          if(value)url.searchParams.set("group",value);else url.searchParams.delete("group");
+          window.history.replaceState(null,"",url);select(value);search("");set(undefined);order("default");}}>
+        <option value="">Выберите группировку</option>
+        {Object.entries(groups).map(([id,title])=><option key={id} value={id}>{title}</option>)}
+      </select>}
+      {group && data?.detail && <>
+        <input aria-label="Поиск по отчёту" placeholder="Найти в отчёте" type="search" value={term} onChange={e=>search(e.target.value)}/>
+        <select aria-label="Сортировка отчёта" value={sort} onChange={e=>order(e.target.value)}>
+          <option value="default">Исходный порядок</option><option value="visits">По визитам</option>
+          <option value="goals">По целевым визитам</option><option value="rate">По конверсии</option>
+        </select>
+        <button className={s.export} disabled={!cells.length} onClick={()=>downloadTable("metrika-"+group+"-"+from+"-"+to,[titles,...cells])}>Скачать CSV</button>
+      </>}
+    </div>
+    {group && !data && <p role="status">Загружаем отчёт…</p>}
+    {data?.error && <p role="alert">{data.error} <button className={s.export} onClick={()=>{set(undefined);retry(v=>v+1);}}>Повторить</button></p>}
+    {data?.detail && <>
+      <p className={s.note}>{date(from)} – {date(to)} · До 100 первых строк по визитам{prefix?" по всему сайту, показаны только адреса "+prefix:""}. Цель — нажатие «Создать». {data.detail.sampled && "Применена выборка."}</p>
+      {cells.length?<div className={s.scroll} tabIndex={0}><table><thead><tr>{titles.map(t=><th key={t}>{t}</th>)}</tr></thead>
+        <tbody>{cells.map((row,i)=><tr key={i}>{row.map((v,j)=><td key={j}>{typeof v==="number"?fmt(v):v??"—"}</td>)}</tr>)}</tbody>
+      </table></div>:<p>В этой выборке нет строк.</p>}
+    </>}
   </section>;
 }

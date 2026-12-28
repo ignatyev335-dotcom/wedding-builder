@@ -1,7 +1,8 @@
 import { after } from "next/server";
 import { validCodeRequest } from "@/lib/auth/login-code";
 import { supportRetryAfter } from "@/lib/auth/password-limit";
-import { sendSupport, supportSchema } from "@/features/notifications/server/support";
+import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
+import { topics, sendSupport, supportSchema } from "@/features/notifications/server/support";
 import { sendAdminAlert } from "@/features/notifications/server/admin-telegram";
 
 const limit = 16_384;
@@ -30,10 +31,13 @@ export async function POST(request: Request) {
     const result = await sendSupport(input.data);
     if (result === "wait") return fail(429, "Можно написать раз в минуту, до трёх раз в сутки.");
     if (result === "full") return fail(429, "Лимит писем исчерпан. Обращение не отправлено.");
+    await writeAdminAuditLog({targetType:"Support",targetId:result.receipt,action:"support.new",
+      description:topics[input.data.topic]});
     after(async () => { await sendAdminAlert("support").catch(() => undefined); });
     return Response.json(result, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     if (error instanceof SyntaxError) return fail(400, "Проверьте форму.");
+    await writeAdminAuditLog({targetType:"Failure",action:"postbox.support",description:"Не удалось обработать обращение в поддержку"});
     return fail(503, "Не удалось отправить обращение. Повторите попытку позже.");
   }
 }

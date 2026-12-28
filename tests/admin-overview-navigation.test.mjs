@@ -13,6 +13,8 @@ test("admin overview only accepts a supported, scalar period", () => {
 test("directory links accept only scalar filters from their own section", async () => {
   const { directoryFilter } = await import("../src/features/admin/lib/overview-navigation.ts");
   assert.equal(directoryFilter("projects", "PUBLISHED"), "PUBLISHED");
+  assert.equal(directoryFilter("projects", "paused"), "paused");
+  assert.equal(directoryFilter("users", "published"), "published");
   assert.equal(directoryFilter("users", "anonymous"), "anonymous");
   assert.equal(directoryFilter("projects", ["DRAFT"]), "");
   assert.equal(directoryFilter("users", "PUBLISHED"), "");
@@ -30,12 +32,11 @@ test("period and action links never bridge demo into live admin", () => {
 
 test("retired sections redirect inside the current mode; analytics points to the one real graph", async () => {
   const { getRetiredAdminSectionHref } = await import("../src/features/admin/lib/overview-navigation.ts");
-  for (const section of ["settings", "email", "monetization", "product"]) {
+  for (const section of ["catalog", "settings", "email", "monetization", "product"]) {
     assert.equal(getRetiredAdminSectionHref("live", section), "/admin/dashboard");
     assert.equal(getRetiredAdminSectionHref("demo", section), "/admin/demo");
   }
   assert.equal(getRetiredAdminSectionHref("live", "analytics"), "/admin/dashboard#admin-dynamics");
   assert.equal(getRetiredAdminSectionHref("demo", "analytics"), "/admin/demo#admin-dynamics");
-  assert.equal(getRetiredAdminSectionHref("demo", "catalog"), null);
   assert.equal(getRetiredAdminSectionHref("demo", ["settings"]), null);
 });

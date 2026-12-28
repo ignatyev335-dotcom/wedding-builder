@@ -23,6 +23,7 @@ export type AdminOverviewProps = {
   refreshHref?: string;
   insightsHref: string;
   telegram?: string;
+  attention?:{failures:number|null;openTickets:number|null;mail:number|null};
 };
 
 const periods = [7, 30, 90] as const;
@@ -155,7 +156,7 @@ function Status({ totals, mode }: Pick<AdminOverviewProps, "mode"> & {totals: Ad
     <p className={s.note}>{sites ? numbers(published) + " опубликовано из " + numbers(sites) + " созданных." : "Приглашений пока нет."}</p>
     {sites > 0 && <div className={s.share}>
       <strong>{Math.round(published / sites * 100)}%</strong>
-      <meter min={0} max={sites} value={published} aria-label="Опубликованная часть приглашений"/>
+      <div className={s.distribution} aria-hidden>{statuses.map(row=><i key={row.filter} style={{width:row.value/sites*100+"%"}}/>)}</div>
     </div>}
     <div className={s.links}>
       {statuses.map(({ name, value, filter }) => mode === "demo"
@@ -230,6 +231,9 @@ export function AdminOverview(props: AdminOverviewProps) {
     {mode === "live" && <div className={s.warnings}>
       {(!health || health.database !== "ok") && <a href="#admin-health">Проверьте доступность базы данных</a>}
       {health?.freeMB != null && health.freeMB < 2048 && <a href="#admin-health">Свободно менее 2 ГБ на диске</a>}
+      {!!props.attention?.openTickets && <Link href="/admin/dashboard?section=support&filter=new">Новые обращения · {props.attention.openTickets}</Link>}
+      {!!props.attention?.failures && <Link href="/admin/dashboard?section=errors">Сбои за 24 часа · {props.attention.failures}</Link>}
+      {(props.attention?.mail??0)>=70 && <Link href="/admin/dashboard?section=postbox">Расход почтового лимита · {props.attention?.mail}%</Link>}
       {props.telegram === "Ошибка отправки" && <Link href="/admin/dashboard?section=telegram">Проверить отправку в Telegram</Link>}
     </div>}
     {mode === "live" && <nav className={s.services} aria-label="Состояние и отчёты">
@@ -237,22 +241,32 @@ export function AdminOverview(props: AdminOverviewProps) {
       <Link prefetch={false} href="/admin/dashboard?section=telegram"><Send size={20} aria-hidden/>Telegram <b>{props.telegram ?? "Нет данных"}</b><ArrowRight size={16} aria-hidden/></Link>
       <Link prefetch={false} href="/admin/dashboard?section=insights&report=traffic"><ChartNoAxesCombined size={20} aria-hidden/>Яндекс Метрика <b>Открыть отчёт</b><ArrowRight size={16} aria-hidden/></Link>
     </nav>}
-    {props.children && <div className={s.gridPair + " " + s.recent}>
-      {props.children}
-      {metrics && <Status totals={metrics.totals} mode={mode}/>}
-    </div>}
     {metrics ? <>
       <div className={s.gridPair}>
         <Dynamics metrics={metrics} period={period} periodHref={periodHref} mode={mode}/>
-        {!props.children && <Status totals={metrics.totals} mode={mode}/>}
+        <Status totals={metrics.totals} mode={mode}/>
+      </div>
+      <div className={s.gridPair + " " + s.recent}>
+        {props.children}
         <TemplateRank metrics={metrics} href={insightsHref}/>
       </div>
+      {mode==="live" && metrics.daily.length>=2 && <details className={s.lifetime}>
+        <summary>Сегодня и вчера · МСК</summary>
+        <div className={s.scroller}><table>
+          <thead><tr><th>Показатель</th><th>Сегодня</th><th>Вчера</th><th>За 7 дней</th></tr></thead>
+          <tbody>{series.map(({key,label})=><tr key={key}><th>{label}</th>
+            <td>{metrics.daily.at(-1)?.[key]}</td><td>{metrics.daily.at(-2)?.[key]}</td>
+            <td>{metrics.daily.slice(-7).reduce((sum,d)=>sum+d[key],0)}</td></tr>)}</tbody>
+        </table></div>
+        <p className={s.note}>Сегодняшний день не завершён, вчерашний показан целиком.</p>
+      </details>}
       <details className={s.lifetime}>
         <summary>Итоги за всё время</summary>
         <Summary totals={metrics.totals} mode={mode}/>
       </details>
       <Health health={health} mode={mode}/>
     </> : <div className={s.gridPair}>
+      {props.children}
       <section role="status" className={s.panel}><h2>Статистика недоступна</h2>
         <p className={s.note}>Не удалось получить сводку. Обновите страницу через минуту.</p></section>
       <Health health={health} mode={mode}/>

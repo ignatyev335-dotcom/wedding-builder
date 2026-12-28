@@ -59,8 +59,8 @@ test("read-only traffic API checks permissions, isolates counter and never retur
     const endpoint = new URL(input);
     requests.push(endpoint);
     if (init.headers.Authorization !== "OAuth " + token || rejected) return new Response(null, {status:403});
-    if (endpoint.searchParams.has("dimensions")) return Response.json({data:[{dimensions:[{name:"Россия"}],metrics:[3]}]});
-    return Response.json({ totals:[2,1,3,7,12,120,1,33.3] });
+    if (endpoint.searchParams.has("dimensions")) return Response.json({data:[{dimensions:[{name:"Россия"}],metrics:endpoint.searchParams.get("metrics").includes(",")?[2,1,3,7,12,120,2,33.3,1]:[3]}]});
+    return Response.json({ totals:[2,1,3,7,12,120,2,33.3,1] });
   });
   assert.equal((await GET(new Request(url))).status, 403);
   assert.equal((await post()).status, 403);
@@ -75,6 +75,8 @@ test("read-only traffic API checks permissions, isolates counter and never retur
   const result = await response.json();
   assert.ok(!JSON.stringify([result, old, fixture.log]).includes(token));
   assert.equal(result.report.visits, 3);
+  assert.equal(result.report.starts,2);
+  assert.equal(result.report.goalVisits,1);
   assert.equal(result.report.countries[0].name, "Россия");
   assert.match(response.headers.get("cache-control"), /no-store/);
   const report = await getTraffic(token, 7, new Date("2026-12-31T21:15:00Z"));
@@ -89,7 +91,15 @@ test("read-only traffic API checks permissions, isolates counter and never retur
   const body = await custom.json();
   assert.deepEqual([body.report.date1, body.report.date2], [from, to]);
   assert.deepEqual([body.previous.date1, body.previous.date2], [dates.at(-9), dates.at(-7)]);
+  const deep = await GET(new Request(url + "&group=browser"));
+  const detailed = await deep.json();
+  assert.equal(detailed.detail.group, "browser");
+  assert.equal(detailed.detail.rows[0].visits, 3);
+  assert.equal(requests.at(-1).searchParams.get("dimensions"), "ym:s:browser");
+  assert.match(requests.at(-1).searchParams.get("metrics"), /goal\d+visits/);
   const before = requests.length;
+  assert.equal((await GET(new Request(url + "&group=clientID"))).status, 400);
+  assert.equal(requests.length, before);
   for (const suffix of ["&from=bad", "&from=" + to + "&to=" + from, "&from=2020-01-01&to=2099-12-31"]) {
     assert.equal((await GET(new Request(url + suffix))).status, 400);
   }

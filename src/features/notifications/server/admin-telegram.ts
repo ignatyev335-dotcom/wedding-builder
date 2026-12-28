@@ -9,6 +9,12 @@ const destination = "TELEGRAM_ADMIN_CHAT";
 export const adminResult = "TELEGRAM_ADMIN_RESULT";
 const lifetime = 10 * 60 * 1000;
 
+export const mutedKey="TELEGRAM_ADMIN_MUTED";
+export async function mutedEvents(){
+  const setting=await prisma.systemSetting.findUnique({where:{key:mutedKey},select:{value:true}});
+  return setting?.value.split(",").filter(v=>["draft","published","support","failure"].includes(v)) ?? [];
+}
+
 const messages = {
   support: "Пара зовёт · Новое обращение в поддержку. Проверьте почту администратора.",
   draft: "Пара зовёт · Создан новый черновик приглашения.",
@@ -73,6 +79,7 @@ export async function adminChatConnected() {
 export async function sendAdminAlert(event: keyof typeof messages) {
   const chat = await prisma.systemSetting.findUnique({where:{key:destination}});
   if (!chat || !await stillAdmin(chat.updatedById)) return false;
+  if(event!=="test" && (await mutedEvents()).includes(event))return false;
   const token = await getSystemSettingValue("TELEGRAM_BOT_TOKEN");
   if (!token || await getSystemSettingValue("TELEGRAM_ALERTS_PAUSED") === "yes") return false;
   let value = "error";

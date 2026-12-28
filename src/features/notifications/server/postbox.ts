@@ -42,8 +42,21 @@ export function postboxWindow(now: Date) {
 }
 
 export async function postboxStatus() {
-  const used = await prisma.loginCode.count({
-    where: { id: { startsWith: "mail:" }, createdAt: { gte: postboxWindow(new Date()) } },
+  const now=new Date();
+  const start=postboxWindow(now);
+  const rows=await prisma.loginCode.findMany({
+    where:{id:{startsWith:"mail:"},createdAt:{gte:start}},
+    select:{id:true,createdAt:true},
   });
-  return { connected: !!await postboxCredentials(), sender: postboxSender, used, limit: postboxLimit };
+  const calendar=new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Moscow"});
+  const days=new Map<string,{date:string; support:number;login:number}>();
+  let support=0;
+  for(const row of rows){
+    const date=calendar.format(row.createdAt);
+    const day=days.get(date) ?? {date,support:0,login:0};
+    if(row.id.startsWith("mail:support:")){day.support++;support++;} else day.login++;
+    days.set(date,day);
+  }
+  return { connected:!!await postboxCredentials(),sender:postboxSender,used:rows.length,limit:postboxLimit,
+    support,supportLimit,today:calendar.format(now),days:[...days.values()].sort((a,b)=>b.date.localeCompare(a.date)) };
 }

@@ -1,7 +1,7 @@
 // Password-free demo only: no production credentials, real records or writes.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
-import { assertActiveCatalog, assertAdminNavigation, assertNoClientPlans, assertRetiredAdminRoutes, checkAdminOverview } from "./studio-admin-overview-checks.mjs";
+import { assertAdminNavigation, assertNoClientPlans, assertRetiredAdminRoutes, checkAdminOverview } from "./studio-admin-overview-checks.mjs";
 
 const origin = new URL(process.argv[2] || "http://127.0.0.1:3100");
 assert.ok(origin.origin + "/" === origin.href && origin.protocol === "http:"
@@ -65,7 +65,7 @@ async function enter(page) {
 }
 
 const labels = {
-  overview: "Обзор", insights: "Аналитика", projects: "Приглашения", users: "Клиенты",
+  overview: "Обзор", insights: /^(Сценарии и этапы|Этапы)$/, projects: "Приглашения", users: "Клиенты",
   logs: "Журнал действий",
 };
 
@@ -82,11 +82,6 @@ async function fits(page, name) {
 }
 
 async function visit(page, id) {
-  if (id === "catalog") {
-    await page.goto("/admin/demo?section=catalog");
-    await fits(page, id);
-    return page.locator('[data-admin-section="catalog"]');
-  }
   const link = page.getByRole("link", { name: labels[id], exact: true }).filter({ visible:true }).first();
   if (!await link.isVisible()) await page.getByText("Ещё", { exact: true }).click();
   assert.equal(new URL(await link.getAttribute("href"), origin).pathname, "/admin/demo");
@@ -100,13 +95,6 @@ async function visit(page, id) {
 
 const prefix = "vowly-admin-demo:v1:";
 const externalKey = "vowly-demo-smoke:unrelated";
-const headline = "Свадьба у озера";
-async function saved(page, text) {
-  await page.waitForFunction(({ prefix, text }) =>
-    Object.keys(localStorage).some(k => k.startsWith(prefix) && k !== prefix + "actions"
-      && localStorage.getItem(k)?.includes(text)), { prefix, text });
-}
-
 async function invitationAndClients(page) {
   const projects = await visit(page, "projects");
   const search = projects.getByRole("searchbox", { name: "Поиск по приглашениям" });
@@ -143,23 +131,6 @@ async function invitationAndClients(page) {
   assert.equal(await rows.count(), 3, "Resetting demo client filter restores all synthetic projects");
 }
 
-async function editCatalog(page) {
-  const catalog = await visit(page, "catalog");
-  await assertActiveCatalog(catalog, "demo");
-  const text = headline;
-  await catalog.getByLabel("Название", { exact: true }).fill(text);
-  await catalog.getByLabel("Текст приглашения", { exact: true }).fill("Соберёмся все у озера.");
-  await button(catalog, "Добавить материал").click();
-  await saved(page, text);
-  const row = catalog.locator("article").filter({ hasText: text });
-  await button(row, "Отключить").click();
-  for (const tab of ["Дизайны", "Тексты"]) {
-    await button(catalog, tab).click();
-    await fits(page, tab);
-  }
-  await button(row, "Включить").waitFor();
-}
-
 async function resetAndExit(page) {
   const log = await visit(page, "logs");
   const last = await page.evaluate(key => JSON.parse(localStorage.getItem(key) || "[]")[0], prefix + "actions");
@@ -169,7 +140,7 @@ async function resetAndExit(page) {
   assert.deepEqual(unrelated, [externalKey], "Do not touch non-demo storage");
   page.once("dialog", dialog => dialog.dismiss());
   await button(page, "Сбросить демо").click();
-  await saved(page, headline);
+  assert.ok(await page.evaluate(k => localStorage.getItem(k), prefix + "projects"));
   page.once("dialog", dialog => dialog.accept());
   await button(page, "Сбросить демо").click();
   await page.waitForFunction(prefix => !Object.keys(localStorage).some(key => key.startsWith(prefix)), prefix);
@@ -210,12 +181,10 @@ try {
   assert.match((await csv).suggestedFilename(), /^vowly-demo-templates-.+\.csv$/);
   await visit(page, "overview");
   await invitationAndClients(page);
-  await editCatalog(page);
   const phone = await newVisitor(390);
   await enter(phone);
   await assertAdminNavigation(phone, "/admin/demo");
   await checkAdminOverview(phone, "demo");
-  await assertActiveCatalog(await visit(phone, "catalog"), "demo");
   await visit(phone, "overview");
   await phone.setViewportSize({ width: 320, height: 844 });
   await assertAdminNavigation(phone, "/admin/demo");
@@ -229,16 +198,13 @@ try {
       await section.getByText("Степан и Варвара", { exact:true }).first().waitFor();
     }
   }
-  await assertActiveCatalog(await visit(phone, "catalog"), "demo");
   await phone.context().close();
-  await saved(page, headline);
+  assert.ok(await page.evaluate(k => localStorage.getItem(k), prefix + "projects"));
   await resetAndExit(page);
   await enter(page);
-  const fresh = await visit(page, "catalog");
-  assert.equal(await fresh.getByText(headline, { exact:true }).count(), 0);
   assert.deepEqual(violations, [], "The demo must not send data or call real services");
   assert.deepEqual(errors, []);
-  console.log("PASS demo legacy redirects, active admin navigation/catalog at 320/390/1440, local publication status, clients, dashboard, isolation, reset and exit");
+  console.log("PASS demo legacy redirects, active admin navigation at 320/390/1440, local publication status, clients, dashboard, isolation, reset and exit");
 } finally {
   await browser.close();
 }

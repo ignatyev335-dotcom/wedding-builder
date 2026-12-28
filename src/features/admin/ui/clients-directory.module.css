@@ -121,3 +121,14 @@
   .filters button { padding-inline:4px; }
   .identity b { display:none; }
 }
+
+.extra summary, .info summary {color:var(--green);cursor:pointer;padding:10px 0;font-weight:550}
+.extra[open] {flex-basis:100%}
+.facts {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:16px;margin:16px 0}
+.facts dt {font-size:13px;color:var(--muted)}
+.facts dd {margin:0;font-weight:550}
+.rows .info ol li {display:list-item;padding:4px 0;border:none;font-size:14px}
+.info .facts {flex:1 0 100%;min-width:0}
+.projectTools .review {order:10;flex:1 0 100%;display:grid;gap:6px;padding:14px;border:1px solid var(--line);border-radius:8px;background:var(--sheet)}
+.projectTools .review p {margin:0}
+.projectTools button {overflow-wrap:anywhere;white-space:normal;max-width:100%}

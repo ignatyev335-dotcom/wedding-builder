@@ -159,6 +159,12 @@ test("email codes: configured SMTP, consent, transfer, replay, expiry, provider 
   assert.equal(sent.at(-1).replyTo,identity);
   assert.ok(!JSON.stringify(await db.loginCode.findMany()).includes(identity));
   assert.equal((await postboxStatus()).used,1);
+  assert.equal((await postboxStatus()).support,1);
+  const receipts=await db.adminAuditLog.findMany({where:{action:"support.new"}});
+  assert.equal(receipts.length,1);
+  assert.match(receipts[0].targetId,/^[A-F0-9]{8}$/);
+  assert.ok(!JSON.stringify(receipts).includes(identity));
+  assert.ok(!JSON.stringify(receipts).includes(body.message));
   assert.equal((await send()).status,200);
   assert.equal((await postboxStatus()).used,2);
   assert.equal(typeof globalThis.adminNotice,"function");

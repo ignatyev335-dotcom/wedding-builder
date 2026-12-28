@@ -6,7 +6,7 @@ import type { telegramStatus } from "../server/telegram";
 import s from "./workspace.module.css";
 
 type Status = Awaited<ReturnType<typeof telegramStatus>>;
-type Action = "check" | "connect" | "pause" | "resume" | "link" | "unlink" | "test" | "enableCouples" | "disableCouples";
+type Action = "notifications" | "check" | "connect" | "pause" | "resume" | "link" | "unlink" | "test" | "enableCouples" | "disableCouples";
 type Notice = {text:string; error?:boolean; personal:boolean; couples?:boolean};
 
 function delivery(result: Status["latest"]) {
@@ -73,19 +73,19 @@ export function TelegramPanel({ initial }: { initial: Status }) {
     };
   },[link]);
 
-  async function run(action: Action, token?:string) {
+  async function run(action: Action, token?:string, muted?:string[]) {
     if (pending || (action === "pause" && !confirm("Приостановить отправку для всех пар и администратора?")) ||
       (action === "unlink" && state.adminConnected && !confirm("Отключить служебный чат? Пары продолжат получать уведомления."))) return;
     const couples = action === "enableCouples" || action === "disableCouples";
     if (couples && !confirm(action === "enableCouples"
       ? "Открыть подключение для пар и возобновить доставку ранее подключённым? Telegram получит идентификатор чата и текст уведомления."
       : "Остановить уведомления для пар и отменить все незавершённые подключения?")) return;
-    const personal = ["link","unlink","test"].includes(action);
+    const personal = ["link","unlink","test","notifications"].includes(action);
     setPending(action);
     show(undefined);
     try {
       const response = await fetch("/api/admin/telegram", {
-        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action, token }),
+        method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ action, token, muted }),
       });
       const result = await response.json();
       if (!response.ok) return show({ text: result.error, error:true, personal, couples });
@@ -112,6 +112,13 @@ export function TelegramPanel({ initial }: { initial: Status }) {
           {new Date(last.at).toLocaleString("ru-RU", {timeZone:"Europe/Moscow"})} МСК</> : "Нет замеров"}</dd></div>
         {last && <div><dt>За последние сутки</dt><dd>{state.samples.filter(item => item.ok).length} из {state.samples.length} проверок успешны</dd></div>}
       </dl>
+      {last && <details className={s.botSettings}>
+        <summary>За сутки · сбоев {state.samples.filter(v=>!v.ok).length}</summary>
+        <div className={s.samples} aria-hidden>{state.samples.map(v=><i data-ok={v.ok} key={v.at}/>)}</div>
+        <p>Синим отмечены успешные проверки, охрой — сбои. Слева более ранние замеры.</p>
+        <dl>{state.samples.filter(v=>!v.ok).slice(-8).reverse().map(v=><div key={v.at}><dt>Нет ответа</dt>
+          <dd>{new Date(v.at).toLocaleString("ru-RU",{timeZone:"Europe/Moscow"})} МСК</dd></div>)}</dl>
+      </details>}
       <p>Сервер проверяет доступность Telegram каждые пять минут. Доставку в личный чат проверяйте тестовым сообщением.</p>
       <div className={s.screenTabs}>
         <button disabled={!!pending} onClick={()=>run("check")}>{pending === "check" ? "Проверяем…" : "Проверить связь"}</button>
@@ -155,6 +162,18 @@ export function TelegramPanel({ initial }: { initial: Status }) {
           {active && state.adminConnected && <button disabled={!!pending} onClick={()=>run("test")}>{pending === "test" ? "Отправляем…" : "Тестовое сообщение"}</button>}
           {(state.adminConnected || link) && <button disabled={!!pending} onClick={()=>run("unlink")}>{link ? "Отменить" : "Отключить чат"}</button>}
         </div>
+        <details className={s.botSettings}>
+          <summary>О чём сообщать мне</summary>
+          <form key={state.muted.join(",")} onSubmit={e=>{
+            e.preventDefault();
+            const fields=new FormData(e.currentTarget);
+            void run("notifications",undefined,["draft","published","support","failure"].filter(name=>!fields.has(name)));
+          }}>
+            {Object.entries({draft:"Новые черновики",published:"Публикации",support:"Обращения в поддержку",failure:"Сбои доставки парам"}).map(([id,title])=>
+              <label key={id} className={s.option}><input name={id} type="checkbox" defaultChecked={!state.muted.includes(id)}/>{title}</label>)}
+            <button disabled={!!pending} className={s.editorLink}>Сохранить выбор</button>
+          </form>
+        </details>
         {notice?.personal && feedback}
       </section>
       <section className={s.paper}>

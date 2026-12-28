@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 const series = ["Приглашения", "Аккаунты", "Ответы гостей"];
 const count = text => Number(text.replace(/\s/gu, ""));
 const activeSections = ["overview", "insights", "projects", "users", "logs"];
-export const retiredSections = ["analytics", "monetization", "settings", "email", "product"];
+export const retiredSections = ["catalog", "analytics", "monetization", "settings", "email", "product"];
 
 export async function assertRetiredAdminRoutes(page, base) {
   for (const id of retiredSections) {
@@ -29,6 +29,7 @@ function workspaceTarget(href, base) {
   const url = new URL(href);
   if (base === "/admin/dashboard" && url.pathname === "/admin/templates/eshche-kadr") return "templates";
   assert.equal(url.pathname, base);
+  if(url.searchParams.get("report")==="traffic") return "traffic";
   return url.searchParams.get("section") ?? "overview";
 }
 
@@ -42,7 +43,7 @@ export async function assertAdminNavigation(page, base) {
   const hrefs = await nav.getByRole("link").evaluateAll(links => links.map(link => link.href));
   if (mobileMenu) hrefs.push(...await page.locator("header > div:has(> details) > a").evaluateAll(
     links => links.map(link => link.href)));
-  const expected = base === "/admin/dashboard" ? [...activeSections, "telegram", "templates"] : [...activeSections];
+  const expected = base === "/admin/dashboard" ? [...activeSections, "postbox", "telegram", "templates", "traffic", "weddings", "articles", "tools", "health", "errors", "support", "preferences"] : [...activeSections];
   assert.deepEqual(hrefs.map(href => workspaceTarget(href, base)).sort(), expected.sort(),
     "Show only active admin sections in the navigation");
   if (mobileMenu) await mobileMenu.click();
@@ -52,36 +53,6 @@ export async function assertNoClientPlans(section) {
   assert.equal(await section.getByRole("combobox").count(), 0, "No subscription plan controls in Clients");
   assert.equal(await section.getByRole("button", { name: /тариф|подписк|промокод|скидк/iu }).count(), 0,
     "Clients should not offer billing actions");
-}
-
-const designs = [
-  ["Вдвоём", "in-frame"],
-  ["Море на двоих", "more-na-dvoih"], ["Оранжерея", "oranzhereya"],
-  ["Вспышка", "vspyshka"], ["Свет", "svet"], ["Ещё кадр", "eshche-kadr"], ["На повторе", "na-povtore"], ["Сладко!", "sladko"], ["Бархатный сезон", "barhatny-sezon"], ["Синий час", "siniy-chas"], ["Голубая гортензия", "golubaya-gortenziya"], ["Майская сирень", "mayskaya-siren"], ["Свадебная вечеринка", "svadebnaya-vecherinka"], ["Белое тиснение", "beloe-tisnenie"],
-  ["Алый платок", "alyy-platok"],
-];
-export async function assertActiveCatalog(section, mode) {
-  for (const label of ["Музыка", "Шрифты", "Темы", "Палитры", "Медиа"]) {
-    assert.equal(await section.getByRole("button", { name: label, exact: true }).count(), 0, "Retired catalog tab: " + label);
-  }
-  const designTab = section.getByRole("button", { name: "Дизайны", exact: true });
-  await designTab.click();
-  const collection = section.getByRole("region", { name: "Дизайны приглашений" });
-  await collection.waitFor();
-  const designNames = await collection.getByRole("heading", { level: 3 }).allTextContents();
-  assert.deepEqual(designNames, designs.map(([name]) => name), "Only designs available to couples should be listed");
-  for (const [title, slug] of designs) {
-    await section.getByRole("heading", { name: title, exact: true }).waitFor();
-    const example = section.getByRole("link", { name: "Открыть пример: " + title, exact: true });
-    if (mode === "live") assert.equal(await example.getAttribute("href"), "/demo/" + slug);
-    else assert.equal(await example.count(), 0, "Do not leave the isolated demo");
-  }
-  assert.ok(await section.evaluate(async () => {
-    await document.fonts.ready;
-    return document.documentElement.scrollWidth <= innerWidth;
-  }), "Design cards must fit without page-level horizontal overflow");
-  await section.getByRole("button", { name: "Тексты", exact: true }).click();
-  await section.getByLabel("Текст приглашения", { exact: true }).waitFor();
 }
 
 async function checkDayTable(chart, days) {

@@ -109,14 +109,15 @@ export function InvitationInsights({ snapshot, visits, demo = false, traffic = f
   const dates = snapshot?.dates ?? createProductMetricDays(new Date(asOf ?? 0), 180).map(row => row.date);
   const today = dates[dates.length - 1];
   const earliest = dates[dates.length - 90];
-  const preset = [7,30,90].find(n => String(n) === params.get("period")) ?? period;
+  const preset = [1,7,14,28,30,90].find(n => String(n) === params.get("period")) ?? period;
   const custom = analyticsRange(dates, params.get("from") ?? "", params.get("to") ?? "");
   const days = custom?.length ?? preset;
   const from = custom?.from ?? dates[dates.length - days];
   const to = custom?.to ?? today;
   const compare = params.get("compare") === "1";
   const designs = [...new Set(snapshot?.rows.map(row => themeName(row.theme)))].sort((a,b) => a.localeCompare(b,"ru"));
-  const template = designs.find(name => name === params.get("template")) ?? "";
+  const requested=params.get("template") || "";
+  const template = designs.find(name => name === requested) ?? (requested.length<=100?requested:"");
   const [sort, setSort] = useState<SortKey>("sites");
   const [rangeError, setRangeError] = useState(false);
   function update(values: Record<string, string>) {
@@ -131,6 +132,7 @@ export function InvitationInsights({ snapshot, visits, demo = false, traffic = f
   function selectTraffic(next:boolean) {
     if (traffic === next) return;
     const url = new URL(location.href);
+    url.searchParams.set("section","insights");
     if (next) url.searchParams.set("report","traffic");
     else url.searchParams.delete("report");
     router.push(url.pathname + url.search);
@@ -140,13 +142,13 @@ export function InvitationInsights({ snapshot, visits, demo = false, traffic = f
   return <section className={s.root}>
     <header className={s.toolbar}>
       <div>
-        <h1>Аналитика</h1>
+        <h1>{traffic ? "Яндекс Метрика" : "Сценарии и этапы"}</h1>
         {snapshot && report ? <p>{demo ? "Вымышленные данные" : "Срез на " + time.format(new Date(snapshot.asOf)) + " МСК"} · {date(report.start)} – {date(report.end)}</p>
           : traffic && <p>Посещения главной, примеров приглашений, журнала и инструментов</p>}
       </div>
       <div className={s.period} role="group" aria-label={traffic ? "Период отчёта" : "Период создания приглашений"}>
-        {[7, 30, 90].map(n => <button key={n} aria-pressed={!custom && days === n}
-          onClick={() => update({period:String(n),from:"",to:""})}>{n} дней</button>)}
+        {[1, 7, 14, 28, 30, 90].map(n => <button key={n} aria-pressed={!custom && days === n}
+          onClick={() => update({period:String(n),from:"",to:""})}>{n===1?"Сегодня":n+" дней"}</button>)}
       </div>
     </header>
     {!demo && <div className={s.trafficTabs} role="group" aria-label="Отчёты">
@@ -167,6 +169,7 @@ export function InvitationInsights({ snapshot, visits, demo = false, traffic = f
         onChange={event => update({ compare:event.target.checked ? "1" : "" })}/>Сравнить с прошлым периодом</label>
         : <label>Шаблон<select value={template} onChange={event => update({template:event.target.value})}>
           <option value="">Все шаблоны</option>
+          {template && !designs.includes(template) && <option value={template}>{template}</option>}
           {designs.map(name => <option key={name}>{name}</option>)}
         </select></label>}
     </form>
@@ -188,7 +191,9 @@ function ProjectReport({ report, today, template, visits, demo, sort, setSort }:
   const { current, previous, templates } = report;
   const rank = (counts: InvitationCounts) => sort !== "rate" ? counts[sort]
     : counts.sites ? counts.published / counts.sites : -1;
-  const sorted = [...templates].sort((a,b) => rank(b.current) - rank(a.current));
+  const [selected,choose]=useState<string[]>([]);
+  const comparing=selected.filter(name=>templates.some(row=>row.name===name));
+  const sorted = templates.filter(row=>!comparing.length||comparing.includes(row.name)).sort((a,b) => rank(b.current) - rank(a.current));
   return <>
     <div className={s.hero} aria-live="polite">
       <div>
@@ -227,6 +232,14 @@ function ProjectReport({ report, today, template, visits, demo, sort, setSort }:
           <option value="drafts">числу черновиков</option>
         </select>
       </label>
+      {templates.length>1 && <details className={s.visits}>
+        <summary>Сравнить до трёх шаблонов{comparing.length?" · выбрано "+comparing.length:""}</summary>
+        <div className={s.compareList}>{templates.map(({name})=><label key={name}>
+          <input type="checkbox" checked={comparing.includes(name)} disabled={comparing.length>=3&&!comparing.includes(name)}
+            onChange={e=>choose(e.target.checked?[...comparing,name]:comparing.filter(v=>v!==name))}/>{name}
+        </label>)}</div>
+        <button className={s.export} onClick={()=>choose([])}>Показать все</button>
+      </details>}
       <div className={s.columns} aria-hidden>
         <span>Шаблон</span><span>Создано</span><span>Черновики</span><span>В архиве</span><span>Опубликовано</span><span>С ответами</span>
       </div>

@@ -85,9 +85,14 @@ export function useDirectory<T>(section: "users" | "projects", initial: Page<T>,
           }}/>
       </label>
       <div className={s.filters} role="group" aria-label="Фильтр">
-        {Object.entries(filters).map(([key,title]) => <button key={key} type="button" aria-pressed={key === filter}
+        {Object.entries(filters).slice(0,section === "users" ? 3 : 4).map(([key,title]) => <button key={key} type="button" aria-pressed={key === filter}
           onClick={() => refresh({filter:key,page:0})}>{title}</button>)}
       </div>
+      <details className={s.extra} key={filter}>
+        <summary>{Object.entries(filters).slice(section === "users" ? 3 : 4).find(([key])=>key===filter)?.[1] || "Другие выборки"}</summary>
+        <div className={s.filters}>{Object.entries(filters).slice(section === "users" ? 3 : 4).map(([key,title]) =>
+          <button key={key} type="button" aria-pressed={key === filter} onClick={()=>refresh({filter:key,page:0})}>{title}</button>)}</div>
+      </details>
     </div>;
   }
   const pager = <div className={s.pager} role="status">

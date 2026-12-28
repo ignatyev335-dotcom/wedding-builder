@@ -39,7 +39,18 @@ export function PostboxPanel({ initial }: { initial: Awaited<ReturnType<typeof p
         <div><dt>Postbox</dt><dd>{connected ? "Подключён" : "Не настроен"}</dd></div>
         <div><dt>Отправитель</dt><dd>{initial.sender}</dd></div>
         <div><dt>Попыток отправки</dt><dd>{initial.used} из {initial.limit}</dd></div>
+        <div><dt>Коды входа</dt><dd>{initial.used-initial.support}</dd></div>
+        <div><dt>Поддержка</dt><dd>{initial.support} из {initial.supportLimit}</dd></div>
+        <div><dt>Осталось попыток</dt><dd>{Math.max(0,initial.limit-initial.used)}</dd></div>
+        <div><dt>Сегодня, МСК</dt><dd>{initial.days.filter(d=>d.date===initial.today).reduce((n,d)=>n+d.login+d.support,0)}</dd></div>
       </dl>
+      <progress aria-label="Расход лимита" value={initial.used} max={initial.limit}/>
+      {initial.used>=initial.limit*.7 && <p role="status">Израсходовано {Math.floor(initial.used/initial.limit*100)}% лимита. Проверьте остаток до следующей отправки.</p>}
+      <details className={s.botSettings}><summary>Попытки по дням</summary>
+        {initial.days.length ? <dl>{initial.days.map(d=><div key={d.date}><dt>{d.date.split("-").reverse().join(".")}</dt>
+          <dd>Вход · {d.login}　Поддержка · {d.support}</dd></div>)}</dl> : <p>Писем за этот период нет.</p>}
+        <p>Показаны дни с попытками отправки. Подтверждение доставки от почтового сервера не подключено.</p>
+      </details>
       <p>Лимит учитывает последние 30 дней и весь текущий месяц, включая неудачные попытки. Когда он исчерпан, отправка кодов останавливается.</p>
       <p>Из общего лимита до 100 писем доступны поддержке. Обращения приходят на почту владельца. Чтобы связаться с автором, нажмите «Ответить» в почте.</p>
     </section>
