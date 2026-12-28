@@ -7,6 +7,7 @@ import { getSystemSettingValue } from "@/lib/system-settings";
 export const postboxKey = "POSTBOX_CREDENTIALS";
 export const postboxSender = "noreply@parazovet.ru";
 export const postboxLimit = 1800;
+export const supportLimit = 100;
 export const postboxSchema = z.strictObject({
   keyId: z.string().trim().regex(/^[A-Za-z0-9_-]{12,64}$/),
   secret: z.string().trim().regex(/^[!-~]{20,512}$/),

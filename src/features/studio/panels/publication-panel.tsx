@@ -473,6 +473,9 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
           {telegramError && <p role="alert" className={p.error}>{telegramError}</p>}
         </section>
       )}
+      <a className={p.subtle} href="/support" target="_blank" rel="noopener noreferrer">
+        Написать в поддержку <ArrowUpRight size={16} aria-hidden />
+      </a>
     </>
   );
 }

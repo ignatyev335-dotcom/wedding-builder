@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { hashTelegramLoginToken, parseTelegramAlertToken } from "@/lib/auth/telegram-login-ticket";
+import { parseTelegramAlertToken } from "@/lib/auth/telegram-login-ticket";
 import { acceptAdminLink } from "@/features/notifications/server/admin-telegram";
 import { couplesEnabled, telegram } from "@/features/notifications/server/telegram-bot";
 import { prisma } from "@/lib/prisma";
@@ -9,8 +9,8 @@ import { getSystemSettingValue } from "@/lib/system-settings";
 type TelegramUpdate = {
   message?: {
     text?: string;
-    chat?: { type?: string; id?: number; first_name?: string; last_name?: string };
-    from?: { id?: number; first_name?: string; last_name?: string };
+    chat?: { type?: string; id?: number };
+    from?: { id?: number };
   };
 };
 
@@ -30,19 +30,6 @@ export async function POST(request: Request) {
 
   if (!chatId || chatId < 1 || !Number.isSafeInteger(chatId) || chatId !== telegramId ||
     message?.chat?.type !== "private" || typeof message.text !== "string") {
-    return NextResponse.json({ ok: true });
-  }
-
-  const loginMatch = message?.text?.match(/^\/start\s+login_([A-Za-z0-9_-]+)$/);
-  if (loginMatch) {
-    await confirmTelegramLogin({
-      token: loginMatch[1],
-      telegramId: String(telegramId),
-      chatId: String(chatId),
-      firstName: message.from?.first_name,
-      lastName: message.from?.last_name,
-    });
-
     return NextResponse.json({ ok: true });
   }
 
@@ -104,54 +91,6 @@ export async function POST(request: Request) {
   );
 
   return NextResponse.json({ ok: true });
-}
-
-async function confirmTelegramLogin({
-  token,
-  telegramId,
-  chatId,
-  firstName,
-  lastName,
-}: {
-  token: string;
-  telegramId: string;
-  chatId: string;
-  firstName?: string;
-  lastName?: string;
-}) {
-  const ticket = await prisma.telegramLoginTicket.findUnique({
-    where: { tokenHash: hashTelegramLoginToken(token) },
-  });
-
-  if (!ticket || ticket.expiresAt < new Date() || ticket.status !== "PENDING") {
-    return;
-  }
-
-  const name = [firstName, lastName].filter(Boolean).join(" ") || "Telegram";
-  const user = await prisma.user.findFirst({
-    where: { telegramId, provider: { not: "ANONYMOUS" } },
-    select: { id: true },
-  });
-  if (!user) {
-    await prisma.telegramLoginTicket.updateMany({
-      where: { id: ticket.id, status: "PENDING" },
-      data: { status: "UNLINKED" },
-    });
-    return;
-  }
-  const confirmed = await prisma.telegramLoginTicket.updateMany({
-    where: { id: ticket.id, status: "PENDING", expiresAt: { gt: new Date() } },
-    data: {
-      status: "CONFIRMED", telegramId, chatId, name,
-      userId: user.id, confirmedAt: new Date(),
-    },
-  });
-  if (!confirmed.count) return;
-
-  await sendTelegramMessage(
-    chatId,
-    "Готово! Возвращайтесь на сайт Пара зовёт — вход уже подтвержден.",
-  );
 }
 
 async function sendTelegramMessage(chatId: string, text: string) {

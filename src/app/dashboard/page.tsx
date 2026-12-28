@@ -391,6 +391,7 @@ export default async function DashboardPage({ searchParams }: {
         </div>
         <footer className={shell.footer}>
           <Link href="/">На главную</Link>
+          <Link href="/support">Поддержка</Link>
           <Link href="/privacy">Конфиденциальность</Link>
           <Link href="/terms">Условия использования</Link>
         </footer>

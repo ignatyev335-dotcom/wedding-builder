@@ -34,14 +34,14 @@ export function PostboxPanel({ initial }: { initial: Awaited<ReturnType<typeof p
 
   return <div className={s.botLayout}>
     <section className={s.paper}>
-      <h2><Mail size={20} aria-hidden /> Вход по коду</h2>
+      <h2><Mail size={20} aria-hidden /> Вход по коду и поддержка</h2>
       <dl>
         <div><dt>Postbox</dt><dd>{connected ? "Подключён" : "Не настроен"}</dd></div>
         <div><dt>Отправитель</dt><dd>{initial.sender}</dd></div>
         <div><dt>Попыток отправки</dt><dd>{initial.used} из {initial.limit}</dd></div>
       </dl>
       <p>Лимит учитывает последние 30 дней и весь текущий месяц, включая неудачные попытки. Когда он исчерпан, отправка кодов останавливается.</p>
-      <p>Письма уходят только по запросу. Код действует 10 минут, повторная отправка доступна через минуту.</p>
+      <p>Из общего лимита до 100 писем доступны поддержке. Обращения приходят на почту владельца. Чтобы связаться с автором, нажмите «Ответить» в почте.</p>
     </section>
     <section className={s.paper}>
       <h2><KeyRound size={20} aria-hidden /> {connected ? "Замена ключа" : "Подключение Postbox"}</h2>

@@ -102,3 +102,22 @@ test("setup, pause and resume: no secret in UI, audit log or notification", asyn
   assert.equal(messages[0].chat_id, "local-chat");
   assert.ok(!JSON.stringify(messages).includes(guest.name));
 });
+
+test("the availability history samples the public endpoint without a bot or user data", async t => {
+  const { sampleTelegram, readTelegramSamples } = await import("@/features/notifications/server/telegram-monitor");
+  let online = false;
+  t.mock.method(globalThis, "fetch", async (url, opts) => {
+    assert.equal(url, "https://api.telegram.org/");
+    assert.equal(opts.method, "HEAD");
+    if (!online) throw new Error(token);
+    return new Response(null, { status: 302 });
+  });
+  const now = Date.now() - 300_000;
+  await sampleTelegram(now);
+  online = true;
+  await sampleTelegram(now + 100);
+  await sampleTelegram(now + 300_000);
+  assert.deepEqual((await readTelegramSamples()).map(s => s.ok), [false, true]);
+  assert.ok(!JSON.stringify([...settings]).includes(token));
+  assert.equal(globalThis.fetch.mock.calls.length, 2);
+});

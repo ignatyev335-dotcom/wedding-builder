@@ -7,12 +7,14 @@ import { isCanvas } from "@/invitations/registry";
 import { getEditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { defaultProductVisualConfig, getProductVisualConfig } from "@/features/platform-visual/config";
 import { getCurrentUser } from "@/lib/auth/session";
+import { installMetadata } from "@/features/studio/install";
 
 import { CreateInvitation } from "./create-invitation";
 import { normalizeTheme } from "./draft";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  ...installMetadata,
   title: "Создать приглашение | Пара зовёт",
   robots: { index: false, follow: false },
 };

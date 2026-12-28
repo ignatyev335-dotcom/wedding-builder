@@ -164,6 +164,6 @@ export function Journey({ready,date,names,hasDate,onStart,covers}:{ready:boolean
         : <button type="button" disabled={!ready} className="cta" onClick={onStart}>{names ? 'Создать' : 'Создайте'} приглашение бесплатно <ArrowRight/></button>}
       {names && <a href="#fitting">Изменить имена и дату</a>}
     </section>
-    <footer><a href="#">пара зовёт</a><Link href="/articles" prefetch={false}>Статьи</Link><Link href="/tools" prefetch={false}>Инструменты</Link><Link href="/privacy" prefetch={false}>Конфиденциальность</Link><Link href="/terms" prefetch={false}>Условия использования</Link></footer>
+    <footer><a href="#">пара зовёт</a><Link href="/articles" prefetch={false}>Статьи</Link><Link href="/tools" prefetch={false}>Инструменты</Link><Link href="/support" prefetch={false}>Поддержка</Link><Link href="/privacy" prefetch={false}>Конфиденциальность</Link><Link href="/terms" prefetch={false}>Условия использования</Link></footer>
   </div>
 }

@@ -86,6 +86,8 @@ test("Telegram alert tickets are one purpose only: an id alone cannot connect a 
   assert.match(endpoint, /userId: user\.id/);
   assert.doesNotMatch(endpoint, /\.user\.update/);
   const handler = source("app/api/telegram/webhook/route.ts");
+  assert.doesNotMatch(handler, /confirmTelegramLogin/);
+  assert.doesNotMatch(source("auth.ts"), /id: "telegram"/);
   assert.match(handler, /ticket\.status !== "ALERT_PENDING"/);
   assert.match(handler, /telegramLoginTicket\.deleteMany/);
   assert.doesNotMatch(handler, /data:\s*\{\s*telegramId:\s*String\(telegramId\)/);

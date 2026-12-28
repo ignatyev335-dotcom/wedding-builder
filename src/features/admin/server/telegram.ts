@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { encryptSetting, getSystemSettingValue } from "@/lib/system-settings";
 import { couplesEnabled, inspectBot, telegram } from "@/features/notifications/server/telegram-bot";
+import { probeTelegram, readTelegramSamples } from "@/features/notifications/server/telegram-monitor";
 import { adminChatConnected, adminResult } from "@/features/notifications/server/admin-telegram";
 import { writeAdminAuditLog } from "./audit-log";
 
@@ -17,7 +18,7 @@ function setting(key: string, value: string, privateValue: boolean, adminId: str
 }
 
 export async function telegramStatus() {
-  const [name, token, secret, paused, sites, latest, adminConnected, service, enabled] = await Promise.all([
+  const [name, token, secret, paused, sites, latest, adminConnected, service, enabled, samples] = await Promise.all([
     getSystemSettingValue(nameKey), getSystemSettingValue(tokenKey), getSystemSettingValue(secretKey),
     getSystemSettingValue(pauseKey),
     prisma.weddingSite.count({ where: { telegramAlerts:true, user:{ telegramChatId:{not:null} } } }),
@@ -25,8 +26,9 @@ export async function telegramStatus() {
     adminChatConnected(),
     prisma.systemSetting.findUnique({ where: {key:adminResult}, select:{value:true, updatedAt:true} }),
     couplesEnabled(),
+    readTelegramSamples(),
   ]);
-  return { name, adminConnected, couplesEnabled:enabled, service: service ? { ok: service.value === "ok", at:service.updatedAt.toISOString() } : null,
+  return { name, samples, adminConnected, couplesEnabled:enabled, service: service ? { ok: service.value === "ok", at:service.updatedAt.toISOString() } : null,
     configured: Boolean(name && token && secret), paused: paused === "yes", sites,
     latest: latest ? { ok: latest.value === "ok", at: latest.updatedAt.toISOString() } : null };
 }
@@ -35,10 +37,7 @@ export async function configureBot(action: "connect"|"check"|"pause"|"resume"|"e
   const current = await getSystemSettingValue(tokenKey);
   const token = input || current;
   if (action === "check" && !token) {
-    const response = await fetch("https://api.telegram.org/", {
-      method:"HEAD", cache:"no-store", redirect:"manual", signal:AbortSignal.timeout(5500),
-    });
-    if (response.status >= 400) throw new Error("api");
+    if (!await probeTelegram()) throw new Error("api");
     return "Сервер видит Telegram. Теперь подключите бота.";
   }
   if (!token || !/^\d{5,16}:[\w-]{25,100}$/.test(token)) throw new Error("token");

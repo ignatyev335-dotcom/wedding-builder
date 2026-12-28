@@ -166,7 +166,7 @@
 .form button:disabled { cursor: wait; opacity: .65; }
 .email { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
 .email :global(.auth-provider-section) { margin: 0; display: flex; flex-direction: column; gap: 16px; }
-.email :global(.auth-divider) { order: 1; margin: 0; }
+.email :global(.auth-divider) { margin: 0; }
 .email .textButton {
   min-height: 44px;
   padding: 8px 12px;

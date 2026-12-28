@@ -13,6 +13,11 @@ export function mailRetryAfter(request: Request, now = Date.now()) {
   return ip ? take([["mail", ip, 20]], now, 3600_000) : take([["mail", "shared", 40]], now, 60_000);
 }
 
+export function supportRetryAfter(request: Request) {
+  const ip = process.env.TRUST_CADDY === "1" ? request.headers.get("x-parazovet-client") : null;
+  return take([["support", ip || "shared", ip ? 5 : 20]], Date.now(), 3600_000);
+}
+
 function take(limits: [string, string, number][], now: number, duration: number) {
   for (const [prefix, value, limit] of limits) {
     const key = prefix + createHash("sha256").update(value).digest("hex");

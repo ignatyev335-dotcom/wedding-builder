@@ -33,7 +33,7 @@ export function LegalPage({ page, title, intro, sections }: LegalProps) {
           </section>)}
         </article>
       </div>
-      <footer><Link href="/">← На главную</Link><span>Редакция от {page === "privacy" ? "20.12.2026" : "18.12.2026"}</span><a href="#top">Наверх ↑</a></footer>
+      <footer><Link href="/">← На главную</Link><span>Редакция от {page === "privacy" ? "28.12.2026" : "18.12.2026"}</span><a href="#top">Наверх ↑</a></footer>
     </div>
   </main>;
 }

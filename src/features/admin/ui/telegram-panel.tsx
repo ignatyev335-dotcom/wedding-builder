@@ -22,6 +22,26 @@ export function TelegramPanel({ initial }: { initial: Status }) {
   const [link, setLink] = useState("");
 
   useEffect(() => {
+    const controller = new AbortController();
+    async function refreshHistory() {
+      if (document.hidden) return;
+      try {
+        const response = await fetch("/api/admin/telegram", { cache: "no-store", signal: controller.signal });
+        if (!response.ok) return;
+        const { state: current } = await response.json() as { state: Status };
+        update(previous => ({ ...previous, samples: current.samples }));
+      } catch { /* Keep the last timestamp visible while offline. */ }
+    }
+    const poll = setInterval(refreshHistory, 60_000);
+    document.addEventListener("visibilitychange", refreshHistory);
+    return () => {
+      controller.abort();
+      clearInterval(poll);
+      document.removeEventListener("visibilitychange", refreshHistory);
+    };
+  }, []);
+
+  useEffect(() => {
     if (!link) return;
     const controller = new AbortController();
     async function refresh() {
@@ -82,14 +102,17 @@ export function TelegramPanel({ initial }: { initial: Status }) {
 
   const feedback = notice && <p role={notice.error ? "alert" : "status"}>{notice.text}</p>;
   const active = state.configured && !state.paused;
+  const last = state.samples.at(-1);
   return <section className={s.botLayout}>
     <section className={s.paper}>
       <h2><Activity size={19} aria-hidden/> Состояние бота</h2>
       <dl>
         <div><dt>Подключение</dt><dd>{!state.configured ? "Не настроено" : state.paused ? "На паузе" : "@" + state.name}</dd></div>
-        <div><dt>Приглашений с уведомлениями</dt><dd>{state.sites}</dd></div>
-        <div><dt>Последняя отправка паре</dt><dd>{delivery(state.latest)}</dd></div>
+        <div><dt>Связь с Telegram</dt><dd>{last ? <>{last.ok ? "Есть ответ" : "Нет ответа"}<br/>
+          {new Date(last.at).toLocaleString("ru-RU", {timeZone:"Europe/Moscow"})} МСК</> : "Нет замеров"}</dd></div>
+        {last && <div><dt>За последние сутки</dt><dd>{state.samples.filter(item => item.ok).length} из {state.samples.length} проверок успешны</dd></div>}
       </dl>
+      <p>Сервер проверяет доступность Telegram каждые пять минут. Доставку в личный чат проверяйте тестовым сообщением.</p>
       <div className={s.screenTabs}>
         <button disabled={!!pending} onClick={()=>run("check")}>{pending === "check" ? "Проверяем…" : "Проверить связь"}</button>
         {state.configured && <button disabled={!!pending} onClick={()=>run(state.paused ? "resume" : "pause")}>
@@ -118,7 +141,7 @@ export function TelegramPanel({ initial }: { initial: Status }) {
     <div className={s.botColumn}>
       <section className={s.paper}>
         <h2><Bell size={19} aria-hidden/> Служебный чат</h2>
-        <p>Вы получите сообщение, когда пара создаст черновик или опубликует приглашение, а также при сбое доставки уведомления паре.</p>
+        <p>Только для вас: новые черновики, публикации, обращения в поддержку и сбои доставки. Без имён, адресов и текста обращений.</p>
         <dl>
           <div><dt>Статус</dt><dd>{state.adminConnected ? <><Check size={16} aria-hidden/> Подключён</> : link ? "Ждём запуска" : "Не подключён"}</dd></div>
           {state.adminConnected && <div><dt>Последняя отправка</dt><dd>{delivery(state.service)}</dd></div>}
@@ -137,7 +160,12 @@ export function TelegramPanel({ initial }: { initial: Status }) {
       <section className={s.paper}>
         <h2><Send size={19} aria-hidden/> Уведомления для пар</h2>
         <p>В разделе «Публикация» каждая пара сможет подключить свой чат. Telegram получит идентификатор чата и сообщение о новом ответе. Имена и анкеты останутся на сайте.</p>
-        <dl><div><dt>Для пар</dt><dd>{!state.couplesEnabled ? "Выключено" : !active ? "На паузе" : "Включено"}</dd></div></dl>
+        <dl><div><dt>Для пар</dt><dd>{!state.couplesEnabled ? "Выключено" : !active ? "На паузе" : "Включено"}</dd></div>
+          {state.couplesEnabled && <>
+            <div><dt>Приглашений с уведомлениями</dt><dd>{state.sites}</dd></div>
+            <div><dt>Последняя отправка паре</dt><dd>{delivery(state.latest)}</dd></div>
+          </>}
+        </dl>
         {state.configured && <div className={s.screenTabs}>
           <button disabled={!!pending || (!active && !state.couplesEnabled)}
             onClick={()=>run(state.couplesEnabled ? "disableCouples" : "enableCouples")}>

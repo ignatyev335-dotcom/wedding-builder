@@ -11,26 +11,10 @@ import { issuePendingYandex, pendingSeconds, pendingYandex } from "@/lib/auth/ya
 import { adminCookieName, startYandexAdmin } from "@/lib/auth/admin-session";
 import { studioReturnTo } from "@/lib/auth/studio-return";
 import { verifyPassword } from "@/lib/auth/password";
-import {
-  type TelegramLoginPayload,
-  verifyTelegramLogin,
-} from "@/lib/auth/telegram";
 import { prisma } from "@/lib/prisma";
-import { getRuntimeSetting } from "@/lib/runtime-settings";
-
 const passwordSchema = z.object({
   email: z.string().trim().email().max(200).transform((value) => value.toLowerCase()),
   password: z.string().min(8).max(200),
-});
-
-const telegramSchema = z.object({
-  id: z.string().min(1),
-  first_name: z.string().optional(),
-  last_name: z.string().optional(),
-  username: z.string().optional(),
-  photo_url: z.string().url().optional(),
-  auth_date: z.string(),
-  hash: z.string().min(1),
 });
 
 class AuthTimeoutError extends Error {
@@ -88,43 +72,6 @@ const providers: NextAuthConfig["providers"] = [
         return toAuthUser(user);
       } catch (error) {
         console.error("Password authorize failed", error);
-        return null;
-      }
-    },
-  }),
-  Credentials({
-    id: "telegram",
-    name: "Telegram",
-    credentials: {
-      id: { label: "Telegram ID", type: "text" },
-      first_name: { label: "Имя", type: "text" },
-      last_name: { label: "Фамилия", type: "text" },
-      username: { label: "Username", type: "text" },
-      photo_url: { label: "Фото", type: "text" },
-      auth_date: { label: "Дата авторизации", type: "text" },
-      hash: { label: "Подпись", type: "text" },
-    },
-    async authorize(credentials) {
-      try {
-        const parsed = telegramSchema.safeParse(credentials);
-        const botToken = await getRuntimeSetting("TELEGRAM_BOT_TOKEN");
-        if (
-          !parsed.success ||
-          !botToken ||
-          !verifyTelegramLogin(parsed.data as TelegramLoginPayload, botToken)
-        ) {
-          return null;
-        }
-
-        const user = await withAuthTimeout(
-          prisma.user.findFirst({
-            where: { telegramId: parsed.data.id, provider: { not: "ANONYMOUS" } },
-            select: { id: true, email: true, name: true, image: true, role: true },
-          }),
-        );
-        return user ? toAuthUser(user) : null;
-      } catch (error) {
-        console.error("Telegram authorize failed", error);
         return null;
       }
     },

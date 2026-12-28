@@ -88,7 +88,6 @@ export function EmailLogin({ returnTo, yandex }: { returnTo: string | null; yand
 
   const waiting = wait > 0 ? (wait > 60 ? Math.ceil(wait / 60) + " мин" : wait + " с") : "";
   return <div className={s.email}>
-    {!challenge && yandex && <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} />}
     {password ? <LoginForm mode="login" returnTo={returnTo} /> :
       <div className="login-card">
         <form method="post" aria-busy={busy} onSubmit={event => {
@@ -103,7 +102,7 @@ export function EmailLogin({ returnTo, yandex }: { returnTo: string | null; yand
                 placeholder="name@example.ru" autoCapitalize="none" spellCheck={false} readOnly={busy}
                 value={identity} onChange={event => { setIdentity(event.target.value); countdown(0); setError(""); }} />
             </div>
-            <small>Пришлём код для входа или регистрации. Пароль не нужен.</small>
+            <small>Пришлём код для входа или регистрации.</small>
           </div> : <>
             <div className={s.address} role="status">
               {ticket ? "Создаём кабинет для " : "Отправили код на "}<strong>{identity}</strong>
@@ -136,6 +135,7 @@ export function EmailLogin({ returnTo, yandex }: { returnTo: string | null; yand
             onClick={() => void submit("request")}>{wait ? "Новый код через " + waiting : "Отправить код ещё раз"}</button>}
         </form>
       </div>}
+    {!challenge && yandex && <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} />}
     {!challenge && <button className={s.textButton} type="button" disabled={busy} onClick={() => {
       reset();
       setPassword(!password);

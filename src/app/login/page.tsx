@@ -5,10 +5,13 @@ import { postboxCredentials } from "@/features/notifications/server/postbox";
 import { EmailLogin } from "@/features/auth/ui/email-login";
 import { LoginForm } from "@/features/auth/ui/login-form";
 import { SiteHeader } from "@/features/landing/site-header";
+import { installMetadata } from "@/features/studio/install";
 import { studioReturnTo } from "@/lib/auth/studio-return";
 import styles from "./studio-login.module.css";
 
 type Props = { searchParams: Promise<{ mode?: string; next?: string; callbackUrl?: string; error?: string }> };
+
+export const metadata = { ...installMetadata, title: "Вход в личный кабинет · Пара зовёт" };
 
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
@@ -24,8 +27,7 @@ export default async function LoginPage({ searchParams }: Props) {
         <div className={styles.form}>
           <h1>Личный <em>кабинет</em></h1>
           <p className={styles.note}>
-            {register ? "Создайте аккаунт" : "Войдите"}, чтобы открыть приглашение с другого устройства.
-            Черновики из этого браузера сохранятся в кабинете.
+            {register ? "Создайте аккаунт" : "Войдите"}, чтобы сохранить черновики и открыть их на любом устройстве.
           </p>
           {!codes && <nav className={styles.modes} aria-label="Доступ к кабинету">
             <Link href={{ pathname: "/login", query }}
@@ -53,6 +55,7 @@ export default async function LoginPage({ searchParams }: Props) {
       </section>
       <footer className={styles.footer}>
         <Link href="/demo/in-frame">Пример приглашения <ArrowUpRight size={16} aria-hidden /></Link>
+        <Link href="/support" target="_blank" rel="noopener noreferrer">Поддержка</Link>
         <Link href="/privacy" target="_blank" rel="noopener noreferrer">Конфиденциальность</Link>
         <Link href="/terms" target="_blank" rel="noopener noreferrer">Условия использования</Link>
       </footer>

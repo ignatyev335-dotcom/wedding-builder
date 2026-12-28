@@ -5,7 +5,7 @@ import { isolatedDatabase } from "./helpers/isolated-postgres.mjs";
 
 const mocks = new Map([
   ["@/lib/prisma", "export const prisma=globalThis.mailDB"],
-  ["next/server", "export const NextResponse=Response"],
+  ["next/server", "export const NextResponse=Response, after=fn=>globalThis.adminNotice=fn"],
   ["next/headers", "export const cookies=()=>({})"],
   ["nodemailer", "export default {createTransport:options=>globalThis.fakeSMTP(options)}"],
   ["@/lib/auth/admin-session", "export const getCurrentAdmin=()=>globalThis.mailAdmin,clearAdminSessionCookie=()=>{},setAdminSessionCookie=()=>{}"],
@@ -69,6 +69,9 @@ test("email codes: configured SMTP, consent, transfer, replay, expiry, provider 
   const payload=await batch.find(r=>r.ok).json(), code=readCode();
   assert.ok(!("code" in payload || "devCode" in payload));
   assert.ok(sent[0].html.includes(code));
+  assert.match(sent[0].html, /src="cid:mark@parazovet.ru"/);
+  assert.equal(sent[0].attachments[0].cid, "mark@parazovet.ru");
+  assert.ok(sent[0].attachments[0].content.length > 500);
   assert.equal(sent[0].to,identity);
   assert.equal(await db.user.count(),1);
   const draft=()=>db.weddingSite.findUnique({where:{id:site.id}});
@@ -132,4 +135,40 @@ test("email codes: configured SMTP, consent, transfer, replay, expiry, provider 
   assert.deepEqual(last.map(r=>r.status).sort(),[200,429]);
   assert.equal((await postboxStatus()).used,1800);
   assert.equal(sent.length,10);
+  const support=await import("@/app/api/support/route");
+  const body={email:identity,topic:"login",message:"Не получается войти в кабинет.",consent:true};
+  const help=(data={},headers={})=>post(support,{...body,...data},headers);
+  delete process.env.ADMIN_YANDEX_LINK_ID;
+  delete process.env.ADMIN_PASSWORD;
+  assert.equal((await help()).status,503);
+  process.env.ADMIN_PASSWORD=crypto.randomUUID();
+  assert.equal((await help()).status,429);
+  assert.equal(sent.length,10);
+  await db.loginCode.deleteMany();
+  assert.equal((await help({to:"victim@example.test"})).status,400);
+  assert.equal((await help({email:"ab@example.test\r\nBcc:x@example.test"})).status,400);
+  assert.equal((await help({consent:false})).status,400);
+  assert.equal((await help({},{"sec-fetch-site":"cross-site"})).status,400);
+  assert.equal((await help({},{"content-length":"123456"})).status,413);
+  const adminUser=await db.user.create({data:{email:"admin@example.test",provider:"YANDEX"}});
+  const link=await db.account.create({data:{userId:adminUser.id,type:"oauth",provider:"yandex",providerAccountId:"123"}});
+  process.env.ADMIN_YANDEX_LINK_ID=link.id;
+  const repliesHelp=await Promise.all([help(),help()]);
+  assert.deepEqual(repliesHelp.map(r=>r.status).sort(),[200,429]);
+  assert.equal(sent.at(-1).to,adminUser.email);
+  assert.equal(sent.at(-1).replyTo,identity);
+  assert.ok(!JSON.stringify(await db.loginCode.findMany()).includes(identity));
+  assert.equal((await postboxStatus()).used,1);
+  assert.equal((await send()).status,200);
+  assert.equal((await postboxStatus()).used,2);
+  assert.equal(typeof globalThis.adminNotice,"function");
+  reject=true;
+  assert.equal((await help({email:"other@example.test"})).status,503);
+  assert.equal((await postboxStatus()).used,3);
+  await db.loginCode.createMany({data:Array.from({length:98},(_,i)=>({
+    id:"mail:support:"+i, codeHash:"",expiresAt:new Date(0),
+  }))});
+  reject=false;
+  assert.equal((await help({email:"new@example.test"})).status,429);
+  assert.equal((await send("reserve@example.test")).status,200);
 });
