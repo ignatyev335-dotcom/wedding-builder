@@ -1,6 +1,18 @@
 import type { DemoCover } from "@/features/onboarding/lib/demo-content";
-import { displayDate } from "@/features/landing/try-on";
-import { Names } from "./interactive-scenes";
+import { MinimalCard } from "./duet/minimal";
+import { KadrCard } from "./kadr/card";
+import { KeepsakeCard } from "./keepsakes/cover";
+import { HydrangeaCard } from "./hydrangea/card";
+import { ScarfCard } from "./scarf/card";
+import { EmbossCard } from "./emboss/card";
+import { PartyCard } from "./party/card";
+import { LilacCard } from "./lilac/card";
+import { RivieraCard } from "./riviera/card";
+import { SweetCard } from "./sweet/card";
+import { SvetCard } from "./svet/card";
+import { FlashCard } from "./flash/card";
+import { IrisCard } from "./iris/cover";
+import { SeaCard } from "./sea/card";
 import s from "./collection-card.module.css";
 
 type Props = {
@@ -11,14 +23,29 @@ type Props = {
 
 // A catalogue print deliberately accepts no demonstration or portrait photos.
 export function CollectionCard({slug, cover, miniature}: Props) {
-  const date = displayDate(cover.date, "");
   return <span className={s.sheet} data-print={slug} data-mini={miniature || undefined} aria-hidden="true">
-    <span className={s.face}>
-      <span className={s.art}/>
-      {!miniature && <>
-        <Names s={s} couple={[cover.first,cover.second]}/>
-        {date && <time className={s.date} dateTime={cover.date}>{date}</time>}
-      </>}
-    </span>
+    {miniature ? <span className={s.face}><span className={s.art}/></span> :
+      <span className={s.mount}><Print slug={slug} cover={cover}/></span>}
   </span>;
+}
+
+function Print({slug,cover}: Props) {
+  const props = {first:cover.first, second:cover.second};
+  switch (slug) {
+    case "eshche-kadr":return <KadrCard {...props} date={cover.date} photos={["/invitations/kadr/camera.webp"]}/>;
+    case "siniy-chas":return <KeepsakeCard theme="volga" photo="/invitations/volga/river.webp" {...props}/>;
+    case "golubaya-gortenziya":return <HydrangeaCard {...props}/>;
+    case "alyy-platok":return <ScarfCard photo="/invitations/scarf/volga.webp" {...props}/>;
+    case "beloe-tisnenie":return <EmbossCard {...props}/>;
+    case "svadebnaya-vecherinka":return <PartyCard {...props}/>;
+    case "mayskaya-siren":return <LilacCard {...props}/>;
+    case "barhatny-sezon":return <RivieraCard {...props}/>;
+    case "sladko":return <SweetCard {...props}/>;
+    case "na-povtore":return <KeepsakeCard theme="record" {...props}/>;
+    case "svet":return <SvetCard {...props}/>;
+    case "vspyshka":return <FlashCard colorPhotos {...props}/>;
+    case "oranzhereya":return <IrisCard {...props}/>;
+    case "more-na-dvoih":return <SeaCard {...props}/>;
+    default:return <MinimalCard photo="/invitations/duet/bands.webp" {...props}/>;
+  }
 }

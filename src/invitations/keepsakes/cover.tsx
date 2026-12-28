@@ -26,11 +26,6 @@ function RiverEdge() {
   </svg>;
 }
 
-export function KeepsakeEdge({theme,desktop}:{theme:Artwork;desktop:boolean}) {
-  if(theme==="record") return <span aria-hidden="true" className={s.heartEdge}/>;
-  return desktop?<span aria-hidden="true" className={s.shade}/>:<RiverEdge/>;
-}
-
 export function CoverArt({theme,couple,photo,phone,layout,card=false}:Cover) {
   const {part,words,extras}=designLayers(layout,photo ? 1 : 0);
   const Title=card?"span":"h1";
@@ -45,12 +40,12 @@ export function CoverArt({theme,couple,photo,phone,layout,card=false}:Cover) {
     {picture(photo)}{different && picture(phone)}
   </span>;
   return <>{theme==="record" ? <>
+    {image}
     <span className={s.intro}><span className={s.lines} {...part("HERO","label")}>{label}</span>{names}</span>
     <span className={s.spin}>
       <span className={s.album}>
-        <Art eager={!card} src={photo?"record/portrait":"record/lacquer"} className={s.sheet}/>
-        {photo?<span className={s.cutout}>{image}</span>:
-          <span className={s.label+" "+s.foil}><Art src="record/bands" eager={!card}/></span>}
+        <Art eager={!card} src="record/lacquer" className={s.sheet}/>
+        <span className={s.label+" "+s.foil}><Art src="record/bands" eager={!card}/></span>
       </span>
       <Art src="record/arm" className={s.needle} eager={!card}/>
     </span>

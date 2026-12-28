@@ -64,6 +64,8 @@
 .card .poster[data-count="0"]{display:flex;flex-direction:column;justify-content:center;gap:5cqh}
 .card .poster[data-count="0"] .names{width:min(90%,68cqh);align-self:center}
 .card .poster[data-count="1"]{grid-template-columns:1fr 1fr}
+.card .poster[data-count="1"][data-long=true] .names{grid-column:1;width:100%;margin-bottom:0}
+.card .poster[data-count="1"][data-long=true] .type{height:min(17cqw,14cqh)}
 .card .poster[data-count="1"] .strip{grid-area:1/2/3/3;margin:0;width:90%}
 .card .arrow{display:none}
 @container kadr (min-width:760px) {
@@ -80,8 +82,8 @@
 
   .poster[data-count="0"] .names{width:92%}
   .poster[data-count="2"] .strip{width:59%;font-size:2cqw}
-  .poster[data-count="1"]{grid-template-columns:56% 44%;padding-block:5cqw}
-  .poster[data-count="1"] .strip{grid-area:1/2/3/3;width:89%;margin:0;font-size:3cqw}
+  .poster[data-count="1"]{grid-template-columns:44% 56%;padding:5cqw 5%}
+  .poster[data-count="1"] .strip{grid-area:1/2/3/3;width:94%;margin:0;font-size:3cqw}
   .poster[data-count="1"] .date{justify-self:start;font-size:10cqw}
   .poster[data-long=true]:not([data-count="0"]) .names{grid-column:1;margin:0;width:100%}
   .poster[data-long=true] .strip{grid-row:1/3}
@@ -269,14 +271,15 @@
   .hero .poster[data-count="3"] .strip{width:85%;transform:translateX(-1.3cqw) rotate(4deg);font-size:4.7cqw}
   .hero .poster[data-count="3"] .date{margin:11cqw 0 7cqw 0;font-size:13.6cqw}
   .hero .poster[data-count="3"][data-long=false] .type{height:30cqw}
-  .hero .poster[data-count="1"]{padding:13cqw 5%}
-  .hero .poster[data-count="1"] .type{height:31cqw}
-  .hero .poster[data-count="1"] .date{grid-row:2;margin:5cqw 0 0}
-  .hero .poster[data-count="1"] .strip{grid-row:3}
+  .hero .poster[data-count="1"]{padding:10cqw 5% 13cqw;grid-template-rows:auto auto auto}
+  .hero .poster[data-count="1"] .type{height:20cqw}
+  .hero .poster[data-count="1"] .names{grid-row:2;margin:9cqw auto 0}
+  .hero .poster[data-count="1"] .date{grid-row:3;margin:4cqw 0 0;font-size:12cqw}
+  .hero .poster[data-count="1"] .strip{grid-row:1;width:96%;margin:0;transform:rotate(3deg)}
 
   .hero .poster[data-count="0"][data-long=false] .type{height:36cqw}
   .page .after{padding-top:15cqw}
-  .hero .poster[data-long=true]:not([data-count="0"]) .names{margin-bottom:13cqw}
+  .hero .poster[data-long=true]:is([data-count="2"],[data-count="3"]) .names{margin-bottom:13cqw}
 }
 @container kadr (min-width:760px) {
   .hero .poster[data-count="3"]{padding:4.2cqw 9% 4cqw}

@@ -43,7 +43,7 @@
 .names>span{width:max-content;margin:auto}
 .card{container:poster / size;height:100%}
 .card .cover{display:flex;flex-direction:column;justify-content:center;height:100%}
-.card .window{width:min(100%,54cqh);margin:0 auto}
+.card .window{width:min(100%,49cqh);margin:0 auto}
 .card .sign{margin:1cqh 0 0}
 .card .sign .names{font-size:min(12.8cqw,8.35cqh)}
 .card .bow{margin-top:3%;width:min(100%,51cqh);margin-inline:auto}
@@ -56,6 +56,7 @@
 .window:after,.salon:after,.person figure:after{content:"";position:absolute;inset:0;background:center/contain no-repeat;pointer-events:none;filter:var(--cast)}
 .window:after{background-image:url(/invitations/emboss/cameo.webp)}
 .picture,.initials{position:absolute;inset:13% 14.5% auto 13.5%;height:68%;border-radius:50%;overflow:hidden}
+.page .window:has(.picture){width:114%;margin-left:-7%;margin-top:-4%}
 .picture:after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 2px 4px 7px #241a1e45}
 .picture img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
 .sign{position:relative;padding-inline:5%;margin-top:4%}
@@ -222,6 +223,7 @@
   .page .cover,.story,.venue,.agenda,.dress,.gift,.person:has(figure),.reply,.coach,.date,.after:has(.prints){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6%}
   .page .cover{padding:24px 4% 0;grid-template-columns:52% 46%;gap:2%}
   .window{width:103%;margin-left:-2%}
+  .page .window:has(.picture){width:110%;margin-left:-5%;margin-top:0}
   .sign{padding-inline:0;margin:0}
   .sign .names{font-size:6.95cqw}
   .agenda:has(li:nth-child(8)){grid-template-columns:37% 59%}

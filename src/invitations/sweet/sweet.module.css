@@ -38,12 +38,22 @@
 .cake:after,.hero:before,.hero:after,.intro:after{content:"";position:absolute;inset:0;pointer-events:none}
 .cake:after{background:url(/invitations/sweet/cake.webp) center/contain no-repeat}
 .window{display:block;position:absolute;top:19.2%;left:19.2%;width:60.4%;height:56.2%;overflow:hidden;background:#fff2dc}
-.window img{width:100%;height:100%;display:block}
-.window img:has(+img){display:none}
-.window[data-blank=true]{background:#fff1d2 url(/invitations/sweet/etching.webp) center 44%/48% auto no-repeat;box-shadow:inset 0 1em 2em #9c511b36}
+.portrait{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1}
+.portrait img{width:100%;height:100%;display:block}
+.portrait img:has(+img){display:none}
+.cake .window{background:#fff1d2 url(/invitations/sweet/etching.webp) center 44%/48% auto no-repeat;box-shadow:inset 0 1em 2em #9c511b36}
 .hero:before,.hero:after,.intro:after{display:none}
 .page .hero:has(+ [data-vowly-block=WELCOME]):before{display:block;top:78%;z-index:-1;background:var(--velvet);
   mask-image:linear-gradient(170deg,transparent 11%,black 42%)}
+.page .hero:has(.portrait){padding:0 0 11cqw;gap:0}
+.page .hero:has(.portrait) .intro{padding-top:12cqw;gap:4cqw}
+.page .hero:has(.portrait) .headline{font-size:19cqw}
+.page .hero:has(.portrait) .label{font-size:3.3cqw;max-width:90%}
+.page .hero:has(.portrait):before{display:none}
+.page .hero:has(.portrait):after{display:block;inset:89cqw 0 auto;height:22cqw;
+  background:url(/invitations/sweet/ribbon.webp) center/110% auto no-repeat;z-index:1}
+.page .portrait{order:-1}
+.page .portrait+.cake{position:absolute;top:82cqw;right:1%;width:28%;z-index:2;transform:rotate(12deg)}
 .card .hero{height:100%;padding:0;gap:1cqh}
 .card .intro{gap:min(5cqw,2.4cqh)}
 .card .label{font-size:min(3.9cqw,2.5cqh)}
@@ -70,13 +80,21 @@
   .intro:after{display:block;position:static;width:32%;aspect-ratio:1;margin-top:-3%;
     background:url(/invitations/sweet/etching.webp) center/contain no-repeat;mix-blend-mode:multiply}
   .cake{width:63%}
-  .window img:has(+img){display:block}
-  .window img+img{display:none}
+  .portrait img:has(+img){display:block}
+  .portrait img+img{display:none}
   .card .hero{gap:4%}
   .card .intro{width:43%;gap:2cqh;margin-bottom:0}
   .card .label{font-size:1.55cqw}
   .card .headline{font-size:min(10.2cqw,25cqh)}
   .card .cake{width:min(55cqw,96cqh)}
+  .page .hero:has(.portrait){padding:0;flex-direction:row-reverse}
+  .page .hero:has(.portrait) .intro{padding:0 2%;width:42%;gap:3cqw}
+  .page .hero:has(.portrait) .headline{font-size:9cqw}
+  .page .hero:has(.portrait) .label{font-size:1.55cqw}
+  .page .hero:has(.portrait) .intro:after{display:none}
+  .page .portrait{width:58%}
+  .page .portrait+.cake{width:18%;inset:auto auto 1% 32%}
+  .page .hero:has(.portrait):after{inset:auto auto 1% -2%;height:9cqw;width:43%;transform:none}
   .card .intro:after{width:16%}
   .card .hero:before{width:32%;bottom:-6%}
   .card .hero:after{right:-2%;bottom:27%;width:24%}

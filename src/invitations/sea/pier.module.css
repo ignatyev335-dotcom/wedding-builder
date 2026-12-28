@@ -34,9 +34,9 @@
 .film>img{pointer-events:none}
 .choose{position:absolute;top:3%;right:5%;z-index:3}
 .invite>a{padding:10px 0 16px;font-size:14px}
-.canvas{position:absolute;top:69cqw;left:0;filter:drop-shadow(0 -5px 5px #2321123b);mask-image:linear-gradient(black 80%,transparent)}
+.canvas{position:absolute;top:76cqw;left:0;filter:drop-shadow(0 -5px 5px #2321123b);mask-image:linear-gradient(black 80%,transparent)}
 .luff{display:none}
-.mast{position:relative;padding:7cqw 3cqw 0;z-index:1}
+.mast{position:relative;padding:12cqw 3cqw 0;z-index:1}
 .mast small{margin-bottom:4cqw}
 .mast h1{container-type:inline-size}
 .names{display:block;font-weight:485;font-size:20.3cqw;line-height:1.13}
@@ -267,10 +267,10 @@
  .film{position:absolute;inset:0 0 0 auto;width:70%;height:100%}
  .photo .desktop{display:block}
  .photo .mobile{display:none}
- .photo{mask-image:linear-gradient(to right,transparent 4%,black 29%)}
- .luff{position:absolute;height:100%;width:auto;top:0;left:-9%;display:block;filter:drop-shadow(5px 0 5px #41241444);mask-image:linear-gradient(90deg,transparent 5%,black 33%)}
+ .photo{mask-image:linear-gradient(to right,transparent 3%,black 20%)}
+ .luff{position:absolute;height:100%;width:auto;top:0;left:-13%;display:block;filter:drop-shadow(5px 0 5px #41241444);mask-image:linear-gradient(90deg,transparent 5%,black 33%)}
  .canvas{display:none}
- .mast{width:42%;padding:5.5% .5% 12.5% 2%}
+ .mast{width:38%;padding:5.5% 1.5% 12.5% 2%}
  .mast small{letter-spacing:.18em;margin-bottom:2.6cqw;font-size:1.26cqw}
  .mast .names{font-size:24.4cqw}
  .shore{position:absolute;inset:auto 0 0;height:10cqw;background:none;pointer-events:none}

@@ -46,12 +46,12 @@
 .intro,.night{min-height:200cqw}
 .intro,.card{background:#f7efe7 center/cover}
 .intro[data-photo=false],.card:not([data-photo]){background-image:url("/invitations/svet/nocover.webp")}
-.mobile,.wide,.thumb{position:absolute;inset:0 0 auto;overflow:hidden;height:62%}
+.mobile,.wide,.thumb{position:absolute;inset:0 0 auto;overflow:hidden;height:124cqw}
 .wide{display:none}
 .intro:after,.card:after{z-index:1;background:linear-gradient(transparent 90%,#f7efe7)}
-.intro[data-photo=true]:after,.card[data-photo]:after{background:linear-gradient(transparent 90%,#f7efe7),url("/invitations/svet/organza.webp") center bottom/100% auto no-repeat}
+.intro[data-photo=true]:after,.card[data-photo]:after{background:linear-gradient(transparent 90%,#f7efe7),url("/invitations/svet/organza.webp") center 6cqw/100% auto no-repeat}
 .titles,.cardCopy{position:relative;z-index:2;text-align:center;padding:24cqw 6% 10cqw}
-.intro[data-photo=true] .titles,.card[data-photo] .cardCopy{padding-top:124cqw}
+.intro[data-photo=true] .titles,.card[data-photo] .cardCopy{padding-top:138cqw}
 .titles p,.contact h2,.cardCopy>span:first-child{display:block;font:530 min(2.7cqw,15px)/1.35 var(--theme-body);letter-spacing:.195em;text-transform:uppercase}
 .titles p{margin:0 auto 6.15cqw}
 .names{display:block;font-size:13.33cqw;font-weight:370;letter-spacing:-.026em;line-height:1.04}
@@ -249,7 +249,7 @@
 .thumb{background:center 30%/cover}
 .card[data-photo]:after{background-position:center 43%;background-size:cover}
 @container (max-width:739px){
-  .intro[data-photo=true]:after{background-position:center calc(100% + 6cqw)}
+  .mobile{mask-image:linear-gradient(black 92%,transparent)}
   .intro[data-photo=true] .titles{padding-top:130cqw}
 }
 @container (min-aspect-ratio: 1/1){
@@ -265,9 +265,9 @@
   .intro{min-height:56.28cqw}
   .intro[data-photo=false]{background-image:url("/invitations/svet/nocoverD.webp")}
   .mobile{display:none}
-  .wide{display:block;width:60%;height:56.28cqw}
-  .intro[data-photo=true]:after{background-image:linear-gradient(transparent 90%,#f7efe7),url("/invitations/svet/organza-wide.webp")}
-  .titles,.intro[data-photo=true] .titles{width:48%;margin-left:auto;right:2%;padding:14.63cqw 0 5cqw}
+  .wide{display:block;width:57.38%;height:56.28cqw;mask-image:linear-gradient(90deg,black 91%,transparent),linear-gradient(black 91%,transparent);mask-composite:intersect}
+  .intro[data-photo=true]:after{background:linear-gradient(transparent 90%,#f7efe7),url("/invitations/svet/organza-wide.webp") 10cqw bottom/auto 56.28cqw no-repeat;mask-image:linear-gradient(90deg,transparent 10%,black 22%)}
+  .titles,.intro[data-photo=true] .titles{width:38%;margin-left:auto;right:2%;padding:14.63cqw 0 5cqw}
   .titles p{font-size:1.28cqw;margin:0 auto 3.14cqw}
   .names{font-size:6.86cqw}
   .hi{--surface:url("/invitations/svet/marble-wide.webp");--size:56.28cqw;padding:4.5cqw 8% 8.44cqw 23%}

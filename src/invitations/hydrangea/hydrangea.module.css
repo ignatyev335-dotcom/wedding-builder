@@ -72,10 +72,10 @@
 .edge:before,.edge:after,.scene[data-portrait=false]:before,.scene[data-portrait=false]:after{
   position:absolute;content:"";pointer-events:none;background:center/contain no-repeat
 }
-.edge:before{width:34%;aspect-ratio:516/754;left:-9%;bottom:-17%;background-image:url(/invitations/hydrangea/garden/border.webp);transform:rotate(21deg)}
-.edge:after{width:38%;aspect-ratio:1;right:-6%;bottom:-6%;background-image:url(/invitations/hydrangea/garden/corner.webp)}
-.crop{mask-image:linear-gradient(black 74%,transparent)}
-.edge[data-device=mobile]{background:linear-gradient(transparent 74%,#fdfaf4)}
+.edge:before{width:29%;aspect-ratio:516/754;left:-8%;bottom:-17%;background-image:url(/invitations/hydrangea/garden/border.webp);transform:rotate(21deg)}
+.edge:after{width:29%;aspect-ratio:1;right:-5%;bottom:-7%;background-image:url(/invitations/hydrangea/garden/corner.webp)}
+.crop{mask-image:linear-gradient(black 86%,transparent)}
+.edge[data-device=mobile]{background:linear-gradient(transparent 86%,#fdfaf4)}
 .edge[data-device=mobile],.edge[data-device=desktop]{overflow:hidden}
 .intro,.seal,.headline,.page .headline{display:block;position:relative;padding:0;margin:0 auto}
 .intro{width:83%;color:#21456e}
@@ -471,16 +471,16 @@
 .edge[data-device=desktop]{
   background:linear-gradient(90deg,#fcfaf3,transparent 11%),linear-gradient(transparent 85%,#fcfaf3)
 }
-.edge[data-device=desktop]:before{width:28%;left:-12%;bottom:-10%;transform:rotate(8deg)}
-.edge[data-device=desktop]:after{width:32%;right:-6%;bottom:-9%}
+.edge[data-device=desktop]:before{width:23%;left:-10%;bottom:-13%;transform:rotate(8deg)}
+.edge[data-device=desktop]:after{width:25%;right:-6%;bottom:-10%}
 @container invite (width >= 760px){
   .scene{display:grid;align-items:center;grid-template-columns:42% 58%;min-height:44cqw}
   .frame{grid-area:1/2;width:100%;aspect-ratio:866/575;align-self:start}
   .crop img:first-child:not(:only-child){display:block}
   .crop img+img{display:none}
   .crop{mask-image:linear-gradient(90deg,transparent,black 16%),linear-gradient(black 79%,transparent);mask-composite:intersect}
-  .edge:before{width:28%;left:-12%;bottom:-10%;transform:rotate(8deg)}
-  .edge:after{width:32%;right:-6%;bottom:-9%}
+  .edge:before{width:23%;left:-10%;bottom:-13%;transform:rotate(8deg)}
+  .edge:after{width:25%;right:-6%;bottom:-10%}
   .scene .intro{grid-area:1/1;width:83%;margin-left:11%}
   .scene[data-portrait=true] .intro{padding-top:0;align-self:center;margin-top:-3cqw}
   .scene[data-portrait=true]:before{

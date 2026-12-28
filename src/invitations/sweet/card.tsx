@@ -24,11 +24,12 @@ export function Cake({couple,photo,phone,layout=sweetLayout,card=false}:{
       <span className={s.label} {...part("HERO","label")}>{words("HERO","label","Приглашение на свадьбу")}</span>
       <Title className={s.headline} {...part("HERO","names")}><Names s={s} couple={couple}/></Title>
     </span>
-    <span className={s.cake} {...(photo && part("HERO","strip"))}>
-      <span className={s.window} data-blank={!photo}>
-        {photo && <Picture frame={photo} card={card}/>}
-        {variant && <Picture frame={phone} card={card}/>}
-      </span>
+    {photo && <span className={s.portrait} {...part("HERO","strip")}>
+      <Picture frame={photo} card={card}/>
+      {variant && <Picture frame={phone} card={card}/>}
+    </span>}
+    <span className={s.cake} aria-hidden="true">
+      <span className={s.window}/>
     </span>
     {extras("HERO")}
   </>;

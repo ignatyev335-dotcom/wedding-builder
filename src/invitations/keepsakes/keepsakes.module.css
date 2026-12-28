@@ -379,27 +379,21 @@
   .page:where(.record) .intro .lines{gap:1.8cqw}
   .page:where(.record) .sleeve{width:88cqw}
 }
-.page:where(.record) .hero:has(.cutout) .names:not([style]){font-size:18cqw}
-.page:where(.record) .spin:has(.cutout){margin:3.65cqw 0 -4.5cqw}
-.page:where(.record) .spin:has(.cutout) .album{width:96%;margin-left:.5%;transform:rotate(-5deg)}
-.cutout,.heartEdge{--heart:50.000% 23.005%,50.001% 22.985%,50.007% 22.926%,50.023% 22.826%,50.054% 22.687%,50.105% 22.507%,50.181% 22.289%,50.286% 22.032%,50.425% 21.736%,50.600% 21.403%,50.817% 21.034%,51.078% 20.630%,51.386% 20.195%,51.745% 19.729%,52.155% 19.238%,52.619% 18.724%,53.138% 18.192%,53.713% 17.647%,54.344% 17.094%,55.031% 16.539%,55.773% 15.989%,56.570% 15.450%,57.419% 14.929%,58.319% 14.432%,59.267% 13.968%,60.260% 13.544%,61.295% 13.165%,62.367% 12.838%,63.474% 12.571%,64.610% 12.368%,65.770% 12.234%,66.950% 12.174%,68.143% 12.192%,69.345% 12.291%,70.550% 12.473%,71.751% 12.740%,72.943% 13.091%,74.120% 13.528%,75.275% 14.048%,76.403% 14.651%,77.498% 15.335%,78.553% 16.096%,79.563% 16.931%,80.523% 17.837%,81.428% 18.808%,82.272% 19.842%,83.050% 20.932%,83.759% 22.073%,84.394% 23.261%,84.952% 24.491%,85.430% 25.757%,85.824% 27.054%,86.133% 28.378%,86.355% 29.723%,86.489% 31.084%,86.534% 32.459%,86.489% 33.841%,86.355% 35.228%,86.133% 36.616%,85.824% 38.002%,85.430% 39.382%,84.952% 40.756%,84.394% 42.120%,83.759% 43.472%,83.050% 44.812%,82.272% 46.138%,81.428% 47.449%,80.523% 48.745%,79.563% 50.026%,78.553% 51.291%,77.498% 52.541%,76.403% 53.775%,75.275% 54.995%,74.120% 56.201%,72.943% 57.393%,71.751% 58.572%,70.550% 59.738%,69.345% 60.892%,68.143% 62.035%,66.950% 63.166%,65.770% 64.286%,64.610% 65.394%,63.474% 66.491%,62.367% 67.576%,61.295% 68.649%,60.260% 69.707%,59.267% 70.751%,58.319% 71.780%,57.419% 72.790%,56.570% 73.782%,55.773% 74.752%,55.031% 75.698%,54.344% 76.619%,53.713% 77.511%,53.138% 78.372%,52.619% 79.200%,52.155% 79.991%,51.745% 80.744%,51.386% 81.454%,51.078% 82.119%,50.817% 82.737%,50.600% 83.304%,50.425% 83.819%,50.286% 84.280%,50.181% 84.683%,50.105% 85.028%,50.054% 85.312%,50.023% 85.535%,50.007% 85.695%,50.001% 85.791%,50.000% 85.823%,49.999% 85.791%,49.993% 85.695%,49.977% 85.535%,49.946% 85.312%,49.895% 85.028%,49.819% 84.683%,49.714% 84.280%,49.575% 83.819%,49.400% 83.304%,49.183% 82.737%,48.922% 82.119%,48.614% 81.454%,48.255% 80.744%,47.845% 79.991%,47.381% 79.200%,46.862% 78.372%,46.287% 77.511%,45.656% 76.619%,44.969% 75.698%,44.227% 74.752%,43.430% 73.782%,42.581% 72.790%,41.681% 71.780%,40.733% 70.751%,39.740% 69.707%,38.705% 68.649%,37.633% 67.576%,36.526% 66.491%,35.390% 65.394%,34.230% 64.286%,33.050% 63.166%,31.857% 62.035%,30.655% 60.892%,29.450% 59.738%,28.249% 58.572%,27.057% 57.393%,25.880% 56.201%,24.725% 54.995%,23.597% 53.775%,22.502% 52.541%,21.447% 51.291%,20.437% 50.026%,19.477% 48.745%,18.572% 47.449%,17.728% 46.138%,16.950% 44.812%,16.241% 43.472%,15.606% 42.120%,15.048% 40.756%,14.570% 39.382%,14.176% 38.002%,13.867% 36.616%,13.645% 35.228%,13.511% 33.841%,13.466% 32.459%,13.511% 31.084%,13.645% 29.723%,13.867% 28.378%,14.176% 27.054%,14.570% 25.757%,15.048% 24.491%,15.606% 23.261%,16.241% 22.073%,16.950% 20.932%,17.728% 19.842%,18.572% 18.808%,19.477% 17.837%,20.437% 16.931%,21.447% 16.096%,22.502% 15.335%,23.597% 14.651%,24.725% 14.048%,25.880% 13.528%,27.057% 13.091%,28.249% 12.740%,29.450% 12.473%,30.655% 12.291%,31.857% 12.192%,33.050% 12.174%,34.230% 12.234%,35.390% 12.368%,36.526% 12.571%,37.633% 12.838%,38.705% 13.165%,39.740% 13.544%,40.733% 13.968%,41.681% 14.432%,42.581% 14.929%,43.430% 15.450%,44.227% 15.989%,44.969% 16.539%,45.656% 17.094%,46.287% 17.647%,46.862% 18.192%,47.381% 18.724%,47.845% 19.238%,48.255% 19.729%,48.614% 20.195%,48.922% 20.630%,49.183% 21.034%,49.400% 21.403%,49.575% 21.736%,49.714% 22.032%,49.819% 22.289%,49.895% 22.507%,49.946% 22.687%,49.977% 22.826%,49.993% 22.926%,49.999% 22.985%}
-.page:where(.record) .cutout{position:absolute;inset:0;clip-path:polygon(var(--heart))}
-.page:where(.record) .couple{position:absolute;top:8%;left:10%;width:80%;aspect-ratio:1;transform:rotate(5deg)}
-/* Invert the 80% square inside the 30:31 sleeve and rotate around the photo centre. */
-.heartEdge{position:absolute;left:-12.5%;top:-10.3333%;width:125%;aspect-ratio:30/31;transform-origin:50% 46.7097%;transform:rotate(-5deg);clip-path:polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,var(--heart),50% 23.005%);background:#8c0f1b;pointer-events:none}
-.page:where(.record) .spin:has(.cutout) .needle{width:21%;right:1.75%;top:12%;transform:rotate(-11deg)}
-.page:where(.record) .spin:has(.cutout) .album:before{width:6.4%;left:6.4%;top:22.3%}
-.page:where(.record) .spin:has(.cutout) .album:after{width:3.3%;left:8.4%;top:28.2%}
-
+.page.record .hero:has(>.couple){padding:0 0 8cqw}
+.page.record .hero>.couple{width:100%;aspect-ratio:1;position:relative}
+.page.record .hero>.couple~.spin{position:absolute;right:0;top:80cqw;width:36%;margin:0}
+.page.record .hero>.couple+.intro{padding-top:18cqw}
+.page.record .hero>.couple+.intro .names{font-size:16cqw}
 @container (min-width:760px){
-  .page:where(.record) .hero:has(.cutout) .names:not([style]){font-size:9.6cqw}
-  .page:where(.record) .spin:has(.cutout){margin:2.6cqw 0 -2.5cqw}
+  .page.record .hero:has(>.couple){grid-template-columns:42% 58%;padding:0}
+  .page.record .hero>.couple{grid-area:1/2}
+  .page.record .hero>.couple~.spin{width:21%;top:auto;bottom:-2%;right:47%}
+  .page.record .hero>.couple+.intro{padding:0 1% 6cqw}
+  .page.record .hero>.couple+.intro .names{font-size:9cqw}
 }
-
 
 .page:where(.record){--marker:url("/invitations/record/ring.webp");--accent:var(--red);--corner:6px}
 .page:where(.record) :is(.intro,.spin,.album,.sheet){display:block}
-.page:where(.record) .spin .couple{height:auto}
 .page:where(.record) .hero{z-index:1}
 .page:where(.record) .sleeve .lines svg{height:6cqw}
 .page:where(.record) .month h2{margin-bottom:1cqw}
@@ -883,7 +877,7 @@
 .page.card.record .hero{padding-top:6cqw}
 .page.card.record .intro .lines{margin-bottom:3.75cqw}
 .page.card.record .hero .names{font-size:13cqw;line-height:.96}
-.page.card.record .spin,.page.card.record .spin:has(.cutout){width:79%;margin:3cqw auto 0}
+.page.card.record .spin{width:79%;margin:3cqw auto 0}
 .page.card.volga .hero{padding-bottom:4cqw}
 .page.card.volga .land{height:70cqw}
 .page.card.volga .land .arc{height:13%}

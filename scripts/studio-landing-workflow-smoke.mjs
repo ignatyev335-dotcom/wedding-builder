@@ -42,7 +42,6 @@ try {
     await names.last().fill("Глеб");
 
     const rail = page.locator("#templates .posters");
-    assert.equal(await rail.locator("img").count(), 0);
     await page.getByRole("button", {name:"Следующие приглашения"}).click();
     await page.waitForFunction(() => document.querySelector("#templates .posters").scrollLeft > 10);
     await page.getByRole("button", {name:"Предыдущие приглашения"}).click();
@@ -53,6 +52,10 @@ try {
     const demos = await page.locator("#templates a").evaluateAll(links => links.map(a => a.pathname));
     assert.ok(demos.includes("/demo/in-frame") && demos.includes("/demo/more-na-dvoih"));
     assert.equal(new Set(demos).size, demos.length);
+    assert.equal(await rail.locator("[data-print] [data-invitation-cover]").count(), demos.length);
+    const art = await rail.locator("img").evaluateAll(images => images.map(img => img.getAttribute("src")));
+    assert.ok(art.length > 0);
+    for (const src of art) assert.match(src, /^\/invitations\/[a-z-]+\/(pavilion|brooch|bands|camera|lacquer|arm|river|volga)\.webp$/);
     await page.getByRole("button", {name:"Да, приду"}).click();
     await page.getByRole("button", {name:"Отправить ответ"}).click();
     assert.match(await page.locator("#how").getByRole("status").textContent(), /Придёт.*Рыба.*Нужен трансфер/);

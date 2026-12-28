@@ -28,13 +28,13 @@
 .page :is(.chapter,.final,.note) :is(h2,p,h3){position:relative;z-index:1}
 .page ::before,.page ::after,.veil{pointer-events:none}
 
-/* The sheet covers 29% of the 4:5 portrait (36.25% of its width).
+/* The veil starts 24% of the frame width above the bottom of the portrait.
    Its top and bottom are independent prints; only the blank paper grows. */
 .frame{aspect-ratio:4/5;overflow:hidden}
 .frame img{width:100%;height:100%;position:absolute;inset:0;max-width:none;display:block}
 .frame img:first-child:not(:only-child){display:none}
 .veil{
-  display:block;position:relative;width:100%;margin-top:-36.25%;aspect-ratio:1024/970;margin-bottom:-49%;
+  display:block;position:relative;width:100%;margin-top:-24%;aspect-ratio:1024/970;margin-bottom:-49%;
   background:url(/invitations/lilac/veil.webp) center/contain no-repeat;
   mask-image:url(/invitations/lilac/veil-mask.svg),linear-gradient(black 66%,transparent 100%);
   mask-size:100% 100%;mask-composite:intersect
@@ -357,14 +357,14 @@ li:last-child>.sprig svg{mask-image:linear-gradient(black 52%,transparent)}
 /* The desktop portrait shares only its own row with the names. */
 @container invite (min-width:760px){
   .page .hero{padding-bottom:4cqw}
-  .scene{display:grid;grid-template-columns:48% minmax(0,1fr);align-items:center}
+  .scene{display:grid;grid-template-columns:52% minmax(0,1fr);align-items:center}
   .frame,.scene .veil{grid-area:1/1/2/2}
   .frame{mask-image:linear-gradient(90deg,black 90%,transparent),linear-gradient(black 80%,transparent);mask-composite:intersect}
   .frame img:first-child:not(:only-child){display:block}
   .frame img+img{display:none}
   .scene[data-portrait=true] .veil{
-    position:absolute;left:0;top:71%;margin:0;
-    mask-image:url(/invitations/lilac/veil-mask.svg),linear-gradient(black 35%,transparent 47%),linear-gradient(90deg,black 88%,transparent)
+    position:absolute;left:0;top:80.8%;margin:0;
+    mask-image:url(/invitations/lilac/veil-mask.svg),linear-gradient(black 28%,transparent 39%),linear-gradient(90deg,black 88%,transparent)
   }
   .scene[data-portrait=false] .veil{aspect-ratio:1;margin:7% 0;background-size:90% auto;background-position:center;transform:rotate(-17deg)}
   .intro{padding:14cqw 8% 7cqw 4%;grid-area:1/2}

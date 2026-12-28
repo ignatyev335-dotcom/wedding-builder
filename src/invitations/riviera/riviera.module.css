@@ -52,14 +52,14 @@
 .card{container:poster / size;height:100%}
 .card .hero{height:100%;aspect-ratio:auto;background-position:top}
 .card .hero:has(.portico){background-size:100% auto;background-position:center 36%}
-.card .intro{height:30%;top:10%;gap:min(2.5cqw,1.25cqh)}
+.card .intro{height:30%;top:22%;gap:min(2.5cqw,1.25cqh)}
 .card .label{font-size:min(3.55cqw,1.95cqh)}
 .card .names{--signature:min(19cqw,9.3cqh)}
 @container poster (aspect-ratio > .51){
   .card .hero:has(.portico){background-size:100% 100%}
 }
 @container poster (aspect-ratio > .65){
-  .card .intro{gap:1cqh;top:11.5%}
+  .card .intro{gap:1cqh;top:22%}
   .card .names{--signature:min(16cqw,8.65cqh)}
 }
 @container invite (width >= 760px) {

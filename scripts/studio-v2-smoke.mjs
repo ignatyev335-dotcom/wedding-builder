@@ -43,7 +43,7 @@ async function checkSeaNames(sea,width) {
   }),"Keep the caption on one line below the rope at "+width);
 }
 try {
-  for (const width of [396,1445,395,1444,394,1443,392,1442,391,1439,412,1281,414,1441,375,1366,390,1440,1280,320,768,1024,360,1380,393,1320,389,1330,397,1446]) {
+  for (const width of [396,1445,395,1444,394,1443,392,1442,391,1439,412,1281,414,1441,375,1366,390,1440,1280,320,768,1024,360,1380,393,1320,389,1330,397,1446,398]) {
     const mobile = width < 880;
     const page = await browser.newPage({baseURL:origin.origin, locale:"ru-RU", reducedMotion:"reduce",
       isMobile:mobile,hasTouch:mobile,viewport:{width,height:width===320 ? 660 : 844}});
@@ -67,7 +67,7 @@ try {
       }),true,width+" "+name+" controls");
     }
     const edition = [389,1330].includes(width) ? "hydrangea" : [393,1320].includes(width) ? "blue" : [396,768,1024,1445].includes(width) ? "riviera" : [395,1444].includes(width) ? "sweet" : [394,1443].includes(width) ? "vinyl" : [391,1439].includes(width) ? "kadr" : [390,392,1440,1442].includes(width) ? "svet"
-      : [397,1446].includes(width) ? "scarf"
+      : width===398 ? "party" : [397,1446].includes(width) ? "scarf"
       : [412,1281].includes(width) ? "iris" : [414,1441].includes(width) ? "flash"
       : [360,375,1366,1380].includes(width) ? "sea" : "duet";
     const slug = {scarf:"alyy-platok",emboss:"beloe-tisnenie",party:"svadebnaya-vecherinka",lilac:"mayskaya-siren",hydrangea:"golubaya-gortenziya",blue:"siniy-chas",riviera:"barhatny-sezon",sweet:"sladko",vinyl:"na-povtore",kadr:"eshche-kadr",svet:"svet",flash:"vspyshka",iris:"oranzhereya",sea:"more-na-dvoih",duet:"in-frame"}[edition];
@@ -85,7 +85,10 @@ try {
     assert.deepEqual(await find("[data-editor-theme]").evaluateAll(nodes=>nodes.map(n=>n.dataset.editorTheme)),["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok"]);
     const checkPrint = async target => {
       await find('[data-editor-theme="'+target+'"][aria-pressed=true] [data-print="'+target+'"]').waitFor({state:"attached"});
-      assert.equal(await find("[data-editor-theme] img").count(),0);
+      const cards = find("[data-editor-theme]");
+      assert.ok(await cards.locator("img").evaluateAll(images=>images.every(img=>
+        img.closest("[data-print] [data-invitation-cover]") && img.getAttribute("src")?.startsWith("/invitations/"))));
+      if (mobile) assert.equal(await cards.locator('[data-print="'+target+'"] [data-invitation-cover]').count(),1);
       assert.equal(await find("#studio-preview article[data-edition]").count(),0);
     };
     await checkPrint(slug);
@@ -286,7 +289,10 @@ try {
     assert.equal(await heading.inputValue(),"");
     await heading.fill("Дорогие друзья!");
     await saved();
-    if (!mobile) assert.equal(await find('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    if (!mobile) {
+      const greeting = await find('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent();
+      assert.equal(greeting.replace(/\s+/gu," "),"Дорогие друзья!");
+    }
     await welcome.locator("textarea").fill("Ждём вас у озера!");
     await saved();
     const story = "Однажды в июле.\n\nМы встретились на вокзале.";
@@ -397,9 +403,18 @@ try {
     assert.equal(new URL(publicLink,origin).origin,origin.origin);
     await guest.route("**/*",route=>new URL(route.request().url()).origin===origin.origin ? route.continue() : route.abort());
     await guest.goto(publicLink);
-    assert.equal(await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent(),"Дорогие друзья!");
+    const guestGreeting = await guest.locator('[data-edition='+edition+'] [data-vowly-block=WELCOME] h2').first().textContent();
+    assert.equal(guestGreeting.replace(/\s+/gu," "),"Дорогие друзья!");
     const invitation=guest.locator("article[data-edition="+edition+"]").first();
     await guest.evaluate(()=>document.fonts.ready);
+    if (width < 480 && ["sweet","vinyl","party","svet"].includes(edition)) {
+      const strip = invitation.locator('[data-vowly-block=HERO] [data-layer=strip]:visible').first();
+      assert.ok(await strip.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        const width = el.closest("[data-vowly-block]").clientWidth;
+        return bounds.width >= width * .8 && bounds.height >= width * .8;
+      }), edition+" gives the couple a full-size portrait, not a decorative inset");
+    }
     const rows=await invitation.evaluate(el=>{
       const width=el.clientWidth;
       return [...el.querySelectorAll("[data-vowly-block]")].map(block=>{
@@ -491,13 +506,14 @@ try {
       assert.equal(await heart.textContent(),"14");
       assert.match(await heart.evaluate(el=>getComputedStyle(el,"::before").backgroundImage),/cherry-heart\.webp/);
       assert.ok(await countdown.locator("[role=timer]").evaluate(timer=>{
-        const tray=timer.parentElement, rect=tray.getBoundingClientRect();
-        return getComputedStyle(tray).backgroundImage.includes("pralines.webp") &&
-          [...timer.querySelectorAll("strong")].every((n,i)=>{
+        const rect=timer.getBoundingClientRect(), pastries=timer.querySelectorAll("strong");
+        return getComputedStyle(timer).backgroundImage.includes("tray.webp") && pastries.length===4 &&
+          [...pastries].every((n,i)=>{
             const box=n.getBoundingClientRect();
             const x=(box.left+box.width/2-rect.left)/rect.width;
-            const y=(rect.bottom-box.top-box.height/2)/rect.width;
-            return Math.abs(x-(.211+i*.1925))<.01 && Math.abs(y-.565)<.01 && n.scrollWidth<=n.clientWidth+1;
+            const y=(box.top+box.height/2-rect.top)/rect.width;
+            return getComputedStyle(n).backgroundImage.includes("petit.webp") &&
+              Math.abs(x-(.1925+i*.205))<.01 && Math.abs(y-.19625)<.01 && n.scrollWidth<=n.clientWidth+1;
           });
       }),width+" timer values stay on the four pastries");
     }

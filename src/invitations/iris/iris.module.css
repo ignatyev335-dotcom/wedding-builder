@@ -36,11 +36,11 @@
 .portrait,.couple,.mast,.label,.headline,.empty{display:block}
 .headline{margin:0}
 .portrait{width:100%;container-type:inline-size;position:relative;height:auto;pointer-events:none}
-.couple{width:100%;height:110cqw;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 85%,92% 89%,83% 94%,72% 98%,60% 100%,0 100%);mask-image:linear-gradient(black 91%,transparent)}
+.couple{width:100%;height:110cqw;overflow:hidden;clip-path:polygon(0 0,100% 0,100% 93%,92% 96%,83% 98%,72% 100%,60% 100%,0 100%);mask-image:linear-gradient(black 91%,transparent)}
 .couple img{width:100%;height:100%}
 .couple img:has(+img){display:none}
-.portrait{margin-bottom:21cqw}
-.lip{position:absolute;left:0;top:75%;height:74%;object-fit:fill;transform-origin:top left;transform:skewY(-12deg);filter:drop-shadow(0 3px 2px #74511947)}
+.portrait{margin-bottom:48cqw}
+.lip{position:absolute;left:0;top:83%;height:auto;transform-origin:top left;transform:skewY(-7deg);filter:drop-shadow(0 3px 2px #74511947)}
 .label{font:745 clamp(10px,3.24cqw,17px)/1.25 Irisser;letter-spacing:.2em;text-transform:uppercase;text-wrap:balance;margin-left:6%}
 .mast{container-type:inline-size;position:relative;align-self:center}
 /* Names measures the text before the italic slant and horizontal scale. */
@@ -244,7 +244,7 @@
 .portrait,.empty{width:52%;order:2}
 .portrait{container-type:inline-size;overflow:visible}
 .portrait{margin-bottom:10%}
-.hero .portrait .couple,.post .portrait .couple{mask-image:linear-gradient(99deg,transparent 9%,black 25%),linear-gradient(black 91%,transparent);mask-composite:intersect}
+.hero .portrait .couple,.post .portrait .couple{mask-image:linear-gradient(99deg,transparent 2%,black 15%),linear-gradient(black 91%,transparent);mask-composite:intersect}
 .lip{mask-image:linear-gradient(90deg,transparent,black 7%),linear-gradient(0deg,transparent 24%,black 38%);mask-composite:intersect}
 .label{margin:0;font-size:3.47cqw}
 .names{padding-top:8cqw}

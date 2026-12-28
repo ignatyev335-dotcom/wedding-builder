@@ -67,7 +67,7 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
   display:block; position:relative; aspect-ratio:1122/1402; filter:var(--cast);
   background:url(/invitations/scarf/shawl.webp) center / contain no-repeat;
 }
-.portrait + .shawl { margin-top:-27cqw }
+.portrait + .shawl { margin-top:-16cqw }
 .lettering {
   position:absolute; inset:19% 0 39%; padding-inline:19%;
   display:flex; flex-direction:column; align-items:center; justify-content:center;

@@ -1,14 +1,3 @@
-@font-face {
-  font-family: PrintSlavic;
-  src: url(/invitations/scarf/platok.woff2);
-  font-display: swap;
-}
-@font-face {
-  font-family: PrintCondensed;
-  src: url(/invitations/flash/oswald-cyrillic-700-normal.woff2);
-  font-display: swap;
-  font-weight: 700;
-}
 .sheet {
   display: block;
   width: 100%;
@@ -19,7 +8,6 @@
   --stock: #fffcf4;
   --illustration: url(/invitations/duet/bands.webp);
   --stamp: #af884f;
-  --ink: #315d50;
   --paper: linear-gradient(130deg,#ffffff70,transparent 58%,#5f412409);
   background: linear-gradient(118deg, #fffdfa 1%, #f6f0e2 65%, #fffaf0);
   border-radius: 2px;
@@ -36,7 +24,6 @@
   position: absolute;
   inset: 3cqw;
   background: var(--paper), var(--stock);
-  color: var(--ink);
   overflow: hidden;
   box-shadow: 0 1px 1px #fff, 0 -1px 1px #8f633f5c, inset 0 1px 4px #4027131c;
 }
@@ -62,40 +49,63 @@
   inset: 3% 5% 53%;
   background: var(--illustration) center / contain no-repeat;
 }
-.names {
+.mount {
   position: absolute;
-  inset: 46% 7% 17%;
+  inset: 2cqw;
+  container-type: size;
+  overflow: hidden;
+  background: var(--stock);
+  box-shadow: 0 1px 1px #fff, 0 -1px 1px #8f633f5c;
+}
+.mount [data-invitation-cover="in-frame"] {
+  grid-template-rows: 57% 1fr;
+}
+.mount [data-invitation-cover="in-frame"] > img {
+  object-fit: contain;
+  padding: 13%;
+  background: radial-gradient(ellipse at 45% 21%, #fffefb, #efe2cd);
+  mask-image: linear-gradient(black 68%, transparent);
+}
+.mount [data-invitation-cover="sea"] [data-layer="strip"] {
+  background: url(/invitations/sea/gulls.webp) 13% 14% / 24% auto no-repeat,
+    url(/invitations/sea/boat.webp) center 26% / auto 81% no-repeat,
+    url(/invitations/sea/waves.webp) center 86% / 115% auto no-repeat,
+    linear-gradient(#d5e8ef,#faf6e9);
+}
+.mount [data-invitation-cover="flash"] [data-layer="strip"] {
+  background: url(/invitations/flash/art-flash.webp) 90% 13% / 16% auto no-repeat,
+    url(/invitations/flash/star.webp) 6% 25% / 12% auto no-repeat,
+    #e6e2dc url(/invitations/flash/art-camera.webp) center / 77% auto no-repeat;
+}
+.mount [data-invitation-cover="kadr"] img {
+  object-fit: contain !important;
+  padding: 3%;
+}
+.mount [data-invitation-cover="iris"] {
+  background-image: url(/invitations/iris/dawn.webp);
+  background-repeat: no-repeat;
+  background-position: bottom right;
+  background-size: 58% auto;
+}
+.mount [data-invitation-cover="scarf"] [data-layer="strip"] {
+  aspect-ratio: auto;
+  height: calc(50cqh + 7cqw);
+  background: #fff3e1;
+}
+.mount [data-invitation-cover="scarf"] [data-layer="strip"] img {
+  object-position: 70% 43% !important;
+}
+.mount [data-invitation-cover="lilac"] {
+  display: grid;
+  align-content: center;
+}
+.mount [data-invitation-cover="record"] > span {
   display: flex;
   flex-direction: column;
-  align-items: center;
   justify-content: center;
-  gap: 1.3cqh;
-  font: 400 min(13cqw,9cqh)/1.07 var(--studio-display);
-  letter-spacing: -.042em;
-  white-space: nowrap;
+  padding-block: 0;
 }
-.names > span { flex: none; }
-.and {
-  font: italic 400 5.7cqw/.85 var(--pz-italic);
-  text-transform: lowercase;
-  letter-spacing: normal;
-  display: inline-flex;
-  align-items: center;
-  gap: 3.2cqw;
-}
-.and::before, .and::after {
-  content: "";
-  width: 11cqw;
-  height: max(.32cqw, .65px);
-  background: var(--stamp);
-}
-.date {
-  position: absolute;
-  inset: auto 5% 8.4%;
-  font: 400 4.65cqw/1.2 var(--studio-display);
-  letter-spacing: .055em;
-  white-space: nowrap;
-}
+
 .sheet[data-print="in-frame"] {
   --stock: #fcf8ee;
 }
@@ -116,7 +126,6 @@
   filter: drop-shadow(.75cqw 1.1cqw .65cqw #4430184d);
 }
 .sheet[data-print="more-na-dvoih"] {
-  --ink: #0e3457;
   --stamp: #ad6944;
   --stock: #fffbf1;
   --illustration: url(/invitations/sea/boat.webp);
@@ -128,9 +137,7 @@
     url(/invitations/sea/waves.webp) center 95% / 105% auto no-repeat;
   mask-image: linear-gradient(90deg, transparent 2%,black 7% 93%,transparent 98%);
 }
-.sheet[data-print="more-na-dvoih"] .names { font-family: var(--pz-italic); font-style: italic; }
 .sheet[data-print="vspyshka"] {
-  --ink: #201918;
   --stock: #fffaf4;
   --stamp: #b01820;
   --illustration: url(/invitations/flash/art-camera.webp);
@@ -142,21 +149,14 @@
   transform: rotate(-7deg);
   filter: drop-shadow(.5cqw 1.6cqw 1cqw #1c0b032e);
 }
-.sheet:is([data-print="vspyshka"],[data-print="eshche-kadr"]) .names {
-  text-transform: uppercase;
-  font: 700 min(13cqw,8.75cqh)/1 PrintCondensed, sans-serif;
-  letter-spacing: -.035em;
-}
 
 .sheet[data-print="oranzhereya"] {
-  --ink: #274c38;
   --stock: #fff3d9;
   --stamp: #996127;
   --paper: url(/invitations/orangerie/paper.webp) center / cover;
   --illustration: url(/invitations/orangerie/pavilion.webp);
 }
 .sheet[data-print="svet"] {
-  --ink: #252831;
   --stock: #f7f6f4;
   --stamp: #88837a;
   --paper: linear-gradient(126deg, #eef1f8, #fffdfa 70%, #e8ebf2);
@@ -174,7 +174,6 @@
 }
 .sheet[data-print="eshche-kadr"] {
   --stock: #d3f5cb;
-  --ink: #131887;
   --stamp: #2e36b2;
   --illustration: url(/invitations/kadr/camera.webp);
 }
@@ -186,7 +185,6 @@
 }
 .sheet[data-print="na-povtore"] {
   --stock: #e2eafa;
-  --ink: #97131b;
   --stamp: #8e292d;
   --illustration: url(/invitations/record/lacquer.webp);
 }
@@ -198,7 +196,6 @@
 }
 .sheet[data-print="sladko"] {
   --stock: #fff5e8;
-  --ink: #841227;
   --stamp: #b7896b;
   --paper: url(/invitations/sweet/damask.webp) center / cover;
   --illustration: url(/invitations/sweet/cake.webp);
@@ -208,7 +205,6 @@
     var(--illustration) center / contain no-repeat;
 }
 .sheet[data-print="barhatny-sezon"] {
-  --ink: #932713;
   --stock: #fff4db;
   --stamp: #c78842;
 }
@@ -219,7 +215,6 @@
   mask-image: linear-gradient(black 80%,transparent);
 }
 .sheet[data-print="siniy-chas"] {
-  --ink: #fff1d2;
   --stock: #0e294b;
   --stamp: #ecc07a;
   --paper: linear-gradient(120deg, #1d4167, #091e3c 92%);
@@ -232,7 +227,6 @@
 }
 .sheet[data-print="golubaya-gortenziya"] {
   --stock: #f3f6f8;
-  --ink: #214766;
   --stamp: #7d9bb1;
   --illustration: url(/invitations/hydrangea/garden/swans.webp);
 }
@@ -242,7 +236,6 @@
 }
 .sheet[data-print="mayskaya-siren"] {
   --stock: #fcf4ea;
-  --ink: #5a3655;
   --stamp: #a38b69;
   --illustration: url(/invitations/lilac/bouquet.webp);
 }
@@ -253,7 +246,6 @@
 .sheet[data-print="svadebnaya-vecherinka"] {
   --stock: #b2d4ff;
   --paper: linear-gradient(#acd1ff,#b2d4ff);
-  --ink: #06196e;
   --stamp: #344590;
   --illustration: url(/invitations/party/balloons.webp);
 }
@@ -268,7 +260,6 @@
 }
 .sheet[data-print="beloe-tisnenie"] {
   --stock: #faf7f3;
-  --ink: #504642;
   --stamp: #bdb1a3;
   --illustration: url(/invitations/emboss/cameo.webp);
 }
@@ -279,24 +270,13 @@
 }
 .sheet[data-print="alyy-platok"] {
   --stock: #a60c0b;
-  --ink: #fff0d6;
   --stamp: #ffdaaa;
   --paper: radial-gradient(ellipse at 38% 26%,#ce1810,transparent 58%),linear-gradient(120deg,#af120c,#820707);
   --illustration: url(/invitations/scarf/heart.webp);
 }
 .sheet[data-print="alyy-platok"] .art {
-  background: var(--ink);
+  background: #fff0d6;
   mask: var(--illustration) center / auto 88% no-repeat luminance;
-}
-.sheet:is([data-print="mayskaya-siren"],[data-print="sladko"],[data-print="oranzhereya"],[data-print="siniy-chas"],[data-print="golubaya-gortenziya"]) .names {
-  font-family: var(--pz-italic);
-  font-style: italic;
-}
-.sheet:is([data-print="na-povtore"],[data-print="svadebnaya-vecherinka"]) .names {
-  font: 800 min(10cqw,7.3cqh)/1 var(--pz-sans);
-}
-.sheet[data-print="alyy-platok"] .names {
-  font: 400 min(13cqw,9cqh)/1 PrintSlavic,serif;
 }
 
 .sheet[data-mini] .art { inset: 8% 7%; }
