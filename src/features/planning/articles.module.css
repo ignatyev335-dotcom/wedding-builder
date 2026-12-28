@@ -340,6 +340,13 @@
 .places b:nth-child(8) { transform:rotate(315deg); }
 .places div + div b:last-child { background:var(--pz-bg); border:1px solid var(--wine); }
 .places figcaption { grid-column:1/-1; padding-top:10px; }
+.credit {
+  max-width:680px;
+  margin:24px auto 0;
+  color:var(--wine);
+  font:400 14px/1.6 var(--pz-sans);
+}
+.credit time { white-space:nowrap; }
 .end { flex-wrap:wrap; gap:8px 26px; margin-top:36px; }
 .end a { min-height:44px; gap:10px; color:var(--wine); font-size:15px; font-weight:500; }
 .end a:first-child {

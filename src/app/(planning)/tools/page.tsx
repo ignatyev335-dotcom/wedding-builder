@@ -1,4 +1,5 @@
 import { Directory } from "@/features/planning/directory";
+import { CookieBanner } from "@/features/legal/ui/cookie-banner";
 import { tools } from "@/features/planning/catalog";
 
 export const metadata = {
@@ -8,5 +9,8 @@ export const metadata = {
 };
 
 export default function ToolsPage() {
-  return <Directory items={tools}/>;
+  return <>
+    <CookieBanner publication="/tools" title="Инструменты для подготовки к свадьбе"/>
+    <Directory items={tools}/>
+  </>;
 }

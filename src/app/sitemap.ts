@@ -7,7 +7,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: "https://parazovet.ru/" },
     { url: "https://parazovet.ru/articles" },
     { url: "https://parazovet.ru/tools" },
-    ...articles.map(({ slug }) => ({ url: "https://parazovet.ru/articles/" + slug })),
+    ...articles.map(({ slug, modified }) => ({
+      url: "https://parazovet.ru/articles/" + slug,
+      lastModified: modified,
+    })),
     ...tools.map(({ slug }) => ({ url: "https://parazovet.ru/tools/" + slug })),
     ...selectableEditorialThemes.map(({ slug }) => ({ url: "https://parazovet.ru/demo/" + slug })),
   ];

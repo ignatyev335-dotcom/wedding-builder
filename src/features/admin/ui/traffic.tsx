@@ -31,7 +31,7 @@ function Report({ report, previous }: { report: Traffic; previous?: Traffic | nu
       {values.map(([label, value], i) => <div key={label}><dt>{label}</dt><dd>{value}
         {prior && <small className={s.rate}>Было {prior[i][1]}</small>}</dd></div>)}
     </dl>
-    <p className={s.note}>С {date(report.date1)} по {date(report.date2)} МСК. Только витрина и примеры после согласия.
+    <p className={s.note}>С {date(report.date1)} по {date(report.date2)} МСК. После согласия посетителя. Журнал и инструменты учитываются с 28 декабря 2026 года.
       Переход к созданию означает нажатие кнопки, а не сохранённый проект.{report.sampled && " Яндекс использовал выборку."}</p>
     {!report.visits ? <p role="status">За этот период Метрика пока не зафиксировала визитов.</p> :
       <>

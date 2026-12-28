@@ -22,8 +22,28 @@ test("each article uses its own canonical URL, text, date and available cover", 
     assert.equal(schema.headline, article.title);
     assert.equal(schema.description, article.intro);
     assert.equal(schema.datePublished, article.published);
+    assert.equal(schema.articleSection, article.topic);
+    assert.equal(schema.author["@type"], "Organization");
+    assert.equal(schema.author.name, "Пара зовёт");
+    assert.equal(schema.author.url, homeSearch.schema.url);
+    assert.deepEqual(schema.publisher, schema.author);
+    assert.equal(schema.dateModified, article.modified);
+    if (article.modified) assert.ok(article.modified >= article.published);
     assert.deepEqual(schema.image, article.image ? ["https://parazovet.ru" + article.image.src] : undefined);
   }
+});
+
+test("the first invitation example survives a photo at the end of the opening section", () => {
+  const story = articles.find(item => item.slug === "guests-when-to-invite");
+  assert.match(story.sections[0].example, /14 августа мы женимся в Туле/);
+  assert.equal(story.sections.filter(section => section.example).length, 2);
+});
+
+test("a real revision updates its own timestamp without dating unrelated articles", () => {
+  const story = articles.find(item => item.slug === "guests-when-to-invite");
+  assert.equal(articleSearch(story).schema.dateModified, "2026-12-28");
+  const untouched = articles.find(item => item.slug === "dinner-guest-count");
+  assert.ok(!("dateModified" in JSON.parse(jsonLd(articleSearch(untouched).schema))));
 });
 
 test("search copy can differ from the journal without replacing the visible headline", () => {

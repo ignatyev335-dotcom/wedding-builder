@@ -4,6 +4,7 @@ import {useRef, useState, useSyncExternalStore} from 'react'
 import Link from 'next/link'
 import {useRouter} from 'next/navigation'
 import {CookieBanner} from '@/features/legal/ui/cookie-banner'
+import {reportInvitationStart} from '@/features/analytics/public-counter'
 import {Journey, type Poster} from './journey'
 import {blankDraft,saveHandoff} from '@/app/create/draft'
 import {creationSeed,displayDate} from './try-on'
@@ -43,7 +44,10 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
     const seed=creationSeed(values[0],values[1],day)
     const theme='in-frame'
     const url='/create?theme='+theme
-    if(!seed.partnerOne && !seed.partnerTwo && !day) return router.push(url)
+    if(!seed.partnerOne && !seed.partnerTwo && !day) {
+      reportInvitationStart()
+      return router.push(url)
+    }
     try {
       saveHandoff(window.sessionStorage,{
         ...blankDraft(theme),partnerOneName:seed.partnerOne,partnerTwoName:seed.partnerTwo,weddingDate:day,
@@ -53,6 +57,7 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
       form.current?.scrollIntoView({block:'center'})
       return
     }
+    reportInvitationStart()
     router.push(url+'&resume=1')
   }
   return <div id="top" className="atelier">

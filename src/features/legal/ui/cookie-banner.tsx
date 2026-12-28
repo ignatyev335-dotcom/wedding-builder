@@ -5,7 +5,7 @@ import { useEffect, useSyncExternalStore } from "react";
 import { publicView } from "@/features/analytics/metrics";
 import { startCounter } from "@/features/analytics/public-counter";
 
-const key = "parazovet-analytics-v1";
+const key = "parazovet-analytics-v2";
 const event = "parazovet:analytics-choice";
 
 function subscribe(callback: () => void) {
@@ -20,21 +20,30 @@ function subscribe(callback: () => void) {
 function choice() {
   try {
     const value = localStorage.getItem(key);
-    return value === "yes" || value === "no" ? value : "ask";
+    if (value === "yes" || value === "no") return value;
+    // The previous consent covered only the home page and demos. Keep opt-outs.
+    return localStorage.getItem("parazovet-analytics-v1") === "no" ? "no" : "ask";
   } catch { return "blocked"; }
 }
 
-export function CookieBanner({ templates = [], landing = false }: { templates?: string[]; landing?: boolean }) {
+type BannerProps = {
+  templates?: string[];
+  landing?: boolean;
+  publication?: string;
+  title?: string;
+};
+
+export function CookieBanner({ templates = [], landing = false, publication, title }: BannerProps) {
   const path = usePathname();
-  const view = landing === (path === "/") ? publicView(path, templates) : null;
+  const view = landing === (path === "/") ? publicView(path, templates, publication) : null;
   const value = useSyncExternalStore(subscribe, choice, () => "pending");
   useEffect(() => {
-    if (view && value === "yes") return startCounter(view);
-  }, [value, view]);
+    if (view && value === "yes") return startCounter(view, title);
+  }, [value, view, title]);
 
   if (!view || value !== "ask") return null;
   return <aside className="cookie-banner" aria-label="Настройки cookie">
-    <p>Cookie сохраняют доступ к приглашению. Разрешите также собирать статистику посещений? <a href="/privacy#cookies">Подробнее</a></p>
+    <p>Cookie сохраняют доступ к приглашению. Разрешите Яндекс Метрике считать посещения главной, примеров, журнала и инструментов? <a href="/privacy#cookies">Подробнее</a></p>
     <ChoiceButtons />
   </aside>;
 }

@@ -23,7 +23,7 @@ const { publicView, sourceOrigin, counterId } = await import("@/features/analyti
 const { GET, POST } = await import("@/app/api/admin/traffic/route");
 const { getTraffic } = await import("@/features/admin/server/traffic");
 
-test("only the homepage and exact public templates are measured, without private referrer paths", () => {
+test("the homepage and exact public templates are measured without private referrer paths", () => {
   for (const path of ["/admin", "/admin/demo", "/create", "/login", "/team/abc", "/wedding/a", "/dashboard", "/builder/private",
     "/demo/secret", "/demo/in-frame/preview", "/demo/in-frame?guest=secret"]) {
     assert.equal(publicView(path, ["in-frame"]), null);
@@ -32,6 +32,18 @@ test("only the homepage and exact public templates are measured, without private
   assert.equal(publicView("/demo/in-frame", ["in-frame"]), "https://parazovet.ru/demo/in-frame");
   assert.equal(sourceOrigin("https://parazovet.ru/wedding/test?guest=secret"), "");
   assert.equal(sourceOrigin("https://ya.ru/search?text=private"), "https://ya.ru/");
+});
+
+test("only catalog-approved public articles and tools can report their own path", () => {
+  for (const path of ["/articles", "/articles/guests-rsvp", "/tools", "/tools/venues"]) {
+    assert.equal(publicView(path, [], path), "https://parazovet.ru" + path);
+    assert.equal(publicView(path, []), null);
+    assert.equal(publicView(path, [], "/articles/other"), null);
+  }
+  for (const path of ["/create", "/admin", "/wedding/a", "/articles/../private", "/tools/x/y",
+    "/articles?q=name", "/articles/a?guest=secret", "/tools/budget#private", "/dashboard"]) {
+    assert.equal(publicView(path, [], path), null);
+  }
 });
 
 test("read-only traffic API checks permissions, isolates counter and never returns credentials", async t => {

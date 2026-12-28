@@ -2,6 +2,7 @@ import type { articles } from "../planning/catalog";
 
 const origin = "https://parazovet.ru";
 const siteName = "Пара зовёт";
+const editorialTeam = { "@type": "Organization", name: siteName, url: origin + "/" };
 
 export const homeSearch = {
   title: "Создать приглашение на свадьбу онлайн бесплатно · Пара зовёт",
@@ -15,7 +16,7 @@ export const homeSearch = {
   },
 };
 
-export function articleSearch({ slug, title, intro, published, image, search }: typeof articles[number]) {
+export function articleSearch({ slug, title, intro, topic, published, modified, image, search }: typeof articles[number]) {
   const canonical = origin + "/articles/" + slug;
   return {
     canonical,
@@ -25,9 +26,13 @@ export function articleSearch({ slug, title, intro, published, image, search }: 
       "@context": "https://schema.org",
       "@type": "Article",
       headline: title,
+      articleSection: topic,
+      author: editorialTeam,
+      publisher: editorialTeam,
       description: intro,
       mainEntityOfPage: canonical,
       datePublished: published,
+      dateModified: modified,
       inLanguage: "ru",
       isPartOf: { "@type": "WebSite", name: siteName, url: origin + "/" },
       image: image ? [origin + image.src] : undefined,

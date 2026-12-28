@@ -142,7 +142,7 @@ export function InvitationInsights({ snapshot, visits, demo = false, traffic = f
       <div>
         <h1>Аналитика</h1>
         {snapshot && report ? <p>{demo ? "Вымышленные данные" : "Срез на " + time.format(new Date(snapshot.asOf)) + " МСК"} · {date(report.start)} – {date(report.end)}</p>
-          : traffic && <p>Посещения главной и примеров приглашений</p>}
+          : traffic && <p>Посещения главной, примеров приглашений, журнала и инструментов</p>}
       </div>
       <div className={s.period} role="group" aria-label={traffic ? "Период отчёта" : "Период создания приглашений"}>
         {[7, 30, 90].map(n => <button key={n} aria-pressed={!custom && days === n}

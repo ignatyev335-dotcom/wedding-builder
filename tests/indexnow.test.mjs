@@ -44,6 +44,14 @@ test("reject private URLs, foreign hosts, query strings and path traversal", () 
   }
 });
 
+test("the shared journal credit alone does not resubmit all articles", () => {
+  const before = "<article><p>Text</p><div>Next</div></article>";
+  const after = before.replace("<div>", '<footer class="a" data-journal-credit="true">Journal <time>2026-12-28</time></footer><div>');
+  assert.equal(fingerprint(after), fingerprint(before));
+  assert.notEqual(fingerprint(after.replace("Text", "Edited")), fingerprint(before));
+  assert.notEqual(fingerprint(before + "<footer>Content</footer>"), fingerprint(before));
+});
+
 test("ignore build scripts and class names, detect text changes", () => {
   const html = '<main class="a">One</main><script>1</script>';
   assert.equal(fingerprint(html), fingerprint('<main class="b">One</main><script>2</script>'));

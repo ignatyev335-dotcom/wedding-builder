@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { CookieBanner } from "@/features/legal/ui/cookie-banner";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { articles, tools } from "@/features/planning/catalog";
@@ -23,6 +24,7 @@ export default async function ToolPage(props: Props) {
   const tool = await getTool(props);
   const related = articles.find(item => item.tool === tool.slug);
   return <div className={s.workbench}>
+    <CookieBanner publication={"/tools/" + tool.slug} title={tool.heading}/>
     <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17} aria-hidden/> Все инструменты</Link>
     <h1>{tool.heading}</h1>
     <Planner key={tool.slug} tool={tool.slug}/>

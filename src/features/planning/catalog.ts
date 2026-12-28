@@ -75,6 +75,7 @@ type Article = {
   title: string;
   search?: { title: string; description: string };
   published: string;
+  modified?: string;
   intro: string;
   lead: string;
   image?: Photo;
@@ -91,6 +92,7 @@ type Shot = { after: number; alt: string; src: string; caption?: string };
 type Story = Omit<Article, "published"> & { shots?: Omit<Shot, "src">[] };
 
 const toolByArticle: Partial<Record<string, Article["tool"]>> = {
+  "raspisanie-ot-dvuh-vstrech": "timeline",
   "dinner-guest-count": "budget",
   "pervaya-nedelya": "checklist",
   "plan-choosing-between-venues": "venues",
@@ -178,6 +180,7 @@ function issue(published: string, groups: Story[][]): Article[] {
         const frame = frames.find(item => item.after === offset);
         if (!frame) continue;
         sections.push({ title: start ? "" : section.title,
+          example: index === section.paragraphs.length - 1 ? section.example : undefined,
           paragraphs: section.paragraphs.slice(start, index + 1), photo: picture(frame) });
         start = index + 1;
       }
@@ -193,7 +196,7 @@ function issue(published: string, groups: Story[][]): Article[] {
 }
 
 export const articles: Article[] = [
-  ...december,
+  ...december.map(article => ({ ...article, tool: toolByArticle[article.slug] })),
   invitationTexts,
   invitationExamples,
   {

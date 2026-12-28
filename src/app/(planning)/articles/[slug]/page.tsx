@@ -1,4 +1,5 @@
 import { relatedArticles } from "@/features/planning/related-articles";
+import { CookieBanner } from "@/features/legal/ui/cookie-banner";
 import { articleSearch, jsonLd } from "@/features/search/public-search";
 import { Fragment } from "react";
 import Image from "next/image";
@@ -23,7 +24,7 @@ export async function generateMetadata(props: Props) {
   const { canonical, schema, title: searchTitle, description } = articleSearch(article);
   return { title: searchTitle, description, alternates: { canonical },
     openGraph: { type: "article", url: canonical, title, description: intro, publishedTime: published,
-      siteName: schema.isPartOf.name, images: schema.image ?? [] } };
+      modifiedTime: article.modified, siteName: schema.isPartOf.name, images: schema.image ?? [] } };
 }
 
 type Story = typeof articles[number];
@@ -68,6 +69,7 @@ export default async function ArticlePage(props: Props) {
   const words = [article.lead, ...article.sections.flatMap(section => [...section.paragraphs, section.example])]
     .join(" ").trim().split(/\s+/).length;
   return <article className={s.story}>
+    <CookieBanner publication={"/articles/" + article.slug} title={article.title}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
     <nav className={s.trail} aria-label="Статьи по теме">
       <Link prefetch={false} href="/articles"><ArrowLeft size={17} aria-hidden/> Все статьи</Link>
@@ -95,6 +97,10 @@ export default async function ArticlePage(props: Props) {
         {photo && photo !== opener && <Photograph photo={photo}/>}
       </Fragment>)}
     </div>
+    <footer className={s.credit} data-journal-credit="true">
+      Журнал «{schema.author.name}» · <time dateTime={article.published}>{formatDate(article.published)}</time>
+      {article.modified && <> · Обновлено <time dateTime={article.modified}>{formatDate(article.modified)}</time></>}
+    </footer>
     <div className={s.end}>
       <Link prefetch={false} href="/create">Создать приглашение <ArrowRight size={17} aria-hidden/></Link>
       {tool && <Link prefetch={false} href={"/tools/" + tool.slug}>{tool.title}</Link>}
@@ -114,4 +120,8 @@ export default async function ArticlePage(props: Props) {
       </div>
     </nav>}
   </article>;
+}
+
+function formatDate(day: string) {
+  return new Date(day).toLocaleDateString("ru-RU", { timeZone: "UTC", dateStyle: "long" });
 }

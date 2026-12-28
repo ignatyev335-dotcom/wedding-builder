@@ -16,6 +16,7 @@ export function plan(previous, current) {
 
 export function fingerprint(html) {
   const text = html.replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, "")
+    .replace(/<footer\b[^>]*\sdata-journal-credit="true"[^>]*>[\s\S]*?<\/footer>/gi, "")
     .replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   return createHash("sha256").update(text).digest("hex");
 }
