@@ -211,6 +211,15 @@
   .auditRow time { grid-column:2; }
 }
 .botLayout { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr)); gap:20px; align-items:start; }
+.botColumn { display:grid; min-width:0; gap:20px; }
+.botSettings { margin-top:20px; border-top:1px solid var(--line); padding-top:12px; }
+.botSettings summary { cursor:pointer; padding:10px 0; color:var(--green); font-weight:550; }
+.botLayout .botSettings p { margin-top:6px; }
+.botLayout dd { margin:0; }
+.botLayout .botOpen { display:inline-flex; min-height:44px; flex:auto; align-items:center; justify-content:center; gap:6px; padding:8px 12px; border-radius:var(--control); color:white; background:var(--green); text-decoration:none; }
+.botLayout .botOpen:hover { background:var(--green-bright); }
+.botLayout .botOpen svg { color:inherit; }
+.botLayout p + .screenTabs:not(:empty) { margin-top:16px; }
 .botLayout h2 { display:flex; align-items:center; gap:12px; }
 .botLayout p { margin:16px 0 0; color:var(--muted); line-height:1.55; overflow-wrap:anywhere; }
 .botLayout a { text-decoration:underline; text-underline-offset:4px; color:var(--green); }

@@ -348,6 +348,6 @@ export async function changePublication(
       },
       select: { id: true, slug: true, status: true, publishedAt: true },
     });
-    return { site } as const;
+    return { site, opened: publishing && current.status !== "PUBLISHED" } as const;
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead });
 }

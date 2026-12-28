@@ -14,7 +14,8 @@
 .atelier .atelier-brand,.atelier .account,.atelier nav,.atelier .cta,.atelier .day,.atelier .actions{display:flex;align-items:center}
 .atelier .atelier-brand{font-size:1.77em;font-weight:700;letter-spacing:-.075em;gap:.32em;white-space:nowrap;justify-self:start}
 .atelier .atelier-brand svg{color:var(--red);width:1.24em}
-.atelier .account{justify-self:end;gap:.6em}
+.atelier .account{justify-self:end;justify-content:center;gap:.45em;min-height:44px;padding:0 1em;color:var(--red);font-weight:600;font-size:.92em;white-space:nowrap;background:#fffaf7;border:1px solid #99133159;border-radius:12px}
+.atelier .account:hover,.atelier .account:focus-visible{background:var(--red);color:white}
 .atelier nav{gap:3.4vw}
 .atelier .menu{display:none}
 .atelier main{min-height:530px;width:100%;max-width:1360px;margin:auto;aspect-ratio:1544/890;position:relative;isolation:isolate;overflow:hidden;font-size:min(1vw,13.6px)}
@@ -47,11 +48,17 @@
 .atelier .cta svg{width:1.2em;height:1.2em}
 @media(max-width:850px){
 .atelier > .cookie-banner{position:static;margin:0 auto 24px;box-shadow:none}
-.atelier header{height:56px;display:flex;gap:18px;font-size:16px}
+.atelier header{height:62px;display:flex;gap:6px;font-size:16px}
 .atelier .atelier-brand{font-size:23px}
-.atelier .account{margin-left:auto}
-.atelier .account span,.atelier nav{display:none}
-.atelier .menu{display:flex}
+.atelier .account{margin-left:auto;padding-inline:12px;font-size:14px}
+.atelier nav{display:none}
+.atelier .menu{display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;margin-right:-10px}
+@media(max-width:445px){
+.atelier .account .full-label{display:none}
+.atelier .account span::first-letter{text-transform:uppercase}
+.atelier .account{padding-inline:10px}
+}
+@media(max-width:359px){.atelier .account svg{display:none}}
 .atelier nav.open{display:grid;position:absolute;top:100%;inset-inline:0;background:#fffbf7;padding:24px;gap:22px;box-shadow:0 8px 12px #29121018}
 .atelier main{aspect-ratio:auto;font-size:min(1vw,5.1px);padding-bottom:30px;display:flex;flex-direction:column;align-items:center}
 .atelier h1,.atelier main > p,.atelier form,.atelier .stage{position:relative;inset:auto;transform:none}

@@ -1,7 +1,8 @@
 import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { encryptSetting, getSystemSettingValue } from "@/lib/system-settings";
-import { inspectBot, telegram } from "@/features/notifications/server/telegram-bot";
+import { couplesEnabled, inspectBot, telegram } from "@/features/notifications/server/telegram-bot";
+import { adminChatConnected, adminResult } from "@/features/notifications/server/admin-telegram";
 import { writeAdminAuditLog } from "./audit-log";
 
 const tokenKey = "TELEGRAM_BOT_TOKEN";
@@ -16,17 +17,21 @@ function setting(key: string, value: string, privateValue: boolean, adminId: str
 }
 
 export async function telegramStatus() {
-  const [name, token, secret, paused, sites, latest] = await Promise.all([
+  const [name, token, secret, paused, sites, latest, adminConnected, service, enabled] = await Promise.all([
     getSystemSettingValue(nameKey), getSystemSettingValue(tokenKey), getSystemSettingValue(secretKey),
     getSystemSettingValue(pauseKey),
     prisma.weddingSite.count({ where: { telegramAlerts:true, user:{ telegramChatId:{not:null} } } }),
     prisma.systemSetting.findUnique({ where: {key:"TELEGRAM_RSVP_RESULT"}, select:{value:true, updatedAt:true} }),
+    adminChatConnected(),
+    prisma.systemSetting.findUnique({ where: {key:adminResult}, select:{value:true, updatedAt:true} }),
+    couplesEnabled(),
   ]);
-  return { name, configured: Boolean(name && token && secret), paused: paused === "yes", sites,
+  return { name, adminConnected, couplesEnabled:enabled, service: service ? { ok: service.value === "ok", at:service.updatedAt.toISOString() } : null,
+    configured: Boolean(name && token && secret), paused: paused === "yes", sites,
     latest: latest ? { ok: latest.value === "ok", at: latest.updatedAt.toISOString() } : null };
 }
 
-export async function configureBot(action: "connect"|"check"|"pause"|"resume", input: string, actor: { id: string; email: string }) {
+export async function configureBot(action: "connect"|"check"|"pause"|"resume"|"enableCouples"|"disableCouples", input: string, actor: { id: string; email: string }) {
   const current = await getSystemSettingValue(tokenKey);
   const token = input || current;
   if (action === "check" && !token) {
@@ -37,10 +42,20 @@ export async function configureBot(action: "connect"|"check"|"pause"|"resume", i
     return "Сервер видит Telegram. Теперь подключите бота.";
   }
   if (!token || !/^\d{5,16}:[\w-]{25,100}$/.test(token)) throw new Error("token");
+  if (action === "enableCouples" || action === "disableCouples") {
+    const enable = action === "enableCouples";
+    if (enable && (!await getSystemSettingValue(secretKey) || await getSystemSettingValue(pauseKey) === "yes")) throw new Error("hook");
+    const save = setting("TELEGRAM_COUPLES_ENABLED", enable ? "yes" : "no", false, actor.id);
+    if (enable) await save;
+    else await prisma.$transaction([save,prisma.telegramLoginTicket.deleteMany({where:{status:"ALERT_PENDING"}})]);
+    const description = enable ? "Пары могут подключить уведомления в разделе «Публикация»." : "Уведомления для пар выключены. Служебный чат продолжит работать.";
+    await writeAdminAuditLog({actor,action:"telegram." + action,targetType:"Telegram",description});
+    return description;
+  }
   if (action === "pause") {
     await setting(pauseKey, "yes", false, actor.id);
     await writeAdminAuditLog({actor, action:"telegram.pause", targetType:"Telegram", description:"Отправка уведомлений приостановлена"});
-    return "Новые уведомления отключены. Привязки пар сохранены.";
+    return "Отправка приостановлена для всех. Привязки сохранены.";
   }
   const origin = new URL(process.env.AUTH_URL || process.env.NEXT_PUBLIC_SITE_URL || "http://localhost");
   if (origin.protocol !== "https:") throw new Error("domain");
@@ -62,5 +77,5 @@ export async function configureBot(action: "connect"|"check"|"pause"|"resume", i
   if (!accepted) throw new Error("hook");
   await prisma.$transaction(changes);
   await writeAdminAuditLog({actor, action:"telegram." + action, targetType:"Telegram", description:"Подключены уведомления через @" + bot.name});
-  return "Бот @" + bot.name + " подключён. Пары могут включить уведомления в разделе «Публикация».";
+  return "Бот @" + bot.name + " подключён. Проверьте настройки уведомлений.";
 }

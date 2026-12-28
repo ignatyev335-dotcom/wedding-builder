@@ -20,6 +20,7 @@ const fixture = globalThis.__telegramTest = {
 const stubs = new Map([
   ["@/lib/prisma", "export const prisma = globalThis.__telegramTest.db"],
   ["@/lib/auth/admin-session", "export const getCurrentAdmin = () => globalThis.__telegramTest.admin"],
+  ["@/features/admin/server/audit-log", "export const writeAdminAuditLog = data => globalThis.__telegramTest.log.push(data)"],
   ["./audit-log", "export const writeAdminAuditLog = data => globalThis.__telegramTest.log.push(data)"],
 ]);
 registerHooks({
@@ -79,6 +80,7 @@ test("setup, pause and resume: no secret in UI, audit log or notification", asyn
   webhook = "";
   const result = await (await request("connect", token)).json();
   assert.equal(result.state.configured, true);
+  assert.equal(result.state.couplesEnabled, false);
   assert.equal(webhook, process.env.AUTH_URL + "/api/telegram/webhook");
   assert.ok(secret.length >= 32);
   for (const value of [secret, token]) {
@@ -92,6 +94,9 @@ test("setup, pause and resume: no secret in UI, audit log or notification", asyn
   assert.equal((await (await request("resume")).json()).state.paused, false);
   await send(site, { status: "PENDING" });
   await send({ ...site, telegramAlerts: false }, guest);
+  await send(site, guest);
+  assert.equal(messages.length, 0);
+  assert.equal((await (await request("enableCouples")).json()).state.couplesEnabled, true);
   assert.equal(await send(site, guest), "ok");
   assert.equal(messages.length, 1);
   assert.equal(messages[0].chat_id, "local-chat");

@@ -1,4 +1,5 @@
-﻿import { NextResponse } from "next/server";
+﻿import { after, NextResponse } from "next/server";
+import { sendAdminAlert } from "@/features/notifications/server/admin-telegram";
 import { z } from "zod";
 
 import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding-builder-data";
@@ -70,6 +71,7 @@ export async function PATCH(
       return NextResponse.json({ error: "Проект не найден." }, { status: 404 });
     }
     const { site } = result;
+    if (result.opened) after(async () => { await sendAdminAlert("published").catch(() => undefined); });
     return NextResponse.json({
       ...site,
       publicUrl: site.status === "PUBLISHED"

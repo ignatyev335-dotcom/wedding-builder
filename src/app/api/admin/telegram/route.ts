@@ -1,9 +1,11 @@
 import { z } from "zod";
 import { getCurrentAdmin } from "@/lib/auth/admin-session";
+import { createAdminLink, removeAdminChat, sendAdminAlert } from "@/features/notifications/server/admin-telegram";
+import { writeAdminAuditLog } from "@/features/admin/server/audit-log";
 import { configureBot, telegramStatus } from "@/features/admin/server/telegram";
 
 const input = z.object({
-  action: z.enum(["connect","check","pause","resume"]),
+  action: z.enum(["connect","check","pause","resume","link","unlink","test","enableCouples","disableCouples"]),
   token: z.string().trim().max(120).optional(),
 }).strict();
 const errors: Record<string,string> = {
@@ -12,8 +14,16 @@ const errors: Record<string,string> = {
   occupied: "Бот уже подключён к другому адресу. Создайте отдельного бота для сайта.",
   different: "Уже привязан другой бот. Обновить можно только токен этого же бота.",
   hook: "Приём команд не настроен. Подключите бота повторно.",
+  linked: "Чат уже подключён. Чтобы выбрать другой, сначала отключите этот.",
+  test: "Не удалось доставить сообщение. Проверьте связь и убедитесь, что бот не заблокирован.",
   api: "Telegram отклонил запрос. Повторите проверку позже.",
 };
+const headers = { "Cache-Control":"private, no-store" };
+export async function GET() {
+  if (!await getCurrentAdmin()) return Response.json({error:"Доступ запрещён."},{status:403,headers});
+  return Response.json({state:await telegramStatus()},{headers});
+}
+
 export async function POST(request: Request) {
   const admin = await getCurrentAdmin();
   if (!admin || request.headers.get("sec-fetch-site") === "cross-site" ||
@@ -25,8 +35,22 @@ export async function POST(request: Request) {
     return Response.json({ error:"Проверьте параметры." }, {status:400});
   }
   try {
-    const message = await configureBot(parsed.data.action, parsed.data.token || "", admin);
-    return Response.json({ message, state:await telegramStatus() }, {headers:{"Cache-Control":"no-store"}});
+    const {action,token} = parsed.data;
+    let message: string;
+    if (action === "link") {
+      const botUrl = await createAdminLink(admin.id);
+      return Response.json({botUrl},{headers});
+    } else if (action === "unlink") {
+      await removeAdminChat();
+      message = "Служебные уведомления отключены. Настройки пар сохранены.";
+      await writeAdminAuditLog({actor:admin,action:"telegram.unlink",targetType:"Telegram",description:message});
+    } else if (action === "test") {
+      if (!await sendAdminAlert("test")) throw new Error("test");
+      message = "Telegram принял проверочное сообщение.";
+    } else {
+      message = await configureBot(action, token || "", admin);
+    }
+    return Response.json({ message, state:await telegramStatus() }, {headers});
   } catch (error) {
     // Network exceptions can contain the bot URL. Never return or log them.
     const reason = error instanceof Error ? error.message : "";

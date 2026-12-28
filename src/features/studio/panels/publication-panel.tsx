@@ -155,7 +155,7 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
       return;
     }
 
-    if (telegramProfile) {
+    if (telegramProfile || telegramLink) {
       try {
         const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", { method:"DELETE" });
         if (!response.ok) throw new Error();
@@ -171,8 +171,6 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
       return;
     }
 
-    const chat = window.open("about:blank", "_blank");
-    if (chat) chat.opener = null;
     try {
       const response = await fetch("/api/wedding-sites/" + encodeURIComponent(siteId) + "/telegram", {
         method: "POST", headers: { "Content-Type": "application/json" }, body: "{}",
@@ -182,9 +180,7 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
         throw new Error(result.error ?? "Не удалось подключить уведомления.");
       }
       setTelegramLink(result.botUrl);
-      if (chat) chat.location.replace(result.botUrl);
     } catch (error) {
-      chat?.close();
       setTelegramError(error instanceof Error ? error.message : "Не удалось открыть Telegram.");
     } finally {
       setIsConnecting(false);
@@ -206,6 +202,7 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
         }).catch(() => undefined);
     };
     window.addEventListener("focus", check);
+    document.addEventListener("visibilitychange", check);
     const poll = setInterval(() => { if (!document.hidden) check(); }, 6000);
     const expiry = setTimeout(() => {
       setTelegramLink("");
@@ -214,6 +211,7 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
     return () => {
       controller.abort();
       window.removeEventListener("focus", check);
+      document.removeEventListener("visibilitychange", check);
       clearInterval(poll);
       clearTimeout(expiry);
     };
@@ -285,7 +283,7 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
     }
   };
 
-  const showTelegram = !previewOnly && Boolean(botUsername || telegramProfile);
+  const showTelegram = !previewOnly;
   const showPhoto = !previewOnly && (photoRequired ||
     (statusFresh && typeof result?.coverRequired === "boolean" ? result.coverRequired
       : !published && !archived && ownCoverMissing));
@@ -459,21 +457,19 @@ export function PublicationPanel({ onReview, anonymous, onTemplates, label, prev
           <h2 className={p.optionHeading}><Bell size={17} aria-hidden /> Уведомления</h2>
           <div className={p.setting + " " + p.telegram}>
             <div>
-              <strong>Уведомления в Telegram</strong>
-              <p>{!botUsername ? "Отправка временно приостановлена." : telegramProfile
-                ? "Подключено. Бот сообщит о новых ответах гостей."
-                : "Получайте оповещения о новых ответах. Сами анкеты останутся на сайте."}</p>
+              <strong>Ответы гостей в Telegram</strong>
+              <p role="status">{!botUsername ? (telegramProfile ? "Отправка приостановлена. Ответы доступны в разделе «Гости»." : "Подключение пока недоступно. Ответы можно посмотреть в разделе «Гости».")
+                : telegramProfile ? "Подключено. Бот сообщит о каждом новом ответе."
+                : telegramLink ? "Откройте Telegram и нажмите «Запустить». Ссылка действует 10 минут."
+                : "Telegram получит ID чата и сообщение о новом ответе. Имена и анкеты останутся на сайте."}</p>
             </div>
-            <button type="button" className={s.textButton} disabled={isConnecting}
-              onClick={connectTelegram}>
-              {isConnecting ? "Подождите…" : telegramProfile ? "Отключить" : "Подключить"}
-            </button>
+            {(botUsername || telegramProfile) && <div className={p.botActions}>
+              {telegramLink && !telegramProfile && <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram <ArrowUpRight size={16} aria-hidden/></a>}
+              <button type="button" disabled={isConnecting} onClick={connectTelegram}>
+                {isConnecting ? "Подождите…" : telegramProfile ? "Отключить" : telegramLink ? "Отменить" : "Подключить"}
+              </button>
+            </div>}
           </div>
-          {telegramLink && !telegramProfile && (
-            <p role="status" className={p.botHint}>
-              Нажмите «Запустить» в боте. <a href={telegramLink} target="_blank" rel="noopener noreferrer">Открыть Telegram</a>
-            </p>
-          )}
           {telegramError && <p role="alert" className={p.error}>{telegramError}</p>}
         </section>
       )}

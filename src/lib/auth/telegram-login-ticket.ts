@@ -16,17 +16,13 @@ export function normalizeTelegramBotUsername(value?: string | null) {
     .replace(/^t\.me\//i, "");
 }
 
-// Telegram's start payload has a 64-character limit. Use a short-lived,
-// one-use capability in a separate namespace from authentication tickets.
-export function createTelegramAlertToken(siteId: string) {
-  if (!/^[a-zA-Z0-9_-]{1,34}$/.test(siteId)) return null;
-  return "site_" + siteId + "_" + randomBytes(18).toString("base64url");
+// The site and owner stay in the local ticket, never in the link sent to Telegram.
+export function createTelegramAlertToken() {
+  return "site_" + randomBytes(24).toString("base64url");
 }
 
 export function parseTelegramAlertToken(value: string) {
-  const match = /^site_([a-zA-Z0-9_-]{1,34})_[a-zA-Z0-9_-]{24}$/.exec(value);
-  return match ? {
-    siteId: match[1],
-    tokenHash: hashTelegramLoginToken("alerts:" + value),
-  } : null;
+  return /^site_[a-zA-Z0-9_-]{32}$/.test(value)
+    ? { tokenHash: hashTelegramLoginToken("alerts:" + value) }
+    : null;
 }

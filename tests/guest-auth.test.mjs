@@ -55,12 +55,12 @@ test("public signup requires a dedicated consent flow, never a generic OAuth cal
 test("Telegram alert tickets are one purpose only: an id alone cannot connect a chat or authorize login", () => {
   const id = "c".repeat(25);
   assert.equal(telegram.parseTelegramAlertToken("site_" + id), null);
-  const first = telegram.createTelegramAlertToken(id);
-  const second = telegram.createTelegramAlertToken(id);
+  const first = telegram.createTelegramAlertToken();
+  const second = telegram.createTelegramAlertToken();
   assert.ok(first.length <= 64 && first !== second);
-  assert.equal(telegram.createTelegramAlertToken("z".repeat(35)), null);
+  assert.equal(telegram.parseTelegramAlertToken("site_" + id + "_invalid"), null);
   const ticket = telegram.parseTelegramAlertToken(first);
-  assert.equal(ticket.siteId, id);
+  assert.ok(!first.includes(id));
   assert.notEqual(ticket.tokenHash, telegram.hashTelegramLoginToken(first));
   assert.equal(telegram.parseTelegramAlertToken(telegram.createTelegramLoginToken()), null);
   const endpoint = source("app/api/wedding-sites/[siteId]/telegram/route.ts");

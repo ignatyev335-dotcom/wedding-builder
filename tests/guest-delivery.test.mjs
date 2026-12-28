@@ -23,7 +23,7 @@ const stubs = new Map([
   ["@/lib/auth/session", "export const getCurrentUser = async () => null"],
   ["@/lib/prisma", "export const prisma = { weddingSite: { findUnique: async () => globalThis.__deliveryFixture.site } }"],
   ["@/app/api/guests/_lib/access", "export const readGuestAccess = async () => globalThis.__deliveryFixture"],
-  ["@/lib/system-settings", "export const getSystemSettingValue = async () => 'test-only'"],
+  ["@/lib/system-settings", "export const getSystemSettingValue = async key => key === 'TELEGRAM_COUPLES_ENABLED' ? 'yes' : 'test-only'"],
 ]);
 registerHooks({
   resolve(name, context, next) {

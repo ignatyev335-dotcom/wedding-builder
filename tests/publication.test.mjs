@@ -7,7 +7,7 @@ const { Prisma } = await import("@prisma/client");
 const { readFileSync } = await import("node:fs");
 const root = new URL("../src/", import.meta.url);
 const stubs = new Map([
-  ["next/server", "export const NextResponse=Response"],
+  ["next/server", "export const NextResponse=Response, after=()=>{}"],
   ["@/lib/auth/session", "export const getCurrentUser=async()=>globalThis.__vowlyOwner, isSiteOwnerOrAdmin=async(user,id)=>user.role==='ADMIN'||(user.id===globalThis.__vowlyRow.userId && id===globalThis.__vowlyRow.id);"],
   ["@/lib/prisma", "export const prisma=globalThis.__vowlyDatabase;"],
   ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>globalThis.__vowlyAdmin;"],

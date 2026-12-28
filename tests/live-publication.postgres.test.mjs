@@ -9,13 +9,13 @@ const stubs = new Map([
     isSiteOwnerOrAdmin = async (user, id) => !!await globalThis.__liveDb.weddingSite.findFirst({
       where: { id, userId:user.id }, select: { id:true },
     })`],
+  ["next/server", "export const NextResponse=Response, after=()=>{}"],
   ["@/lib/prisma", "export const prisma = globalThis.__liveDb"],
 ]);
 registerHooks({
   resolve(s, context, next) {
     if (stubs.has(s)) return { shortCircuit: true, url: "data:text/javascript," + encodeURIComponent(stubs.get(s)) };
     if (s.startsWith("@/")) return { shortCircuit: true, url: new URL("../src/" + s.slice(2) + ".ts", import.meta.url).href };
-    if (s === "next/server") return next(s + ".js", context);
     return next(s, context);
   },
 });

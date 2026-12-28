@@ -5,7 +5,7 @@ import { test } from "node:test";
 // Exercise both handlers, editor state, the draft mapper and guest projection
 // against a single isolated row. No session cookies, network or real guests.
 const stubs = new Map([
-  ["next/server", "export const NextResponse=Response"],
+  ["next/server", "export const NextResponse=Response, after=()=>{}"],
   ["@/lib/auth/session", "export const getCurrentUser=async()=>({id:'owner'}), isSiteOwnerOrAdmin=async()=>true, setSessionCookie=()=>{};"],
   ["@/lib/auth/admin-session", "export const getCurrentAdmin=async()=>globalThis.__studioAdmin;"],
   ["@/lib/prisma", "export const prisma=globalThis.__studioDb;"],

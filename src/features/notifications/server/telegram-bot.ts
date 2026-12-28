@@ -1,6 +1,11 @@
 import { getSystemSettingValue } from "@/lib/system-settings";
 
-export async function activeBot() {
+export async function couplesEnabled() {
+  return (await getSystemSettingValue("TELEGRAM_COUPLES_ENABLED")) === "yes";
+}
+
+export async function activeBot(audience: "couples" | "service" = "couples") {
+  if (audience === "couples" && !await couplesEnabled()) return null;
   const [name, paused, token, secret] = await Promise.all([
     "NEXT_PUBLIC_TELEGRAM_BOT_USERNAME", "TELEGRAM_ALERTS_PAUSED", "TELEGRAM_BOT_TOKEN", "TELEGRAM_WEBHOOK_SECRET",
   ].map(getSystemSettingValue));

@@ -3,7 +3,8 @@ import { isCanvas, editionForSlug } from "@/invitations/registry";
 import { randomInt } from "node:crypto";
 
 import { ModuleType, Prisma } from "@prisma/client";
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
+import { sendAdminAlert } from "@/features/notifications/server/admin-telegram";
 
 import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
 import { studioBlockOrder, tieredDesignPolicy } from "@/entities/wedding/model";
@@ -188,6 +189,8 @@ export async function POST(request: Request) {
       },
       select: { id: true, slug: true, userId: true },
     });
+
+    after(async () => { await sendAdminAlert("draft").catch(() => undefined); });
 
     if (user?.email && !guest) {
       // Only a verified address gets notifications; signup never treats a typed address as verified.

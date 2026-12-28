@@ -50,7 +50,7 @@ export default async function AdminDashboardPage({ searchParams }: {
       {active === "users" && <Clients filter={directoryFilter("users", filter)} />}
       {active === "catalog" && <Catalog />}
       {active === "telegram" && <>
-        <WorkspaceHeading index="Платформа" title="Telegram" description="Бот сообщает парам о новых ответах гостей. Приостановка затронет все приглашения."/>
+        <WorkspaceHeading index="Платформа" title="Telegram" description="Один бот для сервиса. Отдельные уведомления для вас и для каждой пары."/>
         <TelegramPanel initial={await telegramStatus()}/>
       </>}
       {active === "logs" && <Logs />}
@@ -88,7 +88,7 @@ async function Overview({ period }: {period: ReturnType<typeof getAdminOverviewP
   return <>
     <AdminOverview {...overviewLinks} period={period} mode="live" heading="Обзор"
       telegram={!bot ? undefined : !bot.configured ? "Не подключён" : bot.paused ? "На паузе"
-        : bot.latest?.ok === false ? "Ошибка отправки" : "Настроен"}
+        : bot.latest?.ok === false || bot.service?.ok === false ? "Ошибка отправки" : "Настроен"}
       metrics={productMetrics} health={serviceHealth} refreshHref={overviewLinks.periodHref[period]}>
       <section className={s.paper} aria-labelledby="projects-title">
         <header><div><h2 id="projects-title">Новые приглашения</h2></div>

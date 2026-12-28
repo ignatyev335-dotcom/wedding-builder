@@ -37,7 +37,7 @@ export async function POST(request: Request, { params }: TelegramRouteProps) {
   const site = await ownSite((await params).siteId);
   if (!site) return denied();
   const bot = normalizeTelegramBotUsername(await activeBot());
-  const token = createTelegramAlertToken(site.id);
+  const token = createTelegramAlertToken();
   const ticket = token && parseTelegramAlertToken(token);
   if (!ticket || !/^[a-zA-Z0-9_]{5,32}$/.test(bot)) {
     return NextResponse.json({ error: "Бот пока недоступен." }, { status: 503, headers });
@@ -45,7 +45,7 @@ export async function POST(request: Request, { params }: TelegramRouteProps) {
   const expiresAt = new Date(Date.now() + 10 * 60 * 1000);
   await prisma.$transaction([
     prisma.telegramLoginTicket.deleteMany({
-      where: { status: "ALERT_PENDING", expiresAt: { lte: new Date() } },
+      where: { status: "ALERT_PENDING", OR: [{ expiresAt: { lte: new Date() } }, {userId:site.userId, name:site.id}] },
     }),
     prisma.telegramLoginTicket.create({
       data: { tokenHash: ticket.tokenHash, userId: site.userId, name: site.id, status: "ALERT_PENDING", expiresAt },

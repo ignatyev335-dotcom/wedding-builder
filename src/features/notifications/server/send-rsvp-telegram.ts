@@ -1,6 +1,6 @@
 import type { Guest, User, WeddingSite } from "@prisma/client";
 
-import { telegram } from "@/features/notifications/server/telegram-bot";
+import { couplesEnabled, telegram } from "@/features/notifications/server/telegram-bot";
 import { getSystemSettingValue } from "@/lib/system-settings";
 
 type TelegramWeddingSite = Pick<WeddingSite, "telegramAlerts"> & {
@@ -14,7 +14,7 @@ export async function sendRsvpTelegramNotification(
   const chatId = site.user.telegramChatId;
   if (!site.telegramAlerts || !chatId || guest.status === "PENDING") return;
   const botToken = await getSystemSettingValue("TELEGRAM_BOT_TOKEN");
-  if (!botToken || await getSystemSettingValue("TELEGRAM_ALERTS_PAUSED") === "yes") return;
+  if (!botToken || !await couplesEnabled() || await getSystemSettingValue("TELEGRAM_ALERTS_PAUSED") === "yes") return;
 
   // The actual RSVP stays in the organizer's dashboard.
   const text = "Получен ответ на приглашение. Откройте список гостей в «Пара зовёт».";

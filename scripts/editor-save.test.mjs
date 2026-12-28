@@ -20,7 +20,7 @@ Object.defineProperty(globalThis, "localStorage", {
 
 // No live DB or accounts. The actual store, Zod schema and route run as one pipeline.
 const stubs = new Map([
-  ["next/server", "export const NextResponse=Response"],
+  ["next/server", "export const NextResponse=Response, after=()=>{}"],
   ["@/lib/auth/session", "export const getCurrentUser=async()=>({id:'owner'}), isSiteOwnerOrAdmin=async()=>true, setSessionCookie=()=>{}"],
   ["@/lib/prisma", "export const prisma={ systemSetting:{findUnique:async()=>null,findMany:async()=>[]}, $transaction:cb=>cb(globalThis.__editorDB), get weddingSite(){ return globalThis.__editorDB.weddingSite; } }"],
   ["@/features/notifications/server/send-wedding-welcome-email", "export const sendWeddingWelcomeEmail=async()=>{}"],

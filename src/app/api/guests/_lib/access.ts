@@ -4,6 +4,7 @@ import { after, NextResponse } from "next/server";
 
 import type { CustomQuestion } from "@/entities/wedding/model";
 import { personalCustomAnswers } from "@/features/guests/server/answer-history";
+import { sendAdminAlert } from "@/features/notifications/server/admin-telegram";
 import { sendRsvpTelegramNotification } from "@/features/notifications/server/send-rsvp-telegram";
 import { hasValidWeddingAccess, weddingAccessCookieName } from "@/features/wedding/server/private-access";
 import { readPublishedInvitation } from "@/features/wedding/server/publication";
@@ -67,6 +68,7 @@ export async function notifyHost(site: Site, guest: Guest) {
         where: {key}, update: {value},
         create: {key, value, label:"Последняя отправка RSVP", category:"TELEGRAM", isSecret:false},
       });
+      if (value === "error") await sendAdminAlert("failure");
     } catch {
       console.warn("RSVP сохранён, но отправку уведомления не удалось подтвердить.");
     }

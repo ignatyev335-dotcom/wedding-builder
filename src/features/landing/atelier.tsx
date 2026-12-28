@@ -63,9 +63,11 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
       <path d="M24 7V2"/>
     </svg>пара зовёт</a>
       <nav className={open?'open':''} onClick={()=>toggle(false)}>
-        <a href="#templates">Приглашения</a><Link href="/articles" prefetch={false}>Статьи</Link><a href="#tools">Инструменты</a>
+        <a href="#templates">Приглашения</a><Link href="/articles" prefetch={false}>Статьи</Link><Link href="/tools" prefetch={false}>Инструменты</Link>
       </nav>
-      <a className="account" href={'/dashboard'} aria-label="Личный кабинет"><UserRound/><span>Личный кабинет</span></a>
+      <Link className="account" href="/dashboard" prefetch={false} aria-label="Личный кабинет">
+        <UserRound aria-hidden/><span><span className="full-label">Личный </span>кабинет</span>
+      </Link>
       <button className="menu" aria-label="Меню" aria-expanded={open} onClick={()=>toggle(!open)}>{open?<X/>:<Menu/>}</button>
     </header>
     <main id="fitting" data-product-section="hero">

@@ -16,6 +16,11 @@ try {
     page.setDefaultTimeout(45000);
     await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v1","no"));
     await page.goto(origin.href, { waitUntil: "domcontentloaded" });
+    const header = page.locator(".atelier header");
+    assert.equal(await header.locator("nav").getByText("Инструменты").getAttribute("href"), "/tools");
+    const account = header.getByRole("link", {name:"Личный кабинет"});
+    assert.equal(await account.getAttribute("href"), "/dashboard");
+    assert.ok((await account.boundingBox()).height >= 44);
     const trial = page.locator("#trial");
     const closing = page.locator(".last");
     assert.match(await closing.innerText(), /Ваша свадьба/);

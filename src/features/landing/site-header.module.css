@@ -14,12 +14,13 @@
 .mark svg { color:var(--pz-accent); width:1.42em; height:1.35em; }
 .mast nav { display:flex; gap:clamp(2px,.55vw,10px); margin-inline:auto; }
 .mast nav a,.mast .account { padding-inline:10px; border-radius:var(--pz-button); }
-.mast .account { order:1; }
+.mast .account { order:1; border:1px solid var(--pz-line); background:var(--pz-tint); color:var(--pz-accent); }
 .mast[data-compact=true] .account { margin-right:-10px; }
 .mast .start,.mast nav .mobileStart { order:2; color:white; background:var(--pz-accent); border-radius:var(--pz-button); padding-inline:18px; }
 header.mast button.toggle,.mast nav .mobileStart { display:none; }
 @media (hover:hover) {
   .mast nav a:hover,.mast .account:hover,.mast button:hover { background:var(--pz-tint); color:var(--pz-hover); }
+  .mast .account:hover { border-color:currentColor; }
   .mast .start:hover,.mast nav .mobileStart:hover { background:var(--pz-hover); color:white; }
 }
 @media (max-width:1180px) {
