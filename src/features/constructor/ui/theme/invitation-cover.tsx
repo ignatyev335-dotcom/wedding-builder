@@ -2,6 +2,7 @@ import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
+import { KissCard } from "@/invitations/kiss/card";
 import { WindowsCard } from "@/invitations/windows/card";
 import { TableCard } from "@/invitations/table/card";
 import { VowCard } from "@/invitations/vow/card";
@@ -169,8 +170,8 @@ export function InvitationCover({
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "MINIMAL" || isCanvas(photoComposer?.edition))) return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
-  if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "TABLE" || photoComposer?.edition === "WINDOWS")) {
-    const Card = photoComposer.edition === "WINDOWS" ? WindowsCard : TableCard;
+  if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "TABLE" || photoComposer?.edition === "WINDOWS" || photoComposer?.edition === "KISS")) {
+    const Card = photoComposer.edition === "KISS" ? KissCard : photoComposer.edition === "WINDOWS" ? WindowsCard : TableCard;
     const crop = photoComposer.cropMobile ?? photoComposer.cropDesktop;
     return <Card layout={templateLayout} first={first} second={second}
       photos={[mobilePhoto || image]} crops={crop ? [crop] : undefined}/>;

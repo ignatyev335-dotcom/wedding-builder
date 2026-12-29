@@ -1,0 +1,98 @@
+.page{
+  display:block;position:relative;isolation:isolate;overflow:clip;container:invite/inline-size;
+  background:var(--grain),var(--paper);color:var(--ink);width:100%;margin:auto;
+  font:400 1rem/1.5 var(--body);text-align:center;min-width:0;overflow-wrap:anywhere;hyphens:none;-webkit-text-size-adjust:100%;
+}
+.page :where(h1,h2,h3,p,ol,figure,blockquote){margin:0}
+.page :is(h1,h2,h3,p,summary,button,a){hyphens:none}
+.page :where(section,footer){position:relative;isolation:isolate;min-width:0}
+.page :where(button,summary,a){cursor:pointer;touch-action:manipulation}
+.page :where(button,summary,a,input,select,textarea):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.page section[tabindex="-1"]:focus{outline:none}
+.hero{height:clamp(530px,min(100svh,214cqw),1100px)}
+.hero[data-demo]{height:clamp(500px,min(100svh - 110px,214cqw),1100px)}
+.stage{display:block;position:relative;overflow:clip;container:poster/size;width:100%;height:100%}
+.hello,.bill,.date,.count{
+  box-sizing:border-box;width:min(100%,1210px);margin:auto;
+  padding:clamp(44px,13cqw,110px) 6.3%;
+}
+.hello h2,.date h2,.bill h2,.finale h2{
+  margin:0 auto;text-wrap:balance;font:900 clamp(1.95rem,13.2cqw,6.45rem)/.94 var(--display);
+  text-transform:uppercase;letter-spacing:-.012em;
+}
+.chapter[data-vowly-block=WELCOME]{background:var(--grain),var(--red);color:var(--paper)}
+.hello{display:grid;align-items:center;gap:clamp(24px,6cqw,62px)}
+.hello h2{transform:rotate(-4deg);max-width:96%}
+.hello p{
+  margin:auto;max-width:34ch;white-space:pre-line;text-wrap:pretty;
+  font:italic clamp(1.32rem,6.15cqw,2.1rem)/1.21 var(--serif);
+}
+.date{display:grid;place-items:center;gap:clamp(14px,4cqw,32px);width:min(100%,1100px)}
+.bouquet{display:block;width:min(45cqw,244px);aspect-ratio:1;margin:0 auto 1rem;background:url(/invitations/kiss/bouquet.webp) no-repeat center/contain;transform:rotate(-8deg)}
+.date h2{color:var(--red);font-size:clamp(2rem,11.8cqw,4.7rem);margin:.14em auto;line-height:1}
+.date p,.count h2{font:italic 400 clamp(1.5rem,6.3cqw,2.55rem)/1.2 var(--serif)}
+.date p::first-letter{text-transform:uppercase}
+.month{width:min(100%,450px)}
+.month h2{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px}
+.month table{width:100%;table-layout:fixed;border-collapse:collapse;font:500 clamp(1rem,4.85cqw,1.42rem)/1 var(--body);font-variant-numeric:tabular-nums}
+.month th,.month td{position:relative;padding:0;height:clamp(39px,11.4cqw,60px);text-align:center;vertical-align:middle}
+.month th{font-weight:700;color:var(--red);font-size:.77em;text-transform:uppercase}
+.month td[aria-current]{font-weight:700}
+.month td[aria-current]::after{
+  content:"";position:absolute;box-sizing:border-box;width:99%;height:91%;inset:0;margin:auto;transform:rotate(-12deg);
+  border:solid var(--red);border-width:3px 2px 3px 4px;border-radius:49% 55% 48% 47%;
+}
+.date button{
+  display:flex;align-items:center;justify-content:center;gap:.45em;min-height:50px;
+  background:none;color:inherit;font:700 clamp(1rem,4.3cqw,1.25rem)/1.12 var(--body);
+  padding:0;border:0;border-bottom:3px solid var(--red);
+}
+.date button span{font-size:1.55em;color:var(--red)}
+.chapter[data-vowly-block=COUNTDOWN]{background:var(--grain),var(--ink);color:var(--paper)}
+.count{padding:clamp(38px,10.5cqw,88px) 3.5%}
+.count h2{text-wrap:balance;margin:0 4% .8em}
+.lamps{display:grid;grid-template-columns:repeat(4,1fr);margin:auto;width:min(100%,935px);font:500 clamp(.875rem,4cqw,1.35rem)/1.3 var(--body)}
+.lamps>div{display:grid;grid-template-rows:min(14.5cqw,152px) auto;align-items:center;justify-items:center;min-width:0;gap:.48em}
+.lamps strong{display:block;color:var(--pink);font:900 min(15.75cqw,164px)/.95 var(--display);letter-spacing:-.015em;font-variant-numeric:tabular-nums}
+.lamps strong[data-digits="3"]{font-size:min(12cqw,126px)}
+.lamps strong[data-digits="4"]{font-size:min(9cqw,90px)}
+.lamps strong[data-digits="5"]{font-size:min(7cqw,73px)}
+.chapter[data-vowly-block=TIMELINE]{background:var(--grain),var(--paper)}
+.bill{max-width:1050px}
+.bill h2{color:var(--red);transform:rotate(-3deg);margin:0 auto .65em;max-width:95%}
+.bill ol{list-style:none;padding:0;margin:0}
+.bill li{
+  display:grid;grid-template-columns:max-content 1.65em 1fr;align-items:center;
+  text-align:left;gap:.33em;padding:.57em 0;line-height:1.05;border-bottom:1px dashed currentColor;
+  font:900 clamp(1.45rem,7.8cqw,3rem)/1 var(--display);
+}
+.bill li:first-child{border-top:1px dashed currentColor}
+.page .bill li>span:last-child{hyphens:none;font:italic 400 max(1.1rem,.72em)/1.12 var(--serif);text-wrap:balance}
+.bill time{white-space:nowrap;min-width:2.55em;color:var(--red);font-variant-numeric:tabular-nums;letter-spacing:0}
+.icon{display:block;color:var(--ink)}
+.icon svg{width:100%;height:auto;max-height:1.58em;display:block;margin:auto}
+.bill li:nth-child(odd) .icon{transform:rotate(-7deg)}
+.bill li:nth-child(even) .icon{transform:rotate(6deg)}
+.bill ol:not(:has(li:not([data-blank]))) li{grid-template-columns:max-content 1fr}
+.bill ol:not(:has(li:not([data-blank]))) .icon{display:none}
+.finale{padding:clamp(56px,16cqw,140px) 6%;background:var(--grain),var(--red);color:var(--paper)}
+.finale h2{max-width:15em}
+.signature{display:block;text-align:center;padding:1.3rem .6rem;color:var(--paper);background:var(--ink);font:600 1rem/1.2 var(--body);text-decoration:none}
+@container invite (min-width:760px){
+  .hero{height:clamp(620px,min(100svh,86cqw),980px)}
+  .hero[data-demo]{height:clamp(555px,min(100svh - 76px,86cqw),980px)}
+  .hello{grid-template-columns: .95fr 1.05fr;column-gap:4%}
+  .hello h2{font-size:clamp(2.6rem,6.6cqw,5.4rem)}
+  .hello p{text-align:left;font-size:clamp(1.4rem,2.38cqw,2.1rem)}
+  .date{grid-template-columns:45% 51%;column-gap:4%;row-gap:24px}
+  .date>div:first-child{grid-row:span 2}
+  .date h2{max-width:7.8em;font-size:min(6.23cqw,4.6rem)}
+  .bill li{gap:.65em;grid-template-columns:max-content 1.75em 1fr}
+}
+@media (prefers-reduced-motion:no-preference){
+  @supports (animation-timeline:view()){
+    .page:not([data-studio]) .chapter>div:first-child{animation:appear linear both;animation-timeline:view();animation-range:entry 0 entry 100px}
+    .page .chapter:focus-within>div:first-child,.chapter:target>div:first-child{animation:none}
+  }
+}
+@keyframes appear{from{transform:translateY(14px)}to{transform:translateY(0)}}

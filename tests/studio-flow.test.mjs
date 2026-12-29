@@ -50,13 +50,13 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
 
 test("only the current release may create new invitations", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv"]);
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv","gorko"]);
   for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
-    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
+    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv","gorko"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
     for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
       assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
     }
@@ -232,6 +232,7 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
     ["SCARF", "1 / 1", "1 / 1"],
     ["VOW", "1 / 2", "3 / 5"],
     ["TABLE", "4 / 5", "4 / 5"],
+    ["KISS", "4 / 5", "4 / 5"],
     ["WINDOWS", "94 / 100", "94 / 100"],
     ["EMBOSS", "223 / 263.5", "223 / 263.5"],
     ["LILAC", "4 / 5", "4 / 5"],

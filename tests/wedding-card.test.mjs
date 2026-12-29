@@ -44,7 +44,7 @@ registerHooks({
   },
 });
 const page = await import("../src/app/wedding/[slug]/page.tsx");
-const { defaultPhotoComposer } = await import("@/features/constructor/lib/photo-composer");
+const { defaultPhotoComposer, wholePhotoCrop } = await import("@/features/constructor/lib/photo-composer");
 
 function publish(overrides = {}) {
   const invitation = {
@@ -274,7 +274,7 @@ test("Vow link cards render the stationery with and without a first portrait, ke
   }
 });
 
-for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"]])
+for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"],["gorko","KISS"]])
 test(edition+" link cards use the illustration or mobile portrait and never a gallery image or story", async () => {
   const { weddingCard } = await import("@/features/wedding/server/og/card");
   const crop = {x:.5,y:.35,zoom:1.2};
@@ -294,6 +294,36 @@ test(edition+" link cards use the illustration or mobile portrait and never a ga
     const image = await sharp(await response.arrayBuffer()).metadata();
     assert.deepEqual([image.width,image.height],[1200,630]);
   }
+});
+
+test("KISS keeps a wide portrait whole, then restores the dancing couple on the thank-you poster", async () => {
+  const data = publish({
+    partnerOneName: "Макс", partnerTwoName: "Лиза", weddingDate: "2020-05-01",
+    blockOrder: ["WELCOME", "CALENDAR"],
+    photoComposer: { ...defaultPhotoComposer, edition: "KISS", cropMobile: wholePhotoCrop },
+  });
+  async function poster() {
+    const response = await requestImage(await imageUrl());
+    assert.equal(response.status, 200);
+    return sharp(await response.arrayBuffer()).removeAlpha().raw().toBuffer();
+  }
+  const pixel = (bytes, x, y) => bytes.subarray((y * 1200 + x) * 3, (y * 1200 + x) * 3 + 3);
+  const rightHalf = bytes => sharp(bytes, { raw: { width: 1200, height: 630, channels: 3 } })
+    .extract({ left: 610, top: 0, width: 590, height: 630 }).resize(60, 64).raw().toBuffer();
+  const drawing = await poster();
+  const [red, green, blue] = pixel(drawing, 10, 10);
+  assert.ok(red > 245 && green > 170 && green < 200 && blue > green, "pink paper");
+  assert.match((await metadata()).openGraph.description, /1 мая 2020/);
+  data.heroImageMobile = inline(await picture(400, 100, "#00ff00"));
+  const photo = await poster();
+  assert.ok(pixel(photo, 895, 315)[1] > 245, "mobile photo");
+  assert.deepEqual(pixel(photo, 895, 120), pixel(photo, 10, 10), "no vertical stretch or crop");
+  assert.notDeepEqual(await rightHalf(photo), await rightHalf(drawing));
+  data.postWeddingAutoEnabled = true;
+  const after = await poster();
+  assert.deepEqual(await rightHalf(after), await rightHalf(drawing));
+  assert.notDeepEqual(after, drawing);
+  assert.doesNotMatch((await metadata()).openGraph.description, /2020/);
 });
 
 test("fixed artwork uses the visible calendar even with a names-only cover", async () => {

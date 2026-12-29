@@ -165,7 +165,7 @@ export function PublicInvitation({
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready || renderer === "book" || renderer === "album" || renderer === "vow" || renderer === "table" || renderer === "windows" ? (
+      {ready || renderer === "book" || renderer === "album" || renderer === "vow" || renderer === "table" || renderer === "windows" || renderer === "kiss" ? (
         <InvitationPreview initial={ready ? undefined : initialData} motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (

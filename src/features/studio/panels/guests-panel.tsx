@@ -16,7 +16,7 @@ import type {
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
 import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
-import { supportsGuestLetters } from "@/invitations/presets";
+import { kissQuestion, supportsGuestLetters } from "@/invitations/presets";
 import { guestTagCodes, personalLetterLimit } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import type { GuestSection } from "../sections";
@@ -447,6 +447,8 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const [letters, setLetters] = useState<Record<string, string | null>>({});
   // Key edits by recipient so switching sections, filters or refreshing cannot move an unsaved letter.
   const [drafts, setDrafts] = useState<Record<string, GuestDraft>>({});
+  const prompts = currentTheme === "EDITORIAL" && photoComposer?.edition === "KISS"
+    ? { ...defaultPrompts, attendance: kissQuestion } : defaultPrompts;
   const showLetters = canManageLetters && currentTheme === "EDITORIAL" && supportsGuestLetters(photoComposer?.edition);
   const thanks = postWeddingMode || (postWeddingAutoEnabled && afterWedding(weddingDate));
   const letterWarning = !platformContent.greetingEnabled || hiddenBlocks?.includes("WELCOME")
@@ -914,7 +916,7 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
                     <div className={s.builtinFields}>
                       {fields.map(([field, label]) => <label key={field}>
                         <span>{label}</span>
-                        <textarea rows={2} value={rsvpQuestionSettings.labels?.[field] ?? defaultPrompts[field]}
+                        <textarea rows={2} value={rsvpQuestionSettings.labels?.[field] ?? prompts[field]}
                           maxLength={rsvpLabelLimit}
                           onBlur={event => {
                             if (event.currentTarget.value.trim()) return;

@@ -55,7 +55,7 @@ test("legacy values including future, malformed or ambiguous envelopes survive e
 });
 
 const db = globalThis.__letterDb = {};
-for (const edition of ["VOW","TABLE","WINDOWS"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
+for (const edition of ["VOW","TABLE","WINDOWS","KISS"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
   jar.clear();
   const invitation = {
     currentTheme: "EDITORIAL", photoComposer: { edition }, platformContent: { greetingEnabled: true },
@@ -118,7 +118,7 @@ for (const edition of ["VOW","TABLE","WINDOWS"]) test(`personal ${edition} lette
   assert.equal(reads, 2);
 });
 
-for (const [slug,name,partner] of [["vashe-mesto","Анна","Михаил"],["okna-naprotiv","Даша","Миша"]])
+for (const [slug,name,partner] of [["vashe-mesto","Анна","Михаил"],["okna-naprotiv","Даша","Миша"],["gorko","Аня","Ваня"]])
 test(slug+" keeps the private letter out of its shared introduction, with or without a portrait", async () => {
   const { DemoInvitation } = await import("../src/app/demo/[theme]/demo-invitation.tsx");
   const { PublicInvitation } = await import("@/features/constructor/ui/public-invitation");
@@ -128,6 +128,11 @@ test(slug+" keeps the private letter out of its shared introduction, with or wit
   async function example(options) {
     const tree = await DemoInvitation({ theme, coverOptions:Promise.resolve(options) });
     return tree.props.children.find(child => child.type === PublicInvitation).props;
+  }
+  if (slug === "gorko") {
+    const poster = (await example({})).initialData;
+    assert.deepEqual([poster.coverPhoto,poster.heroImageDesktop,poster.heroImageMobile],[null,null,null]);
+    assert.equal((await example({cover:"photo"})).initialData.coverPhoto,"/invitations/kiss/couple.webp");
   }
   for (const cover of ["plain","photo"]) {
     const addressed = await example({ cover });

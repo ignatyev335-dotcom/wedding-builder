@@ -220,6 +220,38 @@ test("Welcome stays below the cover, dates move and a new coordinator starts hid
   assert.ok(!reopened.hiddenBlocks.includes("COORDINATOR"));
 });
 
+test("Kiss starts blank, keeps the calendar hidden and preserves a moved countdown through design switches", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const { rendererFor } = await import("@/invitations/registry");
+  const { composerForDesign } = await import("@/features/studio/design-proof");
+  const draft = await create("EDITORIAL","gorko");
+  assert.equal(draft.photoComposer.edition,"KISS");
+  assert.deepEqual(draft.blockOrder,["WELCOME","CALENDAR","COUNTDOWN","GALLERY","TIMELINE","MAP","TRANSFER",
+    "DRESS_CODE","WISHLIST","FAQ","COORDINATOR","RSVP"]);
+  assert.doesNotMatch(JSON.stringify(draft),/invitations\/kiss\/|Дорогие Аня и Ваня/);
+  assert.equal(draft.photoComposer.soundtrack ?? false,false);
+  store.getState().initialize(draft);
+  store.getState().toggleExtraBlock("CALENDAR");
+  store.getState().reorderBlocks("COUNTDOWN","MAP");
+  store.setState({storyText:"Мы встретились на концерте.", photoComposer:{...draft.photoComposer,vowStoryIntro:true}});
+  const content = editorContent(store.getState());
+  assert.equal((await save({...content,heroImageDesktop:"/invitations/kiss/couple.webp"})).status,400);
+  for (const edition of ["KISS","TABLE","KISS"]) {
+    const editor = store.getState();
+    editor.setPhotoComposer(composerForDesign(editor.photoComposer,edition));
+    assert.equal((await save(editorContent(store.getState()))).status,200);
+    const reopened = await readPreviewInvitation(row.id);
+    assert.equal(rendererFor(reopened),edition.toLowerCase());
+    assert.deepEqual(reopened.blockOrder.slice(0,6),["WELCOME","CALENDAR","GALLERY","TIMELINE","MAP","COUNTDOWN"]);
+    const invite = toInvitation(reopened,{},null,"",false,false);
+    assert.equal(invite.portrait,undefined);
+    assert.equal(invite.message,content.storyText);
+    assert.equal(invite.chapters.includes("CALENDAR"),false);
+    assert.ok(invite.chapters.includes("COUNTDOWN"));
+    store.getState().initialize(await getWeddingBuilderData(row.id));
+  }
+});
+
 test("Windows starts blank and keeps the couple’s content through saving, reordering and switching designs", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { coverSources } = await import("@/features/constructor/lib/cover-sources");
@@ -252,7 +284,7 @@ test("Windows starts blank and keeps the couple’s content through saving, reor
   const guest = {name:"Иван", personalLetter:"Мы познакомились благодаря тебе."};
   assert.equal(render(reopened,guest).message,guest.personalLetter);
   assert.equal(render(reopened,guest).storyText,storyText);
-  for (const edition of ["TABLE","SVET","WINDOWS"]) {
+  for (const edition of ["TABLE","SVET","KISS","WINDOWS"]) {
     assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
     const next = await readPreviewInvitation(row.id);
     assert.deepEqual(next.blockOrder,reopened.blockOrder);
@@ -848,7 +880,7 @@ test("Vow workshop exposes the date and the extra photograph only where they are
   }
 });
 
-for (const edition of ["TABLE","WINDOWS"]) test(edition+" workshop controls match the optional portrait and chapter layers", async () => {
+for (const edition of ["TABLE","WINDOWS","KISS"]) test(edition+" workshop controls match the optional portrait and chapter layers", async () => {
   const { availableLayers } = await import("@/features/admin/ui/cover-layers");
   for (const wide of [false,true]) {
     const layers = (block,count=1) => availableLayers(block,wide,count,{},false,edition);
@@ -868,6 +900,7 @@ test("The workshop derives cover states from the same rules as the builder", asy
   assert.deepEqual(coverPhotoCounts("VOW"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("TABLE"),[0,1]);
   assert.deepEqual(coverPhotoCounts("WINDOWS"),[0,1]);
+  assert.deepEqual(coverPhotoCounts("KISS"),[0,1]);
   assert.deepEqual(coverPhotoCounts("KADR"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("SVET"),[0,1]);
   assert.deepEqual(coverPhotoCounts("FLASH"),[1]);

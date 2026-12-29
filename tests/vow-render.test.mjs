@@ -473,3 +473,55 @@ test("WINDOWS after the wedding replaces the invitation with thanks and the desi
   assert.deepEqual(album, [sample.postWeddingHeroImage, ...sample.galleryPhotos]);
   for (const src of album) assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
 });
+
+const kissTheme = editorialThemes.find(item => item.slug === "gorko");
+const kiss = showcase(kissTheme, {count:0});
+
+test("KISS keeps the poster, calendar, full programme and reply accessible before the first tap", () => {
+  const view = render(kiss);
+  assert.match(view, /data-edition="kiss"/);
+  assert.deepEqual(blocks(view), ["HERO", ...kiss.blockOrder, "FOOTER"]);
+  const poster=chapter(view, "HERO");
+  assert.match(poster, /aria-label="Горько!"/);
+  assert.match(poster, /data-picture="false" data-pose="still"/);
+  assert.deepEqual(images(poster), ["dance","turn","swing","kiss"].map(x=>"/invitations/kiss/"+x+".webp"));
+  assert.ok(images(poster).every(path=>existsSync("public"+path)));
+  assert.match(chapter(view,"CALENDAR"), /aria-current="date">17<\/td>/);
+  assert.doesNotMatch(chapter(view,"RSVP")+poster, /17\.07\.2027|17 июля/);
+  assert.ok(chapter(view,"RSVP").includes("Вы с нами?"));
+  assert.doesNotMatch(view,/href="(?:tel|sms):|data-map-route/);
+  for(const event of kiss.timelineEvents) assert.ok(chapter(view, "TIMELINE").includes(event.title));
+});
+
+test("KISS changes poses on its own clock, then returns to the cover", async () => {
+  const {poseAt,end}=await import("@/invitations/kiss/celebration");
+  assert.deepEqual([-1,0,255,488,640,850,2980,3300,end,end+5000].map(poseAt),
+    ["still","dance","turn","swing","dance","kiss","kiss","dance","still","still"]);
+});
+
+test("KISS carries the crop through the studio, isolates the personal message and replaces the whole poster after the wedding", () => {
+  const portrait=showcase(kissTheme,{count:1});
+  const data={...portrait,siteId:"kiss-fixture",blockOrder:[...kiss.blockOrder].reverse(),hiddenBlocks:["FOOTER"],moduleVisibility:{...portrait.moduleVisibility,TRANSFER:false},
+    photoComposer:{...portrait.photoComposer,vowStoryIntro:true}};
+  const guest={id:"two",name:"Таня",partnerName:"Гриша",salutation:"Мои дорогие!",isCouple:true,status:"PENDING",
+    magicToken:"fixture-two",personalLetter:"Спасибо, что познакомили нас!"};
+  for(const options of [{},{isPublic:false,previewMode:"mobile"},{isPublic:false,previewMode:"desktop"}]){
+    const html=render(data,options);
+    const hero=chapter(html,"HERO");
+    assert.ok(images(hero).includes(portrait.coverPhoto));
+    assert.deepEqual(blocks(html),["HERO","WELCOME",...data.blockOrder.filter(x=>!["WELCOME","TRANSFER"].includes(x))]);
+    assert.ok(!html.includes(guest.personalLetter));
+  }
+  const addressed=render(data,{personalizedGuest:guest});
+  assert.ok(chapter(addressed,"WELCOME").includes(guest.personalLetter));
+  assert.ok(chapter(addressed,"GALLERY").includes(data.storyText));
+  assert.match(chapter(addressed,"RSVP"),/role="status"/);
+  const rehearsal=render(data,{isPublic:false,rehearsalLanguage:"RU",personalizedGuest:guest});
+  assert.match(chapter(rehearsal,"RSVP"),/aria-label="Таня".*aria-label="Гриша"/s);
+  const shared=render(data);
+  assert.equal(shared.split(data.storyText).length,2);
+  const thanks=render(showcase(kissTheme,{},true),{previewAfterWedding:true,isPublic:false});
+  assert.deepEqual(blocks(thanks),["POST_WEDDING"]);
+  assert.ok(images(thanks).includes("/invitations/kiss/after.webp"));
+  assert.doesNotMatch(thanks,/data-cel|aria-label="Горько!"|rsvp-form/);
+});

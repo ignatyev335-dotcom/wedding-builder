@@ -12,7 +12,7 @@ type Style = {
   frame?: { asset: string; size: number; width: number; height: number; dy?: number };
   paper?: string;
   ink?: string;
-  heading?: "folk" | "display" | "table";
+  heading?: "folk" | "display" | "table" | "poster";
   accent?: string;
 };
 const styles: Record<string, Style> = {
@@ -23,6 +23,8 @@ const styles: Record<string, Style> = {
   svet: { art: "svet/pt-clasp", caption: "В этот светлый день", shape: "oval",
     frame: { asset: "svet/pt-portrait", size: 504, width: 468, height: 468 } },
   "okna-naprotiv": { art: "windows/evening", caption: "Мы женимся", shape: "arch", heading: "display", accent: "#efb563" },
+  gorko: { art: "kiss/dance", caption: "Горько!", shape: "print", heading: "poster",
+    paper: "#ffb7c6", ink: "#ce281c", accent: "#211d19" },
   "vashe-mesto": { art: "table/plate", caption: "Приглашение на свадьбу", shape: "print", heading: "table", accent: "#7c3023" },
   "do-vstrechi": { art: "vow/letter", caption: "Мы женимся", shape: "print", heading: "display", accent: "#795641" },
   "eshche-kadr": { art: "kadr/camera", caption: "Все в кадр!", shape: "print" },
@@ -47,12 +49,15 @@ const terem = join(process.cwd(), "public/invitations/terem/terem.otf");
 const display = join(process.cwd(), "public/atelier/title.woff2");
 const tableCyrillic = join(process.cwd(), "public/invitations/table/cyrillic-normal.woff2");
 const tableLatin = join(process.cwd(), "public/invitations/table/latin-normal.woff2");
+const posterCyrillic = join(process.cwd(), "public/invitations/kiss/poster-cyrillic.woff2");
+const posterLatin = join(process.cwd(), "public/invitations/kiss/poster-latin.woff2");
 
 async function lettering(value: string, color: string, size: number, heading?: Style["heading"], tracking = 0) {
   // Each Cyrillic display font is a subset. Keep a fallback for mixed scripts.
   const cyrillic = /^[\u0400-\u045F\u0490\u0491\u04B0\u04B1\u0301 ]+$/u.test(value);
   const latin = /^[a-zA-ZÀ-ÿ '-]+$/.test(value);
   const [family, fontfile] = heading === "folk" ? ["Terem Display", terem]
+    : heading === "poster" ? ["Roboto Flex Black", /[\u0400-\u04ff]/u.test(value) ? posterCyrillic : posterLatin]
     : heading === "table" && (cyrillic || latin) ? ["Cormorant Garamond Light", cyrillic ? tableCyrillic : tableLatin]
     : heading === "display" && cyrillic ? ["Noto Serif Display", display] : ["Geist", geist];
   const escaped = value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
@@ -80,12 +85,14 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
   const stationery = card.design === "do-vstrechi";
   const table = card.design === "vashe-mesto";
   const windows = card.design === "okna-naprotiv";
-  const width = style.frame?.width ?? (table || windows ? 400 : stationery ? 300 : style.shape === "heart" ? 380 : 460);
-  const height = style.frame?.height ?? (stationery || table || windows ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
+  const kiss = card.design === "gorko";
+  const vertical = table || windows || kiss;
+  const width = style.frame?.width ?? (vertical ? 400 : stationery ? 300 : style.shape === "heart" ? 380 : 460);
+  const height = style.frame?.height ?? (stationery || vertical ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
   const photo = await portrait(card, site, width, height);
   const wideArt = ["terem/swans", "emboss/doves", "hydrangea/ornament"].includes(style.art);
   const centered = !photo && (wideArt || stationery);
-  const axis = stationery ? (centered ? 630 : 495) : centered ? 600 : 340;
+  const axis = stationery ? (centered ? 630 : 495) : centered ? 600 : kiss ? 315 : 340;
 
   function place(input: Buffer, w: number, h: number, x: number, y: number) {
     layers.push({ input, left: Math.round(x - w / 2), top: Math.round(y - h / 2) });
@@ -95,6 +102,41 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
       .resize(w, h, { fit: "inside" }).png().toBuffer({ resolveWithObject: true });
     place(data, info.width, info.height, x, y);
   }
+  function finish() {
+    return sharp({ create: { width: 1200, height: 630, channels: 3, background: paper } })
+      .composite(layers).jpeg({ quality: 88 }).timeout({ seconds: 3 }).toBuffer();
+  }
+  async function line(value: string, y: number, size: number, color: string, maxWidth: number, tracking = 0, maxHeight = Infinity) {
+    const { data, info } = await lettering(value, color, size, kiss ? style.heading : undefined, tracking);
+    const w = Math.max(1, Math.min(maxWidth, info.width, Math.floor(maxHeight * info.width / info.height)));
+    const h = Math.round(info.height * w / info.width);
+    place(w < info.width ? await sharp(data).resize(w).png().toBuffer() : data, w, h, axis, y);
+  }
+  const caption = card.after ? "Спасибо, что были с нами!" : style.caption;
+  const names = [card.first, card.second].map(s => Array.from(s).length > 24 ? Array.from(s).slice(0, 23).join("") + "…" : s);
+  if (kiss) {
+    if (photo) {
+      // Print the colour offset behind the portrait, leaving the full crop intact.
+      const { width: w, height: h } = photo.info;
+      const frame = svg(w + 36, h + 36,
+        '<rect x="14" y="14" width="' + (w + 22) + '" height="' + (h + 22) + '" fill="' + ink + '"/>' +
+        '<rect width="' + (w + 22) + '" height="' + (h + 22) + '" fill="#fff1d6"/>');
+      place(frame, w + 36, h + 36, 902, 322);
+      place(photo.data, w, h, 895, 315);
+    } else await art(style.art, 895, 315, 564, 564);
+
+    // Reserve room above and below the heart even for tall accents and CJK glyphs.
+    const center = card.date ? 315 : 354;
+    await line(caption.toUpperCase(), center - 231, 55, accent, 510, -1200);
+    await line(names[0].toUpperCase(), center - 109, 154, ink, 522, -4900, 117);
+    await line(names[1].toUpperCase(), center + 107, 154, ink, 522, -4900, 117);
+    const heart = '<path d="M41 69C27 58 2 41 1 21-1 0 25-8 39 15 50-8 79-2 78 19 77 41 53 57 41 69Z" fill="' + accent + '"/>';
+    place(svg(79, 70, heart), 79, 70, axis, center + 1);
+    await line("и", center - 3, 39, paper, 36);
+    if (card.date) await line(card.date, 547, 46, accent, 520, -900);
+    return finish();
+  }
+
   if (stationery) {
     const sheet = await sharp(join(process.cwd(), "public/invitations", style.art + ".webp")).resize(1200, 630).toBuffer();
     place(sheet, 1200, 630, 600, 315);
@@ -157,15 +199,7 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
     if (style.art === "record/lacquer") await art("record/bands", 886, 315, 164, 128);
   }
 
-  async function line(value: string, y: number, size: number, color: string, maxWidth: number, tracking = 0) {
-    const { data, info } = await lettering(value, color, size, undefined, tracking);
-    const w = Math.min(maxWidth, info.width);
-    const h = Math.round(info.height * w / info.width);
-    place(w < info.width ? await sharp(data).resize(w).png().toBuffer() : data, w, h, axis, y);
-  }
-  const caption = card.after ? "Спасибо, что были с нами!" : style.caption;
   await line(caption.toUpperCase(), centered ? 220 : 104, 29, accent, centered ? 880 : stationery ? 450 : 542, 2200);
-  const names = [card.first, card.second].map(s => Array.from(s).length > 24 ? Array.from(s).slice(0, 23).join("") + "…" : s);
   if (centered) {
     const { data, info } = await lettering(names.join(" и "), ink, 108, style.heading);
     const w = Math.min(info.width, stationery ? 730 : 1040);
@@ -180,6 +214,5 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
     await line("и", 315, 42, accent, 72);
   }
   if (card.date) await line(card.date, 525, 46, ink, centered ? 800 : stationery ? 450 : 540);
-  return sharp({ create: { width: 1200, height: 630, channels: 3, background: paper } })
-    .composite(layers).jpeg({ quality: 88 }).timeout({ seconds: 3 }).toBuffer();
+  return finish();
 }

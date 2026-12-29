@@ -9,6 +9,7 @@ import { EventDrawing } from "./zemlyanika/event-drawing";
 import { VowEvent } from "./vow/events";
 import { TableEngraving } from "./table/icons";
 import { WindowsEvent } from "./windows/icons";
+import { KissEvent } from "./kiss/icons";
 import { designLayers } from "./layout-layers";
 import type { Layout } from "./kadr/layout";
 import { eventArt, programArt } from "./program-art";
@@ -49,6 +50,7 @@ export function ProgramIcon({icon,title,theme,size=34,layout}:{
   if (theme==="vow") return <VowEvent icon={kind} size={size}/>;
   if (theme==="table") return <TableEngraving icon={kind} size={size}/>;
   if (theme==="windows") return <WindowsEvent icon={kind} size={size}/>;
+  if (theme==="kiss") return <KissEvent icon={kind} size={size}/>;
   const src = programArt(theme,kind);
   if (!src) return <EventSymbol icon={kind} size={size}/>;
   return <Image width={size} height={size} style={{objectFit:"contain"}} unoptimized src={src} alt=""/>;

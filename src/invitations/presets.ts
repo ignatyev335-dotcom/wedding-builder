@@ -18,15 +18,22 @@ export const windowsOrder = [
   "WISHLIST", "COORDINATOR", "FAQ", "RSVP", "COUNTDOWN",
 ] as const satisfies readonly ContentBlockCode[];
 
+export const kissQuestion = "Вы с нами?";
+export const kissOrder = [
+  "WELCOME", "CALENDAR", "COUNTDOWN", "GALLERY", "TIMELINE", "MAP", "TRANSFER",
+  "DRESS_CODE", "WISHLIST", "FAQ", "COORDINATOR", "RSVP",
+] as const satisfies readonly ContentBlockCode[];
+
 // Defaults apply only to new invitations and samples. Switching a saved design keeps the couple’s order.
 export function initialOrder(edition?: string) {
+  if (edition === "KISS") return [...kissOrder];
   if (edition === "WINDOWS") return [...windowsOrder];
   if (edition === "TABLE") return [...tableOrder];
   return [...(edition === "VOW" ? vowOrder : studioBlockOrder)];
 }
 
 export function supportsGuestLetters(edition?: string) {
-  return edition === "VOW" || edition === "TABLE" || edition === "WINDOWS";
+  return edition === "VOW" || edition === "TABLE" || edition === "WINDOWS" || edition === "KISS";
 }
 
 // The story is authored once. For a guest with a letter it stays with the album.
@@ -67,7 +74,7 @@ export function desktopWidth(edition?:string) {
 
 export function designPreset(edition?: string) {
   if (edition === "KADR" || edition === "VOW") return { coverLimit: 3, optionalPhoto: true, calendar: true, pinned: opening };
-  return { coverLimit: 1, optionalPhoto: edition === "WINDOWS" || edition === "TABLE" || edition === "SCARF" || edition === "TEREM" || edition === "EMBOSS" || edition === "IRIS" || edition === "RECORD" || edition === "VOLGA" || edition === "PARTY" || edition === "LILAC" || edition === "HYDRANGEA" || edition === "BLUE" || edition === "RIVIERA" || edition === "SWEET" || edition === "VINYL" || edition === "WIND" || edition === "SVET", calendar: true, pinned: opening };
+  return { coverLimit: 1, optionalPhoto: edition === "KISS" || edition === "WINDOWS" || edition === "TABLE" || edition === "SCARF" || edition === "TEREM" || edition === "EMBOSS" || edition === "IRIS" || edition === "RECORD" || edition === "VOLGA" || edition === "PARTY" || edition === "LILAC" || edition === "HYDRANGEA" || edition === "BLUE" || edition === "RIVIERA" || edition === "SWEET" || edition === "VINYL" || edition === "WIND" || edition === "SVET", calendar: true, pinned: opening };
 }
 
 // The workshop must offer exactly the photo counts a couple can publish.
