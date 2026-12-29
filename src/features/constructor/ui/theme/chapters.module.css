@@ -271,9 +271,30 @@
   outline-offset:-4px;
   box-shadow:inset 0 0 0 1px var(--divider),0 6px 9px #61394b1d;
 }
+/* The old textile cuts keep their outlines. Use the same neutral weave for
+   every dye, with a little relief even when the colour is black or white. */
+.book:is([data-invitation-theme="BOHO"],[data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="VELVET"])
+[data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
+  --weave: url("/vowly/dress-weave.webp");
+  isolation:isolate;
+  background-image:var(--weave);
+  background-position:center;
+  background-size:cover;
+  background-blend-mode:overlay;
+  filter:drop-shadow(1px 2px 2px #38220f22);
+}
+.book:is([data-invitation-theme="BOHO"],[data-invitation-theme="SILK_RIBBON"],[data-invitation-theme="VELVET"])
+[data-vowly-block="DRESS_CODE"] :global(.preview-palette) i::after {
+  content:"";
+  display:block;
+  height:100%;
+  border-radius:inherit;
+  background:var(--weave) center / cover no-repeat;
+  mix-blend-mode:hard-light;
+  opacity:.35;
+}
 .book[data-invitation-theme="SILK_RIBBON"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
   clip-path:polygon(0 0,100% 0,100% 100%,50% 81%,0 100%);
-  background-image:linear-gradient(114deg,transparent 11%,#ffffff50 35%,transparent 69%,#0001 98%);
 }
 .book[data-invitation-theme="SILK_RIBBON"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i:nth-child(even) {
   transform:translateY(.55rem);
@@ -282,9 +303,6 @@
 .book[data-invitation-theme="BLOSSOM"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i:nth-child(even) { transform:scaleX(-1) rotate(21deg); }
 .book[data-invitation-theme="BLOSSOM"]:global(.card-style-plain) [data-vowly-block="MAP"]:not([hidden]) {
   background:radial-gradient(ellipse at 2% 5%,#eaadb83d,transparent 43%),radial-gradient(ellipse at 91% 92%,#dfa6b44d,transparent 36%);
-}
-.book[data-invitation-theme="BOHO"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
-  background-image:repeating-linear-gradient(90deg,transparent 0 2px,#ffffff35 2px 3px),repeating-linear-gradient(0deg,#65422213 0 1px,transparent 1px 3px);
 }
 .book[data-invitation-theme="CITRUS"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
   background-image:radial-gradient(circle at 27% 23%,#fff4,transparent 40%);
@@ -428,7 +446,6 @@
   border:1px solid var(--divider);
   outline:1px solid #fff5;
   outline-offset:-5px;
-  background-image:linear-gradient(116deg,#ffffff38,transparent 35%,#0002 80%);
 }
 .book[data-invitation-theme="ALPINE"] [data-vowly-block="DRESS_CODE"] :global(.preview-palette) i {
   clip-path:polygon(0 100%,0 54%,53% 0,100% 54%,100% 100%);

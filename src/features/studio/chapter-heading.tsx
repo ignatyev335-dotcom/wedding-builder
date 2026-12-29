@@ -15,6 +15,7 @@ const defaults = {
 };
 
 const tableDefaults = { ...defaults, TIMELINE: "Меню дня", POST_WEDDING: "Спасибо!" };
+const windowsDefaults = { ...defaults, TIMELINE: "Наш вечер", WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" };
 
 export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" | "FOOTER"}) {
   const v = useWeddingStore();
@@ -26,6 +27,7 @@ export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" 
     : code === "FOOTER" && edition && ["UZOR", "UZOR7", "AMALFI", "OPERA", "FIELDS"].includes(edition) ? "С любовью"
     : code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", defaults.RSVP)
     : code === "COORDINATOR" ? v.coordinatorRole.trim() || defaults.COORDINATOR
+    : edition === "WINDOWS" ? windowsDefaults[code]
     : edition === "TABLE" ? tableDefaults[code]
     : duet || code === "COUNTDOWN" ? defaults[code] : "По умолчанию";
   const value = code === "COUNTDOWN" ? (v.countdownTitle === fallback ? "" : v.countdownTitle) : v.blockHeadings?.[code] ?? "";

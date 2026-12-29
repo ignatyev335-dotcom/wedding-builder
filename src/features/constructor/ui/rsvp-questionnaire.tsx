@@ -78,6 +78,8 @@ const travelLabelKeys = { TRANSFER: "transfer", OWN_CAR: "ownCar", SELF: "self" 
 
 type Props = {
   villa?: boolean;
+  /** Decorative content inside the usual affirmative choice for single and open invitations. */
+  acceptArt?: ReactNode;
   couplePicker?: ComponentType<{
     names: [string, string];
     prompt?: string;
@@ -123,8 +125,9 @@ const villaCopy = {
 
 // Reuse the same selected state and handlers. Only Villa replaces the legacy
 // toggle buttons with native radio/checkbox controls and their keyboard semantics.
-function Choice({ group, selected, label, onChoose, multiple }: {
+function Choice({ group, selected, label, onChoose, multiple, art }: {
   group?: string;
+  art?: ReactNode;
   selected: boolean;
   label: string;
   onChoose: () => void;
@@ -132,7 +135,7 @@ function Choice({ group, selected, label, onChoose, multiple }: {
 }) {
   if (!group) {
     return <button aria-pressed={selected} className={selected ? "is-selected" : ""} type="button" onClick={onChoose}>
-      {multiple && <Check size={12} />}{label}
+      {multiple && <Check size={12} />}{art ? <>{art}<span>{label}</span></> : label}
     </button>;
   }
   return <label data-villa-choice="">
@@ -188,7 +191,7 @@ export function RsvpQuestionnaire(props: Props) {
     personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}} />;
 }
 
-function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, acceptArt, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
   const storeLanguage = useWeddingStore((state) => state.language);
   const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
@@ -529,7 +532,7 @@ function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, p
           ) : <>
             {villa && <p className="rsvp-question" id={groupName("decision")}>{text("attendance", t.attendingQuestion)} *</p>}
             <div className="rsvp-status" role={villa ? "group" : undefined} aria-labelledby={groupName("decision")}>
-              <Choice group={groupName("attendance")} label={text("accept", t.accepted)}
+              <Choice group={groupName("attendance")} label={text("accept", t.accepted)} art={acceptArt}
                 selected={status === "ACCEPTED"} onChoose={() => setStatus("ACCEPTED")} />
               <Choice group={groupName("attendance")} label={text("decline", t.declined)}
                 selected={status === "DECLINED"} onChoose={() => { setStatus("DECLINED"); clearInvalid("companion"); }} />

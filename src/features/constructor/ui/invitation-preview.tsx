@@ -22,6 +22,7 @@ import { GalleryPositions } from "@/invitations/gallery-frame";
 import { DuetPresentation } from "./duet-presentation";
 import { TableReceipt, TableSeats } from "@/invitations/table/reply";
 import { VowEnvelope, VowPlaces } from "@/invitations/vow/reply";
+import { WindowsLight, WindowsReceipt, WindowsSeats } from "@/invitations/windows/reply";
 
 export type PreviewOptions = {
   /** Mount just the open guest chapter. This mode is never allowed to submit. */
@@ -93,6 +94,8 @@ export function InvitationPreview(options: PreviewOptions) {
   const renderer = rendererFor(edition);
   const receiptArt = (attending: boolean) => renderer === "table"
     ? <TableReceipt attending={attending} language={language}/>
+    : renderer === "windows"
+    ? <WindowsReceipt attending={attending} language={language}/>
     : renderer === "vow"
     ? <VowEnvelope names={[edition.partnerOneName, edition.partnerTwoName]} /> : null;
   const reply = !isRsvpOpen && !inlineRsvp(renderer) ? (
@@ -124,8 +127,9 @@ export function InvitationPreview(options: PreviewOptions) {
     </>
   ) : (
     <RsvpQuestionnaire
-      couplePicker={renderer === "table" ? TableSeats : renderer === "vow" ? VowPlaces : undefined}
-      wrapSelection={renderer === "table"}
+      couplePicker={renderer === "windows" ? WindowsSeats : renderer === "table" ? TableSeats : renderer === "vow" ? VowPlaces : undefined}
+      acceptArt={renderer === "windows" ? <WindowsLight/> : undefined}
+      wrapSelection={renderer === "table" || renderer === "windows"}
       previewArt={receiptArt}
       isPublic={isPublic && !rehearsalLanguage}
       languageOverride={rehearsalLanguage}

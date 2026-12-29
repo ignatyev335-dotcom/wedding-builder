@@ -274,17 +274,18 @@ test("Vow link cards render the stationery with and without a first portrait, ke
   }
 });
 
-test("Table link cards use the plate or the mobile portrait and never a gallery image or story", async () => {
+for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"]])
+test(edition+" link cards use the illustration or mobile portrait and never a gallery image or story", async () => {
   const { weddingCard } = await import("@/features/wedding/server/og/card");
   const crop = {x:.5,y:.35,zoom:1.2};
   const source = inline(await picture(80,100));
   for (const photo of [null,source]) {
     const data = publish({
       heroImageDesktop:null, heroImageMobile:photo, coverPhoto:null, galleryPhotos:[source], stripPhotos:[source],
-      storyText:"Private memories", photoComposer:{...defaultPhotoComposer,edition:"TABLE",cropMobile:crop,vowStoryIntro:true},
+      storyText:"Private memories", photoComposer:{...defaultPhotoComposer,edition,cropMobile:crop,vowStoryIntro:true},
     });
     const card = weddingCard(site,data);
-    assert.equal(card.design,"vashe-mesto");
+    assert.equal(card.design,slug);
     assert.equal(card.source,photo ?? "");
     if (photo) assert.deepEqual(card.crop,crop);
     assert.doesNotMatch(JSON.stringify(card),/Private memories/);

@@ -167,12 +167,12 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
     popup("graphics");
   }
   function title(id:Layer) {
-    if (edition==="TABLE" && block==="TRANSFER") {
-      if (id==="caption") return "Время";
-      if (id==="copy") return "Место и подробности";
+    if (edition==="TABLE" || edition==="WINDOWS") {
+      if (block==="TRANSFER" && id==="caption") return "Время";
+      if (block==="TRANSFER" && id==="copy") return "Место и подробности";
+      if (block==="COORDINATOR" && id==="copy") return "Связаться";
     }
-    if (edition==="TABLE" && block==="COORDINATOR" && id==="copy") return "Связаться";
-    if ((edition==="VOW" || edition==="TABLE") && block==="CALENDAR") {
+    if (["VOW","TABLE","WINDOWS"].includes(edition) && block==="CALENDAR") {
       if (id==="title") return "Дата";
       if (id==="caption") return "День недели";
       if (id==="action") return "Кнопка «В календарь»";

@@ -220,6 +220,48 @@ test("Welcome stays below the cover, dates move and a new coordinator starts hid
   assert.ok(!reopened.hiddenBlocks.includes("COORDINATOR"));
 });
 
+test("Windows starts blank and keeps the couple’s content through saving, reordering and switching designs", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const { coverSources } = await import("@/features/constructor/lib/cover-sources");
+  const draft = await create("EDITORIAL","okna-naprotiv");
+  const render = (data,guest=null) => toInvitation(data,coverSources(data),guest,"",false,false);
+  assert.equal(draft.photoComposer.edition,"WINDOWS");
+  assert.deepEqual(draft.blockOrder,["WELCOME","GALLERY","CALENDAR","TIMELINE","MAP","TRANSFER","DRESS_CODE",
+    "WISHLIST","COORDINATOR","FAQ","RSVP","COUNTDOWN"]);
+  assert.doesNotMatch(JSON.stringify(draft),/invitations\/windows\/|Дорогие Даша и Миша/);
+  assert.equal(render(draft).portrait,undefined);
+  assert.equal(draft.photoComposer.soundtrack ?? false,false);
+  store.getState().initialize(draft);
+  store.getState().reorderBlocks("RSVP","GALLERY");
+  const cropMobile = {x:.35,y:.25,zoom:1.75};
+  const storyText = "Соседи позвали нас на чай.";
+  const invitationText = "Будем рады видеть вас!";
+  const photoComposer = {...draft.photoComposer,cropMobile,vowStoryIntro:true};
+  store.setState({heroImageDesktop:"/wide.jpg",heroImageMobile:"/phone.jpg",galleryPhotos:["/us.jpg"],photoComposer,storyText,invitationText});
+  const payload = editorContent(store.getState());
+  assert.equal((await save({...payload,heroImageDesktop:"/invitations/windows/couple.webp"})).status,400);
+  assert.equal((await save(payload)).status,200);
+  const reopened = await readPreviewInvitation(row.id);
+  assert.deepEqual(reopened.blockOrder.slice(0,4),["WELCOME","RSVP","GALLERY","CALENDAR"]);
+  assert.deepEqual(reopened.photoComposer.cropMobile,cropMobile);
+  assert.equal(render(reopened).portrait.url,"/wide.jpg");
+  assert.equal(render(reopened).mobilePortrait.url,"/phone.jpg");
+  assert.deepEqual(render(reopened).gallery,["/us.jpg"]);
+  assert.equal(render(reopened).message,storyText);
+  assert.equal(render(reopened).storyText,undefined);
+  const guest = {name:"Иван", personalLetter:"Мы познакомились благодаря тебе."};
+  assert.equal(render(reopened,guest).message,guest.personalLetter);
+  assert.equal(render(reopened,guest).storyText,storyText);
+  for (const edition of ["TABLE","SVET","WINDOWS"]) {
+    assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
+    const next = await readPreviewInvitation(row.id);
+    assert.deepEqual(next.blockOrder,reopened.blockOrder);
+    assert.equal(render(next,guest).message,edition==="SVET" ? invitationText : guest.personalLetter);
+    assert.equal(render(next).message,edition==="SVET" ? invitationText : storyText);
+  }
+  assert.equal((await getWeddingBuilderData(row.id)).invitationText,invitationText);
+});
+
 test("Table starts with no sample photos and remembers a custom order, mobile crop and story preference", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const draft = await create("EDITORIAL","vashe-mesto");
@@ -806,10 +848,10 @@ test("Vow workshop exposes the date and the extra photograph only where they are
   }
 });
 
-test("Table workshop controls match the optional portrait and chapter layers", async () => {
+for (const edition of ["TABLE","WINDOWS"]) test(edition+" workshop controls match the optional portrait and chapter layers", async () => {
   const { availableLayers } = await import("@/features/admin/ui/cover-layers");
   for (const wide of [false,true]) {
-    const layers = (block,count=1) => availableLayers(block,wide,count,{},false,"TABLE");
+    const layers = (block,count=1) => availableLayers(block,wide,count,{},false,edition);
     assert.deepEqual(layers("HERO",0),["names","label"]);
     assert.deepEqual(layers("HERO"),["names","label","strip"]);
     assert.deepEqual(layers("CALENDAR"),["picture","caption","title","action"]);
@@ -825,6 +867,7 @@ test("The workshop derives cover states from the same rules as the builder", asy
   const { photoCounts } = await import("@/invitations/kadr/layout");
   assert.deepEqual(coverPhotoCounts("VOW"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("TABLE"),[0,1]);
+  assert.deepEqual(coverPhotoCounts("WINDOWS"),[0,1]);
   assert.deepEqual(coverPhotoCounts("KADR"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("SVET"),[0,1]);
   assert.deepEqual(coverPhotoCounts("FLASH"),[1]);

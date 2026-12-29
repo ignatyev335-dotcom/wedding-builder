@@ -55,7 +55,7 @@ test("legacy values including future, malformed or ambiguous envelopes survive e
 });
 
 const db = globalThis.__letterDb = {};
-for (const edition of ["VOW","TABLE"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
+for (const edition of ["VOW","TABLE","WINDOWS"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
   jar.clear();
   const invitation = {
     currentTheme: "EDITORIAL", photoComposer: { edition }, platformContent: { greetingEnabled: true },
@@ -118,12 +118,13 @@ for (const edition of ["VOW","TABLE"]) test(`personal ${edition} letters never e
   assert.equal(reads, 2);
 });
 
-test("Table sample separates the couple’s private letter from the shared introduction, with or without a portrait", async () => {
+for (const [slug,name,partner] of [["vashe-mesto","Анна","Михаил"],["okna-naprotiv","Даша","Миша"]])
+test(slug+" keeps the private letter out of its shared introduction, with or without a portrait", async () => {
   const { DemoInvitation } = await import("../src/app/demo/[theme]/demo-invitation.tsx");
   const { PublicInvitation } = await import("@/features/constructor/ui/public-invitation");
   const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
   const { toInvitation } = await import("@/invitations/adapt");
-  const theme = editorialThemes.find(t => t.slug === "vashe-mesto");
+  const theme = editorialThemes.find(t => t.slug === slug);
   async function example(options) {
     const tree = await DemoInvitation({ theme, coverOptions:Promise.resolve(options) });
     return tree.props.children.find(child => child.type === PublicInvitation).props;
@@ -132,7 +133,9 @@ test("Table sample separates the couple’s private letter from the shared intro
     const addressed = await example({ cover });
     const text = addressed.personalizedGuest.personalLetter;
     assert.ok(text);
-    assert.equal(addressed.personalizedGuest.salutation, "Дорогие Анна и Михаил!");
+    assert.equal(addressed.personalizedGuest.name,name);
+    assert.equal(addressed.personalizedGuest.partnerName,partner);
+    assert.equal(addressed.personalizedGuest.salutation,"Дорогие "+name+" и "+partner+"!");
     assert.equal(toInvitation(addressed.initialData,{},addressed.personalizedGuest,"",false,true).message,text);
     const shared = await example({ cover, audience:"shared" });
     assert.equal(shared.personalizedGuest,null);

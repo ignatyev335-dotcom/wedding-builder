@@ -19,13 +19,15 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   await connection();
   const state = (await readWorkshop(theme.slug).catch(()=>null))?.state;
   const layout = state?.releases[0]?.layout;
-  const annaAndAlex = theme.slug==="svadebnaya-vecherinka" || theme.slug==="do-vstrechi";
   const edition = editionForSlug(theme.slug);
   const preset = designPreset(edition);
   const active = theme.code==="EDITORIAL" && !archivedDesign(theme.slug) && !isCanvas(theme.slug);
   const options = active && !after && preset.optionalPhoto ? await coverOptions : undefined;
   const cover = options?.cover;
   const letters = supportsGuestLetters(edition);
+  const [name,partnerName] = edition === "WINDOWS" ? ["Даша","Миша"]
+    : edition === "TABLE" ? ["Анна","Михаил"]
+    : edition === "VOW" || edition === "PARTY" ? ["Аня","Лёша"] : ["Анна","Илья"];
   const shared = letters && options?.audience === "shared";
   const demo = state?.demo;
   const data = showcase(theme,(cover==="plain" || cover==="photo")
@@ -63,9 +65,9 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
     </DemoNavigation>}
     <PublicInvitation initialData={data} personalizedGuest={!shared && !after && (active || theme.slug==="limoni-amalfi") ? {
       ...(letters && {personalLetter:exampleLetter}),
-      id:"demo-couple", name:annaAndAlex ? "Аня" : "Анна", partnerName:annaAndAlex ? "Лёша" : edition === "TABLE" ? "Михаил" : "Илья", isCouple:true,
-      salutation:state?.demo?.greeting ?? (annaAndAlex || letters ? data.blockHeadings?.WELCOME : undefined)
-        ?? (edition === "TABLE" ? "Дорогие Анна и Михаил!" : "Дорогие Анна и Илья!"), status:"PENDING", magicToken:"",
+      id:"demo-couple", name, partnerName, isCouple:true,
+      salutation:state?.demo?.greeting ?? (edition === "PARTY" || letters ? data.blockHeadings?.WELCOME : undefined)
+        ?? ("Дорогие " + name + " и " + partnerName + "!"), status:"PENDING", magicToken:"",
     } : null} />
   </>;
 }

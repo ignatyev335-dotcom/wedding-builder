@@ -109,8 +109,8 @@
 .station { font: 400 clamp(1.48rem, 6cqw, 2rem)/1.24 var(--serif); }
 .station + p { margin-top: .58em; }
 
-/* The alpha and neutral relief of each cut come from the same satin render.
-   Dye stays live. Cast shadows belong to the silhouette, not the rectangular file. */
+/* Each cut includes its own warp, weft and frayed edge. The inline colour dyes
+   the whole silhouette, including the threads at the hem. */
 .fabric { padding-block: clamp(65px, 15cqw, 142px) clamp(24px, 7cqw, 86px); }
 .wardrobe { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: clamp(28px, 7cqw, 78px); }
 .palette p { margin: .8em auto 0; max-width: 27ch; }
@@ -127,7 +127,7 @@
   aspect-ratio: 2/3;
   transform-origin: 50% 10%;
   transform: rotate(4deg);
-  filter: drop-shadow(.8px 1px .8px #2c120e52) drop-shadow(3px 5px 4px #34210b32);
+  filter: drop-shadow(.65px 1.1px .85px #38220f3b) drop-shadow(1.75px 3.4px 3.1px #38220f26);
 }
 .silks span:nth-child(3n+2) { --cut: url("/invitations/table/silk-2.webp"); transform: translateY(3%) rotate(-3deg); }
 .silks span:nth-child(3n) { --cut: url("/invitations/table/silk-3.webp"); transform: rotate(1deg); }
@@ -136,11 +136,22 @@
 .silks:has(> :nth-child(6):last-child) span { flex-basis: 28%; }
 .silks i {
   display: block;
+  isolation: isolate;
   width: 100%;
   height: 100%;
   mask: var(--cut) center / contain no-repeat;
   background: var(--cut) center / contain no-repeat;
-  background-blend-mode: hard-light;
+  background-blend-mode: overlay;
+}
+/* Overlay preserves the dye but vanishes on white and black. Bring back
+   a fraction of the same relief on those colours without a second mask. */
+.silks i::after {
+  content: "";
+  display: block;
+  height: 100%;
+  background: var(--cut) center / contain no-repeat;
+  mix-blend-mode: hard-light;
+  opacity: .35;
 }
 .outfits { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(20px, 4cqw, 44px) 5%; }
 .outfits figure { width: min(46%, 260px); position: relative; aspect-ratio: 3/4; margin: 0; box-shadow: var(--paper-lift); }

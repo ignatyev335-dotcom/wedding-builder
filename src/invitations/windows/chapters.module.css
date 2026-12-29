@@ -1,0 +1,416 @@
+.alley, .lit, .morning {
+  --side: clamp(18px, 6cqw, 74px);
+  --rust: #893e32;
+  --brass: #a1714c;
+  --title: 400 clamp(2.16rem, 9.6cqw, 4.65rem)/1.1 var(--display);
+  --reading: 400 clamp(1.02rem, 3.97cqw, 1.24rem)/1.52 var(--body);
+  --prose: 400 clamp(1.25rem, 5.4cqw, 1.84rem)/1.34 var(--display);
+  position: relative;
+  min-width: 0;
+  text-align: center;
+  font: var(--reading);
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+:is(.alley,.lit,.morning) :where(h1,h2,h3) {
+  margin: 0;
+  font: var(--title);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+:is(.alley,.lit,.morning) :where(p,ul) { margin: 0; white-space: pre-line; text-wrap: pretty; }
+:is(.alley,.lit,.morning) :where(a,summary,button) {
+  cursor: pointer;
+  touch-action: manipulation;
+  color: inherit;
+  text-underline-offset: .21em;
+}
+:is(.alley,.lit,.morning) :where(a,summary,button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* At night the next and previous evenings are visible across the courtyard. */
+.alley {
+  color: var(--paper);
+  padding: clamp(48px, 11cqw, 108px) var(--side);
+}
+.story {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  gap: clamp(24px, 6cqw, 43px);
+}
+.story h2 { color: var(--gold); }
+.story [data-story] { font: var(--prose); max-width: 36ch; text-align: left; }
+.series { width: min(100%, 630px); }
+.windows { position: relative; }
+.facade {
+  position: relative;
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  width: 100%;
+  touch-action: pan-y pinch-zoom;
+  overflow: clip;
+  padding-block: 4% 5%;
+  isolation: isolate;
+  mask: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+}
+.facade::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at center, #f8ae5363 0%, #df8d3c31 43%, transparent 72%);
+}
+.windows button {
+  display: block;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  color: var(--gold);
+  padding: 0;
+}
+.facade button { position: relative; }
+.facade .active { width: 65%; cursor: zoom-in; }
+.facade .active:only-child { width: 74%; }
+.facade button > svg { display: block; width: 100%; }
+.facade button img {
+  display: block;
+  height: auto;
+  width: 100%;
+  aspect-ratio: 4/5;
+  object-fit: cover;
+  border: 1.5px solid currentColor;
+}
+.facade button::after {
+  content: "";
+  position: absolute;
+  inset: auto -4% -2%;
+  height: 2.2%;
+  border-block: 1px solid currentColor;
+  background: linear-gradient(#93684f, #36243a);
+  box-shadow: 0 5px 8px #081026ab;
+}
+.facade .nearby {
+  position: absolute;
+  width: 46%;
+  top: 50%;
+  transform: translateY(-42%);
+  opacity: .63;
+}
+.nearby[data-side=left] { right: 86%; }
+.nearby[data-side=right] { left: 86%; }
+.nearby:is(:hover,:focus-visible) { opacity: 1; }
+.nearby:focus-visible { outline-offset: -5px; }
+.switcher { display: flex; align-items: center; justify-content: center; gap: .75em; margin-top: 8px; }
+.switcher span {
+  font: 400 clamp(1.1rem, 4.9cqw, 1.35rem)/1 var(--display);
+  min-width: 3.7em;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.switcher button, .zoom > button { display: grid; place-items: center; width: 48px; height: 48px; }
+.switcher svg, .zoom > button svg { width: 30px; height: 30px; stroke-width: 1.35; }
+.zoom {
+  position: fixed;
+  inset: 0;
+  width: min(96vw, 1280px);
+  background: transparent;
+  color: var(--paper);
+  border: none;
+  padding: 0;
+  margin: auto;
+}
+.zoom::backdrop { background: #071022fa; }
+.zoom > button { margin-left: auto; }
+.zoom > img { display: block; width: 100%; height: calc(93dvh - 124px); object-fit: contain; }
+@media (prefers-reduced-motion: no-preference) {
+  .facade .active img:not([data-preview]) { animation: lightUp .44s ease-out; }
+  .nearby { transition: opacity .25s ease; }
+}
+@keyframes lightUp { from { opacity: .36; } }
+
+/* The lit street is continuous. Both dusk edges belong to each section
+   by default. Where two lit sections meet, only their shared edge disappears. */
+.lit {
+  --fade: clamp(54px, 13cqw, 110px);
+  --enter: var(--fade);
+  --leave: var(--fade);
+  --light: #fae9cf;
+  --space: clamp(35px, 9.2cqw, 84px);
+  isolation: isolate;
+  color: var(--night);
+  padding: calc(var(--space) + var(--enter)) var(--side) calc(var(--space) + var(--leave));
+}
+.lit::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, #c9896d, #f8cb91 54%, transparent) top / 100% var(--enter) no-repeat,
+    linear-gradient(to top, #c9896d, #f8cb91 54%, transparent) bottom / 100% var(--leave) no-repeat,
+    radial-gradient(ellipse at center, #fff5dd 2%, transparent 72%), var(--light);
+  mask: linear-gradient(to bottom, transparent, #000 var(--enter), #000 calc(100% - var(--leave)), transparent);
+  pointer-events: none;
+}
+[data-vowly-block=TIMELINE] + [data-vowly-block] > .lit,
+[data-vowly-block]:has(> .lit) + [data-vowly-block] > .lit { --enter: 0px; }
+[data-vowly-block]:has(+ [data-vowly-block] > .lit) > .lit { --leave: 0px; }
+.lit > div { max-width: 1140px; margin-inline: auto; }
+
+/* An enamel street sign, with the route kept outside the metal plate. */
+.street, .attire, .bell, .help {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(25px, 7cqw, 66px);
+}
+.house { width: 100%; max-width: 720px; margin: auto; }
+.house img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.31;
+  object-fit: cover;
+  border-radius: 50% 50% 0 0 / 23% 23% 0 0;
+}
+.enamel {
+  position: relative;
+  margin: .9em auto 0;
+  max-width: 540px;
+  padding: 1.45em max(27px, 9%) 1.36em;
+  border-radius: 7px;
+  color: #fff3da;
+  border: 2px solid #14243e;
+  background: linear-gradient(132deg, #274766, #192e53 54%, #153051);
+  box-shadow: inset 0 0 0 3px #1f3154, inset 0 0 0 4px #f4e3bf, 1px 3px 4px #2c161e2b;
+}
+.enamel::before, .enamel::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 3px);
+  width: 6px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#fff1bc,#a77843 50%,#eac692);
+  box-shadow: 0 1px 2px #12112a;
+}
+.enamel::before { left: 11px; }
+.enamel::after { right: 11px; }
+.enamel h3 { font: 400 clamp(1.56rem, 6.7cqw, 2.45rem)/1.14 var(--display); letter-spacing: -.018em; }
+.enamel p { font: 400 clamp(1rem, 3.9cqw, 1.14rem)/1.35 var(--body); text-wrap: balance; }
+.enamel h3 + p { padding-top: .68em; border-top: 1px solid #ffe3b669; margin-top: .68em; }
+.lit .street [data-layer=action] a[data-map-route] {
+  background: transparent;
+  color: var(--rust);
+  font: var(--reading);
+  text-decoration: underline;
+  border: none;
+  margin-top: .75em;
+  padding: .5em;
+}
+.lit .route { max-width: none; }
+.tram {
+  width: calc(100% + var(--side) * 2);
+  margin: .85em calc(-1 * var(--side)) 1.25em;
+  aspect-ratio: 3/1;
+  background: url("/invitations/windows/tramline.webp") center / cover no-repeat;
+  mask: linear-gradient(transparent, #000 12%, #000 91%, transparent);
+}
+.departure { max-width: 900px; margin: 0 auto; }
+.departure time {
+  display: block;
+  font: 400 clamp(3.2rem, 14cqw, 5.8rem)/1 var(--display);
+  color: var(--rust);
+  font-variant-numeric: lining-nums;
+  letter-spacing: -.04em;
+}
+.departure div { margin: auto; max-width: 42ch; }
+.departure time + div { margin-top: 1em; }
+.station { font: var(--prose); }
+.station + p { margin-top: .6em; }
+
+/* A fanlight, with the coloured panes radiating from a single brass pivot. */
+.glass {
+  width: min(100%, 466px);
+  display: block;
+  margin: clamp(16px, 5cqw, 34px) auto 1.15em;
+  filter: drop-shadow(0 3px 3px #79391e2b) drop-shadow(0 5px 19px #ffae416b);
+}
+.attire p { max-width: 29ch; margin-inline: auto; }
+.outfits { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 3cqw, 22px) 4%; }
+.outfits img {
+  width: min(47%, 280px);
+  height: auto;
+  aspect-ratio: .77;
+  object-fit: cover;
+  border-radius: 50% 50% 0 0 / 33% 33% 0 0;
+}
+.outfits img:only-child { width: min(80%, 320px); }
+.swifts { display: block; width: min(91%, 337px); margin: 0 auto .76em; color: var(--night); }
+.flight h2 { color: var(--rust); }
+.flight [data-layer=copy] { max-width: 35ch; margin: 1em auto 0; font: var(--prose); }
+.flight p + p { margin-top: .72em; }
+.flight ul { list-style-type: none; padding: 0; color: var(--rust); }
+.flight ul:not(:first-child) { margin-top: .8em; }
+.flight li + li { margin-top: .3em; }
+.flight a { display: inline-block; min-height: 44px; padding-block: .32em; text-decoration: underline; }
+
+/* Doorbell grille, portrait and name. The contact links remain native. */
+.lit .bell { max-width: 830px; }
+.face {
+  width: min(50%, 218px);
+  margin-inline: auto;
+  position: relative;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid var(--brass);
+  padding: clamp(5px, 1.35cqw, 9px);
+  box-shadow: inset 0 0 0 2px var(--light), inset 0 0 0 3px #b58b61;
+}
+.face img { width: 100%; height: 100%; display: block; border-radius: 50%; object-fit: cover; }
+.face::before, .face::after {
+  content: "";
+  position: absolute;
+  top: 44%;
+  width: 24%;
+  height: 12%;
+  background: repeating-linear-gradient(to bottom, var(--brass) 0 1px, transparent 1px 45%);
+}
+.face::before { right: 107%; }
+.face::after { left: 107%; }
+.bell h2 { color: var(--rust); font: 400 clamp(1rem, 4.1cqw, 1.24rem)/1.34 var(--body); letter-spacing: .03em; }
+.bell h3 { font-style: italic; margin-top: .28em; }
+.bell p { margin-top: .6em; }
+.bell .call[data-contact-actions] { margin-top: .7em; gap: 1.3em; }
+.bell .call[data-contact-actions] > :is(a,button) {
+  color: var(--paper);
+  border: 2px solid var(--night);
+  box-shadow: inset 0 0 0 1px #fff3d3ad, 0 2px 3px #1f0a081a;
+  background: var(--night);
+}
+.bell .call[data-contact-actions] :is(a,button):focus-visible { outline-color: var(--night); }
+.lit .help { max-width: 1080px; }
+.help h2 { max-width: 14ch; margin: 0 auto; }
+.help details { text-align: left; border-top: 1px solid #73423175; }
+.help details:last-child { border-bottom: 1px solid #73423175; }
+.help summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 62px;
+  gap: 1em;
+  padding-block: .87em;
+  font: var(--prose);
+  list-style: none;
+}
+.help summary::-webkit-details-marker { display: none; }
+.help summary::after {
+  content: "";
+  width: 16px;
+  height: 16px;
+  flex: none;
+  background: linear-gradient(currentColor 0 0) center / 100% 1.5px no-repeat,
+    linear-gradient(currentColor 0 0) center / 1.5px 100% no-repeat;
+  color: var(--rust);
+}
+.help details[open] summary { color: var(--rust); }
+.help details[open] summary::after { transform: rotate(45deg); }
+.help details p { padding-bottom: 1.35em; max-width: 56ch; }
+
+/* The evening reverses on the morning after. The rooftops never cover the text. */
+.morning {
+  --sky: #fae9cf;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--night);
+  background: var(--sky);
+  padding-top: clamp(45px, 9cqw, 105px);
+}
+.morning::after {
+  content: "";
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.5;
+  margin-top: 1.25em;
+  background: url("/invitations/windows/dawn.webp") center bottom / cover no-repeat;
+  mask: linear-gradient(transparent, #000 28%);
+}
+.dawn {
+  width: min(100%, 1260px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 5cqw, 62px);
+  align-items: center;
+  margin: auto;
+  padding-inline: var(--side);
+}
+.portrait { width: min(88%, 445px); margin: auto; }
+.portrait img {
+  width: 100%;
+  height: auto;
+  max-height: 62svh;
+  aspect-ratio: 4/5;
+  display: block;
+  border-radius: 50% 50% 0 0 / 25% 25% 0 0;
+  outline: 1px solid var(--brass);
+  outline-offset: 6px;
+}
+.thanks { max-width: 43ch; margin-inline: auto; }
+.thanks h1 { font-size: clamp(3rem, 13cqw, 6.7rem); font-style: italic; color: var(--rust); }
+.thanks p { margin: .75em auto 0; }
+.thanks > a, .thanks summary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .8em 1.6em;
+  margin-top: 1.4em;
+  min-height: 49px;
+  color: var(--paper);
+  border-radius: 2px;
+  background: var(--night);
+  list-style: none;
+  text-decoration: none;
+}
+.thanks > a:focus-visible, .thanks summary:focus-visible { outline-color: var(--night); }
+.thanks summary::-webkit-details-marker { display: none; }
+.thanks details[open] > span {
+  margin-top: 1.25em;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .82em 3%;
+}
+.thanks details img { width: 48%; height: auto; object-fit: cover; }
+.signature { display: block; text-align: center; margin: 2.3em auto 0; font: 400 .95rem/1.5 var(--body); }
+@container invite (width >= 760px) {
+  .alley, .lit, .morning { --title: 400 clamp(2.6rem, 5.25cqw, 4.8rem)/1.1 var(--display); }
+  .story:has(.series):has([data-story]) {
+    max-width: 1200px;
+    margin-inline: auto;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 1.45em 5cqw;
+  }
+  .story:has([data-story]) .series { grid-area: 1 / 1 / 3 / 2; }
+  .story:has(.series):has([data-story]) h2 { place-self: end start; text-align: left; }
+  .story:has(.series) [data-story] { place-self: start; font-size: clamp(1.35rem, 2.35cqw, 1.76rem); }
+  .street:has(.house), .attire:has(.outfits) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5%; }
+  .house img { aspect-ratio: 1.02; }
+  .tram { max-height: 410px; }
+  .departure:has(time):has(div) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    gap: 4%;
+    align-items: center;
+  }
+  .departure time + div { margin: 0; text-align: left; padding-left: 9%; border-left: 1px solid var(--brass); }
+  .bell:has(.face) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: 9%; }
+  .face { width: min(75%, 230px); }
+  .help { grid-template-columns: minmax(0, .8fr) minmax(0, 1.15fr); gap: 8%; align-items: start; }
+  .help h2 { text-align: left; }
+  .dawn:has(.portrait) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .morning::after { max-height: 49svh; }
+}

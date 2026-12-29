@@ -209,6 +209,19 @@ const tableOwner = {
   blockHeadings: {}, coordinatorPhone: "+7 (900) 000-00-00",
 };
 
+test("TABLE unfolds the last line by the click destination, including both scroll offsets", async () => {
+  const { foldProgress } = await import("@/invitations/table/fold");
+  for (const [height,top,toolbar,margin] of [[734,497,128,152],[495,358,128,28],[555,429,156,28],[844,550,0,152]]) {
+    const limit = top - toolbar - margin;
+    const at = distance => foldProgress(distance, height, top, toolbar, margin);
+    assert.equal(at(-5), 0);
+    assert.equal(at(limit), 1);
+    assert.equal(at(limit + 90), 1);
+    for (let i=1;i<=limit;i++) assert.ok(at(i) >= at(i-1) && at(i)-at(i-1) < .01);
+    assert.equal(at(0), 0);
+  }
+});
+
 test("TABLE renders the public sample with a working itinerary and illustrative contacts", () => {
   const html = render({ ...tableDemo, coordinatorPhone: tableOwner.coordinatorPhone });
   assert.match(html, /data-edition="table"/);
@@ -310,5 +323,137 @@ test("TABLE replaces all guest chapters with gratitude and only the wedding albu
   const example = showcase(tableTheme, {}, true);
   const album = images(render(example));
   assert.deepEqual(album, [example.postWeddingHeroImage, ...example.galleryPhotos]);
+  for (const src of album) assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
+});
+
+const windowsTheme = editorialThemes.find(item => item.slug === "okna-naprotiv");
+const windowsDemo = showcase(windowsTheme);
+const windowsOwner = {
+  ...windowsDemo, siteId: "windows-fixture", partnerOneName: "Саша", partnerTwoName: "Ева",
+  blockHeadings: {}, coordinatorPhone: "+7 (900) 000-00-00",
+};
+
+test("WINDOWS sample carries the couple, photographs, directions and programme without live contact links", () => {
+  const html = render({ ...windowsDemo, coordinatorPhone: windowsOwner.coordinatorPhone });
+  assert.match(html, /data-edition="windows"/);
+  assert.deepEqual(blocks(html), ["HERO", ...windowsDemo.blockOrder, "FOOTER"]);
+  const hero = chapter(html, "HERO");
+  assert.match(hero, /data-picture="true"/);
+  assert.ok(hero.includes(windowsDemo.partnerOneName) && hero.includes(windowsDemo.partnerTwoName));
+  assert.ok(images(hero).includes(windowsDemo.coverPhoto));
+  assert.match(chapter(html, "GALLERY"), /aria-haspopup="dialog"/);
+  assert.ok(images(chapter(html, "GALLERY")).includes(windowsDemo.galleryPhotos[0]));
+  assert.deepEqual(images(chapter(html, "DRESS_CODE")), windowsDemo.dressMoodboard);
+  assert.ok(chapter(html, "MAP").includes(windowsDemo.venueAddress));
+  assert.equal(chapter(html, "MAP").match(/data-map-route/g)?.length, 1);
+  for (const text of [windowsDemo.transferTime, windowsDemo.transferMeetingPoint, windowsDemo.transferDescription]) {
+    assert.ok(chapter(html, "TRANSFER").includes(text));
+  }
+  for (const { title } of windowsDemo.timelineEvents) assert.ok(chapter(html, "TIMELINE").includes(title));
+  const faq = chapter(html, "FAQ");
+  for (const { question, answer } of windowsDemo.faqItems) {
+    assert.ok(faq.includes(question) && faq.includes(answer));
+  }
+  assert.ok(chapter(html, "COORDINATOR").includes(windowsDemo.coordinatorName));
+  assert.doesNotMatch(html, /href="(?:tel|sms):/);
+  for (const src of [...images(html), ...windowsDemo.galleryPhotos]) {
+    assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
+  }
+});
+
+test("WINDOWS keeps the saved chapter order and optional cover across the public and studio views", () => {
+  const data = {
+    ...windowsOwner, coverPhoto: null, heroImageDesktop: null, heroImageMobile: null,
+    blockOrder: [...windowsOwner.blockOrder].reverse(), hiddenBlocks: ["GALLERY", "FOOTER"],
+    moduleVisibility: { ...windowsOwner.moduleVisibility, MAP: false, TRANSFER: false, RSVP: false },
+  };
+  for (const options of [{}, { isPublic: false, previewMode: "mobile" }, { isPublic: false, previewMode: "desktop" }]) {
+    const html = render(data, options);
+    assert.deepEqual(blocks(html), ["HERO", "WELCOME", "COUNTDOWN", "FAQ", "COORDINATOR", "WISHLIST",
+      "DRESS_CODE", "TIMELINE", "CALENDAR"]);
+    assert.ok(!images(html).includes(windowsDemo.coverPhoto));
+    const cover = chapter(html, "HERO");
+    assert.match(cover, /data-picture="false"/);
+    assert.deepEqual(images(cover), []);
+    assert.ok(cover.includes(data.partnerOneName) && cover.includes(data.partnerTwoName));
+    assert.ok(!html.includes(data.storyText) && !html.includes(data.venueAddress));
+    assert.match(chapter(html, "COORDINATOR"), /href="tel:/);
+  }
+  const rehearsal = render(data, { isPublic: false, rehearsalLanguage: "RU" });
+  assert.deepEqual(blocks(rehearsal), ["RSVP"]);
+  assert.match(rehearsal, /data-rsvp-hidden/);
+});
+
+test("WINDOWS personal letters leave one shared story and never follow a different guest or a hidden greeting", () => {
+  const data = {
+    ...windowsOwner, invitationText: "Приходите на наш праздник!", storyText: "Мы встретились на набережной.",
+    galleryPhotos: [], photoComposer: { ...windowsOwner.photoComposer, vowStoryIntro: true },
+  };
+  const guest = { id: "guest-one", name: "Катя", salutation: "Милая Катя!", isCouple: false, status: "PENDING",
+    magicToken: "fixture-private-link", personalLetter: "Помнишь тот вечер?\n\nСпасибо <тебе>!" };
+  const addressed = render(data, { personalizedGuest: guest });
+  assert.match(chapter(addressed, "WELCOME"), /Милая Катя!.*Помнишь тот вечер\?\n\nСпасибо &lt;тебе&gt;!/s);
+  assert.ok(chapter(addressed, "GALLERY").includes(data.storyText));
+  assert.equal(addressed.split(data.storyText).length, 2);
+  assert.deepEqual(images(chapter(addressed, "GALLERY")), []);
+  assert.ok(!addressed.includes(guest.magicToken));
+  const shared = render(data);
+  const other = render(data, { personalizedGuest: { ...guest, id: "guest-two", name: "Сева", salutation: "Сева!",
+    personalLetter: "", magicToken: "fixture-private-link-two" } });
+  assert.match(chapter(other, "WELCOME"), /Сева!/);
+  for (const html of [shared, other]) {
+    assert.ok(chapter(html, "WELCOME").includes(data.storyText));
+    assert.ok(!blocks(html).includes("GALLERY"));
+  }
+  const hidden = render({ ...data, hiddenBlocks: ["WELCOME"] }, { personalizedGuest: guest });
+  assert.ok(!blocks(hidden).includes("WELCOME"));
+  assert.ok(chapter(hidden, "GALLERY").includes(data.storyText));
+  const fallback = render({ ...data, hiddenBlocks: ["GALLERY"] });
+  assert.ok(chapter(fallback, "WELCOME").includes(data.invitationText));
+  for (const html of [shared, other, hidden, fallback, render({ ...data, postWeddingMode: true }, { personalizedGuest: guest })]) {
+    assert.doesNotMatch(html, /Помнишь тот вечер|fixture-private-link/);
+  }
+});
+
+test("WINDOWS exposes a single answer per guest and keeps published personal answers behind loading", () => {
+  const open = chapter(render(windowsOwner), "RSVP");
+  assert.match(open, /autocomplete="name"/i);
+  assert.equal(open.match(/aria-pressed="false"/g)?.length, 2);
+  const pair = { id: "pair", name: "Галя", partnerName: "Андрей", isCouple: true, status: "PENDING", magicToken: "private-fixture" };
+  const live = chapter(render(windowsOwner, { personalizedGuest: pair }), "RSVP");
+  assert.match(live, /role="status"/);
+  assert.doesNotMatch(live, /private-fixture|aria-pressed/);
+  const rehearsal = render(windowsOwner, { isPublic: false, rehearsalLanguage: "RU", personalizedGuest: pair });
+  assert.deepEqual(blocks(rehearsal), ["RSVP"]);
+  assert.match(rehearsal, /aria-label="Галя".*aria-label="Андрей"/s);
+  assert.equal(rehearsal.match(/aria-pressed="false"/g)?.length, 3);
+  assert.doesNotMatch(rehearsal, /private-fixture|autocomplete="name"|aria-pressed="true"/i);
+});
+
+test("WINDOWS calendar and timer are independent and ignore impossible dates", () => {
+  const data = { ...windowsOwner, weddingDate: "2028-02-29", ceremonyTime: "16:30" };
+  const noTime = blocks(render({ ...data, ceremonyTime: "25:61" }));
+  assert.ok(noTime.includes("CALENDAR") && !noTime.includes("COUNTDOWN"));
+  const timer = blocks(render({ ...data, hiddenBlocks: ["CALENDAR"] }));
+  assert.ok(timer.includes("COUNTDOWN") && !timer.includes("CALENDAR"));
+  const invalid = blocks(render({ ...data, weddingDate: "2027-02-29" }));
+  assert.ok(!invalid.includes("CALENDAR") && !invalid.includes("COUNTDOWN"));
+});
+
+test("WINDOWS after the wedding replaces the invitation with thanks and the designated wedding album", () => {
+  const data = { ...windowsOwner, postWeddingThankYouText: "Спасибо, что были у нас!",
+    postWeddingHeroImage: null, postWeddingPhotoUrl: "https://example.org/our-wedding" };
+  const preview = render(data, { isPublic: false, previewAfterWedding: true });
+  assert.deepEqual(blocks(preview), ["POST_WEDDING"]);
+  assert.ok(preview.includes(data.postWeddingThankYouText));
+  assert.deepEqual(images(preview), []);
+  assert.ok(!preview.includes(data.postWeddingPhotoUrl));
+  const live = render({ ...data, postWeddingMode: true, postWeddingHeroImage: "/morning.jpg" });
+  assert.deepEqual(blocks(live), ["POST_WEDDING"]);
+  assert.deepEqual(images(live), ["/morning.jpg"]);
+  assert.ok(live.includes(data.postWeddingPhotoUrl));
+  const sample = showcase(windowsTheme, {}, true);
+  const album = images(render(sample));
+  assert.deepEqual(album, [sample.postWeddingHeroImage, ...sample.galleryPhotos]);
   for (const src of album) assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
 });

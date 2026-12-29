@@ -1,0 +1,82 @@
+.card{
+  position:relative;display:block;width:100%;height:100%;isolation:isolate;overflow:hidden;
+  container:invite/inline-size;background:#101f42;
+}
+.canvas{position:absolute;inset:0;display:block;container:balcony/size;overflow:hidden}
+.scene{
+  display:block;position:absolute;inset:0;overflow:hidden;isolation:isolate;
+  background:#101f42 url(/invitations/windows/opposite.webp) center top / 100% auto no-repeat;
+  font-family:WindowsTitle,Georgia,serif;color:#fff3d4;pointer-events:none;text-align:center;
+}
+.city{display:block;position:absolute;inset:0;background:#101f42 url(/invitations/windows/opposite.webp) center 55% / cover no-repeat}
+.scene[data-picture=true] .city{background:linear-gradient(180deg,transparent 16%,#101f42 41%)}
+.sky{
+  --size:min(18cqw,10.8cqh);
+  position:absolute;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  left:0;top:0;width:100%;height:calc(100% - min(125cqw,66cqh));padding-top:2cqh;
+}
+.scene[data-picture=false] .sky{height:46%;--size:min(19cqw,12cqh)}
+.label{
+  display:block;max-width:85%;color:#ffd297;font:500 calc(var(--size) * .17)/1.3 Arial,Helvetica,sans-serif;
+  text-transform:uppercase;letter-spacing:.28em;padding-left:.28em;margin-bottom:calc(var(--size) * .35);
+}
+.title{display:block;width:100%;font:inherit;margin:0}
+.names{display:block;margin:auto;width:89%;font:400 var(--size)/.94 WindowsTitle,Georgia,serif;letter-spacing:-.043em}
+.names span{display:block;margin:auto;width:max-content;white-space:nowrap}
+.names .and{
+  font-size:.47em;font-style:italic;line-height:.96;color:#ffc785;letter-spacing:0;
+  display:flex;align-items:center;gap:.55em;transform:translateY(-.16em);
+}
+.and::before,.and::after{
+  content:"";height:1px;width:1.04em;background:linear-gradient(to right,transparent,currentColor);
+}
+.and::after{transform:rotate(180deg)}
+.stars,.stars i{display:block;position:absolute}
+.stars{inset:0;z-index:-1}
+.stars i{width:calc(var(--size) * .2);aspect-ratio:3/4;background:#ffd99b;clip-path:polygon(50% 0,58% 40%,100% 50%,58% 57%,50% 100%,42% 57%,0 50%,42% 40%)}
+.stars i:nth-child(1){left:14%;top:23%}
+.stars i:nth-child(2){left:7%;top:55%;scale:.53;animation-delay:-2.1s}
+.stars i:nth-child(3){right:8%;top:68%;scale:.8;animation-delay:-1s}
+.stars i:nth-child(4){right:17%;top:13%;scale:.43;animation-delay:-3s}
+@media (prefers-reduced-motion:no-preference){.stars i{animation:lit 4.5s ease-in-out infinite alternate}}
+@keyframes lit{from{opacity:.33;transform:scale(.7)}to{opacity:1;transform:scale(1.05)}}
+.house{
+  display:block;position:absolute;left:50%;bottom:-1%;width:min(101cqw,54cqh);aspect-ratio:4/5;
+  transform:translateX(-50%);background:url(/invitations/windows/frame.webp) center/100% 100% no-repeat;
+  mask-image:linear-gradient(transparent,black 7% 93%,transparent);
+}
+.arch{
+  display:block;position:absolute;top:20.55%;left:15.7%;width:68.6%;height:58.3%;overflow:hidden;
+  border-radius:50% 50% 0 0 / 40% 40% 0 0;isolation:isolate;background:#101f42;
+}
+/* The flowers sit in front of the bottom edge of every uploaded portrait. */
+.arch{mask:url(/invitations/windows/sill.svg) center/100% 100% no-repeat}
+.arch>span,.photo,.photo img,.arch::after{position:absolute;display:block;inset:0;width:100%;height:100%}
+.photo{overflow:hidden}
+.photo img{max-width:none;object-fit:cover}
+.arch::after{content:"";box-shadow:inset 0 1.4cqw 2.5cqw #35132e57;border-radius:inherit}
+@container invite (width < 760px){
+  .photo:has(+.photo[data-mobile]){display:none}
+}
+@container balcony (min-aspect-ratio: 11/20) and (max-aspect-ratio: 1/1){
+  .scene[data-picture=true] .city{background:url(/invitations/windows/opposite.webp) center 54% / cover;mask-image:linear-gradient(transparent 25%,black 54%)}
+  .house{mask-image:radial-gradient(ellipse 66% 76%,black 62%,transparent 100%)}
+}
+@container balcony (aspect-ratio > 1/1){
+  .sky,.scene[data-picture=false] .sky{width:49%;height:76%;--size:min(9.5cqw,14cqh)}
+  .scene{background:#101f42}
+  .scene .city,.scene[data-picture=true] .city{
+    background:url(/invitations/windows/opposite.webp) center 60% / cover no-repeat;
+    width:55%;left:auto;mask-image:linear-gradient(to right,transparent,black 23%);
+  }
+  .scene[data-picture=true] .city{
+    width:56%;height:50%;left:0;top:auto;background-position:center 73%;
+    mask-image:linear-gradient(transparent,black 45%);
+  }
+  .house{
+    left:75%;width:min(58%,82cqh);bottom:50%;transform:translate(-50%,50%);
+    mask-image:linear-gradient(to right,transparent,black 12%),linear-gradient(transparent,black 6% 94%,transparent);
+    mask-composite:intersect;
+  }
+}
+@container invite (min-width:760px){.photo[data-mobile]{display:none}.photo:has(+.photo[data-mobile]){display:block}}

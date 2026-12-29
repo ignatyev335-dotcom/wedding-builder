@@ -1,0 +1,290 @@
+.courtyard {
+  --theme-bg: #101f42;
+  --theme-text: #fff1d2;
+  --theme-muted: #e4d7c6;
+  --theme-accent: #f7bc70;
+  --rule: #f8dca56b;
+  width: min(100%, 35rem);
+  margin-inline: auto;
+  color: var(--theme-text);
+  font: 400 1rem/1.48 var(--body);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.courtyard > h2 {
+  margin: 0 auto;
+  font: 400 clamp(2.1rem, 9.3cqw, 3.65rem)/1.08 var(--display);
+  text-wrap: balance;
+}
+.courtyard [data-rsvp-hidden] { margin-top: 1rem; }
+.form { container-type: inline-size; margin: 18px auto 0; min-width: 0; }
+.form :is(:global(.rsvp-form), :global(.rsvp-success)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  color: inherit;
+  background: none;
+  text-align: center;
+}
+.form :global(.rsvp-step) { min-width: 0; gap: 18px; }
+.form :is(a, button, input, select, fieldset, legend, label) { min-width: 0; max-width: 100%; }
+.form :is(a, button, input, select) { color: inherit; font: inherit; scroll-margin-block: 84px; }
+.form :is(a, button, select) { cursor: pointer; }
+.form :is(a, button, input, select):focus-visible,
+.form [data-rsvp-selection]:has(:focus-visible) { outline: 2px solid var(--theme-accent); outline-offset: 3px; }
+.form [role="group"] { scroll-margin-block-start: 88px; }
+.form [role="group"]:has([aria-valuenow="1"]) p,
+.form [role="group"]:has([aria-valuenow="1"][aria-valuemax="1"]) { display: none; }
+.form [role="group"] p,
+.form .receipt p { font: 400 clamp(1.48rem, 7.3cqi, 2rem)/1.2 var(--display); text-wrap: balance; }
+.form :global(.rsvp-progress) { gap: 8px; width: fit-content; margin: auto; }
+.form :global(.rsvp-progress) i {
+  width: 7px;
+  height: 11px;
+  background: transparent;
+  border: 1px solid #f7bc70b8;
+  border-radius: 50% 50% 0 0 / 35% 35% 0 0;
+}
+.form :global(.rsvp-progress) :global(.is-active) { background: #ffe3a2; box-shadow: 0 0 9px #ffae456b; }
+
+/* A pair shares one facade. Both the balcony and its name are the button. */
+.pair { border: 0; padding: 0; margin: 0; width: 100%; }
+.pair legend { width: 100%; padding: 0; margin-bottom: 12px; text-align: center; text-wrap: balance; }
+.neighbours {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  max-width: 26rem;
+  margin: auto;
+}
+.form :global(.rsvp-status):has(.balcony) { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.form :is(.pair, :global(.rsvp-status), :global(.rsvp-options)) button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 0;
+  padding: 6px;
+  margin: auto;
+  color: inherit;
+  background: none;
+  font: inherit;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.form :is(.neighbours, :global(.rsvp-status)) button:has(.balcony) {
+  flex-direction: column;
+  width: 100%;
+  margin-block: 0;
+  padding: 0;
+  gap: 0;
+}
+.balcony + span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 9px;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 7px;
+  font: 400 clamp(1.22rem, 6.1cqi, 1.65rem)/1.2 var(--display);
+}
+.form button[aria-pressed]:not(:has(.balcony))::before, .balcony + span::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border: 1px solid #f7ca93;
+  border-radius: 50%;
+}
+.form button[aria-pressed="true"] { color: var(--theme-accent); }
+.form button[aria-pressed="true"]:not(:has(.balcony))::before,
+.form button[aria-pressed="true"] .balcony + span::before {
+  background: var(--theme-accent) url("data:image/svg+xml,%3Csvg viewBox='0 0 18 18' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M4 9l3 3 7-7' stroke='%23101f42' stroke-width='2' fill='none'/%3E%3C/svg%3E") center/contain;
+  box-shadow: 0 0 13px #f7bc705e;
+}
+
+.balcony {
+  display: block;
+  position: relative;
+  width: min(80%, 12.5rem);
+  aspect-ratio: 4 / 5;
+  background: url(/invitations/windows/frame.webp) center / contain no-repeat;
+  mask-image: linear-gradient(transparent, black 10%, black 91%, transparent),
+    linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  mask-composite: intersect;
+}
+.neighbours .balcony { width: 100%; }
+.room {
+  position: absolute;
+  left: 15.55%;
+  top: 20.5%;
+  width: 68.3%;
+  height: 57.7%;
+  border-radius: 50% 50% 0 0 / 40% 40% 0 0;
+  overflow: hidden;
+  color: #4a4565;
+  background: radial-gradient(ellipse at 42% 65%, #536588, #293961 53%, #101f42 89%);
+  mask-image: linear-gradient(black 89%, transparent 100%);
+}
+.room svg, .lamplight, .room::after { position: absolute; inset: 0; width: 100%; height: 100%; }
+.room::after {
+  content: "";
+  background: var(--grain, none), linear-gradient(119deg, transparent 26%, #ffeff326 28%, transparent 37%);
+  box-shadow: inset 0 0 10px #382037b3;
+}
+.lamplight {
+  opacity: 0;
+  background: radial-gradient(ellipse at 50% 64%, #fffef0, #ffdb75 29%, #ff9a42 57%, #bc5035 92%);
+}
+.bulb { fill: #c4b8ac; }
+.shade { fill: #9c6d57; }
+[aria-pressed="true"] .room { color: #b35335; }
+[aria-pressed="true"] .lamplight { opacity: 1; }
+[aria-pressed="true"] .bulb { fill: #fffde2; stroke: #ffd578; }
+[aria-pressed="true"] .shade { fill: #ffcd78; }
+[aria-pressed="true"] .balcony::after {
+  content: "";
+  position: absolute;
+  inset: 8% 0 0;
+  background: radial-gradient(ellipse, #ffe58f33, #ffad443d 41%, transparent 71%);
+  mix-blend-mode: screen;
+}
+
+/* Keep the remaining questions and the saved response on the night sky. */
+.form :global(.rsvp-partner-menu) { padding: 0; border: 0; background: none; min-width: 0; }
+.form :is(:global(.personal-rsvp-copy), :global(.rsvp-partner-menu) > strong) {
+  margin: 0;
+  font: italic 400 clamp(1.5rem, 7cqi, 1.95rem)/1.2 var(--display);
+  color: var(--theme-accent);
+}
+.form :global(.rsvp-form) label { text-align: left; gap: 3px; }
+.form :global(.rsvp-form) label > span,
+.form :global(.rsvp-options) legend, .form :global(.rsvp-question) { font: inherit; color: var(--theme-muted); }
+.form :global(.rsvp-question) { text-align: center !important; }
+.form :global(.rsvp-form) input:not([type="checkbox"]),
+.form :global(.rsvp-form) [data-rsvp-selection] {
+  display: block;
+  position: relative;
+  width: 100%;
+  padding: 9px 0;
+  min-height: 46px;
+  border: 0;
+  border-bottom: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  color: var(--theme-accent);
+}
+.form input::placeholder { color: #bac3d5; opacity: 1; }
+.form :global(.rsvp-form) [data-rsvp-selection] { padding-right: 28px; }
+.form [data-rsvp-selection]::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: calc(50% - 7px);
+  width: 10px;
+  height: 10px;
+  border: solid var(--theme-accent);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.form [data-rsvp-selection] select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  color: #101f42;
+  background: #fff1d2;
+}
+.form :global(.rsvp-options), .form :global(.rsvp-status) { gap: 0 14px; grid-template-columns: minmax(0, 1fr); }
+.form :global(.rsvp-options) legend { margin-bottom: 6px; text-align: left; }
+.form :global(.rsvp-options) button,
+.form :global(.rsvp-status):not(:has(.balcony)) button {
+  width: 100%;
+  padding-inline: 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  justify-content: flex-start;
+}
+.form :global(.rsvp-options) button svg { display: none; }
+.form :global(.rsvp-options):not(:global(.rsvp-transport)) button::before { border-radius: 2px; }
+.form :global(.rsvp-navigation) { justify-content: center; flex-wrap: wrap; gap: 9px; }
+.form :global(.rsvp-form) > button, .form :global(.rsvp-navigation) button,
+.form :global(.rsvp-partner-menu) > button, .form :global(.rsvp-success) :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 12px;
+  min-height: 46px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  color: var(--theme-accent);
+  white-space: normal;
+  text-decoration: underline;
+  text-underline-offset: .25em;
+}
+.form :global(.rsvp-navigation) button:last-child {
+  background: var(--theme-accent);
+  color: var(--theme-bg);
+  border-radius: 2px;
+  font-weight: 600;
+  min-width: min(12rem, 100%);
+  min-height: 48px;
+  text-decoration: none;
+}
+.form :global(.rsvp-navigation) button:disabled {
+  cursor: default;
+  opacity: 1;
+  color: #cbcfd9;
+  background: #364568;
+}
+.form :global(.rsvp-error), .form [role="alert"] { color: #ffb9ab !important; font-size: 1rem; }
+.receipt { scroll-margin-block: 86px; }
+.river {
+  width: min(100%, 18rem);
+  aspect-ratio: 5 / 4;
+  margin: 0 auto 16px;
+  background: url(/invitations/windows/opposite.webp) center bottom / 100% auto no-repeat;
+  mask-image: linear-gradient(transparent, black 10%, black 92%, transparent),
+    linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+  mask-composite: intersect;
+}
+.form :global(.rsvp-success) { margin-top: 20px; gap: 12px; }
+.form :global(.rsvp-success) strong { font: 400 1.45rem/1.2 var(--display); }
+.form :global(.rsvp-success-tools) { padding: 0; border: 0; background: none; margin-block: 0; }
+.form :global(.rsvp-success-tools) > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.form :global(.rsvp-success-tools) input { padding: 10px; background: var(--theme-bg); }
+@container (min-width: 330px) {
+  .form :global(.rsvp-status):not(:has(.balcony)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 416px) {
+  .form :global(.rsvp-options):not(:global(.rsvp-transport)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lamplight { transition: opacity .32s ease; }
+  .room { transition: color .45s ease; }
+  [aria-pressed="true"] .lamplight { animation: signal 1.1s ease-in-out; }
+  .river { animation: evening 1.2s ease-out; }
+}
+@keyframes signal {
+  from { opacity: 0; }
+  20%, 55%, to { opacity: 1; }
+  37%, 72% { opacity: .53; }
+}
+@keyframes evening { from { filter: brightness(.55) saturate(.66); } }
+@media (forced-colors: active) {
+  .form [data-rsvp-selection] select { position: static; opacity: 1; }
+  .form [data-rsvp-selection] span, .form [data-rsvp-selection]::after { display: none; }
+  .form button[aria-pressed="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+}

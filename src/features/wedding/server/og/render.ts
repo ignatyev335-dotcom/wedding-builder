@@ -12,7 +12,7 @@ type Style = {
   frame?: { asset: string; size: number; width: number; height: number; dy?: number };
   paper?: string;
   ink?: string;
-  heading?: "folk" | "vow" | "table";
+  heading?: "folk" | "display" | "table";
   accent?: string;
 };
 const styles: Record<string, Style> = {
@@ -22,8 +22,9 @@ const styles: Record<string, Style> = {
   vspyshka: { art: "flash/art-camera", caption: "Ловите момент!", shape: "print", accent: "#bb1c15" },
   svet: { art: "svet/pt-clasp", caption: "В этот светлый день", shape: "oval",
     frame: { asset: "svet/pt-portrait", size: 504, width: 468, height: 468 } },
+  "okna-naprotiv": { art: "windows/opposite", caption: "Мы женимся", shape: "arch", heading: "display", accent: "#efb563" },
   "vashe-mesto": { art: "table/plate", caption: "Приглашение на свадьбу", shape: "print", heading: "table", accent: "#7c3023" },
-  "do-vstrechi": { art: "vow/letter", caption: "Мы женимся", shape: "print", heading: "vow", accent: "#795641" },
+  "do-vstrechi": { art: "vow/letter", caption: "Мы женимся", shape: "print", heading: "display", accent: "#795641" },
   "eshche-kadr": { art: "kadr/camera", caption: "Все в кадр!", shape: "print" },
   "na-povtore": { art: "record/lacquer", caption: "Любовь на повторе", shape: "heart" },
   sladko: { art: "sweet/cherries", caption: "Будет сладко!", shape: "oval" },
@@ -43,17 +44,17 @@ const styles: Record<string, Style> = {
 const geist = join(process.cwd(), "node_modules/next/dist/compiled/@vercel/og/Geist-Regular.ttf");
 const terem = join(process.cwd(), "public/invitations/terem/terem.otf");
 
-const vow = join(process.cwd(), "public/atelier/title.woff2");
+const display = join(process.cwd(), "public/atelier/title.woff2");
 const tableCyrillic = join(process.cwd(), "public/invitations/table/cyrillic-normal.woff2");
 const tableLatin = join(process.cwd(), "public/invitations/table/latin-normal.woff2");
 
 async function lettering(value: string, color: string, size: number, heading?: Style["heading"], tracking = 0) {
   // Each Cyrillic display font is a subset. Keep a fallback for mixed scripts.
   const cyrillic = /^[\u0400-\u045F\u0490\u0491\u04B0\u04B1\u0301 ]+$/u.test(value);
+  const latin = /^[a-zA-ZÀ-ÿ '-]+$/.test(value);
   const [family, fontfile] = heading === "folk" ? ["Terem Display", terem]
-    : heading === "table" && cyrillic ? ["Cormorant Garamond Light", tableCyrillic]
-    : heading === "table" && /^[a-zA-ZÀ-ÿ '-]+$/.test(value) ? ["Cormorant Garamond Light", tableLatin]
-    : heading === "vow" && cyrillic ? ["Noto Serif Display", vow] : ["Geist", geist];
+    : heading === "table" && (cyrillic || latin) ? ["Cormorant Garamond Light", cyrillic ? tableCyrillic : tableLatin]
+    : heading === "display" && cyrillic ? ["Noto Serif Display", display] : ["Geist", geist];
   const escaped = value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   return sharp({ text: {
     text: '<span foreground="' + color + '" letter_spacing="' + tracking + '">' + escaped + "</span>",
@@ -78,8 +79,9 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
   const layers: OverlayOptions[] = [];
   const stationery = card.design === "do-vstrechi";
   const table = card.design === "vashe-mesto";
-  const width = style.frame?.width ?? (table ? 400 : stationery ? 300 : style.shape === "heart" ? 380 : 460);
-  const height = style.frame?.height ?? (stationery || table ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
+  const windows = card.design === "okna-naprotiv";
+  const width = style.frame?.width ?? (table || windows ? 400 : stationery ? 300 : style.shape === "heart" ? 380 : 460);
+  const height = style.frame?.height ?? (stationery || table || windows ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
   const photo = await portrait(card, site, width, height);
   const wideArt = ["terem/swans", "emboss/doves", "hydrangea/ornament"].includes(style.art);
   const centered = !photo && (wideArt || stationery);
@@ -98,9 +100,17 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
     place(sheet, 1200, 630, 600, 315);
   }
   if (card.design === "svet") await art("svet/organza-wide", 600, 315, 1200, 630);
-  if (style.shape !== "print" && style.shape !== "heart") {
+  if (!windows && style.shape !== "print" && style.shape !== "heart") {
     layers.push({ input: svg(1200, 630, '<rect x="22" y="22" width="1156" height="586" fill="none" stroke="' +
       accent + '" stroke-width="2" opacity=".45"/>') });
+  }
+  if (windows) {
+    // Bleed the night scene to the right edge, keeping all names on solid cobalt.
+    const fade = svg(600, 630, '<linearGradient id="edge"><stop stop-opacity="0"/><stop offset=".27" stop-opacity="' + (photo ? .67 : 1) + '"/></linearGradient>' +
+      '<rect width="100%" height="100%" fill="url(#edge)"/>');
+    const scene = await sharp(join(process.cwd(), "public/invitations", style.art + ".webp"))
+      .resize(600, 630, { fit:"cover" }).ensureAlpha().composite([{ input:fade, blend:"dest-in" }]).png().toBuffer();
+    place(scene, 600, 630, 900, 315);
   }
   if (photo) {
     const w = photo.info.width;
@@ -118,11 +128,17 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
     const frame = style.shape === "print";
     const x = stationery ? 935 : party ? 906 : record ? 887 : 895;
     const y = frame ? 299 : party ? 365 : 315 + (style.frame?.dy ?? 0);
+    if (windows && style.shape === "arch") {
+      const r = w / 2 + 9;
+      const trim = '<path d="M1 ' + (h + 19) + 'V' + (r + 1) + 'a' + r + ' ' + r + ' 0 0 1 ' + (2 * r) + ' 0V' +
+        (h + 19) + 'Z" fill="' + paper + '" stroke="' + accent + '" stroke-width="2"/>';
+      place(svg(w + 20, h + 20, trim), w + 20, h + 20, x, y);
+    }
     if (frame) place(svg(w + 36, h + 72, '<rect width="100%" height="100%" fill="white"/>'), w + 36, h + 72, x, 315);
     const clipped = await sharp(photo.data).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
     place(clipped, w, h, x, y);
     if (style.frame) await art(style.frame.asset, 895, 315, style.frame.size, style.frame.size);
-    else if (!party && !record && !stationery && !table) await art(style.art, wideArt ? 895 : 706, 522, wideArt ? 420 : 170, 150);
+    else if (!party && !record && !stationery && !table && !windows) await art(style.art, wideArt ? 895 : 706, 522, wideArt ? 420 : 170, 150);
     if (record) await art("record/arm", 1093, 190, 130, 244);
   } else if (centered) {
     if (!stationery) await art(style.art, 600, 115, 610, 148);
