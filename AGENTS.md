@@ -16,6 +16,15 @@
 3. Пример: если на узком экране переносится имя, проверяй длинную пару имён на обложке и в финале, где имена есть, после загрузки шрифтов. Проверка: каждое имя целиком на своей строке, «и» по центру между ними. Не фиксируй случайный размер шрифта из одного макета.
 4. Включай правило в тот же коммит или PR, что и решение. Если одобрение пришло позже, обнови инструкцию отдельно. Соблюдай ограничения на публикацию и доступ; при отсутствии записи передай точную правку для Codex. После отправки проверь текст в GitHub и сообщи, что закреплено, с указанием ветки или ссылки. Без нового вывода файл не меняй.
 
+## Проверки по риску
+
+- Всегда проверь свой diff, кодировку изменённых файлов и отсутствие секретов. При смешанной задаче объединяй нужные проверки. Не повторяй успешно пройденные проверки без изменений в их области.
+- Только инструкции (AGENTS.md, README.md, Markdown в docs/ и .agents/, deploy/OPERATIONS.md): проверь ссылки, актуальность и `git diff --check`. Без npm, Docker и ожидания VPS. После push проверь файлы в main. Не исключай статьи или тексты приложения по расширению.
+- Текст интерфейса: проверь затронутые страницы. Стили и вёрстка: узкий и широкий экран, реальные состояния и взаимодействие. Один шаблон: его тесты и демо, короткое и полное наполнение, до и после свадьбы. При изменении общих компонентов расширь охват на потребителей.
+- Логика: воспроизведи сценарий, запусти профильные `node --test <файлы>`, линтер изменённых файлов и проверку типов для TypeScript. Для выпуска и инфраструктуры проверь синтаксис, условия запуска, защиту отката и реальный выпуск.
+- Авторизация, права, БД, безопасность, общие контракты или неясный охват: локально полный набор (кодировка, типы, линтер, тесты), интеграционные проверки на одноразовой БД при необходимости. При недоступности CI перед выпуском не сокращай проверку.
+- Для кода полный набор и сборка обязательны на GitHub перед обновлением сайта. Сверяй VPS с веткой `vps-ready`, а не с последним коммитом документации в main.
+
 ## Выпуск по умолчанию
 
 - Готовые изменения сайта после проверок сразу выпускай на parazovet.ru без отдельного запроса «выкатывай», если Александр не попросил оставить их локально или сначала согласовать. Не публикуй макеты и незавершённые работы.
@@ -29,7 +38,7 @@
 - Start from the root of this Git checkout. Check git status and fetch origin before editing when configured and reachable. Compare the active branch to its upstream; if unavailable, disclose the limitation and do not push an unverified base. Never copy in a previous checkout or build from an archive.
 - Read README.md and docs/vowly/maintenance.md. The signup-free owner flow is /create, /builder/[siteId], /dashboard. Preserve ownership checks, admin access controls and published guest links.
 - Use selectableEditorialThemes for new projects. The larger registry exists to read saved invitations. Photo Studio controls must not change authored artwork.
-- Run npm run check:encoding, npm run typecheck, npm run lint and npm test. Browser tests that write data require an isolated local database; see tests/studio-launch.md.
+- Full suite: npm run check:encoding, npm run typecheck, npm run lint and npm test. Local scope: see «Проверки по риску». Browser tests that write data require an isolated local database; see tests/studio-launch.md.
 - Use UTF-8. Never commit credentials, runtime data, generated builds or screenshots.
 
 ## Авторские приглашения
