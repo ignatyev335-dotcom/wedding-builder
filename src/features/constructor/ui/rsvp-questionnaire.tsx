@@ -85,7 +85,8 @@ type Props = {
     value: CoupleAttendanceCode | null;
     onChange: (choice: CoupleAttendanceCode | null) => void;
   }>;
-  previewArt?: ReactNode;
+  previewArt?: ReactNode | ((attending: boolean) => ReactNode);
+  wrapSelection?: boolean;
   personalizedGuest: PersonalizedGuest | null;
   fallbackErrorText: string;
   isPublic?: boolean;
@@ -187,7 +188,7 @@ export function RsvpQuestionnaire(props: Props) {
     personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}} />;
 }
 
-function QuestionnaireForm({ villa, couplePicker: CouplePicker, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
   const storeLanguage = useWeddingStore((state) => state.language);
   const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
@@ -382,8 +383,9 @@ function QuestionnaireForm({ villa, couplePicker: CouplePicker, previewArt, pers
   };
 
   // Native selects crop long labels to one line. Keep the actual control,
-  // focus, and picker, wrapping its display value only on Villa.
+  // focus, and picker; editions can wrap the selected value on narrow paper.
   function displayChoice(caption: string, select: ReactElement) {
+    if (wrapSelection) return <span data-rsvp-selection="">{select}<span aria-hidden="true">{caption}</span></span>;
     return villa ? <span data-villa-select="">{select}<span aria-hidden="true">{caption}</span></span> : select;
   }
 
@@ -423,7 +425,7 @@ function QuestionnaireForm({ villa, couplePicker: CouplePicker, previewArt, pers
 
   if (previewDone) {
     return <div className={`rsvp-form ${s.receipt}`} onClick={(event) => event.stopPropagation()}>
-      {previewArt}
+      {typeof previewArt === "function" ? previewArt(!isDeclined) : previewArt}
       <p role="status"><Check size={18} aria-hidden />{c.demo}</p>
       <button type="button" onClick={() => setPreviewDone(false)}>{c.edit}</button>
     </div>;

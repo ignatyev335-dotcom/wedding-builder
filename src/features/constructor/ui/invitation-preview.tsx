@@ -20,6 +20,7 @@ import { defaultPlatformContent } from "../lib/platform-content";
 import { StandardInvitation } from "./standard-invitation";
 import { GalleryPositions } from "@/invitations/gallery-frame";
 import { DuetPresentation } from "./duet-presentation";
+import { TableReceipt, TableSeats } from "@/invitations/table/reply";
 import { VowEnvelope, VowPlaces } from "@/invitations/vow/reply";
 
 export type PreviewOptions = {
@@ -90,7 +91,9 @@ export function InvitationPreview(options: PreviewOptions) {
   }, [isPublic, now, postWeddingAutoEnabled, postWeddingMode, previewAfterWedding, weddingDate]);
 
   const renderer = rendererFor(edition);
-  const receiptArt = renderer === "vow"
+  const receiptArt = (attending: boolean) => renderer === "table"
+    ? <TableReceipt attending={attending} language={language}/>
+    : renderer === "vow"
     ? <VowEnvelope names={[edition.partnerOneName, edition.partnerTwoName]} /> : null;
   const reply = !isRsvpOpen && !inlineRsvp(renderer) ? (
     <button
@@ -105,7 +108,7 @@ export function InvitationPreview(options: PreviewOptions) {
     </button>
   ) : isRsvpSent && receipt ? (
     <>
-      {receiptArt}
+      {receiptArt(receipt.status === "ACCEPTED")}
       <RsvpSuccessActions
         walletAvailable={walletAvailable}
         magicToken={receipt.magicToken}
@@ -121,7 +124,8 @@ export function InvitationPreview(options: PreviewOptions) {
     </>
   ) : (
     <RsvpQuestionnaire
-      couplePicker={renderer === "vow" ? VowPlaces : undefined}
+      couplePicker={renderer === "table" ? TableSeats : renderer === "vow" ? VowPlaces : undefined}
+      wrapSelection={renderer === "table"}
       previewArt={receiptArt}
       isPublic={isPublic && !rehearsalLanguage}
       languageOverride={rehearsalLanguage}

@@ -16,6 +16,7 @@ import type {
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
 import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
+import { supportsGuestLetters } from "@/invitations/presets";
 import { guestTagCodes, personalLetterLimit } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import type { GuestSection } from "../sections";
@@ -446,7 +447,7 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const [letters, setLetters] = useState<Record<string, string | null>>({});
   // Key edits by recipient so switching sections, filters or refreshing cannot move an unsaved letter.
   const [drafts, setDrafts] = useState<Record<string, GuestDraft>>({});
-  const showLetters = canManageLetters && currentTheme === "EDITORIAL" && photoComposer?.edition === "VOW";
+  const showLetters = canManageLetters && currentTheme === "EDITORIAL" && supportsGuestLetters(photoComposer?.edition);
   const thanks = postWeddingMode || (postWeddingAutoEnabled && afterWedding(weddingDate));
   const letterWarning = !platformContent.greetingEnabled || hiddenBlocks?.includes("WELCOME")
     ? "Раздел «Приглашение» скрыт. Чтобы гости увидели письмо, включите его в «Деталях» и обновите публикацию."

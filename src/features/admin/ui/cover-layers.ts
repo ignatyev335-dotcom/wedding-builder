@@ -45,11 +45,14 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
       const layer=result[i];
       if (layer==="symbol" || (layer==="action" && block!=="MAP") ||
           (block==="FOOTER" && layer==="picture") || (block==="POST_WEDDING" && layer==="caption") ||
-          (block==="DRESS_CODE" && layer==="copy" && !isCanvas(edition) && !["VOW","MINIMAL","LIMONAIA","SVET","IRIS","RECORD","VOLGA","VINYL","SWEET","RIVIERA","BLUE","TEREM","SCARF","EMBOSS","PARTY","LILAC","HYDRANGEA"].includes(edition)))
+          (block==="DRESS_CODE" && layer==="copy" && !isCanvas(edition) && !["TABLE","VOW","MINIMAL","LIMONAIA","SVET","IRIS","RECORD","VOLGA","VINYL","SWEET","RIVIERA","BLUE","TEREM","SCARF","EMBOSS","PARTY","LILAC","HYDRANGEA"].includes(edition)))
         result.splice(i,1);
     }
   }
-  if (edition==="VOW" && block==="CALENDAR") result.push("caption","title","action");
+  if ((edition==="VOW" || edition==="TABLE") && block==="CALENDAR") result.push("caption","title","action");
+  if (edition==="TABLE" && block==="TRANSFER") result.push("caption");
+  if (edition==="TABLE" && block==="DRESS_CODE") result.push("action");
+  if (edition==="TABLE" && block==="COORDINATOR") result.push("copy");
   if (edition==="VOW" && block==="TIMELINE" && count===3) result.push("picture");
   if (block==="TIMELINE") result.push(...(allEvents ? events : new Set(icons)));
   return [...result,...textSlots.filter(id=>group[id]),...stickerSlots.filter(id=>group[id]?.art)];

@@ -7,6 +7,7 @@ import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
 import uzor from "@/invitations/uzor/uzor.module.css";
 import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
+import { TableInvitation } from "@/invitations/table/invitation";
 import { VowInvitation } from "@/invitations/vow/invitation";
 import { KadrInvitation } from "@/invitations/kadr/invitation";
 import { BlueInvitation } from "@/invitations/blue/invitation";
@@ -68,6 +69,7 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
     case "GARDEN": return <GardenInvitation {...archivedPresentation(props)}/>;
     case "LIMONAIA": return <LimonaiaInvitation {...archivedPresentation(props)}/>;
     case "MEADOW": return <MeadowInvitation {...archivedPresentation(props)}/>;
+    case "TABLE": return <TableInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "VOW": return <VowInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "KADR": return <KadrInvitation {...props} layout={stripLayout ?? undefined} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "HYDRANGEA": return <HydrangeaInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;

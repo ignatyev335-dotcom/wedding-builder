@@ -17,6 +17,7 @@ export type DemoCover = {name?:string;first:string;second:string;date:string;pho
 
 const afterPhotos:Record<string,string> = {
   "do-vstrechi":"/invitations/vow/after-1.webp",
+  "vashe-mesto":"/invitations/table/after-1.webp",
   "golubaya-gortenziya":"/invitations/hydrangea/evening.webp",
   "reznoy-terem":"/invitations/terem/after.webp",
   "alyy-platok":"/invitations/scarf/after.webp",
@@ -33,6 +34,7 @@ const afterPhotos:Record<string,string> = {
   "limoni-amalfi":"/invitations/amalfi/lake.webp",
 };
 const afterText:Record<string,string> = {
+  "vashe-mesto":"Мы до сих пор вспоминаем, как все придвинули стулья поближе и за одним столом познакомились наши семьи. Спасибо, что остались до последних свечей!",
   "do-vstrechi":"Утром мы прочитали все ваши открытки за завтраком. Теперь точно знаем, что у нашей истории столько же версий, сколько гостей. Спасибо, что вы рядом!",
   "more-na-dvoih":"Помните, как мы все разом побежали босиком к воде? На снимках закат почти такой же, как в тот вечер.",
   oranzhereya:"Пока мы танцевали под стеклянной крышей, за окном начался дождь. А заметили мы его только сейчас, на фотографиях.",
@@ -54,7 +56,8 @@ const afterText:Record<string,string> = {
 
 // This series belongs only to the public example and its editor in the workshop.
 export function demoGallery(edition:string|undefined, gallery:string[], after:boolean) {
-  return after && edition==="VOW" ? [2,3,4].map(n=>"/invitations/vow/after-"+n+".webp") : gallery;
+  if (!after || edition !== "VOW" && edition !== "TABLE") return gallery;
+  return [2,3,4].map(n=>"/invitations/"+edition.toLowerCase()+"/after-"+n+".webp");
 }
 
 // A sample can only change display content. Never merge arbitrary fields into a real invitation.

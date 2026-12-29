@@ -220,6 +220,40 @@ test("Welcome stays below the cover, dates move and a new coordinator starts hid
   assert.ok(!reopened.hiddenBlocks.includes("COORDINATOR"));
 });
 
+test("Table starts with no sample photos and remembers a custom order, mobile crop and story preference", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const draft = await create("EDITORIAL","vashe-mesto");
+  assert.equal(draft.photoComposer.edition,"TABLE");
+  assert.deepEqual(draft.blockOrder,["WELCOME","CALENDAR","MAP","TRANSFER","TIMELINE","DRESS_CODE","GALLERY",
+    "WISHLIST","COORDINATOR","RSVP","FAQ","COUNTDOWN"]);
+  assert.doesNotMatch(JSON.stringify(draft),/invitations\/table\//);
+  const { coverSources } = await import("@/features/constructor/lib/cover-sources");
+  const invitation = (data,guest=null) => toInvitation(data,coverSources(data),guest,"",false,false);
+  assert.equal(invitation(draft).portrait,undefined);
+  store.getState().initialize(draft);
+  store.getState().reorderBlocks("TIMELINE","MAP");
+  const cropMobile = {x:.5,y:.25,zoom:1.5};
+  const storyText = "Наше первое свидание было в кино.";
+  const photoComposer = {...draft.photoComposer,cropMobile,vowStoryIntro:true};
+  store.setState({heroImageDesktop:"/wide.jpg",heroImageMobile:"/phone.jpg",photoComposer,storyText,invitationText:"Общее приглашение"});
+  const payload = editorContent(store.getState());
+  assert.equal((await save({...payload,heroImageDesktop:"/invitations/table/couple.webp"})).status,400);
+  assert.equal((await save(payload)).status,200);
+  const reopened = await readPreviewInvitation(row.id);
+  assert.deepEqual(reopened.blockOrder.slice(0,5),["WELCOME","CALENDAR","TIMELINE","MAP","TRANSFER"]);
+  assert.equal(invitation(reopened).portrait.url,"/wide.jpg");
+  assert.equal(invitation(reopened).mobilePortrait.url,"/phone.jpg");
+  assert.deepEqual(reopened.photoComposer.cropMobile,cropMobile);
+  assert.equal(reopened.photoComposer.vowStoryIntro,true);
+  assert.equal(reopened.invitationText,"");
+  assert.equal(invitation(reopened).message,storyText);
+  assert.equal(invitation(reopened).storyText,undefined);
+  const guest = {name:"Иван", personalLetter:"До встречи за нашим столом!"};
+  assert.equal(invitation(reopened,guest).message,guest.personalLetter);
+  assert.equal(invitation(reopened,guest).storyText,storyText);
+  assert.equal((await getWeddingBuilderData(row.id)).invitationText,"Общее приглашение");
+});
+
 test("Vow starts with blank stationery and preserves captions, crops and a custom order only where applicable", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { vowLineLimit } = await import("@/features/constructor/lib/photo-composer");
@@ -772,10 +806,25 @@ test("Vow workshop exposes the date and the extra photograph only where they are
   }
 });
 
+test("Table workshop controls match the optional portrait and chapter layers", async () => {
+  const { availableLayers } = await import("@/features/admin/ui/cover-layers");
+  for (const wide of [false,true]) {
+    const layers = (block,count=1) => availableLayers(block,wide,count,{},false,"TABLE");
+    assert.deepEqual(layers("HERO",0),["names","label"]);
+    assert.deepEqual(layers("HERO"),["names","label","strip"]);
+    assert.deepEqual(layers("CALENDAR"),["picture","caption","title","action"]);
+    assert.ok(layers("TRANSFER").includes("caption"));
+    assert.ok(layers("DRESS_CODE").includes("copy"));
+    assert.ok(layers("DRESS_CODE").includes("action"));
+    assert.ok(layers("COORDINATOR").includes("copy"));
+  }
+});
+
 test("The workshop derives cover states from the same rules as the builder", async () => {
   const { designPreset, coverPhotoCounts } = await import("@/invitations/presets");
   const { photoCounts } = await import("@/invitations/kadr/layout");
   assert.deepEqual(coverPhotoCounts("VOW"),[0,1,2,3]);
+  assert.deepEqual(coverPhotoCounts("TABLE"),[0,1]);
   assert.deepEqual(coverPhotoCounts("KADR"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("SVET"),[0,1]);
   assert.deepEqual(coverPhotoCounts("FLASH"),[1]);

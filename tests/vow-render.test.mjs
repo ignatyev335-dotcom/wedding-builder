@@ -201,3 +201,114 @@ test("VOW letters are personal, keep paragraphs and leave the album story for th
     assert.ok(!view.includes("Ты познакомила нас"));
   }
 });
+
+const tableTheme = editorialThemes.find(item => item.slug === "vashe-mesto");
+const tableDemo = showcase(tableTheme);
+const tableOwner = {
+  ...tableDemo, siteId: "table-fixture", partnerOneName: "Сергей", partnerTwoName: "Юлия",
+  blockHeadings: {}, coordinatorPhone: "+7 (900) 000-00-00",
+};
+
+test("TABLE renders the public sample with a working itinerary and illustrative contacts", () => {
+  const html = render({ ...tableDemo, coordinatorPhone: tableOwner.coordinatorPhone });
+  assert.match(html, /data-edition="table"/);
+  assert.deepEqual(blocks(html), ["HERO", ...tableDemo.blockOrder, "FOOTER"]);
+  assert.deepEqual(new Set(images(chapter(html, "HERO"))), new Set([tableDemo.coverPhoto]));
+  assert.equal(chapter(html, "MAP").match(/data-map-route/g)?.length, 1);
+  assert.ok(chapter(html, "TRANSFER").includes(tableDemo.transferMeetingPoint));
+  for (const { title } of tableDemo.timelineEvents) assert.ok(chapter(html, "TIMELINE").includes(title));
+  assert.deepEqual(images(chapter(html, "DRESS_CODE")), tableDemo.dressMoodboard);
+  assert.match(chapter(html, "GALLERY"), /aria-haspopup="dialog"/);
+  assert.match(chapter(html, "COORDINATOR"), /Позвонить координатору/);
+  assert.doesNotMatch(html, /href="(?:tel|sms):/);
+  assert.match(chapter(html, "RSVP"), /<input/);
+  assert.equal(chapter(html, "FAQ").match(/<summary\b/g)?.length, tableDemo.faqItems.length);
+  for (const src of [...images(html), ...tableDemo.galleryPhotos]) {
+    assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
+  }
+});
+
+test("TABLE keeps the letter first and respects the saved order and hidden controls on all surfaces", () => {
+  const data = {
+    ...tableOwner, coverPhoto: null, heroImageDesktop: null, heroImageMobile: null,
+    blockOrder: [...tableOwner.blockOrder].reverse(), hiddenBlocks: ["GALLERY", "FOOTER"],
+    moduleVisibility: { ...tableOwner.moduleVisibility, MAP: false, TRANSFER: false, RSVP: false },
+  };
+  for (const options of [{}, { isPublic: false, previewMode: "mobile" }, { isPublic: false, previewMode: "desktop" }]) {
+    const html = render(data, options);
+    assert.deepEqual(blocks(html), ["HERO", "WELCOME", "COUNTDOWN", "FAQ", "COORDINATOR", "WISHLIST",
+      "DRESS_CODE", "TIMELINE", "CALENDAR"]);
+    assert.deepEqual(images(chapter(html, "HERO")), []);
+    assert.match(chapter(html, "HERO"), /Сергей.*Юлия/s);
+    assert.ok(!html.includes(data.storyText) && !html.includes(data.venueAddress));
+    for (const scheme of ["tel", "sms"]) assert.ok(chapter(html, "COORDINATOR").includes(scheme + ":+79000000000"));
+  }
+  const rehearsal = render(data, { isPublic: false, rehearsalLanguage: "RU" });
+  assert.deepEqual(blocks(rehearsal), ["RSVP"]);
+  assert.match(rehearsal, /data-rsvp-hidden/);
+});
+
+test("TABLE only puts the private letter in the addressed invitation and keeps the shared story once", () => {
+  const data = {
+    ...tableOwner, galleryPhotos: [], storyText: "Сначала мы делили один зонт.",
+    invitationText: "Ждём вас в саду!", photoComposer: { ...tableOwner.photoComposer, vowStoryIntro: true },
+  };
+  const guest = { id: "pair", name: "Марта", partnerName: "Леонид", salutation: "Марта и Лёня!",
+    isCouple: true, status: "PENDING", magicToken: "private-token", personalLetter: "Вы нас познакомили.\n\nСпасибо <вам>!" };
+  const addressed = render(data, { personalizedGuest: guest });
+  assert.match(chapter(addressed, "WELCOME"), /Марта и Лёня!.*Вы нас познакомили\.\n\nСпасибо &lt;вам&gt;!/s);
+  assert.ok(chapter(addressed, "GALLERY").includes(data.storyText));
+  assert.equal(addressed.split(data.storyText).length, 2);
+  assert.deepEqual(images(chapter(addressed, "GALLERY")), []);
+  assert.match(chapter(addressed, "RSVP"), /role="status"/);
+  assert.ok(!addressed.includes(guest.magicToken));
+  const rehearsal = render(data, { isPublic: false, rehearsalLanguage: "RU", personalizedGuest: guest });
+  assert.match(chapter(rehearsal, "RSVP"), /aria-label="Марта".*aria-label="Леонид"/s);
+
+  const shared = render(data);
+  assert.ok(chapter(shared, "WELCOME").includes(data.storyText));
+  assert.equal(shared.split(data.storyText).length, 2);
+  assert.ok(!blocks(shared).includes("GALLERY"));
+  const hidden = render({ ...data, hiddenBlocks: ["WELCOME"] }, { personalizedGuest: guest });
+  assert.ok(!blocks(hidden).includes("WELCOME"));
+  assert.ok(chapter(hidden, "GALLERY").includes(data.storyText));
+  const fallback = render({ ...data, hiddenBlocks: ["GALLERY"] });
+  assert.ok(chapter(fallback, "WELCOME").includes(data.invitationText));
+  for (const html of [shared, hidden, fallback, render({ ...data, postWeddingMode: true }, { personalizedGuest: guest })]) {
+    assert.doesNotMatch(html, /Вы нас познакомили|private-token/);
+  }
+});
+
+test("TABLE can show the date and timer independently and never rolls an invalid date into March", () => {
+  const data = { ...tableOwner, weddingDate: "2028-02-29", ceremonyTime: "16:00" };
+  const date = chapter(render(data), "CALENDAR");
+  assert.match(date, /<time\b[^>]*datetime="2028-02-29"[^>]*>29 февраля 2028/i);
+  assert.match(date, /aria-current="date"[^>]*>29</);
+  assert.match(date, /Сохранить дату/);
+  const noTime = render({ ...data, ceremonyTime: "25:61" });
+  assert.doesNotMatch(chapter(noTime, "CALENDAR"), /Сохранить дату/);
+  assert.ok(!blocks(noTime).includes("COUNTDOWN"));
+  const timer = render({ ...data, hiddenBlocks: ["CALENDAR"] });
+  assert.match(chapter(timer, "COUNTDOWN"), /role="timer"/);
+  assert.ok(!blocks(timer).includes("CALENDAR"));
+  const invalid = blocks(render({ ...data, weddingDate: "2027-02-29" }));
+  assert.ok(!invalid.includes("CALENDAR") && !invalid.includes("COUNTDOWN"));
+});
+
+test("TABLE replaces all guest chapters with gratitude and only the wedding album", () => {
+  const data = { ...tableOwner, postWeddingThankYouText: "Спасибо за этот ужин!",
+    postWeddingHeroImage: null, postWeddingPhotoUrl: "https://example.org/album" };
+  const preview = render(data, { isPublic: false, previewAfterWedding: true });
+  assert.deepEqual(blocks(preview), ["POST_WEDDING"]);
+  assert.ok(preview.includes(data.postWeddingThankYouText));
+  assert.deepEqual(images(preview), []);
+  assert.ok(!preview.includes(data.postWeddingPhotoUrl));
+  const published = render({ ...data, postWeddingMode: true, postWeddingHeroImage: "/after.jpg" });
+  assert.deepEqual(blocks(published), ["POST_WEDDING"]);
+  assert.deepEqual(images(published), ["/after.jpg"]);
+  assert.ok(published.includes(data.postWeddingPhotoUrl));
+  const example = showcase(tableTheme, {}, true);
+  const album = images(render(example));
+  assert.deepEqual(album, [example.postWeddingHeroImage, ...example.galleryPhotos]);
+  for (const src of album) assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
+});

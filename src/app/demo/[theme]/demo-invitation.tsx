@@ -6,13 +6,15 @@ import { connection } from "next/server";
 import { readWorkshop } from "@/features/admin/server/template-layout";
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { showcase } from "@/features/onboarding/lib/demo-content";
-import { designPreset } from "@/invitations/presets";
+import { designPreset, supportsGuestLetters } from "@/invitations/presets";
 import { archivedDesign, editionForSlug, isCanvas } from "@/invitations/registry";
 import { isFolkCollectionTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { DemoNavigation } from "./demo-navigation";
 
+export type DemoOptions = { cover?: string|string[]; audience?: string|string[] };
+
 export async function DemoInvitation({theme,after=false,coverOptions}: {
-  theme: EditorialTheme;after?:boolean;coverOptions?:Promise<{cover?:string|string[];audience?:string|string[]}>;
+  theme: EditorialTheme;after?:boolean;coverOptions?:Promise<DemoOptions>;
 }) {
   await connection();
   const state = (await readWorkshop(theme.slug).catch(()=>null))?.state;
@@ -23,13 +25,14 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const active = theme.code==="EDITORIAL" && !archivedDesign(theme.slug) && !isCanvas(theme.slug);
   const options = active && !after && preset.optionalPhoto ? await coverOptions : undefined;
   const cover = options?.cover;
-  const shared = edition === "VOW" && options?.audience === "shared";
+  const letters = supportsGuestLetters(edition);
+  const shared = letters && options?.audience === "shared";
   const demo = state?.demo;
   const data = showcase(theme,(cover==="plain" || cover==="photo")
     ? {...demo,count:cover==="plain" ? 0 : preset.coverLimit} : demo,after);
   // The example uses fictitious data only. Real guests never choose an identity in the URL.
   const exampleLetter = data.invitationText;
-  if (edition === "VOW" && !after && data.photoComposer) {
+  if (letters && !after && data.photoComposer) {
     data.photoComposer.vowStoryIntro = true;
     data.invitationText = "Будем счастливы провести этот день вместе с вами.";
     if (shared) data.blockHeadings = {...data.blockHeadings, WELCOME:"Дорогие гости!"};
@@ -59,9 +62,10 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
       </nav>}
     </DemoNavigation>}
     <PublicInvitation initialData={data} personalizedGuest={!shared && !after && (active || theme.slug==="limoni-amalfi") ? {
-      ...(edition === "VOW" && {personalLetter:exampleLetter}),
-      id:"demo-couple", name:annaAndAlex ? "Аня" : "Анна", partnerName:annaAndAlex ? "Лёша" : "Илья", isCouple:true,
-      salutation:state?.demo?.greeting ?? (annaAndAlex ? data.blockHeadings?.WELCOME : undefined) ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
+      ...(letters && {personalLetter:exampleLetter}),
+      id:"demo-couple", name:annaAndAlex ? "Аня" : "Анна", partnerName:annaAndAlex ? "Лёша" : edition === "TABLE" ? "Михаил" : "Илья", isCouple:true,
+      salutation:state?.demo?.greeting ?? (annaAndAlex || letters ? data.blockHeadings?.WELCOME : undefined)
+        ?? (edition === "TABLE" ? "Дорогие Анна и Михаил!" : "Дорогие Анна и Илья!"), status:"PENDING", magicToken:"",
     } : null} />
   </>;
 }

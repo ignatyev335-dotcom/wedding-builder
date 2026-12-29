@@ -10,6 +10,11 @@ const root = new URL("../src/", import.meta.url);
 const jar = globalThis.__letterCookies = new Map();
 const stubs = new Map([
   ["@/lib/prisma", "export const prisma = globalThis.__letterDb"],
+  ["next/server", "export const connection = async () => {}"],
+  ["next/link", "export default function Link() {}"],
+  ["./page.module.css", "export default {}"],
+  ["./demo-navigation", "export const DemoNavigation = () => null"],
+  ["@/features/admin/server/template-layout", "export const readWorkshop = async () => null"],
   ["next/headers", "export const cookies = async () => globalThis.__letterCookies"],
   ["next/navigation", "export const notFound = () => { throw Error('not found') }"],
   ["@/lib/auth/admin-session", "export const getCurrentAdmin = async () => null"],
@@ -49,9 +54,11 @@ test("legacy values including future, malformed or ambiguous envelopes survive e
   }
 });
 
-test("personal VOW letters never enter shared props, metadata, previews or a different wedding", async () => {
+const db = globalThis.__letterDb = {};
+for (const edition of ["VOW","TABLE"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
+  jar.clear();
   const invitation = {
-    currentTheme: "EDITORIAL", photoComposer: { edition: "VOW" }, platformContent: { greetingEnabled: true },
+    currentTheme: "EDITORIAL", photoComposer: { edition }, platformContent: { greetingEnabled: true },
     weddingDate: "2020-05-01", partnerOneName: "Вера", partnerTwoName: "Ян", postWeddingAutoEnabled: false,
   };
   const site = {
@@ -66,7 +73,7 @@ test("personal VOW letters never enter shared props, metadata, previews or a dif
     { id: "c", siteId: "other", magicToken: "third", message: savePersonalLetter(null, "Чужое") },
   ];
   let reads = 0;
-  globalThis.__letterDb = {
+  Object.assign(db, {
     weddingSite: { findUnique: async () => site },
     guest: { findFirst: async ({ where, select }) => {
       const row = guests.find(g => Object.entries(where).every(([key, value]) => g[key] === value));
@@ -74,7 +81,7 @@ test("personal VOW letters never enter shared props, metadata, previews or a dif
       if (select.message) reads++;
       return Object.fromEntries(Object.keys(select).filter(key => select[key]).map(key => [key, row[key]]));
     } },
-  };
+  });
   const { default: page, generateMetadata } = await import("../src/app/wedding/[slug]/page.tsx");
   const props = query => ({ params: Promise.resolve({ slug: site.slug }), searchParams: Promise.resolve(query) });
   const view = async (guest, extra = {}) => (await page(props({ guest, ...extra }))).props;
@@ -109,4 +116,31 @@ test("personal VOW letters never enter shared props, metadata, previews or a dif
   assert.equal(pair.personalizedGuest.personalLetter, "Для пары");
   assert.doesNotMatch(JSON.stringify(pair), /Для Ольги|Чужое|guest-letter/);
   assert.equal(reads, 2);
+});
+
+test("Table sample separates the couple’s private letter from the shared introduction, with or without a portrait", async () => {
+  const { DemoInvitation } = await import("../src/app/demo/[theme]/demo-invitation.tsx");
+  const { PublicInvitation } = await import("@/features/constructor/ui/public-invitation");
+  const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  const { toInvitation } = await import("@/invitations/adapt");
+  const theme = editorialThemes.find(t => t.slug === "vashe-mesto");
+  async function example(options) {
+    const tree = await DemoInvitation({ theme, coverOptions:Promise.resolve(options) });
+    return tree.props.children.find(child => child.type === PublicInvitation).props;
+  }
+  for (const cover of ["plain","photo"]) {
+    const addressed = await example({ cover });
+    const text = addressed.personalizedGuest.personalLetter;
+    assert.ok(text);
+    assert.equal(addressed.personalizedGuest.salutation, "Дорогие Анна и Михаил!");
+    assert.equal(toInvitation(addressed.initialData,{},addressed.personalizedGuest,"",false,true).message,text);
+    const shared = await example({ cover, audience:"shared" });
+    assert.equal(shared.personalizedGuest,null);
+    assert.equal(!!shared.initialData.coverPhoto,cover === "photo");
+    assert.ok(!JSON.stringify(shared).includes(JSON.stringify(text)));
+    const welcome = toInvitation(shared.initialData,{},null,"",false,true);
+    assert.equal(welcome.greeting,"Дорогие гости!");
+    assert.equal(welcome.message,shared.initialData.storyText);
+    assert.equal(welcome.storyText,undefined);
+  }
 });

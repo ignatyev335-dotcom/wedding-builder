@@ -12,7 +12,7 @@ type Style = {
   frame?: { asset: string; size: number; width: number; height: number; dy?: number };
   paper?: string;
   ink?: string;
-  heading?: "folk" | "vow";
+  heading?: "folk" | "vow" | "table";
   accent?: string;
 };
 const styles: Record<string, Style> = {
@@ -22,6 +22,7 @@ const styles: Record<string, Style> = {
   vspyshka: { art: "flash/art-camera", caption: "Ловите момент!", shape: "print", accent: "#bb1c15" },
   svet: { art: "svet/pt-clasp", caption: "В этот светлый день", shape: "oval",
     frame: { asset: "svet/pt-portrait", size: 504, width: 468, height: 468 } },
+  "vashe-mesto": { art: "table/plate", caption: "Приглашение на свадьбу", shape: "print", heading: "table", accent: "#7c3023" },
   "do-vstrechi": { art: "vow/letter", caption: "Мы женимся", shape: "print", heading: "vow", accent: "#795641" },
   "eshche-kadr": { art: "kadr/camera", caption: "Все в кадр!", shape: "print" },
   "na-povtore": { art: "record/lacquer", caption: "Любовь на повторе", shape: "heart" },
@@ -43,12 +44,16 @@ const geist = join(process.cwd(), "node_modules/next/dist/compiled/@vercel/og/Ge
 const terem = join(process.cwd(), "public/invitations/terem/terem.otf");
 
 const vow = join(process.cwd(), "public/atelier/title.woff2");
+const tableCyrillic = join(process.cwd(), "public/invitations/table/cyrillic-normal.woff2");
+const tableLatin = join(process.cwd(), "public/invitations/table/latin-normal.woff2");
 
 async function lettering(value: string, color: string, size: number, heading?: Style["heading"], tracking = 0) {
-  // The stationery's display font is a Cyrillic subset.
+  // Each Cyrillic display font is a subset. Keep a fallback for mixed scripts.
+  const cyrillic = /^[\u0400-\u045F\u0490\u0491\u04B0\u04B1\u0301 ]+$/u.test(value);
   const [family, fontfile] = heading === "folk" ? ["Terem Display", terem]
-    : heading === "vow" && /^[\u0400-\u045F\u0490\u0491\u04B0\u04B1\u0301 ]+$/u.test(value)
-      ? ["Noto Serif Display", vow] : ["Geist", geist];
+    : heading === "table" && cyrillic ? ["Cormorant Garamond Light", tableCyrillic]
+    : heading === "table" && /^[a-zA-ZÀ-ÿ '-]+$/.test(value) ? ["Cormorant Garamond Light", tableLatin]
+    : heading === "vow" && cyrillic ? ["Noto Serif Display", vow] : ["Geist", geist];
   const escaped = value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
   return sharp({ text: {
     text: '<span foreground="' + color + '" letter_spacing="' + tracking + '">' + escaped + "</span>",
@@ -72,8 +77,9 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
   const accent = style.accent ?? ink;
   const layers: OverlayOptions[] = [];
   const stationery = card.design === "do-vstrechi";
-  const width = style.frame?.width ?? (stationery ? 300 : style.shape === "heart" ? 380 : 460);
-  const height = style.frame?.height ?? (stationery ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
+  const table = card.design === "vashe-mesto";
+  const width = style.frame?.width ?? (table ? 400 : stationery ? 300 : style.shape === "heart" ? 380 : 460);
+  const height = style.frame?.height ?? (stationery || table ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
   const photo = await portrait(card, site, width, height);
   const wideArt = ["terem/swans", "emboss/doves", "hydrangea/ornament"].includes(style.art);
   const centered = !photo && (wideArt || stationery);
@@ -116,12 +122,22 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
     const clipped = await sharp(photo.data).ensureAlpha().composite([{ input: mask, blend: "dest-in" }]).png().toBuffer();
     place(clipped, w, h, x, y);
     if (style.frame) await art(style.frame.asset, 895, 315, style.frame.size, style.frame.size);
-    else if (!party && !record && !stationery) await art(style.art, wideArt ? 895 : 706, 522, wideArt ? 420 : 170, 150);
+    else if (!party && !record && !stationery && !table) await art(style.art, wideArt ? 895 : 706, 522, wideArt ? 420 : 170, 150);
     if (record) await art("record/arm", 1093, 190, 130, 244);
   } else if (centered) {
     if (!stationery) await art(style.art, 600, 115, 610, 148);
   } else {
     await art(style.art, 886, 315, 475, 500);
+    if (table) {
+      const initials = [card.first, card.second].map(name => name.match(/^[a-zа-яё]/iu)?.[0].toUpperCase());
+      if (initials[0] && initials[1]) {
+        const first = await lettering(initials[0], accent, 96, style.heading);
+        const second = await lettering(initials[1], accent, 96, style.heading);
+        place(first.data, first.info.width, first.info.height, 873 - first.info.width / 2, 282);
+        place(second.data, second.info.width, second.info.height, 899 + second.info.width / 2, 348);
+        place(svg(90, 196, '<path d="M88 2L2 194" stroke="' + accent + '" stroke-width="2"/>'), 90, 196, 886, 315);
+      }
+    }
     if (style.art === "record/lacquer") await art("record/bands", 886, 315, 164, 128);
   }
 

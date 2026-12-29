@@ -43,7 +43,7 @@ export function PublicInvitation({
     const edition = surface.querySelector("article[data-edition]");
     const chapters = edition
       ? edition.querySelectorAll<HTMLElement>(
-        'section[data-vowly-block]:not([data-vowly-block="HERO"], [data-vowly-block="POST_WEDDING"]), [data-sea-chapters] > section, :scope > footer',
+        'section[data-vowly-block]:not([data-unfold], [data-vowly-block="HERO"], [data-vowly-block="POST_WEDDING"]), [data-sea-chapters] > section, :scope > footer',
       )
       : surface.querySelectorAll<HTMLElement>(".wedding-welcome, .wedding-gallery, .wedding-sortable-blocks > .wedding-module");
     if (!chapters.length || edition?.querySelector('[data-vowly-block="POST_WEDDING"]')) return;
@@ -165,7 +165,7 @@ export function PublicInvitation({
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready || renderer === "book" || renderer === "album" || renderer === "vow" ? (
+      {ready || renderer === "book" || renderer === "album" || renderer === "vow" || renderer === "table" ? (
         <InvitationPreview initial={ready ? undefined : initialData} motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (

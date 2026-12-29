@@ -170,7 +170,7 @@ export function moveCoverCrop(
 
 export const vowLineLimit = 80;
 export const photoComposerSchema = z.object({
-  edition: z.enum(["VOW","SCARF","TEREM","EMBOSS","PARTY","LILAC","HYDRANGEA","BLUE","RIVIERA","SWEET","RECORD","VOLGA","VINYL","KADR","SVET","WIND","MINIMAL","DUET","FIELDS","MEADOW","AMALFI","LIMONAIA","OPERA","UZOR","UZOR7","GARDEN","SEA","IRIS","ORANGERIE","FLASH","ZEMLYANIKA","PAPER"]).or(z.string().regex(/^canvas-[0-9a-f]{12}$/).transform(s=>s as CanvasSlug)).optional(),
+  edition: z.enum(["TABLE","VOW","SCARF","TEREM","EMBOSS","PARTY","LILAC","HYDRANGEA","BLUE","RIVIERA","SWEET","RECORD","VOLGA","VINYL","KADR","SVET","WIND","MINIMAL","DUET","FIELDS","MEADOW","AMALFI","LIMONAIA","OPERA","UZOR","UZOR7","GARDEN","SEA","IRIS","ORANGERIE","FLASH","ZEMLYANIKA","PAPER"]).or(z.string().regex(/^canvas-[0-9a-f]{12}$/).transform(s=>s as CanvasSlug)).optional(),
   soundtrack: z.boolean().optional(),
   flashEdition: z.literal("LAB").optional(),
   seaEdition: z.literal("PIER").optional(),
@@ -183,6 +183,7 @@ export const photoComposerSchema = z.object({
   desktop: photoComposerPointSchema.nullable(),
   mobile: photoComposerPointSchema.nullable(),
   cropMobile: coverCropSchema.optional(),
+  // Same saved preference on designs supporting personal letters.
   vowStoryIntro: z.boolean().optional(),
   vowLines: z.tuple([z.string().max(vowLineLimit), z.string().max(vowLineLimit)]).optional(),
   stripCrops: z.array(coverCropSchema).max(3).optional(),

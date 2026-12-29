@@ -9,10 +9,12 @@ import ts from "typescript";
 const themeDir = new URL("../src/features/constructor/ui/theme/", import.meta.url);
 registerHooks({
   resolve(name, context, next) {
+    if (context.parentURL?.endsWith("/collection-card.tsx") && name.startsWith("./") && !name.endsWith(".css"))
+      return next(name + ".tsx", context);
     if (name === "@/features/constructor/model/wedding-store")
       return { shortCircuit: true,
         url: "data:text/javascript,export function useWeddingStore() { return globalThis.__photoCoverTestState; }" };
-    if (name === "@/invitations/iris/cover" || name === "@/invitations/keepsakes/cover" || name === "@/invitations/scarf/card" || name === "@/invitations/vow/card" || name === "@/invitations/terem/card" || name === "@/invitations/emboss/card" || name === "@/invitations/party/card" || name === "@/invitations/lilac/card" || name === "@/invitations/hydrangea/card" || name === "@/invitations/blue/card" || name === "@/invitations/riviera/card" || name === "@/invitations/sweet/card" || name === "@/invitations/vinyl/card" || name === "@/invitations/kadr/card" || name === "@/invitations/svet/card" || name === "@/invitations/paper/card" || name === "@/invitations/zemlyanika/card" || name === "@/invitations/flash/card" || name === "@/invitations/orangerie/card" || name === "@/invitations/limonaia/card" || name === "@/invitations/meadow/card" || name === "@/invitations/sea/card" || name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
+    if (name === "@/invitations/iris/cover" || name === "@/invitations/keepsakes/cover" || name === "@/invitations/scarf/card" || name === "@/invitations/vow/card" || name === "@/invitations/table/card" || name === "@/invitations/terem/card" || name === "@/invitations/emboss/card" || name === "@/invitations/party/card" || name === "@/invitations/lilac/card" || name === "@/invitations/hydrangea/card" || name === "@/invitations/blue/card" || name === "@/invitations/riviera/card" || name === "@/invitations/sweet/card" || name === "@/invitations/vinyl/card" || name === "@/invitations/kadr/card" || name === "@/invitations/svet/card" || name === "@/invitations/paper/card" || name === "@/invitations/zemlyanika/card" || name === "@/invitations/flash/card" || name === "@/invitations/orangerie/card" || name === "@/invitations/limonaia/card" || name === "@/invitations/meadow/card" || name === "@/invitations/sea/card" || name === "@/features/constructor/ui/theme/photo-composer-cover" || name === "@/invitations/russian-book/binding")
       return { shortCircuit: true, url: new URL("../src/" + name.slice(2) + ".tsx", import.meta.url).href };
     if (name === "@/invitations/wind/card") return {shortCircuit:true,url:new URL("../src/invitations/wind/card.tsx",import.meta.url).href};
     if (name === "@/invitations/duet/minimal")
@@ -30,9 +32,9 @@ registerHooks({
     return next(name, context);
   },
   load(url, context, next) {
-    if (url.endsWith(".module.css") || url.endsWith("/vow/fonts.css"))
+    if (url.endsWith(".module.css") || url.endsWith("/vow/fonts.css") || url.endsWith("/table/fonts.css"))
       return { shortCircuit: true, format: "module", source: "export default new Proxy({}, {get: (_, name) => name})" };
-    const minimal = ["/iris/cover.tsx","/keepsakes/cover.tsx","/keepsakes/art.tsx","/layout-layers.tsx","/kadr/card.tsx","/kadr/anchored-decal.tsx","/scarf/card.tsx","/vow/card.tsx","/terem/card.tsx","/emboss/card.tsx","/party/card.tsx","/lilac/card.tsx","/hydrangea/card.tsx","/blue/card.tsx","/riviera/card.tsx","/sweet/card.tsx","/vinyl/card.tsx","/svet/card.tsx","/wind/card.tsx","/duet/minimal.tsx","/interactive-scenes.tsx","/gallery-frame.tsx","/story.tsx"].some(path=>url.endsWith(path));
+    const minimal = ["/collection-card.tsx","/iris/cover.tsx","/keepsakes/cover.tsx","/keepsakes/art.tsx","/layout-layers.tsx","/kadr/card.tsx","/kadr/anchored-decal.tsx","/scarf/card.tsx","/vow/card.tsx","/table/card.tsx","/terem/card.tsx","/emboss/card.tsx","/party/card.tsx","/lilac/card.tsx","/hydrangea/card.tsx","/blue/card.tsx","/riviera/card.tsx","/sweet/card.tsx","/vinyl/card.tsx","/svet/card.tsx","/wind/card.tsx","/duet/minimal.tsx","/interactive-scenes.tsx","/gallery-frame.tsx","/story.tsx"].some(path=>url.endsWith(path));
     if (!minimal && !(url.startsWith(themeDir.href) && url.endsWith(".tsx")) && !url.endsWith("/photo-composer-editor.tsx") && !url.endsWith("/villa-narrative-hero.tsx") && !url.endsWith("/firebird/cover.tsx") && !url.endsWith("/binding.tsx") && !url.endsWith("/paper/card.tsx") && !url.endsWith("/zemlyanika/card.tsx") && !url.endsWith("/flash/card.tsx") && !url.endsWith("/orangerie/card.tsx") && !url.endsWith("/sea/card.tsx") && !url.endsWith("/limonaia/card.tsx") && !url.endsWith("/meadow/card.tsx"))
       return next(url, context);
     const { outputText } = ts.transpileModule(readFileSync(new URL(url), "utf8"), {
@@ -65,7 +67,7 @@ test("Kadr compact cover waits for a pin measurement only on an anchored decorat
 });
 
 test("all collection cards keep the selected layout without replacing a couple's own names", () => {
-  for (const edition of ["SEA","FLASH","LIMONAIA","MINIMAL","IRIS","ORANGERIE","SVET","KADR","VINYL","RECORD","VOLGA","SWEET","RIVIERA","BLUE","HYDRANGEA","LILAC","PARTY","EMBOSS","TEREM","SCARF","VOW"]) {
+  for (const edition of ["SEA","FLASH","LIMONAIA","MINIMAL","IRIS","ORANGERIE","SVET","KADR","VINYL","RECORD","VOLGA","SWEET","RIVIERA","BLUE","HYDRANGEA","LILAC","PARTY","EMBOSS","TEREM","SCARF","VOW","TABLE"]) {
     const html = renderToStaticMarkup(createElement(InvitationCover, {
       theme:"EDITORIAL", compact:true, partnerOneName:scene.first, partnerTwoName:scene.second,
       weddingDate:scene.weddingDate, photo, photoComposer:{...defaultPhotoComposer,edition},
@@ -76,6 +78,23 @@ test("all collection cards keep the selected layout without replacing a couple's
     assert.match(html,/Проверка/,edition);
     assert.match(html,/Мария/,edition);
   }
+});
+
+test("Table keeps the couple’s names but leaves portraits off both sizes of the catalogue print", async () => {
+  const { CollectionCard } = await import("../src/invitations/collection-card.tsx");
+  const cover = { first:scene.first, second:scene.second, date:scene.weddingDate, photos:[photo] };
+  for (const miniature of [false,true]) {
+    const html = renderToStaticMarkup(createElement(CollectionCard, { slug:"vashe-mesto", cover, miniature }));
+    assert.match(html,/data-invitation-cover="table"/);
+    assert.match(html,/Мария/);
+    assert.match(html,/Глеб/);
+    assert.doesNotMatch(html,/data-layer="strip"|my-test-cover|couple\.webp/);
+  }
+  const own = renderToStaticMarkup(createElement(InvitationCover, {
+    theme:"EDITORIAL", compact:true, partnerOneName:scene.first, partnerTwoName:scene.second,
+    weddingDate:scene.weddingDate, photo, photoComposer:{...defaultPhotoComposer,edition:"TABLE"},
+  }));
+  assert.match(own,/data-layer="strip"/);
 });
 
 test("Sea uses the chosen portrait and names instead of demo assets in compact covers", () => {

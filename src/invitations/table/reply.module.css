@@ -1,0 +1,287 @@
+/* A reply slip cut from the same paper as the place setting. The two
+   punched edges keep a constant pitch as questions change its height. */
+.paper {
+  --wine: #7c3023;
+  --theme-accent: var(--wine);
+  --theme-text: #3a3926;
+  --theme-muted: #514d37;
+  --theme-bg: #fffaf0;
+  --rule: #a19471;
+  width: min(96%, 34rem);
+  margin: 0 auto;
+  padding: clamp(29px, 8cqw, 40px) clamp(22px, 7cqw, 57px) clamp(32px, 9cqw, 48px);
+  position: relative;
+  isolation: isolate;
+  filter: drop-shadow(0 1px 1.5px #40210933) drop-shadow(5px 13px 15px #52321727);
+  color: var(--theme-text);
+  text-align: center;
+  font: 400 1rem/1.48 var(--sans);
+  overflow-wrap: anywhere;
+}
+.paper::before, .paper::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+}
+.paper::before {
+  inset: 0;
+  background: linear-gradient(118deg, #fffdf6, #fffaf0 40%, #f9f1e0);
+  mask:
+    linear-gradient(#000 0 0) center / 100% calc(100% - 17px) no-repeat,
+    radial-gradient(ellipse at bottom, #000 68%, transparent 71%) top / 21px 10px round no-repeat,
+    radial-gradient(ellipse at top, #000 68%, transparent 71%) bottom / 21px 10px round no-repeat;
+}
+.paper::after { inset: 16px 10px; border: 1px solid #7c30234d; }
+.olive { display: block; width: clamp(67px, 19cqw, 84px); margin: auto; color: #62663f; fill: currentColor; }
+.paper > h2 {
+  color: var(--wine);
+  font: italic 400 clamp(2.15rem, 9.6cqw, 3.2rem)/1.14 var(--serif);
+  text-wrap: balance;
+  margin: 10px auto 0;
+}
+.paper [data-rsvp-hidden] { margin: 10px auto; font-size: 1rem; }
+.sheet {
+  margin: 18px auto 0;
+  min-width: 0;
+  container-type: inline-size;
+}
+.sheet :is(:global(.rsvp-form), :global(.rsvp-success)) {
+  margin: 0;
+  padding: 0;
+  background: none;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  color: inherit;
+  font: inherit;
+  text-align: center;
+}
+.sheet :global(.rsvp-step) { min-width: 0; gap: 20px; }
+.sheet :is(a, button, input, select, fieldset, legend, label) { min-width: 0; max-width: 100%; }
+.sheet :is(a, button, input, select) { color: inherit; font: inherit; scroll-margin-block: 80px; }
+.sheet :is(a, button, select, input[type="checkbox"]) { cursor: pointer; }
+.sheet :is(a, button, input, select):focus-visible {
+  outline: 2px solid var(--wine);
+  outline-offset: 3px;
+}
+.sheet :global(.rsvp-form) > [role="group"] { scroll-margin-block-start: 88px; }
+.sheet :global(.rsvp-form) > [role="group"] p {
+  font: italic 400 clamp(1.5rem, 7.5cqi, 2rem)/1.2 var(--serif);
+  color: var(--wine);
+}
+.sheet [role="group"]:has([aria-valuenow="1"]) p,
+.sheet [role="group"]:has([aria-valuenow="1"][aria-valuemax="1"]) { display: none; }
+.sheet :global(.rsvp-progress) { width: fit-content; margin: auto; gap: 11px; }
+.sheet :global(.rsvp-progress) i {
+  width: 7px;
+  height: 7px;
+  border-radius: 0;
+  transform: rotate(45deg);
+  background: none;
+  border: 1px solid var(--wine);
+}
+.sheet :global(.rsvp-progress) :global(.is-active) { background: var(--wine); }
+
+/* Check the china directly on a named invitation. */
+.sheet .guestList { margin: 0; padding: 0; border: 0; width: 100%; }
+.guestList legend { width: 100%; padding: 0; text-align: center; text-wrap: balance; }
+.places { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 16px 0 12px; }
+.sheet .seat { position: relative; align-content: start; justify-items: center; gap: 8px; cursor: pointer; }
+.seat input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; }
+.seat:has(input:focus-visible) { outline: 2px solid var(--wine); outline-offset: 3px; }
+.plate {
+  display: grid;
+  place-items: center;
+  width: min(100%, 8.5rem);
+  aspect-ratio: 1;
+  background: url(/invitations/table/plate.webp) center / contain no-repeat;
+  filter: drop-shadow(1px 2px 2px #4e320b30) drop-shadow(3px 6px 6px #4e320b20);
+  pointer-events: none;
+}
+.plate svg { width: 54%; color: var(--wine); }
+.plate path:last-child, .seat input:checked + .plate path:first-child { opacity: 0; }
+.seat input:checked + .plate path:last-child { opacity: 1; }
+.sheet .seat .name {
+  font: italic 400 clamp(1.45rem, 7.7cqi, 2.1rem)/1.18 var(--serif);
+  color: var(--theme-text);
+  max-width: 100%;
+}
+.sheet .seat input:checked ~ .name { color: var(--wine); }
+.places[data-long] { grid-template-columns: minmax(0, 1fr); }
+.places[data-long] .seat { grid-template-columns: 29% minmax(0, 1fr); align-items: center; }
+.places[data-long] .seat .name { font-size: 1.3rem; text-align: left; justify-self: start; text-wrap: balance; }
+.sheet .decline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 46px;
+  cursor: pointer;
+}
+.decline input { margin: 0; flex: none; width: 19px; height: 19px; accent-color: var(--wine); }
+
+/* The single invitation, menu and extra questions are lines on the same slip. */
+.sheet :global(.rsvp-partner-menu) { background: none; padding: 0; border: none; }
+.sheet :is(:global(.personal-rsvp-copy), :global(.rsvp-partner-menu) > strong) {
+  font: italic 400 clamp(1.4rem, 7.7cqi, 1.9rem)/1.2 var(--serif);
+  color: var(--wine);
+  margin: 0;
+}
+.sheet :global(.rsvp-step) > label,
+.sheet :global(.rsvp-partner-menu) label { text-align: left; gap: 2px; }
+.sheet :global(.rsvp-form) label > span,
+.sheet :global(.rsvp-form) legend,
+.sheet :global(.rsvp-form) :global(.rsvp-question) {
+  letter-spacing: normal;
+  font: inherit;
+  color: var(--theme-text);
+}
+.sheet :global(.rsvp-form) :global(.rsvp-question) { text-align: center !important; }
+.sheet :global(.rsvp-form) input:not([type="checkbox"]),
+.sheet [data-rsvp-selection] {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  font: inherit;
+  font-size: max(1rem, 16px);
+  color: var(--wine);
+  border: none;
+  border-radius: 0;
+  border-bottom: 1px solid var(--rule);
+  padding: 10px 0;
+  background: transparent;
+}
+.sheet input::placeholder { color: #72694f; opacity: 1; }
+.sheet :global(.rsvp-form) [data-rsvp-selection] { position: relative; padding-right: 28px; color: var(--wine); }
+.sheet [data-rsvp-selection]::after {
+  content: "";
+  position: absolute;
+  right: 7px;
+  top: calc(50% - 7px);
+  width: 10px;
+  height: 10px;
+  border: solid var(--wine);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+.sheet [data-rsvp-selection] select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.sheet [data-rsvp-selection]:has(:focus-visible) { outline: 2px solid var(--wine); outline-offset: 3px; }
+.sheet :is(:global(.rsvp-options), :global(.rsvp-status)) {
+  display: grid;
+  gap: 0 14px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sheet :global(.rsvp-options) legend { margin-bottom: 9px; text-align: left; }
+.sheet :is(:global(.rsvp-options), :global(.rsvp-status)) button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font: inherit;
+  text-align: left;
+  border: none;
+  border-bottom: 1px solid #a194715e;
+  border-radius: 0;
+  min-height: 48px;
+  padding: 8px 0;
+  color: inherit;
+  background: none;
+}
+.sheet button[aria-pressed] svg { display: none; }
+.sheet button[aria-pressed]::before {
+  content: "";
+  flex: none;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+}
+.sheet :global(.rsvp-options):not(:global(.rsvp-transport)) button::before { border-radius: 1px; }
+.sheet :global(.rsvp-step) button[aria-pressed="true"] { color: var(--wine); }
+.sheet button[aria-pressed="true"]::before {
+  background: var(--wine);
+  border-color: var(--wine);
+  box-shadow: inset 0 0 0 3px #fffaf0;
+}
+.sheet :global(.rsvp-navigation) { justify-content: center; flex-wrap: wrap; gap: 7px; }
+.sheet :global(.rsvp-navigation) button,
+.sheet :global(.rsvp-form) > button,
+.sheet :global(.rsvp-success) :is(a,button),
+.sheet :global(.rsvp-partner-menu) > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 46px;
+  padding: 9px 10px;
+  white-space: normal;
+  font: inherit;
+  color: var(--wine);
+  background: none;
+  border: none;
+  border-radius: 0;
+  text-decoration: underline;
+  text-underline-offset: .26em;
+}
+.sheet :global(.rsvp-navigation) button:last-child {
+  min-width: min(13rem, 100%);
+  padding: 12px 19px;
+  color: #fffdf6;
+  background: var(--wine);
+  border: 1px solid var(--wine);
+  outline: 1px solid #fffdf668;
+  outline-offset: -5px;
+  text-decoration: none;
+}
+.sheet :global(.rsvp-navigation) button:last-child:focus-visible { outline: 2px solid var(--wine); outline-offset: 3px; }
+.sheet :global(.rsvp-navigation) button:disabled { opacity: 1; cursor: default; background: #726856; border-color: transparent; }
+.sheet :global(.rsvp-error) { color: #8d2921 !important; font-size: 1rem; }
+
+/* An accepted reply lights the table. Declines never receive a reservation. */
+.sheet .receipt { scroll-margin-block: 72px; }
+.sheet .receipt p { font: italic 400 clamp(1.4rem, 7cqi, 2rem)/1.28 var(--serif); margin: 0; text-wrap: balance; }
+.candlelight {
+  width: min(100%, 22rem);
+  aspect-ratio: 4 / 3;
+  position: relative;
+  margin: 0 auto 18px;
+  background: #3a3926 url(/invitations/table/supper.webp) center / cover no-repeat;
+}
+.candlelight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse, #ffc55963, transparent 70%);
+  mix-blend-mode: screen;
+  opacity: .24;
+}
+.sheet :global(.rsvp-success) { margin-top: 16px; }
+.sheet :global(.rsvp-success) strong { font: 400 1.28rem/1.3 var(--serif); }
+.sheet :global(.rsvp-success-tools) { padding: 0; border: none; background: none; margin-block: 0; }
+.sheet :global(.rsvp-success-tools) > div { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.sheet :global(.rsvp-success-tools) input { padding: 10px; background: #fffdf6; }
+.sheet :global(.rsvp-success-tools) :is(a,button) { font-size: 1rem; }
+@container (min-width: 280px) {
+  .sheet :global(.rsvp-status) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container (min-width: 395px) {
+  .sheet :global(.rsvp-options):not(:global(.rsvp-transport)) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seat input:checked + .plate path:last-child { animation: sign .45s ease-out; }
+  .candlelight { animation: illuminate 1.45s ease-out; }
+  .candlelight::after { animation: glow 1.65s ease-out; }
+}
+@keyframes sign {
+  from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+  to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+}
+@keyframes illuminate { from { filter: brightness(.48) saturate(.72); } }
+@keyframes glow { 0% { opacity: 0; } 45% { opacity: .95; } }
+@media (forced-colors: active) {
+  .paper { filter: none; }
+  .sheet .seat input { opacity: 1; width: 22px; height: 22px; }
+  .sheet [data-rsvp-selection] select { position: static; opacity: 1; }
+  .sheet [data-rsvp-selection] span, .sheet [data-rsvp-selection]::after { display: none; }
+  .sheet button[aria-pressed="true"]::before { background: Highlight; forced-color-adjust: none; }
+}

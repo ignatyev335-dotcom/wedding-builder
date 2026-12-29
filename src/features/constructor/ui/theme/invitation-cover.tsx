@@ -2,6 +2,7 @@ import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
+import { TableCard } from "@/invitations/table/card";
 import { VowCard } from "@/invitations/vow/card";
 import { KadrCard } from "@/invitations/kadr/card";
 import { KeepsakeCard } from "@/invitations/keepsakes/cover";
@@ -167,6 +168,11 @@ export function InvitationCover({
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "MINIMAL" || isCanvas(photoComposer?.edition))) return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "TABLE") {
+    const crop = photoComposer.cropMobile ?? photoComposer.cropDesktop;
+    return <TableCard layout={templateLayout} first={first} second={second}
+      photos={[mobilePhoto || image]} crops={crop ? [crop] : undefined}/>;
+  }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "VOW") {
     return <VowCard layout={templateLayout} first={first} second={second}
       photos={[image,...stripPhotos??[]]} crops={photoComposer.stripCrops}/>;

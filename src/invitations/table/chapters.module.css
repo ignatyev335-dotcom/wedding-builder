@@ -1,0 +1,451 @@
+/* Each setting owns its light and edge. Changing the order never divides an object. */
+.chapter {
+  --side: clamp(18px, 6cqw, 74px);
+  --paper-lift: 1px 2px 3px #44270820, 5px 12px 22px -9px #4229124d, 12px 36px 46px -38px #371b0c52;
+  --small-caps: 500 clamp(.8rem, 1.65cqw, .97rem)/1.46 var(--sans);
+  --body: 400 clamp(1.15rem, 4.9cqw, 1.48rem)/1.44 var(--serif);
+  --detail: 400 clamp(1rem, 2cqw, 1.15rem)/1.53 var(--sans);
+  --title: 400 clamp(2.28rem, 10.1cqw, 4.45rem)/1.08 var(--serif);
+  font: var(--body);
+  padding: clamp(48px, 11cqw, 106px) var(--side);
+  text-align: center;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  hyphens: manual;
+}
+.chapter :where(h1,h2,h3) { margin: 0; font: var(--title); letter-spacing: -.03em; text-wrap: balance; }
+.chapter :where(p,ul) { margin: 0; white-space: pre-line; text-wrap: pretty; }
+.chapter :where(a,summary,button) { color: inherit; text-underline-offset: .21em; cursor: pointer; touch-action: manipulation; }
+.chapter :where(a,summary,button):focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+.chapter :where(img) { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* An unfolded vista: photograph on the front, seal pinning the address beneath. */
+.venue { --theme-accent: var(--wine); padding: clamp(16px, 5cqw, 68px) 0 clamp(30px, 7cqw, 86px); }
+.postcard { position: relative; }
+.view {
+  width: 100%;
+  aspect-ratio: 1.32;
+  position: relative;
+  box-shadow: var(--paper-lift);
+  border-block: clamp(5px, 1.1cqw, 9px) solid #fffef9;
+}
+.view::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 1px 4px #1a170c33; pointer-events: none; }
+.address {
+  --seal: clamp(65px, 19cqw, 94px);
+  width: min(91%, 600px);
+  margin: 0 auto;
+  padding: calc(var(--seal) * .64 + 9px) 5% clamp(28px, 7cqw, 58px);
+  position: relative;
+  background: linear-gradient(117deg, #fffdfa 2%, #fffef6 28%, #eee6d4 100%);
+  box-shadow: var(--paper-lift);
+}
+.address::before {
+  content: "";
+  position: absolute;
+  width: var(--seal);
+  aspect-ratio: 1;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  background: url("/invitations/table/seal.webp") center / contain no-repeat;
+  filter: drop-shadow(2px 3px 2px #3a150b3b);
+  pointer-events: none;
+}
+.view + .address { margin-top: max(-70px, -13cqw); }
+.address:only-child { margin-top: calc(var(--seal) * .5); }
+.address h2, .callingCard h2 {
+  font: var(--small-caps);
+  text-transform: uppercase;
+  letter-spacing: .15em;
+  text-indent: .15em;
+  color: var(--wine);
+}
+.address h3 { font: 400 clamp(2rem, 8.5cqw, 3.6rem)/1.09 var(--serif); margin-top: .5em; }
+.address p { max-width: 35ch; margin: .95em auto 0; font: var(--detail); }
+.venue .address [data-layer=action] a[data-map-route] {
+  margin: 1.25em auto 0;
+  font: 500 clamp(.94rem, 2cqw, 1.07rem)/1.4 var(--sans);
+  border-radius: 2px;
+  min-height: 50px;
+  padding: .8em 1em;
+  color: #fffdf6;
+  background: var(--wine);
+}
+.venue .address [data-layer=action] a[data-map-route]:focus-visible { outline-color: var(--wine); }
+
+/* The time lives on the stub. Perforations follow the tear, even with no address. */
+.departure { padding-block: clamp(30px, 6cqw, 72px) clamp(55px, 13cqw, 128px); }
+.ticket {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  filter: drop-shadow(1px 2px 1px #3215072b) drop-shadow(5px 9px 10px #38230f29);
+  width: min(100%, 870px);
+  margin: 0 auto;
+}
+.stub, .pickup { padding: clamp(22px, 6cqw, 38px); }
+.stub {
+  position: relative;
+  color: #fffaf0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .45em 1em;
+  flex-wrap: wrap;
+  background: linear-gradient(100deg, #797849, #494b32 78%);
+  border-block-start: 5px double #f5efd28a;
+}
+.stub:not(:only-child) { mask-image: radial-gradient(circle at 0 100%, transparent 8px, #000 9px), radial-gradient(circle at 100% 100%, transparent 8px, #000 9px); mask-composite: intersect; }
+.stub h2 { max-width: 100%; font: var(--small-caps); letter-spacing: .15em; text-transform: uppercase; }
+.stub time { max-width: 100%; font: italic 400 clamp(2.1rem, 9.5cqw, 4rem)/1 var(--serif); font-variant-numeric: lining-nums; }
+.pickup {
+  color: var(--ink);
+  background: linear-gradient(104deg, #fffdf5, #f8f2e7);
+  border-block-start: 1px dashed #716647a1;
+  mask-image: radial-gradient(circle at 0 0, transparent 8px, #000 9px), radial-gradient(circle at 100% 0, transparent 8px, #000 9px);
+  mask-composite: intersect;
+  text-align: left;
+  font: var(--detail);
+}
+.station { font: 400 clamp(1.48rem, 6cqw, 2rem)/1.24 var(--serif); }
+.station + p { margin-top: .58em; }
+
+/* The alpha and neutral relief of each cut come from the same satin render.
+   Dye stays live. Cast shadows belong to the silhouette, not the rectangular file. */
+.fabric { padding-block: clamp(65px, 15cqw, 142px) clamp(24px, 7cqw, 86px); }
+.wardrobe { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: clamp(28px, 7cqw, 78px); }
+.palette p { margin: .8em auto 0; max-width: 27ch; }
+.silks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  margin: clamp(18px, 5cqw, 32px) auto 0;
+  max-width: 542px;
+}
+.silks span {
+  --cut: url("/invitations/table/silk-1.webp");
+  flex: 0 0 min(28%, 138px);
+  aspect-ratio: 2/3;
+  transform-origin: 50% 10%;
+  transform: rotate(4deg);
+  filter: drop-shadow(.8px 1px .8px #2c120e52) drop-shadow(3px 5px 4px #34210b32);
+}
+.silks span:nth-child(3n+2) { --cut: url("/invitations/table/silk-2.webp"); transform: translateY(3%) rotate(-3deg); }
+.silks span:nth-child(3n) { --cut: url("/invitations/table/silk-3.webp"); transform: rotate(1deg); }
+.silks:has(> :nth-child(4)) span { flex-basis: min(25%, 132px); }
+.silks:has(> :nth-child(5):last-child) span { flex-basis: 21%; margin-inline: -.5%; }
+.silks:has(> :nth-child(6):last-child) span { flex-basis: 28%; }
+.silks i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  mask: var(--cut) center / contain no-repeat;
+  background: var(--cut) center / contain no-repeat;
+  background-blend-mode: hard-light;
+}
+.outfits { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(20px, 4cqw, 44px) 5%; }
+.outfits figure { width: min(46%, 260px); position: relative; aspect-ratio: 3/4; margin: 0; box-shadow: var(--paper-lift); }
+.outfits figure:only-child { width: min(80%, 304px); }
+.outfits figure:nth-child(2n) { margin-top: 11%; }
+.outfits figure::before {
+  content: "";
+  position: absolute;
+  width: 26%;
+  height: clamp(13px, 3.8cqw, 22px);
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -55%) rotate(5deg);
+  box-shadow: 0 1px 0 #53330d1a;
+  background: repeating-linear-gradient(110deg, #c0ae8336 0 .6px, transparent .6px 2px), #e5d7b6c7;
+  pointer-events: none;
+}
+.outfits figure:nth-child(2n)::before { transform: translate(-50%, -50%) rotate(-4deg); }
+
+/* Cropped at the outer edges of the photograph, never stretched with the story. */
+.album { padding-inline: var(--side); }
+.memories { display: grid; justify-items: center; align-items: center; grid-template-columns: minmax(0, 1fr); gap: 1.35em; }
+.memories h2 { color: var(--wine); font-style: italic; }
+.memories [data-story] { font: var(--body); max-width: 38ch; text-align: left; }
+.memories:not(:has(.stack)) [data-story] { font-size: 1.1em; }
+.stack { width: 100%; position: relative; isolation: isolate; }
+.prints { padding-top: 8%; position: relative; isolation: isolate; touch-action: pan-y pinch-zoom; }
+.prints::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: auto;
+  width: 114%;
+  aspect-ratio: 1;
+  top: 0;
+  left: -7%;
+  background: url("/invitations/table/album.webp") center / cover no-repeat;
+  mask: linear-gradient(transparent, #000 14%, #000 85%, transparent);
+  pointer-events: none;
+}
+.print {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  width: 72%;
+  background: transparent;
+  padding: 2.5% 2.5% 4.5%;
+  border: none;
+  border-radius: 0;
+  margin: 0 auto;
+  transform: rotate(-2.2deg);
+  cursor: zoom-in;
+}
+.print::after, .print[data-stack]::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #fffcf2;
+  box-shadow: var(--paper-lift);
+  pointer-events: none;
+}
+.print[data-stack]::before {
+  z-index: -2;
+  transform: rotate(7deg);
+  background: #fdfcf4;
+  box-shadow: 2px 5px 13px #41200a3d;
+}
+.print img[data-story-frame] { width: 100%; height: auto; aspect-ratio: 4/5; position: relative; object-fit: cover; }
+.arrows { margin: clamp(24px, 5cqw, 42px) auto 0; display: flex; align-items: center; justify-content: center; gap: 16px; }
+.arrows span { font: italic 400 clamp(1.12rem, 4.4cqw, 1.44rem)/1 var(--serif); font-variant-numeric: lining-nums tabular-nums; min-width: 3.4em; }
+.arrows button, .viewer > button {
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 0;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  background: none;
+}
+.arrows button svg, .viewer > button svg { width: 31px; height: 31px; stroke-width: 1.15; }
+.viewer { position: fixed; inset: 0; margin: auto; padding: 0; color: #fff9ee; background: transparent; border: 0; width: min(96vw, 1280px); }
+.viewer::backdrop { background: #17180ffa; }
+.viewer > button { margin-left: auto; }
+.viewer img { display: block; width: 100%; height: calc(92dvh - 124px); object-fit: contain; }
+.viewer .arrows { margin-top: 10px; }
+@media (prefers-reduced-motion: no-preference) {
+  .print img[data-story-frame]:not([data-preview]) { animation: freshPrint .34s cubic-bezier(.15,.64,.2,1) both; }
+  .arrows button:hover svg { transform: scale(1.12); }
+}
+@keyframes freshPrint { from { transform: translate(2%, 1.5%) rotate(1.5deg); } }
+
+/* A spoken toast between the photo prints and the coordinator's carte de visite. */
+.toast { padding-block: clamp(42px, 10cqw, 108px); }
+.wishes { max-width: 860px; margin: auto; }
+.coupes { display: block; width: clamp(86px, 24cqw, 142px); margin: 0 auto .65em; color: var(--wine); }
+.wishes h2 { font-size: clamp(2.1rem, 9.5cqw, 3.9rem); }
+.wishes [data-layer=copy] { max-width: 36ch; margin: 1.15em auto 0; }
+.wishes p + p, .wishes ul:not(:first-child) { margin-top: .9em; }
+.wishes ul { list-style-type: none; padding: 0; color: var(--wine); }
+.wishes li + li { margin-top: .3em; }
+.wishes a { display: inline-block; padding: .5em 0; min-height: 44px; text-decoration: underline; }
+
+/* An oval miniature and engraved telephone and correspondence marks. */
+.host { padding-block: clamp(26px, 6cqw, 74px) clamp(32px, 7cqw, 84px); }
+.callingCard { width: min(100%, 790px); margin-inline: auto; }
+.portrait {
+  width: min(47%, 218px);
+  aspect-ratio: 4/5;
+  margin: 0 auto 1.5em;
+  padding: clamp(5px, 1.6cqw, 9px);
+  border-radius: 50%;
+  border: 1px solid #948358;
+  box-shadow: inset 0 0 0 2px #fffbee, inset 0 0 0 3px #a890678a, var(--paper-lift);
+  background: #fffcf1;
+}
+.portrait img { border-radius: inherit; }
+.callingCard h3 { margin-top: .3em; font-style: italic; }
+.callingCard p { margin-top: .5em; }
+.callingCard .contact[data-contact-actions] { font: var(--detail); margin-top: 1em; gap: 1.2em; }
+.callingCard .contact[data-contact-actions] > :is(a,button) {
+  color: var(--wine);
+  border: 1px solid #7c30235c;
+  box-shadow: inset 0 0 0 3px #fffef491, inset 0 0 0 4px #a6926847;
+}
+
+/* Alternating paper faces turn the list itself into the folds. No artwork
+   changes shape when an answer opens or when another item is inserted. */
+.folds { padding-bottom: clamp(64px, 15cqw, 138px); }
+.accordion { max-width: 850px; margin-inline: auto; }
+.accordion h2 { margin: 0 auto .8em; max-width: 14ch; font-style: italic; }
+.paper { text-align: left; box-shadow: var(--paper-lift); }
+.paper details {
+  background: linear-gradient(175deg, #fffdf6, #f8f6ea 75%, #f2ecdc);
+  border-top: 1px solid #fffffa;
+}
+.paper details:nth-child(even) {
+  background: linear-gradient(178deg, #e0d9c7, #efeada 23%, #f7f3e7 88%, #fbfaf1);
+  border-top-color: #54330c15;
+}
+.paper summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  padding: 1.12em clamp(18px, 5cqw, 49px);
+  gap: 1em;
+  font: 400 clamp(1.25rem, 5.3cqw, 1.75rem)/1.3 var(--serif);
+  list-style: none;
+  text-wrap: pretty;
+}
+.paper summary:focus-visible { outline-offset: -4px; }
+.paper summary::-webkit-details-marker { display: none; }
+.paper summary::after {
+  content: "";
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-right: 1.5px solid var(--wine);
+  border-bottom: 1.5px solid var(--wine);
+  transform: translateY(-3px) rotate(45deg);
+}
+.paper details[open] summary::after { transform: translateY(3px) rotate(225deg); }
+.paper details[open] summary { color: var(--wine); }
+.paper details p { padding: 0 clamp(18px, 5cqw, 49px) 1.75em; font: var(--detail); max-width: 65ch; }
+
+/* Dark olive linen at sunset. Each numeral and label share a fixed centre line. */
+.dusk {
+  padding: clamp(53px, 12cqw, 115px) 3.2%;
+  color: #fff7dc;
+  background:
+    linear-gradient(105deg, #28290d0d, #dcc89813 25%, #0000000c 46%, transparent 76%),
+    repeating-linear-gradient(3deg, transparent 0 1px, #f7deb007 1px 2px),
+    repeating-linear-gradient(91deg, transparent 0 2px, #18170e12 2px 3px),
+    #343720;
+  box-shadow: inset 0 2px 3px #110f0930;
+}
+.dusk::before {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  inset: clamp(10px, 2cqw, 19px) 0;
+  border-block: 1px dashed #e2d29a70;
+}
+.count { width: min(100%, 836px); margin: auto; }
+.count h2 {
+  font: italic 400 clamp(1.8rem, 8.3cqw, 3.8rem)/1.22 var(--serif);
+  margin: 0 auto .85em;
+}
+.lamps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.lamps > div {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1.12em auto;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: .21em;
+  font: 400 clamp(1.75rem, 9.6cqw, 5.45rem)/1 var(--serif);
+}
+.lamps > div + div::before {
+  content: "";
+  position: absolute;
+  top: .56em;
+  left: 0;
+  width: .075em;
+  aspect-ratio: 1;
+  background: #dfc789;
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+.lamps strong, .lamps span { display: block; width: 100%; margin: 0; text-align: center; white-space: nowrap; }
+.lamps strong { font-weight: 400; font-variant-numeric: tabular-nums lining-nums; }
+.lamps [data-digits="4"] { font-size: .76em; }
+.lamps [data-digits="5"] { font-size: .58em; }
+.lamps span { font: 400 clamp(.875rem, 3.65cqw, 1.17rem)/1.4 var(--sans); color: #f5e5bb; }
+
+/* An independent morning-after portrait; the photograph and the album are optional. */
+.after {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  gap: clamp(40px, 9cqw, 83px);
+  padding-block: clamp(76px, 19cqw, 150px) clamp(45px, 9cqw, 92px);
+}
+.gratitude { display: grid; gap: clamp(36px, 9cqw, 74px); grid-template-columns: minmax(0, 1fr); align-items: center; }
+.wedding {
+  width: min(96%, 465px);
+  margin: auto;
+  background: #fffff7;
+  box-shadow: var(--paper-lift);
+  transform: rotate(-1.75deg);
+  padding: clamp(8px, 2.4cqw, 16px);
+}
+.wedding img { height: auto; max-height: 69svh; }
+.note { max-width: 38ch; margin-inline: auto; }
+.note h1 { font-size: clamp(3rem, 13cqw, 5.7rem); font-style: italic; color: var(--wine); }
+.note p { margin: 1em auto 0; }
+.note > a, .note summary {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 50px;
+  padding: .85em 1.75em;
+  margin-top: 1.35em;
+  color: #fffdf7;
+  background: var(--wine);
+  text-decoration: none;
+  font: var(--detail);
+}
+.note > a:focus-visible, .note summary:focus-visible { outline-color: var(--ink); }
+.note summary::-webkit-details-marker { display: none; }
+.note details[open] > span {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 1em 4%;
+  margin-top: 1.4em;
+}
+.note details img { width: 48%; height: auto; box-shadow: var(--paper-lift); }
+.signature { display: block; margin-inline: auto; font: 400 .93rem/1.5 var(--sans); }
+
+@container (width >= 760px) {
+  .chapter { --title: 400 clamp(2.9rem, 5.95cqw, 4.7rem)/1.1 var(--serif); }
+  .venue { padding-inline: var(--side); }
+  .postcard:has(.view) { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: center; }
+  .view { border: 9px solid #fffef9; aspect-ratio: 1.06; transform: rotate(-2.2deg); }
+  .view + .address { margin: 3em 0 0 -12%; width: auto; transform: rotate(1.5deg); padding-inline: 8%; }
+  .address h3 { font-size: clamp(2.1rem, 4.3cqw, 3.7rem); }
+  .stub { flex-direction: column; padding: 1.3em 1em; }
+  .ticket:has(.pickup) { grid-template-columns: minmax(0, 32%) minmax(0, 1fr); }
+  .stub:not(:only-child) { mask-image: radial-gradient(circle at 100% 0, transparent 11px, #000 12px), radial-gradient(circle at 100% 100%, transparent 11px, #000 12px); }
+  .pickup {
+    display: grid;
+    align-content: center;
+    border-block-start: 0;
+    border-inline-start: 1px dashed #716647a1;
+    mask-image: radial-gradient(circle at 0 0, transparent 11px, #000 12px), radial-gradient(circle at 0 100%, transparent 11px, #000 12px);
+  }
+  .wardrobe:has(.outfits) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); gap: 4.5cqw; }
+  .wardrobe h2 { font-size: clamp(2.7rem, 5.75cqw, 4.4rem); }
+  .memories:has(.stack):has([data-story]) {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    gap: 1em 6cqw;
+    grid-template-rows: auto auto;
+  }
+  .memories:has([data-story]) .stack { grid-area: 1 / 1 / 3 / 2; }
+  .memories:has([data-story]) .prints::before {
+    mask: linear-gradient(transparent, #000 14%, #000 85%, transparent),
+      linear-gradient(to right, transparent, #000 12%, #000 85%, transparent);
+    mask-composite: intersect;
+  }
+  .memories:not(:has([data-story])) .stack { max-width: 530px; }
+  .memories:not(:has([data-story])) .prints::before { mask: radial-gradient(ellipse at center, #000 48%, transparent 72%); }
+  .memories:has(.stack) h2 { text-align: left; justify-self: start; align-self: end; }
+  .memories:has(.stack) [data-story] { place-self: start; }
+  .memories:not(:has([data-story])) h2 { text-align: center; justify-self: center; }
+  .wishes { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 7%; align-items: center; }
+  .wishes [data-layer=copy] { margin: 0; text-align: left; }
+  .callingCard:has(.portrait) { display: grid; grid-template-columns: minmax(0, .65fr) minmax(0, 1fr); align-items: center; gap: 7%; }
+  .portrait { width: min(100%, 280px); margin: 0 auto; }
+  .callingCard:has(.portrait) h3 { font-size: clamp(2.8rem, 5.2cqw, 4rem); }
+  .accordion h2 { max-width: 100%; }
+  .gratitude:has(.wedding) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .wedding { width: 100%; }
+}

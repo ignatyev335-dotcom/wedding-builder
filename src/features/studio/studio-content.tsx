@@ -4,7 +4,7 @@ import {
   ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye,
   GripVertical, LockKeyhole, Heart, Mail, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
-import { designPreset, designOrder, separateCalendar } from "@/invitations/presets";
+import { designPreset, designOrder, separateCalendar, supportsGuestLetters } from "@/invitations/presets";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
 import type {
@@ -181,7 +181,7 @@ function StoryText({ v }: { v: Store }) {
     change={v.setStoryText} limit={storyLimit} rows={5} placeholder="Как вы познакомились? Что запомнилось с первой встречи?"/>;
 }
 
-function VowIntro({ v, go }: { v: Store; go: View["go"] }) {
+function GuestIntro({ v, go }: { v: Store; go: View["go"] }) {
   const composer = v.photoComposer;
   if (!composer) return null;
   const story = !!composer.vowStoryIntro;
@@ -229,13 +229,13 @@ function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
 }) {
   switch (code) {
     case "WELCOME":
-      return v.currentTheme === "EDITORIAL" && v.photoComposer?.edition === "VOW"
-        ? <VowIntro v={v} go={go}/> : <InvitationText v={v}/>;
+      return v.currentTheme === "EDITORIAL" && supportsGuestLetters(v.photoComposer?.edition)
+        ? <GuestIntro v={v} go={go}/> : <InvitationText v={v}/>;
     case "GALLERY":
       return <>
         {v.currentTheme === "EDITORIAL" && <StoryText v={v}/>}
-        {v.currentTheme === "EDITORIAL" && v.photoComposer?.edition === "VOW" &&
-          <p className={s.caption}>{v.photoComposer.vowStoryIntro && blockEnabled(v, "WELCOME") && blockEnabled(v, "GALLERY")
+        {v.currentTheme === "EDITORIAL" && supportsGuestLetters(v.photoComposer?.edition) &&
+          <p className={s.caption}>{v.photoComposer?.vowStoryIntro && blockEnabled(v, "WELCOME") && blockEnabled(v, "GALLERY")
             ? "Гости без личного письма прочитают историю в начале. Остальные увидят её здесь."
             : "Чтобы начать с истории, выберите Love Story в разделе «Приглашение»."}</p>}
         <Route click={() => go("media", "GALLERY")} icon={<ImagePlus size={18}/>}>

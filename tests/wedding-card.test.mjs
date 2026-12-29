@@ -274,6 +274,27 @@ test("Vow link cards render the stationery with and without a first portrait, ke
   }
 });
 
+test("Table link cards use the plate or the mobile portrait and never a gallery image or story", async () => {
+  const { weddingCard } = await import("@/features/wedding/server/og/card");
+  const crop = {x:.5,y:.35,zoom:1.2};
+  const source = inline(await picture(80,100));
+  for (const photo of [null,source]) {
+    const data = publish({
+      heroImageDesktop:null, heroImageMobile:photo, coverPhoto:null, galleryPhotos:[source], stripPhotos:[source],
+      storyText:"Private memories", photoComposer:{...defaultPhotoComposer,edition:"TABLE",cropMobile:crop,vowStoryIntro:true},
+    });
+    const card = weddingCard(site,data);
+    assert.equal(card.design,"vashe-mesto");
+    assert.equal(card.source,photo ?? "");
+    if (photo) assert.deepEqual(card.crop,crop);
+    assert.doesNotMatch(JSON.stringify(card),/Private memories/);
+    const response = await requestImage(await imageUrl());
+    assert.equal(response.status,200);
+    const image = await sharp(await response.arrayBuffer()).metadata();
+    assert.deepEqual([image.width,image.height],[1200,630]);
+  }
+});
+
 test("fixed artwork uses the visible calendar even with a names-only cover", async () => {
   const data = publish();
   data.photoComposer.textMode = "NAMES";

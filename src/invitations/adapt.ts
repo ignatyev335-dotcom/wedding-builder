@@ -1,6 +1,6 @@
 import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
 import { defaultThanks, legacyThanks, cleanHeadings, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
-import { designOrder, designPreset, separateCalendar, timerTitle, vowOpensWithStory } from "@/invitations/presets";
+import { designOrder, designPreset, separateCalendar, timerTitle, opensWithStory, supportsGuestLetters } from "@/invitations/presets";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import type { coverSources } from "@/features/constructor/lib/cover-sources";
@@ -21,9 +21,9 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   const faq = d.faqItems.filter(item => current ? answered(item) : item.question.trim() || item.answer.trim()).map(({question,answer})=>({question,answer}));
   const wishes = current ? guestWishes(d) : { text:d.wishlistText, flowers:d.noFlowersEnabled ? d.noFlowersText : "", items:d.wishlistItems };
   const welcome = platform.greetingEnabled && !hidden?.includes("WELCOME");
-  const personal = !after && welcome && d.currentTheme === "EDITORIAL" && d.photoComposer?.edition === "VOW"
+  const personal = !after && welcome && d.currentTheme === "EDITORIAL" && supportsGuestLetters(d.photoComposer?.edition)
     ? guest?.personalLetter?.trim() : undefined;
-  const openWithStory = !after && !personal && vowOpensWithStory(d);
+  const openWithStory = !after && !personal && opensWithStory(d);
   const story = d.currentTheme === "EDITORIAL" && !after && !hidden?.includes("GALLERY") && !openWithStory
     ? d.storyText?.trim() : undefined;
   const visible: Record<StudioChapter, boolean> = {

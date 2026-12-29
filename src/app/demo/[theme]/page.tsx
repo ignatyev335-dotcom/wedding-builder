@@ -3,13 +3,13 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { DemoInvitation } from "./demo-invitation";
+import { DemoInvitation, type DemoOptions } from "./demo-invitation";
 import { visibleTheme } from "@/features/admin/server/template-layout";
 import { isFolkCollectionTheme, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import styles from "./page.module.css";
 import { FolkMusicSamples } from "./folk-music-samples";
 
-type Props = { params: Promise<{ theme: string }>; searchParams: Promise<{ cover?: string|string[] }> };
+type Props = { params: Promise<{ theme: string }>; searchParams: Promise<DemoOptions> };
 
 export function generateStaticParams() {
   return selectableEditorialThemes.map(({ slug }) => ({ theme: slug }));

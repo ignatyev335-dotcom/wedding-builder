@@ -1,5 +1,5 @@
 import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
-import { separateCalendar, vowOpensWithStory } from "@/invitations/presets";
+import { separateCalendar, opensWithStory } from "@/invitations/presets";
 import type { ContentBlockCode, WeddingBuilderData } from "@/entities/wedding/model";
 import { blockEnabled } from "./sections";
 
@@ -16,7 +16,7 @@ export function sectionNote(v: WeddingBuilderData, code: ContentBlockCode, previ
   }
   if (code === "GALLERY" && !v.galleryPhotos.length) {
     if (v.currentTheme !== "EDITORIAL") return "Появится с первым фото";
-    if (vowOpensWithStory(v)) return "Текст в начале приглашения";
+    if (opensWithStory(v)) return "Текст в начале приглашения";
     if (!v.storyText?.trim()) return "Добавьте фото или напишите историю";
   }
   if (code === "FAQ" && !v.faqItems.length) return "Появится с первым вопросом";
@@ -29,7 +29,7 @@ export function sectionNote(v: WeddingBuilderData, code: ContentBlockCode, previ
 
 export function sectionSummary(v: WeddingBuilderData, code: ContentBlockCode) {
   switch (code) {
-    case "WELCOME": return vowOpensWithStory(v) ? "Love Story для гостей без письма" : v.invitationText.trim() || "Добавьте обращение к гостям";
+    case "WELCOME": return opensWithStory(v) ? "Love Story для гостей без письма" : v.invitationText.trim() || "Добавьте обращение к гостям";
     case "GALLERY": return v.currentTheme === "EDITORIAL" && v.storyText?.trim()
       ? v.galleryPhotos.length ? "История и фото: " + v.galleryPhotos.length : "История без фото"
       : "Фотографий: " + v.galleryPhotos.length;

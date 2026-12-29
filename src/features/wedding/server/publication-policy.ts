@@ -4,7 +4,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { designPreset, separateCalendar, studioDefaults, vowOpensWithStory } from "@/invitations/presets";
+import { designPreset, separateCalendar, studioDefaults, opensWithStory } from "@/invitations/presets";
 import { cleanHeadings, galleryPositions, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber, coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
@@ -82,7 +82,7 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   if (composer && !stripPhotos) delete composer.stripCrops;
   if (composer && (composer.edition !== "VOW" || !data.heroImageDesktop && !data.coverPhoto && !data.heroImageMobile ||
       stripPhotos?.filter(Boolean).length !== 2)) delete composer.vowLines;
-  const storyIntro = vowOpensWithStory({ ...data, photoComposer: composer, storyText: story });
+  const storyIntro = opensWithStory({ ...data, photoComposer: composer, storyText: story });
   if (composer && !storyIntro) delete composer.vowStoryIntro;
   if (composer && composer.edition !== "FLASH") delete composer.flashEdition;
   if (composer && composer.edition !== "SEA") delete composer.seaEdition;
