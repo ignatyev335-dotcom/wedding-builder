@@ -13,6 +13,13 @@ export function initialOrder(edition?: string) {
   return [...(edition === "VOW" ? vowOrder : studioBlockOrder)];
 }
 
+// The story is authored once. For a guest with a letter it stays with the album.
+export function vowOpensWithStory(d: Pick<WeddingBuilderData, "currentTheme" | "photoComposer" | "storyText" | "hiddenBlocks" | "platformContent">) {
+  return d.currentTheme === "EDITORIAL" && d.photoComposer?.edition === "VOW" &&
+    !!d.photoComposer.vowStoryIntro && !!d.storyText?.trim() && d.platformContent.greetingEnabled &&
+    !d.hiddenBlocks?.includes("WELCOME") && !d.hiddenBlocks?.includes("GALLERY");
+}
+
 export function separateCalendar(v: Pick<Design,"currentTheme"|"photoComposer">) {
   if (v.currentTheme !== "EDITORIAL") return false;
   const edition = v.photoComposer?.edition;

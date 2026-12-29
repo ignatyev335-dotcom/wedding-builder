@@ -11,6 +11,7 @@ import {
   type TransportPreferenceCode,
 } from "@/entities/wedding/model";
 import { readAnswerHistory } from "@/features/guests/server/answer-history";
+import { readPersonalLetter } from "@/features/guests/server/personal-letter";
 
 type GuestRecord = {
   id: string;
@@ -30,6 +31,7 @@ type GuestRecord = {
   isCouple: boolean;
   partnerName: string | null;
   salutation?: string | null;
+  message?: string | null;
   attendanceChoice: string | null;
   tags: string;
   customAnswers: string;
@@ -41,6 +43,7 @@ export function toGuestResponse(
   guest: GuestRecord,
   slug: string,
   origin = "",
+  { includeLetter = false } = {},
 ): GuestResponse {
   let alcoholPreferences: AlcoholPreferenceCode[] = [];
 
@@ -90,6 +93,8 @@ export function toGuestResponse(
     isCouple: guest.isCouple,
     partnerName: guest.partnerName ?? "",
     salutation: guest.salutation ?? null,
+    // The builder and CSV export share this mapper. Only the owner API opts in.
+    ...(includeLetter && { personalLetter: readPersonalLetter(guest.message ?? null) }),
     attendanceChoice: coupleAttendanceCodes.includes(
       guest.attendanceChoice as CoupleAttendanceCode,
     )

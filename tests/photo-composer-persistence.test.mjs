@@ -242,8 +242,9 @@ test("Vow starts with blank stationery and preserves captions, crops and a custo
   const stripPhotos = ["/his.webp","/together.webp"];
   const stripCrops = [{x:0,y:.5},{x:.5,y:.5,zoom:2},{x:1,y:.3}];
   const vowLines = ["Я писала ему письмо","А я уже летел к ней"];
-  const photoComposer = {...draft.photoComposer,stripCrops,vowLines};
-  store.setState({heroImageDesktop:"/hers.webp",stripPhotos,photoComposer});
+  const photoComposer = {...draft.photoComposer,stripCrops,vowLines,vowStoryIntro:true};
+  const storyText = "Наше первое свидание было в кино.";
+  store.setState({heroImageDesktop:"/hers.webp",stripPhotos,photoComposer,storyText,invitationText:"Общее приглашение"});
   const payload = editorContent(store.getState());
   assert.equal((await save({...payload,photoComposer:{...photoComposer,vowLines:["x".repeat(vowLineLimit+1),""]}})).status,400);
   assert.equal((await save({...payload,stripPhotos:["/invitations/vow/groom.webp"]})).status,400);
@@ -254,6 +255,11 @@ test("Vow starts with blank stationery and preserves captions, crops and a custo
   assert.deepEqual(invitation(reopened).strip.map(item=>item.url),["/hers.webp",...stripPhotos]);
   assert.equal(invitation(reopened).strip[1].zoom,2);
   assert.equal(invitation(reopened).strip[2].position,"100% 30%");
+  assert.equal(reopened.photoComposer.vowStoryIntro,true);
+  assert.equal(reopened.invitationText,"");
+  assert.equal(invitation(reopened).message,storyText);
+  assert.equal(invitation(reopened).storyText,undefined);
+  assert.equal((await getWeddingBuilderData(row.id)).invitationText,"Общее приглашение");
   assert.deepEqual(invitation(reopened).vowLines,vowLines);
   assert.equal(invitation(reopened,true).vowLines,undefined);
   assert.equal(invitation(reopened,true).strip,undefined);
@@ -268,6 +274,8 @@ test("Vow starts with blank stationery and preserves captions, crops and a custo
     assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
     const other = await readPreviewInvitation(row.id);
     assert.equal(other.photoComposer.vowLines,undefined);
+    assert.equal(other.photoComposer.vowStoryIntro,undefined);
+    assert.equal(other.invitationText,"Общее приглашение");
     assert.deepEqual(other.blockOrder,reopened.blockOrder);
     assert.deepEqual(other.stripPhotos,edition==="KADR" ? stripPhotos : undefined);
   }

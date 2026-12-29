@@ -341,6 +341,8 @@ export type RsvpQuestionSettings = Record<RsvpQuestionKey, boolean> & {
   labels?: Partial<Record<RsvpLabelKey, string>>;
 };
 
+export const personalLetterLimit = 1000;
+
 export type GuestResponse = {
   id: string;
   name: string;
@@ -361,6 +363,7 @@ export type GuestResponse = {
   isCouple: boolean;
   partnerName: string;
   salutation?: string | null;
+  personalLetter?: string | null;
   attendanceChoice: CoupleAttendanceCode | null;
   tags: GuestTagCode[];
   customAnswers: Record<string, string>;
@@ -370,7 +373,7 @@ export type GuestResponse = {
 
 export type PersonalizedGuest = Pick<
   GuestResponse,
-  "id" | "name" | "status" | "isCouple" | "partnerName" | "salutation"
+  "id" | "name" | "status" | "isCouple" | "partnerName" | "salutation" | "personalLetter"
 > & {
   magicToken: string;
 };

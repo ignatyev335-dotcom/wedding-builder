@@ -5,6 +5,7 @@ import { cache } from "react";
 
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { afterWedding } from "@/features/constructor/ui/theme/invitation-time";
+import { readPersonalLetter } from "@/features/guests/server/personal-letter";
 import { cardMetadata, weddingCard } from "@/features/wedding/server/og/card";
 import {
   hasValidWeddingAccess, weddingAccessCookieName,
@@ -36,7 +37,7 @@ const readSite = cache(async (slug: string) => prisma.weddingSite.findUnique({
   },
 }));
 const readLive = cache(readPublishedInvitation);
-const readGuest = cache(async (siteId: string, token: Query["guest"]) => {
+const readGuest = cache(async (siteId: string, token: Query["guest"], withLetter: boolean) => {
   // null is the common link; undefined rejects a supplied but invalid token.
   if (token === undefined) return null;
   if (typeof token !== "string" || !token.trim()) return undefined;
@@ -44,7 +45,7 @@ const readGuest = cache(async (siteId: string, token: Query["guest"]) => {
     where: { magicToken: token, siteId },
     select: {
       id: true, name: true, status: true, isCouple: true, partnerName: true, salutation: true,
-      magicToken: true,
+      magicToken: true, message: withLetter,
     },
   }) ?? undefined;
 });
@@ -55,7 +56,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const site = await readSite((await params).slug);
   if (!site || site.status !== "PUBLISHED" || site.pinCode !== null || !site.publishedSnapshot) return privacy;
   const invitation = await readLive(site);
-  if (!invitation || await readGuest(site.id, query.guest) === undefined) return privacy;
+  if (!invitation || await readGuest(site.id, query.guest, false) === undefined) return privacy;
   const card = weddingCard(site, invitation);
   return card ? { ...privacy, ...cardMetadata(card) } : privacy;
 }
@@ -92,7 +93,12 @@ export default async function WeddingPage({ params, searchParams }: Props) {
   const invitation = await readLive(site);
   if (!invitation) notFound();
 
-  const guest = await readGuest(site.id, query.guest);
+  // Only request the letter for an unlocked VOW welcome, using the published
+  // chapter flags and the same transition as the invitation itself.
+  const withLetter = invitation.currentTheme === "EDITORIAL" && invitation.photoComposer?.edition === "VOW"
+    && invitation.platformContent.greetingEnabled && !invitation.hiddenBlocks?.includes("WELCOME")
+    && !invitation.postWeddingMode && !(invitation.postWeddingAutoEnabled && afterWedding(invitation.weddingDate));
+  const guest = await readGuest(site.id, query.guest, withLetter);
   if (guest === undefined) notFound();
 
   // Personal URLs and RSVP fields must not be sent to a third-party session recorder.
@@ -107,6 +113,7 @@ export default async function WeddingPage({ params, searchParams }: Props) {
       }}
       personalizedGuest={guest ? {
         id: guest.id, name: guest.name, status: guest.status, salutation: guest.salutation,
+        ...(withLetter && { personalLetter: readPersonalLetter(guest.message) }),
         isCouple: guest.isCouple, partnerName: guest.partnerName ?? "", magicToken: guest.magicToken,
       } : null}
     />

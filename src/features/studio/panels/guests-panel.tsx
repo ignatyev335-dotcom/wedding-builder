@@ -3,7 +3,7 @@
 import {
   ArrowDown, ArrowRight, ArrowUp, CalendarDays, Check, ChevronDown, ClipboardList, Download, Eye, Link2, List, Mail, Plus, RefreshCw, Trash2, UserRoundPlus, UsersRound,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 
 import type {
   AlcoholPreferenceCode,
@@ -16,7 +16,7 @@ import type {
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
 import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
-import { guestTagCodes } from "@/entities/wedding/model";
+import { guestTagCodes, personalLetterLimit } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import type { GuestSection } from "../sections";
 
@@ -183,7 +183,70 @@ function salutation(value: Address, names: string) {
   return value.mode === "custom" ? value.custom.trim() : value.mode+" "+names+"!";
 }
 
-function AddressEditor({value, names, change}: {value: Address; names: string; change: (address: Address)=>void}) {
+type GuestDraft = { address?: Address; letter?: string };
+type GuestChanges = { salutation?: string | null; personalLetter?: string | null };
+type LetterFields = {
+  value: string;
+  saved?: string | null;
+  warning?: string;
+  onChange: (text: string) => void;
+};
+
+// Letter bodies stay in this owner's panel, outside the shared studio store and exports.
+function splitGuestLetters(rows: GuestResponse[]) {
+  const letters: Record<string, string | null> = {};
+  const guests = rows.map(({personalLetter, ...guest}) => {
+    if (personalLetter !== undefined) letters[guest.id] = personalLetter;
+    return guest;
+  });
+  return { guests, letters };
+}
+
+function PersonalLetter({fields, greeting}: {fields: LetterFields; greeting: string}) {
+  const {value, saved, warning, onChange} = fields;
+  const text = value.trim();
+  const pending = text !== (saved ?? "");
+  const [open, setOpen] = useState(pending);
+  const id = useId();
+  return <div className={s.letter} data-written={!!text} data-guest-letter="">
+    <button className={s.letterToggle} type="button" aria-expanded={open} aria-controls={id}
+      onClick={() => setOpen(!open)}>
+      <Mail size={18} aria-hidden/>
+      <span>Личное письмо</span>
+      <span>{pending ? "Черновик" : saved ? open ? "Сохранено" : "Изменить" : "Необязательно"}</span>
+      <ChevronDown size={16} aria-hidden/>
+    </button>
+    <div id={id} hidden={!open}>
+      {open && <div className={s.letterBody}>
+        <p id={id+"-privacy"}>Письмо прочитает любой, у кого есть эта личная ссылка. Если оставить поле пустым, гость увидит общее вступление.</p>
+        <div className={s.letterField}>
+          <div className={s.letterBar}>
+            <label htmlFor={id+"-body"}>Текст личного письма</label>
+            <span id={id+"-limit"}>{value.length} / {personalLetterLimit}</span>
+          </div>
+          <textarea id={id+"-body"} maxLength={personalLetterLimit} rows={5} value={value}
+            aria-describedby={id+"-privacy "+id+"-limit"} autoComplete="off"
+            placeholder="Вспомните момент, который связывает вас с гостем…"
+            onChange={event => onChange(event.currentTarget.value)}/>
+          {saved && text && <button className={s.link} type="button" onClick={()=>onChange("")}>
+            <Trash2 size={15} aria-hidden/>Убрать письмо
+          </button>}
+          {pending && saved !== undefined && <button className={s.link} type="button"
+            onClick={()=>onChange(saved ?? "")}>Отменить правки</button>}
+        </div>
+        {text && <div className={s.letterPreview} aria-label="Предпросмотр письма" role="group">
+          {greeting && <strong>{greeting}</strong>}
+          <p>{text}</p>
+        </div>}
+      </div>}
+    </div>
+    {warning && (open || text) && <p className={s.letterAlert} role="status">{warning}</p>}
+  </div>;
+}
+
+function AddressEditor({value, names, change, letter}: {
+  value: Address; names: string; change: (address: Address)=>void; letter?: LetterFields;
+}) {
   const preview = salutation(value,names);
   return <div className={s.wide}>
     <label className={s.field}>Обращение в личном приглашении
@@ -198,6 +261,7 @@ function AddressEditor({value, names, change}: {value: Address; names: string; c
       <input required maxLength={120} value={value.custom} placeholder="Любимые мама и папа!"
         onChange={event=>change({...value,custom:event.target.value})}/>
     </label>}
+    {letter && <PersonalLetter fields={letter} greeting={preview ?? names}/>}
     {names && <p className={s.address}><span>В приглашении</span><strong>{preview ?? names}</strong></p>}
     {preview && preview.length>120 && <span role="alert">Сократите обращение до 120 символов.</span>}
   </div>;
@@ -236,7 +300,8 @@ function GuestReminder({ greeting, token, disabled }: { greeting: string; token:
   </div>;
 }
 
-function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, declinedView, copy, toggleTag, saveAddress }: {
+function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, declinedView, copy, toggleTag,
+  savedLetter, letterWarning, draft, changeDraft, saveDetails }: {
   guest: GuestResponse;
   linksReady: boolean;
   canRemind: boolean;
@@ -245,14 +310,22 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
   disabled: boolean;
   declinedView: boolean;
   copy: (share?:boolean) => void;
-  saveAddress: (text:string|null)=>void;
+  savedLetter?: string | null;
+  letterWarning?: string;
+  draft?: GuestDraft;
+  changeDraft: (patch: GuestDraft) => void;
+  saveDetails: (changes: GuestChanges) => void;
   toggleTag: (tag: GuestTagCode) => void;
 }) {
   const [expanded, setExpanded] = useState(false);
-  const [address,setAddress]=useState<Address>(guest.salutation ? {mode:"custom",custom:guest.salutation} : automaticAddress);
+  const address = draft?.address ?? (guest.salutation ? {mode:"custom",custom:guest.salutation} : automaticAddress);
+  const letter = draft?.letter ?? savedLetter ?? "";
+  const letterChanged = savedLetter !== undefined && letter.trim() !== (savedLetter ?? "");
   const names=[guest.name,guest.isCouple && guest.partnerName].filter(Boolean).join(" и ");
   const text=salutation(address,names);
-  const changed=text!==(guest.salutation??null);
+  const addressChanged = text !== (guest.salutation ?? null);
+  const changed = addressChanged || letterChanged;
+  const removing = letterChanged && !letter.trim();
   const reminderToken = canRemind && guest.status === "PENDING" ? guest.magicToken : null;
   const partner = guest.isCouple ? guest.partnerName : guest.plusOneName;
   const name = guest.name + (partner ? (guest.isCouple ? " и " : " + ") + partner : "");
@@ -264,7 +337,7 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
     : guest.isCouple ? "Придёт только " + (guest.attendanceChoice === "PRIMARY" ? guest.name : partner)
     : "Придёт";
   const tags = guest.tags ?? [];
-  const meta = [guest.phone,
+  const meta = [guest.phone, letterChanged ? "Черновик письма" : savedLetter ? "Есть письмо" : "",
     ...(expanded ? [] : tags.map((tag) => tagLabels[tag]))].filter(Boolean).join(" · ");
   const answers: [string, string][] = [];
   if (expanded) {
@@ -304,7 +377,7 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
           </span>
           <ChevronDown size={16} aria-hidden/>
         </button>
-        <button type="button" disabled={!linksReady || !guest.magicToken} data-guest-copy-link
+        <button type="button" disabled={!linksReady || !guest.magicToken || letterChanged} data-guest-copy-link
           className={s.copy} onClick={()=>copy()} aria-label={(copied ? "Скопировано" : "Скопировать ссылку") + ": " + name}
           title={linksReady ? "Скопировать личную ссылку" : "Ссылка доступна после публикации"}>
           {copied ? <Check size={17} aria-hidden/> : <Link2 size={17} aria-hidden/>}
@@ -321,10 +394,20 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
         {expanded && <div className={s.detail}>
           {reminderToken && <GuestReminder key={guest.salutation} token={reminderToken} disabled={changed || disabled}
             greeting={guest.salutation || names + ", здравствуйте!"}/>}
-          <AddressEditor value={address} names={names} change={setAddress}/>
+          <fieldset className={s.editDetails} disabled={disabled}>
+            <AddressEditor value={address} names={names} change={address=>changeDraft({address})}
+              letter={savedLetter !== undefined ? {
+                value:letter, saved:savedLetter, warning:letterWarning,
+                onChange:value=>changeDraft({letter:value === (savedLetter ?? "") ? undefined : value}),
+              } : undefined}/>
+          </fieldset>
+          {removing && <p className={s.letterAlert} role="status">После удаления по этой ссылке будет общее вступление.</p>}
           <div className={s.delivery}>
             {changed && <button type="button" className={s.primary} disabled={disabled || text==="" || (text?.length??0)>120}
-              onClick={()=>saveAddress(text)}>Сохранить обращение</button>}
+              onClick={()=>saveDetails({
+                ...(addressChanged && { salutation:text }),
+                ...(letterChanged && { personalLetter:letter.trim() || null }),
+              })}>{removing ? "Удалить письмо" : letterChanged ? "Сохранить письмо" : "Сохранить обращение"}</button>}
             <button type="button" className={s.primary} disabled={!linksReady || !guest.magicToken || changed || disabled}
               onClick={()=>copy(true)}>Отправить личную ссылку</button>
           </div>
@@ -343,16 +426,32 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
   );
 }
 
-export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanelProps) {
+export function GuestsPanel(props: GuestsPanelProps) {
+  const siteId = useWeddingStore(state=>state.siteId);
+  return <GuestDesk key={siteId} {...props}/>;
+}
+
+function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const {
     siteId, status, slug, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
-    moduleVisibility, platformContent, postWeddingMode, weddingDate,
+    moduleVisibility, platformContent, postWeddingMode, postWeddingAutoEnabled, weddingDate, currentTheme, photoComposer, hiddenBlocks,
     setRsvpQuestionSetting, setGuests, updateGuest,
   } = useWeddingStore();
   const linksReady = status === "PUBLISHED";
   const api = siteId && siteId !== "quiz-draft"
     ? "/api/wedding-sites/" + encodeURIComponent(siteId) + "/guests" : null;
   const [guestForm, setGuestForm] = useState<GuestFormState>(emptyGuestForm);
+  const [newLetter, setNewLetter] = useState("");
+  const [canManageLetters, setCanManageLetters] = useState(false);
+  const [letters, setLetters] = useState<Record<string, string | null>>({});
+  // Key edits by recipient so switching sections, filters or refreshing cannot move an unsaved letter.
+  const [drafts, setDrafts] = useState<Record<string, GuestDraft>>({});
+  const showLetters = canManageLetters && currentTheme === "EDITORIAL" && photoComposer?.edition === "VOW";
+  const thanks = postWeddingMode || (postWeddingAutoEnabled && afterWedding(weddingDate));
+  const letterWarning = !platformContent.greetingEnabled || hiddenBlocks?.includes("WELCOME")
+    ? "Раздел «Приглашение» скрыт. Чтобы гости увидели письмо, включите его в «Деталях» и обновите публикацию."
+    : thanks ? "Сейчас открывается страница благодарности. Письмо будет видно, если вы вернёте обычное приглашение."
+    : undefined;
   const [bulkGuests, setBulkGuests] = useState("");
   const [batch, setBatch] = useState(false);
   const [address,setAddress]=useState(automaticAddress);
@@ -424,10 +523,13 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       try {
         const response = await fetch(url, { signal: controller.signal, cache: "no-store" });
         if (!response.ok) throw new Error();
-        const data = (await response.json()) as { guests?: GuestResponse[] };
+        const data = (await response.json()) as { guests?: GuestResponse[]; canManageLetters?: boolean };
         if (!Array.isArray(data?.guests)) throw new Error();
         if (!controller.signal.aborted && useWeddingStore.getState().siteId === siteId) {
-          setGuests(data.guests);
+          const list = splitGuestLetters(data.guests);
+          setCanManageLetters(data.canManageLetters === true);
+          setLetters(list.letters);
+          setGuests(list.guests);
           setGuestLoadState("ready");
         }
       } catch {
@@ -464,6 +566,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
       }),
     } : {
       ...guestForm, salutation:greeting, phone: guestForm.phone.trim() || null,
+      ...(showLetters && newLetter.trim() && { personalLetter:newLetter.trim() }),
       partnerName: guestForm.isCouple ? guestForm.partnerName.trim() : null,
     };
     const sectionAtSubmit = sectionChanges.current;
@@ -480,15 +583,18 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         return;
       }
       if (useWeddingStore.getState().siteId !== siteId) return;
-      const created = result.guests ?? (result.guest ? [result.guest] : []);
-      setGuests([...created, ...useWeddingStore.getState().guests]);
+      const created = splitGuestLetters(result.guests ?? (result.guest ? [result.guest] : []));
+      setLetters(values => ({ ...values, ...created.letters }));
+      setGuests([...created.guests, ...useWeddingStore.getState().guests]);
       resetFilters();
       if (panel.current && sectionAtSubmit === sectionChanges.current) {
         openSection("list");
       }
-      setNotice("Добавлено приглашений: " + created.length + ".");
+      setNotice(showLetters && !batch && newLetter.trim()
+        ? "Личное приглашение с письмом создано."
+        : "Добавлено приглашений: " + created.guests.length + ".");
       if (batch) setBulkGuests("");
-      else { setGuestForm(emptyGuestForm); setAddress(automaticAddress); }
+      else { setGuestForm(emptyGuestForm); setAddress(automaticAddress); setNewLetter(""); }
     } catch {
       setError("Нет подтверждения от сервера. Обновите список перед повтором.");
     } finally {
@@ -496,7 +602,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
     }
   }
 
-  async function updateGuestDetails(guest: GuestResponse, changes: { tags: GuestTagCode[] } | { salutation:string|null }) {
+  async function updateGuestDetails(guest: GuestResponse, changes: { tags: GuestTagCode[] } | GuestChanges) {
     if (!api || isLoading) return;
     setMutating(true);
     setError(null);
@@ -506,12 +612,25 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
         method: "PATCH", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ guestId: guest.id, ...changes }),
       });
-      if (!response.ok) throw new Error();
-      const saved = await response.json() as { guest: GuestResponse };
-      if (saved.guest?.id !== guest.id) throw new Error();
+      const saved = await response.json() as { guest?: GuestResponse; error?: string };
       if (useWeddingStore.getState().siteId !== siteId) return;
-      if ("salutation" in changes) setNotice("Обращение сохранено. Ссылка осталась прежней.");
-      updateGuest(saved.guest);
+      if (!response.ok || saved.guest?.id !== guest.id) {
+        setError(saved.error || "Не удалось обновить гостя. Повторите попытку.");
+        return;
+      }
+      const result = splitGuestLetters([saved.guest]);
+      setLetters(values => ({...values, ...result.letters}));
+      updateGuest(result.guests[0]);
+      if ("tags" in changes) return;
+      setDrafts(current => {
+        const next = {...current};
+        delete next[guest.id];
+        return next;
+      });
+      const action = "personalLetter" in changes
+        ? changes.personalLetter ? "Письмо сохранено." : "Письмо удалено."
+        : "Обращение сохранено.";
+      setNotice(action + " Ссылка осталась прежней.");
     } catch {
       setError("Не удалось обновить гостя. Повторите попытку.");
     } finally {
@@ -675,7 +794,10 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                 linksReady={linksReady} copied={!!copiedToken && copiedToken === guest.magicToken}
                 manualLink={manualLink?.id === guest.id ? manualLink.url : undefined}
                 disabled={isLoading || !api} copy={share => void copyGuestLink(guest,share)}
-                saveAddress={salutation=>void updateGuestDetails(guest,{salutation})}
+                savedLetter={showLetters && guest.magicToken ? letters[guest.id] : undefined}
+                letterWarning={letterWarning} draft={drafts[guest.id]}
+                changeDraft={patch=>setDrafts(current=>({...current, [guest.id]:{...current[guest.id], ...patch}}))}
+                saveDetails={changes=>void updateGuestDetails(guest,changes)}
                 toggleTag={(tag) => void updateGuestDetails(guest, { tags: toggleTag(guest.tags ?? [], tag) })}/>
             ))}
             {!filteredGuests.length && <div className={s.empty}>
@@ -703,18 +825,18 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
             <div className={s.mode} role="radiogroup" aria-label="Способ добавления">
               {([["one", "Один гость"], ["pair", "Пара"], ["many", "Списком"]] as const).map(([id, title]) =>
                 <label key={id}>
-                  <input type="radio" name="guest-mode" value={id}
+                  <input type="radio" name="guest-mode" value={id} disabled={mutating}
                     checked={batch ? id === "many" : guestForm.isCouple ? id === "pair" : id === "one"}
                     onChange={() => {
                       setBatch(id === "many");
-                      setGuestForm({ ...guestForm, isCouple: id === "pair" });
+                      if (id !== "many") setGuestForm({ ...guestForm, isCouple: id === "pair" });
                       setError(null);
                     }}/>
                   {title}
                 </label>)}
             </div>
           </div>
-          <div className={s.formGrid} data-pair={!batch && guestForm.isCouple}>
+          <fieldset className={s.formGrid} disabled={mutating} data-pair={!batch && guestForm.isCouple}>
             {batch ? (
               <label className={s.wide}>
                 <span>Список гостей · до 100 строк</span>
@@ -743,7 +865,8 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
             </>}
 
             {!batch && <>
-              <AddressEditor value={address} names={addressee} change={setAddress}/>
+              <AddressEditor value={address} names={addressee} change={setAddress}
+                letter={showLetters ? {value:newLetter,warning:letterWarning,onChange:setNewLetter} : undefined}/>
               <div className={s.wide}>
                 <span>Теги</span>
                 <GuestTags tags={guestForm.tags} toggle={(tag) => setGuestForm({
@@ -751,7 +874,7 @@ export function GuestsPanel({ onPublish, section, onSectionChange }: GuestsPanel
                 })}/>
               </div>
             </>}
-          </div>
+          </fieldset>
           <button type="submit" className={s.primary} disabled={isLoading || !api || (batch && !bulkGuests.trim())}>
             <Plus size={17} aria-hidden/>
             {batch ? "Добавить список" : guestForm.isCouple ? "Добавить пару" : "Добавить гостя"}

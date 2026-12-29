@@ -12,7 +12,7 @@ import { isFolkCollectionTheme, isPhotoTheme, type EditorialTheme } from "@/feat
 import { DemoNavigation } from "./demo-navigation";
 
 export async function DemoInvitation({theme,after=false,coverOptions}: {
-  theme: EditorialTheme;after?:boolean;coverOptions?:Promise<{cover?:string|string[]}>;
+  theme: EditorialTheme;after?:boolean;coverOptions?:Promise<{cover?:string|string[];audience?:string|string[]}>;
 }) {
   await connection();
   const state = (await readWorkshop(theme.slug).catch(()=>null))?.state;
@@ -21,10 +21,19 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const edition = editionForSlug(theme.slug);
   const preset = designPreset(edition);
   const active = theme.code==="EDITORIAL" && !archivedDesign(theme.slug) && !isCanvas(theme.slug);
-  const cover = active && !after && preset.optionalPhoto ? (await coverOptions)?.cover : undefined;
+  const options = active && !after && preset.optionalPhoto ? await coverOptions : undefined;
+  const cover = options?.cover;
+  const shared = edition === "VOW" && options?.audience === "shared";
   const demo = state?.demo;
   const data = showcase(theme,(cover==="plain" || cover==="photo")
     ? {...demo,count:cover==="plain" ? 0 : preset.coverLimit} : demo,after);
+  // The example uses fictitious data only. Real guests never choose an identity in the URL.
+  const exampleLetter = data.invitationText;
+  if (edition === "VOW" && !after && data.photoComposer) {
+    data.photoComposer.vowStoryIntro = true;
+    data.invitationText = "Будем счастливы провести этот день вместе с вами.";
+    if (shared) data.blockHeadings = {...data.blockHeadings, WELCOME:"Дорогие гости!"};
+  }
   if (theme.slug==="eshche-kadr") data.templateLayout=layout;
   else if (layout) data.templateLayouts = {[edition]:layout};
   return <>
@@ -43,13 +52,14 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
       </nav>}
       {active && <nav className={styles.whisperChoices} aria-label="Варианты приглашения">
         {preset.optionalPhoto ? <>
-          <Link aria-current={!after && data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=photo`}>С фото</Link>
-          <Link aria-current={!after && !data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=plain`}>Без фото</Link>
+          <Link aria-current={!after && data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=photo${shared ? "&audience=shared" : ""}`}>С фото</Link>
+          <Link aria-current={!after && !data.coverPhoto ? "page" : undefined} href={`/demo/${theme.slug}?cover=plain${shared ? "&audience=shared" : ""}`}>Без фото</Link>
         </> : <Link aria-current={after ? undefined : "page"} href={`/demo/${theme.slug}`}>Приглашение</Link>}
         <Link aria-current={after ? "page" : undefined} href={`/demo/${theme.slug}/after-wedding`}>После свадьбы</Link>
       </nav>}
     </DemoNavigation>}
-    <PublicInvitation initialData={data} personalizedGuest={!after && (active || theme.slug==="limoni-amalfi") ? {
+    <PublicInvitation initialData={data} personalizedGuest={!shared && !after && (active || theme.slug==="limoni-amalfi") ? {
+      ...(edition === "VOW" && {personalLetter:exampleLetter}),
       id:"demo-couple", name:annaAndAlex ? "Аня" : "Анна", partnerName:annaAndAlex ? "Лёша" : "Илья", isCouple:true,
       salutation:state?.demo?.greeting ?? (annaAndAlex ? data.blockHeadings?.WELCOME : undefined) ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
     } : null} />

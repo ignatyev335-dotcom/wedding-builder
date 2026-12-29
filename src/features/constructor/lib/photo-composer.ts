@@ -183,6 +183,7 @@ export const photoComposerSchema = z.object({
   desktop: photoComposerPointSchema.nullable(),
   mobile: photoComposerPointSchema.nullable(),
   cropMobile: coverCropSchema.optional(),
+  vowStoryIntro: z.boolean().optional(),
   vowLines: z.tuple([z.string().max(vowLineLimit), z.string().max(vowLineLimit)]).optional(),
   stripCrops: z.array(coverCropSchema).max(3).optional(),
   cropDesktop: coverCropSchema.optional(),

@@ -4,7 +4,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { designPreset, separateCalendar, studioDefaults } from "@/invitations/presets";
+import { designPreset, separateCalendar, studioDefaults, vowOpensWithStory } from "@/invitations/presets";
 import { cleanHeadings, galleryPositions, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber, coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
@@ -82,6 +82,8 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   if (composer && !stripPhotos) delete composer.stripCrops;
   if (composer && (composer.edition !== "VOW" || !data.heroImageDesktop && !data.coverPhoto && !data.heroImageMobile ||
       stripPhotos?.filter(Boolean).length !== 2)) delete composer.vowLines;
+  const storyIntro = vowOpensWithStory({ ...data, photoComposer: composer, storyText: story });
+  if (composer && !storyIntro) delete composer.vowStoryIntro;
   if (composer && composer.edition !== "FLASH") delete composer.flashEdition;
   if (composer && composer.edition !== "SEA") delete composer.seaEdition;
   if (composer && !["FLASH","PARTY","OPERA"].includes(composer.edition ?? "")) delete composer.colorPhotos;
@@ -174,7 +176,8 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     photoMask: data.photoMask,
     cardStyle: data.cardStyle,
     language: data.language,
-    invitationText: platform.greetingEnabled && !hidden.has("WELCOME") ? data.invitationText : "",
+    // Keep an inactive alternative in the owner's draft only.
+    invitationText: showTitle.WELCOME && !storyIntro ? data.invitationText : "",
     wishlistText: gifts ? data.wishlistText : "",
     wishlistItems: gifts ? (current ? wishes.items : data.wishlistItems) : [],
     noFlowersEnabled: gifts && data.noFlowersEnabled,

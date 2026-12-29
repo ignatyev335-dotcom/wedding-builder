@@ -62,6 +62,20 @@
 .letter { position:relative; padding:clamp(64px,12cqw,138px) 7%; color:var(--ink); text-align:center; background:#f7ecdb }
 .letter h2 { font:400 clamp(38px,13cqw,78px)/1.24 var(--hand); margin:0 auto; max-width:20em }
 .letter p { hyphens:none; font:400 clamp(18px,4.9cqw,24px)/1.46 var(--type); margin:.4em auto 0; max-width:26em; text-wrap:balance; white-space:pre-line }
+.letter[data-long] {
+  padding:clamp(86px,25cqw,136px) 7% clamp(92px,27cqw,142px);
+  background:#f7ecdb;
+  background-image:linear-gradient(to bottom,transparent 58px,#f9f0e2 138px,#f9f0e2 calc(100% - 122px),transparent calc(100% - 40px)),
+    url(/invitations/vow/note.webp), url(/invitations/vow/note.webp);
+  background-size:100% 100%,100% auto,100% auto;
+  background-position:center,top center,bottom center;
+  background-repeat:no-repeat;
+}
+.letter[data-long] h2 { font-size:clamp(36px,11cqw,62px); text-wrap:balance; max-width:13em; }
+.letter[data-long] p {
+  margin-top:1.05em; max-width:28em; text-align:left; text-wrap:pretty; line-height:1.55;
+  font-size:clamp(19px,5cqw,24px); overflow-wrap:anywhere;
+}
 @media(prefers-reduced-motion:no-preference) {
   .opening[data-edit=false]:is([data-count="2"],[data-count="3"]) .hero { height:calc(var(--view) * (1 + var(--hold))) }
   .opening[data-edit=false][data-count="2"] { --hold:1.04 }
@@ -104,6 +118,13 @@
   .hint:after { height:calc(.06 * var(--view)) }
   .opening[data-join=true] .letter { color:var(--ink); text-shadow:none; background:none }
   .letter p { font-size:clamp(17px,2.4cqw,24px) }
+  .letter[data-long] {
+    padding:clamp(82px,10cqw,138px) 19%;
+    background-image:linear-gradient(90deg,transparent 6%,#f9f0e2e8 21%,#f9f0e2e8 79%,transparent 94%),url(/invitations/vow/letter.webp);
+    background-size:100% 100%,100% auto;
+    background-position:center,top center;
+  }
+  .letter[data-long] p { font-size:clamp(21px,2.32cqw,25px) }
   .letter h2 { font-size:clamp(46px,6cqw,78px) }
 }
 /* With no motion (or when arranging chapters) keep every frame and every line reachable. */

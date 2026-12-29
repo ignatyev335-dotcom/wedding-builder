@@ -4,6 +4,11 @@
   gap: 24px;
   hyphens: none;
 }
+.introChoice { display: grid; gap: 8px; font: 500 14px/1.4 var(--studio-sans); color: var(--vowly-brand-muted); }
+.introChoice > div { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; background: var(--workspace-bg, #f7f2ef); padding: 4px; border-radius: 12px; }
+.introChoice button { font: inherit; color: inherit; min-height: 44px; padding: 6px; border: 0; border-radius: 9px; cursor: pointer; background: transparent; }
+.introChoice button[aria-pressed=true] { color: var(--wine); background: var(--sheet); box-shadow: 0 1px 5px #3b251f1a; }
+.showStory { color: var(--wine); text-decoration: underline; text-underline-offset: .2em; min-height: 44px; cursor: pointer; }
 .wedding {
   display: grid;
   gap: 16px;

@@ -2,7 +2,7 @@
 
 import {
   ArrowDown, ArrowUp, ChevronDown, ChevronRight, Eye,
-  GripVertical, LockKeyhole, Heart, ImagePlus, Plus, Trash2, UsersRound,
+  GripVertical, LockKeyhole, Heart, Mail, ImagePlus, Plus, Trash2, UsersRound,
 } from "lucide-react";
 import { designPreset, designOrder, separateCalendar } from "@/invitations/presets";
 import { useId, useLayoutEffect, useRef, useState, type ReactNode } from "react";
@@ -176,21 +176,68 @@ function BlockForm(props: Pick<View, "go"> & {code: ContentBlockCode; state: Sto
   return <><ChapterHeading code={props.code}/><BlockContent {...props}/></>;
 }
 
+function StoryText({ v }: { v: Store }) {
+  return <Note label="Ваша история (необязательно)" value={v.storyText ?? ""}
+    change={v.setStoryText} limit={storyLimit} rows={5} placeholder="Как вы познакомились? Что запомнилось с первой встречи?"/>;
+}
+
+function VowIntro({ v, go }: { v: Store; go: View["go"] }) {
+  const composer = v.photoComposer;
+  if (!composer) return null;
+  const story = !!composer.vowStoryIntro;
+  const hidden = !blockEnabled(v, "GALLERY");
+  return <>
+    <div className={c.introChoice}>
+      <span>Для гостей без личного письма</span>
+      <div role="group" aria-label="Для гостей без личного письма">
+        {["Общий текст", "Love Story"].map((label, index) => <button key={label} type="button"
+          aria-pressed={story === (index === 1)}
+          onClick={() => v.setPhotoComposer({ ...composer, vowStoryIntro: index === 1 })}>
+          {label}
+        </button>)}
+      </div>
+    </div>
+    {story ? <>
+      <StoryText v={v}/>
+      {hidden ? <div className={s.caption}>
+        Love Story скрыта. Пока гости видят общий текст.{" "}
+        <button className={c.showStory} type="button" onClick={()=>v.toggleExtraBlock("GALLERY")}>
+          Показать Love Story
+        </button>
+      </div> : <p className={s.caption}>{v.storyText?.trim()
+        ? "Текст появится сразу после имён. Фотографии останутся в разделе Love Story."
+        : "Пока история пуста, гости увидят общий текст."}</p>}
+    </> : <InvitationText v={v}/>}
+    <Route click={() => go("guests")} icon={<Mail size={18}/>}>
+      Написать личное письмо
+      <small>Выберите гостя или пару. Письмо заменит вступление по их ссылке.</small>
+    </Route>
+  </>;
+}
+
+function InvitationText({ v }: { v: Store }) {
+  return <>
+    <Note label="Обращение к гостям" value={v.invitationText} change={v.setInvitationText} limit={1000}
+      placeholder="Будем счастливы провести этот день вместе с вами."/>
+    <TextPicker field="invitation" value={v.invitationText} change={v.setInvitationText}
+      one={v.partnerOneName} two={v.partnerTwoName}/>
+  </>;
+}
+
 function BlockContent({ code, state: v, go }: Pick<View, "go"> & {
   code: ContentBlockCode; state: Store;
 }) {
   switch (code) {
     case "WELCOME":
-      return <>
-        <Note label="Обращение к гостям" value={v.invitationText} change={v.setInvitationText} limit={1000}
-          placeholder="Будем счастливы провести этот день вместе с вами."/>
-        <TextPicker field="invitation" value={v.invitationText} change={v.setInvitationText}
-          one={v.partnerOneName} two={v.partnerTwoName}/>
-      </>;
+      return v.currentTheme === "EDITORIAL" && v.photoComposer?.edition === "VOW"
+        ? <VowIntro v={v} go={go}/> : <InvitationText v={v}/>;
     case "GALLERY":
       return <>
-        {v.currentTheme === "EDITORIAL" && <Note label="Ваша история (необязательно)" value={v.storyText ?? ""}
-          change={v.setStoryText} limit={storyLimit} rows={5} placeholder="Как вы познакомились? Что запомнилось с первой встречи?"/>}
+        {v.currentTheme === "EDITORIAL" && <StoryText v={v}/>}
+        {v.currentTheme === "EDITORIAL" && v.photoComposer?.edition === "VOW" &&
+          <p className={s.caption}>{v.photoComposer.vowStoryIntro && blockEnabled(v, "WELCOME") && blockEnabled(v, "GALLERY")
+            ? "Гости без личного письма прочитают историю в начале. Остальные увидят её здесь."
+            : "Чтобы начать с истории, выберите Love Story в разделе «Приглашение»."}</p>}
         <Route click={() => go("media", "GALLERY")} icon={<ImagePlus size={18}/>}>
           {isBook(v) ? v.galleryPhotos.length ? "Изменить альбом" : "Добавить фото в альбом"
             : v.galleryPhotos.length ? "Изменить фотографии" : "Добавить фото в Love Story"}

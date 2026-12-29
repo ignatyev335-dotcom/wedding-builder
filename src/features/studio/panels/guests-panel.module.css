@@ -175,6 +175,7 @@
 .empty { padding: 25px 0; text-align: center; }
 
 /* Shared labels and alignment across single and batch entry. */
+.formGrid, .editDetails { border:0; margin:0; padding:0; min-width:0; }
 .formGrid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -407,6 +408,75 @@
   font-size:13px;
 }
 .address strong { color:var(--wine); font:400 23px/1.2 var(--studio-serif); }
+.letter {
+  min-width:0;
+  margin-top:8px;
+  border:1px solid var(--studio-border);
+  border-radius:12px;
+  background:var(--sheet);
+}
+.panel .letterToggle {
+  width:100%;
+  display:grid;
+  grid-template-columns:auto minmax(0,1fr) auto auto;
+  gap:4px 10px;
+  align-items:center;
+  text-align:left;
+  min-height:50px;
+  padding:10px 14px;
+  background:var(--tint);
+  border-radius:11px;
+  color:var(--wine);
+}
+.letterToggle:focus-visible { outline:2px solid var(--wine); outline-offset:3px; }
+.letterToggle span + span { font:400 13px/1.4 var(--studio-sans); color:var(--studio-muted); }
+.panel .letterToggle[aria-expanded=true] { border-radius:11px 11px 0 0; }
+.letterToggle[aria-expanded=true] svg:last-child { transform:rotate(180deg); }
+.letterBody {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  gap:12px;
+  padding:clamp(12px,3cqi,20px);
+}
+.letterBody > p {
+  margin:0;
+  max-width:66ch;
+  font:400 14px/1.5 var(--studio-sans);
+  color:var(--studio-muted);
+}
+.letterBar {
+  display:flex;
+  align-items:baseline;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:4px 10px;
+  margin-bottom:6px;
+  font:500 14px/1.4 var(--studio-sans);
+  color:var(--studio-ink);
+}
+.letterBar span { color:var(--studio-muted); font:400 13px/1.3 var(--studio-sans); font-variant-numeric:tabular-nums; }
+.panel .letterField textarea { display:block; line-height:1.55; }
+.panel .letterField .link { padding:0; margin-right:12px; }
+.letterPreview {
+  display:grid;
+  gap:8px;
+  min-width:0;
+  border-left:2px solid var(--wine);
+  padding:6px 6px 6px 16px;
+  color:var(--studio-ink);
+}
+.letterPreview strong { color:var(--wine); font:400 24px/1.2 var(--studio-serif); }
+.letterPreview p { margin:0; max-width:64ch; white-space:pre-line; font:400 16px/1.55 var(--studio-sans); }
+.letter[data-written=true]:has(.letterToggle[aria-expanded=true]) + .address { display:none; }
+.letterAlert { margin:10px 0 0; font:500 14px/1.45 var(--studio-sans); color:var(--wine); }
+.letter .letterAlert { margin:0; padding:12px 14px; border-top:1px solid var(--rule); }
+@container guest-desk (max-width:390px) {
+  .panel .letterToggle { grid-template-columns:auto minmax(0,1fr) auto; gap:0 10px; padding:10px; }
+  .letterToggle span + span { grid-column:2; grid-row:2; }
+  .letterToggle svg { grid-row:1 / 3; }
+  .letterToggle svg:last-child { grid-column:3; }
+  .letterPreview { padding-left:10px; }
+}
 .sectionHead {
   display: flex;
   align-items: center;

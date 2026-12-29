@@ -162,3 +162,42 @@ test("VOW gratitude uses only the new portrait and its album; the demo has a sep
     assert.ok(existsSync(new URL("../public" + src, import.meta.url)), src);
   }
 });
+
+test("VOW keeps the introduction unless the couple chooses their visible story, without repeating it", () => {
+  const data = { ...owner, invitationText: "Приходите на наш праздник!", storyText: "Мы встретились в трамвае." };
+  assert.match(chapter(render(data), "WELCOME"), /Приходите на наш праздник/);
+  const shared = { ...data, photoComposer: { ...owner.photoComposer, vowStoryIntro: true } };
+  for (const galleryPhotos of [[], owner.galleryPhotos]) {
+    const html = render({ ...shared, galleryPhotos });
+    assert.match(chapter(html, "WELCOME"), /Мы встретились в трамвае/);
+    assert.equal(html.split(shared.storyText).length, 2);
+    assert.ok(!html.includes(data.invitationText));
+    assert.equal(blocks(html).includes("GALLERY"), !!galleryPhotos.length);
+    if (galleryPhotos.length) assert.ok(images(chapter(html, "GALLERY")).length > 0);
+  }
+  for (const overrides of [{ hiddenBlocks: ["GALLERY"] }, { storyText: "  " }]) {
+    const html = render({ ...shared, ...overrides });
+    assert.ok(chapter(html, "WELCOME").includes(data.invitationText));
+    assert.ok(!html.includes(data.storyText));
+  }
+});
+
+test("VOW letters are personal, keep paragraphs and leave the album story for the recipient", () => {
+  const data = { ...owner, galleryPhotos: [], storyText: "У города есть наш секрет.",
+    photoComposer: { ...owner.photoComposer, vowStoryIntro: true } };
+  const invited = { id: "guest", name: "Ольга", salutation: "Оля!", isCouple: false, status: "PENDING" };
+  const personalLetter = "Ты познакомила нас.\n\nСпасибо <Оля>!";
+  const options = { personalizedGuest: { ...invited, personalLetter } };
+  const html = render(data, options);
+  assert.match(chapter(html, "WELCOME"), /Оля!.*Ты познакомила нас\.\n\nСпасибо &lt;Оля&gt;!/s);
+  assert.match(html, /data-long="true"[^>]+data-vowly-block="WELCOME"/);
+  assert.ok(chapter(html, "GALLERY").includes(data.storyText));
+  assert.equal(html.split(data.storyText).length, 2);
+  const noLetter = render(data, { personalizedGuest: invited });
+  assert.match(chapter(noLetter, "WELCOME"), /Оля!.*У города есть наш секрет/s);
+  const hidden = render({ ...data, hiddenBlocks: ["WELCOME"] }, options);
+  assert.ok(chapter(hidden, "GALLERY").includes(data.storyText));
+  for (const view of [hidden, noLetter, render(data), render({ ...data, postWeddingMode: true }, options)]) {
+    assert.ok(!view.includes("Ты познакомила нас"));
+  }
+});

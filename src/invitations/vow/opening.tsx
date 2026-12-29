@@ -118,7 +118,9 @@ export function VowOpening({invitation:d, prefix, edit, layout, demo, editing}:S
   const quotes = !!lines?.some(text => text.trim());
   const paired = d.chapters[0] === "WELCOME";
   const staticMode = !!(edit || editing);
-  const joined = paired && count > 1 && !staticMode && d.greeting.length <= 25 && d.message.length <= 135;
+  // Reserve the shared frame for short notes. Preserve line breaks and let letters grow with their text.
+  const fullLetter = d.greeting.length > 21 || d.message.length > 112 || /[\r\n]/.test(d.message);
+  const joined = paired && count > 1 && !staticMode && !fullLetter;
   const ref = usePrints(count,quotes,joined,staticMode);
   const next = d.chapters.find(key => key !== "WELCOME");
   const {root,part,words,sheet,extras} = designLayers(layout,count);
@@ -149,7 +151,7 @@ export function VowOpening({invitation:d, prefix, edit, layout, demo, editing}:S
       </div>
       {edit?.("HERO")}
     </section>
-    {paired && <section {...sheet("WELCOME")} className={s.letter} data-vowly-block="WELCOME" id={prefix+"WELCOME"}>
+    {paired && <section {...sheet("WELCOME")} className={s.letter} data-long={fullLetter || undefined} data-vowly-block="WELCOME" id={prefix+"WELCOME"}>
       <h2 {...part("WELCOME","title")}>{words("WELCOME","title",d.greeting,!demo && d.greeting!=="Дорогие гости!")}</h2>
       <p {...part("WELCOME","copy")}>{d.message}</p>
       {extras("WELCOME")}{edit?.("WELCOME")}
