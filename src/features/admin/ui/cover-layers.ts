@@ -45,12 +45,12 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
       const layer=result[i];
       if (layer==="symbol" || (layer==="action" && block!=="MAP") ||
           (block==="FOOTER" && layer==="picture") || (block==="POST_WEDDING" && layer==="caption") ||
-          (block==="DRESS_CODE" && layer==="copy" && !isCanvas(edition) && !["BLOOM","LAKE","KISS","WINDOWS","TABLE","VOW","MINIMAL","LIMONAIA","SVET","IRIS","RECORD","VOLGA","VINYL","SWEET","RIVIERA","BLUE","TEREM","SCARF","EMBOSS","PARTY","LILAC","HYDRANGEA"].includes(edition)))
+          (block==="DRESS_CODE" && layer==="copy" && !isCanvas(edition) && !["LUNA","BLOOM","LAKE","KISS","WINDOWS","TABLE","VOW","MINIMAL","LIMONAIA","SVET","IRIS","RECORD","VOLGA","VINYL","SWEET","RIVIERA","BLUE","TEREM","SCARF","EMBOSS","PARTY","LILAC","HYDRANGEA"].includes(edition)))
         result.splice(i,1);
     }
   }
-  if (["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM"].includes(edition) && block==="CALENDAR") result.push("caption","title","action");
-  if (["TABLE","WINDOWS","KISS","LAKE","BLOOM"].includes(edition)) {
+  if (["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition) && block==="CALENDAR") result.push("caption","title","action");
+  if (["TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition)) {
     if (block==="TRANSFER") result.push("caption");
     if (block==="DRESS_CODE") result.push("action");
     if (block==="COORDINATOR") result.push("copy");

@@ -3,7 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { closingLineLimit, headingLimit, type ContentBlockCode } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
-import { bloomQuestion, kissQuestion, lakeQuestion } from "@/invitations/presets";
+import { lunaQuestion, bloomQuestion, kissQuestion, lakeQuestion } from "@/invitations/presets";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import s from "./studio.module.css";
@@ -20,6 +20,7 @@ const headingsByEdition: Partial<Record<NonNullable<PhotoComposer["edition"]>, t
   TABLE: { ...defaults, TIMELINE: "Меню дня", POST_WEDDING: "Спасибо!" },
   WINDOWS: { ...defaults, TIMELINE: "Наш вечер", WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" },
   KISS: { ...defaults, WISHLIST: "Пожелания", RSVP: kissQuestion, POST_WEDDING: "Спасибо!" },
+  LUNA: { ...defaults, TIMELINE: "В этот день", WISHLIST: "О подарках", TRANSFER: "Как добраться", FAQ: "Частые вопросы", RSVP: lunaQuestion, FOOTER: "До встречи под звёздами" },
   BLOOM: { ...defaults, TIMELINE: "План на день", WISHLIST: "Пожелания", COORDINATOR: "Координатор", RSVP: bloomQuestion, POST_WEDDING: "Спасибо!" },
   LAKE: { ...defaults, WISHLIST: "Пожелания", RSVP: lakeQuestion, POST_WEDDING: "Спасибо!" },
 };

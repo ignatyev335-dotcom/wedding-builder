@@ -1,0 +1,52 @@
+.form{
+  --theme-bg:var(--ink);--theme-text:var(--paper);--theme-muted:var(--fog);--theme-accent:var(--gold);
+  width:min(100%,560px);margin:auto;color:var(--paper);font:400 1rem/1.5 var(--sans);text-align:center;overflow-wrap:anywhere
+}
+.form:before{content:"✦";display:block;width:100%;margin-bottom:20px;color:var(--gold);font:36px/1 Georgia;filter:drop-shadow(0 0 10px #ffc77388)}
+.form h2{margin-bottom:30px}
+.form :is(:global(.rsvp-form),:global(.rsvp-step),:global(.rsvp-success)){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:1.15rem;background:none;margin:0;padding:0;text-align:center;color:inherit
+}
+.form :is(button,input,select,textarea,a,fieldset,legend,label){min-width:0;max-width:100%;margin:0;scroll-margin-block:90px}
+.form :is(button,input,select,textarea,a){font:inherit;color:inherit}
+.form [data-rsvp-step-heading]{scroll-margin-block:90px}
+.form [data-rsvp-step-heading] p{font:400 1.65rem/1.2 var(--serif)}
+.form [data-rsvp-step-heading]:has([aria-valuenow="1"]) p,.form [data-rsvp-step-heading]:has([aria-valuemax="1"]){display:none}
+.form :global(.rsvp-progress){display:flex;justify-content:center;gap:8px;align-items:center;margin:auto}
+.form :global(.rsvp-progress) i{width:7px;aspect-ratio:1;border-radius:100%;background:#becaf764}
+.form :global(.rsvp-progress) :global(.is-active){background:var(--gold);box-shadow:0 0 12px #fbcb82b0}
+.form :is(.guests,:global(.rsvp-options)){border:0;padding:0;width:100%;background:none}
+.form :is(legend,label>span:first-child,:global(.rsvp-question)){display:block;margin:0 auto 13px;padding:0;text-align:center;font:400 1.125rem/1.4 var(--sans)}
+.form :is(:global(.personal-rsvp-copy),:global(.rsvp-partner-menu)>strong){font:400 2.2rem/1.15 var(--serif);color:var(--gold)}
+.form :is(:global(.rsvp-options),:global(.rsvp-status),.guests>div){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;justify-content:center;position:relative
+}
+.form :global(.rsvp-options) legend{float:none}
+.form :global(.rsvp-form) :global(.rsvp-transport){grid-template-columns:minmax(0,1fr)}
+.form :global(.rsvp-form) button[aria-pressed]{
+  background:#e2edff09;padding:.76em .67em;border-radius:28px;display:flex;align-items:center;justify-content:center;
+  text-align:center;min-height:50px;border:1px solid var(--line);color:var(--paper);font:400 1rem/1.26 var(--sans);
+  white-space:normal;overflow-wrap:anywhere
+}
+.form :global(.rsvp-form) button[aria-pressed=true]{color:var(--ink);background:var(--paper);border-color:var(--gold)}
+.form :global(.rsvp-form) button[aria-pressed]:hover{border-color:var(--gold)}
+.form :global(.rsvp-form) :is(input:not([type=checkbox],[type=radio]),select,textarea){
+  border-radius:11px;width:100%;min-height:51px;border:1px solid #b1c9f440;background:#102449;color:var(--paper);padding:12px 15px;font-size:16px
+}
+.form :is(input,textarea)::placeholder{color:#c6cee3}
+.form input{accent-color:var(--gold)}
+.form :global(.rsvp-navigation){display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.55rem}
+.form :global(.rsvp-navigation) button,.form :global(.rsvp-form)>button,
+.form :global(.rsvp-partner-menu) button,.form :global(.rsvp-success) :is(a,button){
+  font:500 1rem/1.28 var(--sans);border:0;color:var(--gold);background:transparent;
+  padding:.7em 1em;text-decoration:none;min-height:48px
+}
+.form :global(.rsvp-navigation) button:last-child{padding:1em 1.8em;background:var(--gold);color:var(--ink);border:0;border-radius:35px}
+.form :global(.rsvp-navigation) button:disabled{opacity:.55;cursor:default}
+.form :global(.rsvp-partner-menu),.form :global(.rsvp-success-tools){margin:0;padding:0;border:none;background:none}
+.form :global(.rsvp-success-tools)>div{grid-template-columns:minmax(0,1fr)}
+.form :is(:global(.rsvp-error),[role=alert]){color:#ffb6af!important}
+.receipt{color:var(--gold);font:400 2rem/1.18 var(--serif)}
+.receipt i{display:block;color:var(--gold);margin:0 auto 12px;font-style:normal;text-shadow:0 0 18px #ffbd51}
+@container invite (width < 380px){.form :global(.rsvp-form) button[aria-pressed]{font-size:.93rem;padding:.76em .55em}}
+@media(prefers-reduced-motion:no-preference){.form button{transition:background .28s,color .24s}}

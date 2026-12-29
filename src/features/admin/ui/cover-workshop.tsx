@@ -39,7 +39,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
   const boundary=desktopWidth(edition);
   const router=useRouter();
   const photoCounts=coverPhotoCounts(edition);
-  const defaultCount=edition==="LAKE" || edition==="BLOOM" ? 0 : photoCounts[photoCounts.length-1];
+  const defaultCount=edition==="LAKE" || edition==="BLOOM" || edition==="LUNA" ? 0 : photoCounts[photoCounts.length-1];
   const actionPath="/api/admin/templates/"+slug;
   const [server, setServer] = useState(initial);
   const [demoMode,mode]=useState(false);
@@ -167,12 +167,12 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
     popup("graphics");
   }
   function title(id:Layer) {
-    if (["TABLE","WINDOWS","KISS","LAKE","BLOOM"].includes(edition)) {
+    if (["TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition)) {
       if (block==="TRANSFER" && id==="caption") return "Время";
       if (block==="TRANSFER" && id==="copy") return "Место и подробности";
       if (block==="COORDINATOR" && id==="copy") return "Связаться";
     }
-    if (["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM"].includes(edition) && block==="CALENDAR") {
+    if (["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition) && block==="CALENDAR") {
       if (id==="title") return "Дата";
       if (id==="caption") return "День недели";
       if (id==="action") return "Кнопка «В календарь»";

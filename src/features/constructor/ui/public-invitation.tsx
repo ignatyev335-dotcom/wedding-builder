@@ -50,7 +50,7 @@ export function PublicInvitation({
 
     // These editions share a continuous painted edge. Reveal their content in place,
     // before the reader reaches it, without lifting the whole sheet off the previous one.
-    const continuous = ["vow","table","windows","kiss","lake","bloom"].includes(edition?.getAttribute("data-edition") || "");
+    const continuous = ["vow","table","windows","kiss","lake","bloom","luna"].includes(edition?.getAttribute("data-edition") || "");
     const pending = new Set(chapters);
     const last = chapters[chapters.length - 1];
     const moving = new Map<HTMLElement, { elapsed: number; duration: number }>();
@@ -171,7 +171,7 @@ export function PublicInvitation({
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready || ["book","album","vow","table","windows","kiss","lake","bloom"].includes(renderer) ? (
+      {ready || ["book","album","vow","table","windows","kiss","lake","bloom","luna"].includes(renderer) ? (
         <InvitationPreview initial={ready ? undefined : initialData} motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (

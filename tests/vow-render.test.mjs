@@ -626,3 +626,38 @@ test("BLOOM honors the edited crop, disabled footer, optional letter, guest choi
   assert.ok(images(thanks).includes("/invitations/bloom/after.webp"));
   assert.doesNotMatch(thanks,/data-pick|rsvp-form|<canvas/);
 });
+
+test("LUNA opens on the painting and preserves the authored order, photo and reply state", () => {
+  const theme = editorialThemes.find(item => item.slug === "do-luny-i-obratno");
+  const plain = showcase(theme, { count: 0 });
+  const html = render(plain);
+  assert.match(html, /data-edition="luna"/);
+  assert.deepEqual(blocks(html), ["HERO", ...plain.blockOrder, "FOOTER"]);
+  const hero = chapter(html, "HERO");
+  assert.ok(hero.includes("Лёва") && hero.includes("Алиса"));
+  assert.ok(!hero.includes("/invitations/luna/couple.webp"));
+  assert.match(chapter(html, "RSVP"), /Вы с нами/);
+
+  const portrait = showcase(theme, { count: 1 });
+  const edited = {
+    ...portrait, siteId: "luna-fixture", blockOrder: [...portrait.blockOrder].reverse(),
+    hiddenBlocks: ["FOOTER"], moduleVisibility: { ...portrait.moduleVisibility, TRANSFER: false },
+  };
+  for (const options of [{}, { isPublic: false, previewMode: "mobile" }, { isPublic: false, previewMode: "desktop" }]) {
+    const view = render(edited, options);
+    assert.ok(chapter(view, "HERO").includes(portrait.coverPhoto));
+    assert.deepEqual(blocks(view), ["HERO", "WELCOME", ...edited.blockOrder.filter(x => !["WELCOME", "TRANSFER"].includes(x))]);
+  }
+  const guest = { id: "two", name: "Таня", partnerName: "Гриша", salutation: "Мои дорогие!",
+    isCouple: true, magicToken: "fixture-two", status: "PENDING", personalLetter: "Вы нас познакомили!" };
+  const addressed = render(edited, { personalizedGuest: guest });
+  assert.ok(chapter(addressed, "WELCOME").includes(guest.personalLetter));
+  const rehearsal = render(edited, { isPublic: false, rehearsalLanguage: "RU", personalizedGuest: guest });
+  assert.deepEqual(blocks(rehearsal), ["RSVP"]);
+  const form = chapter(rehearsal, "RSVP");
+  assert.ok(form.includes(guest.name) && form.includes(guest.partnerName));
+  const after = render(showcase(theme, {}, true), { previewAfterWedding: true, isPublic: false });
+  assert.deepEqual(blocks(after), ["POST_WEDDING"]);
+  assert.ok(after.includes("/invitations/luna/after.webp"));
+  assert.doesNotMatch(after, /rsvp-form/);
+});

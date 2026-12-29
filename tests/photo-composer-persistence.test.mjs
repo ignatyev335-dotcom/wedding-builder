@@ -253,6 +253,7 @@ test("Kiss starts blank, keeps the calendar hidden and preserves a moved countdo
 });
 
 for (const [edition,slug,opening,closing,example] of [
+  ["LUNA","do-luny-i-obratno",["CALENDAR","GALLERY"],["RSVP","FAQ","COUNTDOWN"],"Лена и Артём!"],
   ["WINDOWS","okna-naprotiv",["GALLERY","CALENDAR"],["RSVP","COUNTDOWN"],"Дорогие Даша и Миша"],
   ["BLOOM","v-tsvetu",["CALENDAR","GALLERY"],["COUNTDOWN","RSVP"],"Лена и Артём!"],
   ["LAKE","dva-lebedya",["GALLERY","CALENDAR"],["COUNTDOWN","RSVP"],"Лена и Костя!"],
@@ -262,8 +263,10 @@ for (const [edition,slug,opening,closing,example] of [
   const draft = await create("EDITORIAL",slug);
   const render = (data,guest=null) => toInvitation(data,coverSources(data),guest,"",false,false);
   assert.equal(draft.photoComposer.edition,edition);
-  assert.deepEqual(draft.blockOrder,["WELCOME",...opening,"TIMELINE","MAP","TRANSFER","DRESS_CODE",
-    "WISHLIST","COORDINATOR","FAQ",...closing]);
+  const middle = edition === "LUNA"
+    ? ["MAP","TIMELINE","DRESS_CODE","WISHLIST","COORDINATOR","TRANSFER"]
+    : ["TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ"];
+  assert.deepEqual(draft.blockOrder,["WELCOME",...opening,...middle,...closing]);
   const folder = "/invitations/"+edition.toLowerCase()+"/";
   assert.ok(!JSON.stringify(draft).includes(folder));
   assert.ok(!JSON.stringify(draft).includes(example));
@@ -292,7 +295,7 @@ for (const [edition,slug,opening,closing,example] of [
   const guest = {name:"Иван", personalLetter:"Мы познакомились благодаря тебе."};
   assert.equal(render(reopened,guest).message,guest.personalLetter);
   assert.equal(render(reopened,guest).storyText,storyText);
-  for (const edition of ["TABLE","SVET","KISS","LAKE","BLOOM","WINDOWS"]) {
+  for (const edition of ["TABLE","SVET","KISS","LAKE","BLOOM","LUNA","WINDOWS"]) {
     assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
     const next = await readPreviewInvitation(row.id);
     assert.deepEqual(next.blockOrder,reopened.blockOrder);
@@ -888,7 +891,7 @@ test("Vow workshop exposes the date and the extra photograph only where they are
   }
 });
 
-for (const edition of ["TABLE","WINDOWS","KISS","LAKE","BLOOM"]) test(edition+" workshop controls match the optional portrait and chapter layers", async () => {
+for (const edition of ["TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"]) test(edition+" workshop controls match the optional portrait and chapter layers", async () => {
   const { availableLayers } = await import("@/features/admin/ui/cover-layers");
   for (const wide of [false,true]) {
     const layers = (block,count=1) => availableLayers(block,wide,count,{},false,edition);
@@ -911,6 +914,7 @@ test("The workshop derives cover states from the same rules as the builder", asy
   assert.deepEqual(coverPhotoCounts("KISS"),[0,1]);
   assert.deepEqual(coverPhotoCounts("LAKE"),[0,1]);
   assert.deepEqual(coverPhotoCounts("BLOOM"),[0,1]);
+  assert.deepEqual(coverPhotoCounts("LUNA"),[0,1]);
   assert.deepEqual(coverPhotoCounts("KADR"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("SVET"),[0,1]);
   assert.deepEqual(coverPhotoCounts("FLASH"),[1]);

@@ -18,6 +18,7 @@ export type DemoCover = {name?:string;first:string;second:string;date:string;pho
 const afterPhotos:Record<string,string> = {
   "do-vstrechi":"/invitations/vow/after-1.webp",
   "vashe-mesto":"/invitations/table/after-1.webp",
+  "do-luny-i-obratno":"/invitations/luna/after.webp",
   "v-tsvetu":"/invitations/bloom/after.webp",
   "dva-lebedya":"/invitations/lake/after.webp",
   gorko:"/invitations/kiss/after.webp",
@@ -38,6 +39,7 @@ const afterPhotos:Record<string,string> = {
   "limoni-amalfi":"/invitations/amalfi/lake.webp",
 };
 const afterText:Record<string,string> = {
+  "do-luny-i-obratno":"Когда мы отплыли от берега, вы всё ещё стояли на причале и махали нам фонариками. С воды казалось, что звёзды спустились к самому озеру. Спасибо за этот вечер!",
   "v-tsvetu":"Наутро нашли в кармане пиджака ромашку. Засушили её между страницами нашей книги пожеланий. Спасибо за объятия, танцы и за все слова, которые мы теперь перечитываем!",
   "dva-lebedya":"Когда мы вышли танцевать, вы встали вокруг нас и тихонько запели. Теперь будем слышать ваши голоса каждый раз, когда зазвучит эта песня. Спасибо, что были рядом!",
   gorko:"Утром нашли в кармане пиджака горсть конфетти. Снова услышали ваше дружное «Горько!» и поцеловались. Спасибо за этот день!",
@@ -65,7 +67,7 @@ const afterText:Record<string,string> = {
 // This series belongs only to the public example and its editor in the workshop.
 export function demoGallery(edition:string|undefined, gallery:string[], after:boolean) {
   if (!after) return gallery;
-  if (edition === "KISS" || edition === "LAKE" || edition === "BLOOM") return [1,2,3,4].map(n=>"/invitations/"+edition.toLowerCase()+"/day-"+n+".webp");
+  if (edition === "KISS" || edition === "LAKE" || edition === "BLOOM" || edition === "LUNA") return [1,2,3,4].map(n=>"/invitations/"+edition.toLowerCase()+"/day-"+n+".webp");
   if (edition === "WINDOWS") return ["day-1","day-2","after-3","day-4"].map(name=>"/invitations/windows/"+name+".webp");
   if (edition === "VOW" || edition === "TABLE") return [2,3,4].map(n=>"/invitations/"+edition.toLowerCase()+"/after-"+n+".webp");
   return gallery;

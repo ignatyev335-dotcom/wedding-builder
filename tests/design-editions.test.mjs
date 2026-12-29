@@ -39,7 +39,7 @@ test("active demos pair distinct recordings with their catalog titles", async ()
     const track = weddingTracks.find(item => recordingEdition(item.id, demo.musicTrackUrl));
     assert.ok(track, theme.slug);
     assert.equal(demo.musicTrackTitle, track.title);
-    const edition = theme.slug === "v-tsvetu" ? "sunrise" : "encore";
+    const edition = theme.slug === "v-tsvetu" || theme.slug === "do-luny-i-obratno" ? "sunrise" : "encore";
     assert.equal(recordingEdition(track.id, demo.musicTrackUrl), edition, theme.slug);
     const audio = readFileSync(new URL("../public" + demo.musicTrackUrl, import.meta.url));
     recordings.add(createHash("sha256").update(audio).digest("hex"));

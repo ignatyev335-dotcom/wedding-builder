@@ -3,6 +3,7 @@ import { weddingTracks } from "@/features/constructor/lib/wedding-tracks";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
+import { lunaDemo } from "@/invitations/luna/demo-data";
 import { bloomDemo } from "@/invitations/bloom/demo-data";
 import { lakeDemo } from "@/invitations/lake/demo-data";
 import { kissDemo } from "@/invitations/kiss/demo-data";
@@ -128,7 +129,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
   "okna-naprotiv": "vowly-suite-honey",
   gorko: "vowly-suite-canal",
   "dva-lebedya": "vowly-suite-valley",
-  // «В цвету» uses the Sunrise arrangement selected in the theme, distinct from TABLE.
+  // BLOOM and LUNA use Sunrise recordings selected by their themes.
   "eshche-kadr": "vowly-suite-ribbon",
   "na-povtore": "vowly-suite-hush",
   "golubaya-gortenziya": "vowly-suite-keepsake",
@@ -290,6 +291,7 @@ function sampleFor(theme: EditorialTheme): WeddingBuilderData {
     const base = makeDuetDemo(demo);
     return {...base, photoComposer:{...newPhotoStudioComposer,...base.photoComposer,edition}};
   }
+  if (edition === "LUNA") return lunaDemo(demo);
   if (edition === "BLOOM") return bloomDemo(demo);
   if (edition === "LAKE") return lakeDemo(demo);
   if (edition === "KISS") return kissDemo(demo);

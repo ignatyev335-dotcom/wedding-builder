@@ -50,13 +50,13 @@ test("Studio routes keep design sub-tabs and normalize old style and music links
 
 test("only the current release may create new invitations", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv","gorko","dva-lebedya","v-tsvetu"]);
+  assert.deepEqual(selectableEditorialThemes.map(({slug}) => slug), ["in-frame","more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv","gorko","dva-lebedya","v-tsvetu","do-luny-i-obratno"]);
   for (const {slug, code} of selectableEditorialThemes) {
     assert.equal(normalizeTheme("vowly-" + slug), slug);
     const parsed = projectPayload({ ...complete, theme: normalizeTheme(slug) });
     assert.equal(parsed.success, true);
     assert.equal(parsed.data.theme, code);
-    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv","gorko","dva-lebedya","v-tsvetu"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
+    assert.equal(parsed.data.templateStyle, ["more-na-dvoih","oranzhereya","vspyshka","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas","golubaya-gortenziya","mayskaya-siren","svadebnaya-vecherinka","beloe-tisnenie","alyy-platok","do-vstrechi","vashe-mesto","okna-naprotiv","gorko","dva-lebedya","v-tsvetu","do-luny-i-obratno"].includes(slug) ? slug : code === "EDITORIAL" ? "photo-studio" : code);
     for (const key of ["coverPhoto", "heroImageDesktop", "heroImageMobile"]) {
       assert.equal(parsed.data[key] ?? null, null, slug + ": example imagery must not be saved to a new project");
     }
@@ -235,6 +235,7 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
     ["KISS", "4 / 5", "4 / 5"],
     ["LAKE", "4 / 5", "4 / 5"],
     ["BLOOM", "4 / 5", "4 / 5"],
+    ["LUNA", "1", "1"],
     ["WINDOWS", "94 / 100", "94 / 100"],
     ["EMBOSS", "223 / 263.5", "223 / 263.5"],
     ["LILAC", "4 / 5", "4 / 5"],
@@ -258,6 +259,7 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
   ]) {
     assert.equal(coverFrame(edition,"mobile").aspectRatio, mobile, edition);
     assert.equal(coverFrame(edition,"desktop").aspectRatio, desktop, edition);
+    if (edition === "LUNA") assert.equal(coverFrame(edition,"mobile").borderRadius, "50%");
   }
   for (const device of ["mobile","desktop"]) {
     assert.equal(coverFrame("WINDOWS",device).borderRadius,"50% 50% 0 0 / 40% 40% 0 0");

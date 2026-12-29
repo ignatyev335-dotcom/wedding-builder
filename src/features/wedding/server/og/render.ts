@@ -25,6 +25,8 @@ const styles: Record<string, Style> = {
   "okna-naprotiv": { art: "windows/evening", caption: "Мы женимся", shape: "arch", heading: "display", accent: "#efb563" },
   gorko: { art: "kiss/dance", caption: "Горько!", shape: "print", heading: "poster",
     paper: "#ffb7c6", ink: "#ce281c", accent: "#211d19" },
+  "do-luny-i-obratno": { art: "luna/moon", caption: "Приглашение на свадьбу", shape: "print", heading: "display",
+    paper: "#04102a", ink: "#fff5db", accent: "#ffda91" },
   "v-tsvetu": { art: "bloom/bouquet", caption: "Мы женимся!", shape: "print", heading: "bloom",
     paper: "#83b9ed", ink: "#1d2852" },
   "dva-lebedya": { art: "lake/shore", caption: "Мы женимся", shape: "print", heading: "lake",
@@ -96,13 +98,14 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
   const kiss = card.design === "gorko";
   const lake = card.design === "dva-lebedya";
   const bloom = card.design === "v-tsvetu";
+  const luna = card.design === "do-luny-i-obratno";
   const vertical = table || windows || kiss || lake || bloom;
   const width = style.frame?.width ?? (vertical ? 400 : stationery ? 300 : style.shape === "heart" ? 380 : 460);
   const height = style.frame?.height ?? (stationery || vertical ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
   const photo = await portrait(card, site, width, height);
   const wideArt = ["terem/swans", "emboss/doves", "hydrangea/ornament"].includes(style.art);
   const centered = !photo && (wideArt || stationery);
-  const axis = stationery ? (centered ? 630 : 495) : centered ? 600 : kiss || lake || bloom ? 315 : 340;
+  const axis = stationery ? (centered ? 630 : 495) : centered ? 600 : kiss || lake || bloom || luna ? 315 : 340;
 
   function place(input: Buffer, w: number, h: number, x: number, y: number) {
     layers.push({ input, left: Math.round(x - w / 2), top: Math.round(y - h / 2) });
@@ -125,6 +128,34 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
   }
   const caption = card.after ? "Спасибо, что были с нами!" : style.caption;
   const names = [card.first, card.second].map(s => Array.from(s).length > 24 ? Array.from(s).slice(0, 23).join("") + "…" : s);
+  if (luna) {
+    // Let the painting meet the names without clipping an uploaded portrait.
+    const fade = svg(1200, 630, '<linearGradient id="moonlight"><stop offset=".2" stop-opacity="0"/><stop offset=".56" stop-opacity="' +
+      (photo ? .38 : 1) + '"/></linearGradient><rect width="100%" height="100%" fill="url(#moonlight)"/>');
+    const water = await sharp(join(process.cwd(), "public/invitations", style.art + ".webp"))
+      .resize(1200, 630, { position: "center" }).ensureAlpha()
+      .composite([{ input: fade, blend: "dest-in" }]).png().toBuffer();
+    place(water, 1200, 630, 600, 315);
+    if (photo) {
+      const {width:w, height:h} = photo.info;
+      if (card.crop?.fit === "CONTAIN") {
+        place(photo.data, w, h, 895, 315);
+      } else {
+        const disc = svg(w, h, '<circle cx="50%" cy="50%" r="50%" fill="#fff"/>');
+        const halo = svg(w + 16, h + 16, '<circle cx="50%" cy="50%" r="49%" stroke="' + accent + '" fill="none"/>');
+        const clipped = await sharp(photo.data).ensureAlpha().composite([{ input: disc, blend: "dest-in" }]).png().toBuffer();
+        place(halo, w + 16, h + 16, 895, 315);
+        place(clipped, w, h, 895, 315);
+      }
+    }
+    const center = card.date ? 315 : 352;
+    await line(caption.toUpperCase(), center - 218, 26, accent, 512, 3100);
+    await line(names[0], center - 94, 112, ink, 510, 0, 115, style.heading);
+    await line("и", center, 43, accent, 46, 0, 40, style.heading);
+    await line(names[1], center + 94, 112, ink, 510, 0, 115, style.heading);
+    if (card.date) await line(card.date, 536, 37, accent, 510, 1550);
+    return finish();
+  }
   if (bloom) {
     // The sky fades into the type column. Keep the couple's crop untouched.
     const fade = svg(720, 630, '<linearGradient id="sky"><stop stop-opacity="0"/><stop offset=".62"/></linearGradient>' +

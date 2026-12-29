@@ -274,7 +274,7 @@ test("Vow link cards render the stationery with and without a first portrait, ke
   }
 });
 
-for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"],["gorko","KISS"],["dva-lebedya","LAKE"],["v-tsvetu","BLOOM"]])
+for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"],["gorko","KISS"],["dva-lebedya","LAKE"],["v-tsvetu","BLOOM"],["do-luny-i-obratno","LUNA"]])
 test(edition+" link cards use the illustration or mobile portrait and never a gallery image or story", async () => {
   const { weddingCard } = await import("@/features/wedding/server/og/card");
   const crop = {x:.5,y:.35,zoom:1.2};
@@ -296,7 +296,7 @@ test(edition+" link cards use the illustration or mobile portrait and never a ga
   }
 });
 
-for (const edition of ["KISS", "LAKE", "BLOOM"])
+for (const edition of ["KISS", "LAKE", "BLOOM", "LUNA"])
 test(edition+" keeps a wide portrait whole, then restores its artwork on the thank-you card", async () => {
   const data = publish({
     partnerOneName: "Макс", partnerTwoName: "Лиза", weddingDate: "2020-05-01",
@@ -314,13 +314,14 @@ test(edition+" keeps a wide portrait whole, then restores its artwork on the tha
   const drawing = await poster();
   const [red, green, blue] = pixel(drawing, 10, 10);
   if (edition === "LAKE") assert.ok(red < 10 && green > 20 && blue > green, "midnight blue sky");
+  else if (edition === "LUNA") assert.ok(red < 10 && green < 20 && blue > green, "indigo sky");
   else if (edition === "BLOOM") assert.ok(red > 120 && red < 145 && green > 175 && green < 200 && blue > 225, "summer sky");
   else assert.ok(red > 245 && green > 170 && green < 200 && blue > green, "pink paper");
   assert.match((await metadata()).openGraph.description, /1 мая 2020/);
   data.heroImageMobile = inline(await picture(400, 100, "#00ff00"));
   const photo = await poster();
   assert.ok(pixel(photo, 895, 315)[1] > 245, "mobile photo");
-  if (edition === "LAKE") assert.ok(pixel(photo, 895, 120)[1] < 200, "night sky above the wide photo");
+  if (edition === "LAKE" || edition === "LUNA") assert.ok(pixel(photo, 895, 120)[1] < 200, "night sky above the wide photo");
   else if (edition === "BLOOM") assert.ok(pixel(photo, 895, 120)[2] > 190 && pixel(photo, 895, 120)[1] < 225, "sky above the wide photo");
   else assert.deepEqual(pixel(photo, 895, 120), pixel(photo, 10, 10), "no vertical stretch or crop");
   assert.notDeepEqual(await rightHalf(photo), await rightHalf(drawing));
