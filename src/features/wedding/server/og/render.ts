@@ -12,7 +12,7 @@ type Style = {
   frame?: { asset: string; size: number; width: number; height: number; dy?: number };
   paper?: string;
   ink?: string;
-  heading?: "folk" | "display" | "table" | "poster" | "lake";
+  heading?: "folk" | "display" | "table" | "poster" | "lake" | "bloom";
   accent?: string;
 };
 const styles: Record<string, Style> = {
@@ -25,6 +25,8 @@ const styles: Record<string, Style> = {
   "okna-naprotiv": { art: "windows/evening", caption: "Мы женимся", shape: "arch", heading: "display", accent: "#efb563" },
   gorko: { art: "kiss/dance", caption: "Горько!", shape: "print", heading: "poster",
     paper: "#ffb7c6", ink: "#ce281c", accent: "#211d19" },
+  "v-tsvetu": { art: "bloom/bouquet", caption: "Мы женимся!", shape: "print", heading: "bloom",
+    paper: "#83b9ed", ink: "#1d2852" },
   "dva-lebedya": { art: "lake/shore", caption: "Мы женимся", shape: "print", heading: "lake",
     paper: "#051a2a", ink: "#f3f6f5", accent: "#bad4e5" },
   "vashe-mesto": { art: "table/plate", caption: "Приглашение на свадьбу", shape: "print", heading: "table", accent: "#7c3023" },
@@ -61,6 +63,7 @@ async function lettering(value: string, color: string, size: number, heading?: S
   const cyrillic = /^[\u0400-\u045F\u0490\u0491\u04B0\u04B1\u0301 ]+$/u.test(value);
   const latin = /^[a-zA-ZÀ-ÿ '-]+$/.test(value);
   const [family, fontfile] = heading === "folk" ? ["Terem Display", terem]
+    : heading === "bloom" ? ["Geist Bold", geist]
     : heading === "poster" ? ["Roboto Flex Black", /[\u0400-\u04ff]/u.test(value) ? posterCyrillic : posterLatin]
     : heading === "table" && (cyrillic || latin) ? ["Cormorant Garamond Light", cyrillic ? tableCyrillic : tableLatin]
     : heading === "lake" ? ["Viaoda Libre", lakeDisplay]
@@ -92,13 +95,14 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
   const windows = card.design === "okna-naprotiv";
   const kiss = card.design === "gorko";
   const lake = card.design === "dva-lebedya";
-  const vertical = table || windows || kiss || lake;
+  const bloom = card.design === "v-tsvetu";
+  const vertical = table || windows || kiss || lake || bloom;
   const width = style.frame?.width ?? (vertical ? 400 : stationery ? 300 : style.shape === "heart" ? 380 : 460);
   const height = style.frame?.height ?? (stationery || vertical ? 500 : style.shape === "arch" || style.shape === "oval" ? 530 : width);
   const photo = await portrait(card, site, width, height);
   const wideArt = ["terem/swans", "emboss/doves", "hydrangea/ornament"].includes(style.art);
   const centered = !photo && (wideArt || stationery);
-  const axis = stationery ? (centered ? 630 : 495) : centered ? 600 : kiss || lake ? 315 : 340;
+  const axis = stationery ? (centered ? 630 : 495) : centered ? 600 : kiss || lake || bloom ? 315 : 340;
 
   function place(input: Buffer, w: number, h: number, x: number, y: number) {
     layers.push({ input, left: Math.round(x - w / 2), top: Math.round(y - h / 2) });
@@ -121,6 +125,41 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
   }
   const caption = card.after ? "Спасибо, что были с нами!" : style.caption;
   const names = [card.first, card.second].map(s => Array.from(s).length > 24 ? Array.from(s).slice(0, 23).join("") + "…" : s);
+  if (bloom) {
+    // The sky fades into the type column. Keep the couple's crop untouched.
+    const fade = svg(720, 630, '<linearGradient id="sky"><stop stop-opacity="0"/><stop offset=".62"/></linearGradient>' +
+      '<rect width="100%" height="100%" fill="url(#sky)"/>');
+    const scene = await sharp(join(process.cwd(), "public/invitations/bloom/sky.webp"))
+      .resize(720, 630, { position: "bottom" }).ensureAlpha().composite([{ input: fade, blend: "dest-in" }]).png().toBuffer();
+    place(scene, 720, 630, 840, 315);
+    const center = card.date ? 315 : 366;
+    if (photo) {
+      const {width:w, height:h} = photo.info;
+      const frame = svg(w + 22, h + 22, '<rect width="100%" height="100%" fill="#fffdf3"/>');
+      place(frame, w + 22, h + 22, 852, 315);
+      await art("bloom/poppy", 1120, 478, 255, 255);
+      await art("bloom/daisy", 1082, 566, 165, 165);
+      place(photo.data, w, h, 852, 315);
+    } else {
+      // The wrist meets the bottom edge regardless of the bouquet's aspect ratio.
+      const bouquet = await sharp(join(process.cwd(), "public/invitations", style.art + ".webp"))
+        .resize(548, 608, { fit: "inside" }).png().toBuffer({ resolveWithObject: true });
+      place(bouquet.data, bouquet.info.width, bouquet.info.height, 895, 630 - bouquet.info.height / 2);
+    }
+    await line(caption.toUpperCase(), center - 225, 28, ink, 510, 3000);
+    // Scale both names together so a long first name never makes the other look larger.
+    const labels = await Promise.all(names.map(name => lettering(name.toUpperCase(), ink, 136, style.heading, -1400)));
+    const scale = Math.min(1, ...labels.map(({info}) => Math.min(540 / info.width, 113 / info.height)));
+    for (const [i, {data, info}] of labels.entries()) {
+      const w = Math.max(1, Math.round(info.width * scale));
+      const print = await sharp(data).resize(w).png().toBuffer({ resolveWithObject: true });
+      place(print.data, w, print.info.height, axis, center + (i ? 114 : -114));
+    }
+    await art("bloom/daisy", axis, center, 106, 106);
+    await line("и", center, 31, ink, 25, 0, 23, style.heading);
+    if (card.date) await line(card.date, 540, 40, ink, 510, -400);
+    return finish();
+  }
   if (lake) {
     const fade = svg(680, 630, '<linearGradient id="mist"><stop stop-opacity="0"/><stop offset=".34" stop-opacity="' +
       (photo ? .6 : 1) + '"/></linearGradient><rect width="100%" height="100%" fill="url(#mist)"/>');

@@ -77,6 +77,9 @@ function Programme({invitation:d,layout,demo}:StudioPresentation) {
   </div>;
 }
 
+// The shore is defined by the visible neighbours, not a chapter number.
+const daylight = new Set<StudioChapter>(["CALENDAR","TIMELINE","MAP","TRANSFER","DRESS_CODE","COORDINATOR","FAQ"]);
+
 export function LakeInvitation(props:StudioPresentation & { exampleAlbum?:string[] }) {
   const {invitation:d,layout,prefix,rehearsal,edit,demo}=props;
   const {part,words,sheet,extras,root}=designLayers(layout);
@@ -107,7 +110,7 @@ export function LakeInvitation(props:StudioPresentation & { exampleAlbum?:string
           {edit?.("HERO")}
         </section>}
         {order.map(code=><section key={code} {...sheet(code)} data-vowly-block={code} id={prefix+code} tabIndex={-1}
-          className={s.chapter}>
+          className={daylight.has(code) ? s.chapter+" "+s.daylight : s.chapter}>
           {show(code)}{extras(code)}{edit?.(code)}
         </section>)}
         {!rehearsal && !d.hideFooter && <footer className={s.finale} {...sheet("FOOTER")} data-vowly-block="FOOTER" id={prefix+"FOOTER"}>

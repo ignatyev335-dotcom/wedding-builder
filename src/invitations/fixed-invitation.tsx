@@ -7,6 +7,7 @@ import { IllustratedInvitation } from "@/invitations/illustrated-invitation";
 import uzor from "@/invitations/uzor/uzor.module.css";
 import { OperaInvitation } from "@/invitations/opera/invitation";
 import { GardenInvitation } from "@/invitations/garden/invitation";
+import { BloomInvitation } from "@/invitations/bloom/invitation";
 import { LakeInvitation } from "@/invitations/lake/invitation";
 import { KissInvitation } from "@/invitations/kiss/invitation";
 import { WindowsInvitation } from "@/invitations/windows/invitation";
@@ -72,6 +73,7 @@ export function FixedInvitation({edition, props, album, stripLayout, coverPhoto,
     case "GARDEN": return <GardenInvitation {...archivedPresentation(props)}/>;
     case "LIMONAIA": return <LimonaiaInvitation {...archivedPresentation(props)}/>;
     case "MEADOW": return <MeadowInvitation {...archivedPresentation(props)}/>;
+    case "BLOOM": return <BloomInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "LAKE": return <LakeInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "KISS": return <KissInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;
     case "WINDOWS": return <WindowsInvitation {...props} exampleAlbum={exampleAlbum(thanksPhoto)}/>;

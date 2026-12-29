@@ -4,7 +4,7 @@ type Selection=Pick<WeddingBuilderData,"currentTheme"|"minimalEdition"|"russianE
 export const fixedEditions = {
   TEREM:"reznoy-terem",
   SCARF:"alyy-platok",
-  VOW:"do-vstrechi", TABLE:"vashe-mesto", WINDOWS:"okna-naprotiv", KISS:"gorko", LAKE:"dva-lebedya",
+  VOW:"do-vstrechi", TABLE:"vashe-mesto", WINDOWS:"okna-naprotiv", KISS:"gorko", LAKE:"dva-lebedya", BLOOM:"v-tsvetu",
   EMBOSS:"beloe-tisnenie",
   PARTY:"svadebnaya-vecherinka",
   MINIMAL:"in-frame", WIND:"veter", SVET:"svet", KADR:"eshche-kadr", RECORD:"na-povtore", SWEET:"sladko", RIVIERA:"barhatny-sezon", VOLGA:"siniy-chas", LILAC:"mayskaya-siren", HYDRANGEA:"golubaya-gortenziya",
@@ -17,7 +17,7 @@ const savedAliases = { ORANGERIE:"IRIS", VINYL:"RECORD", BLUE:"VOLGA", AMALFI:"L
 type ComposerEdition = NonNullable<NonNullable<Selection["photoComposer"]>["edition"]>;
 const renderers = {
   RECORD:"record", VOLGA:"volga",
-  SCARF:"scarf", VOW:"vow", TABLE:"table", WINDOWS:"windows", KISS:"kiss", LAKE:"lake",
+  SCARF:"scarf", VOW:"vow", TABLE:"table", WINDOWS:"windows", KISS:"kiss", LAKE:"lake", BLOOM:"bloom",
   TEREM:"terem", EMBOSS:"emboss", PARTY:"party", DUET:"duet", MINIMAL:"duet", KADR:"kadr", LILAC:"lilac", HYDRANGEA:"hydrangea", BLUE:"blue",
   RIVIERA:"riviera", SWEET:"sweet", VINYL:"vinyl", SVET:"svet", SEA:"sea",
   FLASH:"flash", IRIS:"iris", ORANGERIE:"orangerie", WIND:"wind", PAPER:"paper", ZEMLYANIKA:"zemlyanika",
@@ -31,8 +31,8 @@ export function isEditorialRenderer(renderer: string): renderer is EditorialRend
   return editorialRenderers.has(renderer);
 }
 
-const inlineReply = new Set<EditorialRenderer>(["iris","record","volga","wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea","lilac","party","emboss","terem","scarf","vow","table","windows","kiss","lake"]);
-const openDemo = new Set<ComposerEdition>(["GARDEN","FLASH","PAPER","ZEMLYANIKA","IRIS","ORANGERIE","SEA","MEADOW","VOW","TABLE","WINDOWS","KISS","LAKE"]);
+const inlineReply = new Set<EditorialRenderer>(["iris","record","volga","wind","svet","kadr","vinyl","sweet","riviera","blue","hydrangea","lilac","party","emboss","terem","scarf","vow","table","windows","kiss","lake","bloom"]);
+const openDemo = new Set<ComposerEdition>(["GARDEN","FLASH","PAPER","ZEMLYANIKA","IRIS","ORANGERIE","SEA","MEADOW","VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM"]);
 
 export function inlineRsvp(renderer: ReturnType<typeof rendererFor>) {
   return isEditorialRenderer(renderer) && inlineReply.has(renderer);

@@ -4,6 +4,13 @@
   position:relative;
   text-align:center;
 }
+/* A short note can sit on the moving photograph. A long note has its
+   own paper, so finish the photograph just behind its top edge instead. */
+.opening::after,.letter::before{
+  content:"";position:absolute;inset:auto 0 -1px;height:min(3.7cqw,calc(.03 * var(--view)));
+  pointer-events:none;background:var(--paper);mask:var(--deckle) center/100% 100% no-repeat;
+}
+.letter::before{inset:auto 0 calc(100% - 1px);background:#f7ecdb}
 .hero { position:relative; background:var(--paper) }
 .frame {
   background:url(/invitations/vow/note.webp) center/100% 100% no-repeat;
@@ -82,6 +89,7 @@
   .opening[data-edit=false][data-count="3"] { --hold:1.72 }
   .opening[data-edit=false][data-count="3"][data-quotes=true] { --hold:2.36 }
   .opening[data-edit=false] .frame { position:sticky; top:0 }
+  .opening[data-join=true] .letter::before { content:none }
   .opening[data-join=true] .letter {
     margin-top:calc(var(--view) * -.405);
     padding-block:calc(var(--view) * .035) calc(var(--view) * .065);

@@ -71,7 +71,7 @@ test("Kadr compact cover waits for a pin measurement only on an anchored decorat
 });
 
 test("all collection cards keep the selected layout without replacing a couple's own names", () => {
-  for (const edition of ["SEA","FLASH","LIMONAIA","MINIMAL","IRIS","ORANGERIE","SVET","KADR","VINYL","RECORD","VOLGA","SWEET","RIVIERA","BLUE","HYDRANGEA","LILAC","PARTY","EMBOSS","TEREM","SCARF","VOW","TABLE","WINDOWS","KISS","LAKE"]) {
+  for (const edition of ["SEA","FLASH","LIMONAIA","MINIMAL","IRIS","ORANGERIE","SVET","KADR","VINYL","RECORD","VOLGA","SWEET","RIVIERA","BLUE","HYDRANGEA","LILAC","PARTY","EMBOSS","TEREM","SCARF","VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM"]) {
     const html = renderToStaticMarkup(createElement(InvitationCover, {
       theme:"EDITORIAL", compact:true, partnerOneName:scene.first, partnerTwoName:scene.second,
       weddingDate:scene.weddingDate, photo, photoComposer:{...defaultPhotoComposer,edition},
@@ -84,7 +84,7 @@ test("all collection cards keep the selected layout without replacing a couple's
   }
 });
 
-for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"],["gorko","KISS"],["dva-lebedya","LAKE"]])
+for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"],["gorko","KISS"],["dva-lebedya","LAKE"],["v-tsvetu","BLOOM"]])
 test(edition+" keeps the couple’s names but leaves portraits off both sizes of the catalogue print", async () => {
   const { CollectionCard } = await import("../src/invitations/collection-card.tsx");
   const cover = { first:scene.first, second:scene.second, date:scene.weddingDate, photos:[photo] };

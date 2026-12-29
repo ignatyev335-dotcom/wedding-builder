@@ -3,7 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { closingLineLimit, headingLimit, type ContentBlockCode } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
-import { kissQuestion, lakeQuestion } from "@/invitations/presets";
+import { bloomQuestion, kissQuestion, lakeQuestion } from "@/invitations/presets";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import s from "./studio.module.css";
@@ -20,6 +20,7 @@ const headingsByEdition: Partial<Record<NonNullable<PhotoComposer["edition"]>, t
   TABLE: { ...defaults, TIMELINE: "Меню дня", POST_WEDDING: "Спасибо!" },
   WINDOWS: { ...defaults, TIMELINE: "Наш вечер", WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" },
   KISS: { ...defaults, WISHLIST: "Пожелания", RSVP: kissQuestion, POST_WEDDING: "Спасибо!" },
+  BLOOM: { ...defaults, TIMELINE: "План на день", WISHLIST: "Пожелания", COORDINATOR: "Координатор", RSVP: bloomQuestion, POST_WEDDING: "Спасибо!" },
   LAKE: { ...defaults, WISHLIST: "Пожелания", RSVP: lakeQuestion, POST_WEDDING: "Спасибо!" },
 };
 
@@ -33,7 +34,7 @@ export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" 
   const fallback = code === "FOOTER" && edition === "GARDEN" ? "До встречи в саду!"
     : code === "FOOTER" && edition && ["UZOR", "UZOR7", "AMALFI", "OPERA", "FIELDS"].includes(edition) ? "С любовью"
     : code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", headings.RSVP)
-    : code === "COORDINATOR" ? v.coordinatorRole.trim() || defaults.COORDINATOR
+    : code === "COORDINATOR" ? v.coordinatorRole.trim() || headings.COORDINATOR
     : duet || code === "COUNTDOWN" ? headings[code] : "По умолчанию";
   const value = code === "COUNTDOWN" ? (v.countdownTitle === fallback ? "" : v.countdownTitle) : v.blockHeadings?.[code] ?? "";
   const change = (text: string) => {

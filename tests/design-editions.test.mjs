@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { registerHooks } from "node:module";
 import { test } from "node:test";
 
@@ -29,16 +31,22 @@ test("the public Photo Studio demo plays the new score with the same date pair a
 
 test("active demos pair distinct recordings with their catalog titles", async () => {
   const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
-  const { weddingTracks } = await import("@/features/constructor/lib/wedding-tracks");
+  const { weddingTracks, recordingEdition } = await import("@/features/constructor/lib/wedding-tracks");
   const urls = new Set();
+  const recordings = new Set();
   for (const theme of selectableEditorialThemes) {
     const demo = effectiveDesign(makeEditorialDemo(theme));
-    const track = weddingTracks.find(item => item.fileUrl === demo.musicTrackUrl);
+    const track = weddingTracks.find(item => recordingEdition(item.id, demo.musicTrackUrl));
     assert.ok(track, theme.slug);
     assert.equal(demo.musicTrackTitle, track.title);
-    urls.add(track.fileUrl);
+    const edition = theme.slug === "v-tsvetu" ? "sunrise" : "encore";
+    assert.equal(recordingEdition(track.id, demo.musicTrackUrl), edition, theme.slug);
+    const audio = readFileSync(new URL("../public" + demo.musicTrackUrl, import.meta.url));
+    recordings.add(createHash("sha256").update(audio).digest("hex"));
+    urls.add(demo.musicTrackUrl);
   }
   assert.equal(urls.size, selectableEditorialThemes.length);
+  assert.equal(recordings.size, selectableEditorialThemes.length);
 });
 
 const custom = Object.freeze({

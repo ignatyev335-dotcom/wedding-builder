@@ -48,6 +48,9 @@ export function PublicInvitation({
       : surface.querySelectorAll<HTMLElement>(".wedding-welcome, .wedding-gallery, .wedding-sortable-blocks > .wedding-module");
     if (!chapters.length || edition?.querySelector('[data-vowly-block="POST_WEDDING"]')) return;
 
+    // These editions share a continuous painted edge. Reveal their content in place,
+    // before the reader reaches it, without lifting the whole sheet off the previous one.
+    const continuous = ["vow","table","windows","kiss","lake","bloom"].includes(edition?.getAttribute("data-edition") || "");
     const pending = new Set(chapters);
     const last = chapters[chapters.length - 1];
     const moving = new Map<HTMLElement, { elapsed: number; duration: number }>();
@@ -71,7 +74,7 @@ export function PublicInvitation({
     function finish(scene: HTMLElement) {
       pending.delete(scene);
       moving.delete(scene);
-      scene.classList.remove(invitationStyle.pending, invitationStyle.enter);
+      scene.classList.remove(invitationStyle.pending, invitationStyle.enter, invitationStyle.continuous);
       scene.style.removeProperty("--chapter-opacity");
       scene.style.removeProperty("--chapter-offset");
     }
@@ -95,8 +98,8 @@ export function PublicInvitation({
         for (const scene of pending) {
           const { top, bottom } = scene.getBoundingClientRect();
           const direct = reduce.matches || scene.matches(":focus-within, :target, :has(:target)");
-          if (direct || atEnd || (started && (top <= height * .75 || (scene === last && bottom <= height + 1)))) {
-            visible.push({ scene, skip: direct || top < height * .16, quick: speed > height / 460 || top < height * .48 });
+          if (direct || atEnd || (continuous && top <= height * .96) || (started && (top <= height * .75 || (scene === last && bottom <= height + 1)))) {
+            visible.push({ scene, skip: direct || top < height * .16 || (continuous && top < height * .5), quick: continuous || speed > height / 460 || top < height * .48 });
           }
         }
         for (const [scene] of moving) {
@@ -130,7 +133,10 @@ export function PublicInvitation({
       if (!frame) frame = requestAnimationFrame(check);
     }
 
-    for (const scene of pending) scene.classList.add(invitationStyle.pending);
+    for (const scene of pending) {
+      if (continuous) scene.classList.add(invitationStyle.continuous);
+      scene.classList.add(invitationStyle.pending);
+    }
     const resize = new ResizeObserver(schedule);
     resize.observe(surface);
     window.addEventListener("scroll", schedule, { passive: true });
@@ -165,7 +171,7 @@ export function PublicInvitation({
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready || ["book","album","vow","table","windows","kiss","lake"].includes(renderer) ? (
+      {ready || ["book","album","vow","table","windows","kiss","lake","bloom"].includes(renderer) ? (
         <InvitationPreview initial={ready ? undefined : initialData} motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (

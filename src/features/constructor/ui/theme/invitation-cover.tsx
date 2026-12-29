@@ -2,6 +2,7 @@ import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
+import { BloomCard } from "@/invitations/bloom/card";
 import { LakeCard } from "@/invitations/lake/card";
 import { KissCard } from "@/invitations/kiss/card";
 import { WindowsCard } from "@/invitations/windows/card";
@@ -52,7 +53,7 @@ import { WhisperCover } from "./whisper";
 import { VillaNarrativeHero } from "../villa-narrative-hero";
 
 const portraitCards: Partial<Record<NonNullable<PhotoComposer["edition"]>, typeof TableCard>> = {
-  TABLE: TableCard, WINDOWS: WindowsCard, KISS: KissCard, LAKE: LakeCard,
+  TABLE: TableCard, WINDOWS: WindowsCard, KISS: KissCard, LAKE: LakeCard, BLOOM: BloomCard,
 };
 
 const covers = {

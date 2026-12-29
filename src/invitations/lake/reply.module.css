@@ -1,5 +1,5 @@
 [data-vowly-block]:has(> .shore) {
-  background: radial-gradient(ellipse 75% 58% at 50% 30%, #214963 0%, transparent 100%), var(--night);
+  background: radial-gradient(ellipse 76% 47% at 50% 47%, #214963 0%, transparent 100%), var(--night);
 }
 .shore {
   --theme-bg: var(--night);

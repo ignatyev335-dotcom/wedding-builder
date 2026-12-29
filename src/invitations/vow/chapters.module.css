@@ -21,7 +21,7 @@
 
 /* The three prints in the album echo the final arrangement on the cover.
    Keep the same crop in every slot so changing the selected photo is predictable. */
-.album {background: linear-gradient(132deg, #f8f2e9, #f1e4d3 52%, #f5ede3)}
+.album {background: var(--paper-edges), linear-gradient(132deg, #f8f2e9, #f1e4d3 52%, #f5ede3)}
 .album h2 {font: 400 clamp(44px, 12cqw, 86px)/1.2 var(--hand); letter-spacing: 0}
 .album [data-story] {margin: 1.15em auto 0; max-width: 43ch; white-space: pre-line; text-wrap: pretty}
 .album [data-layer=picture] {margin: 1.5em auto 0}
@@ -49,7 +49,7 @@
 .album [data-layer=picture] [data-composition=trio][data-count="3"] > button:nth-child(2) {flex: 1.31; z-index: 1; transform: translateY(-4%)}
 
 /* The venue photograph reads as a single wide view, with a separate address. */
-.venue {background: #fffbf5; --theme-accent: var(--pine)}
+.venue {background: var(--paper); --theme-accent: var(--pine)}
 .destination {max-width: 1150px; margin: auto}
 .panorama {aspect-ratio: 1.42; position: relative; margin-bottom: clamp(30px, 6cqw, 52px)}
 .panorama::after {content: ""; position: absolute; inset: 0; box-shadow: inset 0 2px 6px #402d1c30; pointer-events: none}
@@ -67,7 +67,7 @@
 
 /* The swatches are cut ends of the same ribbon as on the invitation paper.
    The original colour stays on the base, light and selvedges are independent. */
-.attire {background: #fcf7ed}
+.attire {background: var(--paper-edges), #fcf7ed}
 .lookbook {display: grid; align-items: center; gap: clamp(36px, 9cqw, 76px); max-width: 1100px; margin: auto}
 .lookbook p {margin: 1em auto 0; max-width: 31ch}
 .ribbons {
@@ -120,7 +120,7 @@
 .looks img {width: 100%; height: 100%; object-fit: cover; object-position: 50% 38%}
 
 /* Restrict the flowers to the corner. Additional wishes grow on plain paper. */
-.wishes {position: relative; isolation: isolate; background: #f1e5d4; padding-top: clamp(95px, 27cqw, 172px)}
+.wishes {position: relative; isolation: isolate; background: var(--paper-edges), #f1e5d4; padding-top: clamp(95px, 27cqw, 172px)}
 .wishes::before {
   content: "";
   position: absolute;
@@ -128,7 +128,8 @@
   width: min(62%, 400px);
   aspect-ratio: 2.35;
   background: url("/invitations/vow/note.webp") top left / 100% auto no-repeat;
-  mask-image: radial-gradient(ellipse 75% 100% at top left, #000 65%, transparent);
+  mask-image: linear-gradient(transparent, black 20%), radial-gradient(ellipse 75% 100% at top left, #000 65%, transparent);
+  mask-composite: intersect;
   z-index: -1;
   pointer-events: none;
 }
@@ -140,7 +141,7 @@
 .letter a {display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: underline}
 
 /* Personal contact and the departure time intentionally use different axes. */
-.host {background: var(--pine); color: var(--cream)}
+.host {color: var(--cream)}
 .intro {max-width: 860px; margin: auto; display: flex; flex-direction: column; align-items: center; gap: 32px}
 .portrait {width: min(44cqw, 195px); flex: none; aspect-ratio: .8; border-radius: 50%; overflow: hidden; outline: 1px solid #fff4e697; outline-offset: 6px}
 .portrait img {width: 100%; height: 100%; object-fit: cover; object-position: center 36%}
@@ -149,14 +150,14 @@
 .contact[data-contact-actions] {column-gap: 22px; row-gap: 26px; font: 400 clamp(16px, 2.35cqw, 20px)/1.55 Arial,sans-serif}
 .contact[data-contact-actions] :is(button,a) {border-color: #efceb0; color: #efceb0}
 .contact[data-contact-actions] :is(button,a):focus-visible {outline-color: var(--cream)}
-.departure {background: #fffbf5}
+.departure {background: var(--paper)}
 .route {max-width: 940px; margin: auto}
 .route svg {display: block; width: min(55%, 210px); margin: 1.15em auto; color: #93614e}
 .route time {display: block; font: italic 400 clamp(40px, 12cqw, 76px)/1.16 Georgia, serif; margin: 0 auto .32em; color: var(--muted); font-variant-numeric: tabular-nums}
 .route p {margin: .7em auto 0; max-width: 41ch; font: 400 clamp(16px, 2.3cqw, 19px)/1.53 Arial, sans-serif}
 .route p.from {margin-top: 0; font: 400 clamp(23px, 6.5cqw, 32px)/1.37 var(--type)}
 
-.questions {background: #fffaf1}
+.questions {background: var(--paper)}
 .faq {max-width: 1080px; margin: auto}
 .faq h2 {margin-bottom: .75em}
 .faq details {border-top: 1px solid #70513350; text-align: left}
@@ -183,7 +184,7 @@
 .faq [open] summary::after {background-size: 100% 1.5px, 0 0}
 .faq p {padding: 0 24px 1.4em 0; font: 400 clamp(16px, 2cqw, 18px)/1.55 Arial, sans-serif}
 
-.until {background: #282f22; color: var(--cream); padding-inline: 4cqw}
+.until {color: var(--cream); padding-inline: 4cqw}
 .count {margin: auto; width: min(100%, 840px)}
 .count h2 {font-size: clamp(30px, 7.8cqw, 58px); margin-bottom: .9em}
 .lamps {

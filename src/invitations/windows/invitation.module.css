@@ -26,7 +26,7 @@
   background:linear-gradient(to bottom,var(--night),transparent 30%);
 }
 .room::before,.room::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0}
-.room::before{background:radial-gradient(ellipse 65% 410px at 50% 155px,#ad6c3985,#50304538 66%,transparent);mask-image:linear-gradient(transparent,black 92px)}
+.room::before{background:radial-gradient(ellipse 65% 410px at 50% 155px,#ad6c3985,#50304538 66%,transparent);mask-image:linear-gradient(transparent,black 92px,black 69%,transparent)}
 .room::after{
   top:calc(var(--pendant) * .56);
   background:conic-gradient(from 130deg at 50% -11%,transparent,#ffa35325 35deg,#ffdf9052 50deg,#ffb35625 65deg,transparent 100deg);
@@ -56,7 +56,8 @@
 .date{
   position:relative;padding:clamp(46px,11cqw,102px) 6%;display:grid;align-items:center;
   gap:clamp(24px,6cqw,42px);justify-items:center;
-  background:var(--grain),radial-gradient(ellipse at 60% 100%,#523554,transparent 70%),linear-gradient(transparent,#1a3064);
+  background:radial-gradient(ellipse 75% 38% at 60% 62%,#523554,transparent),
+    linear-gradient(transparent,#1a3064 75%,transparent);
 }
 .date>div:first-child svg{width:clamp(60px,16cqw,93px);margin:0 auto 1em;color:var(--gold);filter:drop-shadow(0 0 16px #f7b75582)}
 .date p{font:500 clamp(.74rem,3.3cqw,.96rem)/1.5 var(--body);color:var(--gold);text-transform:uppercase;letter-spacing:.21em;margin-bottom:.75em}
@@ -76,9 +77,9 @@
 .date button:hover{background:#ffcb8414}
 .date button span{font-size:1.3em;line-height:1;color:var(--gold)}
 
-.walk{
-  padding:clamp(58px,14cqw,130px) 6%;color:var(--night);
-  background:var(--grain),linear-gradient(#ebc5ac,#f9ebd4 53%,#faefd9);
+.page .walk{
+  --space:clamp(46px,11cqw,105px);
+  --side:6%;
 }
 .walk h2{margin-bottom:1em}
 .walk ol{padding:0;margin:auto;max-width:520px;list-style:none}
@@ -91,7 +92,7 @@
 .icon{position:relative;display:grid;place-items:center;color:#934d36;height:100%;min-height:36px}
 .icon:empty::after{content:"";width:6px;aspect-ratio:1;border-radius:50%;background:currentColor}
 .walk li:not(:last-child) .icon::before{content:"";position:absolute;height:calc(100% + 1.65em - 42px);top:calc(50% + 21px);border-left:1px dashed #aa7659}
-.answer{padding:clamp(48px,12cqw,98px) 5%;background:var(--grain),linear-gradient(#172c56,transparent 42%)}
+.answer{padding:clamp(48px,12cqw,98px) 5%;background:linear-gradient(transparent,#172c56 16%,transparent 42%)}
 .count{padding:clamp(52px,12cqw,100px) 4%;background:linear-gradient(transparent,var(--night))}
 .count h2{max-width:16em;font-size:clamp(2rem,8.6cqw,3.62rem)}
 .lamps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));max-width:705px;margin:clamp(28px,6cqw,59px) auto 0}
@@ -102,7 +103,7 @@
 .lamps strong[data-digits="5"]{font-size:34cqw}
 .lamps span{font:400 clamp(.83rem,18cqw,1.08rem)/1.45 var(--body)}
 .goodnight{padding:clamp(20px,5cqw,62px) 6% 106%;background:var(--night)}
-.goodnight::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/invitations/windows/evening.webp) center bottom/100% auto no-repeat;mask-image:linear-gradient(transparent,black 25%)}
+.goodnight::before{content:"";position:absolute;inset:0;z-index:-1;background:url(/invitations/windows/evening.webp) center bottom/100% auto no-repeat;mask-image:linear-gradient(transparent,black 25% 92%,transparent)}
 .goodnight h2{max-width:12em;text-shadow:0 2px 10px #101f42}
 .signature{display:block;padding:18px;text-decoration:none;color:var(--paper);font:italic 1.27rem/1.3 var(--display)}
 @container invite (min-width:760px){
@@ -112,9 +113,9 @@
   .month{grid-area:1/2/3/3}
   .date>div:first-child{align-self:end}
   .date button{align-self:start}
-  .walk{display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:6%;padding-inline:max(6%,50% - 540px)}
+  .page .walk{--side:max(6%,50% - 540px);display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:6%}
   .walk h2{text-align:left;margin:0;max-width:7em}
   .walk ol{width:100%}
   .goodnight{padding-bottom:58%}
-  .goodnight::before{background-position:center 81%;mask-image:linear-gradient(transparent 8%,black 37%)}
+  .goodnight::before{background-position:center 81%;mask-image:linear-gradient(transparent 8%,black 37% 92%,transparent)}
 }

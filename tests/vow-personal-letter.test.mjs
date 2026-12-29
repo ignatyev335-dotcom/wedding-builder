@@ -55,7 +55,7 @@ test("legacy values including future, malformed or ambiguous envelopes survive e
 });
 
 const db = globalThis.__letterDb = {};
-for (const edition of ["VOW","TABLE","WINDOWS","KISS","LAKE"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
+for (const edition of ["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
   jar.clear();
   const invitation = {
     currentTheme: "EDITORIAL", photoComposer: { edition }, platformContent: { greetingEnabled: true },
@@ -123,6 +123,7 @@ for (const [slug,name,partner,folder,prefix="Дорогие "] of [
   ["okna-naprotiv","Даша","Миша"],
   ["gorko","Аня","Ваня","kiss"],
   ["dva-lebedya","Лена","Костя","lake",""],
+  ["v-tsvetu","Лена","Артём","bloom",""],
 ])
 test(slug+" keeps the private letter out of its shared introduction, with or without a portrait", async () => {
   const { DemoInvitation } = await import("../src/app/demo/[theme]/demo-invitation.tsx");

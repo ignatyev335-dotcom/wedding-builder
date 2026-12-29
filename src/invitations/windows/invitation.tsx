@@ -9,13 +9,14 @@ import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { Setting } from "./card";
 import { WindowsAfter, WindowsChapter } from "./chapters";
+import street from "./chapters.module.css";
 import { WindowsReply } from "./reply";
 import s from "./invitation.module.css";
 
 function Letter({invitation:d,layout,demo}:StudioPresentation) {
   const {part,words}=designLayers(layout);
   const [on,light]=useState(true);
-  return <div className={s.room} data-light={on}>
+  return <div className={s.room} data-stationary-paper="" data-light={on}>
     <button className={s.pull} type="button" onClick={()=>light(!on)} aria-pressed={on}
       aria-label="Свет над письмом" title={on?"Погасить свет":"Включить свет"}>
       <span key={String(on)} aria-hidden="true"/>
@@ -46,7 +47,7 @@ function Evening({invitation:d,layout}:StudioPresentation) {
   const {part}=designLayers(layout);
   const day=new Date(d.date.slice(0,10)+"T12:00:00Z");
   const date=day.toLocaleDateString("ru",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).replace(/\s*г\.$/,"");
-  return <div className={s.date}>
+  return <div className={s.date} data-stationary-paper="">
     <div>
       <svg viewBox="0 0 90 72" fill="currentColor" aria-hidden="true">
         <path d="M56 3a33 33 0 1 0 18 55A35 35 0 0 1 56 3Z"/>
@@ -65,7 +66,7 @@ function Evening({invitation:d,layout}:StudioPresentation) {
 function Programme({invitation:d,layout,demo}:StudioPresentation) {
   const {part,words}=designLayers(layout);
   const heading=d.headings?.TIMELINE;
-  return <div className={s.walk}>
+  return <div className={s.walk+" "+street.lit} data-stationary-paper="">
     <h2 {...part("TIMELINE","title")}>{words("TIMELINE","title",heading||"Программа дня",!demo && !!heading)}</h2>
     <ol>
       {d.schedule.map(({title,time,icon},i)=><li key={i}>

@@ -71,7 +71,8 @@ export function VowInvitation(props: StudioPresentation & { exampleAlbum?: strin
     if (code === "WELCOME") return null;
     const style = code === "CALENDAR" ? s.calendar : code === "TIMELINE" ? s.timeline :
       code === "RSVP" ? s.answer : vowChapterClass(code);
-    return <section key={code} {...sheet(code)} className={style} tabIndex={-1} data-vowly-block={code} id={prefix+code}>
+    const dark = code==="TIMELINE" || code==="COORDINATOR" || code==="COUNTDOWN";
+    return <section key={code} {...sheet(code)} className={dark ? style+" "+s.dark : style} tabIndex={-1} data-vowly-block={code} id={prefix+code}>
       {code === "CALENDAR" ? <WeddingDate {...props}/> : code === "TIMELINE" ? <Programme {...props}/> :
         code === "RSVP" ? <>
           <h2 {...part("RSVP","title")}>{words("RSVP","title",title,!demo && title!=="Кто придёт?")}</h2>

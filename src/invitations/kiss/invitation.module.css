@@ -57,7 +57,7 @@
 .lamps strong[data-digits="3"]{font-size:min(12cqw,126px)}
 .lamps strong[data-digits="4"]{font-size:min(9cqw,90px)}
 .lamps strong[data-digits="5"]{font-size:min(7cqw,73px)}
-.chapter[data-vowly-block=TIMELINE]{background:var(--grain),var(--paper)}
+.chapter:is([data-vowly-block=CALENDAR],[data-vowly-block=TIMELINE]){background:var(--grain),var(--paper)}
 .bill{max-width:1050px}
 .bill h2{color:var(--red);transform:rotate(-3deg);margin:0 auto .65em;max-width:95%}
 .bill ol{list-style:none;padding:0;margin:0}
@@ -77,7 +77,24 @@
 .bill ol:not(:has(li:not([data-blank]))) .icon{display:none}
 .finale{padding:clamp(56px,16cqw,140px) 6%;background:var(--grain),var(--red);color:var(--paper)}
 .finale h2{max-width:15em}
-.signature{display:block;text-align:center;padding:1.3rem .6rem;color:var(--paper);background:var(--ink);font:600 1rem/1.2 var(--body);text-decoration:none}
+.signature{position:relative;isolation:isolate;display:block;text-align:center;padding:1.3rem .6rem;color:var(--paper);background:var(--ink);font:600 1rem/1.2 var(--body);text-decoration:none}
+/* A screen print with cut paper edges. Inheriting the actual background
+   keeps consecutive sheets of the same colour flush, including custom stock. */
+.page>section+:is(.chapter,.finale,.signature)::before,
+.finale+.signature::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;bottom:calc(100% - 1px);left:0;right:0;
+  height:clamp(16px,5cqw,42px);background:inherit;
+  clip-path:polygon(0 82%,17% 61%,24% 63%,26% 57%,64% 24%,66% 28%,89% 7%,100% 1%,100% 100%,0 100%);
+}
+.chapter:is([data-vowly-block=MAP],[data-vowly-block=GALLERY],[data-vowly-block=COUNTDOWN])::before,
+.signature::before{transform:scaleX(-1)}
+/* Give the shout button room to bounce at the centre of the first edge. */
+.page>section.hero+*::before{height:clamp(10px,2.4cqw,19px)}
+.page>section:not(.hero)+.chapter[data-vowly-block=RSVP]::before{
+  clip-path:none;
+  height:16px;
+  mask:radial-gradient(circle at center top,transparent 4px,#000 4.5px) left top/18px 100% repeat-x;
+}
 @container invite (min-width:760px){
   .hero{height:clamp(620px,min(100svh,86cqw),980px)}
   .hero[data-demo]{height:clamp(555px,min(100svh - 76px,86cqw),980px)}

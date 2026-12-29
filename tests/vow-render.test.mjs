@@ -575,3 +575,54 @@ test("LAKE carries the crop through the studio, isolates the personal message an
   assert.ok(images(thanks).includes("/invitations/lake/after.webp"));
   assert.doesNotMatch(thanks,/data-swan|aria-label="Коснитесь воды"|rsvp-form/);
 });
+
+const bloomTheme=editorialThemes.find(item=>item.slug==="v-tsvetu");
+const bloom=showcase(bloomTheme,{count:0});
+
+test("BLOOM needs no tap, offers a flower in three chapters and a keepsake independent of RSVP",async()=>{
+  const html=render(bloom);
+  assert.deepEqual(blocks(html),["HERO",...bloom.blockOrder,"FOOTER"]);
+  const cover=chapter(html,"HERO");
+  assert.match(cover,/data-picture="false"/);
+  assert.doesNotMatch(cover,/<button|12 июня|12\.06/);
+  assert.match(cover,/Миша.*Саша/s);
+  assert.match(chapter(html,"CALENDAR"),/aria-current="date">12<\/td>/);
+  for(const [i,name] of ["WELCOME","GALLERY","DRESS_CODE"].entries()){
+    assert.ok(chapter(html,name).includes('data-pick="'+i+'"'));
+  }
+  assert.match(html,/<footer[^>]*data-vowly-block="FOOTER".*<canvas.*Посмотреть открытку/s);
+  assert.match(chapter(html,"RSVP"),/Увидимся/);
+  const {stops}=await import("@/invitations/bloom/garden");
+  assert.deepEqual(stops(["MAP","DRESS_CODE","GALLERY","FAQ"]),["DRESS_CODE","GALLERY"]);
+  const noForm=render({...bloom,moduleVisibility:{...bloom.moduleVisibility,RSVP:false}});
+  assert.doesNotMatch(noForm,/data-vowly-block="RSVP"/);
+  assert.match(noForm,/Посмотреть открытку/);
+  for(const name of ["sky","bouquet","daisy","poppy","buttercup","cosmos","bow","stems"]){
+    assert.ok(existsSync("public/invitations/bloom/"+name+".webp"));
+  }
+});
+
+test("BLOOM honors the edited crop, disabled footer, optional letter, guest choices and album",()=>{
+  const portrait=showcase(bloomTheme,{count:1});
+  const data={...portrait,siteId:"bloom-fixture",blockOrder:[...bloom.blockOrder].reverse(),
+    hiddenBlocks:["FOOTER"],moduleVisibility:{...portrait.moduleVisibility,TRANSFER:false},
+    photoComposer:{...portrait.photoComposer,vowStoryIntro:true}};
+  const guest={id:"two",name:"Таня",partnerName:"Гриша",salutation:"Мои дорогие!",isCouple:true,
+    magicToken:"fixture-two",status:"PENDING",personalLetter:"Спасибо, что познакомили нас!"};
+  for(const options of [{},{isPublic:false,previewMode:"mobile"},{isPublic:false,previewMode:"desktop"}]){
+    const html=render(data,options);
+    assert.ok(images(chapter(html,"HERO")).includes(portrait.coverPhoto));
+    assert.deepEqual(blocks(html),["HERO","WELCOME",...data.blockOrder.filter(x=>!["WELCOME","TRANSFER"].includes(x))]);
+    assert.doesNotMatch(html,/data-pick|Посмотреть открытку/);
+    assert.ok(!html.includes(guest.personalLetter));
+  }
+  const addressed=render(data,{personalizedGuest:guest});
+  assert.ok(chapter(addressed,"WELCOME").includes(guest.personalLetter));
+  assert.ok(chapter(addressed,"GALLERY").includes(data.storyText));
+  const rehearsal=render(data,{isPublic:false,rehearsalLanguage:"RU",personalizedGuest:guest});
+  assert.match(chapter(rehearsal,"RSVP"),/Вместе.*Только Таня.*Только Гриша.*Не сможем/s);
+  const thanks=render(showcase(bloomTheme,{},true),{previewAfterWedding:true,isPublic:false});
+  assert.deepEqual(blocks(thanks),["POST_WEDDING"]);
+  assert.ok(images(thanks).includes("/invitations/bloom/after.webp"));
+  assert.doesNotMatch(thanks,/data-pick|rsvp-form|<canvas/);
+});

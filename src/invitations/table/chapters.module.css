@@ -324,17 +324,20 @@
   padding: clamp(53px, 12cqw, 115px) 3.2%;
   color: #fff7dc;
   background:
+    linear-gradient(var(--cloth), transparent) top / 100% var(--hem-light) no-repeat,
+    linear-gradient(to top, var(--exit, var(--cloth)), transparent) bottom / 100% var(--hem-light) no-repeat,
     linear-gradient(105deg, #28290d0d, #dcc89813 25%, #0000000c 46%, transparent 76%),
     repeating-linear-gradient(3deg, transparent 0 1px, #f7deb007 1px 2px),
     repeating-linear-gradient(91deg, transparent 0 2px, #18170e12 2px 3px),
     #343720;
-  box-shadow: inset 0 2px 3px #110f0930;
 }
+.dusk:has(+ [data-vowly-block=FOOTER]) { --exit: #343720; }
 .dusk::before {
   content: "";
   pointer-events: none;
   position: absolute;
-  inset: clamp(10px, 2cqw, 19px) 0;
+  inset: clamp(28px, 8cqw, 66px) 8%;
+  mask-image: linear-gradient(to right, transparent, black 27% 73%, transparent);
   border-block: 1px dashed #e2d29a70;
 }
 .count { width: min(100%, 836px); margin: auto; }

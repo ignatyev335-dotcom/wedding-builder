@@ -308,16 +308,24 @@
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  .publicSurface .pending:not(:focus-within, :target, :has(:target)) {
+  .publicSurface .pending:not(.continuous, :focus-within, :target, :has(:target)) {
     opacity: 0;
     pointer-events: none;
   }
 
   /* Move the complete composition, including its ornaments, on one layer. */
-  .publicSurface .enter:not(:focus-within, :target, :has(:target)) {
+  .publicSurface .enter:not(.continuous, :focus-within, :target, :has(:target)) {
     opacity: var(--chapter-opacity);
     translate: 0 calc(clamp(36px, 5svh, 52px) * var(--chapter-offset));
     will-change: translate, opacity;
+  }
+  /* Chapter backgrounds and their overlaps stay painted even mid-swipe. The
+     artwork and text share one clock. Windows has an inner layer of sky. */
+  .publicSurface .continuous:is(.pending, .enter):not(:focus-within, :target, :has(:target)) {
+    & > :not([aria-hidden=true], [data-stationary-paper], [data-layer^="decal"]),
+    & > [data-stationary-paper] > :not([aria-hidden=true]) {
+      opacity: var(--chapter-opacity, 0);
+    }
   }
 }
 

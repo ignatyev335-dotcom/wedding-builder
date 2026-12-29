@@ -146,16 +146,15 @@
   content: "";
   position: absolute;
   z-index: -1;
-  inset: 0;
+  inset: var(--overlap, 0) 0 0;
   background:
     linear-gradient(to bottom, #c9896d, #f8cb91 54%, transparent) top / 100% var(--enter) no-repeat,
     linear-gradient(to top, #c9896d, #f8cb91 54%, transparent) bottom / 100% var(--leave) no-repeat,
-    radial-gradient(ellipse at center, #fff5dd 2%, transparent 72%), var(--light);
+    radial-gradient(ellipse 78% 50% at center, #fff5dd 2%, transparent), var(--light);
   mask: linear-gradient(to bottom, transparent, #000 var(--enter), #000 calc(100% - var(--leave)), transparent);
   pointer-events: none;
 }
-[data-vowly-block=TIMELINE] + [data-vowly-block] > .lit,
-[data-vowly-block]:has(> .lit) + [data-vowly-block] > .lit { --enter: 0px; }
+[data-vowly-block]:has(> .lit) + [data-vowly-block] > .lit { --enter: 0px; --overlap: -1px; }
 [data-vowly-block]:has(+ [data-vowly-block] > .lit) > .lit { --leave: 0px; }
 .lit > div { max-width: 1140px; margin-inline: auto; }
 

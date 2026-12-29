@@ -8,14 +8,6 @@
   background-size:cover;
   background-position:center;
 }
-[data-vowly-block]:has(> .place, > .faq) {
-  color:var(--ink);
-  background:#e4edf2;
-}
-[data-vowly-block]:has(> .transfer, > .wardrobe, > .host) {
-  color:var(--ink);
-  background:var(--milk);
-}
 :is(.history,.place,.transfer,.wardrobe,.wishes,.host,.faq,.after) {
   --side:clamp(18px,7cqw,84px);
   --space:clamp(44px,14cqw,112px);

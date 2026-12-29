@@ -1,0 +1,381 @@
+.scenes,.after {
+  --title:clamp(2.38rem,11cqw,5.6rem);
+  --space:clamp(24px,6.8cqw,52px);
+  --sheet:#fffefa;
+  box-sizing:border-box;
+  color:var(--ink);
+  text-align:center;
+  font:400 clamp(1.05rem,4.52cqw,1.30rem)/1.52 var(--body);
+  overflow-wrap:anywhere;
+}
+.scenes {
+  width:min(100%,1220px);
+  padding:clamp(54px,15cqw,114px) min(6.6cqw,74px);
+  margin:auto;
+}
+.scenes :is(h2,h3,p),.after :is(h1,p) {margin:0;text-wrap:pretty}
+.scenes h2,.after h1 {
+  font:800 var(--title)/.98 var(--display);
+  letter-spacing:-.05em;
+  color:var(--blue);
+  text-wrap:balance;
+}
+.scenes p,.after p {max-width:36em;white-space:pre-line;margin-inline:auto}
+.scenes h3 {font:700 clamp(1.44rem,6.7cqw,2.52rem)/1.12 var(--display);letter-spacing:-.035em;text-wrap:balance}
+.scenes :is(button,summary),.copy summary {cursor:pointer}
+.scenes :is(button,summary,a):focus-visible,.after :is(summary,a):focus-visible {
+  outline:3px solid currentColor;
+  outline-offset:4px;
+}
+.story,.postcard,.ride,.styles,.questions,.contact,.gift,.palette,.thanks,.copy {
+  display:grid;
+  justify-items:center;
+  gap:var(--space);
+  grid-template-columns:minmax(0,1fr);
+}
+:is(.story,.postcard,.ride,.styles,.questions,.contact,.gift,.palette,.thanks,.copy)>* {min-width:0;max-width:100%}
+
+/* A stack of prints. The exposed edges really are the other two photographs. */
+.album {width:100%}
+.book {touch-action:pan-y pinch-zoom}
+.pile {
+  position:relative;
+  isolation:isolate;
+  margin:0 auto;
+  width:min(78%,355px);
+  padding-block:min(7%,32px);
+}
+.pile .print {
+  display:block;
+  box-sizing:border-box;
+  appearance:none;
+  position:relative;
+  padding:clamp(7px,2.25cqw,13px);
+  background:var(--sheet);
+  width:100%;
+  border:0;
+  border-radius:1px;
+  color:var(--blue);
+  box-shadow:0 1px 3px #3b1a1233,0 11px 22px -9px #60303747;
+}
+.print img,.venue img,.looks img,.portrait img,.snapshot img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.print img {height:auto;aspect-ratio:4/5}
+.pile .print:not(button) {
+  pointer-events:none;
+  position:absolute;
+  top:50%;
+  left:0;
+  translate:0 -50%;
+}
+.print[data-back=left] {transform:translate(-9%,-1%) rotate(-9deg)}
+.print[data-back=right] {transform:translate(8%,1.5%) rotate(9deg)}
+.print[data-fly] {opacity:0;transform-origin:50% 80%;--out:-63%;--turn:-21deg}
+.print[data-fly=right] {--out:63%;--turn:21deg}
+.pile::after {
+  content:"";
+  position:absolute;
+  pointer-events:none;
+  left:62%;
+  top:4%;
+  width:31%;
+  aspect-ratio:4.7;
+  background:repeating-linear-gradient(90deg,transparent 0 7%,#ffffff70 7% 14%),
+    repeating-linear-gradient(transparent 0 26%,#ffffff70 26% 50%),#e2453ad9;
+  opacity:.88;
+  clip-path:polygon(2% 0,100% 0,97% 18%,100% 31%,97% 46%,100% 57%,97% 72%,99% 86%,97% 100%,0 100%,2% 86%,0 70%,2% 52%,0 41%,3% 29%,0 18%);
+  transform:rotate(8deg);
+}
+.nav {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(12px,4cqw,25px);
+  margin-top:10px;
+  color:var(--blue);
+}
+.book :is(.nav button,.viewer>button) {
+  display:grid;
+  place-items:center;
+  width:52px;
+  height:48px;
+  background:none;
+  color:inherit;
+  border:0;
+  padding:0;
+}
+.nav svg {width:34px}
+.nav button:first-child svg {transform:scaleX(-1)}
+.nav output {min-width:4.2em;font:700 1rem/1.3 var(--body);font-variant-numeric:tabular-nums}
+.viewer {
+  position:fixed;
+  inset:0;
+  margin:auto;
+  padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  border:0;
+  box-sizing:border-box;
+  width:100vw;
+  height:100dvh;
+  max-width:none;
+  max-height:none;
+  background:transparent;
+  color:white;
+  grid-template-rows:auto minmax(0,1fr) auto;
+}
+.viewer[open] {display:grid}
+.viewer::backdrop {background:#0d1226f5}
+.viewer>button {justify-self:end;margin:7px 10px 4px auto}
+.viewer>button svg {width:30px}
+.viewer>img {display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+.viewer .nav {color:white;margin:6px auto}
+
+/* The cancellation mark crosses the stamp and continues onto the photograph. */
+.mail {
+  position:relative;
+  width:min(90%,560px);
+  margin-block:min(8%,45px) min(3%,22px);
+  transform:rotate(-4deg);
+  filter:drop-shadow(0 3px 2px #22111b20) drop-shadow(0 12px 10px #22111b12);
+}
+.venue {
+  padding:clamp(13px,3.8cqw,23px);
+  background:var(--pink);
+  mask:radial-gradient(circle at 6px 6px,transparent 3px,#000 3.6px) -6px -6px / 12px 12px round,
+    linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat;
+}
+.venue img {height:auto;aspect-ratio:4/3}
+.postmark {
+  position:relative;
+  width:min(40%,194px);
+  aspect-ratio:1.55;
+  color:var(--blue);
+  pointer-events:none;
+}
+.mail .postmark {position:absolute;top:-11%;right:-6%;transform:rotate(12deg)}
+.postmark span {
+  position:absolute;
+  inset:0 3% 0 auto;
+  width:54%;
+  background:var(--blue) url(/invitations/bloom/daisy.webp) center / 86% auto no-repeat;
+  outline:4px solid white;
+  box-shadow:0 3px 12px #29205935;
+}
+.postmark svg {position:absolute;bottom:-12%;right:6%;width:110%;transform:rotate(-19deg)}
+.address .postmark {margin:0 auto 2em}
+.address {width:100%;--theme-accent:var(--blue)}
+.address h3 + p,.pickup h3 + p {margin-top:.65em}
+[data-edition=bloom] [data-vowly-block=MAP] .address a[data-map-route] {
+  margin-top:1.4em;
+  padding:1em 1.25em;
+  color:white;
+  background:var(--blue);
+  border:0;
+  min-height:50px;
+}
+.trip {position:relative;container-type:inline-size;width:min(100%,417px);color:var(--blue)}
+.trip time {font:800 min(13cqw,3.8rem)/1 var(--display);letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.trip time[data-clock=true] {font-size:min(29cqw,7.8rem);white-space:nowrap}
+.tandem {display:block;width:87%;margin:1% auto 0;color:var(--ink)}
+.pickup {text-wrap:balance}
+
+/* The customer's actual palette colours the petals. The photograph supplies only relief and pollen. */
+.palette {width:min(100%,530px)}
+.petals {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  gap:clamp(3px,.7cqw,6px);
+  --size:calc(20% - 6px);
+}
+.petals:is([data-count="1"],[data-count="2"],[data-count="3"],[data-count="6"]) {--size:calc(29% - 6px)}
+.petals:is([data-count="4"],[data-count="7"],[data-count="8"]) {--size:calc(25% - 6px)}
+.petals[data-count="6"] {max-width:412px}
+.petals span {
+  width:min(var(--size),105px);
+  position:relative;
+  filter:drop-shadow(0 1px 1px #684a3d45) drop-shadow(1px 4px 3px #40132220);
+}
+.petals span:nth-child(2n) {transform:rotate(35deg)}
+.petals span:nth-child(3n) {transform:rotate(-48deg)}
+.petals i {
+  display:block;
+  position:relative;
+  aspect-ratio:1;
+  --daisy:url(/invitations/bloom/daisy.webp);
+  mask:var(--daisy) center / contain no-repeat;
+}
+.petals i::before,.petals i::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:var(--daisy) center / contain no-repeat;
+}
+.petals i::before {filter:grayscale(1) contrast(1.5);mix-blend-mode:multiply;opacity:.62}
+.petals i::after {clip-path:circle(17.5% at 50% 50%)}
+.looks {
+  width:min(100%,525px);
+  display:flex;
+  flex-wrap:wrap;
+  gap:clamp(20px,4cqw,30px) 2%;
+  align-items:center;
+  justify-content:center;
+  margin-block:min(4%,24px);
+}
+.looks div {position:relative;flex:0 0 46%;transform:rotate(-5deg)}
+.looks div:nth-child(even) {transform:rotate(4deg) translateY(4%)}
+.looks div:only-child {flex-basis:70%;max-width:287px;transform:rotate(-3deg)}
+.looks div::before {
+  content:"";
+  position:absolute;
+  top:6%;
+  left:22%;
+  width:9%;
+  aspect-ratio:1;
+  background:var(--rose);
+  border-radius:50%;
+  transform:translate(-50%,-50%);
+  box-shadow:0 2px 3px #2c201c40;
+}
+.looks img {
+  height:auto;
+  aspect-ratio:4/5;
+  box-shadow:0 4px 16px -6px #152b5e3a;
+  border-radius:46% 46% 2px 2px / 36% 36% 2px 2px;
+}
+.ribbon {color:var(--rose);width:min(47%,195px);transform:rotate(-5deg)}
+.gift {gap:calc(var(--space)*.65)}
+.wishes {margin-top:.5em}
+.wishes p+p {margin-top:1em}
+.wishes ul {margin:1em 0 0;padding:0;list-style:none}
+.wishes li+li {margin-top:.6em}
+.wishes a {color:var(--blue);text-decoration:underline;text-underline-offset:.2em}
+
+/* Guest help and frequently asked questions. */
+.contact h2 {font-size:clamp(1.8rem,8.5cqw,4rem)}
+.contact h3 {margin-top:.14em;font:400 clamp(3.2rem,14cqw,6rem)/1.13 var(--script);color:var(--blue)}
+.portrait {position:relative;width:min(49%,265px);transform:rotate(-5deg)}
+.portrait img {height:auto;aspect-ratio:4/5;border-radius:49% 51% 47% 53% / 52% 47% 53% 48%}
+.portrait svg {position:absolute;right:-21%;top:3%;width:32%;color:var(--rose)}
+.actions[data-contact-actions] {--contact-size:56px;gap:21px}
+.actions[data-contact-actions] :is(button,a)[aria-label] {color:var(--paper);border:0;background:var(--blue)}
+.actions[data-contact-actions] [data-coordinator-text] span {max-width:39ch}
+.questions {width:min(100%,815px);margin:auto}
+.questions>div {width:100%;text-align:left}
+.questions details {border-top:1px solid #19275542}
+.questions details:last-child {border-bottom:1px solid #19275542}
+.questions summary {
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:1em;
+  padding:1.1em 0;
+  min-height:56px;
+  text-wrap:pretty;
+  font:700 clamp(1.1rem,5cqw,1.55rem)/1.22 var(--display);
+}
+.questions summary::-webkit-details-marker,.copy summary::-webkit-details-marker {display:none}
+.questions summary svg {width:clamp(36px,10cqw,48px);color:var(--blue)}
+.questions details[open] svg {transform:rotate(45deg);color:var(--rose)}
+.questions details p {max-width:100%;padding-bottom:1.5em}
+
+/* The day after. A print, a loose poppy and space for the couple's own words. */
+.after {
+  min-height:100svh;
+  display:flex;
+  flex-direction:column;
+  background:var(--pink);
+}
+.thanks {
+  box-sizing:border-box;
+  width:min(100%,1230px);
+  padding:clamp(48px,12cqw,100px) min(7cqw,80px);
+  margin:auto;
+}
+.snapshot {
+  position:relative;
+  width:min(84%,350px);
+  transform:rotate(-5deg);
+  padding:clamp(7px,2cqw,13px);
+  box-shadow:0 9px 24px -11px #48192663;
+  background:var(--sheet);
+}
+.snapshot>div {overflow:hidden;aspect-ratio:4/5;background:var(--ink)}
+.snapshot::after,.thanks:not(:has(.snapshot)) .copy::before {
+  content:"";
+  display:block;
+  width:min(40%,168px);
+  aspect-ratio:1;
+  background:url(/invitations/bloom/poppy.webp) center / contain no-repeat;
+  filter:drop-shadow(1px 4px 4px #48101c33);
+}
+.snapshot::after {width:35%;position:absolute;bottom:-7%;right:-13%}
+.copy {gap:clamp(17px,5cqw,32px);width:100%}
+.copy a,.copy summary {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  min-height:54px;
+  padding:.88em 1.6em;
+  border-radius:999px;
+  background:var(--blue);
+  color:white;
+  font:700 1rem/1.2 var(--body);
+  text-decoration:none;
+  list-style:none;
+}
+.copy details {width:min(100%,600px)}
+.copy :is(a,summary):focus-visible,.actions[data-contact-actions] :is(button,a)[aria-label]:focus-visible,
+[data-edition=bloom] [data-vowly-block=MAP] .address a[data-map-route]:focus-visible {
+  outline:3px solid var(--ink);
+  outline-offset:4px;
+}
+.copy details[open] summary {margin-bottom:1.5em}
+.copy details>span {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.copy details>span img {display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.signature {color:var(--ink);padding:1.5em;font:500 1rem/1.25 var(--body);text-decoration:none}
+
+@container invite (min-width:760px) {
+  .scenes,.after {--title:clamp(3.08rem,6.2cqw,5.15rem)}
+  :is(.story:has(.album):has(p),.postcard:has(.mail),.styles:has(.looks),.contact:has(.portrait),.thanks:has(.snapshot)) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto auto;
+    align-items:center;
+    column-gap:7%;
+  }
+  .story:has(.album)>h2,.postcard:has(.mail)>h2 {align-self:end}
+  .story .album:has(~p),.postcard .mail {grid-area:1/1/3/2}
+  .story:has(.album)>p,.postcard:has(.mail) .address {align-self:start}
+  .story:has(.album)>p {text-align:left}
+  .contact:has(.portrait),.styles:has(.looks),.thanks:has(.snapshot) {grid-template-rows:auto}
+  .contact:has(.portrait) h2 {font-size:clamp(2.4rem,5.5cqw,4rem)}
+  .portrait {width:min(70%,300px)}
+  .mail {width:96%}
+  .looks {width:95%}
+  .trip {width:min(72%,516px)}
+  .ride {margin:auto;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;width:min(100%,950px);column-gap:5%}
+  .ride h2 {align-self:end}
+  .ride .trip {grid-area:1/2/3/3}
+  .ride:has(.pickup) .pickup {align-self:start}
+  .ride:not(:has(.pickup)) h2 {grid-row:span 2;align-self:center}
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .print[data-fly] {animation:turn .43s cubic-bezier(.16,.65,.3,1)}
+  .questions svg {transition:transform .28s ease-out,color .28s}
+  .nav button {transition:translate .18s ease-out}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .nav button:first-child:hover {translate:-4px 0}
+  .nav button:last-child:hover {translate:4px 0}
+}
+@keyframes turn {
+  0% {transform:translateX(0) rotate(0);opacity:1}
+  54% {opacity:1}
+  100% {transform:translateX(var(--out)) rotate(var(--turn));opacity:0}
+}

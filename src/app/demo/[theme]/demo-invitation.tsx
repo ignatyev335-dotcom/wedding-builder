@@ -23,9 +23,10 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const preset = designPreset(edition);
   const active = theme.code==="EDITORIAL" && !archivedDesign(theme.slug) && !isCanvas(theme.slug);
   const options = active && !after && preset.optionalPhoto ? await coverOptions : undefined;
-  const cover = options?.cover ?? ((edition === "KISS" || edition === "LAKE") && !after ? "plain" : undefined);
+  const cover = options?.cover ?? ((edition === "KISS" || edition === "LAKE" || edition === "BLOOM") && !after ? "plain" : undefined);
   const letters = supportsGuestLetters(edition);
-  const [name,partnerName] = edition === "LAKE" ? ["Лена","Костя"]
+  const [name,partnerName] = edition === "BLOOM" ? ["Лена","Артём"]
+    : edition === "LAKE" ? ["Лена","Костя"]
     : edition === "KISS" ? ["Аня","Ваня"]
     : edition === "WINDOWS" ? ["Даша","Миша"]
     : edition === "TABLE" ? ["Анна","Михаил"]

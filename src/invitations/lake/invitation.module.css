@@ -19,7 +19,7 @@
 .hello h2,.date h2,.river h2,.count h2,.finale h2{
   margin:0 auto;text-wrap:balance;font:400 clamp(2.15rem,11.4cqw,5rem)/1.08 var(--display);
 }
-.chapter[data-vowly-block=WELCOME]{background:radial-gradient(ellipse at 50% 45%,#102d41,transparent 71%),var(--night)}
+.chapter[data-vowly-block=WELCOME]{background:radial-gradient(ellipse 76% 45% at 50% 45%,#102d41,transparent),var(--night)}
 .hello{padding-top:clamp(18px,5.25cqw,64px);padding-bottom:clamp(42px,8cqw,84px)}
 .divider{display:block;position:relative;margin:0 auto clamp(35px,8cqw,58px);width:1px;height:clamp(36px,10cqw,68px);background:linear-gradient(transparent,var(--silver))}
 .divider::after{content:"";position:absolute;bottom:-6px;left:-3px;background:var(--silver);width:7px;aspect-ratio:1;transform:rotate(45deg);box-shadow:0 0 15px 3px #a0d4ff70}
@@ -29,7 +29,27 @@
   font:400 clamp(1.05rem,4.52cqw,1.3rem)/1.63 var(--body);color:#e0eaf0;
 }
 
-.chapter[data-vowly-block=CALENDAR]{background:linear-gradient(#dbe8f0,var(--milk));color:var(--ink)}
+/* A rising bank and its return. Only the background extends into the
+   previous section's lower margin. Same-tone neighbours share one field. */
+.daylight{--waterline:var(--milk);background:var(--milk);color:var(--ink)}
+.daylight:is([data-vowly-block=MAP],[data-vowly-block=FAQ]){
+  background:linear-gradient(var(--milk),#e4edf2 18% 82%,var(--milk));
+}
+.daylight[data-vowly-block=CALENDAR]{background:linear-gradient(var(--milk),#dbe8f0 18%,var(--milk))}
+/* Cover fractional seams when the studio scales a group of light sections. */
+.daylight+.daylight::before{
+  content:"";position:absolute;z-index:-1;inset:-1px 0 auto;height:2px;
+  background:var(--waterline);pointer-events:none;
+}
+.page>:not(.daylight)+.daylight::before,
+.daylight+:not(.daylight)::before{
+  content:"";position:absolute;z-index:-1;bottom:calc(100% - 1px);left:0;right:0;
+  height:clamp(23px,6.6cqw,54px);pointer-events:none;background:var(--waterline,var(--night));
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 60' preserveAspectRatio='none'%3E%3Cpath d='M0 6C110 5 142 47 283 47S438 17 480 23V60H0Z'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+}
+.daylight+:not(.daylight)::before{transform:scaleX(-1)}
+@container invite (width < 760px){.page>[data-paper-phone=true]{--waterline:var(--paper-phone)}}
+@container invite (width >= 760px){.page>[data-paper-desktop=true]{--waterline:var(--paper-desktop)}}
 .date{display:grid;place-items:center;gap:clamp(20px,5cqw,38px);max-width:1040px}
 .moon{display:block;width:clamp(90px,31cqw,170px);margin:0 auto 1.65rem;overflow:visible;color:var(--water)}
 .date h2{font-size:clamp(2rem,10.2cqw,3.8rem);margin:.36em auto .1em;line-height:1.1}
@@ -52,7 +72,6 @@
   padding:0 .2em;border:0;border-bottom:1px solid currentColor;
 }
 .date button span{font-size:1.35em;color:var(--water)}
-.chapter[data-vowly-block=TIMELINE]{background:var(--milk);color:var(--ink)}
 .river{position:relative;max-width:980px;padding-top:clamp(42px,8cqw,84px);padding-inline:5%}
 .river::before{content:"";position:absolute;top:0;left:40%;width:20%;height:1px;background:var(--silver)}
 .river h2{margin-bottom:clamp(35px,9cqw,80px);font-size:clamp(2rem,10.6cqw,4.8rem)}
@@ -77,7 +96,7 @@
 .river li:only-child .bend{--center:50%}
 
 .chapter[data-vowly-block=COUNTDOWN]{
-  background:linear-gradient(#051a2add,#051a2a82 48%,var(--night)),url(/invitations/lake/water.webp) center/cover;
+  background:linear-gradient(var(--night),#051a2a82 48%,var(--night)),url(/invitations/lake/water.webp) center/cover;
   color:var(--milk);
 }
 .count{padding:clamp(54px,15cqw,125px) 3.5%}
@@ -92,10 +111,10 @@
 .lamps span{color:var(--silver)}
 .finale{
   position:relative;padding:clamp(52px,14cqw,108px) 7% clamp(85px,21cqw,170px);
-  color:var(--milk);background:radial-gradient(ellipse at 50% 48%,#25425d,transparent 70%),var(--night);
+  color:var(--milk);background:radial-gradient(ellipse 76% 48% at 50% 48%,#25425d,transparent),var(--night);
 }
 .finale h2{max-width:15em;font:400 clamp(3rem,15.4cqw,6.5rem)/1.24 var(--script)}
-.signature{display:block;background:var(--night);text-align:center;padding:1.25rem;color:var(--silver);font:400 1rem/1.2 var(--body);text-decoration:none}
+.signature{position:relative;isolation:isolate;display:block;background:var(--night);text-align:center;padding:1.25rem;color:var(--silver);font:400 1rem/1.2 var(--body);text-decoration:none}
 @container invite (min-width:760px){
   .hero{height:clamp(620px,min(100svh,82cqw),980px)}
   .hero[data-demo]{height:clamp(550px,min(100svh - 115px,82cqw),980px)}

@@ -1,0 +1,68 @@
+.form{
+  --theme-bg:var(--paper);--theme-text:var(--ink);--theme-muted:var(--ink);--theme-accent:var(--blue);
+  width:min(100%,660px);padding:clamp(54px,15cqw,106px) min(6.6cqw,66px);margin:auto;
+  color:var(--ink);text-align:center;overflow-wrap:anywhere;font:500 1.075rem/1.36 var(--display)
+}
+.form h2{color:var(--blue);font:800 clamp(2.35rem,11cqw,4.7rem)/1.07 var(--display);letter-spacing:-.05em;margin:0 auto .47em;text-wrap:balance}
+.form :is(:global(.rsvp-form),:global(.rsvp-step),:global(.rsvp-success)){
+  display:grid;grid-template-columns:minmax(0,1fr);gap:1.2rem;background:none;margin:0;padding:0;text-align:center;color:inherit
+}
+.form :is(button,input,select,a,fieldset,legend,label){min-width:0;max-width:100%;margin:0;scroll-margin-block:90px}
+.form :is(button,input,select,a){font:inherit;color:inherit}
+.form [data-rsvp-step-heading]{scroll-margin-block:90px}
+.form [data-rsvp-step-heading] p{font:700 1.36rem/1.2 var(--display)}
+.form [data-rsvp-step-heading]:has([aria-valuenow="1"]) p,.form [data-rsvp-step-heading]:has([aria-valuemax="1"]){display:none}
+.form :global(.rsvp-progress){display:flex;justify-content:center;gap:8px;align-items:center;margin:auto}
+.form :global(.rsvp-progress) i{width:24px;height:5px;border-radius:4px;background:#ccd1e7}
+.form :global(.rsvp-progress) :global(.is-active){background:var(--blue)}
+.form :is(.petal,:global(.rsvp-options)){border:0;padding:0;width:100%;background:none}
+.form :is(legend,label>span:first-child,:global(.rsvp-question)){display:block;margin:0 auto 14px;padding:0;text-align:center;font:700 1.16rem/1.28 var(--display)}
+.form :is(:global(.personal-rsvp-copy),:global(.rsvp-partner-menu)>strong){font:400 2.2rem/1.05 var(--script);color:var(--blue)}
+.form :is(:global(.rsvp-options),:global(.rsvp-status),.petal>div){
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;justify-content:center;position:relative
+}
+.form :global(.rsvp-options) legend{float:none}
+.form :global(.rsvp-form) :global(.rsvp-transport){grid-template-columns:minmax(0,1fr)}
+.form :global(.rsvp-form) button[aria-pressed]{
+  background:transparent;padding:.76em .67em;border-radius:28px;display:flex;align-items:center;justify-content:center;
+  text-align:center;min-height:50px;border:1.5px solid var(--blue);color:var(--blue);font:700 1.05rem/1.2 var(--display)
+}
+.form button[aria-pressed] svg{display:none}
+.form :global(.rsvp-form) .petal button[aria-pressed]{
+  min-height:clamp(108px,30cqw,137px);padding:1.6em .79em;border:0;
+  color:var(--ink);font:750 clamp(1.05rem,4.5cqw,1.35rem)/1.15 var(--display)
+}
+.form .petal>div{gap:4px}
+.form .petal button:nth-child(1){border-radius:55% 52% 12% 58%;background:var(--pink)}
+.form .petal button:nth-child(2){border-radius:52% 55% 58% 12%;background:var(--butter)}
+.form .petal button:nth-child(3){border-radius:58% 12% 52% 55%;background:#c9e2ff}
+.form .petal button:nth-child(4){border-radius:12% 58% 55% 52%;background:#e2ebb9}
+.form .petal>div span{
+  width:20%;aspect-ratio:1;position:absolute;left:40%;top:50%;transform:translateY(-50%);
+  pointer-events:none;background:url(/invitations/bloom/daisy.webp) center/contain;filter:drop-shadow(0 3px 4px #57370533)
+}
+.form :global(.rsvp-form) button[aria-pressed=true],.form :global(.rsvp-form) .petal button[aria-pressed=true]{color:white;background:var(--blue)}
+.form :is(input:not([type=checkbox]),select){
+  display:block;margin:auto;width:100%;border:1.5px solid var(--blue);background:#fffaf0;color:var(--ink);border-radius:1rem;
+  padding:.95em .72em;font:500 1.08rem/1.3 var(--display);min-height:50px;text-align:center
+}
+.form :global(.rsvp-navigation){display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.55rem}
+.form :global(.rsvp-navigation) button,.form :global(.rsvp-form)>button,
+.form :global(.rsvp-partner-menu) button,.form :global(.rsvp-success) :is(a,button){
+  font:700 1.08rem/1.2 var(--display);border:0;border-bottom:1px solid currentColor;color:var(--blue);background:transparent;
+  padding:.7em 1em;text-decoration:none;min-height:48px
+}
+.form :global(.rsvp-navigation) button:last-child{padding:1em 1.7em;background:var(--blue);color:white;border:0;border-radius:35px}
+.form :global(.rsvp-navigation) button:disabled{opacity:.55;cursor:default}
+.form :global(.rsvp-partner-menu),.form :global(.rsvp-success-tools){margin:0;padding:0;border:none;background:none}
+.form :global(.rsvp-success-tools)>div{grid-template-columns:minmax(0,1fr)}
+.form :is(:global(.rsvp-error),[role=alert]){color:#ad1c16!important}
+.receipt{color:var(--blue);font:400 2.6rem/1 var(--script)}
+.receipt i{display:block;width:94px;aspect-ratio:1;background:url(/invitations/bloom/poppy.webp) center/contain;margin:0 auto .44em}
+@media (prefers-reduced-motion:no-preference){
+  .petal button{transition:background .28s,color .24s}
+  .petal>div span{transition:rotate .48s}
+  .petal>div:has([aria-pressed=true]) span{rotate:12deg}
+  .receipt i{animation:blooming .6s cubic-bezier(.27,1.4,.4,1)}
+}
+@keyframes blooming{from{transform:rotate(-30deg) scale(.3);opacity:0}to{transform:none;opacity:1}}

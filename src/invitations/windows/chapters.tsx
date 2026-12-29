@@ -90,7 +90,7 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
       </div>;
 
     case "MAP":
-      return <div className={s.lit}>
+      return <div className={s.lit} data-stationary-paper="">
         <div className={s.street}>
           {venue.photo && <div className={s.house} data-venue-photo="" {...part(code, "picture")}>
             <Image unoptimized src={venue.photo} width={1100} height={780} alt="Фото площадки"/>
@@ -107,7 +107,7 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
       </div>;
 
     case "TRANSFER":
-      return <div className={s.lit}>
+      return <div className={s.lit} data-stationary-paper="">
         <div className={s.route}>
           {heading("Трансфер")}
           <div className={s.departure}>
@@ -121,7 +121,7 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
       </div>;
 
     case "DRESS_CODE":
-      return <div className={s.lit}>
+      return <div className={s.lit} data-stationary-paper="">
         <div className={s.attire}>
           <div>
             {heading("Дресс-код")}
@@ -138,7 +138,7 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
       </div>;
 
     case "WISHLIST":
-      return <div className={s.lit}>
+      return <div className={s.lit} data-stationary-paper="">
         <div className={s.flight}>
           <Swifts/>
           {heading("Пожелания")}
@@ -155,7 +155,7 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
       </div>;
 
     case "COORDINATOR":
-      return <div className={s.lit}>
+      return <div className={s.lit} data-stationary-paper="">
         <div className={s.bell}>
           {contact.photo && <div {...part(code, "picture")} className={s.face}>
             <Image unoptimized src={contact.photo} width={420} height={420} alt=""/>
@@ -173,7 +173,7 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
       </div>;
 
     case "FAQ":
-      return <div className={s.lit}>
+      return <div className={s.lit} data-stationary-paper="">
         <div className={s.help}>
           {heading("Вопросы и ответы")}
           <div>{d.faq.map(({question, answer}, i) =>
