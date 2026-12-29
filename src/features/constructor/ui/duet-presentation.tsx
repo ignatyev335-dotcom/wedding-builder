@@ -25,10 +25,11 @@ type Props = PreviewOptions & {
   prefix: string;
   reply: ReactNode;
   question: string;
+  editing?: boolean;
 };
 
 export function DuetPresentation({data, after, prefix, reply, question, personalizedGuest,
-  previewMode, isPublic, rehearsalLanguage, sectionControl, onChooseCover, coverPreviewFeed}:Props) {
+  previewMode, guestPreview, editing = !!previewMode && !guestPreview, isPublic, rehearsalLanguage, sectionControl, onChooseCover, coverPreviewFeed}:Props) {
   const settings = data.photoComposer;
   const live = useSyncExternalStore(coverPreviewFeed?.subscribe ?? (()=>()=>{}),
     coverPreviewFeed?.getSnapshot ?? (()=>null),()=>null);
@@ -58,7 +59,7 @@ export function DuetPresentation({data, after, prefix, reply, question, personal
     const props = {
       layout,
       invitation:after ? d : {...d,portrait:portrait(false),mobilePortrait:portrait(true)},
-      prefix, reply, demo, rehearsal:!!rehearsalLanguage, map,
+      prefix, reply, demo, editing, rehearsal:!!rehearsalLanguage, map,
       choose:sample ? onChooseCover : undefined, edit:isPublic ? undefined : sectionControl,
     };
     return <FixedInvitation edition={settings.edition} props={props} after={after}

@@ -1,5 +1,6 @@
 import { installMetadata } from "@/features/studio/install";
 import { InstallTip } from "@/features/studio/install-tip";
+import { designPreset } from "@/invitations/presets";
 import { fixedSlug } from "@/invitations/registry";
 import {
   ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, LockKeyhole, Plus, UserRound, UsersRound,
@@ -223,7 +224,10 @@ function TeamBrief({ site, builder }: { site: Project; builder: string }) {
 function CoverPrint({ site }: { site: Project }) {
   const data = site.data;
   const extras = parseSiteExtras(data?.customContent ?? null);
-  const photo = isPhotoTheme(site.theme) ? site.heroImageMobile ?? site.heroImageDesktop ?? extras.coverPhoto : null;
+  const strip = designPreset(extras.photoComposer?.edition).coverLimit > 1;
+  const photo = !isPhotoTheme(site.theme) ? null : strip
+    ? site.heroImageDesktop ?? extras.coverPhoto ?? site.heroImageMobile
+    : site.heroImageMobile ?? site.heroImageDesktop ?? extras.coverPhoto;
   return (
     <div className={s.photoMat} aria-hidden="true">
       <span className={s.print}>

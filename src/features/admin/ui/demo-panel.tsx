@@ -1,6 +1,8 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import type { DemoContent } from "@/features/onboarding/lib/demo-content";
 import { imageToDataUrl, photoMimeTypes } from "@/features/constructor/lib/image-to-data-url";
+import { vowLineLimit } from "@/features/constructor/lib/photo-composer";
+import { designPreset } from "@/invitations/presets";
 import { blocks, type Block } from "@/invitations/kadr/layout";
 import s from "./cover-workshop.module.css";
 
@@ -61,12 +63,16 @@ export function DemoPanel({block,data:d,demo,change,slug,count,busy,lock,notify}
       <strong>Демо · {blocks[block]}</strong>
       {block==="HERO" && <>
         {count>0 && picture("Обложка",d.coverPhoto,photo=>edit({photo}))}
-        {slug==="eshche-kadr" ? d.stripPhotos?.slice(0,Math.max(0,count-1)).map((url,i)=>
+        {designPreset(d.photoComposer?.edition).coverLimit>1 ? d.stripPhotos?.slice(0,Math.max(0,count-1)).map((url,i)=>
           <div key={i}>{picture("Кадр "+(i+2),url,next=>edit({frames:d.stripPhotos?.map((v,j)=>j===i ? next : v)}))}</div>)
           : count>0 && <>
             {picture("На компьютере",d.heroImageDesktop,desktop=>edit({desktop}))}
             {demo.desktop && <button onClick={()=>edit({desktop:d.coverPhoto ?? undefined})}>Как на телефоне</button>}
           </>}
+        {d.photoComposer?.edition==="VOW" && count===3 && <>
+          {field("Слова невесты","brideLine",d.photoComposer.vowLines?.[0],"text",vowLineLimit)}
+          {field("Слова жениха","groomLine",d.photoComposer.vowLines?.[1],"text",vowLineLimit)}
+        </>}
       </>}
       {(block==="HERO" || block==="FOOTER") && <>
         {field("Первое имя","first",d.partnerOneName,"text",32)}

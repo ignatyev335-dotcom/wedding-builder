@@ -20,6 +20,7 @@ import { defaultPlatformContent } from "../lib/platform-content";
 import { StandardInvitation } from "./standard-invitation";
 import { GalleryPositions } from "@/invitations/gallery-frame";
 import { DuetPresentation } from "./duet-presentation";
+import { VowEnvelope, VowPlaces } from "@/invitations/vow/reply";
 
 export type PreviewOptions = {
   /** Mount just the open guest chapter. This mode is never allowed to submit. */
@@ -89,6 +90,8 @@ export function InvitationPreview(options: PreviewOptions) {
   }, [isPublic, now, postWeddingAutoEnabled, postWeddingMode, previewAfterWedding, weddingDate]);
 
   const renderer = rendererFor(edition);
+  const receiptArt = renderer === "vow"
+    ? <VowEnvelope names={[edition.partnerOneName, edition.partnerTwoName]} /> : null;
   const reply = !isRsvpOpen && !inlineRsvp(renderer) ? (
     <button
       type="button"
@@ -101,20 +104,25 @@ export function InvitationPreview(options: PreviewOptions) {
       {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
     </button>
   ) : isRsvpSent && receipt ? (
-    <RsvpSuccessActions
-      walletAvailable={walletAvailable}
-      magicToken={receipt.magicToken}
-      slug={slug}
-      language={language}
-      attending={receipt.status === "ACCEPTED"}
-      onEdit={() => setIsRsvpSent(false)}
-      onAnother={personalizedGuest ? undefined : () => {
-        setReceipt(null);
-        setIsRsvpSent(false);
-      }}
-    />
+    <>
+      {receiptArt}
+      <RsvpSuccessActions
+        walletAvailable={walletAvailable}
+        magicToken={receipt.magicToken}
+        slug={slug}
+        language={language}
+        attending={receipt.status === "ACCEPTED"}
+        onEdit={() => setIsRsvpSent(false)}
+        onAnother={personalizedGuest ? undefined : () => {
+          setReceipt(null);
+          setIsRsvpSent(false);
+        }}
+      />
+    </>
   ) : (
     <RsvpQuestionnaire
+      couplePicker={renderer === "vow" ? VowPlaces : undefined}
+      previewArt={receiptArt}
       isPublic={isPublic && !rehearsalLanguage}
       languageOverride={rehearsalLanguage}
       personalizedGuest={receipt ?? personalizedGuest}

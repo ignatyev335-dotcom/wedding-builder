@@ -4,7 +4,7 @@ import type {
   LanguageCode,
   WeddingBuilderData,
 } from "@/entities/wedding/model";
-import { separateCalendar, studioDefaults } from "@/invitations/presets";
+import { designPreset, separateCalendar, studioDefaults } from "@/invitations/presets";
 import { cleanHeadings, galleryPositions, normalizeBlockOrder, storyLimit, type HeadingCode, tieredDesignPolicy } from "@/entities/wedding/model";
 import { coordinatorNumber, coordinatorTextLimit } from "@/entities/wedding/coordinator";
 import { guestRsvpSettings, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
@@ -77,7 +77,11 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
   const composer = data.currentTheme === "EDITORIAL" && data.photoComposer
     ? photoComposerSchema.safeParse(data.photoComposer).data : undefined;
   // safeParse returns a clone: a hidden headline stays in the owner's draft only.
-  if (composer && composer.edition !== "KADR") delete composer.stripCrops;
+  const coverLimit = designPreset(composer?.edition).coverLimit;
+  const stripPhotos = coverLimit > 1 ? photos(data.stripPhotos ?? []).slice(0, coverLimit - 1) : undefined;
+  if (composer && !stripPhotos) delete composer.stripCrops;
+  if (composer && (composer.edition !== "VOW" || !data.heroImageDesktop && !data.coverPhoto && !data.heroImageMobile ||
+      stripPhotos?.filter(Boolean).length !== 2)) delete composer.vowLines;
   if (composer && composer.edition !== "FLASH") delete composer.flashEdition;
   if (composer && composer.edition !== "SEA") delete composer.seaEdition;
   if (composer && !["FLASH","PARTY","OPERA"].includes(composer.edition ?? "")) delete composer.colorPhotos;
@@ -150,7 +154,8 @@ export function guestView(input: InvitationSource): WeddingBuilderData {
     ...(composer?.edition && data.templateLayouts?.[composer.edition] && {
       templateLayouts:{[composer.edition]:data.templateLayouts[composer.edition]},
     }),
-    ...(composer?.edition === "KADR" && { templateLayout: data.templateLayout, stripPhotos: photos(data.stripPhotos ?? []).slice(0, 2) }),
+    ...(composer?.edition === "KADR" && { templateLayout: data.templateLayout }),
+    ...(stripPhotos && { stripPhotos }),
     galleryPhotos: hidden.has("GALLERY") ? [] : photos(data.galleryPhotos),
     ...(data.currentTheme === "EDITORIAL" && !hidden.has("GALLERY") && data.galleryPhotos?.length && data.galleryFocus &&
       { galleryFocus: galleryPositions(data.galleryPhotos, data.galleryFocus) }),

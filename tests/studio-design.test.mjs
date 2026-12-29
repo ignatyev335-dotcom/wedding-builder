@@ -29,7 +29,7 @@ test("studio fits every current template to the couple without changing the save
     const { card } = proof;
     const edition = editionForSlug(item.slug);
     assert.equal(card.photoComposer.edition, edition);
-    assert.equal(card.photo, edition === "KADR" ? "/wide.jpg" : "/phone.jpg", item.slug);
+    assert.equal(card.photo, ["KADR","VOW"].includes(edition) ? "/wide.jpg" : "/phone.jpg", item.slug);
     assert.deepEqual(card.photoComposer.cropMobile, draft.photoComposer.cropMobile);
     assert.equal(card.photoComposer.colorPhotos, true);
     assert.equal(proof.sample, false);

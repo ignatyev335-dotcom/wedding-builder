@@ -3,10 +3,11 @@
 import { useId, useRef, useState, type PointerEvent } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ImagePlus, Minus, Move, Plus, RotateCcw, Trash2 } from "lucide-react";
+import { coverFrame, type CoverDevice } from "@/invitations/cover-frame";
 import { designPreset } from "@/invitations/presets";
 import { useWeddingStore } from "../model/wedding-store";
 import { checkPhotoFile, imageToDataUrl, photoMimeTypes } from "../lib/image-to-data-url";
-import { centeredCrop, cropFit, cropPosition, cropZoom, moveCoverCrop, type CoverCrop, type Point } from "../lib/photo-composer";
+import { centeredCrop, cropFit, cropPosition, cropZoom, moveCoverCrop, vowLineLimit, type CoverCrop, type Point } from "../lib/photo-composer";
 import { isCoverPhoto } from "../lib/cover-photo";
 import s from "./strip-editor.module.css";
 
@@ -46,8 +47,8 @@ type Gesture = {
   latest: CoverCrop;
 };
 
-function StripCrop({ frame: { src, crop }, tall, busy, update }: {
-  frame: Frame; tall: boolean; busy: boolean; update: (crop: CoverCrop) => void;
+function StripCrop({ frame: { src, crop }, aspectRatio, busy, update }: {
+  frame: Frame; aspectRatio: string; busy: boolean; update: (crop: CoverCrop) => void;
 }) {
   const hint = useId();
   const surface = useRef<HTMLButtonElement>(null);
@@ -114,7 +115,7 @@ function StripCrop({ frame: { src, crop }, tall, busy, update }: {
   }
 
   return <>
-    <button ref={surface} type="button" className={s.frame} style={{ aspectRatio: tall ? ".86" : "1" }}
+    <button ref={surface} type="button" className={s.frame} style={{ aspectRatio }}
       disabled={locked} data-cover-crop-frame="strip" aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       onErrorCapture={() => { cancel(); setFailed(true); }}
       onPointerDown={begin} onPointerMove={event => drag(event)} onPointerUp={event => drag(event, true)}
@@ -149,9 +150,12 @@ function StripCrop({ frame: { src, crop }, tall, busy, update }: {
   </>;
 }
 
-export function StripEditor({ busy, change }: { busy: boolean; change: Change }) {
+export function StripEditor({ busy, change, device, setDevice }: {
+  busy: boolean; change: Change; device: CoverDevice; setDevice: (device: CoverDevice) => void;
+}) {
   const v = useWeddingStore();
   const [selected, select] = useState(0);
+  const vow = v.photoComposer?.edition === "VOW";
   const limit = designPreset(v.photoComposer?.edition).coverLimit;
   const primary = [v.heroImageDesktop, v.coverPhoto, v.heroImageMobile].find(isCoverPhoto);
   const sources = [primary, ...(v.stripPhotos ?? [])];
@@ -162,7 +166,7 @@ export function StripEditor({ busy, change }: { busy: boolean; change: Change })
 
   function commit(next: Frame[], focus: number) {
     useWeddingStore.setState(state => {
-      if (state.siteId !== v.siteId || state.photoComposer?.edition !== "KADR") return state;
+      if (state.siteId !== v.siteId || !state.photoComposer || state.photoComposer.edition !== v.photoComposer?.edition || limit <= 1) return state;
       const first = next[0]?.src ?? null;
       return {
         ...(first !== primary && {
@@ -204,16 +208,25 @@ export function StripEditor({ busy, change }: { busy: boolean; change: Change })
     next.splice(to, 0, active);
     void change(async () => next, result => commit(result, to), "Порядок сохранён.");
   }
-  return <section className={s.editor} aria-label="Обложка приглашения">
-    <strong>Фотополоска · {frames.length} из {limit}</strong>
-    {!active && <p>Выберите до трёх снимков сразу или оставьте обложку с именами и датой.</p>}
+  const aspectRatio = vow ? coverFrame("VOW", device).aspectRatio : frames.length === 3 ? ".86" : "1";
+  return <section className={s.editor} data-vow={vow || undefined} aria-label="Обложка приглашения">
+    <strong>{vow ? "История в кадрах" : "Фотополоска"} · {frames.length} из {limit}</strong>
+    {vow && <p className={s.hint}>Для истории с репликами добавьте три фото по порядку. Сначала невеста, затем жених и в конце вы вдвоём. Один или два снимка тоже подойдут.</p>}
+    {!active && <p>{vow ? "Можно оставить обложку с вашими именами без снимков." : "Выберите до трёх снимков сразу или оставьте обложку с именами и датой."}</p>}
     <div className={s.row}>
       {frames.map((frame,i) => <button key={i} type="button" className={s.thumb} disabled={busy}
         aria-pressed={i===index} aria-label={"Кадр "+(i+1)} onClick={() => select(i)}>{preview(frame)}</button>)}
       {frames.length < limit && pick(false)}
     </div>
     {active && <>
-      <StripCrop key={index + ":" + active.src} frame={active} tall={frames.length === 3} busy={busy}
+      {vow && <>
+        <div className={s.row} role="group" aria-label="Предпросмотр кадра">
+          <button type="button" aria-pressed={device==="mobile"} onClick={()=>setDevice("mobile")}>Телефон</button>
+          <button type="button" aria-pressed={device==="desktop"} onClick={()=>setDevice("desktop")}>Компьютер</button>
+        </div>
+        <p className={s.hint}>Положение и масштаб общие для обоих экранов.</p>
+      </>}
+      <StripCrop key={device + ":" + index + ":" + active.src} frame={active} aspectRatio={aspectRatio} busy={busy}
         update={crop => {
           if (!v.photoComposer) return;
           const stripCrops = crops.map((value, i) => i === active.slot ? crop : value);
@@ -229,6 +242,19 @@ export function StripEditor({ busy, change }: { busy: boolean; change: Change })
           async () => frames.filter((_,i)=>i!==index), next => commit(next,Math.min(index,next.length-1)), "Кадр удалён."
         )}><Trash2 size={18}/></button>
       </div>
+    </>}
+    {vow && frames.length === 3 && <>
+      {["Слова невесты", "Слова жениха"].map((label, i) =>
+        <label key={label} className={s.line}>{label}
+          <input type="text" maxLength={vowLineLimit} disabled={busy} placeholder="Необязательно"
+            value={v.photoComposer?.vowLines?.[i] ?? ""} onChange={event => {
+              if (!v.photoComposer) return;
+              const vowLines: [string, string] = v.photoComposer.vowLines ? [...v.photoComposer.vowLines] : ["", ""];
+              vowLines[i] = event.currentTarget.value;
+              v.setPhotoComposer({ ...v.photoComposer, vowLines });
+            }}/>
+        </label>)}
+      <p className={s.hint}>По одной фразе к первым двум портретам, до {vowLineLimit} знаков без кавычек.</p>
     </>}
   </section>;
 }

@@ -1,5 +1,6 @@
 import type { DemoCover } from "@/features/onboarding/lib/demo-content";
 import { MinimalCard } from "./duet/minimal";
+import { VowCard } from "./vow/card";
 import { KadrCard } from "./kadr/card";
 import { KeepsakeCard } from "./keepsakes/cover";
 import { HydrangeaCard } from "./hydrangea/card";
@@ -24,7 +25,7 @@ type Props = {
 // A catalogue print deliberately accepts no demonstration or portrait photos.
 export function CollectionCard({slug, cover, miniature}: Props) {
   return <span className={s.sheet} data-print={slug} data-mini={miniature || undefined} aria-hidden="true">
-    {miniature ? <span className={s.face}><span className={s.art}/></span> :
+    {miniature && slug!=="do-vstrechi" ? <span className={s.face}><span className={s.art}/></span> :
       <span className={s.mount}><Print slug={slug} cover={cover}/></span>}
   </span>;
 }
@@ -32,6 +33,7 @@ export function CollectionCard({slug, cover, miniature}: Props) {
 function Print({slug,cover}: Props) {
   const props = {first:cover.first, second:cover.second};
   switch (slug) {
+    case "do-vstrechi":return <VowCard {...props}/>;
     case "eshche-kadr":return <KadrCard {...props} date={cover.date} photos={["/invitations/kadr/camera.webp"]}/>;
     case "siniy-chas":return <KeepsakeCard theme="volga" photo="/invitations/volga/river.webp" {...props}/>;
     case "golubaya-gortenziya":return <HydrangeaCard {...props}/>;

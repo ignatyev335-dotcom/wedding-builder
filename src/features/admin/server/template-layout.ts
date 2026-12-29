@@ -6,7 +6,8 @@ import { galleryStyles, isTimelineRow, spacingRange, stickerSlots, alignments, i
 
 import { canvasTheme, cleanSeedDate, selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { isCanvas, editionForSlug, type CanvasSlug } from "@/invitations/registry";
-import { coverPhotoCounts } from "@/invitations/presets";
+import { vowLineLimit } from "@/features/constructor/lib/photo-composer";
+import { coverPhotoCounts, designPreset } from "@/invitations/presets";
 import type { Catalogue } from "@/features/onboarding/lib/demo-content";
 
 const keyFor = (slug:string) => "TEMPLATE_LAYOUT_" + editionForSlug(slug) + "_V1";
@@ -16,6 +17,7 @@ const message = z.string().max(1600);
 const time = z.string().regex(/^(?:[01]\d|2[0-3]):[0-5]\d$/);
 const demo = z.strictObject({
   first:title.max(32), second:title.max(32), date:z.string().refine(v=>!!cleanSeedDate(v)), time,
+  brideLine:z.string().max(vowLineLimit), groomLine:z.string().max(vowLineLimit),
   message, greeting:title, photo, desktop:photo, frames:z.array(photo).length(2), count:z.number().int().min(0).max(3),
   gallery:z.array(photo).min(1).max(20), story:message, venue:photo, name:title, address:title.max(260), from:title.max(260),
   transfer:time, details:message, looks:z.array(photo).min(1).max(8), wishes:message, coordinator:title, portrait:photo,
@@ -66,9 +68,12 @@ export const command = z.union([
 ]);
 
 export function validVariant(slug:string, input:z.infer<typeof command>) {
-  const counts=coverPhotoCounts(editionForSlug(slug));
+  const edition=editionForSlug(slug);
+  const counts=coverPhotoCounts(edition);
+  const multi=designPreset(edition).coverLimit>1;
   if ("demo" in input) return (input.demo.count===undefined || counts.includes(input.demo.count)) &&
-    (!input.demo.frames || slug==="eshche-kadr") && (!input.demo.desktop || slug!=="eshche-kadr");
+    (!input.demo.frames || multi) && (!input.demo.desktop || !multi) &&
+    (edition==="VOW" || input.demo.brideLine===undefined && input.demo.groomLine===undefined);
   return Object.keys(input.layout).every(key=>key.includes("-") || counts.includes(Number(key.slice(-1))));
 }
 const documentSchema = z.strictObject({

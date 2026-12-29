@@ -1,6 +1,6 @@
 import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
 import { defaultThanks, legacyThanks, cleanHeadings, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
-import { designOrder, separateCalendar, timerTitle } from "@/invitations/presets";
+import { designOrder, designPreset, separateCalendar, timerTitle } from "@/invitations/presets";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import type { coverSources } from "@/features/constructor/lib/cover-sources";
@@ -40,15 +40,18 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
   const order = designOrder(d);
   const chapters = thankYouOnly ? [] : order.filter(key => visible[key] && (!after || key === "GALLERY"));
   const edition = d.photoComposer?.edition;
+  const { coverLimit } = designPreset(edition);
+  const strip = !thankYouOnly && coverLimit > 1
+    ? [d.heroImageDesktop || d.coverPhoto || d.heroImageMobile, ...(d.stripPhotos ?? [])]
+      .slice(0, coverLimit).map((src,i) => portrait(src, d.photoComposer?.stripCrops?.[i])).filter((p): p is Portrait => !!p)
+    : undefined;
   const photo = thankYouOnly ? d.postWeddingHeroImage?.trim() : undefined;
   const url = (!thankYouOnly || photo) && d.postWeddingPhotoUrl?.trim();
   return {
     couple: [d.partnerOneName.trim(), d.partnerTwoName.trim()],
     date: d.weddingDate, startsAt: ceremonyStart(d.weddingDate,d.ceremonyTime),
-    ...(!thankYouOnly && edition === "KADR" && {
-      strip: [d.heroImageDesktop || d.coverPhoto || d.heroImageMobile, ...(d.stripPhotos ?? [])]
-        .slice(0, 3).map((src,i) => portrait(src, d.photoComposer?.stripCrops?.[i])).filter((p): p is Portrait => !!p),
-    }),
+    ...(strip && { strip }),
+    ...(edition === "VOW" && strip?.length === 3 && d.photoComposer?.vowLines && { vowLines:d.photoComposer.vowLines }),
     portrait: thankYouOnly ? portrait(photo) : portrait(cover.photo,cover.casketCrop),
     mobilePortrait: thankYouOnly ? undefined : portrait(cover.mobilePhoto,cover.casketMobileCrop),
     hideFooter: hidden?.includes("FOOTER"),

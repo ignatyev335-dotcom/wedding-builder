@@ -17,7 +17,7 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   await connection();
   const state = (await readWorkshop(theme.slug).catch(()=>null))?.state;
   const layout = state?.releases[0]?.layout;
-  const party = theme.slug==="svadebnaya-vecherinka";
+  const annaAndAlex = theme.slug==="svadebnaya-vecherinka" || theme.slug==="do-vstrechi";
   const edition = editionForSlug(theme.slug);
   const preset = designPreset(edition);
   const active = theme.code==="EDITORIAL" && !archivedDesign(theme.slug) && !isCanvas(theme.slug);
@@ -31,7 +31,7 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
     {(coverOptions || after) && <DemoNavigation>
       <header className={isFolkCollectionTheme(theme.code) ? `${styles.bar} ${styles.folkBar}` : styles.bar} style={{ "--demo-ink": theme.color } as CSSProperties}>
         <Link href="/#templates" className={styles.back}><ArrowLeft size={16} aria-hidden="true" /> На главную</Link>
-        <span className={styles.note}>Пример · {theme.name} · {after ? "После свадьбы" : theme.code === "WHISPER" || theme.slug === "alyy-platok" || theme.slug === "beloe-tisnenie" || theme.slug === "svadebnaya-vecherinka" || theme.slug === "mayskaya-siren" || theme.slug === "golubaya-gortenziya" || theme.slug === "siniy-chas" || theme.slug === "barhatny-sezon" || theme.slug === "sladko" || theme.slug === "na-povtore" || theme.slug === "svet" || theme.slug === "eshche-kadr" ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
+        <span className={styles.note}>Пример · {theme.name} · {after ? "После свадьбы" : theme.code === "WHISPER" || preset.optionalPhoto ? "С фото или без" : isPhotoTheme(theme.code) ? "С вашим фото" : "Без портрета"}</span>
         <a href={`/create?theme=${theme.slug}`} className={styles.use}>
           Создать своё <ArrowUpRight size={16} aria-hidden="true" />
         </a>
@@ -50,8 +50,8 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
       </nav>}
     </DemoNavigation>}
     <PublicInvitation initialData={data} personalizedGuest={!after && (active || theme.slug==="limoni-amalfi") ? {
-      id:"demo-couple", name:party ? "Аня" : "Анна", partnerName:party ? "Лёша" : "Илья", isCouple:true,
-      salutation:state?.demo?.greeting ?? (party ? data.blockHeadings?.WELCOME : undefined) ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
+      id:"demo-couple", name:annaAndAlex ? "Аня" : "Анна", partnerName:annaAndAlex ? "Лёша" : "Илья", isCouple:true,
+      salutation:state?.demo?.greeting ?? (annaAndAlex ? data.blockHeadings?.WELCOME : undefined) ?? "Дорогие Анна и Илья!", status:"PENDING", magicToken:"",
     } : null} />
   </>;
 }

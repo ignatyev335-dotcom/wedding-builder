@@ -14,7 +14,7 @@ registerHooks({
     if (name === "@/features/constructor/model/wedding-store") {
       return { shortCircuit: true, url: "data:text/javascript,export const useWeddingStore=(select=(value)=>value)=>select(globalThis.__chapterDraft)" };
     }
-    if (name.endsWith(".module.css")) return { shortCircuit: true, url: "data:text/javascript,export default {}" };
+    if (name.endsWith(".css")) return { shortCircuit: true, url: "data:text/javascript,export default {}" };
     if (name === "next/link" || name === "next/image") {
       const file = next(name + ".js", context).url;
       const source = `import component from "${file}"; export default component.default ?? component;`;

@@ -220,6 +220,59 @@ test("Welcome stays below the cover, dates move and a new coordinator starts hid
   assert.ok(!reopened.hiddenBlocks.includes("COORDINATOR"));
 });
 
+test("Vow starts with blank stationery and preserves captions, crops and a custom order only where applicable", async () => {
+  const { toInvitation } = await import("@/invitations/adapt");
+  const { vowLineLimit } = await import("@/features/constructor/lib/photo-composer");
+  const layout = {phone3:{names:{size:92}}};
+  db.systemSetting.findMany = async () => [{ key:"TEMPLATE_LAYOUT_VOW_V1", value: JSON.stringify({
+    draft:{}, revision:1, releases:[{number:1, at:"2026-01-01", layout}],
+  }) }];
+  const draft = await create("EDITORIAL","do-vstrechi");
+  db.systemSetting.findMany = async () => [];
+  assert.deepEqual(draft.templateLayouts.VOW,layout);
+  assert.equal(draft.photoComposer.edition,"VOW");
+  assert.deepEqual(draft.blockOrder,["WELCOME","CALENDAR","TIMELINE","MAP","TRANSFER","DRESS_CODE","GALLERY",
+    "WISHLIST","COORDINATOR","RSVP","FAQ","COUNTDOWN"]);
+  const invitation = (data,after=false) => toInvitation(data,{},null,"",after,false);
+  assert.deepEqual(invitation(draft).strip,[]);
+  assert.equal(draft.photoComposer.vowLines,undefined);
+  assert.doesNotMatch(JSON.stringify(draft),/invitations\/vow\//);
+  store.getState().initialize(draft);
+  store.getState().reorderBlocks("MAP","TIMELINE");
+  const stripPhotos = ["/his.webp","/together.webp"];
+  const stripCrops = [{x:0,y:.5},{x:.5,y:.5,zoom:2},{x:1,y:.3}];
+  const vowLines = ["Я писала ему письмо","А я уже летел к ней"];
+  const photoComposer = {...draft.photoComposer,stripCrops,vowLines};
+  store.setState({heroImageDesktop:"/hers.webp",stripPhotos,photoComposer});
+  const payload = editorContent(store.getState());
+  assert.equal((await save({...payload,photoComposer:{...photoComposer,vowLines:["x".repeat(vowLineLimit+1),""]}})).status,400);
+  assert.equal((await save({...payload,stripPhotos:["/invitations/vow/groom.webp"]})).status,400);
+  assert.equal((await save(payload)).status,200);
+  const reopened = await readPreviewInvitation(row.id);
+  assert.deepEqual(reopened.templateLayouts.VOW,layout);
+  assert.deepEqual(reopened.blockOrder.slice(0,4),["WELCOME","CALENDAR","MAP","TIMELINE"]);
+  assert.deepEqual(invitation(reopened).strip.map(item=>item.url),["/hers.webp",...stripPhotos]);
+  assert.equal(invitation(reopened).strip[1].zoom,2);
+  assert.equal(invitation(reopened).strip[2].position,"100% 30%");
+  assert.deepEqual(invitation(reopened).vowLines,vowLines);
+  assert.equal(invitation(reopened,true).vowLines,undefined);
+  assert.equal(invitation(reopened,true).strip,undefined);
+  for (const extra of [[],stripPhotos.slice(0,1)]) {
+    assert.equal((await save({...payload,stripPhotos:extra})).status,200);
+    const reduced = await readPreviewInvitation(row.id);
+    assert.equal(invitation(reduced).strip.length,extra.length+1);
+    assert.equal(reduced.photoComposer.vowLines,undefined);
+    assert.deepEqual((await getWeddingBuilderData(row.id)).photoComposer.vowLines,vowLines);
+  }
+  for (const edition of ["KADR","SVET"]) {
+    assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
+    const other = await readPreviewInvitation(row.id);
+    assert.equal(other.photoComposer.vowLines,undefined);
+    assert.deepEqual(other.blockOrder,reopened.blockOrder);
+    assert.deepEqual(other.stripPhotos,edition==="KADR" ? stripPhotos : undefined);
+  }
+});
+
 test("Kadr pins the opening and only shares extra frames in its own design", async () => {
   const { designOrder } = await import("@/invitations/presets");
   const pinned = { desktop1: { names: { size: 87, font: "Georgia" } } };
@@ -683,9 +736,38 @@ test("Kadr handles resize from either side and rotate through the angle boundary
   assert.equal(rotation(5,{x:-1,y:.1},{x:-1,y:-.1},true),15);
 });
 
+test("Vow demo editing validates each voice and the shared photo sequence", async () => {
+  const { command,validVariant } = await import("@/features/admin/server/template-layout");
+  const { vowLineLimit } = await import("@/features/constructor/lib/photo-composer");
+  const input = {action:"saveDemo",revision:0,demo:{
+    count:3, brideLine:"Ехала на автобусе", groomLine:"А я пришёл пешком",
+    frames:["/invitations/vow/groom.webp","/invitations/vow/couple.webp"],
+  }};
+  const validated = command.parse(input);
+  assert.equal(validVariant("do-vstrechi",validated),true);
+  assert.equal(validVariant("eshche-kadr",validated),false);
+  assert.equal(validVariant("svet",validated),false);
+  assert.equal(validVariant("do-vstrechi",{...input,demo:{desktop:"/invitations/vow/bride.webp"}}),false);
+  assert.equal(command.safeParse({...input,demo:{brideLine:"a".repeat(vowLineLimit+1)}}).success,false);
+});
+
+test("Vow workshop exposes the date and the extra photograph only where they are drawn", async () => {
+  const { availableLayers } = await import("@/features/admin/ui/cover-layers");
+  for (const wide of [false,true]) {
+    const layers = (block,count) => availableLayers(block,wide,count,{},false,"VOW");
+    assert.deepEqual(layers("CALENDAR",0),["picture","caption","title","action"]);
+    assert.ok(layers("DRESS_CODE",1).includes("copy"));
+    assert.ok(layers("TIMELINE",3).includes("picture"));
+    assert.ok(!layers("TIMELINE",2).includes("picture"));
+    assert.ok(!layers("HERO",0).includes("strip"));
+    assert.ok(layers("HERO",2).includes("strip"));
+  }
+});
+
 test("The workshop derives cover states from the same rules as the builder", async () => {
   const { designPreset, coverPhotoCounts } = await import("@/invitations/presets");
   const { photoCounts } = await import("@/invitations/kadr/layout");
+  assert.deepEqual(coverPhotoCounts("VOW"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("KADR"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("SVET"),[0,1]);
   assert.deepEqual(coverPhotoCounts("FLASH"),[1]);

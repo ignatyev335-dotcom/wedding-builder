@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
 import { afterWedding, invitationDay } from "@/features/constructor/ui/theme/invitation-time";
-import { separateCalendar } from "@/invitations/presets";
+import { designPreset, separateCalendar } from "@/invitations/presets";
 import { fixedSlug } from "@/invitations/registry";
 
 type Publication = { id: string; slug: string; createdAt: Date; publishedAt: Date | null };
@@ -28,7 +28,7 @@ export function weddingCard(site: Publication, data: WeddingBuilderData) {
 
   const after = data.postWeddingAutoEnabled === true && afterWedding(data.weddingDate);
   const edition = composer?.edition;
-  const strip = edition === "KADR";
+  const strip = designPreset(edition).coverLimit > 1;
   const cover = coverSources(data, strip ? "desktop" : "mobile").photo;
   const photo = after ? data.postWeddingHeroImage : cover || (strip ? data.stripPhotos?.[0] : null);
   const crop = after ? undefined : strip ? composer?.stripCrops?.[cover ? 0 : 1]

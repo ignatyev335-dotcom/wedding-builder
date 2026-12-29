@@ -6,6 +6,7 @@ import { editorialThemes,themesFor,type EditorialTheme } from "@/features/onboar
 
 export type DemoContent = {
   first?: string; second?: string; date?: string; time?: string; message?: string; greeting?: string;
+  brideLine?: string; groomLine?: string;
   photo?: string; desktop?: string; frames?: string[]; count?: number; gallery?: string[]; story?: string;
   venue?: string; name?: string; address?: string; from?: string; transfer?: string; details?: string;
   looks?: string[]; wishes?: string; coordinator?: string; portrait?: string; wedding?: string; thanks?: string;
@@ -15,6 +16,7 @@ export type Catalogue = Record<string,{name?:string;layout?:Layout; demo?:DemoCo
 export type DemoCover = {name?:string;first:string;second:string;date:string;photos:string[];layout?:Layout};
 
 const afterPhotos:Record<string,string> = {
+  "do-vstrechi":"/invitations/vow/after-1.webp",
   "golubaya-gortenziya":"/invitations/hydrangea/evening.webp",
   "reznoy-terem":"/invitations/terem/after.webp",
   "alyy-platok":"/invitations/scarf/after.webp",
@@ -31,6 +33,7 @@ const afterPhotos:Record<string,string> = {
   "limoni-amalfi":"/invitations/amalfi/lake.webp",
 };
 const afterText:Record<string,string> = {
+  "do-vstrechi":"Утром мы прочитали все ваши открытки за завтраком. Теперь точно знаем, что у нашей истории столько же версий, сколько гостей. Спасибо, что вы рядом!",
   "more-na-dvoih":"Помните, как мы все разом побежали босиком к воде? На снимках закат почти такой же, как в тот вечер.",
   oranzhereya:"Пока мы танцевали под стеклянной крышей, за окном начался дождь. А заметили мы его только сейчас, на фотографиях.",
   vspyshka:"Попросили фотографа оставить и те кадры, где мы смеёмся с закрытыми глазами. Они и оказались любимыми.",
@@ -49,10 +52,19 @@ const afterText:Record<string,string> = {
   svet:"Всё ещё слышим, как вы поёте хором. Спасибо за этот вечер и за ваши объятия!",
 };
 
+// This series belongs only to the public example and its editor in the workshop.
+export function demoGallery(edition:string|undefined, gallery:string[], after:boolean) {
+  return after && edition==="VOW" ? [2,3,4].map(n=>"/invitations/vow/after-"+n+".webp") : gallery;
+}
+
 // A sample can only change display content. Never merge arbitrary fields into a real invitation.
 export function showcase(theme:EditorialTheme, demo:DemoContent = {}, after=false):WeddingBuilderData {
   const d = makeEditorialDemo(isCanvas(theme.slug)?editorialThemes[1]:theme);
   if(isCanvas(theme.slug) && d.photoComposer) d.photoComposer={...d.photoComposer,edition:theme.slug};
+  if(d.photoComposer?.edition==="VOW") {
+    const [bride,groom] = d.photoComposer.vowLines ?? ["",""];
+    d.photoComposer={...d.photoComposer,vowLines:[demo.brideLine ?? bride,demo.groomLine ?? groom]};
+  }
   const photo = demo.photo ?? d.coverPhoto ?? d.heroImageMobile ?? d.heroImageDesktop ?? null;
   const hasPhoto = demo.count!==0;
   const frames = demo.frames ?? d.stripPhotos;
@@ -66,7 +78,8 @@ export function showcase(theme:EditorialTheme, demo:DemoContent = {}, after=fals
     heroImageDesktop:hasPhoto ? demo.desktop ?? demo.photo ?? d.heroImageDesktop : null,
     heroImageMobile:hasPhoto ? demo.photo ?? d.heroImageMobile ?? photo : null,
     stripPhotos:frames?.slice(0,Math.max(0,(demo.count ?? 3)-1)),
-    galleryPhotos:demo.gallery ?? d.galleryPhotos, storyText:demo.story ?? (theme.slug==="in-frame" && !d.storyText ? "Однажды мы свернули не на ту улицу и нашли маленькое кафе. Теперь каждый год возвращаемся туда в день знакомства." : d.storyText),
+    galleryPhotos:demoGallery(d.photoComposer?.edition, demo.gallery ?? d.galleryPhotos, after),
+    storyText:demo.story ?? (theme.slug==="in-frame" && !d.storyText ? "Однажды мы свернули не на ту улицу и нашли маленькое кафе. Теперь каждый год возвращаемся туда в день знакомства." : d.storyText),
     venuePhoto:demo.venue ?? d.venuePhoto, venueName:demo.name ?? d.venueName,venueAddress:demo.address ?? d.venueAddress,
     ...(demo.address!==undefined && {mapLatitude:null,mapLongitude:null}),
     transferMeetingPoint:demo.from ?? d.transferMeetingPoint, transferTime:demo.transfer ?? d.transferTime,

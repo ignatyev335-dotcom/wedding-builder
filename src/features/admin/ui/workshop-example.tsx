@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef } from "react";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
+import { demoGallery } from "@/features/onboarding/lib/demo-content";
 import { DuetPresentation } from "@/features/constructor/ui/duet-presentation";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
 import { events, type Art, type Layout } from "@/invitations/kadr/layout";
@@ -25,8 +26,8 @@ export function exampleValues(d:WeddingBuilderData) {
   };
 }
 export type Sample = ReturnType<typeof exampleValues>;
-export function WorkshopExample({data,desktop,layout,names,count,welcome,after,allEvents,sample}:{
-  data:WeddingBuilderData;desktop:boolean;sample:Sample;
+export function WorkshopExample({data,desktop,layout,names,count,welcome,after,allEvents,sample,editing=true}:{
+  data:WeddingBuilderData;desktop:boolean;sample:Sample;editing?:boolean;
   layout:Layout; names:[string,string]; count:number; welcome:boolean; after:boolean; allEvents:boolean;
 }) {
   const value:WeddingBuilderData={
@@ -35,12 +36,13 @@ export function WorkshopExample({data,desktop,layout,names,count,welcome,after,a
     transferMeetingPoint:sample.from,wishlistText:sample.wishes,coordinatorName:sample.coordinator,
     postWeddingThankYouText:sample.thanks,postWeddingMode:after,templateLayout:layout,
     templateLayouts:{[data.photoComposer!.edition!]:layout},hiddenBlocks:welcome ? [] : ["WELCOME"],
+    galleryPhotos:demoGallery(data.photoComposer?.edition,data.galleryPhotos,after),
     stripPhotos:data.stripPhotos?.slice(0,Math.max(0,count-1)),
     ...(!count && {coverPhoto:null,heroImageDesktop:null,heroImageMobile:null}),
     timelineEvents:schedule(data,allEvents).map((row,i)=>({...row,time:sample.times[i],title:sample.events[i]})),
     faqItems:data.faqItems.map((row,i)=>({...row,question:sample.questions[i],answer:sample.answers[i]})),
   };
-  return <DuetPresentation data={value} after={after} prefix={desktop?"sample-desktop-":"sample-phone-"} question="Вы придёте?"
+  return <DuetPresentation data={value} after={after} editing={editing} prefix={desktop?"sample-desktop-":"sample-phone-"} question="Вы придёте?"
     reply={<RsvpQuestionnaire languageOverride="RU" isPublic={false} personalizedGuest={null} onComplete={()=>{}}
       fallbackErrorText="Ответ не отправлен."/>}/>;
 }

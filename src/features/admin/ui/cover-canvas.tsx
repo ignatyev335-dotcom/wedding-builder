@@ -165,7 +165,7 @@ export function CoverCanvas({ reference, data, boundary, demoMode, active, sampl
             const sign = ["ArrowLeft","ArrowUp"].includes(event.key) ? -1 : 1;
             update(selected, { [key]: (group[selected]?.[key] ?? 0) + step*sign }, event.repeat);
           }}>
-          <WorkshopExample desktop={width>=boundary} {...{data,sample,layout,names,count,welcome,after,allEvents}}/>
+          <WorkshopExample desktop={width>=boundary} editing={!preview} {...{data,sample,layout,names,count,welcome,after,allEvents}}/>
         </div>
         {active && !preview && !demoMode && !group[selected]?.locked && <TransformBox {...{scene,line,block,selected,update}} value={group[selected] ?? {}}/>}
         {active && !preview && !demoMode && reference &&

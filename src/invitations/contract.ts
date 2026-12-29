@@ -16,6 +16,7 @@ export type Invitation<C extends StudioChapter = StudioChapter> = {
   date: string;
   startsAt: number;
   strip?: Portrait[];
+  vowLines?: [string, string];
   portrait?: Portrait;
   mobilePortrait?: Portrait;
   greeting: string;

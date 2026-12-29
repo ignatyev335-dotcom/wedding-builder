@@ -1,7 +1,7 @@
 "use client";
 
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useId, useRef, useState, type ReactElement } from "react";
+import { useEffect, useId, useRef, useState, type ComponentType, type ReactElement, type ReactNode } from "react";
 
 import {
   alcoholPreferenceCodes,
@@ -78,6 +78,14 @@ const travelLabelKeys = { TRANSFER: "transfer", OWN_CAR: "ownCar", SELF: "self" 
 
 type Props = {
   villa?: boolean;
+  couplePicker?: ComponentType<{
+    names: [string, string];
+    prompt?: string;
+    language: LanguageCode;
+    value: CoupleAttendanceCode | null;
+    onChange: (choice: CoupleAttendanceCode | null) => void;
+  }>;
+  previewArt?: ReactNode;
   personalizedGuest: PersonalizedGuest | null;
   fallbackErrorText: string;
   isPublic?: boolean;
@@ -179,7 +187,7 @@ export function RsvpQuestionnaire(props: Props) {
     personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}} />;
 }
 
-function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+function QuestionnaireForm({ villa, couplePicker: CouplePicker, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
   const storeLanguage = useWeddingStore((state) => state.language);
   const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
@@ -202,6 +210,10 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
   const [partnerFoodPreference, setPartnerFoodPreference] = useState(saved.partnerFoodPreference || "");
   const [attendanceChoice, setAttendanceChoice] =
     useState<CoupleAttendanceCode | null>(saved.attendanceChoice ?? (saved.status === "DECLINED" ? "NONE" : null));
+  const chooseAttendance = (value: CoupleAttendanceCode | null) => {
+    setAttendanceChoice(value);
+    setStatus(value === null ? null : value === "NONE" ? "DECLINED" : "ACCEPTED");
+  };
   const [customAnswers, setCustomAnswers] = useState<Record<string, string>>(() =>
     Object.fromEntries(customQuestions.flatMap((question) => {
       const value = saved.customAnswers?.[question.id];
@@ -284,6 +296,12 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
   const partnerAttending = !isDeclined && (personalizedGuest?.isCouple
     ? attendanceChoice === "BOTH" || attendanceChoice === "PARTNER"
     : rsvpQuestionSettings.plusOne && hasPlusOne);
+  // Named cards already identify both people. On the menu, each name should
+  // appear just once above their own field, including partner-only attendance.
+  const namedCards = CouplePicker && personalizedGuest?.isCouple;
+  const separateMeals = namedCards && step === 2 && rsvpQuestionSettings.food;
+  const showPrimary = !namedCards || (step !== 1 && primaryAttending);
+  const showPartner = personalizedGuest?.isCouple && (!namedCards || (step !== 1 && partnerAttending && !separateMeals));
   const canContinue = !!status && (!personalizedGuest?.isCouple || !!attendanceChoice)
     && Boolean(personalizedGuest || guestName.trim())
     && (isDeclined || personalizedGuest?.isCouple || !rsvpQuestionSettings.plusOne || !hasPlusOne || Boolean(plusOneName.trim()));
@@ -405,6 +423,7 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
 
   if (previewDone) {
     return <div className={`rsvp-form ${s.receipt}`} onClick={(event) => event.stopPropagation()}>
+      {previewArt}
       <p role="status"><Check size={18} aria-hidden />{c.demo}</p>
       <button type="button" onClick={() => setPreviewDone(false)}>{c.edit}</button>
     </div>;
@@ -459,11 +478,9 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
         <p className={s.stepTitle}>{stepTitle}</p>{progress}
       </div>}
 
-      {personalizedGuest && !(villa && step === 1) && (
+      {personalizedGuest && !(step === 1 && villa) && (showPrimary || showPartner) && (
         <p className="personal-rsvp-copy">
-          {personalizedGuest.isCouple
-            ? `${personalizedGuest.name} ${c.and} ${personalizedGuest.partnerName}`
-            : personalizedGuest.name}
+          {[showPrimary && personalizedGuest.name, showPartner && personalizedGuest.partnerName].filter(Boolean).join(` ${c.and} `)}
         </p>
       )}
 
@@ -483,7 +500,15 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
               {fieldError("name", v.requiredName)}
             </label>
           )}
-          {personalizedGuest?.isCouple ? (
+          {personalizedGuest?.isCouple && CouplePicker ? (
+            <CouplePicker
+              names={[personalizedGuest.name, personalizedGuest.partnerName]}
+              prompt={text("couple", "")}
+              language={language}
+              value={attendanceChoice}
+              onChange={chooseAttendance}
+            />
+          ) : personalizedGuest?.isCouple ? (
             <div className="rsvp-couple-attendance" role={villa ? "group" : undefined} aria-labelledby={groupName("couple")}>
               <p className="rsvp-question" id={groupName("couple")}>{text("couple", c.couple)}{villa && " *"}</p>
               {([
@@ -495,10 +520,7 @@ function QuestionnaireForm({ villa, personalizedGuest, fallbackErrorText, isPubl
                 <Choice
                   key={value} group={groupName("attendance")} label={label}
                   selected={attendanceChoice === value}
-                  onChoose={() => {
-                    setAttendanceChoice(value);
-                    setStatus(value === "NONE" ? "DECLINED" : "ACCEPTED");
-                  }}
+                  onChoose={() => chooseAttendance(value)}
                 />
               ))}
             </div>

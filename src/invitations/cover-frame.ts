@@ -19,6 +19,7 @@ const frames: Record<Exclude<CoverEdition, CanvasSlug | undefined>, Ratio> = {
   LILAC: { mobile: "4 / 5", desktop: "4 / 5" },
   HYDRANGEA: { mobile: "510 / 530", desktop: "866 / 575" },
   TEREM: { mobile: "283 / 377.4", desktop: "283 / 289.82" },
+  VOW: { mobile: "1 / 2", desktop: "3 / 5" },
   SCARF: { mobile: "1 / 1", desktop: "1 / 1" },
   EMBOSS: { mobile: "223 / 263.5", desktop: "223 / 263.5" },
   RIVIERA: { mobile: "388 / 568", desktop: "384 / 357" },

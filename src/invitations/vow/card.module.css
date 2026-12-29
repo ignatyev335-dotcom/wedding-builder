@@ -1,0 +1,64 @@
+.card {
+  display:block;
+  position:relative;
+  width:100%;
+  height:100%;
+  isolation:isolate;
+  overflow:hidden;
+  container: invite / size;
+  color:#383b29;
+  background:#f6ead7;
+  text-align:center;
+}
+.letter, .print {
+  display:block;
+  position:absolute;
+  inset:0;
+  overflow:hidden;
+}
+.letter {
+  background:url(/invitations/vow/note.webp) center / 100% 100% no-repeat;
+}
+.text {
+  position:absolute;
+  inset:21% 7% 18%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4cqh;
+}
+.label {
+  display:block;
+  font:400 min(4.2cqw,3.3cqh)/1.25 Georgia, serif;
+  text-transform:uppercase;
+  letter-spacing:.19em;
+  padding-left:.19em;
+  overflow-wrap:anywhere;
+}
+.names {
+  display:grid;
+  position:relative;
+  width:100%;
+  grid-template-columns:minmax(0,1fr);
+  font:400 min(20cqw,14cqh)/1 VowDisplay,Georgia,serif;
+  letter-spacing:-.04em;
+  white-space:nowrap;
+}
+.names span { display:block; width:max-content; margin-inline:auto }
+.names .and {
+  font:400 .86em/.75 VowSign,cursive;
+  color:#8a5738;
+  letter-spacing:normal;
+}
+.print { background:#433d32 }
+.print::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(transparent 25%,#170e087a 58%,#120c09b5);
+}
+.letter[data-photo=true] { color:#fff9ef }
+.letter[data-photo=true] .text { inset:43% 7% 4%; gap:2.2cqh }
+.letter[data-photo=true] .names { font-size:min(18cqw,13cqh) }
+.letter[data-photo=true] .and { color:inherit }

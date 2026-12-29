@@ -2,6 +2,7 @@ import type { CoverPreviewFeed } from "@/features/constructor/lib/cover-preview-
 import { LemonCard } from "@/invitations/limonaia/card";
 import { MeadowCard } from "@/invitations/meadow/card";
 import { MinimalCard } from "@/invitations/duet/minimal";
+import { VowCard } from "@/invitations/vow/card";
 import { KadrCard } from "@/invitations/kadr/card";
 import { KeepsakeCard } from "@/invitations/keepsakes/cover";
 import { BlueCard } from "@/invitations/blue/card";
@@ -166,6 +167,10 @@ export function InvitationCover({
     return <MeadowCard first={first} second={second} photo={mobilePhoto||image}/>;
   }
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "MINIMAL" || isCanvas(photoComposer?.edition))) return <MinimalCard layout={templateLayout} first={first} second={second} photo={mobilePhoto||image}/>;
+  if (selected?.code === "EDITORIAL" && photoComposer?.edition === "VOW") {
+    return <VowCard layout={templateLayout} first={first} second={second}
+      photos={[image,...stripPhotos??[]]} crops={photoComposer.stripCrops}/>;
+  }
   if (selected?.code === "EDITORIAL" && photoComposer?.edition === "KADR") return <KadrCard layout={templateLayout} first={first} second={second} date={weddingDate} photos={[image||mobilePhoto,...stripPhotos??[]]}/>;
   if (selected?.code === "EDITORIAL" && (photoComposer?.edition === "RECORD" || photoComposer?.edition === "VOLGA")) {
     return <KeepsakeCard compact={compact} theme={photoComposer.edition==="RECORD"?"record":"volga"} layout={templateLayout}

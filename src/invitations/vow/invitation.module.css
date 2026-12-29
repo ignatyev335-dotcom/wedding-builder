@@ -1,0 +1,62 @@
+/* Clip is essential here. overflow:hidden would trap the sticky paper in a non-scrolling parent. */
+:global(body):has(.page),:global(.public-invitation):has(> .page) {overflow-x:clip;overflow-y:visible}
+.page {
+  --ink:#383b29; --pine:#323929; --muted:#735743; --paper:#fbf6ed; --cream:#fffaf0;
+  --type:VowDisplay,"Times New Roman",serif; --hand:VowSign,Georgia,serif;
+  position:relative; isolation:isolate; display:block; container:invite / inline-size;
+  width:100%; min-width:0; margin:auto; overflow:clip;
+  font:400 1rem/1.5 Arial,sans-serif; text-align:center; color:var(--ink); background:var(--paper);
+  overflow-wrap:anywhere; hyphens:none; -webkit-text-size-adjust:100%;
+}
+.page :where(section,footer){position:relative;min-width:0;isolation:isolate}
+.page :where(h1,h2,h3,p,ol,figure,blockquote){margin:0}
+.page :where(button,summary,a,input,select,textarea):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.page section[tabindex="-1"]:focus{outline:none}
+.page :where(button,summary,a){touch-action:manipulation;cursor:pointer}
+.calendar{padding:clamp(72px,13cqw,150px) 6%;background:#fffbf5}
+.day{font:400 .82rem/1.4 Arial,sans-serif;text-transform:uppercase;letter-spacing:.24em;text-indent:.24em}
+.calendar h2,.running h2,.answer h2{font:400 clamp(38px,12.4cqw,90px)/1.2 var(--type);letter-spacing:-.043em;margin:.32em auto .56em}
+.calendar h2 em,.running h2 em{font:400 1.16em/1 var(--hand);letter-spacing:0}
+.month{margin:auto;max-width:400px}
+.month h2{display:none}
+.month table{width:100%;table-layout:fixed;border-collapse:collapse;font:400 clamp(18px,5cqw,22px)/1.1 Georgia,serif;font-variant-numeric:tabular-nums}
+.month th{font:400 .88rem/1.2 Arial,sans-serif;color:#735d49;text-transform:uppercase;border-bottom:1px solid #aa988057;padding-bottom:15px}
+.month td{height:clamp(40px,10.6cqw,53px);text-align:center;vertical-align:middle;position:relative}
+.month tr:first-child td{border-top:10px solid transparent}
+.month td[aria-current]{color:#7d3937;font-weight:bold}
+.month td[aria-current]:before{
+  content:"";position:absolute;inset:50% auto auto 50%;width:115%;aspect-ratio:64/58;transform:translate(-50%,-48%) rotate(-7deg);
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 58' fill='none' stroke='%23ab5652' stroke-width='1.5' stroke-linecap='round'%3E%3Cpath d='M32 53C23 48 3 35 3 20C3 5 22 -1 32 14C42 -1 63 5 60 22C58 34 43 47 30 55'/%3E%3C/svg%3E") center/contain no-repeat;
+}
+.save{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 32px;border-radius:32px;color:var(--ink);background:none;border:1px solid #53583e;margin-top:2rem;font-size:1rem}
+.timeline{position:relative;background:#262d22;color:var(--cream);padding:clamp(64px,12cqw,142px) 6.7%;overflow:clip}
+.running{position:relative;max-width:620px;margin:auto}
+.running h2{font-size:clamp(42px,12.8cqw,80px);margin-top:0}
+.running ol{list-style:none;padding:0}
+.running li{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:clamp(12px,4cqw,32px);align-items:center;padding:1.55rem 0;text-align:left}
+.running li:has(>span:last-child){grid-template-columns:max-content minmax(0,1fr)}
+.running li+li{border-top:1px solid #ebeed340}
+.running time{font:italic 400 clamp(22px,6.8cqw,38px)/1 Georgia,serif;font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.04em;color:#efceb0}
+.running li>span{font:400 clamp(18px,5cqw,26px)/1.35 var(--type);letter-spacing:-.015em;white-space:pre-line}
+.running li :is(svg,i){color:#efd3a7}
+.darkphoto{position:relative;overflow:hidden;height:clamp(280px,92cqw,500px);margin:0 -8%}
+.darkphoto:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 46%,#262d22 100%)}
+.darkphoto img{display:block;width:100%;height:100%;object-fit:cover}
+.timeline:has(.darkphoto){padding-top:0}
+.darkphoto+.running{margin-top:clamp(-100px,-17cqw,-65px)}
+.answer{padding:clamp(112px,36cqw,196px) 5% clamp(125px,36cqw,180px);background:#f4e7d6 url(/invitations/vow/note.webp) center/100% 100%}
+.answer h2{margin:0 auto .32em;max-width:15em;font-size:clamp(36px,11.8cqw,76px);text-wrap:balance}
+.final{padding:clamp(76px,15cqw,175px) 5%;background:#fffbf5}
+.final h2{font:400 clamp(48px,14cqw,98px)/1.24 var(--hand);margin:0 auto}
+.signature{display:block;color:var(--ink);background:#fffbf5;padding:20px;text-align:center;font:400 .95rem/1.5 Arial,sans-serif}
+@container invite (width >= 760px){
+  .timeline:has(.darkphoto){padding:clamp(78px,11cqw,150px) 5% clamp(82px,12cqw,162px) 47%}
+  .darkphoto{position:absolute;inset:0 auto 0 0;width:48%;height:100%;margin:0}
+  .darkphoto:after{background:linear-gradient(90deg,transparent 58%,#262d22 100%)}
+  .darkphoto+.running{margin-top:0}
+  .running li{gap:clamp(16px,2.4cqw,32px)}
+  .running li>span{font-size:clamp(19px,2cqw,26px)}
+  .running h2{font-size:clamp(48px,6cqw,84px)}
+  .running time{font-size:clamp(24px,3cqw,38px)}
+  .answer{background-image:url(/invitations/vow/letter.webp);background-size:cover;padding:clamp(92px,12cqw,166px) 19%}
+}

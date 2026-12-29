@@ -3,6 +3,16 @@ import { studioBlockOrder, normalizeBlockOrder, type ContentBlockCode, type Wedd
 
 type Design = Pick<WeddingBuilderData, "currentTheme" | "photoComposer" | "blockOrder">;
 const opening: ContentBlockCode[] = ["WELCOME"];
+export const vowOrder = [
+  "WELCOME", "CALENDAR", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE", "GALLERY",
+  "WISHLIST", "COORDINATOR", "RSVP", "FAQ", "COUNTDOWN",
+] as const satisfies readonly ContentBlockCode[];
+
+// Defaults apply only to new invitations and samples. Switching a saved design keeps the couple’s order.
+export function initialOrder(edition?: string) {
+  return [...(edition === "VOW" ? vowOrder : studioBlockOrder)];
+}
+
 export function separateCalendar(v: Pick<Design,"currentTheme"|"photoComposer">) {
   if (v.currentTheme !== "EDITORIAL") return false;
   const edition = v.photoComposer?.edition;
@@ -33,7 +43,7 @@ export function desktopWidth(edition?:string) {
 }
 
 export function designPreset(edition?: string) {
-  if (edition === "KADR") return { coverLimit: 3, optionalPhoto: true, calendar: true, pinned: opening };
+  if (edition === "KADR" || edition === "VOW") return { coverLimit: 3, optionalPhoto: true, calendar: true, pinned: opening };
   return { coverLimit: 1, optionalPhoto: edition === "SCARF" || edition === "TEREM" || edition === "EMBOSS" || edition === "IRIS" || edition === "RECORD" || edition === "VOLGA" || edition === "PARTY" || edition === "LILAC" || edition === "HYDRANGEA" || edition === "BLUE" || edition === "RIVIERA" || edition === "SWEET" || edition === "VINYL" || edition === "WIND" || edition === "SVET", calendar: true, pinned: opening };
 }
 
@@ -49,6 +59,6 @@ export function designOrder(v: Design) {
   const order = normalizeBlockOrder(v.blockOrder);
   // A separate calendar marks a saved order in the new editor. Until the first
   // save, show the current default without writing to an invitation on read.
-  if (separateCalendar(v)) return order.includes("CALENDAR") ? order : [...studioBlockOrder];
+  if (separateCalendar(v)) return order.includes("CALENDAR") ? order : initialOrder(v.photoComposer?.edition);
   return [...opening, ...order.filter(code => code !== "WELCOME" && code !== "CALENDAR")];
 }

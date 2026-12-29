@@ -253,6 +253,27 @@ test("photo strip follows the guest's first frame and its own crop", async () =>
   assert.deepEqual(weddingCard(site, data).crop, crops[1]);
 });
 
+test("Vow link cards render the stationery with and without a first portrait, keeping the couple's lines private", async () => {
+  const { weddingCard } = await import("@/features/wedding/server/og/card");
+  const crop = {x:.5, y:.35, zoom:1.2};
+  const source = inline(await picture(80,160));
+  for (const photo of [null,source]) {
+    const data = publish({
+      heroImageDesktop:photo, heroImageMobile:null, coverPhoto:null, stripPhotos:photo ? [source,source] : [],
+      photoComposer:{...defaultPhotoComposer,edition:"VOW",stripCrops:[crop],vowLines:["one secret","another secret"]},
+    });
+    const card = weddingCard(site,data);
+    assert.equal(card.design,"do-vstrechi");
+    assert.equal(card.source,photo ?? "");
+    if (photo) assert.deepEqual(card.crop,crop);
+    assert.doesNotMatch(JSON.stringify(card),/secret/);
+    const response = await requestImage(await imageUrl());
+    assert.equal(response.status,200);
+    const image = await sharp(await response.arrayBuffer()).metadata();
+    assert.deepEqual([image.width,image.height],[1200,630]);
+  }
+});
+
 test("fixed artwork uses the visible calendar even with a names-only cover", async () => {
   const data = publish();
   data.photoComposer.textMode = "NAMES";

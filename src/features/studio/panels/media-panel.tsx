@@ -224,7 +224,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   return (
     <div className={s.media} data-testid="studio-media" data-media-scope={scope} aria-busy={busy}>
       {showCover && portrait && designPreset(composer?.edition).coverLimit > 1 ?
-        <StripEditor busy={busy} change={change}/> : showCover && portrait && (
+        <StripEditor busy={busy} change={change} device={device} setDevice={setDevice}/> : showCover && portrait && (
         <section ref={coverPanel} className={s.lead} aria-label="Обложка приглашения">
           {(scope === "all" || !desktop) && (
             <header className={s.intro}>

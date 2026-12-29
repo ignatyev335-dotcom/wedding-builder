@@ -3,6 +3,7 @@ import { weddingTracks } from "@/features/constructor/lib/wedding-tracks";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
+import { vowDemo } from "@/invitations/vow/demo-data";
 import { kadrDemo } from "@/invitations/kadr/demo-data";
 import { blueDemo } from "@/invitations/blue/demo-data";
 import { hydrangeaDemo } from "@/invitations/hydrangea/demo-data";
@@ -25,8 +26,8 @@ import { limonaiaDemo } from "@/invitations/limonaia/demo-data";
 import { meadowDemo } from "@/invitations/meadow/demo-data";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
-import { separateCalendar, timerTitle } from "@/invitations/presets";
-import { defaultThanks, studioBlockOrder, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
+import { initialOrder, separateCalendar, timerTitle } from "@/invitations/presets";
+import { defaultThanks, tieredDesignPolicy, type BuilderModule, type WeddingBuilderData } from "@/entities/wedding/model";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { demoPortraitFor } from "@/features/onboarding/lib/demo-portraits";
 import { defaultPlatformContent } from "@/features/constructor/lib/platform-content";
@@ -117,6 +118,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
   "beloe-tisnenie": "vowly-suite-snow",
   "svadebnaya-vecherinka": "vowly-suite-skyline",
   veter: "vowly-suite-horizon",
+  "do-vstrechi": "vowly-suite-dew",
   "eshche-kadr": "vowly-suite-ribbon",
   "na-povtore": "vowly-suite-hush",
   "golubaya-gortenziya": "vowly-suite-keepsake",
@@ -130,7 +132,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
 export function makeEditorialDemo(theme: EditorialTheme): WeddingBuilderData {
   const demo = sampleFor(theme);
   if (!separateCalendar(demo)) return demo;
-  return {...demo, blockOrder:[...studioBlockOrder], countdownTitle:timerTitle(demo.countdownTitle)};
+  return {...demo, blockOrder:initialOrder(demo.photoComposer?.edition), countdownTitle:timerTitle(demo.countdownTitle)};
 }
 
 function sampleFor(theme: EditorialTheme): WeddingBuilderData {
@@ -278,6 +280,7 @@ function sampleFor(theme: EditorialTheme): WeddingBuilderData {
     const base = makeDuetDemo(demo);
     return {...base, photoComposer:{...newPhotoStudioComposer,...base.photoComposer,edition}};
   }
+  if (edition === "VOW") return vowDemo(demo);
   if (edition === "KADR") return kadrDemo(demo);
   if (edition === "VOLGA") return blueDemo(demo);
   if (edition === "HYDRANGEA") return hydrangeaDemo(demo);

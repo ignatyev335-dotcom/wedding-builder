@@ -7,7 +7,8 @@ import { after, NextResponse } from "next/server";
 import { sendAdminAlert } from "@/features/notifications/server/admin-telegram";
 
 import { defaultCoordinatorText } from "@/entities/wedding/coordinator";
-import { studioBlockOrder, tieredDesignPolicy } from "@/entities/wedding/model";
+import { initialOrder } from "@/invitations/presets";
+import { tieredDesignPolicy } from "@/entities/wedding/model";
 import { journalDate, newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
 import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
 import { quizSchema } from "@/features/onboarding/model/quiz-schema";
@@ -162,7 +163,7 @@ export async function POST(request: Request) {
                 ...(edition === "SEA" && { seaEdition: "PIER" }),
               } : undefined,
               invitationText: welcomeText,
-              ...(photoStudio && { blockOrder: studioBlockOrder }),
+              ...(photoStudio && { blockOrder: initialOrder(edition) }),
               hiddenBlocks: ["COORDINATOR"],
               coordinatorText: defaultCoordinatorText,
               transferDescription: "",
