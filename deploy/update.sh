@@ -12,9 +12,9 @@ github() {
 }
 head_sha() {
   if [[ -f $auth ]]; then
-    github -f --max-time 25 -H 'Accept: application/vnd.github.sha' "$api/commits/main"
+    github -f --max-time 25 -H 'Accept: application/vnd.github.sha' "$api/commits/vps-ready"
   else
-    timeout 25 git ls-remote "$repo.git" refs/heads/main | cut -f1
+    timeout 25 git ls-remote "$repo.git" refs/heads/vps-ready | cut -f1
   fi
 }
 previous=$(sed -n 's/^RELEASE=//p' .env)

@@ -2,6 +2,12 @@ name: VPS release
 on:
   push:
     branches: [main]
+    paths-ignore:
+      - 'AGENTS.md'
+      - 'README.md'
+      - 'docs/**/*.md'
+      - '.agents/**/*.md'
+      - 'deploy/OPERATIONS.md'
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,12 +27,20 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - run: npm ci --no-audit --no-fund --prefer-offline
       - run: npm run check:encoding
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
-      - run: docker build -f deploy/Dockerfile -t parazovet:$GITHUB_SHA .
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: deploy/Dockerfile
+          tags: parazovet:${{ github.sha }}
+          load: true
+          cache-from: type=gha,scope=vps
+          cache-to: type=gha,scope=vps,mode=max,ignore-error=true
       - shell: bash
         run: |
           sudo apt-get update -qq
@@ -51,3 +65,5 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           gh release create "vps-$GITHUB_SHA" site.tar.gz.age --target "$GITHUB_SHA" --prerelease --latest=false --notes "Encrypted application image"
+          # Only advance after upload. Never force an older rerun over a newer release.
+          gh api --method PATCH "repos/$GH_REPO/git/refs/heads/vps-ready" -f sha="$GITHUB_SHA" -F force=false
