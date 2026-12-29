@@ -1,5 +1,14 @@
 # Vowly
 
+## Как восстановить и обновить контекст
+
+- Работай из корня `ignatyev335-dotcom/wedding-builder` (в Windows обычно `C:\Vowly`, в облаке путь другой). Начни с [STATE](docs/vowly/STATE.md). Сверь ветку, HEAD, upstream и локальные правки. Если нет remote или сети, укажи доступный SHA и ограничение, не имитируй синхронизацию.
+- Прочитай нужную область [DECISIONS](docs/vowly/DECISIONS.md) и [ARCHITECTURE](docs/vowly/ARCHITECTURE.md), затем профильные документы и исходники. [Передача между ChatGPT и облачной разработкой](docs/vowly/CLOUD.md). Факт определяй по коду и проверкам, намерение по последнему утверждённому решению. Исторический бриф не поручение. Сначала назови результат глазами пользователя.
+- Обсуждение и ревью не запускают разработку. Для исправления воспроизведи сценарий, проверь его повторно и добавь полезный регрессионный тест. Видимые изменения смотри узко и широко. Сразу после своей группы правок сообщи по строке на рабочий файл: `путь` 🟢 +N 🔴 −N (только своя разница за шаг; временные файлы и зависимости не включать).
+- Одна задача на ветку или изолированное рабочее место. Перед записью и отправкой перечитай изменения других чатов. Не замещай их старым снимком. При конфликте решений явно укажи расхождение, не приписывай пользователю предложение модели.
+- После существенной задачи или перед передачей незавершённой обнови только изменившиеся сведения: STATE (статус, проверка, следующий шаг), DECISIONS (причина, область и связь с заменённым ID), ARCHITECTURE (изменённые связи). Не добавляй пустых отчётов. Для проверки ревизии указывай известную базу кода, не угадывай будущий SHA. Результат выпуска сообщай отдельно, без пустого повторного релиза.
+- В финале различай локальную правку, облачную ветку, PR, main, сборку, VPS и публичную проверку. Укажи обновлённые документы, что не синхронизировано и что не проверено. Никогда не загружай в Git или переписку секреты, личные данные, частные ссылки и логи клиентов.
+
 ## Выпуск по умолчанию
 
 - Готовые изменения сайта после проверок сразу выпускай на parazovet.ru без отдельного запроса «выкатывай», если Александр не попросил оставить их локально или сначала согласовать. Не публикуй макеты и незавершённые работы.
@@ -10,7 +19,7 @@
 - Не соглашайся с предложением по умолчанию. Сначала назови цель пользователя, проверь предпосылки и дай собственную рекомендацию с причиной. Если идея дороже, рискованнее или ухудшит результат, скажи прямо и предложи конкретную альтернативу.
 - Не меняй позицию без нового факта. При смене рекомендации объясни, что изменилось. Отделяй наблюдения от гипотез и показывай проверку на одном сложном примере до массовой переделки.
 
-- Start from the root of this Git checkout. Check git status and fetch origin before editing. Compare the active branch to its upstream. Never copy in a previous checkout or build from an archive.
+- Start from the root of this Git checkout. Check git status and fetch origin before editing when configured and reachable. Compare the active branch to its upstream; if unavailable, disclose the limitation and do not push an unverified base. Never copy in a previous checkout or build from an archive.
 - Read README.md and docs/vowly/maintenance.md. The signup-free owner flow is /create, /builder/[siteId], /dashboard. Preserve ownership checks, admin access controls and published guest links.
 - Use selectableEditorialThemes for new projects. The larger registry exists to read saved invitations. Photo Studio controls must not change authored artwork.
 - Run npm run check:encoding, npm run typecheck, npm run lint and npm test. Browser tests that write data require an isolated local database; see tests/studio-launch.md.
