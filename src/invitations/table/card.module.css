@@ -5,7 +5,7 @@
 }
 .canvas,.scene,.light{display:block;position:absolute;inset:0}
 .scene{
-  --lift:var(--opening,0);
+  --lift:var(--table-lift,0);
   --diameter:min(81cqw,52cqh);
   pointer-events:none;isolation:isolate;text-align:center;color:var(--wine);
   background:#e4d3b8 url(/invitations/table/linen.webp) center / 100% 100% no-repeat;
@@ -26,7 +26,7 @@
 .china{
   position:absolute;display:flex;flex-direction:column;align-items:center;justify-content:center;
   top:49%;left:50%;width:100%;transform:translate(-50%,-50%);z-index:2;
-  color:var(--wine);opacity:calc(1 - var(--lift) * 6.8);
+  color:var(--wine);opacity:calc(1 - var(--lift));
 }
 .branch{display:block;width:18%;margin-bottom:2cqw;color:#686340}
 .branch svg{display:block;width:100%}
@@ -70,4 +70,8 @@
   .print{width:44%;top:27%;left:-3%;transform:translate(-48%,calc(-53% - var(--lift) * 73%)) rotate(calc(-12deg - var(--lift) * 12deg))}
   .photo[data-mobile]{display:none}
   .photo:has(+.photo){display:block}
+}
+@media (prefers-reduced-motion:no-preference){
+  .scene,.print,.light{transition:transform .65s cubic-bezier(.22,.62,.22,1)}
+  .china{transition:opacity .22s ease-out}
 }

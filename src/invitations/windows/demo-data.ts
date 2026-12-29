@@ -12,32 +12,32 @@ export function windowsDemo(base:WeddingBuilderData):WeddingBuilderData {
     blockOrder:[...windowsOrder],moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
     weddingDate:"2027-09-04",ceremonyTime:"16:30",countdownTitle:"До свадьбы осталось",
     blockHeadings:{
-      WELCOME:"Дорогие Даша и Миша!",GALLERY:"Окна напротив",TIMELINE:"Наш вечер",
-      MAP:"У Фонтанки",RSVP:"Увидимся?",FOOTER:"До встречи у моста!"
+      WELCOME:"Дорогие Даша и Миша!",GALLERY:"Наша история",TIMELINE:"Наш вечер",
+      MAP:"Место встречи",RSVP:"Увидимся?",FOOTER:"Ждём вас!"
     },
-    invitationText:"Помните, как вы позвали нас обоих на новоселье? Два дома, один двор, а встретились мы только у вас на кухне.\n\nМы женимся! Очень хотим, чтобы в этот вечер вы снова были рядом.",
-    storyText:"Из моей кухни было видно Ильино окно. Мы договорились, что два коротких мигания светом означают «пойдём гулять».\n\nТеперь у нас одна кухня. А когда кто-то из нас дважды щёлкает выключателем, второй уже ищет ключи.",
-    galleryPhotos:["date","tram","bridge","waltz"].map(photo),
+    invitationText:"Вы первыми узнали о нашей помолвке. До сих пор слышим, как вы в один голос крикнули «Наконец-то!»\n\nПриходите на нашу свадьбу. Очень хотим видеть вас рядом, когда скажем друг другу «да».",
+    storyText:"На первом свидании мы зашли в кафе на полчаса. Заболтались до закрытия, а потом ещё два часа гуляли.\n\nТеперь мы женимся! Приходите на нашу свадьбу, чтобы снова проговорить до утра.",
+    galleryPhotos:["date","garden","waltz"].map(photo),
     timelineEvents:[
-      {id:"friends",time:"16:00",title:"Встречаемся во дворе",icon:"welcome"},
+      {id:"friends",time:"16:00",title:"Встречаем гостей",icon:"welcome"},
       {id:"vows",time:"16:30",title:"Говорим друг другу «да»",icon:"vows"},
-      {id:"walk",time:"17:00",title:"Гуляем у воды",icon:"photo"},
+      {id:"walk",time:"17:00",title:"Общее фото",icon:"photo"},
       {id:"tables",time:"18:00",title:"Ужин при свечах",icon:"dinner"},
-      {id:"dance",time:"20:30",title:"Танцуем до темноты",icon:"dance"},
+      {id:"dance",time:"20:30",title:"Первый танец",icon:"dance"},
       {id:"cake",time:"22:00",title:"Вишнёвый торт",icon:"cake"}
     ],
-    venuePhoto:photo("ballroom"), venueName:"Дом на набережной", venueAddress:"Санкт-Петербург, набережная реки Фонтанки, 21",
-    mapLatitude:null,mapLongitude:null,transferTime:"15:30",transferMeetingPoint:"У метро «Гостиный двор»",
-    transferDescription:"Выход на Невский проспект. У колоннады вас встретит Ася и проводит к нашему трамваю.",
+    venuePhoto:photo("ballroom"), venueName:"Банкетный зал «Лира»", venueAddress:"Садовая улица, 12",
+    mapLatitude:null,mapLongitude:null,transferTime:"15:30",transferMeetingPoint:"У главного входа в парк",
+    transferDescription:"Ищите табличку с нашими именами. У ворот вас встретят и проводят к автобусу.",
     colorPalette:["#9eb1ce","#dfae95","#b7bcc7","#ae776a","#444e68"],dressMoodboard:["dress","suit"].map(photo),
-    wishlistText:"Принесите открытку с видом вашего любимого места. По субботам будем доставать по одной и отправляться туда на свидание.",
+    wishlistText:"Напишите на открытке идею для свидания. По субботам будем вытягивать по одной и пробовать всё, что вы придумали.",
     noFlowersEnabled:true,noFlowersText:"Наутро мы уезжаем, поэтому просим обойтись без букетов.",wishlistItems:[],
     coordinatorName:"Ася",coordinatorPhoto:photo("asya"),coordinatorRole:"Координатор",
-    coordinatorText:"Если не найдёте наш двор или захотите устроить сюрприз, напишите Асе.",
+    coordinatorText:"Если заблудитесь или захотите устроить нам сюрприз, напишите Асе.",
     faqItems:[
-      {id:"entry",question:"Как найти вход?",answer:"Пройдите под арку со стороны набережной. Во дворе поверните налево к стеклянной двери."},
-      {id:"rain",question:"Что делать, если дождь?",answer:"Встретим вас в зимнем саду. Зонтики для прогулки уже приготовили."},
-      {id:"return",question:"Как уехать вечером?",answer:"В 23:00 от арки отправится автобус до Гостиного двора."}
+      {id:"entry",question:"Где пройдёт церемония?",answer:"В том же зале, что и ужин. Переезжать никуда не придётся."},
+      {id:"parking",question:"Где оставить машину?",answer:"Справа от входа есть бесплатная парковка для гостей."},
+      {id:"return",question:"Как уехать вечером?",answer:"В 23:00 автобус у входа в зал отвезёт вас обратно к парку."}
     ],
   };
 }

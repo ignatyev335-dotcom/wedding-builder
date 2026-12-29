@@ -251,11 +251,11 @@
 }
 .form :global(.rsvp-error), .form [role="alert"] { color: #ffb9ab !important; font-size: 1rem; }
 .receipt { scroll-margin-block: 86px; }
-.river {
+.dinner {
   width: min(100%, 18rem);
   aspect-ratio: 5 / 4;
   margin: 0 auto 16px;
-  background: url(/invitations/windows/opposite.webp) center bottom / 100% auto no-repeat;
+  background: url(/invitations/windows/evening.webp) center bottom / 100% auto no-repeat;
   mask-image: linear-gradient(transparent, black 10%, black 92%, transparent),
     linear-gradient(to right, transparent, black 6%, black 94%, transparent);
   mask-composite: intersect;
@@ -275,7 +275,7 @@
   .lamplight { transition: opacity .32s ease; }
   .room { transition: color .45s ease; }
   [aria-pressed="true"] .lamplight { animation: signal 1.1s ease-in-out; }
-  .river { animation: evening 1.2s ease-out; }
+  .dinner { animation: evening 1.2s ease-out; }
 }
 @keyframes signal {
   from { opacity: 0; }

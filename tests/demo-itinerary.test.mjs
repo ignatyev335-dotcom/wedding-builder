@@ -188,7 +188,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "alyy-platok", "Алый платок"],
     ["EDITORIAL", "do-vstrechi", "До встречи"],
     ["EDITORIAL", "vashe-mesto", "Ваше место"],
-    ["EDITORIAL", "okna-naprotiv", "Окна напротив"],
+    ["EDITORIAL", "okna-naprotiv", "Тёплый свет"],
   ]);
   assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
 });
@@ -234,7 +234,7 @@ test("each design in the public collection has a different couple", async () => 
   }
 });
 
-test("Windows separates its optional portrait, summer story, wedding portrait and evening album", async () => {
+test("Warm Light keeps its original slug and separates the couple’s story from their wedding album", async () => {
   const { showcase } = await import("@/features/onboarding/lib/demo-content");
   const { coverSources } = await import("@/features/constructor/lib/cover-sources");
   const { toInvitation } = await import("@/invitations/adapt");
@@ -250,13 +250,14 @@ test("Windows separates its optional portrait, summer story, wedding portrait an
   assert.equal(sample.weddingDate,"2027-09-04");
   const photo = name=>"/invitations/windows/"+name+".webp";
   assert.equal(render(sample).portrait.url,photo("couple"));
-  assert.deepEqual(render(sample).gallery,["date","tram","bridge","waltz"].map(photo));
+  assert.deepEqual(render(sample).gallery,["date","garden","waltz"].map(photo));
   assert.deepEqual(render(plain).gallery,render(sample).gallery);
   const after = showcase(theme,{},true);
-  assert.deepEqual(after.galleryPhotos,[1,2,3,4].map(n=>photo("after-"+n)));
+  assert.deepEqual(after.galleryPhotos,["day-1","day-2","after-3","day-4"].map(photo));
   const thanks = render(after,true);
-  assert.equal(thanks.portrait.url,photo("sunset"));
-  assert.match(thanks.thanks.text,/окна/);
+  assert.equal(thanks.portrait.url,photo("veil"));
+  assert.match(thanks.thanks.text,/Спасибо/);
+  assert.doesNotMatch(JSON.stringify([theme, sample, thanks.thanks]), /Петербург|Фонтанк|Гостиный двор|трамва|Окна напротив/i);
   assert.deepEqual(thanks.chapters,[]);
   assert.deepEqual(thanks.gallery,[]);
   assert.equal(render({...after,postWeddingHeroImage:null},true).portrait,undefined);

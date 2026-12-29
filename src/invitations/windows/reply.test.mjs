@@ -82,7 +82,7 @@ test("Saved lights still correspond to the right people and a decline has no cel
     assert.equal(html.includes('aria-pressed="true">Не сможем прийти'), value === "NONE");
   }
   const done = attending => render(element(WindowsReceipt, { attending, language: "RU" }));
-  assert.match(done(true), /river.*До встречи на свадьбе/);
+  assert.match(done(true), /dinner.*До встречи на свадьбе/);
   assert.match(done(false), /Нам будет вас не хватать/);
-  assert.doesNotMatch(done(false), /river|До встречи/);
+  assert.doesNotMatch(done(false), /dinner|До встречи/);
 });

@@ -211,14 +211,7 @@
   padding: .5em;
 }
 .lit .route { max-width: none; }
-.tram {
-  width: calc(100% + var(--side) * 2);
-  margin: .85em calc(-1 * var(--side)) 1.25em;
-  aspect-ratio: 3/1;
-  background: url("/invitations/windows/tramline.webp") center / cover no-repeat;
-  mask: linear-gradient(transparent, #000 12%, #000 91%, transparent);
-}
-.departure { max-width: 900px; margin: 0 auto; }
+.departure { max-width: 900px; margin: clamp(24px, 6cqw, 54px) auto 0; }
 .departure time {
   display: block;
   font: 400 clamp(3.2rem, 14cqw, 5.8rem)/1 var(--display);
@@ -319,7 +312,7 @@
 .help details[open] summary::after { transform: rotate(45deg); }
 .help details p { padding-bottom: 1.35em; max-width: 56ch; }
 
-/* The evening reverses on the morning after. The rooftops never cover the text. */
+/* The evening reverses on the morning after. The illustration stays below the text. */
 .morning {
   --sky: #fae9cf;
   min-height: 100svh;
@@ -336,7 +329,7 @@
   width: 100%;
   aspect-ratio: 1.5;
   margin-top: 1.25em;
-  background: url("/invitations/windows/dawn.webp") center bottom / cover no-repeat;
+  background: url("/invitations/windows/morning.webp") center bottom / cover no-repeat;
   mask: linear-gradient(transparent, #000 28%);
 }
 .dawn {
@@ -399,7 +392,6 @@
   .story:has(.series) [data-story] { place-self: start; font-size: clamp(1.35rem, 2.35cqw, 1.76rem); }
   .street:has(.house), .attire:has(.outfits) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 5%; }
   .house img { aspect-ratio: 1.02; }
-  .tram { max-height: 410px; }
   .departure:has(time):has(div) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);

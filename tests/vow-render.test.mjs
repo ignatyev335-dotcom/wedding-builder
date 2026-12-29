@@ -209,17 +209,32 @@ const tableOwner = {
   blockHeadings: {}, coordinatorPhone: "+7 (900) 000-00-00",
 };
 
-test("TABLE unfolds the last line by the click destination, including both scroll offsets", async () => {
-  const { foldProgress } = await import("@/invitations/table/fold");
-  for (const [height,top,toolbar,margin] of [[734,497,128,152],[495,358,128,28],[555,429,156,28],[844,550,0,152]]) {
-    const limit = top - toolbar - margin;
-    const at = distance => foldProgress(distance, height, top, toolbar, margin);
-    assert.equal(at(-5), 0);
-    assert.equal(at(limit), 1);
-    assert.equal(at(limit + 90), 1);
-    for (let i=1;i<=limit;i++) assert.ok(at(i) >= at(i-1) && at(i)-at(i-1) < .01);
-    assert.equal(at(0), 0);
+test("TABLE completes one timed fold after one trigger without more scrolling", async (t) => {
+  const { foldAt, playFold } = await import("@/invitations/table/fold");
+  const frames = new Map();
+  let id = 0;
+  globalThis.requestAnimationFrame = fn => { frames.set(++id, fn); return id; };
+  globalThis.cancelAnimationFrame = key => frames.delete(key);
+  t.after(() => { delete globalThis.requestAnimationFrame; delete globalThis.cancelAnimationFrame; });
+  const poses = [];
+  playFold(pose => poses.push(pose));
+  for (const ms of [0, 60, 170, 375, 640, 810, 1050, 1130]) {
+    assert.equal(frames.size, 1);
+    const [[key, frame]] = frames;
+    frames.delete(key);
+    frame(3800 + ms);
   }
+  assert.equal(frames.size, 0);
+  assert.deepEqual(poses[0], {opening:0,turn:0,bend:0,reveal:0,done:false});
+  assert.deepEqual(poses.at(-1), {opening:1,turn:1,bend:0,reveal:1,done:true});
+  assert.deepEqual(poses.at(-1), foldAt(5000));
+  assert.ok(poses[4].bend > 0 && poses[4].reveal < 1);
+  for (let i=1;i<poses.length;i++) {
+    for (const key of ["opening","turn","reveal"]) assert.ok(poses[i][key] >= poses[i-1][key]);
+  }
+  const cancel = playFold(assert.fail);
+  cancel();
+  assert.equal(frames.size, 0);
 });
 
 test("TABLE renders the public sample with a working itinerary and illustrative contacts", () => {
@@ -345,7 +360,8 @@ test("WINDOWS sample carries the couple, photographs, directions and programme w
   assert.ok(images(chapter(html, "GALLERY")).includes(windowsDemo.galleryPhotos[0]));
   assert.deepEqual(images(chapter(html, "DRESS_CODE")), windowsDemo.dressMoodboard);
   assert.ok(chapter(html, "MAP").includes(windowsDemo.venueAddress));
-  assert.equal(chapter(html, "MAP").match(/data-map-route/g)?.length, 1);
+  assert.doesNotMatch(chapter(html, "MAP"), /data-map-route/);
+  assert.match(chapter(render(windowsOwner), "MAP"), /data-map-route/);
   for (const text of [windowsDemo.transferTime, windowsDemo.transferMeetingPoint, windowsDemo.transferDescription]) {
     assert.ok(chapter(html, "TRANSFER").includes(text));
   }

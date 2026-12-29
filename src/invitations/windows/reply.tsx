@@ -8,7 +8,7 @@ import s from "./reply.module.css";
 
 const copy = {
   RU: {
-    light: "Зажгите окно каждого, кто придёт",
+    light: "Зажгите свет в окне каждого, кто придёт",
     decline: "Не сможем прийти",
     welcome: "До встречи на свадьбе!",
     miss: "Нам будет вас не хватать.",
@@ -108,7 +108,7 @@ export function WindowsReceipt({ attending, language }: { attending: boolean; la
     receipt.current?.scrollIntoView({ block: "nearest", behavior: "instant" });
   }, []);
   return <div className={s.receipt} ref={receipt}>
-    {attending && <div className={s.river} aria-hidden="true"/>}
+    {attending && <div className={s.dinner} aria-hidden="true"/>}
     <p>{attending ? copy[language].welcome : copy[language].miss}</p>
   </div>;
 }

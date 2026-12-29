@@ -101,7 +101,7 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
               {venue.name && <h3 {...part(code, "caption")}>{venue.name}</h3>}
               {venue.address && <p {...part(code, "copy")}>{venue.address}</p>}
             </div>}
-            {map && <div {...part(code, "action")}>{map}</div>}
+            {!demo && map && <div {...part(code, "action")}>{map}</div>}
           </div>
         </div>
       </div>;
@@ -110,7 +110,6 @@ export function WindowsChapter({ code, invitation: d, layout, demo, map }: Studi
       return <div className={s.lit}>
         <div className={s.route}>
           {heading("Трансфер")}
-          <div className={s.tram} aria-hidden="true"/>
           <div className={s.departure}>
             {travel.time && <time {...part(code, "caption")}>{travel.time}</time>}
             {(travel.from || travel.details) && <div {...part(code, "copy")}>

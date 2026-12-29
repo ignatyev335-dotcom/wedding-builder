@@ -22,7 +22,7 @@ const styles: Record<string, Style> = {
   vspyshka: { art: "flash/art-camera", caption: "Ловите момент!", shape: "print", accent: "#bb1c15" },
   svet: { art: "svet/pt-clasp", caption: "В этот светлый день", shape: "oval",
     frame: { asset: "svet/pt-portrait", size: 504, width: 468, height: 468 } },
-  "okna-naprotiv": { art: "windows/opposite", caption: "Мы женимся", shape: "arch", heading: "display", accent: "#efb563" },
+  "okna-naprotiv": { art: "windows/evening", caption: "Мы женимся", shape: "arch", heading: "display", accent: "#efb563" },
   "vashe-mesto": { art: "table/plate", caption: "Приглашение на свадьбу", shape: "print", heading: "table", accent: "#7c3023" },
   "do-vstrechi": { art: "vow/letter", caption: "Мы женимся", shape: "print", heading: "display", accent: "#795641" },
   "eshche-kadr": { art: "kadr/camera", caption: "Все в кадр!", shape: "print" },
@@ -109,7 +109,7 @@ export async function renderCard(card: WeddingCard, site: { id: string; slug: st
     const fade = svg(600, 630, '<linearGradient id="edge"><stop stop-opacity="0"/><stop offset=".27" stop-opacity="' + (photo ? .67 : 1) + '"/></linearGradient>' +
       '<rect width="100%" height="100%" fill="url(#edge)"/>');
     const scene = await sharp(join(process.cwd(), "public/invitations", style.art + ".webp"))
-      .resize(600, 630, { fit:"cover" }).ensureAlpha().composite([{ input:fade, blend:"dest-in" }]).png().toBuffer();
+      .resize(600, 630, { fit:"cover", position:"bottom" }).ensureAlpha().composite([{ input:fade, blend:"dest-in" }]).png().toBuffer();
     place(scene, 600, 630, 900, 315);
   }
   if (photo) {

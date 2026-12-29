@@ -24,7 +24,7 @@ export function Setting({couple,photo,mobile,layout,sample}:Top) {
   const {part,words}=designLayers(layout,photo ? 1 : 0);
   const Title=sample ? "span" : "h1";
   return <span className={s.scene} data-picture={!!photo}>
-    <span className={s.city} aria-hidden="true"/>
+    <span className={s.garden} aria-hidden="true"/>
     <span className={s.sky}>
       <span className={s.label} {...part("HERO","label")}>{words("HERO","label","Мы женимся")}</span>
       <Title className={s.title}><Names s={s} couple={couple} layer={part("HERO","names")}/></Title>

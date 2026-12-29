@@ -51,6 +51,7 @@
   .opening[data-demo]{--view:clamp(555px,min(100svh - 76px,89cqw),1110px)}
 }
 @media (prefers-reduced-motion:no-preference){
+  .opening[data-away] .stage{--table-lift:1}
   .opening[data-motion] .hero{position:sticky;top:0}
   .opening[data-motion] .letter{
     margin-top:calc(var(--view) * -.49 + min(30cqw,var(--view) * .193) + 10px);padding-top:0;
