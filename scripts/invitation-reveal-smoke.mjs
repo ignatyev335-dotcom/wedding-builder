@@ -177,18 +177,25 @@ try {
     const timeline = page.locator('[data-vowly-block="TIMELINE"]');
     assert.ok(await timeline.evaluate(el => el.getBoundingClientRect().top > innerHeight));
     await timeline.evaluate(el => {
-      window.entrances = [];
-      window.layers = new Set();
-      window.titleTravel = 0;
-      el.addEventListener("animationstart", event => {
-        if (event.target === el && !event.pseudoElement) window.entrances.push(event.animationName);
-        else window.layers.add(event.animationName);
-        if (event.target === el.querySelector("h2") && !event.pseudoElement) {
-          const motion = event.target.getAnimations().find(a => a.animationName === event.animationName);
-          const start = motion?.effect.getKeyframes()[0].translate;
-          if (start) window.titleTravel = parseFloat(start.split(" ").at(-1));
+      const title = el.querySelector("h2");
+      const list = el.querySelector("ol, [data-program-row]") || el.querySelector("time");
+      window.reveal = { frames: [], runs: 0 };
+      let previous = 0;
+      function sample() {
+        const opacity = Number(getComputedStyle(el).opacity);
+        if (opacity > 0 && opacity < 1) {
+          if (!previous) window.reveal.runs++;
+          const top = el.getBoundingClientRect().top;
+          window.reveal.frames.push({
+            opacity, title: title.getBoundingClientRect().top - top,
+            list: list ? list.getBoundingClientRect().top - top : 0,
+            lift: parseFloat(getComputedStyle(el).translate.split(" ").at(-1)) || 0,
+          });
         }
-      });
+        previous = opacity;
+        requestAnimationFrame(sample);
+      }
+      sample();
     });
     const enter = () => timeline.evaluate(el => el.scrollIntoView({ behavior: "instant", block: "start" }));
     // At a slow scroll the old animation finished before the title was visible.
@@ -197,22 +204,26 @@ try {
     }));
     await page.waitForTimeout(400);
     assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), animated ? "0" : "1", slug + ": no ghost chapter");
-    assert.equal(await page.evaluate(() => window.entrances.length), 0);
+    assert.equal(await page.evaluate(() => window.reveal.runs), 0);
     await page.evaluate(() => window.scrollBy({ top: innerHeight * .07, behavior: "instant" }));
     if (reducedMotion === "no-preference") {
-      await page.waitForFunction(() => window.entrances.length > 0, null, { timeout: 3000 });
-      await timeline.evaluate(el => Promise.allSettled(el.getAnimations({subtree:true}).map(a => a.finished)));
-      assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), "1", "Finishes without more scrolling");
-      assert.ok(await page.evaluate(() => window.titleTravel >= 64), slug + ": noticeable heading travel");
-      assert.ok(await page.evaluate(() => window.layers.size >= 2), slug + ": title and programme move separately");
+      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-vowly-block="TIMELINE"]')).opacity === "1", null, {timeout: 3500});
+      const frames = await page.evaluate(() => window.reveal.frames);
+      assert.ok(frames.length >= 5 && frames.some(f => f.opacity > .25 && f.opacity < .75), slug + ": fade has intermediate frames");
+      assert.ok(frames[0].lift >= 24 && frames.at(-1).lift < 3, slug + ": the whole chapter eases into place");
+      for (const [i, f] of frames.entries()) {
+        const previous = frames[i-1]?.opacity ?? 0;
+        assert.ok(f.opacity >= previous && f.opacity - previous < .2, slug + ": no sudden jumps");
+        assert.ok(Math.abs(f.title - frames[0].title) < 1 && Math.abs(f.list - frames[0].list) < 1, slug + ": artwork and type stay aligned");
+      }
     }
     await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(150);
     await enter();
     await page.waitForTimeout(250);
-    assert.equal(await page.evaluate(() => window.entrances.length), reducedMotion === "reduce" ? 0 : 1);
+    assert.equal(await page.evaluate(() => window.reveal.runs), reducedMotion === "reduce" ? 0 : 1);
     assert.equal(await timeline.evaluate(el => getComputedStyle(el).opacity), "1");
-    if (reducedMotion === "reduce") assert.equal(await page.evaluate(() => window.layers.size), 0);
+    if (reducedMotion === "reduce") assert.equal(await page.evaluate(() => window.reveal.frames.length), 0);
     if (animated && slug === "mayskaya-siren") {
       const form = page.locator('[data-vowly-block="RSVP"]');
       const scrollToForm = fraction => form.evaluate((el, f) => window.scrollBy({
@@ -222,9 +233,7 @@ try {
       await page.waitForTimeout(400);
       await scrollToForm(.70);
       await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-vowly-block="RSVP"]')).opacity === "1");
-      const duration = block => block.evaluate(el => parseFloat(getComputedStyle(el).animationDuration));
-      const fast = await duration(form);
-      assert.ok(fast > 0 && fast < await duration(timeline), "A quick swipe after a pause uses a shorter reveal");
+      assert.equal(await form.evaluate(el => getComputedStyle(el).translate), "none", "A quick swipe settles the form");
       const field = page.locator('[data-vowly-block="FAQ"] summary').first();
       await field.focus();
       assert.equal(await field.evaluate(el => getComputedStyle(el.closest("section")).opacity), "1", "Focus reveals the destination immediately");

@@ -1,4 +1,4 @@
-import { useRef, type PointerEvent } from "react";
+import { useLayoutEffect, useRef, type PointerEvent } from "react";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { DesignThumbnail } from "./design-thumbnail";
 import d from "./studio-design.module.css";
@@ -15,10 +15,22 @@ export function DesignCarousel({ designs, selected, apply, openSample }: Props) 
   const count = designs.length;
   const gesture = useRef<{ id: number; x: number; y: number; time: number; width: number; carry: number } | null>(null);
   const dragged = useRef(false);
+  const track = useRef<HTMLDivElement>(null);
+
+  function settle(rail: HTMLDivElement) {
+    delete rail.dataset.dragging;
+    rail.style.removeProperty("--drag");
+  }
+
+  // Reset the drag in the same frame as the new card positions, not before
+  // applying the template (which can force a synchronous layout).
+  useLayoutEffect(() => {
+    if (track.current) settle(track.current);
+  }, [index]);
 
   function choose(i: number) {
     const item = designs[(i + count) % count];
-    if (item && item.slug !== selected?.slug) apply(item);
+    return item && item.slug !== selected?.slug && apply(item);
   }
 
   function start(e: PointerEvent<HTMLDivElement>) {
@@ -56,16 +68,15 @@ export function DesignCarousel({ designs, selected, apply, openSample }: Props) 
     if (!from || from.id !== e.pointerId) return;
     gesture.current = null;
     const rail = e.currentTarget;
-    rail.style.removeProperty("--drag");
-    delete rail.dataset.dragging;
-    if (!dragged.current || e.type !== "pointerup") return;
+    if (!dragged.current || e.type !== "pointerup") return settle(rail);
     const dx = e.clientX - from.x;
     const distance = Math.abs(dx);
     const flick = distance > 25 && distance / Math.max(1, e.timeStamp - from.time) > .42;
-    if (distance > Math.abs(e.clientY - from.y) && (distance > Math.min(84, from.width * .23) || flick)) choose(index + (dx < 0 ? 1 : -1));
+    const advance = distance > Math.abs(e.clientY - from.y) && (distance > Math.min(84, from.width * .23) || flick);
+    if (!advance || !choose(index + (dx < 0 ? 1 : -1))) settle(rail);
   }
 
-  return <div className={d.carousel} role="group" aria-roledescription="Карусель" aria-label="Выберите дизайн"
+  return <div ref={track} className={d.carousel} role="group" aria-roledescription="Карусель" aria-label="Выберите дизайн"
     onPointerDown={start} onPointerMove={drag} onPointerUp={release} onPointerCancel={release}
     onLostPointerCapture={e => { if (e.target === e.currentTarget) release(e); }} onDragStart={event => event.preventDefault()}
     onKeyDown={event => {

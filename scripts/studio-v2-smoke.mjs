@@ -139,8 +139,27 @@ try {
       await swipe(-88,0,true);
       await swipe(-12);
       await find('[data-editor-theme=in-frame][aria-pressed=true]').waitFor();
+      await page.emulateMedia({reducedMotion:"no-preference"});
+      const incoming = find('[data-editor-theme=more-na-dvoih]');
+      await incoming.evaluate(card => {
+        card.parentElement.addEventListener("pointerup", () => {
+          window.positions = [];
+          function record() {
+            const box = card.getBoundingClientRect();
+            window.positions.push(box.left + box.width / 2);
+            if (window.positions.length < 60) requestAnimationFrame(record);
+          }
+          record();
+        }, {capture:true, once:true});
+      });
       await swipe(-105);
       await find('[data-editor-theme=more-na-dvoih][aria-pressed=true]').waitFor();
+      await page.waitForFunction(() => window.positions?.length >= 60);
+      const positions = await page.evaluate(() => window.positions);
+      assert.ok(positions[0] > width / 2 + 20 && Math.abs(positions.at(-1) - width / 2) < 1);
+      assert.ok(positions.every((x,i) => !i || x <= positions[i-1] + 1), "The card never bounces back on release");
+      assert.ok(positions.some(x => x > width / 2 + 8 && x < positions[0] - 8), "Swipe settles through intermediate positions");
+      await page.emulateMedia({reducedMotion:"reduce"});
       assert.equal(await find("dialog[open]").count(),0);
       await find("[data-save-state=saved]").waitFor();
       await page.reload();

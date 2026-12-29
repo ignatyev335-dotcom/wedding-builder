@@ -22,9 +22,16 @@ type Props={
 };
 
 function PrintedCover({selected,setCompare}:{selected:EditorialTheme; setCompare:Props["setCompare"]}) {
+  const [covers, setCovers] = useState([selected.slug]);
+  if (covers.at(-1) !== selected.slug) {
+    const animate = window.matchMedia("(min-width:880px) and (prefers-reduced-motion:no-preference)").matches;
+    setCovers(animate ? [covers[covers.length - 1], selected.slug] : [selected.slug]);
+  }
   return <div className={s.print}>
-    <button type="button" onClick={() => setCompare({item: selected, demo: true})} aria-haspopup="dialog" aria-label={"Открыть пример «" + selected.name + "»"}>
-      <DesignThumbnail slug={selected.slug}/>
+    <button type="button" onAnimationEnd={event => {
+      if (event.target === event.currentTarget.lastElementChild) setCovers([selected.slug]);
+    }} onClick={() => setCompare({item: selected, demo: true})} aria-haspopup="dialog" aria-label={"Открыть пример «" + selected.name + "»"}>
+      {covers.map(slug => <DesignThumbnail key={slug} slug={slug}/>)}
     </button>
     <span>Нажмите, чтобы открыть пример</span>
   </div>;

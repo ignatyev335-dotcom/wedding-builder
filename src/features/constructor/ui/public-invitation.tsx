@@ -50,9 +50,12 @@ export function PublicInvitation({
 
     const pending = new Set(chapters);
     const last = chapters[chapters.length - 1];
+    const moving = new Map<HTMLElement, { elapsed: number; duration: number }>();
     let frame = 0;
+    let measure = true;
     let previousY = window.scrollY;
     let previousTime = performance.now();
+    let lastFrame = previousTime;
     let started = previousY > 0;
 
     function stop() {
@@ -65,65 +68,81 @@ export function PublicInvitation({
       resize.disconnect();
     }
 
+    function finish(scene: HTMLElement) {
+      pending.delete(scene);
+      moving.delete(scene);
+      scene.classList.remove(invitationStyle.pending, invitationStyle.enter);
+      scene.style.removeProperty("--chapter-opacity");
+      scene.style.removeProperty("--chapter-offset");
+    }
+
     function check(now: number) {
       frame = 0;
-      const height = window.innerHeight;
-      const y = window.scrollY;
-      const atEnd = y + height >= document.documentElement.scrollHeight - 2;
-      // A pause to read shouldn't count towards the duration of the next swipe.
-      const elapsed = Math.min(64, Math.max(16, now - previousTime));
-      const fast = (y - previousY) / elapsed > height / 460;
-      previousTime = now;
-      previousY = y;
-      started ||= y > 0;
-      const visible = [];
-      for (const scene of pending) {
-        const { top, bottom } = scene.getBoundingClientRect();
-        const direct = reduce.matches || scene.matches(":focus-within, :target, :has(:target)");
-        // Keep a short cover alone until the first scroll. A short footer may
-        // never reach the entry line, especially in the demo under its toolbar.
-        if (direct || atEnd || (started && (top <= height * .75 || (scene === last && bottom <= height + 1)))) {
-          visible.push({scene, skip: direct || top < height * .16, quick: fast || top < height * .48});
+      // Cold artwork can take several frames to rasterise. Never skip the
+      // middle of the fade to catch up with the wall clock after a stall.
+      const dt = Math.max(0, Math.min(34, now - lastFrame));
+      lastFrame = now;
+      if (measure) {
+        measure = false;
+        const height = window.innerHeight;
+        const y = window.scrollY;
+        const atEnd = y + height >= document.documentElement.scrollHeight - 2;
+        const speed = (y - previousY) / Math.min(64, Math.max(16, now - previousTime));
+        previousTime = now;
+        previousY = y;
+        started ||= y > 0;
+        const visible = [];
+        for (const scene of pending) {
+          const { top, bottom } = scene.getBoundingClientRect();
+          const direct = reduce.matches || scene.matches(":focus-within, :target, :has(:target)");
+          if (direct || atEnd || (started && (top <= height * .75 || (scene === last && bottom <= height + 1)))) {
+            visible.push({ scene, skip: direct || top < height * .16, quick: speed > height / 460 || top < height * .48 });
+          }
+        }
+        for (const [scene] of moving) {
+          if (reduce.matches || scene.matches(":focus-within, :target, :has(:target)") || scene.getBoundingClientRect().bottom < 0) finish(scene);
+        }
+        for (const { scene, skip, quick } of visible) {
+          if (skip) finish(scene);
+          else {
+            pending.delete(scene);
+            scene.classList.replace(invitationStyle.pending, invitationStyle.enter);
+            moving.set(scene, { elapsed: 0, duration: quick ? 580 : 860 });
+          }
         }
       }
-      for (const {scene, skip, quick} of visible) {
-        pending.delete(scene);
-        scene.classList.remove(invitationStyle.pending);
-        if (!skip) {
-          scene.classList.add(invitationStyle.enter);
-          if (quick) scene.classList.add(invitationStyle.quick);
+
+      for (const [scene, motion] of moving) {
+        motion.elapsed += dt;
+        const t = motion.elapsed / motion.duration;
+        if (t >= 1) finish(scene);
+        else {
+          scene.style.setProperty("--chapter-opacity", String(t * t * (3 - 2 * t)));
+          scene.style.setProperty("--chapter-offset", String((1 - t) ** 3));
         }
       }
-      if (!pending.size) stop();
+      if (moving.size) frame = requestAnimationFrame(check);
+      else if (!pending.size) stop();
     }
 
     function schedule() {
-      if (!frame) frame = window.requestAnimationFrame(check);
-    }
-    function finish(event: FocusEvent) {
-      if (event.target instanceof Element) {
-        event.target.closest("." + invitationStyle.enter)?.classList.remove(invitationStyle.enter);
-      }
+      measure = true;
+      if (!frame) frame = requestAnimationFrame(check);
     }
 
-    // Mark chapters before first paint; without JS or with reduced motion
-    // there is no hiding rule on the server-rendered page.
     for (const scene of pending) scene.classList.add(invitationStyle.pending);
     const resize = new ResizeObserver(schedule);
     resize.observe(surface);
-    window.addEventListener("scroll", schedule, { passive:true });
+    window.addEventListener("scroll", schedule, { passive: true });
     window.addEventListener("resize", schedule);
     window.addEventListener("hashchange", schedule);
     document.addEventListener("focusin", schedule);
-    surface.addEventListener("focusin", finish);
     reduce.addEventListener("change", schedule);
     check(previousTime);
     return () => {
       stop();
-      surface.removeEventListener("focusin", finish);
-      for (const scene of chapters) {
-        scene.classList.remove(invitationStyle.pending, invitationStyle.enter, invitationStyle.quick);
-      }
+      pending.forEach(finish);
+      moving.forEach((_, scene) => finish(scene));
     };
   }, [initialData, ready]);
 

@@ -313,61 +313,13 @@
     pointer-events: none;
   }
 
+  /* Move the complete composition, including its ornaments, on one layer. */
   .publicSurface .enter:not(:focus-within, :target, :has(:target)) {
-    --chapter-pace: 1;
-    --chapter-flow: cubic-bezier(.22,.68,.26,1);
-    --chapter-lift: clamp(76px, 11svh, 116px);
-    --chapter-drift: clamp(82px, 18vw, 154px);
-    animation: chapter-entry calc(620ms * var(--chapter-pace)) cubic-bezier(.35,0,.2,1) backwards;
-    &:nth-of-type(even) { --chapter-drift: clamp(-154px, -18vw, -82px); }
-    &.quick { --chapter-pace: .46; }
-
-    &:is([data-vowly-block="RSVP"], [data-vowly-block="FAQ"]) {
-      --chapter-lift: 18px;
-      --chapter-drift: 0px;
-    }
-
-    /* Compose with the template's offsets. Keep hit areas and paper stationary. */
-    & :where(h2,h3,[data-layer="copy"],[data-layer="picture"],[data-layer="caption"],[data-layer="symbol"]):where(:not(
-      a,button,summary,:has(a,button,input,textarea,select,summary),li *,[data-program-row] *,details *,[data-layer] *
-    )) {
-      animation: chapter-rise calc(920ms * var(--chapter-pace)) var(--chapter-flow) backwards;
-      animation-composition: add;
-    }
-    & [data-layer="copy"] { animation-delay: calc(85ms * var(--chapter-pace)); }
-    & [data-layer="symbol"]:not(:has(a,button,input,summary)) {
-      animation-name: chapter-side;
-      animation-delay: calc(55ms * var(--chapter-pace));
-    }
-    & [data-composition] button img {
-      animation: chapter-photo calc(1050ms * var(--chapter-pace)) var(--chapter-flow) backwards;
-      animation-composition: add;
-    }
-    & [data-composition] button:nth-child(even) img { animation-delay: calc(90ms * var(--chapter-pace)); }
-
-    /* Some lists share a continuous vertical ornament across all events. */
-    &[data-vowly-block="TIMELINE"] :is(ol, div:has(> [data-program-row])):not(:has(a,button,input,summary)) {
-      animation: chapter-program calc(960ms * var(--chapter-pace)) var(--chapter-flow) calc(90ms * var(--chapter-pace)) backwards;
-      animation-composition: add;
-    }
-    & > img[alt=""], & > div > img[alt=""]:not([data-layer]), & > [aria-hidden="true"][data-layer],
-    &::before, &::after, & > div:not([data-layer])::before, & > div:not([data-layer])::after {
-      animation: chapter-side calc(1080ms * var(--chapter-pace)) var(--chapter-flow) backwards;
-      animation-composition: add;
-    }
-    &::after, & > div:not([data-layer])::after {
-      animation-name: chapter-return;
-      animation-delay: calc(70ms * var(--chapter-pace));
-    }
+    opacity: var(--chapter-opacity);
+    translate: 0 calc(clamp(36px, 5svh, 52px) * var(--chapter-offset));
+    will-change: translate, opacity;
   }
 }
-
-@keyframes chapter-entry { from { opacity: 0; } }
-@keyframes chapter-photo { from { scale: 1.18; } to { scale: 1; } }
-@keyframes chapter-rise { from { translate: 0 var(--chapter-lift); } to { translate: 0 0; } }
-@keyframes chapter-program { from { translate: 0 calc(1.2 * var(--chapter-lift)); } to { translate: 0 0; } }
-@keyframes chapter-side { from { translate: var(--chapter-drift) 24px; } to { translate: 0 0; } }
-@keyframes chapter-return { from { translate: calc(-1 * var(--chapter-drift)) 32px; } to { translate: 0 0; } }
 
 .composed.invitation {
   --theme-body: "Vowly UI", "Segoe UI", sans-serif;

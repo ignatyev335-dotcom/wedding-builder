@@ -173,7 +173,7 @@
 .sprig svg{display:block;width:100%;height:100%;color:#795a2c;overflow:visible}
 li:nth-child(even)>.sprig svg{transform:scaleX(-1)}
 li:last-child>.sprig{bottom:0}
-li:last-child>.sprig svg{mask-image:linear-gradient(black 52%,transparent)}
+li:last-child>.sprig svg{height:82%;stroke-linecap:round}
 .sprig:before,.sprig:after{
   content:"";position:absolute;bottom:100%;left:50%;width:var(--spray);aspect-ratio:1;
   background:var(--bloom) center/contain no-repeat;filter:drop-shadow(1px 3px 2px #4e322e38);

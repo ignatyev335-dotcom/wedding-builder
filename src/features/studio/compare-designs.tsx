@@ -25,6 +25,7 @@ export function CompareDesigns({ data, designs, first, showDemo, selected, dismi
   const start = useRef<{ clientX: number; clientY: number } | null>(null);
   const [index, setIndex] = useState(() => designs.findIndex(item => item.slug === first.slug));
   const [demo, setDemo] = useState(showDemo);
+  const [loaded, setLoaded] = useState<string>();
   const candidate = designs[index];
   const chosen = selected === candidate.slug;
   const proof = galleryProof(data, candidate);
@@ -33,7 +34,11 @@ export function CompareDesigns({ data, designs, first, showDemo, selected, dismi
     node?.showModal();
     return () => node?.close();
   }, []);
-  const step = (direction: number) => setIndex(i => (i + direction + designs.length) % designs.length);
+  function step(direction: number) {
+    if (designs.length < 2) return;
+    setLoaded(undefined);
+    setIndex(i => (i + direction + designs.length) % designs.length);
+  }
   function choose() {
     if (chosen) return dismiss();
     if (!apply(candidate)) return;
@@ -58,6 +63,7 @@ export function CompareDesigns({ data, designs, first, showDemo, selected, dismi
       <button type="button" aria-label="Закрыть пример" onClick={dismiss}><X/></button>
     </header>
     {demo ? <iframe key={candidate.slug} title={"Пример: "+candidate.name}
+      data-loading={loaded !== candidate.slug || undefined} onLoad={() => setLoaded(candidate.slug)}
       src={"/demo/"+candidate.slug+"/preview"} allow="autoplay 'none'"/> :
       <div key={candidate.slug} className={d.fitting} role="region" tabIndex={0} aria-label="Ваше приглашение"
         onTouchStart={event => {
@@ -78,7 +84,7 @@ export function CompareDesigns({ data, designs, first, showDemo, selected, dismi
         <InvitationPreview initial={comparisonDraft(data, proof)} guestPreview/>
       </div>}
     <footer>
-      <button type="button" className={d.action} onClick={() => setDemo(!demo)}>
+      <button type="button" className={d.action} onClick={() => { setLoaded(undefined); setDemo(!demo); }}>
         {demo ? "Мои данные" : "Полный пример"}
       </button>
       <button type="button" className={d.edit} onClick={choose}>{chosen ? "К шаблонам" : "Выбрать дизайн"}</button>

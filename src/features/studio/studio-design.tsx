@@ -76,8 +76,10 @@ export function DesignEditor({ compare, setCompare, go, section, available, edit
     if (!list?.clientHeight || !active) return;
     const bounds = list.getBoundingClientRect();
     const row = active.getBoundingClientRect();
-    if (row.top < bounds.top || row.bottom > bounds.bottom) {
-      list.scrollTop += row.top - bounds.top - (bounds.height - row.height) / 2;
+    const delta = row.top < bounds.top ? row.top - bounds.top
+      : row.bottom > bounds.bottom ? row.bottom - bounds.bottom : 0;
+    if (Math.abs(delta) > 1) {
+      list.scrollBy({top: delta, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
     }
   }, [mobile, section, selected.slug]);
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
