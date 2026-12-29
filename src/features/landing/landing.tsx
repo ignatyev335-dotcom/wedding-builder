@@ -5,7 +5,7 @@ import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-prev
 import {Atelier} from "./atelier";
 
 type Copy = Partial<Omit<ProductVisualConfig["landing"], "sections">>;
-const featured = ["gorko","okna-naprotiv","vashe-mesto","do-vstrechi","vspyshka","golubaya-gortenziya","more-na-dvoih","oranzhereya","in-frame","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas"];
+const featured = ["dva-lebedya","gorko","okna-naprotiv","vashe-mesto","do-vstrechi","vspyshka","golubaya-gortenziya","more-na-dvoih","oranzhereya","in-frame","svet","eshche-kadr","na-povtore","sladko","barhatny-sezon","siniy-chas"];
 
 export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?: Catalogue }) {
   const covers = themesFor(catalogue).map(theme => {

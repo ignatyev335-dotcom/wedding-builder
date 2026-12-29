@@ -3,7 +3,8 @@
 import { RotateCcw } from "lucide-react";
 import { closingLineLimit, headingLimit, type ContentBlockCode } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
-import { kissQuestion } from "@/invitations/presets";
+import { kissQuestion, lakeQuestion } from "@/invitations/presets";
+import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import s from "./studio.module.css";
 import c from "./studio-content.module.css";
@@ -15,9 +16,12 @@ const defaults = {
   FAQ: "Вопросы и ответы", RSVP: "Вы будете с нами?", POST_WEDDING: "Спасибо, что были рядом",
 };
 
-const tableDefaults = { ...defaults, TIMELINE: "Меню дня", POST_WEDDING: "Спасибо!" };
-const kissDefaults = { ...defaults, WISHLIST: "Пожелания", RSVP: kissQuestion, POST_WEDDING: "Спасибо!" };
-const windowsDefaults = { ...defaults, TIMELINE: "Наш вечер", WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" };
+const headingsByEdition: Partial<Record<NonNullable<PhotoComposer["edition"]>, typeof defaults>> = {
+  TABLE: { ...defaults, TIMELINE: "Меню дня", POST_WEDDING: "Спасибо!" },
+  WINDOWS: { ...defaults, TIMELINE: "Наш вечер", WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" },
+  KISS: { ...defaults, WISHLIST: "Пожелания", RSVP: kissQuestion, POST_WEDDING: "Спасибо!" },
+  LAKE: { ...defaults, WISHLIST: "Пожелания", RSVP: lakeQuestion, POST_WEDDING: "Спасибо!" },
+};
 
 export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" | "FOOTER"}) {
   const v = useWeddingStore();
@@ -25,7 +29,7 @@ export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" 
   if (v.currentTheme !== "EDITORIAL" && code !== "COUNTDOWN") return null;
   const duet = !!v.photoComposer?.edition;
   const edition = v.photoComposer?.edition;
-  const headings = edition === "KISS" ? kissDefaults : edition === "WINDOWS" ? windowsDefaults : edition === "TABLE" ? tableDefaults : defaults;
+  const headings = (edition && headingsByEdition[edition]) ?? defaults;
   const fallback = code === "FOOTER" && edition === "GARDEN" ? "До встречи в саду!"
     : code === "FOOTER" && edition && ["UZOR", "UZOR7", "AMALFI", "OPERA", "FIELDS"].includes(edition) ? "С любовью"
     : code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", headings.RSVP)

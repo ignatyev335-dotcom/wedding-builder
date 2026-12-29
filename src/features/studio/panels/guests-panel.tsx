@@ -16,7 +16,7 @@ import type {
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
 import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
-import { kissQuestion, supportsGuestLetters } from "@/invitations/presets";
+import { kissQuestion, lakeQuestion, supportsGuestLetters } from "@/invitations/presets";
 import { guestTagCodes, personalLetterLimit } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import type { GuestSection } from "../sections";
@@ -447,8 +447,9 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const [letters, setLetters] = useState<Record<string, string | null>>({});
   // Key edits by recipient so switching sections, filters or refreshing cannot move an unsaved letter.
   const [drafts, setDrafts] = useState<Record<string, GuestDraft>>({});
-  const prompts = currentTheme === "EDITORIAL" && photoComposer?.edition === "KISS"
-    ? { ...defaultPrompts, attendance: kissQuestion } : defaultPrompts;
+  const attendance = photoComposer?.edition === "LAKE" ? lakeQuestion : photoComposer?.edition === "KISS" ? kissQuestion : null;
+  const prompts = currentTheme === "EDITORIAL" && attendance
+    ? { ...defaultPrompts, attendance } : defaultPrompts;
   const showLetters = canManageLetters && currentTheme === "EDITORIAL" && supportsGuestLetters(photoComposer?.edition);
   const thanks = postWeddingMode || (postWeddingAutoEnabled && afterWedding(weddingDate));
   const letterWarning = !platformContent.greetingEnabled || hiddenBlocks?.includes("WELCOME")

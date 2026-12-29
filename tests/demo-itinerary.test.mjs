@@ -18,6 +18,7 @@ test("current designs and saved Terem invitations keep the calendar separate fro
   const orders = {
     "do-vstrechi":["WELCOME","CALENDAR","TIMELINE","MAP","TRANSFER","DRESS_CODE","GALLERY","WISHLIST","COORDINATOR","RSVP","FAQ","COUNTDOWN"],
     "vashe-mesto":["WELCOME","CALENDAR","MAP","TRANSFER","TIMELINE","DRESS_CODE","GALLERY","WISHLIST","COORDINATOR","RSVP","FAQ","COUNTDOWN"],
+    "dva-lebedya":["WELCOME","GALLERY","CALENDAR","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ","COUNTDOWN","RSVP"],
     gorko:["WELCOME","CALENDAR","COUNTDOWN","GALLERY","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","FAQ","COORDINATOR","RSVP"],
     "okna-naprotiv":["WELCOME","GALLERY","CALENDAR","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ","RSVP","COUNTDOWN"],
   };
@@ -154,7 +155,7 @@ test("Evening Fields replaces the catalog design without converting saved FIELDS
 test("all widths follow one chapter order including hidden and moved blocks", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { contentBlockCodes:legacy, studioBlockOrder } = await import("@/entities/wedding/model");
-  for (const slug of ["gorko","okna-naprotiv","vashe-mesto","do-vstrechi","alyy-platok","reznoy-terem","beloe-tisnenie","svadebnaya-vecherinka","mayskaya-siren","svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
+  for (const slug of ["dva-lebedya","gorko","okna-naprotiv","vashe-mesto","do-vstrechi","alyy-platok","reznoy-terem","beloe-tisnenie","svadebnaya-vecherinka","mayskaya-siren","svet","oranzhereya","vspyshka","zemlyanika","limoni-amalfi","granatovy-sad","krasny-uzor","more-na-dvoih","evening-fields"]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     const render = (blockOrder, extra = {}) => toInvitation({...demo, blockOrder, ...extra}, {}, null, "", false, false);
     const contentBlockCodes = demo.blockOrder.includes("CALENDAR") ? studioBlockOrder : legacy;
@@ -191,6 +192,7 @@ test("the public catalog offers all current editions", async () => {
     ["EDITORIAL", "vashe-mesto", "Ваше место"],
     ["EDITORIAL", "okna-naprotiv", "Тёплый свет"],
     ["EDITORIAL", "gorko", "Горько!"],
+    ["EDITORIAL", "dva-lebedya", "Два лебедя"],
   ]);
   assert.ok(selectableEditorialThemes.every((theme) => editorialThemes.includes(theme)));
 });
@@ -219,6 +221,7 @@ test("catalog covers show the groom before the bride just like the editor", asyn
     ["vashe-mesto", "Лев", "Алиса"],
     ["okna-naprotiv", "Илья", "Соня"],
     ["gorko", "Макс", "Лиза"],
+    ["dva-lebedya", "Фёдор", "Вера"],
   ]) {
     assert.deepEqual([covers[slug].first, covers[slug].second], [groom, bride], slug);
   }
@@ -237,21 +240,24 @@ test("each design in the public collection has a different couple", async () => 
   }
 });
 
-test("Kiss offers a portrait or an illustrated cover with the same story and a separate wedding album", async () => {
+for (const [slug,folder,date,time,thanksLine] of [
+  ["gorko","kiss","2027-07-17","16:00",/конфетти/],
+  ["dva-lebedya","lake","2027-08-21","16:30",/ваши голоса/],
+]) test(slug+" offers a portrait or an illustrated cover with the same story and a separate wedding album", async () => {
   const { showcase } = await import("@/features/onboarding/lib/demo-content");
   const { coverSources } = await import("@/features/constructor/lib/cover-sources");
   const { toInvitation } = await import("@/invitations/adapt");
   const { inlineRsvp, demoRsvpOpen, rendererFor } = await import("@/invitations/registry");
-  const theme = editorialThemes.find(t => t.slug === "gorko");
-  const photo = name => "/invitations/kiss/"+name+".webp";
+  const theme = editorialThemes.find(t => t.slug === slug);
+  const photo = name => "/invitations/"+folder+"/"+name+".webp";
   const render = (d,after=false) => toInvitation(d,coverSources(d),null,"",after,true);
   const plain = showcase(theme,{count:0});
   assert.ok(inlineRsvp(rendererFor(plain)) && demoRsvpOpen(plain.photoComposer.edition));
   assert.equal(render(plain).portrait,undefined);
   assert.equal(render(plain).mobilePortrait,undefined);
   const data = showcase(theme,{count:1});
-  assert.equal(data.weddingDate,"2027-07-17");
-  assert.equal(data.ceremonyTime,"16:00");
+  assert.equal(data.weddingDate,date);
+  assert.equal(data.ceremonyTime,time);
   const sample = render(data);
   assert.deepEqual(sample.gallery,["story-1","story-2","story-3","story-4"].map(photo));
   assert.equal(sample.portrait.url,photo("couple"));
@@ -260,7 +266,7 @@ test("Kiss offers a portrait or an illustrated cover with the same story and a s
   assert.deepEqual(after.galleryPhotos,["day-1","day-2","day-3","day-4"].map(photo));
   const thanks = render(after,true);
   assert.equal(thanks.portrait.url,photo("after"));
-  assert.match(thanks.thanks.text,/конфетти/);
+  assert.match(thanks.thanks.text,thanksLine);
   assert.deepEqual(thanks.chapters,[]);
   assert.deepEqual(thanks.gallery,[]);
 });
@@ -375,7 +381,7 @@ test("Scarf uses the approved photos and copy across the catalog, invitation and
 
 test("new author editions keep their own slug, renderer and demo content", async () => {
   const { editionForSlug, fixedSlug, rendererFor } = await import("@/invitations/registry");
-  for (const [slug, edition] of [["gorko","KISS"],["okna-naprotiv","WINDOWS"],["vashe-mesto","TABLE"],["do-vstrechi","VOW"],["alyy-platok","SCARF"],["reznoy-terem","TEREM"],["beloe-tisnenie","EMBOSS"],["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","VOLGA"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","RECORD"],["svet","SVET"],["oranzhereya","IRIS"],["vspyshka","FLASH"]]) {
+  for (const [slug, edition] of [["dva-lebedya","LAKE"],["gorko","KISS"],["okna-naprotiv","WINDOWS"],["vashe-mesto","TABLE"],["do-vstrechi","VOW"],["alyy-platok","SCARF"],["reznoy-terem","TEREM"],["beloe-tisnenie","EMBOSS"],["svadebnaya-vecherinka","PARTY"],["mayskaya-siren","LILAC"],["golubaya-gortenziya","HYDRANGEA"],["siniy-chas","VOLGA"],["barhatny-sezon","RIVIERA"],["sladko","SWEET"],["na-povtore","RECORD"],["svet","SVET"],["oranzhereya","IRIS"],["vspyshka","FLASH"]]) {
     const demo = makeEditorialDemo(editorialThemes.find(t => t.slug === slug));
     assert.equal(editionForSlug(slug), edition);
     assert.equal(fixedSlug(demo.photoComposer.edition), slug);
@@ -398,7 +404,7 @@ test("Zemlyanika keeps its own artwork and uses portraits only in the demo", asy
 
 test("all direct demo links and legacy aliases retain their original designs", async () => {
   const { getEditorialTheme } = await import("@/features/onboarding/lib/editorial-themes");
-  assert.equal(editorialThemes.length, 49);
+  assert.equal(editorialThemes.length, 50);
   for (const theme of editorialThemes) {
     for (const link of [theme.slug, "vowly-" + theme.slug]) {
       assert.equal(getEditorialTheme(link), theme);

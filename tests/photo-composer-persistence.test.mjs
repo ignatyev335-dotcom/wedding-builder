@@ -252,15 +252,20 @@ test("Kiss starts blank, keeps the calendar hidden and preserves a moved countdo
   }
 });
 
-test("Windows starts blank and keeps the couple’s content through saving, reordering and switching designs", async () => {
+for (const [edition,slug,closing,example] of [
+  ["WINDOWS","okna-naprotiv",["RSVP","COUNTDOWN"],"Дорогие Даша и Миша"],
+  ["LAKE","dva-lebedya",["COUNTDOWN","RSVP"],"Лена и Костя!"],
+]) test(edition+" starts blank and keeps the couple’s content through saving, reordering and switching designs", async () => {
   const { toInvitation } = await import("@/invitations/adapt");
   const { coverSources } = await import("@/features/constructor/lib/cover-sources");
-  const draft = await create("EDITORIAL","okna-naprotiv");
+  const draft = await create("EDITORIAL",slug);
   const render = (data,guest=null) => toInvitation(data,coverSources(data),guest,"",false,false);
-  assert.equal(draft.photoComposer.edition,"WINDOWS");
+  assert.equal(draft.photoComposer.edition,edition);
   assert.deepEqual(draft.blockOrder,["WELCOME","GALLERY","CALENDAR","TIMELINE","MAP","TRANSFER","DRESS_CODE",
-    "WISHLIST","COORDINATOR","FAQ","RSVP","COUNTDOWN"]);
-  assert.doesNotMatch(JSON.stringify(draft),/invitations\/windows\/|Дорогие Даша и Миша/);
+    "WISHLIST","COORDINATOR","FAQ",...closing]);
+  const folder = "/invitations/"+edition.toLowerCase()+"/";
+  assert.ok(!JSON.stringify(draft).includes(folder));
+  assert.ok(!JSON.stringify(draft).includes(example));
   assert.equal(render(draft).portrait,undefined);
   assert.equal(draft.photoComposer.soundtrack ?? false,false);
   store.getState().initialize(draft);
@@ -271,7 +276,9 @@ test("Windows starts blank and keeps the couple’s content through saving, reor
   const photoComposer = {...draft.photoComposer,cropMobile,vowStoryIntro:true};
   store.setState({heroImageDesktop:"/wide.jpg",heroImageMobile:"/phone.jpg",galleryPhotos:["/us.jpg"],photoComposer,storyText,invitationText});
   const payload = editorContent(store.getState());
-  assert.equal((await save({...payload,heroImageDesktop:"/invitations/windows/couple.webp"})).status,400);
+  assert.equal((await save({...payload,heroImageDesktop:folder+"couple.webp"})).status,400);
+  assert.equal((await save({...payload,heroImageMobile:"https://example.org"+folder+"couple.webp?v=2"})).status,400);
+  assert.equal((await save({...payload,venuePhoto:folder+"venue.webp"})).status,400);
   assert.equal((await save(payload)).status,200);
   const reopened = await readPreviewInvitation(row.id);
   assert.deepEqual(reopened.blockOrder.slice(0,4),["WELCOME","RSVP","GALLERY","CALENDAR"]);
@@ -284,7 +291,7 @@ test("Windows starts blank and keeps the couple’s content through saving, reor
   const guest = {name:"Иван", personalLetter:"Мы познакомились благодаря тебе."};
   assert.equal(render(reopened,guest).message,guest.personalLetter);
   assert.equal(render(reopened,guest).storyText,storyText);
-  for (const edition of ["TABLE","SVET","KISS","WINDOWS"]) {
+  for (const edition of ["TABLE","SVET","KISS","LAKE","WINDOWS"]) {
     assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
     const next = await readPreviewInvitation(row.id);
     assert.deepEqual(next.blockOrder,reopened.blockOrder);
@@ -880,7 +887,7 @@ test("Vow workshop exposes the date and the extra photograph only where they are
   }
 });
 
-for (const edition of ["TABLE","WINDOWS","KISS"]) test(edition+" workshop controls match the optional portrait and chapter layers", async () => {
+for (const edition of ["TABLE","WINDOWS","KISS","LAKE"]) test(edition+" workshop controls match the optional portrait and chapter layers", async () => {
   const { availableLayers } = await import("@/features/admin/ui/cover-layers");
   for (const wide of [false,true]) {
     const layers = (block,count=1) => availableLayers(block,wide,count,{},false,edition);
@@ -901,6 +908,7 @@ test("The workshop derives cover states from the same rules as the builder", asy
   assert.deepEqual(coverPhotoCounts("TABLE"),[0,1]);
   assert.deepEqual(coverPhotoCounts("WINDOWS"),[0,1]);
   assert.deepEqual(coverPhotoCounts("KISS"),[0,1]);
+  assert.deepEqual(coverPhotoCounts("LAKE"),[0,1]);
   assert.deepEqual(coverPhotoCounts("KADR"),[0,1,2,3]);
   assert.deepEqual(coverPhotoCounts("SVET"),[0,1]);
   assert.deepEqual(coverPhotoCounts("FLASH"),[1]);

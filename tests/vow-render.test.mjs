@@ -525,3 +525,53 @@ test("KISS carries the crop through the studio, isolates the personal message an
   assert.ok(images(thanks).includes("/invitations/kiss/after.webp"));
   assert.doesNotMatch(thanks,/data-cel|aria-label="Горько!"|rsvp-form/);
 });
+
+const lakeTheme = editorialThemes.find(item => item.slug === "dva-lebedya");
+const lake = showcase(lakeTheme, {count:0});
+
+test("LAKE keeps the lake, calendar, full programme and reply accessible before the first tap", () => {
+  const view = render(lake);
+  assert.match(view, /data-edition="lake"/);
+  assert.deepEqual(blocks(view), ["HERO", ...lake.blockOrder, "FOOTER"]);
+  const poster=chapter(view, "HERO");
+  assert.match(poster, /aria-label="Коснитесь воды"/);
+  assert.match(poster, /data-picture="false" data-together="false"/);
+  assert.match(poster, /data-swan="left".*data-swan="right"/s);
+  assert.deepEqual(images(poster), []);
+  for(const name of ["shore","water","left","left-wave","right","right-wave"]) {
+    assert.ok(existsSync("public/invitations/lake/"+name+".webp"));
+  }
+  assert.match(chapter(view,"CALENDAR"), /aria-current="date">21<\/td>/);
+  assert.match(chapter(view,"CALENDAR"), /Сохранить дату/);
+  assert.doesNotMatch(chapter(view,"RSVP")+poster, /21\.08\.2027|21 августа/);
+  assert.ok(chapter(view,"RSVP").includes("Будете с нами?"));
+  assert.doesNotMatch(view,/href="(?:tel|sms):|data-map-route/);
+  for(const event of lake.timelineEvents) assert.ok(chapter(view, "TIMELINE").includes(event.title));
+});
+
+test("LAKE carries the crop through the studio, isolates the personal message and replaces the water scene after the wedding", () => {
+  const portrait=showcase(lakeTheme,{count:1});
+  const data={...portrait,siteId:"lake-fixture",blockOrder:[...lake.blockOrder].reverse(),hiddenBlocks:["FOOTER"],moduleVisibility:{...portrait.moduleVisibility,TRANSFER:false},
+    photoComposer:{...portrait.photoComposer,vowStoryIntro:true}};
+  const guest={id:"two",name:"Таня",partnerName:"Гриша",salutation:"Мои дорогие!",isCouple:true,status:"PENDING",
+    magicToken:"fixture-two",personalLetter:"Спасибо, что познакомили нас!"};
+  for(const options of [{},{isPublic:false,previewMode:"mobile"},{isPublic:false,previewMode:"desktop"}]){
+    const html=render(data,options);
+    const hero=chapter(html,"HERO");
+    assert.deepEqual(images(hero),Array(4).fill(portrait.coverPhoto));
+    assert.deepEqual(blocks(html),["HERO","WELCOME",...data.blockOrder.filter(x=>!["WELCOME","TRANSFER"].includes(x))]);
+    assert.ok(!html.includes(guest.personalLetter));
+  }
+  const addressed=render(data,{personalizedGuest:guest});
+  assert.ok(chapter(addressed,"WELCOME").includes(guest.personalLetter));
+  assert.ok(chapter(addressed,"GALLERY").includes(data.storyText));
+  assert.match(chapter(addressed,"RSVP"),/role="status"/);
+  const rehearsal=render(data,{isPublic:false,rehearsalLanguage:"RU",personalizedGuest:guest});
+  assert.match(chapter(rehearsal,"RSVP"),/aria-label="Таня — Буду".*aria-label="Гриша — Не смогу"/s);
+  const shared=render(data);
+  assert.equal(shared.split(data.storyText).length,2);
+  const thanks=render(showcase(lakeTheme,{},true),{previewAfterWedding:true,isPublic:false});
+  assert.deepEqual(blocks(thanks),["POST_WEDDING"]);
+  assert.ok(images(thanks).includes("/invitations/lake/after.webp"));
+  assert.doesNotMatch(thanks,/data-swan|aria-label="Коснитесь воды"|rsvp-form/);
+});

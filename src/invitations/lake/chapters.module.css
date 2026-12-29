@@ -1,0 +1,357 @@
+/* Each chapter owns its backdrop, so the studio can replace it or change the order. */
+[data-vowly-block]:has(> .history, > .wishes, > .after) {
+  color:var(--milk);
+  background:var(--night);
+}
+[data-vowly-block]:has(> .history) {
+  background-image:linear-gradient(to bottom,var(--night) 5%,rgb(5 26 42 / 62%) 64%,var(--night) 100%),url(/invitations/lake/water.webp);
+  background-size:cover;
+  background-position:center;
+}
+[data-vowly-block]:has(> .place, > .faq) {
+  color:var(--ink);
+  background:#e4edf2;
+}
+[data-vowly-block]:has(> .transfer, > .wardrobe, > .host) {
+  color:var(--ink);
+  background:var(--milk);
+}
+:is(.history,.place,.transfer,.wardrobe,.wishes,.host,.faq,.after) {
+  --side:clamp(18px,7cqw,84px);
+  --space:clamp(44px,14cqw,112px);
+  --title:clamp(1.72rem,10.7cqw,5rem);
+  --text:clamp(1.06rem,4.35cqw,1.31rem);
+  --accent:clamp(1.4rem,6.35cqw,2.1rem);
+  --gutter:clamp(21px,6cqw,48px);
+  box-sizing:border-box;
+  width:min(100%,1230px);
+  min-width:0;
+  padding:var(--space) var(--side);
+  margin:auto;
+  font:400 var(--text)/1.58 var(--body);
+  text-align:center;
+  text-wrap:pretty;
+  overflow-wrap:anywhere;
+  hyphens:none;
+}
+:is(.history,.place,.transfer,.wardrobe,.wishes,.host,.faq,.after) :is(h1,h2) {
+  margin:0;
+  font:400 var(--title)/1.09 var(--display);
+  text-wrap:balance;
+  letter-spacing:-.025em;
+}
+:is(.history,.place,.transfer,.wardrobe,.wishes,.host,.faq,.after) p {
+  margin:0;
+  white-space:pre-line;
+}
+:is(.history,.place,.transfer,.wardrobe,.wishes,.host,.faq,.after) :is(div,h2,p) {min-width:0}
+:is(.memories,.place,.transfer,.wardrobe,.wishes,.host,.faq,.farewell) {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-items:center;
+  gap:var(--gutter);
+}
+:is(.memories,.place,.transfer,.wardrobe,.wishes,.host,.faq,.farewell) p {max-width:39ch;margin-inline:auto}
+
+/* An undistorted portrait meets a narrow band of water. */
+.memories>p {
+  font:400 clamp(1.3rem,5.65cqw,1.94rem)/1.4 var(--display);
+  max-width:32ch;
+}
+.album {width:min(87%,395px);margin:auto}
+.surface {position:relative;padding-bottom:19%;touch-action:pan-y pinch-zoom}
+.photo {
+  border:none;
+  padding:0;
+  margin:0;
+  display:block;
+  width:100%;
+  aspect-ratio:4/5;
+  background:#0c2435;
+  overflow:hidden;
+  cursor:zoom-in;
+}
+.photo img,.mirror img,.face img,.venue img,.looks img,.lastPhoto img {
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+}
+.mirror {
+  position:absolute;
+  bottom:0;
+  left:-3%;
+  width:106%;
+  height:13.1944%;
+  overflow:hidden;
+  mask-image:linear-gradient(black,transparent);
+  opacity:.64;
+  pointer-events:none;
+}
+.mirror svg {position:absolute}
+.mirror span {
+  position:absolute;
+  display:block;
+  inset:0 2.83%;
+  overflow:hidden;
+}
+.mirror img {
+  position:absolute;
+  top:0;
+  left:0;
+  height:auto;
+  aspect-ratio:4/5;
+  transform:scaleY(-1);
+}
+.nav {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(8px,2.5cqw,24px);
+  color:var(--milk);
+  font:400 1rem/1.3 var(--body);
+  font-variant-numeric:tabular-nums;
+  letter-spacing:.075em;
+}
+.nav span {min-width:4.7em;text-align:center}
+.nav button,.viewer>button {
+  background:none;
+  border:none;
+  display:grid;
+  place-items:center;
+  padding:0;
+  min-width:48px;
+  min-height:48px;
+  color:inherit;
+}
+.nav button {width:min(22%,68px)}
+.nav svg {width:86%}
+.nav button:first-child svg {transform:scaleX(-1)}
+.nav button:is(:hover,:focus-visible) {color:var(--silver)}
+.viewer {
+  background:var(--night);
+  color:var(--milk);
+  margin:auto;
+  padding:0;
+  width:min(100%,1180px);
+  height:min(100dvh,1280px);
+  max-width:100%;
+  max-height:100dvh;
+  border:0;
+  overscroll-behavior:contain;
+}
+.viewer[open] {
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr) auto;
+  padding-top:env(safe-area-inset-top);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.viewer::backdrop {background:#020c15ef}
+.viewer>button {justify-self:end;margin:4px 10px 4px auto}
+.viewer>button svg {width:28px}
+.viewer>img {display:block;width:100%;height:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+.viewer .nav {padding:8px 0}
+@media (prefers-reduced-motion:no-preference) {
+  .photo img:not([data-preview]) {animation:develop .42s ease-out}
+}
+@keyframes develop {from {opacity:.5} to {opacity:1}}
+
+/* Panoramic opening, with no frame or blank space when the address has no photograph. */
+.venue {
+  width:100%;
+  margin:auto;
+  border-radius:50% 50% 0 0 / 29% 29% 0 0;
+  aspect-ratio:1.42;
+  overflow:hidden;
+  box-shadow:0 9px 23px -16px #0e2d41bb;
+}
+.address {--theme-accent:var(--ink)}
+.address h3,.origin {
+  font:400 var(--accent)/1.17 var(--display);
+  text-wrap:balance;
+  margin:0;
+}
+.address h3+p,.pickup .origin+p {margin-top:.65em}
+.address [data-layer=action]:not(:empty) {margin-top:.6em}
+[data-edition=lake] [data-vowly-block=MAP] .address a[data-map-route] {
+  background:var(--ink);
+  color:var(--milk);
+  border-radius:0;
+  border:1px solid var(--ink);
+  padding-inline:1.05em;
+  min-height:50px;
+}
+[data-edition=lake] .address [data-map-route] svg {stroke-width:1.45}
+.transfer {gap:clamp(12px,4cqw,26px)}
+.transfer time {
+  display:inline-block;
+  font:400 clamp(3.35rem,17.4cqw,6.7rem)/1.1 var(--display);
+  font-variant-numeric:tabular-nums;
+  color:var(--water);
+}
+.trace {width:min(65%,255px);margin:0 auto .25em;color:var(--water)}
+.pickup {display:grid;justify-items:center}
+
+/* The pigments are literal palette values. The changing number of feathers only changes their angle. */
+.fan {width:min(100%,520px);margin:auto}
+.plumage {
+  isolation:isolate;
+  position:relative;
+  aspect-ratio:1.79;
+}
+.plumage svg {
+  position:absolute;
+  left:50%;
+  bottom:8%;
+  height:89%;
+  width:auto;
+  translate:-50% 0;
+  transform-origin:center bottom;
+}
+.plumage i {
+  position:absolute;
+  left:50%;
+  bottom:8%;
+  width:4.2%;
+  aspect-ratio:1;
+  background:var(--silver);
+  border:1px solid var(--water);
+  outline:1px solid var(--milk);
+  outline-offset:-3px;
+  translate:-50% 50%;
+  rotate:45deg;
+}
+.wardrobe>p {font:400 var(--accent)/1.25 var(--display);max-width:20ch}
+.looks {
+  width:min(100%,525px);
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:center;
+  margin:auto;
+  gap:clamp(10px,2cqw,24px) 5%;
+}
+.looks>div {
+  width:47.5%;
+  position:relative;
+  aspect-ratio:4/5;
+  box-shadow:0 4px 14px -9px var(--ink);
+}
+.looks>div:nth-child(even) {margin-top:14%}
+.looks>div:nth-child(odd):not(:only-child) {margin-bottom:14%}
+.looks>div:only-child {width:65%}
+.looks>div::before {
+  content:"";
+  position:absolute;
+  left:50%;
+  translate:-50% -50%;
+  width:12px;
+  height:12px;
+  rotate:45deg;
+  background:var(--milk);
+  box-shadow:inset 0 0 0 1px var(--water),0 1px 5px #051a2a3d;
+}
+
+.wishes {gap:clamp(10px,3cqw,36px);padding-top:calc(var(--space)*.65)}
+.lily {
+  width:min(65%,320px);
+  aspect-ratio:1.72;
+  margin:auto;
+  background:url(/invitations/lake/lily.webp) center/contain no-repeat;
+}
+.gifts {margin:1.4em auto 0}
+.gifts>p+p {margin-top:1.05em}
+.gifts ul {display:grid;gap:.45em;padding:0;list-style:none;margin:1.25em 0 0}
+.gifts li {font:400 var(--accent)/1.28 var(--display)}
+.gifts a {display:inline-block;color:var(--silver);text-underline-offset:.2em;text-decoration:underline;text-decoration-thickness:1px;padding:.26em 0}
+.host {--title:clamp(1.45rem,8.35cqw,4rem)}
+.face {aspect-ratio:4/5;width:min(46%,235px);margin:auto;position:relative}
+.face img {border-radius:50%}
+.face::after {content:"";position:absolute;inset:-5px -9px;border:1px solid var(--silver);border-radius:50%;rotate:13deg}
+.host h3 {
+  font:400 clamp(2.4rem,12cqw,5.2rem)/1.32 var(--script);
+  margin:.28em 0 0;
+  color:var(--water);
+}
+.contact[data-contact-actions] {--contact-size:56px;gap:19px}
+.contact[data-contact-actions] :is(button,a)[aria-label] {border:1px solid var(--water)}
+.contact[data-contact-actions] [data-coordinator-text] span {max-width:36ch}
+.faq details {text-align:left;border-top:1px solid #1039504a}
+.faq details:last-child {border-bottom:1px solid #1039504a}
+.faq summary {
+  list-style:none;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:.95em;
+  min-height:50px;
+  padding:.94em 0;
+  font:400 clamp(1.21rem,5.4cqw,1.75rem)/1.22 var(--display);
+}
+.faq summary::-webkit-details-marker {display:none}
+.faq summary::after {
+  content:"";
+  flex:none;
+  width:.65em;
+  height:.65em;
+  background:linear-gradient(currentColor,currentColor) center/100% 1px no-repeat,
+             linear-gradient(currentColor,currentColor) center/1px 100% no-repeat;
+}
+.faq details[open] summary::after {background-size:100% 1px,0 0}
+.faq details p {padding:0 0 1.4em;margin:0;max-width:52ch}
+
+.after {padding:0;max-width:none;width:100%}
+.farewell {padding:var(--space) var(--side) 0;max-width:1170px;margin:auto}
+.lastPhoto {width:min(83%,370px);aspect-ratio:4/5;overflow:hidden;margin:auto}
+.gratitude h1 {font:400 clamp(2.85rem,14cqw,6.5rem)/1.29 var(--script);margin:.1em 0}
+.gratitude p {font:400 clamp(1.29rem,5.8cqw,2rem)/1.38 var(--display);max-width:31ch}
+.gratitude :is(summary,a) {
+  list-style:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  margin-top:1.45em;
+  min-height:48px;
+  padding:.7em 1.45em;
+  font:400 clamp(1rem,4cqw,1.25rem)/1.36 var(--body);
+  border:1px solid var(--silver);
+  text-decoration:none;
+  color:var(--milk);
+}
+.gratitude :is(summary,a):is(:hover,:focus-visible) {background:#ffffff15}
+.gratitude summary::-webkit-details-marker {display:none}
+.gratitude details>span {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:1.5em}
+.gratitude details img {display:block;width:100%;height:auto;aspect-ratio:4/5;object-fit:cover}
+.shore {
+  height:clamp(220px,52cqw,555px);
+  margin:1.25em 0 0;
+  background:url(/invitations/lake/shore.webp) center 50%/cover no-repeat;
+  mask-image:linear-gradient(transparent,black 32%,black 83%,transparent);
+}
+.signature {display:block;margin:auto;padding:1em;font:400 1rem/1.3 var(--body);color:var(--milk);text-decoration:none}
+
+@container invite (min-width:760px) {
+  :is(.history,.place,.transfer,.wardrobe,.wishes,.host,.faq,.after) {
+    --title:min(5.18cqw,4.45rem);
+    --accent:min(3.6cqw,2.35rem);
+    --text:clamp(1.06rem,1.63cqw,1.31rem);
+    --gutter:min(4.5cqw,65px);
+  }
+  :is(.memories:has(.album):has(p),.place:has(.venue),.wardrobe:has(.looks):has(.fan),.wishes,.host:has(.face),.farewell:has(.lastPhoto)) {
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  :is(.memories:has(.album):has(p),.place:has(.venue),.wardrobe:has(.looks):has(.fan)) h2 {align-self:end}
+  .memories:has(.album)>p,.place:has(.venue) .address {align-self:start}
+  .memories:has(p) .album {grid-area:1/1/3/2;width:96%}
+  .place .venue {grid-area:1/2/3/3;aspect-ratio:1.18}
+  .wardrobe:has(.fan) .looks {grid-area:1/2/4/3;width:93%}
+  .wardrobe:has(.looks)>p {align-self:start}
+  .wishes {padding-top:var(--space);grid-template-columns:40% minmax(0,1fr)}
+  .lily {width:90%}
+  .host:has(.face) {grid-template-columns:34% minmax(0,1fr)}
+  .host .face {width:82%}
+  .host h3 {font-size:min(7cqw,6rem)}
+  .faq {grid-template-columns:36% minmax(0,1fr);align-items:start}
+  .faq h2 {text-align:left}
+  .memories>p {font-size:min(2.52cqw,1.85rem)}
+}

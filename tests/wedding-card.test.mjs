@@ -274,7 +274,7 @@ test("Vow link cards render the stationery with and without a first portrait, ke
   }
 });
 
-for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"],["gorko","KISS"]])
+for (const [slug,edition] of [["vashe-mesto","TABLE"],["okna-naprotiv","WINDOWS"],["gorko","KISS"],["dva-lebedya","LAKE"]])
 test(edition+" link cards use the illustration or mobile portrait and never a gallery image or story", async () => {
   const { weddingCard } = await import("@/features/wedding/server/og/card");
   const crop = {x:.5,y:.35,zoom:1.2};
@@ -296,11 +296,12 @@ test(edition+" link cards use the illustration or mobile portrait and never a ga
   }
 });
 
-test("KISS keeps a wide portrait whole, then restores the dancing couple on the thank-you poster", async () => {
+for (const edition of ["KISS", "LAKE"])
+test(edition+" keeps a wide portrait whole, then restores its artwork on the thank-you card", async () => {
   const data = publish({
     partnerOneName: "Макс", partnerTwoName: "Лиза", weddingDate: "2020-05-01",
     blockOrder: ["WELCOME", "CALENDAR"],
-    photoComposer: { ...defaultPhotoComposer, edition: "KISS", cropMobile: wholePhotoCrop },
+    photoComposer: { ...defaultPhotoComposer, edition, cropMobile: wholePhotoCrop },
   });
   async function poster() {
     const response = await requestImage(await imageUrl());
@@ -312,12 +313,14 @@ test("KISS keeps a wide portrait whole, then restores the dancing couple on the 
     .extract({ left: 610, top: 0, width: 590, height: 630 }).resize(60, 64).raw().toBuffer();
   const drawing = await poster();
   const [red, green, blue] = pixel(drawing, 10, 10);
-  assert.ok(red > 245 && green > 170 && green < 200 && blue > green, "pink paper");
+  if (edition === "LAKE") assert.ok(red < 10 && green > 20 && blue > green, "midnight blue sky");
+  else assert.ok(red > 245 && green > 170 && green < 200 && blue > green, "pink paper");
   assert.match((await metadata()).openGraph.description, /1 мая 2020/);
   data.heroImageMobile = inline(await picture(400, 100, "#00ff00"));
   const photo = await poster();
   assert.ok(pixel(photo, 895, 315)[1] > 245, "mobile photo");
-  assert.deepEqual(pixel(photo, 895, 120), pixel(photo, 10, 10), "no vertical stretch or crop");
+  if (edition === "LAKE") assert.ok(pixel(photo, 895, 120)[1] < 200, "night sky above the wide photo");
+  else assert.deepEqual(pixel(photo, 895, 120), pixel(photo, 10, 10), "no vertical stretch or crop");
   assert.notDeepEqual(await rightHalf(photo), await rightHalf(drawing));
   data.postWeddingAutoEnabled = true;
   const after = await poster();

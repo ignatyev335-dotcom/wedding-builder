@@ -18,6 +18,7 @@ export type DemoCover = {name?:string;first:string;second:string;date:string;pho
 const afterPhotos:Record<string,string> = {
   "do-vstrechi":"/invitations/vow/after-1.webp",
   "vashe-mesto":"/invitations/table/after-1.webp",
+  "dva-lebedya":"/invitations/lake/after.webp",
   gorko:"/invitations/kiss/after.webp",
   "okna-naprotiv":"/invitations/windows/veil.webp",
   "golubaya-gortenziya":"/invitations/hydrangea/evening.webp",
@@ -36,6 +37,7 @@ const afterPhotos:Record<string,string> = {
   "limoni-amalfi":"/invitations/amalfi/lake.webp",
 };
 const afterText:Record<string,string> = {
+  "dva-lebedya":"Когда мы вышли танцевать, вы встали вокруг нас и тихонько запели. Теперь будем слышать ваши голоса каждый раз, когда зазвучит эта песня. Спасибо, что были рядом!",
   gorko:"Утром нашли в кармане пиджака горсть конфетти. Снова услышали ваше дружное «Горько!» и поцеловались. Спасибо за этот день!",
   "okna-naprotiv":"Кажется, мы так и не доели свой кусочек торта. Каждый раз, когда садились за стол, кто-то из вас звал нас танцевать. Спасибо за этот вечер!",
   "vashe-mesto":"Мы до сих пор вспоминаем, как все придвинули стулья поближе и за одним столом познакомились наши семьи. Спасибо, что остались до последних свечей!",
@@ -61,7 +63,7 @@ const afterText:Record<string,string> = {
 // This series belongs only to the public example and its editor in the workshop.
 export function demoGallery(edition:string|undefined, gallery:string[], after:boolean) {
   if (!after) return gallery;
-  if (edition === "KISS") return [1,2,3,4].map(n=>"/invitations/kiss/day-"+n+".webp");
+  if (edition === "KISS" || edition === "LAKE") return [1,2,3,4].map(n=>"/invitations/"+edition.toLowerCase()+"/day-"+n+".webp");
   if (edition === "WINDOWS") return ["day-1","day-2","after-3","day-4"].map(name=>"/invitations/windows/"+name+".webp");
   if (edition === "VOW" || edition === "TABLE") return [2,3,4].map(n=>"/invitations/"+edition.toLowerCase()+"/after-"+n+".webp");
   return gallery;

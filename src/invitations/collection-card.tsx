@@ -1,5 +1,6 @@
 import type { DemoCover } from "@/features/onboarding/lib/demo-content";
 import { MinimalCard } from "./duet/minimal";
+import { LakeCard } from "./lake/card";
 import { KissCard } from "./kiss/card";
 import { WindowsCard } from "./windows/card";
 import { TableCard } from "./table/card";
@@ -28,7 +29,7 @@ type Props = {
 // A catalogue print deliberately accepts no demonstration or portrait photos.
 export function CollectionCard({slug, cover, miniature}: Props) {
   return <span className={s.sheet} data-print={slug} data-mini={miniature || undefined} aria-hidden="true">
-    {miniature && !["do-vstrechi","vashe-mesto","okna-naprotiv","gorko"].includes(slug) ? <span className={s.face}><span className={s.art}/></span> :
+    {miniature && !["do-vstrechi","vashe-mesto","okna-naprotiv","gorko","dva-lebedya"].includes(slug) ? <span className={s.face}><span className={s.art}/></span> :
       <span className={s.mount}><Print slug={slug} cover={cover}/></span>}
   </span>;
 }
@@ -36,6 +37,7 @@ export function CollectionCard({slug, cover, miniature}: Props) {
 function Print({slug,cover}: Props) {
   const props = {first:cover.first, second:cover.second};
   switch (slug) {
+    case "dva-lebedya":return <LakeCard {...props}/>;
     case "gorko":return <KissCard {...props}/>;
     case "okna-naprotiv":return <WindowsCard {...props}/>;
     case "vashe-mesto":return <TableCard {...props}/>;

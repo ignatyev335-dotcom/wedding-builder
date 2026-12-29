@@ -39,7 +39,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
   const boundary=desktopWidth(edition);
   const router=useRouter();
   const photoCounts=coverPhotoCounts(edition);
-  const maxCount=photoCounts[photoCounts.length-1];
+  const defaultCount=edition==="LAKE" ? 0 : photoCounts[photoCounts.length-1];
   const actionPath="/api/admin/templates/"+slug;
   const [server, setServer] = useState(initial);
   const [demoMode,mode]=useState(false);
@@ -65,8 +65,8 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
     return ()=>wide.removeEventListener("change",restore);
   },[]);
   const [full, zoom] = useState(false);
-  const [photoCount, photos] = useState(initial.demo?.count ?? maxCount);
-  const count=demoMode ? demo.count ?? maxCount : photoCount;
+  const [photoCount, photos] = useState(initial.demo?.count ?? defaultCount);
+  const count=demoMode ? demo.count ?? defaultCount : photoCount;
   const [preview, show] = useState(false);
   const [names, sample] = useState<[string,string]>([data.partnerOneName,data.partnerTwoName]);
   const [example, test] = useState(sampleValues);
@@ -167,12 +167,12 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
     popup("graphics");
   }
   function title(id:Layer) {
-    if (edition==="TABLE" || edition==="WINDOWS" || edition==="KISS") {
+    if (["TABLE","WINDOWS","KISS","LAKE"].includes(edition)) {
       if (block==="TRANSFER" && id==="caption") return "Время";
       if (block==="TRANSFER" && id==="copy") return "Место и подробности";
       if (block==="COORDINATOR" && id==="copy") return "Связаться";
     }
-    if (["VOW","TABLE","WINDOWS","KISS"].includes(edition) && block==="CALENDAR") {
+    if (["VOW","TABLE","WINDOWS","KISS","LAKE"].includes(edition) && block==="CALENDAR") {
       if (id==="title") return "Дата";
       if (id==="caption") return "День недели";
       if (id==="action") return "Кнопка «В календарь»";
@@ -309,7 +309,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
         if (action==="publish") {
           const updated=showcase(theme,response.demo);
           sample([updated.partnerOneName,updated.partnerTwoName]);
-          photos(response.demo.count ?? maxCount);
+          photos(response.demo.count ?? defaultCount);
           test(exampleValues(updated));
         }
       } else record({ ...history, current:response.draft });

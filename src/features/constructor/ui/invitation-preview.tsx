@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useId, useMemo, useState } from "react";
 import type { EditableBlock, LanguageCode, PersonalizedGuest, WeddingBuilderData } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
 import { coverSources } from "@/features/constructor/lib/cover-sources";
-import { designOrder, kissQuestion } from "@/invitations/presets";
+import { designOrder, kissQuestion, lakeQuestion } from "@/invitations/presets";
 import { effectiveDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
@@ -22,6 +22,7 @@ import { GalleryPositions } from "@/invitations/gallery-frame";
 import { DuetPresentation } from "./duet-presentation";
 import { TableReceipt, TableSeats } from "@/invitations/table/reply";
 import { VowEnvelope, VowPlaces } from "@/invitations/vow/reply";
+import { LakeGuests, LakeReceipt } from "@/invitations/lake/reply";
 import { KissReceipt, KissSeats } from "@/invitations/kiss/reply";
 import { WindowsLight, WindowsReceipt, WindowsSeats } from "@/invitations/windows/reply";
 
@@ -93,7 +94,9 @@ export function InvitationPreview(options: PreviewOptions) {
   }, [isPublic, now, postWeddingAutoEnabled, postWeddingMode, previewAfterWedding, weddingDate]);
 
   const renderer = rendererFor(edition);
-  const receiptArt = (attending: boolean) => renderer === "kiss"
+  const receiptArt = (attending: boolean) => renderer === "lake"
+    ? <LakeReceipt attending={attending} language={language}/>
+    : renderer === "kiss"
     ? <KissReceipt attending={attending} language={language}/>
     : renderer === "table"
     ? <TableReceipt attending={attending} language={language}/>
@@ -130,9 +133,9 @@ export function InvitationPreview(options: PreviewOptions) {
     </>
   ) : (
     <RsvpQuestionnaire
-      couplePicker={renderer === "kiss" ? KissSeats : renderer === "windows" ? WindowsSeats : renderer === "table" ? TableSeats : renderer === "vow" ? VowPlaces : undefined}
+      couplePicker={renderer === "lake" ? LakeGuests : renderer === "kiss" ? KissSeats : renderer === "windows" ? WindowsSeats : renderer === "table" ? TableSeats : renderer === "vow" ? VowPlaces : undefined}
       acceptArt={renderer === "windows" ? <WindowsLight/> : undefined}
-      wrapSelection={renderer === "kiss" || renderer === "table" || renderer === "windows"}
+      wrapSelection={renderer === "lake" || renderer === "kiss" || renderer === "table" || renderer === "windows"}
       previewArt={receiptArt}
       isPublic={isPublic && !rehearsalLanguage}
       languageOverride={rehearsalLanguage}
@@ -155,7 +158,7 @@ export function InvitationPreview(options: PreviewOptions) {
   );
   if (isEditorialRenderer(renderer)) {
     return <>{music}<GalleryPositions.Provider value={edition.galleryFocus}><DuetPresentation {...options} data={edition} prefix={chapterId} after={activePostWeddingMode}
-      reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", renderer === "kiss" && language === "RU" ? kissQuestion : t.attendingQuestion)}/></GalleryPositions.Provider></>;
+      reply={reply} question={rsvpText(draft.rsvpQuestionSettings, "attendance", renderer === "lake" && language === "RU" ? lakeQuestion : renderer === "kiss" && language === "RU" ? kissQuestion : t.attendingQuestion)}/></GalleryPositions.Provider></>;
   }
   if (renderer==="album" || renderer==="book" || renderer==="archived-book") {
     const Page = renderer==="archived-book" ? FirebirdInvitation : BookPresentation;

@@ -3,6 +3,7 @@ import { weddingTracks } from "@/features/constructor/lib/wedding-tracks";
 import { makeBookDemo } from "@/invitations/russian-book/demo-data";
 import { makeDuetDemo } from "@/invitations/duet/demo-data";
 import { gardenDemo } from "@/invitations/garden/demo-data";
+import { lakeDemo } from "@/invitations/lake/demo-data";
 import { kissDemo } from "@/invitations/kiss/demo-data";
 import { windowsDemo } from "@/invitations/windows/demo-data";
 import { tableDemo } from "@/invitations/table/demo-data";
@@ -125,6 +126,7 @@ const demoScores: Partial<Record<EditorialTheme["slug"], string>> = {
   "vashe-mesto": "vowly-suite-june",
   "okna-naprotiv": "vowly-suite-honey",
   gorko: "vowly-suite-canal",
+  "dva-lebedya": "vowly-suite-valley",
   "eshche-kadr": "vowly-suite-ribbon",
   "na-povtore": "vowly-suite-hush",
   "golubaya-gortenziya": "vowly-suite-keepsake",
@@ -286,6 +288,7 @@ function sampleFor(theme: EditorialTheme): WeddingBuilderData {
     const base = makeDuetDemo(demo);
     return {...base, photoComposer:{...newPhotoStudioComposer,...base.photoComposer,edition}};
   }
+  if (edition === "LAKE") return lakeDemo(demo);
   if (edition === "KISS") return kissDemo(demo);
   if (edition === "WINDOWS") return windowsDemo(demo);
   if (edition === "TABLE") return tableDemo(demo);
