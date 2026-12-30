@@ -48,6 +48,10 @@
 | Планы пары | `src/app/(planning)/tools/[slug]/page.tsx` → `src/features/planning/planner.tsx` → GET/PUT `/api/planning` → `PlanningTool` → `PlanningShelf` в кабинете. Отдельно `/dashboard/plan` → `ownerPlan` для плана проекта. | Повторное чтение, другой владелец, конфликт 409. `tests/planning.test.mjs`. |
 | Статьи и поиск | `src/features/planning/catalog.ts` → `src/app/(planning)/articles/[slug]/page.tsx` и каталог; `src/app/sitemap.ts` читает статьи, инструменты и выбираемые темы. [Редакция](articles.md), [темы](article-topics.md), [SEO](seo.md). | `tests/article-pagination.test.mjs`, `tests/related-articles.test.mjs`. Не включать частные приглашения, не приписывать результат поисковикам без данных. |
 
+### Мобильный кабинет
+
+`GET /api/mobile/session` → `src/app/api/mobile/session/route.ts` → `getCurrentUser` → выборка только по `userId` текущего владельца. Возвращает идентификатор владельца, признак анонимного сеанса, ID проектов, имена пары, дату и статус. Данные гостя и проверка доступности ссылки остаются в отдельных запросах `/api/wedding-sites/[siteId]/guests` и `/api/wedding-sites/[siteId]/publication-state`. Отсутствие действующего сеанса даёт 401, ошибка сервиса — 503. Проверка с одноразовой PostgreSQL — `tests/mobile-session.postgres.test.mjs`.
+
 ## Проверки и выпуск
 
 1. Из корня, с установленными зависимостями: `node --test tests/editor-boundaries.test.mjs tests/studio-flow.test.mjs scripts/editor-save.test.mjs tests/publication.test.mjs tests/guest-link-availability.test.mjs`. Это быстрый контроль границ и доступа, не браузер и не реальная миграция.
