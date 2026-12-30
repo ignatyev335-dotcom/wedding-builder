@@ -38,6 +38,17 @@ class AppTest {
         ui.onNodeWithText("Ближайшие дела").assertExists()
     }
 
+    @Test fun calendarEditorIsIsolatedFromThePlanner() {
+        val event = CalendarEvent("Примерить платье", java.time.LocalDate.of(2027, 1, 13))
+        val intent = event.insertIntent()
+        assertEquals(android.content.Intent.ACTION_INSERT, intent.action)
+        assertEquals(android.provider.CalendarContract.Events.CONTENT_URI, intent.data)
+        assertTrue(intent.flags and android.content.Intent.FLAG_ACTIVITY_NEW_TASK != 0)
+        assertEquals(event.title, intent.getStringExtra(android.provider.CalendarContract.Events.TITLE))
+        assertEquals(event.begin.toEpochMilli(), intent.getLongExtra(android.provider.CalendarContract.EXTRA_EVENT_BEGIN_TIME, 0))
+        assertEquals(event.end.toEpochMilli(), intent.getLongExtra(android.provider.CalendarContract.EXTRA_EVENT_END_TIME, 0))
+    }
+
     @Test fun noWebViewStillAllowsOfflinePlanningAndSafeBack() {
         assumeTrue(WebView.getCurrentWebViewPackage() == null)
         ui.onNodeWithText("Ближайшие дела").assertExists()

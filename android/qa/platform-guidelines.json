@@ -256,8 +256,8 @@
     {
       "id": "calendar",
       "systemSurface": "Календарь",
-      "deniedOrUnavailableState": "Приложение календаря отсутствует",
-      "inAppFallback": "Сообщить об отсутствии, оставить срок внутри задачи.",
+      "deniedOrUnavailableState": "Календарь отсутствует или аварийно завершается",
+      "inAppFallback": "Открывать календарь в отдельной задаче Android и предлагать сохранить одно событие в файл .ics.",
       "coreValuePreserved": "Управление сроками"
     }
   ],

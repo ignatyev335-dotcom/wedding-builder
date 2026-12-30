@@ -2,6 +2,9 @@ package ru.parazovet.app
 
 import android.content.Intent
 import android.provider.CalendarContract
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
@@ -20,7 +23,11 @@ import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
-import java.time.ZoneId
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @Composable
 fun TaskLine(task: Task, toggle: () -> Unit, details: () -> Unit) {
@@ -90,7 +97,6 @@ internal fun TaskDialog(model: AppModel, task: Task?, fields: Fields, dismiss: (
     var date by rememberSaveable { mutableStateOf(fields["date:" + task?.id].orEmpty()) }
     var picker by rememberSaveable { mutableStateOf(false) }
     var deleting by rememberSaveable { mutableStateOf(false) }
-    val context = LocalContext.current
     val custom = task?.custom != false
     val due = date.date() ?: if (!custom) tasks(fields - ("date:" + task?.id)).find { it.id == task?.id }?.due else null
     if (picker) PickDate(due, { picker = false }) { date = it.toString() }
@@ -111,14 +117,57 @@ internal fun TaskDialog(model: AppModel, task: Task?, fields: Fields, dismiss: (
         else Text(name, color = Ink)
         Option(due?.pretty() ?: "Выбрать срок", icon = Icons.Outlined.DateRange) { picker = true }
         if (date.isNotEmpty()) TextButton({ date = "" }) { Text(if (custom) "Убрать срок" else "Вернуть срок этапа") }
-        if (due != null && name.isNotBlank()) TextButton(onClick = {
-            val at = due.atTime(10, 0).atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
-            val intent = Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
-                .putExtra(CalendarContract.Events.TITLE, name.trim())
-                .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, at)
-                .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, at + 3600000)
-            runCatching { context.startActivity(intent) }.onFailure { model.notice = "Календарь на устройстве не найден." }
-        }) { Text("Открыть в календаре") }
+        if (due != null && name.isNotBlank()) CalendarActions(model, name, due)
         if (task?.custom == true) TextButton({ deleting = true }) { Text("Удалить дело") }
     }
+}
+
+internal fun CalendarEvent.insertIntent(): Intent =
+    Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+        // Keep the planner in its own task if the external calendar cannot start.
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        .putExtra(CalendarContract.Events.TITLE, title)
+        .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, begin.toEpochMilli())
+        .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end.toEpochMilli())
+
+@Composable
+private fun CalendarActions(model: AppModel, label: String, date: LocalDate) {
+    val context = LocalContext.current
+    val event = CalendarEvent(label, date)
+    var pending by rememberSaveable { mutableStateOf("") }
+    var problem by rememberSaveable { mutableStateOf("") }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/calendar")) { uri ->
+        val content = pending
+        pending = ""
+        if (uri != null && content.isNotEmpty()) model.viewModelScope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    checkNotNull(model.context.contentResolver.openOutputStream(uri, "wt")).use {
+                        it.write(content.encodeToByteArray())
+                    }
+                }
+                "Файл календаря сохранён"
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                "Не удалось записать файл. Проверьте доступ к папке."
+            }
+            Toast.makeText(model.context, result, Toast.LENGTH_LONG).show()
+        }
+    }
+    TextButton(onClick = {
+        problem = ""
+        runCatching { context.startActivity(event.insertIntent()) }.onFailure {
+            problem = "Не удалось открыть календарь. Сохраните событие в файл."
+        }
+    }) { Text("Открыть в календаре") }
+    if (problem.isNotEmpty()) Caption(problem)
+    TextButton(onClick = {
+        problem = ""
+        pending = event.ics()
+        runCatching { picker.launch("para-zovet-$date.ics") }.onFailure {
+            pending = ""
+            problem = "На устройстве недоступен выбор папки."
+        }
+    }) { Text("Сохранить событие в .ics") }
 }
