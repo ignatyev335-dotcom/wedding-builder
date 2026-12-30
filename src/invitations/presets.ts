@@ -1,4 +1,4 @@
-import { hasLegacyLayout, editionForSlug, fixedSlug } from "@/invitations/registry";
+import { archivedDesign, hasLegacyLayout, editionForSlug, fixedSlug } from "@/invitations/registry";
 import { studioBlockOrder, normalizeBlockOrder, type ContentBlockCode, type WeddingBuilderData } from "@/entities/wedding/model";
 
 type Design = Pick<WeddingBuilderData, "currentTheme" | "photoComposer" | "blockOrder">;
@@ -51,7 +51,8 @@ export function initialOrder(edition?: string) {
 }
 
 export function supportsGuestLetters(edition?: string) {
-  return edition === "VOW" || edition === "TABLE" || edition === "WINDOWS" || edition === "KISS" || edition === "LAKE" || edition === "BLOOM" || edition === "LUNA";
+  const slug = fixedSlug(edition);
+  return edition === "DUET" || (!!slug && !archivedDesign(slug));
 }
 
 // The story is authored once. For a guest with a letter it stays with the album.

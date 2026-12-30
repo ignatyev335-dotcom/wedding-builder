@@ -299,8 +299,8 @@ for (const [edition,slug,opening,closing,example] of [
     assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
     const next = await readPreviewInvitation(row.id);
     assert.deepEqual(next.blockOrder,reopened.blockOrder);
-    assert.equal(render(next,guest).message,edition==="SVET" ? invitationText : guest.personalLetter);
-    assert.equal(render(next).message,edition==="SVET" ? invitationText : storyText);
+    assert.equal(render(next,guest).message,guest.personalLetter);
+    assert.equal(render(next).message,storyText);
   }
   assert.equal((await getWeddingBuilderData(row.id)).invitationText,invitationText);
 });
@@ -393,8 +393,11 @@ test("Vow starts with blank stationery and preserves captions, crops and a custo
     assert.equal((await save({...payload,photoComposer:{...photoComposer,edition}})).status,200);
     const other = await readPreviewInvitation(row.id);
     assert.equal(other.photoComposer.vowLines,undefined);
-    assert.equal(other.photoComposer.vowStoryIntro,undefined);
-    assert.equal(other.invitationText,"Общее приглашение");
+    assert.equal(other.photoComposer.vowStoryIntro,true);
+    assert.equal(other.invitationText,"");
+    assert.equal(invitation(other).message,storyText);
+    assert.equal(invitation(other).storyText,undefined);
+    assert.equal((await getWeddingBuilderData(row.id)).invitationText,"Общее приглашение");
     assert.deepEqual(other.blockOrder,reopened.blockOrder);
     assert.deepEqual(other.stripPhotos,edition==="KADR" ? stripPhotos : undefined);
   }

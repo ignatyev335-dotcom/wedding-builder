@@ -55,7 +55,9 @@ test("legacy values including future, malformed or ambiguous envelopes survive e
 });
 
 const db = globalThis.__letterDb = {};
-for (const edition of ["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"]) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
+const { fixedEditions, archivedDesign } = await import("@/invitations/registry");
+const editions = Object.keys(fixedEditions).filter(key => !archivedDesign(fixedEditions[key]));
+for (const edition of editions) test(`personal ${edition} letters never enter shared props, metadata, previews or a different wedding`, async () => {
   jar.clear();
   const invitation = {
     currentTheme: "EDITORIAL", photoComposer: { edition }, platformContent: { greetingEnabled: true },
@@ -92,7 +94,7 @@ for (const edition of ["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"]) te
   assert.ok(metadata.openGraph);
   assert.deepEqual(metadata, await generateMetadata(props({})));
   for (const override of [
-    { currentTheme: "WHISPER" }, { photoComposer: { edition: "SCARF" } }, { hiddenBlocks: ["WELCOME"] },
+    { currentTheme: "WHISPER" }, { photoComposer: { edition: "TEREM" } }, { photoComposer: { edition: "UNKNOWN" } }, { hiddenBlocks: ["WELCOME"] },
     { platformContent: { greetingEnabled: false } }, { postWeddingMode: true }, { postWeddingAutoEnabled: true },
   ]) {
     site.publishedSnapshot.invitation = { ...invitation, ...override };

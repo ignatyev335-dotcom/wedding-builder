@@ -1,3 +1,4 @@
+import { defaultInvitationText } from "@/entities/wedding/invitation-defaults";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
@@ -22,9 +23,10 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const edition = editionForSlug(theme.slug);
   const preset = designPreset(edition);
   const active = theme.code==="EDITORIAL" && !archivedDesign(theme.slug) && !isCanvas(theme.slug);
-  const options = active && !after && preset.optionalPhoto ? await coverOptions : undefined;
-  const cover = options?.cover ?? ((edition === "KISS" || edition === "LAKE" || edition === "BLOOM" || edition === "LUNA") && !after ? "plain" : undefined);
-  const letters = supportsGuestLetters(edition);
+  const options = active && !after ? await coverOptions : undefined;
+  const cover = (preset.optionalPhoto ? options?.cover : undefined) ?? ((edition === "KISS" || edition === "LAKE" || edition === "BLOOM" || edition === "LUNA") && !after ? "plain" : undefined);
+  const letters = active && supportsGuestLetters(edition);
+  const storySample = ["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition);
   const [name,partnerName] = edition === "BLOOM" || edition === "LUNA" ? ["Лена","Артём"]
     : edition === "LAKE" ? ["Лена","Костя"]
     : edition === "KISS" ? ["Аня","Ваня"]
@@ -36,10 +38,10 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const data = showcase(theme,(cover==="plain" || cover==="photo")
     ? {...demo,count:cover==="plain" ? 0 : preset.coverLimit} : demo,after);
   // The example uses fictitious data only. Real guests never choose an identity in the URL.
-  const exampleLetter = data.invitationText;
-  if (letters && !after && data.photoComposer) {
-    data.photoComposer.vowStoryIntro = true;
-    data.invitationText = "Будем счастливы провести этот день вместе с вами.";
+  const exampleLetter = demo?.message ?? "Мы женимся! Когда мы стали думать, с кем хотим это отпраздновать, вы двое были в списке с первой минуты. Очень ждём вас обоих!";
+  if (letters && !after) {
+    if (storySample && data.photoComposer) data.photoComposer.vowStoryIntro = true;
+    data.invitationText = defaultInvitationText;
     if (shared) data.blockHeadings = {...data.blockHeadings, WELCOME:"Дорогие гости!"};
   }
   if (theme.slug==="eshche-kadr") data.templateLayout=layout;
@@ -69,7 +71,7 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
     <PublicInvitation initialData={data} personalizedGuest={!shared && !after && (active || theme.slug==="limoni-amalfi") ? {
       ...(letters && {personalLetter:exampleLetter}),
       id:"demo-couple", name, partnerName, isCouple:true,
-      salutation:state?.demo?.greeting ?? (edition === "PARTY" || letters ? data.blockHeadings?.WELCOME : undefined)
+      salutation:state?.demo?.greeting ?? (edition === "PARTY" || storySample ? data.blockHeadings?.WELCOME : undefined)
         ?? ("Дорогие " + name + " и " + partnerName + "!"), status:"PENDING", magicToken:"",
     } : null} />
   </>;

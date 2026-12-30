@@ -235,7 +235,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   }, [aim, coverFeed, decorChapter, initialData.siteId, screen.step, sections, visualPreview]);
 
   const go = useCallback((page:StudioTab, section?:ContentBlockCode | "HERO") => {
-    navigate(initialScreen(page, undefined, section === "RSVP" ? "rsvp" : undefined, section === "GALLERY"));
+    const area = section === "RSVP" ? "rsvp" : section === "WELCOME" ? "list" : undefined;
+    navigate(initialScreen(page, undefined, area, section === "GALLERY"));
   }, [navigate]);
 
   const openDesign = useCallback((area:DesignSection, focusTab = false) => {

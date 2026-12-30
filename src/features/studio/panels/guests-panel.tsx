@@ -19,6 +19,7 @@ import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sa
 import { lunaQuestion, bloomQuestion, kissQuestion, lakeQuestion, supportsGuestLetters } from "@/invitations/presets";
 import { guestTagCodes, personalLetterLimit } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { TextPicker } from "../text-picker";
 import type { GuestSection } from "../sections";
 
 import { csvRows, customAnswerRows, guestStats, shareableGuestLink } from "@/features/guests/guest-tools";
@@ -187,6 +188,8 @@ function salutation(value: Address, names: string) {
 type GuestDraft = { address?: Address; letter?: string };
 type GuestChanges = { salutation?: string | null; personalLetter?: string | null };
 type LetterFields = {
+  pair: boolean;
+  startOpen?: boolean;
   value: string;
   saved?: string | null;
   warning?: string;
@@ -207,7 +210,7 @@ function PersonalLetter({fields, greeting}: {fields: LetterFields; greeting: str
   const {value, saved, warning, onChange} = fields;
   const text = value.trim();
   const pending = text !== (saved ?? "");
-  const [open, setOpen] = useState(pending);
+  const [open, setOpen] = useState(pending || fields.startOpen === true);
   const id = useId();
   return <div className={s.letter} data-written={!!text} data-guest-letter="">
     <button className={s.letterToggle} type="button" aria-expanded={open} aria-controls={id}
@@ -219,7 +222,7 @@ function PersonalLetter({fields, greeting}: {fields: LetterFields; greeting: str
     </button>
     <div id={id} hidden={!open}>
       {open && <div className={s.letterBody}>
-        <p id={id+"-privacy"}>Письмо прочитает любой, у кого есть эта личная ссылка. Если оставить поле пустым, гость увидит общее вступление.</p>
+        <p id={id+"-privacy"}>Имя добавится автоматически. Письмо увидит каждый, у кого есть личная ссылка. Без письма останется общее вступление.</p>
         <div className={s.letterField}>
           <div className={s.letterBar}>
             <label htmlFor={id+"-body"}>Текст личного письма</label>
@@ -227,8 +230,9 @@ function PersonalLetter({fields, greeting}: {fields: LetterFields; greeting: str
           </div>
           <textarea id={id+"-body"} maxLength={personalLetterLimit} rows={5} value={value}
             aria-describedby={id+"-privacy "+id+"-limit"} autoComplete="off"
-            placeholder="Вспомните момент, который связывает вас с гостем…"
+            placeholder={fields.pair ? "Как же мы ждём вас обоих!" : "Напишите несколько слов от себя…"}
             onChange={event => onChange(event.currentTarget.value)}/>
+          <TextPicker field="letter" pair={fields.pair} value={value} change={onChange}/>
           {saved && text && <button className={s.link} type="button" onClick={()=>onChange("")}>
             <Trash2 size={15} aria-hidden/>Убрать письмо
           </button>}
@@ -249,7 +253,11 @@ function AddressEditor({value, names, change, letter}: {
   value: Address; names: string; change: (address: Address)=>void; letter?: LetterFields;
 }) {
   const preview = salutation(value,names);
-  return <div className={s.wide}>
+  const editor = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (letter?.startOpen) editor.current?.scrollIntoView({ block: "start" });
+  }, [letter?.startOpen]);
+  return <div ref={editor} className={s.wide} data-address-editor="">
     <label className={s.field}>Обращение в личном приглашении
       <select value={value.mode} onChange={event=>change({...value,mode:event.target.value})}>
         <option value="">По имени</option>
@@ -318,7 +326,7 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
   saveDetails: (changes: GuestChanges) => void;
   toggleTag: (tag: GuestTagCode) => void;
 }) {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<false | "details" | "letter">(false);
   const address = draft?.address ?? (guest.salutation ? {mode:"custom",custom:guest.salutation} : automaticAddress);
   const letter = draft?.letter ?? savedLetter ?? "";
   const letterChanged = savedLetter !== undefined && letter.trim() !== (savedLetter ?? "");
@@ -366,8 +374,8 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
   return (
     <article className={s.guest}>
       <div className={s.guestTop}>
-        <button type="button" className={s.identity} aria-expanded={expanded}
-          aria-controls={"guest-details-" + guest.id} onClick={() => setExpanded(!expanded)}>
+        <button type="button" className={s.identity} aria-expanded={!!expanded}
+          aria-controls={"guest-details-" + guest.id} onClick={() => setExpanded(expanded ? false : "details")}>
           <span className={s.person}>
             <strong>{name}</strong>
             <span className={s.meta}>{meta}</span>
@@ -378,7 +386,13 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
           </span>
           <ChevronDown size={16} aria-hidden/>
         </button>
-        <button type="button" disabled={!linksReady || !guest.magicToken || letterChanged} data-guest-copy-link
+        {!expanded && savedLetter !== undefined && <button type="button" className={s.copy}
+          aria-label={(savedLetter ? "Изменить письмо: " : "Написать письмо: ") + name}
+          aria-controls={"guest-details-" + guest.id} title={savedLetter ? "Изменить письмо" : "Написать письмо"}
+          data-letter-ready={!!savedLetter || undefined} onClick={() => setExpanded("letter")}>
+          <Mail size={18} aria-hidden/><span>Письмо</span>
+        </button>}
+        <button type="button" disabled={!linksReady || !guest.magicToken || changed} data-guest-copy-link
           className={s.copy} onClick={()=>copy()} aria-label={(copied ? "Скопировано" : "Скопировать ссылку") + ": " + name}
           title={linksReady ? "Скопировать личную ссылку" : "Ссылка доступна после публикации"}>
           {copied ? <Check size={17} aria-hidden/> : <Link2 size={17} aria-hidden/>}
@@ -398,6 +412,7 @@ function GuestRow({ guest, linksReady, canRemind, copied, manualLink, disabled, 
           <fieldset className={s.editDetails} disabled={disabled}>
             <AddressEditor value={address} names={names} change={address=>changeDraft({address})}
               letter={savedLetter !== undefined ? {
+                pair:guest.isCouple, startOpen:expanded === "letter",
                 value:letter, saved:savedLetter, warning:letterWarning,
                 onChange:value=>changeDraft({letter:value === (savedLetter ?? "") ? undefined : value}),
               } : undefined}/>
@@ -872,7 +887,7 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
 
             {!batch && <>
               <AddressEditor value={address} names={addressee} change={setAddress}
-                letter={showLetters ? {value:newLetter,warning:letterWarning,onChange:setNewLetter} : undefined}/>
+                letter={showLetters ? {pair:guestForm.isCouple,value:newLetter,warning:letterWarning,onChange:setNewLetter} : undefined}/>
               <div className={s.wide}>
                 <span>Теги</span>
                 <GuestTags tags={guestForm.tags} toggle={(tag) => setGuestForm({

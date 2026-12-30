@@ -1,3 +1,4 @@
+import { defaultInvitationText } from "@/entities/wedding/invitation-defaults";
 import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
 import { defaultThanks, legacyThanks, cleanHeadings, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
 import { designOrder, designPreset, separateCalendar, timerTitle, opensWithStory, supportsGuestLetters } from "@/invitations/presets";
@@ -66,7 +67,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     footerPhoto: (edition === "FLASH" || (edition === "SEA" && d.photoComposer?.seaEdition === "PIER")) && !after && !hidden?.includes("FOOTER") ? d.footerPhoto || undefined : undefined,
     headings: cleanHeadings(d.blockHeadings),
     greeting: guest?.salutation || names || d.blockHeadings?.WELCOME?.trim() || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
-    message: personal || (openWithStory && d.storyText?.trim()) || d.invitationText.trim() || "Приглашаем вас разделить с нами день нашей свадьбы!",
+    message: personal || (openWithStory && d.storyText?.trim()) || d.invitationText.trim() || defaultInvitationText,
     countdown: current ? timerTitle(d.countdownTitle) : d.countdownTitle || "До нашей встречи",
     gallery: !thankYouOnly && visible.GALLERY ? d.galleryPhotos : [],
     storyText: story || undefined,

@@ -208,17 +208,17 @@ function GuestIntro({ v, go }: { v: Store; go: View["go"] }) {
         ? "Текст появится сразу после имён. Фотографии останутся в разделе Love Story."
         : "Пока история пуста, гости увидят общий текст."}</p>}
     </> : <InvitationText v={v}/>}
-    <Route click={() => go("guests")} icon={<Mail size={18}/>}>
-      Написать личное письмо
-      <small>Выберите гостя или пару. Письмо заменит вступление по их ссылке.</small>
+    <Route click={() => go("guests", "WELCOME")} icon={<Mail size={18}/>}>
+      Именные приглашения
+      <small>Имя появится по личной ссылке. Нажмите на конверт рядом с гостем, чтобы добавить письмо вместо общего текста.</small>
     </Route>
   </>;
 }
 
 function InvitationText({ v }: { v: Store }) {
   return <>
-    <Note label="Обращение к гостям" value={v.invitationText} change={v.setInvitationText} limit={1000}
-      placeholder="Будем счастливы провести этот день вместе с вами."/>
+    <Note label="Общий текст приглашения" value={v.invitationText} change={v.setInvitationText} limit={1000}
+      placeholder="Мы женимся! Очень хотим, чтобы вы были рядом."/>
     <TextPicker field="invitation" value={v.invitationText} change={v.setInvitationText}
       one={v.partnerOneName} two={v.partnerTwoName}/>
   </>;

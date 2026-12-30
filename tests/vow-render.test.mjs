@@ -37,7 +37,7 @@ registerHooks({
 
 const { setDraft } = await import("@/features/constructor/model/wedding-store");
 const { InvitationPreview } = await import("@/features/constructor/ui/invitation-preview");
-const { editorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+const { editorialThemes, selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
 const { showcase } = await import("@/features/onboarding/lib/demo-content");
 const { ProgramIcon } = await import("@/invitations/program-icon");
 const { eventIconCodes } = await import("@/entities/wedding/model");
@@ -201,6 +201,32 @@ test("VOW letters are personal, keep paragraphs and leave the album story for th
     assert.ok(!view.includes("Ты познакомила нас"));
   }
 });
+
+for (const design of selectableEditorialThemes) {
+  test(design.slug + ": only the addressed invitation replaces its introduction", () => {
+    const data = { ...showcase(design), siteId: "letters-test", blockHeadings: {},
+      invitationText: "Будем праздновать вместе!", hiddenBlocks: [] };
+    const invited = { id: "guest", name: "Ольга", partnerName: "Иван", salutation: "Оля и Ваня!",
+      isCouple: true, status: "PENDING" };
+    const personalLetter = "Очень ждём вас обоих!\n\nДо скорой встречи.";
+    const options = { personalizedGuest: { ...invited, personalLetter } };
+    const personal = render(data, options);
+    // Designs may accent words and wrap each paragraph in its own element.
+    const visible = personal.replace(/<[^>]*>/g, "").replace(/\s+/g, "");
+    assert.ok(visible.includes(invited.salutation.replaceAll(" ", "")), "custom greeting");
+    assert.equal(visible.split(personalLetter.replace(/\s+/g, "")).length, 2, "one complete letter");
+    assert.ok(!personal.includes(data.invitationText));
+    const other = render(data, { personalizedGuest: { ...invited, id: "other", name: "Елена",
+      isCouple: false, salutation: "Лена!" } });
+    assert.ok(other.includes("Лена!") && other.includes(data.invitationText));
+    const shared = render(data);
+    assert.ok(shared.includes(data.invitationText) && !shared.includes(invited.salutation));
+    for (const html of [other, shared, render({ ...data, hiddenBlocks: ["WELCOME"] }, options),
+      render({ ...data, postWeddingMode: true }, options)]) {
+      assert.ok(!html.includes("Очень ждём вас обоих!"));
+    }
+  });
+}
 
 const tableTheme = editorialThemes.find(item => item.slug === "vashe-mesto");
 const tableDemo = showcase(tableTheme);

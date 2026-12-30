@@ -4,7 +4,7 @@ import { BookOpen, RotateCcw, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { InvitationTemplateOption } from "@/entities/wedding/model";
 import { fieldTexts } from "./field-texts";
-import { invitationChoices, invitationMoods } from "./invitation-copy";
+import { invitationChoices, invitationMoods, letterAudiences, letterChoices, type LetterAudience } from "./invitation-copy";
 import { originalText, replaceText, type Replacement } from "./text-picker-state";
 import s from "./studio.module.css";
 import p from "./text-picker.module.css";
@@ -12,11 +12,13 @@ import p from "./text-picker.module.css";
 type Mood = typeof invitationMoods[number]["value"];
 type Props = { value: string; change: (text: string) => void } & (
   | { field: "invitation"; one: string; two: string }
+  | { field: "letter"; pair: boolean }
   | { field: keyof typeof fieldTexts }
 );
 
 const labels = {
-  invitation: "Обращение к гостям",
+  invitation: "Общий текст приглашения",
+  letter: "Личное письмо",
   dressTitle: "Заголовок дресс-кода",
   dressAnswer: "Ответ о дресс-коде",
   wishes: "Пожелания",
@@ -26,10 +28,11 @@ const labels = {
   thanks: "Благодарность после свадьбы",
 };
 
-function options(props: Props, mood: Mood, catalog: InvitationTemplateOption[]): { text: string; title?: string }[] {
+function options(props: Props, mood: Mood, catalog: InvitationTemplateOption[], audience: LetterAudience): { text: string; title?: string }[] {
   if (props.field === "invitation") {
     return invitationChoices(catalog, mood, props).map(item => ({ title: item.title, text: item.content }));
   }
+  if (props.field === "letter") return letterChoices(mood, audience);
   const collection = fieldTexts[props.field];
   const texts = mood === "all" ? Object.values(collection).flat() : collection[mood];
   return texts.map(text => ({ text }));
@@ -75,6 +78,7 @@ function TextDialog({ source, mood, setMood, onDone }: {
   const dialog = useRef<HTMLDialogElement>(null);
   const id = useId();
   const [catalog, setCatalog] = useState<InvitationTemplateOption[]>([]);
+  const [audience, setAudience] = useState<LetterAudience>(source.field === "letter" && source.pair ? "Для пары" : "На ты");
   const [choice, setChoice] = useState("");
   useEffect(() => {
     const node = dialog.current!;
@@ -100,15 +104,23 @@ function TextDialog({ source, mood, setMood, onDone }: {
     onDone(text);
   }
 
-  const items = options(source, mood, catalog);
+  const items = options(source, mood, catalog, audience);
   const ready = choice && choice !== source.value && items.some(item => item.text === choice);
   return <dialog ref={dialog} className={p.dialog} aria-labelledby={id} onCancel={event => {
     event.preventDefault();
     finish();
   }}>
     <div className={p.top}>
-      <h2 id={id}>Подобрать текст<small>{labels[source.field]}</small></h2>
+      <h2 id={id}>Подобрать текст<small>{source.field === "letter" && source.pair ? "Письмо для пары" : labels[source.field]}</small></h2>
       <button type="button" aria-label="Закрыть без изменений" onClick={() => finish()}><X size={21} aria-hidden/></button>
+      {source.field === "letter" && !source.pair && <label>Обращение
+        <select value={audience} onChange={event => {
+          setAudience(event.currentTarget.value as LetterAudience);
+          setChoice("");
+        }}>
+          {letterAudiences.slice(0, 2).map(item => <option key={item}>{item}</option>)}
+        </select>
+      </label>}
       <label>Тон
         <select value={mood} onChange={event => {
           setMood(event.currentTarget.value as Mood);
@@ -118,7 +130,7 @@ function TextDialog({ source, mood, setMood, onDone }: {
         </select>
       </label>
     </div>
-    <div className={p.list} key={mood} role="radiogroup" aria-label="Варианты текста">
+    <div className={p.list} key={mood+audience} role="radiogroup" aria-label="Варианты текста">
       {source.field === "dressTitle" && <p className={p.hint}>
         Здесь меняется только заголовок. Для подробностей подберите ответ на вопрос «Что надеть на свадьбу?» в разделе «Частые вопросы».
       </p>}

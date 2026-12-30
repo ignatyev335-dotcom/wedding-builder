@@ -11,7 +11,7 @@ registerHooks({
   },
 });
 
-const { invitationChoices, invitationMoods } = await import("./invitation-copy.ts");
+const { invitationChoices, invitationMoods, letterAudiences, letterChoices } = await import("./invitation-copy.ts");
 const tones = invitationMoods.filter(item => item.value !== "all");
 
 test("the five invitation tones work offline without inventing the couple's history", () => {
@@ -20,6 +20,19 @@ test("the five invitation tones work offline without inventing the couple's hist
   ]);
   for (const { content } of invitationChoices([], "all")) {
     assert.doesNotMatch(content, /сотня километров|мы расписались|помните наши|репетируем|мы стали мужем|венчание/i);
+  }
+});
+
+test("letter suggestions match the recipient and never duplicate their salutation", () => {
+  for (const audience of letterAudiences) {
+    const texts = letterChoices("all", audience).map(item => item.text);
+    assert.deepEqual(texts, tones.flatMap(tone => letterChoices(tone.value, audience).map(item => item.text)));
+    assert.equal(new Set(texts).size, 10);
+    for (const text of texts) {
+      assert.doesNotMatch(text, /^(дороги|уважаем)|[{}]|в субботу/i);
+      assert.doesNotMatch(text, audience === "На ты" ? /(?<![а-яё])(вы|вас|вам|вами)(?![а-яё])/i : /(?<![а-яё])(ты|тебе|тебя|тобой)(?![а-яё])/i);
+      assert.ok(text.length <= 220);
+    }
   }
 });
 
