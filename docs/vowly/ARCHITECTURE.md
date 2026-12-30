@@ -52,6 +52,8 @@
 
 `GET /api/mobile/session` → `src/app/api/mobile/session/route.ts` → `getCurrentUser` → выборка только по `userId` текущего владельца. Возвращает идентификатор владельца, признак анонимного сеанса, ID проектов, имена пары, дату и статус. Данные гостя и проверка доступности ссылки остаются в отдельных запросах `/api/wedding-sites/[siteId]/guests` и `/api/wedding-sites/[siteId]/publication-state`. Отсутствие действующего сеанса даёт 401, ошибка сервиса — 503. Проверка с одноразовой PostgreSQL — `tests/mobile-session.postgres.test.mjs`.
 
+[Клиент Android](../../android/README.md) открывает конструктор и вход в WebView. Нативные экраны обращаются к тому же сайту с cookie текущего сеанса. В `android/app/src/main/java/ru/parazovet/app/` за запросы отвечает `Api.kt`, за состояние — `AppModel.kt`. `Vault.kt` разделяет локальные планы по владельцу, `Plan.kt` сопоставляет правки устройства и сайта с общей исходной версией. См. `/api/planning`. Сроки и бюджет общие для аккаунта, гости и проверка новых ответов в `ReplyWorker.kt` относятся к выбранному проекту. Обложки для офлайн-просмотра подготавливает `android/prepare-catalog.mjs`. Веб-сборка не собирает и не подписывает APK.
+
 ## Проверки и выпуск
 
 1. Из корня, с установленными зависимостями: `node --test tests/editor-boundaries.test.mjs tests/studio-flow.test.mjs scripts/editor-save.test.mjs tests/publication.test.mjs tests/guest-link-availability.test.mjs`. Это быстрый контроль границ и доступа, не браузер и не реальная миграция.

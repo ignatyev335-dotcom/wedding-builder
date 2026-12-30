@@ -1,0 +1,10 @@
+<resources>
+    <string name="app_name">Пара зовёт</string>
+    <color name="wine">#982843</color>
+    <style name="ParaTheme" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFAF3</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:colorAccent">@color/wine</item>
+        <item name="android:fontFamily">sans</item>
+    </style>
+</resources>

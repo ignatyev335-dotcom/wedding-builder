@@ -1,0 +1,4 @@
+*.jar binary -working-tree-encoding -eol
+*.cmd text eol=crlf
+*.bat text eol=crlf
+gradlew text eol=lf

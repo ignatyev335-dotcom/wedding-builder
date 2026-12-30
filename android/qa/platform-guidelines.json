@@ -1,0 +1,282 @@
+{
+  "schemaVersion": "0.1.0",
+  "meta": {
+    "productName": "Пара зовёт",
+    "platformMode": "android",
+    "osScope": [
+      "Android API 26+"
+    ],
+    "checkedAt": "2026-12-30",
+    "confidence": "Проверено на эмуляторах. Нужна проверка на физическом телефоне."
+  },
+  "sources": [
+    {
+      "id": "ui",
+      "title": "Проверки Compose",
+      "urlOrPath": "app/src/androidTest/java/ru/parazovet/app/AppTest.kt",
+      "platform": "android",
+      "versionScope": "Пара зовёт 1.0.0, Android 8.0 и новее",
+      "checkedAt": "2026-12-30",
+      "limitations": "Сценарий с анкетами требует локального тестового проекта."
+    },
+    {
+      "id": "api",
+      "title": "Хранение и синхронизация",
+      "urlOrPath": "app/src/main/java/ru/parazovet/app/AppModel.kt",
+      "platform": "android",
+      "versionScope": "Пара зовёт 1.0.0, Android 8.0 и новее",
+      "checkedAt": "2026-12-30",
+      "limitations": "Для входа нужен провайдер WebView и доступ к сайту."
+    },
+    {
+      "id": "system",
+      "title": "Фоновые проверки",
+      "urlOrPath": "app/src/main/java/ru/parazovet/app/ReplyWorker.kt",
+      "platform": "android",
+      "versionScope": "Пара зовёт 1.0.0, Android 8.0 и новее",
+      "checkedAt": "2026-12-30",
+      "limitations": "Фактический интервал назначает Android."
+    },
+    {
+      "id": "view",
+      "title": "Документация Android по WebView",
+      "urlOrPath": "https://developer.android.com/develop/ui/views/layout/webapps/managing-webview",
+      "platform": "android",
+      "versionScope": "Пара зовёт 1.0.0, Android 8.0 и новее",
+      "checkedAt": "2026-12-30",
+      "limitations": "Доступность зависит от прошивки и версии системного компонента."
+    },
+    {
+      "id": "store",
+      "title": "Требования к приложениям RuStore",
+      "urlOrPath": "https://www.rustore.ru/help/developers/publishing-and-verifying-apps/requirement-apps",
+      "platform": "android",
+      "versionScope": "Пара зовёт 1.0.0, Android 8.0 и новее",
+      "checkedAt": "2026-12-30",
+      "limitations": "Итоговое решение принимает модерация."
+    }
+  ],
+  "outcomeParity": [
+    {
+      "id": "plan",
+      "outcome": "Подготовку можно продолжить на телефоне после потери сети.",
+      "iosExpression": "Вне задачи",
+      "androidExpression": "Нативные экраны и локальное хранилище планов.",
+      "differenceReason": "Выпуск для Android через RuStore.",
+      "acceptanceSignal": "Правки доступны после перезапуска, конфликт не заменяет строки без выбора."
+    }
+  ],
+  "rules": [
+    {
+      "id": "layout",
+      "platform": "android",
+      "area": "Навигация",
+      "statement": "Навигация доступна при увеличении шрифта и изменении ширины.",
+      "priority": "high",
+      "sourceIds": [
+        "ui"
+      ],
+      "verification": "Проверить вкладки и системную кнопку назад, увеличить шрифт, выбрать обложку в широком окне."
+    },
+    {
+      "id": "offline",
+      "platform": "android",
+      "area": "Планы",
+      "statement": "Перезапуск без соединения сохраняет локальные изменения и дату.",
+      "priority": "high",
+      "sourceIds": [
+        "api"
+      ],
+      "verification": "Отключить сеть, изменить дело, перезапустить приложение и вернуть сеть."
+    },
+    {
+      "id": "consent",
+      "platform": "android",
+      "area": "Уведомления",
+      "statement": "Разрешение запрашивается по команде. Отказ не закрывает список.",
+      "priority": "high",
+      "sourceIds": [
+        "system"
+      ],
+      "verification": "Проверить отказ, разрешение, ответ гостя, переход и отключение."
+    },
+    {
+      "id": "files",
+      "platform": "android",
+      "area": "Обмен файлами",
+      "statement": "Передача приглашений и файлов остаётся под контролем человека.",
+      "priority": "high",
+      "sourceIds": [
+        "ui"
+      ],
+      "verification": "Открыть файл через системное окно, выгрузить CSV и вызвать меню отправки."
+    },
+    {
+      "id": "web",
+      "platform": "android",
+      "area": "Студия",
+      "statement": "Планировщик сохраняет работоспособность без WebView.",
+      "priority": "high",
+      "sourceIds": [
+        "view"
+      ],
+      "verification": "Проверить переход со страницы шаблонов на устройство без системного браузерного компонента и обратно."
+    },
+    {
+      "id": "assist",
+      "platform": "android",
+      "area": "Доступность",
+      "statement": "Основные действия доступны с TalkBack и экранной клавиатурой.",
+      "priority": "high",
+      "sourceIds": [
+        "ui"
+      ],
+      "verification": "Пройти основные действия с TalkBack на реальном телефоне."
+    },
+    {
+      "id": "review",
+      "platform": "android",
+      "area": "Распространение",
+      "statement": "Использовать проверенный APK с подтверждённой подписью и реальными снимками приложения.",
+      "priority": "high",
+      "sourceIds": [
+        "store"
+      ],
+      "verification": "Пройти загрузку, проверку имени пакета и модерацию владельцем карточки."
+    }
+  ],
+  "checks": [
+    {
+      "id": "check-layout",
+      "ruleIds": [
+        "layout"
+      ],
+      "target": "Навигация",
+      "status": "pass",
+      "evidence": "На 320 dp при 130% видны подписи пяти вкладок. На 1187 dp навигация находится слева, в галерее три колонки.",
+      "owner": "Android",
+      "fix": "Удерживать в регрессионной проверке.",
+      "verification": "Проверить вкладки и системную кнопку назад, увеличить шрифт, выбрать обложку в широком окне."
+    },
+    {
+      "id": "check-offline",
+      "ruleIds": [
+        "offline"
+      ],
+      "target": "Планы",
+      "status": "pass",
+      "evidence": "На API 35 подтверждены сохранение дела и отсчёта, возврат к проекту без ручной перезагрузки и разбор конфликта на двух устройствах.",
+      "owner": "Android",
+      "fix": "Удерживать в регрессионной проверке.",
+      "verification": "Отключить сеть, изменить дело, перезапустить приложение и вернуть сеть."
+    },
+    {
+      "id": "check-consent",
+      "ruleIds": [
+        "consent"
+      ],
+      "target": "Уведомления",
+      "status": "pass",
+      "evidence": "На API 35 после отказа список остался доступен. Тестовый ответ вызвал уведомление без имени гостя, переход открыл обновлённый список. После отключения активных заданий нет.",
+      "owner": "Android",
+      "fix": "Удерживать в регрессионной проверке.",
+      "verification": "Проверить отказ, разрешение, ответ гостя, переход и отключение."
+    },
+    {
+      "id": "check-files",
+      "ruleIds": [
+        "files"
+      ],
+      "target": "Обмен файлами",
+      "status": "pass",
+      "evidence": "На API 35 загружена тестовая фотография в локальный черновик, проверен CSV и открыто меню отправки без передачи ссылки.",
+      "owner": "Android",
+      "fix": "Удерживать в регрессионной проверке.",
+      "verification": "Открыть файл через системное окно, выгрузить CSV и вызвать меню отправки."
+    },
+    {
+      "id": "check-web",
+      "ruleIds": [
+        "web"
+      ],
+      "target": "Студия",
+      "status": "pass",
+      "evidence": "На API 26 воспроизведено отсутствие провайдера и пройдена проверка noWebViewStillAllowsOfflinePlanningAndSafeBack.",
+      "owner": "Android",
+      "fix": "Удерживать в регрессионной проверке.",
+      "verification": "Проверить переход со страницы шаблонов на устройство без системного браузерного компонента и обратно."
+    },
+    {
+      "id": "check-assist",
+      "ruleIds": [
+        "assist"
+      ],
+      "target": "Доступность",
+      "status": "not-tested",
+      "evidence": "",
+      "owner": "Android",
+      "fix": "Проверить до публичного выпуска.",
+      "verification": "Пройти основные действия с TalkBack на реальном телефоне."
+    },
+    {
+      "id": "check-review",
+      "ruleIds": [
+        "review"
+      ],
+      "target": "Распространение",
+      "status": "not-tested",
+      "evidence": "",
+      "owner": "Владелец приложения",
+      "fix": "Проверить до публичного выпуска.",
+      "verification": "Пройти загрузку, проверку имени пакета и модерацию владельцем карточки."
+    }
+  ],
+  "fallbacks": [
+    {
+      "id": "offline",
+      "systemSurface": "Сеть",
+      "deniedOrUnavailableState": "Нет связи",
+      "inAppFallback": "Сохранить планы на устройстве до повторной синхронизации.",
+      "coreValuePreserved": "Дата, дела, смета и обложки"
+    },
+    {
+      "id": "notification",
+      "systemSurface": "Уведомления",
+      "deniedOrUnavailableState": "Разрешение отклонено",
+      "inAppFallback": "Показать ответы в приложении.",
+      "coreValuePreserved": "Контроль состава гостей"
+    },
+    {
+      "id": "browser",
+      "systemSurface": "WebView",
+      "deniedOrUnavailableState": "Компонент отсутствует",
+      "inAppFallback": "Предложить обычный браузер и возврат к планам.",
+      "coreValuePreserved": "Подготовка на телефоне"
+    },
+    {
+      "id": "calendar",
+      "systemSurface": "Календарь",
+      "deniedOrUnavailableState": "Приложение календаря отсутствует",
+      "inAppFallback": "Сообщить об отсутствии, оставить срок внутри задачи.",
+      "coreValuePreserved": "Управление сроками"
+    }
+  ],
+  "deviceTestPlan": [
+    "Проверить вкладки и системную кнопку назад, увеличить шрифт, выбрать обложку в широком окне.",
+    "Отключить сеть, изменить дело, перезапустить приложение и вернуть сеть.",
+    "Проверить отказ, разрешение, ответ гостя, переход и отключение.",
+    "Открыть файл через системное окно, выгрузить CSV и вызвать меню отправки.",
+    "Проверить переход со страницы шаблонов на устройство без системного браузерного компонента и обратно.",
+    "Пройти основные действия с TalkBack на реальном телефоне.",
+    "Пройти загрузку, проверку имени пакета и модерацию владельцем карточки."
+  ],
+  "decision": {
+    "result": "conditional",
+    "conditions": [
+      "Проверить вход по почте и через Яндекс ID на реальном телефоне владельца.",
+      "Проверить TalkBack, выбор фотографий и уведомления при ограничениях фоновой работы.",
+      "Проверить карточку и пройти модерацию в RuStore."
+    ]
+  },
+  "openQuestions": []
+}
