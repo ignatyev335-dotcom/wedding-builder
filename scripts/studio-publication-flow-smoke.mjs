@@ -188,10 +188,25 @@ async function checkSharing(owner, site) {
   assert.equal(await card.locator("a").getAttribute("href"), site.href);
   assert.equal(await card.locator("a svg").count(), 1);
   assert.ok(await card.locator("time").last().innerText().then(text => text.includes("15 июля")));
+  // Printing must keep the same typesetting, including names fitted in JS.
+  const layoutSize = () => card.evaluate(el => [el.offsetWidth, el.offsetHeight]);
+  await owner.setViewportSize({ width: 320, height: 568 });
+  const printButton = owner.getByRole("button", { name: "Печать или PDF", exact: true });
+  await owner.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+  assert.ok(await printButton.evaluate(el => el.getBoundingClientRect().bottom <= window.innerHeight),
+    "No blank scroll area between the card and the print button");
+  const previewSize = await layoutSize();
+  const art = card.locator("[data-print]");
+  assert.ok(await art.evaluate(el => el.offsetHeight > 320), "The illustration occupies the top of the card");
+  assert.ok(await card.evaluate(el => el.getBoundingClientRect().width <= window.innerWidth));
   await owner.emulateMedia({media:"print"});
   assert.ok(await card.isVisible());
+  assert.deepEqual(await layoutSize(), previewSize);
+  assert.ok(await art.evaluate(el => el.offsetHeight > 320));
+  assert.ok(Math.abs(previewSize[0] / previewSize[1] - 148 / 210) < .002);
   assert.equal(await panel.isVisible(), false);
   await owner.emulateMedia({media:"screen"});
+  await owner.setViewportSize({ width: 390, height: 844 });
   await owner.keyboard.press("Escape");
   await card.waitFor({state:"detached"});
   await owner.evaluate(() => sessionStorage.setItem("qa-no-share", "1"));
@@ -371,6 +386,7 @@ async function full() {
   await checkGuest(photoGuest, photoSite, oldPhotoGreeting);
   const portrait = photoGuest.locator("[data-vowly-block=HERO] [data-layer=strip] img");
   await portrait.waitFor();
+  await portrait.evaluate(img => img.decode());
   assert.ok(await portrait.evaluate(img => img.complete && img.naturalWidth > 0));
   await photo.getByTestId("publish-add-photo").click();
   await uploadCover();

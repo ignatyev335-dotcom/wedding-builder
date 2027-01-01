@@ -68,6 +68,13 @@
 .card .poster[data-count="1"][data-long=true] .type{height:min(17cqw,14cqh)}
 .card .poster[data-count="1"] .strip{grid-area:1/2/3/3;margin:0;width:90%}
 .card .arrow{display:none}
+@container kadr (aspect-ratio <= 1) {
+  /* No date in the printed edition: use its space for the second row. */
+  .card .poster[data-count="1"]:not(:has(time)){grid-template-columns:1fr;gap:12cqw}
+  .card .poster[data-count="1"]:not(:has(time)) .names{width:88%;margin:auto}
+  .card .poster[data-count="1"]:not(:has(time)) .type{height:16cqw}
+  .card .poster[data-count="1"]:not(:has(time)) .strip{grid-area:2/1;width:54%;font-size:4.3cqw}
+}
 @container kadr (min-width:760px) {
   .poster{padding:4cqw 9% 5cqw;grid-template-columns:56% 44%}
   .hero .poster[data-long=false]:not([data-count="0"]) .type{height:16cqw}

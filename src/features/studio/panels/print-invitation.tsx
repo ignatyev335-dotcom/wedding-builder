@@ -28,6 +28,7 @@ export function PrintInvitation(props: Props) {
 
 function Preview({ url, privateLink, dismiss }: Props & { dismiss: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
+  const paper = useRef<HTMLElement>(null);
   const [preparing, setPreparing] = useState(false);
   const state = useWeddingStore();
   const { weddingDate, ceremonyTime, partnerOneName: first, partnerTwoName: second } = state;
@@ -40,8 +41,18 @@ function Preview({ url, privateLink, dismiss }: Props & { dismiss: () => void })
   }).replace(/ г\.$/, "");
   useLayoutEffect(() => {
     const node = dialog.current;
-    node?.showModal();
-    return () => node?.close();
+    const page = paper.current;
+    const frame = page?.parentElement;
+    if (!node || !page || !frame) return;
+    node.showModal();
+    // Fit a single A5 layout to the dialog. Names are sized on the final sheet.
+    const fit = () => {
+      page.style.setProperty("--fit", String(frame.clientWidth / page.offsetWidth));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(frame);
+    return () => { observer.disconnect(); node.close(); };
   }, []);
 
   async function print() {
@@ -62,27 +73,27 @@ function Preview({ url, privateLink, dismiss }: Props & { dismiss: () => void })
       <button type="button" onClick={dismiss} aria-label="Закрыть"><X size={20} aria-hidden /></button>
     </header>
     <div className={s.frame}>
-      <article className={s.paper} data-testid="print-card" aria-label={first + " и " + second}>
-        <p className={s.kicker}>Приглашение на свадьбу</p>
-        <div className={s.art}>
-          <CollectionCard slug={slug} cover={{ first, second, date: "" }} />
-        </div>
-        <div className={s.details}>
-          <div>
-            <time dateTime={weddingDate}>{day}{ceremonyTime && " · " + ceremonyTime.slice(0,5)}</time>
-            {place && place.length <= 110 && <p>{place}</p>}
-            <small>Подробности свадьбы по QR-коду</small>
+      <div className={s.fit}>
+        <article ref={paper} className={s.paper} data-testid="print-card" aria-label={first + " и " + second}>
+          <div className={s.art}>
+            <CollectionCard slug={slug} cover={{ first, second, date: "" }} />
           </div>
-          <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Открыть приглашение">
-            <QRCodeSVG value={url} size={160} level="Q" marginSize={4} fgColor="#20241e" />
-          </a>
-        </div>
-      </article>
+          <div className={s.details}>
+            <div>
+              <time dateTime={weddingDate}>{day}{ceremonyTime && " · " + ceremonyTime.slice(0,5)}</time>
+              {place && <p className={place.length > 130 ? s.long : undefined}>{place}</p>}
+              <small>Откройте приглашение по QR-коду</small>
+            </div>
+            <a href={url} target="_blank" rel="noopener noreferrer" aria-label="Открыть приглашение">
+              <QRCodeSVG value={url} size={160} level="Q" marginSize={4} fgColor="#20241e" />
+            </a>
+          </div>
+        </article>
+      </div>
     </div>
     <footer>
       <p>Формат А5. В меню печати можно выбрать принтер или сохранить PDF.
-        {privateLink && " PIN на открытке не указан. Сообщите его отдельно."}
-        {place.length > 110 && " Длинный адрес останется в приглашении по QR-коду."}</p>
+        {privateLink && " PIN на открытке не указан. Сообщите его отдельно."}</p>
       <button type="button" onClick={() => void print()} disabled={preparing}>
         <Printer size={18} aria-hidden />{preparing ? "Готовим открытку…" : "Печать или PDF"}
       </button>

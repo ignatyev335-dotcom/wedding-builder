@@ -23,30 +23,46 @@
 .dialog button:hover { filter:brightness(.93); }
 .dialog p { margin:0; }
 .dialog footer p { font-size:13px; color:#655c56; text-wrap:pretty; }
-.frame { background:#ede9e2; padding:14px; }
+.frame { background:#ede9e2; padding:14px; overflow:clip; }
+.fit { width:min(100%, max(204px, 41dvh)); aspect-ratio:148/210; margin:auto; }
 .paper {
-  box-sizing:border-box; container-type:inline-size; width:min(100%, max(245px, 42dvh));
-  aspect-ratio:148/210; margin:auto; color:#332920; background:#fffcf5;
+  box-sizing:border-box; container-type:inline-size; width:148mm; height:210mm;
+  display:grid; grid-template-rows:minmax(0, 1fr) auto; grid-template-columns:100%;
+  color:#332920; background:#fffcf5;
   box-shadow:0 6px 15px #52351017, 0 1px 3px #52351024;
   font-family:Georgia,"Times New Roman",serif;
+  transform-origin:top left; transform:scale(var(--fit, 1));
+  -webkit-text-size-adjust:100%;
 }
-.kicker { text-align:center; font-size:3cqw; line-height:12cqw; text-transform:uppercase; letter-spacing:.2em; }
-.art { width:66cqw; height:94cqw; margin:auto; }
+.art { min-height:0; place-self:stretch center; aspect-ratio:66/94; margin-top:5cqw; }
 .details {
-  margin:4cqw 6cqw 0; border-top:1px solid #c5b69f; padding-top:2cqw;
-  display:grid; grid-template-columns:1fr 25cqw; gap:2cqw; align-items:center;
+  margin:4cqw 6cqw 5cqw; border-top:1px solid #c5b69f; padding-top:2cqw;
+  display:grid; grid-template-columns:minmax(0, 1fr) 25cqw; gap:2cqw; align-items:center;
 }
 .details time { display:block; font-size:4.65cqw; line-height:1.1; }
-.details p { margin:1.8cqw 0 0; font-size:3.1cqw; line-height:1.15; overflow-wrap:anywhere; }
+.details p { margin:1.8cqw 0 0; font-size:3.1cqw; line-height:1.2; overflow-wrap:anywhere; hyphens:none; }
+.details p.long { font-size:2.5cqw; }
 .details small { display:block; color:#64503e; margin-top:1.7cqw; font-size:2.9cqw; }
 .details svg { display:block; width:100%; height:auto; }
+
+@media screen {
+  .fit { position:relative; }
+  .paper { position:absolute; inset:0 auto auto 0; }
+}
+@media screen and (max-height:640px) {
+  .dialog header { padding:6px 12px; }
+  .dialog h2 { font-size:16px; }
+  .frame { padding-block:9px; }
+  .dialog footer { padding-top:10px; gap:8px; }
+}
 
 @page wedding-card { size:148mm 210mm; margin:0; }
 @media print {
   :global(body):has(> .dialog[open]) > :not(.dialog), .dialog header, .dialog footer, .dialog::backdrop { display:none !important; }
-  :global(body):has(> .dialog[open]), .dialog[open], .frame, .paper {
+  :global(body):has(> .dialog[open]), .dialog[open], .frame, .fit {
     page:wedding-card; position:static; inset:auto; display:block; margin:0; padding:0;
     width:148mm; height:210mm; max-width:none; max-height:none; overflow:hidden;
     box-shadow:none; border:0; border-radius:0; print-color-adjust:exact; -webkit-print-color-adjust:exact;
   }
+  .paper { transform:none; box-shadow:none; }
 }
