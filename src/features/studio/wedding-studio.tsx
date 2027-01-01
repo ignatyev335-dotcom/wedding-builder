@@ -35,6 +35,7 @@ import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover
 import { fixedSlug, rendererFor } from "@/invitations/registry";
 import { GalleryEditor, type GallerySelection } from "@/invitations/gallery-frame";
 import { initialScreen, nextScreen, destination, steps, type Screen, type Target } from "./workflow";
+import { InstallTip } from "./install-tip";
 import { useSession } from "./use-session";
 import { Wordmark } from "@/features/landing/site-header";
 import { desktopWidth } from "@/invitations/presets";
@@ -409,6 +410,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
                       </> : <AfterWedding onPreview={button => openPreview(afterChapter, button)}/>}
                     </div>
                   )}
+                {!visualPreview && <InstallTip anonymous={anonymous} visible={tab === "publish" && published}/>}
               </div>
             </div>
             {next && !expanded && (!tool || next.screen.step==="publish") && <div className={a.footer}>

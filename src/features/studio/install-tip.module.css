@@ -1,33 +1,40 @@
 .tip {
-  position: fixed;
-  z-index: 45;
-  inset-inline: max(12px,env(safe-area-inset-left)) max(12px,env(safe-area-inset-right));
-  bottom: calc(12px + env(safe-area-inset-bottom));
-  margin-inline: auto;
-  max-width: 410px;
-  max-height: 65dvh;
-  overflow: auto;
-  padding: 18px;
+  position: relative;
+  margin-top: 12px;
+  min-width: 0;
+  padding: 14px;
+  overflow-wrap: anywhere;
   color: var(--pz-ink);
-  background: #fffdf8;
-  border: 1px solid #d3dbd8;
-  border-radius: 22px;
-  box-shadow: 0 10px 38px #192e3230;
-  font: 400 14px/1.45 var(--studio-sans);
+  background: var(--pz-surface);
+  border: 1px solid var(--pz-line);
+  border-radius: var(--pz-radius);
+  font: 400 14px/1.45 var(--pz-sans);
 }
-.tip strong { display: block; padding-right: 28px; font-size: 17px; line-height: 1.25; }
+.tip strong { display: block; font-size: 16px; font-weight: 550; line-height: 1.25; }
+.tip > strong { padding-right: 30px; }
+.open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: calc(100% - 32px);
+  text-align: left;
+  background: none;
+  padding: 0;
+  color: var(--pz-accent);
+}
+.icon {
+  background: var(--pz-accent) url("/studio-192.png?v=2") center / cover;
+  flex: 0 0 40px;
+  height: 40px;
+  border-radius: 11px;
+}
+.open small { display: block; margin-top: 3px; color: var(--pz-muted); font-size: 13px; }
 .tip p { margin: 8px 0 0; }
 .tip svg { vertical-align: middle; }
-.tip button { min-height: 44px; border: 0; font: inherit; }
-.close { position: absolute; top: 5px; right: 4px; width: 44px; color: inherit; background: transparent; }
-.action { margin-top: 14px; width: 100%; color: white; background: var(--pz-accent); border-radius: 24px; }
-:global(body:has([data-vowly-studio])) .tip { bottom: calc(82px + env(safe-area-inset-bottom)); }
-:global(body:has([data-studio-next])) .tip {
-  bottom: calc(142px + env(safe-area-inset-bottom));
-  max-height: calc(100dvh - 222px - env(safe-area-inset-bottom));
-}
-:global(body:has(.cookie-banner, dialog[open], [role="dialog"], input:focus, textarea:focus, [contenteditable]:focus, [data-vowly-studio][data-full="true"])) .tip { display: none; }
-@media (display-mode: standalone), (max-height: 440px) {
+.tip button { min-height: 44px; cursor: pointer; border: 0; font: inherit; }
+.close { position: absolute; top: 5px; right: 4px; width: 44px; color: var(--pz-muted); background: transparent; }
+.action { width: 100%; color: white; background: var(--pz-accent); border-radius: var(--pz-button); }
+@media (display-mode: standalone) {
   .tip { display: none; }
 }
 .example {
@@ -38,9 +45,9 @@
   padding:12px;
   border:1px solid var(--pz-line);
   border-radius:14px;
-  background:white;
+  background:var(--pz-bg);
 }
 .example svg { flex:none; color:var(--pz-accent); }
 .example span { margin-left:auto; white-space:nowrap; font-size:12px; }
-.controls { display:grid; grid-template-columns:1fr 2fr; align-items:end; gap:8px; }
-.controls button:first-child { color:inherit; border-radius:24px; background:transparent; border:1px solid var(--pz-line); }
+.controls { display:grid; margin-top:14px; grid-template-columns:minmax(76px,1fr) 2fr; align-items:end; gap:8px; }
+.controls button:first-child { color:inherit; border-radius:var(--pz-button); background:transparent; border:1px solid var(--pz-line); }

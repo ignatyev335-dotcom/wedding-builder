@@ -8,8 +8,9 @@ type InstallEvent = Event & { prompt(): Promise<unknown> };
 const key = "parazovet:install-after";
 let dismissed = false;
 
-export function InstallTip({ anonymous }: { anonymous: boolean }) {
+export function InstallTip({ anonymous, visible = true }: { anonymous: boolean; visible?: boolean }) {
   const request = useRef<InstallEvent | null>(null);
+  const next = useRef<HTMLButtonElement>(null);
   const [platform, setPlatform] = useState<"ios" | "android" | null>(null);
   const [step, setStep] = useState(0);
 
@@ -33,27 +34,32 @@ export function InstallTip({ anonymous }: { anonymous: boolean }) {
       event.preventDefault();
       request.current = event as InstallEvent;
     }
-    const timer = window.setTimeout(() => {
+    // Capture Android’s one-shot event while the couple is still editing.
+    const frame = window.requestAnimationFrame(() => {
       if (!dismissed && !mode.matches) setPlatform(ios ? "ios" : "android");
-    }, 5500);
+    });
     window.addEventListener("beforeinstallprompt", capture);
     window.addEventListener("appinstalled", close);
     mode.addEventListener("change", close);
     return () => {
-      window.clearTimeout(timer);
+      window.cancelAnimationFrame(frame);
       window.removeEventListener("beforeinstallprompt", capture);
       window.removeEventListener("appinstalled", close);
       mode.removeEventListener("change", close);
     };
   }, []);
 
-  if (!platform) return null;
+  if (!visible || !platform) return null;
+  function showStep(value: number) {
+    setStep(value);
+    window.requestAnimationFrame(() => next.current?.focus());
+  }
   async function install() {
     const event = request.current;
-    if (!event) return setStep(1);
+    if (!event) return showStep(1);
     request.current = null;
     try { await event.prompt(); close(); }
-    catch { setStep(1); }
+    catch { showStep(1); }
   }
 
   const ios = platform === "ios";
@@ -70,8 +76,15 @@ export function InstallTip({ anonymous }: { anonymous: boolean }) {
 
   return <aside className={s.tip} aria-label="Добавить на экран Домой">
     <button className={s.close} type="button" aria-label="Закрыть подсказку" onClick={close}><X size={20}/></button>
-    <strong>Пара зовёт на экране «Домой»</strong>
-    {step > 0 ? <>
+    {step === 0 ? (
+      <button className={s.open} ref={next} type="button" onClick={install}>
+        <span aria-hidden className={s.icon}/>
+        <span><strong>{ios ? "На экран «Домой»" : "На главный экран"}</strong>
+          <small>{anonymous ? "Сначала сохраните проект в аккаунте" : "Быстрый доступ к ответам гостей"}</small>
+        </span>
+      </button>
+    ) : <>
+      <strong>Как добавить ярлык</strong>
       <div aria-live="polite" aria-atomic="true">
         <div className={s.example}><Icon size={24} aria-hidden="true"/><b>{label}</b>
           <span>{step} / {steps.length}</span>
@@ -79,15 +92,11 @@ export function InstallTip({ anonymous }: { anonymous: boolean }) {
         <p>{detail}</p>
       </div>
       <div className={s.controls}>
-        <button type="button" onClick={() => setStep(step - 1)}>Назад</button>
-        <button className={s.action} type="button" onClick={() => step === steps.length ? close() : setStep(step + 1)}>
+        <button type="button" onClick={() => showStep(step - 1)}>Назад</button>
+        <button ref={next} className={s.action} type="button" onClick={() => step === steps.length ? close() : showStep(step + 1)}>
           {step === steps.length ? "Понятно" : "Далее"}
         </button>
       </div>
-    </> : <>
-      <p>Открывайте приглашения и ответы гостей одним касанием.</p>
-      {anonymous && <p>Сначала привяжите черновик к аккаунту в личном кабинете. Ярлык не сохраняет доступ.</p>}
-      <button className={s.action} type="button" onClick={install}>{platform === "ios" ? "Как добавить" : "Добавить на экран"}</button>
     </>}
   </aside>;
 }

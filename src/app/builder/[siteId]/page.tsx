@@ -1,5 +1,4 @@
 import { installMetadata } from "@/features/studio/install";
-import { InstallTip } from "@/features/studio/install-tip";
 import { notFound, redirect } from "next/navigation";
 
 import { getWeddingBuilderData } from "@/features/constructor/server/get-wedding-builder-data";
@@ -50,14 +49,11 @@ export default async function BuilderPage({ params, searchParams }: Props) {
       data.templateLayouts={...data.templateLayouts,[key]:item.layout};
   }
 
-  return <>
-    <InstallTip anonymous={user.provider === "ANONYMOUS"} />
-    <StudioCollection covers={collectionCovers(catalogue)}>
+  return <StudioCollection covers={collectionCovers(catalogue)}>
     <WeddingStudio key={siteId} anonymous={user.provider === "ANONYMOUS"} initialData={data} initialTab={page}
       initialDesign={studioDesignSection(section,page)}
       initialGuestSection={page === "guests" ? studioGuestSection(section) : undefined}
       initialGallery={page === "media" && section === "gallery"}
       copy={studioCopy(visual?.constructor)} initialPublication={publication} />
-    </StudioCollection>
-  </>;
+  </StudioCollection>;
 }

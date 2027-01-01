@@ -259,7 +259,7 @@ function publicationStage(site: Project, state: Publication): PublicationStage {
   return state.hasUnpublishedChanges ? "dirty" : "clean";
 }
 
-function ProjectOverview({ site, publication }: { site: Project; publication: Publication }) {
+function ProjectOverview({ site, publication, guest }: { site: Project; publication: Publication; guest: boolean }) {
   const edition = site.theme==="EDITORIAL" && parseSiteExtras(site.data?.customContent ?? null).photoComposer?.edition;
   const slug = fixedSlug(edition || undefined);
   const theme = editorialThemes.find(item => slug ? item.slug===slug : item.code===site.theme);
@@ -289,6 +289,7 @@ function ProjectOverview({ site, publication }: { site: Project; publication: Pu
           premiumLocked={publication?.premiumLocked ?? false}
           coverRequired={publication?.coverRequired ?? false} />
       </section>
+      <InstallTip anonymous={guest}/>
     </div>
   );
 }
@@ -351,7 +352,6 @@ export default async function DashboardPage({ searchParams }: {
   const report = active && guestSummary(active.guests);
   return (
     <main className={shell.page} data-testid="studio-dashboard" data-account-layout="atelier-ledger">
-      <InstallTip anonymous={guest && sites.length > 0} />
       <header className={shell.mast}>
         <Link href="/" className={shell.wordmark} aria-label="Пара зовёт, на главную"><Wordmark /></Link>
         <div className={shell.identity}>
@@ -382,7 +382,7 @@ export default async function DashboardPage({ searchParams }: {
           <a href="#planning">Подготовка <ChevronDown size={16} aria-hidden /></a>
         </nav>}
         <div className={shell.workspace} id="overview" tabIndex={-1} data-account-overview={active?.id}>
-          {active ? <ProjectOverview site={active} publication={publication} /> : <FirstProject guest={guest} next={next} />}
+          {active ? <ProjectOverview site={active} publication={publication} guest={guest} /> : <FirstProject guest={guest} next={next} />}
           <PlanningShelf key={"planning:" + active?.id} project={active && active.status !== "ARCHIVED" && report ? {
             id: active.id, accepted: report.stats.accepted, forms: report.parties.length, transfer: report.transfer,
             meals: report.stats.accepted - report.noMeal, drinks: report.parties.length - report.noDrink,
