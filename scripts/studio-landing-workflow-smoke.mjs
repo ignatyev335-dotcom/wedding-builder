@@ -14,15 +14,24 @@ try {
       return route.abort();
     });
     page.setDefaultTimeout(45000);
-    await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v1","no"));
+    await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v2","no"));
     await page.goto(origin.href, { waitUntil: "domcontentloaded" });
     const header = page.locator(".atelier header");
-    assert.equal(await header.locator("nav").getByText("Инструменты").getAttribute("href"), "/tools");
+    assert.equal(await header.locator("nav a").filter({hasText:"Инструменты"}).getAttribute("href"), "/tools");
     const account = header.getByRole("link", {name:"Личный кабинет"});
     assert.equal(await account.getAttribute("href"), "/dashboard");
     assert.equal((await account.innerText()).trim(), "Личный кабинет");
     assert.ok((await account.boundingBox()).height >= 44);
+    await page.waitForFunction(() => !document.querySelector("#trial button").disabled);
+    if (viewport.width < 850) {
+      const menu = header.getByRole("button", { name: "Меню" });
+      await menu.click();
+      await page.keyboard.press("Escape");
+      await header.locator('[aria-expanded="false"]').waitFor();
+      assert.equal(await menu.evaluate(button => button === document.activeElement), true);
+    }
     const trial = page.locator("#trial");
+    assert.match(await trial.locator(".day").innerText(), /Выберите дату/);
     const closing = page.locator(".last");
     assert.match(await closing.innerText(), /Ваша свадьба/);
     await closing.getByRole("button").click();
@@ -31,16 +40,30 @@ try {
     await names.first().fill("Лада");
     assert.match(await closing.innerText(), /Ваша свадьба/);
     await names.last().fill("Глеб");
-    assert.equal(await closing.locator("span").count(), 0, "sample date leaked");
+    assert.equal(await closing.locator("time").count(), 0, "sample date leaked");
     await trial.getByLabel("Дата свадьбы").fill("2031-07-14");
     assert.equal(await page.locator("main .paper").count(), 1);
     assert.equal(await page.locator("#designs").count(), 0);
-    assert.match(await page.locator(".scene").textContent(), /Ладаи Глеб/);
+    assert.match(await page.locator(".scene").textContent(), /ЛадаиГлеб/);
     assert.match(await closing.innerText(), /14 июля 2031/);
     await names.last().fill(" ");
     assert.match(await closing.innerText(), /Ваша свадьба/);
     await names.last().fill("Глеб");
 
+    await names.first().fill("Константин-Владислав");
+    await names.last().fill("Екатерина-Александра");
+    await page.evaluate(() => document.fonts.ready);
+    for (const size of [viewport.width > 600 ? 320 : 1000, viewport.width]) {
+      await page.setViewportSize({...viewport, width: size});
+      await page.waitForFunction(() => {
+        const signatures = document.querySelectorAll(".signatures");
+        return signatures.length === 2 && [...signatures].every(label =>
+          label.children[1]?.textContent === "и" && label.scrollWidth <= label.clientWidth + 1);
+      });
+    }
+    assert.ok(await names.evaluateAll(inputs => inputs.every(field => field.scrollWidth <= field.clientWidth + 2)));
+    await names.first().fill("Лада");
+    await names.last().fill("Глеб");
     const rail = page.locator("#templates .posters");
     await page.getByRole("button", {name:"Следующие приглашения"}).click();
     await page.waitForFunction(() => document.querySelector("#templates .posters").scrollLeft > 10);
@@ -55,7 +78,7 @@ try {
     assert.equal(await rail.locator("[data-print] [data-invitation-cover]").count(), demos.length);
     const art = await rail.locator("img").evaluateAll(images => images.map(img => img.getAttribute("src")));
     assert.ok(art.length > 0);
-    for (const src of art) assert.match(src, /^\/invitations\/[a-z-]+\/(pavilion|brooch|bands|camera|lacquer|arm|river|volga)\.webp$/);
+    for (const src of art) assert.match(src, /^\/invitations\/[a-z-]+\/(pavilion|brooch|bands|camera|lacquer|arm|river|volga|dance)\.webp$/);
     await page.getByRole("button", {name:"Да, приду"}).click();
     await page.getByRole("button", {name:"Отправить ответ"}).click();
     assert.match(await page.locator("#how").getByRole("status").textContent(), /Придёт.*Рыба.*Нужен трансфер/);
@@ -69,6 +92,20 @@ try {
     assert.equal(tools.size, 12);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
+    if (viewport.width === 1440) {
+      // A restricted browser must still have a visible way to start.
+      await page.setViewportSize({ ...viewport, width: 851 });
+      await page.evaluate(() => {
+        Object.defineProperty(window.sessionStorage, "setItem", { configurable: true, value() { throw new Error("blocked"); } });
+      });
+      await trial.getByRole("button").click();
+      const direct = trial.getByRole("alert").getByRole("link");
+      await direct.waitFor();
+      assert.equal(await direct.getAttribute("href"), "/create");
+      assert.ok(await direct.evaluate(a => a.getBoundingClientRect().bottom <= a.closest("main").getBoundingClientRect().bottom));
+      await page.evaluate(() => { delete window.sessionStorage.setItem; });
+      await page.setViewportSize(viewport);
+    }
     await (viewport.width === 320 ? trial : closing).getByRole("button").click();
     await page.waitForFunction(() => document.querySelector('input[name="partnerOneName"]')?.value === "Лада");
     assert.equal(await page.locator('input[name="partnerTwoName"]').inputValue(), "Глеб");
@@ -78,6 +115,25 @@ try {
     assert.equal(await page.locator('input[name="acceptedTerms"]').isChecked(), false);
     assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);
     assert.deepEqual(unexpected, [], "preview and transfer must not create invitations");
+    await page.goto(origin.href, { waitUntil: "domcontentloaded" });
+    await trial.getByRole("button").waitFor();
+    await page.waitForFunction(() => !document.querySelector("#trial button").disabled);
+    await names.first().fill("Лада");
+    await names.last().fill("Глеб");
+    await trial.getByLabel("Дата свадьбы").fill("2031-07-14");
+    await rail.locator('a[href="/demo/gorko"]').click();
+    await page.waitForURL(/\/demo\/gorko$/);
+    await page.locator('[data-invitation-ready="true"]').first().waitFor({ state: "attached" });
+    assert.doesNotMatch(decodeURIComponent(page.url()), /Лада|Глеб|2031-07-14/);
+    await page.getByRole("link", { name: "После свадьбы", exact: true }).click();
+    await page.waitForURL(/\/after-wedding$/);
+    await page.locator('header a[href^="/create?"]').click();
+    await page.waitForFunction(() => document.querySelector('input[name="partnerOneName"]')?.value === "Лада");
+    assert.equal(await page.locator('input[name="partnerTwoName"]').inputValue(), "Глеб");
+    assert.equal(await page.locator('input[name="weddingDate"]').inputValue(), "2031-07-14");
+    assert.equal(await page.locator('input[name="acceptedTerms"]').isChecked(), false);
+    assert.equal(new URL(page.url()).search, "?theme=gorko");
+    assert.deepEqual(unexpected, [], "selecting a demo must not submit or send form data");
     await page.close();
   }
 } finally {

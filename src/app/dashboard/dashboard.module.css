@@ -45,15 +45,25 @@
 .state[data-account-status="ARCHIVED"] { color: var(--pz-muted); }
 .feature > h2 {
   grid-area: title;
+  container-type: inline-size;
   font: 540 clamp(26px, 8cqi, 40px)/1.08 var(--pz-sans);
   letter-spacing: -.055em;
   text-wrap: balance;
   hyphens: none;
   overflow-wrap: anywhere;
 }
-.feature > h2 i {
+.couple {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: max-content;
+  justify-items: center;
+  white-space: nowrap;
+}
+.couple > span { display: block; width: max-content; }
+.feature > h2[data-long=true] .couple { font-size: min(1em, 8.8cqi); }
+.feature > h2 .and {
   color: var(--pz-accent);
-  font: italic 400 1.05em/1 var(--pz-italic);
+  font: italic 400 .8em/1 var(--pz-italic);
 }
 .date { grid-area: date; gap: 4px 16px; }
 .date time { color: var(--pz-ink); font-weight: 500; }
@@ -264,6 +274,14 @@
 .roster span { color: var(--pz-muted); font-size: 14px; }
 .preferences .replies { margin-top: 4px; padding-top: 0; border-top: 0; }
 
+@container (width < 620px) {
+  .feature:has(h2[data-long=true]) {
+    grid-template-areas: "labels print" "title title" "date date" "actions actions";
+  }
+  .feature:has(h2[data-long=true]) .labels { display:grid; gap:6px; }
+  .feature:has(h2[data-long=true]) .print { max-width:76px; }
+  .feature > h2[data-long=true] .couple { justify-content: center; }
+}
 @container (max-width: 375px) {
   .actionRow svg, .settings > summary small, .emptyIcon { display: none; }
   .actionRow a { padding-inline: 4px; font-size: 14px; }
@@ -292,7 +310,13 @@
   }
   .print { max-width: 192px; }
   .labels { justify-content: start; gap: 16px; }
-  .feature > h2 { font-size: clamp(40px, 5.5cqi, 56px); }
+  .feature > h2 { font-size: clamp(38px, 5cqi, 52px); }
+  .feature > h2:not([data-long=true]) .couple {
+    display: flex;
+    align-items: baseline;
+    gap: .2em;
+    font-size: clamp(31px, 8cqi, 52px);
+  }
   .actionRow { gap: 12px; }
 }
 @container (min-width: 768px) {

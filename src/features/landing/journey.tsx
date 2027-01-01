@@ -2,6 +2,7 @@ import Link from 'next/link'
 import Image from 'next/image'
 import {useRef, useState} from 'react'
 import {CollectionCard} from '@/invitations/collection-card'
+import {Names} from '@/invitations/interactive-scenes'
 import type {DemoCover} from '@/features/onboarding/lib/demo-content'
 import {ArrowRight,ArrowUpRight,ArrowLeft,Check,Plus,LockKeyhole,Download,Users,CalendarDays,Wallet,Utensils,Palette,Bus,Camera,ClipboardCheck,CakeSlice,GlassWater,Landmark,Receipt} from 'lucide-react'
 export type Poster={name:string;slug:string;cover:DemoCover}
@@ -17,7 +18,7 @@ const questions=[
   ['Можно закрыть приглашение от посторонних?', 'Да. По умолчанию достаточно ссылки. Для закрытой свадьбы включите PIN и сообщите его гостям отдельно. Ответы гостей на странице не публикуются.'],
   ['Как отправить приглашение тем, кто не пользуется мессенджерами?', 'Напечатайте QR-код со ссылкой на бумажной открытке. Гость наведёт камеру телефона и откроет ваш свадебный сайт.']
 ]
-function Gallery({covers}:{covers:Poster[]}){
+function Gallery({covers,onDemo}:{covers:Poster[];onDemo:(slug:string)=>void}){
   const [all,setAll]=useState(false)
   const rail=useRef<HTMLDivElement>(null)
   function rotate(direction:number) {
@@ -37,18 +38,18 @@ function Gallery({covers}:{covers:Poster[]}){
     <p>Откройте образец и посмотрите приглашение глазами гостя. Свои фотографии и музыку вы добавите в редакторе.</p>
     <div ref={rail} className={'posters '+(all?'all':'')}>
       {covers.map(({name,slug,cover})=>
-        <a key={slug} href={'/demo/'+slug} target="_blank" rel="noopener">
+        <Link key={slug} href={'/demo/'+slug} prefetch={false} onNavigate={()=>onDemo(slug)}>
           <div className="poster-cover" aria-hidden="true">
             <CollectionCard slug={slug} cover={cover}/>
           </div>
           <span>{name}<ArrowUpRight/></span>
-        </a>)}
+        </Link>)}
     </div>
     <button className="under" aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Свернуть коллекцию':'Вся коллекция · '+covers.length} <Plus/></button>
   </section>
 }
 
-function Inside(){
+function Inside({onDemo}:{onDemo:(slug:string)=>void}){
   const [chapter,choose]=useState(0)
   const [photo,turn]=useState(0)
   const photos=['walk','pier','hands']
@@ -61,7 +62,7 @@ function Inside(){
     <div><h2>От вашей истории<br/><em>до дресс-кода</em></h2>
       <div className="categories">{chapters.map(([name],i)=><button key={name} onClick={()=>choose(i)} aria-pressed={i===chapter}>{name}</button>)}</div>
       <p>{chapters[chapter][1]}</p>
-      <a className="under" href={'/demo/golubaya-gortenziya'} target="_blank" rel="noopener">Открыть приглашение <ArrowUpRight/></a>
+      <Link className="under" href="/demo/golubaya-gortenziya" prefetch={false} onNavigate={()=>onDemo('golubaya-gortenziya')}>Открыть приглашение <ArrowUpRight/></Link>
     </div>
     <figure aria-live="polite">
       {chapter===0?<><Image unoptimized width={720} height={720} loading="lazy" src={'/atelier/'+photos[photo]+'.webp'} alt="Прогулка пары в саду"/>
@@ -128,28 +129,28 @@ function Tools(){
       <Link className="under" href="/tools" prefetch={false}>Все инструменты <ArrowUpRight/></Link>
     </div>
     <div><div className="categories">{plans.map(([title],i)=><button key={title} aria-pressed={i===current} onClick={()=>select(i)}>{title}</button>)}</div>
-      {plans[current][1].map(([label,slug,Icon])=><a key={slug} href={'/tools/'+slug}><Icon/>{label}<ArrowUpRight/></a>)}
+      {plans[current][1].map(([label,slug,Icon])=><Link key={slug} href={'/tools/'+slug} prefetch={false}><Icon/>{label}<ArrowUpRight/></Link>)}
     </div>
   </section>
 }
 
-export function Journey({ready,date,names,hasDate,onStart,covers}:{ready:boolean;date:string;names:string[]|null;hasDate:boolean;onStart:()=>void;covers:Poster[]}){
+export function Journey({ready,date,names,hasDate,onStart,covers,onDemo}:{onDemo:(slug:string)=>void;ready:boolean;date:string;names:string[]|null;hasDate:boolean;onStart:()=>void;covers:Poster[]}){
   return <div className="journey">
-    <Gallery covers={covers}/>
-    <Inside/>
+    <Gallery covers={covers} onDemo={onDemo}/>
+    <Inside onDemo={onDemo}/>
     <Replies/>
     <Schedule date={date}/>
     <Tools/>
     <section className="album" id="after" data-product-section="after"><Image unoptimized width={720} height={720} loading="lazy" src="/atelier/album.webp" alt="Молодожёны на прогулке у озера"/>
       <div><h2>Спасибо, что<br/><em>были рядом</em></h2>
       <p>Когда фотографии будут готовы, добавьте пару тёплых слов и ссылку на альбом. Гостям достаточно снова открыть приглашение.</p>
-      <a className="under" target="_blank" rel="noopener" href={'/demo/in-frame/after-wedding'}>Посмотреть пример <ArrowUpRight/></a></div>
+      <Link className="under" href="/demo/in-frame/after-wedding" prefetch={false} onNavigate={()=>onDemo('in-frame')}>Посмотреть пример <ArrowUpRight/></Link></div>
     </section>
     <section className="faq wrap" id="faq" data-product-section="faq"><h2>Частые <em>вопросы</em></h2>
       <div>{questions.map(([q,a])=><details key={q}><summary>{q}<Plus/></summary><p>{a}</p></details>)}</div>
     </section>
     <section className="last">
-      {names ? <><div>{names[0]} <i>и</i> {names[1]}</div>{hasDate && <span>{date}</span>}</>
+      {names ? <><Names s={{names:'signatures',and:'and'}} couple={[names[0],names[1]]}/>{hasDate && <time>{date}</time>}</>
         : <h2>Ваша свадьба<br/><em>начинается здесь</em></h2>}
       {names && hasDate
         ? <button form="trial" className="cta">Создать приглашение бесплатно <ArrowRight/></button>

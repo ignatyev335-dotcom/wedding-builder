@@ -2,6 +2,7 @@
 
 import { MenuLabel } from "@/features/search/menu-label";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { Menu, UserRound, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import s from "./site-header.module.css";
@@ -20,6 +21,7 @@ export function Wordmark() {
 export function SiteHeader({ compact = false, start = {href:"/create"} }: {
   compact?: boolean; start?: {href:string; onClick?:React.MouseEventHandler<HTMLAnchorElement>};
 }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const mast = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
@@ -48,7 +50,7 @@ export function SiteHeader({ compact = false, start = {href:"/create"} }: {
   return <header className={s.mast} data-compact={compact} ref={mast} onClick={event => {
     if ((event.target as Element).closest("a")) setOpen(false);
   }}>
-    <Link href="/" prefetch={false} aria-label="Пара зовёт"><Wordmark/></Link>
+    <Link href={pathname === "/" ? "#top" : "/"} prefetch={false} aria-label="Пара зовёт"><Wordmark/></Link>
     <Link className={s.account} href="/dashboard" prefetch={false} aria-label="Личный кабинет">
       <UserRound size={21} strokeWidth={1.5} aria-hidden/><MenuLabel>Личный кабинет</MenuLabel>
     </Link>
@@ -58,11 +60,13 @@ export function SiteHeader({ compact = false, start = {href:"/create"} }: {
       {open ? <X size={24}/> : <Menu size={24}/>}
     </button>
     <nav id="site-menu" aria-label="Разделы сайта" data-open={open}>
-      <Link href="/#templates" prefetch={false}><MenuLabel>Приглашения</MenuLabel></Link>
-      <Link href="/#how" prefetch={false}><MenuLabel>Как работает</MenuLabel></Link>
-      <Link prefetch={false} href="/articles"><MenuLabel>Статьи</MenuLabel></Link>
-      <Link prefetch={false} href="/tools"><MenuLabel>Инструменты</MenuLabel></Link>
-      <Link className={s.mobileStart} {...start} prefetch={false}>Создать приглашение</Link>
+      <Link href={pathname === "/" ? "#templates" : "/#templates"} prefetch={false}><MenuLabel>Приглашения</MenuLabel></Link>
+      <Link href={pathname === "/" ? "#how" : "/#how"} prefetch={false}><MenuLabel>Как работает</MenuLabel></Link>
+      <Link prefetch={false} href="/articles" aria-current={pathname === "/articles" ? "page" : pathname.startsWith("/articles/") ? "location" : undefined}><MenuLabel>Статьи</MenuLabel></Link>
+      <Link prefetch={false} href="/tools" aria-current={pathname === "/tools" ? "page" : pathname.startsWith("/tools/") ? "location" : undefined}><MenuLabel>Инструменты</MenuLabel></Link>
+      {pathname !== "/create" && <Link className={s.mobileStart} {...start} prefetch={false}>
+        {pathname === "/" ? "К примерке" : "Создать приглашение"}
+      </Link>}
     </nav>
   </header>;
 }

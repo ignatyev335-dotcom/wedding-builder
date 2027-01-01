@@ -83,6 +83,25 @@ test("retired links and handoffs keep the names but never submit the retired des
   }
 });
 
+test("a trip through a sample keeps only entered values for that design and tab", async () => {
+  const { saveFitting, takeFitting } = await import("@/app/create/draft");
+  const storage = tab();
+  saveFitting(storage, "gorko", " Илья ", "Зоя", "2030-09-28", 1000);
+  assert.equal(takeFitting(tab(), "gorko", 1050), null);
+  assert.equal(takeFitting(storage, "v-tsvetu", 1050), null);
+  assert.deepEqual(takeFitting(storage, "gorko", 1050), {
+    ...blankDraft("gorko"), partnerOneName: "Илья", partnerTwoName: "Зоя", weddingDate: "2030-09-28",
+  });
+  assert.equal(takeFitting(storage, "gorko", 1100), null);
+  saveFitting(storage, "gorko", "", "Зоя", "", 1000);
+  assert.equal(takeFitting(storage, "gorko", 1900000), null);
+  saveFitting(storage, "gorko", "", "Зоя", "", 1000);
+  assert.deepEqual(takeFitting(storage, undefined, 1100), { ...blankDraft("gorko"), partnerTwoName: "Зоя" });
+  saveFitting(storage, "gorko", "  ", "", "", 1000);
+  assert.equal(takeFitting(storage, "gorko", 1100), null);
+  assert.equal(readHandoff(storage, 1100), null);
+});
+
 test("a Kadr fitting keeps its palette and font without leaking them into other templates", () => {
   const draft = { ...complete, photoPalette: "OLIVE", coverFont: "MARCK" };
   const storage = tab();

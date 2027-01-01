@@ -1,6 +1,7 @@
 import { installMetadata } from "@/features/studio/install";
 import { InstallTip } from "@/features/studio/install-tip";
 import { designPreset } from "@/invitations/presets";
+import { Names } from "@/invitations/interactive-scenes";
 import { fixedSlug } from "@/invitations/registry";
 import {
   ArrowRight, ArrowUpRight, CalendarDays, ChevronDown, Download, LockKeyhole, Plus, UserRound, UsersRound,
@@ -274,7 +275,10 @@ function ProjectOverview({ site, publication }: { site: Project; publication: Pu
           <ProjectStatus status={site.status} />
           {theme && <span>{theme.name}</span>}
         </div>
-        <h2 id="project-heading">{first && second ? <>{first} <i>и</i> {second}</> : projectName(data)}</h2>
+        <h2 id="project-heading" aria-label={projectName(data)}
+          data-long={Math.max(first.length, second.length) > 11 || first.length + second.length > 15}>
+          {first && second ? <Names s={{ names: s.couple, and: s.and }} couple={[first, second]} /> : projectName(data)}
+        </h2>
         {data && <div className={s.date}>
           <time dateTime={data.weddingDate.toISOString().slice(0,10)}>
             <CalendarDays size={17} aria-hidden />{calendar.format(data.weddingDate)}
@@ -318,9 +322,9 @@ function FirstProject({ guest, next }: { guest: boolean; next: string }) {
     <section className={shell.welcome} aria-labelledby="first-project-title">
       <div className={shell.intro}>
         <h2 id="first-project-title">Создайте первое приглашение</h2>
-        <p>Укажите ваши имена и дату свадьбы. Здесь вы сможете продолжить работу и посмотреть, кто из гостей придёт.</p>
+        <p>Укажите имена и дату свадьбы. Здесь можно будет редактировать приглашение и следить за ответами гостей.</p>
         <Link href="/create" className={shell.primary}>Создать приглашение <ArrowRight size={18} aria-hidden /></Link>
-        {guest && <p className={shell.accessInline}>Начать можно без регистрации.</p>}
+        {guest && <p className={shell.accessInline}>Без входа черновик останется в этом браузере.</p>}
         {guest && <Link className={shell.recover} href={"/login?next=" + next}>
           Уже есть приглашение? Войти <ArrowUpRight size={16} aria-hidden />
         </Link>}
@@ -351,12 +355,9 @@ export default async function DashboardPage({ searchParams }: {
       <header className={shell.mast}>
         <Link href="/" className={shell.wordmark} aria-label="Пара зовёт, на главную"><Wordmark /></Link>
         <div className={shell.identity}>
-          {guest ? <>
-            <Link className={shell.signIn} href={"/login?next=" + next}>
-              <UserRound size={18} aria-hidden /> Войти
-            </Link>
-            {!sites.length && <Link className={shell.join} href={"/login?mode=register&next=" + next}>Регистрация</Link>}
-          </> : <LogoutButton />}
+          {guest ? <Link className={shell.signIn} href={"/login?next=" + next}>
+            <UserRound size={18} aria-hidden /> Войти
+          </Link> : <LogoutButton />}
         </div>
       </header>
       <div>

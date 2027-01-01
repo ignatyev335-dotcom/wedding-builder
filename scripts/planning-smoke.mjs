@@ -44,8 +44,17 @@ try {
   assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "8000");
   await phone.getByText("Войти и сохранить").click();
   await phone.waitForURL(/login\?next=/);
-  await auth(phone, "register");
-  await phone.goto("/tools/budget");
+  // Follow the same registration route as a visitor instead of navigating back by hand.
+  const register = phone.getByRole("link", { name: "Регистрация", exact: true });
+  assert.equal(new URL(await register.getAttribute("href"), origin).searchParams.get("next"), "/tools/budget");
+  await register.click();
+  await phone.waitForURL(/mode=register/);
+  await phone.locator('[name="acceptedTerms"]').waitFor();
+  await phone.locator("#identity").fill(account.identity);
+  await phone.locator("#password").fill(account.password);
+  await phone.locator('[name="acceptedTerms"]').check();
+  await button(phone, "Создать аккаунт").click();
+  await phone.waitForURL(origin.origin + "/tools/budget");
   await button(phone, "Открыть черновик").click();
   await save(phone);
   await fit(phone);

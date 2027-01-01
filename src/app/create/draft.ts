@@ -60,6 +60,8 @@ export function projectPayload(draft: CreationDraft) {
 }
 
 const key = "vowly:create-handoff:v1";
+const fittingKey = "vowly:demo-fitting:v1";
+const maxAge = 30 * 60 * 1000;
 const handoff = z.object({ draft: draftSchema, submittedAt: z.number(), submit: z.boolean() });
 type Tab = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
@@ -75,7 +77,7 @@ export function readHandoff(storage: Tab, now = Date.now()) {
     if (!raw) return null;
     storage.removeItem(key);
     const { data } = handoff.safeParse(JSON.parse(raw));
-    if (!data || now < data.submittedAt || now - data.submittedAt > 30 * 60 * 1000) return null;
+    if (!data || now < data.submittedAt || now - data.submittedAt > maxAge) return null;
     const { draft } = data;
     const theme = normalizeTheme(draft.theme);
     // Keep the couple's details but require review after replacing a retired design.
@@ -87,4 +89,36 @@ export function readHandoff(storage: Tab, now = Date.now()) {
   } catch {
     return null;
   }
+}
+
+// Trying a design is not a request to create it. Never carry consent or settings into a demo.
+const fitting = z.object({
+  theme: draftSchema.shape.theme, savedAt: z.number(),
+  partnerOneName: draftSchema.shape.partnerOneName, partnerTwoName: draftSchema.shape.partnerTwoName,
+  weddingDate: draftSchema.shape.weddingDate,
+});
+
+export function saveFitting(tab: Tab, theme: string, one: string, two: string, date: string, now = Date.now()) {
+  tab.removeItem(fittingKey);
+  if (!one.trim() && !two.trim() && !date) return;
+  if (normalizeTheme(theme) !== theme) return;
+  tab.setItem(fittingKey, JSON.stringify({
+    theme, savedAt: now, partnerOneName: one.trim(), partnerTwoName: two.trim(), weddingDate: date,
+  }));
+}
+
+export function takeFitting(tab: Tab, theme?: string, now = Date.now()): CreationDraft | null {
+  const raw = tab.getItem(fittingKey);
+  if (!raw) return null;
+  try {
+    const { data } = fitting.safeParse(JSON.parse(raw));
+    if (data && now >= data.savedAt && now - data.savedAt <= maxAge && normalizeTheme(data.theme) === data.theme) {
+      if (theme && data.theme !== theme) return null;
+      tab.removeItem(fittingKey);
+      const { partnerOneName, partnerTwoName, weddingDate } = data;
+      return { ...blankDraft(data.theme), partnerOneName, partnerTwoName, weddingDate };
+    }
+  } catch { /* Discard an unreadable fitting. */ }
+  tab.removeItem(fittingKey);
+  return null;
 }

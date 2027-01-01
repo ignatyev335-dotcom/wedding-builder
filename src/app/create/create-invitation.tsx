@@ -11,7 +11,7 @@ import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-prev
 import { WeddingDateField, WeddingTimeField } from "@/features/constructor/ui/wedding-date-field";
 
 import {
-  blankDraft, projectPayload, readHandoff, type CreationDraft,
+  blankDraft, projectPayload, readHandoff, takeFitting, type CreationDraft,
 } from "./draft";
 import s from "./workspace.module.css";
 
@@ -79,9 +79,17 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
   // Review the details transferred from the fitting before creating a draft.
   const resumed = useRef(false);
   useEffect(() => {
-    if (!resume || resumed.current) return;
+    if (preview || resumed.current) return;
+    if (!resume && new URLSearchParams(location.search).get("theme") !== initialTheme) return;
     const frame = requestAnimationFrame(() => {
       resumed.current = true;
+      if (!resume) {
+        try {
+          const saved = takeFitting(window.sessionStorage, initialTheme);
+          if (saved) setDraft(saved);
+        } catch { /* Storage is optional when arriving from a demo. */ }
+        return;
+      }
       let saved;
       try {
         saved = readHandoff(window.sessionStorage);
@@ -98,7 +106,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
       setBusy(false);
     });
     return () => cancelAnimationFrame(frame);
-  }, [initialTheme, resume]);
+  }, [initialTheme, resume, preview]);
 
   return (
     <main className={s.page} data-testid="studio-create" data-create-ready={ready}>
@@ -112,7 +120,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
         <header className={s.startHeading} data-product-section="basis">
           <p className={s.eyebrow} data-product-field="quiz.badge">{copy.badge || "Новое приглашение"}</p>
           <h1 className={s.title} data-product-field="quiz.stepOneTitle">{copy.stepOneTitle || <>Имена <i>и дата</i></>}</h1>
-          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "Дальше вы сможете сменить оформление, добавить свою фотографию, музыку и программу дня."}</p>
+          <p className={s.minor} data-product-field="quiz.stepOneDescription">{copy.stepOneDescription || "В редакторе можно сменить дизайн, добавить фото, музыку и программу дня."}</p>
         </header>
 
         <aside className={s.stationery} aria-label="Ваши имена на приглашении">
@@ -132,7 +140,7 @@ export function CreateInvitation({ initialTheme, signedIn, resume, copy, preview
 
         <fieldset className={s.form} disabled={inactive}>
           <legend className={s.sr}>Имена и дата свадьбы</legend>
-          <div className={s.names}>
+          <div className={s.names} data-long={Math.max(draft.partnerOneName.trim().length, draft.partnerTwoName.trim().length) > 13}>
             <label className={s.field}>
               Имя жениха
               <input autoComplete="off" name="partnerOneName" required minLength={2} maxLength={60}

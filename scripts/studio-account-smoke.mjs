@@ -37,6 +37,8 @@ async function make(page, name) {
 }
 async function fit(page, width) {
   await page.setViewportSize({ width, height: width < 600 ? 844 : 960 });
+  // A full navigation can attach the account HTML before its grid styles have loaded.
+  await page.waitForLoadState("load");
   await page.evaluate(() => document.fonts.ready);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), "horizontal overflow at "+width);
   if (screenshots) await page.screenshot({path:screenshots+"/account-"+width+".png",fullPage:true});
@@ -68,6 +70,8 @@ try {
   await owner.goto("/dashboard");
   await owner.locator('[data-account-overview="'+a.id+'"]').waitFor();
   assert.equal(await owner.locator("[data-account-project-toggle]").count(),0);
+  await fit(owner,320);
+  assert.ok(await title.evaluate(h => h.offsetHeight < 1.5 * parseFloat(getComputedStyle(h).fontSize)));
   await owner.locator('a[href="#planning"]').click();
   await owner.waitForURL(/#planning$/);
   await owner.waitForFunction(() => {
