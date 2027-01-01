@@ -1,8 +1,9 @@
 "use client";
 
 import { ArrowRight, Eye, EyeOff, Lock, Mail } from "lucide-react";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { AuthProviderButtons } from "@/features/auth/ui/auth-provider-buttons";
 import styles from "@/app/login/studio-login.module.css";
 
@@ -11,14 +12,14 @@ type PasswordAuthResponse = {
   error?: string;
 };
 
-const subscribe = () => () => {};
-
-export function LoginForm({ mode, returnTo = null, yandexAvailable = false }: {
+export function LoginForm({ mode, returnTo = null, yandexAvailable = false, initialIdentity, onIdentityChange }: {
   mode: "login" | "register";
   returnTo?: string | null;
   yandexAvailable?: boolean;
+  initialIdentity?: string;
+  onIdentityChange?: (email: string) => void;
 }) {
-  const ready = useSyncExternalStore(subscribe, () => true, () => false);
+  const ready = useHydrated();
   const register = mode === "register";
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -71,6 +72,8 @@ export function LoginForm({ mode, returnTo = null, yandexAvailable = false }: {
               required
               type="email"
               inputMode="email"
+              defaultValue={initialIdentity}
+              onChange={event => onIdentityChange?.(event.currentTarget.value)}
               maxLength={200}
               autoComplete={register ? "email" : "username"}
               autoCapitalize="none"

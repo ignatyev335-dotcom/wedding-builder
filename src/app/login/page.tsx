@@ -16,6 +16,7 @@ export const metadata = { ...installMetadata, title: "Вход в личный �
 export default async function LoginPage({ searchParams }: Props) {
   const params = await searchParams;
   const returnTo = studioReturnTo(params.next ?? params.callbackUrl);
+  const tool = returnTo?.startsWith("/tools/") ? returnTo : null;
   const codes = !!await postboxCredentials();
   const yandex = !!(process.env.AUTH_YANDEX_ID && process.env.AUTH_YANDEX_SECRET);
   const register = !codes && params.mode === "register";
@@ -27,7 +28,9 @@ export default async function LoginPage({ searchParams }: Props) {
         <div className={styles.form}>
           <h1>Личный <em>кабинет</em></h1>
           <p className={styles.note}>
-            {register ? "Создайте аккаунт" : "Войдите"}, чтобы сохранить черновики и открыть их на любом устройстве.
+            {register ? "Создайте аккаунт" : "Войдите"}, чтобы {tool
+              ? "сохранить план и открыть его на другом устройстве."
+              : "сохранить черновики и открыть их на любом устройстве."}
           </p>
           {!codes && <nav className={styles.modes} aria-label="Доступ к кабинету">
             <Link href={{ pathname: "/login", query }}
@@ -47,8 +50,8 @@ export default async function LoginPage({ searchParams }: Props) {
             returnTo={returnTo}
             yandexAvailable={yandex}
           />}
-          <Link className={styles.guestLink} href="/create">
-            Создать приглашение без входа <ArrowUpRight size={16} aria-hidden />
+          <Link className={styles.guestLink} href={tool ?? "/create"}>
+            {tool ? "Вернуться к инструменту" : "Создать приглашение без входа"} <ArrowUpRight size={16} aria-hidden />
           </Link>
         </div>
         <div className={styles.portrait} aria-hidden="true" />

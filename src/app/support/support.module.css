@@ -20,14 +20,23 @@
 .page summary svg { flex: none; color: var(--pz-accent); }
 .page details[open] svg { transform: rotate(180deg); }
 .page details p { margin: 0 0 18px; font-size: 15px; }
-.page form, .page label { display: grid; gap: 18px; min-width: 0; grid-template-columns: minmax(0,1fr); }
+.page fieldset { margin: 0; padding: 0; border: 0; }
+.page form, .page fieldset, .page label { display: grid; gap: 18px; min-width: 0; grid-template-columns: minmax(0,1fr); }
 .page label { font-size: 15px; font-weight: 500; gap: 7px; }
 .page :is(select, textarea, input[type=email]) {
   min-width: 0; width: 100%; padding: 12px 14px; min-height: 48px; color: var(--pz-ink);
   background-color: white; border-radius: var(--pz-button); border: 1px solid #dfd6d3;
   font: 400 16px/1.42 var(--pz-sans);
 }
-.page select { cursor: pointer; }
+.topic { display: grid; align-items: center; }
+.topic svg { grid-area: 1 / 1; justify-self: end; margin-right: 14px; color: var(--pz-accent); pointer-events: none; }
+.topic select { grid-area: 1 / 1; cursor: pointer; appearance: none; padding-right: 38px; }
+.page :is(input, select, textarea, button, summary, a):focus-visible {
+  outline: 2px solid var(--pz-accent); outline-offset: 3px;
+}
+.page :is(label, p, h2, summary) { hyphens: none; text-wrap: pretty; }
+.sent h2 span { white-space: nowrap; }
+.sent h2:focus { outline: none; }
 .page textarea { resize: vertical; }
 .page small, .page .consent { color: var(--pz-muted); font-weight: 400; font-size: 14px; }
 .page .consent { grid-template-columns: 20px 1fr; gap: 12px; cursor: pointer; align-items: center; }

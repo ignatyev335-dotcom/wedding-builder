@@ -3,6 +3,7 @@
 import { ArrowRight, Mail } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { useHydrated } from "@/lib/use-hydrated";
 import { AuthProviderButtons } from "./auth-provider-buttons";
 import { LoginForm } from "./login-form";
 import s from "@/app/login/studio-login.module.css";
@@ -10,6 +11,7 @@ import s from "@/app/login/studio-login.module.css";
 type Reply = { challenge?: string; ticket?: string; redirectTo?: string; error?: string };
 
 export function EmailLogin({ returnTo, yandex }: { returnTo: string | null; yandex: boolean }) {
+  const ready = useHydrated();
   const [password, setPassword] = useState(false);
   const [identity, setIdentity] = useState("");
   const [challenge, setChallenge] = useState("");
@@ -88,9 +90,9 @@ export function EmailLogin({ returnTo, yandex }: { returnTo: string | null; yand
 
   const waiting = wait > 0 ? (wait > 60 ? Math.ceil(wait / 60) + " мин" : wait + " с") : "";
   return <div className={s.email}>
-    {password ? <LoginForm mode="login" returnTo={returnTo} /> :
+    {password ? <LoginForm mode="login" returnTo={returnTo} initialIdentity={identity} onIdentityChange={setIdentity} /> :
       <div className="login-card">
-        <form method="post" aria-busy={busy} onSubmit={event => {
+        <form method="post" aria-busy={!ready || busy} onSubmit={event => {
           event.preventDefault();
           void submit(ticket ? "accept" : challenge ? "verify" : "request");
         }}>
@@ -127,7 +129,7 @@ export function EmailLogin({ returnTo, yandex }: { returnTo: string | null; yand
             </div>}
           </>}
           {error && <p className="login-error" role="alert">{error}</p>}
-          <button type="submit" className="login-submit" disabled={busy || (!challenge && !!wait) || (!!challenge && !ticket && code.length < 6)}>
+          <button type="submit" className="login-submit" disabled={!ready || busy || (!challenge && !!wait) || (!!challenge && !ticket && code.length < 6)}>
             {busy ? "Одну минуту…" : ticket ? "Создать кабинет" : challenge ? "Войти" : wait ? "Повторить через " + waiting : "Получить код"}
             <ArrowRight size={17} aria-hidden />
           </button>
@@ -136,7 +138,7 @@ export function EmailLogin({ returnTo, yandex }: { returnTo: string | null; yand
         </form>
       </div>}
     {!challenge && yandex && <AuthProviderButtons redirectTo={returnTo ?? "/dashboard"} />}
-    {!challenge && <button className={s.textButton} type="button" disabled={busy} onClick={() => {
+    {!challenge && <button className={s.textButton} type="button" disabled={!ready || busy} onClick={() => {
       reset();
       setPassword(!password);
     }}>{password ? "Войти по коду из письма" : "Войти с паролем"}</button>}
