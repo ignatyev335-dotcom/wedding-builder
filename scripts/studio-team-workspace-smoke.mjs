@@ -68,7 +68,7 @@ try {
   const field=day.getByRole("textbox",{name:"Описание задачи",exact:true});
   await field.fill(task);
   await day.getByLabel("Время",{exact:true}).fill("09:10");
-  await day.getByRole("button",{name:"Передать организатору",exact:true}).click();
+  await day.getByRole("button",{name:"Пригласить организатора",exact:true}).click();
   await day.getByLabel("Имя организатора",{exact:true}).fill("Анна Организатор");
   await day.getByRole("button",{name:"Создать ссылку",exact:true}).click();
   const share=day.getByLabel("Ссылка для организатора",{exact:true});
@@ -88,7 +88,7 @@ try {
   const taskId=board.tasks[0].id;
   assert.equal(board.tasks[0].description,task);
   assert.equal(board.tasks[0].time,"09:10");
-  assert.equal(await organizer.getByRole("link",{name:"Мои приглашения",exact:true}).count(),0);
+  assert.equal(await organizer.getByRole("link",{name:"Личный кабинет",exact:true}).count(),0);
   const queue=organizer.getByRole("button",{name:"Без ответственного",exact:true});
   await queue.click();
   assert.equal(await queue.getAttribute("aria-pressed"),"true");
@@ -156,7 +156,7 @@ try {
   await member.locator("[data-crew-workspace]").waitFor();
   await member.getByText(task,{exact:true}).first().waitFor();
   assert.equal(new URL(member.url()).hash,"");
-  assert.equal(await member.getByRole("link",{name:"Мои приглашения",exact:true}).count(),0);
+  assert.equal(await member.getByRole("link",{name:"Личный кабинет",exact:true}).count(),0);
   assert.equal(await member.getByRole("button",{name:"Мои задачи",exact:true}).getAttribute("aria-pressed"),"true");
   assert.equal(await member.locator("[data-crew-new-task]").count(),0);
   let memberBoard=await json(await call(member,{token:memberToken}),200);
@@ -221,5 +221,11 @@ try {
   assert.equal(revoked.status, 200);
   assert.match(revoked.cache ?? "", /no-store/);
   denied(await call(member,{token:memberToken}));
+  await member.reload();
+  const signIn = member.getByRole("link", { name: "Войти в аккаунт" });
+  await signIn.waitFor();
+  assert.equal(await signIn.getAttribute("href"), "/login");
+  assert.equal(await member.locator("[data-crew-workspace-role]").count(), 0);
+  assert.equal(await member.locator('a[href^="/dashboard"]').count(), 0);
   console.log("PASS owner handoff, assignment queue, next task, roster → filtered plan, preselected assignee, mobile touch targets, professional roles and assigned tasks, two-way automatic sync, member status/comment, metadata preserved, stale edit blocked, revocation");
 } finally { await browser.close(); }

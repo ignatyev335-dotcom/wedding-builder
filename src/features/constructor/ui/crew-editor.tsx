@@ -215,9 +215,9 @@ export function CrewEditor() {
   return <div ref={panel} className={s.crew} data-guest-crew-editor>
     <div className={s.intro}>
       <div>
-        <p className={s.private}><LockKeyhole size={15} aria-hidden/> Только для команды</p>
-        <h2 id={title}>План для команды</h2>
-        <p>Составьте тайминг здесь. В кабинете команды пригласите подрядчиков, назначьте ответственных и обсудите детали.</p>
+        <p className={s.private}><LockKeyhole size={15} aria-hidden/> Гости не видят этот план</p>
+        <h2 id={title}>План дня</h2>
+        <p>Добавьте задачи и время. Ответственных назначьте в кабинете команды.</p>
       </div>
       {workspaceHref && <div className={s.entryActions}>
         <a className={s.add} target="_blank" rel="noopener noreferrer"
@@ -230,12 +230,12 @@ export function CrewEditor() {
         <button type="button" className={s.preview} aria-expanded={handoff} aria-controls={handoffId}
           onClick={() => setHandoff(value => !value)}>
           {handoff ? <X size={17} aria-hidden/> : <UserRoundPlus size={17} aria-hidden/>}
-          {handoff ? "Свернуть" : invitation ? "Показать ссылку" : "Передать организатору"}
+          {handoff ? "Свернуть" : invitation ? "Показать ссылку" : "Пригласить организатора"}
         </button>
       </div>}
       {workspaceHref && handoff && <section id={handoffId} className={s.handoffForm} aria-label="Доступ организатора">
         <h3>Совместное управление</h3>
-        <p>Организатор сможет менять план и приглашать участников. Вы останетесь владельцем. Гости, ответы и оформление ему недоступны.</p>
+        <p>Организатор сможет менять план и приглашать участников. Вы останетесь владельцем. Доступа к списку гостей, ответам и редактору приглашения у него не будет.</p>
         {invitation ? <>
           <label><span>Ссылка для организатора</span>
             <input ref={linkField} readOnly value={invitation} onFocus={event=>event.currentTarget.select()}/>
@@ -258,7 +258,7 @@ export function CrewEditor() {
             {pending ? "Сохраняем…" : "Создать ссылку"}
           </button>
         </form>}
-        <p>{invitation ? <>Отправьте ссылку лично: <strong>{name.trim()}</strong>. После выхода из раздела её нельзя будет скопировать снова.</>
+        <p>{invitation ? <>Получатель: <strong>{name.trim()}</strong>. Скопируйте ссылку до выхода из раздела и отправьте лично.</>
           : "Ссылка действует 30 дней. Закрыть доступ можно в кабинете на вкладке «Команда»."}</p>
         {message && <p role="status">{message}</p>}
       </section>}
@@ -274,7 +274,7 @@ export function CrewEditor() {
     <section className={s.sheet} aria-labelledby={title}>
       <div className={s.sheetTop}>
         <div>
-          <h3>{items.length ? "Рабочий тайминг" : "С чего начнётся день?"}</h3>
+          <h3>{items.length ? "Задачи" : "С чего начнётся день?"}</h3>
           <p role="status">{items.length ? "Задач в плане: " + items.length
             : "Выберите события из приглашения или добавьте свою задачу, например встречу декораторов."}</p>
         </div>

@@ -84,7 +84,9 @@
 .title h1 {
   margin-top: 7px;
   color: var(--ink);
-  font: 540 clamp(31px, 8.6vw, 54px)/1.17 var(--display);
+  font: 540 clamp(18px, min(clamp(31px, 8.6vw, 54px), 122vw / var(--name-length)), 54px)/1.17 var(--display);
+  text-wrap: balance;
+  hyphens: none;
   letter-spacing: -.035em;
 }
 .actor {
@@ -368,6 +370,7 @@
 }
 .workspace .error { position: sticky; top: 8px; bottom: auto; left: auto; width: 100%; max-width: none; transform: none; margin-bottom: 12px; background: #fae9e9; color: #842536; }
 .empty { display: grid; justify-items: center; gap: 8px; padding: 32px 12px; margin-top: 14px; text-align: center; border: 1px solid var(--line); border-radius: 14px; background: var(--paper); }
+.empty p[role="alert"] { max-width: 46ch; margin-bottom: 8px; font-size: 15px; hyphens: none; }
 .empty svg { color: var(--accent); }
 .inviteForm { display: grid; gap: 13px; }
 .profileFields { display: grid; gap: 11px 14px; min-width: 0; }

@@ -18,7 +18,6 @@ import {
 import s from "./crew-workspace.module.css";
 
 const taskLimit = 60;
-const accessNote = "Не удалось открыть кабинет. Войдите как владелец проекта или попросите новую персональную ссылку.";
 
 function problem(reason: unknown) {
   return reason instanceof CrewRequestError ? reason.status : 0;
@@ -75,7 +74,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
     setDraft(null);
     setRoster(null);
     setLink(null);
-    setMessage({ text: accessNote, error: true });
+    setMessage(null);
   }, [siteId]);
 
   const capture = useCallback(() => {
@@ -374,6 +373,8 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       return next;
     });
   }
+  const project = view?.projectName || "Свадебный проект";
+  const longestName = Math.max(...project.split(" и ").map(name => name.length));
   const roleTitle = view ? crewRoleLabels[view.role] : "";
 
   return <main className={s.workspace} data-crew-workspace="" data-crew-workspace-role={view?.role}>
@@ -382,7 +383,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
         <div className={s.brand}>
           <Link href="/" className={s.wordmark} prefetch={false}><Wordmark/></Link>
           {view?.role === "OWNER" && <a className={s.back} href={`/dashboard?project=${encodeURIComponent(siteId)}`}>
-            <ArrowLeft size={15} aria-hidden="true" /> Мои приглашения
+            <ArrowLeft size={15} aria-hidden="true" /> Личный кабинет
           </a>}
           {view && <span role="status" data-crew-sync={delayed ? "retry" : "live"}>
             {delayed ? "Нет связи. Подключаемся…" : "Обновляется автоматически"}
@@ -391,7 +392,7 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
         <div className={s.title}>
           <div className={s.project}>
             <span className={s.private}><LockKeyhole size={13} aria-hidden="true" /> Кабинет команды</span>
-            <h1 data-crew-project="">{view?.projectName || "Свадебный проект"}</h1>
+            <h1 data-crew-project="" style={{ "--name-length": longestName } as React.CSSProperties}>{project}</h1>
           </div>
           {view && <div className={s.actor}>
             <strong>{view.name}</strong>
@@ -414,6 +415,10 @@ export function CrewWorkspace({ siteId }: { siteId: string }) {
       {!view ? <div className={s.empty}>
         <LockKeyhole size={23} aria-hidden="true" />
         <h2>{loading || busy ? "Открываем кабинет…" : "Кабинет недоступен"}</h2>
+        {!loading && denied && <>
+          <p role="alert">Попросите у пары новую ссылку. Если это ваша свадьба, войдите в свой аккаунт и откройте план из личного кабинета.</p>
+          <a href="/login" className={s.secondary}>Войти в аккаунт</a>
+        </>}
         {!loading && !denied && <button type="button" className={s.secondary} disabled={busy} onClick={reload}>Попробовать ещё раз</button>}
       </div> : pane === "team" ? <CrewPeople role={view.role} actorId={view.memberId}
         members={view.members} details={roster} busy={busy} loading={rosterLoading}

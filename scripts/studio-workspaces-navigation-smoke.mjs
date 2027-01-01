@@ -52,7 +52,7 @@ async function inspectLayout(page, lane, width) {
 try {
   const owner = await visitor(390);
   await owner.goto("/");
-  const project = await create(owner, "Мария", "Никита");
+  const project = await create(owner, "Александр-Михаил", "Валентина-Кристина");
   const other = await create(owner, "Анастасия", "Алексей");
   assert.notEqual(project.id, other.id);
   const dashboardPath = "/dashboard?project=" + encodeURIComponent(project.id);
@@ -85,10 +85,15 @@ try {
   await entry.click();
   await owner.waitForURL(url => url.pathname === crewPath && url.search === "");
   await owner.locator('[data-crew-workspace-role="OWNER"]').waitFor();
-  const back = owner.getByRole("link", { name: "Мои приглашения", exact: true });
+  const back = owner.getByRole("link", { name: "Личный кабинет", exact: true });
   assert.equal(await back.getAttribute("href"), dashboardPath,
     "The owner's return link selects the same project");
-  for (const width of [320, 390, 1440]) await inspectLayout(owner, "team-owner", width);
+  for (const width of [320, 390, 1440]) {
+    await inspectLayout(owner, "team-owner", width);
+    assert.ok(await owner.locator("[data-crew-project]").evaluate(title =>
+      title.clientHeight <= parseFloat(getComputedStyle(title).lineHeight) * 2 + 1
+    ), "Two double names should fit in two lines at " + width);
+  }
 
   const invite = await write(owner, "/api/crew-workspaces/" + encodeURIComponent(project.id) + "/members", {
     name: "Элина", role: "ORGANIZER", jobTitle: "Организатор", responsibility: "Согласовать тайминг и площадку",
@@ -99,7 +104,7 @@ try {
   await organizer.goto(invite.data.invitationPath);
   await organizer.locator('[data-crew-workspace-role="ORGANIZER"]').waitFor();
   assert.equal(new URL(organizer.url()).hash, "");
-  assert.equal(await organizer.getByRole("link", { name: "Мои приглашения", exact: true }).count(), 0);
+  assert.equal(await organizer.getByRole("link", { name: "Личный кабинет", exact: true }).count(), 0);
   assert.equal(await organizer.locator('a[href^="/dashboard"]').count(), 0,
     "An organizer invited by link cannot browse the couple's account");
   await inspectLayout(organizer, "team-organizer", 390);
