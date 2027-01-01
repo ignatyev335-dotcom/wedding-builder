@@ -9,7 +9,7 @@ import { Calendar, Countdown, DemoAlbum } from "../interactive-scenes";
 import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { eventArt } from "../program-art";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import { Art, Icon, Stars, TourBus, Underline, Wake, type Artwork } from "./art";
 import { CoverArt } from "./cover";
 import s from "./keepsakes.module.css";
@@ -113,7 +113,7 @@ export function KeepsakeInvitation({theme,invitation:d,edit,prefix,demo,reply,ma
         <div className={s.badge}><Art src="volga/silk" className={s.silk}/>{face}<Art src="volga/portrait" className={s.gold}/></div>)}
       <div><h2 {...part("COORDINATOR","title")}>{heading("COORDINATOR",c.role||"Координатор")}</h2>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-        <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+        <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
         <ContactActions className={s.buttons} demo={demo} contact={c}/>
       </div>
     </>],

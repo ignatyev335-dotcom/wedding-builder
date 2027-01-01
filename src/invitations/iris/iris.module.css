@@ -81,7 +81,7 @@
 .lamps>div{position:relative;background:url(/invitations/iris/chime0.webp) center/contain no-repeat;aspect-ratio:466/895;filter:var(--drop);font-size:22.82cqw}
 .lamps>div:nth-child(even){background-image:url(/invitations/iris/chime1.webp)}
 .lamps strong,.lamps span{position:absolute;left:0;width:100%;line-height:1}
-.lamps strong{top:39.7%;font-weight:400;letter-spacing:-.026em}
+.lamps strong{top:calc(39.7% + 3.65cqw);transform:translateY(-50%);font-weight:400;letter-spacing:-.026em}
 .lamps span{top:55.5%;font-size:4.12cqw}
 
 /* Program, glass swatches and arch frames. */
@@ -167,6 +167,10 @@
 .contact h3{color:var(--teal);font:400 clamp(34px,10.6cqw,63px)/1 Irispen}
 .cameo{flex:none}
 .contact{min-width:0}
+@container invite (max-width:500px){
+  .call:has([data-long-name]){flex-direction:column;gap:1.1em}
+  .call:has([data-long-name]) .cameo{width:min(55%,196px)}
+}
 .actions[data-contact-actions]{gap:12px;margin:14px auto 0}
 .host .actions[data-contact-actions]>:is(button,a){display:grid;place-items:center;min-height:var(--contact-size);width:var(--contact-size);height:var(--contact-size);padding:0;max-width:none;margin:0;border:0}
 .faq{padding-block-end:11%}

@@ -267,6 +267,10 @@ li:last-child>.sprig svg{height:82%;stroke-linecap:round}
 .locket img{position:absolute;left:31.3%;top:21%;width:35.8%;height:52.6%;object-fit:cover;border-radius:50%}
 .locket:empty:before{--art:url(/invitations/lilac/rings.webp);width:80%;margin:auto;filter:var(--lift)}
 .person h3{font-size:1.76em}
+@container invite (max-width:510px){
+  .host:has([data-long-name]){grid-template-columns:1fr}
+  .host:has([data-long-name]) .locket{width:min(85%,290px);margin:-4% auto}
+}
 .contacts{display:flex;justify-content:center;flex-wrap:wrap;gap:.55em;margin-top:.7em}
 .page .contacts :is(button,a){color:inherit;background:#fff9f26e;border:1px solid #673f5780;border-radius:50%;width:46px;height:46px}
 .faq,.reply,.program,.host,.transfer,.wishes{max-width:610px;margin:auto}

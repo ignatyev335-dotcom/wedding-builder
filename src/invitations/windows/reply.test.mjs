@@ -83,6 +83,6 @@ test("Saved lights still correspond to the right people and a decline has no cel
   }
   const done = attending => render(element(WindowsReceipt, { attending, language: "RU" }));
   assert.match(done(true), /dinner.*До встречи на свадьбе/);
-  assert.match(done(false), /Нам будет вас не хватать/);
+  assert.match(done(false), /Спасибо за ответ/);
   assert.doesNotMatch(done(false), /dinner|До встречи/);
 });

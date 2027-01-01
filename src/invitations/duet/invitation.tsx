@@ -9,7 +9,7 @@ import Link from "next/link";
 import { type CSSProperties, type ReactNode } from "react";
 import closing from "../closing.module.css";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import s from "./duet.module.css";
 
 type Props = Presentation & {
@@ -82,9 +82,9 @@ export function Duet({invitation:d,layout, prefix, cover, calendar, clock, album
     </div>,
     COORDINATOR:<div>
       {contact.photo ? <Image {...part("COORDINATOR","picture")} className={s.contact} src={contact.photo} alt="" width={160} height={160} unoptimized/> : ornament("COORDINATOR")}
-      {h.COORDINATOR ? <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR,!demo)}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
+      {h.COORDINATOR ? <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h.COORDINATOR,!demo)}</small><h2 {...part("COORDINATOR","caption")}><ContactName>{contact.name}</ContactName></h2>
         {contact.role && contact.role !== h.COORDINATOR && <p>{contact.role}</p>}</> :
-        <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",contact.role || "Координатор свадьбы")}</small><h2 {...part("COORDINATOR","caption")}>{contact.name}</h2></>}
+        <><small {...part("COORDINATOR","title")}>{words("COORDINATOR","title",contact.role || "Координатор свадьбы")}</small><h2 {...part("COORDINATOR","caption")}><ContactName>{contact.name}</ContactName></h2></>}
       <ContactActions demo={demo} contact={contact}/>
     </div>,
     FAQ:<div className={s.questions}>{title("FAQ","Вопросы и ответы")}

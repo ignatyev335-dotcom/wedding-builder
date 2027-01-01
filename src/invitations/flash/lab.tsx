@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useEffect, useRef, type CSSProperties, type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import type { StudioChapter as Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
 import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
@@ -162,7 +162,7 @@ export function LabInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
         <Image className={s.portrait} unoptimized src={contact.photo} alt="" width={400} height={500}/>{art("star",s.star)}
       </figure>}
       <div className={s.contact}><div className={s.sub} {...part("COORDINATOR","title")}>{heading("COORDINATOR",contact.role||"Координатор")}</div>
-        <h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
+        <h2 {...part("COORDINATOR","caption")}><ContactName>{contact.name}</ContactName></h2>
         {contact.text && <p data-coordinator-text="" {...part("COORDINATOR","copy")}>{contact.text}</p>}
         <ContactActions className={s.acts} contact={{...contact,text:undefined}} demo={demo}/>
       </div>

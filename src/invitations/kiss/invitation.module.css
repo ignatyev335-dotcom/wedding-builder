@@ -42,12 +42,7 @@
   content:"";position:absolute;box-sizing:border-box;width:99%;height:91%;inset:0;margin:auto;transform:rotate(-12deg);
   border:solid var(--red);border-width:3px 2px 3px 4px;border-radius:49% 55% 48% 47%;
 }
-.date button{
-  display:flex;align-items:center;justify-content:center;gap:.45em;min-height:50px;
-  background:none;color:inherit;font:700 clamp(1rem,4.3cqw,1.25rem)/1.12 var(--body);
-  padding:0;border:0;border-bottom:3px solid var(--red);
-}
-.date button span{font-size:1.55em;color:var(--red)}
+
 .chapter[data-vowly-block=COUNTDOWN]{background:var(--grain),var(--ink);color:var(--paper)}
 .count{padding:clamp(38px,10.5cqw,88px) 3.5%}
 .count h2{text-wrap:balance;margin:0 4% .8em}
@@ -101,8 +96,7 @@
   .hello{grid-template-columns: .95fr 1.05fr;column-gap:4%}
   .hello h2{font-size:clamp(2.6rem,6.6cqw,5.4rem)}
   .hello p{text-align:left;font-size:clamp(1.4rem,2.38cqw,2.1rem)}
-  .date{grid-template-columns:45% 51%;column-gap:4%;row-gap:24px}
-  .date>div:first-child{grid-row:span 2}
+  .date{grid-template-columns:45% 51%;column-gap:4%}
   .date h2{max-width:7.8em;font-size:min(6.23cqw,4.6rem)}
   .bill li{gap:.65em;grid-template-columns:max-content 1.75em 1fr}
 }

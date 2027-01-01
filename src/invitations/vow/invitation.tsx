@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { CalendarPlus } from "lucide-react";
+import { weddingQuestion } from "../attendance";
 import { blockSpacing } from "../block-spacing";
 import type { Invitation, StudioChapter, StudioPresentation } from "../contract";
 import { Calendar } from "../interactive-scenes";
@@ -66,7 +67,7 @@ export function VowInvitation(props: StudioPresentation & { exampleAlbum?: strin
   const {invitation:d,layout,edit,prefix,demo,rehearsal,reply} = props;
   const {root,part,sheet,extras,words} = designLayers(layout);
   const order: StudioChapter[] = rehearsal ? ["RSVP"] : d.chapters;
-  const title = d.headings?.RSVP || (d.question !== "Вы будете с нами?" && d.question) || "Кто придёт?";
+  const title = d.headings?.RSVP || d.question || weddingQuestion;
   const chapter = (code: StudioChapter) => {
     if (code === "WELCOME") return null;
     const style = code === "CALENDAR" ? s.calendar : code === "TIMELINE" ? s.timeline :
@@ -75,7 +76,7 @@ export function VowInvitation(props: StudioPresentation & { exampleAlbum?: strin
     return <section key={code} {...sheet(code)} className={dark ? style+" "+s.dark : style} tabIndex={-1} data-vowly-block={code} id={prefix+code}>
       {code === "CALENDAR" ? <WeddingDate {...props}/> : code === "TIMELINE" ? <Programme {...props}/> :
         code === "RSVP" ? <>
-          <h2 {...part("RSVP","title")}>{words("RSVP","title",title,!demo && title!=="Кто придёт?")}</h2>
+          <h2 {...part("RSVP","title")}>{words("RSVP","title",title,!demo && title!==weddingQuestion)}</h2>
           {rehearsal && !d.chapters.includes(code) && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}
           <div className={rs.sheet} {...part("RSVP","copy")}>{reply}</div>
         </> : <VowChapter {...props} code={code}/>}

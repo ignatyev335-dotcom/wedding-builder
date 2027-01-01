@@ -2,6 +2,7 @@ import { defaultInvitationText } from "@/entities/wedding/invitation-defaults";
 import { answered, guestVenue, guestWishes, hasTransfer } from "@/entities/wedding/guest-sections";
 import { defaultThanks, legacyThanks, cleanHeadings, type PersonalizedGuest, type WeddingBuilderData } from "@/entities/wedding/model";
 import { designOrder, designPreset, separateCalendar, timerTitle, opensWithStory, supportsGuestLetters } from "@/invitations/presets";
+import { attendanceDefaults } from "@/invitations/attendance";
 import { coordinatorNumber } from "@/entities/wedding/coordinator";
 import { cropFit, cropPosition, cropZoom, type CoverCrop } from "@/features/constructor/lib/photo-composer";
 import type { coverSources } from "@/features/constructor/lib/cover-sources";
@@ -52,6 +53,9 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
       .slice(0, coverLimit).map((src,i) => portrait(src, d.photoComposer?.stripCrops?.[i])).filter((p): p is Portrait => !!p)
     : undefined;
   const photo = thankYouOnly ? d.postWeddingHeroImage?.trim() : undefined;
+  const headings = cleanHeadings(d.blockHeadings);
+  // Some designs draw the question as the chapter title, others as part of the form.
+  if (current && question && attendanceDefaults(edition)) headings.RSVP ||= question;
   const url = (!thankYouOnly || photo) && d.postWeddingPhotoUrl?.trim();
   return {
     couple: [d.partnerOneName.trim(), d.partnerTwoName.trim()],
@@ -65,7 +69,7 @@ export function toInvitation(d: WeddingBuilderData, cover: ReturnType<typeof cov
     flashEdition: edition === "FLASH" ? d.photoComposer?.flashEdition : undefined,
     seaEdition: edition === "SEA" ? d.photoComposer?.seaEdition : undefined,
     footerPhoto: (edition === "FLASH" || (edition === "SEA" && d.photoComposer?.seaEdition === "PIER")) && !after && !hidden?.includes("FOOTER") ? d.footerPhoto || undefined : undefined,
-    headings: cleanHeadings(d.blockHeadings),
+    headings,
     greeting: guest?.salutation || names || d.blockHeadings?.WELCOME?.trim() || (demo ? "Дорогие Анна и Илья!" : "Дорогие гости!"),
     message: personal || (openWithStory && d.storyText?.trim()) || d.invitationText.trim() || defaultInvitationText,
     countdown: current ? timerTitle(d.countdownTitle) : d.countdownTitle || "До нашей встречи",

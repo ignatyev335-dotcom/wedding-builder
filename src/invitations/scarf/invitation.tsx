@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Camera, Heart, PartyPopper, Sparkles } from "lucide-react";
 import { type ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import type { StudioChapter as Chapter, StudioPresentation } from "../contract";
 import { Album, Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -120,7 +120,7 @@ export function ScarfInvitation({ invitation: d, prefix, edit, demo, reply, map,
       </figure>}
       <div className={s.contactInfo}>
         {headings?.COORDINATOR && headings.COORDINATOR !== contact.role && <p>{contact.role}</p>}
-        <h3 {...part("COORDINATOR","caption")}>{contact.name}</h3>
+        <h3 {...part("COORDINATOR","caption")}><ContactName>{contact.name}</ContactName></h3>
         <ContactActions className={s.contact} contact={contact} demo={demo}/>
       </div>
     </>,

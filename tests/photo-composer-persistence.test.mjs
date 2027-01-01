@@ -900,7 +900,7 @@ for (const edition of ["TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"]) test(edi
     const layers = (block,count=1) => availableLayers(block,wide,count,{},false,edition);
     assert.deepEqual(layers("HERO",0),["names","label"]);
     assert.deepEqual(layers("HERO"),["names","label","strip"]);
-    assert.deepEqual(layers("CALENDAR"),["picture","caption","title","action"]);
+    assert.deepEqual(layers("CALENDAR"),["picture","caption","title"]);
     assert.ok(layers("TRANSFER").includes("caption"));
     assert.ok(layers("DRESS_CODE").includes("copy"));
     assert.ok(layers("DRESS_CODE").includes("action"));

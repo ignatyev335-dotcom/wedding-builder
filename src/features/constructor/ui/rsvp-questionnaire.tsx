@@ -16,6 +16,7 @@ import {
 } from "@/entities/wedding/model";
 import { mealOptions, rsvpText, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
+import { coupleCopy, coupleOptions } from "@/invitations/attendance";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
 
 import s from "./rsvp-questionnaire.module.css";
@@ -78,6 +79,7 @@ const travelLabelKeys = { TRANSFER: "transfer", OWN_CAR: "ownCar", SELF: "self" 
 
 type Props = {
   villa?: boolean;
+  compactAttendance?: boolean;
   /** Decorative content inside the usual affirmative choice for single and open invitations. */
   acceptArt?: ReactNode;
   couplePicker?: ComponentType<{
@@ -191,7 +193,7 @@ export function RsvpQuestionnaire(props: Props) {
     personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}} />;
 }
 
-function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, acceptArt, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePicker: CouplePicker, acceptArt, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
   const storeLanguage = useWeddingStore((state) => state.language);
   const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
@@ -302,7 +304,8 @@ function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, a
     : rsvpQuestionSettings.plusOne && hasPlusOne);
   // Named cards already identify both people. On the menu, each name should
   // appear just once above their own field, including partner-only attendance.
-  const namedCards = CouplePicker && personalizedGuest?.isCouple;
+  const namedCards = (CouplePicker || compactAttendance) && personalizedGuest?.isCouple;
+  const couplePrompt = text("couple", compactAttendance ? "" : c.couple);
   const separateMeals = namedCards && step === 2 && rsvpQuestionSettings.food;
   const showPrimary = !namedCards || (step !== 1 && primaryAttending);
   const showPartner = personalizedGuest?.isCouple && (!namedCards || (step !== 1 && partnerAttending && !separateMeals));
@@ -479,8 +482,9 @@ function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, a
           <p className={s.stepTitle}>{stepTitle}</p>
           {progress}
         </div>
-      ) : <div ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel + ": " + stepTitle}>
-        <p className={s.stepTitle}>{stepTitle}</p>{progress}
+      ) : <div data-rsvp-step-heading={compactAttendance ? "" : undefined} ref={stepHeading} tabIndex={-1} role="group" aria-label={stepLabel + ": " + stepTitle}>
+        {(!compactAttendance || step !== 1) && <p className={s.stepTitle}>{stepTitle}</p>}
+        {progress}
       </div>}
 
       {personalizedGuest && !(step === 1 && villa) && (showPrimary || showPartner) && (
@@ -514,9 +518,10 @@ function QuestionnaireForm({ villa, wrapSelection, couplePicker: CouplePicker, a
               onChange={chooseAttendance}
             />
           ) : personalizedGuest?.isCouple ? (
-            <div className="rsvp-couple-attendance" role={villa ? "group" : undefined} aria-labelledby={groupName("couple")}>
-              <p className="rsvp-question" id={groupName("couple")}>{text("couple", c.couple)}{villa && " *"}</p>
-              {([
+            <div className="rsvp-couple-attendance" role="group"
+              aria-label={villa ? undefined : couplePrompt || coupleCopy[language].group} aria-labelledby={groupName("couple")}>
+              {couplePrompt && <p className="rsvp-question" id={groupName("couple")}>{couplePrompt}{villa && " *"}</p>}
+              {(compactAttendance ? coupleOptions([personalizedGuest.name, personalizedGuest.partnerName], language) : [
                 ["BOTH", c.both],
                 ["PRIMARY", `${c.only} ${personalizedGuest.name}`],
                 ["PARTNER", `${c.only} ${personalizedGuest.partnerName}`],

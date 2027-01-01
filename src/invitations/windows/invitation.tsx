@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { blockSpacing } from "../block-spacing";
-import type { Invitation, StudioChapter, StudioPresentation } from "../contract";
+import type { StudioChapter, StudioPresentation } from "../contract";
 import { Calendar, Countdown } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
@@ -28,21 +28,6 @@ function Letter({invitation:d,layout,demo}:StudioPresentation) {
   </div>;
 }
 
-function downloadDate({startsAt,couple,venue,chapters}:Invitation) {
-  const utc = (n:number) => new Date(n).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  const safe = (text:string) => text.replace(/([\\;,])/g,"\\$1").replace(/\r\n?|\n/g,"\\n");
-  const event = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Para Zovet//Okna Naprotiv//RU",
-    "BEGIN:VEVENT","UID:"+utc(startsAt)+"-windows-"+encodeURIComponent(couple.join("-"))+"@parazovet.ru",
-    "DTSTAMP:"+utc(Date.now()),"DTSTART:"+utc(startsAt),
-    "SUMMARY:Свадьба "+safe(couple.filter(Boolean).join(" и ")),
-    ...(chapters.includes("MAP") && venue.address ? ["LOCATION:"+safe(venue.address)] : []),
-    "END:VEVENT","END:VCALENDAR",""].join("\r\n");
-  const link=document.createElement("a");
-  link.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(event);
-  link.download="wedding.ics";
-  link.click();
-}
-
 function Evening({invitation:d,layout}:StudioPresentation) {
   const {part}=designLayers(layout);
   const day=new Date(d.date.slice(0,10)+"T12:00:00Z");
@@ -57,9 +42,6 @@ function Evening({invitation:d,layout}:StudioPresentation) {
       <h2 {...part("CALENDAR","title")}><time dateTime={d.date}>{date}</time></h2>
     </div>
     <Calendar date={d.date} s={s} layer={part("CALENDAR","picture")}/>
-    {d.startsAt>0 && <button type="button" onClick={()=>downloadDate(d)} {...part("CALENDAR","action")}>
-      Сохранить дату <span aria-hidden="true">＋</span>
-    </button>}
   </div>;
 }
 

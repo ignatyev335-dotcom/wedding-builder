@@ -11,8 +11,8 @@ export function hydrangeaDemo(base:WeddingBuilderData):WeddingBuilderData {
     weddingDate:"2027-08-14",ceremonyTime:"17:00",countdownTitle:"До нашей встречи",
     blockOrder:["WELCOME","COUNTDOWN","GALLERY","TIMELINE","DRESS_CODE","MAP","TRANSFER","WISHLIST","COORDINATOR","FAQ","RSVP"],
     moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
-    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы будете с нами?"},
-    invitationText:"Мы нашли место, где хочется собрать всех своих. Будем счастливы провести этот день с вами.",
+    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи"},
+    invitationText:"Нам хочется, чтобы в день свадьбы хватило времени и на танцы, и на тот самый долгий разговор в стороне от всех.\n\nДавайте найдём для него скамейку в саду. Очень вас ждём!",
     galleryPhotos:["walk","hands","pier"].map(photo),
     storyText:"В тот август мы вышли на одну остановку раньше, чтобы подольше побыть вдвоём.",
     timelineEvents:[

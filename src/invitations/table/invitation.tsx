@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { blockSpacing } from "../block-spacing";
-import type { Invitation, StudioChapter, StudioPresentation } from "../contract";
+import type { StudioChapter, StudioPresentation } from "../contract";
 import { Calendar } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
@@ -11,21 +11,6 @@ import { TableAfter, TableChapter, tableChapterClass } from "./chapters";
 import { TableOpening } from "./opening";
 import { TableReply } from "./reply";
 import s from "./invitation.module.css";
-
-function downloadDate({startsAt,couple,venue,chapters}:Invitation) {
-  const utc = (n:number) => new Date(n).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  const safe = (text:string) => text.replace(/([\\;,])/g,"\\$1").replace(/\r\n?|\n/g,"\\n");
-  const event = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Para Zovet//Vashe Mesto//RU",
-    "BEGIN:VEVENT","UID:"+utc(startsAt)+"-table-"+encodeURIComponent(couple.join("-"))+"@parazovet.ru",
-    "DTSTAMP:"+utc(Date.now()),"DTSTART:"+utc(startsAt),
-    "SUMMARY:Свадьба "+safe(couple.filter(Boolean).join(" и ")),
-    ...(chapters.includes("MAP") && venue.address ? ["LOCATION:"+safe(venue.address)] : []),
-    "END:VEVENT","END:VCALENDAR",""].join("\r\n");
-  const link=document.createElement("a");
-  link.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(event);
-  link.download="wedding.ics";
-  link.click();
-}
 
 function DateCard({invitation:d,layout}:StudioPresentation) {
   const {part}=designLayers(layout);
@@ -36,11 +21,6 @@ function DateCard({invitation:d,layout}:StudioPresentation) {
       <p {...part("CALENDAR","caption")}>{day.toLocaleDateString("ru",{weekday:"long",timeZone:"UTC"})}</p>
       <h2 {...part("CALENDAR","title")}><time dateTime={d.date}>{date}</time></h2>
       <Calendar date={d.date} s={s} layer={part("CALENDAR","picture")}/>
-      {d.startsAt>0 && <button type="button" onClick={()=>downloadDate(d)} {...part("CALENDAR","action")}>
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <path d="M3 5H21V21H3ZM7 2V8M17 2V8M3 10H21M12 12V19M8.5 15.5H15.5"/>
-        </svg>Сохранить дату
-      </button>}
     </div>
   </div>;
 }

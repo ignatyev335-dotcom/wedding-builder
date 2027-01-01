@@ -22,8 +22,8 @@
   filter: drop-shadow(4px 5px 0 var(--ink));
 }
 /* Punch only the stock. Focus rings and the constructor’s movable layers stay intact. */
-.sheet, .stub { position: relative; isolation: isolate; }
-.sheet::before, .stub::before {
+.sheet { position: relative; isolation: isolate; }
+.sheet::before {
   content: "";
   position: absolute;
   inset: 0;
@@ -45,26 +45,6 @@
 }
 .sheet h2[data-long] { font-size: clamp(1.62rem, 8cqi, 2.85rem); }
 .sheet [data-rsvp-hidden] { margin: 1rem 0 0; }
-.stub {
-  --bars: repeating-linear-gradient(45deg, var(--red) 0 3px, transparent 3px 8px);
-  display: flex;
-  pointer-events: none;
-  align-items: center;
-  justify-content: center;
-  gap: .3em;
-  padding: 5cqi 6cqi;
-  color: var(--red);
-  font: 800 clamp(1rem, 5.2cqi, 1.8rem)/1.2 var(--display);
-}
-.stub::before {
-  transform: scaleY(-1);
-  background: var(--bars) left 7% center / 19% 46% no-repeat,
-    var(--bars) right 7% center / 19% 46% no-repeat,
-    var(--stock);
-}
-.stub b { letter-spacing: .07em; font-weight: inherit; }
-.stub svg { width: 1.35em; flex: none; transform: rotate(-12deg); color: var(--ink); }
-
 .form {
   margin-top: 6cqi;
   container-type: inline-size;
@@ -237,7 +217,6 @@
 
 .sheet:has(.receipt) h2 { display: none; }
 .sheet:has(.receipt)::before { border-radius: 0; }
-.sheet:has(.receipt) + .stub { position: absolute; width: 100%; visibility: hidden; }
 .receipt {
   scroll-margin-block: 90px;
   text-align: center;
@@ -260,13 +239,7 @@
 .stamp svg { display: block; width: 2.6em; margin: auto auto .11em; }
 @media (prefers-reduced-motion: no-preference) {
   .form button[aria-pressed="true"]::before { animation: punch .23s ease-out; }
-  .sheet:has(.receipt) + .stub { animation: detach .54s ease-in both; transform-origin: 96% 0; }
   .stamp { animation: print .28s .28s cubic-bezier(.15,.83,.3,1.3) both; }
 }
 @keyframes punch { from { transform: scale(1.45) rotate(-17deg); opacity: .3; } }
 @keyframes print { from { transform: scale(1.16) rotate(-16deg); opacity: 0; } }
-@keyframes detach {
-  from { transform: none; opacity: 1; visibility: visible; }
-  60% { transform: rotate(-6deg); opacity: 1; }
-  to { transform: translateY(28%) rotate(-7deg); opacity: 0; visibility: hidden; }
-}

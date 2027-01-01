@@ -10,7 +10,7 @@ export function embossDemo(base:WeddingBuilderData):WeddingBuilderData {
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-06-19",ceremonyTime:"16:30",countdownTitle:"До свадьбы осталось",
     blockOrder:[...contentBlockCodes],moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
-    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы с нами?"},
+    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи"},
     invitationText:"В июне, когда в Петербурге почти не темнеет, мы станем мужем и женой. И очень хотим, чтобы за одним длинным столом у окна собрались вы, наши самые близкие.\n\nПриходите на нашу свадьбу!",
     galleryPhotos:["story0","story1","story2"].map(photo),
     storyText:"На первом свидании мы вышли из кафе и решили дойти пешком до следующего моста. Потом ещё до одного. А потом уже было утро, и Лиза позвонила маме прямо с набережной: «Кажется, я встретила своего человека».",

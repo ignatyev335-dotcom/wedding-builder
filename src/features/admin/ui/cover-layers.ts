@@ -49,7 +49,10 @@ export function availableLayers(block:Block, desktop:boolean, count:number, grou
         result.splice(i,1);
     }
   }
-  if (["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition) && block==="CALENDAR") result.push("caption","title","action");
+  if (["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition) && block==="CALENDAR") {
+    result.push("caption","title");
+    if (edition==="VOW") result.push("action");
+  }
   if (["TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition)) {
     if (block==="TRANSFER") result.push("caption");
     if (block==="DRESS_CODE") result.push("action");

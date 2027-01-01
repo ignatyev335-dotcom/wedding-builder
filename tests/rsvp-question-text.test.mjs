@@ -38,3 +38,24 @@ test("publishing never exposes custom wording of switched-off questions", () => 
   assert.equal(guestRsvpSettings(settings,false).labels,undefined);
   assert.equal(settings.labels.food,"Hidden");
 });
+
+test("the two studio entry points read the same title, including an older heading override", async () => {
+  const { attendanceDefaults, attendanceHeading, updateRsvpLabels } = await import("@/invitations/attendance");
+  const source = { currentTheme:"EDITORIAL", photoComposer:{edition:"IRIS"},
+    blockHeadings:{ RSVP:"Придёте на ужин?", WELCOME:"Родные!" },
+    rsvpQuestionSettings:{ food:true, labels:{ attendance:"Сможете приехать?", food:"Что вам приготовить?" } } };
+  assert.equal(attendanceHeading(source), "Придёте на ужин?");
+  const edit = changes => ({ ...source, ...updateRsvpLabels(source, changes) });
+  assert.equal(attendanceHeading(edit({couple:"Ответьте до июня"})), "Придёте на ужин?");
+  const result = edit({attendance:"Вечер вместе?"});
+  assert.equal(attendanceHeading(result), "Вечер вместе?");
+  assert.equal(result.blockHeadings.WELCOME, "Родные!");
+  assert.equal(result.rsvpQuestionSettings.labels.food, "Что вам приготовить?");
+  const reset = edit({attendance:undefined,couple:undefined});
+  assert.equal(attendanceHeading(reset), undefined);
+  assert.equal(reset.rsvpQuestionSettings.food, true);
+  assert.equal(attendanceHeading(source), "Придёте на ужин?");
+  for (const archived of ["TEREM","VILLA","WIND","VINYL","DUET","canvas-0123456789ab",undefined]) {
+    assert.equal(attendanceDefaults(archived), undefined);
+  }
+});

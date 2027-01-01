@@ -10,7 +10,7 @@ import { StoryGallery } from "../story-gallery";
 import { useGalleryFrame } from "../gallery-frame";
 import { designLayers } from "../layout-layers";
 import { eventArt } from "../program-art";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import { Cameo, Monogram } from "./card";
 import { motif } from "./motifs";
 import { Satin } from "./satin";
@@ -167,7 +167,7 @@ export function EmbossInvitation({invitation:d,edit,prefix,demo,reply,map,rehear
       <div>
         <h2 {...part("COORDINATOR","title")}>{heading("COORDINATOR",c.role||"Координатор")}</h2>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-        <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+        <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
         <ContactActions className={s.contact} demo={demo} contact={c} call={motif("call")} message={motif("letter")}/>
       </div>
     </>,

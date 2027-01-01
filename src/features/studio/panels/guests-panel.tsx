@@ -16,7 +16,8 @@ import type {
   TransportPreferenceCode,
 } from "@/entities/wedding/model";
 import { defaultMealOptions, mealLabelLimit, mealOptionLimit, rsvpLabelLimit, sanitizeMealOptions } from "@/entities/wedding/questionnaire";
-import { lunaQuestion, bloomQuestion, kissQuestion, lakeQuestion, supportsGuestLetters } from "@/invitations/presets";
+import { attendanceDefaults, attendanceHeading, updateRsvpLabels } from "@/invitations/attendance";
+import { supportsGuestLetters } from "@/invitations/presets";
 import { guestTagCodes, personalLetterLimit } from "@/entities/wedding/model";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { TextPicker } from "../text-picker";
@@ -449,7 +450,7 @@ export function GuestsPanel(props: GuestsPanelProps) {
 
 function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const {
-    siteId, status, slug, guests, customQuestions, rsvpQuestionSettings, setCustomQuestions,
+    siteId, status, slug, guests, customQuestions, rsvpQuestionSettings, blockHeadings, setCustomQuestions,
     moduleVisibility, platformContent, postWeddingMode, postWeddingAutoEnabled, weddingDate, currentTheme, photoComposer, hiddenBlocks,
     setRsvpQuestionSetting, setGuests, updateGuest,
   } = useWeddingStore();
@@ -462,11 +463,10 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
   const [letters, setLetters] = useState<Record<string, string | null>>({});
   // Key edits by recipient so switching sections, filters or refreshing cannot move an unsaved letter.
   const [drafts, setDrafts] = useState<Record<string, GuestDraft>>({});
-  const attendance = photoComposer?.edition === "LUNA" ? lunaQuestion
-    : photoComposer?.edition === "BLOOM" ? bloomQuestion
-    : photoComposer?.edition === "LAKE" ? lakeQuestion : photoComposer?.edition === "KISS" ? kissQuestion : null;
-  const prompts = currentTheme === "EDITORIAL" && attendance
-    ? { ...defaultPrompts, attendance } : defaultPrompts;
+  const attendance = currentTheme === "EDITORIAL" && attendanceDefaults(photoComposer?.edition);
+  const prompts = attendance ? { ...defaultPrompts, ...attendance } : defaultPrompts;
+  const promptValue = (field: RsvpLabelKey) => field === "attendance" && attendance
+    ? attendanceHeading({blockHeadings, rsvpQuestionSettings}) : rsvpQuestionSettings.labels?.[field];
   const showLetters = canManageLetters && currentTheme === "EDITORIAL" && supportsGuestLetters(photoComposer?.edition);
   const thanks = postWeddingMode || (postWeddingAutoEnabled && afterWedding(weddingDate));
   const letterWarning = !platformContent.greetingEnabled || hiddenBlocks?.includes("WELCOME")
@@ -924,7 +924,7 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
               {([["attendance", "Подтверждение участия"], ...rsvpQuestionOptions] as const).map(([key, title]) => {
                 const enabled = key === "attendance" || rsvpQuestionSettings[key];
                 const fields = questionFields[key];
-                const changed = fields.some(([field]) => rsvpQuestionSettings.labels?.[field]?.trim());
+                const changed = fields.some(([field]) => promptValue(field)?.trim());
                 return <div key={key} className={s.builtin} data-enabled={enabled}>
                   <details name="guest-rsvp-built-ins">
                     <summary>
@@ -933,36 +933,26 @@ function GuestDesk({ onPublish, section, onSectionChange }: GuestsPanelProps) {
                     </summary>
                     <div className={s.builtinFields}>
                       {fields.map(([field, label]) => <label key={field}>
-                        <span>{label}</span>
-                        <textarea rows={2} value={rsvpQuestionSettings.labels?.[field] ?? prompts[field]}
+                        <span>{field === "couple" && !prompts.couple ? "Подсказка для пары (необязательно)" : label}</span>
+                        <textarea rows={2} value={promptValue(field) ?? prompts[field]}
+                          placeholder={field === "couple" && !prompts.couple ? "Например, ответьте до 1 июня" : undefined}
                           maxLength={rsvpLabelLimit}
                           onBlur={event => {
                             if (event.currentTarget.value.trim()) return;
-                            useWeddingStore.setState(state => {
-                              const labels = { ...state.rsvpQuestionSettings.labels };
-                              delete labels[field];
-                              return { rsvpQuestionSettings: { ...state.rsvpQuestionSettings, labels } };
-                            });
+                            useWeddingStore.setState(state => updateRsvpLabels(state, { [field]: undefined }));
                           }}
                           onChange={event => {
                             const value = event.currentTarget.value;
-                            useWeddingStore.setState(state => ({
-                              rsvpQuestionSettings: {
-                                ...state.rsvpQuestionSettings,
-                                labels: { ...state.rsvpQuestionSettings.labels, [field]: value },
-                              },
-                            }));
+                            useWeddingStore.setState(state => updateRsvpLabels(state, { [field]: value }));
                           }} />
                       </label>)}
                       {key === "food" && <MenuChoices value={rsvpQuestionSettings.mealOptions}
                         change={(mealOptions) => useWeddingStore.setState(state => ({
                           rsvpQuestionSettings: { ...state.rsvpQuestionSettings, mealOptions },
                         }))} />}
-                      {changed && <button className={s.link} type="button" onClick={() => useWeddingStore.setState(state => {
-                        const labels = { ...state.rsvpQuestionSettings.labels };
-                        for (const [field] of fields) delete labels[field];
-                        return { rsvpQuestionSettings: { ...state.rsvpQuestionSettings, labels } };
-                      })}>Вернуть стандартный текст</button>}
+                      {changed && <button className={s.link} type="button" onClick={() => useWeddingStore.setState(state =>
+                        updateRsvpLabels(state, Object.fromEntries(fields.map(([field]) => [field, undefined])))
+                      )}>Вернуть стандартный текст</button>}
                     </div>
                   </details>
                   {key !== "attendance" && <button type="button" className={s.questionSwitch} role="switch" aria-label={title}

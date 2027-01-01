@@ -11,7 +11,7 @@ export function tableDemo(base:WeddingBuilderData):WeddingBuilderData {
     coverPhoto:photo("couple"), heroImageDesktop:photo("couple"), heroImageMobile:null,
     stripPhotos:[], blockOrder:[...tableOrder], moduleVisibility:{ ...base.moduleVisibility, TRANSFER:true },
     weddingDate:"2027-08-21", ceremonyTime:"16:00", countdownTitle:"До свадьбы осталось",
-    blockHeadings:{ WELCOME:"Дорогие Анна и Михаил!", TIMELINE:"Меню дня", RSVP:"Вы с нами?", FOOTER:"До встречи в саду!" },
+    blockHeadings:{ WELCOME:"Дорогие Анна и Михаил!", TIMELINE:"Меню дня", FOOTER:"До встречи в саду!" },
     invitationText:"Помните тот обед на даче? Вы попросили нас подвинуться, чтобы всем хватило места. Так мы впервые оказались рядом.\n\nТеперь наша очередь приглашать. В этот раз сядете рядом с нами?",
     storyText:"Мы познакомились за длинным столом под яблоней. На двоих осталась одна вилка и целая миска черешни. Мы просидели в саду до темноты. С тех пор в августе всегда накрываем стол на улице.",
     galleryPhotos:["lunch","cherries","path","kiss"].map(photo),

@@ -96,7 +96,7 @@
 .page .count h2{font-size:clamp(34px,10.8cqw,60px)}
 .page [role=timer]{position:relative;margin:4% auto 0;width:100%;aspect-ratio:1610/597;padding:0 6.4%;background:url(/invitations/flash/art-counter.webp) center/contain no-repeat;filter:var(--prop);display:grid;grid-template-columns:repeat(4,1fr);align-items:center;color:#fffaf0;line-height:1}
 .page [role=timer] div{display:grid;gap:3.3cqw;justify-items:center;align-content:center;position:relative}
-.page [role=timer] strong{font:700 10cqw/1 Labcond;letter-spacing:-.042em;height:10cqw;display:flex;align-items:end}
+.page [role=timer] strong{font:700 10cqw/1 Labcond;letter-spacing:-.042em;height:10cqw;display:flex;align-items:center}
 .page [role=timer] strong[data-digits="4"]{font-size:7.15cqw}
 .page [role=timer] strong[data-digits="5"]{font-size:6.1cqw}
 .page [role=timer] span{font:440 3.6cqw/1.08 Labnorm;letter-spacing:-.045em}
@@ -167,6 +167,13 @@
 .page .star{position:absolute;width:36%;left:-12%;top:-13%;filter:var(--prop);transform:rotate(-19deg)}
 .page .contact{text-align:left}
 .page .contact h2{margin:.08em 0 0}
+@container magazine (max-width:510px){
+  .page .host:has([data-long-name]){flex-direction:column;gap:1.75rem}
+  .page .host:has([data-long-name]) .cameo{width:min(54%,190px)}
+  .page .contact:has([data-long-name]){width:100%;text-align:center}
+  .page .contact:has([data-long-name]) :is(h2,p){margin-inline:auto}
+  .page .contact:has([data-long-name]) .acts[data-contact-actions]{justify-content:center}
+}
 .page .contact p{margin:.6em 0 0;max-width:25ch;line-height:1.26}
 .page .faq{padding:13% 7% 14%}
 .page .faq h2{font-size:clamp(42px,12cqw,80px)}

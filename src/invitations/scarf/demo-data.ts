@@ -10,9 +10,9 @@ export function scarfDemo(base:WeddingBuilderData):WeddingBuilderData {
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-07-17",ceremonyTime:"16:30",countdownTitle:"До свадьбы осталось",
     blockOrder:[...studioBlockOrder],moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
-    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы будете с нами?"},
+    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи"},
     rsvpQuestionSettings:{...base.rsvpQuestionSettings,labels:{...base.rsvpQuestionSettings.labels,couple:"Анна и Илья, ждём ваш ответ до 1 июня."}},
-    invitationText:"Разделите этот день с нами",
+    invitationText:"В июле мы снова едем в Плёс. На этот раз на свою свадьбу!\n\nОчень хотим, чтобы вы приехали и мы наконец показали вам наш яблоневый сад.",
     galleryPhotos:["walk","apple","ring"].map(photo),
     storyText:"Первое лето вдвоём мы провели в Плёсе. В тот же яблоневый сад мы вернулись через три года. Ваня взял с собой кольцо.",
     timelineEvents:[

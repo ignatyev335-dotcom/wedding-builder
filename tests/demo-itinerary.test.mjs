@@ -225,7 +225,7 @@ test("catalog covers show the groom before the bride just like the editor", asyn
     ["okna-naprotiv", "Илья", "Соня"],
     ["gorko", "Макс", "Лиза"],
     ["dva-lebedya", "Фёдор", "Вера"],
-    ["v-tsvetu", "Миша", "Саша"],
+    ["v-tsvetu", "Миша", "Варя"],
     ["do-luny-i-obratno", "Лёва", "Алиса"],
   ]) {
     assert.deepEqual([covers[slug].first, covers[slug].second], [groom, bride], slug);
@@ -464,5 +464,18 @@ test("emboss passes the couple’s own fabric palette and outfit images through 
     const view = toInvitation(data,{},null,"",false,false);
     assert.deepEqual(view.dress,{colors:palette.slice(0,n),photos:["/portrait.webp"]});
     assert.ok(view.chapters.includes("DRESS_CODE"));
+  }
+});
+
+test("workshop greetings match the two fictional guests in the public example", async () => {
+  const { selectableEditorialThemes } = await import("@/features/onboarding/lib/editorial-themes");
+  const { demoGuests } = await import("@/features/onboarding/lib/demo-guests");
+  const { showcase } = await import("@/features/onboarding/lib/demo-content");
+  for (const theme of selectableEditorialThemes) {
+    const data = showcase(theme);
+    const [guest,partner] = demoGuests(data.photoComposer.edition);
+    const greeting = data.blockHeadings?.WELCOME;
+    assert.ok(greeting?.includes(guest) && greeting?.includes(partner), theme.slug);
+    assert.equal(showcase(theme, {greeting:"Родные!"}).blockHeadings.WELCOME, "Родные!");
   }
 });

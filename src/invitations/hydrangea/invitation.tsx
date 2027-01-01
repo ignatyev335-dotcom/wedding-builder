@@ -11,7 +11,7 @@ import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { HydrangeaCover } from "./card";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import s from "./hydrangea.module.css";
 
 
@@ -87,7 +87,7 @@ export function HydrangeaInvitation({invitation:d,edit,prefix,demo,reply,map,reh
         <Image unoptimized width={320} height={410} src={c.photo} alt=""/>
       </div>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-      <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+      <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
       <ContactActions className={s.contacts} message={<Mail size={24} strokeWidth={1.5} aria-hidden/>} demo={demo} contact={c}/>
     </div>,
     FAQ:<div className={s.faq}>

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
 import { useRef, type CSSProperties, type ReactNode, type TouchEvent } from "react";
 import { blockSpacing } from "../block-spacing";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import type { StudioChapter as Chapter, Portrait, StudioPresentation as Presentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
 import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
@@ -178,7 +178,7 @@ export function PierInvitation({invitation:d,layout,prefix,map,reply,edit,rehear
       <Image className={s.face} src={contact.photo} alt={contact.name} width={300} height={300} unoptimized/>{illustration("buoy")}
     </div>}
       <div className={s.contact}><small {...part("COORDINATOR","title")}>{heading("COORDINATOR",contact.role)}</small>
-        <h2 {...part("COORDINATOR","caption")}>{contact.name}</h2>
+        <h2 {...part("COORDINATOR","caption")}><ContactName>{contact.name}</ContactName></h2>
         <ContactActions className={s.actions} contact={contact} demo={demo}/>
       </div>
     </>],

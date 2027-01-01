@@ -22,10 +22,25 @@
 .open span{height:41px;width:41px;border-radius:50%;border:1px solid #ffebbe9c;display:grid;place-items:center;transition:background .3s,color .3s;background:#08153653}
 .open:hover span{color:var(--ink);background:var(--paper)}
 .portrait,.frame,.disc,.disc img{display:block;border-radius:50%}
-.portrait{position:absolute;width:min(72cqw,37cqh);aspect-ratio:1;top:66.5%;left:50%;transform:translate(-50%,-50%);box-shadow:0 0 58px #eeb96658;z-index:1}
-.frame{width:100%;height:100%;position:relative;box-shadow:0 0 0 min(.9cqw,.52cqh) var(--gold)}
-.frame:before,.frame:after{content:"";position:absolute;inset:-4.8%;border-radius:50%;border:1px solid #ffdb9466}
-.frame:after{inset:-7%;border-style:dashed}
+.scene[data-picture=true] .caption{top:7%;height:32%;--size:min(21cqw,10cqh)}
+.scene[data-picture=true] .open{bottom:3.5%}
+.portrait{
+  position:absolute;width:min(81cqw,42cqh);aspect-ratio:1;top:63%;left:50%;
+  transform:translate(-50%,-50%);z-index:1;
+}
+.frame{
+  position:relative;width:100%;height:100%;
+  box-shadow:0 0 0 1.5px #ffe2a2,0 0 24px #fbc37270,0 0 72px #e59d484d;
+}
+.frame::before{
+  content:"";position:absolute;inset:2% 2% -4% -4%;border-radius:50%;
+  background:radial-gradient(ellipse at 42% 52%,#fff5cd 49%,#ffe4a8 62%,#ca8030 76%);
+  box-shadow:-4px 5px 25px #ffc16670,inset 1px -1px 3px #fff3bd;
+}
+.orbit{
+  position:absolute;display:block;width:120%;max-width:none;height:120%;top:-10%;left:-10%;
+  color:#ffe2a2;filter:drop-shadow(0 0 5px #ffc46285);overflow:visible;pointer-events:none;
+}
 .disc{position:absolute;inset:0;overflow:hidden}.disc img{width:100%;height:100%;border-radius:0}
 .disc[data-mobile]{display:none}
 .stars{z-index:0}.stars i{position:absolute;width:3px;height:3px;border-radius:50%;background:#ffe5af;box-shadow:0 0 6px #ffdc91;opacity:.5}
@@ -36,19 +51,19 @@
 }
 @container moonrise (aspect-ratio > 3/5) and (aspect-ratio <= 1/1){
   .scene:before{background-position:50% 57%}
-  .caption{top:5%;height:34%;--size:min(18cqw,10.4cqh)}
-  .portrait{top:64%;width:min(54cqw,38cqh)}
+  .caption,.scene[data-picture=true] .caption{top:5%;height:33%;--size:min(18cqw,10.4cqh)}
+  .portrait{top:62%;width:min(64cqw,40cqh)}
   .open{bottom:4%}
 }
 @container moonrise (aspect-ratio > 1/1){
   .scene:before{background-image:url(/invitations/luna/moon.webp);background-position:72% 54%}
   .scene:after{background:linear-gradient(to top,var(--ink),transparent 13%),linear-gradient(90deg,#030b1a3b,transparent 58%)}
   .scene[data-picture=true]:after{background:linear-gradient(to top,var(--ink),transparent 17%),radial-gradient(ellipse at 74% 49%,#06132d 31%,#07142fa8 49%,transparent 75%)}
-  .caption{left:3.2%;width:45%;top:10%;height:72%;--size:min(11.9cqw,18.5cqh)}
+  .caption,.scene[data-picture=true] .caption{left:3.2%;width:45%;top:10%;height:72%;--size:min(11.9cqw,18.5cqh)}
   .names{font-size:min(var(--size),68cqw / var(--letters))}
   .label{font-size:min(1.3cqw,1.62cqh);letter-spacing:.25em;margin-bottom:calc(var(--size)*.36)}
-  .open{left:25.7%;bottom:11%}
-  .portrait{width:min(41cqw,70cqh);top:49%;left:73%}
+  .open,.scene[data-picture=true] .open{left:25.7%;bottom:11%}
+  .portrait{width:min(42cqw,71cqh);top:49%;left:73%}
 }
 @media (prefers-reduced-motion:no-preference){
   .scene:not([data-still]):before{animation:land 3.2s cubic-bezier(.15,.55,.3,1) both}

@@ -98,7 +98,7 @@ test("A missing reply is never a decline and both named answers survive a round 
 });
 
 test("Both kinds of receipt get a signature with the right greeting", () => {
-  for (const [language, yes, no] of [["RU", "Как мы рады!", "Будем скучать!"], ["EN", "We’re so happy!", "We’ll miss you!"], ["ZH", "真高兴你能来！", "我们会想念你！"]]) {
+  for (const [language, yes, no] of [["RU", "Как мы рады!", "Спасибо за ответ!"], ["EN", "We’re so happy!", "We’ll miss you!"], ["ZH", "真高兴你能来！", "我们会想念你！"]]) {
     for (const attending of [true, false]) {
       const html = render(element(LakeReceipt, { attending, language }));
       assert.ok(html.includes(attending ? yes : no));

@@ -70,12 +70,6 @@
 .month td{height:clamp(36px,10.6cqw,55px);border-radius:50% 50% 3px 3px / 41% 41% 3px 3px}
 .month td:not(:empty){background:#07173166}
 .month td[aria-current=date]{color:#2c1f3a;background:#ffcd83;box-shadow:0 0 18px #ffa74780,inset 0 2px 6px #fff3bb}
-.date button{
-  display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:48px;
-  padding:.6em 1.3em;background:none;border:1px solid #ffc78399;border-radius:30px;font:400 1rem/1.3 var(--body);color:var(--paper);
-}
-.date button:hover{background:#ffcb8414}
-.date button span{font-size:1.3em;line-height:1;color:var(--gold)}
 
 .page .walk{
   --space:clamp(46px,11cqw,105px);
@@ -109,10 +103,8 @@
 @container invite (min-width:760px){
   .hero{height:clamp(620px,min(100svh,86cqw),980px)}
   .hero[data-demo]{height:clamp(555px,min(100svh - 76px,86cqw),980px)}
-  .date{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;row-gap:2em;padding-inline:max(6%,50% - 530px)}
-  .month{grid-area:1/2/3/3}
-  .date>div:first-child{align-self:end}
-  .date button{align-self:start}
+  .date{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:5%;padding-inline:max(6%,50% - 530px)}
+
   .page .walk{--side:max(6%,50% - 540px);display:grid;grid-template-columns:4fr 6fr;align-items:center;gap:6%}
   .walk h2{text-align:left;margin:0;max-width:7em}
   .walk ol{width:100%}

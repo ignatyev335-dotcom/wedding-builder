@@ -1,6 +1,6 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
-import { lakeOrder, lakeQuestion } from "@/invitations/presets";
+import { lakeOrder } from "@/invitations/presets";
 
 const photo = (name:string) => "/invitations/lake/" + name + ".webp";
 
@@ -13,7 +13,7 @@ export function lakeDemo(base:WeddingBuilderData):WeddingBuilderData {
     weddingDate:"2027-08-21",ceremonyTime:"16:30",countdownTitle:"До свадьбы осталось",
     blockHeadings:{
       WELCOME:"Лена и Костя!",GALLERY:"Наша история",TIMELINE:"Программа дня",MAP:"Место встречи",
-      RSVP:lakeQuestion,FOOTER:"До встречи!"
+      FOOTER:"До встречи!"
     },
     invitationText:"В тот вечер мы приехали к вам на чай, а Вера всё прятала руку под столом. Костя, как ты всё-таки заметил кольцо?\n\nВы первыми узнали о нашей помолвке. И сейчас нам очень хочется, чтобы в день свадьбы вы были рядом.",
     storyText:"Мы познакомились в книжном. Вера искала подарок подруге, а Федя посоветовал ей свою любимую книгу.\n\nЧерез неделю мы встретились за кофе. Вера принесла ту самую книгу. На полях у неё были вопросы, и на все нам не хватило одного вечера.\n\nТеперь у нас общая библиотека. И мы зовём вас на нашу свадьбу!",

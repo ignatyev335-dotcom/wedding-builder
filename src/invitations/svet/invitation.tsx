@@ -11,7 +11,7 @@ import { Album, Calendar, Countdown, Names } from "../interactive-scenes";
 import { ProgramIcon } from "../program-icon";
 import { SvetDrawing } from "./drawing";
 import { Palette } from "./glass";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import s from "./svet.module.css";
 
 function PortraitFrame({photo,phone,layer}:{layer?:React.HTMLAttributes<HTMLDivElement>;photo:Portrait; phone?:Portrait}) {
@@ -122,7 +122,7 @@ export function SvetInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
       <div>
         <h2 {...part("COORDINATOR","title")}>{words("COORDINATOR","title",h?.COORDINATOR||c.role||"Координатор",!demo && !!h?.COORDINATOR)}</h2>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-        <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+        <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
         <ContactActions className={s.action} call={<SvetDrawing icon="phone" size={24}/>} message={<SvetDrawing icon="message" size={24}/>} demo={demo} contact={c}/>
       </div>
     </div>,

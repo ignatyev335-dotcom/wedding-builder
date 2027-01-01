@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { blockSpacing } from "../block-spacing";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { Calendar, Countdown } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -102,7 +102,7 @@ export function PartyInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       </div>
       <div>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-        <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+        <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
         <ContactActions className={s.contacts} demo={demo} contact={c}
           call={<Image unoptimized width={42} height={42} src="/invitations/party/receiver.webp" alt=""/>}
           message={<Image unoptimized width={42} height={42} src="/invitations/party/letter.webp" alt=""/>}/>

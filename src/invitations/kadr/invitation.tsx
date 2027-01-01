@@ -12,7 +12,7 @@ import { EventSymbol } from "../program-icon";
 import { backgroundProps, layerProps, type Block, type Layer } from "./layout";
 import { Decals, Poster, Snapshot, wording } from "./card";
 import { Prints } from "./album";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import s from "./kadr.module.css";
 
 const art = ["photo","welcome","vows","dinner","dance","cake","travel","map","phone","mail","neutral"];
@@ -91,7 +91,7 @@ export function KadrInvitation({invitation:d,edit,prefix,demo,reply,map,rehearsa
       <h2 {...layer("COORDINATOR","title")}>{heading("COORDINATOR")}</h2>
       {c.photo && <Image {...layer("COORDINATOR","picture")} unoptimized src={c.photo} width={433} height={433} alt=""/>}
       <div>{h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-        <h3 {...layer("COORDINATOR","caption")}>{c.name}</h3>
+        <h3 {...layer("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
         <div {...layer("COORDINATOR","action")}><ContactActions demo={demo} contact={c}/></div></div>
     </div>,
     FAQ:<div className={s.questions}>

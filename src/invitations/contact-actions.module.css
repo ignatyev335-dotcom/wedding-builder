@@ -1,3 +1,5 @@
+.name {hyphens:none;word-break:normal;overflow-wrap:anywhere}
+.name[data-long-name] {display:block}
 .row[data-contact-actions]{
   --contact-size:clamp(56px, 11cqi, 64px);
   display:flex; flex-wrap:wrap; justify-content:center; align-items:center;

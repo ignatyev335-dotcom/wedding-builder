@@ -338,7 +338,7 @@ test("TABLE can show the date and timer independently and never rolls an invalid
   const date = chapter(render(data), "CALENDAR");
   assert.match(date, /<time\b[^>]*datetime="2028-02-29"[^>]*>29 февраля 2028/i);
   assert.match(date, /aria-current="date"[^>]*>29</);
-  assert.match(date, /Сохранить дату/);
+  assert.doesNotMatch(date, /Сохранить дату/);
   const noTime = render({ ...data, ceremonyTime: "25:61" });
   assert.doesNotMatch(chapter(noTime, "CALENDAR"), /Сохранить дату/);
   assert.ok(!blocks(noTime).includes("COUNTDOWN"));
@@ -514,7 +514,7 @@ test("KISS keeps the poster, calendar, full programme and reply accessible befor
   assert.ok(images(poster).every(path=>existsSync("public"+path)));
   assert.match(chapter(view,"CALENDAR"), /aria-current="date">17<\/td>/);
   assert.doesNotMatch(chapter(view,"RSVP")+poster, /17\.07\.2027|17 июля/);
-  assert.ok(chapter(view,"RSVP").includes("Вы с нами?"));
+  assert.ok(chapter(view,"RSVP").includes("Придёте на свадьбу?"));
   assert.doesNotMatch(view,/href="(?:tel|sms):|data-map-route/);
   for(const event of kiss.timelineEvents) assert.ok(chapter(view, "TIMELINE").includes(event.title));
 });
@@ -568,9 +568,9 @@ test("LAKE keeps the lake, calendar, full programme and reply accessible before 
     assert.ok(existsSync("public/invitations/lake/"+name+".webp"));
   }
   assert.match(chapter(view,"CALENDAR"), /aria-current="date">21<\/td>/);
-  assert.match(chapter(view,"CALENDAR"), /Сохранить дату/);
+  assert.doesNotMatch(chapter(view,"CALENDAR"), /Сохранить дату/);
   assert.doesNotMatch(chapter(view,"RSVP")+poster, /21\.08\.2027|21 августа/);
-  assert.ok(chapter(view,"RSVP").includes("Будете с нами?"));
+  assert.ok(chapter(view,"RSVP").includes("Придёте на свадьбу?"));
   assert.doesNotMatch(view,/href="(?:tel|sms):|data-map-route/);
   for(const event of lake.timelineEvents) assert.ok(chapter(view, "TIMELINE").includes(event.title));
 });
@@ -585,6 +585,8 @@ test("LAKE carries the crop through the studio, isolates the personal message an
     const html=render(data,options);
     const hero=chapter(html,"HERO");
     assert.deepEqual(images(hero),Array(4).fill(portrait.coverPhoto));
+    assert.doesNotMatch(hero, /data-swan=/);
+    assert.equal(hero.includes("Коснитесь воды"), options.isPublic !== false);
     assert.deepEqual(blocks(html),["HERO","WELCOME",...data.blockOrder.filter(x=>!["WELCOME","TRANSFER"].includes(x))]);
     assert.ok(!html.includes(guest.personalLetter));
   }
@@ -611,13 +613,13 @@ test("BLOOM needs no tap, offers a flower in three chapters and a keepsake indep
   const cover=chapter(html,"HERO");
   assert.match(cover,/data-picture="false"/);
   assert.doesNotMatch(cover,/<button|12 июня|12\.06/);
-  assert.match(cover,/Миша.*Саша/s);
+  assert.match(cover,/Миша.*Варя/s);
   assert.match(chapter(html,"CALENDAR"),/aria-current="date">12<\/td>/);
   for(const [i,name] of ["WELCOME","GALLERY","DRESS_CODE"].entries()){
     assert.ok(chapter(html,name).includes('data-pick="'+i+'"'));
   }
   assert.match(html,/<footer[^>]*data-vowly-block="FOOTER".*<canvas.*Посмотреть открытку/s);
-  assert.match(chapter(html,"RSVP"),/Увидимся/);
+  assert.match(chapter(html,"RSVP"),/Придёте на свадьбу/);
   const {stops}=await import("@/invitations/bloom/garden");
   assert.deepEqual(stops(["MAP","DRESS_CODE","GALLERY","FAQ"]),["DRESS_CODE","GALLERY"]);
   const noForm=render({...bloom,moduleVisibility:{...bloom.moduleVisibility,RSVP:false}});
@@ -646,7 +648,7 @@ test("BLOOM honors the edited crop, disabled footer, optional letter, guest choi
   assert.ok(chapter(addressed,"WELCOME").includes(guest.personalLetter));
   assert.ok(chapter(addressed,"GALLERY").includes(data.storyText));
   const rehearsal=render(data,{isPublic:false,rehearsalLanguage:"RU",personalizedGuest:guest});
-  assert.match(chapter(rehearsal,"RSVP"),/Вместе.*Только Таня.*Только Гриша.*Не сможем/s);
+  assert.match(chapter(rehearsal,"RSVP"),/Будем вдвоём.*Придёт Таня.*Придёт Гриша.*В этот раз не сможем/s);
   const thanks=render(showcase(bloomTheme,{},true),{previewAfterWedding:true,isPublic:false});
   assert.deepEqual(blocks(thanks),["POST_WEDDING"]);
   assert.ok(images(thanks).includes("/invitations/bloom/after.webp"));
@@ -662,7 +664,7 @@ test("LUNA opens on the painting and preserves the authored order, photo and rep
   const hero = chapter(html, "HERO");
   assert.ok(hero.includes("Лёва") && hero.includes("Алиса"));
   assert.ok(!hero.includes("/invitations/luna/couple.webp"));
-  assert.match(chapter(html, "RSVP"), /Вы с нами/);
+  assert.match(chapter(html, "RSVP"), /Придёте на свадьбу/);
 
   const portrait = showcase(theme, { count: 1 });
   const edited = {
@@ -686,4 +688,53 @@ test("LUNA opens on the painting and preserves the authored order, photo and rep
   assert.deepEqual(blocks(after), ["POST_WEDDING"]);
   assert.ok(after.includes("/invitations/luna/after.webp"));
   assert.doesNotMatch(after, /rsvp-form/);
+});
+
+test("The six illustrated invitations keep the date, one attendance question and the couple’s own words", () => {
+  const pair = { id: "pair", name: "Анастасия", partnerName: "Константин", isCouple: true,
+    magicToken: "fixture-pair", status: "PENDING" };
+  const invited = { isPublic: false, rehearsalLanguage: "RU", personalizedGuest: pair };
+  const moon = editorialThemes.find(item => item.slug === "do-luny-i-obratno");
+  for (const design of [tableTheme, windowsTheme, kissTheme, lakeTheme, bloomTheme, moon]) {
+    const example = showcase(design);
+    const date = chapter(render(example), "CALENDAR");
+    assert.match(date, /aria-current="date"/);
+    assert.doesNotMatch(date, /Сохранить дату|Добавить в календарь/);
+    const data = { ...example, siteId: "invitation-fixture", blockHeadings: {} };
+    const form = chapter(render(data, invited), "RSVP");
+    assert.equal(form.match(/Придёте на свадьбу\?/g)?.length, 1, design.slug);
+    assert.doesNotMatch(form, /Кто придёт\?|>Участие<|R·S·V·P|>RSVP<|autocomplete="name"/i);
+    for (const name of [pair.name, pair.partnerName]) assert.ok(form.includes(name));
+    const single = chapter(render(data, { ...invited, personalizedGuest: { ...pair, isCouple: false, partnerName: "" } }), "RSVP");
+    assert.doesNotMatch(single, /Будем вдвоём|Константин|autocomplete="name"/i);
+    const personal = { ...data, rsvpQuestionSettings: { ...data.rsvpQuestionSettings,
+      labels: { attendance: "Потанцуем вместе?", couple: "Отметьте свой вариант" } } };
+    const custom = chapter(render(personal, invited), "RSVP");
+    assert.match(custom, /Потанцуем вместе\?.*Отметьте свой вариант/s);
+    assert.doesNotMatch(custom, /Придёте на свадьбу/);
+  }
+});
+
+test("Every listed design honours both editors and asks a couple only once", () => {
+  const guest = { id:"pair", name:"Ирина", partnerName:"Павел", status:"PENDING", isCouple:true, magicToken:"" };
+  const invited = { isPublic:false, rehearsalLanguage:"RU", personalizedGuest:guest };
+  for (const design of selectableEditorialThemes) {
+    const example = showcase(design);
+    const data = { ...example, siteId:"fixture", blockHeadings:{},
+      rsvpQuestionSettings:{ ...example.rsvpQuestionSettings, labels:{} } };
+    const form = v => chapter(render(v, invited), "RSVP").replace(/<\/?i>/g, "");
+    const standard = form(data);
+    assert.equal(standard.match(/Придёте на свадьбу\?/g)?.length, 1, design.slug);
+    assert.doesNotMatch(standard,/Кто сможет быть с нами|Кто придёт\?|autoComplete="name"/i, design.slug);
+    for (const name of [guest.name,guest.partnerName]) assert.ok(standard.includes(name), design.slug);
+    const labels = { attendance:"Приедете к нам в мае?", couple:"Ответьте до 12 апреля" };
+    const settings = { ...data, rsvpQuestionSettings:{ ...data.rsvpQuestionSettings, labels } };
+    assert.match(form(settings), /Приедете к нам в мае\?.*Ответьте до 12 апреля/s, design.slug);
+    const previous = form({ ...settings, blockHeadings:{ RSVP:"Будете на ужине?" } });
+    assert.match(previous, /Будете на ужине\?/, design.slug);
+    assert.doesNotMatch(previous, /Приедете к нам в мае/, design.slug);
+    if (!["do-vstrechi","vashe-mesto","okna-naprotiv","gorko","dva-lebedya"].includes(design.slug)) {
+      assert.match(standard,/Будем вдвоём.*Придёт Ирина.*Придёт Павел.*В этот раз не сможем/s, design.slug);
+    }
+  }
 });

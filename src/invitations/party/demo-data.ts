@@ -11,8 +11,8 @@ export function partyDemo(base:WeddingBuilderData):WeddingBuilderData {
     weddingDate:"2027-02-20", ceremonyTime:"17:00", countdownTitle:"До свадьбы",
     blockOrder:["WELCOME","COUNTDOWN","GALLERY","TIMELINE","MAP","TRANSFER","DRESS_CODE","WISHLIST","COORDINATOR","FAQ","RSVP"],
     moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
-    blockHeadings:{WELCOME:"Дорогие Аня и Лёша!",TIMELINE:"Программа",MAP:"Место встречи",RSVP:"Вы с нами?"},
-    invitationText:"Мы женимся! Этот вечер хотим провести с вами.",
+    blockHeadings:{WELCOME:"Дорогие Аня и Лёша!",TIMELINE:"Программа",MAP:"Место встречи"},
+    invitationText:"Мы женимся! Песню, под которую мы вчетвером танцевали весь прошлый Новый год, уже заказали.\n\nПриходите отмечать с нами. Начнём с объятий.",
     galleryPhotos:["date","hands","walk"].map(photo),
     storyText:"На первое свидание мы оба пришли с кофе. Проблема была в том, что мы договорились встретиться в кофейне. Пришлось идти гулять. За тот вечер мы прошли восемь километров и ни разу не посмотрели на часы.",
     timelineEvents:[

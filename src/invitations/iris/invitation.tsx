@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useRef, type CSSProperties, type ReactNode } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { blockSpacing } from "../block-spacing";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import type { StudioChapter as Chapter, StudioPresentation as Presentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
 import { Calendar, Countdown, DemoAlbum } from "../interactive-scenes";
@@ -169,7 +169,7 @@ export function IrisInvitation({invitation:d,layout,edit,prefix,demo,reply,map,r
           <Image unoptimized className={s.person} {...part("COORDINATOR","picture")} src={contact.photo} alt="" width={400} height={400}/>
           {art("round",s.mount)}
         </div>}
-        <div className={s.contact}><h3 {...part("COORDINATOR","caption")}>{contact.name}</h3>
+        <div className={s.contact}><h3 {...part("COORDINATOR","caption")}><ContactName>{contact.name}</ContactName></h3>
           <ContactActions className={s.actions} contact={{...contact,text:undefined}} demo={demo}/>
         </div>
       </div>

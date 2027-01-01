@@ -4,11 +4,12 @@ import { useEffect, useRef } from "react";
 import type { CoupleAttendanceCode, LanguageCode } from "@/entities/wedding/model";
 import type { StudioPresentation } from "../contract";
 import { designLayers } from "../layout-layers";
+import { coupleInstructions, weddingQuestion } from "@/invitations/attendance";
 import s from "./reply.module.css";
 
 const copy = {
   RU: {
-    prompt: "Отметьте всех, кто придёт",
+    prompt: coupleInstructions.KISS,
     decline: "Мы оба не сможем",
     welcome: "До встречи!",
     miss: "Обнимем в другой раз!",
@@ -29,7 +30,7 @@ const copy = {
 
 export function KissReply({ invitation, layout, demo, rehearsal, reply }: StudioPresentation) {
   const { part, words } = designLayers(layout);
-  const title = invitation.headings?.RSVP || invitation.question || "RSVP";
+  const title = invitation.headings?.RSVP || invitation.question || weddingQuestion;
   return <div className={s.press}>
     <div className={s.ticket}>
       <div className={s.sheet}>
@@ -38,12 +39,6 @@ export function KissReply({ invitation, layout, demo, rehearsal, reply }: Studio
         </h2>
         {rehearsal && !invitation.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}
         <div className={s.form} {...part("RSVP", "copy")}>{reply}</div>
-      </div>
-      <div className={s.stub} aria-hidden="true">
-        <b>R·S·V·P</b>
-        <svg viewBox="0 0 42 38" fill="currentColor">
-          <path d="M22 37C18 33 0 21 1 11 2 0 15-2 21 10 27-4 42 0 41 12 40 22 28 30 22 37Z"/>
-        </svg>
       </div>
     </div>
   </div>;

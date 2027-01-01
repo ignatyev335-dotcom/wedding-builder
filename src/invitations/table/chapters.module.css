@@ -417,7 +417,7 @@
   margin-top: 1.4em;
 }
 .note details img { width: 48%; height: auto; box-shadow: var(--paper-lift); }
-.signature { display: block; margin-inline: auto; font: 400 .93rem/1.5 var(--sans); }
+.signature { padding-block: 12px; min-height: 44px; display: block; margin-inline: auto; font: 400 .93rem/1.5 var(--sans); }
 
 @container (width >= 760px) {
   .chapter { --title: 400 clamp(2.9rem, 5.95cqw, 4.7rem)/1.1 var(--serif); }

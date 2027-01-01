@@ -1,6 +1,6 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
-import { kissOrder, kissQuestion } from "@/invitations/presets";
+import { kissOrder } from "@/invitations/presets";
 
 const photo = (name:string) => "/invitations/kiss/" + name + ".webp";
 
@@ -13,7 +13,7 @@ export function kissDemo(base:WeddingBuilderData):WeddingBuilderData {
     weddingDate:"2027-07-17", ceremonyTime:"16:00", countdownTitle:"До свадьбы осталось",
     blockHeadings:{
       WELCOME:"Дорогие Аня и Ваня!", GALLERY:"С чего всё началось", TIMELINE:"План на день",
-      MAP:"Где танцуем", RSVP:kissQuestion, FOOTER:"До встречи!"
+      MAP:"Где танцуем", FOOTER:"До встречи!"
     },
     invitationText:"Помните, как вы оставили нас вдвоём за столиком и на целый час «ушли за куртками»?\n\nКажется, пора признаться. Мы всё поняли ещё тогда. И до сих пор вам за это благодарны.\n\nПриходите к нам на свадьбу! Первый танец с гостями за вами.",
     storyText:"Сначала была одна тарелка пасты на двоих. Потом мы пропустили последний автобус и шли домой пешком.\n\nРовно через три года за тем же столиком Макс достал кольцо. Лиза сказала «да» ещё до того, как он успел открыть коробочку.\n\nТеперь зовём вас на свадьбу. Потанцуем?",

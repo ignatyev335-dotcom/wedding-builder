@@ -1,6 +1,6 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { newPhotoStudioComposer } from "@/features/constructor/lib/photo-studio-defaults";
-import { lunaOrder, lunaQuestion } from "@/invitations/presets";
+import { lunaOrder } from "@/invitations/presets";
 const photo = (name:string) => "/invitations/luna/" + name + ".webp";
 
 export function lunaDemo(base:WeddingBuilderData):WeddingBuilderData {
@@ -12,7 +12,7 @@ export function lunaDemo(base:WeddingBuilderData):WeddingBuilderData {
     weddingDate:"2027-08-14",ceremonyTime:"17:00",countdownTitle:"До свадьбы осталось",
     blockHeadings:{
       WELCOME:"Лена и Артём!",GALLERY:"Наша история",TIMELINE:"В этот день",MAP:"Место встречи",
-      RSVP:lunaQuestion,FOOTER:"До встречи под звёздами"
+      FOOTER:"До встречи!"
     },
     invitationText:"Мы закрываем глаза и видим этот день.\n\nКак вы смеётесь за длинным столом. Как кто-то первым снимает туфли и бежит танцевать. Как под утро мы сидим у воды и нам всё никак не хочется прощаться.\n\nВ этом воспоминании из будущего вы уже есть. Приходите на нашу свадьбу!",
     storyText:"В тот вечер мы пошли к озеру смотреть на звёзды. Лёва взял с собой термос, а я взяла второй. Оба с чаем. Оба без кружек.\n\nУже у дома он спросил, далеко ли я готова с ним пойти. Я показала на луну. С тех пор так и прощаемся перед сном.\n\n«До Луны?»\n«И обратно».",

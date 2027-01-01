@@ -6,6 +6,7 @@ import styles from "./page.module.css";
 import { connection } from "next/server";
 import { readWorkshop } from "@/features/admin/server/template-layout";
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
+import { demoGuests } from "@/features/onboarding/lib/demo-guests";
 import { showcase } from "@/features/onboarding/lib/demo-content";
 import { designPreset, supportsGuestLetters } from "@/invitations/presets";
 import { archivedDesign, editionForSlug, isCanvas } from "@/invitations/registry";
@@ -27,18 +28,13 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
   const cover = (preset.optionalPhoto ? options?.cover : undefined) ?? ((edition === "KISS" || edition === "LAKE" || edition === "BLOOM" || edition === "LUNA") && !after ? "plain" : undefined);
   const letters = active && supportsGuestLetters(edition);
   const storySample = ["VOW","TABLE","WINDOWS","KISS","LAKE","BLOOM","LUNA"].includes(edition);
-  const [name,partnerName] = edition === "BLOOM" || edition === "LUNA" ? ["Лена","Артём"]
-    : edition === "LAKE" ? ["Лена","Костя"]
-    : edition === "KISS" ? ["Аня","Ваня"]
-    : edition === "WINDOWS" ? ["Даша","Миша"]
-    : edition === "TABLE" ? ["Анна","Михаил"]
-    : edition === "VOW" || edition === "PARTY" ? ["Аня","Лёша"] : ["Анна","Илья"];
+  const [name,partnerName] = demoGuests(edition);
   const shared = letters && options?.audience === "shared";
   const demo = state?.demo;
   const data = showcase(theme,(cover==="plain" || cover==="photo")
     ? {...demo,count:cover==="plain" ? 0 : preset.coverLimit} : demo,after);
   // The example uses fictitious data only. Real guests never choose an identity in the URL.
-  const exampleLetter = demo?.message ?? "Мы женимся! Когда мы стали думать, с кем хотим это отпраздновать, вы двое были в списке с первой минуты. Очень ждём вас обоих!";
+  const exampleLetter = data.invitationText;
   if (letters && !after) {
     if (storySample && data.photoComposer) data.photoComposer.vowStoryIntro = true;
     data.invitationText = defaultInvitationText;
@@ -71,7 +67,7 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
     <PublicInvitation initialData={data} personalizedGuest={!shared && !after && (active || theme.slug==="limoni-amalfi") ? {
       ...(letters && {personalLetter:exampleLetter}),
       id:"demo-couple", name, partnerName, isCouple:true,
-      salutation:state?.demo?.greeting ?? (edition === "PARTY" || storySample ? data.blockHeadings?.WELCOME : undefined)
+      salutation:data.blockHeadings?.WELCOME
         ?? ("Дорогие " + name + " и " + partnerName + "!"), status:"PENDING", magicToken:"",
     } : null} />
   </>;

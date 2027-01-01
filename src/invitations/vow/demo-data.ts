@@ -16,7 +16,7 @@ export function vowDemo(base: WeddingBuilderData): WeddingBuilderData {
     stripPhotos: [photo("groom"), photo("couple")],
     weddingDate: "2027-05-29", ceremonyTime: "16:00", countdownTitle: "До свадьбы осталось",
     blockOrder: [...vowOrder], moduleVisibility: { ...base.moduleVisibility, TRANSFER: true },
-    blockHeadings: { WELCOME: "Аня и Лёша!", TIMELINE: "В этот день", RSVP: "Кто придёт?" },
+    blockHeadings: { WELCOME: "Аня и Лёша!", TIMELINE: "В этот день" },
     invitationText: "Вы первыми узнали о нашей помолвке. Будьте рядом и в тот день, когда мы скажем друг другу «да».",
     galleryPhotos: ["story-1", "story-2", "story-3", "story-4"].map(photo),
     storyText: "Кофе давно остыл, а расходиться не хотелось. Мы сели в первый попавшийся трамвай и доехали до конечной. С тех пор каждый май повторяем этот маршрут.",

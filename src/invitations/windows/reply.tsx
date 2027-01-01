@@ -4,14 +4,15 @@ import { useEffect, useRef } from "react";
 import type { CoupleAttendanceCode, LanguageCode } from "@/entities/wedding/model";
 import type { StudioPresentation } from "../contract";
 import { designLayers } from "../layout-layers";
+import { coupleInstructions, weddingQuestion } from "@/invitations/attendance";
 import s from "./reply.module.css";
 
 const copy = {
   RU: {
-    light: "Зажгите свет в окне каждого, кто придёт",
+    light: coupleInstructions.WINDOWS,
     decline: "Не сможем прийти",
     welcome: "До встречи на свадьбе!",
-    miss: "Нам будет вас не хватать.",
+    miss: "Спасибо за ответ!",
   },
   EN: {
     light: "Light a window for each person coming",
@@ -31,7 +32,7 @@ export function WindowsReply({ invitation, layout, demo, rehearsal, reply }: Stu
   const { part, words } = designLayers(layout);
   const title = invitation.headings?.RSVP || invitation.question;
   return <div className={s.courtyard}>
-    <h2 {...part("RSVP","title")}>{words("RSVP","title",title || "Вы с нами?", !demo && !!title)}</h2>
+    <h2 {...part("RSVP","title")}>{words("RSVP","title",title || weddingQuestion, !demo && !!title)}</h2>
     {rehearsal && !invitation.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}
     <div className={s.form} {...part("RSVP","copy")}>{reply}</div>
   </div>;

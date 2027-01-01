@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Mail, Phone } from "lucide-react";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import type { StudioChapter, StudioPresentation } from "../contract";
 import { Countdown, DemoAlbum } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -87,7 +87,7 @@ export function VowChapter({ code, invitation: d, layout, demo, map }: StudioPre
         </div>}
         <div>
           {heading(contact.role || "Координатор свадьбы")}
-          <h3 {...part(code, "caption")}>{contact.name}</h3>
+          <h3 {...part(code, "caption")}><ContactName>{contact.name}</ContactName></h3>
           {d.headings?.COORDINATOR && contact.role && d.headings.COORDINATOR !== contact.role && <p>{contact.role}</p>}
           <ContactActions demo={demo} contact={contact} className={s.contact}
             call={<Phone strokeWidth={1.4} aria-hidden/>} message={<Mail strokeWidth={1.4} aria-hidden/>}/>

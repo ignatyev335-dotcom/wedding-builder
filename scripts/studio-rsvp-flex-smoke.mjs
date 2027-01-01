@@ -71,13 +71,13 @@ try {
   await owner.getByText("Подтверждение участия",{exact:true}).click();
   const headline=owner.getByRole("textbox",{name:"Заголовок анкеты"});
   const acceptLabel=owner.getByRole("textbox",{name:"Кнопка «Приду»"});
-  assert.equal(await headline.inputValue(),"Вы будете с нами?","default is editable text, not a placeholder");
+  assert.equal(await headline.inputValue(),"Придёте на свадьбу?","default is editable text, not a placeholder");
   assert.equal(await acceptLabel.inputValue(),"Да, буду");
   await headline.press("End");
   await headline.pressSequentially(" ♥");
-  assert.equal(await headline.inputValue(),"Вы будете с нами? ♥");
+  assert.equal(await headline.inputValue(),"Придёте на свадьбу? ♥");
   await owner.getByRole("button",{name:"Вернуть стандартный текст"}).click();
-  assert.equal(await headline.inputValue(),"Вы будете с нами?");
+  assert.equal(await headline.inputValue(),"Придёте на свадьбу?");
   await acceptLabel.fill("");
   await headline.focus();
   assert.equal(await acceptLabel.inputValue(),"Да, буду","an emptied field returns to its default");
@@ -124,7 +124,7 @@ try {
 
   const sample=owner.locator("#guest-questionnaire-preview .rsvp-questionnaire");
   assert.equal(await next(sample).isDisabled(),true);
-  await sample.getByRole("button",{name:"Не сможем прийти"}).click();
+  await sample.getByRole("button",{name:"В этот раз не сможем",exact:true}).click();
   assert.equal(await sample.getByRole("progressbar").getAttribute("aria-valuemax"),"1");
   await send(sample).click();
   await owner.locator("#guest-questionnaire-preview").getByRole("status").filter({hasText:/ответ не отправлен/i}).waitFor();
@@ -148,10 +148,11 @@ try {
   const guest=await visitor();
   const personalUrl=new URL(invited.guest.invitationUrl);
   const form=await opened(guest,personalUrl.pathname+personalUrl.search);
+  await guest.locator('[data-vowly-block="RSVP"]').getByRole("heading",{name:"Отпразднуете вместе с нами?",exact:true}).waitFor();
   assert.equal(await next(form).isDisabled(),true);
   assert.equal(await form.getByRole("textbox",{name:"Ваше имя"}).count(),0);
-  await form.getByRole("button",{name:"Да, будем",exact:true}).waitFor();
-  await form.getByRole("button",{name:"Только Мила",exact:true}).click();
+  await form.getByRole("button",{name:"Будем вдвоём",exact:true}).waitFor();
+  await form.getByRole("button",{name:"Придёт Мила",exact:true}).click();
   await next(form).click();
   const meals=form.getByRole("combobox",{name:"Что вам подать на ужин?"});
   assert.equal(await meals.count(),1,"only the attending member receives the meal question");

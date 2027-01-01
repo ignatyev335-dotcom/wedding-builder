@@ -11,8 +11,8 @@ export function lilacDemo(base:WeddingBuilderData):WeddingBuilderData {
     weddingDate:"2027-05-22",ceremonyTime:"17:00",countdownTitle:"До свадьбы",
     blockOrder:["WELCOME","COUNTDOWN","GALLERY","TIMELINE","DRESS_CODE","MAP","TRANSFER","WISHLIST","COORDINATOR","FAQ","RSVP"],
     moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
-    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы будете с нами?"},
-    invitationText:"Приглашаем вас провести этот день вместе с нами.",
+    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи"},
+    invitationText:"У нас к вам приглашение на майскую прогулку. Только на этот раз мы будем в свадебных нарядах, а после пойдём ужинать со всеми, кого любим. Вы с нами?",
     galleryPhotos:["kiss","hands","walk"].map(photo),
     storyText:"В первый вечер мы трижды обошли один и тот же пруд. На четвёртом круге Артём признался, что его дом остался по другую сторону парка.",
     timelineEvents:[

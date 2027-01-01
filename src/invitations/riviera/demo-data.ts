@@ -10,7 +10,7 @@ export function rivieraDemo(base:WeddingBuilderData):WeddingBuilderData {
     coverPhoto:photo("couple"),heroImageDesktop:photo("couple"),heroImageMobile:null,
     weddingDate:"2027-09-18",ceremonyTime:"17:00",countdownTitle:"До свадьбы",
     blockOrder:[...contentBlockCodes],moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
-    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы с нами?"},
+    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи"},
     invitationText:"В сентябре, когда море ещё тёплое, мы женимся! Приезжайте обнять нас, танцевать на террасе и встречать утро у воды.",
     galleryPhotos:["rail","swim","cafe"].map(photo),
     storyText:"Мы познакомились в поезде. Глеб уступил Нине нижнюю полку, а сам весь путь просидел рядом.",

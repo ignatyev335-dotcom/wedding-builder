@@ -120,30 +120,32 @@
 }
 
 /* A portrait occupies the upper bank. A separately masked copy follows its exact crop below it. */
-.portrait{height:49%;width:min(100%,52cqh);top:0;left:50%;transform:translateX(-50%)}
+.portrait{height:55%;width:min(100%,59cqh);top:0;left:50%;transform:translateX(-50%)}
 .portrait>span,.image,.echo,.photo,.photo img{display:block;width:100%;height:100%}
 .portrait>span{position:relative}
 .image,.echo{
   position:absolute;inset:0;overflow:hidden;
-  mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent),linear-gradient(black 58%,#000b 86%,#0006);
+  mask-image:linear-gradient(to right,transparent,#000 12% 88%,transparent),linear-gradient(black 58%,#000e 74%,#0006 93%,#0002);
   mask-composite:intersect;
 }
 .echo{
-  transform-origin:bottom;transform:scaleY(-.46);opacity:.52;
-  mask-image:linear-gradient(to top,#000,transparent 71%),repeating-linear-gradient(#000 0,#0007 6px,#0002 8px,#000 11px),
+  transform-origin:bottom;transform:scaleY(-.45);opacity:.27;
+  mask-image:linear-gradient(to top,#0008,#000c 8%,transparent 71%),repeating-linear-gradient(#000 0,#0007 6px,#0002 8px,#000 11px),
     linear-gradient(to right,transparent,#000 10% 90%,transparent);
 }
 .photo{position:absolute;inset:0 auto auto 0;height:auto;aspect-ratio:4/5;min-height:100%;overflow:hidden;background:var(--night)}
 .photo[data-mobile]{display:none}
 .scene[data-picture=true] .caption{height:25%;top:62%;--size:min(16cqw,7.8cqh)}
 .scene[data-picture=true] .label{margin-bottom:calc(var(--size)*.32)}
-.scene[data-picture=true] .duet{--span:min(30cqw,15cqh);bottom:47%}
 .scene[data-picture=true] .stars i:nth-child(-n+4){display:none}
 .scene[data-picture=true] .surface{height:58%}
 .scene[data-picture=true] .hint{bottom:6%;font-size:clamp(13px,1.95cqh,18px)}
-.scene[data-picture=true] .pool{top:37%}
+.scene[data-picture=true] .pool{top:36%}
+.scene[data-picture=true] .caption{background:radial-gradient(ellipse,#06192d6b,transparent 75%)}
+@container lagoon (aspect-ratio <= 59/100) {
+  .image{mask-image:linear-gradient(black 58%,#000d 75%,#0006 93%,#0002)}
+}
 .scene[data-still] .duet{bottom:30%}
-.scene[data-still][data-picture=true] .duet{bottom:46%}
 .scene[data-still][data-picture=true] .caption{top:64%;height:30%;--size:min(18cqw,9.3cqh)}
 @container invite (width < 760px){
   .photo[data-mobile]{display:block}
@@ -158,8 +160,7 @@
   }
   .label{font-size:min(1.2cqw,1.96cqh);letter-spacing:.18em}
   .scene .duet,.scene[data-still] .duet{--span:min(23.6cqw,29cqh);bottom:36%}
-  .scene[data-picture=true] .portrait{width:min(59cqw,63cqh);height:61%}
-  .scene[data-picture=true] .duet,.scene[data-still][data-picture=true] .duet{--span:min(20cqw,20cqh);bottom:33%}
+  .scene[data-picture=true] .portrait{width:min(59cqw,72cqh);height:66%;mask-image:linear-gradient(to right,transparent,#000 16% 86%,transparent)}
   .scene[data-picture=true] .surface,.scene .surface{height:65%}
   .scene .hint,.scene[data-picture=true] .hint{bottom:7%;font-size:clamp(15px,2.38cqh,19px)}
 }

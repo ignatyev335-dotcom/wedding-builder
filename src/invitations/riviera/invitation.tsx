@@ -10,7 +10,7 @@ import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { Resort } from "./card";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import s from "./riviera.module.css";
 
 
@@ -85,7 +85,7 @@ export function RivieraInvitation({invitation:d,edit,prefix,demo,reply,map,rehea
       <h2 {...part("COORDINATOR","title")}>{heading("COORDINATOR",c.role||"Координатор")}</h2>
       {c.photo && <Image {...part("COORDINATOR","picture")} unoptimized width={420} height={420} src={c.photo} alt=""/>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-      <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+      <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
       <ContactActions className={s.contacts} demo={demo} contact={c}/>
     </div>,
     FAQ:<div className={s.faq}>

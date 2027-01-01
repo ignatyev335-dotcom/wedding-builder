@@ -11,7 +11,7 @@ export function kadrDemo(base:WeddingBuilderData):WeddingBuilderData {
     coverPhoto:photo("one"), heroImageDesktop:photo("one"), heroImageMobile:null,
     stripPhotos:["two","three"].map(photo), galleryPhotos:["walk","cafe","two","one"].map(photo),
     storyText:"Мы зашли в фотобудку ради шутки. Теперь снимаемся там каждый год.",
-    invitationText:"Мы женимся! Очень хотим, чтобы в этот день вы были рядом.",
+    invitationText:"Вы же помните ту фотобудку во дворе? На нашей свадьбе хотим уместиться в ней вчетвером. Приходите, без вас кадр не тот!",
     blockOrder:[...contentBlockCodes], moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
     weddingDate:"2027-06-19", ceremonyTime:"16:00", countdownTitle:"До свадьбы",
     timelineEvents:[
@@ -27,7 +27,7 @@ export function kadrDemo(base:WeddingBuilderData):WeddingBuilderData {
     wishlistText:"Захватите детскую фотографию. К вечеру она нам пригодится.",
     noFlowersEnabled:false, wishlistItems:[],
     coordinatorName:"Лиза", coordinatorPhoto:photo("liza"), coordinatorRole:"Координатор",
-    blockHeadings:{WELCOME:"Дорогие друзья!", MAP:"Где встречаемся", RSVP:"Вы с нами?"},
+    blockHeadings:{WELCOME:"Дорогие друзья!", MAP:"Где встречаемся"},
     faqItems:[
       {id:"parking",question:"Где оставить машину?",answer:"Парковка справа от входа."},
       {id:"kids",question:"Можно взять детей?",answer:"Да! Напишите Лизе, сколько будет детей. Мы подготовим для них места."},

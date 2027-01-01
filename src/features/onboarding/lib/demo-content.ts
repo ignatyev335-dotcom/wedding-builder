@@ -1,5 +1,6 @@
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import type { Layout } from "@/invitations/kadr/layout";
+import { demoGreeting } from "@/features/onboarding/lib/demo-guests";
 import { makeEditorialDemo } from "@/features/onboarding/lib/editorial-demo";
 import { isCanvas } from "@/invitations/registry";
 import { editorialThemes,themesFor,type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -82,6 +83,7 @@ export function showcase(theme:EditorialTheme, demo:DemoContent = {}, after=fals
     d.photoComposer={...d.photoComposer,vowLines:[demo.brideLine ?? bride,demo.groomLine ?? groom]};
   }
   const photo = demo.photo ?? d.coverPhoto ?? d.heroImageMobile ?? d.heroImageDesktop ?? null;
+  const greeting = demo.greeting ?? demoGreeting(d.photoComposer?.edition, d.blockHeadings?.WELCOME);
   const hasPhoto = demo.count!==0;
   const frames = demo.frames ?? d.stripPhotos;
   return {
@@ -89,7 +91,7 @@ export function showcase(theme:EditorialTheme, demo:DemoContent = {}, after=fals
     partnerOneName:demo.first ?? d.partnerOneName,partnerTwoName:demo.second ?? d.partnerTwoName,
     weddingDate:demo.date || d.weddingDate, ceremonyTime:demo.time || d.ceremonyTime,
     invitationText:demo.message ?? d.invitationText,
-    blockHeadings:demo.greeting ? {...d.blockHeadings,WELCOME:demo.greeting} : d.blockHeadings,
+    blockHeadings:greeting ? {...d.blockHeadings,WELCOME:greeting} : d.blockHeadings,
     coverPhoto:hasPhoto ? photo : null,
     heroImageDesktop:hasPhoto ? demo.desktop ?? demo.photo ?? d.heroImageDesktop : null,
     heroImageMobile:hasPhoto ? demo.photo ?? d.heroImageMobile ?? photo : null,

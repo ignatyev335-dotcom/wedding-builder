@@ -28,7 +28,7 @@ export function vinylDemo(base:WeddingBuilderData):WeddingBuilderData {
     wishlistText:"Вместо открытки напишите на конверте название песни, которая напоминает вам о нас. Из ваших песен мы соберём плейлист для свадебного путешествия.",
     noFlowersEnabled:false,wishlistItems:[],
     coordinatorName:"Соня",coordinatorPhoto:shot("sonya"),coordinatorRole:"Координатор",
-    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Где встречаемся",RSVP:"Вы с нами?"},
+    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Где встречаемся"},
     faqItems:[
       {id:"rain",question:"А если пойдёт дождь?",answer:"Тогда обменяемся кольцами у панорамных окон. Место встречи и время те же."},
       {id:"music",question:"Можно заказать песню?",answer:"Конечно. Напишите название в комментарии к ответу, и мы передадим его диджею."},

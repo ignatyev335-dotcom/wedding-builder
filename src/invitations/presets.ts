@@ -18,25 +18,21 @@ export const windowsOrder = [
   "WISHLIST", "COORDINATOR", "FAQ", "RSVP", "COUNTDOWN",
 ] as const satisfies readonly ContentBlockCode[];
 
-export const kissQuestion = "Вы с нами?";
 export const kissOrder = [
   "WELCOME", "CALENDAR", "COUNTDOWN", "GALLERY", "TIMELINE", "MAP", "TRANSFER",
   "DRESS_CODE", "WISHLIST", "FAQ", "COORDINATOR", "RSVP",
 ] as const satisfies readonly ContentBlockCode[];
 
-export const lakeQuestion = "Будете с нами?";
 export const lakeOrder = [
   "WELCOME", "GALLERY", "CALENDAR", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE",
   "WISHLIST", "COORDINATOR", "FAQ", "COUNTDOWN", "RSVP",
 ] as const satisfies readonly ContentBlockCode[];
 
-export const bloomQuestion = "Увидимся?";
 export const bloomOrder = [
   "WELCOME", "CALENDAR", "GALLERY", "TIMELINE", "MAP", "TRANSFER", "DRESS_CODE",
   "WISHLIST", "COORDINATOR", "FAQ", "COUNTDOWN", "RSVP",
 ] as const satisfies readonly ContentBlockCode[];
 
-export const lunaQuestion = "Вы с нами?";
 export const lunaOrder = studioBlockOrder;
 
 // Defaults apply only to new invitations and samples. Switching a saved design keeps the couple’s order.

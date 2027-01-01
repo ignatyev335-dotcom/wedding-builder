@@ -2,14 +2,15 @@ import { useEffect, useRef } from "react";
 import type { CoupleAttendanceCode, LanguageCode } from "@/entities/wedding/model";
 import type { StudioPresentation } from "../contract";
 import { designLayers } from "../layout-layers";
+import { coupleInstructions, weddingQuestion } from "@/invitations/attendance";
 import s from "./reply.module.css";
 
 const copy = {
   RU: {
-    prompt: "Отметьте, кто придёт на свадьбу",
+    prompt: coupleInstructions.TABLE,
     decline: "Не сможем прийти",
     reserved: "Ваше место за нашим столом уже ждёт вас.",
-    missing: "Будем скучать по вам.",
+    missing: "Спасибо за ответ!",
   },
   EN: {
     prompt: "Select everyone who will join us",
@@ -41,7 +42,7 @@ export function TableReply({ invitation, layout, demo, rehearsal, reply }: Studi
     <svg aria-hidden="true" viewBox="0 0 100 38" className={s.olive}>
       <OliveSprig/><g transform="translate(100 0) scale(-1 1)"><OliveSprig/></g>
     </svg>
-    <h2 {...part("RSVP","title")}>{words("RSVP","title",title || "Вы с нами?", !demo && !!title)}</h2>
+    <h2 {...part("RSVP","title")}>{words("RSVP","title",title || weddingQuestion, !demo && !!title)}</h2>
     {rehearsal && !invitation.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}
     <div className={s.sheet} {...part("RSVP","copy")}>{reply}</div>
   </div>;

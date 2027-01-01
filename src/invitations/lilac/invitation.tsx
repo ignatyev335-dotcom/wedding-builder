@@ -11,7 +11,7 @@ import { StoryGallery } from "../story-gallery";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { LilacCover } from "./card";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import s from "./lilac.module.css";
 
 
@@ -91,7 +91,7 @@ export function LilacInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       </div>
       <div className={s.person}>
         {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-        <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+        <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
         <ContactActions className={s.contacts} message={<Mail size={24} strokeWidth={1.5} aria-hidden/>} demo={demo} contact={c}/>
       </div>
     </div>,

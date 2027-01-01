@@ -377,7 +377,7 @@
   gap: .82em 3%;
 }
 .thanks details img { width: 48%; height: auto; object-fit: cover; }
-.signature { display: block; text-align: center; margin: 2.3em auto 0; font: 400 .95rem/1.5 var(--body); }
+.signature { padding-block: 12px; min-height: 44px; display: block; text-align: center; margin: 2.3em auto 0; font: 400 .95rem/1.5 var(--body); }
 @container invite (width >= 760px) {
   .alley, .lit, .morning { --title: 400 clamp(2.6rem, 5.25cqw, 4.8rem)/1.1 var(--display); }
   .story:has(.series):has([data-story]) {

@@ -61,8 +61,7 @@ function Farewell({invitation:d,layout,editing,demo}:Props){
       {!!burst&&<Lamps burst key={burst}/>}
     </div>
     <div className={s.goodbye}>
-      <h2 {...part("FOOTER","title")}>{words("FOOTER","title",title||"До встречи под звёздами",!demo&&!!title)}</h2>
-      <div>{d.couple.filter(Boolean).join(" и ")}</div>
+      <h2 {...part("FOOTER","title")}>{words("FOOTER","title",title||"До встречи!",!demo&&!!title)}</h2>
     </div>
     <div className={s.pier}>{!editing&&<Lamps/>}</div>
   </>;

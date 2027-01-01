@@ -3,6 +3,7 @@ import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { demoGallery } from "@/features/onboarding/lib/demo-content";
 import { DuetPresentation } from "@/features/constructor/ui/duet-presentation";
 import { RsvpQuestionnaire } from "@/features/constructor/ui/rsvp-questionnaire";
+import { attendanceDefaults } from "@/invitations/attendance";
 import { events, type Art, type Layout } from "@/invitations/kadr/layout";
 import { eventArt } from "@/invitations/program-art";
 import { extendCoverArt } from "./paired-decor";
@@ -42,7 +43,7 @@ export function WorkshopExample({data,desktop,layout,names,count,welcome,after,a
     timelineEvents:schedule(data,allEvents).map((row,i)=>({...row,time:sample.times[i],title:sample.events[i]})),
     faqItems:data.faqItems.map((row,i)=>({...row,question:sample.questions[i],answer:sample.answers[i]})),
   };
-  return <DuetPresentation data={value} after={after} editing={editing} prefix={desktop?"sample-desktop-":"sample-phone-"} question="Вы придёте?"
+  return <DuetPresentation data={value} after={after} editing={editing} prefix={desktop?"sample-desktop-":"sample-phone-"} question={attendanceDefaults(value.photoComposer?.edition)?.attendance ?? "Вы придёте?"}
     reply={<RsvpQuestionnaire languageOverride="RU" isPublic={false} personalizedGuest={null} onComplete={()=>{}}
       fallbackErrorText="Ответ не отправлен."/>}/>;
 }

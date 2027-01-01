@@ -237,6 +237,11 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
 .cameo::after { content:""; position:absolute; inset:0; background:url(/invitations/scarf/string.webp) center / contain no-repeat }
 .page .contact[data-contact-actions] { gap:.7em; margin:.4em 0; --contact-size:clamp(48px,13cqw,60px) }
 .host:has(.cameo) .contact { justify-content:flex-start }
+@container invite (max-width:510px) {
+  .host:has(.cameo):has([data-long-name]) { grid-template-columns:1fr; text-align:center }
+  .host:has([data-long-name]) .cameo { width:min(50%,180px); margin:auto }
+  .host:has([data-long-name]) .contact { justify-content:center }
+}
 .page .contact[data-contact-actions] :is(button,a) { background:var(--red); border:0; color:var(--cream) }
 .route { position:relative; padding-bottom:6% }
 .river { width:100%; aspect-ratio:1122/369; background:url(/invitations/scarf/volga.webp) center / contain no-repeat }
@@ -397,7 +402,7 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
   .wishBody { padding-bottom:24% }
   .wishBody h2 { max-width:none; font-size:6.9cqw }
   .cards { margin:16% auto -4%; width:100%; align-self:end }
-  .host:has(.cameo) { padding:2% 13% 5%; grid-template-columns:35% 61%; row-gap:0 }
+  .host:has(.cameo) { padding:5% 13%; grid-template-columns:35% 61%; row-gap:0 }
   .host:has(.cameo) h2 { grid-column:2; grid-row:1; text-align:left }
   .cameo { grid-column:1; grid-row:1/3 }
   .host:has(.cameo) .contactInfo { grid-column:2; grid-row:2; align-self:start }

@@ -11,7 +11,7 @@ export function sweetDemo(base:WeddingBuilderData):WeddingBuilderData {
     weddingDate:"2027-02-14",ceremonyTime:"17:00",countdownTitle:"До свадьбы",
     blockOrder:["WELCOME","COUNTDOWN",...contentBlockCodes.filter(key=>key!=="WELCOME" && key!=="COUNTDOWN")],
     moduleVisibility:{...base.moduleVisibility,TRANSFER:true},
-    invitationText:"Хотим разделить с вами самый сладкий день нашей жизни!\n\nЖдём вас на свадьбе!",
+    invitationText:"Мы опять спорим, какой торт вкуснее. Решили позвать вас на свадьбу и дать попробовать оба.\n\nЖдём вас в «Вишне»!",
     galleryPhotos:["date","street","dance"].map(shot),
     storyText:"В тот вечер в витрине осталась одна тарталетка с вишней. Майя уже потянулась за кошельком, когда Егор попросил у кассира вторую вилку.\n\nВ этом кафе мы теперь завсегдатаи. А у девушки, которая тогда дала нам две вилки, заказали свадебный торт.",
     timelineEvents:[
@@ -25,7 +25,7 @@ export function sweetDemo(base:WeddingBuilderData):WeddingBuilderData {
     colorPalette:["#fff5dc","#afbb85","#f2c26d","#aa142a","#65382e"],dressMoodboard:["dresses","suits"].map(shot),
     wishlistText:"У каждой семьи есть свой любимый десерт. Запишите для нас его рецепт на обороте открытки. Первой попробуем испечь бабушкину шарлотку.",
     noFlowersEnabled:false,wishlistItems:[],coordinatorName:"Наталья",coordinatorPhoto:shot("host"),coordinatorRole:"Координатор",
-    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи",RSVP:"Вы с нами?"},
+    blockHeadings:{WELCOME:"Дорогие Анна и Илья!",MAP:"Место встречи"},
     faqItems:[
       {id:"car",question:"Где оставить машину?",answer:"На Петровке есть городская парковка. Во двор можно заехать только для высадки."},
       {id:"children",question:"Можно прийти с детьми?",answer:"Да! Скажите Наталье, сколько лет ребятам, чтобы мы подготовили места за столом."},

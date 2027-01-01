@@ -4,13 +4,14 @@ import { useEffect, useRef, useState } from "react";
 import type { CoupleAttendanceCode, LanguageCode } from "@/entities/wedding/model";
 import type { StudioPresentation } from "../contract";
 import { designLayers } from "../layout-layers";
+import { coupleInstructions, weddingQuestion } from "@/invitations/attendance";
 import s from "./reply.module.css";
 
 const lines = {
   RU: {
-    prompt: "Ответьте за каждого гостя",
+    prompt: coupleInstructions.LAKE,
     yes: "Буду", no: "Не смогу",
-    accepted: "Как мы рады!", declined: "Будем скучать!",
+    accepted: "Как мы рады!", declined: "Спасибо за ответ!",
   },
   EN: {
     prompt: "Please reply for each guest",
@@ -36,7 +37,7 @@ export function LakeReply({ invitation, layout, demo, rehearsal, reply }: Studio
       </svg>
     </div>
     <h2 {...part("RSVP","title")} data-long={title.length > 23 || undefined}>
-      {words("RSVP","title",title || "RSVP",!demo && !!title)}
+      {words("RSVP","title",title || weddingQuestion,!demo && !!title)}
     </h2>
     {rehearsal && !invitation.chapters.includes("RSVP") && <p data-rsvp-hidden="">Анкета скрыта от гостей.</p>}
     <div className={s.form} {...part("RSVP", "copy")}>{reply}</div>

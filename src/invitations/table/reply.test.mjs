@@ -81,6 +81,6 @@ test("Long names and saved choices stay paired, with no booking for a decline", 
   }
   const done = attending => render(element(TableReceipt, { attending, language: "RU" }));
   assert.match(done(true), /candlelight.*Ваше место за нашим столом уже ждёт вас/);
-  assert.match(done(false), /Будем скучать по вам/);
+  assert.match(done(false), /Спасибо за ответ/);
   assert.doesNotMatch(done(false), /candlelight|Ваше место/);
 });

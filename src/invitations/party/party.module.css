@@ -258,6 +258,10 @@
 .page .contacts :is(button,a){border:1px solid #fff9;background:linear-gradient(145deg,#fff8,#fff2);box-shadow:0 3px 5px #0f378331}
 .page .contacts :is(button,a):hover{background:#fffa}
 .page .host>div:last-child{min-width:0}
+@container invite (max-width:510px){
+  .page .chapter .host:has([data-long-name]){grid-template-columns:1fr}
+  .host:has([data-long-name]) .badge{width:min(56%,210px);margin:0 auto 1em}
+}
 .page .host p{font-size:.88em;margin-bottom:.36em}
 .page .faq h2{display:flex;align-items:center;text-align:left;gap:4%;margin-bottom:.75em}
 .faq h2:before{

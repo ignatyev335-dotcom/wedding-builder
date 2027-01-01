@@ -48,11 +48,7 @@
   content:"";position:absolute;z-index:-1;inset:0 -6%;margin:auto;width:112%;aspect-ratio:1;
   background:var(--blue);clip-path:polygon(50% 0,59% 4%,66% 13%,77% 9%,88% 14%,92% 23%,89% 34%,97% 40%,100% 50%,96% 60%,89% 65%,92% 77%,87% 87%,78% 91%,65% 88%,59% 97%,50% 100%,41% 97%,35% 88%,23% 91%,13% 87%,8% 77%,11% 65%,4% 60%,0 50%,3% 40%,11% 34%,8% 23%,12% 14%,23% 9%,34% 13%,41% 4%)
 }
-.date button{
-  display:flex;align-items:center;justify-content:center;gap:.45em;min-height:48px;
-  color:var(--ink);background:none;border:0;border-bottom:2px solid currentColor;font:700 1.08rem/1.2 var(--display)
-}
-.date button span{font-size:1.5em}
+
 .party{max-width:940px}
 .party h2{margin-bottom:clamp(38px,9cqw,76px)}
 .party ol{list-style:none;padding:0;display:grid;gap:clamp(26px,7cqw,45px);margin:auto;width:min(100%,713px)}
@@ -82,7 +78,6 @@
 @container invite (min-width:760px){
   .hero{height:clamp(600px,min(100svh,82cqw),980px)}
   .hero[data-demo]{height:clamp(532px,min(100svh - 114px,82cqw),980px)}
-  .date{grid-template-columns:44% 51%;column-gap:5%;row-gap:30px}
-  .date>div:first-child{grid-row:span 2}
+  .date{grid-template-columns:44% 51%;column-gap:5%}
   .date h2{font-size:min(7cqw,4.8rem)}
 }

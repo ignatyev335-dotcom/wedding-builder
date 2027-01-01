@@ -233,7 +233,7 @@
 .thanks details[open] > span {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 22px}
 .thanks details img {width: 100%; height: auto; box-shadow: var(--lift)}
 .thanks > a:focus-visible, .thanks summary:focus-visible {outline-color: var(--pine)}
-.signature {margin: auto; font: 400 14px/1.4 Arial,sans-serif; text-decoration: underline; color: inherit}
+.signature { padding-block: 12px; min-height: 44px;margin: auto; font: 400 14px/1.4 Arial,sans-serif; text-decoration: underline; color: inherit}
 
 @container (width >= 760px) {
   .destination:has(.panorama), .lookbook:has(.looks), .intro:has(.portrait), .faq, .memory:has(.print) {

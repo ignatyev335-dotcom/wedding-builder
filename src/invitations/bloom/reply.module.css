@@ -29,16 +29,17 @@
 }
 .form button[aria-pressed] svg{display:none}
 .form :global(.rsvp-form) .petal button[aria-pressed]{
-  min-height:clamp(108px,30cqw,137px);padding:1.6em .79em;border:0;
-  color:var(--ink);font:750 clamp(1.05rem,4.5cqw,1.35rem)/1.15 var(--display)
+  min-height:clamp(108px,30cqw,137px);padding:1.68em .7em;border:0;
+  white-space:normal;overflow-wrap:anywhere;text-wrap:balance;
+  color:var(--ink);font:750 clamp(.94rem,4.3cqw,1.28rem)/1.15 var(--display)
 }
-.form .petal>div{gap:4px}
+.form .petal>div{gap:4px;grid-auto-rows:1fr}
 .form .petal button:nth-child(1){border-radius:55% 52% 12% 58%;background:var(--pink)}
 .form .petal button:nth-child(2){border-radius:52% 55% 58% 12%;background:var(--butter)}
 .form .petal button:nth-child(3){border-radius:58% 12% 52% 55%;background:#c9e2ff}
 .form .petal button:nth-child(4){border-radius:12% 58% 55% 52%;background:#e2ebb9}
 .form .petal>div span{
-  width:20%;aspect-ratio:1;position:absolute;left:40%;top:50%;transform:translateY(-50%);
+  width:min(17%,62px);aspect-ratio:1;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
   pointer-events:none;background:url(/invitations/bloom/daisy.webp) center/contain;filter:drop-shadow(0 3px 4px #57370533)
 }
 .form :global(.rsvp-form) button[aria-pressed=true],.form :global(.rsvp-form) .petal button[aria-pressed=true]{color:white;background:var(--blue)}

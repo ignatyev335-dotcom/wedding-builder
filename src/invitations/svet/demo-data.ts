@@ -27,7 +27,7 @@ export function svetDemo(base:WeddingBuilderData):WeddingBuilderData {
     transferTime:"14:45", transferMeetingPoint:"От главного входа в парк", transferDescription:"23:15 · Обратный рейс от зала",
     wishlistText:"Вместо букета принесите открытку. Напишите, каким вы запомнили день нашего знакомства.\n\nНаутро мы прочтём ваши истории за завтраком.",
     coordinatorName:"Ирина", coordinatorPhoto:picture("irina"), coordinatorRole:"Координатор",
-    blockHeadings:{FAQ:"Вопросы и ответы", RSVP:"Вы будете с нами?"},
+    blockHeadings:{FAQ:"Вопросы и ответы"},
     faqItems:[
       {id:"clothes",question:"Что взять с собой?",answer:"Вечером выйдем на террасу. Захватите жакет или пиджак: у воды бывает прохладно."},
       {id:"parking",question:"Где оставить машину?",answer:"У главного входа в парк есть парковка. От неё до зала пять минут пешком."},

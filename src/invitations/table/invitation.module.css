@@ -37,11 +37,7 @@
 .month td{height:clamp(39px,10.65cqw,53px);vertical-align:middle;text-align:center;padding:0}
 .month tbody:before{content:"";display:table-row;height:12px}
 .month td[aria-current]{background:url(/invitations/table/day.webp) center / min(106%,50px) auto no-repeat;color:#fff9ec}
-.date button{
-  display:inline-flex;align-items:center;gap:12px;min-height:48px;
-  color:var(--wine);border:0;background:none;font:400 1rem/1.25 var(--sans);
-  margin:22px auto 0;border-bottom:1px solid #7c302354;
-}
+
 .menu{
   padding:clamp(55px,12cqw,118px) 5%;
   background:var(--stock),var(--linen),var(--linen-edges),radial-gradient(ellipse at 30% 0,#e5cead8c 0,transparent 66%),#f7efdf;

@@ -52,10 +52,10 @@ export function Setting({couple,photo,mobile,layout,sample,editing}:Top) {
         </span>
       </span>}
       <span className={s.stars} aria-hidden="true"><i/><i/><i/><i/><i/><i/><i/><i/><i/></span>
-      <span className={s.duet} aria-hidden="true">
+      {!photo && <span className={s.duet} aria-hidden="true">
         <Swan side="left"/><Swan side="right"/>
         <span className={s.glint}><i/><i/><i/><i/><i/><i/><i/></span>
-      </span>
+      </span>}
       {live && <button className={s.surface} type="button" onClick={touch}
         aria-label={ripple ? "Пустить ещё один круг по воде" : "Коснитесь воды"}>
         {ripple && <span className={s.wave} aria-hidden="true" key={ripple.id} style={{left:ripple.x+"%",top:ripple.y+"%"}}>

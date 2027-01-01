@@ -2,8 +2,8 @@
 
 import Image from "next/image";
 import { useRef, useState, type TouchEvent } from "react";
-import { ContactActions } from "../contact-actions";
-import type { Invitation, StudioChapter, StudioPresentation } from "../contract";
+import { ContactActions, ContactName } from "../contact-actions";
+import type { StudioChapter, StudioPresentation } from "../contract";
 import { useGalleryFrame } from "../gallery-frame";
 import { Calendar, Countdown } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
@@ -12,35 +12,8 @@ import { StoryGallery } from "../story-gallery";
 import { LunaReply } from "./reply";
 import s from "./chapters.module.css";
 
-function Painting({scene}:{scene:"lake"|"pier"|"dance"|"rings"}){
+function Painting({scene}:{scene:"lake"|"pier"|"dance"|"letter"}){
   return <div aria-hidden="true" className={s.painting} data-scene={scene}/>;
-}
-
-function saveDate(d:Invitation){
-  const stamp=(n:number)=>new Date(n).toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
-  const safe=(line:string)=>line.replace(/([\\;,])/g,"\\$1").replace(/\r\n?|\n/g,"\\n");
-  const fold=(line:string)=>{
-    const encoder=new TextEncoder();
-    let count=0, value="";
-    for(const ch of line){
-      const size=encoder.encode(ch).length;
-      if(count+size>75){value+="\r\n ";count=1;}
-      value+=ch;count+=size;
-    }
-    return value;
-  };
-  const location=d.chapters.includes("MAP") && [d.venue.name,d.venue.address].filter(Boolean).join(", ");
-  const lines=[
-    "BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Para Zovet//Luna//RU","BEGIN:VEVENT",
-    "UID:"+stamp(d.startsAt)+"-"+encodeURIComponent(d.couple.join("-"))+"@parazovet.ru",
-    "DTSTAMP:"+stamp(Date.now()),"DTSTART:"+stamp(d.startsAt),
-    "SUMMARY:"+safe("Свадьба · "+d.couple.filter(Boolean).join(" и ")),
-    ...(location?["LOCATION:"+safe(location)]:[]),"END:VEVENT","END:VCALENDAR","",
-  ];
-  const link=document.createElement("a");
-  link.href="data:text/calendar;charset=utf-8,"+encodeURIComponent(lines.map(fold).join("\r\n"));
-  link.download="wedding.ics";
-  link.click();
 }
 
 function MoonDate({invitation:d,layout}:StudioPresentation){
@@ -53,10 +26,6 @@ function MoonDate({invitation:d,layout}:StudioPresentation){
     <time className={s.weekday} dateTime={d.date} {...part("CALENDAR","caption")}>
       {day.toLocaleDateString("ru",{weekday:"long",timeZone:"UTC"})}
     </time>
-    {d.startsAt>0&&<div><button type="button" className={s.save} {...part("CALENDAR","action")} onClick={()=>saveDate(d)}>
-      Добавить в календарь
-      <svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.25"><path d="M12 4v16M4 12h16"/></svg>
-    </button></div>}
   </div>;
 }
 
@@ -75,6 +44,7 @@ function Photos({photos}:{photos:string[]}){
     const dx=from[0]-to.clientX;
     if(Math.abs(dx)>Math.max(38,Math.abs(from[1]-to.clientY))) step(Math.sign(dx));
   }
+  const start = Math.max(0, Math.min(index - 1, count - 4));
   const nav=count>1&&<div className={s.nav}>
     {[-1,1].map(delta=><button type="button" key={delta} onClick={()=>step(delta)} aria-label={delta<0?"Предыдущий кадр":"Следующий кадр"}>
       <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round">
@@ -95,6 +65,15 @@ function Photos({photos}:{photos:string[]}){
       <Image key={index} unoptimized src={photos[index]} width={900} height={900} alt="" draggable={false}
         style={frame(index)} data-story-frame="" data-moving={!editing||undefined}/>
     </button>
+    {count > 1 && <div className={s.frames}>
+      {photos.slice(start, start + 4).map((src, slot) => {
+        const i = start + slot;
+        return <button type="button" key={i} aria-label={"Перейти к кадру " + (i + 1)}
+          aria-pressed={i === index} onClick={() => select(i)}>
+          <Image unoptimized draggable={false} src={src} style={frame(i)} alt="" width={144} height={180}/>
+        </button>;
+      })}
+    </div>}
     {nav}
     <dialog className={s.viewer} ref={viewer} aria-label="Фотографии пары" onClose={()=>setZoom(false)}>
       <button type="button" aria-label="Закрыть галерею" onClick={()=>viewer.current?.close()}>
@@ -179,10 +158,10 @@ export function LunaChapter({code,...props}:StudioPresentation & {code:StudioCha
         <div>
           {heading("Дресс-код")}
           {dress.colors.length>0&&<>
-            <div className={s.palette} {...part(code,"picture")} aria-hidden="true">
+            <div className={s.palette} {...part(code,"picture")} data-count={dress.colors.length} aria-hidden="true">
               {dress.colors.map((color,i)=><i key={i} style={{backgroundColor:color}}/>)}
             </div>
-            <p {...part(code,"copy")}>{words(code,"copy","Будем рады видеть в ваших нарядах оттенки нашей палитры.")}</p>
+            <p {...part(code,"copy")}>{words(code,"copy","Будем рады, если выберете для своего образа один из этих оттенков.")}</p>
           </>}
         </div>
         {dress.photos.length?<div className={s.looks} {...part(code,"action")}>
@@ -193,7 +172,7 @@ export function LunaChapter({code,...props}:StudioPresentation & {code:StudioCha
       </div>;
     case "WISHLIST":
       return <div className={s.duo}>
-        <Painting scene="rings"/>
+        <Painting scene="letter"/>
         <div>
           {heading("О подарках")}
           <div className={s.wishes} {...part(code,"copy")}>
@@ -215,7 +194,7 @@ export function LunaChapter({code,...props}:StudioPresentation & {code:StudioCha
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C13 10 14 11 24 12C14 13 13 14 12 24C11 14 10 13 0 12C10 11 11 10 12 0Z"/></svg>
         </span>}
         {heading(contact.role||"Координатор",!!contact.name)}
-        {contact.name&&<h3 {...part(code,"caption")}>{contact.name}</h3>}
+        {contact.name&&<h3 {...part(code,"caption")}><ContactName>{contact.name}</ContactName></h3>}
         {contact.role&&d.headings?.COORDINATOR&&contact.role!==d.headings.COORDINATOR&&<p>{contact.role}</p>}
         <div {...part(code,"copy")}><ContactActions contact={contact} demo={demo} className={s.actions}/></div>
       </div>;

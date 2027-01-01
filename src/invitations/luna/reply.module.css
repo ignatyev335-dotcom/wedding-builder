@@ -21,12 +21,13 @@
 .form :is(:global(.rsvp-options),:global(.rsvp-status),.guests>div){
   display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;justify-content:center;position:relative
 }
+.form .guests>div{grid-auto-rows:1fr}
 .form :global(.rsvp-options) legend{float:none}
 .form :global(.rsvp-form) :global(.rsvp-transport){grid-template-columns:minmax(0,1fr)}
 .form :global(.rsvp-form) button[aria-pressed]{
   background:#e2edff09;padding:.76em .67em;border-radius:28px;display:flex;align-items:center;justify-content:center;
   text-align:center;min-height:50px;border:1px solid var(--line);color:var(--paper);font:400 1rem/1.26 var(--sans);
-  white-space:normal;overflow-wrap:anywhere
+  white-space:normal;overflow-wrap:anywhere;text-wrap:balance
 }
 .form :global(.rsvp-form) button[aria-pressed=true]{color:var(--ink);background:var(--paper);border-color:var(--gold)}
 .form :global(.rsvp-form) button[aria-pressed]:hover{border-color:var(--gold)}

@@ -401,7 +401,7 @@
 }
 .page .reply :global(.rsvp-navigation) button:last-child{flex:2 1 8em}
 .page .reply :global(.rsvp-navigation) button:disabled{opacity:.6;cursor:not-allowed}
-.page .reply :global(.rsvp-navigation) button:last-child,.page .address [data-layer=action] a[data-map-route]{
+.page .reply :global(.rsvp-navigation) button:last-child,.page .address [data-layer=action] a[data-map-route],.page .note :is(a,summary){
   display:flex;align-items:center;justify-content:center;gap:.45em;width:100%;min-height:48px;
   color:white;background:linear-gradient(110deg,#3b5774,#254463);padding:.6em .7em;margin:0;
   font:400 1em/1.2 var(--theme-body);text-decoration:none;border:4px double var(--cream);border-radius:28px;
@@ -460,7 +460,11 @@
 .final .names{--signature:clamp(44px,24.6cqw,76px)}
 .after{padding:6% 0 15%}
 .after>img{display:block;width:min(84%,510px);height:auto;max-height:77svh;object-fit:cover;margin:0 auto;outline:1px solid var(--gilt);outline-offset:5px;border-radius:48% 48% 0 0 / 29% 29% 0 0;box-shadow:var(--lift)}
-.note summary,.note a{display:block;width:fit-content;margin:.9em auto 0;text-decoration:underline;text-underline-offset:.2em}
+.page .note :is(summary,a){width:fit-content;padding-inline:1.45em;margin:1.25em auto 0}
+.note summary::-webkit-details-marker{display:none}
+.note summary:after{content:"";width:.47em;aspect-ratio:1;border:solid currentColor;border-width:0 1px 1px 0;transform:translateY(-.1em) rotate(45deg)}
+.note details[open] summary:after{transform:translateY(.1em) rotate(225deg)}
+.page .note :is(summary,a):hover{background:#1b3653}
 .note .looks{align-items:flex-start}
 .note h1:before{width:min(44%,164px)}
 .after:has(>img) .note{padding-top:0}

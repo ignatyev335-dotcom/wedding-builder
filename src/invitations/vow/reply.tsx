@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import type { CoupleAttendanceCode, LanguageCode } from "@/entities/wedding/model";
+import { coupleInstructions } from "@/invitations/attendance";
 import s from "./reply.module.css";
 
 type Attendance = CoupleAttendanceCode | null;
 type Choice = Exclude<CoupleAttendanceCode, "BOTH">;
 
 const copy = {
-  RU: { prompt: "Выберите имена тех, кто будет с нами.", pick: "Выбрать", coming: "Буду!", absent: "Не сможем прийти" },
+  RU: { prompt: coupleInstructions.VOW, pick: "Выбрать", coming: "Буду!", absent: "Не сможем прийти" },
   EN: { prompt: "Choose the names of those who will join us.", pick: "Select", coming: "I’ll be there!", absent: "Neither of us" },
   ZH: { prompt: "请选择出席的宾客。", pick: "选择", coming: "会出席", absent: "都无法出席" },
 };

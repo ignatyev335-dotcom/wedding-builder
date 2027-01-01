@@ -3,7 +3,7 @@
 import { RotateCcw } from "lucide-react";
 import { closingLineLimit, headingLimit, type ContentBlockCode } from "@/entities/wedding/model";
 import { rsvpText } from "@/entities/wedding/questionnaire";
-import { lunaQuestion, bloomQuestion, kissQuestion, lakeQuestion } from "@/invitations/presets";
+import { attendanceDefaults, attendanceHeading, updateRsvpLabels } from "@/invitations/attendance";
 import type { PhotoComposer } from "@/features/constructor/lib/photo-composer";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import s from "./studio.module.css";
@@ -19,10 +19,10 @@ const defaults = {
 const headingsByEdition: Partial<Record<NonNullable<PhotoComposer["edition"]>, typeof defaults>> = {
   TABLE: { ...defaults, TIMELINE: "Меню дня", POST_WEDDING: "Спасибо!" },
   WINDOWS: { ...defaults, TIMELINE: "Наш вечер", WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" },
-  KISS: { ...defaults, WISHLIST: "Пожелания", RSVP: kissQuestion, POST_WEDDING: "Спасибо!" },
-  LUNA: { ...defaults, TIMELINE: "В этот день", WISHLIST: "О подарках", TRANSFER: "Как добраться", FAQ: "Частые вопросы", RSVP: lunaQuestion, FOOTER: "До встречи под звёздами" },
-  BLOOM: { ...defaults, TIMELINE: "План на день", WISHLIST: "Пожелания", COORDINATOR: "Координатор", RSVP: bloomQuestion, POST_WEDDING: "Спасибо!" },
-  LAKE: { ...defaults, WISHLIST: "Пожелания", RSVP: lakeQuestion, POST_WEDDING: "Спасибо!" },
+  KISS: { ...defaults, WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" },
+  LUNA: { ...defaults, TIMELINE: "В этот день", WISHLIST: "О подарках", TRANSFER: "Как добраться", FAQ: "Частые вопросы" },
+  BLOOM: { ...defaults, TIMELINE: "План на день", WISHLIST: "Пожелания", COORDINATOR: "Координатор", POST_WEDDING: "Спасибо!" },
+  LAKE: { ...defaults, WISHLIST: "Пожелания", POST_WEDDING: "Спасибо!" },
 };
 
 export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" | "FOOTER"}) {
@@ -31,15 +31,18 @@ export function ChapterHeading({code}: {code: ContentBlockCode | "POST_WEDDING" 
   if (v.currentTheme !== "EDITORIAL" && code !== "COUNTDOWN") return null;
   const duet = !!v.photoComposer?.edition;
   const edition = v.photoComposer?.edition;
+  const attendance = code === "RSVP" ? attendanceDefaults(edition) : undefined;
   const headings = (edition && headingsByEdition[edition]) ?? defaults;
   const fallback = code === "FOOTER" && edition === "GARDEN" ? "До встречи в саду!"
     : code === "FOOTER" && edition && ["UZOR", "UZOR7", "AMALFI", "OPERA", "FIELDS"].includes(edition) ? "С любовью"
-    : code === "RSVP" ? rsvpText(v.rsvpQuestionSettings, "attendance", headings.RSVP)
+    : code === "RSVP" ? attendance?.attendance ?? rsvpText(v.rsvpQuestionSettings, "attendance", headings.RSVP)
     : code === "COORDINATOR" ? v.coordinatorRole.trim() || headings.COORDINATOR
     : duet || code === "COUNTDOWN" ? headings[code] : "По умолчанию";
-  const value = code === "COUNTDOWN" ? (v.countdownTitle === fallback ? "" : v.countdownTitle) : v.blockHeadings?.[code] ?? "";
+  const value = code === "COUNTDOWN" ? (v.countdownTitle === fallback ? "" : v.countdownTitle)
+    : attendance ? attendanceHeading(v) ?? "" : v.blockHeadings?.[code] ?? "";
   const change = (text: string) => {
     if (code === "COUNTDOWN") v.setCountdownTitle(text || fallback);
+    else if (attendance) useWeddingStore.setState(state => updateRsvpLabels(state, {attendance:text || undefined}));
     else v.setBlockHeading(code, text);
   };
   return <div className={c.headingField}>

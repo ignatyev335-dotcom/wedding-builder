@@ -12,7 +12,7 @@ import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { Cake } from "./card";
 import { sweetLayout } from "./pack";
-import { ContactActions } from "../contact-actions";
+import { ContactActions, ContactName } from "../contact-actions";
 import s from "./sweet.module.css";
 
 
@@ -78,7 +78,7 @@ export function SweetInvitation({invitation:d,edit,prefix,demo,reply,map,rehears
       <h2 {...part("COORDINATOR","title")}>{heading("COORDINATOR",c.role||"Координатор")}</h2>
       {c.photo && <Image {...part("COORDINATOR","picture")} unoptimized width={420} height={420} src={c.photo} alt=""/>}
       {h?.COORDINATOR && h.COORDINATOR!==c.role && <p>{c.role}</p>}
-      <h3 {...part("COORDINATOR","caption")}>{c.name}</h3>
+      <h3 {...part("COORDINATOR","caption")}><ContactName>{c.name}</ContactName></h3>
       <ContactActions demo={demo} contact={c}/>
     </div>,
     FAQ:<div className={s.faq}>

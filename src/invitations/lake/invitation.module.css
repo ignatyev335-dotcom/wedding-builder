@@ -66,12 +66,7 @@
   background:radial-gradient(ellipse at 18% 0%,#53839a,#0c3049 80%);
   box-shadow:0 0 0 1px #fff,0 0 0 2px #86a9bc;
 }
-.date button{
-  display:flex;align-items:center;justify-content:center;gap:.45em;min-height:48px;
-  background:none;color:var(--ink);font:400 clamp(1rem,4.3cqw,1.19rem)/1.2 var(--body);
-  padding:0 .2em;border:0;border-bottom:1px solid currentColor;
-}
-.date button span{font-size:1.35em;color:var(--water)}
+
 .river{position:relative;max-width:980px;padding-top:clamp(42px,8cqw,84px);padding-inline:5%}
 .river::before{content:"";position:absolute;top:0;left:40%;width:20%;height:1px;background:var(--silver)}
 .river h2{margin-bottom:clamp(35px,9cqw,80px);font-size:clamp(2rem,10.6cqw,4.8rem)}
@@ -118,7 +113,6 @@
 @container invite (min-width:760px){
   .hero{height:clamp(620px,min(100svh,82cqw),980px)}
   .hero[data-demo]{height:clamp(550px,min(100svh - 115px,82cqw),980px)}
-  .date{grid-template-columns:44% 51%;column-gap:5%;row-gap:24px}
-  .date>div:first-child{grid-row:span 2}
+  .date{grid-template-columns:44% 51%;column-gap:5%}
   .date h2{max-width:7.8em;font-size:min(6cqw,3.55rem)}
 }
