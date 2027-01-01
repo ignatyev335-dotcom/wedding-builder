@@ -17,7 +17,7 @@ async function exercise(width, slug) {
   page.on("pageerror", error => errors.push(error.message));
   await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin
     ? route.continue() : route.abort());
-  await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
+  await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v2", "no"));
   const press = button => touch ? button.tap() : button.click();
   const button = name => page.getByRole("button", { name, exact: true });
   const canvas = page.locator("#studio-preview");
@@ -33,10 +33,12 @@ async function exercise(width, slug) {
   await page.getByTestId("create-invitation").click();
   await page.waitForURL(/\/builder\//);
   await studio.waitFor();
+  await press(page.locator('[data-studio-tab="details"]'));
   await page.evaluate(() => document.fonts.ready);
   const writes = [];
+  // Step analytics do not mutate public or draft content.
   page.on("request", r => {
-    if (r.method() !== "GET" && r.url().includes("/api/wedding-sites/")) writes.push(r);
+    if (r.method() !== "GET" && r.url().includes("/api/wedding-sites/") && !r.url().endsWith("/visit")) writes.push(r);
   });
 
   await press(button("После свадьбы"));
@@ -49,14 +51,15 @@ async function exercise(width, slug) {
   assert.equal(await canvas.isVisible(), !touch);
   if (!touch) assert.ok(await chapter("POST_WEDDING").isVisible(), "Desktop shows the thank-you page while editing it");
   await open.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+  if (!touch) assert.ok(await page.evaluate(() => document.scrollingElement.scrollHeight === innerHeight),
+    "The desktop editor must scroll inside its panels, not the document");
   const position = await open.boundingBox();
   await press(open);
   await close.waitFor({ timeout: 3000 });
   assert.equal(await studio.getAttribute("data-full"), "true");
   assert.ok(await chapter("POST_WEDDING").isVisible());
   assert.equal(await chapter("RSVP").count() + await chapter("COUNTDOWN").count(), 0);
-  assert.match(await chapter("HERO").innerText(), /Спасибо, что были с нами/i);
-  if (slug === "red-window") assert.equal(await canvas.locator('[data-folk-shutters="open"]').count(), 1);
+  assert.match(await chapter("POST_WEDDING").innerText(), /Спасибо/i);
   await chapter("POST_WEDDING").scrollIntoViewIfNeeded();
   await press(close);
   await page.waitForFunction(() => document.activeElement?.textContent.includes("Посмотреть превью"));
@@ -67,25 +70,26 @@ async function exercise(width, slug) {
   assert.ok(await chapter("POST_WEDDING").isVisible(), "The toolbar also previews the active section");
   if (touch) await press(close);
   else await page.keyboard.press("Escape");
-  await press(button("К содержанию"));
+  await press(button("К деталям"));
   await chapter("WELCOME").waitFor({ state: "attached" });
   assert.equal(await chapter("POST_WEDDING").count(), 0);
   assert.equal(writes.length, 0, "Opening, reading and closing the preview must not save or publish anything");
 
-  if (slug === "in-frame") {
-    await press(page.locator('[data-studio-tab="design"]'));
-    await press(page.locator('[data-design-tab="decor"]'));
-    if (touch) await press(page.locator("[data-preview-toggle]"));
-    await page.waitForFunction(() => {
-      const area = document.querySelector('#studio-preview [role="region"]');
-      const welcome = area.querySelector('[data-vowly-block="WELCOME"]').getBoundingClientRect();
-      const top = document.querySelector("[data-studio-topbar]")?.getBoundingClientRect().bottom ?? 0;
-      return Math.abs(welcome.top - Math.max(top, area.getBoundingClientRect().top)) < 4;
-    }, null, { timeout: 3000 });
-    if (touch) await press(close);
-    await press(page.locator('[data-studio-tab="content"]'));
-  }
 
+  const welcome = page.locator('[data-studio-block="WELCOME"]');
+  const toggle = welcome.locator("button[aria-expanded]").first();
+  if (await toggle.getAttribute("aria-expanded") !== "true") await press(toggle);
+  if (touch) {
+    await press(welcome.locator("[data-block-preview=WELCOME]"));
+    await close.waitFor();
+  }
+  await page.waitForFunction(() => {
+    const area = document.querySelector('#studio-preview [role="region"]');
+    const chapter = area.querySelector('[data-vowly-block="WELCOME"]').getBoundingClientRect();
+    const top = document.querySelector("[data-studio-topbar]")?.getBoundingClientRect().bottom ?? 0;
+    return Math.abs(chapter.top - Math.max(top, area.getBoundingClientRect().top)) < 4;
+  }, null, { timeout: 3000 });
+  if (touch) await press(close);
   await press(button("После свадьбы"));
   const saved = page.waitForResponse(r => r.url().endsWith("/content") && r.request().method() === "PATCH");
   await press(auto);
@@ -97,7 +101,7 @@ async function exercise(width, slug) {
   await page.reload();
   await auto.waitFor();
   assert.equal(await auto.getAttribute("aria-checked"), "true");
-  await press(button("К содержанию"));
+  await press(button("К деталям"));
   assert.equal(await chapter("POST_WEDDING").count(), 0, "A future wedding remains in invitation mode");
   assert.equal(await chapter("RSVP").count(), 1);
   await page.close();
@@ -105,7 +109,7 @@ async function exercise(width, slug) {
 }
 
 try {
-  for (const [width, slug] of [[390, "in-frame"], [320, "red-window"], [1440, "in-frame"], [1440, "red-window"]])
+  for (const [width, slug] of [[390, "in-frame"], [320, "do-luny-i-obratno"], [1440, "in-frame"], [1440, "do-luny-i-obratno"]])
     await exercise(width, slug);
   assert.deepEqual(errors, []);
 } finally {

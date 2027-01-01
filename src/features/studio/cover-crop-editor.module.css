@@ -25,7 +25,7 @@
 }
 .editor .modes button[aria-pressed="true"] { color: var(--wine); background: var(--sheet); box-shadow: 0 1px 5px #2c21271a; font-weight: 550; }
 .editor svg { flex: none; }
-.zoom { grid-template-columns: 44px minmax(0, 1fr) 44px 4ch; gap: 8px; }
+.zoom { grid-template-columns: 44px minmax(0, 1fr) 44px 4ch auto; gap: 8px; }
 .editor .zoom button { border-radius: var(--pz-button); border: 1px solid var(--rule); }
 .zoom input {
   display: block; min-width: 0; width: 100%; height: 44px; margin: 0; padding: 0;
@@ -55,10 +55,13 @@
 }
 .note { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; }
 .note p { flex: 1 1 155px; margin: 0; }
-.editor .command { padding: 6px 10px; font-size: 13px; }
+.editor .zoom .command { min-width: 44px; padding: 6px 10px; border: 0; background: none; font-size: 13px; }
+@container editor (max-width: 390px) {
+  .command span { display: none; }
+}
 .touchHint { display: none; }
 @media (pointer: coarse) {
-  .editor .zoom { grid-template-columns:44px 68px 44px; justify-content:center; gap:6px; }
+  .editor .zoom { grid-template-columns:44px 58px 44px auto; justify-content:center; gap:6px; }
   .zoom output { grid-area:1/2; text-align:center; }
   .zoom input, .mouseHint { display:none; }
   .editor .zoom button { background:var(--tint); touch-action:manipulation; }
@@ -77,6 +80,9 @@
   .editor .frame { order:1; }
   .editor .zoom, .editor .note, .editor .caption { order:2; }
   .editor .frame[data-cover-crop-frame="mobile"] { width:min(100%, 390px); }
+  .editor .frame[data-cover-crop-frame] {
+    max-width: max(160px, calc((100svh - 270px) * var(--frame-ratio)));
+  }
   .editor .note { gap:6px; }
 }
 .editor .frame > [data-composer-stage] { pointer-events:none; min-height:0; height:100%; aspect-ratio:auto; }

@@ -14,7 +14,7 @@ if (shots) await mkdir(shots,{recursive:true});
 async function pageAt(width){
   const ctx=await browser.newContext({viewport:{width,height:900},hasTouch:width<880,locale:"ru-RU",reducedMotion:"reduce"});
   await ctx.route("**/*",route=>new URL(route.request().url()).origin===origin.origin?route.continue():route.abort());
-  await ctx.addInitScript(()=>localStorage.setItem("vowly-cookie-consent","accepted"));
+  await ctx.addInitScript(()=>localStorage.setItem("parazovet-analytics-v2","no"));
   return ctx.newPage();
 }
 const task="Подготовить стойку у входа";
@@ -54,7 +54,7 @@ try {
   await owner.waitForURL(/\/builder\//);
   const siteId = new URL(owner.url()).pathname.split("/").at(-1);
   const api = new URL("/api/crew-workspaces/"+siteId,origin).href;
-  const call=(page,{method="GET",token,data,staff=false}={})=>page.request.fetch(api+(staff?"/members":""),{
+  const call=(page,{method="GET",token,data}={})=>page.request.fetch(api,{
     method, data, headers:{...(method==="GET"?{}:{Origin:origin.origin,"Sec-Fetch-Site":"same-origin"}),
       ...(token?{"X-Crew-Token":token}:{})},
   });
@@ -211,7 +211,15 @@ try {
   assert.equal((await call(organizer,{method:"PATCH",token:orgToken,data:{
     revision:board.revision,action:"edit",taskId,time:"08:00",description:"Устаревшая версия",contactPerson:"",
   }})).status(),409,"an old board cannot overwrite the couple's later edits");
-  await json(await call(owner,{method:"PATCH",staff:true,data:{memberId:memberId}}),200);
+  // Browser fetch uses the actual owner's Secure session even on loopback.
+  const revoked = await owner.evaluate(async ({ url, memberId }) => {
+    const response = await fetch(url, {
+      method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ memberId }),
+    });
+    return { status: response.status, cache: response.headers.get("cache-control") };
+  }, { url: api + "/members", memberId });
+  assert.equal(revoked.status, 200);
+  assert.match(revoked.cache ?? "", /no-store/);
   denied(await call(member,{token:memberToken}));
   console.log("PASS owner handoff, assignment queue, next task, roster → filtered plan, preselected assignee, mobile touch targets, professional roles and assigned tasks, two-way automatic sync, member status/comment, metadata preserved, stale edit blocked, revocation");
 } finally { await browser.close(); }

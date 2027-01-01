@@ -15,7 +15,13 @@
   box-shadow:0 0 0 1px #6b423d40,0 8px 26px #4127241b;cursor:grab;
   touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
 }
-.editor[data-vow] .frame{max-width:180px}
+.editor[data-vow] .frame{width:min(100%,180px)}
+@media (max-width:879px){
+  .editor .frame{max-width:max(140px,calc((100svh - 270px) * var(--frame-ratio)))}
+}
+@container editor (max-width:390px){
+  .reset span{display:none}
+}
 .line{display:grid;gap:6px;min-width:0;color:var(--wine)}
 .line input{display:block;width:100%;min-width:0;padding:10px 12px;border:1px solid var(--rule);border-radius:var(--pz-button);background:var(--sheet);font:inherit;font-size:16px;color:inherit}
 .line input:focus-visible{outline:2px solid var(--wine);outline-offset:2px}

@@ -41,7 +41,7 @@ async function pageAt(width) {
     ? route.continue() : route.abort());
   await context.addInitScript(expectedOrigin => {
     if (location.origin !== expectedOrigin) return;
-    localStorage.setItem("vowly-cookie-consent", "accepted");
+    localStorage.setItem("parazovet-analytics-v2", "no");
     // Intercept native OS handoffs only. Never alter the user's clipboard or send a message.
     Object.defineProperty(navigator, "clipboard", { value: {
       writeText: async text => { window.qaCopied = text; },
@@ -284,7 +284,7 @@ async function editGreeting(owner, site, text, revert = false) {
   await tab(owner, "details").click();
   const toggle = owner.locator('[data-studio-block="WELCOME"] button[aria-expanded]');
   if (await toggle.getAttribute("aria-expanded") !== "true") await toggle.click();
-  const field = owner.locator("textarea").and(owner.getByLabel("Обращение к гостям"));
+  const field = owner.locator("textarea").and(owner.getByLabel("Общий текст приглашения"));
   const save = owner.waitForResponse(r => r.url().endsWith(site.api + "/content")
     && r.request().method() === "PATCH" && r.request().postDataJSON().invitationText === text);
   if (revert) await field.fill(text + "!");

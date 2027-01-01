@@ -27,6 +27,10 @@
   background: var(--sheet);
 }
 .after { padding: 0; }
+.names[data-long-names="wide"] { grid-template-columns: minmax(0, 1fr); }
+@container editor (max-width: 555px) {
+  .names[data-long-names] { grid-template-columns: minmax(0, 1fr); }
+}
 .when {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(108px, 30cqi, 156px);

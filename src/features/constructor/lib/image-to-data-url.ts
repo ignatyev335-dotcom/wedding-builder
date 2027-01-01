@@ -1,17 +1,30 @@
-export const photoMimeTypes = "image/jpeg,image/png,image/webp";
+const supported = ["image/jpeg", "image/png", "image/webp"];
+export const photoMimeTypes = [...supported, ".jpg", ".jpeg", ".png", ".webp"].join(",");
+const formatError = "Выберите фотографию в формате JPG, PNG или WebP.";
 
 export function checkPhotoFile(file: File) {
-  if (!file.size || !photoMimeTypes.split(",").includes(file.type)) {
-    throw new Error("Выберите фотографию в формате JPG, PNG или WebP.");
+  if (!file.size || (file.type && file.type !== "application/octet-stream" && !supported.includes(file.type))) {
+    throw new Error(formatError);
   }
   if (file.size > 25 * 1024 * 1024) throw new Error("Размер одного исходного снимка не должен превышать 25 МБ.");
+}
+
+// Some file pickers omit the MIME type. Inspect just the header; the browser must still decode the image.
+export async function photoForDecoding(file: File): Promise<Blob> {
+  checkPhotoFile(file);
+  if (supported.includes(file.type)) return file;
+  const header = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+  const matches = (at: number, bytes: number[]) => bytes.every((value, i) => header[at + i] === value);
+  if (matches(0, [0xff, 0xd8, 0xff])) return file.slice(0, file.size, "image/jpeg");
+  if (matches(0, [137, 80, 78, 71, 13, 10, 26, 10])) return file.slice(0, file.size, "image/png");
+  if (matches(0, [82, 73, 70, 70]) && matches(8, [87, 69, 66, 80])) return file.slice(0, file.size, "image/webp");
+  throw new Error(formatError);
 }
 
 // Process the original once and release its object URL promptly. On phones
 // this avoids a second, base64-encoded full-resolution copy of every file.
 export async function imageToDataUrl(file: File, maxSize = 1600, maxLength = 4_000_000) {
-  checkPhotoFile(file);
-  const url = URL.createObjectURL(file);
+  const url = URL.createObjectURL(await photoForDecoding(file));
   const image = new Image();
   const canvas = document.createElement("canvas");
   try {

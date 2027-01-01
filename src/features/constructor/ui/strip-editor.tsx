@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useRef, useState, type PointerEvent } from "react";
+import { useId, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import Image from "next/image";
 import { ArrowLeft, ArrowRight, ImagePlus, Minus, Move, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { coverFrame, type CoverDevice } from "@/invitations/cover-frame";
@@ -115,7 +115,7 @@ function StripCrop({ frame: { src, crop }, aspectRatio, busy, update }: {
   }
 
   return <>
-    <button ref={surface} type="button" className={s.frame} style={{ aspectRatio }}
+    <button ref={surface} type="button" className={s.frame} style={{ aspectRatio, "--frame-ratio": aspectRatio } as CSSProperties}
       disabled={locked} data-cover-crop-frame="strip" aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       onErrorCapture={() => { cancel(); setFailed(true); }}
       onPointerDown={begin} onPointerMove={event => drag(event)} onPointerUp={event => drag(event, true)}
@@ -140,8 +140,8 @@ function StripCrop({ frame: { src, crop }, aspectRatio, busy, update }: {
       <output aria-live="off">{percent}%</output>
       <button type="button" data-crop-zoom-step="1" aria-label="Увеличить фото"
         disabled={locked || !!draft || percent >= 300} onClick={() => adjust(0, 0, 10)}><Plus size={20} aria-hidden/></button>
-      <button type="button" className={s.reset} data-crop-reset="" disabled={locked || !!draft || centered}
-        onClick={() => update(centeredCrop)}><RotateCcw size={15} aria-hidden/>Сбросить</button>
+      <button type="button" className={s.reset} data-crop-reset="" aria-label="Сбросить кадр" disabled={locked || !!draft || centered}
+        onClick={() => update(centeredCrop)}><RotateCcw size={15} aria-hidden/><span>Сбросить</span></button>
     </div>
     <p id={hint} className={s.hint}>{failed ? "Фото не открылось. Замените снимок."
       : "Двигайте фото пальцем, мышью или стрелками. Масштаб меняйте двумя пальцами или кнопками + и −."}</p>
@@ -150,8 +150,10 @@ function StripCrop({ frame: { src, crop }, aspectRatio, busy, update }: {
   </>;
 }
 
-export function StripEditor({ busy, change, device, setDevice }: {
+export function StripEditor({ busy, change, device, setDevice, showCrop, renderEmpty }: {
   busy: boolean; change: Change; device: CoverDevice; setDevice: (device: CoverDevice) => void;
+  showCrop: () => void;
+  renderEmpty: (onPick: (files: File[]) => void) => ReactNode;
 }) {
   const v = useWeddingStore();
   const [selected, select] = useState(0);
@@ -181,24 +183,31 @@ export function StripEditor({ busy, change, device, setDevice }: {
     select(Math.max(0, focus));
   }
 
+  function upload(files: File[], replace = false) {
+    if (!files.length) return;
+    const start = replace ? index : frames.length;
+    void change(async () => {
+      if (start + files.length > limit) throw Error("На обложке помещается до трёх фото. Сейчас можно добавить ещё " + (limit-start) + ".");
+      files.forEach(checkPhotoFile);
+      const next: Frame[] = [...frames];
+      for (const [i,file] of files.entries()) {
+        next[start+i] = { src: await imageToDataUrl(file, 1600, 1_150_000), crop: centeredCrop };
+      }
+      return next;
+    }, next => {
+      commit(next, start);
+      showCrop();
+    }, "Обложка сохранена.");
+  }
+
   function pick(replace: boolean) {
-    return <label className={s.pick}><ImagePlus size={18}/>{replace ? "Заменить" : frames.length ? "Добавить фото" : "Выбрать фото"}
+    return <label className={s.pick}><ImagePlus size={18}/>{replace ? "Заменить" : "Добавить фото"}
       <input type="file" multiple={!replace} accept={photoMimeTypes} disabled={busy}
         data-testid={replace ? "replace-frame" : "cover-photo-input"}
         onChange={event => {
           const files = Array.from(event.currentTarget.files ?? []);
           event.currentTarget.value = "";
-          if (!files.length) return;
-          const start = replace ? index : frames.length;
-          void change(async () => {
-            if (start + files.length > limit) throw Error("На обложке помещается до трёх фото. Сейчас можно добавить ещё " + (limit-start) + ".");
-            files.forEach(checkPhotoFile);
-            const next: Frame[] = [...frames];
-            for (const [i,file] of files.entries()) {
-              next[start+i] = { src: await imageToDataUrl(file, 1600, 1_150_000), crop: centeredCrop };
-            }
-            return next;
-          }, next => commit(next, start), "Обложка сохранена.");
+          upload(files, replace);
         }}/>
     </label>;
   }
@@ -210,15 +219,14 @@ export function StripEditor({ busy, change, device, setDevice }: {
   }
   const aspectRatio = vow ? coverFrame("VOW", device).aspectRatio : frames.length === 3 ? ".86" : "1";
   return <section className={s.editor} data-vow={vow || undefined} aria-label="Обложка приглашения">
-    <strong>{vow ? "История в кадрах" : "Фотополоска"} · {frames.length} из {limit}</strong>
-    {vow && <p className={s.hint}>Для истории с репликами добавьте три фото по порядку. Сначала невеста, затем жених и в конце вы вдвоём. Один или два снимка тоже подойдут.</p>}
-    {!active && <p>{vow ? "Можно оставить обложку с вашими именами без снимков." : "Выберите до трёх снимков сразу или оставьте обложку с именами и датой."}</p>}
-    <div className={s.row}>
-      {frames.map((frame,i) => <button key={i} type="button" className={s.thumb} disabled={busy}
-        aria-pressed={i===index} aria-label={"Кадр "+(i+1)} onClick={() => select(i)}>{preview(frame)}</button>)}
-      {frames.length < limit && pick(false)}
-    </div>
-    {active && <>
+    {!active ? renderEmpty(upload) : <>
+      <strong>{vow ? "История в кадрах" : "Фотополоска"} · {frames.length} из {limit}</strong>
+      {vow && <p className={s.hint}>Для истории с репликами: сначала невеста, затем жених и в конце вы вдвоём.</p>}
+      <div className={s.row}>
+        {frames.map((frame,i) => <button key={i} type="button" className={s.thumb} disabled={busy}
+          aria-pressed={i===index} aria-label={"Кадр "+(i+1)} onClick={() => select(i)}>{preview(frame)}</button>)}
+        {frames.length < limit && pick(false)}
+      </div>
       {vow && <>
         <div className={s.row} role="group" aria-label="Предпросмотр кадра">
           <button type="button" aria-pressed={device==="mobile"} onClick={()=>setDevice("mobile")}>Телефон</button>

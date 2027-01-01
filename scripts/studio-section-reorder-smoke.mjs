@@ -14,14 +14,14 @@ try {
   for (const width of [320, 390, 1440]) {
     const phone = width < 880;
     const page = await browser.newPage({ viewport: { width, height: phone ? 720 : 900 }, hasTouch: phone, isMobile: phone, reducedMotion: "reduce" });
-    await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
+    await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v2", "no"));
     const errors = [];
     page.on("pageerror", e => errors.push(e.message));
     await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
     await page.goto(new URL("/create?theme=in-frame", origin).href);
     await page.locator('[data-create-ready="true"]').waitFor();
-    await page.locator('[name="partnerOneName"]').fill("Глеб");
-    await page.locator('[name="partnerTwoName"]').fill("Лада");
+    await page.locator('[name="partnerOneName"]').fill("Александр-Михаил");
+    await page.locator('[name="partnerTwoName"]').fill("Валентина-Кристина");
     await page.locator('input[name="weddingDate"]').fill("2031-07-14");
     await page.locator('input[name="acceptedTerms"]').check();
     const dateAligned = async (container) => {
@@ -49,7 +49,7 @@ try {
     if (phone) await dateAligned(page.locator("form").filter({has:page.locator("[name=weddingDate]")}));
     await page.getByTestId("create-invitation").click();
     await page.waitForURL(/\/builder\//);
-    await page.goto(origin.origin + new URL(page.url()).pathname + "?tab=content&section=details");
+    await page.locator("[data-studio-tab=details]").click();
     await page.locator('[data-vowly-studio=ready]').waitFor();
     const editor = page.locator('[data-studio-page="content"]');
     const list = editor.locator("[data-section-list]");
@@ -59,11 +59,15 @@ try {
     await list.waitFor();
     assert.equal(await grip("FOOTER").count(), 0);
     const before = await order();
-    const [welcome, gallery, first] = before;
-    assert.deepEqual([welcome, gallery], ["WELCOME", "GALLERY"]);
+    const [welcome, calendar, gallery, first] = before;
+    assert.deepEqual([welcome, calendar, gallery, first], ["WELCOME", "CALENDAR", "GALLERY", "MAP"]);
     assert.equal(await list.getByRole("button", { name: "Порядок" }).count(), 0);
     assert.equal(await list.locator("[data-block-drag]").count(), before.length - 1);
     assert.equal(await grip(welcome).count(), 0);
+    await page.evaluate(() => document.fonts.ready);
+    for (const input of await editor.locator('input[name^=partner]').all()) {
+      assert.ok(await input.evaluate(field => field.clientWidth >= field.scrollWidth - 1), "Double names fit without horizontal scrolling");
+    }
     if (phone) await dateAligned(editor);
     else {
       assert.equal(await editor.locator("[data-wedding-date-value]").isVisible(), false);
@@ -71,6 +75,12 @@ try {
       assert.ok(await date.isVisible());
       assert.equal((await date.boundingBox()).height, (await date.locator("..").boundingBox()).height);
     }
+    // Empty venues don't appear in the guest preview. Fill in the next chapter before dragging.
+    const place = row(first);
+    const togglePlace = place.locator("button[aria-expanded]").first();
+    await togglePlace.click();
+    await place.locator('[name=venueName]').fill("Большой зал");
+    await togglePlace.click();
     // Make Love Story visible in the actual preview without any external uploads.
     const saveReady = page.locator('[data-save-state="saved"]');
     const png = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVQIHWP4z8DwHwAFgAI/ScLttAAAAABJRU5ErkJggg==";
@@ -80,8 +90,9 @@ try {
       name:"love-story.png",mimeType:"image/png",buffer:Buffer.from(png.split(",")[1],"base64"),
     });
     await page.getByText("Галерея сохранена.",{exact:true}).waitFor();
-    await page.getByRole("button",{name:"К содержанию",exact:true}).click();
+    await page.getByRole("button",{name:"К деталям",exact:true}).click();
     await list.waitFor();
+    const advance = page.locator("[data-studio-next]");
     const saved = () => page.waitForResponse(r => r.url().endsWith("/content") && r.request().method() === "PATCH");
     const drag = async (source, target, edge, cancel = false) => {
       await row(source).evaluate(el => el.scrollIntoView({block:"center"}));
@@ -127,12 +138,14 @@ try {
       await finger("touchMove", x + 5, y + 15);
       const floating = page.locator("[data-section-drag-card]");
       await floating.waitFor({timeout:3000});
+      await advance.waitFor({state:"hidden", timeout:1500});
       await finger("touchMove", x + 12, finish.y + finish.height / 2);
       await row(target).locator("xpath=self::*[@data-drop-edge]").waitFor({timeout:3000});
       if (shots) await page.screenshot({path:shots+"/touch-drag-"+source+"-"+width+".png"});
       const save = cancel ? null : saved();
       await finger(cancel ? "touchCancel" : "touchEnd");
       await floating.waitFor({state:"hidden"});
+      await advance.waitFor();
       if (save) assert.ok((await save).ok());
       assert.equal(await list.locator("[data-block-drag][aria-pressed=true]").count(), 0);
     };
@@ -163,7 +176,7 @@ try {
       assert.equal(await list.locator("[data-drop-edge], [data-dragging]").count(), 0);
     }
     const expected = [...before];
-    [expected[1], expected[2]] = [first, gallery];
+    [expected[2], expected[3]] = [first, gallery];
     assert.deepEqual(await order(), expected);
     const previewOrder = () => page.locator("#studio-preview [data-vowly-block]").evaluateAll(rows => rows.map(el => el.dataset.vowlyBlock));
     assert.deepEqual((await previewOrder()).filter(code=>[first,gallery].includes(code)), [first,gallery],
@@ -180,23 +193,26 @@ try {
       const next = saved();
       await row(gallery).getByRole("button",{name:"Ниже"}).tap();
       assert.ok((await next).ok());
-      assert.deepEqual((await order()).slice(0,3),[welcome,first,gallery]);
+      assert.deepEqual((await order()).slice(0,4),[welcome,calendar,first,gallery]);
       const dragToEnd = await grip(gallery).boundingBox();
       const nav = await page.locator("nav[aria-label*=Редактор]").boundingBox();
       const x = dragToEnd.x + dragToEnd.width / 2;
       await finger("touchStart", x, dragToEnd.y + dragToEnd.height / 2);
       await finger("touchMove", x, nav.y - 12);
-      await list.locator("[data-studio-block=RSVP][data-drop-edge=after]").waitFor({timeout:6000});
+      await row(before.at(-1)).locator('xpath=self::*[@data-drop-edge="after"]').waitFor({timeout:6000});
       const saveLast = saved();
       await finger("touchEnd");
       assert.ok((await saveLast).ok());
       assert.equal((await order()).at(-1),gallery);
+      await advance.waitFor();
+      await page.waitForFunction(() => document.querySelector("[data-block-drag=GALLERY]").getBoundingClientRect().bottom
+        < document.querySelector("[data-studio-next]").getBoundingClientRect().top, null, {timeout: 2000});
       assert.equal((await previewOrder()).filter(code=>code!=="FOOTER").at(-1),gallery);
     } else {
       await drag(gallery,first,"before");
       assert.deepEqual(await order(), before, "Dragging back up restores the original order");
       await grip(gallery).press("ArrowDown");
-      assert.deepEqual((await order()).slice(0,3),[welcome,first,gallery]);
+      assert.deepEqual((await order()).slice(0,4),[welcome,calendar,first,gallery]);
       await grip(gallery).press("ArrowUp");
       assert.deepEqual(await order(), before);
     }

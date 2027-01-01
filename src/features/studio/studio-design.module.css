@@ -78,15 +78,6 @@
 .selection .action { margin-left: auto; }
 .compareLink { gap: 10px; padding: 6px; color: var(--pz-ink); font-size: 16px; }
 .compareLink svg { color: var(--wine); }
-.emptyCover {
-  display: grid;
-  grid-template-columns: clamp(100px, 35%, 140px) minmax(0, 1fr);
-  gap: 16px;
-  align-items: center;
-  margin-bottom: 18px;
-}
-.emptyCover strong { font-weight: 550; overflow-wrap: anywhere; }
-.emptyCover p { margin: 4px 0 0; color: var(--soft); font-size: 14px; }
 .designs {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -113,7 +104,6 @@
   overflow-wrap: anywhere;
 }
 .compare { position: absolute; left: 3px; top: 50%; width: 44px; transform: translateY(-50%); }
-.noPhoto { aspect-ratio: 3 / 4; }
 .sample {
   position: absolute;
   top: 6px;

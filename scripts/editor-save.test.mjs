@@ -305,6 +305,26 @@ test("the image converter rejects unsupported and oversized photos before decodi
   await assert.rejects(imageToDataUrl({ size: 25 * 1024 * 1024 + 1, type: "image/jpeg" }), /25 МБ/);
 });
 
+test("unknown phone photo types require a JPEG, PNG or WebP signature, not just a filename", async () => {
+  const { photoForDecoding, checkPhotoFile } = await import("@/features/constructor/lib/image-to-data-url");
+  for (const [mime, bytes] of [
+    ["image/jpeg", [255, 216, 255, 224]],
+    ["image/png", [137, 80, 78, 71, 13, 10, 26, 10]],
+    ["image/webp", [82, 73, 70, 70, 16, 0, 0, 0, 87, 69, 66, 80]],
+  ]) {
+    const file = new File([Uint8Array.from(bytes)], "photo");
+    checkPhotoFile(file);
+    const detected = await photoForDecoding(file);
+    assert.equal(detected.type, mime);
+    assert.equal(detected.size, file.size);
+  }
+  for (const type of ["", "application/octet-stream", "image/svg+xml"]) {
+    await assert.rejects(photoForDecoding(new File(["<svg/>"], "fake.jpg", { type })), /JPG/);
+  }
+  await assert.rejects(photoForDecoding(new File(["RIFF1234WAVE"], "song.webp")), /JPG/);
+  await assert.rejects(photoForDecoding({ size: 25 * 1024 * 1024 + 1, type: "" }), /25 МБ/);
+});
+
 test("publishing waits for converted files; separate large fields never share a PATCH", async () => {
   reset();
   const versions = [nextVersion, "2026-05-01T10:00:02.000Z"];

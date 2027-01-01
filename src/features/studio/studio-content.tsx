@@ -93,8 +93,9 @@ function IconPicker({event,index,change,theme}:{event:TimelineEvent;index:number
 }
 
 function WeddingFields({ v, focus }: { v: Store; focus?: View["focus"] }) {
+  const longest = Math.max(v.partnerOneName.trim().length, v.partnerTwoName.trim().length);
   return <div className={s.fields}>
-    <div className={s.split}>
+    <div className={`${s.split} ${c.names}`} data-long-names={longest > 19 ? "wide" : longest > 11 || undefined}>
       <Line label="Имя жениха" name="partnerOneName" value={v.partnerOneName} change={(value) => v.setNames(value, v.partnerTwoName)}
         limit={60} placeholder="Михаил" onFocus={() => focus?.("HERO")}/>
       <Line label="Имя невесты" name="partnerTwoName" value={v.partnerTwoName} change={(value) => v.setNames(v.partnerOneName, value)}
@@ -410,22 +411,22 @@ export function ContentEditor({ go, focus, preview, editTarget, previewSections 
     setMoveOptions(undefined);
     setLocal({ source: editTarget, block });
   }
-  function move(code: ContentBlockCode, destination: ContentBlockCode) {
+  function move(code: ContentBlockCode, destination: ContentBlockCode, restoreFocus = false) {
     v.reorderBlocks(code, destination);
     const order = designOrder(useWeddingStore.getState());
     setMoved(titles[code] + ": позиция " + (order.indexOf(code) + 1) + " из " + order.length);
     if (previewSections?.includes(code)) focus(code);
     setMoveOptions(undefined);
+    // Keep the new position visible when the mobile action bar returns after a drag.
+    requestAnimationFrame(() => {
+      const grip = panel.current?.querySelector<HTMLButtonElement>('[data-block-drag="' + code + '"]');
+      if (restoreFocus) grip?.focus({ preventScroll: true });
+      if (grip) reveal(grip, "nearest");
+    });
   }
   function step(code: ContentBlockCode, direction: -1 | 1) {
     const target = moveBlock(movable, code, direction, () => true);
-    if (!target) return;
-    move(code, target);
-    requestAnimationFrame(() => {
-      const grip = panel.current?.querySelector<HTMLButtonElement>('[data-block-drag="' + code + '"]');
-      grip?.focus({ preventScroll: true });
-      if (grip) reveal(grip, "nearest");
-    });
+    if (target) move(code, target, true);
   }
 
   return <div className={c.content} ref={panel}>

@@ -20,7 +20,7 @@ import {
   editorialThemes, isPhotoTheme, themesFor, type EditorialTheme,
 } from "@/features/onboarding/lib/editorial-themes";
 import { CompareDesigns, type Comparison } from "./compare-designs";
-import { composerForDesign, designPortrait, galleryProof } from "./design-proof";
+import { composerForDesign, designPortrait } from "./design-proof";
 import { PhotoComposerEditor } from "./photo-composer-editor";
 import type { LookSnapshot } from "./photo-looks";
 import { type DesignEdition, type DesignSection, type StudioTab } from "./sections";
@@ -95,7 +95,6 @@ export function DesignEditor({ compare, setCompare, go, section, available, edit
   // Archived projects retain their current design outside the picker and comparison.
   const archived = oldPrint || previousFrame || legacyPhoto || legacyRussian || legacyMinimal || !designs.includes(selected);
   const hasPortrait = Boolean(designPortrait(v, "mobile").photo);
-  const current = !archived && section === "cover" ? galleryProof(v, selected) : null;
   const split = edition === "free" && !!composer && !fixedDesign;
   const changeTool = (next: typeof tool) => {
     setTool(next);
@@ -218,7 +217,7 @@ export function DesignEditor({ compare, setCompare, go, section, available, edit
         <button type="button" data-cover-tool="text" aria-pressed={tool === "text"} onClick={() => changeTool("text")}>Надпись</button>
       </div>
     ) : fixedDesign || selected.code === "FIREBIRD" && !legacyRussian ? (
-      <h1 className={s.heading}>{fixedDesign ? "Обложка" : "Портрет"}</h1>
+      <h1 className={fixedDesign ? s.visuallyHidden : s.heading}>{fixedDesign ? "Обложка" : "Портрет"}</h1>
     ) : <header className={d.chapter}>
       <h1 className={s.heading}>Обложка</h1>
       {isPhotoTheme(selected.code) && <p>{composer?.edition === "KADR" ? "Имена и дата будут на обложке с фотографиями или без них." : selected.code === "WHISPER" ? "Можно оставить льняную обложку без снимка или загрузить свой портрет." : selected.code === "VILLA_TOSCANA" ? "Добавьте свой портрет или оставьте тосканский пейзаж в каменной арке." : edition === "author" ? "Загрузите свой снимок. Он появится внутри готового дизайна."
@@ -230,14 +229,7 @@ export function DesignEditor({ compare, setCompare, go, section, available, edit
         onClick={(event) => previewIntro(event.currentTarget)}><Eye size={16} aria-hidden="true"/> Посмотреть открытие конверта</button>}
     </header>}
     <section ref={coverPhoto} tabIndex={-1} aria-label="Фото на обложке" className={d.coverTools} data-inactive={split && tool !== "photo" || undefined}>
-      {current && !current.frames.length && (current.sample || !current.card.photo) &&
-        <div className={d.emptyCover}>
-          <div className={d.noPhoto}><DesignThumbnail slug={selected.slug}/></div>
-          <div><strong>{selectedName}</strong>
-            <p>{current.sample ? "Для публикации понадобится ваше фото." : "Фото необязательно. Откройте просмотр, чтобы увидеть приглашение без него."}</p>
-          </div>
-        </div>}
-      <MediaPanel scope="cover"/>
+      <MediaPanel scope="cover" design={archived ? undefined : selected}/>
     </section>
     {selected.code === "WHISPER" && hasPortrait && <section className={d.coverText} aria-label="Композиция Минимализм">
       <h2>Композиция обложки</h2>
@@ -268,7 +260,7 @@ export function DesignEditor({ compare, setCompare, go, section, available, edit
       <StudioDecorPanel previous={beforeLooks} remember={rememberLook}/>
     </div>,
     music: section === "music" && <>
-      <h1 className={s.heading}>Музыка</h1>
+      <h1 className={s.visuallyHidden}>Музыка</h1>
       <div className={d.toolSheet}><MusicPanel/></div>
     </>,
   };

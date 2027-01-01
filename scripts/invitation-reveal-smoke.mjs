@@ -232,7 +232,10 @@ try {
       await scrollToForm(.98);
       await page.waitForTimeout(400);
       await scrollToForm(.70);
-      await page.waitForFunction(() => getComputedStyle(document.querySelector('[data-vowly-block="RSVP"]')).opacity === "1");
+      await page.waitForFunction(() => {
+        const el = document.querySelector('[data-vowly-block="RSVP"]');
+        return getComputedStyle(el).opacity === "1" && !el.style.getPropertyValue("--chapter-offset");
+      }, null, {timeout: 3500});
       assert.equal(await form.evaluate(el => getComputedStyle(el).translate), "none", "A quick swipe settles the form");
       const field = page.locator('[data-vowly-block="FAQ"] summary').first();
       await field.focus();

@@ -22,6 +22,18 @@
 .media p { color: var(--muted); line-height: 1.5; }
 .intro, .lead, .album, .secondary { display: grid; min-width: 0; grid-template-columns: minmax(0,1fr); gap: 13px; }
 .intro { gap: 8px; }
+.emptyCover {
+  display: grid;
+  align-items: center;
+  grid-template-columns: clamp(62px, 24%, 104px) minmax(0, 1fr);
+  gap: clamp(12px, 4cqi, 20px);
+}
+.emptyCover > div:first-child {
+  aspect-ratio: 3 / 4;
+  box-shadow: 0 2px 6px #4e291515;
+}
+.emptyCover strong { display: block; font-size: 17px; font-weight: 580; letter-spacing: -.025em; }
+.emptyCover p { margin-top: 4px; font-size: 14px; line-height: 1.4; text-wrap: pretty; hyphens: none; }
 .row, .albumTitle, .feedback, .order, .clear, .pick, .drop, .thumbnail span {
   display: flex;
   align-items: center;

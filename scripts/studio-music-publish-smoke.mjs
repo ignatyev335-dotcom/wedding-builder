@@ -15,7 +15,7 @@ try {
   const saved = () => page.locator("[data-save-state=saved]").waitFor();
   await page.goto("/");
   await page.getByRole("button", { name: "Только нужные" }).click();
-  await page.locator('[data-product-section=hero] a[href="/create"]').click();
+  await page.locator("#trial").getByRole("button", { name: /Создать/ }).click();
   await page.locator("[data-create-ready=true]").waitFor();
   await page.locator("[name=partnerOneName]").fill("Павел");
   await page.locator("[name=partnerTwoName]").fill("Ольга");
@@ -29,11 +29,11 @@ try {
   await page.locator("[data-edit-chapter=HERO]").tap();
   const quick = page.locator("[data-quick-edit]");
   await quick.locator("[name=partnerOneName]").fill("Михаил");
-  await page.locator("#studio-preview [data-photo-names]").getByText("Михаил",{exact:true}).waitFor();
+  await page.locator("#studio-preview [data-vowly-block=HERO] h1").getByText("Михаил",{exact:true}).waitFor();
   await quick.getByRole("button",{name:"Готово"}).tap();
   await page.locator("[data-edit-chapter=WELCOME]").tap();
   const greeting = "До встречи в августе у озера!";
-  await quick.getByLabel("Обращение к гостям").fill(greeting);
+  await quick.getByLabel("Заголовок для общей ссылки").fill(greeting);
   await page.locator("#studio-preview [data-vowly-block=WELCOME]").getByText(greeting,{exact:true}).waitFor();
   await quick.getByRole("button",{name:"Готово"}).tap();
   await page.locator("[data-edit-chapter=TIMELINE]").tap();
@@ -43,7 +43,9 @@ try {
   await page.locator("[data-studio-next]").tap();
   await page.getByTestId("cover-photo-input").setInputFiles("public/vowly/landing/cover-2027.webp");
   await page.getByText("Обложка сохранена.", {exact:true}).waitFor();
-  await page.locator("[data-cover-crop-frame] [data-photo-names]").getByText("Михаил",{exact:true}).waitFor();
+  const photo = page.locator("[data-cover-crop-frame] img[alt='Ваше фото внутри рамки первого экрана']").first();
+  await photo.waitFor();
+  assert.ok(await photo.evaluate(async img => { await img.decode(); return img.naturalWidth > 0; }));
   const panel = page.getByTestId("studio-music");
   const player = panel.locator("audio");
   const dew = panel.locator('[data-track-id="vowly-suite-dew"]');
@@ -141,7 +143,7 @@ try {
   });
   await guest.goto("/wedding/"+encodeURIComponent(slug));
   await guest.locator("[data-invitation-ready=true]").waitFor();
-  await guest.locator('article[data-edition=duet][data-finish="JOURNAL"] [data-photo-names]').getByText("Михаил",{exact:true}).waitFor();
+  await guest.locator('article[data-edition=duet] [data-vowly-block=HERO] img').first().waitFor();
   await guest.locator('[data-vowly-block="WELCOME"]').getByText(greeting,{exact:true}).waitFor();
   assert.equal(await guest.locator("[data-quick-edit]").count(),0);
   assert.equal(await guest.locator("[data-edit-chapter]").count(),0);
@@ -153,6 +155,7 @@ try {
   assert.equal(await guest.locator(".public-language-switch").count(), 0);
   const cover = guest.locator('[data-vowly-block="HERO"]');
   assert.ok((await toggle.boundingBox()).x < 32 && (await toggle.boundingBox()).y < 70);
+  await cover.getByRole("heading", { level: 1 }).getByText("Михаил", { exact: true }).waitFor();
   await cover.tap();
   await guest.waitForFunction(()=>document.querySelector("[data-cover-audio] audio")?.currentTime > 0);
   await toggle.tap();

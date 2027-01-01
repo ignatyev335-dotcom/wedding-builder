@@ -10,6 +10,7 @@ async function checkScroll(page) {
   const choices = page.getByRole("navigation", { name: "Варианты приглашения" });
   const music = page.locator("[data-cover-audio] button");
   async function checkVisible() {
+    await page.waitForFunction(() => document.querySelector("[data-cover-audio] button")?.getBoundingClientRect().left >= 0);
     await page.waitForFunction(() => document.querySelector('header a[href="/#templates"]')?.getBoundingClientRect().top >= 0);
     const buttons = [home, page.locator('header a[href^="/create?"]'), ...await choices.getByRole("link").all(), music];
     const boxes = await Promise.all(buttons.map(button => button.boundingBox()));
@@ -23,8 +24,15 @@ async function checkScroll(page) {
     }
     for (const button of buttons) await button.click({ trial: true, timeout: 3000 });
   }
+  await page.evaluate(() => document.fonts.ready);
   await checkVisible();
-  await page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  const travel = await page.evaluate(() => document.documentElement.scrollHeight - innerHeight);
+  if (travel < 24) {
+    assert.ok(new URL(page.url()).pathname.endsWith("/after-wedding"), "the invitation must scroll");
+    return;
+  }
+  // Stay clear of end-of-page scroll adjustments as the last photos and fonts load.
+  await page.evaluate(y => scrollTo({ top: y, behavior: "instant" }), Math.min(800, travel));
   await page.waitForFunction(() => document.querySelector('header a[href="/#templates"]').getBoundingClientRect().bottom <= 0);
   const bottom = await page.evaluate(() => scrollY);
   assert.ok(bottom > 1);
@@ -44,7 +52,7 @@ for (const [slug, width, height, first] of [
   const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH || undefined });
   try {
     const page = await browser.newPage({ viewport: { width, height }, reducedMotion: "reduce", deviceScaleFactor: 1 });
-    await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v1","no"));
+    await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v2","no"));
     page.setDefaultNavigationTimeout(120_000);
     const path = "/demo/" + slug;
     await page.goto(new URL(path, origin).href, { waitUntil: "domcontentloaded" });

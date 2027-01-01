@@ -20,7 +20,7 @@ async function visitor(width) {
   page.setDefaultTimeout(18000);
   await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin
     ? route.continue() : route.abort());
-  await page.addInitScript(() => localStorage.setItem("vowly-cookie-consent", "accepted"));
+  await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v2", "no"));
   page.on("pageerror", error => errors.push(error.message));
   return page;
 }
@@ -34,7 +34,7 @@ async function write(page, path, input, method = "POST") {
 
 async function create(page, first, second) {
   const result = await write(page, "/api/wedding-sites", {
-    theme: "BOTANICAL", templateStyle: "garden-plan", partnerOneName: first, partnerTwoName: second,
+    theme: "EDITORIAL", templateStyle: "svet", partnerOneName: first, partnerTwoName: second,
     weddingDate: "2032-06-26", ceremonyTime: "16:00", modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
   });
   assert.equal(result.status, 201);
@@ -60,9 +60,12 @@ try {
   await owner.goto(dashboardPath);
   const overview = owner.locator("[data-account-overview=" + JSON.stringify(project.id) + "]");
   const crewApi = "/api/crew-workspaces/" + encodeURIComponent(project.id);
-  const existing = await owner.request.get(crewApi);
-  assert.equal(existing.status(), 200);
-  let board = await existing.json();
+  const existing = await owner.evaluate(async url => {
+    const response = await fetch(url);
+    return { status: response.status, data: await response.json() };
+  }, crewApi);
+  assert.equal(existing.status, 200);
+  let board = existing.data;
   for (const [time, description] of [
     ["12:30", "Проверить звук у арки"], ["14:00", "Встретить фотографа"], ["15:30", "Подготовить встречу гостей"],
   ]) {

@@ -1,5 +1,7 @@
 "use client";
 
+import type { CoverEdition } from "@/invitations/cover-frame";
+import { DesignThumbnail } from "../design-thumbnail";
 import { designPreset } from "@/invitations/presets";
 import { StripEditor } from "@/features/constructor/ui/strip-editor";
 import { isBook } from "@/invitations/russian-book/settings";
@@ -23,7 +25,7 @@ import { centeredCrop } from "@/features/constructor/lib/photo-composer";
 import { tieredDesignPolicy } from "@/entities/wedding/model";
 import { registerEditorMedia } from "@/features/constructor/lib/persist-site-extras";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
-import { editorialThemes, isPhotoTheme } from "@/features/onboarding/lib/editorial-themes";
+import { editorialThemes, isPhotoTheme, requiresCoverPhoto, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 
 import s from "./media-controls.module.css";
 
@@ -34,15 +36,15 @@ type Target = "cover" | "mobile" | "gallery";
 
 // The native input covers the label, so both a keyboard and a dropped file
 // work without a synthetic click, including on mobile Safari.
-function FileControl({ target, title, disabled, onPick, prominent = false }: {
+function FileControl({ target, title, disabled, onPick, prominent = false, multiple = target === "gallery" }: {
   target: Target;
   title: string;
   disabled: boolean;
   onPick: (files: File[]) => void;
   prominent?: boolean;
+  multiple?: boolean;
 }) {
-  const multiple = target === "gallery";
-  const Icon = multiple ? Images : prominent ? ImagePlus : target === "mobile" ? Smartphone : Upload;
+  const Icon = target === "gallery" ? Images : prominent ? ImagePlus : target === "mobile" ? Smartphone : Upload;
   return (
     <label className={prominent ? s.drop : s.pick} data-disabled={disabled}>
       <Icon size={prominent ? 28 : 17} aria-hidden />
@@ -61,7 +63,33 @@ function FileControl({ target, title, disabled, onPick, prominent = false }: {
 
 type MediaScope = "all" | "cover" | "gallery";
 
-export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
+const coverHints: Partial<Record<NonNullable<CoverEdition>, string>> = {
+  KADR: "Выберите до трёх снимков для фотополоски. Без них останутся имена и дата.",
+  VOW: "Добавьте один или два снимка. Для истории с репликами нужны три: невеста, жених и вы вдвоём. Можно и без фото.",
+  LUNA: "Без фото на обложке останется лодка в лунном свете.",
+  LAKE: "Можно оставить лебедей или поставить своё фото над водой.",
+  KISS: "Оставьте рисованную пару или добавьте свой снимок.",
+  WINDOWS: "Добавьте портрет на балконе или оставьте вечерний стол под гирляндами.",
+  BLOOM: "Загрузите портрет или оставьте обложку с букетом.",
+  TABLE: "Ваш снимок появится над именами. Без него останется сервировка.",
+  SCARF: "Можно оставить платок с вашими именами или добавить фото.",
+  EMBOSS: "В овальной раме можно оставить монограмму или разместить фото.",
+  PARTY: "Оставьте шары и кольца или добавьте снимок в белую рамку.",
+  IRIS: "Фото появится над ирисами. Можно оставить вид на оранжерею.",
+  RECORD: "Без фото на обложке останется пластинка с кольцами.",
+  VOLGA: "На компьютере имена слева. Выберите кадр, где вы справа, или оставьте вид на Волгу.",
+  HYDRANGEA: "Добавьте фото или оставьте инициалы в обрамлении гортензий.",
+  LILAC: "Можно оставить только имена под букетом сирени.",
+  RIVIERA: "Поставьте фото в арку или оставьте вид на море.",
+  SWEET: "Добавьте фото или оставьте торт с вишней.",
+  SVET: "Вместо фото можно оставить лестницу в солнечном свете.",
+  TEREM: "Добавьте портрет или оставьте ваши имена в резном окне.",
+  BLUE: "Без фото на обложке будут ваши имена над вечерней рекой.",
+  VINYL: "Добавьте фото на конверт пластинки или оставьте обложку с винилом.",
+  WIND: "Без фото останутся имена на синем фоне с белой тканью.",
+};
+
+export function MediaPanel({ scope = "all", design }: { scope?: MediaScope; design?: EditorialTheme }) {
   const state = useWeddingStore();
   const albumName = isBook(state) ? "Семейный альбом" : "Love Story";
   const editor = useContext(GalleryEditor);
@@ -77,7 +105,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const { device, setDevice } = useStudioCoverDevice();
   const [phone, setPhone] = useState(false);
   const lock = useRef(false);
-  const coverPanel = useRef<HTMLElement>(null);
+  const coverPanel = useRef<HTMLDivElement>(null);
   const live = () => useWeddingStore.getState().siteId === siteId;
   const composer = currentTheme === "EDITORIAL" ? state.photoComposer : undefined;
   const sharedCover = currentTheme === "EDITORIAL" && state.designPolicy === tieredDesignPolicy;
@@ -89,6 +117,10 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
   const hasPhoto = hasCoverPhoto(state);
   const useMobile = Boolean(mobile && (!desktop || (currentTheme === "FIREBIRD" ? device === "mobile" : phone)));
   const showCover = scope !== "gallery";
+  const edition = composer?.edition;
+  const coverHint = requiresCoverPhoto(currentTheme, edition)
+    ? "Для публикации нужно ваше фото. Одного снимка хватит для всех экранов."
+    : (edition && coverHints[edition]) ?? "Можно оставить обложку без фотографии.";
 
   async function change<T>(prepare: () => Promise<T>, apply: (result: T) => void, success: string) {
     if (lock.current || !live()) return;
@@ -139,6 +171,22 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
     });
   }
 
+  function showCrop() {
+    if (window.matchMedia(touchDocumentQuery).matches) requestAnimationFrame(() => {
+      const frame = coverPanel.current?.querySelector<HTMLElement>("[data-cover-crop-frame]");
+      const area = frame?.closest<HTMLElement>("[data-studio-page]");
+      if (!frame || !area) return;
+      const port = studioScrollPort(area);
+      const box = frame.getBoundingClientRect();
+      const space = port.bottom - port.top;
+      const zoom = frame.parentElement?.querySelector("[data-crop-zoom-step='1']")?.getBoundingClientRect();
+      const bottom = Math.max(box.bottom, zoom?.bottom ?? 0);
+      if (bottom > port.bottom || box.top < port.top) {
+        port.move(port.position + box.top - port.top - Math.max(0, (space - (bottom - box.top)) / 2));
+      }
+    });
+  }
+
   function pickCover(file: File, phone = false) {
     void change(() => imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000), photo => {
       setPhone(phone);
@@ -155,17 +203,7 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
         };
       });
       else replaceCover(photo);
-      if (window.matchMedia(touchDocumentQuery).matches) requestAnimationFrame(() => {
-        const frame = coverPanel.current?.querySelector<HTMLElement>("[data-cover-crop-frame]");
-        const area = frame?.closest<HTMLElement>("[data-studio-page]");
-        if (!frame || !area) return;
-        const port = studioScrollPort(area);
-        const box = frame.getBoundingClientRect();
-        const space = port.bottom - port.top;
-        if (box.bottom > port.bottom || box.top < port.top) {
-          port.move(port.position + box.top - port.top - Math.max(0, (space - box.height) / 2));
-        }
-      });
+      showCrop();
     }, phone ? "Снимок для телефона сохранён." : "Обложка сохранена.");
   }
 
@@ -221,29 +259,29 @@ export function MediaPanel({ scope = "all" }: { scope?: MediaScope }) {
     void save(() => reorderGalleryPhotos(from, to), "Порядок фотографий изменён.");
   }
 
+  const intro = !hasPhoto && design ? (
+    <header className={s.emptyCover}>
+      <div><DesignThumbnail slug={design.slug}/></div>
+      <div><strong>{design.name}</strong><p>{coverHint}</p></div>
+    </header>
+  ) : (scope === "all" || !desktop) && (
+    <header className={s.intro}>
+      {scope === "all" && <h2>Фото на обложке</h2>}
+      {!hasPhoto && <p>{coverHint}</p>}
+      {!desktop && mobile && <p>Пока снимок для телефона показывается на всех экранах.</p>}
+    </header>
+  );
+
   return (
-    <div className={s.media} data-testid="studio-media" data-media-scope={scope} aria-busy={busy}>
+    <div ref={coverPanel} className={s.media} data-testid="studio-media" data-media-scope={scope} aria-busy={busy}>
       {showCover && portrait && designPreset(composer?.edition).coverLimit > 1 ?
-        <StripEditor busy={busy} change={change} device={device} setDevice={setDevice}/> : showCover && portrait && (
-        <section ref={coverPanel} className={s.lead} aria-label="Обложка приглашения">
-          {(scope === "all" || !desktop) && (
-            <header className={s.intro}>
-              {scope === "all" && <h2>Фото на обложке</h2>}
-              {!hasPhoto && <p>{composer?.edition === "TEREM" ? "Добавьте портрет или оставьте ваши имена в резном окне."
-                : composer?.edition === "SCARF" ? "Добавьте фото или оставьте на алом платке только ваши имена."
-                : composer?.edition === "EMBOSS" ? "Добавьте портрет в овальную раму или оставьте монограмму с вашими инициалами."
-                : composer?.edition === "PARTY" ? "Добавьте снимок в белую рамку или оставьте обложку с шарами и кольцами."
-                : composer?.edition === "IRIS" ? "Добавьте фото в витражную рамку или оставьте обложку с оранжереей."
-                : composer?.edition === "RECORD" ? "Добавьте крупное фото. Без него на обложке будут ваши имена и пластинка с кольцами."
-                : composer?.edition === "VOLGA" ? "На компьютере имена появятся слева. Для лиц оставьте правую часть кадра."
-                : composer?.edition === "LILAC" ? "Добавьте фото или оставьте ваши имена под букетом сирени." : composer?.edition === "HYDRANGEA" ? "Добавьте фото в обрамлении гортензий или оставьте обложку с вашими инициалами." : composer?.edition === "BLUE" ? "Без фото на обложке будут ваши имена над вечерней рекой." : composer?.edition === "RIVIERA" ? "Добавьте снимок в арку или оставьте обложку с видом на море." : composer?.edition === "SWEET" ? "Добавьте фото с атласной лентой по краю или оставьте обложку с вишнёвым тортом." : composer?.edition === "VINYL" ? "Добавьте фото на конверт пластинки или оставьте обложку с винилом." : composer?.edition === "SVET" ? "Без фотографии на обложке будут ваши имена и залитая солнцем лестница." : composer?.edition === "WIND" ? "Фото необязательно. Без него останутся ваши имена на синем фоне с белой тканью." : sharedCover
-                ? "Одного фото хватит для телефона и компьютера."
-                : currentTheme === "VILLA_TOSCANA" ? "Фото необязательно. Без снимка в арке останется тосканский пейзаж."
-                : currentTheme === "WHISPER" ? "Без снимка на обложке останется льняная бумага."
-                : "Выберите фото для публикации. Один снимок подойдёт для всех экранов."}</p>}
-              {!desktop && mobile && <p>Пока снимок для телефона показывается на всех экранах.</p>}
-            </header>
-          )}
+        <StripEditor busy={busy} change={change} device={device} setDevice={setDevice} showCrop={showCrop}
+          renderEmpty={(onPick) => <>
+            {intro}
+            <FileControl target="cover" title="Выбрать фото" multiple prominent disabled={busy} onPick={onPick}/>
+          </>}/> : showCover && portrait && (
+        <section className={s.lead} aria-label="Обложка приглашения">
+          {intro}
 
           {composer && (composer.edition === "FLASH" || composer.edition === "PARTY" || composer.edition === "OPERA") &&
             <div className={s.tone} role="group" aria-label="Обработка фотографий">

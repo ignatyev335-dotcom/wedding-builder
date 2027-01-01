@@ -9,7 +9,7 @@ import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { PhotoComposerCover } from "@/features/constructor/ui/theme/photo-composer-cover";
 import { tieredDesignPolicy } from "@/entities/wedding/model";
 import Image from "next/image";
-import { useEffect, useId, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import {
   centeredCrop, cropFit, cropOverflow, cropPosition, cropZoom,
   moveCoverCrop, photoPalettes, type CoverCrop, type Point,
@@ -186,6 +186,12 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
         <Plus size={20} aria-hidden="true" />
       </button>
       <output>{percent}%</output>
+      {!failed && <button type="button" className={s.command} data-crop-reset=""
+        aria-label={value ? "Сбросить кадр" : "Применить кадр"}
+        disabled={disabled || !!draft || (!contained && value?.x === .5 && value.y === .5 && percent === 100)}
+        onClick={() => update(value ? { ...value, ...centeredCrop, fit: "COVER", zoom: 1 } : centeredCrop)}>
+        <RotateCcw size={15} aria-hidden="true" /><span>{value ? "Сбросить" : "Применить кадр"}</span>
+      </button>}
     </div>
     <button className={s.frame} ref={frameRef} type="button" disabled={locked}
       onErrorCapture={() => setFailed(true)}
@@ -194,8 +200,9 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
       style={{
         borderRadius: frameStyle.borderRadius,
         aspectRatio: frameStyle.aspectRatio,
+        "--frame-ratio": frameStyle.aspectRatio,
         background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
-      }}
+      } as CSSProperties}
       onPointerDown={begin}
       onPointerMove={event => move(event, false)} onPointerUp={event => move(event, true)}
       onPointerCancel={cancel} onLostPointerCapture={cancel}
@@ -232,11 +239,6 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
         <span className={s.touchHint}>Меняйте масштаб двумя пальцами, двигайте фото одним.</span>
         <span className={s.mouseHint}>Подвиньте фото мышью или стрелками. Края могут обрезаться.</span>
       </>}</p>
-      {!failed && <button type="button" className={s.command} data-crop-reset=""
-        disabled={disabled || (!contained && value?.x === .5 && value.y === .5 && percent === 100)}
-        onClick={() => update(value ? { ...value, ...centeredCrop, fit: "COVER", zoom: 1 } : centeredCrop)}>
-        <RotateCcw size={15} aria-hidden="true" />{value ? "Сбросить" : "Применить кадр"}
-      </button>}
     </div>
   </>;
 }
