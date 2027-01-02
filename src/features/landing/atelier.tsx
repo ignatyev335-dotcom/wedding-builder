@@ -6,7 +6,7 @@ import {useRouter} from 'next/navigation'
 import {CookieBanner} from '@/features/legal/ui/cookie-banner'
 import {reportInvitationStart} from '@/features/analytics/public-counter'
 import {Journey, type Poster} from './journey'
-import {SiteHeader} from './site-header'
+import {SiteHeader,Wordmark} from './site-header'
 import {Names} from '@/invitations/interactive-scenes'
 import {blankDraft,saveFitting,saveHandoff,takeFitting} from '@/app/create/draft'
 import {creationSeed,displayDate} from './try-on'
@@ -76,29 +76,43 @@ export function Atelier({covers,copy}:{covers:Poster[];copy:Partial<Omit<Product
   }
   return <div id="top" className="atelier">
     <div className="topline"><SiteHeader compact start={{href:'#trial'}}/></div>
-    <main id="fitting" data-product-section="hero">
-      <h1 data-product-field="landing.title">{copy.title || <>Свадебное<br/>приглашение<em>с вашими именами</em></>}</h1>
-      <p data-product-field="landing.subtitle">{copy.subtitle || "Введите имена и дату, чтобы примерить обложку."}</p>
-      <div className="stage">
-        <div className="scene"><Paper names={names} date={date}/></div>
-      </div>
-      <form id="trial" ref={form} data-long={values.some(name=>name.trim().length>12)} aria-busy={!ready} onSubmit={proceed}>
-        {values.map((v,i)=><label key={i} className="name-field">{i?'Имя невесты':'Имя жениха'}
-          <input disabled={!ready} placeholder={examples[i]} maxLength={26} autoComplete="off" value={v} onFocus={e=>e.target.select()}
-            onChange={e=>setValues(values.map((old,j)=>j===i?e.target.value:old))}/>
-        </label>)}
-        <label className="day" data-empty={!day}><CalendarDays aria-hidden/>{day ? date : "Выберите дату"}
-          <input disabled={!ready} aria-label="Дата свадьбы" type="date" max="9999-12-31" value={day} onChange={e=>setDay(e.target.value)}
-            onClick={e=>{
-              if (!e.nativeEvent.isTrusted) return
-              try { e.currentTarget.showPicker?.() } catch { /* Native fallback in embedded previews. */ }
-            }}/>
-        </label>
-        <div className="actions"><button className="cta" disabled={!ready}><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать бесплатно"}</span> <ArrowRight/></button>{blocked ? <span role="alert">Не удалось перенести данные. <Link href="/create" prefetch={false}>Открыть форму без заполнения</Link></span> : null}</div>
-      </form>
+    <main>
+      <section id="fitting" data-product-section="hero">
+        <h1 data-product-field="landing.title">{copy.title || <>Свадебное<br/>приглашение<em>с вашими именами</em></>}</h1>
+        <p data-product-field="landing.subtitle">{copy.subtitle || "Введите имена и дату, чтобы примерить обложку."}</p>
+        <div className="stage">
+          <div className="scene"><Paper names={names} date={date}/></div>
+        </div>
+        <form id="trial" ref={form} data-long={values.some(name=>name.trim().length>12)} aria-busy={!ready} onSubmit={proceed}>
+          {values.map((v,i)=><label key={i} className="name-field">{i?'Имя невесты':'Имя жениха'}
+            <input disabled={!ready} placeholder={examples[i]} maxLength={26} autoComplete="off" value={v} onFocus={e=>e.target.select()}
+              onChange={e=>setValues(values.map((old,j)=>j===i?e.target.value:old))}/>
+          </label>)}
+          <label className="day" data-empty={!day}><CalendarDays aria-hidden/>{day ? date : "Выберите дату"}
+            <input disabled={!ready} aria-label="Дата свадьбы" type="date" max="9999-12-31" value={day} onChange={e=>setDay(e.target.value)}
+              onClick={e=>{
+                if (!e.nativeEvent.isTrusted) return
+                try { e.currentTarget.showPicker?.() } catch { /* Native fallback in embedded previews. */ }
+              }}/>
+          </label>
+          <div className="actions"><button className="cta" disabled={!ready}><span data-product-field="landing.primaryCta">{copy.primaryCta || "Создать бесплатно"}</span> <ArrowRight/></button>{blocked ? <span role="alert">Не удалось перенести данные. <Link href="/create" prefetch={false}>Открыть форму без заполнения</Link></span> : null}</div>
+        </form>
+      </section>
+      <CookieBanner landing />
+      <Journey onDemo={rememberDemo} ready={ready} date={date} names={missing<0 ? names : null} covers={covers} hasDate={!!day}
+        onStart={()=>form.current?.querySelectorAll('input')[missing<0 ? 2 : missing].focus()}/>
     </main>
-    <CookieBanner landing />
-    <Journey onDemo={rememberDemo} ready={ready} date={date} names={missing<0 ? names : null} covers={covers} hasDate={!!day}
-      onStart={()=>form.current?.querySelectorAll('input')[missing<0 ? 2 : missing].focus()}/>
+    <footer>
+      <a href="#top" aria-label="Пара зовёт, в начало"><Wordmark/></a>
+      <nav aria-label="Разделы в подвале">
+        <Link href="/articles" prefetch={false}>Статьи</Link>
+        <Link href="/tools" prefetch={false}>Инструменты</Link>
+        <Link href="/support" prefetch={false}>Поддержка</Link>
+      </nav>
+      <div>
+        <Link href="/privacy" prefetch={false}>Конфиденциальность</Link>
+        <Link href="/terms" prefetch={false}>Условия использования</Link>
+      </div>
+    </footer>
   </div>
 }

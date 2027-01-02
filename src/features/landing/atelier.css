@@ -9,11 +9,11 @@
 .atelier button:where(:not(.cookie-actions button,.topline *)),.atelier a:where(:not(.cookie-banner a,.topline *)){cursor:pointer;transition:color .2s,background .2s,transform .2s}
 .atelier button:where(:not(.cookie-actions button,.topline *)):hover,.atelier a:where(:not(.cookie-banner a,.topline *)):hover{color:var(--red)}
 .atelier button:where(:not(.cookie-actions button,.topline *)):focus-visible,.atelier a:where(:not(.cookie-banner a,.topline *)):focus-visible{outline:2px solid var(--red);outline-offset:3px}
-.atelier svg:where(:not(.poster-cover *,.topline *)){width:1.35em;height:1.35em;stroke-width:1.55}
+.atelier svg:where(:not(.poster-cover *,.topline *,footer *)){width:1.35em;height:1.35em;stroke-width:1.55}
 .atelier .topline{padding-inline:var(--pz-gutter);border-bottom:1px solid var(--pz-line)}
 .atelier .topline header{min-height:clamp(62px,5vw,74px);border-bottom:0}
 .atelier .cta,.atelier .day,.atelier .actions{display:flex;align-items:center}
-.atelier main{min-height:530px;width:100%;max-width:1360px;margin:auto;aspect-ratio:1544/890;position:relative;isolation:isolate;overflow:hidden;font-size:min(1vw,13.6px)}
+.atelier #fitting{min-height:530px;width:100%;max-width:1360px;margin:auto;aspect-ratio:1544/890;position:relative;isolation:isolate;overflow:hidden;font-size:min(1vw,13.6px)}
 @media(min-width:1361px){
 .atelier .stage{mask-image:linear-gradient(to right,transparent,#000 5% 95%,transparent)}
 }
@@ -29,10 +29,10 @@
 .atelier .ink .signatures{font-size:16.5cqw;margin:auto 0;line-height:.91}
 .atelier .date{display:flex;align-items:center;gap:4cqw;font:4.4cqw Georgia,serif;color:#331e1a;letter-spacing:.1em;white-space:nowrap}
 .atelier .date:before,.atelier .date:after{content:'';width:11cqw;border-top:1px solid}
-.atelier h1,.atelier main > p,.atelier form{position:absolute;left:5.35%;margin:0}
+.atelier h1,.atelier #fitting > p,.atelier form{position:absolute;left:5.35%;margin:0}
 .atelier h1{top:12%;font:650 5.35em/1.03 AtelierDisplay,serif;letter-spacing:-.073em;transform:scaleX(.93);transform-origin:left}
 .atelier em{display:block;color:var(--red);font-size:.79em;letter-spacing:-.05em;line-height:1.26;font-weight:400}
-.atelier main > p{top:45%;color:#604f51;font-size:max(15px,1.35em);letter-spacing:-.018em}
+.atelier #fitting > p{top:45%;color:#604f51;font-size:max(15px,1.35em);letter-spacing:-.018em}
 .atelier form{top:53%;width:36.4%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8%;color:#6b5456;font-size:max(13px,1.1em)}
 .atelier input{display:block;width:100%;outline:none;border-bottom:1px solid #654f51;font:2.2em/1.3 Georgia,serif;color:#1c1213;padding:.16em 0 .24em}
 .atelier .name-field{container-type:inline-size}
@@ -52,15 +52,15 @@
 .atelier .actions:has([role=alert]){margin-top:1em}
 }
 @media(max-width:850px){
-.atelier > .cookie-banner{position:static;margin:0 auto 24px;box-shadow:none}
-.atelier main{aspect-ratio:auto;font-size:min(1vw,5.1px);padding-bottom:30px;display:flex;flex-direction:column;align-items:center}
-.atelier h1,.atelier main > p,.atelier form,.atelier .stage{position:relative;inset:auto;transform:none}
+.atelier main > .cookie-banner{position:static;margin:0 auto 24px;box-shadow:none}
+.atelier #fitting{aspect-ratio:auto;font-size:min(1vw,5.1px);padding-bottom:30px;display:flex;flex-direction:column;align-items:center}
+.atelier h1,.atelier #fitting > p,.atelier form,.atelier .stage{position:relative;inset:auto;transform:none}
 .atelier h1{font-size:9.2em;text-align:center;margin: .45em 0 .32em;letter-spacing:-.06em;line-height:1.02;transform:none}
 .atelier em{font-size:.84em}
 .atelier .stage{order:1;width:100%;height:76em;aspect-ratio:auto;overflow:hidden;z-index:auto}
 .atelier .scene{width:160em;height:auto;aspect-ratio:1544/1018;inset:auto;left:50%;transform:translateX(-69%);top:-2em}
 .atelier .stage{max-width:99em}
-.atelier main > p{order:3;font-size:clamp(14px,3.85vw,16px);text-align:center;margin:1.1em 4% 0}
+.atelier #fitting > p{order:3;font-size:clamp(14px,3.85vw,16px);text-align:center;margin:1.1em 4% 0}
 .atelier form{order:4;width:min(88%,450px);font-size:clamp(14px,3.4vw,16px);margin-top:1.25em;column-gap:6%}
 .atelier input{font-size:1.58em}
 .atelier .name-field input{font-size:clamp(16px,13cqw,23px)}
@@ -104,7 +104,9 @@
 }
 .atelier .posters a{display:block;min-width:0;scroll-snap-align:start}
 .atelier .posters:not(.all) .poster-cover{content-visibility:auto}
-.atelier .posters a:focus-visible{outline-offset:-1px}
+.atelier .posters a:focus-visible{outline-offset:-1px;border-radius:4px}
+.atelier .posters a:focus-visible>span{color:var(--red)}
+.atelier .posters a:focus-visible .poster-cover{box-shadow:inset 0 0 0 2px var(--red)}
 .atelier .poster-cover{width:100%;aspect-ratio:3/4;display:block;overflow:hidden;container-type:inline-size;background:#f3eae1;border-radius:3px;box-shadow:0 1px 0 #cebca7,0 3px 1px #e3d5c6,1px 5px 5px #44211233,4px 12px 22px #4221181f;transition:transform .28s}
 .atelier .posters a>span{margin-top:.65em;font-size:1em;letter-spacing:-.025em}
 .atelier .posters a:hover .poster-cover{transform:translateY(-5px)}
@@ -164,8 +166,15 @@
 .atelier .last time{font:1.25em Georgia,serif}
 .atelier .last .cta{font-size:1em;width:fit-content;padding:1em 2em;margin-top:.45em}
 .atelier .last a{font-size:.93em;text-decoration:underline;text-underline-offset:4px}
-.atelier footer{padding:2em var(--gutter);gap:1.6em;flex-wrap:wrap;font-size:.8em}
-.atelier footer a:first-child{font:bold 1.65em Arial;letter-spacing:-.06em;margin-right:auto}
+.atelier footer{padding:2em var(--gutter);gap:6px 1.6em;flex-wrap:wrap;background:#fffcf8;border-top:1px solid var(--pz-line);font:400 15px/1.45 var(--pz-sans)}
+.atelier footer a{display:inline-flex;align-items:center;min-height:44px}
+.atelier footer>a{margin-right:auto}
+.atelier footer nav,.atelier footer>div{display:flex;flex-wrap:wrap;column-gap:1.6em}
+@media(max-width:1023px){
+.atelier footer{display:grid;grid-template-columns:1fr auto;row-gap:0;padding-block:22px}
+.atelier footer>a{grid-row:1/3;align-self:start}
+.atelier footer nav,.atelier footer>div{justify-content:flex-end}
+}
 @media(max-width:950px){
 .atelier .story,.atelier .result,.atelier .album>div{padding-inline:7%}
 .atelier .schedule,.atelier .tools,.atelier .faq{grid-template-columns:1fr 1fr;gap:4%}
@@ -201,8 +210,12 @@
 .atelier .album img{height:auto;aspect-ratio:4/3}
 .atelier .last{padding:2.3em 5%}
 .atelier .last .cta{font-size:clamp(14px,4vw,16px);padding:1em .8em;max-width:90vw;text-wrap:balance}
-.atelier footer{display:grid;grid-template-columns:1fr 1fr;gap:0 1.2em;padding:22px 5%}
-.atelier footer a:first-child{grid-column:1/-1}
+}
+@media(max-width:650px){
+.atelier footer{grid-template-columns:1fr}
+.atelier footer>a{grid-row:auto}
+.atelier footer nav,.atelier footer>div{justify-content:space-between;column-gap:8px}
+.atelier footer>div{padding-top:8px;margin-top:8px;border-top:1px solid var(--pz-line);font-size:14px;color:#625550}
 }
 @media(prefers-reduced-motion:reduce){.atelier .journey *{transition:none!important;scroll-behavior:auto!important}}
 .atelier #trial :disabled{cursor:wait}

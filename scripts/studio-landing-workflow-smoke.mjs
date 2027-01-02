@@ -79,6 +79,32 @@ try {
     const art = await rail.locator("img").evaluateAll(images => images.map(img => img.getAttribute("src")));
     assert.ok(art.length > 0);
     for (const src of art) assert.match(src, /^\/invitations\/[a-z-]+\/(pavilion|brooch|bands|camera|lacquer|arm|river|volga|dance)\.webp$/);
+    const card = rail.locator('a[href="/demo/mayskaya-siren"]');
+    await card.click();
+    await page.getByRole("link", { name: "На главную", exact: true }).click();
+    await page.waitForFunction(() => document.querySelector('#trial input')?.value === "Лада");
+    await page.waitForFunction(() => {
+      const current = document.querySelector('#templates .all a[href="/demo/mayskaya-siren"]');
+      const box = current?.getBoundingClientRect();
+      return box && box.top >= 0 && box.bottom <= innerHeight;
+    }, null, { timeout: 5000 });
+    assert.equal(new URL(page.url()).search, "");
+    assert.equal(await names.last().inputValue(), "Глеб");
+    await page.locator("#templates .under").click();
+    await page.waitForFunction(() => {
+      const title = document.querySelector('#templates h2').getBoundingClientRect();
+      return title.top >= 0 && title.bottom < innerHeight;
+    }, null, { timeout: 4000 });
+    await card.evaluate(link => {
+      const row = link.closest(".posters").getBoundingClientRect();
+      const bounds = link.getBoundingClientRect();
+      if (bounds.left < row.left - 1 || bounds.right > row.right + 1) throw Error("Selected style is outside the collapsed collection");
+    });
+    await rail.locator("a").first().press("ArrowRight");
+    assert.ok(await rail.locator("a").nth(1).evaluate(link => document.activeElement === link));
+    await page.keyboard.press("Home");
+    assert.ok(await rail.locator("a").first().evaluate(link => document.activeElement === link));
+    assert.equal(await page.locator("main #templates, main #how, main #tools, main #faq").count(), 4);
     await page.getByRole("button", {name:"Да, приду"}).click();
     await page.getByRole("button", {name:"Отправить ответ"}).click();
     assert.match(await page.locator("#how").getByRole("status").textContent(), /Придёт.*Рыба.*Нужен трансфер/);
@@ -90,6 +116,14 @@ try {
       for (const href of await page.locator('#tools a[href^="/tools/"]').evaluateAll(links => links.map(a => a.pathname))) tools.add(href);
     }
     assert.equal(tools.size, 12);
+    const footer = page.locator("footer");
+    assert.equal(await footer.getByRole("link").count(), 6);
+    await page.setViewportSize({ ...viewport, width: 820 });
+    assert.ok(await footer.evaluate(el => {
+      const [privacy,terms] = ["privacy","terms"].map(slug => el.querySelector('a[href="/'+slug+'"]').getBoundingClientRect());
+      return privacy.top === terms.top && privacy.right < terms.left && terms.right <= innerWidth;
+    }));
+    await page.setViewportSize(viewport);
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
 
     if (viewport.width === 1440) {
@@ -102,7 +136,7 @@ try {
       const direct = trial.getByRole("alert").getByRole("link");
       await direct.waitFor();
       assert.equal(await direct.getAttribute("href"), "/create");
-      assert.ok(await direct.evaluate(a => a.getBoundingClientRect().bottom <= a.closest("main").getBoundingClientRect().bottom));
+      assert.ok(await direct.evaluate(a => a.getBoundingClientRect().bottom <= a.closest("#fitting").getBoundingClientRect().bottom));
       await page.evaluate(() => { delete window.sessionStorage.setItem; });
       await page.setViewportSize(viewport);
     }

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import {useRef, useState} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {CollectionCard} from '@/invitations/collection-card'
 import {Names} from '@/invitations/interactive-scenes'
 import type {DemoCover} from '@/features/onboarding/lib/demo-content'
@@ -18,9 +18,93 @@ const questions=[
   ['Можно закрыть приглашение от посторонних?', 'Да. По умолчанию достаточно ссылки. Для закрытой свадьбы включите PIN и сообщите его гостям отдельно. Ответы гостей на странице не публикуются.'],
   ['Как отправить приглашение тем, кто не пользуется мессенджерами?', 'Напечатайте QR-код со ссылкой на бумажной открытке. Гость наведёт камеру телефона и откроет ваш свадебный сайт.']
 ]
+const galleryKey = "parazovet:gallery-return"
+
 function Gallery({covers,onDemo}:{covers:Poster[];onDemo:(slug:string)=>void}){
   const [all,setAll]=useState(false)
   const rail=useRef<HTMLDivElement>(null)
+  const beforeGrid=useRef<HTMLAnchorElement | null>(null)
+  const restore=useRef<HTMLAnchorElement | null>(null)
+
+  function remember(slug:string) {
+    onDemo(slug)
+    try {
+      sessionStorage.setItem(galleryKey, (all ? "grid:" : "rail:") + slug)
+    } catch { /* The catalogue also works with tab storage blocked. */ }
+  }
+
+  useEffect(()=>{
+    const frame=requestAnimationFrame(()=>{
+      let saved
+      try {
+        saved=sessionStorage.getItem(galleryKey)
+        sessionStorage.removeItem(galleryKey)
+      } catch { return }
+      const track=rail.current
+      if (!track || !saved || (location.hash!=="#templates" && (location.hash || scrollY===0))) return
+      const [view,slug]=saved.split(":")
+      const card=Array.from(track.querySelectorAll("a")).find(link=>link.pathname==="/demo/"+slug)
+      if(!card) return
+      if (view==="grid") {
+        beforeGrid.current=card
+        restore.current=card
+        setAll(true)
+      } else {
+        card.scrollIntoView({behavior:"instant",block:"nearest",inline:"nearest"})
+        card.focus({preventScroll:true})
+      }
+    })
+    return ()=>cancelAnimationFrame(frame)
+  },[])
+
+  useLayoutEffect(()=>{
+    if (!restore.current) return
+    const card=restore.current
+    restore.current=null
+    card.scrollIntoView({behavior:"instant",block:"center",inline:"nearest"})
+    card.focus({preventScroll:true})
+  },[all])
+
+  function showCollection() {
+    const track=rail.current
+    if(!track) return
+    if (!all) {
+      const start=track.getBoundingClientRect().left
+      beforeGrid.current=Array.from(track.querySelectorAll("a")).find(link=>{
+        const box=link.getBoundingClientRect()
+        return box.left+box.width/2>=start
+      }) || null
+    }
+    setAll(!all)
+    requestAnimationFrame(()=>{
+      if (!track.isConnected) return
+      if (all) beforeGrid.current?.scrollIntoView({block:"nearest",inline:"start",behavior:"instant"})
+      track.closest("section")?.scrollIntoView({block:"start",behavior:"instant"})
+      if (!all) track.querySelector("a")?.focus({preventScroll:true})
+    })
+  }
+
+  function browse(event:React.KeyboardEvent<HTMLDivElement>) {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+    const track=event.currentTarget
+    const cards=Array.from(track.querySelectorAll("a"))
+    const index=cards.findIndex(card=>card===document.activeElement)
+    if(index<0) return
+    let next=index
+    if(event.key==="Home") next=0
+    else if(event.key==="End") next=cards.length-1
+    else if(event.key==="ArrowLeft") next--
+    else if(event.key==="ArrowRight") next++
+    else if(all && (event.key==="ArrowUp" || event.key==="ArrowDown")) {
+      const columns=getComputedStyle(track).gridTemplateColumns.split(" ").length
+      next+=event.key==="ArrowUp" ? -columns : columns
+    } else return
+    event.preventDefault()
+    const card=cards[Math.min(cards.length-1,Math.max(0,next))]
+    card.focus({preventScroll:true})
+    card.scrollIntoView({block:"nearest",inline:"nearest"})
+  }
+
   function rotate(direction:number) {
     const track=rail.current
     if(!track || track.children.length<2)return
@@ -30,22 +114,22 @@ function Gallery({covers,onDemo}:{covers:Poster[];onDemo:(slug:string)=>void}){
     const left=track.scrollLeft
     track.scrollTo({left: direction>0 && left>=end-1 ? 0 : direction<0 && left<=1 ? end : left+direction*step})
   }
-  return <section className="collection wrap" id="templates" data-product-section="designs">
-    <div className="heading"><h2>Выберите <em>свой стиль</em></h2>
+  return <section className="collection wrap" id="templates" aria-labelledby="gallery-title" data-product-section="designs">
+    <div className="heading"><h2 id="gallery-title">Выберите <em>свой стиль</em></h2>
       {!all&&<div className="arrows"><button aria-label="Предыдущие приглашения" onClick={()=>rotate(-1)}><ArrowLeft/></button>
       <button aria-label="Следующие приглашения" onClick={()=>rotate(1)}><ArrowRight/></button></div>}
     </div>
     <p>Откройте образец и посмотрите приглашение глазами гостя. Свои фотографии и музыку вы добавите в редакторе.</p>
-    <div ref={rail} className={'posters '+(all?'all':'')}>
+    <div ref={rail} id="gallery-cards" onKeyDown={browse} className={'posters '+(all?'all':'')}>
       {covers.map(({name,slug,cover})=>
-        <Link key={slug} href={'/demo/'+slug} prefetch={false} onNavigate={()=>onDemo(slug)}>
+        <Link key={slug} href={'/demo/'+slug} prefetch={false} onNavigate={()=>remember(slug)}>
           <div className="poster-cover" aria-hidden="true">
             <CollectionCard slug={slug} cover={cover}/>
           </div>
           <span>{name}<ArrowUpRight/></span>
         </Link>)}
     </div>
-    <button className="under" aria-expanded={all} onClick={()=>setAll(!all)}>{all?'Свернуть коллекцию':'Вся коллекция · '+covers.length} <Plus/></button>
+    <button className="under" aria-expanded={all} aria-controls="gallery-cards" onClick={showCollection}>{all?'Свернуть коллекцию':'Вся коллекция · '+covers.length} <Plus/></button>
   </section>
 }
 
@@ -157,6 +241,5 @@ export function Journey({ready,date,names,hasDate,onStart,covers,onDemo}:{onDemo
         : <button type="button" disabled={!ready} className="cta" onClick={onStart}>{names ? 'Создать' : 'Создайте'} приглашение бесплатно <ArrowRight/></button>}
       {names && <a href="#fitting">Изменить имена и дату</a>}
     </section>
-    <footer><a href="#">пара зовёт</a><Link href="/articles" prefetch={false}>Статьи</Link><Link href="/tools" prefetch={false}>Инструменты</Link><Link href="/support" prefetch={false}>Поддержка</Link><Link href="/privacy" prefetch={false}>Конфиденциальность</Link><Link href="/terms" prefetch={false}>Условия использования</Link></footer>
   </div>
 }
