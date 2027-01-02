@@ -171,7 +171,14 @@
 .dress p,.contact h3{position:relative;width:fit-content}
 .dress p:after{top:100%;width:67%;height:1em}
 .fan{position:relative;aspect-ratio:1.5;width:95%;margin:12cqw auto 0}
-.fan span{position:absolute;inset:3% 35% 12%;transform-origin:50% 155%;filter:drop-shadow(.15em .4em .25em #100c0c60)}
+.fan span{position:absolute;inset:3% 35% 12%;transform-origin:50% 155%}
+.fan span:after{
+  content:"";position:absolute;inset:1% 2% 4%;z-index:-1;pointer-events:none;
+  border-radius:1% 1% 30% 26%/1% 1% 5% 6%;box-shadow:.07em .43em .32em .1em #100c0c58
+}
+@media screen{
+  :global(.public-invitation) .fan span{will-change:transform}
+}
 .fan span:first-child:before{width:53%;top:-21%;left:10%;transform:rotate(18deg)}
 .fan i{position:absolute;inset:0;background-image:var(--grain);box-shadow:inset 0 0 .11em .04em #fffd;mask:var(--edge) bottom/100% 8% no-repeat,linear-gradient(black,black) top/100% 93% no-repeat;clip-path:polygon(0 0,100% 0,99% 18%,100% 45%,99% 64%,100% 88%,99% 99%,85% 98%,74% 100%,53% 99%,35% 100%,8% 98%,1% 99%,0 76%,1% 22%)}
 .outfits{grid-column:1/-1;margin-top:1.2em}

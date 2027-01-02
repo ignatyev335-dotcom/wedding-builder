@@ -1,9 +1,9 @@
-@font-face{font-family:Lilac;src:url(../../features/constructor/ui/theme/fonts/cormorant-cyrillic-italic.woff2);font-style:italic;font-display:swap;unicode-range:U+0400-052F}
-@font-face{font-family:Lilac;src:url(../../features/constructor/ui/theme/fonts/cormorant-latin-italic.woff2);font-style:italic;font-display:swap;unicode-range:U+0000-024F}
+@font-face{font-family:Lilac;src:url(/vowly/cover-fonts/playfair-cyrillic.woff2);font-display:swap;unicode-range:U+0400-052F}
+@font-face{font-family:Lilac;src:url(/vowly/cover-fonts/playfair-latin.woff2);font-display:swap;unicode-range:U+0000-024F}
 @font-face{font-family:LilacFigures;src:url(/vowly/villa/fonts/noto-serif-display-normal-latin.woff2);font-style:normal;font-display:swap;unicode-range:U+0030-003A}
 .page,.card{
   --digits:LilacFigures,"Times New Roman",serif;
-  --theme-body:Georgia,"Times New Roman",serif;--pen:Lilac,Georgia,serif;
+  --theme-body:Georgia,"Times New Roman",serif;--display:Lilac,Georgia,serif;
   --theme-bg:#f8efe4;--theme-ink:#3a1c30;--theme-text:var(--theme-ink);--theme-accent:#60344f;--theme-muted:#735865;
   --grain:url(/invitations/lilac/paper.webp);--lift:drop-shadow(3px 6px 5px #44283838);
   container:invite / inline-size;isolation:isolate;position:relative;display:block;width:100%;overflow:clip;
@@ -18,12 +18,18 @@
 .page p{white-space:pre-line;text-wrap:pretty;max-width:34em;margin-inline:auto}
 .page p+p{margin-top:.65em}
 .page :is(h2,.note h1){
-  font:italic 400 clamp(32px,10.5cqw,65px)/1.14 var(--pen);letter-spacing:-.04em;
+  font:400 clamp(28px,8.85cqw,56px)/1.16 var(--display);letter-spacing:-.03em;
   text-wrap:balance;margin:0 auto .48em;color:inherit
 }
-.page h3{font:italic 400 1.53em/1.17 var(--pen)}
+.page h3{font:400 1.4em/1.19 var(--display)}
 .chapter,.final,.note{font-size:clamp(16px,4.7cqw,21px);padding:clamp(28px,8cqw,56px) 7%}
 .page .chapter{isolation:isolate}
+/* Keep the stem and the masked silk on separate surfaces while they cross the viewport. */
+@media screen and (prefers-reduced-motion:no-preference){
+  :global(.public-invitation) .chapter:is([data-vowly-block=TIMELINE],[data-vowly-block=DRESS_CODE]){
+    will-change:translate,opacity
+  }
+}
 .page .chapter>*:first-child{position:relative}
 .page :is(.chapter,.final,.note) :is(h2,p,h3){position:relative;z-index:1}
 .page ::before,.page ::after,.veil{pointer-events:none}
@@ -47,8 +53,9 @@
 .intro{padding:1cqw 10% 0}
 .headline,.names,.names>span{display:block;color:inherit;text-transform:none}
 .headline{container-type:inline-size}
-.names{font:italic 400 26cqw/.94 var(--pen);letter-spacing:-.048em;text-align:center;white-space:nowrap;hyphens:none}
-.names .and{font-size:.51em;line-height:.96}
+.names{font:400 26cqw/1.04 var(--display);letter-spacing:-.036em;text-align:center;white-space:nowrap;hyphens:none}
+.names .and{font-size:.48em;line-height:1.04}
+.page .names .and{font-size:max(.48em,min(16px,6cqw));line-height:1.26;letter-spacing:normal}
 .label{font-size:4cqw}
 .card{height:100%}
 .card .scene[data-portrait=true]{display:grid;grid-template-columns:19% 62% 19%}
@@ -73,7 +80,7 @@
   --art:url(/invitations/lilac/vows.webp);--shape:616/414;width:min(56%,260px);margin:0 auto -.6em;
   mask-image:linear-gradient(90deg,transparent,black 21% 79%,transparent)
 }
-.page .welcome h2{font-size:clamp(28px,8.9cqw,55px);margin-bottom:.36em}
+.page .welcome h2{font-size:clamp(26px,8.25cqw,50px);margin-bottom:.36em}
 .welcome p{line-height:1.45;text-wrap:balance}
 .welcome:after{
   content:"";display:block;width:min(45%,200px);aspect-ratio:2.1;margin:1.1em auto .6em;
@@ -93,7 +100,7 @@
 .month:before{--art:url(/invitations/lilac/wreath.webp);position:absolute;inset:0;z-index:-1}
 .month>div{width:53%;margin-top:-14%}
 .month h2:first-letter{text-transform:uppercase}
-.page .month h2{font-size:8.4cqw;margin:0 auto .28em;line-height:1.1}
+.page .month h2{font-size:6.9cqw;margin:0 auto .38em;line-height:1.1}
 .month table{table-layout:fixed;width:100%;font:400 4.12cqw/1.49 var(--digits);font-variant-numeric:lining-nums tabular-nums;border-collapse:collapse}
 .month th,.month td{padding:0}
 .month:has(tr:nth-child(6)) table{line-height:1.29}
@@ -111,7 +118,7 @@
   background:radial-gradient(ellipse closest-side at 50% 54%,#fffdf3,#ebd6c44d 74%,transparent)
 }
 .count{container-type:inline-size;width:min(97%,614px);margin:0 auto}
-.page .count h2{margin:0 auto .38em;max-width:91%;font-size:clamp(32px,9.3cqw,56px)}
+.page .count h2{margin:0 auto .38em;max-width:91%;font-size:clamp(25px,8cqw,51px)}
 .lamps{
   width:100%;aspect-ratio:1500/780;position:relative;display:grid;box-sizing:border-box;
   background:url(/invitations/lilac/mantel.webp) center/contain no-repeat;filter:drop-shadow(0 6px 5px #50251f38);
@@ -120,7 +127,7 @@
 .lamps>div{position:relative;font-size:24cqw;min-width:0}
 .lamps strong,.lamps span{position:absolute;inset-inline:0;text-align:center;line-height:1;white-space:nowrap;transform:translateY(-50%)}
 .lamps strong{top:41.54%;font-family:var(--digits);font-weight:400;font-variant-numeric:tabular-nums lining-nums;letter-spacing:-.02em;color:#3c2132}
-.lamps span{top:72.7%;color:#fff8e9;font:italic 500 5.3cqw/1.1 var(--pen)}
+.lamps span{top:72.7%;color:#fff8e9;font:400 4.65cqw/1.14 var(--theme-body)}
 
 /* A bound album with a curved edge and two gilt sprigs. */
 .page .chapter[data-vowly-block=GALLERY]{
@@ -129,7 +136,7 @@
 .chapter[data-vowly-block=GALLERY]:before{
   content:"";position:absolute;inset:0;z-index:-1;border-radius:50% 50% 48% 48%/min(7cqw,64px) min(7cqw,64px) min(5cqw,45px) min(5cqw,45px);
   background:radial-gradient(ellipse at 50% 35%,#623c4fef,#3c2036f7),var(--grain) center/310px;
-  box-shadow:inset 0 0 0 5px #502b43,inset 0 0 0 6px #cead7794,0 5px 13px #432d372b
+  border:5px solid #502b43;outline:1px solid #cead7794;outline-offset:-6px
 }
 .album{margin:auto;max-width:740px}
 .page .chapter .album h2{margin:0 auto .55em}
@@ -151,8 +158,8 @@
 .album [data-composition=pair][data-count="1"]:after{background-image:url(/invitations/lilac/miniature.webp)}
 .page .album [data-composition=pair][data-count="1"]>button{left:10.4%;width:79.2%}
 .page .album [data-story]{margin:1em auto 0;font:inherit;color:inherit;text-align:left;max-width:29em}
-.page .album [data-story]:first-letter{float:left;font:italic 2.7em/.9 var(--pen);padding:.04em .1em 0 0;color:var(--theme-accent)}
-.album [aria-live]{font:italic 21px/1 var(--pen)}
+.page .album [data-story]:first-letter{float:left;font:2.5em/.94 var(--display);padding:.04em .1em 0 0;color:var(--theme-accent)}
+.album [aria-live]{font:19px/1.15 var(--digits)}
 .album [data-composition]+div button{border-color:#e5c28d8c}
 
 /* A native-size flower at each joint. Only the segment between joints grows. */
@@ -222,7 +229,7 @@ li:last-child>.sprig svg{height:82%;stroke-linecap:round}
 .fabrics span:before,.fabrics span:after{content:"";position:absolute;inset:0;mask:var(--silk) center/contain no-repeat}
 .fabrics span:before{background:var(--sample) var(--silk) center/contain no-repeat;background-blend-mode:overlay}
 .fabrics span:after{background:var(--silk) center/contain no-repeat;opacity:.25}
-.page .dress p{max-width:14em;text-wrap:balance;font:italic 1.4em/1.1 var(--pen)}
+.page .dress p{max-width:14em;text-wrap:balance;font:1.23em/1.24 var(--display)}
 .looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1em 4%;margin:1em auto 0;max-width:580px}
 .looks img{width:100%;aspect-ratio:.7;object-fit:cover;border:4px solid #fffaf3;box-shadow:0 6px 12px #371f2929}
 .looks>img:last-child:nth-child(odd),.look:last-child:nth-child(odd){grid-column:1/-1;width:58%;margin:auto}
@@ -253,12 +260,12 @@ li:last-child>.sprig svg{height:82%;stroke-linecap:round}
 .transfer{display:flex;flex-direction:column;align-items:center}
 .transfer:after{--art:url(/invitations/lilac/auto.webp);--shape:616/260;width:min(105%,460px);order:-1;margin-bottom:.6em}
 .page .transfer h2{margin-bottom:.22em}
-.transfer time{display:block;color:var(--theme-accent);font:italic 1.65em/1.25 var(--pen);margin-bottom:.1em}
+.transfer time{display:block;color:var(--theme-accent);font:1.5em/1.25 var(--digits);margin-bottom:.1em}
 .transfer p{margin-top:.65em}
 .wishes{display:flow-root;padding:1.65em 1.25em 1.4em;background:linear-gradient(134deg,#fffdfa9e,#fffefa59 62%,#ffe8d759),var(--grain) center/320px;
   box-shadow:inset 0 0 0 6px #fff3e7,inset 0 0 0 7px #caa67d85,1px 5px 13px #55342921}
 .wishes:before{--art:url(/invitations/lilac/letters.webp);width:min(58%,225px);margin:-2.75em auto .35em;transform:rotate(-6deg)}
-.page .wishes h2{font-size:clamp(31px,9cqw,52px);margin-bottom:.32em}
+.page .wishes h2{font-size:clamp(27px,8.45cqw,49px);margin-bottom:.32em}
 .wishes a{text-decoration:underline;text-underline-offset:3px}
 .host{display:grid;grid-template-columns:49% minmax(0,1fr);align-items:center}
 .page .host h2{grid-column:1/-1;margin-bottom:.4em}
@@ -278,7 +285,7 @@ li:last-child>.sprig svg{height:82%;stroke-linecap:round}
 .page .faq h2{text-align:left;margin:0 26% .45em 0;min-height:min(22cqw,150px);align-content:center}
 .faq details{text-align:left;border-bottom:1px solid #aa87955c}
 .faq summary{display:flex;align-items:center;justify-content:space-between;gap:.8em;padding:.84em 0;list-style:none;min-height:44px;cursor:pointer}
-.faq summary:after{content:"+";font:1.35em/1 var(--pen);color:var(--theme-accent)}
+.faq summary:after{content:"+";font:1.35em/1 var(--display);color:var(--theme-accent)}
 .faq details[open] summary:after{content:"−"}
 .faq details p{padding:0 1.4em 1em 0;color:var(--theme-muted)}
 .reply:before{--art:url(/invitations/lilac/quill.webp);position:absolute;left:2%;width:28%;top:1.26em}
@@ -352,7 +359,7 @@ li:last-child>.sprig svg{height:82%;stroke-linecap:round}
   box-shadow:inset 0 0 0 6px #fff3e7,inset 0 0 0 7px #b288547d,1px 5px 15px #52374628}
 
 .final{padding:6cqw 0 0}
-.page .final h2{margin:0 5%;font-size:clamp(40px,14cqw,90px)}
+.page .final h2{margin:0 5%;font-size:clamp(36px,12.4cqw,84px)}
 .final:after{content:"";display:block;aspect-ratio:1.1;margin-top:-3cqw;background:url(/invitations/lilac/terrace.webp) center/cover no-repeat;mask-image:linear-gradient(transparent,black 28%)}
 .page>a{display:block;position:relative;padding:14px;color:inherit}
 .after>img{width:100%;max-height:80svh;object-fit:cover;mask-image:linear-gradient(black 80%,transparent)}

@@ -16,6 +16,7 @@ try {
     ["eshche-kadr", 390, "no-preference"],
     ["svadebnaya-vecherinka", 390, "no-preference"],
     ["svadebnaya-vecherinka", 1440, "reduce"],
+    ["mayskaya-siren", 320, "reduce"],
     ["mayskaya-siren", 390, "no-preference"],
     ["mayskaya-siren", 1440, "reduce"],
     ["golubaya-gortenziya", 389, "no-preference"],
@@ -104,6 +105,27 @@ try {
           return errors;
         }
         if (root.dataset.edition === "lilac") {
+          const longNames = names.firstElementChild.cloneNode(true);
+          longNames.firstElementChild.textContent = "Александр-Михаил";
+          longNames.lastElementChild.textContent = "Валентина-Кристина";
+          longNames.style.fontSize = "24px";
+          names.append(longNames);
+          const joiner = longNames.children[1];
+          if (joiner.textContent !== "и" || parseFloat(getComputedStyle(joiner).fontSize) < 14)
+            errors.push("unreadable joiner between long names");
+          longNames.remove();
+          for (const title of root.querySelectorAll("h2, h3, [data-vowly-block=HERO] h1 span")) {
+            if (getComputedStyle(title).fontStyle !== "normal") errors.push("slanted heading: " + title.textContent);
+          }
+          for (const label of labels) {
+            const probe = label.cloneNode(true);
+            probe.textContent = "секунды";
+            label.after(probe);
+            const text = document.createRange();
+            text.selectNodeContents(probe);
+            if (text.getBoundingClientRect().width > probe.clientWidth * .92) errors.push("timer label touches the brass divider");
+            probe.remove();
+          }
           const chapters = [...root.querySelectorAll("[data-vowly-block]")];
           for (const [i, section] of chapters.entries()) {
             if (section.parentElement !== root || (i && section.offsetTop < chapters[i-1].offsetTop + chapters[i-1].offsetHeight - 1))
