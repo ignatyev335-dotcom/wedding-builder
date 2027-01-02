@@ -242,14 +242,14 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
     ["KADR", "390 / 844", "1440 / 900"],
     ["VINYL", "1", "1"],
     ["RECORD", "1", "1"],
-    ["VOLGA", "100 / 93", "100 / 53"],
+    ["VOLGA", "100 / 93", "62 / 53"],
     ["SWEET", "1", "1"],
     ["RIVIERA", "388 / 568", "384 / 357"],
     ["BLUE", "5 / 4", "1.6"],
     ["PARTY", "1", "1"],
     ["TEREM", "283 / 377.4", "283 / 289.82"],
     ["SCARF", "1 / 1", "1 / 1"],
-    ["VOW", "1 / 2", "3 / 5"],
+    ["VOW", "390 / 844", "5 / 8"],
     ["TABLE", "4 / 5", "4 / 5"],
     ["KISS", "4 / 5", "4 / 5"],
     ["LAKE", "4 / 5", "4 / 5"],
@@ -287,6 +287,16 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
   assert.equal(coverFrame("BLUE","desktop",true).aspectRatio,"1216 / 463");
   assert.equal(coverFrame(undefined,"mobile",false,true).aspectRatio,"2 / 3");
   assert.equal(coverFrame("FLASH","desktop").filter,"grayscale(1)");
+});
+
+test("the pier and the original sea cover keep different desktop breakpoints and crops", async () => {
+  const { desktopWidth } = await import("@/invitations/presets");
+  const { coverFrame } = await import("@/invitations/cover-frame");
+  assert.equal(desktopWidth("SEA", "PIER"), 800);
+  assert.equal(desktopWidth("SEA"), 760);
+  assert.equal(desktopWidth("VOLGA", "PIER"), 760);
+  assert.equal(coverFrame("SEA", "mobile", false, false, "PIER").aspectRatio, "100 / 110");
+  assert.equal(coverFrame("SEA", "desktop", false, false, "PIER").aspectRatio, "70 / 59");
 });
 
 test("demo art direction never overrides a couple's own portrait", async () => {

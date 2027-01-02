@@ -100,12 +100,16 @@ export function usePreviewChapters(enabled: boolean, authoredLayout: "VILLA_TOSC
         offset.current = null;
       }
     }
-    // Observe the two containers with chapter children only. A timer tick,
-    // typing into a field or playing music should never reposition the reader.
-    const structure = new MutationObserver(refresh);
-    for (const host of area.querySelectorAll(".wedding-site-preview, .wedding-sortable-blocks, [data-invitation-theme=RUSSIAN_BOOK], [data-edition=duet], [data-edition=fields], [data-edition=limonaia], [data-edition=meadow], [data-edition=amalfi], [data-edition=opera], [data-edition=uzor], [data-edition=garden], [data-edition=sea], [data-edition=iris], [data-edition=orangerie], [data-edition=flash], [data-edition=paper], [data-edition=wind], [data-edition=svet], [data-edition=vinyl], [data-edition=lilac], [data-edition=terem], [data-edition=scarf], [data-edition=emboss], [data-edition=party], [data-edition=hydrangea], [data-edition=blue], [data-edition=riviera], [data-edition=sweet], [data-edition=kadr], [data-summer-chapters], [data-sea-chapters], [data-minimal-edition=ALBUM]")) {
-      structure.observe(host, { childList: true });
-    }
+    // Watch chapter changes, including a replaced template or a previously
+    // empty section. Ignore timer text and edits inside existing chapters.
+    const chapter = "[data-vowly-block]";
+    const containsChapter = (node: Node) => node instanceof Element &&
+      (node.matches(chapter) || (node.childElementCount > 0 && node.querySelector(chapter)));
+    const structure = new MutationObserver(records => {
+      if (records.some(record => record.type === "attributes" ||
+        [...record.addedNodes, ...record.removedNodes].some(containsChapter))) refresh();
+    });
+    structure.observe(area, { childList: true, subtree: true, attributeFilter: ["data-vowly-block"] });
     const resize = new ResizeObserver(() => {
       // Safari's chrome changes the viewport height while swiping. Do not
       // fight that gesture by repositioning the document on every change.

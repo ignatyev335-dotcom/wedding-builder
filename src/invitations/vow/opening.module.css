@@ -4,6 +4,10 @@
   position:relative;
   text-align:center;
 }
+/* Outside a phone viewport the studio simulates a 390 x 844 screen. */
+@media (min-width:560px) {
+  :global([data-preview-device="mobile"]) .opening { --view:calc(100cqw * 844 / 390) }
+}
 /* A short note can sit on the moving photograph. A long note has its
    own paper, so finish the photograph just behind its top edge instead. */
 .opening::after,.letter::before{

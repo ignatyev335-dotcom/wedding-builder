@@ -115,7 +115,7 @@ function StripCrop({ frame: { src, crop }, aspectRatio, busy, update }: {
   }
 
   return <>
-    <button ref={surface} type="button" className={s.frame} style={{ aspectRatio, "--frame-ratio": aspectRatio } as CSSProperties}
+    <button ref={surface} type="button" className={s.frame} style={{ "--frame-ratio": aspectRatio } as CSSProperties}
       disabled={locked} data-cover-crop-frame="strip" aria-label="Переместить и масштабировать фото в рамке" aria-describedby={hint}
       onErrorCapture={() => { cancel(); setFailed(true); }}
       onPointerDown={begin} onPointerMove={event => drag(event)} onPointerUp={event => drag(event, true)}
@@ -218,7 +218,7 @@ export function StripEditor({ busy, change, device, setDevice, showCrop, renderE
     void change(async () => next, result => commit(result, to), "Порядок сохранён.");
   }
   const aspectRatio = vow ? coverFrame("VOW", device).aspectRatio : frames.length === 3 ? ".86" : "1";
-  return <section className={s.editor} data-vow={vow || undefined} aria-label="Обложка приглашения">
+  return <section className={s.editor} data-vow={vow ? device : undefined} data-multiple={frames.length > 1 || undefined} aria-label="Обложка приглашения">
     {!active ? renderEmpty(upload) : <>
       <strong>{vow ? "История в кадрах" : "Фотополоска"} · {frames.length} из {limit}</strong>
       {vow && <p className={s.hint}>Для истории с репликами: сначала невеста, затем жених и в конце вы вдвоём.</p>}
@@ -232,7 +232,7 @@ export function StripEditor({ busy, change, device, setDevice, showCrop, renderE
           <button type="button" aria-pressed={device==="mobile"} onClick={()=>setDevice("mobile")}>Телефон</button>
           <button type="button" aria-pressed={device==="desktop"} onClick={()=>setDevice("desktop")}>Компьютер</button>
         </div>
-        <p className={s.hint}>Положение и масштаб общие для обоих экранов.</p>
+        <p className={s.hint}>Масштаб и положение общие. На телефоне границы снимка зависят от высоты экрана.</p>
       </>}
       <StripCrop key={device + ":" + index + ":" + active.src} frame={active} aspectRatio={aspectRatio} busy={busy}
         update={crop => {

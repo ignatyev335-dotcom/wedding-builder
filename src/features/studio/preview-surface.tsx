@@ -1,4 +1,4 @@
-import {useState} from "react";
+import {useLayoutEffect, useRef, useState} from "react";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import type { Comparison } from "./compare-designs";
 import { DesignThumbnail } from "./design-thumbnail";
@@ -13,6 +13,7 @@ import s from "./studio.module.css";
 
 type Props={
   print?:EditorialTheme;
+  desktopMinimum?:number;
   setCompare:(comparison:Comparison)=>void;
   view:ReturnType<typeof usePreviewChapters>;
   togglePicking?:()=>void;
@@ -37,12 +38,77 @@ function PrintedCover({selected,setCompare}:{selected:EditorialTheme; setCompare
   </div>;
 }
 
-export function PreviewSurface({print,setCompare,view,togglePicking,expanded,quick,interactive,picking,bookMode,after,intro,free,closePreview,editSection,openCover}:Props) {
+export function PreviewSurface({desktopMinimum,print,setCompare,view,togglePicking,expanded,quick,interactive,picking,bookMode,after,intro,free,closePreview,editSection,openCover}:Props) {
   const {canvas,unavailable,sections,aim}=view;
   const {device:coverDevice,setDevice,feed}=useStudioCoverDevice();
   const labelsForChapters=bookMode?{...chapterTitles,...book.chapters}:chapterTitles;
   const [magnified,setMagnified]=useState(false);
   const reading = expanded && magnified && coverDevice === "desktop";
+  const sheet = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const paper = canvas.current;
+    if (!paper || coverDevice !== "desktop") return;
+    const host = sheet.current;
+    let art: HTMLElement | null = null;
+    const mobile = window.matchMedia("(max-width:879px)");
+    let available = 0;
+    let pending = 0;
+    function fit() {
+      if (!paper?.clientWidth) return;
+      const resized = available !== paper.clientWidth;
+      available = paper.clientWidth;
+      const width = Math.max(available, mobile.matches && desktopMinimum ? desktopMinimum : 1024);
+      const scale = reading && mobile.matches ? 1 : available / width;
+      if (paper.style.getPropertyValue("--studio-proof-width") !== width + "px") {
+        paper.style.setProperty("--studio-proof-width", width + "px");
+      }
+      if (paper.style.getPropertyValue("--studio-proof-zoom") !== String(scale)) {
+        paper.style.setProperty("--studio-proof-zoom", String(scale));
+      }
+      // WebKit applies CSS zoom twice to container units. Scale the finished
+      // artwork once and reserve only its visible height, even after an FAQ opens.
+      if (art && scale < 1) {
+        paper.setAttribute("data-scaled", "");
+        const height = Math.ceil(art.getBoundingClientRect().height) + "px";
+        if (paper.style.getPropertyValue("--studio-proof-height") !== height) {
+          paper.style.setProperty("--studio-proof-height", height);
+        }
+      } else paper.removeAttribute("data-scaled");
+      if (resized) aim();
+    }
+    function queue() {
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(fit);
+    }
+    const observer = new ResizeObserver(queue);
+    observer.observe(paper);
+    function followDesign() {
+      const current = host?.querySelector<HTMLElement>(":scope > article[data-edition]") ?? null;
+      if (current !== art) {
+        if (art) observer.unobserve(art);
+        art = current;
+        if (art) observer.observe(art);
+      }
+      fit();
+    }
+    // A different design can replace the whole page at the same breakpoint.
+    const changes = new MutationObserver(followDesign);
+    if (host) changes.observe(host, { childList: true });
+    followDesign();
+    mobile.addEventListener("change", queue);
+    return () => {
+      cancelAnimationFrame(pending);
+      observer.disconnect();
+      changes.disconnect();
+      mobile.removeEventListener("change", queue);
+      paper.removeAttribute("data-scaled");
+      paper.style.removeProperty("--studio-proof-width");
+      paper.style.removeProperty("--studio-proof-zoom");
+      paper.style.removeProperty("--studio-proof-height");
+    };
+  }, [aim, canvas, coverDevice, desktopMinimum, reading]);
+
   function focusSpread() {
     requestAnimationFrame(()=>{
       const area=canvas.current;
@@ -59,6 +125,13 @@ export function PreviewSurface({print,setCompare,view,togglePicking,expanded,qui
     setDevice(device);
     aim();
   }
+  const content = !print && <InvitationPreview previewMode={coverDevice} guestPreview={expanded && !(bookMode && picking)} coverPreviewFeed={feed} previewAfterWedding={after} allowVillaIntro={expanded && intro}
+    sectionControl={interactive ? code => <button type="button" className={s.chapterEdit}
+      data-edit-chapter={code} onClick={() => editSection(code)}
+      aria-label={"Изменить: " + (code === "HERO" ? "имена и дату" : labelsForChapters[code])}>
+      <Pencil size={15} strokeWidth={1.7} aria-hidden/>
+    </button> : undefined}
+    onChooseCover={(!expanded || interactive) && free && !after ? () => openCover() : undefined}/>;
   return (
           <section id="studio-preview" className={s.canvas} data-wide={coverDevice === "desktop"}
             data-reading={reading || undefined}
@@ -104,13 +177,7 @@ export function PreviewSurface({print,setCompare,view,togglePicking,expanded,qui
         else if (code === "HERO" && !node.closest("[data-photo-content]")) openCover();
         else editSection(code);
       } : undefined} tabIndex={0} role="region" aria-label="Прокрутить приглашение">
-      {!print && <InvitationPreview previewMode={coverDevice} guestPreview={expanded && !(bookMode && picking)} coverPreviewFeed={feed} previewAfterWedding={after} allowVillaIntro={expanded && intro}
-        sectionControl={interactive ? code => <button type="button" className={s.chapterEdit}
-          data-edit-chapter={code} onClick={() => editSection(code)}
-          aria-label={"Изменить: " + (code === "HERO" ? "имена и дату" : labelsForChapters[code])}>
-          <Pencil size={15} strokeWidth={1.7} aria-hidden/>
-        </button> : undefined}
-        onChooseCover={(!expanded || interactive) && free && !after ? () => openCover() : undefined}/>}
+      {desktopMinimum ? <div ref={sheet} className={size.sheet}>{content}</div> : content}
     </div>
   </section>
   );

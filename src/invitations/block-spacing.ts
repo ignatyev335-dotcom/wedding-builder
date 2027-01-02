@@ -10,7 +10,7 @@ export function blockSpacing(layout?: Layout) {
 function observe(page: HTMLElement | null) {
   if (!page) return;
   const theme=page.dataset.edition;
-  const boundary=desktopWidth(theme?.toUpperCase());
+  const boundary=desktopWidth(theme?.toUpperCase(), page.hasAttribute("data-pier") ? "PIER" : undefined);
   let width=0;
   let undo:(()=>void)[]=[];
   function set(node:HTMLElement, key:string, value:string) {

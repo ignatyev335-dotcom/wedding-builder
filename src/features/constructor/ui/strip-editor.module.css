@@ -10,6 +10,7 @@
 .pick:focus-within,.editor button:focus-visible,.editor button[aria-pressed=true]{outline:2px solid var(--wine);outline-offset:3px}
 .editor .row .thumb{width:53px;height:53px;padding:0}
 .editor .frame{
+  aspect-ratio:var(--photo-ratio,var(--frame-ratio));
   position:relative;display:block;justify-self:center;isolation:isolate;width:min(100%,260px);
   padding:0;border:0;border-radius:var(--pz-button);overflow:hidden;background:var(--tint);
   box-shadow:0 0 0 1px #6b423d40,0 8px 26px #4127241b;cursor:grab;
@@ -17,7 +18,17 @@
 }
 .editor[data-vow] .frame{width:min(100%,180px)}
 @media (max-width:879px){
-  .editor .frame{max-width:max(140px,calc((100svh - 270px) * var(--frame-ratio)))}
+  .editor .frame{max-width:max(140px,calc((100svh - 270px) * var(--photo-ratio,var(--frame-ratio))))}
+}
+/* The moving VOW portrait fills the phone. For still strips the paper margin
+   leaves a .559 photo inside a .57 print (vow/opening.module.css). */
+@supports (aspect-ratio:calc(1px / 1px)){
+  @media (max-width:559px){
+    .editor[data-vow="mobile"] .frame{--photo-ratio:calc(100vw / clamp(530px,min(100svh,224vw),1100px))}
+  }
+}
+@media (prefers-reduced-motion:reduce){
+  .editor[data-vow][data-multiple] .frame{--photo-ratio:.559}
 }
 @container editor (max-width:390px){
   .reset span{display:none}

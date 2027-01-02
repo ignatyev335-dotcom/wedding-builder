@@ -104,6 +104,7 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
   const canPick = (edition === "free" || album || bookMode) && (tab === "content" || tab === "design");
   const interactive = canPick && (!expanded || picking);
   const artwork = useWeddingStore(state => state.photoComposer?.edition);
+  const seaEdition = useWeddingStore(state => state.photoComposer?.seaEdition);
   const availableDesign = availableDesignTools(edition, designTheme, artwork);
   const design = availableDesign.includes(requestedDesign) ? requestedDesign : "templates";
 
@@ -153,38 +154,6 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       aim(tool === "gallery" ? "GALLERY" : "HERO");
     },
   }), [aim, coverDevice, coverFeed, designTheme, edition, tool]);
-
-  // A desktop proof should keep desktop composition even on a narrow phone.
-  // Zoom only the invitation; the surrounding device controls stay full size.
-  useEffect(() => {
-    const paper = canvas.current;
-    if (!ready || guests || !paper || coverDevice !== "desktop") return;
-    const mobile = window.matchMedia("(max-width:879px)");
-    let lastWidth = 0;
-    function fit() {
-      if (!paper?.clientWidth) return;
-      const available = paper.clientWidth;
-      // Keep the desktop composition above its container breakpoint, without scaling empty gutters.
-      const minimum = mobile.matches && designTheme === "EDITORIAL" && artwork
-        ? Math.max(768, desktopWidth(artwork) + 8) : 1024;
-      const width = Math.max(minimum, available);
-      if (lastWidth === available && paper.style.getPropertyValue("--studio-proof-width") === width + "px") return;
-      lastWidth = available;
-      paper.style.setProperty("--studio-proof-width", width + "px");
-      paper.style.setProperty("--studio-proof-zoom", String(available / width));
-      aim();
-    }
-    fit();
-    const observer = new ResizeObserver(fit);
-    observer.observe(paper);
-    mobile.addEventListener("change", fit);
-    return () => {
-      observer.disconnect();
-      mobile.removeEventListener("change", fit);
-      paper.style.removeProperty("--studio-proof-width");
-      paper.style.removeProperty("--studio-proof-zoom");
-    };
-  }, [aim, artwork, canvas, coverDevice, designTheme, guests, ready]);
 
   useEffect(() => {
     let wasMoving = false;
@@ -424,7 +393,8 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
               }}>{next.label}<ArrowRight size={18}/></button>
             </div>}
           </section>
-          {!guests && <PreviewSurface print={print} setCompare={setCompare} view={view} expanded={expanded} quick={quick} interactive={interactive}
+          {!guests && <PreviewSurface desktopMinimum={slug ? Math.max(768, desktopWidth(artwork, seaEdition) + 8) : undefined}
+            print={print} setCompare={setCompare} view={view} expanded={expanded} quick={quick} interactive={interactive}
             togglePicking={canPick ? () => { finishQuick(); setPicking(!picking); } : undefined}
             picking={picking} bookMode={bookMode} after={tab==="after"} intro={playVillaIntro} free={edition==="free"}
             closePreview={closePreview} editSection={editSection} openCover={()=>openDesign("cover")}/>}

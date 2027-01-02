@@ -36,7 +36,6 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
   const designs=useMemo(()=>themesFor(canvases),[canvases]);
   const theme=designs.find(t=>t.slug===slug)!;
   const edition=editionForSlug(slug);
-  const boundary=desktopWidth(edition);
   const router=useRouter();
   const photoCounts=coverPhotoCounts(edition);
   const defaultCount=edition==="LAKE" || edition==="BLOOM" || edition==="LUNA" ? 0 : photoCounts[photoCounts.length-1];
@@ -46,6 +45,7 @@ export function CoverWorkshop({ initial,slug="eshche-kadr",canvases }: { initial
   const [demo,setDemo]=useState<DemoContent>(initial.demoDraft ?? initial.demo ?? {});
   const published=useMemo(()=>showcase(theme,{...server.demo,count:undefined}),[server.demo,theme]);
   const data=useMemo(()=>demoMode ? showcase(theme,{...demo,count:undefined}) : published,[demoMode,theme,demo,published]);
+  const boundary=desktopWidth(edition, data.photoComposer?.seaEdition);
   const sampleValues=useMemo(()=>exampleValues(data),[data]);
   const [prepared] = useState(()=>prepareDecorations(initial.draft));
   const [history, record] = useState(() => clean(prepared));
