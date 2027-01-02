@@ -2234,117 +2234,142 @@ a {
 }
 
 .private-wedding-gate {
+  --gate-accent: var(--pz-accent);
+  --gate-card: var(--pz-surface);
+  --gate-note: var(--pz-muted);
+  --gate-error: var(--pz-accent);
   min-height: 100svh;
-  padding: 24px;
+  padding: max(16px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
-  color: #30362f;
-  background: #f5f3ed;
+  font: 400 16px/1.45 var(--pz-sans);
+  color: var(--pz-ink);
+  background: var(--pz-bg);
 }
 
 .gate-theme-boho,
 .gate-theme-romantic {
+  --gate-accent: #764837;
   color: #6a5144;
   background: #eee2d5;
 }
 
-.gate-theme-botanical {
-  color: #e9eadf;
-  background: #344034;
+.gate-theme-botanical,
+.gate-theme-modern {
+  --gate-accent: #f7eedc;
+  --gate-card: #344034;
+  --gate-note: #eee9dc;
+  --gate-error: #ffc9b8;
+  color: #fff9ee;
+  background: #273127;
 }
 
 .gate-theme-modern {
-  color: #d9c69c;
+  --gate-accent: #dfc893;
+  --gate-card: #242621;
   background: #171916;
 }
 
 .private-wedding-gate form {
-  width: min(100%, 420px);
-  padding: clamp(34px, 7vw, 62px);
+  box-sizing: border-box;
+  width: min(100%, 438px);
   display: grid;
-  justify-items: center;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
-  background: color-mix(in srgb, currentColor 5%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-  border-radius: 28px;
+  padding: clamp(24px, 6vw, 42px) clamp(20px, 6vw, 44px);
+  background: var(--gate-card);
+  border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
+  border-radius: 22px;
+  box-shadow: 0 14px 46px #442d3610;
   text-align: center;
-  backdrop-filter: blur(18px);
 }
 
 .private-wedding-gate form > span {
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
-  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: var(--gate-accent);
 }
-
-.private-wedding-gate small {
-  font-size: 0.65rem;
-  font-weight: 800;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
+.private-wedding-gate form > span::before, .private-wedding-gate form > span::after {
+  content: "";
+  width: 40px;
+  height: 1px;
+  background: currentColor;
+  opacity: .26;
 }
 
 .private-wedding-gate h1 {
   margin: 4px 0 0;
-  font-family: var(--font-playfair), Georgia, serif;
-  font-size: clamp(2rem, 8vw, 3.4rem);
-  font-weight: 450;
-  line-height: 0.98;
+  font: 400 clamp(26px, 7.6vw, 36px)/1.22 var(--studio-display);
+  letter-spacing: -.035em;
+  text-wrap: balance;
+  hyphens: none;
 }
 
-.private-wedding-gate p {
-  margin: 0 0 8px;
-  opacity: 0.72;
-  font-size: 0.78rem;
-  line-height: 1.6;
+.private-wedding-gate p, .private-wedding-gate small {
+  margin: 0;
+  font-size: 15px;
+  color: var(--gate-note);
+  text-wrap: balance;
+  hyphens: none;
 }
 
+.private-wedding-gate small { font-size: 13px; }
 .private-wedding-gate label {
-  width: 100%;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 7px;
-  text-align: left;
+  margin-top: 6px;
 }
 
 .private-wedding-gate label span {
-  opacity: 0.65;
-  font-size: 0.58rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-weight: 500;
+  font-size: 14px;
 }
+.private-wedding-gate label i { font: 400 13px var(--pz-sans); color: var(--gate-note); }
 
 .private-wedding-gate input {
+  box-sizing: border-box;
   width: 100%;
+  min-width: 0;
   min-height: 58px;
   color: inherit;
-  background: color-mix(in srgb, currentColor 6%, transparent);
-  border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-  border-radius: 14px;
-  outline: none;
-  font-size: 1.35rem;
-  letter-spacing: 0.5em;
+  background: color-mix(in srgb, currentColor 3%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 28%, transparent);
+  border-radius: var(--pz-button);
+  font-size: 24px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .38em;
+  text-indent: .38em;
   text-align: center;
+}
+.private-wedding-gate input::placeholder { color: currentColor; opacity: .47; }
+.private-wedding-gate input[aria-invalid=true] { border-color: var(--gate-error); }
+.private-wedding-gate :is(input, button):focus-visible {
+  outline: 2px solid var(--gate-accent);
+  outline-offset: 3px;
 }
 
 .private-wedding-gate button {
-  width: 100%;
   min-height: 50px;
-  color: #fff;
-  background: #343b32;
+  color: var(--gate-card);
+  background: var(--gate-accent);
   border: 0;
-  border-radius: 99px;
+  border-radius: var(--pz-button);
   cursor: pointer;
-  font-weight: 800;
+  font: 500 16px/1.3 var(--pz-sans);
 }
-
-.private-wedding-gate button:disabled {
-  opacity: 0.45;
-}
-
+.private-wedding-gate button:disabled { opacity: .57; cursor: default; }
+.private-wedding-gate button:enabled:hover { filter: brightness(.92); }
 .private-wedding-gate form > strong {
-  color: #a54f49;
-  font-size: 0.64rem;
+  color: var(--gate-error);
+  font: 500 14px/1.4 var(--pz-sans);
+  hyphens: none;
 }
 
 .photo-mask-picker button {

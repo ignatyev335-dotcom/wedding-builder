@@ -87,6 +87,9 @@ test("Crew PIN gate uses each invitation's code length without disclosing its va
     const markup = renderToStaticMarkup(gate);
     assert.ok(markup.includes('maxLength="' + pin.length + '"'), markup);
     assert.ok(markup.includes('pattern="[0-9]{' + pin.length + '}"'));
+    assert.match(markup, /План команды/);
+    assert.ok(markup.includes('method="post"'));
+    assert.ok(!markup.includes("Открыть приглашение"));
     assert.ok(!JSON.stringify(gate.props).includes(pin));
   }
 });

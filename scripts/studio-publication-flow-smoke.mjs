@@ -278,8 +278,33 @@ async function checkAccess(owner, guest, site, text) {
     await commit(apply, 1);
     assert.equal((await get(guest, imagePath)).status(), 404, "PIN revokes the old preview image");
     await gate();
-    await guest.getByLabel("PIN-код").fill("2098");
-    await guest.getByRole("button", { name: "Открыть приглашение", exact: true }).click();
+    const input = guest.getByLabel("PIN-код");
+    const open = guest.getByRole("button", { name: "Открыть приглашение", exact: true });
+    const error = guest.locator('.private-wedding-gate [role="alert"]');
+    await guest.setViewportSize({ width: 320, height: 568 });
+    await input.fill("20");
+    assert.ok(await open.isDisabled());
+    await input.fill("2098");
+    for (const [status, message] of [
+      [502, /проверить код/], [429, /позже/], [401, /не подошёл/], [0, /соединение/],
+    ]) {
+      await guest.route("**/unlock", route => status
+        ? route.fulfill({ status, contentType: "text/html", body: "<p>Not a JSON response</p>" })
+        : route.abort(), { times: 1 });
+      await open.click();
+      await error.waitFor();
+      assert.match(await error.innerText(), message);
+      assert.equal(await welcome(guest).count(), 0);
+      assert.equal(await input.inputValue(), "2098");
+      if (status === 401) {
+        assert.equal(await input.getAttribute("aria-invalid"), "true");
+        assert.ok(await input.evaluate(el => el.selectionStart === 0 && el.selectionEnd === 4));
+      }
+      await input.fill("20");
+      await error.waitFor({ state: "detached" });
+      await input.fill("2098");
+    }
+    await open.click();
     await guest.locator('main[data-invitation-ready="true"]').waitFor();
     assert.equal(await welcome(guest).textContent(), text);
 

@@ -77,7 +77,7 @@ export default async function CrewPage({
   // Old editor links contain an internal ID. They now always require owner access.
   const view = key === undefined ? await organizerView(slug) : await teamView(slug, key);
   if ("gate" in view && view.gate) {
-    return <PrivateWeddingGate slug={slug} theme={view.gate} pinLength={view.pinLength} />;
+    return <PrivateWeddingGate crew slug={slug} theme={view.gate} pinLength={view.pinLength} />;
   }
   const { data, items, owner, path } = view;
 
