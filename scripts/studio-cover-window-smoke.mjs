@@ -284,6 +284,23 @@ async function reopenCrop(owner,frame,slug) {
     await owner.setViewportSize({width,height});
     await check("rotate");
   }
+  if (await frame.getAttribute("data-cover-crop-frame")==="strip") {
+    await owner.getByTestId("cover-photo-input").setInputFiles(["two","three"].map(name=>"public/invitations/kadr/"+name+".webp"));
+    await owner.getByRole("button",{name:"Кадр 3",exact:true}).waitFor();
+    await owner.locator("[data-media-scope=cover][aria-busy=false]").waitFor();
+    for (const n of [2,3,1]) {
+      const thumb=owner.getByRole("button",{name:"Кадр "+n,exact:true});
+      await thumb.tap();
+      assert.equal(await thumb.getAttribute("aria-pressed"),"true");
+      await check("select "+n);
+    }
+    for (const n of [3,2]) {
+      await owner.getByRole("button",{name:"Кадр "+n,exact:true}).tap();
+      await owner.getByRole("button",{name:"Удалить кадр",exact:true}).tap();
+      await owner.locator("[data-media-scope=cover][aria-busy=false]").waitFor();
+      await check("remove "+n);
+    }
+  }
   await owner.setViewportSize(phone);
 }
 
@@ -293,7 +310,7 @@ async function inspect(owner,guest,slug) {
   const frame = owner.locator("[data-cover-crop-frame]");
   await frame.waitFor();
   await owner.locator("[data-media-scope=cover][aria-busy=false]").waitFor();
-  if (["vspyshka","mayskaya-siren","eshche-kadr"].includes(slug)) await reopenCrop(owner,frame,slug);
+  if (["vspyshka","mayskaya-siren","eshche-kadr","do-vstrechi"].includes(slug)) await reopenCrop(owner,frame,slug);
   const shared = await frame.getAttribute("data-cover-crop-frame")==="strip";
   const switches = owner.getByRole("group",{name:/^(Предпросмотр кадра|Размер кадра)$/});
   const scenes = [["Телефон",phone],["Компьютер",pc]];

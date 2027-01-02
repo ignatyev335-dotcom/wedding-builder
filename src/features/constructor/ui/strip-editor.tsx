@@ -156,7 +156,7 @@ export function StripEditor({ busy, change, device, setDevice, showCrop, renderE
   renderEmpty: (onPick: (files: File[]) => void) => ReactNode;
 }) {
   const v = useWeddingStore();
-  const [selected, select] = useState(0);
+  const [selected, setSelected] = useState(0);
   const vow = v.photoComposer?.edition === "VOW";
   const limit = designPreset(v.photoComposer?.edition).coverLimit;
   const primary = [v.heroImageDesktop, v.coverPhoto, v.heroImageMobile].find(isCoverPhoto);
@@ -165,6 +165,11 @@ export function StripEditor({ busy, change, device, setDevice, showCrop, renderE
   const frames = sources.flatMap((src, slot) => src ? [{ src, slot, crop: crops[slot] }] : []);
   const index = Math.max(0, Math.min(selected, frames.length - 1));
   const active = frames[index];
+
+  function select(index: number) {
+    setSelected(index);
+    showCrop();
+  }
 
   function commit(next: Frame[], focus: number) {
     useWeddingStore.setState(state => {
@@ -194,10 +199,7 @@ export function StripEditor({ busy, change, device, setDevice, showCrop, renderE
         next[start+i] = { src: await imageToDataUrl(file, 1600, 1_150_000), crop: centeredCrop };
       }
       return next;
-    }, next => {
-      commit(next, start);
-      showCrop();
-    }, "Обложка сохранена.");
+    }, next => commit(next, start), "Обложка сохранена.");
   }
 
   function pick(replace: boolean) {
