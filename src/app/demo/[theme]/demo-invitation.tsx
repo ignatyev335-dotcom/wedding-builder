@@ -6,11 +6,12 @@ import styles from "./page.module.css";
 import { connection } from "next/server";
 import { readWorkshop } from "@/features/admin/server/template-layout";
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
+import { CookieBanner } from "@/features/legal/ui/cookie-banner";
 import { demoGuests } from "@/features/onboarding/lib/demo-guests";
 import { showcase } from "@/features/onboarding/lib/demo-content";
 import { designPreset, supportsGuestLetters } from "@/invitations/presets";
 import { archivedDesign, editionForSlug, isCanvas } from "@/invitations/registry";
-import { isFolkCollectionTheme, isPhotoTheme, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
+import { isFolkCollectionTheme, isPhotoTheme, selectableEditorialThemes, type EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
 import { DemoNavigation } from "./demo-navigation";
 
 export type DemoOptions = { cover?: string|string[]; audience?: string|string[] };
@@ -64,6 +65,8 @@ export async function DemoInvitation({theme,after=false,coverOptions}: {
         <Link aria-current={after ? "page" : undefined} href={`/demo/${theme.slug}/after-wedding`}>После свадьбы</Link>
       </nav>}
     </DemoNavigation>}
+    {coverOptions && !after && selectableEditorialThemes.some(item => item.slug === theme.slug) &&
+      <CookieBanner templates={[theme.slug]} />}
     <PublicInvitation initialData={data} personalizedGuest={!shared && !after && (active || theme.slug==="limoni-amalfi") ? {
       ...(letters && {personalLetter:exampleLetter}),
       id:"demo-couple", name, partnerName, isCouple:true,

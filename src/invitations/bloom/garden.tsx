@@ -99,18 +99,24 @@ function keepsake(arranged:HTMLCanvasElement,{couple,date}:Invitation) {
 }
 
 export function Bouquet({picks,choose,invitation,still}:Choice & {invitation:Invitation;still?:boolean}){
+  const bouquet=useRef<HTMLDivElement>(null);
   const card=useRef<HTMLCanvasElement>(null);
   const popup=useRef<HTMLDialogElement>(null);
   const [images,setImages]=useState<Map<string,HTMLImageElement>>();
   const [error,setError]=useState(false);
-  const [complete,setComplete]=useState(false);
+  const [attempt,retry]=useState(0);
   const [url,setUrl]=useState<string>();
   const revealed=useRef(false);
   useEffect(()=>{
     let current=true;
-    const element=card.current;
+    // A guest can jump straight to the controls with the canvas above the viewport.
+    const element=bouquet.current;
     if(!element)return;
     const load=()=>loadImages().then(imgs=>{if(current)setImages(imgs)}).catch(()=>{if(current)setError(true)});
+    if(attempt){
+      void load();
+      return ()=>{current=false};
+    }
     const observer=new IntersectionObserver(([entry])=>{
       if(!entry.isIntersecting)return;
       observer.disconnect();
@@ -118,7 +124,7 @@ export function Bouquet({picks,choose,invitation,still}:Choice & {invitation:Inv
     },{rootMargin:"600px"});
     observer.observe(element);
     return ()=>{current=false;observer.disconnect()};
-  },[]);
+  },[attempt]);
   useEffect(()=>{
     const canvas=card.current,ctx=canvas?.getContext("2d");
     if(!canvas||!ctx||!images)return;
@@ -128,14 +134,14 @@ export function Bouquet({picks,choose,invitation,still}:Choice & {invitation:Inv
       if(!e.isIntersecting)return;
       observer.disconnect();
       if(revealed.current||still||window.matchMedia("(prefers-reduced-motion: reduce)").matches){
-        render(1);setComplete(true);revealed.current=true;return;
+        render(1);revealed.current=true;return;
       }
       const start=performance.now();
       function tick(now:number) {
         const progress=Math.min(1,(now-start)/990);
         render(progress);
         if(progress<1)raf=requestAnimationFrame(tick);
-        else {revealed.current=true;setComplete(true)}
+        else revealed.current=true;
       }
       raf=requestAnimationFrame(tick);
     },{threshold:.12});
@@ -143,7 +149,6 @@ export function Bouquet({picks,choose,invitation,still}:Choice & {invitation:Inv
     return ()=>{observer.disconnect();cancelAnimationFrame(raf)};
   },[images,picks,still]);
 
-  if(error)return null;
   function show(){
     if(!card.current||!images)return;
     const ctx=card.current.getContext("2d");
@@ -152,14 +157,15 @@ export function Bouquet({picks,choose,invitation,still}:Choice & {invitation:Inv
     setUrl(keepsake(card.current,invitation));
     popup.current?.showModal();
   }
-  return <div className={s.souvenir}>
-    <div className={s.art}>
+  return <div className={s.souvenir} ref={bouquet}>
+    <div className={s.art} hidden={error}>
       <canvas ref={card} width="1000" height="1060" role="img"
         aria-label={"Букет — "+defaults.map((f,i)=>names[picks[i]??f]).join(", ")}/>
     </div>
     <div className={s.tools}>
       <h2>{picks.some(Boolean)?"Ваш букет":"Букет для вас"}</h2>
-      <p>Меняйте цветы и сохраните открытку на память.</p>
+      <p role="status">{error ? "Букет не загрузился. Повторите попытку, выбранные цветы останутся на месте." :
+        "Меняйте цветы и сохраните открытку на память."}</p>
       <div className={s.swatches}>
         {defaults.map((fallback,i)=>{
           const current=picks[i]??fallback;
@@ -169,7 +175,10 @@ export function Bouquet({picks,choose,invitation,still}:Choice & {invitation:Inv
           </button>;
         })}
       </div>
-      <button className={s.save} type="button" disabled={!complete} onClick={show}>Посмотреть открытку</button>
+      <button className={s.save} type="button" disabled={!images&&!error}
+        onClick={error ? ()=>{setError(false);retry(n=>n+1)} : show}>
+        {error ? "Загрузить снова" : "Посмотреть открытку"}
+      </button>
     </div>
     <dialog ref={popup} className={s.popup} aria-label="Открытка с букетом">
       <button type="button" aria-label="Закрыть открытку" onClick={()=>popup.current?.close()}>×</button>

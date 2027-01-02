@@ -13,6 +13,7 @@ const stubs = new Map([
   ["next/server", "export const connection = async () => {}"],
   ["next/link", "export default function Link() {}"],
   ["./page.module.css", "export default {}"],
+  ["@/features/legal/ui/cookie-banner", "export const CookieBanner = () => null"],
   ["./demo-navigation", "export const DemoNavigation = () => null"],
   ["@/features/admin/server/template-layout", "export const readWorkshop = async () => null"],
   ["next/headers", "export const cookies = async () => globalThis.__letterCookies"],

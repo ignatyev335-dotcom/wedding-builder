@@ -34,6 +34,15 @@ try {
   await verifyHit("/articles/guests-rsvp");
   await page.goto(origin + "/tools/venues");
   await verifyHit("/tools/venues");
+  await page.goto(origin + "/demo/v-tsvetu");
+  await verifyHit("/demo/v-tsvetu");
+  const demoLoads = loads;
+  for (const suffix of ["/after-wedding", "/preview", "?cover=photo"]) {
+    await page.goto(origin + "/demo/v-tsvetu" + suffix);
+    await page.locator("[data-invitation-ready=true]").waitFor();
+    assert.equal(loads, demoLoads, "no analytics outside the canonical example");
+    assert.equal(await consent.count(), 0);
+  }
   await page.goto(origin);
   await verifyHit("/");
   const goals = await page.evaluate(() => {

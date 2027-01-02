@@ -1,8 +1,5 @@
 import type { Metadata } from "next";
 
-import { selectableEditorialThemes } from "@/features/onboarding/lib/editorial-themes";
-import { CookieBanner } from "@/features/legal/ui/cookie-banner";
-
 import "./globals.css";
 import "./cover-fonts.css";
 import "./villa-fonts.css";
@@ -23,10 +20,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="ru">
-      <body>
-        {children}
-        <CookieBanner templates={selectableEditorialThemes.map(theme => theme.slug)} />
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

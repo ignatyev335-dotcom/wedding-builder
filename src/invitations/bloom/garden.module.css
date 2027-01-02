@@ -17,6 +17,7 @@
 .market button[data-flower=buttercup] span,.swatches button[data-flower=buttercup] span{background-image:url(/invitations/bloom/buttercup.webp)}
 .souvenir{display:grid;align-items:center;justify-items:center;gap:14px;width:min(100%,1170px);padding:clamp(50px,12cqw,104px) 6%;margin:auto}
 .tools{max-width:435px}
+.art[hidden] + .tools{grid-column:1/-1}
 .souvenir h2{color:var(--blue);font:800 clamp(2.4rem,11cqw,5rem)/.97 var(--display);letter-spacing:-.055em;text-wrap:balance;margin:0 auto .32em}
 .souvenir p{font-size:clamp(1rem,4.55cqw,1.25rem);max-width:19em;margin:auto;text-wrap:balance}
 .art{width:min(100%,465px)}
@@ -33,6 +34,11 @@
 .popup::backdrop{background:#0b173dbd}
 .popup img{display:block;width:auto;max-height:66dvh;max-width:100%;margin:0 auto 1rem}
 .popup button{background:#fffaf0;color:var(--ink);border:0;position:absolute;top:0;right:0;border-radius:50%;width:46px;height:46px;font-size:30px}
+@media (min-width:480px) and (max-height:520px) {
+  .popup[open]{display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem}
+  .popup img{max-height:calc(92dvh - 2rem);margin:0}
+  .popup .save{margin-top:1.75rem}
+}
 @container invite (min-width:760px){.souvenir{grid-template-columns:1fr 1fr;gap:5%}}
 @media (prefers-reduced-motion:no-preference){
   .market button path{transition:stroke-dashoffset .45s}

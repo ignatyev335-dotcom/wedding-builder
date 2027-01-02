@@ -28,12 +28,34 @@
   .navigation { transition: transform .18s ease; }
 }
 
+/* A first visit must leave the cover actions and the final link reachable. */
+.navigation + :global(.cookie-banner) {
+  position: static;
+  margin: 0 auto;
+  width: 100%;
+  max-width: 804px;
+  padding: 10px max(14px, env(safe-area-inset-right)) 10px max(14px, env(safe-area-inset-left));
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid var(--pz-line);
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+.navigation + :global(.cookie-banner) :global(.cookie-actions) {
+  width: 100%;
+  margin-inline: auto;
+}
+@media (min-width: 540px) {
+  .navigation + :global(.cookie-banner) { grid-template-columns: 1fr clamp(252px, 42vw, 276px); gap: 14px; }
+}
+
 /* Leave the player inside the invitation, with its own spot next to Home. */
 .navigation .bar {
   padding-inline-start: max(var(--pz-gutter), calc(66px + env(safe-area-inset-left)));
   padding-inline-end: max(.7rem, env(safe-area-inset-right));
 }
-.navigation + :global(.public-invitation) [data-cover-audio] {
+.navigation ~ :global(.public-invitation) [data-cover-audio] {
   position: fixed;
   left: 0;
   top: calc(8px + env(safe-area-inset-top));
