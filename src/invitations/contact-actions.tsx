@@ -36,14 +36,19 @@ export function ContactName({ children }: { children: string }) {
         node.style.fontSize = Math.min(size, Math.max(18, size * available * .96 / longestWord)) + "px";
       }
     };
+    // A fitted word can change the observed heading's line count in WebKit.
+    let pending = 0;
     const observer = new ResizeObserver(() => {
-      if (heading.clientWidth !== width || parseFloat(getComputedStyle(heading).fontSize) !== size) fit();
+      if (heading.clientWidth === width && parseFloat(getComputedStyle(heading).fontSize) === size) return;
+      cancelAnimationFrame(pending);
+      pending = requestAnimationFrame(fit);
     });
     observer.observe(heading);
     fit();
     document.fonts.ready.then(fit);
     return () => {
       stopped = true;
+      cancelAnimationFrame(pending);
       observer.disconnect();
       node.style.removeProperty("font-size");
     };

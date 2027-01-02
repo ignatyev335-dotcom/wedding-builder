@@ -59,7 +59,9 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
 
 /* The real portrait has a square crop on both screens. Only the cloth overlaps it. */
 .cover { display: block; position: relative; isolation: isolate; color: var(--cream) }
+.portrait,.crop { --hem: polygon(0 0,100% 0,100% 87%,78% 96%,50% 99%,18% 96%,0 87%) }
 .portrait { display: block; width: 100%; aspect-ratio: 1; overflow: hidden }
+.crop { position:absolute; inset:0; pointer-events:none; overflow:hidden; clip-path:var(--hem); border-radius:0 0 12% 40% / 0 0 9% 14% }
 .portrait img { width: 100%; height: 100% }
 .portrait img[src="/invitations/scarf/couple.webp"] { scale:1.215; translate:0 -8.8% }
 .portrait img:not(:last-child) { display: none }
@@ -67,7 +69,9 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
   display:block; position:relative; aspect-ratio:1122/1402; filter:var(--cast);
   background:url(/invitations/scarf/shawl.webp) center / contain no-repeat;
 }
-.portrait + .shawl { margin-top:-16cqw }
+/* Include the dip in the embroidery at the centre, not just its high corners. */
+.portrait + .shawl { margin-top:-20cqw }
+.page .cover:has(.portrait) { padding-bottom:3cqw }
 .lettering {
   position:absolute; inset:19% 0 39%; padding-inline:19%;
   display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -355,7 +359,8 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
   .portrait img:not(:last-child) { display:block }
   .portrait img + img { display:none }
   .portrait img[src="/invitations/scarf/couple.webp"] { scale:1.18; translate:-2% -7% }
-  .page .portrait { width:60%; clip-path:polygon(0 0,100% 0,100% 87%,78% 96%,50% 99%,18% 96%,0 87%) }
+  .page .cover:has(.portrait) { padding-bottom:5.5cqw }
+  .page .portrait { width:60%; clip-path:var(--hem) }
   .page .portrait + .shawl {
     grid-area:1/1; margin:0; width:100%; aspect-ratio:3/2;
     background-image:url(/invitations/scarf/panel.webp);

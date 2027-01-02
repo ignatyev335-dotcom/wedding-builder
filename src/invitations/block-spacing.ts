@@ -10,7 +10,11 @@ export function blockSpacing(layout?: Layout) {
 function observe(page: HTMLElement | null) {
   if (!page) return;
   const theme=page.dataset.edition;
-  const boundary=desktopWidth(theme?.toUpperCase(), page.hasAttribute("data-pier") ? "PIER" : undefined);
+  const pier=page.hasAttribute("data-pier");
+  const lab=page.hasAttribute("data-lab");
+  const framed=pier || lab || page.hasAttribute("data-artwork") ||
+    ["svet","sweet","iris","lilac","scarf","hydrangea"].includes(theme ?? "");
+  const boundary=desktopWidth(theme?.toUpperCase(), pier ? "PIER" : undefined);
   let width=0;
   let undo:(()=>void)[]=[];
   function set(node:HTMLElement, key:string, value:string) {
@@ -38,8 +42,24 @@ function observe(page: HTMLElement | null) {
       const first=section.firstElementChild;
       const nested=(theme==="svet" && !hero && block!=="FOOTER" && block!=="POST_WEDDING") || (theme==="kadr" && hero);
       const box=nested && first instanceof HTMLElement ? first : section;
-      // Fixed photographic covers have a separate safe crop; preserve the text panel.
-      if (hero && (theme==="sea" || wide && (theme==="flash" || theme==="orangerie"))) {
+      // A transparent border extends the paper without moving the padding box that
+      // anchors absolute artwork. Only existing whitespace may shrink, never the crop.
+      if (hero && framed && strip) {
+        const css=getComputedStyle(box);
+        const bottom=parseFloat(css.paddingBottom);
+        const min=parseFloat(css.minHeight)||0;
+        const extra=Math.round(Math.max(0,factor-1)*width*.12);
+        plans.push(()=>{
+          if (factor<1 && bottom) set(box,"padding-bottom",bottom*factor+"px");
+          if (extra) {
+            set(box,"border-bottom",extra+"px solid transparent");
+            if (min) set(box,"min-height",min+extra+"px");
+          }
+        });
+        continue;
+      }
+      // Only the original sea cover has a separately positioned sail after the strip.
+      if (hero && (theme==="sea" && !pier || wide && (theme==="flash" && !lab || theme==="orangerie"))) {
         const delta=(factor-1)*width*(wide ? .15 : .5);
         const height=box.offsetHeight+delta;
         const sail=strip?.nextElementSibling;

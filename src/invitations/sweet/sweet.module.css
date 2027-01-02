@@ -39,6 +39,27 @@
 .cake:after{background:var(--sample-sweet-cake,url(/invitations/sweet/cake.webp)) center/contain no-repeat}
 .window{display:block;position:absolute;top:19.2%;left:19.2%;width:60.4%;height:56.2%;overflow:hidden;background:#fff2dc}
 .portrait{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1}
+/* Keep the satin and the crop on the same square, independent of the text height. */
+.ribbon{position:absolute;inset:0;pointer-events:none}
+.ribbon:after{content:"";position:absolute;top:75%;left:-5%;width:110%;aspect-ratio:755/190;
+  background:url(/invitations/sweet/ribbon.webp) center/contain no-repeat;filter:drop-shadow(0 2px 3px #37081254)}
+.satinCrop{display:block;position:absolute;inset:0;overflow:hidden;
+  clip-path:polygon(0 0,100% 0,100% 96.4%,91.8% 90.2%,83% 83.6%,81% 83.2%,78.5% 82.6%,74% 82.3%,67.6% 83.3%,
+    61% 85.6%,45.6% 94%,39% 96%,34.6% 95.7%,30.2% 92.4%,25.8% 88.4%,21.4% 82.3%,19.2% 81%,17% 80.3%,13% 80%,8% 80.8%,0 84%)}
+.satinCrop[data-device=desktop],.ribbon[data-device=desktop]{transform:rotate(90deg)}
+.satinCrop[data-device=desktop]>.upright{transform:rotate(-90deg)}
+.ribbon:before{position:absolute;inset:0;transform:rotate(-90deg);mask-image:linear-gradient(90deg,transparent,black 5%);
+  background:linear-gradient(transparent,#7d1024) bottom/100% 4.5% no-repeat,
+    radial-gradient(ellipse 138% 103% at 108% 109%,#7d1024 57%,#ac162c 77%,#b22a3e 83%,#6a0415 92%,#780e21 95%,transparent 96%) bottom/100% 12.5% no-repeat}
+.ribbon[data-device=desktop]:before{content:""}
+.ribbon[data-device=desktop]:after{mask-image:linear-gradient(to right,black 75%,transparent 84%)}
+.upright{position:absolute;inset:0}
+@container invite (width >= 760px){
+  .portrait .satinCrop,.portrait .ribbon{transform:rotate(90deg)}
+  .portrait .upright{transform:rotate(-90deg)}
+  .portrait .ribbon:before{content:""}
+  .portrait .ribbon:after{mask-image:linear-gradient(to right,black 75%,transparent 84%)}
+}
 .portrait img{width:100%;height:100%;display:block}
 .portrait img:has(+img){display:none}
 .cake .window{background:#fff1d2 url(/invitations/sweet/etching.webp) center 44%/48% auto no-repeat;box-shadow:inset 0 1em 2em #9c511b36}
@@ -50,10 +71,16 @@
 .page .hero:has(.portrait) .headline{font-size:19cqw}
 .page .hero:has(.portrait) .label{font-size:3.3cqw;max-width:90%}
 .page .hero:has(.portrait):before{display:none}
-.page .hero:has(.portrait):after{display:block;inset:89cqw 0 auto;height:22cqw;
-  background:url(/invitations/sweet/ribbon.webp) center/110% auto no-repeat;z-index:1}
+.page .hero:has(.portrait):after{display:none}
+@container invite (width < 760px){
+  .page .hero:has(.portrait):has(+ [data-vowly-block=WELCOME]):before{display:block;inset:auto 0 -1px;height:10cqw;mask:none;
+    background:radial-gradient(ellipse 82% 120% at 54% 145%,#7d1024 52%,#b22a3e 83%,#6a0415 92%,#780e21 95%,transparent 96%)}
+  .page .hero:has(.portrait)+[data-vowly-block=WELCOME]{background:linear-gradient(#7d1024,transparent 10%),var(--velvet)}
+}
 .page .portrait{order:-1}
-.page .portrait+.cake{position:absolute;top:82cqw;right:1%;width:28%;z-index:2;transform:rotate(12deg)}
+.page .portrait+.cake,.cake[data-cake-window]{position:absolute;top:77.5cqw;right:1.6%;width:28%;z-index:2;transform:rotate(12deg);pointer-events:none}
+.cake[data-cake-window]{top:77.5%;filter:drop-shadow(2px 3px 4px #351a086b)}
+.cake[data-cake-window=desktop]{width:calc(1800% / 58);inset:auto auto 3% calc(-600% / 58)}
 .card .hero{height:100%;padding:0;gap:1cqh}
 .card .intro{gap:min(5cqw,2.4cqh)}
 .card .label{font-size:min(3.9cqw,2.5cqh)}
@@ -88,13 +115,13 @@
   .card .headline{font-size:min(10.2cqw,25cqh)}
   .card .cake{width:min(55cqw,96cqh)}
   .page .hero:has(.portrait){padding:0;flex-direction:row-reverse}
+  .page .hero:has(.portrait):before{display:block;bottom:-.5%;transform:rotate(2deg);mask-image:linear-gradient(to right,black 89%,transparent)}
   .page .hero:has(.portrait) .intro{padding:0 2%;width:42%;gap:3cqw}
   .page .hero:has(.portrait) .headline{font-size:9cqw}
   .page .hero:has(.portrait) .label{font-size:1.55cqw}
   .page .hero:has(.portrait) .intro:after{display:none}
   .page .portrait{width:58%}
-  .page .portrait+.cake{width:18%;inset:auto auto 1% 32%}
-  .page .hero:has(.portrait):after{inset:auto auto 1% -2%;height:9cqw;width:43%;transform:none}
+  .page .portrait+.cake{width:18%;inset:auto auto 3% 36%}
   .card .intro:after{width:16%}
   .card .hero:before{width:32%;bottom:-6%}
   .card .hero:after{right:-2%;bottom:27%;width:24%}
@@ -255,7 +282,7 @@
 @container invite (width >= 760px){
   .page [data-vowly-block=WELCOME]{padding:5cqw 4% 8cqw}
   .napkin{padding:100px 110px 146px 95px;transform:rotate(-2deg)}
-  .page .hero:has(+ [data-vowly-block=WELCOME]){background:linear-gradient(175deg,transparent 83%,#7d1024 83.2%),var(--cream)}
+  .page .hero:has(.portrait),.page .hero:has(+ [data-vowly-block=WELCOME]){background:linear-gradient(175deg,transparent 83%,#7d1024 83.2%),var(--cream)}
   .page [data-vowly-block=WELCOME]{background:linear-gradient(#7d1024,transparent 24%),var(--velvet)}
   .page [data-vowly-block=TRANSFER] .ride{max-width:620px}
   .menu li{padding-block:3.5%}

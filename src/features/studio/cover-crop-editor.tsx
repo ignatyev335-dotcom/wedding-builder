@@ -1,6 +1,6 @@
 "use client";
 
-import { CoverArt } from "@/invitations/cover-art";
+import { CoverArt, cropPaper } from "@/invitations/cover-art";
 import { coverFrame, type CoverDevice as Device } from "@/invitations/cover-frame";
 import { fixedSlug } from "@/invitations/registry";
 import { Minus, Monitor, Move, Plus, RotateCcw, Smartphone } from "lucide-react";
@@ -201,7 +201,7 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
         borderRadius: frameStyle.borderRadius,
         aspectRatio: frameStyle.aspectRatio,
         "--frame-ratio": frameStyle.aspectRatio,
-        background: casket ? "#27120c" : `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
+        background: casket ? "#27120c" : cropPaper(composer?.edition, composer?.seaEdition === "PIER") ?? `radial-gradient(ellipse at 68% 0, color-mix(in srgb, ${colors.surface} 38%, transparent), transparent 78%), ${colors.gradient}`,
       } as CSSProperties}
       onPointerDown={begin}
       onPointerMove={event => move(event, false)} onPointerUp={event => move(event, true)}
@@ -222,15 +222,15 @@ function Frame({ photo, device, value, palette, disabled, update, casket }: {
         weddingDate={state.weddingDate} language={state.language} coverFont={state.coverFont}
         venueName={state.moduleVisibility.MAP && state.platformContent.mapEnabled && state.venueName !== "Место проведения" ? state.venueName : undefined}
         device={device} photo={photo}
-        settings={{ ...composer, [device === "mobile" ? "cropMobile" : "cropDesktop"]: preview }}/> : <>
-      {contained && !failed && <span className={s.wash} style={{ backgroundImage: `url(${JSON.stringify(photo)})` }}/>}
-      <Image src={photo} alt="Ваше фото внутри рамки первого экрана" fill unoptimized draggable={false}
-        style={{
-          objectFit: cropFit(preview), objectPosition: position, filter: composer?.colorPhotos ? undefined : frameStyle.filter,
-          transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
-        }} />
-      </>}
-      <CoverArt edition={composer?.edition} device={device} pier={composer?.seaEdition === "PIER"}/>
+        settings={{ ...composer, [device === "mobile" ? "cropMobile" : "cropDesktop"]: preview }}/> :
+      <CoverArt edition={composer?.edition} device={device} pier={composer?.seaEdition === "PIER"} lab={composer?.flashEdition === "LAB"}>
+        {contained && !failed && <span className={s.wash} style={{ backgroundImage: `url(${JSON.stringify(photo)})` }}/>}
+        <Image src={photo} alt="Ваше фото внутри рамки первого экрана" fill unoptimized draggable={false}
+          style={{
+            objectFit: cropFit(preview), objectPosition: position, filter: composer?.colorPhotos ? undefined : frameStyle.filter,
+            transformOrigin: position, transform: `scale(${cropZoom(preview)})`,
+          }} />
+      </CoverArt>}
       {!whole && !failed && <span className={s.grip} aria-hidden="true"><Move size={17} /></span>}
     </button>
     <div className={s.note}>

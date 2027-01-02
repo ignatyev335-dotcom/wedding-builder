@@ -289,12 +289,14 @@ test("mobile and desktop cover windows keep the proportions of saved invitations
   assert.equal(coverFrame("FLASH","desktop").filter,"grayscale(1)");
 });
 
-test("the pier and the original sea cover keep different desktop breakpoints and crops", async () => {
+test("the workshop resizes the same cover layout the guest sees", async () => {
   const { desktopWidth } = await import("@/invitations/presets");
   const { coverFrame } = await import("@/invitations/cover-frame");
   assert.equal(desktopWidth("SEA", "PIER"), 800);
   assert.equal(desktopWidth("SEA"), 760);
   assert.equal(desktopWidth("VOLGA", "PIER"), 760);
+  assert.equal(desktopWidth("SVET"), 740);
+  assert.equal(desktopWidth("FLASH"), 900);
   assert.equal(coverFrame("SEA", "mobile", false, false, "PIER").aspectRatio, "100 / 110");
   assert.equal(coverFrame("SEA", "desktop", false, false, "PIER").aspectRatio, "70 / 59");
 });

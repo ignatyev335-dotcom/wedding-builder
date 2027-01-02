@@ -473,7 +473,7 @@
 
 /* Crop window is also rendered on its own in the studio, outside the invitation. */
 .edge[data-device=desktop]{
-  background:linear-gradient(90deg,#fcfaf3,transparent 11%),linear-gradient(transparent 85%,#fcfaf3)
+  background:linear-gradient(90deg,#fcfaf3,transparent 16%),linear-gradient(transparent 79%,#fcfaf3)
 }
 .edge[data-device=desktop]:before{width:23%;left:-10%;bottom:-13%;transform:rotate(8deg)}
 .edge[data-device=desktop]:after{width:25%;right:-6%;bottom:-10%}

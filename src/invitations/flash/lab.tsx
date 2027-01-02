@@ -12,6 +12,7 @@ import { Calendar, Countdown, DemoAlbum, Names } from "../interactive-scenes";
 import { designLayers } from "../layout-layers";
 import { ProgramIcon } from "../program-icon";
 import { StoryGallery } from "../story-gallery";
+import edge from "./edge.module.css";
 import s from "./lab.module.css";
 
 const dimensions = {
@@ -195,7 +196,7 @@ export function LabInvitation({invitation:d,layout,prefix,map,reply,edit,rehears
       <section data-vowly-block="HERO" {...sheet("HERO")} id={prefix+"HERO"} className={s.hero+" "+(!portrait?s.plain:"")}>
         {portrait ? <div className={s.scene} {...part("HERO","strip")}>
           <div className={s.crop}><Print photo={portrait}/><Print photo={d.mobilePortrait??portrait} mobile/></div>
-          <span className={s.tear}/>{art("lip",s.kiss)}
+          <span aria-hidden="true" className={edge.edge}/>
         </div> : <div className={s.badge}>{art("art-pair")}</div>}
         <div className={s.type}><div className={s.sub} {...part("HERO","label")}>{words("HERO","label","Приглашение на свадьбу")}</div>
           <h1 {...part("HERO","names")}><Names s={s} couple={couple}/></h1>{cross}{heart}

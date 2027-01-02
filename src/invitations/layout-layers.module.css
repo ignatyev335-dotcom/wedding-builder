@@ -74,7 +74,7 @@
   .root [data-desktop-art=true]>*{visibility:hidden}
   .root .free[data-desktop-text=true]{display:block}
 }
-@container light (width < 721px){
+@container light (width < 740px){
   .root .wide{display:none}
   .root [data-layer][data-phone-depth=true]{z-index:var(--phone-depth)}
   .root [data-layer][data-phone-shadow=true]{filter:var(--phone-shadow)}
@@ -88,7 +88,7 @@
   .root [data-phone-art=true]>*{visibility:hidden}
   .root .free[data-phone-text=true]{display:block}
 }
-@container light (width >= 721px){
+@container light (width >= 740px){
   .root .narrow{display:none}
   .root .decal{--wide-pin:1;width:9cqw}
   .root .free{font-size:2.6cqw}

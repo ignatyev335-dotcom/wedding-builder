@@ -13,6 +13,19 @@ function Picture({frame,card}:{frame:Portrait;card:boolean}) {
     src={frame.url} style={{objectFit:frame.fit,objectPosition:frame.position,transformOrigin:frame.position,transform:"scale("+frame.zoom+")"}}/>;
 }
 
+export function SatinCrop({children,device}:{children:React.ReactNode;device?:"mobile"|"desktop"}) {
+  return <>
+    <span className={s.satinCrop} data-device={device}><span className={s.upright}>{children}</span></span>
+    <span className={s.ribbon} aria-hidden="true" data-device={device}/>
+  </>;
+}
+
+export function CakeDecoration({device}:{device?:"mobile"|"desktop"}) {
+  return <span className={s.cake} aria-hidden="true" data-cake-window={device}>
+    <span className={s.window}/>
+  </span>;
+}
+
 export function Cake({couple,photo,phone,layout=sweetLayout,card=false}:{
   couple:[string,string];photo?:Portrait;phone?:Portrait;layout?:Layout;card?:boolean;
 }) {
@@ -25,12 +38,12 @@ export function Cake({couple,photo,phone,layout=sweetLayout,card=false}:{
       <Title className={s.headline} {...part("HERO","names")}><Names s={s} couple={couple}/></Title>
     </span>
     {photo && <span className={s.portrait} {...part("HERO","strip")}>
-      <Picture frame={photo} card={card}/>
-      {variant && <Picture frame={phone} card={card}/>}
+      <SatinCrop>
+        <Picture frame={photo} card={card}/>
+        {variant && <Picture frame={phone} card={card}/>}
+      </SatinCrop>
     </span>}
-    <span className={s.cake} aria-hidden="true">
-      <span className={s.window}/>
-    </span>
+    <CakeDecoration/>
     {extras("HERO")}
   </>;
 }

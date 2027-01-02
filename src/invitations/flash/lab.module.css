@@ -70,8 +70,6 @@
 .page .hero{padding-bottom:7.7%}
 .page .scene{position:relative}
 .page .lead{height:112cqw}
-.page .tear{position:absolute;inset:auto -1% -1px;height:7%;background:var(--paper);clip-path:polygon(0 46%,5% 53%,7.6% 45%,12% 49%,17% 61%,18% 55%,24% 58%,33% 34%,34% 41%,38% 30%,42% 42%,51% 49%,52% 55%,56% 64%,60% 62%,63% 70%,64% 67%,65% 72%,72% 53%,75% 55%,80% 47%,81% 51%,83% 44%,88% 55%,90% 51%,97% 39%,100% 43%,100% 100%,0 100%)}
-.page .kiss{width:31%;position:absolute;right:4.2%;bottom:-6%;transform:rotate(-12deg)}
 .page .type{position:relative;margin:7% auto 0;container-type:inline-size}
 .page .type h1{width:78%;margin:3.4% auto 0}
 .page .cross{width:23%;top:14%;left:5%}
@@ -208,8 +206,6 @@
 .page .lead{height:57cqw}
 .page .crop .mobile{display:none}
 .page .crop .wide{display:block}
-.page .tear{inset:-1% -1px -1% auto;writing-mode:vertical-rl;width:6%;height:auto;clip-path:polygon(41% 0,100% 0,100% 100%,35% 100%,50% 94%,48% 91%,35% 84%,64% 78%,52% 74%,65% 70%,41% 64%,53% 55%,35% 52%,53% 45%,47% 42%,70% 37%,51% 32%,45% 21%,58% 17%,33% 12%,45% 7%)}
-.page .kiss{right:-11%;bottom:9%;width:33%}
 .page .type{width:44%;margin:0}
 .page .type .sub{font-size:3.3cqw}
 .page .type h1{margin-top:8%;width:81%}
@@ -302,7 +298,6 @@
 .page .cross{left:2%;top:12%}
 .page .scribble{right:-2.7%;bottom:2%}
 .page .type .names{font-size:24cqw}
-.page .kiss{right:-8%}
 .page .hello{padding-top:7.3%}
 .page .faq>div:first-child{left:0}
 .page .swatches{margin-bottom:0}

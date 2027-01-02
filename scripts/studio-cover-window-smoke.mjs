@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium, webkit } from "playwright";
+import sharp from "sharp";
 
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.equal(process.env.VOWLY_DISPOSABLE_DB,"1","Requires a disposable local studio");
@@ -111,7 +112,10 @@ async function rotateCollection(page) {
   console.log("PASS collection: rotation, visible actions, comparison retry and undo");
 }
 
-async function testChapter(page) {
+const contactName="Александра Константинопольская";
+const checkContact=slug=>process.argv.includes("--edges") && ["svet","vspyshka"].includes(slug);
+
+async function testChapter(page,slug) {
   await page.locator("[data-studio-tab=details]").click();
   const map = page.locator("[data-studio-block=MAP]");
   const chapter = page.locator("#studio-preview [data-vowly-block=MAP]");
@@ -129,6 +133,15 @@ async function testChapter(page) {
   await toggle.click();
   await shown.waitFor({timeout:3000});
   await chapter.waitFor({state:"attached"});
+  if (checkContact(slug)) {
+    const contact=page.locator("[data-studio-block=COORDINATOR]");
+    const enable=contact.locator("[data-block-switch]");
+    if (await enable.getAttribute("aria-checked")==="false") await enable.click();
+    const edit=contact.locator("button[aria-expanded]").first();
+    if (await edit.getAttribute("aria-expanded")!=="true") await edit.click();
+    await contact.getByLabel("Имя координатора").fill(contactName);
+    await contact.getByLabel("Телефон",{exact:true}).fill("+7 999 123-45-67");
+  }
   await page.locator("[data-studio-tab=design]").click();
 }
 
@@ -164,7 +177,86 @@ function compare(expected,actual,context) {
   assert.ok(Math.abs(expected.scale-actual.scale)<.001,context+" zoom");
 }
 
-async function inspect(owner,guest) {
+// Always check the bottom plus the side that meets the paper on wide covers.
+const edges = {
+  "more-na-dvoih":"left", oranzhereya:"left", "mayskaya-siren":"right", "alyy-platok":"left",
+  sladko:"left", "na-povtore":"left", "siniy-chas":"left", vspyshka:"right", svet:"right", "golubaya-gortenziya":"left",
+};
+
+async function dragAtEdge(page,frame,edge) {
+  await frame.scrollIntoViewIfNeeded();
+  const box=await frame.boundingBox();
+  const x=box.x+box.width*(edge==="left" ? .06 : edge==="right" ? .94 : .66);
+  const y=box.y+box.height*(edge==="bottom" ? .94 : .62);
+  const before=await crop(frame);
+  await page.mouse.move(x,y);
+  await page.mouse.down();
+  await page.mouse.move(x+(edge==="left"?12:-12),y-12,{steps:4});
+  await page.mouse.up();
+  const after=await crop(frame);
+  assert.notEqual(after.position,before.position,"Dragging along the "+edge+" edge must move the photo");
+  assert.equal(after.scale,before.scale);
+}
+
+// Probe the contribution of the photo, not the transparent rectangle of the artwork.
+// The same two exposures work with shadows, fabric, masks and a zoomed-in crop.
+async function exposure(frame, label, edge) {
+  const image = frame.locator("img:visible").first();
+  const original = await image.evaluate(img=>img.style.filter);
+  async function read(filter) {
+    await image.evaluate((img,value)=>{img.style.filter=value;},filter);
+    const png=await frame.screenshot({animations:"disabled",scale:"css",
+      style:"[data-cover-crop-frame] > span:has(> svg.lucide-move){visibility:hidden!important}"});
+    return sharp(png).removeAlpha().raw().toBuffer({resolveWithObject:true});
+  }
+  try {
+    const dark=await read("brightness(0)");
+    const light=await read("brightness(0) invert(1)");
+    const {width,height,channels}=dark.info;
+    assert.deepEqual(light.info,dark.info,label+" unstable frame");
+    const rows=24;
+    const cells=new Float64Array(rows*rows), counts=new Uint32Array(cells.length);
+    const bottom=edge==="bottom";
+    const side=edge==="left"?1:width-2;
+    let total=0, horizontal=0, vertical=0, flat=0;
+    for (let y=0;y<height;y++) {
+      for (let x=0;x<width;x++) {
+        const k=(y*width+x)*channels;
+        const amount=Math.max(0,light.data[k]-dark.data[k])/255;
+        const cell=Math.floor(y*rows/height)*rows+Math.floor(x*rows/width);
+        total+=amount;
+        cells[cell]+=amount;
+        counts[cell]++;
+        if (y===height-2) {
+          horizontal=amount>.55?horizontal+1:0;
+          flat=Math.max(flat,horizontal/width);
+        }
+        if (!bottom && x===side) {
+          vertical=amount>.55?vertical+1:0;
+          flat=Math.max(flat,vertical/height);
+        }
+      }
+    }
+    // Normalize global paper grain only for shape comparison. Keep actual visibility unscaled.
+    const grid=cells.map((v,i)=>v/counts[i]);
+    const peak=Math.max(...grid);
+    assert.ok(peak>.8,label+" missing photo");
+    return {visible:total/(width*height),flat,grid:grid.map(v=>v/peak)};
+  } finally {
+    await image.evaluate((img,value)=>{img.style.filter=value;},original);
+  }
+}
+
+function checkEdge(guide,guest,label) {
+  const diff=guest.grid.reduce((sum,v,i)=>sum+Math.abs(v-guide.grid[i]),0)/guest.grid.length;
+  const info=label+" visible="+guest.visible.toFixed(3)+" straight="+guest.flat.toFixed(3)+" crop mismatch="+diff.toFixed(3);
+  console.log("EDGE",info);
+  assert.ok(guest.visible>=.70 && guest.visible<.99,info);
+  assert.ok(guest.flat<.025,info);
+  assert.ok(diff<.025,info);
+}
+
+async function inspect(owner,guest,slug) {
   await owner.locator("[data-design-tab=cover]").click();
   await owner.getByTestId("cover-photo-input").setInputFiles(await picture(owner));
   const frame = owner.locator("[data-cover-crop-frame]");
@@ -174,6 +266,7 @@ async function inspect(owner,guest) {
   const switches = owner.getByRole("group",{name:/^(Предпросмотр кадра|Размер кадра)$/});
   const scenes = [["Телефон",phone],["Компьютер",pc]];
   const saved = new Map();
+  const guides = new Map();
   for (const [label,viewport] of scenes) {
     if (await switches.isVisible()) await switches.getByText(label,{exact:true}).click();
     if (!shared || viewport===phone) {
@@ -182,6 +275,12 @@ async function inspect(owner,guest) {
       if (viewport===pc) await plus.click();
       await frame.press(viewport===pc?"ArrowRight":"ArrowLeft");
       await owner.locator("[data-save-state=saved]").waitFor();
+    }
+    const edge=viewport===phone?"bottom":edges[slug];
+    if (process.argv.includes("--edges") && Object.hasOwn(edges,slug)) {
+      await dragAtEdge(owner,frame,edge);
+      await owner.locator("[data-save-state=saved]").waitFor();
+      guides.set(label,await exposure(frame,slug+" studio "+label,edge));
     }
     const result = await crop(frame);
     assert.ok(result.scale>1);
@@ -217,7 +316,33 @@ async function inspect(owner,guest) {
   await guest.locator("[data-invitation-ready=true]").first().waitFor({state:"attached"});
   for (const [label,viewport] of scenes) {
     await guest.setViewportSize(viewport);
-    compare(saved.get(label),await crop(guest.locator("[data-vowly-block=HERO]")),"Guest "+label);
+    const cover=guest.locator("[data-vowly-block=HERO]");
+    compare(saved.get(label),await crop(cover),"Guest "+label);
+    if (guides.has(label)) {
+      const strip=cover.locator("[data-layer=strip]:visible").first();
+      const photo=await exposure(strip,slug+" guest "+label,viewport===phone?"bottom":edges[slug]);
+      checkEdge(guides.get(label),photo,slug+" "+label);
+    }
+  }
+  if (checkContact(slug)) {
+    // WebKit can reject synchronous changes to the observed heading during a resize.
+    const name=guest.locator("[data-vowly-block=COORDINATOR] [data-long-name]");
+    assert.equal(await name.innerText(),contactName);
+    const boundary=slug==="svet"?740:900;
+    for (const width of [boundary-1,boundary,320]) {
+      await guest.setViewportSize({width,height:800});
+      assert.ok(await name.evaluate(async el=>{
+        await document.fonts.ready;
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+        const box=el.getBoundingClientRect();
+        return box.left>=-1 && box.right<=innerWidth+1 && [...el.textContent.matchAll(/\S+/g)].every(word=>{
+          const range=document.createRange();
+          range.setStart(el.firstChild,word.index);
+          range.setEnd(el.firstChild,word.index+word[0].length);
+          return range.getClientRects().length===1;
+        });
+      }),slug+" split the coordinator name at "+width);
+    }
   }
 }
 
@@ -246,7 +371,7 @@ async function swapDesigns(page) {
 try {
   const owner=await client(true), guest=await client(false);
   await rotateCollection(owner);
-  const slugs=["more-na-dvoih","siniy-chas","v-tsvetu","do-vstrechi"];
+  const slugs=process.argv.includes("--edges") ? Object.keys(edges) : ["more-na-dvoih","siniy-chas","v-tsvetu","do-vstrechi"];
   for (const slug of slugs) {
     await start(owner,slug);
     if (process.argv.includes("--all") && slug===slugs[0]) {
@@ -254,8 +379,8 @@ try {
       assert.ok(entries.length>slugs.length);
       slugs.push(...new Set(entries.filter(s=>!slugs.includes(s))));
     }
-    await testChapter(owner);
-    await inspect(owner,guest);
+    await testChapter(owner,slug);
+    await inspect(owner,guest,slug);
     assert.deepEqual(errors,[]);
     console.log("PASS",slug,"chapters, crop, fit, actual size and publication");
   }

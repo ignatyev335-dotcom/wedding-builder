@@ -34,9 +34,24 @@
 .film>img{pointer-events:none}
 .choose{position:absolute;top:3%;right:5%;z-index:3}
 .invite>a{padding:10px 0 16px;font-size:14px}
-.canvas{position:absolute;top:76cqw;left:0;filter:drop-shadow(0 -5px 5px #2321123b);mask-image:linear-gradient(black 80%,transparent)}
-.luff{display:none}
+/* The rope is 40.8% of the image width below its transparent top on the left. */
+.canvas{position:absolute;top:62%;left:0;width:100%;height:auto;filter:drop-shadow(0 -5px 5px #2321123b);mask-image:linear-gradient(black 80%,transparent)}
+/* Fade these separately. Masking the film itself cuts the sail at the left edge. */
+.film,.guideFilm,.luff{--surf:linear-gradient(black 94%,transparent 99%)}
+.luff{position:absolute;height:100%;width:auto;top:0;left:-13%;display:none;filter:drop-shadow(5px 0 5px #41241444);
+  mask-image:linear-gradient(90deg,transparent 5%,black 33%),var(--surf);mask-composite:intersect}
+.luff[data-device=desktop]{display:block;max-width:none}
+.guideFilm,.guideShore{position:absolute;inset:0;pointer-events:none}
+.guideFilm{mask-image:linear-gradient(to right,transparent 3%,black 20%),var(--surf);mask-composite:intersect}
+/* Reconstruct the full 100:59 spread inside its 70:59 crop. */
+.guideShore{left:auto;width:calc(10000% / 70)}
+.guideShore:after{content:'';position:absolute;bottom:-1px;height:calc(855% / 59);width:111%;left:-9%;
+  background:url(/invitations/sea/waves.webp) center top / 100% auto no-repeat;mask-image:linear-gradient(black 66%,transparent)}
 .mast{position:relative;padding:12cqw 3cqw 0;z-index:1}
+@container sea (width < 800px){
+ .film+.mast{padding-top:8.6cqw}
+ .film~.shore{mask-image:linear-gradient(black 79%,transparent)}
+}
 .mast small{margin-bottom:4cqw}
 .mast h1{container-type:inline-size}
 .names{display:block;font-weight:485;font-size:20.3cqw;line-height:1.13}
@@ -268,14 +283,15 @@
  .film{position:absolute;inset:0 0 0 auto;width:70%;height:100%}
  .photo .desktop{display:block}
  .photo .mobile{display:none}
- .photo{mask-image:linear-gradient(to right,transparent 3%,black 20%)}
- .luff{position:absolute;height:100%;width:auto;top:0;left:-13%;display:block;filter:drop-shadow(5px 0 5px #41241444);mask-image:linear-gradient(90deg,transparent 5%,black 33%)}
+ .photo{mask-image:linear-gradient(to right,transparent 3%,black 20%),var(--surf);mask-composite:intersect}
+ .luff{display:block}
  .canvas{display:none}
  .mast{width:38%;padding:5.5% 1.5% 12.5% 2%}
  .mast small{letter-spacing:.18em;margin-bottom:2.6cqw;font-size:1.26cqw}
  .mast .names{font-size:24.4cqw}
  .shore{position:absolute;inset:auto 0 0;height:10cqw;background:none;pointer-events:none}
  .shore:after{width:70%;left:-10%;height:7.8cqw;mask-image:linear-gradient(90deg,black 45%,transparent 93%)}
+ .film~.shore:after{width:111%;left:-9%;height:8.55cqw;mask-image:linear-gradient(black 66%,transparent)}
  .shore .yacht{width:10.2%;left:1.55%;bottom:2.55cqw}
  .shore .light{display:none}
  .blank{position:absolute;width:58%;right:0;top:0;bottom:0;padding:5%;background:radial-gradient(closest-side,#e5eaed,transparent)}

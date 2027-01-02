@@ -31,11 +31,17 @@
 .page:where(.record) .hero{padding:9cqw 0 0;background:radial-gradient(ellipse at 38% 36%,#e0efff,transparent 71%)}
 .page:where(.record) .intro .lines{margin:0 0 6cqw}
 .page:where(.record) .spin{position:relative;margin:-3cqw 0 -18cqw;z-index:2;pointer-events:none}
-.page:where(.record) .album{position:relative;width:98%;margin-left:-.4%;transform:rotate(-10deg);filter:drop-shadow(.3cqw 1cqw .35cqw #4e0a0b50) drop-shadow(1.7cqw 3.2cqw 2.4cqw #25132238)}
-.page:where(.record) .label{position:absolute;width:41.6%;aspect-ratio:1;left:29.2%;top:50%;transform:translateY(-50%) rotate(10deg);border-radius:100%;object-fit:cover}
-.page:where(.record) .foil{background:repeating-radial-gradient(circle,#fff6e2 0 1%,#f8ebd3 1.1% 1.7%);display:grid;place-items:center}
-.page:where(.record) .foil img{width:81%;filter:drop-shadow(.25cqw 1cqw .7cqw #1513245a)}
-.page:where(.record) .needle{position:absolute;right:3.4%;width:24%;top:3%;transform:rotate(-8deg);filter:drop-shadow(1cqw 2.3cqw 1cqw #32142172)}
+.spin .album{display:block;position:relative;width:95%;margin-left:2%;transform:rotate(-10deg);filter:drop-shadow(.3cqw 1cqw .35cqw #4e0a0b50) drop-shadow(1.7cqw 3.2cqw 2.4cqw #25132238)}
+.spin .label{position:absolute;width:41.6%;aspect-ratio:1;left:29.2%;top:50%;transform:translateY(-50%) rotate(10deg);border-radius:100%;object-fit:cover}
+.spin .foil{background:repeating-radial-gradient(circle,#fff6e2 0 1%,#f8ebd3 1.1% 1.7%);display:grid;place-items:center}
+.spin .foil img{width:81%;filter:drop-shadow(.25cqw 1cqw .7cqw #1513245a)}
+.spin .needle{position:absolute;right:11.2%;width:21%;top:9%;transform:rotate(-8deg);filter:drop-shadow(1cqw 2.3cqw 1cqw #32142172)}
+.spin img{display:block;width:100%;height:auto}
+.spin[data-device]{position:absolute;display:block;top:77.8%;right:0;width:36%;pointer-events:none}
+.spin[data-device=desktop]{inset:auto calc(4700% / 58) -2% auto;width:calc(2100% / 58)}
+.spin[data-device=desktop] .album{margin-left:1.2%;width:97%}
+.spin[data-device=desktop] .needle{width:22%;top:10%}
+.spin[data-device] .album,.spin[data-device] .needle{filter:drop-shadow(1px 3px 3px #4e0a0b50)}
 .page:where(.record) .welcome{padding:0 0 9cqw;background:var(--red);box-shadow:0 -1px #930610}
 .page:where(.record) .pocket{position:absolute;inset:-.2cqw 0 auto;background:linear-gradient(to bottom,#ed3440 0,#990b16 2%,#ba0613 9%,#bd0d1d 97%);height:12cqw;z-index:3;clip-path:polygon(0 0,32% 0,43% 21%,56% 21%,66% 0,100% 0,100% 100%,0 100%)}
 .page:where(.record) .sleeve{position:relative;z-index:5;width:85cqw;color:var(--cream);margin:8cqw auto 0;padding:9cqw 5cqw 4cqw;outline:1.4px solid currentColor;outline-offset:-1.6cqw;border:1px solid currentColor;border-radius:1cqw}
@@ -162,13 +168,10 @@
 .page:where(.record):after{opacity:.047}
 .page:where(.record) .names{font-size:20.8cqw;letter-spacing:-.042em}
 .page:where(.record) .lamps strong{letter-spacing:-.033em}
-.page:where(.record) .needle{right:4.8%;top:6%}
 .page:where(.record) .spin{margin-top:-2cqw}
-.page:where(.record) .album{margin-left:1.25%;width:96%}
 .page:where(.record) .spin{margin-top:-3cqw}
-.page:where(.record) .needle{right:11.5%;width:21%;top:9%;transform:rotate(-8deg)}
-.page:where(.record) .album:before,.page:where(.record) .album:after{content:'';position:absolute;z-index:5;pointer-events:none;inset:23% auto auto 15%;width:9%;aspect-ratio:1;background:#fff7d5;clip-path:polygon(47% 38%,50% 0,54% 37%,60% 43%,96% 50%,58% 55%,54% 60%,50% 100%,45% 59%,40% 55%,0 50%,40% 44%)}
-.page:where(.record) .album:after{top:29%;left:13%;width:4%}
+.spin .album:before,.spin .album:after{content:'';position:absolute;z-index:5;pointer-events:none;inset:23% auto auto 15%;width:9%;aspect-ratio:1;background:#fff7d5;clip-path:polygon(47% 38%,50% 0,54% 37%,60% 43%,96% 50%,58% 55%,54% 60%,50% 100%,45% 59%,40% 55%,0 50%,40% 44%)}
+.spin .album:after{top:29%;left:13%;width:4%}
 .page:where(.record) .month td[aria-current]:before{width:109%;top:-19%;left:-4.5%}
 .page:where(.record) .month :where(td,th){font-size:3.58cqw}
 .page:where(.record) .month th{font-size:2.96cqw}
@@ -210,8 +213,7 @@
   .page:where(.record) .names{font-size:10.35cqw}
   .page:where(.record) .names .and{font-size:.77em}
   .page:where(.record) .spin{margin:-1.6cqw 0 -7.5cqw}
-  .page:where(.record) .album{margin-left:1.25%;width:98%}
-  .page:where(.record) .needle{width:22%;right:9.6%;top:10%}
+  .page:where(.record) .needle{width:22%;top:10%}
   .page:where(.record) .welcome{padding:0 6cqw 6cqw}
   .page:where(.record) .pocket{height:7cqw;clip-path:polygon(0 0,60% 0,67% 26%,79% 26%,85% 0,100% 0,100% 100%,0 100%)}
   .page:where(.record) .sleeve{width:88cqw;margin:4.7cqw auto 0;padding:6cqw 6.2cqw;display:grid;grid-template-columns:43% 48%;gap:0 9%;align-items:center;outline-offset:-.75cqw}
@@ -332,8 +334,6 @@
 .page:where(.record) .intro .lines{font-size:clamp(9px,2.52cqw,14px)}
 .page:where(.record) .intro .lines:before,.page:where(.record) .intro .lines:after{width:4cqw}
 .page:where(.record) .spin{margin-top:-2cqw}
-.page:where(.record) .album{margin-left:2%;width:95%}
-.page:where(.record) .needle{right:11.2%}
 .page:where(.record) .sleeve h2{line-height:.98}
 .page:where(.record) .sleeve p{font-size:clamp(16px,4.3cqw,21px)}
 .page:where(.record) .month table{--gap:.95cqw}
@@ -345,7 +345,7 @@
 .page:where(.record) .faq .wave{overflow:hidden}
 .page:where(.record) .story.solo .storytext{text-align:left}
 .page:where(.record) .story.photoonly h2{text-align:center}
-.page:where(.record) .album:has(.foil) .foil{box-shadow:inset .35cqw .15cqw 1.65cqw #94624e77}
+.spin .album:has(.foil) .foil{box-shadow:inset .35cqw .15cqw 1.65cqw #94624e77}
 
 @container (min-width:760px){
   .page:where(.record) .hero{padding:0}
@@ -381,19 +381,31 @@
 }
 .page.record .hero:has(>.couple){padding:0 0 8cqw}
 .page.record .hero>.couple{width:100%;aspect-ratio:1;position:relative}
-.page.record .hero>.couple~.spin{position:absolute;right:0;top:80cqw;width:36%;margin:0}
+.page.record .hero>.couple~.spin{position:absolute;right:0;top:77.8cqw;width:36%;margin:0}
+.recordCrop,.groove{display:block;position:absolute;inset:0;pointer-events:none}
+.recordCrop{overflow:hidden;mask-image:radial-gradient(ellipse 125% 100% at 68% 0,black 96%,transparent 96.2%)}
+.groove{background:radial-gradient(ellipse 125% 100% at 68% 0,transparent 95%,#fffae7 95.12% 95.7%,#ab0c1a 95.84% 96.45%,#fff3df 96.55% 97.4%,transparent 97.52%);
+  filter:drop-shadow(0 1px 2px #4e0a0b50)}
+.recordCrop[data-device=desktop]{mask-image:radial-gradient(ellipse 100% 125% at 100% 68%,black 96%,transparent 96.2%)}
+.groove[data-device=desktop]{transform:rotate(90deg)}
+.groove:after{position:absolute;inset:0;transform:rotate(-90deg);
+  background:radial-gradient(ellipse 115% 156% at 63% -74%,transparent 93%,#fff3df 93.6% 96%,#ab0c1a 96.3% 98.7%,#fffae7 99% 100.5%,#c6def9 101%) bottom/100% 16% no-repeat}
+.groove[data-device=desktop]:after{content:""}
 .page.record .hero>.couple+.intro{padding-top:18cqw}
 .page.record .hero>.couple+.intro .names{font-size:16cqw}
 @container (min-width:760px){
   .page.record .hero:has(>.couple){grid-template-columns:42% 58%;padding:0}
   .page.record .hero>.couple{grid-area:1/2}
+  .page.record .recordCrop{mask-image:radial-gradient(ellipse 100% 125% at 100% 68%,black 96%,transparent 96.2%)}
+  .page.record .groove{transform:rotate(90deg)}
+  .page.record .groove:after{content:""}
   .page.record .hero>.couple~.spin{width:21%;top:auto;bottom:-2%;right:47%}
   .page.record .hero>.couple+.intro{padding:0 1% 6cqw}
   .page.record .hero>.couple+.intro .names{font-size:9cqw}
 }
 
 .page:where(.record){--marker:url("/invitations/record/ring.webp");--accent:var(--red);--corner:6px}
-.page:where(.record) :is(.intro,.spin,.album,.sheet){display:block}
+.page:where(.record) :is(.intro,.spin,.sheet){display:block}
 .page:where(.record) .hero{z-index:1}
 .page:where(.record) .sleeve .lines svg{height:6cqw}
 .page:where(.record) .month h2{margin-bottom:1cqw}

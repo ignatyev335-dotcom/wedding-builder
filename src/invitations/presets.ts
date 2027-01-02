@@ -85,7 +85,7 @@ export function timerTitle(title?: string) {
 
 export function desktopWidth(edition?: string, seaEdition?: NonNullable<Design["photoComposer"]>["seaEdition"]) {
   if (edition === "SEA" && seaEdition === "PIER") return 800;
-  return edition==="FLASH" || edition==="ORANGERIE" ? 900 : edition==="SVET" ? 721 : 760;
+  return edition==="FLASH" || edition==="ORANGERIE" ? 900 : edition==="SVET" ? 740 : 760;
 }
 
 export function designPreset(edition?: string) {
