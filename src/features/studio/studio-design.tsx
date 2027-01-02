@@ -73,14 +73,26 @@ export function DesignEditor({ compare, setCompare, go, section, available, edit
   useLayoutEffect(() => {
     const list = collectionList.current;
     const active = list?.querySelector<HTMLElement>('[aria-pressed="true"]');
-    if (!list?.clientHeight || !active) return;
-    const bounds = list.getBoundingClientRect();
-    const row = active.getBoundingClientRect();
-    const delta = row.top < bounds.top ? row.top - bounds.top
-      : row.bottom > bounds.bottom ? row.bottom - bounds.bottom : 0;
-    if (Math.abs(delta) > 1) {
-      list.scrollBy({top: delta, behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth"});
-    }
+    if (!list || !active) return;
+    const reveal = (behavior: ScrollBehavior) => {
+      if (!list.clientHeight) return;
+      const bounds = list.getBoundingClientRect();
+      const row = active.getBoundingClientRect();
+      const delta = row.top < bounds.top ? row.top - bounds.top
+        : row.bottom > bounds.bottom ? row.bottom - bounds.bottom : 0;
+      if (Math.abs(delta) > 1) list.scrollBy({top: delta, behavior});
+    };
+    reveal(window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth");
+    // A turn or a resized window changes the list height without changing the selection.
+    let height = list.clientHeight, width = list.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (height === list.clientHeight && width === list.clientWidth) return;
+      height = list.clientHeight;
+      width = list.clientWidth;
+      reveal("instant");
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
   }, [mobile, section, selected.slug]);
   const legacyPhoto = v.currentTheme === "EDITORIAL" && !composer;
   const previousFrame = !!composer && !composer.edition;

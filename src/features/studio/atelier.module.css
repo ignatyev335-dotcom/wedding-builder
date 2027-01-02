@@ -159,10 +159,22 @@
   .shell[data-collection] [data-preview-toggle][aria-expanded=false] span { display: inline; }
 }
 
-@media (min-width:540px) and (max-width:879px) and (max-height:520px) {
+@media (min-width:420px) and (max-width:879px) and (max-height:520px) {
   .shell[data-collection] { --step-height: 44px; }
   .shell[data-collection] .steps button { flex-direction: row; font-size: 13px; }
   .shell[data-collection] .steps svg { width: 18px; height: 18px; }
-  .shell[data-collection] .footer { padding-block: 4px; }
+  .shell[data-collection] .footer {
+    grid-area: 2 / 1;
+    place-self: end;
+    width: var(--collection-sidebar);
+    padding: 4px max(12px, env(safe-area-inset-right)) 4px 12px;
+  }
   .shell[data-collection] .footer button { min-height: 44px; font-size: 16px; }
+}
+@media (min-width:880px) and (max-height:600px) {
+  .shell[data-collection] .footer { padding-block: 6px max(8px, env(safe-area-inset-bottom)); }
+  .shell[data-collection] .footer button { min-height: 44px; }
+}
+@media (min-width:420px) and (max-width:879px) and (max-height:310px) {
+  .shell[data-collection] .steps { padding-block: 2px calc(2px + env(safe-area-inset-bottom)); }
 }

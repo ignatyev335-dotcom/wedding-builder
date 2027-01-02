@@ -37,6 +37,80 @@ async function start(page,slug) {
   await page.locator('[data-editor-theme="'+slug+'"][aria-pressed=true]').first().waitFor();
 }
 
+async function rotateCollection(page) {
+  const slug="do-luny-i-obratno";
+  await start(page,slug);
+  const selected = page.locator('[data-editor-theme="'+slug+'"][aria-pressed=true]');
+  await selected.press("ArrowLeft");
+  await page.locator('[data-editor-theme]:not([data-editor-theme="'+slug+'"])[aria-pressed=true]').waitFor();
+  await page.keyboard.press("ArrowRight");
+  await selected.waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+
+  for (const [width,height] of [[568,320],[540,276],[812,375],[915,412],[1136,640],[1440,900],[320,568]]) {
+    await page.setViewportSize({width,height});
+    await page.locator(width<880 ? '[data-offset="0"][aria-pressed=true]' : '[role=group] [data-editor-theme][aria-pressed=true]').first().waitFor();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
+    await selected.waitFor();
+    const compare=page.getByRole("button",{name:"Сравнить",exact:true});
+    const undo=page.getByRole("button",{name:/^Вернуть шаблон/});
+    for (const button of [selected,compare,undo,page.locator("[data-studio-next]")]) {
+      // A click would scroll a clipped control into view, hiding a broken layout.
+      const clear=await button.evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return [0.08,0.5,0.92].every(y=>el.contains(document.elementFromPoint(r.left+r.width/2,r.top+r.height*y)));
+      });
+      assert.ok(clear,`${width}×${height} clipped: ${button}`);
+    }
+    if (width>=880) {
+      const print = page.locator("#studio-preview button:has(> [data-print])");
+      const gap=await print.evaluate(el=>el.nextElementSibling.getBoundingClientRect().top-el.getBoundingClientRect().bottom);
+      assert.ok(gap>=4,`No room for the cover caption at ${height}px`);
+    }
+    if (width===568 || width===915) {
+      await compare.click();
+      await page.locator("dialog[open] article[data-edition]").waitFor();
+      await page.keyboard.press("Escape");
+      await page.locator("dialog[open]").waitFor({state:"detached"});
+    }
+  }
+  await page.getByRole("button",{name:"Сравнить",exact:true}).click();
+  const order=await page.locator("[data-editor-theme]").evaluateAll(cards=>cards.map(c=>c.dataset.editorTheme));
+  assert.ok(order.includes("svet") && order.includes(slug));
+  const hops=(order.indexOf("svet") - order.indexOf(slug) + order.length) % order.length;
+  const next=page.getByRole("button",{name:"Следующий шаблон"});
+  for (let i=0; i<hops; i++) await next.click();
+  const light=page.locator('dialog[open] article[data-edition="svet"]');
+  await light.waitFor();
+  const invitation=page.getByRole("region",{name:"Ваше приглашение"});
+  assert.ok(await invitation.evaluate(el=>el.scrollWidth<=el.clientWidth+1),"Dress shadows must not widen the comparison");
+  await page.keyboard.press("Escape");
+
+  const route="**/demo/*/preview";
+  let attempts=0;
+  const failFirst = request => ++attempts===1 ?
+    request.fulfill({status:503,contentType:"text/html",body:"Unavailable"}) : request.continue();
+  await page.route(route,failFirst);
+  await selected.click();
+  const dialog=page.locator("dialog[open]");
+  const retry=dialog.getByRole("button",{name:"Попробовать ещё раз"});
+  await retry.click({timeout:5000});
+  await dialog.locator("iframe:not([data-loading])").contentFrame().locator("article[data-edition]").waitFor();
+  assert.equal(await dialog.locator("iframe").getAttribute("src"),"/demo/"+slug+"/preview");
+  await page.unroute(route,failFirst);
+  await dialog.getByRole("button",{name:"Закрыть пример"}).click();
+  assert.equal(attempts,2);
+  assert.ok(await selected.isVisible());
+
+  await page.getByRole("button",{name:/^Вернуть шаблон/}).click();
+  await selected.waitFor({state:"hidden"});
+  await page.locator("[data-studio-next]").click();
+  await page.getByTestId("cover-photo-input").waitFor({state:"attached"});
+  await page.locator("[data-save-state=saved]").waitFor();
+  await page.setViewportSize(phone);
+  console.log("PASS collection: rotation, visible actions, comparison retry and undo");
+}
+
 async function testChapter(page) {
   await page.locator("[data-studio-tab=details]").click();
   const map = page.locator("[data-studio-block=MAP]");
@@ -171,6 +245,7 @@ async function swapDesigns(page) {
 
 try {
   const owner=await client(true), guest=await client(false);
+  await rotateCollection(owner);
   const slugs=["more-na-dvoih","siniy-chas","v-tsvetu","do-vstrechi"];
   for (const slug of slugs) {
     await start(owner,slug);

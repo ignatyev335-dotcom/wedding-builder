@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight, X } from "lucide-react";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { WeddingBuilderData } from "@/entities/wedding/model";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
 import type { EditorialTheme } from "@/features/onboarding/lib/editorial-themes";
@@ -20,12 +20,37 @@ type Props = {
   apply: (item: EditorialTheme) => boolean;
 };
 
+function Sample({ item }: {item: EditorialTheme}) {
+  const frame = useRef<HTMLIFrameElement>(null);
+  const [status, setStatus] = useState<"opening" | "ready" | "failed">("opening");
+
+  function checkFrame() {
+    // An iframe can fire load for a server error, or never fire it when offline.
+    const invitation = frame.current?.contentDocument?.querySelector("[data-invitation-ready]");
+    setStatus(invitation ? "ready" : "failed");
+  }
+  useEffect(() => {
+    if (status !== "opening") return;
+    const timeout = window.setTimeout(checkFrame, 12000);
+    return () => window.clearTimeout(timeout);
+  }, [status]);
+
+  if (status === "failed") {
+    return <div className={d.unavailable}>
+      <p role="status">Не удалось открыть пример</p>
+      <button type="button" className={d.edit} onClick={() => setStatus("opening")}>Попробовать ещё раз</button>
+    </div>;
+  }
+  return <iframe ref={frame} title={"Пример: "+item.name}
+    data-loading={status === "opening" || undefined} onLoad={checkFrame}
+    src={"/demo/"+item.slug+"/preview"} allow="autoplay 'none'"/>;
+}
+
 export function CompareDesigns({ data, designs, first, showDemo, selected, dismiss, apply }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const start = useRef<{ clientX: number; clientY: number } | null>(null);
   const [index, setIndex] = useState(() => designs.findIndex(item => item.slug === first.slug));
   const [demo, setDemo] = useState(showDemo);
-  const [loaded, setLoaded] = useState<string>();
   const candidate = designs[index];
   const chosen = selected === candidate.slug;
   const proof = galleryProof(data, candidate);
@@ -36,7 +61,6 @@ export function CompareDesigns({ data, designs, first, showDemo, selected, dismi
   }, []);
   function step(direction: number) {
     if (designs.length < 2) return;
-    setLoaded(undefined);
     setIndex(i => (i + direction + designs.length) % designs.length);
   }
   function choose() {
@@ -62,9 +86,7 @@ export function CompareDesigns({ data, designs, first, showDemo, selected, dismi
       <button type="button" aria-label="Следующий шаблон" onClick={()=>step(1)}><ChevronRight/></button>
       <button type="button" aria-label="Закрыть пример" onClick={dismiss}><X/></button>
     </header>
-    {demo ? <iframe key={candidate.slug} title={"Пример: "+candidate.name}
-      data-loading={loaded !== candidate.slug || undefined} onLoad={() => setLoaded(candidate.slug)}
-      src={"/demo/"+candidate.slug+"/preview"} allow="autoplay 'none'"/> :
+    {demo ? <Sample key={candidate.slug} item={candidate}/> :
       <div key={candidate.slug} className={d.fitting} role="region" tabIndex={0} aria-label="Ваше приглашение"
         onTouchStart={event => {
           const target = event.target;
@@ -84,7 +106,7 @@ export function CompareDesigns({ data, designs, first, showDemo, selected, dismi
         <InvitationPreview initial={comparisonDraft(data, proof)} guestPreview/>
       </div>}
     <footer>
-      <button type="button" className={d.action} onClick={() => { setLoaded(undefined); setDemo(!demo); }}>
+      <button type="button" className={d.action} onClick={() => setDemo(!demo)}>
         {demo ? "Мои данные" : "Полный пример"}
       </button>
       <button type="button" className={d.edit} onClick={choose}>{chosen ? "К шаблонам" : "Выбрать дизайн"}</button>

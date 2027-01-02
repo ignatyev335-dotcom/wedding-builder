@@ -68,6 +68,6 @@
 @media (min-width:880px) {
   .rail { padding-top: clamp(8px,2.4vh,24px); }
 }
-@media (max-width:879px) {
+@media (max-width:879px) and (min-height:311px) {
   .tabs[data-tab-count="3"] button { min-height: 50px; }
 }

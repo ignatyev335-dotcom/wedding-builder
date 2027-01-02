@@ -724,6 +724,27 @@ h2.heading { font-size: 29px; }
   .studio[data-collection] .previewDevices button { font-size: 15px; padding: 0 16px; gap: 8px; }
   .studio[data-collection] .previewDevices svg { width: 18px; height: 18px; }
 }
+@media (min-width:880px) and (max-height:600px) {
+  .canvas .print {
+    flex: 1;
+    min-height: 0;
+    gap: 9px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+  .print button { flex: none; height: calc(100% - 30px); }
+  .print > span { position: static; font-size: 14px; line-height: 21px; }
+}
+@media (min-width:420px) and (max-width:879px) and (max-height:520px) {
+  .studio[data-collection] .editor {
+    display: grid;
+    grid-template: auto minmax(124px, 1fr) / minmax(0, 1fr);
+    overflow-y: auto;
+    --collection-sidebar: calc(clamp(210px, 32vw, 266px) + env(safe-area-inset-right));
+    --collection-next: 0px;
+  }
+  .studio[data-collection] .editor:has([data-studio-next]) { --collection-next: 52px; }
+  .studio[data-collection] .panel { grid-area: 2 / 1; }
+}
 @media (max-width:879px) {
   .studio[data-collection] { height: 100dvh; }
   .studio[data-collection][data-native-scroll] .panel { overflow-y: auto; }
@@ -734,4 +755,13 @@ h2.heading { font-size: 29px; }
   .studio[data-collection] .status svg { width: 11px; height: 11px; }
   .studio[data-collection] .names > span { font-size: clamp(18px, 5.45vw, 23px); }
   .studio[data-collection] .actions { gap: 2px; }
+}
+@media (min-width:420px) and (max-width:879px) and (max-height:310px) {
+  .studio[data-collection] {
+    --step-bar: calc(var(--step-height) + 5px + env(safe-area-inset-bottom));
+  }
+  .studio[data-collection] :is(.identity, .actions) {
+    padding-block: max(1px, env(safe-area-inset-top)) 1px;
+    min-height: 46px;
+  }
 }
