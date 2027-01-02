@@ -24,9 +24,9 @@ export default async function ToolPage(props: Props) {
   const tool = await getTool(props);
   const related = articles.find(item => item.tool === tool.slug);
   return <div className={s.workbench}>
-    <CookieBanner publication={"/tools/" + tool.slug} title={tool.heading}/>
     <Link prefetch={false} className={s.back} href="/tools"><ArrowLeft size={17} aria-hidden/> Все инструменты</Link>
     <h1>{tool.heading}</h1>
+    <CookieBanner publication={"/tools/" + tool.slug} title={tool.heading}/>
     <Planner key={tool.slug} tool={tool.slug}/>
     {related && <Link prefetch={false} className={s.related} href={"/articles/" + related.slug}>
       <span>Статья по теме</span>

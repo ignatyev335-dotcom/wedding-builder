@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import { CookieBanner } from "@/features/legal/ui/cookie-banner";
 import { ArrowRight } from "lucide-react";
 import type { tools } from "./catalog";
 import { usePlans } from "./planning-shelf";
@@ -29,17 +29,19 @@ export function Directory({ items }: { items: typeof tools }) {
           {name}{name === "Начатые" && " (" + started.length + ")"}
         </button>)}
     </div>
+    <CookieBanner publication="/tools" title="Инструменты для подготовки к свадьбе"/>
     <div className={s.directory}>
       {visible.map(({ slug, title, image, note }) => {
         const values = plans[slug]?.values ?? {};
         const result = planLabel(slug, values);
-        return <Link prefetch={false} href={"/tools/" + slug} key={slug}>
+        // A separate document lets the browser protect unsaved edits on Back.
+        return <a href={"/tools/" + slug} key={slug}>
           <h2>{title}</h2>
           <p>{note}</p>
           <div className={s.art} aria-hidden style={{ backgroundImage: "url(" + image + ")" }}/>
           <span>{result || "Открыть"}{result && slug === "palette" && <b aria-hidden>{swatches(values).map((color, i) =>
             <i key={i} style={{ backgroundColor: color }}/>)}</b>}<ArrowRight aria-hidden size={18}/></span>
-        </Link>;
+        </a>;
       })}
     </div>
   </div>;

@@ -76,3 +76,24 @@ test("У каждого проекта свой ключ, несохранённ
   store.set(b, "broken");
   assert.throws(() => openPlan(storage, b));
 });
+
+test("Сравнение версий не показывает ключи хранения и отличает поля с одинаковым итогом", async () => {
+  const { planChanges } = await import("./plan-changes.ts");
+  assert.deepEqual(planChanges("budget", { 1: "41" }, { 1: "47" }), [
+    { label: "Гостей за столом", mine: "41", saved: "47" },
+  ]);
+  assert.deepEqual(planChanges("budget", { 1: "41", 2: "600" }, { 2: "600", 1: "41" }), []);
+  const cases = [
+    ["drinks", "0:0", "33", "Вода"], ["menu", "meal:Рыба", "2", "Рыба"],
+    ["venues", "rent:2", "100", "Аренда"], ["payments", "date:1", "2028-07-14", "Срок"],
+    ["seating", "place:privateID", "2", "Стол"], ["transfer", "back", "11", "Обратно"],
+    ["timeline", "minutes:2", "4", "Длительность"], ["cake", "minimum", "500", "Минимум"],
+    ["photos", "shot:16", "yes", "Финал вечера"], ["palette", "locked:4", "yes", "Оттенок 5"],
+    ["checklist", "done:item:222", "yes", "Забрать торт"],
+  ];
+  for (const [tool, key, value, label] of cases) {
+    const [row] = planChanges(tool, { "item:222": "Забрать торт", [key]: value }, { "item:222": "Забрать торт" });
+    assert.ok(row.label.includes(label), tool);
+    assert.doesNotMatch(JSON.stringify(row), /privateID|item:222/);
+  }
+});

@@ -13,6 +13,19 @@
   font:400 16px/1.55 var(--pz-sans);
 }
 .page > main { flex:1; min-width:0; }
+.page main :global(.cookie-banner) {
+  position:static;
+  margin:0 auto 20px;
+  padding:12px 14px;
+  width:100%;
+  max-width:1160px;
+  gap:10px;
+  box-shadow:none;
+}
+.page .collection > :global(.cookie-banner) { margin-block:0; }
+@media (min-width:800px) {
+  .page main :global(.cookie-banner) { grid-template-columns:1fr minmax(270px,288px); gap:18px; }
+}
 .page :where(main,footer) :where(h1,h2,p,a,button,span,small,input,textarea) { hyphens:none; }
 .page :where(main h1,main h2,main p) { margin:0; text-wrap:pretty; }
 .page :where(main h1) {
@@ -156,6 +169,31 @@
 .directory b { display:flex; border-radius:4px; overflow:hidden; }
 .directory i { width:12px; height:18px; }
 
+/* The exit choice stays within the viewport, including landscape phones. */
+.leave {
+  box-sizing:border-box;
+  width:min(390px, calc(100% - 32px));
+  max-width:none;
+  max-height:calc(100dvh - 32px);
+  margin:auto;
+  padding:clamp(20px,5vw,30px);
+  border:1px solid var(--pz-line);
+  border-radius:var(--pz-radius);
+  background:var(--pz-bg);
+  color:var(--pz-ink);
+  text-align:left;
+  box-shadow:0 20px 70px #170f1230;
+  overscroll-behavior:contain;
+}
+.leave::backdrop { background:#22172266; }
+.leave h2 { font:550 clamp(22px,6vw,27px)/1.16 var(--pz-sans); letter-spacing:-.035em; }
+.leave p { margin:12px 0 20px; font-size:16px; line-height:1.45; color:var(--pz-muted); }
+.leave button { display:flex; align-items:center; justify-content:center; width:100%; min-height:46px; }
+.leave button + button { margin-top:8px; }
+.resume, .discard { padding:10px 12px; border:0; border-radius:var(--pz-button); }
+.resume { background:var(--pz-surface); color:var(--pz-ink); }
+.discard { background:transparent; color:var(--pz-muted); }
+
 /* Shared workspace and storage controls */
 .workbench { max-width:1160px; margin:clamp(12px,2vw,32px) auto 0; }
 .workbench h1 {
@@ -197,6 +235,21 @@
   background:var(--pz-tint);
 }
 .prompt p { width:100%; }
+.sheet [data-save-feedback] { scroll-margin-block:72px; }
+.comparison { width:100%; }
+.comparison details > div, .comparison > div {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:6px 16px;
+  padding:12px 14px;
+  border-radius:12px;
+  background:var(--pz-surface);
+  overflow-wrap:anywhere;
+}
+.comparison strong { grid-column:1/-1; font-weight:550; }
+.comparison small { display:block; font-size:13px; color:var(--pz-muted); }
+.comparison summary { padding:12px 0; color:var(--pz-accent); }
+.comparison details > div + div { margin-top:6px; }
 .storage { margin-top:24px; padding-top:16px; border-top:1px solid var(--pz-line); }
 .sheet > .action { margin-top:24px; }
 .storage button, .prompt button, .quick, .task button, .expense button, .copy button {

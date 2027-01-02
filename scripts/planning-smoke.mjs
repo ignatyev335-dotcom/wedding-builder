@@ -10,7 +10,7 @@ const account = { identity: randomUUID() + "@example.test", password: randomUUID
 async function open(width) {
   const page = await browser.newPage({ baseURL: origin.origin, viewport: { width, height: 840 } });
   page.setDefaultTimeout(90000);
-  await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v1", "no"));
+  await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v2", "no"));
   await page.route("**/*", route => new URL(route.request().url()).origin === origin.origin ? route.continue() : route.abort());
   return page;
 }
@@ -25,6 +25,60 @@ async function auth(page, mode) {
 }
 async function fit(page) {
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), page.url());
+}
+
+async function feedback(page) {
+  await page.waitForFunction(() => {
+    const el = document.activeElement;
+    if (!el?.hasAttribute("data-save-feedback")) return false;
+    const rect = el.getBoundingClientRect();
+    return rect.top >= 0 && rect.top < innerHeight;
+  }, undefined, { timeout: 5000 });
+  return page.locator("[data-save-feedback]").innerText();
+}
+
+async function projectConflict(phone, desktop) {
+  // Create from the signed-in page, including its secure loopback session.
+  const id = await desktop.evaluate(async data => {
+    const response = await fetch("/api/wedding-sites", {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data),
+    });
+    if (response.status !== 201) throw new Error("Cannot create test project: " + response.status);
+    return (await response.json()).id;
+  }, {
+    theme: "EDITORIAL", templateStyle: "svet", partnerOneName: "Андрей", partnerTwoName: "Варвара",
+    weddingDate: new Date().getUTCFullYear() + 2 + "-07-14", ceremonyTime: "16:00",
+    modules: ["RSVP", "COUNTDOWN"], acceptedTerms: true,
+  });
+  await desktop.goto("/dashboard?project=" + encodeURIComponent(id));
+  const links = desktop.locator('#planning a[href^="/dashboard/plan?"]');
+  await links.first().waitFor();
+  assert.equal(await links.count(), 5);
+  await desktop.locator('#planning a[href$="tool=budget"]').click();
+  const guests = page => page.getByLabel("Гостей за столом", { exact: true });
+  await guests(desktop).fill("41");
+  await button(desktop, "Сохранить план").click();
+  await desktop.getByText("План сохранён в аккаунте", { exact: true }).waitFor({ timeout: 8000 });
+  await phone.goto(desktop.url());
+  await guests(phone).waitFor();
+  assert.equal(await guests(phone).inputValue(), "41");
+  await guests(phone).fill("46");
+  await guests(desktop).fill("47");
+  await button(desktop, "Сохранить план").click();
+  await desktop.getByText("План сохранён в аккаунте", { exact: true }).waitFor();
+  const menu = phone.locator('nav a[href$="tool=menu"]');
+  await menu.click();
+  await button(phone, "Сохранить и выйти").click();
+  assert.match(await feedback(phone), /Гостей за столом\s+Сейчас\s+46\s+Сохранено\s+47/);
+  assert.ok(await guests(phone).isDisabled());
+  await button(phone, "Оставить мою и проверить").click();
+  assert.equal(await guests(phone).inputValue(), "46");
+  await menu.click();
+  await button(phone, "Сохранить и выйти").click();
+  await phone.waitForURL(/tool=menu$/);
+  await desktop.reload();
+  await guests(desktop).waitFor();
+  assert.equal(await guests(desktop).inputValue(), "46");
 }
 
 try {
@@ -154,10 +208,45 @@ try {
   await phone.getByLabel("Торт, ₽").fill("9000");
   await desktop.getByLabel("Торт, ₽").fill("10000");
   await save(desktop);
-  await button(phone, "Сохранить").click();
+  const exit = phone.getByRole("link", { name: "Все инструменты", exact: true });
+  const leave = phone.getByRole("dialog", { name: "Изменения не сохранены" });
+  await exit.click();
+  await leave.getByRole("button", { name: "Сохранить и выйти" }).click();
+  await button(phone, "Открыть из кабинета").waitFor();
+  assert.match(await feedback(phone), /Торт\s+Сейчас\s+9\s*000 ₽\s+Сохранено\s+10\s*000 ₽/);
+  assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "9000");
+  assert.equal(await phone.getByLabel("Торт, ₽").isDisabled(), true);
   await button(phone, "Открыть из кабинета").click();
   assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "10000");
-  console.log("PASS: browser draft, twelve saved tools, PNG, second device and collision");
+  await phone.getByLabel("Торт, ₽").fill("11000");
+  await phone.route("**/api/planning", route => route.abort(), { times: 1 });
+  await exit.click();
+  await leave.getByRole("button", { name: "Сохранить и выйти" }).click();
+  assert.match(await feedback(phone), /Не удалось сохранить/);
+  await phone.route("**/api/planning", route => route.abort(), { times: 1 });
+  await button(phone, "Сохранить в кабинете").click();
+  assert.match(await feedback(phone), /Не удалось сохранить/);
+  assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "11000");
+  await exit.click();
+  await leave.getByRole("button", { name: "Сохранить и выйти" }).click();
+  await phone.waitForURL(origin.origin + "/tools");
+  await phone.locator('main a[href="/tools/budget"]').click();
+  await phone.locator("fieldset:enabled").waitFor();
+  assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "11000");
+  await phone.getByLabel("Торт, ₽").fill("12000");
+  const warnings = [];
+  phone.on("dialog", async prompt => {
+    warnings.push(prompt.type());
+    await prompt.dismiss();
+  });
+  await phone.goBack({ waitUntil: "commit", timeout: 3000 }).catch(() => {});
+  assert.deepEqual(warnings, ["beforeunload"], "browser Back warns before losing changes");
+  assert.equal(await phone.getByLabel("Торт, ₽").inputValue(), "12000");
+  await button(phone, "Сохранить в кабинете").click();
+  await phone.getByText("Сохранено в кабинете", { exact: true }).waitFor();
+  await projectConflict(phone, desktop);
+  assert.deepEqual(warnings, ["beforeunload"], "saved plans do not ask twice");
+  console.log("PASS: browser draft, 12 tools, PNG, project and account conflicts, retry, save and exit, Back");
 } finally {
   await browser.close();
 }

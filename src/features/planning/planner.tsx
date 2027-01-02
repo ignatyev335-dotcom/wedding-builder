@@ -10,6 +10,7 @@ import { Payments, Photos, Timeline, Venues } from "./organizer";
 import { settlement, deadline } from "./math";
 import { localKey, estimate, rub, shopping, tasks, palettes, swatches, planLabel, type Tool, type Values, type Saved } from "./plan";
 import { readDraft, usePlans } from "./planning-shelf";
+import { PlanConflict, PlanExit, useSaveFeedback } from "./plan-exit";
 import { Copy } from "./copy";
 import { linkedGroups, type Source } from "./guest-plan";
 import s from "./planning.module.css";
@@ -52,6 +53,7 @@ function PublicTool({ tool, loading }: { tool: Tool; loading: boolean }) {
   const [values, setValues] = useState<Values>({});
   const Widget = widgets[tool];
   return <div className={s.sheet} data-tool={tool}>
+    <PlanExit dirty={!loading && Object.values(values).some(Boolean)}/>
     <div className={s.sync} data-nosnippet="">
       {loading ? <span role="status">Проверяем сохранённые данные…</span> : <>
         <span role="status">Работа без сохранения. При обновлении страницы изменения исчезнут.</span>
@@ -82,13 +84,9 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [conflict, setConflict] = useState<Saved | null>(null);
+  const { sheet: sheetRef, failed } = useSaveFeedback();
   const dirty = Boolean(owner && JSON.stringify(values) !== JSON.stringify(base.values));
-  useEffect(() => {
-    if (!dirty) return;
-    function warn(e: BeforeUnloadEvent) { e.preventDefault(); e.returnValue = true; }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  const [unwritten, setUnwritten] = useState(false);
 
   function change(next: Values) {
     setValues(next);
@@ -99,10 +97,16 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
       if (Object.keys(next).length) localStorage.setItem(localKey(tool), JSON.stringify(next));
       else localStorage.removeItem(localKey(tool));
       setBlocked(false);
-    } catch { setBlocked(true); }
+      setUnwritten(false);
+    } catch {
+      setBlocked(true);
+      setUnwritten(true);
+    }
   }
 
   async function persist() {
+    if (!owner || busy || conflict) return false;
+    setConfirm(false);
     setBusy(true);
     setNotice("");
     try {
@@ -125,6 +129,7 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
           setImported(false);
         }
         setNotice("Сохранено в кабинете");
+        return true;
       } else if ([401,403].includes(result.status)) {
         setNotice("Сеанс изменился. Войдите в исходный аккаунт в другой вкладке.");
       } else if ([400,413,422].includes(result.status)) {
@@ -132,13 +137,15 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
       } else throw new Error();
     } catch { setNotice("Не удалось сохранить. Проверьте соединение и повторите."); }
     finally { setBusy(false); }
+    return failed();
   }
 
   const Widget = widgets[tool];
   const count = owner ? guests : initial.guests;
-  return <div className={s.sheet} data-tool={tool}>
+  return <div ref={sheetRef} className={s.sheet} data-tool={tool}>
+    <PlanExit dirty={dirty || unwritten} saving={busy} conflict={!!conflict} save={owner ? persist : undefined}/>
     <div className={s.sync}>
-      <span role="status">{notice || (owner ? dirty ? "Есть несохранённые изменения" : base.revision ? "В личном кабинете" : "Можно сохранить в кабинете" :
+      <span role="status" tabIndex={-1} data-save-feedback={!conflict || undefined}>{notice || (owner ? dirty ? "Есть несохранённые изменения" : base.revision ? "В личном кабинете" : "Можно сохранить в кабинете" :
         blocked ? "Браузер не сохраняет изменения" : "Сохранение на этом устройстве")}</span>
       {owner ? <button className={s.action} disabled={busy || !!conflict || (!dirty && !!base.revision)}
         onClick={persist}>{!dirty && base.revision ? <Check size={16}/> : <Save size={16}/>}{busy ? "Сохраняем…" : !dirty && base.revision ? "Сохранено" : "Сохранить"}</button> :
@@ -149,11 +156,10 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
       <button disabled={busy} onClick={() => { change(initial.draft); setImported(true); setOffer(false); }}>Открыть черновик</button>
       <button onClick={() => setOffer(false)}>Пропустить</button>
     </div>}
-    {conflict && <div className={s.prompt} role="alert">
-      <p>В кабинете уже есть изменения: {planLabel(tool, conflict.values) || "данные сброшены"}. Выберите версию. Для замены сохраните ещё раз.</p>
+    {conflict && <PlanConflict tool={tool} values={values} saved={conflict.values}>
       <button onClick={() => { setBase(conflict); setImported(false); change(conflict.values); setConflict(null); }}>Открыть из кабинета</button>
       <button onClick={() => { setBase(conflict); setConflict(null); }}>Оставить мою</button>
-    </div>}
+    </PlanConflict>}
     <ResultLink tool={tool} values={values}/>
     <fieldset disabled={busy || !!conflict}>
       <div className={s.workspace}>
@@ -169,7 +175,7 @@ function Editor({ tool, owner, saved, guests }: {tool: Tool; owner: string; save
     <div className={s.storage}>
       <a href="/dashboard#planning">В личный кабинет <ArrowRight size={16}/></a>
       {confirm ? <div>
-        <button onClick={() => change({})}>Сбросить всё</button>
+        <button disabled={busy || !!conflict} onClick={() => change({})}>Сбросить всё</button>
         <button onClick={() => setConfirm(false)}>Отмена</button>
       </div> : <button disabled={busy || !!conflict} onClick={() => setConfirm(true)}>Сбросить</button>}
     </div>

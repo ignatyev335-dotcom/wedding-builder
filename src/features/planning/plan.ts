@@ -27,7 +27,7 @@ export function estimate(v: Values) {
     total: actual.total + reserve, balance: actual.balance - reserve };
 }
 
-const drinks = [
+export const drinks = [
   ["Вода", 250, 500], ["Сок или лимонад", 200, 1000], ["Игристое", 125, 750],
   ["Вино", 150, 750], ["Крепкие напитки", 50, 500],
 ] as const;

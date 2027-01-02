@@ -1,9 +1,10 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { Source } from "./guest-plan";
 import { GuestPreview } from "./guest-preview";
 import { planLabel, type Saved, type Values } from "./plan";
+import { PlanConflict, PlanExit, useSaveFeedback } from "./plan-exit";
 import { ProjectFields } from "./planner";
 import { readDraft } from "./planning-shelf";
 import { openPlan, projectKey, savePlan } from "./project-draft";
@@ -34,13 +35,8 @@ function Workspace({ project, source, account, cloud }: Props) {
   const [conflict, setConflict] = useState<Saved | null>(null);
   const [confirm, setConfirm] = useState(false);
   const [notice, setNotice] = useState("");
+  const { sheet: sheetRef, failed } = useSaveFeedback();
   const dirty = JSON.stringify(values) !== JSON.stringify(base?.values ?? {});
-  useEffect(() => {
-    if (!dirty) return;
-    function warn(e: BeforeUnloadEvent) { e.preventDefault(); e.returnValue = true; }
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
 
   function change(next: Values, message = "") {
     setValues(next);
@@ -49,7 +45,8 @@ function Workspace({ project, source, account, cloud }: Props) {
     setUndo(message ? values : null);
   }
   async function save() {
-    if (!base || conflict || saving) return;
+    if (!base || conflict || saving) return false;
+    setConfirm(false);
     if (cloud) {
       setSaving(true);
       try {
@@ -65,30 +62,35 @@ function Workspace({ project, source, account, cloud }: Props) {
           setBase({ values, revision: result.revision });
           setNotice("План сохранён в аккаунте");
           setUndo(null);
-          setConfirm(false);
+          return true;
         } else setNotice(result.error || "План не сохранён. Проверьте поля и попробуйте ещё раз.");
       } catch {
         setNotice("Не удалось сохранить план. Проверьте соединение и повторите.");
       } finally { setSaving(false); }
-      return;
+      return failed();
     }
     try {
       const saved = savePlan(localStorage, key, base, values);
       if (!saved) {
         setConflict(openPlan(localStorage, key));
-        return;
+        setNotice("");
+        return failed();
       }
       setBase(saved);
       setNotice("Сохранено в этом браузере");
       setUndo(null);
-      setConfirm(false);
-    } catch { setNotice("Не удалось сохранить. Проверьте доступ к памяти браузера."); }
+      return true;
+    } catch {
+      setNotice("Не удалось сохранить. Проверьте доступ к памяти браузера.");
+      return failed();
+    }
   }
 
   const saveButton = <button className={s.action} disabled={!base || !dirty || !!conflict || saving} onClick={save}>
     {saving ? "Сохраняем…" : "Сохранить план"}
   </button>;
-  return <div className={s.sheet} data-tool={tool} inert={saving} aria-busy={saving}>
+  return <div ref={sheetRef} className={s.sheet} data-tool={tool} inert={saving} aria-busy={saving}>
+    <PlanExit dirty={dirty} saving={saving} conflict={!!conflict} save={base ? save : undefined}/>
     <div className={s.sync}>
       <span>{cloud ? "План сохранится в вашем аккаунте отдельно от других расчётов." : base ? "План этого приглашения сохраняется только в этом браузере." :
         "Черновик недоступен. Изменения не сохранятся, скопируйте результат."}</span>
@@ -108,22 +110,25 @@ function Workspace({ project, source, account, cloud }: Props) {
           С устройства · {planLabel(tool, local)}
         </button>}
       </div>}
-    <GuestPreview source={source} values={values} apply={next => change(next, "Ответы применены. Проверьте расчёт и сохраните план.")}/>
-    {conflict && <div className={s.prompt} role="alert">
-      <p>План изменён на другом устройстве или в другой вкладке. Какую оставить?</p>
+    <fieldset disabled={!!conflict}>
+      <GuestPreview source={source} values={values} apply={next => change(next, "Ответы применены. Проверьте расчёт и сохраните план.")}/>
+    </fieldset>
+    {conflict && <PlanConflict tool={tool} source={source} values={values} saved={conflict.values}>
       <button onClick={() => { setBase(conflict); change(conflict.values); setConflict(null); }}>Открыть сохранённую</button>
       <button onClick={() => { setBase(conflict); setConflict(null); }}>Оставить мою и проверить</button>
-    </div>}
+    </PlanConflict>}
     <div className={s.sync}>
-      <span role="status">{notice || (dirty ? "Есть несохранённые изменения" : base?.revision ? "Открыт сохранённый план" : "Все поля можно изменить вручную")}</span>
-      {undo && <button className={k.control} onClick={() => change(undo)}>Отменить перенос</button>}
+      <span role="status" tabIndex={-1} data-save-feedback={!conflict || undefined}>{notice || (dirty ? "Есть несохранённые изменения" : base?.revision ? "Открыт сохранённый план" : "Все поля можно изменить вручную")}</span>
+      {undo && !conflict && <button className={k.control} onClick={() => change(undo)}>Отменить перенос</button>}
       {dirty && base && saveButton}
     </div>
-    <ProjectFields source={source} values={values} update={patch => change({ ...values, ...patch })}/>
+    <fieldset disabled={!!conflict}>
+      <ProjectFields source={source} values={values} update={patch => change({ ...values, ...patch })}/>
+    </fieldset>
     <div className={s.storage}>
       {base && dirty && saveButton}
       {confirm ? <div>
-        <button onClick={() => change({}, "План очищен. Для сброса сохраните изменения.")}>Очистить этот план</button>
+        <button disabled={!!conflict} onClick={() => change({}, "План очищен. Для сброса сохраните изменения.")}>Очистить этот план</button>
         <button onClick={() => setConfirm(false)}>Отмена</button>
       </div> : <button disabled={!!conflict || !Object.keys(values).length} onClick={() => setConfirm(true)}>Сбросить</button>}
     </div>

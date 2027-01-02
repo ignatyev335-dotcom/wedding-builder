@@ -68,7 +68,6 @@ export default async function ArticlePage(props: Props) {
   const words = [article.lead, ...article.sections.flatMap(section => [...section.paragraphs, section.example])]
     .join(" ").trim().split(/\s+/).length;
   return <article className={s.story}>
-    <CookieBanner publication={"/articles/" + article.slug} title={article.title}/>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd(schema) }} />
     <nav className={s.trail} aria-label="Статьи по теме">
       <Link prefetch={false} href="/articles"><ArrowLeft size={17} aria-hidden/> Все статьи</Link>
@@ -79,6 +78,7 @@ export default async function ArticlePage(props: Props) {
       <Headline title={article.title}/>
       <p>{article.lead}</p>
     </header>
+    <CookieBanner publication={"/articles/" + article.slug} title={article.title}/>
     <div className={s.prose}>
       {article.sections.map(({ title, paragraphs, example, photo }, index) => <Fragment key={index}>
         {title && <h2>{title}</h2>}
@@ -99,7 +99,7 @@ export default async function ArticlePage(props: Props) {
     </footer>
     <div className={s.end}>
       <Link prefetch={false} href="/create">Создать приглашение <ArrowRight size={17} aria-hidden/></Link>
-      {tool && <Link prefetch={false} href={"/tools/" + tool.slug}>{tool.title}</Link>}
+      {tool && <a href={"/tools/" + tool.slug}>{tool.title}</a>}
     </div>
     {next && <nav aria-label="Ещё по теме" className={s.more}>
       <div className={s.heading}>Читать <em>дальше</em></div>

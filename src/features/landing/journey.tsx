@@ -213,7 +213,7 @@ function Tools(){
       <Link className="under" href="/tools" prefetch={false}>Все инструменты <ArrowUpRight/></Link>
     </div>
     <div><div className="categories">{plans.map(([title],i)=><button key={title} aria-pressed={i===current} onClick={()=>select(i)}>{title}</button>)}</div>
-      {plans[current][1].map(([label,slug,Icon])=><Link key={slug} href={'/tools/'+slug} prefetch={false}><Icon/>{label}<ArrowUpRight/></Link>)}
+      {plans[current][1].map(([label,slug,Icon])=><a key={slug} href={'/tools/'+slug}><Icon/>{label}<ArrowUpRight/></a>)}
     </div>
   </section>
 }

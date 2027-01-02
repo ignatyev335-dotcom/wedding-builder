@@ -72,7 +72,6 @@ export async function generateMetadata({ searchParams }: PageProps) {
 export default async function ArticlesPage({ searchParams }: PageProps) {
   const { items, q, topic, topics, total, page, pages, pageLinks } = findArticles(journal, await searchParams);
   return <div className={s.index}>
-    {!q && !topic && <CookieBanner publication="/articles" title="Журнал"/>}
     <header className={s.mast}>
       <h1><Link href="/articles">Журнал</Link></h1>
       <form className={s.search} role="search" action="/articles" method="get" key={pageLinks[page - 1]?.href ?? JSON.stringify([q, topic])}>
@@ -88,6 +87,7 @@ export default async function ArticlesPage({ searchParams }: PageProps) {
         </div>
       </form>
     </header>
+    {!q && !topic && <CookieBanner publication="/articles" title="Журнал"/>}
     {(q || topic) && <div className={s.results} role="status">
       <span>{total ? "Найдено: " + total : "Ничего не нашли"}</span>
       <Link href="/articles">Сбросить фильтры</Link>
