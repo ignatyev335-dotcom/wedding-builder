@@ -30,13 +30,13 @@ export async function generateMetadata(props: Props) {
 type Story = typeof articles[number];
 type Photo = NonNullable<Story["image"]>;
 
-function Photograph({ photo, opening = false }: { photo: Photo; opening?: boolean }) {
+function Photograph({ photo }: { photo: Photo }) {
   // Contact sheets yield 370 or 498 px prints. Keep these near their native size.
   const small = photo.src.includes("/frames/") || /\/\d+\.webp$/.test(photo.src);
   return <figure className={small ? s.print : s.photo}>
     <div className={s.cover}>
-      <Image src={photo.src} alt={photo.alt} fill preload={opening}
-        sizes={small ? "(max-width:520px) 90vw, 460px" : "(max-width:1080px) 95vw, 980px"}/>
+      <Image src={photo.src} alt={photo.alt} fill
+        sizes={small ? "(max-width:554px) 90vw, 498px" : "(max-width:756px) 90vw, 680px"}/>
     </div>
     {photo.caption && <figcaption>{photo.caption}</figcaption>}
   </figure>;
@@ -65,7 +65,6 @@ export default async function ArticlePage(props: Props) {
   const { schema } = articleSearch(article);
   const [next, ...more] = relatedArticles(articles, article);
   const tool = tools.find(item => item.slug === article.tool);
-  const opener = article.sections.find(section => section.photo)?.photo;
   const words = [article.lead, ...article.sections.flatMap(section => [...section.paragraphs, section.example])]
     .join(" ").trim().split(/\s+/).length;
   return <article className={s.story}>
@@ -77,11 +76,8 @@ export default async function ArticlePage(props: Props) {
       <span>{Math.ceil(words / 180)} мин чтения</span>
     </nav>
     <header className={s.opening}>
-      <div>
-        <Headline title={article.title}/>
-        <p>{article.lead}</p>
-      </div>
-      {opener && <Photograph photo={opener} opening/>}
+      <Headline title={article.title}/>
+      <p>{article.lead}</p>
     </header>
     <div className={s.prose}>
       {article.sections.map(({ title, paragraphs, example, photo }, index) => <Fragment key={index}>
@@ -94,7 +90,7 @@ export default async function ArticlePage(props: Props) {
           <blockquote>{example}</blockquote>
           <Copy text={example}/>
         </div>}
-        {photo && photo !== opener && <Photograph photo={photo}/>}
+        {photo && <Photograph photo={photo}/>}
       </Fragment>)}
     </div>
     <footer className={s.credit} data-journal-credit="true">
