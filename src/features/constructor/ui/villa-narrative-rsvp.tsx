@@ -100,7 +100,7 @@ function ReplySheet({
         {reply.view === "form" ? (
           <RsvpQuestionnaire villa isPublic={isPublic} languageOverride={locale}
             personalizedGuest={reply.guest} fallbackErrorText={errorText}
-            onComplete={guest => switchTo({ view: "receipt", guest })} />
+            onComplete={(guest, state) => switchTo({ view: state === "sent" ? "receipt" : "form", guest })} />
         ) : (
           <RsvpSuccessActions villa walletAvailable={walletAvailable}
             magicToken={reply.guest.magicToken} slug={slug} language={locale}

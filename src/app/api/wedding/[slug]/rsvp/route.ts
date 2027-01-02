@@ -13,7 +13,10 @@ export async function POST(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   try {
-    const parsed = newReplySchema.safeParse(await parseRequest(request));
+    const body = await parseRequest(request);
+    // An older writer must reject the entire lookup envelope, not insert its contents.
+    const lookup = body !== null && typeof body === "object" && "lookup" in body;
+    const parsed = newReplySchema.safeParse(lookup ? body.lookup : body);
     if (!parsed.success) return privateJson({ error: "Проверьте имя и ответы в анкете." }, 400);
     const { slug } = await params;
     const access = await readPublicAccess(slug);
@@ -25,7 +28,7 @@ export async function POST(
     const id = responseKey(site.id, parsed.data.requestId);
     // PostgreSQL guarantees only one insert, even if a network retry reaches another worker.
     // The edit credential is independent of the client-generated idempotency key.
-    const { count } = await prisma.guest.createMany({
+    const { count } = lookup ? { count: 0 } : await prisma.guest.createMany({
       data: [{
         ...data,
         id, siteId: site.id, name: parsed.data.name, phone: "",
@@ -36,7 +39,7 @@ export async function POST(
     });
     const guest = await prisma.guest.findFirst({ where: { id, siteId: site.id }, select: responseFields });
     if (!guest || guest.name !== parsed.data.name || !isSameAnswer(guest, data)) {
-      return privateJson({ error: "Ответ уже изменился. Откройте свою ссылку, чтобы его проверить." }, 409);
+      return privateJson({ error: "Не удалось подтвердить первоначальный ответ. Уточните у пары, какой ответ сохранился." }, 409);
     }
     if (count) await notifyHost(site, guest);
     return privateJson({ guest: personalReceipt(guest) }, count ? 201 : 200);

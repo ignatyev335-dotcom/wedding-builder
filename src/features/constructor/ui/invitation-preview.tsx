@@ -152,9 +152,9 @@ export function InvitationPreview(options: PreviewOptions) {
       languageOverride={rehearsalLanguage}
       personalizedGuest={receipt ?? personalizedGuest}
       fallbackErrorText={platformContent.errorText}
-      onComplete={(guest: PersonalizedGuest) => {
+      onComplete={(guest, state) => {
         setReceipt(guest);
-        setReplyState("sent");
+        setReplyState(state);
       }}
     />
   );

@@ -38,6 +38,9 @@ const labels = {
     error: "Не получили подтверждение. Проверьте связь и отправьте ответ ещё раз.", edit: "Вернуться к анкете",
     stages: ["Участие", "Меню и напитки", "Дополнительные вопросы"],
     required: "Обязательно", missing: "Ответьте на вопрос:", chooseMeal: "Не выбрано",
+    changed: "Новые изменения не сохранены. Откройте прежний ответ, проверьте его и внесите изменения ещё раз.",
+    openSaved: "Открыть сохранённый ответ",
+    unavailable: "Не удалось сверить ответ. Уточните у пары, какой вариант сохранился.",
     demo: "Это предпросмотр. Ответ не отправлен.", conflict: "Анкета изменилась. Обновите страницу.",
   },
   EN: {
@@ -55,6 +58,8 @@ const labels = {
     error: "Couldn’t confirm your RSVP. Please try again.", edit: "Back to the RSVP",
     stages: ["Attendance", "Food and drinks", "Additional questions"],
     required: "Required", missing: "Please answer:", chooseMeal: "Not selected",
+    changed: "Your changes weren’t saved. You can reopen the response the couple received.",
+    openSaved: "Open saved response", unavailable: "Couldn’t verify this response. Please check with the couple.",
     demo: "Preview only. No response was sent.", conflict: "The RSVP has changed. Please refresh the page.",
   },
   ZH: {
@@ -71,6 +76,8 @@ const labels = {
     error: "无法确认是否已保存。请重试。", edit: "返回问卷",
     stages: ["出席", "餐饮", "其他问题"],
     required: "必填", missing: "请回答：", chooseMeal: "未选择",
+    changed: "更改未保存。您可以查看新人已收到的回复。",
+    openSaved: "查看已保存的回复", unavailable: "未能核实回复。请向新人确认。",
     demo: "仅供预览，未发送回复。", conflict: "问卷已更新，请刷新页面。",
   },
 } as const;
@@ -97,7 +104,7 @@ type Props = {
   fallbackErrorText: string;
   isPublic?: boolean;
   languageOverride?: LanguageCode;
-  onComplete: (guest: PersonalizedGuest) => void;
+  onComplete: (guest: PersonalizedGuest, state: "sent" | "editing") => void;
 };
 
 const replyTimeout = 15_000;
@@ -152,6 +159,10 @@ function Choice({ group, selected, label, onChoose, multiple, art }: {
 
 function guestPath(token: string) {
   return "/api/guests/" + encodeURIComponent(token);
+}
+
+function commonPath(slug: string) {
+  return "/api/wedding/" + encodeURIComponent(slug) + "/rsvp";
 }
 
 export function RsvpQuestionnaire(props: Props) {
@@ -210,10 +221,11 @@ export function RsvpQuestionnaire(props: Props) {
     </div>;
   }
   return <QuestionnaireForm key={token ?? "common"} {...props} focusOnMount={focusOnMount} isPublic={isPublic}
-    personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}} />;
+    personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}}
+    onReload={() => setAttempt((value) => value + 1)} />;
 }
 
-function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelection, couplePicker: CouplePicker, acceptArt, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelection, couplePicker: CouplePicker, acceptArt, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride, onReload }: Props & { saved: SavedAnswers; onReload: () => void }) {
   const storeLanguage = useWeddingStore((state) => state.language);
   const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
@@ -255,6 +267,9 @@ function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelecti
   const [error, setError] = useState("");
   const [invalidField, setInvalidField] = useState<string | null>(null);
   const [networkFailure, setNetworkFailure] = useState(false);
+  const [conflict, setConflict] = useState(false);
+  // Only this mounted form can look up an interrupted submission. Never persist its contents.
+  const unconfirmed = useRef<string[]>([]);
   const busy = useRef(false);
   const requestId = useRef<string | null>(null);
   const stepHeading = useRef<HTMLDivElement>(null);
@@ -311,6 +326,7 @@ function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelecti
   const isLastStep = currentStepIndex === visibleSteps.length - 1;
   const moveTo = (newIndex: number) => {
     setStep(visibleSteps[newIndex]);
+    setConflict(false);
     setInvalidField(null);
     setError("");
     revealResponse(stepHeading, "start");
@@ -340,8 +356,42 @@ function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelecti
     return value && (question.type !== "OPTIONS" || question.options.includes(value)) ? [[question.id, value]] : [];
   }));
 
+  async function restore() {
+    if (busy.current) return;
+    if (personalizedGuest) return onReload();
+    if (!slug) return;
+    busy.current = true;
+    setIsSaving(true);
+    setError("");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), replyTimeout);
+    try {
+      for (const body of unconfirmed.current) {
+        const response = await fetch(commonPath(slug), {
+          method: "POST", cache: "no-store", signal: controller.signal,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ lookup: JSON.parse(body) }),
+        });
+        if (response.status === 409) continue;
+        if (response.status === 400) continue;
+        if (!response.ok) throw new Error();
+        const result = await response.json() as { guest?: PersonalizedGuest };
+        if (!result.guest?.magicToken) throw new Error();
+        return onComplete(result.guest, "editing");
+      }
+      setConflict(false);
+      setError(c.unavailable);
+    } catch {
+      setError(c.loadError);
+    } finally {
+      window.clearTimeout(timeout);
+      busy.current = false;
+      setIsSaving(false);
+    }
+  }
+
   const submit = async () => {
-    if (!canContinue || busy.current) return;
+    if (!canContinue || busy.current || conflict) return;
     const answers = activeAnswers();
     const missing = !isDeclined && customQuestions.find(question => question.required && !Object.hasOwn(answers, question.id));
     if (missing) {
@@ -353,6 +403,7 @@ function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelecti
       return;
     }
     setError("");
+    setConflict(false);
     setInvalidField(null);
     if (villa) setNetworkFailure(false);
     if (!isPublic) {
@@ -364,45 +415,61 @@ function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelecti
     setIsSaving(true);
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), replyTimeout);
+    let body = "";
+    const rememberAttempt = () => {
+      if (personalizedGuest || !body || unconfirmed.current.includes(body)) return;
+      // Bound lookup work, but retain the first attempt through repeated outages.
+      const pending = unconfirmed.current;
+      if (pending.length >= 3) pending.splice(1, 1);
+      pending.push(body);
+    };
     try {
       if (!personalizedGuest && !slug) throw new Error(c.loadError);
       if (!personalizedGuest && !requestId.current) requestId.current = crypto.randomUUID();
       const url = personalizedGuest
         ? guestPath(personalizedGuest.magicToken)
-        : "/api/wedding/" + encodeURIComponent(slug ?? "") + "/rsvp";
+        : commonPath(slug ?? "");
+      body = JSON.stringify({
+        ...(personalizedGuest ? { revision: saved.revision } : { name: guestName.trim(), requestId: requestId.current, language }),
+        status, attendanceChoice: personalizedGuest?.isCouple ? attendanceChoice : null,
+        ...(!isDeclined && {
+          ...(rsvpQuestionSettings.plusOne && !personalizedGuest?.isCouple && {
+            hasPlusOne,
+            ...(hasPlusOne && plusOneName.trim() !== savedCompanion && { plusOneName: plusOneName.trim() }),
+          }),
+          ...(rsvpQuestionSettings.food && {
+            ...(primaryAttending && { foodPreference: menu.includes(foodPreference) ? foodPreference : null }),
+            ...(partnerAttending && { partnerFoodPreference: menu.includes(partnerFoodPreference) ? partnerFoodPreference : null }),
+          }),
+          ...(rsvpQuestionSettings.alcohol && { alcoholPreferences }),
+          ...(rsvpQuestionSettings.transport && { transportPreference }),
+          ...(rsvpQuestionSettings.music && { musicRequest: musicRequest.trim() }),
+          customAnswers: answers,
+          questionTitles: Object.fromEntries(customQuestions.map(({ id, title }) => [id, title])),
+        }),
+      });
       const response = await fetch(url, {
         method: personalizedGuest ? "PATCH" : "POST",
         signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
-        body: JSON.stringify({
-          ...(personalizedGuest ? { revision: saved.revision } : { name: guestName.trim(), requestId: requestId.current, language }),
-          status, attendanceChoice: personalizedGuest?.isCouple ? attendanceChoice : null,
-          ...(!isDeclined && {
-            ...(rsvpQuestionSettings.plusOne && !personalizedGuest?.isCouple && {
-              hasPlusOne,
-              ...(hasPlusOne && plusOneName.trim() !== savedCompanion && { plusOneName: plusOneName.trim() }),
-            }),
-            ...(rsvpQuestionSettings.food && {
-              ...(primaryAttending && { foodPreference: menu.includes(foodPreference) ? foodPreference : null }),
-              ...(partnerAttending && { partnerFoodPreference: menu.includes(partnerFoodPreference) ? partnerFoodPreference : null }),
-            }),
-            ...(rsvpQuestionSettings.alcohol && { alcoholPreferences }),
-            ...(rsvpQuestionSettings.transport && { transportPreference }),
-            ...(rsvpQuestionSettings.music && { musicRequest: musicRequest.trim() }),
-            customAnswers: answers,
-            questionTitles: Object.fromEntries(customQuestions.map(({ id, title }) => [id, title])),
-          }),
-        }),
+        body,
       });
       const result = await response.json().catch(() => null) as { guest?: PersonalizedGuest; error?: string } | null;
       if (!response.ok || !result?.guest?.magicToken) {
+        if (response.status === 409 && (personalizedGuest || unconfirmed.current.length)) {
+          setConflict(true);
+          setError(c.changed);
+          return;
+        }
+        if (response.ok || response.status >= 500) rememberAttempt();
         if (villa && response.status >= 500) setNetworkFailure(true);
         setError(language === "RU" ? result?.error || fallbackErrorText || c.error : response.status === 409 ? c.conflict : c.error);
         return;
       }
-      onComplete(result.guest);
+      onComplete(result.guest, "sent");
     } catch {
+      rememberAttempt();
       if (villa) setNetworkFailure(true);
       setError(c.error);
     } finally {
@@ -455,6 +522,16 @@ function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelecti
         }}>{c.edit}</button>}
       </div>
     );
+  }
+
+  if (conflict) {
+    return <div className={`rsvp-form rsvp-questionnaire ${s.form}`} data-rsvp-active={compactAttendance || undefined}
+      aria-busy={isSaving} onClick={(event) => event.stopPropagation()}>
+      <p className="rsvp-error" ref={sendError} tabIndex={-1} role="alert">{error || c.loading}</p>
+      <div className={`rsvp-navigation ${s.navigation}`}>
+        <button type="button" disabled={isSaving} onClick={() => void restore()}>{c.openSaved}</button>
+      </div>
+    </div>;
   }
 
   if (previewDone) {
@@ -724,6 +801,7 @@ function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelecti
         )}
       </div>
       {error && <p className="rsvp-error" ref={sendError} tabIndex={compactAttendance ? -1 : undefined} role="alert">{error}</p>}
+
     </div>
   );
 }

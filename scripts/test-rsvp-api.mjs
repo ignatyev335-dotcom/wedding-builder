@@ -102,6 +102,36 @@ test("published common form persists once and personal update reuses the same gu
   assert.equal((await submit({...answer,requestId:randomUUID()})).status,201);
   assert.equal(rows.size,2);
 });
+test("recovering a common receipt needs the original answers and can never recreate a removed guest", async () => {
+  const initial = rows.size;
+  const alerts = fixture.alerts;
+  const original = { ...answer, requestId: randomUUID() };
+  const lookup = (changes = {}) => submit({ lookup: { ...original, ...changes } });
+  const { newReplySchema } = await import("../src/app/api/guests/_lib/reply.ts");
+  assert.equal(newReplySchema.safeParse({ lookup: original }).success, false, "an older writer cannot insert a lookup");
+  assert.equal((await submit({ lookup: { ...original, requestId: "bad" } })).status, 400);
+  const missing = await lookup();
+  assert.equal(missing.status, 409);
+  assert.equal((await missing.json()).guest, undefined);
+  assert.equal(rows.size, initial);
+  assert.equal(fixture.alerts, alerts);
+
+  const { guest } = await (await submit(original)).json();
+  for (const changes of [{ name: "Ольга" }, { status: "DECLINED" }, { requestId: randomUUID() }]) {
+    const response = await lookup(changes);
+    assert.equal(response.status, 409);
+    assert.equal((await response.json()).guest, undefined);
+  }
+  const recovered = await lookup();
+  assert.equal(recovered.status, 200);
+  assert.deepEqual((await recovered.json()).guest, guest);
+  assert.equal(rows.size, initial + 1);
+  rows.delete(guest.id);
+  assert.equal((await lookup()).status, 409);
+  assert.equal(rows.size, initial);
+  assert.equal(fixture.alerts, alerts + 1);
+});
+
 test("drafts, archived sites, hidden forms and locked invitations do not accept responses",async () => {
   const initial = rows.size;
   for (const status of ["DRAFT","ARCHIVED"]) {

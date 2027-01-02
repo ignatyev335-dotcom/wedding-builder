@@ -221,6 +221,25 @@ try {
   await visibleResult(guest,".rsvp-questionnaire [data-rsvp-step-heading]");
   await next(form).click();
   assert.equal(await meals.inputValue(),risotto,"editing reloads the attending partner's meal");
+  // A second tab changes this personal RSVP while the first one is editing.
+  const second=await visitor(320);
+  const parallel=await opened(second,personalUrl.pathname+personalUrl.search);
+  await parallel.getByRole("button",{name:"В этот раз не сможем",exact:true}).click();
+  await send(parallel).click();
+  await visibleResult(second,'.rsvp-success [role="status"]');
+  await meals.selectOption("Паста");
+  await next(form).click();
+  await send(form).click();
+  await visibleResult(guest,'.rsvp-questionnaire [role="alert"]');
+  const reopen=form.getByRole("button",{name:"Открыть сохранённый ответ"});
+  await reopen.click();
+  await visibleResult(guest,".rsvp-questionnaire [data-rsvp-step-heading]");
+  assert.equal(await form.getByRole("progressbar").getAttribute("aria-valuemax"),"1");
+  const latest=(await call(owner,"GET",api+"/guests",undefined,200)).guests;
+  assert.equal(latest.length,1);
+  assert.equal(latest[0].status,"DECLINED","a stale tab cannot overwrite a more recent reply");
+  await second.close();
+
   const refusal=await visitor(320);
   await refusal.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:undefined}));
   const common=await opened(refusal,"/wedding/"+site.slug);
@@ -247,8 +266,41 @@ try {
   await declined.getByRole("button",{name:"Добавить ещё гостя"}).click();
   await visibleResult(refusal,".rsvp-questionnaire [data-rsvp-step-heading]");
   assert.equal(await common.getByRole("textbox",{name:"Ваше имя"}).inputValue(),"");
+  // A committed response was lost on a common link. The user corrects a field
+  // before retrying and has never seen the private URL.
+  let lost = false;
+  const statuses = [];
+  await refusal.route("**/api/wedding/*/rsvp", async route => {
+    const response = await route.fetch();
+    statuses.push(response.status());
+    if (lost) return route.fulfill({ response });
+    lost = true;
+    return route.abort("failed");
+  });
+  const name = common.getByRole("textbox",{ name:"Ваше имя" });
+  await name.fill("Денис");
+  await common.getByRole("button",{name:"Не смогу",exact:true}).click();
+  await send(common).click();
+  await visibleResult(refusal,'.rsvp-questionnaire [role="alert"]');
+  await name.fill("Денис Иванов");
+  await send(common).click();
+  const restore = common.getByRole("button", { name: "Открыть сохранённый ответ" });
+  await restore.waitFor();
+  assert.equal(await send(common).count(),0,"the stale form cannot be submitted again");
+  await visibleResult(refusal,'.rsvp-questionnaire [role="alert"]');
+  assert.match(await common.getByRole("alert").innerText(),/изменения не сохранены/i);
+  await restore.click();
+  await visibleResult(refusal,".rsvp-questionnaire [data-rsvp-step-heading]");
+  await common.getByText("Денис",{ exact: true }).waitFor();
+  assert.equal(await name.count(),0);
+  assert.deepEqual(statuses,[201,409,200]);
+  assert.equal(new URL(refusal.url()).search,"");
+  const after = (await call(owner,"GET",api+"/guests",undefined,200)).guests;
+  assert.equal(after.length,3);
+  assert.equal(after.filter(g => g.name === "Денис" && g.status === "DECLINED").length,1);
+  assert.equal(after.filter(g => g.name === "Денис Иванов").length,0);
   assert.deepEqual(errors,[]);
-  console.log("PASS flexible RSVP: settings and read-only rehearsal, custom menu, question order, required answer, couple RSVP with interrupted confirmation, editing and immediate refusal.");
+  console.log("PASS flexible RSVP: settings and read-only rehearsal, custom menu, question order, required answer, couple RSVP with interrupted confirmation, personal conflict, common link recovery and immediate refusal.");
 } finally {
   await browser.close();
 }
