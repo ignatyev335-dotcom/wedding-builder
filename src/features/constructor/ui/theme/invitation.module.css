@@ -301,6 +301,44 @@
   .invitation :global(.scroll-reveal) { opacity: 1 !important; filter: none !important; transform: none !important; }
 }
 
+/* A server-rendered headline cannot measure the chosen typeface yet.
+   Give each name the width of its actual frame until Names fits the glyphs. */
+.publicSurface[data-catalogue] [data-vowly-block="HERO"] [data-unmeasured] {
+  container-type:inline-size;
+  & > span:not(:nth-child(2)) {
+    font-size:min(1em, var(--name-room, 153cqi) / var(--signature-length));
+  }
+}
+.publicSurface[data-catalogue] {
+  & :is([data-edition="duet"], [data-edition="hydrangea"], [data-edition="table"]) { --name-room:182cqi }
+  & [data-lab] [data-unmeasured] {
+    --name-room:196cqi;
+    & > span:not(:nth-child(2)) { letter-spacing:-.051em }
+    & > span:nth-child(2) { font-size:min(.77em, 151cqi / var(--signature-length)) }
+  }
+  & [data-edition="lilac"] [data-unmeasured] {
+    & > span:not(:nth-child(2)) { letter-spacing:-.036em }
+    & > span:nth-child(2) { font-size:max(min(.48em, 73cqi / var(--signature-length)), min(16px,6cqi)) }
+  }
+  & [data-artwork="record"], & [data-edition="bloom"] { --name-room:105cqi }
+  & [data-edition="party"] [data-unmeasured] {
+    --name-room:116cqi;
+    & > span:nth-child(2) { font-size:min(.62em, 72cqi / var(--signature-length)) }
+  }
+}
+
+/* No blank screen without JS. If the bundle fails, reveal the introduction
+   in CSS instead of waiting indefinitely for the scroll listener. */
+@media screen and (scripting:enabled) and (prefers-reduced-motion:no-preference) {
+  .publicSurface[data-await-scroll] [data-vowly-block="WELCOME"]:not(:target, :focus-within, :has(:target)) {
+    animation:firstLetter .42s 1.6s backwards;
+  }
+}
+@keyframes firstLetter {
+  from { opacity:0 }
+  to { opacity:1 }
+}
+
 /* The public controls sit inside the invitation; they never cover the demo toolbar. */
 .publicSurface[data-public-theme] {
   position: relative;

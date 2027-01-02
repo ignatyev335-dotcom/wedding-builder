@@ -11,7 +11,7 @@ import { isUniversalDesign } from "@/features/constructor/lib/design-editions";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { getInvitationDesignStyle } from "@/features/constructor/lib/design-theme-style";
 import { InvitationPreview } from "@/features/constructor/ui/invitation-preview";
-import { rendererFor } from "@/invitations/registry";
+import { isCatalogueEdition, rendererFor } from "@/invitations/registry";
 import { VillaNarrativeOpening } from "./villa-narrative-invitation";
 import invitationStyle from "./theme/invitation.module.css";
 import { InvitationCover, isCoverTheme } from "@/features/constructor/ui/theme/invitation-cover";
@@ -29,9 +29,19 @@ export function PublicInvitation({
   const [ready, setReady] = useState(false);
   const initialHeroId = useId();
   const rootRef = useRef<HTMLElement>(null);
+  const visibleWelcome = useRef<HTMLElement | null>(null);
+  const renderer = rendererFor(initialData);
+  const catalogue = initialData.currentTheme === "EDITORIAL" && isCatalogueEdition(initialData.photoComposer?.edition);
+  const continuous = ["vow","table","windows","kiss","lake","bloom","luna"].includes(renderer);
   useEffect(() => {
     initialize(initialData);
-    const frame = window.requestAnimationFrame(() => setReady(true));
+    const frame = window.requestAnimationFrame(() => {
+      // The CSS fallback may have shown the introduction on a slow connection.
+      const welcome = rootRef.current?.querySelector<HTMLElement>(':scope[data-await-scroll] [data-vowly-block="WELCOME"]');
+      visibleWelcome.current = welcome && welcome.getBoundingClientRect().top < window.innerHeight
+        && Number(getComputedStyle(welcome).opacity) > 0 ? welcome : null;
+      setReady(true);
+    });
     return () => window.cancelAnimationFrame(frame);
   }, [initialData, initialize]);
 
@@ -50,8 +60,15 @@ export function PublicInvitation({
 
     // These editions share a continuous painted edge. Reveal their content in place,
     // before the reader reaches it, without lifting the whole sheet off the previous one.
-    const continuous = ["vow","table","windows","kiss","lake","bloom","luna"].includes(edition?.getAttribute("data-edition") || "");
     const pending = new Set(chapters);
+    if (visibleWelcome.current) pending.delete(visibleWelcome.current);
+    // Don't blank what a reader reached while the scripts were still downloading.
+    if (catalogue && window.scrollY > 0) {
+      for (const scene of pending) {
+        if (scene.getBoundingClientRect().top < window.innerHeight) pending.delete(scene);
+      }
+    }
+    if (!pending.size) return;
     const last = chapters[chapters.length - 1];
     const moving = new Map<HTMLElement, { elapsed: number; duration: number }>();
     let frame = 0;
@@ -150,9 +167,8 @@ export function PublicInvitation({
       pending.forEach(finish);
       moving.forEach((_, scene) => finish(scene));
     };
-  }, [initialData, ready]);
+  }, [catalogue, continuous, initialData, ready]);
 
-  const renderer = rendererFor(initialData);
   const afterCover = (initialData.currentTheme === "VILLA_TOSCANA" || initialData.currentTheme === "FIREBIRD") && initialData.postWeddingMode
     ? initialData.postWeddingHeroImage : null;
   const initialCover = coverSources(afterCover ? {
@@ -168,11 +184,14 @@ export function PublicInvitation({
         initialData.currentTheme === "EDITORIAL" ? initialData.photoComposer : undefined)}
       ref={rootRef}
       data-public-theme={initialData.currentTheme}
+      data-catalogue={catalogue || undefined}
+      data-await-scroll={catalogue && !continuous && !ready || undefined}
       data-firebird-demo={initialData.currentTheme === "FIREBIRD" && initialData.siteId === "quiz-draft" || undefined}
       data-invitation-ready={ready ? "true" : "false"}
     >
-      {ready || ["book","album","vow","table","windows","kiss","lake","bloom","luna"].includes(renderer) ? (
-        <InvitationPreview initial={ready ? undefined : initialData} motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
+      {ready || catalogue || renderer === "book" || renderer === "album" ? (
+        <InvitationPreview initial={ready ? undefined : initialData} deferReply={catalogue && !ready}
+          motionCover allowVillaIntro={initialData.siteId !== "quiz-draft" || initialData.slug === "villa-toscana-demo"}
           isPublic={initialData.siteId !== "quiz-draft"} personalizedGuest={personalizedGuest} walletAvailable={walletAvailable} />
       ) : initialData.currentTheme === "VILLA_TOSCANA" ? (
         <VillaNarrativeOpening data={initialData} language="RU" id={initialHeroId}

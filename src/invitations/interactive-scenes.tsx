@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { useGalleryFrame } from "./gallery-frame";
 import type { Layout } from "./kadr/layout";
 import { designLayers } from "./layout-layers";
@@ -27,6 +27,7 @@ export function Names({s,couple:[first,second],layer,fluid=false}:{
     let raf=0, width=0;
     function fit(){
       if(!el?.isConnected || !el.clientWidth)return;
+      el.removeAttribute("data-unmeasured");
       el.style.removeProperty("font-size");
       const max=Math.max(1,...Array.from(el.children,n=>n.scrollWidth));
       const ratio=el.clientWidth*.96/max;
@@ -47,7 +48,11 @@ export function Names({s,couple:[first,second],layer,fluid=false}:{
     document.fonts.ready.then(fit);
     return ()=>{observer.disconnect();cancelAnimationFrame(raf)};
   },[first,second,fluid]);
-  return <span className={s.names} ref={box} {...layer}>
+  // Wider glyphs matter before the font can be measured, especially in short names.
+  const length = Math.max(1,...[first,second].map(name=>
+    name.length + (name.match(/[ЖШЩЮМФЫЪДW]/gi)?.length ?? 0) * .22));
+  return <span className={s.names} ref={box} {...layer} data-unmeasured=""
+    style={{...layer?.style,"--signature-length":length} as CSSProperties}>
     {first && <span>{first}</span>}{first && second && <span className={s.and}>и</span>}{second && <span>{second}</span>}
   </span>;
 }

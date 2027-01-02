@@ -66,6 +66,11 @@ export function editionForSlug(slug:string) {
   if(isCanvas(slug)) return slug;
   return (Object.keys(fixedEditions) as (keyof typeof fixedEditions)[]).find(key=>fixedEditions[key]===slug) ?? "DUET";
 }
+// Saved aliases, free canvases and retired designs keep their original presentation.
+export function isCatalogueEdition(edition?: string): edition is keyof typeof fixedEditions {
+  return !!edition && Object.hasOwn(fixedEditions, edition) && !archivedDesign(fixedSlug(edition));
+}
+
 const portraitTools = ["templates","cover"] as const;
 export const fullTools = ["templates","cover","date","decor","music"] as const;
 export const releases = {

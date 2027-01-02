@@ -4,7 +4,57 @@ import { chromium } from "playwright";
 const origin = new URL(process.argv[2] ?? "http://127.0.0.1:3100");
 assert.ok(origin.protocol === "http:" && ["127.0.0.1", "localhost"].includes(origin.hostname));
 const browser = await chromium.launch({ executablePath: process.env.VOWLY_CHROMIUM_PATH });
+
+async function firstPaint(slug, width, scripts, scroll = true) {
+  const page = await browser.newPage({
+    baseURL: origin.href, viewport: { width, height: 844 }, javaScriptEnabled: scripts, reducedMotion: "no-preference",
+  });
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  try {
+    page.setDefaultTimeout(9500);
+    const errors = [];
+    page.on("pageerror", e => errors.push(e.name));
+    if (scripts) {
+      await page.addInitScript(() => localStorage.setItem("parazovet-analytics-v2", "no"));
+      await page.route("**/*", async r => {
+        if (r.request().resourceType() === "script") await gate;
+        return r.continue();
+      });
+    }
+    await page.goto("/demo/" + slug, { waitUntil: "commit", timeout: 60000 });
+    const hero = page.locator('[data-invitation-ready=false] [data-vowly-block=HERO]');
+    await hero.waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok((await hero.boundingBox()).height > 180, slug + ": blank first paint");
+    assert.equal(await hero.locator("h1").evaluate(h => h.scrollWidth <= h.clientWidth + 2), true, slug);
+    const welcome = page.locator("[data-vowly-block=WELCOME]");
+    const opacity = () => welcome.evaluate(el => getComputedStyle(el).opacity);
+    if (!scripts) {
+      assert.equal(await opacity(), "1");
+      assert.ok(await page.locator("[data-vowly-block=MAP] a").count());
+      assert.ok(await page.locator("[data-vowly-block=COORDINATOR]").isVisible());
+      return;
+    }
+    const original = await hero.elementHandle();
+    assert.equal(await opacity(), "0", "the next chapter flashed before hydration");
+    // A stalled script must not strand the reader or hide a chapter they reached.
+    if (scroll) await welcome.scrollIntoViewIfNeeded();
+    else assert.ok((await welcome.boundingBox()).y < 844, "expected a short cover");
+    await page.waitForFunction(() => getComputedStyle(document.querySelector("[data-vowly-block=WELCOME]")).opacity === "1");
+    release();
+    await page.locator("[data-invitation-ready=true]").waitFor();
+    assert.ok(await original.evaluate(el => el.isConnected), "cover was replaced during hydration");
+    assert.equal(await opacity(), "1", "visible chapter disappeared on hydration");
+    assert.deepEqual(errors, []);
+  } finally { release(); await page.close(); }
+}
+
 try {
+  await firstPaint("more-na-dvoih", 390, false);
+  await firstPaint("svadebnaya-vecherinka", 390, true, false);
+  await firstPaint("svadebnaya-vecherinka", 320, true);
+  await firstPaint("oranzhereya", 1440, true);
   for (const [width, height, slug, action] of [
     [390, 844, "gorko", "Горько!"],
     [320, 568, "do-luny-i-obratno", "Открыть приглашение"],

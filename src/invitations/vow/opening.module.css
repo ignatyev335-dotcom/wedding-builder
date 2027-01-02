@@ -54,10 +54,6 @@
 }
 .his blockquote { font-size:min(7cqw,calc(.036 * var(--view))) }
 .his figcaption,.hers figcaption { font:400 min(10cqw,calc(.053 * var(--view)))/1.25 var(--hand); margin-top:.26em }
-@container invite (width < 760px) {
-  .opening[data-edit=false]:not(:has([data-still])) .his { top:max(13%,76px); transform:translateX(-50%) }
-  .opening[data-edit=false]:not(:has([data-still])) .hers { top:auto; bottom:14%; transform:translateX(-50%) }
-}
 .skip {
   position:absolute; right:5%; top:calc(16px + env(safe-area-inset-top));
   display:grid; place-items:center; min-height:44px; padding:0 16px;
@@ -87,7 +83,11 @@
   margin-top:1.05em; max-width:28em; text-align:left; text-wrap:pretty; line-height:1.55;
   font-size:clamp(19px,5cqw,24px); overflow-wrap:anywhere;
 }
-@media(prefers-reduced-motion:no-preference) {
+@media (prefers-reduced-motion:no-preference) and (not (scripting:none)) {
+  @container invite (width < 760px) {
+    .opening[data-edit=false] .his { top:max(13%,76px); transform:translateX(-50%) }
+    .opening[data-edit=false] .hers { top:auto; bottom:14%; transform:translateX(-50%) }
+  }
   .opening[data-edit=false]:is([data-count="2"],[data-count="3"]) .hero { height:calc(var(--view) * (1 + var(--hold))) }
   .opening[data-edit=false][data-count="2"] { --hold:1.04 }
   .opening[data-edit=false][data-count="3"] { --hold:1.72 }
@@ -139,25 +139,39 @@
   .letter[data-long] p { font-size:clamp(21px,2.32cqw,25px) }
   .letter h2 { font-size:clamp(46px,6cqw,78px) }
 }
-/* With no motion (or when arranging chapters) keep every frame and every line reachable. */
-
-@media(prefers-reduced-motion:reduce) {
-
+/* Static readers see the complete sequence even before scripts load. */
+@media (prefers-reduced-motion:reduce), (scripting:none) {
   .opening .hint { display:none }
   .opening .hero { height:auto }
+  .opening[data-edit=false]:is([data-count="2"],[data-count="3"]) .frame {
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    padding:clamp(72px,10cqw,100px) 5% 52px; gap:32px;
+    & :is(.heading,.hers,.his,.photos) {
+      position:relative; inset:auto; transform:none; opacity:1; text-shadow:none; color:var(--ink);
+      width:100%;
+    }
+    & .shade { display:none }
+    & .photos { display:flex; justify-content:center; gap:4%; order:1; max-width:790px }
+    & .print {
+      position:relative; inset:auto; opacity:1; transform:none; width:29%; height:auto; aspect-ratio:.57;
+      background:#fffaf2; padding:.65%; box-shadow:0 6px 16px #2615002c
+    }
+    & :is(.hers,.his) { order:2 }
+  }
 }
-.opening:is([data-edit=true],:has([data-still])):is([data-count="2"],[data-count="3"]) .frame {
+/* The editing surface is static independently of the visitor's preference. */
+.opening[data-edit=true]:is([data-count="2"],[data-count="3"]) .frame {
   display:flex; flex-direction:column; align-items:center; justify-content:center; padding:78px 5% 52px; gap:32px;
 }
-.opening:is([data-edit=true],:has([data-still])):is([data-count="2"],[data-count="3"]) :is(.heading,.hers,.his,.photos) {
+.opening[data-edit=true]:is([data-count="2"],[data-count="3"]) :is(.heading,.hers,.his,.photos) {
   position:relative; inset:auto; transform:none; opacity:1; text-shadow:none; color:var(--ink);
 }
-.opening:is([data-edit=true],:has([data-still])):is([data-count="2"],[data-count="3"]) :is(.shade,.hint) {display:none}
-.opening:is([data-edit=true],:has([data-still])) .photos:has(> :nth-child(2)) {
+.opening[data-edit=true]:is([data-count="2"],[data-count="3"]) :is(.shade,.hint) {display:none}
+.opening[data-edit=true] .photos:has(> :nth-child(2)) {
   display:flex;align-items:center;justify-content:center;gap:4%;width:100%;order:1;
 }
-.opening:is([data-edit=true],:has([data-still])) .photos .print:not(:only-child) {
+.opening[data-edit=true] .photos .print:not(:only-child) {
   position:relative;inset:auto;opacity:1;transform:none;width:29%;height:auto;aspect-ratio:.57;
   background:#fffaf2;padding:.65%;box-shadow:0 6px 16px #2615002c
 }
-.opening:is([data-edit=true],:has([data-still])) :is(.hers,.his){order:2}
+.opening[data-edit=true] :is(.hers,.his){order:2}

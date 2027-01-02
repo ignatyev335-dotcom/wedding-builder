@@ -45,6 +45,8 @@ export type PreviewOptions = {
   sectionControl?: (block: EditableBlock) => ReactNode;
   coverPreviewFeed?: CoverPreviewFeed;
   initial?: WeddingBuilderData;
+  /** A public form reads its questions from the browser store only after initialization. */
+  deferReply?: boolean;
 };
 
 export function InvitationPreview(options: PreviewOptions) {
@@ -112,7 +114,9 @@ export function InvitationPreview(options: PreviewOptions) {
     : renderer === "vow"
     ? <VowEnvelope names={[edition.partnerOneName, edition.partnerTwoName]} /> : null;
   const attendance = language === "RU" && isEditorialRenderer(renderer) ? attendanceDefaults(edition.photoComposer?.edition) : undefined;
-  const reply = !isRsvpOpen && !inlineRsvp(renderer) ? (
+  const reply = options.deferReply ? (
+    <noscript>Чтобы отправить ответ, включите JavaScript или свяжитесь с парой.</noscript>
+  ) : !isRsvpOpen && !inlineRsvp(renderer) ? (
     <button
       type="button"
       onClick={(event) => {

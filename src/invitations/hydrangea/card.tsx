@@ -17,7 +17,7 @@ export function GardenEdge({device}:{device?:"mobile"|"desktop"}) {
 // Use a conservative width until Names can measure the actual font in the browser.
 export function GardenNames({couple,layer}:{couple:[string,string];layer?:HTMLAttributes<HTMLSpanElement>}) {
   const length=Math.max(1,...couple.map(name=>name.length));
-  const fontSize=`min(var(--signature),${145/length}cqw)`;
+  const fontSize=`min(var(--signature),${190/length}cqw)`;
   return <Names fluid s={s} couple={couple} layer={{...layer,style:{...layer?.style,fontSize}}}/>;
 }
 

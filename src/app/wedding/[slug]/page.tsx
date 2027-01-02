@@ -5,6 +5,7 @@ import { cache } from "react";
 
 import { PublicInvitation } from "@/features/constructor/ui/public-invitation";
 import { afterWedding } from "@/features/constructor/ui/theme/invitation-time";
+import { isCatalogueEdition } from "@/invitations/registry";
 import { supportsGuestLetters } from "@/invitations/presets";
 import { readPersonalLetter } from "@/features/guests/server/personal-letter";
 import { cardMetadata, weddingCard } from "@/features/wedding/server/og/card";
@@ -96,9 +97,11 @@ export default async function WeddingPage({ params, searchParams }: Props) {
 
   // Only request the letter for an unlocked supported welcome, using the published
   // chapter flags and the same transition as the invitation itself.
+  const switched = invitation.postWeddingAutoEnabled && afterWedding(invitation.weddingDate);
+  const catalogue = invitation.currentTheme === "EDITORIAL" && isCatalogueEdition(invitation.photoComposer?.edition);
   const withLetter = invitation.currentTheme === "EDITORIAL" && supportsGuestLetters(invitation.photoComposer?.edition)
     && invitation.platformContent.greetingEnabled && !invitation.hiddenBlocks?.includes("WELCOME")
-    && !invitation.postWeddingMode && !(invitation.postWeddingAutoEnabled && afterWedding(invitation.weddingDate));
+    && !invitation.postWeddingMode && !switched;
   const guest = await readGuest(site.id, query.guest, withLetter);
   if (guest === undefined) notFound();
 
@@ -110,7 +113,8 @@ export default async function WeddingPage({ params, searchParams }: Props) {
       initialData={{
         ...invitation, slug, language: "RU",
         ...(invitation.currentTheme === "VILLA_TOSCANA" && invitation.postWeddingAutoEnabled
-          ? {postWeddingMode: afterWedding(invitation.weddingDate)} : {}),
+          ? {postWeddingMode: switched} : {}),
+        ...(catalogue && switched ? {postWeddingMode: true} : {}),
       }}
       personalizedGuest={guest ? {
         id: guest.id, name: guest.name, status: guest.status, salutation: guest.salutation,

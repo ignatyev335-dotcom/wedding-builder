@@ -99,7 +99,9 @@ for (const edition of editions) test(`personal ${edition} letters never enter sh
     { platformContent: { greetingEnabled: false } }, { postWeddingMode: true }, { postWeddingAutoEnabled: true },
   ]) {
     site.publishedSnapshot.invitation = { ...invitation, ...override };
-    assert.equal((await view("first")).personalizedGuest.personalLetter, undefined);
+    const first = await view("first");
+    assert.equal(first.personalizedGuest.personalLetter, undefined);
+    if (override.postWeddingAutoEnabled) assert.equal(first.initialData.postWeddingMode, true);
   }
   site.publishedSnapshot.invitation = invitation;
   site.status = "DRAFT";

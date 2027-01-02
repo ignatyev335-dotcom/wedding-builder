@@ -1,5 +1,5 @@
 import type { CoupleAttendanceCode, LanguageCode, RsvpLabelKey, WeddingBuilderData } from "@/entities/wedding/model";
-import { archivedDesign, editionForSlug, fixedSlug, isCanvas } from "@/invitations/registry";
+import { isCatalogueEdition } from "@/invitations/registry";
 
 export const weddingQuestion = "Придёте на свадьбу?";
 
@@ -15,8 +15,7 @@ export const coupleInstructions = {
 
 // A blank instruction is intentional when the four choices already say who is coming.
 export function attendanceDefaults(edition?: string) {
-  const slug = fixedSlug(edition);
-  if (!edition || !slug || archivedDesign(slug) || isCanvas(slug) || editionForSlug(slug) !== edition) return undefined;
+  if (!isCatalogueEdition(edition)) return undefined;
   const couple = Object.hasOwn(coupleInstructions, edition)
     ? coupleInstructions[edition as keyof typeof coupleInstructions] : "";
   return { attendance: weddingQuestion, couple };

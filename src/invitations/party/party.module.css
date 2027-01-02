@@ -46,6 +46,7 @@
   font-size:.62em;line-height:.77;letter-spacing:0;color:transparent;
   background:url(/invitations/party/union.webp) center/auto 85% no-repeat
 }
+.page .names .and{min-height:min(20px,7cqw)}
 @media (forced-colors:active){.names .and{color:CanvasText;background:none}}
 .label{font-size:4cqw;padding:1em 0 0}
 .card{height:100%}

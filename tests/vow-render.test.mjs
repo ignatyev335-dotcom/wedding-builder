@@ -60,6 +60,29 @@ function chapter(html, code) {
   return contents;
 }
 
+test("public links start with the actual chapters, photos and greeting, not a catalogue thumbnail", async () => {
+  const { PublicInvitation } = await import("@/features/constructor/ui/public-invitation");
+  const guest = { name: "Наталья", salutation: "Наташа, привет!", personalLetter: "Мы очень ждём тебя!", magicToken: "test-guest" };
+  const page = (initialData, personalizedGuest = null) => {
+    setDraft({ ...owner, partnerOneName: "Чужой черновик" });
+    return renderToStaticMarkup(createElement(PublicInvitation, { initialData, personalizedGuest }));
+  };
+  for (const design of selectableEditorialThemes) {
+    const data = { ...showcase(design), siteId: "published", postWeddingAutoEnabled: false };
+    const first = page(data, guest);
+    const ready = render(data, { personalizedGuest: guest });
+    assert.deepEqual(blocks(first), blocks(ready), design.slug);
+    assert.deepEqual(images(chapter(first,"HERO")), images(chapter(ready,"HERO")), design.slug);
+    assert.ok(chapter(first, "WELCOME").includes(guest.personalLetter), design.slug);
+    assert.doesNotMatch(first, /Чужой черновик|test-guest/);
+    const shared = page(data);
+    assert.ok(!shared.includes(guest.personalLetter), design.slug);
+    const thanks = page(showcase(design, {}, true));
+    assert.deepEqual(blocks(thanks), ["POST_WEDDING"], design.slug);
+    assert.doesNotMatch(thanks, /rsvp-form/);
+  }
+});
+
 test("VOW demo opens with all guest chapters and keeps contact actions illustrative", () => {
   const html = render({ ...demo, coordinatorPhone: owner.coordinatorPhone });
   assert.match(html, /data-edition="vow"/);

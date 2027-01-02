@@ -43,12 +43,10 @@ function usePrints(count: number, captions: boolean, joined: boolean, edit: bool
       if (key === last) return;
       last = key;
       if (still.matches) {
-        node.setAttribute("data-still","");
         for (const el of [...prints,names,bride,groom,hint]) el?.removeAttribute("style");
         frame.style.removeProperty("--shade");
         return;
       }
-      node.removeAttribute("data-still");
       const a = fade(.05,.24,p);
       const b = fade(captions ? .35 : .18, captions ? .565 : .44,p);
       const c = fade(count === 2 ? .14 : captions ? .653 : .57, count === 2 ? .77 : .89,p);
@@ -94,7 +92,6 @@ function usePrints(count: number, captions: boolean, joined: boolean, edit: bool
     window.addEventListener("scroll",queue,{capture:true, passive:true});
     still.addEventListener("change",queue);
     return () => {
-      node.removeAttribute("data-still");
       observer.disconnect();
       window.removeEventListener("scroll",queue,true);
       still.removeEventListener("change",queue);
