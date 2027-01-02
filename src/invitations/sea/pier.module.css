@@ -220,7 +220,8 @@
 .invite .answers :global(.rsvp-navigation) button:last-child{max-width:none;width:100%;margin:0 auto}
 .answers :global(.rsvp-navigation) button:disabled{opacity:.6}
 .answers :global(.rsvp-progress) i:global(.is-active){background:var(--red)}
-.invite .form .answers :global(.rsvp-navigation) button:last-child{background:var(--red);color:#fffaf0;margin-top:1em}
+.invite .form .answers :global(.rsvp-navigation) button:last-child{background:var(--red);color:#fffaf0;font-size:clamp(15px,3.8cqw,17px)}
+.invite .form .answers :global(.rsvp-navigation) button:only-child{margin-top:1em}
 .invite .form .answers :global(.rsvp-navigation) button:last-child:hover{background:#8c241b}
 
 .end{padding:15% 6% 22%;background:linear-gradient(#f1e9d8,#fff4db 48%,#ffd1a0)}

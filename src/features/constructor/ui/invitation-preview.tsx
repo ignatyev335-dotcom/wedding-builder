@@ -77,7 +77,7 @@ export function InvitationPreview(options: PreviewOptions) {
   const [now, setNow] = useState(() => options.initial ? 0 : Date.now());
   const [isRsvpOpen, setIsRsvpOpen] = useState(Boolean(rehearsalLanguage || personalizedGuest ||
     (edition.siteId === "quiz-draft" && demoRsvpOpen(edition.photoComposer?.edition))));
-  const [isRsvpSent, setIsRsvpSent] = useState(false);
+  const [replyState, setReplyState] = useState<"initial" | "editing" | "sent">("initial");
 
   useEffect(() => {
     const tick = () => setNow(Date.now());
@@ -118,29 +118,31 @@ export function InvitationPreview(options: PreviewOptions) {
       onClick={(event) => {
         event.stopPropagation();
         setIsRsvpOpen(true);
-        setIsRsvpSent(false);
+        setReplyState("editing");
       }}
     >
       {(language === "RU" && platformContent.primaryButtonText) || t.confirm}
     </button>
-  ) : isRsvpSent && receipt ? (
+  ) : replyState === "sent" && receipt ? (
     <>
       {receiptArt(receipt.status === "ACCEPTED")}
       <RsvpSuccessActions
+        compactAttendance={!!attendance}
         walletAvailable={walletAvailable}
         magicToken={receipt.magicToken}
         slug={slug}
         language={language}
         attending={receipt.status === "ACCEPTED"}
-        onEdit={() => setIsRsvpSent(false)}
+        onEdit={() => setReplyState("editing")}
         onAnother={personalizedGuest ? undefined : () => {
           setReceipt(null);
-          setIsRsvpSent(false);
+          setReplyState("editing");
         }}
       />
     </>
   ) : (
     <RsvpQuestionnaire
+      focusOnMount={replyState === "editing"}
       compactAttendance={!!attendance}
       couplePicker={renderer === "luna" ? LunaGuests : renderer === "bloom" ? BloomGuests : renderer === "lake" ? LakeGuests : renderer === "kiss" ? KissSeats : renderer === "windows" ? WindowsSeats : renderer === "table" ? TableSeats : renderer === "vow" ? VowPlaces : undefined}
       acceptArt={renderer === "windows" ? <WindowsLight/> : undefined}
@@ -152,7 +154,7 @@ export function InvitationPreview(options: PreviewOptions) {
       fallbackErrorText={platformContent.errorText}
       onComplete={(guest: PersonalizedGuest) => {
         setReceipt(guest);
-        setIsRsvpSent(true);
+        setReplyState("sent");
       }}
     />
   );

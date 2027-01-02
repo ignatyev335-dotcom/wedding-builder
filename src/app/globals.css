@@ -2874,7 +2874,7 @@ a {
 
 .rsvp-form label > span {
   color: var(--theme-muted);
-  font-size: 0.54rem;
+  font-size: var(--question-caption-size, 0.54rem);
   font-weight: 750;
 }
 
@@ -3040,7 +3040,7 @@ a {
 
 .rsvp-partner-menu > strong {
   font-family: var(--theme-display), Georgia, serif;
-  font-size: 0.82rem;
+  font-size: var(--question-caption-size, 0.82rem);
   font-weight: 600;
 }
 
@@ -3121,6 +3121,78 @@ a {
 
 .rsvp-success p {
   margin: 0;
+}
+
+/* Receipts stay on the invitation's own paper, including the dark editions. */
+.rsvp-success:where([data-rsvp-confirmation]) {
+  grid-template-columns: minmax(0, 1fr);
+  width: min(100%, 460px);
+  margin: clamp(14px, 3vw, 24px) auto 0;
+  gap: 12px;
+  padding: 0;
+  background: none;
+  border-radius: 0;
+  text-align: center;
+  hyphens: none;
+}
+
+[data-rsvp-confirmation] > [role=status] {
+  display: grid;
+  gap: 4px;
+  outline: none;
+}
+
+[data-rsvp-confirmation] .rsvp-success-tools {
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0 auto;
+  padding: 14px 0 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+  border-radius: 0;
+  background: none;
+}
+
+[data-rsvp-confirmation] .rsvp-success-tools > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 204px), 1fr));
+}
+
+[data-rsvp-confirmation] p,
+[data-rsvp-confirmation] .rsvp-success-tools > p {
+  font-size: 1rem;
+  line-height: 1.45;
+  text-wrap: pretty;
+  hyphens: none;
+}
+
+[data-rsvp-confirmation] :is(button, a) {
+  display: inline-flex;
+  min-height: 46px;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 12px;
+  font-size: 1rem;
+  line-height: 1.32;
+  color: inherit;
+  background: transparent;
+  border: 1px solid color-mix(in srgb, currentColor 34%, transparent);
+  border-radius: 12px;
+  text-wrap: balance;
+  hyphens: none;
+}
+
+[data-rsvp-confirmation] :is(button, a) svg { flex: none; }
+[data-rsvp-confirmation] :is(button, a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+[data-rsvp-confirmation] input[readonly] {
+  min-width: 0;
+  font-size: 1rem;
+  color: #242323;
+  background: white;
 }
 
 @media (min-width: 768px) {

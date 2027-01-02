@@ -2,6 +2,14 @@
 .required { font-family: "Vowly UI", Arial, sans-serif; font-size: .77em; font-weight: 500; }
 .form, .form :is(fieldset, label, button, select, input) { min-width: 0; }
 .form { overflow-wrap: anywhere; }
+.form[data-rsvp-active] { --question-caption-size: 1rem; }
+.form:where([data-rsvp-active]) :global(.rsvp-options):where(:not(:global(.rsvp-transport))) {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(154px, (100% - 14px) / 2)), 1fr));
+}
+.form[data-rsvp-active] :global(.rsvp-options) button { hyphens: none; text-wrap: balance; }
+.form[data-rsvp-active] .required { font-size: .875rem; }
+.form[data-rsvp-active] :global(.rsvp-error) { font-size: 1rem; line-height: 1.45; }
+.form[data-rsvp-active] [aria-invalid=true] { outline: 2px solid currentColor; outline-offset: 3px; }
 .form :global(.rsvp-progress).progress { grid-template-columns: none; grid-auto-columns: minmax(0, 1fr); grid-auto-flow: column; }
 .form :global(.rsvp-status) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .form :is(:global(.rsvp-options), :global(.rsvp-couple-attendance), :global(.rsvp-status)) button {
@@ -17,3 +25,65 @@
   display: flex; align-items: flex-start; gap: 8px; justify-content: center;
 }
 .receipt svg { flex: none; }
+.navigation {
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+}
+.navigation button {
+  min-height: 46px;
+  hyphens: none;
+  text-wrap: balance;
+}
+.navigation button:first-child:not(:last-child) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+.navigation button:last-child:not(:only-child) { min-width: min(100%, 10.5em); }
+.navigation svg { flex: none; }
+.form :global(.rsvp-error) { hyphens: none; text-wrap: pretty; }
+.form > :is([role=alert], [data-rsvp-step-heading]),
+.receipt > [role=status] { scroll-margin-block: 18px; outline: none; }
+
+/* The native picker stays clickable across the entire wrapped caption. */
+.form label > .selection {
+  position: relative;
+  display: grid;
+  min-height: 48px;
+  min-width: 0;
+  align-items: center;
+  padding: 10px 32px 10px 12px;
+  border: 1px solid color-mix(in srgb, currentColor 38%, transparent);
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 4%, transparent);
+  color: inherit;
+  font: inherit;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+.selection::after {
+  content: "";
+  position: absolute;
+  right: 14px;
+  top: calc(50% - 6px);
+  width: 9px;
+  aspect-ratio: 1;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.selection > span { min-width: 0; overflow-wrap: anywhere; pointer-events: none; }
+.form .selection select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.form [data-rsvp-selection]:has(:focus-visible, [aria-invalid=true]) {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+@media (forced-colors: active) {
+  .form label > .selection { border: 0; padding: 0; }
+  .form .selection select { position: static; opacity: 1; }
+  .selection::after, .selection > span { display: none; }
+}

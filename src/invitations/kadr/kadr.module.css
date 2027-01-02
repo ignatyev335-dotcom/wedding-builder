@@ -205,6 +205,9 @@
 .chapter .reply{position:relative;width:min(100%,580px);margin:1em auto;padding:clamp(36px,6cqw,60px) clamp(16px,5cqw,48px);background:#162b97 var(--grain);border:1px dashed #e2ffc5a6;box-shadow:4px 5px var(--mint),9px 16px 21px #03054366}
 .reply:before{content:"";position:absolute;inset:-1.6em 30% auto;height:3.1em;background:url(/invitations/kadr/tape.webp) center/contain no-repeat;transform:rotate(-6deg);pointer-events:none}
 .reply{--theme-muted:var(--mint);--theme-accent:var(--mint);--theme-text:white}
+.reply :global(.rsvp-partner-menu){min-width:0;background:#0a1a6540;border:1px solid #ffffff96;border-radius:0}
+.reply :global(.rsvp-partner-menu)>strong{color:var(--mint);font:700 1rem/1.35 var(--theme-body)}
+.reply :global(.rsvp-partner-menu)>button{color:white;border:1px solid #ffffff96}
 .reply :global(.rsvp-form){width:100%;max-width:none;padding:0;background:transparent;box-shadow:none;border:0;margin:0;color:white}
 .reply :global(.rsvp-step){min-width:0}
 .reply :global(.rsvp-form) :is(span,small,p,label,legend,fieldset){color:white}

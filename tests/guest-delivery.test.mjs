@@ -61,10 +61,25 @@ test("A common RSVP offers a private correction link on acceptance and decline, 
     assert.match(markup, /Добавить ещё гостя/);
     assert.ok(!markup.includes("?guest="));
     assert.equal(markup.includes("Google Calendar"), attending);
+    assert.doesNotMatch(markup,/Apple Wallet/);
     if (!attending) assert.ok(!markup.includes(props.magicToken));
   }
   const link = canonicalInvitationLink("https://example.test", props.slug, props.magicToken);
   assert.equal(link, "https://example.test/wedding/first-site?guest=private-token");
+});
+
+test("Wallet is offered only for accepted invitations when a signer is available", () => {
+  for (const villa of [true,false]) {
+    for (const attending of [true,false]) {
+      for (const walletAvailable of [false,true]) {
+        const markup=renderToStaticMarkup(createElement(RsvpSuccessActions, {
+          magicToken:"private-token", language:"RU", onEdit() {}, villa, attending, walletAvailable,
+        }));
+        assert.equal(markup.includes("Apple Wallet"),attending && walletAvailable);
+        assert.equal(markup.includes("Google Calendar"),attending);
+      }
+    }
+  }
 });
 
 test("Personal links edit the existing invitation only; success controls respect the chosen language", () => {

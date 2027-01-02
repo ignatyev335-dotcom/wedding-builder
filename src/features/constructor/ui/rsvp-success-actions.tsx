@@ -1,16 +1,17 @@
 "use client";
 
 import { CalendarPlus, LoaderCircle, WalletCards } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import type { LanguageCode } from "@/entities/wedding/model";
+import { revealResponse } from "@/features/constructor/lib/reveal-response";
 import { canonicalInvitationLink } from "@/features/guests/guest-tools";
 
 const copy = {
   RU: {
-    confirmation: "Подтверждение", declined: "Спасибо, что сообщили о своём решении.",
-    saved: "Ответ сохранён", thanks: "Спасибо! Молодожёны получили ваш ответ.",
-    hint: "Чтобы изменить ответ позже, сохраните личную ссылку. Не пересылайте её другим.",
+    confirmation: "Подтверждение", declined: "Спасибо, что дали знать.",
+    saved: "Ответ сохранён", thanks: "Спасибо! Мы получили ваш ответ.",
+    hint: "По личной ссылке можно изменить ответ. Сохраните её только для себя.",
     copyLink: "Скопировать личную ссылку", copied: "Ссылка скопирована",
     manual: "Скопируйте личную ссылку вручную", edit: "Изменить ответ", another: "Добавить ещё гостя",
     saveDate: "Сохраните дату свадьбы", calendar: "Добавить в календарь",
@@ -36,6 +37,7 @@ const copy = {
 
 type Props = {
   villa?: boolean;
+  compactAttendance?: boolean;
   walletAvailable?: boolean;
   magicToken: string;
   slug?: string;
@@ -45,10 +47,16 @@ type Props = {
   onAnother?: () => void;
 };
 
-export function RsvpSuccessActions({ villa, walletAvailable, magicToken, slug, language, attending, onEdit, onAnother }: Props) {
+export function RsvpSuccessActions({ villa, compactAttendance, walletAvailable, magicToken, slug, language, attending, onEdit, onAnother }: Props) {
   const t = copy[language];
   const [copied, setCopied] = useState(false);
   const [manualLink, setManualLink] = useState("");
+
+  const notice = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (compactAttendance) return revealResponse(notice, "center");
+  }, [compactAttendance]);
 
   // The common URL has no way to recover this answer after reload. Only copy
   // on request: no storage, history rewrite, analytics or third-party share URL.
@@ -66,11 +74,11 @@ export function RsvpSuccessActions({ villa, walletAvailable, magicToken, slug, l
   }
 
   return (
-    <div className="rsvp-success">
-      <div role="status">
+    <div className="rsvp-success" data-rsvp-confirmation={compactAttendance || undefined}>
+      <div role="status" ref={notice} tabIndex={compactAttendance ? -1 : undefined}>
         {villa && <span data-villa-caption="">{t.confirmation}</span>}
         <strong>{t.saved}</strong>
-        <p>{villa && !attending ? t.declined : t.thanks}</p>
+        <p>{(villa || compactAttendance) && !attending ? t.declined : t.thanks}</p>
       </div>
       {onAnother && slug && (
         <div className="rsvp-success-tools">
@@ -87,7 +95,7 @@ export function RsvpSuccessActions({ villa, walletAvailable, magicToken, slug, l
           )}
         </div>
       )}
-      {attending && <CalendarActions magicToken={magicToken} language={language} walletAvailable={!villa || walletAvailable} />}
+      {attending && <CalendarActions magicToken={magicToken} language={language} walletAvailable={walletAvailable} />}
       <button type="button" onClick={onEdit}>{t.edit}</button>
       {onAnother && <button type="button" onClick={onAnother}>{t.another}</button>}
     </div>

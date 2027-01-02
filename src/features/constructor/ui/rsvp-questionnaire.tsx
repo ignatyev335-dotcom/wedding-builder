@@ -15,6 +15,7 @@ import {
   type TransportPreferenceCode,
 } from "@/entities/wedding/model";
 import { mealOptions, rsvpText, visibleRsvpQuestions } from "@/entities/wedding/questionnaire";
+import { revealResponse } from "@/features/constructor/lib/reveal-response";
 import { useWeddingStore } from "@/features/constructor/model/wedding-store";
 import { coupleCopy, coupleOptions } from "@/invitations/attendance";
 import { weddingCopy } from "@/features/wedding/lib/wedding-copy";
@@ -34,7 +35,7 @@ const labels = {
     other: "Дополнительный вопрос", choose: "Выберите вариант", answer: "Ваш ответ", and: "и",
     loading: "Загружаем анкету…", reload: "Повторить", step: "Шаг", of: "из",
     loadError: "Не удалось открыть анкету. Проверьте соединение и ссылку.",
-    error: "Не удалось подтвердить сохранение. Попробуйте ещё раз.", edit: "Вернуться к анкете",
+    error: "Не получили подтверждение. Проверьте связь и отправьте ответ ещё раз.", edit: "Вернуться к анкете",
     stages: ["Участие", "Меню и напитки", "Дополнительные вопросы"],
     required: "Обязательно", missing: "Ответьте на вопрос:", chooseMeal: "Не выбрано",
     demo: "Это предпросмотр. Ответ не отправлен.", conflict: "Анкета изменилась. Обновите страницу.",
@@ -80,6 +81,7 @@ const travelLabelKeys = { TRANSFER: "transfer", OWN_CAR: "ownCar", SELF: "self" 
 type Props = {
   villa?: boolean;
   compactAttendance?: boolean;
+  focusOnMount?: boolean;
   /** Decorative content inside the usual affirmative choice for single and open invitations. */
   acceptArt?: ReactNode;
   couplePicker?: ComponentType<{
@@ -97,6 +99,8 @@ type Props = {
   languageOverride?: LanguageCode;
   onComplete: (guest: PersonalizedGuest) => void;
 };
+
+const replyTimeout = 15_000;
 
 type SavedAnswers = Partial<Pick<GuestResponse,
   "status" | "hasPlusOne" | "plusOneName" | "foodPreference" | "partnerFoodPreference" |
@@ -161,23 +165,39 @@ export function RsvpQuestionnaire(props: Props) {
     token: string; attempt: number; reply: { guest: PersonalizedGuest; answers: SavedAnswers } | null;
   } | null>(null);
 
+  const loadError = useRef<HTMLParagraphElement>(null);
+  const focusOnMount = props.focusOnMount || attempt > 0;
   useEffect(() => {
     if (!token) return;
+    let disposed = false;
     const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), replyTimeout);
     async function readAnswers(key: string) {
       try {
         const response = await fetch(guestPath(key), { cache: "no-store", signal: controller.signal });
         if (!response.ok) throw new Error();
         const reply = await response.json() as { guest: PersonalizedGuest; answers: SavedAnswers };
         if (reply.guest?.magicToken !== key || !reply.answers?.revision) throw new Error();
-        if (!controller.signal.aborted) setLoaded({ token: key, reply, attempt });
+        if (!disposed) setLoaded({ token: key, reply, attempt });
       } catch {
-        if (!controller.signal.aborted) setLoaded({ token: key, reply: null, attempt });
+        if (!disposed) setLoaded({ token: key, reply: null, attempt });
+      } finally {
+        window.clearTimeout(timeout);
       }
     }
     void readAnswers(token);
-    return () => controller.abort();
+    return () => {
+      disposed = true;
+      window.clearTimeout(timeout);
+      controller.abort();
+    };
   }, [token, attempt]);
+
+  useEffect(() => {
+    if (props.compactAttendance && focusOnMount && loaded?.attempt === attempt && !loaded.reply) {
+      return revealResponse(loadError, "center");
+    }
+  }, [props.compactAttendance, focusOnMount, loaded, attempt]);
 
   if (token && (loaded?.token !== token || loaded.attempt !== attempt)) {
     return <p role="status">{c.loading}</p>;
@@ -185,15 +205,15 @@ export function RsvpQuestionnaire(props: Props) {
   const reply = token ? loaded?.reply : null;
   if (isPublic && props.personalizedGuest && !reply) {
     return <div className="rsvp-form">
-      <p className="rsvp-error" role="alert">{c.loadError}</p>
+      <p className="rsvp-error" ref={loadError} tabIndex={props.compactAttendance ? -1 : undefined} role="alert">{c.loadError}</p>
       <button type="button" onClick={() => setAttempt((value) => value + 1)}>{c.reload}</button>
     </div>;
   }
-  return <QuestionnaireForm key={token ?? "common"} {...props} isPublic={isPublic}
+  return <QuestionnaireForm key={token ?? "common"} {...props} focusOnMount={focusOnMount} isPublic={isPublic}
     personalizedGuest={reply?.guest ?? props.personalizedGuest} saved={reply?.answers ?? {}} />;
 }
 
-function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePicker: CouplePicker, acceptArt, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
+function QuestionnaireForm({ villa, compactAttendance, focusOnMount, wrapSelection, couplePicker: CouplePicker, acceptArt, previewArt, personalizedGuest, fallbackErrorText, isPublic, onComplete, saved, languageOverride }: Props & { saved: SavedAnswers }) {
   const storeLanguage = useWeddingStore((state) => state.language);
   const language = languageOverride ?? storeLanguage;
   const folk = useWeddingStore((state) => state.currentTheme === "FOLK");
@@ -238,6 +258,19 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
   const busy = useRef(false);
   const requestId = useRef<string | null>(null);
   const stepHeading = useRef<HTMLDivElement>(null);
+  const previewNotice = useRef<HTMLParagraphElement>(null);
+  const sendError = useRef<HTMLParagraphElement>(null);
+
+  useEffect(() => {
+    if (!compactAttendance) return;
+    if (previewDone) return revealResponse(previewNotice, "center");
+    if (focusOnMount) return revealResponse(stepHeading, "start");
+  }, [compactAttendance, focusOnMount, previewDone]);
+
+  useEffect(() => {
+    if (compactAttendance && error) return revealResponse(sendError, "center");
+  }, [compactAttendance, error]);
+
   const questionPrefix = useId() + "-answer-";
   const groupName = (key: string) => villa ? questionPrefix + key : undefined;
   const errorId = useId();
@@ -278,19 +311,9 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
   const isLastStep = currentStepIndex === visibleSteps.length - 1;
   const moveTo = (newIndex: number) => {
     setStep(visibleSteps[newIndex]);
-    if (villa) setInvalidField(null);
+    setInvalidField(null);
     setError("");
-    requestAnimationFrame(() => {
-      const node = stepHeading.current;
-      if (!node) return;
-      node.focus({ preventScroll: true });
-      // The next group can be much taller than the last. Keep its header
-      // visible when a guest advances from a button at the bottom of the sheet.
-      const bounds = node.getBoundingClientRect();
-      if (bounds.top < 56 || bounds.bottom > window.innerHeight - 24) {
-        node.scrollIntoView({ block: "start", behavior: "instant" });
-      }
-    });
+    revealResponse(stepHeading, "start");
   };
   const goNext = () => moveTo(Math.min(currentStepIndex + 1, visibleSteps.length - 1));
   const goBack = () => moveTo(Math.max(currentStepIndex - 1, 0));
@@ -322,7 +345,7 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
     const answers = activeAnswers();
     const missing = !isDeclined && customQuestions.find(question => question.required && !Object.hasOwn(answers, question.id));
     if (missing) {
-      if (villa) {
+      if (villa || compactAttendance) {
         setError("");
         setInvalidField("custom:" + missing.id);
       } else setError(c.missing + " " + missing.title);
@@ -330,10 +353,8 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
       return;
     }
     setError("");
-    if (villa) {
-      setInvalidField(null);
-      setNetworkFailure(false);
-    }
+    setInvalidField(null);
+    if (villa) setNetworkFailure(false);
     if (!isPublic) {
       setPreviewDone(true);
       return;
@@ -341,7 +362,8 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
 
     busy.current = true;
     setIsSaving(true);
-    setError("");
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), replyTimeout);
     try {
       if (!personalizedGuest && !slug) throw new Error(c.loadError);
       if (!personalizedGuest && !requestId.current) requestId.current = crypto.randomUUID();
@@ -350,6 +372,7 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
         : "/api/wedding/" + encodeURIComponent(slug ?? "") + "/rsvp";
       const response = await fetch(url, {
         method: personalizedGuest ? "PATCH" : "POST",
+        signal: controller.signal,
         headers: { "Content-Type": "application/json" },
         cache: "no-store",
         body: JSON.stringify({
@@ -383,6 +406,7 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
       if (villa) setNetworkFailure(true);
       setError(c.error);
     } finally {
+      window.clearTimeout(timeout);
       busy.current = false;
       setIsSaving(false);
     }
@@ -391,7 +415,11 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
   // Native selects crop long labels to one line. Keep the actual control,
   // focus, and picker; editions can wrap the selected value on narrow paper.
   function displayChoice(caption: string, select: ReactElement) {
-    if (wrapSelection) return <span data-rsvp-selection="">{select}<span aria-hidden="true">{caption}</span></span>;
+    if (wrapSelection || compactAttendance) {
+      return <span data-rsvp-selection="" className={wrapSelection ? undefined : s.selection}>
+        {select}<span aria-hidden="true">{caption}</span>
+      </span>;
+    }
     return villa ? <span data-villa-select="">{select}<span aria-hidden="true">{caption}</span></span> : select;
   }
 
@@ -432,8 +460,11 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
   if (previewDone) {
     return <div className={`rsvp-form ${s.receipt}`} onClick={(event) => event.stopPropagation()}>
       {typeof previewArt === "function" ? previewArt(!isDeclined) : previewArt}
-      <p role="status"><Check size={18} aria-hidden />{c.demo}</p>
-      <button type="button" onClick={() => setPreviewDone(false)}>{c.edit}</button>
+      <p role="status" ref={previewNotice} tabIndex={compactAttendance ? -1 : undefined}><Check size={18} aria-hidden />{c.demo}</p>
+      <button type="button" onClick={() => {
+        setPreviewDone(false);
+        if (compactAttendance && !focusOnMount) revealResponse(stepHeading, "start");
+      }}>{c.edit}</button>
     </div>;
   }
 
@@ -448,7 +479,7 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
   );
 
   return (
-    <div className={`rsvp-form rsvp-questionnaire ${s.form}`} aria-busy={isSaving} inert={isSaving}
+    <div className={`rsvp-form rsvp-questionnaire ${s.form}`} data-rsvp-active={compactAttendance || undefined} aria-busy={isSaving} inert={isSaving}
       onClick={(event) => event.stopPropagation()}
       onKeyDown={villa ? (event) => {
         if (event.key !== "Enter" || event.nativeEvent.isComposing || !(event.target instanceof HTMLInputElement)) return;
@@ -660,13 +691,15 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
                   }}
                 />
               )}
-              {fieldError("custom:" + question.id, question.type === "OPTIONS" ? v.requiredOption : v.requiredAnswer)}
+              {fieldError("custom:" + question.id, compactAttendance
+                ? c.missing + " " + question.title
+                : question.type === "OPTIONS" ? v.requiredOption : v.requiredAnswer)}
             </label>
           ))}
         </div>
       )}
 
-      <div className="rsvp-navigation">
+      <div className={compactAttendance ? `rsvp-navigation ${s.navigation}` : "rsvp-navigation"}>
         {currentStepIndex > 0 && (
           <button type="button" onClick={goBack}>
             <ChevronLeft size={14} /> {t.back}
@@ -690,7 +723,7 @@ function QuestionnaireForm({ villa, compactAttendance, wrapSelection, couplePick
           </button>
         )}
       </div>
-      {error && <p className="rsvp-error" role="alert">{error}</p>}
+      {error && <p className="rsvp-error" ref={sendError} tabIndex={compactAttendance ? -1 : undefined} role="alert">{error}</p>}
     </div>
   );
 }

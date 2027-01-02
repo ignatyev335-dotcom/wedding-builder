@@ -146,6 +146,7 @@
 .page .map h3{margin:.92em auto 0;max-width:19ch}
 .page .map p{margin-top:.72em}
 .page .map a,.page .open,.page .thanks summary,.page .answers :global(.rsvp-navigation) button:last-child{border-radius:100px;background:#1a1717;display:flex;align-items:center;justify-content:center;width:fit-content;gap:10px;font:540 clamp(14px,3.8cqw,17px)/1.25 Labnorm;min-height:54px;padding:13px 22px;letter-spacing:-.024em;color:#fffaf5;margin:1.5em auto 0}
+.page .answers :global(.rsvp-navigation) button:last-child:not(:only-child){margin-block:0}
 .page .transfer{padding:7% 5% 9%}
 .page .stub{background:#ffe5d9;box-shadow:var(--shadow);transform:rotate(1.7deg);position:relative;max-width:840px;margin:auto;border-radius:5px}
 .page .stub:before{content:'';position:absolute;inset:6px;border:1.5px solid #d62b1b8c;pointer-events:none}

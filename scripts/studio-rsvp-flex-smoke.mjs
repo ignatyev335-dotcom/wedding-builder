@@ -39,6 +39,16 @@ async function opened(page,url) {
   await form.waitFor();
   return form;
 }
+async function visibleResult(page, selector) {
+  // Assert before clicking: Playwright would scroll an offscreen control into view.
+  await page.waitForFunction(selector => {
+    const node = document.querySelector(selector);
+    if (!node || document.activeElement !== node) return false;
+    const rect = node.getBoundingClientRect();
+    return rect.top >= -1 && rect.bottom <= innerHeight+1;
+  }, selector);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1));
+}
 async function screenshot(page,label) {
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth+1),label+" overflow");
   if(screenshots) await page.screenshot({path:screenshots+"/"+label+".png",fullPage:true});
@@ -90,7 +100,8 @@ try {
   await switchNamed(owner,"Выбор блюда").click();
   assert.equal(await owner.getByRole("textbox",{name:"Формулировка вопроса"}).inputValue(),"Что вам подать на ужин?");
   await owner.getByText("Варианты меню",{exact:true}).click();
-  await owner.getByRole("textbox",{name:"Блюда для гостей"}).fill("Паста\nРизотто");
+  const risotto="Ризотто с лесными грибами, выдержанным сыром и маслом из трав";
+  await owner.getByRole("textbox",{name:"Блюда для гостей"}).fill("Паста\n"+risotto);
   await owner.getByRole("button",{name:"Применить меню"}).click();
   const add=owner.getByRole("button",{name:"Добавить вопрос",exact:true});
   await add.click();
@@ -141,7 +152,7 @@ try {
       && draft.customQuestions?.[0]?.required && draft.customQuestions[0].title==="Нужен ли стул?";
   },api);
   const saved=await call(owner,"GET",api,undefined,200);
-  assert.deepEqual(saved.rsvpQuestionSettings.mealOptions,["Паста","Ризотто"]);
+  assert.deepEqual(saved.rsvpQuestionSettings.mealOptions,["Паста",risotto]);
   const invited=await call(owner,"POST",api+"/guests",{name:"Иван",partnerName:"Мила",isCouple:true},201);
   assert.equal((await call(owner,"GET",api+"/guests",undefined,200)).guests.length,1,"owner preview did not submit");
   await call(owner,"PATCH",api,{status:"PUBLISHED"},200);
@@ -157,30 +168,61 @@ try {
   const meals=form.getByRole("combobox",{name:"Что вам подать на ужин?"});
   assert.equal(await meals.count(),1,"only the attending member receives the meal question");
   assert.equal(await meals.inputValue(),"","no meal is silently assigned");
-  await meals.selectOption("Ризотто");
+  await meals.selectOption(risotto);
+  assert.ok(await meals.evaluate(field=>{
+    const caption=field.parentElement.querySelector('[aria-hidden="true"]');
+    return caption?.textContent===field.value && caption.offsetHeight>36 &&
+      caption.scrollWidth<=caption.clientWidth+1;
+  }),"a long menu choice is readable after the native picker closes");
   assert.equal(await form.getByRole("textbox",{name:"Аллергии и ограничения"}).count(),0);
   await next(form).click();
   await form.getByRole("button",{name:"Назад",exact:true}).click();
-  assert.equal(await meals.inputValue(),"Ризотто");
+  assert.equal(await meals.inputValue(),risotto);
   await next(form).click();
   assert.equal(await form.getByRole("button",{name:"Нужен трансфер"}).count(),0);
   await send(form).click();
   assert.match(await form.getByRole("alert").innerText(),/Нужен ли стул/);
   const chair=form.getByRole("combobox",{name:/Нужен ли стул/});
-  assert.ok(await chair.evaluate(el=>document.activeElement===el));
+  assert.ok(await chair.evaluate(el=>document.activeElement===el && el.getAttribute("aria-invalid")==="true"
+    && document.getElementById(el.getAttribute("aria-describedby"))?.getAttribute("role")==="alert"));
   await chair.selectOption("Да");
+  assert.equal(await form.getByRole("alert").count(),0);
   await screenshot(guest,"guest-390");
+  await guest.setViewportSize({width:320,height:568});
+  let committed = false;
+  await guest.route("**/api/guests/*", async route => {
+    if (committed || route.request().method() !== "PATCH") return route.continue();
+    committed = (await route.fetch()).ok();
+    return route.abort("failed");
+  });
+  await send(form).click();
+  await visibleResult(guest,'.rsvp-questionnaire [role="alert"]');
+  assert.equal(committed,true,"the test discarded a successful server response");
+  assert.equal(await chair.inputValue(),"Да","retry keeps the answer");
   const wait=guest.waitForResponse(r=>r.request().method()==="PATCH" && new URL(r.url()).pathname.startsWith("/api/guests/"));
   await send(form).click();
   assert.equal((await wait).status(),200);
-  const stored=(await call(owner,"GET",api+"/guests",undefined,200)).guests[0];
+  const receipt=guest.locator(".rsvp-success");
+  await visibleResult(guest,'.rsvp-success [role="status"]');
+  assert.equal(await receipt.getByRole("link").count(),2);
+  assert.equal(await receipt.getByText(/Apple Wallet|Скопировать личную ссылку/).count(),0);
+  assert.ok(await receipt.evaluate(root=>[...root.querySelectorAll("a,button")].every(e=>
+    e.clientHeight>=44 && e.scrollWidth<=e.clientWidth+1 && e.clientHeight<96)));
+  const list=(await call(owner,"GET",api+"/guests",undefined,200)).guests;
+  assert.equal(list.length,1,"retry did not add a second guest");
+  const stored=list[0];
   assert.equal(stored.attendanceChoice,"PARTNER");
   assert.equal(stored.foodPreference,"");
-  assert.equal(stored.partnerFoodPreference,"Ризотто");
+  assert.equal(stored.partnerFoodPreference,risotto);
   assert.equal(stored.partnerAllergies,undefined);
   assert.equal(stored.transportPreference,null);
   assert.equal(stored.customAnswers[saved.customQuestions[0].id],"Да");
-  const refusal=await visitor();
+  await receipt.getByRole("button",{name:"Изменить ответ",exact:true}).click();
+  await visibleResult(guest,".rsvp-questionnaire [data-rsvp-step-heading]");
+  await next(form).click();
+  assert.equal(await meals.inputValue(),risotto,"editing reloads the attending partner's meal");
+  const refusal=await visitor(320);
+  await refusal.addInitScript(()=>Object.defineProperty(navigator,"clipboard",{value:undefined}));
   const common=await opened(refusal,"/wedding/"+site.slug);
   await common.getByRole("button",{name:"С удовольствием приду",exact:true}).waitFor();
   await common.getByRole("textbox",{name:"Ваше имя"}).fill("Роман");
@@ -189,8 +231,24 @@ try {
   const no=refusal.waitForResponse(r=>r.request().method()==="POST" && new URL(r.url()).pathname.endsWith("/rsvp"));
   await send(common).click();
   assert.equal((await no).status(),201);
+  await visibleResult(refusal,'.rsvp-success [role="status"]');
+  const declined=refusal.locator(".rsvp-success");
+  assert.equal(await declined.getByRole("link").count(),0);
+  const copy=declined.getByRole("button",{name:"Скопировать личную ссылку"});
+  assert.equal(await declined.locator("input[readonly]").count(),0);
+  await copy.click();
+  const manual=declined.getByRole("textbox",{name:"Скопируйте личную ссылку вручную"});
+  await manual.waitFor();
+  assert.ok(await manual.evaluate(el=>{
+    const url=new URL(el.value);
+    return url.origin===location.origin && url.pathname===location.pathname && !!url.searchParams.get("guest")
+      && !location.search && el.readOnly && document.documentElement.scrollWidth<=innerWidth+1;
+  }));
+  await declined.getByRole("button",{name:"Добавить ещё гостя"}).click();
+  await visibleResult(refusal,".rsvp-questionnaire [data-rsvp-step-heading]");
+  assert.equal(await common.getByRole("textbox",{name:"Ваше имя"}).inputValue(),"");
   assert.deepEqual(errors,[]);
-  console.log("PASS flexible RSVP: settings and read-only rehearsal, custom menu, question order, required answer, actual couple RSVP and immediate refusal.");
+  console.log("PASS flexible RSVP: settings and read-only rehearsal, custom menu, question order, required answer, couple RSVP with interrupted confirmation, editing and immediate refusal.");
 } finally {
   await browser.close();
 }

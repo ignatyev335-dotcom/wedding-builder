@@ -217,10 +217,11 @@
 .faq p{padding:0 0 1em}
 .reply{--theme-text:var(--ink);--theme-muted:var(--wine)}
 .page .reply h2{margin-bottom:clamp(36px,10cqw,62px)}
-.reply :global(.rsvp-form){position:relative;grid-template-columns:100%;width:100%;background:linear-gradient(140deg,#fffdfa,var(--milk) 48%,#ffecd6);
+.reply :is(:global(.rsvp-form),:global(.rsvp-success)){position:relative;grid-template-columns:100%;width:100%;background:linear-gradient(140deg,#fffdfa,var(--milk) 48%,#ffecd6);
   color:var(--ink);font:400 17px/1.44 var(--theme-body);box-shadow:0 1em 1.6em #27080980,inset 0 0 0 4px var(--milk);
   padding:clamp(42px,12cqw,68px) 7% 7%;margin:auto;border-radius:5px;max-width:530px;text-align:left;outline:3px double #a34742;outline-offset:-9px}
-.reply :global(.rsvp-form):before{content:"";position:absolute;left:50%;top:0;width:clamp(64px,19cqw,104px);aspect-ratio:1;pointer-events:none;
+.reply :global(.rsvp-success){text-align:center}
+.reply :is(:global(.rsvp-form),:global(.rsvp-success)):before{content:"";position:absolute;left:50%;top:0;width:clamp(64px,19cqw,104px);aspect-ratio:1;pointer-events:none;
   transform:translate(-50%,-55%) rotate(9deg);background:url(/invitations/sweet/cherries.webp) center/contain no-repeat;filter:drop-shadow(1px 4px 3px #52080559)}
 .reply :is(:global(.rsvp-step),label,fieldset){min-width:0;grid-template-columns:100%}
 .reply :global(.rsvp-form) p{font-size:17px}
