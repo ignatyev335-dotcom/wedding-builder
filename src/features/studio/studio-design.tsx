@@ -1,6 +1,6 @@
 "use client";
 
-import { studioScrollPort } from "./studio-scroll-port";
+import { revealCoverCrop, studioScrollPort } from "./studio-scroll-port";
 import {
   ArrowLeftRight, ArrowRight, Check, Eye, Undo2,
 } from "lucide-react";
@@ -113,7 +113,10 @@ export function DesignEditor({ compare, setCompare, go, section, available, edit
     requestAnimationFrame(() => {
       toolSwitch.current?.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll:true });
       const panel = toolSwitch.current?.closest<HTMLElement>("[data-studio-page]");
-      if (panel && window.matchMedia("(max-width:879px)").matches) studioScrollPort(panel).move(0);
+      if (panel && window.matchMedia("(max-width:879px)").matches) {
+        studioScrollPort(panel).move(0);
+        if (next === "photo") revealCoverCrop(panel);
+      }
     });
   };
   const openMedia = () => {

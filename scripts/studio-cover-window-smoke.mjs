@@ -256,12 +256,44 @@ function checkEdge(guide,guest,label) {
   assert.ok(diff<.025,info);
 }
 
+async function reopenCrop(owner,frame,slug) {
+  async function check(action) {
+    // A Playwright click on the frame would scroll it above sticky controls first.
+    const visible = await frame.evaluate(async surface => {
+      await document.fonts.ready;
+      await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      const zoom = surface.parentElement.querySelector('[data-crop-zoom-step="1"]');
+      const hit = (element, fraction) => {
+        const rect = element.getBoundingClientRect();
+        return element.contains(document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height * fraction));
+      };
+      return {top:hit(surface,.02),bottom:hit(surface,.98),zoom:hit(zoom,.9)};
+    });
+    const {width,height} = owner.viewportSize();
+    assert.deepEqual(visible,{top:true,bottom:true,zoom:true},slug+" "+action+" at "+width+"x"+height);
+  }
+
+  await owner.setViewportSize({width:430,height:766});
+  await owner.locator("[data-design-tab=music]").click();
+  const cover = owner.locator("[data-design-tab=cover]");
+  await cover.click();
+  await check("reopen");
+  await cover.click();
+  await check("repeat");
+  for (const [width,height] of [[320,568],[568,320],[320,568]]) {
+    await owner.setViewportSize({width,height});
+    await check("rotate");
+  }
+  await owner.setViewportSize(phone);
+}
+
 async function inspect(owner,guest,slug) {
   await owner.locator("[data-design-tab=cover]").click();
   await owner.getByTestId("cover-photo-input").setInputFiles(await picture(owner));
   const frame = owner.locator("[data-cover-crop-frame]");
   await frame.waitFor();
   await owner.locator("[data-media-scope=cover][aria-busy=false]").waitFor();
+  if (["vspyshka","mayskaya-siren","eshche-kadr"].includes(slug)) await reopenCrop(owner,frame,slug);
   const shared = await frame.getAttribute("data-cover-crop-frame")==="strip";
   const switches = owner.getByRole("group",{name:/^(Предпросмотр кадра|Размер кадра)$/});
   const scenes = [["Телефон",phone],["Компьютер",pc]];

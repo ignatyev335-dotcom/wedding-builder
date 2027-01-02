@@ -7,7 +7,7 @@ import { StripEditor } from "@/features/constructor/ui/strip-editor";
 import { isBook } from "@/invitations/russian-book/settings";
 
 import { useStudioCoverDevice } from "../studio-cover-device";
-import { studioScrollPort, touchDocumentQuery } from "../studio-scroll-port";
+import { revealCoverCrop } from "../studio-scroll-port";
 import { CasketCropEditor, CoverCropEditor } from "../cover-crop-editor";
 import { CoverFocusEditor } from "../cover-focus-editor";
 import {
@@ -15,7 +15,7 @@ import {
   Smartphone, Trash2, Upload,
 } from "lucide-react";
 import Image from "next/image";
-import { useContext, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { GalleryEditor } from "@/invitations/gallery-frame";
 import { GalleryFraming } from "../gallery-framing";
 
@@ -172,20 +172,31 @@ export function MediaPanel({ scope = "all", design }: { scope?: MediaScope; desi
   }
 
   function showCrop() {
-    if (window.matchMedia(touchDocumentQuery).matches) requestAnimationFrame(() => {
-      const frame = coverPanel.current?.querySelector<HTMLElement>("[data-cover-crop-frame]");
-      const area = frame?.closest<HTMLElement>("[data-studio-page]");
-      if (!frame || !area) return;
-      const port = studioScrollPort(area);
-      const box = frame.getBoundingClientRect();
-      const space = port.bottom - port.top;
-      const zoom = frame.parentElement?.querySelector("[data-crop-zoom-step='1']")?.getBoundingClientRect();
-      const bottom = Math.max(box.bottom, zoom?.bottom ?? 0);
-      if (bottom > port.bottom || box.top < port.top) {
-        port.move(port.position + box.top - port.top - Math.max(0, (space - (bottom - box.top)) / 2));
-      }
+    requestAnimationFrame(() => {
+      const area = coverPanel.current?.closest<HTMLElement>("[data-studio-page]");
+      if (area) revealCoverCrop(area);
     });
   }
+
+  useEffect(() => {
+    if (scope !== "cover") return;
+    const area = coverPanel.current?.closest<HTMLElement>("[data-studio-page]");
+    if (!area) return;
+    let width = window.innerWidth;
+    const show = () => revealCoverCrop(area);
+    let task = requestAnimationFrame(show);
+    function rotate() {
+      if (width === window.innerWidth) return;
+      width = window.innerWidth;
+      cancelAnimationFrame(task);
+      task = requestAnimationFrame(show);
+    }
+    window.addEventListener("resize", rotate);
+    return () => {
+      cancelAnimationFrame(task);
+      window.removeEventListener("resize", rotate);
+    };
+  }, [scope, device]);
 
   function pickCover(file: File, phone = false) {
     void change(() => imageToDataUrl(file, phone ? 1400 : 1920, 3_000_000), photo => {

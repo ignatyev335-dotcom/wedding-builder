@@ -7,6 +7,21 @@ export function usesStudioDocumentScroll(area: HTMLElement) {
     window.matchMedia(touchDocumentQuery).matches;
 }
 
+// The photo and zoom controls are one touch target between the fixed bars.
+export function revealCoverCrop(area: HTMLElement) {
+  if (!usesStudioDocumentScroll(area)) return;
+  const frame = area.querySelector<HTMLElement>("[data-cover-crop-frame]");
+  if (!frame?.offsetHeight) return;
+  const port = studioScrollPort(area);
+  const box = frame.getBoundingClientRect();
+  const zoom = frame.parentElement?.querySelector("[data-crop-zoom-step='1']")?.getBoundingClientRect();
+  const bottom = Math.max(box.bottom, zoom?.bottom ?? 0);
+  if (bottom > port.bottom || box.top < port.top) {
+    const spare = port.bottom - port.top - (bottom - box.top);
+    port.move(port.position + box.top - port.top - Math.max(0, spare / 2));
+  }
+}
+
 export function studioScrollPort(area: HTMLElement) {
   if (usesStudioDocumentScroll(area)) {
     const root = document.scrollingElement ?? document.documentElement;

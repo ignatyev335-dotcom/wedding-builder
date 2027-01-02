@@ -29,7 +29,7 @@ import { MediaPanel } from "./panels/media-panel";
 import { studioCopy, type StudioCopy } from "./studio-copy";
 import { availableDesignTools, type CoverTool, type DesignEdition, type DesignSection, type GuestSection, type StudioTab } from "./sections";
 import { usePreviewChapters, type PreviewChapter } from "./use-preview-chapters";
-import { studioScrollPort } from "./studio-scroll-port";
+import { revealCoverCrop, studioScrollPort } from "./studio-scroll-port";
 import { createCoverPreviewFeed } from "@/features/constructor/lib/cover-preview-feed";
 import { StudioCoverDeviceContext, type StudioCoverDevice } from "./studio-cover-device";
 import { fixedSlug, rendererFor } from "@/invitations/registry";
@@ -196,7 +196,9 @@ export function WeddingStudio({ initialData, initialTab, initialDesign, initialG
       return;
     }
     requestAnimationFrame(() => {
-      if (form.current) studioScrollPort(form.current).move(0);
+      if (!form.current) return;
+      studioScrollPort(form.current).move(0);
+      if (to.step === "design" && to.area === "cover") revealCoverCrop(form.current);
       if (to.step !== screen.step) form.current?.focus({preventScroll:true});
     });
     if (to.step === "design" && to.area === "date") aim(sections.includes("WELCOME") ? "WELCOME" : "COUNTDOWN");

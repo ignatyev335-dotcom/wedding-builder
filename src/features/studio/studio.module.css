@@ -571,6 +571,13 @@ h2.heading { font-size: 29px; }
     overscroll-behavior: auto;
   }
   .studio[data-native-scroll="true"] .inner { padding-bottom: 20px; }
+  .studio[data-native-scroll="true"] [data-media-scope="cover"] [data-cover-crop-frame] {
+    /* Include safe areas and the space for the zoom row beneath the frame. */
+    --crop-bottom: calc(var(--step-bar) + var(--crop-controls, 124px));
+    --crop-height: calc(100svh - var(--crop-bottom) - 80px - env(safe-area-inset-top));
+    max-width: min(100%, max(68px, calc(var(--crop-height) * var(--photo-ratio, var(--frame-ratio)))));
+    scroll-margin-block-end: var(--crop-bottom);
+  }
   .studio[data-native-scroll="true"] .work { padding-bottom: var(--step-bar); }
   .studio[data-native-scroll="true"][data-full="true"] .work { padding-bottom: calc(66px + env(safe-area-inset-bottom)); }
   .studio[data-native-scroll="true"] .viewbar {
@@ -755,6 +762,21 @@ h2.heading { font-size: 29px; }
   .studio[data-collection] .status svg { width: 11px; height: 11px; }
   .studio[data-collection] .names > span { font-size: clamp(18px, 5.45vw, 23px); }
   .studio[data-collection] .actions { gap: 2px; }
+}
+@media (min-width:500px) and (max-width:879px) and (max-height:520px) and (pointer:coarse) {
+  /* On a short landscape screen the zoom controls share the photo's row. */
+  .studio[data-native-scroll="true"] [data-media-scope="cover"] {
+    --crop-controls: 0px;
+
+    & :has(> [data-cover-crop-frame]) {
+      grid-template-columns: minmax(0,1fr) minmax(206px,46%);
+      align-items: center;
+    }
+    & :has(> [data-cover-crop-frame]) > * { grid-column: 1/-1; }
+    & [data-cover-crop-frame] { grid-column: 1; justify-self: end; }
+    & [role="group"]:has(> [data-crop-zoom-step]) { grid-column: 2; justify-content: start; }
+    & [data-crop-reset] span { display: none; }
+  }
 }
 @media (min-width:420px) and (max-width:879px) and (max-height:310px) {
   .studio[data-collection] {
