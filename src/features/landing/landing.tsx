@@ -1,4 +1,4 @@
-import { showcase, demoCover, type Catalogue } from "@/features/onboarding/lib/demo-content";
+import { showcase, type Catalogue } from "@/features/onboarding/lib/demo-content";
 import { themesFor } from "@/features/onboarding/lib/editorial-themes";
 import type { ProductVisualConfig } from "@/features/platform-visual/config";
 import { ProductPreviewBridge } from "@/features/platform-visual/ui/product-preview-bridge";
@@ -12,7 +12,8 @@ export function Landing({ copy = {}, catalogue = {} }: { copy?: Copy; catalogue?
     const {slug,name} = theme;
     const demo = catalogue[slug]?.demo;
     const rank = featured.indexOf(slug);
-    const cover = demoCover(showcase(theme,demo),catalogue[slug]?.layout);
+    const {partnerOneName:first,partnerTwoName:second,weddingDate:date} = showcase(theme,demo);
+    const cover = {first,second,date};
     return {slug,name,cover,rank:rank < 0 ? featured.length : rank};
   }).sort((a,b)=>a.rank-b.rank);
   return <>

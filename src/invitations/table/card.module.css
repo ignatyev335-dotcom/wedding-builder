@@ -8,7 +8,7 @@
   --lift:var(--table-lift,0);
   --diameter:min(81cqw,52cqh);
   pointer-events:none;isolation:isolate;text-align:center;color:var(--wine);
-  background:#e4d3b8 url(/invitations/table/linen.webp) center / 100% 100% no-repeat;
+  background:#e4d3b8 var(--sample-table-linen,url(/invitations/table/linen.webp)) center / 100% 100% no-repeat;
   transform:scale(calc(1 + .14 * var(--lift)));transform-origin:50% 56%;
 }
 .plate{
@@ -16,7 +16,7 @@
   width:var(--diameter);aspect-ratio:1;container:china/inline-size;
 }
 .plate:before{
-  content:"";position:absolute;inset:0;background:url(/invitations/table/plate.webp) center/contain no-repeat;
+  content:"";position:absolute;inset:0;background:var(--sample-table-plate,url(/invitations/table/plate.webp)) center/contain no-repeat;
   filter:drop-shadow(-.45cqw .8cqw .4cqw #4b270943) drop-shadow(-2cqw 2.8cqw 2.2cqw #3f220d61);
 }
 .plate:after{

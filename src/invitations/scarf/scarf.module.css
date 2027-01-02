@@ -85,7 +85,7 @@ article.page[data-edition] { max-width: 920px; box-shadow: 0 0 30px #50140514 }
 .cover:not(:has(.portrait)) { background:linear-gradient(var(--red) 0 40%,transparent 40%) }
 .card .cover { min-height:138cqw; background:var(--cloth) }
 .card .portrait + .shawl { margin-top:-30cqw }
-.card .shawl { aspect-ratio:1; background-image:url(/invitations/scarf/kerchief.webp) }
+.card .shawl { aspect-ratio:1; background-image:var(--sample-scarf-kerchief,url(/invitations/scarf/kerchief.webp)) }
 .card .lettering { inset:22% 0 42% }
 .card .kicker { display:none }
 .card .names { font-size:20cqw }

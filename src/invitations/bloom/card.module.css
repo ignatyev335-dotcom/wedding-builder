@@ -29,7 +29,7 @@
   position:relative;margin:0 auto -.07em;transform:rotate(-12deg);color:var(--butter);
 }
 .posy,.frame{display:block;position:absolute;bottom:-1.6%;left:50%;transform:translateX(-50%);height:61%;aspect-ratio:4/5}
-.posy{background:url(/invitations/bloom/bouquet.webp) center/contain no-repeat;transform-origin:45% 99%}
+.posy{background:var(--sample-bloom-bouquet,url(/invitations/bloom/bouquet.webp)) center/contain no-repeat;transform-origin:45% 99%}
 .heart,.sparks{position:absolute;display:block;width:min(12cqw,6.6cqh)}
 .heart{top:31%;right:5%;transform:rotate(15deg);color:var(--butter)}
 .sparks{top:14%;left:4%;transform:rotate(10deg)}

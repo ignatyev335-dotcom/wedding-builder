@@ -36,7 +36,7 @@
 .names .and{font-size:.5em;line-height:.81;padding-bottom:.19em}
 .cake{position:relative;display:block;width:99%;aspect-ratio:1;filter:drop-shadow(.6cqw 1.6cqw 1.5cqw #351a086b)}
 .cake:after,.hero:before,.hero:after,.intro:after{content:"";position:absolute;inset:0;pointer-events:none}
-.cake:after{background:url(/invitations/sweet/cake.webp) center/contain no-repeat}
+.cake:after{background:var(--sample-sweet-cake,url(/invitations/sweet/cake.webp)) center/contain no-repeat}
 .window{display:block;position:absolute;top:19.2%;left:19.2%;width:60.4%;height:56.2%;overflow:hidden;background:#fff2dc}
 .portrait{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:1}
 .portrait img{width:100%;height:100%;display:block}

@@ -5,10 +5,10 @@
 .canvas{position:absolute;inset:0;display:block;container:balcony/size;overflow:hidden}
 .scene{
   display:block;position:absolute;inset:0;overflow:hidden;isolation:isolate;
-  background:#101f42 url(/invitations/windows/evening.webp) center top / 100% auto no-repeat;
+  background:#101f42 var(--sample-windows-evening,url(/invitations/windows/evening.webp)) center top / 100% auto no-repeat;
   font-family:WindowsTitle,Georgia,serif;color:#fff3d4;pointer-events:none;text-align:center;
 }
-.garden{display:block;position:absolute;inset:0;background:#101f42 url(/invitations/windows/evening.webp) center 55% / cover no-repeat}
+.garden{display:block;position:absolute;inset:0;background:#101f42 var(--sample-windows-evening,url(/invitations/windows/evening.webp)) center 55% / cover no-repeat}
 .scene[data-picture=true] .garden{background:linear-gradient(180deg,transparent 16%,#101f42 41%)}
 .sky{
   --size:min(18cqw,10.8cqh);
@@ -65,14 +65,14 @@
   .photo:has(+.photo[data-mobile]){display:none}
 }
 @container balcony (min-aspect-ratio: 11/20) and (max-aspect-ratio: 1/1){
-  .scene[data-picture=true] .garden{background:url(/invitations/windows/evening.webp) center 54% / cover;mask-image:linear-gradient(transparent 25%,black 54%)}
+  .scene[data-picture=true] .garden{background:var(--sample-windows-evening,url(/invitations/windows/evening.webp)) center 54% / cover;mask-image:linear-gradient(transparent 25%,black 54%)}
   .house{mask-image:radial-gradient(ellipse 66% 76%,black 62%,transparent 100%)}
 }
 @container balcony (aspect-ratio > 1/1){
   .sky,.scene[data-picture=false] .sky{width:49%;height:76%;--size:min(9.5cqw,14cqh)}
   .scene{background:#101f42}
   .scene .garden,.scene[data-picture=true] .garden{
-    background:url(/invitations/windows/evening.webp) center 60% / cover no-repeat;
+    background:var(--sample-windows-evening,url(/invitations/windows/evening.webp)) center 60% / cover no-repeat;
     width:55%;left:auto;mask-image:linear-gradient(to right,transparent,black 23%);
   }
   .scene[data-picture=true] .garden{

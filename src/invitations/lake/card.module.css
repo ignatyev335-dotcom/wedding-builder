@@ -54,11 +54,11 @@
 }
 .bird{bottom:0;height:100%;width:100%}
 .bird[data-swan=left]{
-  right:48.6%;transform:translateX(-18%);--image:url(/invitations/lake/left.webp);--echo:url(/invitations/lake/left-wave.webp);
+  right:48.6%;transform:translateX(-18%);--image:var(--sample-lake-left,url(/invitations/lake/left.webp));--echo:var(--sample-lake-left-wave,url(/invitations/lake/left-wave.webp));
 }
 .bird[data-swan=right]{
   left:48.6%;width:106.7%;height:102.3%;transform:translateX(17%);
-  --image:url(/invitations/lake/right.webp);--echo:url(/invitations/lake/right-wave.webp);
+  --image:var(--sample-lake-right,url(/invitations/lake/right.webp));--echo:var(--sample-lake-right-wave,url(/invitations/lake/right-wave.webp));
 }
 .scene[data-together=true] .bird{transform:translateX(0)}
 .body{inset:0;background:var(--image) center/100% 100% no-repeat;z-index:1}

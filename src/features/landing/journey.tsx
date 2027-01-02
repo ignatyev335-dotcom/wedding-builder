@@ -1,11 +1,11 @@
 import Link from 'next/link'
-import Image from 'next/image'
-import {useEffect, useLayoutEffect, useRef, useState} from 'react'
+import Image,{getImageProps} from 'next/image'
+import {type CSSProperties, useEffect, useLayoutEffect, useRef, useState} from 'react'
 import {CollectionCard} from '@/invitations/collection-card'
 import {Names} from '@/invitations/interactive-scenes'
 import type {DemoCover} from '@/features/onboarding/lib/demo-content'
 import {ArrowRight,ArrowUpRight,ArrowLeft,Check,Plus,LockKeyhole,Download,Users,CalendarDays,Wallet,Utensils,Palette,Bus,Camera,ClipboardCheck,CakeSlice,GlassWater,Landmark,Receipt} from 'lucide-react'
-export type Poster={name:string;slug:string;cover:DemoCover}
+export type Poster={name:string;slug:string;cover:Pick<DemoCover,'first'|'second'|'date'>}
 const plans=[
   ['С чего начать', [['Сравнение площадок','venues',Landmark],['Бюджет свадьбы','budget',Wallet],['График платежей','payments',Receipt],['Чек-лист подготовки','checklist',ClipboardCheck]]],
   ['Банкет', [['Рассадка гостей','seating',Users],['Банкетное меню','menu',Utensils],['Напитки','drinks',GlassWater],['Свадебный торт','cake',CakeSlice]]],
@@ -20,11 +20,67 @@ const questions=[
 ]
 const galleryKey = "parazovet:gallery-return"
 
+// These CSS backgrounds are shared with the full-size invitations. Only the rail
+// uses thumbnail URLs; an unused custom property does not request its image.
+function preview(file:string,width=320){
+  const {props}=getImageProps({alt:'',src:'/invitations/'+file+'.webp',width,height:width})
+  return 'url("'+props.src+'")'
+}
+const illustrations={
+  '--sample-luna-portrait':preview('luna/portrait'),
+  '--sample-bloom-bouquet':preview('bloom/bouquet'),
+  '--sample-lake-left':preview('lake/left',128),
+  '--sample-lake-left-wave':preview('lake/left-wave',128),
+  '--sample-lake-right':preview('lake/right',128),
+  '--sample-lake-right-wave':preview('lake/right-wave',128),
+  '--sample-scarf-kerchief':preview('scarf/kerchief'),
+  '--sample-sweet-cake':preview('sweet/cake'),
+  '--sample-table-linen':preview('table/linen'),
+  '--sample-table-plate':preview('table/plate'),
+  '--sample-windows-evening':preview('windows/evening'),
+} as CSSProperties
+
 function Gallery({covers,onDemo}:{covers:Poster[];onDemo:(slug:string)=>void}){
   const [all,setAll]=useState(false)
+  const [prints,setPrints]=useState<ReadonlySet<string>>(()=>new Set())
   const rail=useRef<HTMLDivElement>(null)
   const beforeGrid=useRef<HTMLAnchorElement | null>(null)
   const restore=useRef<HTMLAnchorElement | null>(null)
+
+  function warm(slugs:string[]) {
+    setPrints(previous=>{
+      if(slugs.every(slug=>previous.has(slug))) return previous
+      return new Set([...previous,...slugs])
+    })
+  }
+
+  useEffect(()=>{
+    const track=rail.current
+    if(!track) return
+    const links=Array.from(track.querySelectorAll<HTMLAnchorElement>("a[data-poster]"))
+    const load=(cards:HTMLElement[])=>warm(cards.map(card=>card.dataset.poster!))
+    if(typeof IntersectionObserver==="undefined") {
+      const frame=requestAnimationFrame(()=>load(links))
+      return ()=>cancelAnimationFrame(frame)
+    }
+    // Warm the next screen along the rail, or the next few rows in the grid.
+    const observer=new IntersectionObserver(entries=>{
+      const cards=entries.filter(entry=>entry.isIntersecting).map(entry=>entry.target as HTMLElement)
+      if(!cards.length) return
+      load(cards)
+      for(const card of cards) observer.unobserve(card)
+    },all ? {rootMargin:"640px 0px"} : {root:track,rootMargin:"0px 44%"})
+    for(const card of links) observer.observe(card)
+    return ()=>observer.disconnect()
+  },[all,covers])
+
+  function prepareEdge(end:boolean) {
+    const track=rail.current
+    if(!track || track.children.length<2) return
+    const card=track.firstElementChild as HTMLElement
+    const count=Math.ceil(track.clientWidth/card.offsetWidth)
+    warm((end ? covers.slice(-count) : covers.slice(0,count)).map(item=>item.slug))
+  }
 
   function remember(slug:string) {
     onDemo(slug)
@@ -45,6 +101,7 @@ function Gallery({covers,onDemo}:{covers:Poster[];onDemo:(slug:string)=>void}){
       const [view,slug]=saved.split(":")
       const card=Array.from(track.querySelectorAll("a")).find(link=>link.pathname==="/demo/"+slug)
       if(!card) return
+      warm([slug])
       if (view==="grid") {
         beforeGrid.current=card
         restore.current=card
@@ -101,8 +158,10 @@ function Gallery({covers,onDemo}:{covers:Poster[];onDemo:(slug:string)=>void}){
     } else return
     event.preventDefault()
     const card=cards[Math.min(cards.length-1,Math.max(0,next))]
+    const edge=event.key==="Home" || event.key==="End"
+    if(edge) prepareEdge(event.key==="End")
     card.focus({preventScroll:true})
-    card.scrollIntoView({block:"nearest",inline:"nearest"})
+    card.scrollIntoView({block:"nearest",inline:"nearest",behavior:edge?"instant":"auto"})
   }
 
   function rotate(direction:number) {
@@ -112,19 +171,26 @@ function Gallery({covers,onDemo}:{covers:Poster[];onDemo:(slug:string)=>void}){
     const step=second.getBoundingClientRect().left-first.getBoundingClientRect().left
     const end=track.scrollWidth-track.clientWidth
     const left=track.scrollLeft
-    track.scrollTo({left: direction>0 && left>=end-1 ? 0 : direction<0 && left<=1 ? end : left+direction*step})
+    if(direction>0 && left>=end-1 || direction<0 && left<=1) {
+      // Jump across the seam, not through every design between the two pages.
+      prepareEdge(direction<0)
+      track.scrollTo({left:direction<0 ? end : 0,behavior:"instant"})
+    } else track.scrollTo({left:left+direction*step})
   }
   return <section className="collection wrap" id="templates" aria-labelledby="gallery-title" data-product-section="designs">
     <div className="heading"><h2 id="gallery-title">Выберите <em>свой стиль</em></h2>
-      {!all&&<div className="arrows"><button aria-label="Предыдущие приглашения" onClick={()=>rotate(-1)}><ArrowLeft/></button>
+      {!all&&<div className="arrows"><button aria-label="Предыдущие приглашения"
+        onPointerEnter={()=>{ if(rail.current && rail.current.scrollLeft<=1) prepareEdge(true) }}
+        onClick={()=>rotate(-1)}><ArrowLeft/></button>
       <button aria-label="Следующие приглашения" onClick={()=>rotate(1)}><ArrowRight/></button></div>}
     </div>
     <p>Откройте образец и посмотрите приглашение глазами гостя. Свои фотографии и музыку вы добавите в редакторе.</p>
-    <div ref={rail} id="gallery-cards" onKeyDown={browse} className={'posters '+(all?'all':'')}>
-      {covers.map(({name,slug,cover})=>
-        <Link key={slug} href={'/demo/'+slug} prefetch={false} onNavigate={()=>remember(slug)}>
-          <div className="poster-cover" aria-hidden="true">
-            <CollectionCard slug={slug} cover={cover}/>
+    <div ref={rail} id="gallery-cards" style={illustrations} onKeyDown={browse} className={'posters '+(all?'all':'')}>
+      {covers.map(({name,slug,cover},i)=>
+        <Link key={slug} data-poster={slug} href={'/demo/'+slug} prefetch={false} onFocus={()=>warm([slug])} onNavigate={()=>remember(slug)}>
+          <div className="poster-cover" aria-hidden="true" data-initials={[cover.first[0],cover.second[0]].filter(Boolean).join(" и ")}>
+            {i<2 || prints.has(slug) ? <CollectionCard slug={slug} cover={cover}/>
+              : <noscript><CollectionCard slug={slug} cover={cover}/></noscript>}
           </div>
           <span>{name}<ArrowUpRight/></span>
         </Link>)}
@@ -173,6 +239,7 @@ function Replies(){
       <p>Ответьте за Марину и посмотрите, как изменится список гостей.</p>
     </div>
     <div className="letter">
+      <Image unoptimized loading="lazy" width={720} height={720} src="/atelier/letter.webp" alt=""/>
       <div className="note" aria-live="polite">
         {!step?<><strong>Марина,</strong><span>будете с нами?</span>
           <button onClick={()=>set(1)}>Да, приду</button><button onClick={()=>set(3)}>Не смогу</button></>:

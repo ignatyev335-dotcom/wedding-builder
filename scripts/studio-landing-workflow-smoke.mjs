@@ -8,6 +8,16 @@ try {
   for (const viewport of [{width:320,height:680},{width:390,height:844},{width:1440,height:900}]) {
     const page = await browser.newPage({ viewport, locale:"ru-RU", reducedMotion:"reduce" });
     const unexpected = [];
+    const images = new Set();
+    const oversized = [];
+    page.on("request", r => {
+      if (r.resourceType() !== "image") return;
+      const url = new URL(r.url());
+      images.add(url.searchParams.get("url") || url.pathname);
+      if (/^\/invitations\/(luna\/portrait|bloom\/bouquet|lake\/(left|right)(-wave)?)\.webp$/.test(url.pathname)) {
+        oversized.push(url.pathname);
+      }
+    });
     await page.route("**/*", route => {
       if (["GET","HEAD","OPTIONS"].includes(route.request().method())) return route.continue();
       unexpected.push(route.request().method());
@@ -23,6 +33,33 @@ try {
     assert.equal((await account.innerText()).trim(), "Личный кабинет");
     assert.ok((await account.boundingBox()).height >= 44);
     await page.waitForFunction(() => !document.querySelector("#trial button").disabled);
+    await page.evaluate(() => document.fonts.ready);
+    assert.ok(!images.has("/invitations/scarf/kerchief.webp"), "last print loaded before the collection was browsed");
+    const rail = page.locator("#templates .posters");
+    await rail.evaluate(track => track.scrollIntoView({block:"center",behavior:"instant"}));
+    await page.waitForFunction(() => {
+      const rail = document.getElementById("gallery-cards");
+      const frame = rail.getBoundingClientRect();
+      return [...rail.querySelectorAll("a")].every(a => {
+        const card = a.getBoundingClientRect();
+        return card.right <= frame.left || card.left >= frame.right || !!a.querySelector("[data-print]")?.offsetHeight;
+      });
+    });
+    assert.deepEqual(oversized, [], "the gallery requested full-size invitation artwork");
+    const first = rail.locator("a").first();
+    await first.focus();
+    await page.keyboard.press("End");
+    await page.waitForFunction(() => {
+      const last = document.querySelector("#gallery-cards a:last-child");
+      return document.activeElement === last && !!last.querySelector("[data-print]")?.offsetHeight;
+    });
+    await page.waitForFunction(() => performance.getEntriesByType("resource").some(r => {
+      const url = new URL(r.name);
+      return (url.searchParams.get("url") || url.pathname) === "/invitations/scarf/kerchief.webp";
+    }));
+    assert.ok(!images.has("/invitations/sweet/cake.webp"), "jumping to the last print should skip the middle of the rail");
+    await page.keyboard.press("Home");
+    await page.evaluate(() => scrollTo({top:0,behavior:"instant"}));
     if (viewport.width < 850) {
       const menu = header.getByRole("button", { name: "Меню" });
       await menu.click();
@@ -64,7 +101,6 @@ try {
     assert.ok(await names.evaluateAll(inputs => inputs.every(field => field.scrollWidth <= field.clientWidth + 2)));
     await names.first().fill("Лада");
     await names.last().fill("Глеб");
-    const rail = page.locator("#templates .posters");
     await page.getByRole("button", {name:"Следующие приглашения"}).click();
     await page.waitForFunction(() => document.querySelector("#templates .posters").scrollLeft > 10);
     await page.getByRole("button", {name:"Предыдущие приглашения"}).click();
@@ -75,6 +111,10 @@ try {
     const demos = await page.locator("#templates a").evaluateAll(links => links.map(a => a.pathname));
     assert.ok(demos.includes("/demo/in-frame") && demos.includes("/demo/more-na-dvoih"));
     assert.equal(new Set(demos).size, demos.length);
+    for (const link of await rail.locator("a").all()) {
+      await link.scrollIntoViewIfNeeded();
+      await link.locator("[data-print] [data-invitation-cover]").waitFor({state:"attached"});
+    }
     assert.equal(await rail.locator("[data-print] [data-invitation-cover]").count(), demos.length);
     const art = await rail.locator("img").evaluateAll(images => images.map(img => img.getAttribute("src")));
     assert.ok(art.length > 0);

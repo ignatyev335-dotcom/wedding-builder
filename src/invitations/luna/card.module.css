@@ -6,7 +6,7 @@
 .canvas{position:absolute;inset:0;display:block;container:moonrise/size;overflow:hidden}
 .scene{display:block;position:absolute;inset:0;overflow:hidden;isolation:isolate;color:var(--paper);text-align:center;pointer-events:none;background:var(--ink)}
 .scene:before,.scene:after,.stars{content:"";position:absolute;inset:0;z-index:-3}
-.scene:before{background:url(/invitations/luna/portrait.webp) 50% 66%/cover no-repeat}
+.scene:before{background:var(--sample-luna-portrait,url(/invitations/luna/portrait.webp)) 50% 66%/cover no-repeat}
 .scene:after{z-index:-1;background:linear-gradient(to top,var(--ink),#031136ad 9%,transparent 17%)}
 .scene[data-picture=true]:after{background:linear-gradient(to top,var(--ink),transparent 16%),radial-gradient(ellipse at 50% 67%,#041537 33%,#041537f0 41%,transparent 65%)}
 .card .scene:not([data-picture=true]):after{display:none}
